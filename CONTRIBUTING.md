@@ -64,8 +64,6 @@ shared ambient types with `pnpm run typecheck:figma`.
 
 The shared ESLint composer supplies the TypeScript parser for Astro files. Keep parser ownership
 in `@santi020k/eslint-config-astro` instead of duplicating the parser in the root configuration.
-Browser tests in the custom Playwright directories are explicitly scoped through
-`testingFiles.playwright`; unit tests retain the testing-library heuristics.
 
 The Next.js smoke app runs type checking after its own build so the two tasks do not overwrite
 the same generated route types during combined checks.

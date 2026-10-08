@@ -31,11 +31,5 @@ export default defineConfig({
   },
   tailwind: {
     noUnknownClasses: false
-  },
-  testingFiles: {
-    playwright: [
-      'tests/{a11y,visual,frameworks,motion,figma}/**/*.{ts,tsx}',
-      'apps/motion/tests/**/*.{ts,tsx}'
-    ]
   }
 })
