@@ -62,9 +62,10 @@ on one kind of check.
 The canonical `pnpm run typecheck` also checks the local Figma Code Connect templates and their
 shared ambient types with `pnpm run typecheck:figma`.
 
-The root ESLint configuration explicitly supplies `@typescript-eslint/parser` for Astro files.
-Keep it as a declared development dependency: the Astro plugin resolves the parser from the
-consumer workspace, so a transitive installation alone does not guarantee type-aware linting.
+The shared ESLint composer supplies the TypeScript parser for Astro files. Keep parser ownership
+in `@santi020k/eslint-config-astro` instead of duplicating the parser in the root configuration.
+Browser tests in the custom Playwright directories are explicitly scoped through
+`testingFiles.playwright`; unit tests retain the testing-library heuristics.
 
 The Next.js smoke app runs type checking after its own build so the two tasks do not overwrite
 the same generated route types during combined checks.

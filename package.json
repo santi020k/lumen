@@ -209,7 +209,6 @@
     "@santi020k/eslint-config-tools": "catalog:",
     "@santi020k/eslint-config-vite": "catalog:",
     "@types/node": "catalog:",
-    "@typescript-eslint/parser": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "ajv": "catalog:",
     "cspell": "catalog:",
