@@ -39,7 +39,7 @@ catalog:
   "@santi020k/eslint-config-testing": ^3.1.3
   "@santi020k/eslint-config-tools": ^3.1.3
   "@santi020k/eslint-config-vite": 3.1.2
-  "@santi020k/og": 1.1.1
+  "@santi020k/og": 1.2.0
   "@santi020k/theme": ^2.0.1
   "@tailwindcss/vite": ^4.3.3
   "@tanstack/react-table": 9.2.4
@@ -110,6 +110,8 @@ ignoredBuiltDependencies:
   - workerd
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
+  # OG 1.2 pins this stable renderer; retain the age gate for every other dependency.
+  - satori@0.36.0
   - "@santi020k/og"
   - "@santi020k/eslint-config-typescript"
 minimumReleaseAgeStrict: true

@@ -261,8 +261,8 @@ catalogs:
       specifier: 3.1.2
       version: 3.1.2
     '@santi020k/og':
-      specifier: 1.1.1
-      version: 1.1.1
+      specifier: 1.2.0
+      version: 1.2.0
     '@santi020k/theme':
       specifier: ^2.0.1
       version: 2.0.1
@@ -616,7 +616,7 @@ importers:
         version: link:../playground-react-native
       '@santi020k/og':
         specifier: 'catalog:'
-        version: 1.1.1(@types/node@26.6.4)
+        version: 1.2.0(@types/node@26.6.4)
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.18
@@ -4878,8 +4878,8 @@ packages:
     peerDependencies:
       eslint: ^10.0.0
 
-  '@santi020k/og@1.1.1':
-    resolution: {integrity: sha512-9v+5oC6qgmNQb9S5gR1xQeB9DqaXDRTxrZ7Miakdc4kf1IXOEKCkO4MmZzyBN+INuEwnfU5/ViWu5uyZzZqCMw==}
+  '@santi020k/og@1.2.0':
+    resolution: {integrity: sha512-BO82nXFYSIatkuQSKiMjj3P2Y4Lyne1l+5BA9ZD5CCXdvKjXWtGVsiavouGoLmO9gjqvh3vsOOIVjrgxTYolfg==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -9963,8 +9963,8 @@ packages:
   satori-html@0.3.2:
     resolution: {integrity: sha512-wjTh14iqADFKDK80e51/98MplTGfxz2RmIzh0GqShlf4a67+BooLywF17TvJPD6phO0Hxm7Mf1N5LtRYvdkYRA==}
 
-  satori@0.33.5:
-    resolution: {integrity: sha512-PNW6ktrQ8SM6kk7u4aOuTkkUewkzyTOrj+QeEzXSsnNMAdff4ire9CAqIz8+4C3rCiBtK8QTELv52AZEd1PbRw==}
+  satori@0.36.0:
+    resolution: {integrity: sha512-DA39AMW6BDBle9FEJJK5gsqBKrmKY/9rT4mfK/jg1Yd9HAE24vFrRlrsG4H+ySo2tSYhX43WwVTv5nZz3trqKQ==}
     engines: {node: '>=16'}
 
   satteri@0.10.5:
@@ -15042,12 +15042,12 @@ snapshots:
       - typescript-eslint
     optional: true
 
-  '@santi020k/og@1.1.1(@types/node@26.6.4)':
+  '@santi020k/og@1.2.0(@types/node@26.6.4)':
     dependencies:
       '@fontsource-variable/inter': 5.3.0
       '@resvg/resvg-js': 2.6.2
       fontkit: 2.0.4
-      satori: 0.33.5
+      satori: 0.36.0
       satori-html: 0.3.2
       sharp: 0.35.5(@types/node@26.6.4)
       yaml: 2.9.1
@@ -21330,7 +21330,7 @@ snapshots:
     dependencies:
       ultrahtml: 1.7.0
 
-  satori@0.33.5:
+  satori@0.36.0:
     dependencies:
       '@shuding/opentype.js': 1.4.0-beta.0
       css-background-parser: 0.1.0
