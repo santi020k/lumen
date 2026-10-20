@@ -5,7 +5,7 @@ export const TallReveal = () => (
     {[false, true].map(once => (
       <section key={String(once)}>
         <h2>{once ? 'One entrance' : 'Repeated entrances'}</h2>
-        <ScrollReveal data-tall-id={`${once}-single`} once={once}>
+        <ScrollReveal threshold={0.5} data-tall-id={`${once}-single`} once={once}>
           <Card className="tall-content">
             <h3>Long section</h3>
             <Button>Section end</Button>

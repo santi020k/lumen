@@ -30,7 +30,7 @@ const { framework } = Astro.params
       {framework === 'astro' && [false, true].map(once => (
         <section>
           <h2>{once ? 'One entrance' : 'Repeated entrances'}</h2>
-          <ScrollReveal data-tall-id={`${once}-single`} once={once}>
+          <ScrollReveal threshold={0.5} data-tall-id={`${once}-single`} once={once}>
             <Card class="tall-content"><h3>Long section</h3><Button>Section end</Button></Card>
           </ScrollReveal>
           <RevealGroup data-tall-id={`${once}-group`} once={once}>
@@ -43,7 +43,7 @@ const { framework } = Astro.params
       {framework === 'elements' && [false, true].map(once => (
         <section>
           <h2>{once ? 'One entrance' : 'Repeated entrances'}</h2>
-          <lumen-scroll-reveal threshold="0.15" data-tall-id={`${once}-single`} once={String(once)}>
+          <lumen-scroll-reveal threshold="0.5" data-tall-id={`${once}-single`} once={String(once)}>
             <lumen-card class="tall-content"><h3>Long section</h3><lumen-button>Section end</lumen-button></lumen-card>
           </lumen-scroll-reveal>
           <lumen-reveal-group threshold="0.15" data-tall-id={`${once}-group`} once={String(once)}>

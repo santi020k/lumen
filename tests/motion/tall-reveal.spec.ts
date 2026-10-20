@@ -49,6 +49,27 @@ for (const framework of ['astro', 'react', 'elements']) {
       })
     }
   }
+  test(`${framework}: custom thresholds also reveal short content on entry`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto(`/internal/tall-reveal/${framework}`)
+    const root = page.locator('[data-tall-id="false-single"]')
+    await expect(root).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
+    // This fixture uses threshold 0.5. Resize it while it is still offscreen.
+    await root.locator('.tall-content').evaluate(element => { element.style.minHeight = '6rem' })
+    await expect(root).not.toHaveClass(/is-revealed/)
+    expect(await root.evaluate(element => element.getBoundingClientRect().height)).toBeLessThan(900)
+    await root.evaluate(element => {
+      scrollTo(0, scrollY + element.getBoundingClientRect().top - innerHeight + 12)
+    })
+    await visible(root, 'false-single')
+    const ratio = await root.evaluate(element => {
+      const rect = element.getBoundingClientRect()
+      return Math.max(0, Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top)) / rect.height
+    })
+    expect(ratio).toBeGreaterThan(0)
+    expect(ratio).toBeLessThan(0.5)
+  })
   for (const fallback of ['reduced-motion', 'missing-observer', 'no-javascript'] as const) {
     test(`${framework}: tall content remains visible with ${fallback}`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: fallback !== 'no-javascript', reducedMotion: fallback === 'reduced-motion' ? 'reduce' : 'no-preference' })
