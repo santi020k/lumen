@@ -6863,6 +6863,8 @@ export const ScrollReveal = ({
       return
     }
 
+    const ratio = Math.min(1, Math.max(0, threshold))
+
     const observer = new IntersectionObserver(
       entries => {
         const entry = entries.at(-1)
@@ -6872,7 +6874,7 @@ export const ScrollReveal = ({
         root.classList.toggle('is-revealed', entry.isIntersecting)
 
         if (entry.isIntersecting && once) observer.disconnect()
-      }, { threshold: Math.min(1, Math.max(0, threshold)) }
+      }, { threshold: ratio > 0 ? [0, ratio] : [0] }
     )
 
     observer.observe(root)
@@ -6945,6 +6947,8 @@ export const RevealGroup = ({
       return
     }
 
+    const ratio = Math.min(1, Math.max(0, threshold))
+
     const observer = new IntersectionObserver(
       entries => {
         const entry = entries.at(-1)
@@ -6954,7 +6958,7 @@ export const RevealGroup = ({
         root.classList.toggle('is-revealed', entry.isIntersecting)
 
         if (entry.isIntersecting && once) observer.disconnect()
-      }, { threshold: Math.min(1, Math.max(0, threshold)) }
+      }, { threshold: ratio > 0 ? [0, ratio] : [0] }
     )
 
     observer.observe(root)

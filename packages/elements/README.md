@@ -479,6 +479,10 @@ plain text labels do not need a wrapper. This reflow behavior is shared by Astro
 The elements adapter exposes the same motion vocabulary as Astro and React. Use
 `lumen-scroll-reveal` for one entrance, `lumen-reveal-group` for a short staggered sequence, and
 `lumen-animated-number` for meaningful metric changes. They honor reduced-motion preferences.
+Reveals now start when content enters the viewport, including normal-height sections with a
+custom `threshold`. The ratio remains registered for native observer notifications but no longer
+delays the entrance; one-time reveals disconnect on entry. Tall sections do not need a zero-threshold
+override. Repeatable reveals hide on exit and reveal again on entry.
 
 ```html
 <lumen-reveal-group animation="slide-up" stagger="80">

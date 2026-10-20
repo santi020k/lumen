@@ -30,8 +30,8 @@ class MockIntersectionObserver implements IntersectionObserver {
 }
 
 const components = [
-  { name: 'ScrollReveal', render: (once: boolean) => createElement(ScrollReveal, { once, threshold: 2 }) },
-  { name: 'RevealGroup', render: (once: boolean) => createElement(RevealGroup, { once, threshold: 2 }, createElement('span')) }
+  { name: 'ScrollReveal', render: (once: boolean, threshold = 2) => createElement(ScrollReveal, { once, threshold }) },
+  { name: 'RevealGroup', render: (once: boolean, threshold = 2) => createElement(RevealGroup, { once, threshold }, createElement('span')) }
 ]
 
 const mount = (element: ReactElement): HTMLElement => {
@@ -81,15 +81,24 @@ afterEach(() => {
 })
 
 describe.each(components)('$name', ({ render }) => {
-  test('observes its root with a clamped threshold and disconnects on unmount', () => {
+  test('observes its root at entry and the clamped threshold and disconnects on unmount', () => {
     const reveal = mount(render(true))
     const { observer, options } = latestObserver()
     expect(observer.observe).toHaveBeenCalledWith(reveal)
-    expect(options?.threshold).toBe(1)
+    expect(options?.threshold).toEqual([0, 1])
     expect(reveal.dataset.uiScrollRevealBound).toBe('true')
     act(() => root?.unmount())
     root = undefined
     expect(observer.disconnect).toHaveBeenCalledOnce()
+  })
+
+  test.each([
+    { expected: [0, 0.15], threshold: 0.15 },
+    { expected: [0], threshold: 0 },
+    { expected: [0], threshold: -1 }
+  ])('observes entry without duplicating threshold $threshold', ({ expected, threshold }) => {
+    mount(render(true, threshold))
+    expect(latestObserver().options?.threshold).toEqual(expected)
   })
 
   test('ignores empty observer batches', () => {

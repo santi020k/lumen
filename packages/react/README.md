@@ -577,7 +577,10 @@ Use `ScrollReveal` for one entrance, `RevealGroup` for tokenized child staggerin
 `standard`, and `slow` vocabulary, and every primitive honors reduced-motion preferences.
 `ScrollReveal` and `RevealGroup` use the latest visibility update when the browser delivers a
 batch. They stop observing after that update reveals the content by default; use `once={false}`
-to repeat the entrance as the content leaves and enters the viewport.
+to repeat the entrance as the content leaves and enters the viewport. Reveals now start when content enters the viewport, including normal-height sections with a
+custom `threshold`. The ratio remains registered for native observer notifications but no longer
+delays the entrance; one-time reveals disconnect on entry. Tall sections do not need a zero-threshold
+override. Repeatable reveals hide on exit and reveal again on entry.
 
 ```tsx
 <RevealGroup stagger={80}>

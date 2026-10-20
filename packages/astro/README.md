@@ -503,7 +503,10 @@ Use `Empty variant="compact"` inside empty columns and `Skeleton` cards while lo
 Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives.
 `ScrollReveal` handles one entrance, `RevealGroup` staggers direct children, and `AnimatedNumber`
 animates a formatted metric while preserving a stable accessible value. All three keep their final
-content readable without JavaScript and honor reduced-motion preferences.
+content readable without JavaScript and honor reduced-motion preferences. Reveals now start when content enters the viewport, including normal-height sections with a
+custom `threshold`. The ratio remains registered for native observer notifications but no longer
+delays the entrance; one-time reveals disconnect on entry. Tall sections do not need a zero-threshold
+override. Repeatable reveals hide on exit and reveal again on entry.
 
 ```astro
 <ScrollReveal animation="slide-up" as="section" duration="slow">

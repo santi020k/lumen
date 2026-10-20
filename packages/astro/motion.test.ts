@@ -8,6 +8,32 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
+test('observes reveal entry and the configured threshold without duplicate zero', () => {
+  document.body.innerHTML = [
+    '<div data-ui-scroll-reveal data-ui-reveal-threshold="0.15"></div>',
+    '<div data-ui-reveal-group data-ui-reveal-threshold="2"></div>',
+    '<div data-ui-scroll-reveal data-ui-reveal-threshold="0"></div>',
+    '<div data-ui-reveal-group></div>'
+  ].join('')
+  const options: (IntersectionObserverInit | undefined)[] = []
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  vi.stubGlobal('IntersectionObserver', class implements IntersectionObserver {
+    root = null
+    rootMargin = '0px'
+    scrollMargin = '0px'
+    thresholds = [0]
+    disconnect = vi.fn()
+    observe = vi.fn()
+    unobserve = vi.fn()
+    takeRecords = (): IntersectionObserverEntry[] => []
+    constructor(_callback: IntersectionObserverCallback, init?: IntersectionObserverInit) {
+      options.push(init)
+    }
+  })
+  initMotionControllers(document)
+  expect(options.map(init => init?.threshold)).toEqual([[0, 0.15], [0, 1], [0], [0]])
+})
+
 test('uses the latest visibility change in an observer batch', () => {
   document.body.innerHTML = '<div data-ui-scroll-reveal data-ui-reveal-once="false"></div>'
   const root = document.querySelector('div')

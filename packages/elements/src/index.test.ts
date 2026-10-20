@@ -369,6 +369,48 @@ describe('@santi020k/lumen-elements', () => {
     vi.unstubAllGlobals()
   })
 
+  test('observes reveal entry and the configured threshold without duplicate zero', () => {
+    const options: (IntersectionObserverInit | undefined)[] = []
+
+    vi.stubGlobal(
+      'matchMedia', vi.fn(() => ({
+        addEventListener: vi.fn(),
+        matches: false,
+        media: '(prefers-reduced-motion: reduce)',
+        onchange: null,
+        removeEventListener: vi.fn()
+      }))
+    )
+    vi.stubGlobal(
+      'IntersectionObserver', class implements IntersectionObserver {
+        root = null
+        rootMargin = '0px'
+        scrollMargin = '0px'
+        thresholds = [0]
+        disconnect = vi.fn()
+        observe = vi.fn()
+        unobserve = vi.fn()
+        takeRecords = (): IntersectionObserverEntry[] => []
+        constructor(_callback: IntersectionObserverCallback, init?: IntersectionObserverInit) {
+          options.push(init)
+        }
+      }
+    )
+
+    const reveal = document.createElement('lumen-scroll-reveal')
+    const group = document.createElement('lumen-reveal-group')
+    const zero = document.createElement('lumen-scroll-reveal')
+
+    reveal.setAttribute('threshold', '0.15')
+    group.setAttribute('threshold', '2')
+    zero.setAttribute('threshold', '0')
+    document.body.append(reveal, group, zero)
+
+    expect(options.map(init => init?.threshold)).toEqual([[0, 0.15], [0, 1], [0]])
+
+    vi.unstubAllGlobals()
+  })
+
   test('creates density-controlled drifting particles when motion is allowed', () => {
     vi.stubGlobal(
       'matchMedia', vi.fn(() => ({

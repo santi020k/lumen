@@ -11495,7 +11495,7 @@ class LumenScrollRevealBehaviorElement extends LumenElement {
             this.observer?.unobserve(entry.target)
           }
         }
-      }, { threshold }
+      }, { threshold: threshold > 0 ? [0, threshold] : [0] }
     )
 
     this.observer.observe(this)

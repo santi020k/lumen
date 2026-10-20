@@ -52,7 +52,7 @@ const initScrollReveals = (scope: ParentNode): void => {
       root.classList.toggle('is-revealed', entry.isIntersecting)
 
       if (entry.isIntersecting && once) observer.disconnect()
-    }, { threshold })
+    }, { threshold: threshold > 0 ? [0, threshold] : [0] })
 
     observer.observe(root)
   }
