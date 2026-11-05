@@ -113,6 +113,15 @@ The stylesheet defaults `--ui-font` to `"Montserrat", "Avenir Next", "Segoe UI",
 It declares the family stack but does not bundle or load font files. Load Montserrat once through
 your preferred delivery path, or override `--ui-font` in application CSS.
 
+## Public styling parts
+
+Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
+for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.
+ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size.
+
+`defineLumenTimeline` from `components/timeline` decorates native `li` children, including a named
+`slot="dot"` child, and shares its constructor with complete registration.
+
 ## Appearance presets
 
 Wrap registered components in `data-lumen-preset="studio"`; ThemeBuilder preset buttons use `data-ui-theme-preset`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md).
@@ -508,6 +517,10 @@ at a visible label, or `aria-label` on the host. A native label's `for` pointing
 host does not name the internal input. Use the public `lumen-label` for visible label styling.
 Do not type a custom host as `HTMLInputElement` or `HTMLButtonElement`; use its exported element
 class and runtime narrowing when accessing element-specific methods.
+
+For article reading, `lumen-scroll-progress target-id="article-id"` measures only that content
+element. Omit the attribute for document progress. Missing targets retain document progress, and
+resize or content reflow refreshes the measurement.
 
 Use `lumen-dialog` as the behavior owner. Its public methods are `show(trigger?)` and `close()`,
 not `showModal()` on the custom host. A native `dialog` child is its documented modal contract:
