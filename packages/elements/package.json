@@ -120,6 +120,10 @@
     "./components/label": {
       "types": "./dist/entries/label.d.ts",
       "import": "./dist/entries/label.js"
+    },
+    "./components/timeline": {
+      "types": "./dist/components/timeline.d.ts",
+      "import": "./dist/components/timeline.js"
     }
   },
   "files": [
