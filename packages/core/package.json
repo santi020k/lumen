@@ -122,6 +122,14 @@
     "./loading": {
       "types": "./dist/loading.d.ts",
       "import": "./dist/loading.js"
+    },
+    "./language": {
+      "types": "./dist/language.d.ts",
+      "import": "./dist/language.js"
+    },
+    "./native-input": {
+      "types": "./dist/native-input.d.ts",
+      "import": "./dist/native-input.js"
     }
   },
   "files": [
