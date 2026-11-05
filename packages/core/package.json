@@ -103,6 +103,10 @@
     "./media-viewport": {
       "types": "./dist/media-viewport.d.ts",
       "import": "./dist/media-viewport.js"
+    },
+    "./anchor": {
+      "types": "./dist/anchor.d.ts",
+      "import": "./dist/anchor.js"
     }
   },
   "files": [
