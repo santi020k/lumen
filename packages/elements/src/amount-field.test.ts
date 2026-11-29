@@ -282,3 +282,71 @@ test('an invalid bound leaves only that element without enhancement until a vali
     valid.remove()
   }
 })
+
+// Simulates browsers without `window.reportError` (Safari before 15.4).
+const withoutReportError = (run: () => void): void => {
+  const own = Object.getOwnPropertyDescriptor(window, 'reportError')
+
+  Object.defineProperty(window, 'reportError', { configurable: true, value: undefined, writable: true })
+
+  vi.useFakeTimers()
+
+  try {
+    run()
+  } finally {
+    vi.useRealTimers()
+
+    if (own) Object.defineProperty(window, 'reportError', own)
+    else Reflect.deleteProperty(window, 'reportError')
+  }
+}
+
+test('reports invalid bounds without reportError and retries only when a bound changes', () => {
+  defineLumenElements()
+
+  const field = document.createElement('lumen-amount-field')
+
+  field.setAttribute('min', '1e3')
+
+  try {
+    withoutReportError(() => {
+      document.body.append(field)
+
+      expect(() => vi.runAllTimers()).toThrow(RangeError)
+
+      field.setAttribute('aria-label', 'Deposit')
+
+      field.setAttribute('placeholder', '0.00')
+
+      expect(vi.getTimerCount()).toBe(0)
+
+      field.setAttribute('max', '1e4')
+
+      expect(vi.getTimerCount()).toBe(1)
+
+      expect(() => vi.runAllTimers()).toThrow(RangeError)
+
+      field.removeAttribute('max')
+
+      expect(() => vi.runAllTimers()).toThrow(RangeError)
+
+      field.setAttribute('min', '1000')
+
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    const input = field.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+
+    if (!input) throw new Error('Missing amount input')
+
+    expect(input.getAttribute('aria-label')).toBe('Deposit')
+
+    input.value = '1234'
+
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(input.value).toBe('1,234')
+  } finally {
+    field.remove()
+  }
+})

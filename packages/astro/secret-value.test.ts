@@ -146,6 +146,8 @@ test('keeps actions hidden until the runtime enhances the markup', async () => {
   const component = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'components', 'SecretValue.astro'), 'utf8')
 
   expect(component).toContain('<span class="ui-secret-value__actions" data-slot="secret-value-actions" hidden>')
+  // Source comments use JSX syntax so they are not sent in page source.
+  expect(component).not.toContain('<!--')
 
   document.body.innerHTML = markup()
 

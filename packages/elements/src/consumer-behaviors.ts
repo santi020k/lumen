@@ -1,6 +1,7 @@
 import { createLumenAmountFieldController, createLumenMessageScrollerController, type LumenAmountFieldController, type LumenMessageScrollerController } from '@santi020k/lumen-core'
 
 import { LumenElement } from './element-base.js'
+import { reportLumenError } from './report-error.js'
 
 const lumenAmountFieldElementConfig = {
   baseClassName: 'ui-amount-field-root',
@@ -16,7 +17,8 @@ export class LumenAmountFieldElement extends LumenElement {
   }
 
   #amountController: LumenAmountFieldController | undefined
-  #amountConnected = false
+  /** Set when invalid bounds prevented enhancement; without a controller only `min` or `max` retries. */
+  #amountMountFailed = false
   #inputIdentity: [HTMLInputElement, string, string] | undefined
 
   get value(): string {
@@ -30,18 +32,20 @@ export class LumenAmountFieldElement extends LumenElement {
   override connectedCallback() {
     super.connectedCallback()
 
-    this.#amountConnected = true
-
     this.#mountAmount()
   }
 
   override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     super.attributeChangedCallback()
 
-    if (!this.#amountConnected || !this.isConnected || oldValue === newValue) return
+    const controller = this.#amountController
 
-    if (name === 'value' && this.#amountController) this.#amountController.setValue(newValue ?? '')
-    else this.#mountAmount()
+    if (!this.isConnected || oldValue === newValue) return
+
+    if (controller) {
+      if (name === 'value') controller.setValue(newValue ?? '')
+      else this.#mountAmount()
+    } else if (this.#amountMountFailed && (name === 'min' || name === 'max')) this.#mountAmount()
   }
 
   #mountAmount() {
@@ -78,13 +82,15 @@ export class LumenAmountFieldElement extends LumenElement {
     submission.disabled = input.disabled
 
     // Invalid configuration such as a non-decimal `min` is reported and leaves only this field
-    // without enhancement; a later attribute change mounts again.
+    // without enhancement; a later `min` or `max` change mounts again.
     try {
       this.#amountController = createLumenAmountFieldController(this, detail => {
         this.value = detail.draft
       })
     } catch (error) {
-      this.ownerDocument.defaultView?.reportError(error)
+      this.#amountMountFailed = true
+
+      reportLumenError(error, this.ownerDocument)
     }
   }
 
@@ -112,8 +118,6 @@ export class LumenAmountFieldElement extends LumenElement {
   }
 
   override disconnectedCallback() {
-    this.#amountConnected = false
-
     this.#amountController?.destroy()
 
     this.#amountController = undefined

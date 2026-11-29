@@ -126,3 +126,20 @@ test('splits text content that arrives after the element connects', async () => 
 
   expect(appended.querySelector('.ui-split-text__label')?.textContent).toBe('Late words')
 })
+
+test('falls back to the authored text when the text attribute is removed', () => {
+  const element = render('<lumen-split-text text="Hello world" trigger="none">Authored</lumen-split-text>')
+
+  expect(element.querySelector('.ui-split-text__label')?.textContent).toBe('Hello world')
+
+  element.removeAttribute('text')
+
+  expect(element.querySelector('.ui-split-text__label')?.textContent).toBe('Authored')
+
+  const bare = render('<lumen-split-text text="Hello world" trigger="none"></lumen-split-text>')
+
+  bare.removeAttribute('text')
+
+  expect(bare.querySelector('.ui-split-text__label')?.textContent).toBe('')
+  expect(bare.textContent).toBe('')
+})
