@@ -785,6 +785,12 @@
       ],
       "dependencies": []
     },
+    "Marquee": {
+      "parts": [
+        "marquee"
+      ],
+      "dependencies": []
+    },
     "MediaFilmstrip": {
       "parts": [
         "media-filmstrip"

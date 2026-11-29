@@ -636,6 +636,37 @@ to repeat the entrance as the content leaves and enters the viewport.
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
 ```
 
+## Marquee
+
+`Marquee` loops a short, labelled list with CSS only. Pass `<li>` children; they render once in the
+labelled list and again in a loop clone that is `aria-hidden` and `inert`, so assistive technology
+and the tab order see each item once. `label` is required unless `decorative` is set.
+
+```tsx
+import { Marquee } from '@santi020k/lumen-react'
+
+const partners = [
+  { href: '/partners/north', name: 'North Studio' },
+  { href: '/partners/harbor', name: 'Harbor Labs' },
+  { href: '/partners/summit', name: 'Summit Group' }
+]
+
+export const Partners = () => (
+  <Marquee fade label="Partner organizations" speed="slow">
+    {partners.map(partner => <li key={partner.href}><a href={partner.href}>{partner.name}</a></li>)}
+  </Marquee>
+)
+```
+
+`speed` (`slow`, `normal`, `fast`) is 60, 36 or 20 seconds per complete loop; `duration` overrides it
+with explicit seconds (clamped to 2–600). `direction` accepts `left`, `right`, `up` and `down`, `gap`
+accepts `sm`, `md`, `lg` and `xl`, and `fade` masks the travel edges. Motion pauses on hover
+(`pauseOnHover`) and while focus is inside the list. For WCAG 2.2.2, `controls` (default `true`)
+renders an uncontrolled native pause checkbox: set `pauseLabel`, `defaultPaused` and
+`onPausedChange` as needed. Reduced-motion preferences render one static, wrapping list. Use
+`decorative` only when the content is duplicated elsewhere; it hides the whole marquee. Avoid ids in
+items because the clone repeats them.
+
 ## Glass surfaces
 
 Load `@santi020k/lumen-react/styles.css` once in your app, then use the shared glass API from React.

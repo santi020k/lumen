@@ -160,6 +160,7 @@ import {
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
 import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig } from './components/input.js'
+import { defineLumenMarquee, LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
 import {
@@ -723,6 +724,7 @@ const elementConfigs = {
 
   WorldMap: lumenWorldMapElementConfig,
   ImageComparison: lumenImageComparisonElementConfig,
+  Marquee: lumenMarqueeElementConfig,
   MediaViewport: lumenMediaViewportElementConfig,
   MediaThumbnail: lumenMediaThumbnailElementConfig,
   MediaFilmstrip: lumenMediaFilmstripElementConfig,
@@ -11810,6 +11812,7 @@ const granularElementClasses: Partial<
 
   WorldMap: GranularLumenWorldMapElement,
   ImageComparison: GranularLumenImageComparisonElement,
+  Marquee: GranularLumenMarqueeElement,
   MediaViewport: GranularLumenMediaViewportElement,
   MediaThumbnail: GranularLumenMediaThumbnailElement,
   MediaFilmstrip: GranularLumenMediaFilmstripElement,
@@ -12029,6 +12032,7 @@ export { LumenKbdElement } from './editorial-behaviors.js'
 export const LumenLabelElement = elementClasses.Label
 export const LumenLineChartElement = elementClasses.LineChart
 export const LumenMarkerElement = elementClasses.Marker
+export const LumenMarqueeElement = elementClasses.Marquee
 export const LumenMenubarElement = elementClasses.Menubar
 export const LumenMessageElement = elementClasses.Message
 export const LumenMessageScrollerElement = elementClasses.MessageScroller
@@ -12162,3 +12166,4 @@ export const LumenMediaThumbnailElement = elementClasses.MediaThumbnail
 export const LumenMediaFilmstripElement = elementClasses.MediaFilmstrip
 
 export { defineLumenCheckboxCard, defineLumenRadioCard, LumenCheckboxCardElement, LumenRadioCardElement }
+export { defineLumenMarquee }

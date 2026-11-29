@@ -413,6 +413,7 @@ const figmaNodeIdByComponent = {
   ListBox: '513:98',
   LollipopChart: '610:6156',
   Marker: '41:20',
+  Marquee: undefined,
   MediaFilmstrip: '610:1223',
   MediaThumbnail: '610:1219',
   MediaViewport: '610:1145',
@@ -991,6 +992,7 @@ const keyboardInteractionsByComponent: Partial<
   Menubar: rovingGroupKeyboardInteractions,
   NavigationMenu: rovingGroupKeyboardInteractions,
   CheckboxCard: keyboardRows(['Tab', 'Focus the native checkbox.'], ['Space', 'Toggle the focused choice.']),
+  Marquee: keyboardRows(['Tab', 'Moves to focusable items in the visible list once; the hidden loop clone is inert. Motion pauses while focus is inside the list.'], ['Space', 'Toggles the native pause control.']),
   RadioCard: keyboardRows(['Tab', 'Enter or leave the native radio group.'], ['Arrow keys', 'Move and select within enabled choices sharing a name.'], ['Space', 'Select the focused choice.']),
   RadioGroup: rovingGroupKeyboardInteractions,
   Resizable: keyboardRows(
@@ -2055,6 +2057,20 @@ const apiReferenceByComponent = {
     apiRow(
       'variant', '"default" | "success" | "warning" | "danger"', '"default"', 'Controls the marker tone.'
     )
+  ],
+  Marquee: [
+    apiRow('label', 'string', 'required unless decorative', 'Names the visible item list for assistive technology.'),
+    apiRow('children / default slot', '<li> elements', '-', 'Supplies the list items, rendered once in the labelled list and again in the hidden loop clone. Elements also wraps non-<li> children in a list item. Avoid ids in Astro and React items; the clone repeats them.'),
+    apiRow('speed', '"slow" | "normal" | "fast"', '"normal"', 'Seconds per complete loop: 60, 36 or 20.'),
+    apiRow('duration', 'number (seconds)', '-', 'Overrides speed with the seconds for one complete loop, clamped to 2-600.'),
+    apiRow('direction', '"left" | "right" | "up" | "down"', '"left"', 'Sets the visual travel direction. Vertical loops use --ui-marquee-block-size (16rem).'),
+    apiRow('gap', '"sm" | "md" | "lg" | "xl"', '"md"', 'Sets the space between items and between the list and its clone.'),
+    apiRow('fade', 'boolean', 'false', 'Masks both travel edges while motion runs.'),
+    apiRow('pauseOnHover / pause-on-hover', 'boolean', 'true', 'Pauses on pointer hover. Focus inside the list always pauses motion.'),
+    apiRow('controls', 'boolean', 'true', 'Renders a native pause checkbox, required for motion lasting more than five seconds (WCAG 2.2.2). Elements disable it with controls="false".'),
+    apiRow('pauseLabel / pause-label', 'string', '"Pause motion"', 'Sets the visible pause control label.'),
+    apiRow('paused / defaultPaused', 'boolean', 'false', 'Starts with the pause control checked. React uses defaultPaused and onPausedChange; Elements expose a paused property.'),
+    apiRow('decorative', 'boolean', 'false', 'Hides the whole marquee with aria-hidden and inert and removes its controls. Use only when the same content is available elsewhere on the page.')
   ],
   Item: [
     apiRow(
@@ -3353,6 +3369,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use BarChart for categorical magnitude comparisons and Sparkline when axes and exact values are unnecessary.'
   },
+  Marquee: {
+    when: 'Use for a short, non-essential list such as partner names or highlights that may move continuously. Keep the pause control unless the page provides an equivalent motion control.',
+    distinction: 'Use Carousel for content people step through deliberately. Under reduced motion Marquee renders one static, wrapping list.'
+  },
   Marker: {
     when: 'Use for compact operational status where a colored dot should carry the visual signal.',
     distinction:
@@ -3491,6 +3511,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
 }
 
 const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly FrameworkUsageNote[]>> = {
+  Marquee: [
+    { framework: 'React', text: 'Pass <li> children, as in Astro. The pause checkbox is uncontrolled: set defaultPaused and observe onPausedChange.' },
+    { framework: 'Elements', text: 'Register Marquee before authoring items. The element reads its direct children once at first connection, builds the list and an id-free inert clone, and keeps them across reconnection.' }
+  ],
   InputOTP: [{ framework: 'React', text: 'The onPaste clipboard handler can call preventDefault to cancel Lumen paste handling. Otherwise sanitized paste invokes onChange and onValueChange once, including controlled and form-controller values.' }],
   LollipopChart: [{ framework: 'Elements', text: 'Register LollipopChart, assign numeric rows to the data property or a JSON data attribute, and use domain-min/domain-max for a shared scale. Assign a function to valueFormatter for units; functions cannot be HTML attributes.' }],
   DumbbellChart: [{ framework: 'Elements', text: 'Register DumbbellChart and assign rows with value and reference through the data property or a JSON data attribute. Use reference-label/value-label for the endpoint names and the valueFormatter property for units.' }],
@@ -4122,6 +4146,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Highlights status, position, or annotations.',
       '<Marker variant="success">Live</Marker>'
+    ],
+    [
+      'Marquee',
+      'Layout',
+      'Loops a labelled list of items with a hidden clone, a native pause toggle, and a static reduced-motion layout.',
+      '<Marquee label="Partner organizations" fade><li>North Studio</li><li>Harbor Labs</li><li>Summit Group</li></Marquee>'
     ],
     [
       'Menubar',

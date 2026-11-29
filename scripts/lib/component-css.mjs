@@ -116,6 +116,8 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-particle-drift') return 'particles'
 
+  if (/^@keyframes ui-marquee-scroll-[xy]$/u.test(header)) return 'marquee'
+
   return undefined
 }
 

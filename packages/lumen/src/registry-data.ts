@@ -2228,6 +2228,19 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'Marquee',
+      type: 'component',
+      description: 'Loops a labelled list of items with a hidden clone, a native pause toggle, and a static reduced-motion layout.',
+      category: 'Layout',
+      files: [
+        'packages/astro/components/Marquee.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'Menubar',
       type: 'component',
       description: 'Creates horizontal application menus.',
