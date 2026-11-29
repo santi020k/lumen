@@ -6,6 +6,7 @@ export const siteThemeFamilies = [
   { label: 'Studio', value: 'studio', preset: 'studio' },
   { label: 'Paper', value: 'paper', preset: 'paper' },
   { label: 'Field', value: 'field', preset: 'field' },
+  { label: 'Clay', value: 'clay', preset: 'clay' },
   { label: 'Glass', value: 'glass', preset: 'glass' },
   { label: 'Harbor', value: 'harbor', preset: 'example-harbor' }
 ] as const

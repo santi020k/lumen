@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 
 const themes = [
   { name: 'paper', light: '354 43% 34%', dark: '8 58% 74%' },
-  { name: 'field', light: '148 38% 27%', dark: '132 34% 72%' }
+  { name: 'field', light: '148 38% 27%', dark: '132 34% 72%' },
+  { name: 'clay', light: '19 74% 38%', dark: '20 78% 66%' }
 ] as const
 
 for (const adapter of ['react', 'elements'] as const) {
