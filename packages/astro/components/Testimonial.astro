@@ -8,7 +8,7 @@ import { resolveLumenAstroProps, resolveLumenCitationHref } from '@santi020k/lum
 
 import Avatar from './Avatar.astro'
 
-interface Props extends Omit<HTMLAttributes<'figure'>, 'role' | 'lang'> {
+interface Props extends Omit<HTMLAttributes<'figure'>, 'lang'> {
   class?: string | null
   className?: string
   /** Person quoted. Always rendered in the caption. */
@@ -25,21 +25,21 @@ interface Props extends Omit<HTMLAttributes<'figure'>, 'role' | 'lang'> {
   initials?: string
   /** Language of the quoted text when it differs from the page. */
   lang?: string
-  /** Author job title or role. */
-  role?: string
+  /** Author job title. Named `authorRole` so an ARIA `role` still reaches the figure. */
+  authorRole?: string
 }
 
 const {
   class: classProp = '',
   className = '',
   author,
+  authorRole,
   avatarSrc,
   cite,
   context,
   featured = false,
   initials,
   lang,
-  role,
   ...rest
 } = Astro.props
 
@@ -66,7 +66,7 @@ src={avatarSrc}
 )}
     <span class="ui-testimonial__identity">
       <span class="ui-testimonial__author">{author}</span>
-      {role && <span class="ui-testimonial__role">{role}</span>}
+      {authorRole && <span class="ui-testimonial__role">{authorRole}</span>}
     </span>
     {context && <span class="ui-testimonial__context">{context}</span>}
   </figcaption>

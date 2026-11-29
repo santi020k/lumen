@@ -4,7 +4,7 @@ import { composeClassName, resolveLumenCitationHref } from '@santi020k/lumen-cor
 
 import { Avatar } from './components.js'
 
-export interface TestimonialProps extends Omit<ComponentPropsWithoutRef<'figure'>, 'cite' | 'lang' | 'role'> {
+export interface TestimonialProps extends Omit<ComponentPropsWithoutRef<'figure'>, 'cite' | 'lang'> {
   /** Person quoted. Always rendered in the caption. */
   author: string
   /** Decorative portrait source. The avatar is hidden from assistive technology. */
@@ -19,12 +19,13 @@ export interface TestimonialProps extends Omit<ComponentPropsWithoutRef<'figure'
   initials?: string
   /** Language of the quoted text when it differs from the page. */
   lang?: string
-  /** Author job title or role. */
-  role?: string
+  /** Author job title. Named `authorRole` so an ARIA `role` still reaches the figure. */
+  authorRole?: string
 }
 
 export const Testimonial = ({
   author,
+  authorRole,
   avatarSrc,
   children,
   cite,
@@ -33,7 +34,6 @@ export const Testimonial = ({
   featured = false,
   initials,
   lang,
-  role,
   ...props
 }: TestimonialProps) => {
   const safeCite = cite === undefined ? undefined : resolveLumenCitationHref(cite)
@@ -55,7 +55,7 @@ export const Testimonial = ({
         )}
         <span className="ui-testimonial__identity">
           <span className="ui-testimonial__author">{author}</span>
-          {role && <span className="ui-testimonial__role">{role}</span>}
+          {authorRole && <span className="ui-testimonial__role">{authorRole}</span>}
         </span>
         {context && <span className="ui-testimonial__context">{context}</span>}
       </figcaption>
@@ -65,6 +65,7 @@ export const Testimonial = ({
 
 export interface TestimonialItem {
   author: string
+  authorRole?: string
   /** Stable React key when several items share an author. */
   id?: string
   avatarSrc?: string
@@ -73,7 +74,6 @@ export interface TestimonialItem {
   initials?: string
   lang?: string
   quote: ReactNode
-  role?: string
 }
 
 export type TestimonialGroupLayout = 'grid' | 'spotlight'

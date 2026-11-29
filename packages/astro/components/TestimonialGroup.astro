@@ -15,8 +15,8 @@ interface TestimonialItem {
   context?: string
   initials?: string
   lang?: string
+  authorRole?: string
   quote: string
-  role?: string
 }
 
 interface Props extends Omit<HTMLAttributes<'div'>, 'role'> {
@@ -76,13 +76,13 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
     items.map((item, index) => (
       <Testimonial
         author={item.author}
+        authorRole={item.authorRole}
         avatarSrc={item.avatarSrc}
         cite={item.cite}
         context={item.context}
         featured={resolvedLayout === 'spotlight' && index === 0}
         initials={item.initials}
         lang={item.lang}
-        role={item.role}
       >
         <p>{item.quote}</p>
       </Testimonial>
