@@ -143,6 +143,7 @@ import {
   resolveReactPhoneInputValue
 } from './phone-recipes.js'
 import { composeHandlers, glassClass, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
+import { parseSelectChildren } from './select-children.js'
 import {
   Input,
   type InputProps,
@@ -4948,6 +4949,8 @@ export interface SelectProps
     'value'
   >,
   SelectOptions {
+  /** Shown in the open listbox when there are no options. Localize it with the surrounding copy. */
+  emptyMessage?: ReactNode
   glass?: LumenGlassProp
   inputRef?: Ref<HTMLSelectElement>
   onChange?: ComponentPropsWithoutRef<'select'>['onChange']
@@ -4962,37 +4965,73 @@ const getSelectSizeClass = (size: SelectProps['visualSize']) => {
   return false
 }
 
+// Declarative children describe the options only when the `options` prop is absent.
+const useSelectSourceOptions = (children: ReactNode, options: SelectProps['options']) => useMemo(
+  () => options ?? parseSelectChildren(children), [children, options]
+)
+
+// Explicit names win; otherwise the trigger reuses labels associated with the native control.
+const resolveSelectName = (
+  label: string | undefined,
+  labelledBy: string | undefined,
+  inferred: string | undefined
+): string | undefined => label ?? (labelledBy ? undefined : inferred)
+
+// Children already render natively, so only the `options` prop adds generated native options.
+const emptyNativeOptions: Option[] = []
+
+const getSelectNativeOptions = (
+  options: SelectProps['options'],
+  resolved: Option[]
+): Option[] => options === undefined ? emptyNativeOptions : resolved
+
+const SelectEmptyOption = ({
+  message = 'No options available',
+  visible
+}: { message?: ReactNode, visible: boolean }) => visible ?
+  (
+    <div aria-disabled="true" className="ui-select__empty" data-ui-select-empty role="option">
+      {message}
+    </div>
+  ) :
+  null
+
 export const Select = ({
   children,
   className,
   defaultValue,
   disabled = false,
+  emptyMessage,
   glass = false,
   id,
   inputRef,
   name,
   onChange,
+  onFocus,
   onValueChange,
-  options = emptyOptions,
+  options,
   placeholder,
   required = false,
   visualSize = 'default',
   value,
   ...props
 }: SelectProps) => {
+  const sourceOptions = useSelectSourceOptions(children, options)
+
   const select = useSelect({
     defaultValue,
     disabled,
     id,
     name,
     onValueChange,
-    options,
+    options: sourceOptions,
     placeholder,
     required,
     value
   })
 
   const sizeClass = getSelectSizeClass(visualSize)
+  const accessibleName = resolveSelectName(props['aria-label'], props['aria-labelledby'], select.triggerProps['aria-label'])
 
   return (
     <div
@@ -5007,6 +5046,7 @@ export const Select = ({
         {...props}
         className={composeClassName('ui-select ui-select__native', sizeClass)}
         onChange={composeHandlers(onChange, select.nativeSelectProps.onChange)}
+        onFocus={composeHandlers(onFocus, select.nativeSelectProps.onFocus)}
         ref={inputRef}
       >
         {placeholder && (
@@ -5015,7 +5055,7 @@ export const Select = ({
           </option>
         )}
         {children}
-        {select.options.map(option => (
+        {getSelectNativeOptions(options, select.options).map(option => (
           <option
             disabled={option.disabled}
             key={option.value}
@@ -5029,7 +5069,7 @@ export const Select = ({
       <div {...select.controlProps} className="ui-select__control">
         <button
           {...select.triggerProps}
-          aria-label={props['aria-label']}
+          aria-label={accessibleName}
           aria-labelledby={props['aria-labelledby']}
           aria-describedby={props['aria-describedby']}
           aria-invalid={props['aria-invalid']}
@@ -5044,10 +5084,11 @@ export const Select = ({
 
         <div
           {...select.listProps}
-          aria-label={props['aria-label']}
+          aria-label={accessibleName}
           aria-labelledby={props['aria-labelledby']}
           className="ui-select__list"
         >
+          <SelectEmptyOption message={emptyMessage} visible={!select.options.length} />
           {select.options.map(option => {
             const optionProps = select.getOptionProps(option)
 

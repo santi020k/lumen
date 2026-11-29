@@ -1,0 +1,342 @@
+// @vitest-environment jsdom
+import { act, Fragment, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+
+import { Label, Select } from './index.js'
+import { parseSelectChildren } from './select-children.js'
+
+let container: HTMLDivElement
+let root: ReturnType<typeof createRoot>
+
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+
+  container = document.createElement('div')
+
+  document.body.append(container)
+
+  root = createRoot(container)
+})
+
+afterEach(() => {
+  act(() => {
+    root.unmount()
+  })
+
+  container.remove()
+
+  vi.unstubAllGlobals()
+})
+
+const render = (node: ReactNode): void => {
+  act(() => {
+    root.render(node)
+  })
+}
+
+const query = (selector: string): HTMLElement => {
+  const element = container.querySelector(selector)
+
+  if (!(element instanceof HTMLElement)) throw new Error(`Missing ${selector}`)
+
+  return element
+}
+
+const trigger = (): HTMLElement => query('[data-ui-select-trigger]')
+
+const native = (): HTMLSelectElement => {
+  const element = query('[data-ui-select-native]')
+
+  if (!(element instanceof HTMLSelectElement)) throw new Error('Missing native select')
+
+  return element
+}
+
+const listbox = (): HTMLElement => query('[data-ui-select-list]')
+
+const optionLabels = (): string[] => [...container.querySelectorAll('[data-ui-select-option]')].map(item => item.textContent)
+
+const click = (element: Element): MouseEvent => {
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+
+  act(() => {
+    element.dispatchEvent(event)
+  })
+
+  return event
+}
+
+test('parses option, optgroup, fragment, and implicit values like the native select', () => {
+  const options = parseSelectChildren(
+    <>
+      <option value="">Choose a city</option>
+      <option value={7}>Bogotá</option>
+      <option>
+        {'  Santa '}
+        <span>Marta</span>
+      </option>
+      <option label="Short" value="long">A very long label</option>
+      <optgroup disabled label="Closed">
+        <option value="cali">Cali</option>
+      </optgroup>
+      <Fragment>
+        <option disabled value="pasto">Pasto</option>
+      </Fragment>
+      <hr />
+      {null}
+      text
+    </>
+  )
+
+  expect(options).toEqual([
+    { disabled: false, label: 'Choose a city', value: '' },
+    { disabled: false, label: 'Bogotá', value: '7' },
+    { disabled: false, label: 'Santa Marta', value: 'Santa Marta' },
+    { disabled: false, label: 'Short', value: 'long' },
+    { disabled: true, label: 'Cali', value: 'cali' },
+    { disabled: true, label: 'Pasto', value: 'pasto' }
+  ])
+
+  expect(parseSelectChildren(null)).toEqual([])
+})
+
+test('renders declarative children in the styled listbox and keeps them in the native control', () => {
+  const changes: string[] = []
+
+  render(
+    <Select aria-label="City" defaultValue="med" onValueChange={value => changes.push(value)}>
+      <option value="bog">Bogotá</option>
+      <optgroup label="Andes">
+        <option value="med">Medellín</option>
+      </optgroup>
+    </Select>
+  )
+
+  expect(optionLabels()).toEqual(['Bogotá', 'Medellín'])
+
+  expect([...native().options].map(option => option.value)).toEqual(['bog', 'med'])
+
+  expect(trigger().textContent).toBe('Medellín')
+
+  click(trigger())
+
+  const bogota = query('[data-ui-select-option][data-value="bog"]')
+
+  click(bogota)
+
+  expect(changes).toEqual(['bog'])
+
+  expect(native().value).toBe('bog')
+
+  expect(trigger().textContent).toBe('Bogotá')
+})
+
+test('uses the options prop for the listbox when children are also provided', () => {
+  render(
+    <Select aria-label="City" options={['Lima', 'Quito']}>
+      <option value="">No city</option>
+    </Select>
+  )
+
+  expect(optionLabels()).toEqual(['Lima', 'Quito'])
+
+  expect([...native().options].map(option => option.value)).toEqual(['', 'Lima', 'Quito'])
+})
+
+test('names the trigger and listbox from an associated label and follows label text updates', async () => {
+  render(
+    <>
+      <Label htmlFor="city">Home city</Label>
+      <Select id="city" options={['Lima']} />
+    </>
+  )
+
+  expect(trigger().getAttribute('aria-label')).toBe('Home city')
+
+  expect(listbox().getAttribute('aria-label')).toBe('Home city')
+
+  await act(async () => {
+    const label = query('label')
+
+    label.textContent = 'Current city'
+
+    await Promise.resolve()
+  })
+
+  expect(trigger().getAttribute('aria-label')).toBe('Current city')
+})
+
+test('names the trigger from a wrapping label without its own value or option text', () => {
+  render(
+    <label>
+      Destination
+      <Select defaultValue="Lima" options={['Lima', 'Quito']} />
+    </label>
+  )
+
+  expect(trigger().getAttribute('aria-label')).toBe('Destination')
+})
+
+test('explicit aria-label and aria-labelledby take precedence over associated labels', () => {
+  render(
+    <>
+      <Label htmlFor="city">Home city</Label>
+      <Select aria-label="Billing city" id="city" options={['Lima']} />
+    </>
+  )
+
+  expect(trigger().getAttribute('aria-label')).toBe('Billing city')
+
+  render(
+    <>
+      <span id="external">External</span>
+      <Label htmlFor="city">Home city</Label>
+      <Select aria-labelledby="external" id="city" options={['Lima']} />
+    </>
+  )
+
+  expect(trigger().hasAttribute('aria-label')).toBe(false)
+
+  expect(trigger().getAttribute('aria-labelledby')).toBe('external')
+
+  expect(listbox().getAttribute('aria-labelledby')).toBe('external')
+})
+
+test('leaves the trigger unnamed by labels when no label is associated', () => {
+  render(<Select id="lonely" options={['Lima']} />)
+
+  expect(trigger().hasAttribute('aria-label')).toBe(false)
+})
+
+test('clicking an associated label focuses the trigger instead of activating the native picker', () => {
+  const nativeClicks: string[] = []
+
+  render(
+    <>
+      <Label htmlFor="city">Home city</Label>
+      <Select id="city" onClick={() => nativeClicks.push('native')} options={['Lima']} />
+    </>
+  )
+
+  const event = click(query('label'))
+
+  expect(event.defaultPrevented).toBe(true)
+
+  expect(document.activeElement).toBe(trigger())
+
+  expect(nativeClicks).toEqual([])
+
+  expect(trigger().getAttribute('aria-expanded')).toBe('false')
+})
+
+test('keeps interactive label content and unrelated labels untouched', () => {
+  render(
+    <>
+      <label htmlFor="city">
+        Home city
+        {' '}
+        <a href="#help">Help</a>
+      </label>
+      <label htmlFor="other">Other</label>
+      <input id="other" />
+      <Select id="city" options={['Lima']} />
+    </>
+  )
+
+  expect(click(query('a')).defaultPrevented).toBe(false)
+
+  expect(click(query('label[for="other"]')).defaultPrevented).toBe(false)
+})
+
+test('label clicks on a disabled select do not focus the trigger', () => {
+  render(
+    <>
+      <Label htmlFor="city">Home city</Label>
+      <Select disabled id="city" options={['Lima']} />
+    </>
+  )
+
+  click(query('label'))
+
+  expect(document.activeElement).not.toBe(trigger())
+})
+
+test('focus that lands on the hidden native control moves to the visible trigger', () => {
+  const focused: string[] = []
+
+  render(<Select aria-label="City" onFocus={() => focused.push('native')} options={['Lima']} />)
+
+  act(() => {
+    native().focus()
+  })
+
+  expect(focused).toEqual(['native'])
+
+  expect(document.activeElement).toBe(trigger())
+})
+
+test('synthetic focus events do not steal focus from another control', () => {
+  render(
+    <>
+      <input id="other" />
+      <Select aria-label="City" options={['Lima']} />
+    </>
+  )
+
+  const other = query('#other')
+
+  act(() => {
+    other.focus()
+
+    native().dispatchEvent(new FocusEvent('focus'))
+    native().dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  })
+
+  expect(document.activeElement).toBe(other)
+})
+
+test('shows a localizable empty message and placeholder when there are no options', () => {
+  render(<Select aria-label="Town" emptyMessage="No choices" placeholder="Pick a city" />)
+
+  expect(trigger().textContent).toBe('Pick a city')
+
+  click(trigger())
+
+  const empty = query('[data-ui-select-empty]')
+
+  expect(empty.textContent).toBe('No choices')
+
+  expect(empty.getAttribute('role')).toBe('option')
+
+  expect(empty.getAttribute('aria-disabled')).toBe('true')
+
+  expect(container.querySelector('[data-ui-select-option]')).toBeNull()
+
+  render(<Select aria-label="City" />)
+
+  expect(query('[data-ui-select-empty]').textContent).toBe('No options available')
+})
+
+test('does not render the empty message when options exist', () => {
+  render(<Select aria-label="City" options={['Lima']} />)
+
+  expect(container.querySelector('[data-ui-select-empty]')).toBeNull()
+})
+
+test('handles a very long label and many declarative options without quadratic parsing', () => {
+  const longLabel = 'x'.repeat(50_000)
+  const children = Array.from({ length: 2000 }, (_, index) => <option key={index} value={String(index)}>{`${longLabel.slice(0, 20)} ${index}`}</option>)
+
+  const options = parseSelectChildren(
+    <>
+      {children}
+      <option value="long">{longLabel}</option>
+    </>
+  )
+
+  expect(options).toHaveLength(2001)
+
+  expect(options.at(-1)?.label).toHaveLength(50_000)
+})

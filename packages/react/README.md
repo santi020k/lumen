@@ -204,7 +204,24 @@ buttons are excluded from the Tab sequence while Enter and pointer selection sti
 Select and `useSelect` treat Space like Enter on the trigger and options unless it continues an
 active typeahead query, focus the target option after the opened listbox renders, and close the
 listbox when focus leaves the field. Select passes its
-`aria-label` or `aria-labelledby` to the listbox as well as the trigger.
+`aria-label` or `aria-labelledby` to the listbox as well as the trigger. Without either, the trigger
+and listbox are named from a `<label for>` or wrapping label associated with the Select `id`.
+Clicking that label focuses the visible trigger instead of the hidden native control, and focus
+that reaches the native control through validation or `focus()` moves to the trigger.
+
+Select reads declarative `<option>` and `<optgroup>` children when `options` is omitted; a
+disabled group disables its options. When both are provided, `options` drives the listbox. Localize
+the trigger text with `placeholder` and the empty listbox with `emptyMessage`.
+
+```tsx
+<Label htmlFor="city">City</Label>
+<Select emptyMessage="No cities yet" id="city" name="city" placeholder="Choose a city">
+  <option value="bog">Bogotá</option>
+  <optgroup label="Andes">
+    <option value="med">Medellín</option>
+  </optgroup>
+</Select>
+```
 
 ```tsx
 import {

@@ -1116,6 +1116,12 @@ lumen-date-picker.ui-date-picker-field {
   text-align: start;
 }
 
+.ui-select-field,
+.ui-select__control,
+.ui-select__trigger {
+  min-width: 0;
+}
+
 .ui-select__trigger > [data-ui-select-value] {
   min-width: 0;
   overflow: hidden;
@@ -1173,6 +1179,17 @@ lumen-date-picker.ui-date-picker-field {
 .ui-select__list [role="option"]:is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.ui-select__list [role="option"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-select__list [role="option"].ui-select__empty {
+  color: hsl(var(--ink-muted));
+  cursor: default;
+  opacity: 1;
 }
 
 .ui-combobox__list [role="option"]:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible),
