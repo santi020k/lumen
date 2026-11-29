@@ -427,10 +427,10 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
-### Luminous, Voltage and Signal
+### Luminous, Voltage, Signal and KinJar
 
-Import `luminousTheme`, `voltageTheme` and `signalTheme` from `/themes/luminous`, `/themes/voltage`
-and `/themes/signal`. Each one also carries typography, control shape, depth, outline width and
+Import `luminousTheme`, `voltageTheme`, `signalTheme` and `kinjarTheme` from `/themes/luminous`,
+`/themes/voltage`, `/themes/signal` and `/themes/kinjar`. Each one also carries typography, control shape, depth, outline width and
 density:
 
 | Theme | Font | Actions | Depth | Density |
@@ -438,6 +438,7 @@ density:
 | Luminous | Manrope, 700 headings | Pill buttons | Soft shadows | Comfortable |
 | Voltage | Inter, 600 headings | Rounded | Hairline rings | Compact |
 | Signal | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
+| KinJar | Manrope, 700 headings | Pill buttons | Soft shadows | Comfortable |
 
 `LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
 these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the

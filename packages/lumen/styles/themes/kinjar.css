@@ -1,0 +1,150 @@
+@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
+
+/* Self-hosted OFL font; it downloads only when a themed element renders text. */
+/* BEGIN:generated-fonts */
+@font-face {
+  font-family: "Lumen Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../../fonts/manrope-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Lumen Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../../fonts/manrope-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+/* END:generated-fonts */
+
+@layer lumen.tokens {
+  /* Scheme values inherit from the nearest light or dark boundary. */
+  :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
+    --_kinjar-scheme: light;
+    /* BEGIN:generated-light */
+    --_kinjar-canvas: 40 33% 97%;
+    --_kinjar-surface: 0 0% 100%;
+    --_kinjar-surface-muted: 40 25% 94%;
+    --_kinjar-surface-strong: 38 20% 89%;
+    --_kinjar-line: 35 10% 50%;
+    --_kinjar-ink: 200 30% 11%;
+    --_kinjar-ink-soft: 200 14% 29%;
+    --_kinjar-ink-muted: 200 9% 38%;
+    --_kinjar-brand-solid: 166 82% 25%;
+    --_kinjar-brand-soft: 158 48% 92%;
+    --_kinjar-on-brand: 0 0% 100%;
+    --_kinjar-accent: 34 92% 31%;
+    --_kinjar-danger: 356 68% 42%;
+    --_kinjar-on-danger: 0 0% 100%;
+    --_kinjar-success: 150 62% 26%;
+    --_kinjar-warning: 28 90% 32%;
+    --_kinjar-base-shadow-sm: 0 1px 2px hsl(190 22% 12% / 0.05);
+    --_kinjar-base-shadow-md: 0 4px 12px -3px hsl(190 22% 12% / 0.14);
+    --_kinjar-base-shadow-lg: 0 16px 40px -10px hsl(190 22% 12% / 0.2);
+    /* END:generated-light */
+  }
+
+  :where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"]) {
+    --_kinjar-scheme: dark;
+    /* BEGIN:generated-dark */
+    --_kinjar-canvas: 196 28% 7%;
+    --_kinjar-surface: 196 24% 10%;
+    --_kinjar-surface-muted: 196 19% 14%;
+    --_kinjar-surface-strong: 196 15% 20%;
+    --_kinjar-line: 196 10% 44%;
+    --_kinjar-ink: 40 33% 94%;
+    --_kinjar-ink-soft: 190 14% 76%;
+    --_kinjar-ink-muted: 190 9% 66%;
+    --_kinjar-brand-solid: 160 58% 56%;
+    --_kinjar-brand-soft: 166 38% 16%;
+    --_kinjar-on-brand: 166 64% 8%;
+    --_kinjar-accent: 40 92% 62%;
+    --_kinjar-danger: 356 85% 72%;
+    --_kinjar-on-danger: 356 45% 12%;
+    --_kinjar-success: 150 50% 60%;
+    --_kinjar-warning: 34 92% 62%;
+    --_kinjar-base-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.24);
+    --_kinjar-base-shadow-md: 0 4px 14px -3px hsl(0 0% 0% / 0.36);
+    --_kinjar-base-shadow-lg: 0 18px 44px -10px hsl(0 0% 0% / 0.48);
+    /* END:generated-dark */
+  }
+
+  /* Full CSS can set a base scheme on the same element as the preset. */
+  [data-lumen-preset="kinjar"],
+  :root[data-lumen-preset="kinjar"],
+  :root[data-theme][data-lumen-preset="kinjar"],
+  [data-theme][data-lumen-preset="kinjar"] {
+    color-scheme: var(--_kinjar-scheme);
+    --canvas: var(--_kinjar-canvas);
+    --surface: var(--_kinjar-surface);
+    --surface-muted: var(--_kinjar-surface-muted);
+    --surface-strong: var(--_kinjar-surface-strong);
+    --line: var(--_kinjar-line);
+    --ink: var(--_kinjar-ink);
+    --ink-soft: var(--_kinjar-ink-soft);
+    --ink-muted: var(--_kinjar-ink-muted);
+    --brand-solid: var(--_kinjar-brand-solid);
+    --brand-soft: var(--_kinjar-brand-soft);
+    --on-brand: var(--_kinjar-on-brand);
+    --accent: var(--_kinjar-accent);
+    --danger: var(--_kinjar-danger);
+    --on-danger: var(--_kinjar-on-danger);
+    --success: var(--_kinjar-success);
+    --warning: var(--_kinjar-warning);
+    --brand: var(--brand-solid);
+    --ui-on-danger: var(--on-danger);
+    /* BEGIN:generated-radii */
+    --ui-radius-sm: 0.625rem;
+    --ui-radius: 0.875rem;
+    --ui-radius-lg: 1.25rem;
+    /* END:generated-radii */
+    /* BEGIN:generated-appearance */
+    --ui-font: "Lumen Manrope", "Manrope", system-ui, sans-serif;
+    --ui-heading-weight: 700;
+    --ui-heading-tracking: -0.02em;
+    --ui-border-width: 1px;
+    --ui-shadow-sm: 0 1px 2px hsl(var(--ink) / 0.05), 0 0 0 1px hsl(var(--ink) / 0.03);
+    --ui-shadow-md: 0 2px 4px hsl(var(--ink) / 0.04), 0 12px 32px -8px hsl(var(--brand-solid) / 0.2);
+    --ui-shadow-lg: 0 2px 6px hsl(var(--ink) / 0.06), 0 24px 60px -16px hsl(var(--brand-solid) / 0.3);
+    /* END:generated-appearance */
+  }
+}
+
+/* Foundation layer: nested presets and explicit data-ui-density keep priority. */
+@layer lumen.tokens.foundation {
+  /* BEGIN:generated-nested */
+  :where([data-lumen-preset="kinjar"] [data-lumen-preset]:not([data-lumen-preset="kinjar"])) {
+    --ui-font: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+    --ui-heading-weight: initial;
+    --ui-heading-tracking: initial;
+    --ui-border-width: 1px;
+    --ui-shadow-sm: var(--_kinjar-base-shadow-sm);
+    --ui-shadow-md: var(--_kinjar-base-shadow-md);
+    --ui-shadow-lg: var(--_kinjar-base-shadow-lg);
+  }
+  /* END:generated-nested */
+}
+
+@layer lumen.components {
+  @scope ([data-lumen-preset="kinjar"]) to ([data-lumen-preset]) {
+    :where(.ui-prose, .ui-typography) :is(h1, h2, h3, h4),
+    .ui-card__title,
+    .ui-dialog-title,
+    .ui-stat-value {
+      font-weight: var(--ui-heading-weight);
+      letter-spacing: var(--ui-heading-tracking);
+    }
+
+    /* Pill actions keep the theme's soft geometry; icon buttons stay circular. */
+    .ui-button {
+      --ui-button-radius: 999px;
+    }
+
+    .ui-card--interactive:hover {
+      box-shadow: var(--ui-shadow-lg);
+    }
+  }
+}

@@ -11,6 +11,7 @@ export const siteThemeFamilies = [
   { label: 'Luminous', value: 'luminous', preset: 'luminous' },
   { label: 'Voltage', value: 'voltage', preset: 'voltage' },
   { label: 'Signal', value: 'signal', preset: 'signal' },
+  { label: 'KinJar', value: 'kinjar', preset: 'kinjar' },
   { label: 'Glass', value: 'glass', preset: 'glass' },
   { label: 'Harbor', value: 'harbor', preset: 'example-harbor' }
 ] as const

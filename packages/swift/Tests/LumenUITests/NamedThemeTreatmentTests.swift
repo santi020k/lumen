@@ -9,7 +9,8 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.luminous, LumenThemeTypography(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.03)),
     (.voltage, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.025)),
     (.signal, LumenThemeTypography(family: "Bricolage Grotesque", resource: "BricolageGrotesque",
-                                   headingWeight: 800, headingTracking: -0.035))
+                                   headingWeight: 800, headingTracking: -0.035)),
+    (.kinjar, LumenThemeTypography(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.02))
 ]
 
 @Test func existingNamedThemesKeepDefaultTreatments() {
@@ -46,6 +47,9 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenNamedTheme.voltage.density == .compact)
     #expect(LumenNamedTheme.signal.elevation == .offset)
     #expect(LumenNamedTheme.signal.borderWidth == 1.5)
+    #expect(LumenNamedTheme.kinjar.controlShape == .pill)
+    #expect(LumenNamedTheme.kinjar.elevation == .soft)
+    #expect(LumenNamedTheme.kinjar.density == .comfortable)
 
     for scheme in [LumenColorScheme.light, .dark] {
         let luminous = LumenTheme(.luminous, scheme: scheme)

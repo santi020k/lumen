@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import { clayTheme } from './themes/clay.js'
 import { fieldTheme } from './themes/field.js'
+import { kinjarTheme } from './themes/kinjar.js'
 import { luminousTheme } from './themes/luminous.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
@@ -102,7 +103,8 @@ describe('product theme appearance', () => {
   const productThemes = [
     { name: 'luminous', definition: luminousTheme },
     { name: 'voltage', definition: voltageTheme },
-    { name: 'signal', definition: signalTheme }
+    { name: 'signal', definition: signalTheme },
+    { name: 'kinjar', definition: kinjarTheme }
   ] as const
 
   test.each(['light', 'dark'] as const)('keeps default appearances flat, rounded and system-typed in %s', scheme => {

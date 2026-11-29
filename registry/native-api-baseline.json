@@ -3181,6 +3181,15 @@
           "experimental": [],
           "deprecated": []
         },
+        "./themes/kinjar": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/kinjar.ts",
+          "supported": [
+            "kinjarTheme"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
         "./themes/field": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/field.ts",
