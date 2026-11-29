@@ -57,7 +57,8 @@ const mergeRanges = (candidates: PageRange[]): PageRange[] => {
 
 /**
  * Return the pagination entries to render: boundary pages at each end, a window around the
- * current page, and an ellipsis for every hidden run longer than one page.
+ * current page, and an ellipsis for every hidden run longer than one page between them. With
+ * `boundaries: 0` there are no edge pages and no edge ellipses: only the window is returned.
  *
  * Work is proportional to the visible window rather than the total, so very large totals are safe.
  */
