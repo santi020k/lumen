@@ -453,6 +453,12 @@ import Testing
         #expect(paper.textStyles.body == field.textStyles.body)
         let baseChart = scheme == .dark ? LumenChartColors.dark : LumenChartColors.light
         #expect(field.chartColors.series1 == baseChart.series1)
+
+        let clay = LumenTheme(.clay, scheme: scheme)
+        #expect(clay.actionFill == clay.colors.brandSolid)
+        #expect(clay.textStyles.title == field.textStyles.title)
+        #expect(paper.controlRadius < clay.controlRadius)
+        #expect(clay.chartColors.series1 == baseChart.series1)
     }
 }
 

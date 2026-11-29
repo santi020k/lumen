@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import { clayTheme } from './themes/clay.js'
 import { fieldTheme } from './themes/field.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
@@ -65,6 +66,9 @@ describe('optional theme definitions', () => {
     expect(theme.chartColors.series3).toBe(lumenChartColorTokens[scheme].series3)
     expect(createLumenTheme(scheme, { definition: paperTheme }).radii.md).toBe(paperTheme.radii.md)
     expect(createLumenTheme(scheme, { definition: fieldTheme }).radii.sm).toBe(fieldTheme.radii.sm)
+    expect(createLumenTheme(scheme, { definition: clayTheme }).radii.lg).toBe(clayTheme.radii.lg)
+    expect(createLumenTheme(scheme, { definition: clayTheme }).colors.brandSolid).toBe(clayTheme[scheme].brandSolid)
+    expect(createLumenTheme(scheme, { definition: clayTheme }).appearance?.serifHeadings).toBe(false)
   })
 
   test('merges an application definition before explicit color, appearance and dimension overrides', () => {
