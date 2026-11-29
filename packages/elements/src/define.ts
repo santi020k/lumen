@@ -1179,6 +1179,12 @@ const elementConfigs = {
         accent: 'ui-stat--accent',
         bare: 'ui-stat--bare',
         glass: 'ui-stat--glass'
+      },
+      tone: {
+        brand: 'ui-stat--tone-brand',
+        danger: 'ui-stat--tone-danger',
+        success: 'ui-stat--tone-success',
+        warning: 'ui-stat--tone-warning'
       }
     },
     baseClassName: 'ui-stat',

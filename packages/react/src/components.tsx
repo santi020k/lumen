@@ -60,6 +60,7 @@ import {
   getLumenPhoneCountries,
   getLumenPhoneFlagSource,
   getLumenPieChartVariantClassName,
+  getLumenStatToneClassName,
   hasLumenChartData,
   hasLumenPieData,
   type LumenBarChartLayout,
@@ -94,6 +95,7 @@ import {
   type LumenResolvedBreadcrumbItem,
   type LumenScatterReference,
   type LumenScatterScaleType,
+  type LumenStatTone,
   type LumenTabsChangeDetail,
   normalizeLumenFormErrors,
   resolveLumenBreadcrumbItems,
@@ -6843,6 +6845,8 @@ export type StatProps<T extends ElementType = 'div'> =
     label?: string
     value?: string
     variant?: 'accent' | 'bare' | 'default' | 'glass'
+    /** Colors StatValue and StatIcon parts with an AA-contrast semantic tone. */
+    tone?: LumenStatTone
   }
 export const Stat = <T extends ElementType = 'div'>({
   as,
@@ -6850,15 +6854,17 @@ export const Stat = <T extends ElementType = 'div'>({
   label,
   value,
   variant = 'default',
+  tone = 'default',
   children,
   ...props
 }: StatProps<T>) => (
   <Primitive
     {...(as ? { as } : {})}
     className={composeClassName(
-      variant !== 'default' && `ui-stat--${variant}`, className
+      variant !== 'default' && `ui-stat--${variant}`, getLumenStatToneClassName(tone), className
     )}
     data-slot="stat"
+    data-tone={tone === 'default' ? undefined : tone}
     data-variant={variant}
     {...props}
     uiClassName="ui-stat"

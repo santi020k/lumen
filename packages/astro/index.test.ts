@@ -46,6 +46,22 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('\'aria-label\': ariaLabel = \'Breadcrumb\'')
   })
 
+  test('colors Stat value and icon parts through AA-checked tone properties', async () => {
+    const [component, styles] = await Promise.all([
+      readFile(new URL('./components/Stat.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(component).toContain('tone = \'default\'')
+    expect(component).toContain('getLumenStatToneClassName(tone)')
+    expect(styles).toContain('color: var(--ui-stat-tone-color, hsl(var(--ink)));')
+    expect(styles).toContain('color: var(--ui-stat-tone-color, hsl(var(--brand)));')
+
+    for (const tone of ['success', 'warning', 'danger']) {
+      expect(styles).toContain(`.ui-stat--tone-${tone} { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--${tone})) 55%, hsl(var(--ink))); }`)
+    }
+  })
+
   test('exposes ScrollProgress tones and a public bar color property', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/ScrollProgress.astro', packageRoot), 'utf8'),

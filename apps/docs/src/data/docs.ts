@@ -2814,6 +2814,9 @@ const apiReferenceByComponent = {
     apiRow(
       'variant', '"accent" | "bare" | "default" | "glass"', '"default"', 'Changes the surface treatment; bare removes framing when composed inside Card.'
     ),
+    apiRow(
+      'tone', '"default" | "success" | "warning" | "danger" | "brand"', '"default"', 'Colors StatValue and StatIcon parts with AA-contrast semantic color. --ui-stat-tone-color overrides it on the root.'
+    ),
     apiRow('label', 'string', '-', 'The label describing the statistic.'),
     apiRow(
       'value', 'string', '-', 'The numeric or text value of the statistic.'

@@ -340,6 +340,10 @@ for any other bar color.
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
 
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
+
 ```html
 <lumen-stat label="Active workspaces" value="1,234" variant="accent">
   <p>Across all production organizations.</p>

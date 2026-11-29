@@ -2,7 +2,7 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 .ui-stat-icon {
   align-items: center;
-  color: hsl(var(--brand));
+  color: var(--ui-stat-tone-color, hsl(var(--brand)));
   display: inline-flex;
   justify-content: center;
 }

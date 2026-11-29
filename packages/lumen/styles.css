@@ -7086,8 +7086,15 @@ lumen-dialog-close {
 }
 
 .ui-stat--accent .ui-stat-value {
-  color: hsl(var(--brand));
+  color: var(--ui-stat-tone-color, hsl(var(--brand)));
 }
+
+/* Tones color StatValue and StatIcon parts through a public custom property. Status hues are mixed with ink
+   so value text keeps WCAG AA contrast on Stat surfaces in every built-in theme. */
+.ui-stat--tone-brand { --ui-stat-tone-color: hsl(var(--brand)); }
+.ui-stat--tone-success { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--success)) 55%, hsl(var(--ink))); }
+.ui-stat--tone-warning { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--warning)) 55%, hsl(var(--ink))); }
+.ui-stat--tone-danger { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--danger)) 55%, hsl(var(--ink))); }
 
 .ui-stat-label {
   font-size: 0.875rem;
@@ -7096,7 +7103,7 @@ lumen-dialog-close {
 .ui-stat-value {
   font-size: 1.5rem;
   font-weight: 600;
-  color: hsl(var(--ink));
+  color: var(--ui-stat-tone-color, hsl(var(--ink)));
 }
 
 .ui-stat-description {
@@ -7107,7 +7114,7 @@ lumen-dialog-close {
 
 .ui-stat-icon {
   align-items: center;
-  color: hsl(var(--brand));
+  color: var(--ui-stat-tone-color, hsl(var(--brand)));
   display: inline-flex;
   justify-content: center;
 }

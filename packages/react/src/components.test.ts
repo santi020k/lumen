@@ -201,6 +201,10 @@ describe('@santi020k/lumen-react components', () => {
   test('composes Stat parts and semantic trend tones', () => {
     expect(propsOf(Stat({ variant: 'bare' }) as ReactElement).className).toBe('ui-stat--bare')
     expect(propsOf(Stat({ variant: 'bare' }) as ReactElement).uiClassName).toBe('ui-stat')
+    expect(propsOf(Stat({}) as ReactElement)['data-tone']).toBeUndefined()
+    expect(propsOf(Stat({ tone: 'warning', variant: 'accent' }) as ReactElement).className).toBe('ui-stat--accent ui-stat--tone-warning')
+    expect(propsOf(Stat({ tone: 'warning' }) as ReactElement)['data-tone']).toBe('warning')
+    expect(propsOf(Stat({ tone: 'default' }) as ReactElement).className).toBe('')
     expect(propsOf(StatLabel({}) as ReactElement)['data-slot']).toBe('stat-label')
     expect(propsOf(StatValue({ as: 'output' }) as ReactElement).uiClassName).toBe('ui-stat-value')
     expect(propsOf(StatValue({ as: 'output' }) as ReactElement).as).toBe('output')
