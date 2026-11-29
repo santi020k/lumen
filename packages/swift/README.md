@@ -451,7 +451,7 @@ Swift, and Xcode baselines, and use the
 
 ## Appearance presets
 
-Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, or `.lumenThemeScope(.santi020k)` on a view.
+Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, `.lumenThemeScope(.clay)`, or `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -479,7 +479,8 @@ struct ReadingNotes: View {
 }
 ```
 
-Paper uses a scalable serif title. Field supplies rounded corners. The santi020k theme gives primary
+Paper uses a scalable serif title. Field supplies rounded corners. Clay pairs cream surfaces with
+terracotta actions and rounded controls for product screens. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors. Each named theme uses solid
 surfaces by default. Pick the existing Studio or Glass preset through
 `LumenTheme(preset: .studio, scheme: .light)`. Surface and Card also support explicitly selected

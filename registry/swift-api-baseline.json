@@ -727,6 +727,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
+          "declaration": "static let clay: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "clay"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
+        },
+        {
           "declaration": "static let field: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -36637,6 +36646,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
+          "declaration": "static let clay: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "clay"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
+        },
+        {
           "declaration": "static let field: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -72390,6 +72408,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
+          "declaration": "static let clay: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "clay"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
+        },
+        {
           "declaration": "static let field: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -104861,6 +104888,15 @@
             "overridingColors(_:)"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
+        },
+        {
+          "declaration": "static let clay: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "clay"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
         },
         {
           "declaration": "static let field: LumenNamedTheme",
@@ -140614,6 +140650,15 @@
             "overridingColors(_:)"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
+        },
+        {
+          "declaration": "static let clay: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "clay"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
         },
         {
           "declaration": "static let field: LumenNamedTheme",

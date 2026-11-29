@@ -293,6 +293,7 @@ LumenThemeScope(LumenNamedThemes.Field) {
 ```
 
 Paper uses compact corners and serif titles. Field uses rounded surfaces and controls.
+`LumenNamedThemes.Clay` pairs cream surfaces with terracotta actions and rounded controls.
 The santi020k theme uses ink for a Lumen primary button, violet for emphasis, and its own
 chart accents. Material controls receive the named theme's solid action and paired foreground.
 A supplied Material color scheme has precedence for Material controls. Scoped typography

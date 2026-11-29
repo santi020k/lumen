@@ -42,11 +42,11 @@ const compareNativePalette = async (page, css, name, scheme, expected) => {
   }
 }
 
-const compareNativeThemes = async (page, repo, siteColors, { full, base, paper, field, branded }) => {
+const compareNativeThemes = async (page, repo, siteColors, { full, base, paper, field, clay, branded }) => {
   const tokens = JSON.parse(await readFile(join(repo, 'tokens/lumen.tokens.json'), 'utf8'))
   const named = resolveNamedThemes(tokens, siteColors)
 
-  for (const [name, optional] of [['paper', paper], ['field', field], ['santi020k', branded]]) {
+  for (const [name, optional] of [['paper', paper], ['field', field], ['clay', clay], ['santi020k', branded]]) {
     for (const scheme of ['light', 'dark']) {
       for (const cssText of [full, base + optional]) {
         await compareNativePalette(page, cssText, name, scheme, named[name][scheme])
@@ -74,21 +74,24 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   const base = await css(['styles/foundation', 'styles/components/card', 'styles/components/button', 'styles/components/stack', 'styles/components/code', 'styles/components/stat'])
   const paper = await css(['styles/themes/paper'])
   const field = await css(['styles/themes/field'])
+  const clay = await css(['styles/themes/clay'])
   const studio = await css(['styles/themes/studio'])
   const glass = await css(['styles/effects/glass'])
   const branded = await css(['styles/themes/santi020k'])
   const full = await css(['styles'])
   const siteColors = await readSanti020kSiteColors()
 
-  assert.doesNotMatch(base, /data-lumen-preset="(?:studio|glass|paper|field)"|santi020k-dark|ui-card--glass|--glass-bg:/u)
+  assert.doesNotMatch(base, /data-lumen-preset="(?:studio|glass|paper|field|clay)"|santi020k-dark|ui-card--glass|--glass-bg:/u)
 
-  assert.doesNotMatch(base + studio + branded + glass, /--_(?:paper|field)-/u)
+  assert.doesNotMatch(base + studio + branded + glass, /--_(?:paper|field|clay)-/u)
 
-  assert.doesNotMatch(paper, /--_field-|data-lumen-preset="field"/u)
+  assert.doesNotMatch(paper, /--_(?:field|clay)-|data-lumen-preset="(?:field|clay)"/u)
 
-  assert.doesNotMatch(field, /--_paper-|data-lumen-preset="paper"/u)
+  assert.doesNotMatch(field, /--_(?:paper|clay)-|data-lumen-preset="(?:paper|clay)"/u)
 
-  assert.doesNotMatch(paper + field + studio + branded, /backdrop-filter\s*:/u)
+  assert.doesNotMatch(clay, /--_(?:paper|field)-|data-lumen-preset="(?:paper|field)"/u)
+
+  assert.doesNotMatch(paper + field + clay + studio + branded, /backdrop-filter\s*:/u)
 
   assert.doesNotMatch(glass, /data-lumen-preset="studio"|santi020k-(?:light|dark)/u)
 
@@ -110,7 +113,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   }
 
   try {
-    await compareNativeThemes(page, repo, siteColors, { full, base, paper, field, branded })
+    await compareNativeThemes(page, repo, siteColors, { full, base, paper, field, clay, branded })
 
     const read = async (styles, theme, preset) => {
       await page.setContent(`<!doctype html><html data-theme="${theme}" data-lumen-preset="${preset}"><head>
@@ -212,8 +215,8 @@ export const checkAppearanceDelivery = async (browser, repo) => {
       assert.equal(monoOnly.nestedSheet, plain.sheet)
 
       for (const [activeTheme, preset, extra] of [
-        [theme, '', ''], [theme, 'paper', paper], [theme, 'field', field], [theme, 'studio', studio], [theme, 'glass', ''], [brandTheme, '', branded],
-        [brandTheme, 'paper', branded + paper], [brandTheme, 'field', branded + field], [`santi020k-mono-${scheme}`, '', branded]
+        [theme, '', ''], [theme, 'paper', paper], [theme, 'field', field], [theme, 'clay', clay], [theme, 'studio', studio], [theme, 'glass', ''], [brandTheme, '', branded],
+        [brandTheme, 'paper', branded + paper], [brandTheme, 'field', branded + field], [brandTheme, 'clay', branded + clay], [`santi020k-mono-${scheme}`, '', branded]
       ]) {
         const reference = await read(full, activeTheme, preset)
 

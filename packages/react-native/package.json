@@ -47,6 +47,10 @@
     "./themes/field": {
       "types": "./dist/themes/field.d.ts",
       "import": "./dist/themes/field.js"
+    },
+    "./themes/clay": {
+      "types": "./dist/themes/clay.d.ts",
+      "import": "./dist/themes/clay.js"
     }
   },
   "files": [
