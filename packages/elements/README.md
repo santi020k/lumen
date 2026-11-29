@@ -608,10 +608,14 @@ remains owned by the application.
 `lumen-amount-field` creates a visible localized input and a named hidden input containing the
 complete ASCII decimal string. `ui:amount-change` reports `{ draft, value }`; incomplete drafts
 have an undefined value. A host ID `amount` gives its visible input ID `amount-input` for labels.
+`min` and `max` are exact ASCII decimal bounds that set native validity; `range-underflow-message`
+and `range-overflow-message` localize the messages with `{min}` and `{max}` tokens.
 
 ```html
 <lumen-amount-field name="amount" locale="es-CO" default-value="1234.50"
   aria-label="Amount COP"></lumen-amount-field>
+<lumen-amount-field name="deposit" min="1000" max="5000000" required
+  aria-label="Deposit"></lumen-amount-field>
 ```
 
 See [consumer workflows](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#executable-consumer-workflows) for

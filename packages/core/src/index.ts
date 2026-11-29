@@ -1,5 +1,5 @@
 export * from './ai-surfaces.js'
-export { createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountValue, type LumenAmountChangeDetail, type LumenAmountFieldController, type LumenAmountOptions, parseLumenAmountDraft } from './amount-field.js'
+export { createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountRangeState, getLumenAmountValue, type LumenAmountChangeDetail, type LumenAmountFieldController, type LumenAmountOptions, type LumenAmountRange, type LumenAmountRangeState, parseLumenAmountDraft } from './amount-field.js'
 export { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress } from './anchor.js'
 export {
   createLumenAttachmentPreviewController,

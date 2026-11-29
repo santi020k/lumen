@@ -91,7 +91,10 @@ const normalizeLeadingDecimal = (draft: string): string => {
   return draft.startsWith('-.') ? `-0${draft.slice(1)}` : draft
 }
 
-const translateAmountCharacters = (source: string, options: LumenAmountOptions): string | undefined => {
+const bidiMarks = ['\u061c', '\u200e', '\u200f'] as const
+
+/** Maps every accepted display character to its ASCII draft character; separators and marks map to ''. */
+const amountCharacters = (options: LumenAmountOptions): Map<string, string> => {
   const { decimal, group, minus, digits } = amountFormat(options)
   const characters = new Map<string, string>(digits.map((digit, index) => [digit, String(index)]))
 
@@ -105,8 +108,13 @@ const translateAmountCharacters = (source: string, options: LumenAmountOptions):
 
   if (group) characters.set(group, '')
 
-  for (const mark of ['\u061c', '\u200e', '\u200f']) characters.set(mark, '')
+  for (const mark of bidiMarks) characters.set(mark, '')
 
+  return characters
+}
+
+const translateAmountCharacters = (source: string, options: LumenAmountOptions): string | undefined => {
+  const characters = amountCharacters(options)
   let draft = ''
 
   for (const character of source.trim()) {
@@ -169,6 +177,88 @@ export const parseLumenAmountDraft = (
   return draft
 }
 
+export interface LumenAmountRange {
+  /** Inclusive lower bound as a complete ASCII decimal string. */
+  min?: string | undefined
+  /** Inclusive upper bound as a complete ASCII decimal string. */
+  max?: string | undefined
+}
+
+export type LumenAmountRangeState = 'rangeUnderflow' | 'rangeOverflow'
+
+interface AmountMagnitude {
+  negative: boolean
+  integer: string
+  fraction: string
+}
+
+const amountMagnitude = (value: string): AmountMagnitude => {
+  const negative = value.startsWith('-')
+  const [rawInteger = '', rawFraction = ''] = (negative ? value.slice(1) : value).split('.')
+  let start = 0
+  let end = rawFraction.length
+
+  while (start < rawInteger.length - 1 && rawInteger.charAt(start) === '0') start += 1
+
+  while (end > 0 && rawFraction.charAt(end - 1) === '0') end -= 1
+
+  const integer = rawInteger.slice(start)
+  const fraction = rawFraction.slice(0, end)
+
+  return { negative: negative && (integer !== '0' || fraction !== ''), integer, fraction }
+}
+
+/** Compares complete ASCII decimal strings exactly, without floating-point conversion. */
+const compareAmounts = (left: string, right: string): number => {
+  const a = amountMagnitude(left)
+  const b = amountMagnitude(right)
+
+  if (a.negative !== b.negative) return a.negative ? -1 : 1
+
+  let magnitude = 0
+
+  if (a.integer.length !== b.integer.length) {
+    magnitude = a.integer.length < b.integer.length ? -1 : 1
+  } else if (a.integer !== b.integer) {
+    magnitude = a.integer < b.integer ? -1 : 1
+  } else {
+    const length = Math.max(a.fraction.length, b.fraction.length)
+    const aFraction = a.fraction.padEnd(length, '0')
+    const bFraction = b.fraction.padEnd(length, '0')
+
+    if (aFraction !== bFraction) magnitude = aFraction < bFraction ? -1 : 1
+  }
+
+  return a.negative ? -magnitude : magnitude
+}
+
+const amountBound = (bound: string | undefined, name: 'min' | 'max'): string | undefined => {
+  if (bound === undefined || bound === '') return undefined
+
+  if (getLumenAmountValue(bound) === undefined) throw new RangeError(`Amount ${name} must be a complete ASCII decimal string.`)
+
+  return bound
+}
+
+/**
+ * Returns the native-style range state of a complete amount. Incomplete or empty drafts have no range state.
+ * Throws RangeError when a bound is not a complete ASCII decimal string.
+ */
+export const getLumenAmountRangeState = (
+  value: string | undefined, range: LumenAmountRange = {}
+): LumenAmountRangeState | undefined => {
+  const min = amountBound(range.min, 'min')
+  const max = amountBound(range.max, 'max')
+
+  if (value === undefined || getLumenAmountValue(value) === undefined) return undefined
+
+  if (min !== undefined && compareAmounts(value, min) < 0) return 'rangeUnderflow'
+
+  if (max !== undefined && compareAmounts(value, max) > 0) return 'rangeOverflow'
+
+  return undefined
+}
+
 export interface LumenAmountFieldController {
   destroy: () => void
   /** Rebind reset handling after moving the existing control to another document or shadow root. */
@@ -176,25 +266,61 @@ export interface LumenAmountFieldController {
   setValue: (draft: string) => void
 }
 
-const hasLeadingDecimalPrefix = (beforeCaret: string, decimal: string, minus: string): boolean => {
-  const trimmed = beforeCaret.trimStart()
-
-  return trimmed.startsWith(decimal) ||
-    trimmed.startsWith(`-${decimal}`) ||
-    trimmed.startsWith(`${minus}${decimal}`)
-}
-
-const placeAmountCaret = (input: HTMLInputElement, group: string | undefined, logical: number) => {
-  let caret = 0
+/** Counts draft characters (digits, sign and decimal separator) that precede `end` in display text. */
+const draftIndexBefore = (text: string, end: number, characters: ReadonlyMap<string, string>): number => {
   let count = 0
 
-  while (caret < input.value.length && count < logical) {
-    if (input.value[caret] !== group) count += 1
-
-    caret += 1
+  for (let index = 0; index < end && index < text.length; index += 1) {
+    if (characters.get(text.charAt(index))) count += 1
   }
 
-  input.setSelectionRange(caret, caret)
+  return count
+}
+
+/** Follows the zero inserted before a leading decimal separator. */
+const normalizedDraftIndex = (translated: string, index: number): number => {
+  if (translated.startsWith('.')) return index >= 1 ? index + 1 : index
+
+  if (translated.startsWith('-.')) return index >= 2 ? index + 1 : index
+
+  return index
+}
+
+/** Converts a draft index into the significant-character index of its display, which omits leading integer zeros. */
+const displayIndex = (draft: string, index: number): number => {
+  const sign = draft.startsWith('-') ? 1 : 0
+  const decimalAt = draft.indexOf('.')
+  const integerEnd = decimalAt === -1 ? draft.length : decimalAt
+  let zeros = 0
+
+  while (sign + zeros < integerEnd - 1 && draft.charAt(sign + zeros) === '0') zeros += 1
+
+  return index - Math.min(Math.max(index - sign, 0), zeros)
+}
+
+/** Places a caret after `index` significant display characters, skipping group separators and bidi marks. */
+const displayCaret = (formatted: string, index: number, characters: ReadonlyMap<string, string>): number => {
+  if (index <= 0) return 0
+
+  let seen = 0
+
+  for (let position = 0; position < formatted.length; position += 1) {
+    if (characters.get(formatted.charAt(position))) seen += 1
+
+    if (seen === index) return position + 1
+  }
+
+  return formatted.length
+}
+
+const eventInputType = (event: Event): string => 'inputType' in event && typeof event.inputType === 'string' ? event.inputType : ''
+const eventData = (event: Event): string | undefined => 'data' in event && typeof event.data === 'string' ? event.data : undefined
+const replaceToken = (message: string, token: string, value: string): string => message.split(token).join(value)
+
+interface AmountEdit {
+  draft: string
+  /** Caret position in draft characters. */
+  index: number
 }
 
 export const createLumenAmountFieldController = (
@@ -211,22 +337,78 @@ export const createLumenAmountFieldController = (
     allowNegative: root.hasAttribute('allow-negative')
   }
 
+  const range: LumenAmountRange = {
+    min: amountBound(root.getAttribute('min') ?? undefined, 'min'),
+    max: amountBound(root.getAttribute('max') ?? undefined, 'max')
+  }
+
   const initial = root.getAttribute('default-value') ?? root.getAttribute('value') ?? ''
+  const characters = amountCharacters(options)
+  const { decimal } = amountFormat(options)
   let draft = root.getAttribute('value') ?? initial
+  let rendered = ''
   let composing = false
   let destroyed = false
   let resetTimer: ReturnType<typeof setTimeout> | undefined
 
+  const displayBound = (bound: string): string => {
+    const fraction = bound.split('.')[1] ?? ''
+
+    try {
+      return formatLumenAmountDraft(bound, {
+        ...options,
+        allowNegative: true,
+        fractionDigits: Math.max(options.fractionDigits ?? 2, fraction.length)
+      })
+    } catch {
+      return bound
+    }
+  }
+
+  const validityMessage = (): string => {
+    const value = getLumenAmountValue(draft)
+
+    if (draft !== '' && value === undefined) return root.getAttribute('invalid-message') ?? 'Enter a complete amount.'
+
+    const state = getLumenAmountRangeState(value, range)
+
+    if (state === 'rangeUnderflow' && range.min !== undefined) {
+      return replaceToken(root.getAttribute('range-underflow-message') ?? 'Enter an amount of at least {min}.', '{min}', displayBound(range.min))
+    }
+
+    if (state === 'rangeOverflow' && range.max !== undefined) {
+      return replaceToken(root.getAttribute('range-overflow-message') ?? 'Enter an amount of at most {max}.', '{max}', displayBound(range.max))
+    }
+
+    return ''
+  }
+
+  const mirrorConstraints = () => {
+    submission.required = input.required
+
+    for (const [name, bound] of [['min', range.min], ['max', range.max]] as const) {
+      if (bound === undefined) submission.removeAttribute(name)
+      else submission.setAttribute(name, bound)
+    }
+  }
+
   const sync = (formatted = formatLumenAmountDraft(draft, options)) => {
     input.value = formatted
 
+    rendered = formatted
+
     submission.value = getLumenAmountValue(draft) ?? ''
 
-    input.setCustomValidity(draft !== '' && getLumenAmountValue(draft) === undefined ? root.getAttribute('invalid-message') ?? 'Enter a complete amount.' : '')
+    mirrorConstraints()
+
+    input.setCustomValidity(validityMessage())
   }
 
-  const { decimal, group, minus } = amountFormat(options)
-  const logicalCount = (text: string) => Array.from(text).filter(character => character !== group).length
+  const placeCaret = (index: number) => {
+    const caret = displayCaret(input.value, displayIndex(draft, index), characters)
+
+    input.setSelectionRange(caret, caret)
+  }
 
   const emitChange = () => {
     const detail: LumenAmountChangeDetail = { draft, value: getLumenAmountValue(draft) }
@@ -237,26 +419,72 @@ export const createLumenAmountFieldController = (
     onChange?.(detail)
   }
 
-  const update = (event: Event) => {
-    if (composing || input.matches(':disabled') || input.readOnly) return
+  const reject = (raw: string, caret: number, event: Event) => {
+    const previous = rendered
+    const decimalAt = previous.indexOf(decimal)
 
-    const beforeCaret = input.value.slice(0, input.selectionStart ?? input.value.length)
-    const logical = logicalCount(beforeCaret) + (hasLeadingDecimalPrefix(beforeCaret, decimal, minus) ? 1 : 0)
-    const parsed = parseLumenAmountDraft(input.value, options, 'inputType' in event && event.inputType === 'insertFromPaste')
+    sync()
 
-    if (parsed === undefined) {
-      sync()
+    // A repeated decimal separator moves past the existing one instead of reporting an error.
+    if (eventInputType(event) === 'insertText' && eventData(event) === decimal && draft.includes('.') && decimalAt !== -1) {
+      const position = decimalAt + decimal.length
 
-      input.setCustomValidity(root.getAttribute('invalid-message') ?? 'Enter a valid amount using the displayed locale and precision.')
+      input.setSelectionRange(position, position)
 
       return
     }
 
-    draft = parsed
+    const restored = Math.max(0, Math.min(input.value.length, caret - Math.max(0, raw.length - previous.length)))
+
+    input.setSelectionRange(restored, restored)
+
+    input.setCustomValidity(root.getAttribute('invalid-message') ?? 'Enter a valid amount using the displayed locale and precision.')
+  }
+
+  /** Deleting only a group separator removes the adjacent digit, matching the visible intent of the keypress. */
+  const separatorDeletion = (raw: string, inputType: string, index: number): AmountEdit | undefined => {
+    const backward = inputType === 'deleteContentBackward'
+
+    if ((!backward && inputType !== 'deleteContentForward') || raw.length >= rendered.length) return undefined
+
+    const next = backward ?
+      draft.slice(0, Math.max(0, index - 1)) + draft.slice(index) :
+      draft.slice(0, index) + draft.slice(index + 1)
+
+    if (next === draft || !validDraft(next, options)) return undefined
+
+    return { draft: next, index: backward ? Math.max(0, index - 1) : index }
+  }
+
+  const nextEdit = (raw: string, caret: number, inputType: string, parsed: string, translated: string): AmountEdit => {
+    const index = normalizedDraftIndex(translated, draftIndexBefore(raw, caret, characters))
+    const deletion = parsed === draft && raw !== rendered ? separatorDeletion(raw, inputType, index) : undefined
+
+    return deletion ?? { draft: parsed, index }
+  }
+
+  const update = (event: Event) => {
+    if (composing || input.matches(':disabled') || input.readOnly) return
+
+    const raw = input.value
+    const caret = input.selectionStart ?? raw.length
+    const inputType = eventInputType(event)
+    const parsed = parseLumenAmountDraft(raw, options, inputType === 'insertFromPaste')
+    const translated = translateAmountCharacters(raw, options)
+
+    if (parsed === undefined || translated === undefined) {
+      reject(raw, caret, event)
+
+      return
+    }
+
+    const edit = nextEdit(raw, caret, inputType, parsed, translated)
+
+    draft = edit.draft
 
     sync()
 
-    placeAmountCaret(input, group, logical)
+    placeCaret(edit.index)
 
     emitChange()
   }

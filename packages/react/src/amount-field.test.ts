@@ -145,3 +145,57 @@ test('updated uncontrolled default changes reset baseline without discarding the
     container.remove()
   }
 })
+
+test('AmountField applies range validity, required state and constraint mirrors to both inputs', () => {
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  const render = (max: string) => {
+    act(() => {
+      root.render(createElement('form', {}, createElement(AmountField, {
+        name: 'amount',
+        'aria-label': 'Amount',
+        required: true,
+        min: '10',
+        max,
+        rangeUnderflowMessage: 'Mínimo {min}',
+        defaultValue: '5'
+      })))
+    })
+  }
+
+  try {
+    render('100')
+
+    const input = container.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+    const submission = container.querySelector<HTMLInputElement>('[data-ui-amount-value]')
+    const form = container.querySelector('form')
+
+    if (!input || !submission || !form) throw new Error('Missing amount range fixture')
+
+    expect(input.required).toBe(true)
+    expect(submission.required).toBe(true)
+    expect(submission.getAttribute('min')).toBe('10')
+    expect(submission.getAttribute('max')).toBe('100')
+    expect(input.validationMessage).toBe('Mínimo 10')
+    expect(form.checkValidity()).toBe(false)
+
+    act(() => {
+      input.value = '50'
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+    })
+
+    expect(input.validity.valid).toBe(true)
+
+    render('20')
+
+    expect(submission.getAttribute('max')).toBe('20')
+    expect(input.validationMessage).toBe('Enter an amount of at most 20.')
+    expect(new FormData(form).get('amount')).toBe('50')
+  } finally {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+  }
+})

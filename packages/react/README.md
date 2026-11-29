@@ -687,10 +687,14 @@ shared mobile labels are documented in the consumer recipe linked above.
 complete decimal string through its named hidden input. Use `defaultValue` for an uncontrolled
 field or `value` with `onValueChange` for application-owned drafts. It preserves precision and
 never rounds through a JavaScript number. Updating `defaultValue` changes the next reset baseline
-without replacing the active draft. Currency rules and limits remain application-owned.
+without replacing the active draft. `min` and `max` are exact ASCII decimal bounds that set native
+validity; `rangeUnderflowMessage` and `rangeOverflowMessage` localize the messages with `{min}` and
+`{max}` tokens. `required`, `min` and `max` are mirrored on the submitted hidden input. Currency
+rules remain application-owned.
 
 ```tsx
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />
+<AmountField name="deposit" min="1000" max="5000000" required aria-label="Deposit" />
 ```
 
 See [consumer workflows](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#executable-consumer-workflows) for

@@ -2267,7 +2267,11 @@ const apiReferenceByComponent = {
     apiRow('allowNegative / allow-negative', 'boolean', 'false', 'Allows negative drafts when enabled.'),
     apiRow('name', 'string', 'undefined', 'Submits complete ASCII decimal strings through the hidden native input.'),
     apiRow('onValueChange / ui:amount-change', 'draft, { draft, value }', 'undefined', 'Returns editable drafts and a complete value when available.'),
-    apiRow('invalidMessage / invalid-message', 'string', 'English', 'Localizes incomplete or rejected input validation.')
+    apiRow('invalidMessage / invalid-message', 'string', 'English', 'Localizes incomplete or rejected input validation.'),
+    apiRow('min / max', 'ASCII decimal string', 'undefined', 'Inclusive exact bounds that set native constraint validity and are mirrored on the hidden input.'),
+    apiRow('rangeUnderflowMessage / range-underflow-message', 'string', 'English', 'Localizes the below-minimum message; {min} is replaced with the formatted bound.'),
+    apiRow('rangeOverflowMessage / range-overflow-message', 'string', 'English', 'Localizes the above-maximum message; {max} is replaced with the formatted bound.'),
+    apiRow('required', 'boolean', 'false', 'Validates the visible input natively and is mirrored on the submitted hidden input.')
   ],
   NumberField: [
     apiRow(

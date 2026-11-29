@@ -628,9 +628,14 @@ remains owned by the application.
 `AmountField` formats an ASCII decimal-string `value` in the requested locale and submits a
 complete ungrouped value through its named hidden input. Include `UIPrimitives` for editing,
 validity and reset behavior. Domain validation and monetary units remain application-owned.
+`min` and `max` are exact ASCII decimal bounds that set native validity; `rangeUnderflowMessage` and
+`rangeOverflowMessage` localize the messages with `{min}` and `{max}` tokens. The caret stays with
+the edited digit while grouping changes.
 
 ```astro
 <AmountField name="amount" locale="es-CO" value="1234.50" aria-label="Amount COP" />
+<AmountField name="deposit" min="1000" max="5000000" required
+  rangeUnderflowMessage="El mínimo es {min}." aria-label="Deposit" />
 <UIPrimitives />
 ```
 
