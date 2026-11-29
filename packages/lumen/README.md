@@ -397,6 +397,7 @@ Use the [appearance guide](https://github.com/santi020k/lumen/blob/main/docs/app
 ThemeBuilder controls and native fallbacks. The Studio preset uses PostLens as its visual reference.
 For the santi020k website’s editorial cards and ink-colored actions, import
 `styles/themes/santi020k.css` and select `santi020k-light` or `santi020k-dark` on the document root.
+Select `santi020k-mono-light` or `santi020k-mono-dark` for the monochrome palette.
 
 ## Preview a v4 migration
 

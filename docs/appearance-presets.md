@@ -25,7 +25,7 @@ your web adapter, Core, or the umbrella package. Each entry works independently.
 | `styles/themes/paper.css` | Use `data-lumen-preset="paper"` for warm ivory surfaces, burgundy actions, and serif headings in Prose and Typography. Dark mode pairs espresso surfaces with a rose action. |
 | `styles/themes/field.css` | Use `data-lumen-preset="field"` for sage surfaces, pine actions, and rounded controls. Dark mode uses deep green surfaces and a pale green action. |
 | `styles/effects/glass.css` | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables. |
-| `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. This entry also styles `Code` with `theme="santi020k"`. |
+| `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. Set `data-theme="santi020k-mono-light"` or `data-theme="santi020k-mono-dark"` for the monochrome palette: ink on white, white on near-black, ink actions (`--brand-solid` is ink, not violet), and violet kept for charts through `--ui-website-brand`. This entry also styles `Code` with `theme="santi020k"`. |
 
 Astro components load the foundation automatically. For React and Elements, import
 `styles/foundation.css` once and the CSS for each component. The full `styles.css` includes

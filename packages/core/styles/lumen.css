@@ -250,6 +250,101 @@
     --ink-muted: var(--ink);
   }
 }
+
+/* Optional santi020k monochrome appearance: ink on white, white on near-black. Actions use ink;
+   the santi020k violet stays available to charts and brand marks through --ui-website-brand. */
+:root[data-theme="santi020k-mono-light"] {
+  color-scheme: light;
+  --canvas: 0 0% 100%;
+  --surface: 0 0% 96%;
+  --surface-muted: 0 0% 93%;
+  --surface-strong: 0 0% 89%;
+  --line: 0 0% 89%;
+  --ink: 0 0% 4%;
+  --ink-soft: 0 0% 30%;
+  --ink-muted: 0 0% 38%;
+  --brand: 0 0% 4%;
+  --brand-solid: 0 0% 4%;
+  --brand-soft: 0 0% 93%;
+  --on-brand: 0 0% 100%;
+  --accent: 0 0% 4%;
+  --success: 154 62% 27%;
+  --warning: 33 88% 30%;
+  --danger: 3 70% 44%;
+  --on-danger: 0 0% 100%;
+  --ui-website-brand: 267 77% 42%;
+  --chart-sequential-mid: 267 52% 66%;
+  --chart-sequential-low: 267 60% 94%;
+  --ui-shadow-sm: 0 1px 2px hsl(0 0% 4% / 0.05);
+  --ui-shadow-md: 0 4px 12px -3px hsl(0 0% 4% / 0.12);
+  --ui-shadow-lg: 0 16px 40px -10px hsl(0 0% 4% / 0.18);
+  --glass-shade: 0 0% 4% / 0.12;
+}
+
+:root[data-theme="santi020k-mono-dark"] {
+  color-scheme: dark;
+  --canvas: 0 0% 4%;
+  --surface: 0 0% 8%;
+  --surface-muted: 0 0% 11%;
+  --surface-strong: 0 0% 15%;
+  --line: 0 0% 20%;
+  --ink: 0 0% 100%;
+  --ink-soft: 0 0% 76%;
+  --ink-muted: 0 0% 64%;
+  --brand: 0 0% 100%;
+  --brand-solid: 0 0% 100%;
+  --brand-soft: 0 0% 15%;
+  --on-brand: 0 0% 4%;
+  --accent: 0 0% 100%;
+  --success: 142 69% 45%;
+  --warning: 38 92% 55%;
+  --danger: 0 84% 65%;
+  --ui-website-brand: 262 87% 66%;
+  --chart-sequential-mid: 262 52% 44%;
+  --chart-sequential-low: 262 45% 18%;
+  --chart-series-3: 285 82% 72%;
+  --chart-series-4: 31 96% 62%;
+  --chart-series-5: 342 88% 68%;
+  --chart-series-6: 188 86% 54%;
+  --chart-series-7: 52 94% 58%;
+  --chart-series-8: 215 18% 68%;
+  --ui-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.24);
+  --ui-shadow-md: 0 4px 14px -3px hsl(0 0% 0% / 0.36);
+  --ui-shadow-lg: 0 18px 44px -10px hsl(0 0% 0% / 0.48);
+  --glass-bg: var(--surface) / 0.78;
+  --glass-bg-subtle: var(--surface) / 0.64;
+  --glass-bg-strong: var(--surface) / 0.9;
+  --glass-border: var(--ink) / 0.2;
+  --glass-highlight: var(--ink) / 0.08;
+  --glass-brightness: 1;
+  --glass-edge: var(--ink) / 0.2;
+  --glass-edge-soft: var(--ink) / 0.06;
+  --glass-shade: var(--canvas) / 0.34;
+  --glass-shadow:
+    0 1px 2px hsl(0 0% 0% / 0.32),
+    0 16px 40px hsl(0 0% 0% / 0.36),
+    0 40px 96px hsl(0 0% 0% / 0.4);
+}
+
+:root[data-theme="santi020k-mono-light"],
+:root[data-theme="santi020k-mono-dark"] {
+  --chart-series-1: var(--ui-website-brand);
+  --chart-series-2: var(--ink-soft);
+  --chart-diverging-positive: var(--ui-website-brand);
+  --chart-sequential-high: var(--ui-website-brand);
+  --chart-diverging-mid: var(--surface-strong);
+  --chart-selection: var(--ui-website-brand);
+  --chart-diverging-negative: var(--danger);
+  --glass-refraction: var(--ui-website-brand) / 0.08;
+}
+
+@media (prefers-contrast: more) {
+  :root[data-theme="santi020k-mono-light"],
+  :root[data-theme="santi020k-mono-dark"] {
+    --line: var(--ink-soft);
+    --ink-muted: var(--ink);
+  }
+}
 }
 
 /* Density is scoped independently from the palette; nested scopes reset every dimension. */
@@ -4090,7 +4185,8 @@ lumen-dialog-close {
 :root[data-theme="dark"] .ui-code[data-code-theme="santi020k"],
 :root[data-theme="lumen-dark"] .ui-code[data-code-theme="santi020k"],
 :root[data-theme="santi020k-dark"] .ui-code[data-code-theme="auto"],
-:root[data-theme="santi020k-dark"] .ui-code[data-code-theme="santi020k"] {
+:root[data-theme="santi020k-dark"] .ui-code[data-code-theme="santi020k"],
+:root[data-theme="santi020k-mono-dark"] .ui-code[data-code-theme="santi020k"] {
   --ui-code-bg: hsl(260 43% 8%);
   --ui-code-border: hsl(260 15% 28%);
   --ui-code-copy-bg: hsl(260 26% 14% / 0.72);
@@ -4484,7 +4580,9 @@ lumen-dialog-close {
 :root[data-theme="lumen-dark"] .ui-code--block :where(code),
 :root[data-theme="lumen-dark"] .ui-code--block :where(code span),
 :root[data-theme="santi020k-dark"] .ui-code--block :where(code),
-:root[data-theme="santi020k-dark"] .ui-code--block :where(code span) {
+:root[data-theme="santi020k-dark"] .ui-code--block :where(code span),
+:root[data-theme="santi020k-mono-dark"] .ui-code--block :where(code),
+:root[data-theme="santi020k-mono-dark"] .ui-code--block :where(code span) {
   color: var(--shiki-dark, var(--shiki-light, var(--ui-code-token, var(--ui-code-fg))));
   font-style: var(--shiki-dark-font-style, var(--shiki-light-font-style, var(--ui-code-token-font-style, normal)));
   font-weight: var(--shiki-dark-font-weight, var(--shiki-light-font-weight, inherit));
@@ -9414,7 +9512,7 @@ lumen-media-thumbnail > .ui-media-thumbnail { width: 100%; }
 
 /* The portfolio reserves violet for emphasis. Print and page layout stay with the app. */
 @layer lumen.components {
-  @scope (:root:is([data-theme="santi020k-light"], [data-theme="santi020k-dark"])) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+  @scope (:root:is([data-theme="santi020k-light"], [data-theme="santi020k-dark"], [data-theme="santi020k-mono-light"], [data-theme="santi020k-mono-dark"])) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-stack--gap-section,
     .ui-grid--gap-section {
       gap: 4.5rem;

@@ -211,7 +211,7 @@ document.documentElement.dataset.theme = nextTheme`,
   {
     code: '@import "@santi020k/lumen-astro/styles/themes/santi020k.css";',
     description:
-      'Import the website appearance once, then set data-theme="santi020k-light" or data-theme="santi020k-dark" on html. Switch the docs theme family to santi020k to see the same card change.',
+      'Import the website appearance once, then set data-theme="santi020k-light" or data-theme="santi020k-dark" on html for the violet palette, or santi020k-mono-light and santi020k-mono-dark for the monochrome palette. Switch the docs theme family to Santi020k or Santi020k Mono to see the same card change.',
     label: 'santi020k website theme',
     lang: 'css'
   }
