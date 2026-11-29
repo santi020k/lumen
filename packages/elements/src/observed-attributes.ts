@@ -122,6 +122,7 @@ export const observedAttributeNames = [
   'domain-max',
   'x-min',
   'x-max',
+  'icon',
   'interactive',
   'sync-group',
   'annotations',

@@ -1268,7 +1268,19 @@ const apiReferenceByComponent = {
   ],
   Accordion: [
     apiRow(
-      'variant', '"default" | "flush"', '"default"', 'Uses bordered cards by default or a compact, divider-led list with flush.'
+      'variant', '"default" | "flush" | "hairline"', '"default"', 'Uses bordered cards by default, a compact divider-led list with hover feedback and an open accent with flush, or plain top and bottom rules with aligned padding and no summary bleed with hairline.'
+    ),
+    apiRow(
+      'icon', '"chevron" | "plus" | "none"', '"chevron"', 'Sets the disclosure indicator for every item. The plus turns into a minus when an item opens; none removes the indicator and its reserved space. A Collapsible item with its own icon overrides it.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-disclosure-icon-size / --ui-disclosure-icon-stroke / --ui-disclosure-icon-color / --ui-disclosure-icon-color-hover / --ui-disclosure-icon-color-open', 'icon defaults', 'Theme the indicator glyph without overriding internal selectors. Size defaults to 0.5rem for the chevron and 0.875rem for the plus.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-disclosure-indicator-display / --ui-disclosure-indicator-size / --ui-disclosure-indicator-radius / --ui-disclosure-indicator-background / --ui-disclosure-indicator-background-open / --ui-disclosure-indicator-border-width / --ui-disclosure-indicator-border-color / --ui-disclosure-indicator-border-color-open', 'circle on, 2rem', 'Theme the container behind the glyph. Set the display to none to remove the circle, or to block to show it in the hairline variant, where it is off by default.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-disclosure-padding-block', 'var(--ui-space-lg)', 'Sets the summary block padding in the hairline variant; the indicator stays centered on the first line.'
     )
   ],
   Agenda: [
@@ -1666,6 +1678,9 @@ const apiReferenceByComponent = {
   Collapsible: [
     apiRow(
       'open', 'boolean', 'false', 'Uses the native details open state to show the collapsible content.'
+    ),
+    apiRow(
+      'icon', '"chevron" | "plus" | "none"', 'inherited, else "chevron"', 'Sets the disclosure indicator. Omit it to inherit the parent Accordion icon. Accepts the same --ui-disclosure-* CSS variables as Accordion.'
     ),
     apiRow(
       'children', 'summary and flow content', 'required', 'Requires a summary trigger followed by the content controlled by native details behavior.'
@@ -3239,7 +3254,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Stack for one sequence. Grid owns direct-child external spacing; keep surface padding inside each Card.'
   },
   Accordion: {
-    when: 'Use for a list of related sections when people may open and compare more than one section. Use the flush variant for FAQs and content-led lists.',
+    when: 'Use for a list of related sections when people may open and compare more than one section. Use the flush variant for content-led lists, or the hairline variant with the plus icon for FAQs.',
     distinction:
       'Use Collapsible for one standalone disclosure rather than a coordinated group. Give child details the same native name when only one section should remain open.'
   },

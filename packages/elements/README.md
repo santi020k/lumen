@@ -524,6 +524,32 @@ recovery. Missing or invalid targets produce error feedback without an empty rec
 Manual recovery renders beside the trigger in DOM order. Use a vertical Lumen `Stack` with
 `align="start"` for separate copy actions so a recovery field does not stretch neighboring buttons.
 
+## Disclosure indicators
+
+`Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.
+A `Collapsible` with its own `icon` overrides the inherited value. The plus turns into a minus when
+the item opens. `variant="hairline"` draws top and bottom rules only, without card chrome or summary
+bleed, and hides the indicator circle unless `--ui-disclosure-indicator-display: block` brings it back.
+
+```html
+<lumen-accordion icon="plus" variant="hairline">
+  <details>
+    <summary>Can I change my plan later?</summary>
+    <p>Yes. Upgrades apply immediately.</p>
+  </details>
+</lumen-accordion>
+```
+
+Theme the indicator with public custom properties instead of overriding internal selectors:
+`--ui-disclosure-icon-size`, `--ui-disclosure-icon-stroke`, `--ui-disclosure-icon-color`,
+`--ui-disclosure-icon-color-hover`, `--ui-disclosure-icon-color-open`,
+`--ui-disclosure-indicator-display` (`block` or `none` for the container circle),
+`--ui-disclosure-indicator-size`, `--ui-disclosure-indicator-radius`,
+`--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
+`--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
+`--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
+The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+
 ## Motion
 
 The elements adapter exposes the same motion vocabulary as Astro and React. Use

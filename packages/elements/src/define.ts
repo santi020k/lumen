@@ -344,7 +344,8 @@ const elementConfigs = {
   VisualEffect: lumenVisualEffectElementConfig,
   Accordion: {
     attributeClasses: {
-      variant: { flush: 'ui-accordion--flush' }
+      icon: { none: 'ui-accordion--icon-none', plus: 'ui-accordion--icon-plus' },
+      variant: { flush: 'ui-accordion--flush', hairline: 'ui-accordion--hairline' }
     },
     baseClassName: 'ui-accordion',
     defaults: { variant: 'default' },
