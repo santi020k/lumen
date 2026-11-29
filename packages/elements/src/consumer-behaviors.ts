@@ -17,8 +17,7 @@ export class LumenAmountFieldElement extends LumenElement {
   }
 
   #amountController: LumenAmountFieldController | undefined
-  #amountConnected = false
-  /** Set when invalid bounds prevented enhancement; only a `min` or `max` change retries. */
+  /** Set when invalid bounds prevented enhancement; without a controller only `min` or `max` retries. */
   #amountMountFailed = false
   #inputIdentity: [HTMLInputElement, string, string] | undefined
 
@@ -33,20 +32,20 @@ export class LumenAmountFieldElement extends LumenElement {
   override connectedCallback() {
     super.connectedCallback()
 
-    this.#amountConnected = true
-
     this.#mountAmount()
   }
 
   override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     super.attributeChangedCallback()
 
-    if (!this.#amountConnected || !this.isConnected || oldValue === newValue) return
+    const controller = this.#amountController
 
-    if (this.#amountMountFailed && name !== 'min' && name !== 'max') return
+    if (!this.isConnected || oldValue === newValue) return
 
-    if (name === 'value' && this.#amountController) this.#amountController.setValue(newValue ?? '')
-    else this.#mountAmount()
+    if (controller) {
+      if (name === 'value') controller.setValue(newValue ?? '')
+      else this.#mountAmount()
+    } else if (this.#amountMountFailed && (name === 'min' || name === 'max')) this.#mountAmount()
   }
 
   #mountAmount() {
@@ -88,8 +87,6 @@ export class LumenAmountFieldElement extends LumenElement {
       this.#amountController = createLumenAmountFieldController(this, detail => {
         this.value = detail.draft
       })
-
-      this.#amountMountFailed = false
     } catch (error) {
       this.#amountMountFailed = true
 
@@ -121,8 +118,6 @@ export class LumenAmountFieldElement extends LumenElement {
   }
 
   override disconnectedCallback() {
-    this.#amountConnected = false
-
     this.#amountController?.destroy()
 
     this.#amountController = undefined
