@@ -636,6 +636,15 @@ to repeat the entrance as the content leaves and enters the viewport.
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
 ```
 
+`SplitText` renders masked word or character spans (`by="char"` keeps emoji and accents intact)
+with one visually hidden accessible copy. `trigger` accepts `visible` (default), `load`
+(CSS-only), or `none` to follow an enclosing `ScrollReveal` or `RevealGroup`; `as` selects the root
+element and `offset` continues a stagger across several runs.
+
+```tsx
+<SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
+```
+
 ## Glass surfaces
 
 Load `@santi020k/lumen-react/styles.css` once in your app, then use the shared glass API from React.

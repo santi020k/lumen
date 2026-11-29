@@ -540,6 +540,14 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 <lumen-animated-number decimals="1" suffix="%" value="99.8"></lumen-animated-number>
 ```
 
+`lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
+character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
+accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger across runs.
+
+```html
+<h1><lumen-split-text text="Ship calm interfaces" trigger="load"></lumen-split-text></h1>
+```
+
 ### Elements labels and dialogs
 
 `lumen-input` owns an internal native control. Name that control using `aria-labelledby` pointing

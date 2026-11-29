@@ -577,6 +577,24 @@ content readable without JavaScript and honor reduced-motion preferences.
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
 ```
 
+`SplitText` splits a string during render into masked word or character spans for a staggered
+rise-in. The split spans are `aria-hidden` and one visually hidden copy carries the text, so it is
+announced once; whitespace stays outside the masks. `trigger="visible"` (default) uses the shared
+reveal runtime, `trigger="load"` is CSS-only, and `trigger="none"` lets an enclosing
+`ScrollReveal` or `RevealGroup` drive the words. Use `offset` to continue one stagger across runs.
+Text is fully visible without JavaScript and with reduced motion.
+
+```astro
+<h1>
+  <SplitText text="Ship calm interfaces" trigger="load" />
+  <SplitText offset={3} text="faster." trigger="load" />
+</h1>
+
+<ScrollReveal>
+  <h2><SplitText by="char" text="Release highlights" trigger="none" /></h2>
+</ScrollReveal>
+```
+
 With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
 `::details-content` and `interpolate-size`. Other browsers retain the immediate native toggle.
 Dialogs, drawers, sheets, menus, and toasts retain their existing shared-token transitions.
