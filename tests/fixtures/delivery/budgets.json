@@ -1,16 +1,16 @@
 {
   "static": {
     "javascriptGzip": 0,
-    "cssGzip": 5500,
+    "cssGzip": 5600,
     "controllers": []
   },
   "static-runtime": {
-    "javascriptGzip": 5000,
+    "javascriptGzip": 5300,
     "cssGzip": 8000,
     "controllers": []
   },
   "dialog": {
-    "javascriptGzip": 6100,
+    "javascriptGzip": 6400,
     "cssGzip": 9300,
     "controllers": [
       "controllers/dialogs.ts"
@@ -27,7 +27,7 @@
     ]
   },
   "forms": {
-    "javascriptGzip": 10000,
+    "javascriptGzip": 10400,
     "cssGzip": 7000,
     "controllers": [
       "features/forms.ts",

@@ -156,6 +156,20 @@
 }
 
 @layer lumen.components {
+@keyframes ui-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+}
+
+@layer lumen.components {
+@keyframes ui-marquee-scroll-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+}
+
+@layer lumen.components {
 @media (prefers-reduced-motion: reduce) {
 .ui-marquee:has(> .ui-marquee__control) {
     padding-block-end: clamp(1rem, 3vw, 2.5rem);
@@ -340,6 +354,13 @@
 @layer lumen.components {
 .ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set {
   animation-play-state: paused;
+}
+}
+
+@layer lumen.components {
+@keyframes ui-marquee-scroll-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
 }
 }
 

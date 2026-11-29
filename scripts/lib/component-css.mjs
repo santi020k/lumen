@@ -118,6 +118,8 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-split-text-rise') return 'split-text'
 
+  if (/^@keyframes ui-marquee-scroll(?:-rtl|-y)?$/u.test(header)) return 'marquee'
+
   return undefined
 }
 
