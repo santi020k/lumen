@@ -1,3 +1,5 @@
+import { hasUnsafeUrlCharacter } from './url-safety.js'
+
 /** Platform intents Lumen can build share links for. Brand logos are intentionally not part of the contract. */
 export const lumenShareTargets = ['email', 'linkedin', 'x', 'whatsapp', 'bluesky', 'reddit'] as const
 
@@ -43,16 +45,6 @@ export const resolveLumenShareTargets = (
   }
 
   return [...targets]
-}
-
-const hasUnsafeUrlCharacter = (value: string): boolean => {
-  for (let index = 0; index < value.length; index++) {
-    const code = value.charCodeAt(index)
-
-    if (code <= 32 || code === 127 || code === 92) return true
-  }
-
-  return false
 }
 
 /**

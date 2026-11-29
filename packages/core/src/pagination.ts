@@ -1,3 +1,5 @@
+import { hasUnsafeUrlCharacter } from './url-safety.js'
+
 /** A rendered pagination entry: a page target or a collapsed run of hidden pages. */
 export type LumenPaginationItem =
   { type: 'page', page: number, current: boolean } |
@@ -93,16 +95,6 @@ export const getLumenPaginationItems = ({
   return items
 }
 
-const hasUnsafeHrefCharacter = (value: string): boolean => {
-  for (let index = 0; index < value.length; index++) {
-    const code = value.charCodeAt(index)
-
-    if (code <= 32 || code === 127 || code === 92) return true
-  }
-
-  return false
-}
-
 /** Index of the first `:` that appears before any `/`, `?`, or `#`, or -1 for a scheme-less reference. */
 const schemeSeparatorIndex = (value: string): number => {
   for (let index = 0; index < value.length; index++) {
@@ -134,7 +126,7 @@ const webHref = (value: string): string | undefined => {
 
 const isPlausibleHref = (value: unknown): value is string => (
   typeof value === 'string' && value.length > 0 && value.length <= 2048 &&
-  !hasUnsafeHrefCharacter(value) && !value.startsWith('//')
+  !hasUnsafeUrlCharacter(value) && !value.startsWith('//')
 )
 
 export const resolveLumenPaginationHref = (value: unknown): string | undefined => {
