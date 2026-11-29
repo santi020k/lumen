@@ -400,7 +400,8 @@ VoiceOver and TalkBack evidence.
 ## Appearance presets
 
 Import optional themes individually. Paper gives titles a system serif and tighter corners.
-Field rounds controls and santi020k uses ink on primary buttons and violet accents.
+Field rounds controls, Clay pairs cream surfaces with terracotta actions for product screens, and
+santi020k uses ink on primary buttons and violet accents. Import Clay from `/themes/clay`.
 The public theme value also works with `createLumenTheme(scheme, { definition: paperTheme })`.
 
 ```tsx

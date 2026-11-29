@@ -10,6 +10,7 @@
 @import "./world-map.css";
 @import "./themes/paper.css";
 @import "./themes/field.css";
+@import "./themes/clay.css";
 
 @layer lumen.tokens {
 :root,

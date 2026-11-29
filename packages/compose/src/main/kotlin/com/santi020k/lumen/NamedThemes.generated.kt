@@ -94,6 +94,51 @@ object LumenNamedThemes {
         lightStatusText = null, darkStatusText = null
     )
 
+    val Clay = LumenNamedTheme(
+        light = LumenColorPalette(
+            canvas = Color(0xFFF7F6F2),
+            surface = Color(0xFFFFFFFF),
+            surfaceMuted = Color(0xFFF3F1EC),
+            surfaceStrong = Color(0xFFEAE6E1),
+            line = Color(0xFF968A79),
+            ink = Color(0xFF2A231E),
+            inkSoft = Color(0xFF5A5249),
+            inkMuted = Color(0xFF726B65),
+            brand = Color(0xFFA94719),
+            brandSolid = Color(0xFFA94719),
+            brandSoft = Color(0xFFFBEEE4),
+            onBrand = Color(0xFFFFFFFF),
+            accent = Color(0xFF8E6010),
+            success = Color(0xFF206F4D),
+            warning = Color(0xFF8E550B),
+            danger = Color(0xFFB02B27),
+            onDanger = Color(0xFFFFFFFF)
+        ),
+        dark = LumenColorPalette(
+            canvas = Color(0xFF1A1714),
+            surface = Color(0xFF231E1B),
+            surfaceMuted = Color(0xFF302B27),
+            surfaceStrong = Color(0xFF413A35),
+            line = Color(0xFF7B7065),
+            ink = Color(0xFFF1EDE4),
+            inkSoft = Color(0xFFC2B9AE),
+            inkMuted = Color(0xFFACA49A),
+            brand = Color(0xFFEC9265),
+            brandSolid = Color(0xFFEC9265),
+            brandSoft = Color(0xFF422D24),
+            onBrand = Color(0xFF2C1911),
+            accent = Color(0xFFE8B65E),
+            success = Color(0xFF75C7A4),
+            warning = Color(0xFFF1B355),
+            danger = Color(0xFFF4837B),
+            onDanger = Color(0xFF2C1211)
+        ),
+        radii = LumenThemeRadii(sm = 8f, md = 12f, lg = 16f), serifHeadings = false, inkActions = false,
+        lightChartBrand = null, darkChartBrand = null,
+        lightOnSuccess = null, darkOnSuccess = null,
+        lightStatusText = null, darkStatusText = null
+    )
+
     val Santi020k = LumenNamedTheme(
         light = LumenColorPalette(
             canvas = Color(0xFFF8F7FD),

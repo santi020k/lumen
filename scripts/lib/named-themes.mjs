@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { mapSanti020kSiteColors, readSanti020kSiteColors } from './santi020k-site-colors.mjs'
 
-const readingNames = ['paper', 'field']
+const readingNames = ['paper', 'field', 'clay']
 const schemes = ['light', 'dark']
 const camel = name => name.replaceAll(/-([a-z])/gu, (_, letter) => letter.toUpperCase())
 const pascal = name => name[0].toUpperCase() + name.slice(1)

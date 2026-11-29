@@ -144,11 +144,11 @@ test('all web packages resolve the public appearance styles', async () => {
     const { name } = JSON.parse(await readFile(manifest, 'utf8'))
     const resolve = createRequire(manifest).resolve
 
-    for (const entry of ['themes/studio', 'effects/glass', 'themes/santi020k', 'themes/paper', 'themes/field']) {
+    for (const entry of ['themes/studio', 'effects/glass', 'themes/santi020k', 'themes/paper', 'themes/field', 'themes/clay']) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
 
-      if (adapter === 'core' || (adapter === 'lumen' && ['themes/field', 'themes/paper'].includes(entry))) assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
+      if (adapter === 'core' || (adapter === 'lumen' && ['themes/field', 'themes/paper', 'themes/clay'].includes(entry))) assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
       else assert(css.includes(`@import "@santi020k/lumen-core/styles/${entry}.css"`))
     }
   }

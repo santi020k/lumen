@@ -6,7 +6,7 @@ import Testing
 
 @MainActor @Test
 func standaloneIconButtonStylesKeepNamedThemeIconsVisible() throws {
-    for (name, definition) in [("santi020k", LumenNamedTheme.santi020k), ("paper", .paper), ("field", .field)] {
+    for (name, definition) in [("santi020k", LumenNamedTheme.santi020k), ("paper", .paper), ("field", .field), ("clay", .clay)] {
         for scheme in [LumenColorScheme.light, .dark] {
             let theme = LumenTheme(definition, scheme: scheme)
             let foreground = try #require(NSColor(theme.actionForeground).usingColorSpace(.sRGB))
