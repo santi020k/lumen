@@ -85,10 +85,11 @@ export class LumenSplitTextElement extends LumenElement {
   }
 
   #render(): void {
-    if (!this.hasAttribute('text') && this.#initialText === undefined) {
+    // Capture authored text before the first render replaces the children with split markup.
+    if (this.#initialText === undefined) {
       const authored = this.textContent
 
-      if (!authored) {
+      if (!authored && !this.hasAttribute('text')) {
         this.#waitForText()
 
         return
