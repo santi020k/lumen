@@ -110,6 +110,12 @@ describe('targets and labels', () => {
     expect(createLumenShareLinks({ url: 'https://example.com' }).map(link => link.target)).toEqual(['linkedin', 'x', 'email'])
   })
 
+  test('treats blank or whitespace-only labels as missing so defaults name the action', () => {
+    const links = createLumenShareLinks({ url: 'https://example.com' }, 'email linkedin x', { email: '', linkedin: ' \t\n ', x: ' Post on X ' })
+
+    expect(links.map(link => link.label)).toEqual(['Share by email', 'Share on LinkedIn', ' Post on X '])
+  })
+
   test('normalizes target lists from arrays and attribute strings', () => {
     expect(resolveLumenShareTargets(undefined)).toEqual(['linkedin', 'x', 'email'])
     expect(resolveLumenShareTargets(' Reddit  x x unknown email ')).toEqual(['reddit', 'x', 'email'])

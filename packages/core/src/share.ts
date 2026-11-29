@@ -156,6 +156,11 @@ export interface LumenShareLink {
   target: LumenShareTarget
 }
 
+/** Blank or whitespace-only labels count as missing, so the action keeps its default name. */
+const shareLabel = (value: string | null | undefined, fallback: string): string => (
+  typeof value === 'string' && value.trim().length > 0 ? value : fallback
+)
+
 /** Resolves targets, labels, and destinations for adapters; unsafe URLs produce no links. */
 export const createLumenShareLinks = (
   input: LumenShareInput,
@@ -168,7 +173,7 @@ export const createLumenShareLinks = (
 
   return [{
     href,
-    label: labels?.[target] ?? lumenShareTargetLabels[target],
+    label: shareLabel(labels?.[target], lumenShareTargetLabels[target]),
     newTab: lumenShareTargetOpensNewTab(target),
     target
   }]
