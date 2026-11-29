@@ -930,8 +930,17 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
     event instanceof CustomEvent && event.target instanceof HTMLElement && event.target.id === 'api-key'
   )
 
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  const loadKey = async (): Promise<string> => {
+    const response = await fetch('/api/key')
+
+    if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+    return response.text()
+  }
+
   document.addEventListener('ui:secret-value-request', event => {
-    if (isKeyRequest(event)) event.detail.respondWith(fetch('/api/key').then(response => response.text()))
+    if (isKeyRequest(event)) event.detail.respondWith(loadKey())
   })
 </script>
 ```

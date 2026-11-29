@@ -881,8 +881,17 @@ synchronously with a string or a Promise; `preventDefault()` cancels the reveal.
 ```html
 <lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>
 <script type="module">
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  const loadKey = async () => {
+    const response = await fetch('/api/key')
+
+    if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+    return response.text()
+  }
+
   document.querySelector('#api-key').addEventListener('ui:secret-value-request', event => {
-    event.detail.respondWith(fetch('/api/key').then(response => response.text()))
+    event.detail.respondWith(loadKey())
   })
 </script>
 ```

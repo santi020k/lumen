@@ -1320,11 +1320,24 @@ the value on the first reveal, with a busy Spinner state and a retryable alert o
 (`aria-expanded`) because its visible text changes between Show and Hide. Hidden values leave the
 DOM and accessibility tree, and the CopyButton appears only after reveal.
 
+A `value` passed from a server-rendered page or a Server Component is serialized into the page
+source and the hydration payload, so masking does not keep it from anyone who can view the page.
+Use `loadValue` for sensitive values so they are requested only when the user reveals them.
+
 ```tsx
+const loadKey = async (): Promise<string> => {
+  const response = await fetch('/api/key')
+
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+  return response.text()
+}
+
 <SecretValue
   autoHideAfter={30000}
   label="API key"
-  loadValue={() => fetch('/api/key').then(response => response.text())}
+  loadValue={loadKey}
   onLoadError={reportToMonitoring}
 />
 ```

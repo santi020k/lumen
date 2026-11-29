@@ -40,7 +40,11 @@ interface SecretValueLoadedProps {
 
 interface SecretValueSuppliedProps {
   loadValue?: never
-  /** A value already available to the client. */
+  /**
+   * A value already available to the client. A value passed from a server-rendered page or a Server
+   * Component is serialized into the page source and hydration payload; use `loadValue` for
+   * sensitive values.
+   */
   value: string
 }
 
