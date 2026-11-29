@@ -4985,6 +4985,25 @@ const getSelectNativeOptions = (
   resolved: Option[]
 ): Option[] => options === undefined ? emptyNativeOptions : resolved
 
+/**
+ * Keeps the native value empty while the trigger shows placeholder text, so forms never submit an
+ * option the person did not choose and `required` reports a missing value.
+ */
+const SelectPlaceholderOption = ({
+  placeholder,
+  unmatched
+}: { placeholder: string | undefined, unmatched: boolean }) => {
+  if (placeholder) {
+    return (
+      <option data-ui-select-placeholder disabled value="">
+        {placeholder}
+      </option>
+    )
+  }
+
+  return unmatched ? <option data-ui-select-placeholder disabled hidden value="" /> : null
+}
+
 const SelectEmptyOption = ({
   message = 'No options available',
   visible
@@ -5048,12 +5067,9 @@ export const Select = ({
         onChange={composeHandlers(onChange, select.nativeSelectProps.onChange)}
         onFocus={composeHandlers(onFocus, select.nativeSelectProps.onFocus)}
         ref={inputRef}
+        value={select.selectedOption ? select.value : ''}
       >
-        {placeholder && (
-          <option data-ui-select-placeholder disabled value="">
-            {placeholder}
-          </option>
-        )}
+        <SelectPlaceholderOption placeholder={placeholder} unmatched={!select.selectedOption} />
         {children}
         {getSelectNativeOptions(options, select.options).map(option => (
           <option

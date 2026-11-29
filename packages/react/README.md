@@ -212,6 +212,9 @@ that reaches the native control through validation or `focus()` moves to the tri
 Select reads declarative `<option>` and `<optgroup>` children when `options` is omitted; a
 disabled group disables its options. When both are provided, `options` drives the listbox. Localize
 the trigger text with `placeholder` and the empty listbox with `emptyMessage`.
+While nothing is selected, or a controlled `value` matches no option, the native control keeps an
+empty value, so forms never submit an option the person did not choose and `required` reports a
+missing value.
 
 ```tsx
 <Label htmlFor="city">City</Label>

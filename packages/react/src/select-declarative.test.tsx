@@ -142,7 +142,7 @@ test('uses the options prop for the listbox when children are also provided', ()
 
   expect(optionLabels()).toEqual(['Lima', 'Quito'])
 
-  expect([...native().options].map(option => option.value)).toEqual(['', 'Lima', 'Quito'])
+  expect([...native().options].map(option => option.value)).toEqual(['', '', 'Lima', 'Quito'])
 })
 
 test('names the trigger and listbox from an associated label and follows label text updates', async () => {
@@ -339,4 +339,124 @@ test('handles a very long label and many declarative options without quadratic p
   expect(options).toHaveLength(2001)
 
   expect(options.at(-1)?.label).toHaveLength(50_000)
+})
+
+const formData = (): FormData => {
+  const form = container.querySelector('form')
+
+  if (!form) throw new Error('Missing form')
+
+  return new FormData(form)
+}
+
+// Browsers omit a selected disabled option; jsdom submits it as an empty string. Either way no option the
+// person did not choose is submitted.
+const submittedCity = (): string => {
+  const entry = formData().get('city')
+
+  return typeof entry === 'string' ? entry : ''
+}
+
+const expectEmptyPlaceholderSelected = (): void => {
+  const [selected] = native().selectedOptions
+
+  expect(selected?.value).toBe('')
+
+  expect(selected?.disabled).toBe(true)
+
+  expect(submittedCity()).toBe('')
+}
+
+test('an unselected Select submits no value instead of the first option', () => {
+  render(
+    <form>
+      <Select aria-label="City" name="city" options={['Lima', 'Quito']} />
+    </form>
+  )
+
+  expect(trigger().textContent).toBe('Select an option')
+
+  expect(native().value).toBe('')
+
+  expectEmptyPlaceholderSelected()
+
+  expect(query('option[data-ui-select-placeholder]').hidden).toBe(true)
+
+  click(trigger())
+
+  click(query('[data-ui-select-option][data-value="Quito"]'))
+
+  expect(formData().get('city')).toBe('Quito')
+
+  expect(container.querySelector('option[hidden]')).toBeNull()
+})
+
+test('an unselected declarative Select submits no value and reports required as missing', () => {
+  render(
+    <form>
+      <Select aria-label="City" name="city" required>
+        <option value="lima">Lima</option>
+        <option value="quito">Quito</option>
+      </Select>
+    </form>
+  )
+
+  expectEmptyPlaceholderSelected()
+
+  expect(native().validity.valueMissing).toBe(true)
+
+  click(trigger())
+
+  click(query('[data-ui-select-option][data-value="lima"]'))
+
+  expect(native().validity.valid).toBe(true)
+
+  expect(formData().get('city')).toBe('lima')
+})
+
+test('an unmatched controlled value keeps the native control empty', () => {
+  render(
+    <form>
+      <Select aria-label="City" name="city" options={['Lima']} placeholder="Pick a city" required value="Paris" />
+    </form>
+  )
+
+  expect(trigger().textContent).toBe('Pick a city')
+
+  expect(native().value).toBe('')
+
+  expect(native().validity.valueMissing).toBe(true)
+
+  expectEmptyPlaceholderSelected()
+
+  expect(container.querySelectorAll('option[data-ui-select-placeholder]')).toHaveLength(1)
+})
+
+test('an explicit empty option child stays selectable and submits its empty value', () => {
+  render(
+    <form>
+      <Select aria-label="City" name="city">
+        <option value="">Any city</option>
+        <option value="lima">Lima</option>
+      </Select>
+    </form>
+  )
+
+  expect(trigger().textContent).toBe('Any city')
+
+  expect(container.querySelector('option[hidden]')).toBeNull()
+
+  expect(formData().get('city')).toBe('')
+})
+
+test('a selected default value submits immediately', () => {
+  render(
+    <form>
+      <Select aria-label="City" defaultValue="Quito" name="city" options={['Lima', 'Quito']} required />
+    </form>
+  )
+
+  expect(formData().get('city')).toBe('Quito')
+
+  expect(native().validity.valid).toBe(true)
 })
