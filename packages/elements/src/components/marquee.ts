@@ -98,8 +98,9 @@ const cloneWithoutIds = (item: HTMLLIElement): Node => {
 /**
  * Scrolling band. Provide items through the `items` property or a JSON string array in the `items`
  * attribute; item text is always assigned with textContent, never parsed as HTML. Without items,
- * the direct children present at the first render become a visible list plus an `aria-hidden`,
- * `inert` clone without `id` attributes.
+ * the first non-empty set of direct children becomes a visible list plus an `aria-hidden`, `inert`
+ * clone without `id` attributes. Children added after connection, as the parser does when the
+ * element is defined first, are picked up by a child-list observer until that first read.
  */
 export class LumenMarqueeElement extends LumenElement {
   static override config = lumenMarqueeElementConfig
@@ -107,6 +108,11 @@ export class LumenMarqueeElement extends LumenElement {
   private itemData: readonly string[] | undefined
 
   private authoredItems: readonly HTMLLIElement[] | undefined
+
+  private childObserver: MutationObserver | undefined
+
+  /** Top-level nodes this element rendered, so they are never read back as authored children. */
+  private readonly ownedNodes = new WeakSet<Node>()
 
   get items(): readonly string[] {
     return this.itemData ?? parseItemsAttribute(this.getAttribute('items'))
@@ -124,6 +130,30 @@ export class LumenMarqueeElement extends LumenElement {
     this.render()
   }
 
+  override disconnectedCallback(): void {
+    this.stopObservingChildren()
+
+    super.disconnectedCallback()
+  }
+
+  /** Watches for late authored children until the first non-empty read caches them. */
+  private observeChildren(): void {
+    if (this.authoredItems || !this.isConnected) return
+
+    this.childObserver ??= new MutationObserver(records => {
+      const isAuthored = (node: Node): boolean => !this.ownedNodes.has(node)
+      const authoredAdded = records.some(record => Array.from(record.addedNodes).some(isAuthored))
+
+      if (authoredAdded && this.isConnected) this.render()
+    })
+
+    this.childObserver.observe(this, { childList: true })
+  }
+
+  private stopObservingChildren(): void {
+    this.childObserver?.disconnect()
+  }
+
   override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null): void {
     super.attributeChangedCallback(name, previousValue, value)
 
@@ -132,24 +162,33 @@ export class LumenMarqueeElement extends LumenElement {
     if (this.isConnected) this.render()
   }
 
-  /** Reads the authored children once, before the first render replaces them. */
+  /** Reads authored children, caching only a non-empty read so late children are still found. */
   private readAuthoredItems(): readonly HTMLLIElement[] {
     if (this.authoredItems) return this.authoredItems
 
     const authored: HTMLLIElement[] = []
 
     for (const node of Array.from(this.childNodes)) {
-      const item = toListItem(this.ownerDocument, node)
+      const item = this.ownedNodes.has(node) ? undefined : toListItem(this.ownerDocument, node)
 
       if (item) authored.push(item)
     }
 
-    this.authoredItems = authored
+    if (authored.length > 0) this.authoredItems = authored
 
     return authored
   }
 
   private render(): void {
+    // Our own child mutations must not trigger another render; observe again once they are done.
+    this.stopObservingChildren()
+
+    this.renderContent()
+
+    this.observeChildren()
+  }
+
+  private renderContent(): void {
     const authoredItems = this.readAuthoredItems()
     const items = this.items
     const usesList = items.length === 0 && authoredItems.length > 0
@@ -161,6 +200,7 @@ export class LumenMarqueeElement extends LumenElement {
     this.hidden = items.length === 0 && !usesList
 
     if (this.hidden) {
+      // Nothing authored was found, so only rendered parts and blank text are removed here.
       this.replaceChildren()
 
       return
@@ -180,6 +220,8 @@ export class LumenMarqueeElement extends LumenElement {
   private replaceKeepingToggleFocus(children: readonly HTMLElement[]): void {
     const previousToggle = this.currentToggle()
     const toggleFocused = previousToggle !== null && this.ownerDocument.activeElement === previousToggle
+
+    for (const child of children) this.ownedNodes.add(child)
 
     this.replaceChildren(...children)
 
@@ -328,6 +370,8 @@ export class LumenMarqueeElement extends LumenElement {
       set.setAttribute('aria-hidden', 'true')
 
       set.setAttribute('data-copy', '')
+
+      set.toggleAttribute('inert', true)
     }
 
     items.forEach((item, index) => {

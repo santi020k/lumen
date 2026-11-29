@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 201 web entries: 96 counterparts, 68 compositions,
-35 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
+Reviewed 205 web entries: 96 counterparts, 71 compositions,
+36 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
 contracts, controlled examples and focused behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -236,7 +236,7 @@ or store update is implied by this audit.
 | `ApprovalCard` | Composition | `surface` plus consumer-owned approval state and native actions. |
 | `PromptComposer` | Composition | `text-field` plus consumer-owned submission, stop and transport state. |
 | `SourceCitation` | Platform / host | Named native links and OS URL opening plus consumer-owned citation metadata. |
-| `Marquee` | Platform / host | Web CSS loop with an inert clone and native pause control; native hosts own continuous-motion containers. |
+| `Marquee` | Platform / host | Web CSS loop whose duplicate set is `aria-hidden` and `inert`, with a native pause control; native hosts own continuous-motion containers. |
 | `ShareLinks` | Composition | `share-button` plus host-built share targets and copy feedback; native share sheets stay platform-owned. |
 | `Testimonial` | Composition | `surface` plus `avatar` and consumer-owned quote and attribution. |
 | `TestimonialGroup` | Composition | `surface` grid of testimonials; consumer-owned layout and ordering. |

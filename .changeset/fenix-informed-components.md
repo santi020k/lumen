@@ -21,11 +21,13 @@ Improve existing components:
 
 - `Marquee` accepts `<li>` children (Astro slot, React children, Elements direct children) as an
   alternative to `items`. They render once in a visible list and again in an `aria-hidden`, `inert`
-  clone without `id` attributes. `direction` adds `up` and `down`, and new `gap`, `fade` and
+  clone without `id` attributes. `decorative` defaults to true for `items` and false for children,
+  so pass `label` with children. `direction` adds `up` and `down`, and new `gap`, `fade` and
   `duration` (seconds, clamped to 2–600, overriding `speed`) options are available. Focus inside
-  the loop pauses it. Existing `items` bands and defaults are unchanged. Core adds
-  `resolveLumenMarqueeDuration`, `normalizeLumenMarqueeDirection`, `normalizeLumenMarqueeGap`,
-  and `lumenMarqueeDurationBounds`.
+  the loop pauses it in every direction, and the `items` loop copy is now also `inert`. Existing
+  `items` bands and defaults are otherwise unchanged. Core adds `resolveLumenMarqueeDuration`,
+  `normalizeLumenMarqueeDirection`, `normalizeLumenMarqueeGap`, `lumenMarqueeDurationBounds`, and
+  the `LumenMarqueeDirection` and `LumenMarqueeGap` types; React adds the `MarqueeGap` type.
 - React `Select` accepts declarative `<option>` and `<optgroup>` children, takes its name from an
   associated label, sends label clicks and native focus to the styled trigger, wraps long labels,
   and adds `emptyMessage`. Astro `Select` resolves labels added after setup and leaves option text

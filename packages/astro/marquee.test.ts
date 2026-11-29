@@ -17,6 +17,7 @@ describe('Marquee', () => {
     expect(component).toContain('separator = \'•\',')
     expect(component).toContain('speed = \'normal\',')
     expect(component).toContain('<div aria-hidden="true" class="ui-marquee__track">')
+    expect(component).toContain('inert={copy === \'copy\'}')
     expect(component).toContain('{!decorative && !usesList && (')
   })
 
@@ -74,7 +75,6 @@ describe('Marquee styles', () => {
     const reduced = mediaBlocks(css, '@media (prefers-reduced-motion: reduce)').join('\n')
 
     expect(reduced).toMatch(/\.ui-marquee__track \{\s+animation: none;/u)
-    expect(reduced).toMatch(/\.ui-marquee__set \{\s+animation: none;/u)
     expect(reduced).toMatch(/\.ui-marquee__set\[data-copy\] \{\s+display: none;/u)
     expect(reduced).toMatch(/\.ui-marquee__list \{\s+flex-wrap: wrap;/u)
     expect(reduced).toMatch(/\[data-direction="down"\]\) \{\s+block-size: auto;/u)
@@ -87,9 +87,42 @@ describe('Marquee styles', () => {
     const motion = motionBlocks.join('\n')
     const staticRules = motionBlocks.reduce((rest, block) => rest.split(block).join(''), css)
 
-    expect(css).toMatch(/\.ui-marquee__track:focus-within \{\s+animation-play-state: paused;/u)
-    expect(css).toMatch(/\.ui-marquee__track:focus-within > \.ui-marquee__set \{\s+animation-play-state: paused;/u)
+    expect(css).toMatch(/\.ui-marquee \.ui-marquee__track:focus-within \{\s+animation-play-state: paused;/u)
+    expect(css.replaceAll(/\s+/gu, ' '))
+      .toContain('.ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set { animation-play-state: paused;')
     expect(motion).toContain('.ui-marquee[data-fade]:not([data-direction="up"], [data-direction="down"]) {')
     expect(staticRules).not.toContain('mask-image')
+  })
+
+  test('vertical loops use individual animation properties so every pause rule wins', async () => {
+    const css = await readFile(new URL('../core/styles/parts/marquee.css', import.meta.url), 'utf8')
+    const vertical = '.ui-marquee:is([data-direction="up"], [data-direction="down"])'
+    const verticalSet = `${vertical} .ui-marquee__set {`
+    const ruleStart = css.indexOf(verticalSet)
+    const rule = css.slice(ruleStart, css.indexOf('}', ruleStart))
+
+    expect(ruleStart).toBeGreaterThan(-1)
+    expect(rule).toContain('animation-name: ui-marquee-scroll-y;')
+    expect(rule).not.toMatch(/\banimation:/u)
+    expect(rule).not.toContain('animation-play-state')
+
+    for (const pause of [
+      '.ui-marquee[data-pause-on-hover]:is(:hover, :focus-within) .ui-marquee__set {',
+      '.ui-marquee:has(.ui-marquee__toggle:checked) .ui-marquee__set {',
+      '.ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set {'
+    ]) {
+      expect(css.indexOf(pause)).toBeGreaterThan(ruleStart)
+    }
+  })
+
+  test('reduced motion stops vertical sets with the same selector that animates them', async () => {
+    const css = await readFile(new URL('../core/styles/parts/marquee.css', import.meta.url), 'utf8')
+    const reduced = mediaBlocks(css, '@media (prefers-reduced-motion: reduce)').join('\n')
+
+    const vertical = '.ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__set {'
+    const start = reduced.indexOf(vertical)
+
+    expect(start).toBeGreaterThan(-1)
+    expect(reduced.slice(start, reduced.indexOf('}', start))).toContain('animation: none;')
   })
 })

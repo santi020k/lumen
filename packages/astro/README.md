@@ -670,7 +670,8 @@ with `id` attributes removed, so assistive technology and the tab order see each
 `fade` masks the travel edges, and `duration` sets seconds per loop (clamped to 2–600) over `speed`.
 The loop pauses on hover (`pauseOnHover`), while focus is inside it, and through the native
 `pauseControl` checkbox. Reduced motion stops the loop, hides the clone and lets children wrap.
-`separator` and `outline` apply to `items` only.
+`separator` and `outline` apply to `items` only. `decorative` defaults to true for `items` and false
+for children, so always pass `label` with children.
 
 ## Glass surfaces
 

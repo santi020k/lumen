@@ -60,28 +60,39 @@ const normalizeItems = (items: unknown): string[] => (Array.isArray(items) ? ite
 
 type MarqueeStyle = CSSProperties & Partial<Record<'--ui-marquee-duration', string>>
 
-/**
- * Copies the loop clone's items without their `id`, so the clone never repeats document IDs.
- * Item arrays are spread as fragment children, which keeps their authored keys. Nested IDs inside
- * an item stay the caller's responsibility.
- */
-const withoutItemIds = (node: ReactNode): ReactNode => {
-  if (isValidElement<{ id?: unknown }>(node)) {
-    if (node.props.id === undefined) return node
+/** Deeper subtrees are copied unchanged, so a pathological tree cannot exhaust the stack. */
+const maxIdStripDepth = 64
 
-    return createElement(node.type, { ...node.props, id: undefined, key: node.key })
+/**
+ * Copies the loop clone without any `id` passed as a prop anywhere in the element tree, so the
+ * clone never repeats document IDs. Keys are kept and arrays are spread as fragment children.
+ * IDs that a component renders internally from other props stay the component's responsibility.
+ */
+const withoutIds = (node: ReactNode, depth = 0): ReactNode => {
+  if (depth > maxIdStripDepth) return node
+
+  if (isValidElement<{ children?: ReactNode, id?: unknown }>(node)) {
+    const { children, id } = node.props
+
+    if (id === undefined && children === undefined) return node
+
+    const props = { ...node.props, id: undefined, key: node.key }
+
+    if (children === undefined) return createElement(node.type, props)
+
+    return createElement(node.type, props, withoutIds(children, depth + 1))
   }
 
   if (typeof node !== 'object' || node === null || !(Symbol.iterator in node)) return node
 
-  return createElement(Fragment, null, ...Array.from(node, withoutItemIds))
+  return createElement(Fragment, null, ...Array.from(node, child => withoutIds(child, depth + 1)))
 }
 
 const MarqueeList = ({ children, decorative }: { children: ReactNode, decorative: boolean }) => (
   <div aria-hidden={decorative || undefined} className="ui-marquee__track" inert={decorative || undefined}>
     <ul className="ui-marquee__set ui-marquee__list" role="list">{children}</ul>
     <ul aria-hidden="true" className="ui-marquee__set ui-marquee__list" data-copy="" inert role="list">
-      {withoutItemIds(children)}
+      {withoutIds(children)}
     </ul>
   </div>
 )
@@ -134,7 +145,12 @@ const MarqueeSet = ({ copy, items, outline, separator }: MarqueeSetProps) => {
   const duplicate = copy === 'copy'
 
   return (
-    <div aria-hidden={duplicate || undefined} className="ui-marquee__set" data-copy={optionalFlag(duplicate)}>
+    <div
+      aria-hidden={duplicate || undefined}
+      className="ui-marquee__set"
+      data-copy={optionalFlag(duplicate)}
+      inert={duplicate || undefined}
+    >
       {items.map((item, index) => (
         <span
           className="ui-marquee__item"

@@ -1265,7 +1265,9 @@ package. They render the same markup and classes as their Astro and Elements cou
 and `focusTarget`.
 
 `Marquee` also accepts `<li>` children instead of `items`. They render once in a visible list,
-named by `label`, and again in an `aria-hidden`, `inert` loop clone without their top-level `id`.
+named by `label`, and again in an `aria-hidden`, `inert` loop clone with every `id` prop removed.
+`decorative` defaults to true for `items` and false for children, so always pass `label` with
+children; `decorative` with children hides the whole track.
 `direction` adds `up` and `down`, `gap` (`sm`, `md`, `lg`, `xl`) and `fade` style the band, and
 `duration` sets seconds per loop (clamped to 2–600) over `speed`. Focus inside the loop pauses it,
 and reduced motion renders a static result.

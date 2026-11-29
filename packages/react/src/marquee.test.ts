@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement } from 'react'
+import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { describe, expect, test } from 'vitest'
@@ -181,5 +181,37 @@ describe('Marquee', () => {
     expect(root.hasAttribute('data-gap')).toBe(false)
     expect(root.hasAttribute('data-fade')).toBe(false)
     expect(root.hasAttribute('style')).toBe(false)
+  })
+
+  test('strips ids at every depth of the clone while the visible list keeps them', () => {
+    const nested = createElement('li', { id: 'outer', key: 'one' }, createElement('span', { id: 'middle' }, [
+      createElement('a', { href: '/a', id: 'inner', key: 'a' }, 'A'),
+      createElement('b', { key: 'b' }, 'B')
+    ]))
+    const root = required(render({ children: [nested], label: 'Nested' }))
+    const visible = required(root.querySelector('.ui-marquee__list:not([data-copy])'))
+    const clone = required(root.querySelector('.ui-marquee__list[data-copy]'))
+
+    expect([...visible.querySelectorAll('[id]')].map(element => element.id)).toEqual(['outer', 'middle', 'inner'])
+    expect(clone.querySelectorAll('[id]')).toHaveLength(0)
+    expect(clone.querySelector('a')?.getAttribute('href')).toBe('/a')
+    expect(clone.textContent).toBe('AB')
+  })
+
+  test('copies very deep item trees without unbounded recursion', () => {
+    let node: ReactElement = createElement('span', { id: 'leaf' }, 'Deep')
+
+    for (let level = 0; level < 300; level += 1) node = createElement('span', null, node)
+
+    const root = required(render({ children: createElement('li', null, node), label: 'Deep' }))
+
+    expect(root.querySelectorAll('.ui-marquee__list')).toHaveLength(2)
+  })
+
+  test('marks the items loop copy inert as well as aria-hidden', () => {
+    const sets = required(render({ items: ['A'] })).querySelectorAll('.ui-marquee__set')
+
+    expect(sets[0]?.hasAttribute('inert')).toBe(false)
+    expect(sets[1]?.hasAttribute('inert')).toBe(true)
   })
 })

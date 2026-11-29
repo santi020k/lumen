@@ -10136,12 +10136,6 @@ lumen-media-thumbnail > .ui-media-thumbnail { width: 100%; }
   padding-inline-end: var(--ui-marquee-gap);
 }
 
-/* Focus inside the loop always pauses it, whatever pauseOnHover says. */
-.ui-marquee__track:focus-within,
-.ui-marquee__track:focus-within > .ui-marquee__set {
-  animation-play-state: paused;
-}
-
 /* Vertical loops animate each set inside a fixed-height, clipped track. */
 .ui-marquee:is([data-direction="up"], [data-direction="down"]) {
   block-size: var(--ui-marquee-block-size, 16rem);
@@ -10162,7 +10156,11 @@ lumen-media-thumbnail > .ui-media-thumbnail { width: 100%; }
   align-items: flex-start;
   min-block-size: 100%;
   min-inline-size: 0;
-  animation: ui-marquee-scroll-y var(--ui-marquee-duration) linear infinite;
+  /* Individual animation properties leave the play state to the pause rules below. */
+  animation-name: ui-marquee-scroll-y;
+  animation-duration: var(--ui-marquee-duration);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
   will-change: transform;
 }
 
@@ -10177,6 +10175,12 @@ lumen-media-thumbnail > .ui-media-thumbnail { width: 100%; }
 
 .ui-marquee[data-pause-on-hover]:is(:hover, :focus-within) .ui-marquee__set,
 .ui-marquee:has(.ui-marquee__toggle:checked) .ui-marquee__set {
+  animation-play-state: paused;
+}
+
+/* Focus inside the loop always pauses it, whatever pauseOnHover says. */
+.ui-marquee .ui-marquee__track:focus-within,
+.ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set {
   animation-play-state: paused;
 }
 
@@ -10211,7 +10215,7 @@ lumen-media-thumbnail > .ui-media-thumbnail { width: 100%; }
     overflow: visible;
   }
 
-  .ui-marquee__set {
+  .ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__set {
     animation: none;
     will-change: auto;
   }

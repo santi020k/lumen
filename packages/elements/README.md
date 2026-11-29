@@ -755,7 +755,10 @@ and `focus-target`.
 
 Without `items`, `lumen-marquee` turns the direct children present at its first render into a
 visible list, wrapping non-`<li>` children in a list item, plus an `aria-hidden`, `inert` clone with
-`id` attributes removed. It keeps those children across rebuilds and reconnection. The `direction`
+`id` attributes removed. The first non-empty set of children is kept across rebuilds and
+reconnection; children added after connection, as when the element is defined before parsing, are
+picked up until then. `decorative` defaults to true for `items` and false for children, so always
+set `label` with children; `decorative` with children hides the whole track. The `direction`
 attribute adds `up` and `down`; `gap` (`sm`, `md`, `lg`, `xl`), `fade` and `duration` (seconds,
 clamped to 2–600, overriding `speed`) are attributes too. Focus inside the loop pauses it.
 

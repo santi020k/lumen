@@ -239,4 +239,81 @@ describe('lumen-marquee', () => {
     expect(root.hasAttribute('data-gap')).toBe(false)
     expect(root.style.getPropertyValue('--ui-marquee-duration')).toBe('')
   })
+
+  test('picks up children appended after connection, as when defined before parsing', async () => {
+    const root = document.createElement('lumen-marquee')
+
+    root.setAttribute('label', 'Late')
+
+    document.body.append(root)
+
+    expect(root.hidden).toBe(true)
+
+    const item = document.createElement('li')
+
+    item.textContent = 'North'
+
+    root.append(item)
+
+    await Promise.resolve()
+
+    expect(root.hidden).toBe(false)
+    expect(required(root.querySelector('.ui-marquee__list:not([data-copy])')).contains(item)).toBe(true)
+    expect(root.querySelector('.ui-marquee__list[data-copy]')?.textContent).toBe('North')
+  })
+
+  test('keeps late children when an attribute changes before the observer runs', async () => {
+    const root = document.createElement('lumen-marquee')
+
+    document.body.append(root)
+
+    const first = document.createElement('li')
+    const second = document.createTextNode(' Harbor ')
+
+    first.textContent = 'North'
+
+    root.append(first)
+
+    root.setAttribute('speed', 'fast')
+
+    root.append(second)
+
+    await Promise.resolve()
+
+    root.setAttribute('gap', 'sm')
+
+    const visible = required(root.querySelector('.ui-marquee__list:not([data-copy])'))
+
+    expect(visible.contains(first)).toBe(true)
+    expect([...visible.children].map(entry => entry.textContent.trim())).toEqual(['North'])
+    expect(root.dataset.speed).toBe('fast')
+    expect(root.dataset.gap).toBe('sm')
+  })
+
+  test('stops observing while disconnected and does not read rendered parts back as children', async () => {
+    const root = mount({ items: '["Build"]' })
+
+    root.remove()
+
+    root.append(document.createElement('li'))
+
+    await Promise.resolve()
+
+    document.body.append(root)
+
+    root.removeAttribute('items')
+
+    await Promise.resolve()
+
+    expect(root.querySelector('.ui-marquee__item')).toBeNull()
+    expect(root.querySelectorAll('.ui-marquee__list')).toHaveLength(2)
+    expect(required(root.querySelector('.ui-marquee__list:not([data-copy])')).children).toHaveLength(1)
+  })
+
+  test('marks the items loop copy inert as well as aria-hidden', () => {
+    const sets = mount({ items: '["A"]' }).querySelectorAll('.ui-marquee__set')
+
+    expect(sets[0]?.hasAttribute('inert')).toBe(false)
+    expect(sets[1]?.hasAttribute('inert')).toBe(true)
+  })
 })

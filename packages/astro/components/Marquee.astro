@@ -141,6 +141,7 @@ const copies = ['primary', 'copy'] as const
             aria-hidden={copy === 'copy' ? 'true' : undefined}
             class="ui-marquee__set"
             data-copy={copy === 'copy' ? '' : undefined}
+            inert={copy === 'copy'}
           >
             {visibleItems.map((item, index) => (
               <span
