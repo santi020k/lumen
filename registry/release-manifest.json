@@ -14,17 +14,17 @@
           "peerDependencies": {
             "astro": ">=5"
           },
-          "version": "5.3.0"
+          "version": "5.5.0"
         },
         "@santi020k/lumen-core": {
           "peerDependencies": {
             "@rive-app/canvas": "^2.44.0"
           },
-          "version": "5.3.0"
+          "version": "5.5.0"
         },
         "@santi020k/lumen-elements": {
           "peerDependencies": {},
-          "version": "5.3.0"
+          "version": "5.5.0"
         },
         "@santi020k/lumen-icons-brand": {
           "peerDependencies": {},
@@ -35,18 +35,18 @@
             "react": ">=19",
             "vite": "*"
           },
-          "version": "5.4.0"
+          "version": "5.5.0"
         },
         "@santi020k/lumen-mcp": {
           "peerDependencies": {},
-          "version": "5.4.0"
+          "version": "5.5.0"
         },
         "@santi020k/lumen-react": {
           "peerDependencies": {
             "react": ">=19",
             "motion": "^14.0.0"
           },
-          "version": "5.3.0"
+          "version": "5.5.0"
         },
         "@santi020k/lumen-react-hook-form": {
           "peerDependencies": {
@@ -63,20 +63,20 @@
             "react-native": ">=0.86.2",
             "react-native-svg": ">=12 <16"
           },
-          "version": "4.1.2"
+          "version": "4.2.0"
         },
         "@santi020k/lumen-tokens": {
           "peerDependencies": {},
-          "version": "4.1.0"
+          "version": "4.2.0"
         }
       }
     },
     "swift": {
       "package": "https://github.com/santi020k/lumen.git",
       "revision": null,
-      "tag": "v5.4.0"
+      "tag": "v5.5.0"
     },
-    "version": "5.4.0"
+    "version": "5.5.0"
   },
   "migration": {
     "codemod": null,
