@@ -496,6 +496,16 @@ import NextLink from 'next/link'
 <NativeSelect size={8} visualSize="lg" />
 ```
 
+## Breadcrumb trails
+
+Pass `items` to render the semantic `<nav><ol>` trail. The first item marked `current`, otherwise
+the last item, renders with `aria-current="page"` and no link; ancestors without `href` render as
+text. Labels accept React nodes. Children keep working when `items` is omitted.
+
+```tsx
+<Breadcrumb items={[{ label: "Docs", href: "/docs" }, { label: "Components", href: "/docs/components" }, { label: "Breadcrumb" }]} />
+```
+
 ## Context navigation
 
 Use `ContextNavigation` below a primary header when links change with a selected platform,

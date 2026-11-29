@@ -346,6 +346,30 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(Pagination({ 'aria-label': 'Pages' }) as ReactElement)['aria-label']).toBe('Pages')
   })
 
+  test('renders breadcrumb items as a semantic trail with a single unlinked current page', () => {
+    const markup = renderToStaticMarkup(createElement(Breadcrumb, {
+      'aria-label': 'You are here',
+      items: [{ label: 'Home', href: '/' }, { label: 'Workspace' }, { label: 'Billing', href: '/billing' }]
+    }))
+
+    expect(markup).toBe(
+      '<nav aria-label="You are here" class="ui-breadcrumb"><ol>' +
+      '<li><a href="/">Home</a></li><li><span>Workspace</span></li>' +
+      '<li><span aria-current="page">Billing</span></li></ol></nav>'
+    )
+
+    const explicit = renderToStaticMarkup(createElement(Breadcrumb, {
+      items: [{ label: 'Home', href: '/' }, { label: 'Reports', href: '/reports', current: true }, { label: 'Filtered', href: '/reports?q=1' }]
+    }))
+
+    expect(explicit).toContain('<span aria-current="page">Reports</span>')
+    expect(explicit).toContain('<a href="/reports?q=1">Filtered</a>')
+    expect(explicit.match(/aria-current/gu)).toHaveLength(1)
+
+    expect(renderToStaticMarkup(createElement(Breadcrumb, {}, createElement('ol', {}, createElement('li', {}, 'Slot')))))
+      .toBe('<nav aria-label="Breadcrumb" class="ui-breadcrumb"><ol><li>Slot</li></ol></nav>')
+  })
+
   test('marks conversation bubbles and messages by author', () => {
     expect(propsOf(Bubble({}) as ReactElement).className).toBe('ui-bubble')
     expect(propsOf(Bubble({ from: 'user' }) as ReactElement).className).toBe('ui-bubble ui-bubble--user')

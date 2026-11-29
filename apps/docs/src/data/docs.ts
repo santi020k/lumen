@@ -1419,7 +1419,10 @@ const apiReferenceByComponent = {
   ],
   Breadcrumb: [
     apiRow(
-      'children', '<ol><li>...</li></ol>', 'required', 'Use an ordered list inside the nav and set aria-current="page" on the final item.'
+      'items', '{ label, href?, current? }[]', 'undefined', 'Renders the ordered trail. The first item marked current, otherwise the last item, gets aria-current="page" and no link. Elements accepts the items property or a JSON items attribute.'
+    ),
+    apiRow(
+      'children', '<ol><li>...</li></ol>', 'required without items', 'Use an ordered list inside the nav and set aria-current="page" on the final item. Ignored when items is set.'
     )
   ],
   Button: [

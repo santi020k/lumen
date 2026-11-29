@@ -36,6 +36,16 @@ describe('@santi020k/lumen-astro package surface', () => {
     ).resolves.toHaveLength(lumenComponentNames.length)
   })
 
+  test('renders Breadcrumb items through the shared resolver while keeping the slot API', async () => {
+    const component = await readFile(new URL('./components/Breadcrumb.astro', packageRoot), 'utf8')
+
+    expect(component).toContain('resolveLumenBreadcrumbItems(items)')
+    expect(component).toContain('{item.current && <span aria-current="page">{item.label}</span>}')
+    expect(component).toContain('{!item.current && item.href && <a href={item.href}>{item.label}</a>}')
+    expect(component).toContain('{!resolvedItems && <slot />}')
+    expect(component).toContain('\'aria-label\': ariaLabel = \'Breadcrumb\'')
+  })
+
   test('ships an accessible ErrorState recovery surface', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/ErrorState.astro', packageRoot), 'utf8'),

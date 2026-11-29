@@ -191,7 +191,7 @@ import { bulletChartHtml, bulletNumberAttribute, parseBulletRanges } from './bul
 import { LumenDatumChartElement } from './chart-activation.js'
 import { chartAnnotationHtml, chartAxesHtml, chartCaptionHtml, chartDataTableHtml, chartHeaderHtml, chartInspectionHtml, chartLabelsFor, chartLegendHtml, chartNumberAttribute, escapeChartHtml, heatmapDataTableHtml, intervalChartHtml, parseChartAnnotations, parseHeatmapData, parseHistogramBins, parseRangeData, parseWaterfallData, rangeDataTableHtml, scatterDataTableHtml, scatterPlotHtml } from './chart-html.js'
 import { comparisonChartHtml, parseComparisonData } from './comparison-chart-html.js'
-import { LumenAmountFieldElement, MessageElement } from './consumer-behaviors.js'
+import { LumenAmountFieldElement, LumenBreadcrumbBehaviorElement, MessageElement } from './consumer-behaviors.js'
 import { createId, getFocusable, getOwnedTarget, hasDocument, LumenAnchorBehaviorElement, LumenAnchorElement, lumenAnchorElementConfig, LumenCollapsibleElement, lumenCollapsibleElementConfig, LumenDialogBehaviorElement, LumenDialogBodyElement, lumenDialogBodyElementConfig, LumenDialogCloseElement, lumenDialogCloseElementConfig, LumenDialogElement, lumenDialogElementConfig, LumenDialogFooterElement, lumenDialogFooterElementConfig, LumenDialogHeaderElement, lumenDialogHeaderElementConfig, LumenDialogTitleElement, lumenDialogTitleElementConfig, LumenEmptyElement, lumenEmptyElementConfig, LumenKbdElement, lumenKbdElementConfig, LumenLinkElement, lumenLinkElementConfig, LumenScalarFormControlElement, LumenScrollProgressBehaviorElement, LumenScrollProgressElement, lumenScrollProgressElementConfig, LumenSearchFieldElement, lumenSearchFieldElementConfig, LumenSkipLinkElement, lumenSkipLinkElementConfig   } from './editorial-behaviors.js'
 import {
   createLumenElementClass as createStandaloneLumenElementClass,
@@ -11706,6 +11706,7 @@ const behaviorElementClasses: Partial<
   AnimatedNumber: LumenAnimatedNumberBehaviorElement,
   BackToTop: LumenBackToTopBehaviorElement,
   BarChart: LumenBarChartBehaviorElement,
+  Breadcrumb: LumenBreadcrumbBehaviorElement,
   Cascader: LumenCascaderBehaviorElement,
   Checkbox: LumenScalarFormControlElement,
   Code: LumenCodeBehaviorElement,
