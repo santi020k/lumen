@@ -9,6 +9,7 @@ const repositoryRoot = fileURLToPath(new URL('..', import.meta.url))
 
 export const generatedChecks = [
   ['platform tokens', 'scripts/generate-platform-tokens.mjs'],
+  ['platform fonts', 'scripts/generate-platform-fonts.mjs'],
   ['platform icons', 'scripts/generate-platform-icons.mjs'],
   ['web icons', 'scripts/generate-web-icons.mjs'],
   ['platform graphics', 'scripts/generate-platform-graphics.mjs'],

@@ -58,7 +58,7 @@ for (const [entry, rules] of Object.entries(shared.appearances)) {
 // Full CSS uses relative imports so it also works outside a package-aware bundler.
 outputs.set('packages/core/styles/lumen.css', banner + canonical.replaceAll('@import "./styles/', '@import "./'))
 
-for (const theme of ['paper', 'field', 'clay']) {
+for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal']) {
   const path = `styles/themes/${theme}.css`
 
   outputs.set(`packages/core/${path}`, banner + await read(`packages/lumen/${path}`))
