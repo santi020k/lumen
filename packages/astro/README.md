@@ -724,7 +724,8 @@ validity and reset behavior. Domain validation and monetary units remain applica
 `rangeOverflowMessage` localize the messages with `{min}` and `{max}` tokens. The caret stays with
 the edited digit while grouping changes. A bound such as `"1,000"` or `"1e3"` fails the render with
 a `RangeError`; the runtime reports invalid hand-authored markup with `reportError` and still
-enhances the other fields.
+enhances the other fields. Because an invalid `min` or `max` fails the render, validate bounds that
+come from request data before passing them in.
 
 ```astro
 <AmountField name="amount" locale="es-CO" value="1234.50" aria-label="Amount COP" />
