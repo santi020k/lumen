@@ -1,0 +1,95 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/marquee.css'
+
+import {
+  formatLumenMarqueeDuration,
+  lumenMarqueeClassNames,
+  type LumenMarqueeDirection,
+  type LumenMarqueeGap,
+  type LumenMarqueeSpeed,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+/** A named list unless the whole marquee is decorative and its content is available elsewhere. */
+type MarqueeLabelRequirement =
+  { decorative: true } |
+  { decorative?: false, label: string }
+
+/** Author `<li>` items in the default slot. Decorative marquees must duplicate content elsewhere. */
+type Props = Omit<HTMLAttributes<'div'>, 'children'> & MarqueeLabelRequirement & {
+  class?: string | null
+  className?: string
+  /** Shows a native pause toggle while motion is allowed (WCAG 2.2.2). */
+  controls?: boolean
+  /** Hides the whole marquee with aria-hidden and inert; duplicate its content elsewhere. */
+  decorative?: boolean
+  direction?: LumenMarqueeDirection
+  /** Seconds per complete loop; overrides speed when finite and positive. */
+  duration?: number
+  fade?: boolean
+  gap?: LumenMarqueeGap
+  /** Accessible name of the visible item list; required unless decorative. */
+  label?: string
+  pauseLabel?: string
+  pauseOnHover?: boolean
+  /** Starts with the pause toggle checked. */
+  paused?: boolean
+  speed?: LumenMarqueeSpeed
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  controls = true,
+  decorative = false,
+  direction = 'left',
+  duration,
+  fade = false,
+  gap = 'md',
+  label,
+  pauseLabel = 'Pause motion',
+  pauseOnHover = true,
+  paused = false,
+  speed = 'normal',
+  style,
+  ...rest
+} = Astro.props
+
+const items = Astro.slots.has('default') ? await Astro.slots.render('default') : ''
+const showControls = controls && !decorative
+
+const marqueeStyle = [
+  typeof style === 'string' ? style : '',
+  `--ui-marquee-duration:${formatLumenMarqueeDuration(speed, duration)}`
+].filter(Boolean).join(';')
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  lumenMarqueeClassNames({ direction, fade, gap, pauseOnHover }),
+  classProp,
+  className
+)
+---
+
+<div
+  {...passthrough}
+  aria-hidden={decorative ? 'true' : undefined}
+  class:list={classList}
+  data-slot="marquee"
+  inert={decorative}
+  style={marqueeStyle}
+>
+  <div class="ui-marquee__viewport" data-slot="marquee-viewport">
+    <ul aria-label={decorative ? undefined : label} class="ui-marquee__track" data-slot="marquee-track" role="list" set:html={items} />
+    <ul aria-hidden="true" class="ui-marquee__track" data-marquee-clone data-slot="marquee-track" inert role="list" set:html={items} />
+  </div>
+  {showControls && (
+    <label class="ui-marquee__control" data-slot="marquee-control">
+      <input checked={paused} class="ui-marquee__toggle" data-slot="marquee-toggle" type="checkbox" />
+      <span>{pauseLabel}</span>
+    </label>
+  )}
+</div>

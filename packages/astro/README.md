@@ -632,6 +632,33 @@ reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
 
+## Marquee
+
+`Marquee` loops a short, labelled list with CSS only; it does not need `UIPrimitives`. Author `<li>`
+items in the default slot. The visible list is named by `label` and exposed once; the loop clone is
+`aria-hidden` and `inert`, so screen readers and the tab order see each item once.
+
+```astro
+<Marquee label="Partner organizations" fade speed="slow">
+  <li><a href="/partners/north">North Studio</a></li>
+  <li><a href="/partners/harbor">Harbor Labs</a></li>
+  <li><a href="/partners/summit">Summit Group</a></li>
+</Marquee>
+```
+
+`speed` (`slow`, `normal`, `fast`) is 60, 36 or 20 seconds per complete loop; `duration` overrides it
+with explicit seconds (clamped to 2–600). `direction` is `left` (default), `right`, `up` or `down`;
+vertical loops use `--ui-marquee-block-size` (16rem). `gap` is `sm`, `md` (default), `lg` or `xl`, and
+`fade` masks the travel edges. Motion pauses on hover (`pauseOnHover`, default `true`) and whenever
+focus is inside the list.
+
+WCAG 2.2.2 requires a pause mechanism for motion lasting more than five seconds, so `controls`
+(default `true`) renders a native "Pause motion" checkbox; set `pauseLabel` to localize it and
+`paused` to start paused. Under `prefers-reduced-motion: reduce` or a local `data-ui-motion="reduce"`,
+the clone and control are hidden and the items render as one static, wrapping list. Set
+`decorative` (which hides the whole marquee with `aria-hidden` and `inert`) only when the same
+content is available elsewhere on the page. Avoid `id` attributes in items: the clone repeats them.
+
 ## Glass surfaces
 
 Lumen includes glassmorphism tokens and reusable classes in the shared stylesheet. Cards use a

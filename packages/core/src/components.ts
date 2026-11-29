@@ -86,6 +86,7 @@ export const lumenComponentNames = [
   'LineChart',
   'ListBox',
   'Marker',
+  'Marquee',
   'Menubar',
   'Message',
   'MessageScroller',
@@ -333,6 +334,7 @@ export const lumenComponentBehavior = {
   Link: { astro: 'none', elements: 'registered-element', react: 'component' },
   ListBox: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   Marker: { astro: 'none', elements: 'registered-element', react: 'component' },
+  Marquee: { astro: 'none', elements: 'registered-element', react: 'component' },
   Mentions: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Menubar: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   Message: { astro: 'none', elements: 'registered-element', react: 'component' },
@@ -513,6 +515,12 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-link-font-weight', '--ui-link-underline-offset'],
     parts: [],
     rootSlot: 'link',
+    stability: 'stable'
+  },
+  Marquee: {
+    customProperties: ['--ui-marquee-block-size', '--ui-marquee-duration', '--ui-marquee-fade-size', '--ui-marquee-gap'],
+    parts: ['marquee-viewport', 'marquee-track', 'marquee-item', 'marquee-control'],
+    rootSlot: 'marquee',
     stability: 'stable'
   },
   NavigationMenu: {

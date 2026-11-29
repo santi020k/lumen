@@ -935,6 +935,13 @@
     ],
     "dependencies": []
   },
+  "Marquee": {
+    "stylesheet": "styles/components/marquee.css",
+    "parts": [
+      "marquee"
+    ],
+    "dependencies": []
+  },
   "MediaFilmstrip": {
     "stylesheet": "styles/components/media-filmstrip.css",
     "parts": [

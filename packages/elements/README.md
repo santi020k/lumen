@@ -617,6 +617,28 @@ control, trigger, and popover children with their `ui-date-picker__native`,
 `data-ui-date-picker-native`. The enhancer mirrors those associations to the visible trigger and
 observes later native-input attribute changes. These host attributes are not forwarded.
 
+## Marquee
+
+`<lumen-marquee>` reads its direct children once when it first connects: `<li>` children are kept
+and other children are wrapped in a list item. It builds a labelled list plus an `aria-hidden`,
+`inert` clone with ids removed, so assistive technology and the tab order see each item once.
+
+```html
+<lumen-marquee label="Partner organizations" fade speed="slow" pause-label="Pause partner names">
+  <a href="/partners/north">North Studio</a>
+  <a href="/partners/harbor">Harbor Labs</a>
+  <a href="/partners/summit">Summit Group</a>
+</lumen-marquee>
+```
+
+Attributes: `speed` (`slow`, `normal`, `fast`: 60, 36 or 20 seconds per loop), `duration` (seconds,
+clamped to 2–600), `direction` (`left`, `right`, `up`, `down`), `gap` (`sm`, `md`, `lg`, `xl`),
+`fade`, `pause-on-hover="false"`, `pause-label`, `paused`, `decorative`, and `controls="false"`.
+The built-in native pause checkbox satisfies WCAG 2.2.2 and is shown by default; the `paused`
+property reads or sets it. Reduced-motion preferences render one static, wrapping list. Use
+`decorative` only when the content is duplicated elsewhere. Register it with
+`defineLumenElements(['Marquee'])` or `defineLumenMarquee()`.
+
 ## Glass surfaces
 
 Load `@santi020k/lumen-elements/styles.css` once, register the elements, then use the shared glass

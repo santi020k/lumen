@@ -1,0 +1,16 @@
+---
+import { Badge, Marquee, Stack } from '@santi020k/lumen-astro'
+
+// Illustrative names only; replace them with your own partners or highlights.
+const partners = ['North Studio', 'Harbor Labs', 'Summit Group', 'Juniper Works', 'Atlas Collective', 'Meridian Co.']
+const highlights = ['Accessible by default', 'Reduced-motion aware', 'Native pause control', 'No runtime required']
+---
+
+<Stack gap="lg">
+  <Marquee fade label="Illustrative partner organizations" pauseLabel="Pause partner names">
+    {partners.map(name => <li><Badge variant="outline">{name}</Badge></li>)}
+  </Marquee>
+  <Marquee direction="right" gap="sm" label="Illustrative release highlights" pauseLabel="Pause highlights" speed="slow">
+    {highlights.map(text => <li><Badge variant="secondary">{text}</Badge></li>)}
+  </Marquee>
+</Stack>
