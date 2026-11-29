@@ -329,6 +329,31 @@ diagnostics, or decide whether retrying is safe.
 See the repository [React error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#react) for the complete
 example, error-boundary ownership, announcement behavior, and verification guidance.
 
+`ErrorBoundary` is a React-only adapter utility, not a cross-framework catalog component. It catches
+render errors in its children and, by default, shows a politely announced `ErrorState` with a retry
+`Button`. The default copy never includes the thrown message or stack; localize it with `title`,
+`description`, and `retryLabel`, and record diagnostics through `onError(error, info)`.
+
+```tsx
+import { ErrorBoundary } from '@santi020k/lumen-react'
+
+<ErrorBoundary
+  onError={(error, info) => reportError(error, info.componentStack)}
+  onReset={() => queryClient.resetQueries({ queryKey: ['projects'] })}
+  resetKeys={[projectId]}
+  retryLabel="Try again"
+  title="Could not load projects"
+>
+  <ProjectList projectId={projectId} />
+</ErrorBoundary>
+```
+
+`fallback` replaces the default with a node or a render function receiving `{ error, reset }`; any
+error details you show from it must be sanitized first. The retry action and a change to any
+`resetKeys` entry (compared with `Object.is`) clear the error, render the children again, and call
+`onReset`. Like every React error boundary, it does not catch errors from event handlers, async
+work, or server rendering.
+
 For long articles, `Anchor` accepts optional `depth`, `index`, and `description` metadata plus an
 `activationOffset`. It synchronizes the current link on click and scroll. `ScrollProgress` tracks
 the document without requiring a separate hook. The activation line uses the greater of

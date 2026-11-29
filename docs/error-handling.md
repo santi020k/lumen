@@ -155,6 +155,14 @@ observability system, decide whether retrying or resetting is safe, and prevent 
 already in flight. Pass `graphic={false}` to remove the default illustration or provide an
 application-owned React node to replace it.
 
+For render errors, `@santi020k/lumen-react` also exports `ErrorBoundary`. Its default fallback is a
+politely announced `ErrorState` with a retry `Button` and safe, localizable `title`, `description`,
+and `retryLabel` copy that never includes the thrown message or stack. `onError(error, info)` hands
+diagnostics to the application's reporting, `resetKeys` resets after any entry changes, and
+`onReset` runs after every reset. A custom `fallback` node or `({ error, reset })` render function
+replaces the default and owns sanitizing anything it displays. Event handler, async, and server
+errors still belong to the data layer or router.
+
 `announce` defaults to `off` and follows the same polite/status and assertive/alert mapping as
 Astro. Native section props such as `tabIndex`, `aria-describedby`, and event handlers pass through
 to the rendered `<section>`. Test initial static fallback, failure after loading, repeated retry
