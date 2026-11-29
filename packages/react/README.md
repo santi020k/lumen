@@ -1176,6 +1176,27 @@ duplicate submission and uncertain outcomes. Compose it with the installable Rea
 `review-workflow`, `import-review` and `record-workspace` recipes.
 See [operational recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#installable-operational-workflows).
 
+## Secret values
+
+`SecretValue` masks a credential, key, or PIN until the user reveals it. Pass `loadValue` to fetch
+the value on the first reveal, with a busy Spinner state and a retryable alert on failure, or pass
+`value` when it is already on the client. The reveal toggle uses disclosure semantics
+(`aria-expanded`) because its visible text changes between Show and Hide. Hidden values leave the
+DOM and accessibility tree, and the CopyButton appears only after reveal.
+
+```tsx
+<SecretValue
+  autoHideAfter={30000}
+  label="API key"
+  loadValue={() => fetch('/api/key').then(response => response.text())}
+  onLoadError={reportToMonitoring}
+/>
+```
+
+Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight loads are ignored
+after hiding or unmounting. Lumen never logs the value or the load error; `onLoadError` lets the
+application decide how to report failures. `labels` localizes every visible and announced string.
+
 ## Studio media workspace
 
 Compose MediaViewport, MediaThumbnail, MediaFilmstrip and ImageComparison modes with the

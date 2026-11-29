@@ -1188,6 +1188,35 @@ behaviorTest(['CopyButton'], 'CopyButton copies its target and exposes completio
     .toContain('Join the Lumen workspace')
 })
 
+behaviorTest(['SecretValue'], 'SecretValue loads on reveal, offers copy, and removes the value when hidden', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await openPreview(page, 'secret-value')
+
+  const preview = page.locator('.component-doc-preview')
+  const root = preview.locator('[data-ui-secret-value]').first()
+  const toggle = root.getByRole('button', { name: 'Show Sandbox API key' })
+
+  await expect(root).toHaveAttribute('data-state', 'hidden')
+  await expect(root).not.toContainText('demo_sk_0000_not_a_real_key')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+  await toggle.click()
+  await expect(root).toHaveAttribute('data-state', 'revealed')
+  await expect(root.locator('[data-slot="secret-value-text"]')).toHaveText('demo_sk_0000_not_a_real_key')
+
+  const hide = root.getByRole('button', { name: 'Hide Sandbox API key' })
+
+  await expect(hide).toHaveAttribute('aria-expanded', 'true')
+  await root.getByRole('button', { name: 'Copy Sandbox API key' }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe('demo_sk_0000_not_a_real_key')
+
+  await hide.click()
+  await expect(root).toHaveAttribute('data-state', 'hidden')
+  await expect(root).not.toContainText('demo_sk_0000_not_a_real_key')
+  await expect(root.getByRole('button', { name: /^Copy/u })).toHaveCount(0)
+})
+
 behaviorTest(['Form'], 'Form blocks invalid submission and focuses the first invalid control', async ({ page }) => {
   await openPreview(page, 'form')
 
