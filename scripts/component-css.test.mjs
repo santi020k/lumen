@@ -144,11 +144,11 @@ test('all web packages resolve the public appearance styles', async () => {
     const { name } = JSON.parse(await readFile(manifest, 'utf8'))
     const resolve = createRequire(manifest).resolve
 
-    for (const entry of ['themes/studio', 'effects/glass', 'themes/santi020k', 'themes/paper', 'themes/field', 'themes/clay']) {
+    for (const entry of ['themes/studio', 'effects/glass', 'themes/santi020k', 'themes/paper', 'themes/field', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal']) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
 
-      if (adapter === 'core' || (adapter === 'lumen' && ['themes/field', 'themes/paper', 'themes/clay'].includes(entry))) assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
+      if (adapter === 'core' || (adapter === 'lumen' && ['themes/field', 'themes/paper', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal'].includes(entry))) assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
       else assert(css.includes(`@import "@santi020k/lumen-core/styles/${entry}.css"`))
     }
   }
@@ -237,4 +237,26 @@ test('particle animation keyframes travel with particles instead of the foundati
   assert.doesNotMatch(result.foundation, /ui-particle-drift/u)
 
   assert.match(result.parts.get('particles'), /@keyframes ui-particle-drift/u)
+})
+
+test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
+  for (const pkg of ['lumen', 'core']) {
+    for (const theme of ['luminous', 'voltage', 'signal']) {
+      const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
+      const css = await readFile(path, 'utf8')
+      const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])
+
+      assert.equal(urls.length, 2, `${pkg} ${theme} declares latin and latin-ext subsets`)
+
+      for (const url of urls) {
+        const bytes = await readFile(new URL(url, path))
+
+        assert.equal(bytes.subarray(0, 4).toString('latin1'), 'wOF2', `${pkg} ${theme} ${url}`)
+      }
+
+      assert.match(css, /font-display: swap;/u)
+
+      assert.doesNotMatch(css, /font-family: "(?!Lumen )/u, 'web faces use private Lumen family names')
+    }
+  }
 })

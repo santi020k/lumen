@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { preprocessCSS, resolveConfig } from 'vite'
 
-import { resolveNamedThemes } from './lib/named-themes.mjs'
+import { readFontCatalog, resolveNamedThemes } from './lib/named-themes.mjs'
 import { readSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
 
 // Read actual CSS in a browser so inherited and aliased colors are checked against the
@@ -42,16 +42,27 @@ const compareNativePalette = async (page, css, name, scheme, expected) => {
   }
 }
 
-const compareNativeThemes = async (page, repo, siteColors, { full, base, paper, field, clay, branded }) => {
+const compareNativeThemes = async (page, repo, siteColors, { full, base, readings, branded }) => {
   const tokens = JSON.parse(await readFile(join(repo, 'tokens/lumen.tokens.json'), 'utf8'))
-  const named = resolveNamedThemes(tokens, siteColors)
+  const named = resolveNamedThemes(tokens, siteColors, await readFontCatalog(repo))
 
-  for (const [name, optional] of [['paper', paper], ['field', field], ['clay', clay], ['santi020k', branded]]) {
+  for (const [name, optional] of [...Object.entries(readings), ['santi020k', branded]]) {
     for (const scheme of ['light', 'dark']) {
       for (const cssText of [full, base + optional]) {
         await compareNativePalette(page, cssText, name, scheme, named[name][scheme])
       }
     }
+  }
+}
+
+// Each optional reading theme carries only its own palette and preset selector.
+const assertIsolatedReadings = readings => {
+  const names = Object.keys(readings)
+
+  for (const name of names) {
+    const others = names.filter(other => other !== name).join('|')
+
+    assert.doesNotMatch(readings[name], new RegExp(`--_(?:${others})-|data-lumen-preset="(?:${others})"`, 'u'))
   }
 }
 
@@ -72,26 +83,23 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   }
 
   const base = await css(['styles/foundation', 'styles/components/card', 'styles/components/button', 'styles/components/stack', 'styles/components/code', 'styles/components/stat'])
-  const paper = await css(['styles/themes/paper'])
-  const field = await css(['styles/themes/field'])
-  const clay = await css(['styles/themes/clay'])
+  const readingNames = ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal']
+  const readings = Object.fromEntries(await Promise.all(readingNames.map(async name => [name, await css([`styles/themes/${name}`])])))
+  const { paper, field, clay } = readings
+  const readingPattern = readingNames.join('|')
   const studio = await css(['styles/themes/studio'])
   const glass = await css(['styles/effects/glass'])
   const branded = await css(['styles/themes/santi020k'])
   const full = await css(['styles'])
   const siteColors = await readSanti020kSiteColors()
 
-  assert.doesNotMatch(base, /data-lumen-preset="(?:studio|glass|paper|field|clay)"|santi020k-dark|ui-card--glass|--glass-bg:/u)
+  assert.doesNotMatch(base, new RegExp(`data-lumen-preset="(?:studio|glass|${readingPattern})"|santi020k-dark|ui-card--glass|--glass-bg:`, 'u'))
 
-  assert.doesNotMatch(base + studio + branded + glass, /--_(?:paper|field|clay)-/u)
+  assert.doesNotMatch(base + studio + branded + glass, new RegExp(`--_(?:${readingPattern})-|@font-face`, 'u'))
 
-  assert.doesNotMatch(paper, /--_(?:field|clay)-|data-lumen-preset="(?:field|clay)"/u)
+  assertIsolatedReadings(readings)
 
-  assert.doesNotMatch(field, /--_(?:paper|clay)-|data-lumen-preset="(?:paper|clay)"/u)
-
-  assert.doesNotMatch(clay, /--_(?:paper|field)-|data-lumen-preset="(?:paper|field)"/u)
-
-  assert.doesNotMatch(paper + field + clay + studio + branded, /backdrop-filter\s*:/u)
+  assert.doesNotMatch(Object.values(readings).join('') + studio + branded, /backdrop-filter\s*:/u)
 
   assert.doesNotMatch(glass, /data-lumen-preset="studio"|santi020k-(?:light|dark)/u)
 
@@ -113,7 +121,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   }
 
   try {
-    await compareNativeThemes(page, repo, siteColors, { full, base, paper, field, clay, branded })
+    await compareNativeThemes(page, repo, siteColors, { full, base, readings, branded })
 
     const read = async (styles, theme, preset) => {
       await page.setContent(`<!doctype html><html data-theme="${theme}" data-lumen-preset="${preset}"><head>
@@ -215,7 +223,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
       assert.equal(monoOnly.nestedSheet, plain.sheet)
 
       for (const [activeTheme, preset, extra] of [
-        [theme, '', ''], [theme, 'paper', paper], [theme, 'field', field], [theme, 'clay', clay], [theme, 'studio', studio], [theme, 'glass', ''], [brandTheme, '', branded],
+        [theme, '', ''], ...readingNames.map(name => [theme, name, readings[name]]), [theme, 'studio', studio], [theme, 'glass', ''], [brandTheme, '', branded],
         [brandTheme, 'paper', branded + paper], [brandTheme, 'field', branded + field], [brandTheme, 'clay', branded + clay], [`santi020k-mono-${scheme}`, '', branded]
       ]) {
         const reference = await read(full, activeTheme, preset)

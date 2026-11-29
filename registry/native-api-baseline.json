@@ -100,6 +100,7 @@
         "LumenCommandProps",
         "LumenComparisonChartProps",
         "LumenComparisonDatum",
+        "LumenControlShape",
         "LumenControlSize",
         "LumenCountryFlag",
         "LumenDataTable",
@@ -308,12 +309,15 @@
         "LumenTextareaProps",
         "LumenTheme",
         "LumenThemeDefinition",
+        "LumenThemeDensity",
+        "LumenThemeElevation",
         "LumenThemeOptions",
         "LumenThemePreset",
         "LumenThemeScope",
         "LumenThemeScopeProps",
         "LumenThemeToggleController",
         "LumenThemeToggleOptions",
+        "LumenThemeTypography",
         "LumenTimeline",
         "LumenTimelineItem",
         "LumenTimelineItemProps",
@@ -473,6 +477,7 @@
             "LumenButton",
             "LumenButtonIntent",
             "LumenButtonProps",
+            "LumenControlShape",
             "LumenControlSize",
             "LumenDivider",
             "LumenDividerProps",
@@ -495,10 +500,13 @@
             "LumenTextVariant",
             "LumenTheme",
             "LumenThemeDefinition",
+            "LumenThemeDensity",
+            "LumenThemeElevation",
             "LumenThemeOptions",
             "LumenThemePreset",
             "LumenThemeScope",
             "LumenThemeScopeProps",
+            "LumenThemeTypography",
             "createLumenTheme",
             "lumenDarkTheme",
             "lumenLightTheme",
@@ -3196,6 +3204,46 @@
           "entrypoint": "packages/react-native/src/themes/santi020k.ts",
           "supported": [
             "santi020kTheme"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
+        "./themes/luminous": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/luminous.ts",
+          "supported": [
+            "luminousTheme"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
+        "./themes/voltage": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/voltage.ts",
+          "supported": [
+            "voltageTheme"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
+        "./themes/signal": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/signal.ts",
+          "supported": [
+            "signalTheme"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
+        "./fonts": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/fonts.ts",
+          "supported": [
+            "LumenFontAsset",
+            "LumenThemeFont",
+            "LumenThemeFontId",
+            "lumenThemeFontSources",
+            "lumenThemeFonts"
           ],
           "experimental": [],
           "deprecated": []

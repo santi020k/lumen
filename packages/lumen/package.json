@@ -42,6 +42,9 @@
     "./styles/themes/paper.css": "./styles/themes/paper.css",
     "./styles/themes/field.css": "./styles/themes/field.css",
     "./styles/themes/clay.css": "./styles/themes/clay.css",
+    "./styles/themes/luminous.css": "./styles/themes/luminous.css",
+    "./styles/themes/voltage.css": "./styles/themes/voltage.css",
+    "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css",
@@ -60,6 +63,8 @@
   },
   "files": [
     "bin",
+    "fonts",
+    "FONT_NOTICES.md",
     "dist",
     "layers.css",
     "native-components.json",

@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test'
 const themes = [
   { name: 'paper', light: '354 43% 34%', dark: '8 58% 74%' },
   { name: 'field', light: '148 38% 27%', dark: '132 34% 72%' },
-  { name: 'clay', light: '19 74% 38%', dark: '20 78% 66%' }
+  { name: 'clay', light: '19 74% 38%', dark: '20 78% 66%' },
+  { name: 'luminous', light: '186 94% 26%', dark: '178 76% 56%' },
+  { name: 'voltage', light: '236 80% 54%', dark: '234 100% 76%' },
+  { name: 'signal', light: '12 88% 42%', dark: '16 100% 64%' }
 ] as const
 
 for (const adapter of ['react', 'elements'] as const) {
