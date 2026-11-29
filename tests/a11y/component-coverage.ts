@@ -66,6 +66,7 @@ export const runtimeBehaviorComponentNames = [
   'Schedule',
   'ScrollProgress',
   'ScrollReveal',
+  'SecretValue',
   'Select',
   'Sheet',
   'SpeedDial',

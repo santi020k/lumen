@@ -1021,9 +1021,16 @@ export const defineLumenAnchor = (registry: LumenCustomElementRegistry = customE
 }
 
 export const lumenScrollProgressElementConfig = {
-  observedAttributes: ['position', 'target-id'],
+  observedAttributes: ['position', 'target-id', 'tone'],
   attributeClasses: {
-    position: { bottom: 'ui-scroll-progress--bottom' }
+    position: { bottom: 'ui-scroll-progress--bottom' },
+    tone: {
+      accent: 'ui-scroll-progress--accent',
+      danger: 'ui-scroll-progress--danger',
+      ink: 'ui-scroll-progress--ink',
+      success: 'ui-scroll-progress--success',
+      warning: 'ui-scroll-progress--warning'
+    }
   },
   baseClassName: 'ui-scroll-progress',
   defaults: {
@@ -1057,6 +1064,13 @@ export const defineLumenSearchField = (registry: LumenCustomElementRegistry = cu
 }
 
 export const lumenCollapsibleElementConfig = {
+  attributeClasses: {
+    icon: {
+      chevron: 'ui-collapsible--icon-chevron',
+      none: 'ui-collapsible--icon-none',
+      plus: 'ui-collapsible--icon-plus'
+    }
+  },
   baseClassName: 'ui-collapsible',
   defaults: { 'data-ui-collapsible': '' },
   tagName: 'lumen-collapsible'

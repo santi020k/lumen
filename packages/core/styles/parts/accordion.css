@@ -62,7 +62,7 @@
   overflow-wrap: anywhere;
   min-height: 3.5rem;
   padding: var(--ui-space-lg) var(--ui-disclosure-inset);
-  padding-inline-end: calc(var(--ui-disclosure-inset) + 2rem + var(--ui-space-md));
+  padding-inline-end: calc(var(--ui-disclosure-inset) + var(--_ui-disclosure-indicator-space, var(--ui-disclosure-indicator-size, 2rem) + var(--ui-space-md)));
   transition:
     background-color var(--ui-duration-fast) var(--ui-ease),
     color var(--ui-duration-fast) var(--ui-ease);
@@ -100,55 +100,97 @@
 }
 
 @layer lumen.components {
+.ui-accordion--icon-plus {
+  --_ui-disclosure-icon-size: 0.875rem;
+  --_ui-disclosure-icon-offset: 0rem;
+  --_ui-disclosure-chevron-stroke: 0px;
+  --_ui-disclosure-plus-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+  --_ui-disclosure-icon-transform: rotate(0deg);
+  --_ui-disclosure-icon-transform-open: rotate(180deg);
+  --_ui-disclosure-indicator-display: initial;
+  --_ui-disclosure-indicator-space: initial;
+}
+}
+
+@layer lumen.components {
+.ui-accordion--icon-none {
+  --_ui-disclosure-indicator-display: none;
+  --_ui-disclosure-indicator-space: 0px;
+}
+}
+
+@layer lumen.components {
 .ui-accordion summary::before {
   position: absolute;
   inset-inline-end: var(--ui-disclosure-inset);
-  top: var(--ui-space-md);
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: hsl(var(--surface-muted));
+  top: calc(var(--ui-space-md) + (2rem - var(--ui-disclosure-indicator-size, 2rem)) / 2);
+  display: var(--_ui-disclosure-indicator-display, var(--ui-disclosure-indicator-display, var(--_ui-disclosure-indicator-display-variant, block)));
+  box-sizing: border-box;
+  width: var(--ui-disclosure-indicator-size, 2rem);
+  height: var(--ui-disclosure-indicator-size, 2rem);
+  border: var(--ui-disclosure-indicator-border-width, 0px) solid var(--ui-disclosure-indicator-border-color, transparent);
+  border-radius: var(--ui-disclosure-indicator-radius, 50%);
+  background: var(--ui-disclosure-indicator-background, hsl(var(--surface-muted)));
   content: "";
   pointer-events: none;
-  transition: background-color var(--ui-duration-fast) var(--ui-ease);
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease),
+    border-color var(--ui-duration-fast) var(--ui-ease);
 }
 }
 
 @layer lumen.components {
 .ui-accordion summary::after {
+  --_ui-disclosure-glyph: var(--ui-disclosure-icon-size, var(--_ui-disclosure-icon-size, 0.5rem));
+  --_ui-disclosure-stroke: var(--ui-disclosure-icon-stroke, 1.5px);
   position: absolute;
-  inset-inline-end: calc(var(--ui-disclosure-inset) + 0.75rem);
-  top: calc(var(--ui-space-md) + 0.6875rem);
-  width: 0.5rem;
-  height: 0.5rem;
-  border-right: 1.5px solid hsl(var(--ink-muted));
-  border-bottom: 1.5px solid hsl(var(--ink-muted));
+  inset-inline-end: calc(var(--ui-disclosure-inset) + (var(--ui-disclosure-indicator-size, 2rem) - var(--_ui-disclosure-glyph)) / 2);
+  top: calc(var(--ui-space-md) + 1rem - var(--_ui-disclosure-glyph) / 2 + var(--_ui-disclosure-icon-offset, var(--_ui-disclosure-glyph) * -0.125));
+  display: var(--_ui-disclosure-indicator-display, block);
+  width: var(--_ui-disclosure-glyph);
+  height: var(--_ui-disclosure-glyph);
+  border-right: var(--_ui-disclosure-chevron-stroke, var(--_ui-disclosure-stroke)) solid currentColor;
+  border-bottom: var(--_ui-disclosure-chevron-stroke, var(--_ui-disclosure-stroke)) solid currentColor;
+  background-image: var(--_ui-disclosure-plus-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% var(--_ui-disclosure-stroke), var(--_ui-disclosure-stroke) 100%;
+  color: var(--ui-disclosure-icon-color, hsl(var(--ink-muted)));
   content: "";
   border-radius: 1px;
   pointer-events: none;
-  transform: rotate(45deg);
+  transform: var(--_ui-disclosure-icon-transform, rotate(45deg));
   transition:
-    border-color var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease),
+    background-size var(--ui-duration-fast) var(--ui-ease),
     transform var(--ui-duration-fast) var(--ui-ease);
 }
 }
 
 @layer lumen.components {
 .ui-accordion details[open] > summary::before {
-  background: hsl(var(--brand-soft));
+  border-color: var(--ui-disclosure-indicator-border-color-open, var(--ui-disclosure-indicator-border-color, transparent));
+  background: var(--ui-disclosure-indicator-background-open, hsl(var(--brand-soft)));
 }
 }
 
 @layer lumen.components {
 .ui-accordion details[open] > summary::after {
-  border-color: hsl(var(--brand));
-  transform: translateY(0.1875rem) rotate(225deg);
+  background-size: 100% var(--_ui-disclosure-stroke), var(--_ui-disclosure-stroke) 0%;
+  color: var(--ui-disclosure-icon-color-open, hsl(var(--brand)));
+  transform: var(--_ui-disclosure-icon-transform-open, translateY(calc(var(--_ui-disclosure-glyph) * 0.375)) rotate(225deg));
 }
 }
 
 @layer lumen.components {
 .ui-accordion summary:hover::after {
-  border-color: hsl(var(--brand));
+  color: var(--ui-disclosure-icon-color-hover, hsl(var(--brand)));
+}
+}
+
+@layer lumen.components {
+.ui-accordion details[open] > summary:hover::after {
+  color: var(--ui-disclosure-icon-color-open, hsl(var(--brand)));
 }
 }
 
@@ -200,12 +242,83 @@
   display: block;
   width: 0.2rem;
   height: 1.25rem;
+  border: 0;
   border-radius: 999px;
   background: hsl(var(--brand));
   content: "";
   position: absolute;
   inset-inline-start: -0.875rem;
   top: var(--ui-space-lg);
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline {
+  --_ui-disclosure-indicator-display-variant: none;
+  gap: 0;
+  border-top: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline details {
+  --ui-disclosure-inset: 0px;
+  overflow: visible;
+  padding-inline: 0;
+  border: 0;
+  border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline details[open] {
+  border-color: hsl(var(--line));
+  background: transparent;
+  box-shadow: none;
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline summary {
+  --_ui-disclosure-padding-block: var(--ui-disclosure-padding-block, var(--ui-space-lg));
+  min-height: 0;
+  margin-inline: 0;
+  padding-block: var(--_ui-disclosure-padding-block);
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline summary::before {
+  top: calc(var(--_ui-disclosure-padding-block) + 0.5lh - var(--ui-disclosure-indicator-size, 2rem) / 2);
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline summary::after {
+  top: calc(var(--_ui-disclosure-padding-block) + 0.5lh - var(--_ui-disclosure-glyph) / 2 + var(--_ui-disclosure-icon-offset, var(--_ui-disclosure-glyph) * -0.125));
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline summary:hover {
+  background: transparent;
+  color: hsl(var(--brand));
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline details[open] > summary {
+  margin-block-end: 0;
+}
+}
+
+@layer lumen.components {
+.ui-accordion--hairline summary:focus-visible {
+  border-radius: var(--ui-radius-sm);
+  outline-offset: 2px;
 }
 }
 

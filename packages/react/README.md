@@ -204,7 +204,27 @@ buttons are excluded from the Tab sequence while Enter and pointer selection sti
 Select and `useSelect` treat Space like Enter on the trigger and options unless it continues an
 active typeahead query, focus the target option after the opened listbox renders, and close the
 listbox when focus leaves the field. Select passes its
-`aria-label` or `aria-labelledby` to the listbox as well as the trigger.
+`aria-label` or `aria-labelledby` to the listbox as well as the trigger. Without either, the trigger
+and listbox are named from a `<label for>` or wrapping label associated with the Select `id`.
+Clicking that label focuses the visible trigger instead of the hidden native control, and focus
+that reaches the native control through validation or `focus()` moves to the trigger.
+
+Select reads declarative `<option>` and `<optgroup>` children when `options` is omitted; a
+disabled group disables its options. When both are provided, `options` drives the listbox. Localize
+the trigger text with `placeholder` and the empty listbox with `emptyMessage`.
+While nothing is selected, or a controlled `value` matches no option, the native control keeps an
+empty value, so forms never submit an option the person did not choose and `required` reports a
+missing value.
+
+```tsx
+<Label htmlFor="city">City</Label>
+<Select emptyMessage="No cities yet" id="city" name="city" placeholder="Choose a city">
+  <option value="bog">Bogotá</option>
+  <optgroup label="Andes">
+    <option value="med">Medellín</option>
+  </optgroup>
+</Select>
+```
 
 ```tsx
 import {
@@ -312,9 +332,36 @@ diagnostics, or decide whether retrying is safe.
 See the repository [React error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#react) for the complete
 example, error-boundary ownership, announcement behavior, and verification guidance.
 
+`ErrorBoundary` is a React-only adapter utility, not a cross-framework catalog component. It catches
+render errors in its children and, by default, shows a politely announced `ErrorState` with a retry
+`Button`. The default copy never includes the thrown message or stack; localize it with `title`,
+`description`, and `retryLabel`, and record diagnostics through `onError(error, info)`.
+
+```tsx
+import { ErrorBoundary } from '@santi020k/lumen-react'
+
+<ErrorBoundary
+  onError={(error, info) => reportError(error, info.componentStack)}
+  onReset={() => queryClient.resetQueries({ queryKey: ['projects'] })}
+  resetKeys={[projectId]}
+  retryLabel="Try again"
+  title="Could not load projects"
+>
+  <ProjectList projectId={projectId} />
+</ErrorBoundary>
+```
+
+`fallback` replaces the default with a node or a render function receiving `{ error, reset }`; any
+error details you show from it must be sanitized first. The retry action and a change to any
+`resetKeys` entry (compared with `Object.is`) clear the error, render the children again, and call
+`onReset`. Like every React error boundary, it does not catch errors from event handlers, async
+work, or server rendering.
+
 For long articles, `Anchor` accepts optional `depth`, `index`, and `description` metadata plus an
 `activationOffset`. It synchronizes the current link on click and scroll. `ScrollProgress` tracks
-the document without requiring a separate hook. The activation line uses the greater of
+the document without requiring a separate hook. Its `tone` prop accepts `brand` (default),
+`accent`, `success`, `warning`, `danger` or `ink`; the root `--ui-scroll-progress-color` custom
+property sets any other bar color without descendant selectors. The activation line uses the greater of
 `activationOffset` and the root `scroll-padding-top` plus each heading's `scroll-margin-top`, with a
 one CSS pixel rounding tolerance. Live styles keep enlarged text and responsive headers aligned
 with native fragment navigation. A page that cannot scroll keeps its first visible section current.
@@ -496,6 +543,16 @@ import NextLink from 'next/link'
 <NativeSelect size={8} visualSize="lg" />
 ```
 
+## Breadcrumb trails
+
+Pass `items` to render the semantic `<nav><ol>` trail. The first item marked `current`, otherwise
+the last item, renders with `aria-current="page"` and no link; ancestors without `href` render as
+text. Labels accept React nodes. Children keep working when `items` is omitted.
+
+```tsx
+<Breadcrumb items={[{ label: "Docs", href: "/docs" }, { label: "Components", href: "/docs/components" }, { label: "Breadcrumb" }]} />
+```
+
 ## Context navigation
 
 Use `ContextNavigation` below a primary header when links change with a selected platform,
@@ -542,6 +599,32 @@ export function SettingsButton() {
   );
 }
 ```
+
+## Disclosure indicators
+
+`Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.
+A `Collapsible` with its own `icon` overrides the inherited value. The plus turns into a minus when
+the item opens. `variant="hairline"` draws top and bottom rules only, without card chrome or summary
+bleed, and hides the indicator circle unless `--ui-disclosure-indicator-display: block` brings it back.
+
+```tsx
+<Accordion icon="plus" variant="hairline">
+  <Collapsible>
+    <summary>Can I change my plan later?</summary>
+    <p>Yes. Upgrades apply immediately.</p>
+  </Collapsible>
+</Accordion>
+```
+
+Theme the indicator with public custom properties instead of overriding internal selectors:
+`--ui-disclosure-icon-size`, `--ui-disclosure-icon-stroke`, `--ui-disclosure-icon-color`,
+`--ui-disclosure-icon-color-hover`, `--ui-disclosure-icon-color-open`,
+`--ui-disclosure-indicator-display` (`block` or `none` for the container circle),
+`--ui-disclosure-indicator-size`, `--ui-disclosure-indicator-radius`,
+`--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
+`--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
+`--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
+The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
 
 ## Optimized images
 
@@ -636,6 +719,15 @@ to repeat the entrance as the content leaves and enters the viewport.
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
 ```
 
+`SplitText` renders masked word or character spans (`by="char"` keeps emoji and accents intact)
+with one visually hidden accessible copy. `trigger` accepts `visible` (default), `load`
+(CSS-only), or `none` to follow an enclosing `ScrollReveal` or `RevealGroup`; `as` selects the root
+element and `offset` continues a stagger across several runs.
+
+```tsx
+<SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
+```
+
 ## Glass surfaces
 
 Load `@santi020k/lumen-react/styles.css` once in your app, then use the shared glass API from React.
@@ -662,6 +754,10 @@ form a standalone item, or `as="section"` when it is a labeled region in a large
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
 
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
+
 ## Consumer composition recipes
 
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md) for static React icons, responsive
@@ -687,10 +783,15 @@ shared mobile labels are documented in the consumer recipe linked above.
 complete decimal string through its named hidden input. Use `defaultValue` for an uncontrolled
 field or `value` with `onValueChange` for application-owned drafts. It preserves precision and
 never rounds through a JavaScript number. Updating `defaultValue` changes the next reset baseline
-without replacing the active draft. Currency rules and limits remain application-owned.
+without replacing the active draft. `min` and `max` are exact ASCII decimal bounds that set native
+validity; `rangeUnderflowMessage` and `rangeOverflowMessage` localize the messages with `{min}` and
+`{max}` tokens. `required`, `min` and `max` are mirrored on the submitted hidden input. An invalid
+bound such as `"1,000"` is reported with `reportError` and leaves only that field without
+enhancement, so sibling components keep rendering. Currency rules remain application-owned.
 
 ```tsx
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />
+<AmountField name="deposit" min="1000" max="5000000" required aria-label="Deposit" />
 ```
 
 See [consumer workflows](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#executable-consumer-workflows) for
@@ -730,6 +831,10 @@ SSR and hydration.
 ## Input-attached date range selection
 
 `DateRangeInput` wraps `DateRangeCalendar` in an anchored, non-modal popover.
+`useCalendar` presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 It measures and observes its owning viewport, including iframe documents. Apply and Cancel restore
 trigger focus, and native reset follows the current associated form. Outside-focus dismissal
 follows the owning document, including same-origin iframe and portal rendering. Use it
@@ -1159,6 +1264,20 @@ package. They render the same markup and classes as their Astro and Elements cou
 `current`, `total`, and `href` to render its own page list, and `BackToTop` accepts `revealAfter`
 and `focusTarget`.
 
+`Marquee` also accepts `<li>` children instead of `items`. They render once in a visible list,
+named by `label`, and again in an `aria-hidden`, `inert` loop clone with every `id` prop removed.
+`decorative` defaults to true for `items` and false for children, so always pass `label` with
+children; `decorative` with children hides the whole track.
+`direction` adds `up` and `down`, `gap` (`sm`, `md`, `lg`, `xl`) and `fade` style the band, and
+`duration` sets seconds per loop (clamped to 2–600) over `speed`. Focus inside the loop pauses it,
+and reduced motion renders a static result.
+
+```tsx
+<Marquee fade gap="sm" label="Partner organizations">
+  {partners.map(partner => <li key={partner.href}><a href={partner.href}>{partner.name}</a></li>)}
+</Marquee>
+```
+
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
@@ -1184,6 +1303,40 @@ See [table views](https://github.com/santi020k/lumen/blob/main/docs/data-table-v
 duplicate submission and uncertain outcomes. Compose it with the installable React
 `review-workflow`, `import-review` and `record-workspace` recipes.
 See [operational recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#installable-operational-workflows).
+
+## Secret values
+
+`SecretValue` masks a credential, key, or PIN until the user reveals it. Pass `loadValue` to fetch
+the value on the first reveal, with a busy Spinner state and a retryable alert on failure, or pass
+`value` when it is already on the client. The reveal toggle uses disclosure semantics
+(`aria-expanded`) because its visible text changes between Show and Hide. Hidden values leave the
+DOM and accessibility tree, and the CopyButton appears only after reveal.
+
+A `value` passed from a server-rendered page or a Server Component is serialized into the page
+source and the hydration payload, so masking does not keep it from anyone who can view the page.
+Use `loadValue` for sensitive values so they are requested only when the user reveals them.
+
+```tsx
+const loadKey = async (): Promise<string> => {
+  const response = await fetch('/api/key')
+
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+  return response.text()
+}
+
+<SecretValue
+  autoHideAfter={30000}
+  label="API key"
+  loadValue={loadKey}
+  onLoadError={reportToMonitoring}
+/>
+```
+
+Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight loads are ignored
+after hiding or unmounting. Lumen never logs the value or the load error; `onLoadError` lets the
+application decide how to report failures. `labels` localizes every visible and announced string.
 
 ## Studio media workspace
 

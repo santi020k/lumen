@@ -75,6 +75,27 @@
 }
 
 @layer lumen.components {
+.ui-calendar__grid :is(thead, tbody, tr, th, td) {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: center;
+  text-transform: none;
+  vertical-align: middle;
+}
+}
+
+@layer lumen.components {
+.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {
+  background: transparent;
+}
+}
+
+@layer lumen.components {
 .ui-calendar table {
   width: 100%;
   border-collapse: collapse;

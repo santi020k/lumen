@@ -36,6 +36,58 @@ describe('@santi020k/lumen-astro package surface', () => {
     ).resolves.toHaveLength(lumenComponentNames.length)
   })
 
+  test('renders Breadcrumb items through the shared resolver while keeping the slot API', async () => {
+    const component = await readFile(new URL('./components/Breadcrumb.astro', packageRoot), 'utf8')
+
+    expect(component).toContain('resolveLumenBreadcrumbItems(items)')
+    expect(component).toContain('{item.current && <span aria-current="page">{item.label}</span>}')
+    expect(component).toContain('{!item.current && item.href && <a href={item.href}>{item.label}</a>}')
+    expect(component).toContain('{!resolvedItems && <slot />}')
+    expect(component).toContain('{resolvedItems && resolvedItems.length > 0 && (')
+    expect(component).toContain('\'aria-label\': ariaLabel = \'Breadcrumb\'')
+  })
+
+  test('resets generic table rules inside the calendar grid before its state styles', async () => {
+    const styles = await readFile(sharedStylesUrl, 'utf8')
+    const reset = styles.indexOf('.ui-calendar__grid :is(thead, tbody, tr, th, td) {')
+
+    expect(reset).toBeGreaterThan(-1)
+    expect(styles.indexOf('.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {')).toBeGreaterThan(reset)
+    expect(styles.indexOf('.ui-calendar td[aria-selected="true"] {')).toBeGreaterThan(reset)
+    expect(styles.slice(reset, styles.indexOf('}', reset))).toContain('text-align: center;')
+  })
+
+  test('colors Stat value and icon parts through AA-checked tone properties', async () => {
+    const [component, styles] = await Promise.all([
+      readFile(new URL('./components/Stat.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(component).toContain('tone = \'default\'')
+    expect(component).toContain('getLumenStatToneClassName(tone)')
+    expect(styles).toContain('color: var(--ui-stat-tone-color, hsl(var(--ink)));')
+    expect(styles).toContain('color: var(--ui-stat-tone-color, hsl(var(--brand)));')
+
+    for (const tone of ['success', 'warning', 'danger']) {
+      expect(styles).toContain(`.ui-stat--tone-${tone} { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--${tone})) 55%, hsl(var(--ink))); }`)
+    }
+  })
+
+  test('exposes ScrollProgress tones and a public bar color property', async () => {
+    const [component, styles] = await Promise.all([
+      readFile(new URL('./components/ScrollProgress.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(component).toContain('tone = \'brand\'')
+    expect(component).toContain('getLumenScrollProgressToneClassName(tone)')
+    expect(styles).toContain('background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));')
+
+    for (const tone of ['accent', 'success', 'warning', 'danger', 'ink']) {
+      expect(styles).toContain(`.ui-scroll-progress--${tone} { --ui-scroll-progress-color: hsl(var(--${tone})); }`)
+    }
+  })
+
   test('ships an accessible ErrorState recovery surface', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/ErrorState.astro', packageRoot), 'utf8'),
@@ -601,6 +653,49 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-collapsible[open]')
   })
 
+  test('maps Accordion and Collapsible icons and the hairline variant to shared classes', async () => {
+    const [accordion, collapsible, styles] = await Promise.all([
+      readFile(new URL('./components/Accordion.astro', packageRoot), 'utf8'),
+      readFile(new URL('./components/Collapsible.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(accordion).toContain('type AccordionVariant = \'default\' | \'flush\' | \'hairline\'')
+    expect(accordion).toContain('type AccordionIcon = \'chevron\' | \'none\' | \'plus\'')
+    expect(accordion).toContain('icon = \'chevron\'')
+    expect(accordion).toContain('variant === \'hairline\' && \'ui-accordion--hairline\'')
+    expect(accordion).toContain('icon === \'plus\' && \'ui-accordion--icon-plus\'')
+    expect(accordion).toContain('icon === \'none\' && \'ui-accordion--icon-none\'')
+    expect(collapsible).toContain('type CollapsibleIcon = \'chevron\' | \'none\' | \'plus\'')
+    expect(collapsible).toContain('icon !== undefined && `ui-collapsible--icon-${icon}`')
+
+    for (const selector of [
+      '.ui-accordion--icon-plus,\n.ui-collapsible--icon-plus {',
+      '.ui-accordion--icon-none,\n.ui-collapsible--icon-none {',
+      '.ui-collapsible--icon-chevron,\n.ui-collapsible--icon-none {',
+      '.ui-accordion--hairline {',
+      '.ui-accordion--hairline details {',
+      '.ui-accordion--hairline summary {'
+    ]) expect(styles).toContain(selector)
+
+    for (const property of [
+      '--ui-disclosure-icon-size',
+      '--ui-disclosure-icon-stroke',
+      '--ui-disclosure-icon-color',
+      '--ui-disclosure-icon-color-hover',
+      '--ui-disclosure-icon-color-open',
+      '--ui-disclosure-indicator-display',
+      '--ui-disclosure-indicator-size',
+      '--ui-disclosure-indicator-radius',
+      '--ui-disclosure-indicator-background',
+      '--ui-disclosure-indicator-background-open',
+      '--ui-disclosure-indicator-border-width',
+      '--ui-disclosure-indicator-border-color',
+      '--ui-disclosure-indicator-border-color-open',
+      '--ui-disclosure-padding-block'
+    ]) expect(styles).toContain(`var(${property},`)
+  })
+
   test('builds Watermark labels as repeatable masked text tiles', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Watermark.astro', packageRoot), 'utf8'),
@@ -683,13 +778,21 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(animatedNumber).toContain('class="ui-sr-only"')
     expect(runtime).toContain('import(\'./controllers/motion.js\')')
     expect(motionController).toContain(
-      '\'[data-ui-scroll-reveal], [data-ui-reveal-group]\''
+      '\'[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]\''
     )
     expect(motionController).toContain(
       'const initAnimatedNumbers = (scope: ParentNode): void =>'
     )
     expect(styles).toContain('.ui-motion-duration-fast')
     expect(styles).toContain('.ui-reveal-group.is-revealed > *')
+    const splitText = await readFile(new URL('./components/SplitText.astro', packageRoot), 'utf8')
+
+    expect(splitText).toContain('<span class="ui-sr-only ui-split-text__label">{label}</span>')
+    expect(splitText).toContain('<span aria-hidden="true" class="ui-split-text__visual">')
+    expect(splitText).toContain('style={indexStyle(item.index)}')
+    expect(splitText).toContain('splitLumenText(label, { by: safeBy, offset })')
+    expect(runtime).toContain('[data-ui-split-text][data-trigger="visible"]')
+    expect(styles).toContain('@keyframes ui-split-text-rise')
     expect(styles).toContain(
       'var(--ui-duration-slow) var(--ui-ease-emphasized)'
     )

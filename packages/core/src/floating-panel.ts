@@ -225,6 +225,9 @@ const observePosition = (context: FloatingContext, dismiss: () => void): (() => 
 
     if (ownedFocusEvents.has(event)) return
 
+    // Focus falling back to the document (a re-rendered or Safari-pressed button) is not a move outside.
+    if (event.target === document.body || event.target === document.documentElement) return
+
     if (event.target instanceof NodeType &&
       !panel.contains(event.target) && !trigger.contains(event.target)) dismiss()
   }

@@ -14,6 +14,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./features/password.js').then(m => ({ init: scope => {
       m.initPasswordFields(scope)
     }  })) },
+  { name: 'secret-value',
+    selector: '[data-ui-secret-value]',
+    load: () => import('./features/secret-value.js').then(m => ({ init: scope => {
+      m.initSecretValues(scope)
+    }  })) },
   { name: 'list-box',
     selector: '[data-ui-list-box]',
     load: () => import('./features/list-box.js').then(m => ({ init: scope => {
@@ -264,7 +269,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     },
     cleanup: m.cleanupBackToTopButtons })) },
   { name: 'motion',
-    selector: '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-animated-number]',
+    selector: '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"], [data-ui-animated-number]',
     load: () => import('./controllers/motion.js').then(m => ({ init: scope => {
       m.initMotionControllers(scope)
     },

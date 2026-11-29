@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 import {
   alignLumenChartSeries,
+  bindLumenCalendarPointerFocus,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
   coerceThemeBuilderMode,
@@ -169,6 +170,7 @@ import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig
 import { LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
+import { LumenSecretValueElement as GranularLumenSecretValueElement, lumenSecretValueElementConfig } from './components/secret-value.js'
 import {
   defineLumenCheckboxCard,
   defineLumenRadioCard,
@@ -178,6 +180,7 @@ import {
   lumenRadioCardElementConfig
 } from './components/selection-card.js'
 import { LumenShareLinksElement as GranularLumenShareLinksElement, lumenShareLinksElementConfig } from './components/share-links.js'
+import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
 import {
   LumenTestimonialElement as GranularLumenTestimonialElement,
   lumenTestimonialElementConfig,
@@ -202,6 +205,7 @@ import {
   LumenWorldMapElement as GranularLumenWorldMapElement,
   lumenWorldMapElementConfig
 } from './components/world-map.js'
+import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
 import { bulletChartHtml, bulletNumberAttribute, parseBulletRanges } from './bullet-chart-html.js'
 import { LumenDatumChartElement } from './chart-activation.js'
 import { chartAnnotationHtml, chartAxesHtml, chartCaptionHtml, chartDataTableHtml, chartHeaderHtml, chartInspectionHtml, chartLabelsFor, chartLegendHtml, chartNumberAttribute, escapeChartHtml, heatmapDataTableHtml, intervalChartHtml, parseChartAnnotations, parseHeatmapData, parseHistogramBins, parseRangeData, parseWaterfallData, rangeDataTableHtml, scatterDataTableHtml, scatterPlotHtml } from './chart-html.js'
@@ -359,7 +363,8 @@ const elementConfigs = {
   VisualEffect: lumenVisualEffectElementConfig,
   Accordion: {
     attributeClasses: {
-      variant: { flush: 'ui-accordion--flush' }
+      icon: { none: 'ui-accordion--icon-none', plus: 'ui-accordion--icon-plus' },
+      variant: { flush: 'ui-accordion--flush', hairline: 'ui-accordion--hairline' }
     },
     baseClassName: 'ui-accordion',
     defaults: { variant: 'default' },
@@ -735,6 +740,7 @@ const elementConfigs = {
     tagName: 'lumen-icon'
   },
   DeviceFrame: lumenDeviceFrameElementConfig,
+  SplitText: lumenSplitTextElementConfig,
 
   WorldMap: lumenWorldMapElementConfig,
   Marquee: lumenMarqueeElementConfig,
@@ -985,6 +991,7 @@ const elementConfigs = {
     tagName: 'lumen-schedule'
   },
   SearchField: lumenSearchFieldElementConfig,
+  SecretValue: lumenSecretValueElementConfig,
   Select: {
     attributeClasses: glassAttributeClasses('ui-select-field--glass'),
     observedAttributes: ['glass', 'size', 'visual-size'],
@@ -1199,6 +1206,12 @@ const elementConfigs = {
         accent: 'ui-stat--accent',
         bare: 'ui-stat--bare',
         glass: 'ui-stat--glass'
+      },
+      tone: {
+        brand: 'ui-stat--tone-brand',
+        danger: 'ui-stat--tone-danger',
+        success: 'ui-stat--tone-success',
+        warning: 'ui-stat--tone-warning'
       }
     },
     baseClassName: 'ui-stat',
@@ -4114,6 +4127,9 @@ const initCalendars = (scope: ParentNode): void => {
     root.dataset.uiBound = 'true'
 
     renderCalendar(root)
+
+    // Safari does not focus pressed buttons; keep focus inside popover-hosted calendars.
+    bindLumenCalendarPointerFocus(root)
 
     root
       .querySelector<HTMLButtonElement>('[data-ui-calendar-prev]')
@@ -12117,6 +12133,7 @@ const behaviorElementClasses: Partial<
   AnimatedNumber: LumenAnimatedNumberBehaviorElement,
   BackToTop: LumenBackToTopBehaviorElement,
   BarChart: LumenBarChartBehaviorElement,
+  Breadcrumb: LumenBreadcrumbBehaviorElement,
   Cascader: LumenCascaderBehaviorElement,
   Checkbox: LumenScalarFormControlElement,
   Code: LumenCodeBehaviorElement,
@@ -12209,6 +12226,7 @@ const granularElementClasses: Partial<
   Anchor: LumenAnchorElement,
   ScrollProgress: LumenScrollProgressElement,
   SearchField: LumenSearchFieldElement,
+  SecretValue: GranularLumenSecretValueElement,
   Collapsible: LumenCollapsibleElement,
   Empty: LumenEmptyElement,
   Kbd: LumenKbdElement,
@@ -12219,6 +12237,7 @@ const granularElementClasses: Partial<
   Grid: GranularLumenGridElement,
   ScatterChart: LumenScatterChartRegisteredElement,
   DeviceFrame: GranularLumenDeviceFrameElement,
+  SplitText: GranularLumenSplitTextElement,
 
   WorldMap: GranularLumenWorldMapElement,
   Marquee: GranularLumenMarqueeElement,
@@ -12363,6 +12382,11 @@ export const defineLumenElements = (
     if (!customElementsRegistry.get(config.tagName)) {
       customElementsRegistry.define(config.tagName, element)
     }
+  }
+
+  // SecretValue composes the registered CopyButton for its post-reveal copy action.
+  if (componentNames.includes('SecretValue') && !customElementsRegistry.get(elementConfigs.CopyButton.tagName)) {
+    customElementsRegistry.define(elementConfigs.CopyButton.tagName, elementClasses.CopyButton)
   }
 
   if (componentNames.includes('PhoneInput')) {
@@ -12582,6 +12606,8 @@ export const LumenChangeSummaryElement = GranularLumenChangeSummaryElement
 export const LumenFilterBarElement = GranularLumenFilterBarElement
 
 export const LumenDeviceFrameElement = elementClasses.DeviceFrame
+export const LumenSplitTextElement = elementClasses.SplitText
+export { GranularLumenSecretValueElement as LumenSecretValueElement }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
 export type { LumenShareResultDetail } from './components/share-links.js'

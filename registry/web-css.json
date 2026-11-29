@@ -1078,6 +1078,16 @@
       ],
       "dependencies": []
     },
+    "SecretValue": {
+      "parts": [
+        "secret-value"
+      ],
+      "dependencies": [
+        "Button",
+        "CopyButton",
+        "Spinner"
+      ]
+    },
     "Segmented": {
       "parts": [
         "segmented"
@@ -1162,6 +1172,12 @@
     "Spinner": {
       "parts": [
         "spinner"
+      ],
+      "dependencies": []
+    },
+    "SplitText": {
+      "parts": [
+        "split-text"
       ],
       "dependencies": []
     },

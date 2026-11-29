@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { defineLumenElements } from './define.js'
 
@@ -189,6 +189,163 @@ test('amount element tracks a replacement child identity across reconnects', () 
     field.removeAttribute('id')
 
     expect(input.id).toBe('replacement-child')
+  } finally {
+    field.remove()
+  }
+})
+
+test('amount element validates min and max and mirrors required onto the submitted input', () => {
+  defineLumenElements()
+
+  const form = document.createElement('form')
+  const field = document.createElement('lumen-amount-field')
+
+  field.setAttribute('name', 'amount')
+  field.setAttribute('aria-label', 'Amount')
+  field.setAttribute('required', '')
+  field.setAttribute('min', '1')
+  field.setAttribute('max', '9.5')
+  field.setAttribute('range-overflow-message', 'Hasta {max}')
+
+  form.append(field)
+
+  document.body.append(form)
+
+  try {
+    const input = field.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+    const submission = field.querySelector<HTMLInputElement>('[data-ui-amount-value]')
+
+    if (!input || !submission) throw new Error('Missing amount inputs')
+
+    expect(input.validity.valueMissing).toBe(true)
+    expect(submission.required).toBe(true)
+    expect(submission.getAttribute('max')).toBe('9.5')
+
+    input.value = '12'
+
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(input.validationMessage).toBe('Hasta 9.5')
+    expect(form.checkValidity()).toBe(false)
+
+    field.setAttribute('max', '20')
+
+    expect(input.validity.valid).toBe(true)
+    expect(new FormData(form).get('amount')).toBe('12')
+
+    field.removeAttribute('required')
+
+    expect(submission.required).toBe(false)
+  } finally {
+    form.remove()
+  }
+})
+
+test('an invalid bound leaves only that element without enhancement until a valid bound arrives', () => {
+  defineLumenElements()
+
+  const error = vi.spyOn(window, 'reportError').mockImplementation(() => undefined)
+  const invalid = document.createElement('lumen-amount-field')
+  const valid = document.createElement('lumen-amount-field')
+
+  invalid.setAttribute('min', '1,000')
+
+  document.body.append(invalid, valid)
+
+  try {
+    const invalidInput = invalid.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+    const validInput = valid.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+
+    if (!invalidInput || !validInput) throw new Error('Missing amount inputs')
+
+    expect(error).toHaveBeenCalledTimes(1)
+
+    validInput.value = '1234'
+
+    validInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(validInput.value).toBe('1,234')
+
+    invalid.setAttribute('min', '1000')
+
+    invalidInput.value = '1234'
+
+    invalidInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(invalidInput.value).toBe('1,234')
+    expect(invalid.getAttribute('value')).toBe('1234')
+  } finally {
+    error.mockRestore()
+
+    invalid.remove()
+
+    valid.remove()
+  }
+})
+
+// Simulates browsers without `window.reportError` (Safari before 15.4).
+const withoutReportError = (run: () => void): void => {
+  const own = Object.getOwnPropertyDescriptor(window, 'reportError')
+
+  Object.defineProperty(window, 'reportError', { configurable: true, value: undefined, writable: true })
+
+  vi.useFakeTimers()
+
+  try {
+    run()
+  } finally {
+    vi.useRealTimers()
+
+    if (own) Object.defineProperty(window, 'reportError', own)
+    else Reflect.deleteProperty(window, 'reportError')
+  }
+}
+
+test('reports invalid bounds without reportError and retries only when a bound changes', () => {
+  defineLumenElements()
+
+  const field = document.createElement('lumen-amount-field')
+
+  field.setAttribute('min', '1e3')
+
+  try {
+    withoutReportError(() => {
+      document.body.append(field)
+
+      expect(() => vi.runAllTimers()).toThrow(RangeError)
+
+      field.setAttribute('aria-label', 'Deposit')
+
+      field.setAttribute('placeholder', '0.00')
+
+      expect(vi.getTimerCount()).toBe(0)
+
+      field.setAttribute('max', '1e4')
+
+      expect(vi.getTimerCount()).toBe(1)
+
+      expect(() => vi.runAllTimers()).toThrow(RangeError)
+
+      field.removeAttribute('max')
+
+      expect(() => vi.runAllTimers()).toThrow(RangeError)
+
+      field.setAttribute('min', '1000')
+
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    const input = field.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+
+    if (!input) throw new Error('Missing amount input')
+
+    expect(input.getAttribute('aria-label')).toBe('Deposit')
+
+    input.value = '1234'
+
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(input.value).toBe('1,234')
   } finally {
     field.remove()
   }

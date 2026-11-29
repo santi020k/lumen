@@ -269,3 +269,28 @@ test('calendar ignores canceled keydown events', () => {
   day.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight' }))
   expect(document.activeElement).toBe(day)
 })
+
+test('Safari-style presses keep focus on calendar navigation and days', () => {
+  document.body.innerHTML = '<lumen-calendar locale="en" month="2026-07" value="2026-07-10"></lumen-calendar>'
+
+  enhanceLumenCalendars(document)
+
+  const calendar = node('lumen-calendar')
+
+  const next = calendar.querySelector('[data-ui-calendar-next]')
+  const day = calendar.querySelector('[data-ui-calendar-day][data-date="2026-07-15"]')
+
+  if (!next || !day) throw new Error('Missing Elements calendar parts')
+
+  // jsdom, like Safari, never focuses an element on mousedown.
+  const navigation = new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 })
+
+  next.dispatchEvent(navigation)
+
+  expect(navigation.defaultPrevented).toBe(true)
+  expect(document.activeElement).toBe(next)
+
+  day.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))
+
+  expect(document.activeElement).toBe(day)
+})

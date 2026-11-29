@@ -1,6 +1,6 @@
 export * from './ai-surfaces.js'
-export { createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountValue, type LumenAmountChangeDetail, type LumenAmountFieldController, type LumenAmountOptions, parseLumenAmountDraft } from './amount-field.js'
-export { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress } from './anchor.js'
+export { createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountRangeState, getLumenAmountValue, type LumenAmountChangeDetail, type LumenAmountFieldController, type LumenAmountOptions, type LumenAmountRange, type LumenAmountRangeState, parseLumenAmountDraft } from './amount-field.js'
+export { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress, getLumenScrollProgressToneClassName, type LumenScrollProgressTone, lumenScrollProgressTones } from './anchor.js'
 export {
   createLumenAttachmentPreviewController,
   type LumenAttachmentPreviewController,
@@ -9,7 +9,9 @@ export {
   type LumenAttachmentPreviewState,
   resolveLumenAttachmentPreviewState
 } from './attachments.js'
+export { type LumenBreadcrumbItem, type LumenResolvedBreadcrumbItem, resolveLumenBreadcrumbItems } from './breadcrumb.js'
 export { createLumenBulletGeometry, type LumenBulletOptions, type LumenBulletRange } from './bullet-chart.js'
+export { bindLumenCalendarPointerFocus, handleLumenCalendarPointerFocus, hasLumenCalendarLostFocus } from './calendar-focus.js'
 export * from './chart-interaction.js'
 export * from './chart-models.js'
 export * from './chart-motion.js'
@@ -259,6 +261,14 @@ export {
   resolveLumenSkeletonSize
 } from './loading.js'
 export {
+  type LumenMarqueeDirection,
+  lumenMarqueeDurationBounds,
+  type LumenMarqueeGap,
+  normalizeLumenMarqueeDirection,
+  normalizeLumenMarqueeGap,
+  resolveLumenMarqueeDuration
+} from './marquee.js'
+export {
   bindLumenMediaViewport,
   formatLumenMediaZoom,
   isLumenMediaViewportAction,
@@ -350,6 +360,21 @@ export {
   scheduleEventsOverlap,
   serializeScheduleEvents } from './schedule.js'
 export {
+  createLumenSecretValueController,
+  createLumenSecretValueMask,
+  getLumenSecretValueCopyLabel,
+  type LumenSecretValueChangeDetail,
+  type LumenSecretValueController,
+  lumenSecretValueLabelAttributes,
+  type LumenSecretValueLabels,
+  lumenSecretValueLabels,
+  type LumenSecretValueRequestDetail,
+  type LumenSecretValueState,
+  readLumenSecretValueLabels,
+  resolveLumenSecretValueAutoHide,
+  resolveLumenSecretValueLabels
+} from './secret-value.js'
+export {
   canLumenShareNatively,
   createLumenShareHref,
   createLumenShareLinks,
@@ -367,6 +392,19 @@ export {
   resolveLumenShareTargets,
   resolveLumenShareUrl
 } from './share.js'
+export {
+  type LumenSplitTextBy,
+  type LumenSplitTextItem,
+  type LumenSplitTextOptions,
+  type LumenSplitTextPart,
+  type LumenSplitTextResult,
+  type LumenSplitTextTrigger,
+  normalizeLumenSplitTextBy,
+  normalizeLumenSplitTextCount,
+  normalizeLumenSplitTextTrigger,
+  splitLumenText
+} from './split-text.js'
+export { getLumenStatToneClassName, type LumenStatTone, lumenStatTones } from './stat.js'
 export * from './tab-indicator.js'
 export {
   type LumenTabsChangeDetail,

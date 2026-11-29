@@ -128,7 +128,7 @@ describe('component docs snippets', () => {
     expect(new Set(componentDocs.map(component => component.name))).toEqual(new Set(lumenComponentNames))
     const mappedComponents = componentDocs.filter(component => component.figmaNodeId !== undefined)
     expect(new Set(mappedComponents.map(component => component.figmaNodeId)).size).toBe(mappedComponents.length)
-    expect(componentDocs.filter(component => component.figmaNodeId === undefined).map(component => component.name).sort()).toEqual(['CheckboxCard', 'Marquee', 'RadioCard', 'ShareLinks', 'Testimonial', 'TestimonialGroup', 'TextRoll'])
+    expect(componentDocs.filter(component => component.figmaNodeId === undefined).map(component => component.name).sort()).toEqual(['CheckboxCard', 'Marquee', 'RadioCard', 'SecretValue', 'ShareLinks', 'SplitText', 'Testimonial', 'TestimonialGroup', 'TextRoll'])
 
     for (const { figmaNodeId } of mappedComponents) {
       if (figmaNodeId === undefined) throw new Error('Expected a mapped Figma component')

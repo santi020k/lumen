@@ -5,15 +5,28 @@ import { useLayoutEffect, useRef, useState } from 'react'
 
 import { composeClassName, createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountValue, type LumenAmountChangeDetail, type LumenAmountFieldController, type LumenAmountOptions } from '@santi020k/lumen-core'
 
+import { reportLumenError } from './report-error.js'
+
 export interface AmountFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>, LumenAmountOptions {
   value?: string
   defaultValue?: string
+  /**
+   * Inclusive lower bound as a complete ASCII decimal string such as `"1000.50"`. An invalid bound
+   * is reported with `reportError` and leaves this field without enhancement.
+   */
+  min?: string
+  /** Inclusive upper bound as a complete ASCII decimal string; invalid bounds behave like `min`. */
+  max?: string
   invalidMessage?: string
+  /** Underflow validation message; `{min}` is replaced with the formatted bound. */
+  rangeUnderflowMessage?: string
+  /** Overflow validation message; `{max}` is replaced with the formatted bound. */
+  rangeOverflowMessage?: string
   onValueChange?: (draft: string, detail: LumenAmountChangeDetail) => void
 }
 
 /** Formatting owns no currency conversion, rounding or domain validation. */
-export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fractionDigits = 2, allowNegative = false, invalidMessage, onValueChange, name, form, disabled, readOnly, className, ...props }: AmountFieldProps) => {
+export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fractionDigits = 2, allowNegative = false, min, max, invalidMessage, rangeUnderflowMessage, rangeOverflowMessage, onValueChange, name, form, disabled, readOnly, required, className, ...props }: AmountFieldProps) => {
   const rootRef = useRef<HTMLSpanElement>(null)
   const controllerRef = useRef<LumenAmountFieldController | undefined>(undefined)
   const latestRef = useRef({ value, onValueChange })
@@ -30,13 +43,23 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
 
     if (!root) return
 
-    const controller = createLumenAmountFieldController(root, detail => {
-      setDraft(detail.draft)
+    let controller: LumenAmountFieldController
 
-      latestRef.current.onValueChange?.(detail.draft, detail)
+    // Invalid configuration such as a non-decimal `min` is reported and leaves only this field
+    // without enhancement, so sibling components keep rendering.
+    try {
+      controller = createLumenAmountFieldController(root, detail => {
+        setDraft(detail.draft)
 
-      if (latestRef.current.value !== undefined) controller.setValue(latestRef.current.value)
-    })
+        latestRef.current.onValueChange?.(detail.draft, detail)
+
+        if (latestRef.current.value !== undefined) controller.setValue(latestRef.current.value)
+      })
+    } catch (error) {
+      reportLumenError(error, root.ownerDocument)
+
+      return
+    }
 
     controllerRef.current = controller
 
@@ -45,7 +68,7 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
 
       controllerRef.current = undefined
     }
-  }, [locale, fractionDigits, allowNegative, form])
+  }, [locale, fractionDigits, allowNegative, form, min, max])
 
   useLayoutEffect(() => {
     if (value !== undefined) controllerRef.current?.setValue(value)
@@ -55,7 +78,7 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
     <span
       ref={rootRef}
       data-ui-amount-field
-      {...{ locale, 'fraction-digits': String(fractionDigits), 'allow-negative': allowNegative ? '' : undefined, value: value ?? draft, 'default-value': defaultValue, 'invalid-message': invalidMessage }}
+      {...{ locale, 'fraction-digits': String(fractionDigits), 'allow-negative': allowNegative ? '' : undefined, value: value ?? draft, 'default-value': defaultValue, min, max, 'invalid-message': invalidMessage, 'range-underflow-message': rangeUnderflowMessage, 'range-overflow-message': rangeOverflowMessage }}
     >
       <input
         {...props}
@@ -64,11 +87,12 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
         data-ui-amount-input
         disabled={disabled}
         readOnly={readOnly}
+        required={required}
         form={form}
         type="text"
         inputMode="decimal"
       />
-      <input data-ui-amount-value type="hidden" name={name} form={form} disabled={disabled} value={getLumenAmountValue(value ?? draft) ?? ''} />
+      <input data-ui-amount-value type="hidden" name={name} form={form} disabled={disabled} required={required} min={min} max={max} value={getLumenAmountValue(value ?? draft) ?? ''} />
     </span>
   )
 }
