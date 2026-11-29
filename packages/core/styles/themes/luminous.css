@@ -131,6 +131,21 @@
 
 @layer lumen.components {
   @scope ([data-lumen-preset="luminous"]) to ([data-lumen-preset]) {
+    /* Phones: 16px field text avoids iOS focus zoom, touch targets stay 44px, and cards give
+       content more width. */
+    @media (any-pointer: coarse), (max-width: 40rem) {
+      :scope {
+        --ui-density-target-min: 2.75rem;
+        --ui-density-input-font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      :scope {
+        --ui-space-inset: var(--ui-space-lg);
+      }
+    }
+
     :where(.ui-prose, .ui-typography) :is(h1, h2, h3, h4),
     .ui-card__title,
     .ui-dialog-title,

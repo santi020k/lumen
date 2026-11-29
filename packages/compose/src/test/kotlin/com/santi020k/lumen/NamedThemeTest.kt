@@ -78,6 +78,14 @@ class NamedThemeTest {
         assertEquals(800, signal.typography?.headingWeight)
         assertEquals(LumenThemeElevation.Offset, signal.elevation)
         assertEquals(1.5.dp, lumenStructuralBorderWidth(signal, 1.dp))
+
+        val kinjar = LumenNamedThemes.Kinjar
+        assertEquals("Manrope", kinjar.typography?.family)
+        assertEquals(R.font.lumen_manrope, kinjar.typography?.fontResource)
+        assertEquals(LumenControlShape.Pill, kinjar.controlShape)
+        assertEquals(LumenThemeElevation.Soft, kinjar.elevation)
+        assertEquals(LumenThemeDensity.Comfortable, kinjar.density)
+        assertEquals(CircleShape, lumenActionShape(kinjar))
     }
 
     @Test

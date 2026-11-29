@@ -287,6 +287,56 @@ public extension LumenNamedTheme {
         density: .comfortable
     )
 
+    static let kinjar = LumenNamedTheme(
+        light: LumenColorPalette(
+            canvas: Color(red: 0.980392, green: 0.972549, blue: 0.960784),
+            surface: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+            surfaceMuted: Color(red: 0.956863, green: 0.945098, blue: 0.925490),
+            surfaceStrong: Color(red: 0.913725, green: 0.894118, blue: 0.866667),
+            line: Color(red: 0.549020, green: 0.509804, blue: 0.450980),
+            ink: Color(red: 0.078431, green: 0.121569, blue: 0.141176),
+            inkSoft: Color(red: 0.250980, green: 0.301961, blue: 0.329412),
+            inkMuted: Color(red: 0.345098, green: 0.392157, blue: 0.415686),
+            brand: Color(red: 0.043137, green: 0.454902, blue: 0.360784),
+            brandSolid: Color(red: 0.043137, green: 0.454902, blue: 0.360784),
+            brandSoft: Color(red: 0.882353, green: 0.956863, blue: 0.929412),
+            onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+            accent: Color(red: 0.596078, green: 0.349020, blue: 0.023529),
+            success: Color(red: 0.098039, green: 0.419608, blue: 0.258824),
+            warning: Color(red: 0.607843, green: 0.301961, blue: 0.031373),
+            danger: Color(red: 0.705882, green: 0.133333, blue: 0.172549),
+            onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
+        ),
+        dark: LumenColorPalette(
+            canvas: Color(red: 0.050980, green: 0.078431, blue: 0.090196),
+            surface: Color(red: 0.074510, green: 0.109804, blue: 0.125490),
+            surfaceMuted: Color(red: 0.113725, green: 0.152941, blue: 0.164706),
+            surfaceStrong: Color(red: 0.168627, green: 0.215686, blue: 0.231373),
+            line: Color(red: 0.396078, green: 0.458824, blue: 0.482353),
+            ink: Color(red: 0.960784, green: 0.945098, blue: 0.921569),
+            inkSoft: Color(red: 0.725490, green: 0.784314, blue: 0.792157),
+            inkMuted: Color(red: 0.627451, green: 0.682353, blue: 0.690196),
+            brand: Color(red: 0.305882, green: 0.815686, blue: 0.643137),
+            brandSolid: Color(red: 0.305882, green: 0.815686, blue: 0.643137),
+            brandSoft: Color(red: 0.098039, green: 0.219608, blue: 0.192157),
+            onBrand: Color(red: 0.027451, green: 0.129412, blue: 0.105882),
+            accent: Color(red: 0.968627, green: 0.737255, blue: 0.270588),
+            success: Color(red: 0.400000, green: 0.800000, blue: 0.600000),
+            warning: Color(red: 0.968627, green: 0.666667, blue: 0.270588),
+            danger: Color(red: 0.956863, green: 0.482353, blue: 0.513725),
+            onDanger: Color(red: 0.172549, green: 0.066667, blue: 0.074510)
+        ),
+        radii: .init(sm: 10, md: 14, lg: 20), serifHeadings: false, inkActions: false,
+        lightChartBrand: nil, darkChartBrand: nil,
+        lightOnSuccess: nil, darkOnSuccess: nil,
+        lightStatusText: nil, darkStatusText: nil,
+        typography: .init(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.02),
+        controlShape: .pill,
+        elevation: .soft,
+        borderWidth: 1,
+        density: .comfortable
+    )
+
     static let santi020k = LumenNamedTheme(
         light: LumenColorPalette(
             canvas: Color(red: 0.972549, green: 0.968627, blue: 0.992157),

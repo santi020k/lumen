@@ -14,6 +14,7 @@
 @import "./themes/luminous.css";
 @import "./themes/voltage.css";
 @import "./themes/signal.css";
+@import "./themes/kinjar.css";
 
 @layer lumen.tokens {
 :root,

@@ -4439,6 +4439,7 @@ public final class com/santi020k/lumen/LumenNamedThemes {
 	public static final field INSTANCE Lcom/santi020k/lumen/LumenNamedThemes;
 	public final fun getClay ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getField ()Lcom/santi020k/lumen/LumenNamedTheme;
+	public final fun getKinjar ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getLuminous ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getPaper ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getSanti020k ()Lcom/santi020k/lumen/LumenNamedTheme;

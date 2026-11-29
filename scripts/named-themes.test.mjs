@@ -85,6 +85,12 @@ test('resolves product-theme typography, shape, elevation, border and density fr
 
   assert.equal(themes.signal.borderWidth, 1.5)
 
+  assert.deepEqual(themes.kinjar.typography, { font: 'manrope', family: 'Manrope', file: 'Manrope.ttf', headingWeight: 700, headingTracking: -0.02 })
+
+  assert.equal(themes.kinjar.controlShape, 'pill')
+
+  assert.equal(themes.kinjar.elevation, 'soft')
+
   for (const name of ['paper', 'field', 'clay', 'santi020k']) {
     for (const key of ['typography', 'controlShape', 'elevation', 'borderWidth', 'density']) assert.equal(Object.hasOwn(themes[name], key), false, `${name}.${key}`)
   }

@@ -289,6 +289,56 @@ object LumenNamedThemes {
         density = LumenThemeDensity.Comfortable
     )
 
+    val Kinjar = LumenNamedTheme(
+        light = LumenColorPalette(
+            canvas = Color(0xFFFAF8F5),
+            surface = Color(0xFFFFFFFF),
+            surfaceMuted = Color(0xFFF4F1EC),
+            surfaceStrong = Color(0xFFE9E4DD),
+            line = Color(0xFF8C8273),
+            ink = Color(0xFF141F24),
+            inkSoft = Color(0xFF404D54),
+            inkMuted = Color(0xFF58646A),
+            brand = Color(0xFF0B745C),
+            brandSolid = Color(0xFF0B745C),
+            brandSoft = Color(0xFFE1F4ED),
+            onBrand = Color(0xFFFFFFFF),
+            accent = Color(0xFF985906),
+            success = Color(0xFF196B42),
+            warning = Color(0xFF9B4D08),
+            danger = Color(0xFFB4222C),
+            onDanger = Color(0xFFFFFFFF)
+        ),
+        dark = LumenColorPalette(
+            canvas = Color(0xFF0D1417),
+            surface = Color(0xFF131C20),
+            surfaceMuted = Color(0xFF1D272A),
+            surfaceStrong = Color(0xFF2B373B),
+            line = Color(0xFF65757B),
+            ink = Color(0xFFF5F1EB),
+            inkSoft = Color(0xFFB9C8CA),
+            inkMuted = Color(0xFFA0AEB0),
+            brand = Color(0xFF4ED0A4),
+            brandSolid = Color(0xFF4ED0A4),
+            brandSoft = Color(0xFF193831),
+            onBrand = Color(0xFF07211B),
+            accent = Color(0xFFF7BC45),
+            success = Color(0xFF66CC99),
+            warning = Color(0xFFF7AA45),
+            danger = Color(0xFFF47B83),
+            onDanger = Color(0xFF2C1113)
+        ),
+        radii = LumenThemeRadii(sm = 10f, md = 14f, lg = 20f), serifHeadings = false, inkActions = false,
+        lightChartBrand = null, darkChartBrand = null,
+        lightOnSuccess = null, darkOnSuccess = null,
+        lightStatusText = null, darkStatusText = null,
+        typography = LumenThemeTypography(family = "Manrope", fontResource = R.font.lumen_manrope, headingWeight = 700, headingTracking = -0.02f),
+        controlShape = LumenControlShape.Pill,
+        elevation = LumenThemeElevation.Soft,
+        borderWidth = 1f,
+        density = LumenThemeDensity.Comfortable
+    )
+
     val Santi020k = LumenNamedTheme(
         light = LumenColorPalette(
             canvas = Color(0xFFF8F7FD),

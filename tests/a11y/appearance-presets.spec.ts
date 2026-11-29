@@ -143,7 +143,7 @@ test('the default Badge label stays readable when the brand fill changes theme',
   await badge.scrollIntoViewIfNeeded()
   await page.addScriptTag({ path: 'packages/elements/node_modules/axe-core/axe.min.js' })
 
-  for (const preset of ['studio', 'paper', 'field', 'clay', 'luminous', 'voltage', 'signal']) {
+  for (const preset of ['studio', 'paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar']) {
     for (const scheme of ['light', 'dark']) {
       await badge.evaluate((element, appearance) => {
         element.id = 'badge-contrast-probe'

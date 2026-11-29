@@ -67,6 +67,10 @@
     "./themes/signal": {
       "types": "./dist/themes/signal.d.ts",
       "import": "./dist/themes/signal.js"
+    },
+    "./themes/kinjar": {
+      "types": "./dist/themes/kinjar.d.ts",
+      "import": "./dist/themes/kinjar.js"
     }
   },
   "files": [
