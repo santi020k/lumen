@@ -1057,6 +1057,13 @@ export const defineLumenSearchField = (registry: LumenCustomElementRegistry = cu
 }
 
 export const lumenCollapsibleElementConfig = {
+  attributeClasses: {
+    icon: {
+      chevron: 'ui-collapsible--icon-chevron',
+      none: 'ui-collapsible--icon-none',
+      plus: 'ui-collapsible--icon-plus'
+    }
+  },
   baseClassName: 'ui-collapsible',
   defaults: { 'data-ui-collapsible': '' },
   tagName: 'lumen-collapsible'

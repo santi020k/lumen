@@ -601,6 +601,49 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-collapsible[open]')
   })
 
+  test('maps Accordion and Collapsible icons and the hairline variant to shared classes', async () => {
+    const [accordion, collapsible, styles] = await Promise.all([
+      readFile(new URL('./components/Accordion.astro', packageRoot), 'utf8'),
+      readFile(new URL('./components/Collapsible.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(accordion).toContain('type AccordionVariant = \'default\' | \'flush\' | \'hairline\'')
+    expect(accordion).toContain('type AccordionIcon = \'chevron\' | \'none\' | \'plus\'')
+    expect(accordion).toContain('icon = \'chevron\'')
+    expect(accordion).toContain('variant === \'hairline\' && \'ui-accordion--hairline\'')
+    expect(accordion).toContain('icon === \'plus\' && \'ui-accordion--icon-plus\'')
+    expect(accordion).toContain('icon === \'none\' && \'ui-accordion--icon-none\'')
+    expect(collapsible).toContain('type CollapsibleIcon = \'chevron\' | \'none\' | \'plus\'')
+    expect(collapsible).toContain('icon !== undefined && `ui-collapsible--icon-${icon}`')
+
+    for (const selector of [
+      '.ui-accordion--icon-plus,\n.ui-collapsible--icon-plus {',
+      '.ui-accordion--icon-none,\n.ui-collapsible--icon-none {',
+      '.ui-collapsible--icon-chevron,\n.ui-collapsible--icon-none {',
+      '.ui-accordion--hairline {',
+      '.ui-accordion--hairline details {',
+      '.ui-accordion--hairline summary {'
+    ]) expect(styles).toContain(selector)
+
+    for (const property of [
+      '--ui-disclosure-icon-size',
+      '--ui-disclosure-icon-stroke',
+      '--ui-disclosure-icon-color',
+      '--ui-disclosure-icon-color-hover',
+      '--ui-disclosure-icon-color-open',
+      '--ui-disclosure-indicator-display',
+      '--ui-disclosure-indicator-size',
+      '--ui-disclosure-indicator-radius',
+      '--ui-disclosure-indicator-background',
+      '--ui-disclosure-indicator-background-open',
+      '--ui-disclosure-indicator-border-width',
+      '--ui-disclosure-indicator-border-color',
+      '--ui-disclosure-indicator-border-color-open',
+      '--ui-disclosure-padding-block'
+    ]) expect(styles).toContain(`var(${property},`)
+  })
+
   test('builds Watermark labels as repeatable masked text tiles', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Watermark.astro', packageRoot), 'utf8'),

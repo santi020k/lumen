@@ -618,6 +618,28 @@ describe('@santi020k/lumen-elements', () => {
     expect(accordion.getAttribute('variant')).toBe('flush')
   })
 
+  test('maps accordion and collapsible icon attributes and the hairline variant', () => {
+    const accordion = document.createElement('lumen-accordion')
+    const collapsible = document.createElement('lumen-collapsible')
+
+    accordion.setAttribute('icon', 'plus')
+    accordion.setAttribute('variant', 'hairline')
+    collapsible.setAttribute('icon', 'none')
+    accordion.append(collapsible)
+    document.body.append(accordion)
+
+    expect(accordion.classList.contains('ui-accordion--hairline')).toBe(true)
+    expect(accordion.classList.contains('ui-accordion--icon-plus')).toBe(true)
+    expect(collapsible.classList.contains('ui-collapsible--icon-none')).toBe(true)
+
+    accordion.setAttribute('icon', 'chevron')
+    collapsible.removeAttribute('icon')
+
+    expect(accordion.classList.contains('ui-accordion--icon-plus')).toBe(false)
+    expect(collapsible.classList.contains('ui-collapsible--icon-none')).toBe(false)
+    expect(collapsible.classList.contains('ui-collapsible')).toBe(true)
+  })
+
   test('dialog triggers manage focus, Escape, outside click, and return focus', () => {
     document.body.innerHTML = `
       <button id="open-dialog" data-ui-dialog-trigger="profile-dialog">Edit profile</button>

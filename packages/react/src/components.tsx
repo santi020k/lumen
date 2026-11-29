@@ -199,7 +199,7 @@ export {
 
 type AlertVariant = 'default' | 'destructive' | 'success' | 'warning'
 
-type AccordionVariant = 'default' | 'flush'
+type AccordionVariant = 'default' | 'flush' | 'hairline'
 
 type CodeTheme = 'auto' | 'lumen' | 'santi020k'
 
@@ -313,17 +313,24 @@ const requireContext = <Value,>(
 }
 
 export interface AccordionProps extends ComponentPropsWithoutRef<'div'> {
+  /** Disclosure indicator inherited by every item that does not set its own icon. */
+  icon?: 'chevron' | 'none' | 'plus'
   variant?: AccordionVariant
 }
 
 export const Accordion = ({
   className,
+  icon = 'chevron',
   variant = 'default',
   ...props
 }: AccordionProps) => (
   <div
     className={composeClassName(
-      'ui-accordion', variant === 'flush' && 'ui-accordion--flush', className
+      'ui-accordion',
+      variant === 'flush' && 'ui-accordion--flush',
+      variant === 'hairline' && 'ui-accordion--hairline',
+      icon !== 'chevron' && `ui-accordion--icon-${icon}`,
+      className
     )}
     data-variant={variant}
     {...props}

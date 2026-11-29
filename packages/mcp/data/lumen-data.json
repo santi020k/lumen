@@ -1,7 +1,7 @@
 {
   "catalogManifest": {
     "components": {
-      "Accordion": "77894023bb30cdcadef45e6569ef5b2f8ba886e7eceba6f7dc3450287c17e665",
+      "Accordion": "6ecb16480db5e9c3a2c0d3c31d2b7639e777a35671cdaeccea0c139fdc459948",
       "Alert": "cb0e7f3d9645cd7b824198606fbab4628a86f415133cc31bea633f85672ce9db",
       "AlertDialog": "c718456a359a48b81c101da340d52ba33bcfcc7373c3ddda3972a78daafd2396",
       "Agenda": "97721daa6325523f3b915e58dceeb83699d6888c653edb04460fc16b1a23e9f1",
@@ -32,7 +32,7 @@
       "Checkbox": "85aa94fb65ddbde0a0d2e296ff580f0dec7fc209306eb5e6c61787e7feb10d6f",
       "CheckboxCard": "b84db2098adbca4bc07737458d396f3d3b8958be2fabc1d1826d1a85fa96a8c6",
       "CheckboxGroup": "264088d3c2a0b9f9a35eefe918128aa34f5175719aed2354d4ff55f66c116dec",
-      "Collapsible": "9721269fe544045e997710c31365a5f16109b07799567bc706729c6c343dce0a",
+      "Collapsible": "b03c7ff9bf6a85f32608a697c52d4c5c41b6a93399b8f7c51782ddc95dba801e",
       "Code": "9051402a47cbebc63311d4896416959250726d82b6024ad62e944115e1f4e825",
       "CodeTabs": "06a518985e5508feab255ca98677b6e2d9887299afb138ca6955c672d8f5aab6",
       "Combobox": "e9bd1977e87d85b45d1bf3cf534b414940a5efde90fa8d10ded83a39ca4a82e1",
@@ -381,8 +381,32 @@
         {
           "attribute": "variant",
           "defaultValue": "\"default\"",
-          "description": "Uses bordered cards by default or a compact, divider-led list with flush.",
-          "values": "\"default\" | \"flush\""
+          "description": "Uses bordered cards by default, a compact divider-led list with hover feedback and an open accent with flush, or plain top and bottom rules with aligned padding and no summary bleed with hairline.",
+          "values": "\"default\" | \"flush\" | \"hairline\""
+        },
+        {
+          "attribute": "icon",
+          "defaultValue": "\"chevron\"",
+          "description": "Sets the disclosure indicator for every item. The plus turns into a minus when an item opens; none removes the indicator and its reserved space. A Collapsible item with its own icon overrides it.",
+          "values": "\"chevron\" | \"plus\" | \"none\""
+        },
+        {
+          "attribute": "CSS variables",
+          "defaultValue": "icon defaults",
+          "description": "Theme the indicator glyph without overriding internal selectors. Size defaults to 0.5rem for the chevron and 0.875rem for the plus.",
+          "values": "--ui-disclosure-icon-size / --ui-disclosure-icon-stroke / --ui-disclosure-icon-color / --ui-disclosure-icon-color-hover / --ui-disclosure-icon-color-open"
+        },
+        {
+          "attribute": "CSS variables",
+          "defaultValue": "circle on, 2rem",
+          "description": "Theme the container behind the glyph. Set the display to none to remove the circle, or to block to show it in the hairline variant, where it is off by default.",
+          "values": "--ui-disclosure-indicator-display / --ui-disclosure-indicator-size / --ui-disclosure-indicator-radius / --ui-disclosure-indicator-background / --ui-disclosure-indicator-background-open / --ui-disclosure-indicator-border-width / --ui-disclosure-indicator-border-color / --ui-disclosure-indicator-border-color-open"
+        },
+        {
+          "attribute": "CSS variables",
+          "defaultValue": "var(--ui-space-lg)",
+          "description": "Sets the summary block padding in the hairline variant; the indicator stays centered on the first line.",
+          "values": "--ui-disclosure-padding-block"
         },
         {
           "attribute": "class, className",
@@ -397,7 +421,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/accordion.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype AccordionVariant = 'default' | 'flush'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  variant?: AccordionVariant\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-accordion',\n  variant === 'flush' && 'ui-accordion--flush'\n], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-variant={variant}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/accordion.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype AccordionVariant = 'default' | 'flush' | 'hairline'\n\ntype AccordionIcon = 'chevron' | 'none' | 'plus'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Disclosure indicator inherited by every item that does not set its own icon. */\n  icon?: AccordionIcon\n  variant?: AccordionVariant\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  icon = 'chevron',\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-accordion',\n  variant === 'flush' && 'ui-accordion--flush',\n  variant === 'hairline' && 'ui-accordion--hairline',\n  icon === 'plus' && 'ui-accordion--icon-plus',\n  icon === 'none' && 'ui-accordion--icon-none'\n], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-variant={variant}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
       "category": "Layout",
       "collections": [
         "Disclosure and navigation"
@@ -435,18 +459,25 @@
               "type": "string"
             },
             {
+              "name": "icon",
+              "optional": true,
+              "type": "AccordionIcon"
+            },
+            {
               "name": "variant",
               "optional": true,
               "type": "AccordionVariant"
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/accordion.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype AccordionVariant = 'default' | 'flush'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  variant?: AccordionVariant\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-accordion',\n  variant === 'flush' && 'ui-accordion--flush'\n], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-variant={variant}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/accordion.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype AccordionVariant = 'default' | 'flush' | 'hairline'\n\ntype AccordionIcon = 'chevron' | 'none' | 'plus'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Disclosure indicator inherited by every item that does not set its own icon. */\n  icon?: AccordionIcon\n  variant?: AccordionVariant\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  icon = 'chevron',\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-accordion',\n  variant === 'flush' && 'ui-accordion--flush',\n  variant === 'hairline' && 'ui-accordion--hairline',\n  icon === 'plus' && 'ui-accordion--icon-plus',\n  icon === 'none' && 'ui-accordion--icon-none'\n], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-variant={variant}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
+            "icon",
             "variant",
+            "CSS variables",
             "class, className",
             "...native attributes"
           ],
@@ -462,7 +493,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Accordion: {\n    attributeClasses: {\n      variant: { flush: 'ui-accordion--flush' }\n    },\n    baseClassName: 'ui-accordion',\n    defaults: { variant: 'default' },\n    tagName: 'lumen-accordion'\n  }",
+          "source": "Accordion: {\n    attributeClasses: {\n      icon: { none: 'ui-accordion--icon-none', plus: 'ui-accordion--icon-plus' },\n      variant: { flush: 'ui-accordion--flush', hairline: 'ui-accordion--hairline' }\n    },\n    baseClassName: 'ui-accordion',\n    defaults: { variant: 'default' },\n    tagName: 'lumen-accordion'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-accordion"
         },
@@ -474,13 +505,18 @@
           "packageName": "@santi020k/lumen-react",
           "props": [
             {
+              "name": "icon",
+              "optional": true,
+              "type": "'chevron' | 'none' | 'plus'"
+            },
+            {
               "name": "variant",
               "optional": true,
               "type": "AccordionVariant"
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface AccordionProps extends ComponentPropsWithoutRef<'div'> {\n  variant?: AccordionVariant\n}\n\nexport const Accordion = ({\n  className,\n  variant = 'default',\n  ...props\n}: AccordionProps) => (\n  <div\n    className={composeClassName(\n      'ui-accordion', variant === 'flush' && 'ui-accordion--flush', className\n    )}\n    data-variant={variant}\n    {...props}\n  />\n)",
+          "source": "export interface AccordionProps extends ComponentPropsWithoutRef<'div'> {\n  /** Disclosure indicator inherited by every item that does not set its own icon. */\n  icon?: 'chevron' | 'none' | 'plus'\n  variant?: AccordionVariant\n}\n\nexport const Accordion = ({\n  className,\n  icon = 'chevron',\n  variant = 'default',\n  ...props\n}: AccordionProps) => (\n  <div\n    className={composeClassName(\n      'ui-accordion',\n      variant === 'flush' && 'ui-accordion--flush',\n      variant === 'hairline' && 'ui-accordion--hairline',\n      icon !== 'chevron' && `ui-accordion--icon-${icon}`,\n      className\n    )}\n    data-variant={variant}\n    {...props}\n  />\n)",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -490,7 +526,7 @@
         "react": true
       },
       "guidance": {
-        "when": "Use for a list of related sections when people may open and compare more than one section. Use the flush variant for FAQs and content-led lists.",
+        "when": "Use for a list of related sections when people may open and compare more than one section. Use the flush variant for content-led lists, or the hairline variant with the plus icon for FAQs.",
         "distinction": "Use Collapsible for one standalone disclosure rather than a coordinated group. Give child details the same native name when only one section should remain open."
       },
       "kebab": "accordion",
@@ -510,6 +546,8 @@
         "for",
         "give",
         "group",
+        "hairline",
+        "icon",
         "layout",
         "led",
         "list",
@@ -525,6 +563,7 @@
         "open",
         "organize",
         "people",
+        "plus",
         "progressive",
         "rather",
         "related",
@@ -553,6 +592,11 @@
           "name": "className",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "icon",
+          "optional": true,
+          "type": "AccordionIcon"
         },
         {
           "name": "variant",
@@ -7134,6 +7178,12 @@
           "values": "boolean"
         },
         {
+          "attribute": "icon",
+          "defaultValue": "inherited, else \"chevron\"",
+          "description": "Sets the disclosure indicator. Omit it to inherit the parent Accordion icon. Accepts the same --ui-disclosure-* CSS variables as Accordion.",
+          "values": "\"chevron\" | \"plus\" | \"none\""
+        },
+        {
           "attribute": "children",
           "defaultValue": "required",
           "description": "Requires a summary trigger followed by the content controlled by native details behavior.",
@@ -7152,7 +7202,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/collapsible.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'details'> {\n  class?: string | null\n  className?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-collapsible'\n], classProp, className)\n---\n\n<details\n  data-ui-collapsible\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</details>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/collapsible.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype CollapsibleIcon = 'chevron' | 'none' | 'plus'\n\ninterface Props extends HTMLAttributes<'details'> {\n  class?: string | null\n  className?: string\n  /** Disclosure indicator. Omit it to inherit the parent Accordion icon, or the chevron. */\n  icon?: CollapsibleIcon\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  icon,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-collapsible',\n  icon !== undefined && `ui-collapsible--icon-${icon}`\n], classProp, className)\n---\n\n<details\n  data-ui-collapsible\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</details>\n",
       "category": "Layout",
       "collections": [
         "Disclosure and navigation"
@@ -7188,15 +7238,21 @@
               "name": "className",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "icon",
+              "optional": true,
+              "type": "CollapsibleIcon"
             }
           ],
           "propsExtends": "HTMLAttributes<'details'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/collapsible.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'details'> {\n  class?: string | null\n  className?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-collapsible'\n], classProp, className)\n---\n\n<details\n  data-ui-collapsible\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</details>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/collapsible.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype CollapsibleIcon = 'chevron' | 'none' | 'plus'\n\ninterface Props extends HTMLAttributes<'details'> {\n  class?: string | null\n  className?: string\n  /** Disclosure indicator. Omit it to inherit the parent Accordion icon, or the chevron. */\n  icon?: CollapsibleIcon\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  icon,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-collapsible',\n  icon !== undefined && `ui-collapsible--icon-${icon}`\n], classProp, className)\n---\n\n<details\n  data-ui-collapsible\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</details>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
             "data-ui-collapsible",
+            "icon",
             "open",
             "children",
             "class, className",
@@ -7214,7 +7270,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenCollapsibleElementConfig = {\n  baseClassName: 'ui-collapsible',\n  defaults: { 'data-ui-collapsible': '' },\n  tagName: 'lumen-collapsible'\n} as const satisfies LumenElementConfig",
+          "source": "lumenCollapsibleElementConfig = {\n  attributeClasses: {\n    icon: {\n      chevron: 'ui-collapsible--icon-chevron',\n      none: 'ui-collapsible--icon-none',\n      plus: 'ui-collapsible--icon-plus'\n    }\n  },\n  baseClassName: 'ui-collapsible',\n  defaults: { 'data-ui-collapsible': '' },\n  tagName: 'lumen-collapsible'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-collapsible"
         },
@@ -7224,9 +7280,15 @@
           "importStatement": "import { Collapsible } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
-          "props": [],
+          "props": [
+            {
+              "name": "icon",
+              "optional": true,
+              "type": "'chevron' | 'none' | 'plus'"
+            }
+          ],
           "propsExtends": "ComponentPropsWithoutRef<'details'>",
-          "source": "export type CollapsibleProps = ComponentPropsWithoutRef<'details'>\n\nexport const Collapsible = ({ className, ...props }: CollapsibleProps) => (\n  <details\n    className={composeClassName('ui-collapsible', className)}\n    data-ui-collapsible\n    {...props}\n  />\n)",
+          "source": "export interface CollapsibleProps extends ComponentPropsWithoutRef<'details'> {\n  /** Disclosure indicator. Omit it to inherit the parent Accordion icon, or the chevron. */\n  icon?: 'chevron' | 'none' | 'plus'\n}\n\nexport const Collapsible = ({ className, icon, ...props }: CollapsibleProps) => (\n  <details\n    className={composeClassName('ui-collapsible', icon !== undefined && `ui-collapsible--icon-${icon}`, className)}\n    data-ui-collapsible\n    {...props}\n  />\n)",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -7284,6 +7346,11 @@
           "name": "className",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "icon",
+          "optional": true,
+          "type": "CollapsibleIcon"
         }
       ],
       "propsExtends": "HTMLAttributes<'details'>",
@@ -47280,7 +47347,7 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "123eb3216e815da34a92826b64db45c23478032decba0916af34da15d413c5f5",
+    "catalogHash": "2f8ede6bf79a43ed1334d598129fef04dc0b05000a13f0615a69539ad0f5e860",
     "componentCount": 198,
     "nativeComponentCount": 125,
     "packages": [
