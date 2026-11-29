@@ -29,18 +29,18 @@ const markup = (attributes = '', source = '') => `<div data-ui-secret-value data
     <span id="pin-text" data-slot="secret-value-text" hidden></span>
   </span>
   <span data-slot="secret-value-actions">
-    <button type="button" class="ui-button" aria-controls="pin-display" aria-expanded="false" aria-labelledby="pin-toggle pin-label" data-slot="secret-value-toggle"><span id="pin-toggle" data-slot="secret-value-toggle-label">Show</span></button>
+    <button type="button" class="ui-button" aria-controls="pin-display" aria-expanded="false" aria-labelledby="pin-toggle pin-label" data-slot="button" data-ui-secret-value-toggle><span id="pin-toggle" data-slot="secret-value-toggle-label">Show</span></button>
     <span data-slot="secret-value-copy" hidden>
       <button type="button" class="ui-button ui-copy-button" aria-label="Copy Door PIN" data-copy-label="Copy Door PIN" data-copy-target="#pin-text" data-copy-reset-after="0" data-slot="copy-button" data-state="idle" data-ui-copy-button><span data-slot="copy-idle">Copy</span></button>
     </span>
   </span>
   <span data-slot="secret-value-status" role="status"></span>
-  <div data-slot="secret-value-error" role="alert" hidden><span data-slot="secret-value-error-message"></span><button type="button" data-slot="secret-value-retry">Try again</button></div>
+  <div data-slot="secret-value-error" role="alert" hidden><span data-slot="secret-value-error-message"></span><button type="button" data-slot="button" data-ui-secret-value-retry>Try again</button></div>
   ${source}
 </div>`
 
 const parts = (root: Element) => {
-  const toggle = root.querySelector<HTMLButtonElement>('[data-slot="secret-value-toggle"]')
+  const toggle = root.querySelector<HTMLButtonElement>('[data-ui-secret-value-toggle]')
   const text = root.querySelector<HTMLElement>('[data-slot="secret-value-text"]')
   const copy = root.querySelector<HTMLButtonElement>('[data-ui-copy-button]')
   const copyWrapper = root.querySelector<HTMLElement>('[data-slot="secret-value-copy"]')

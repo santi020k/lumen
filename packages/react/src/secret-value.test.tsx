@@ -36,7 +36,7 @@ const part = (slot: string): HTMLElement => {
 }
 
 const toggle = (): HTMLButtonElement => {
-  const element = container.querySelector<HTMLButtonElement>('[data-slot="secret-value-toggle"]')
+  const element = container.querySelector<HTMLButtonElement>('[data-ui-secret-value-toggle]')
 
   if (!element) throw new Error('Expected toggle')
 
@@ -186,7 +186,9 @@ test('shows an alert with retry, reports the error, and recovers', async () => {
   expect(error.textContent).toContain('Could not load the key.')
   expect(onLoadError).toHaveBeenCalledWith(expect.any(Error))
 
-  const retry = part('secret-value-retry')
+  const retry = container.querySelector<HTMLButtonElement>('[data-ui-secret-value-retry]')
+
+  if (!retry) throw new Error('Expected retry')
 
   retry.focus()
   await click(retry)

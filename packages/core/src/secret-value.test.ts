@@ -42,10 +42,10 @@ const fixture = (attributes = '', source = '') => {
       <span aria-hidden="true" data-slot="secret-value-spinner" hidden></span>
       <span id="text" data-slot="secret-value-text" hidden></span>
     </span>
-    <button type="button" aria-controls="display" aria-expanded="false" aria-labelledby="toggle-label label" data-slot="secret-value-toggle"><span id="toggle-label" data-slot="secret-value-toggle-label">Show</span></button>
+    <button type="button" aria-controls="display" aria-expanded="false" aria-labelledby="toggle-label label" data-slot="button" data-ui-secret-value-toggle><span id="toggle-label" data-slot="secret-value-toggle-label">Show</span></button>
     <button type="button" data-slot="secret-value-copy" hidden>Copy</button>
     <span data-slot="secret-value-status" role="status"></span>
-    <div data-slot="secret-value-error" role="alert" hidden><span data-slot="secret-value-error-message"></span><button type="button" data-slot="secret-value-retry"><span data-slot="secret-value-retry-label"></span></button></div>
+    <div data-slot="secret-value-error" role="alert" hidden><span data-slot="secret-value-error-message"></span><button type="button" data-slot="button" data-ui-secret-value-retry><span data-slot="secret-value-retry-label"></span></button></div>
     ${source}
   </div>`
 
@@ -59,12 +59,12 @@ const fixture = (attributes = '', source = '') => {
     copy: required(root.querySelector<HTMLButtonElement>('[data-slot="secret-value-copy"]')),
     error: required(root.querySelector<HTMLElement>('[data-slot="secret-value-error"]')),
     mask: required(root.querySelector<HTMLElement>('[data-slot="secret-value-mask"]')),
-    retry: required(root.querySelector<HTMLButtonElement>('[data-slot="secret-value-retry"]')),
+    retry: required(root.querySelector<HTMLButtonElement>('[data-ui-secret-value-retry]')),
     root,
     spinner: required(root.querySelector<HTMLElement>('[data-slot="secret-value-spinner"]')),
     status: required(root.querySelector<HTMLElement>('[data-slot="secret-value-status"]')),
     text: required(root.querySelector<HTMLElement>('[data-slot="secret-value-text"]')),
-    toggle: required(root.querySelector<HTMLButtonElement>('[data-slot="secret-value-toggle"]'))
+    toggle: required(root.querySelector<HTMLButtonElement>('[data-ui-secret-value-toggle]'))
   }
 }
 

@@ -203,7 +203,7 @@ export const SecretValue = ({
           aria-controls={displayId}
           aria-expanded={expanded}
           aria-labelledby={`${toggleLabelId} ${labelId}`}
-          data-slot="secret-value-toggle"
+          data-ui-secret-value-toggle=""
           onClick={() => {
             if (state === 'hidden') void reveal()
             else hide()
@@ -235,7 +235,7 @@ export const SecretValue = ({
           <>
             <span data-slot="secret-value-error-message">{labels.error}</span>
             <Button
-              data-slot="secret-value-retry"
+              data-ui-secret-value-retry=""
               onClick={() => {
                 toggleRef.current?.focus({ preventScroll: true })
 

@@ -3942,7 +3942,6 @@ export const lumenRegistry = {
           'secret-value-display',
           'secret-value-mask',
           'secret-value-text',
-          'secret-value-toggle',
           'secret-value-copy',
           'secret-value-error'
         ],

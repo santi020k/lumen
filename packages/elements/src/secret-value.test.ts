@@ -55,7 +55,7 @@ const fixture = (attributes: Record<string, string> = {}, source?: string) => {
     mask: part('secret-value-mask'),
     status: part('secret-value-status'),
     text: part('secret-value-text'),
-    toggle: required(element.querySelector<HTMLButtonElement>('[data-slot="secret-value-toggle"]'))
+    toggle: required(element.querySelector<HTMLButtonElement>('[data-ui-secret-value-toggle]'))
   }
 }
 

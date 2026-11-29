@@ -98,14 +98,14 @@ export class LumenSecretValueElement extends LumenElement {
     const spinner = this.#create('span', 'secret-value-spinner', 'ui-spinner')
     const text = this.#create('span', 'secret-value-text', 'ui-secret-value__text')
     const actions = this.#create('span', 'secret-value-actions', 'ui-secret-value__actions')
-    const toggle = this.#create('button', 'secret-value-toggle', 'ui-button ui-button--outline ui-button--sm')
+    const toggle = this.#create('button', 'button', 'ui-button ui-button--outline ui-button--sm')
     const toggleLabel = this.#create('span', 'secret-value-toggle-label')
     const copyWrapper = this.#create('span', 'secret-value-copy')
     const copy = this.ownerDocument.createElement('lumen-copy-button')
     const status = this.#create('span', 'secret-value-status', 'ui-sr-only')
     const error = this.#create('div', 'secret-value-error', 'ui-secret-value__error')
     const errorMessage = this.#create('span', 'secret-value-error-message')
-    const retry = this.#create('button', 'secret-value-retry', 'ui-button ui-button--outline ui-button--sm')
+    const retry = this.#create('button', 'button', 'ui-button ui-button--outline ui-button--sm')
     const retryLabel = this.#create('span', 'secret-value-retry-label')
 
     label.id = `${baseId}-label`
@@ -127,6 +127,8 @@ export class LumenSecretValueElement extends LumenElement {
     display.append(mask, hiddenText, spinner, text)
 
     toggle.type = 'button'
+
+    toggle.setAttribute('data-ui-secret-value-toggle', '')
 
     toggle.setAttribute('aria-controls', display.id)
 
@@ -157,6 +159,8 @@ export class LumenSecretValueElement extends LumenElement {
     status.setAttribute('aria-atomic', 'true')
 
     retry.type = 'button'
+
+    retry.setAttribute('data-ui-secret-value-retry', '')
 
     retry.append(retryLabel)
 

@@ -196,6 +196,12 @@ export const createLumenSecretValueController = (root: HTMLElement): LumenSecret
       .find(element => element.closest('[data-ui-secret-value]') === root)
   )
 
+  // Toggle and retry use behavior hooks because Lumen Buttons keep their own `button` slot.
+  const control = (name: 'retry' | 'toggle'): HTMLElement | undefined => (
+    Array.from(root.querySelectorAll<HTMLElement>(`[data-ui-secret-value-${name}]`))
+      .find(element => element.closest('[data-ui-secret-value]') === root)
+  )
+
   const attribute = (name: string): string | null => root.getAttribute(name) ?? root.getAttribute(`data-ui-secret-value-${name}`)
   const abort = new AbortController()
   const session = { destroyed: false, operation: 0 }
@@ -218,7 +224,7 @@ export const createLumenSecretValueController = (root: HTMLElement): LumenSecret
   const renderControls = (next: LumenSecretValueState, copy: LumenSecretValueLabels): void => {
     const expanded = next !== 'hidden'
 
-    owned('secret-value-toggle')?.setAttribute('aria-expanded', String(expanded))
+    control('toggle')?.setAttribute('aria-expanded', String(expanded))
 
     setText(owned('secret-value-toggle-label'), expanded ? copy.hide : copy.show)
 
@@ -283,7 +289,7 @@ export const createLumenSecretValueController = (root: HTMLElement): LumenSecret
     session.operation += 1
 
     // Keep focus on a persistent control when the copy action disappears.
-    if (owned('secret-value-copy')?.contains(root.ownerDocument.activeElement)) owned('secret-value-toggle')?.focus({ preventScroll: true })
+    if (owned('secret-value-copy')?.contains(root.ownerDocument.activeElement)) control('toggle')?.focus({ preventScroll: true })
 
     clearTimer()
 
@@ -369,14 +375,14 @@ export const createLumenSecretValueController = (root: HTMLElement): LumenSecret
     else await load(operation, request.value)
   }
 
-  owned('secret-value-toggle')?.addEventListener('click', () => {
+  control('toggle')?.addEventListener('click', () => {
     if (state === 'hidden') void reveal()
     else hide()
   }, { signal: abort.signal })
 
-  owned('secret-value-retry')?.addEventListener('click', () => {
+  control('retry')?.addEventListener('click', () => {
     // Keep focus on a persistent control before the error region disappears.
-    owned('secret-value-toggle')?.focus({ preventScroll: true })
+    control('toggle')?.focus({ preventScroll: true })
 
     void reveal()
   }, { signal: abort.signal })
