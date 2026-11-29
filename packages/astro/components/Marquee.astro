@@ -13,6 +13,8 @@ import {
   resolveLumenAstroProps
 } from '@santi020k/lumen-core'
 
+import { appendLumenAstroStyle } from '../internal/style'
+
 /** A named list unless the whole marquee is decorative and its content is available elsewhere. */
 type MarqueeLabelRequirement =
   { decorative: true } |
@@ -60,11 +62,7 @@ const {
 
 const items = Astro.slots.has('default') ? await Astro.slots.render('default') : ''
 const showControls = controls && !decorative
-
-const marqueeStyle = [
-  typeof style === 'string' ? style : '',
-  `--ui-marquee-duration:${formatLumenMarqueeDuration(speed, duration)}`
-].filter(Boolean).join(';')
+const marqueeStyle = appendLumenAstroStyle(style, { '--ui-marquee-duration': formatLumenMarqueeDuration(speed, duration) })
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,

@@ -14,6 +14,8 @@ import {
   splitLumenText
 } from '@santi020k/lumen-core'
 
+import { appendLumenAstroStyle } from '../internal/style'
+
 type SplitTextTag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span'
 
 interface Props extends Omit<HTMLAttributes<'span'>, 'children'> {
@@ -48,11 +50,7 @@ const safeStagger = normalizeLumenSplitTextCount(stagger, 40)
 const label = typeof text === 'string' ? text : String(text ?? '')
 const { parts } = splitLumenText(label, { by: safeBy, offset })
 const indexStyle = (index: number): string => `--ui-split-index:${index}`
-
-const motionStyle = [
-  typeof style === 'string' ? style : '',
-  `--ui-split-stagger:${safeStagger}ms`
-].filter(Boolean).join(';')
+const motionStyle = appendLumenAstroStyle(style, { '--ui-split-stagger': `${safeStagger}ms` })
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-split-text',

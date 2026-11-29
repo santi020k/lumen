@@ -35,7 +35,7 @@ describe('Marquee', () => {
     expect(component).toContain('<ul aria-hidden="true" class="ui-marquee__track" data-marquee-clone data-slot="marquee-track" inert role="list" set:html={items} />')
     expect(component).toContain('aria-hidden={decorative ? \'true\' : undefined}')
     expect(component).toContain('inert={decorative}')
-    expect(component).toContain('`--ui-marquee-duration:${formatLumenMarqueeDuration(speed, duration)}`')
+    expect(component).toContain('appendLumenAstroStyle(style, { \'--ui-marquee-duration\': formatLumenMarqueeDuration(speed, duration) })')
     expect(component).toContain('lumenMarqueeClassNames({ direction, fade, gap, pauseOnHover })')
   })
 
