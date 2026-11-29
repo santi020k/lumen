@@ -1,6 +1,6 @@
 'use client'
 
-import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import { type ComponentPropsWithRef, createElement, type CSSProperties, Fragment, isValidElement, type ReactNode } from 'react'
 
 import {
   formatLumenMarqueeDuration,
@@ -18,7 +18,7 @@ type MarqueeLabelRequirement =
 
 /** Name the list with `label`; `decorative` hides the whole marquee and requires the content elsewhere. */
 export type MarqueeProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & MarqueeLabelRequirement & {
-  /** `<li>` items, rendered once in the labelled list and again in the hidden loop clone. Avoid ids. */
+  /** `<li>` items, rendered once in the labelled list and again in the hidden loop clone without their `id`. */
   children?: ReactNode
   /** Shows a native pause toggle while motion is allowed (WCAG 2.2.2). */
   controls?: boolean
@@ -61,6 +61,23 @@ const MarqueePauseControl = ({ defaultPaused = false, label = 'Pause motion', on
   </label>
 )
 
+/**
+ * Copies the loop clone's items without their `id`, so the clone never repeats document IDs.
+ * Item arrays are spread as fragment children, which keeps their authored keys. Nested IDs inside
+ * an item stay the caller's responsibility.
+ */
+const withoutItemIds = (node: ReactNode): ReactNode => {
+  if (isValidElement<{ id?: unknown }>(node)) {
+    if (node.props.id === undefined) return node
+
+    return createElement(node.type, { ...node.props, id: undefined, key: node.key })
+  }
+
+  if (typeof node !== 'object' || node === null || !(Symbol.iterator in node)) return node
+
+  return createElement(Fragment, null, ...Array.from(node, withoutItemIds))
+}
+
 /** A seamless, reduced-motion-aware loop that exposes each item to assistive technology once. */
 export const Marquee = ({
   children,
@@ -101,7 +118,7 @@ export const Marquee = ({
           {children}
         </ul>
         <ul aria-hidden="true" className="ui-marquee__track" data-marquee-clone="" data-slot="marquee-track" inert role="list">
-          {children}
+          {withoutItemIds(children)}
         </ul>
       </div>
       {controls && !decorative && (

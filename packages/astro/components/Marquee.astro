@@ -13,12 +13,15 @@ import {
   resolveLumenAstroProps
 } from '@santi020k/lumen-core'
 
+import { removeLumenHtmlIds } from '../internal/html-ids'
+import { appendLumenAstroStyle } from '../internal/style'
+
 /** A named list unless the whole marquee is decorative and its content is available elsewhere. */
 type MarqueeLabelRequirement =
   { decorative: true } |
   { decorative?: false, label: string }
 
-/** Author `<li>` items in the default slot. Decorative marquees must duplicate content elsewhere. */
+/** Author `<li>` items in the default slot; the loop clone drops their `id` attributes. Decorative marquees must duplicate content elsewhere. */
 type Props = Omit<HTMLAttributes<'div'>, 'children'> & MarqueeLabelRequirement & {
   class?: string | null
   className?: string
@@ -59,12 +62,10 @@ const {
 } = Astro.props
 
 const items = Astro.slots.has('default') ? await Astro.slots.render('default') : ''
+// The loop clone must not repeat document IDs; references inside it are inert and aria-hidden.
+const cloneItems = removeLumenHtmlIds(items)
 const showControls = controls && !decorative
-
-const marqueeStyle = [
-  typeof style === 'string' ? style : '',
-  `--ui-marquee-duration:${formatLumenMarqueeDuration(speed, duration)}`
-].filter(Boolean).join(';')
+const marqueeStyle = appendLumenAstroStyle(style, { '--ui-marquee-duration': formatLumenMarqueeDuration(speed, duration) })
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
@@ -84,7 +85,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
 >
   <div class="ui-marquee__viewport" data-slot="marquee-viewport">
     <ul aria-label={decorative ? undefined : label} class="ui-marquee__track" data-slot="marquee-track" role="list" set:html={items} />
-    <ul aria-hidden="true" class="ui-marquee__track" data-marquee-clone data-slot="marquee-track" inert role="list" set:html={items} />
+    <ul aria-hidden="true" class="ui-marquee__track" data-marquee-clone data-slot="marquee-track" inert role="list" set:html={cloneItems} />
   </div>
   {showControls && (
     <label class="ui-marquee__control" data-slot="marquee-control">

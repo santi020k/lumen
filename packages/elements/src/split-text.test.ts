@@ -93,3 +93,36 @@ test('binds the visible trigger and reveals immediately with reduced motion', ()
   expect(reduced.classList.contains('is-revealed')).toBe(true)
   expect(reduced.dataset.uiScrollRevealBound).toBeUndefined()
 })
+
+test('splits text content that arrives after the element connects', async () => {
+  const element = document.createElement('lumen-split-text')
+
+  element.setAttribute('trigger', 'none')
+
+  document.body.append(element)
+
+  expect(element.childNodes).toHaveLength(0)
+
+  element.textContent = 'Ship calm'
+
+  await Promise.resolve()
+
+  expect(element.querySelector('.ui-split-text__label')?.textContent).toBe('Ship calm')
+  expect(element.querySelector('.ui-split-text__visual')?.textContent).toBe('Ship calm')
+
+  element.setAttribute('by', 'char')
+
+  expect(element.querySelector('.ui-split-text__label')?.textContent).toBe('Ship calm')
+
+  const appended = document.createElement('lumen-split-text')
+
+  appended.setAttribute('trigger', 'none')
+
+  document.body.append(appended)
+
+  appended.append('Late ', 'words')
+
+  await Promise.resolve()
+
+  expect(appended.querySelector('.ui-split-text__label')?.textContent).toBe('Late words')
+})

@@ -24,13 +24,16 @@ const parseLumenBreadcrumbItems = (source: string | null): readonly LumenBreadcr
   return Array.isArray(parsed) && list.every(isBreadcrumbItem) ? list : undefined
 }
 
-/** Renders an `items` trail (property or JSON attribute) while keeping authored children when no items are set. */
+/** Renders an `items` trail (property or JSON attribute); authored children return when items are cleared. */
 export class LumenBreadcrumbBehaviorElement extends LumenElement {
   static override get observedAttributes() {
     return [...super.observedAttributes, 'items']
   }
 
   #items: readonly LumenBreadcrumbItem[] | undefined
+  /** Authored children set aside while items mode owns the trail, restored when items are cleared. */
+  #authored: Node[] | undefined
+  #ownsRole = false
 
   get items(): readonly LumenBreadcrumbItem[] | undefined {
     return this.#items ?? parseLumenBreadcrumbItems(this.getAttribute('items'))
@@ -54,13 +57,44 @@ export class LumenBreadcrumbBehaviorElement extends LumenElement {
     if (name === 'items' && previousValue !== value) this.#render()
   }
 
+  #restoreAuthored() {
+    if (!this.#authored) return
+
+    this.replaceChildren(...this.#authored)
+
+    this.#authored = undefined
+
+    if (this.#ownsRole) this.removeAttribute('role')
+
+    this.#ownsRole = false
+  }
+
   #render() {
+    if (!this.isConnected) return
+
     const items = this.items
 
-    if (!items || !this.isConnected) return
+    if (!items) {
+      this.#restoreAuthored()
+
+      return
+    }
+
+    this.#authored ??= [...this.childNodes]
 
     // A custom element host has no implicit landmark role; items mode owns the navigation semantics.
-    if (!this.hasAttribute('role')) this.setAttribute('role', 'navigation')
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'navigation')
+
+      this.#ownsRole = true
+    }
+
+    // An empty trail renders nothing rather than an empty list.
+    if (!items.length) {
+      this.replaceChildren()
+
+      return
+    }
 
     const document = this.ownerDocument
     const list = document.createElement('ol')

@@ -516,7 +516,7 @@ export const Breadcrumb = ({
     {...props}
   >
     {items ?
-      (
+      items.length > 0 && (
         <ol>
           {resolveLumenBreadcrumbItems(items).map((item, index) => (
             <li key={`${String(index)}:${item.href ?? ''}`}>
@@ -5000,10 +5000,35 @@ const getSelectSizeClass = (size: SelectProps['visualSize']) => {
   return false
 }
 
-// Declarative children describe the options only when the `options` prop is absent.
-const useSelectSourceOptions = (children: ReactNode, options: SelectProps['options']) => useMemo(
-  () => options ?? parseSelectChildren(children), [children, options]
-)
+interface SelectSourceOptions {
+  /** True when an authored child or an option already submits `""`, so no placeholder option is added. */
+  hasEmptyOption: boolean
+  options: Option[]
+}
+
+/**
+ * Declarative children describe the options only when the `options` prop is absent. An existing
+ * empty-value option stands in for the placeholder option and takes the placeholder as its label
+ * when it has no text of its own.
+ */
+const useSelectSourceOptions = (
+  children: ReactNode,
+  options: SelectProps['options'],
+  placeholder: string | undefined
+): SelectSourceOptions => useMemo(() => {
+  const childOptions = parseSelectChildren(children)
+
+  const source = (options ?? childOptions).map(option => {
+    const normalized: Option = typeof option === 'string' ? { label: option, value: option } : option
+
+    return placeholder && normalized.value === '' && !normalized.label ? { ...normalized, label: placeholder } : normalized
+  })
+
+  return {
+    hasEmptyOption: childOptions.some(option => option.value === '') || source.some(option => option.value === ''),
+    options: source
+  }
+}, [children, options, placeholder])
 
 // Explicit names win; otherwise the trigger reuses labels associated with the native control.
 const resolveSelectName = (
@@ -5070,7 +5095,7 @@ export const Select = ({
   value,
   ...props
 }: SelectProps) => {
-  const sourceOptions = useSelectSourceOptions(children, options)
+  const sourceOptions = useSelectSourceOptions(children, options, placeholder)
 
   const select = useSelect({
     defaultValue,
@@ -5078,7 +5103,7 @@ export const Select = ({
     id,
     name,
     onValueChange,
-    options: sourceOptions,
+    options: sourceOptions.options,
     placeholder,
     required,
     value
@@ -5104,7 +5129,9 @@ export const Select = ({
         ref={inputRef}
         value={select.selectedOption ? select.value : ''}
       >
-        <SelectPlaceholderOption placeholder={placeholder} unmatched={!select.selectedOption} />
+        {!sourceOptions.hasEmptyOption && (
+          <SelectPlaceholderOption placeholder={placeholder} unmatched={!select.selectedOption} />
+        )}
         {children}
         {getSelectNativeOptions(options, select.options).map(option => (
           <option

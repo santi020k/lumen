@@ -6,10 +6,12 @@ import '../styles/components/amount-field.css'
 
 import { formatLumenAmountDraft, getLumenAmountValue, type LumenAmountOptions, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import { assertLumenAmountFieldBounds } from '../internal/amount-field'
+
 interface Props extends Omit<HTMLAttributes<'input'>, 'value' | 'type' | 'min' | 'max' | 'step'>, LumenAmountOptions {
   value?: string
   defaultValue?: string
-  /** Inclusive lower bound as a complete ASCII decimal string. */
+  /** Inclusive lower bound as a complete ASCII decimal string such as `"1000.50"`; invalid bounds fail the render. */
   min?: string
   /** Inclusive upper bound as a complete ASCII decimal string. */
   max?: string
@@ -22,6 +24,9 @@ interface Props extends Omit<HTMLAttributes<'input'>, 'value' | 'type' | 'min' |
 }
 
 const { value, defaultValue, locale = 'en-US', fractionDigits = 2, allowNegative = false, min, max, invalidMessage, rangeUnderflowMessage, rangeOverflowMessage, name, form, disabled, required, class: classProp = '', className = '', ...rest } = Astro.props
+
+assertLumenAmountFieldBounds({ min, max })
+
 const initial = value ?? defaultValue ?? ''
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-input', 'ui-amount-field'], classProp, className)
 ---

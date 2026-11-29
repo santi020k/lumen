@@ -9,7 +9,7 @@ import { type LumenBreadcrumbItem, resolveLumenAstroProps, resolveLumenBreadcrum
 interface Props extends HTMLAttributes<'nav'> {
   class?: string | null
   className?: string
-  /** Renders an ordered trail; the last item, or the first marked `current`, becomes the current page. Replaces slotted content. */
+  /** Renders an ordered trail; the last item, or the first marked `current`, becomes the current page. Replaces slotted content; an empty array renders no list. */
   items?: readonly LumenBreadcrumbItem[]
 }
 
@@ -33,7 +33,7 @@ const resolvedItems = items ? resolveLumenBreadcrumbItems(items) : undefined
   class:list={classList}
   {...passthrough}
 >
-  {resolvedItems && (
+  {resolvedItems && resolvedItems.length > 0 && (
     <ol>
       {resolvedItems.map(item => (
         <li>

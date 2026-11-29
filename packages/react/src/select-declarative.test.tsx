@@ -142,7 +142,8 @@ test('uses the options prop for the listbox when children are also provided', ()
 
   expect(optionLabels()).toEqual(['Lima', 'Quito'])
 
-  expect([...native().options].map(option => option.value)).toEqual(['', '', 'Lima', 'Quito'])
+  // The authored empty option replaces the generated placeholder option, so only one submits "".
+  expect([...native().options].map(option => option.value)).toEqual(['', 'Lima', 'Quito'])
 })
 
 test('names the trigger and listbox from an associated label and follows label text updates', async () => {
@@ -459,4 +460,69 @@ test('a selected default value submits immediately', () => {
   expect(formData().get('city')).toBe('Quito')
 
   expect(native().validity.valid).toBe(true)
+})
+
+test('an authored empty option with a placeholder yields a single empty native option', () => {
+  render(
+    <form>
+      <Select aria-label="City" name="city" placeholder="Pick a city">
+        <option value="">Any city</option>
+        <option value="lima">Lima</option>
+      </Select>
+    </form>
+  )
+
+  expect([...native().options].map(option => option.value)).toEqual(['', 'lima'])
+  expect(container.querySelector('option[data-ui-select-placeholder]')).toBeNull()
+  expect(trigger().textContent).toBe('Any city')
+  expect(formData().get('city')).toBe('')
+
+  render(
+    <form>
+      <Select aria-label="City" name="city" placeholder="Pick a city">
+        <option value="" />
+        <option value="lima">Lima</option>
+      </Select>
+    </form>
+  )
+
+  expect([...native().options].map(option => option.value)).toEqual(['', 'lima'])
+  expect(trigger().textContent).toBe('Pick a city')
+
+  click(trigger())
+
+  expect(optionLabels()).toEqual(['Pick a city', 'Lima'])
+
+  render(<Select aria-label="City" options={[{ label: '', value: '' }, 'Lima']} placeholder="Pick a city" />)
+
+  expect([...native().options].map(option => option.value)).toEqual(['', 'Lima'])
+  expect(trigger().textContent).toBe('Pick a city')
+})
+
+test('resolves a label added after mount when the trigger receives focus', async () => {
+  render(<Select id="late-city" options={['Lima']} />)
+
+  expect(trigger().getAttribute('aria-label')).toBeNull()
+
+  const label = document.createElement('label')
+
+  label.htmlFor = 'late-city'
+
+  label.textContent = 'Late city'
+
+  container.append(label)
+
+  act(() => {
+    trigger().focus()
+  })
+
+  expect(trigger().getAttribute('aria-label')).toBe('Late city')
+
+  await act(async () => {
+    label.textContent = 'Renamed city'
+
+    await Promise.resolve()
+  })
+
+  expect(trigger().getAttribute('aria-label')).toBe('Renamed city')
 })

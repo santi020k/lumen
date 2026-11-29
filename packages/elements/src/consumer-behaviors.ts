@@ -16,6 +16,7 @@ export class LumenAmountFieldElement extends LumenElement {
   }
 
   #amountController: LumenAmountFieldController | undefined
+  #amountConnected = false
   #inputIdentity: [HTMLInputElement, string, string] | undefined
 
   get value(): string {
@@ -29,20 +30,24 @@ export class LumenAmountFieldElement extends LumenElement {
   override connectedCallback() {
     super.connectedCallback()
 
+    this.#amountConnected = true
+
     this.#mountAmount()
   }
 
   override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     super.attributeChangedCallback()
 
-    if (!this.#amountController || !this.isConnected || oldValue === newValue) return
+    if (!this.#amountConnected || !this.isConnected || oldValue === newValue) return
 
-    if (name === 'value') this.#amountController.setValue(newValue ?? '')
+    if (name === 'value' && this.#amountController) this.#amountController.setValue(newValue ?? '')
     else this.#mountAmount()
   }
 
   #mountAmount() {
     this.#amountController?.destroy()
+
+    this.#amountController = undefined
 
     const input = this.#input('data-ui-amount-input')
     const submission = this.#input('data-ui-amount-value')
@@ -72,9 +77,15 @@ export class LumenAmountFieldElement extends LumenElement {
 
     submission.disabled = input.disabled
 
-    this.#amountController = createLumenAmountFieldController(this, detail => {
-      this.value = detail.draft
-    })
+    // Invalid configuration such as a non-decimal `min` is reported and leaves only this field
+    // without enhancement; a later attribute change mounts again.
+    try {
+      this.#amountController = createLumenAmountFieldController(this, detail => {
+        this.value = detail.draft
+      })
+    } catch (error) {
+      this.ownerDocument.defaultView?.reportError(error)
+    }
   }
 
   #forward(input: HTMLInputElement, names: readonly string[]) {
@@ -101,6 +112,8 @@ export class LumenAmountFieldElement extends LumenElement {
   }
 
   override disconnectedCallback() {
+    this.#amountConnected = false
+
     this.#amountController?.destroy()
 
     this.#amountController = undefined

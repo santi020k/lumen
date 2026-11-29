@@ -43,6 +43,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('{item.current && <span aria-current="page">{item.label}</span>}')
     expect(component).toContain('{!item.current && item.href && <a href={item.href}>{item.label}</a>}')
     expect(component).toContain('{!resolvedItems && <slot />}')
+    expect(component).toContain('{resolvedItems && resolvedItems.length > 0 && (')
     expect(component).toContain('\'aria-label\': ariaLabel = \'Breadcrumb\'')
   })
 

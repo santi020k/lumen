@@ -1,7 +1,9 @@
 /**
  * SecretValue shares one behavior contract across Astro, Elements, and React.
- * The masked state never keeps the secret in the DOM: the value element is emptied,
- * so neither the accessibility tree nor text selection can reach it.
+ * While masked, the value element is emptied, so neither the accessibility tree nor text
+ * selection can reach a requested value. An opt-in `<template data-slot="secret-value-source">`
+ * (Astro `embedValue`) keeps its value in page source and the DOM, and `cacheOnHide` keeps a
+ * requested value in memory after hiding so the next reveal skips the request.
  */
 export type LumenSecretValueState = 'error' | 'hidden' | 'loading' | 'revealed'
 

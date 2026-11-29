@@ -28,7 +28,7 @@ const markup = (attributes = '', source = '') => `<div data-ui-secret-value data
     <span aria-hidden="true" class="ui-spinner" data-slot="secret-value-spinner" hidden></span>
     <span id="pin-text" data-slot="secret-value-text" hidden></span>
   </span>
-  <span data-slot="secret-value-actions">
+  <span data-slot="secret-value-actions" hidden>
     <button type="button" class="ui-button" aria-controls="pin-display" aria-expanded="false" aria-labelledby="pin-toggle pin-label" data-slot="button" data-ui-secret-value-toggle><span id="pin-toggle" data-slot="secret-value-toggle-label">Show</span></button>
     <span data-slot="secret-value-copy" hidden>
       <button type="button" class="ui-button ui-copy-button" aria-label="Copy Door PIN" data-copy-label="Copy Door PIN" data-copy-target="#pin-text" data-copy-reset-after="0" data-slot="copy-button" data-state="idle" data-ui-copy-button><span data-slot="copy-idle">Copy</span></button>
@@ -140,4 +140,22 @@ test('the Astro component only serializes a value after an explicit opt-in', asy
   expect(source).toContain('aria-expanded="false"')
   expect(source).toContain('target={`#${textId}`}')
   expect(source).not.toMatch(/console\./u)
+})
+
+test('keeps actions hidden until the runtime enhances the markup', async () => {
+  const component = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'components', 'SecretValue.astro'), 'utf8')
+
+  expect(component).toContain('<span class="ui-secret-value__actions" data-slot="secret-value-actions" hidden>')
+
+  document.body.innerHTML = markup()
+
+  const actions = document.querySelector<HTMLElement>('[data-slot="secret-value-actions"]')
+
+  if (!actions) throw new Error('Expected actions')
+
+  expect(actions.hidden).toBe(true)
+
+  initSecretValues(document)
+
+  expect(actions.hidden).toBe(false)
 })

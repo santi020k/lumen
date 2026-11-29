@@ -816,8 +816,9 @@ field or `value` with `onValueChange` for application-owned drafts. It preserves
 never rounds through a JavaScript number. Updating `defaultValue` changes the next reset baseline
 without replacing the active draft. `min` and `max` are exact ASCII decimal bounds that set native
 validity; `rangeUnderflowMessage` and `rangeOverflowMessage` localize the messages with `{min}` and
-`{max}` tokens. `required`, `min` and `max` are mirrored on the submitted hidden input. Currency
-rules remain application-owned.
+`{max}` tokens. `required`, `min` and `max` are mirrored on the submitted hidden input. An invalid
+bound such as `"1,000"` is reported with `reportError` and leaves only that field without
+enhancement, so sibling components keep rendering. Currency rules remain application-owned.
 
 ```tsx
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />
@@ -1319,11 +1320,24 @@ the value on the first reveal, with a busy Spinner state and a retryable alert o
 (`aria-expanded`) because its visible text changes between Show and Hide. Hidden values leave the
 DOM and accessibility tree, and the CopyButton appears only after reveal.
 
+A `value` passed from a server-rendered page or a Server Component is serialized into the page
+source and the hydration payload, so masking does not keep it from anyone who can view the page.
+Use `loadValue` for sensitive values so they are requested only when the user reveals them.
+
 ```tsx
+const loadKey = async (): Promise<string> => {
+  const response = await fetch('/api/key')
+
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+  return response.text()
+}
+
 <SecretValue
   autoHideAfter={30000}
   label="API key"
-  loadValue={() => fetch('/api/key').then(response => response.text())}
+  loadValue={loadKey}
   onLoadError={reportToMonitoring}
 />
 ```

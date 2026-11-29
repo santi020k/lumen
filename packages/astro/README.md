@@ -722,7 +722,9 @@ complete ungrouped value through its named hidden input. Include `UIPrimitives` 
 validity and reset behavior. Domain validation and monetary units remain application-owned.
 `min` and `max` are exact ASCII decimal bounds that set native validity; `rangeUnderflowMessage` and
 `rangeOverflowMessage` localize the messages with `{min}` and `{max}` tokens. The caret stays with
-the edited digit while grouping changes.
+the edited digit while grouping changes. A bound such as `"1,000"` or `"1e3"` fails the render with
+a `RangeError`; the runtime reports invalid hand-authored markup with `reportError` and still
+enhances the other fields.
 
 ```astro
 <AmountField name="amount" locale="es-CO" value="1234.50" aria-label="Amount COP" />
@@ -915,7 +917,9 @@ disclosure (`aria-expanded` with `aria-controls`) because it shows and hides con
 visible text changes between Show and Hide. While hidden, the value is removed from the DOM and
 the accessibility tree; the Copy action appears only after reveal and never copies the mask.
 
-Supply the value on reveal by answering the cancelable `ui:secret-value-request` event.
+Include `UIPrimitives`: the Show and Copy actions render `hidden` and appear only after runtime
+enhancement, so a page without JavaScript shows the label and mask without a control that does
+nothing. Supply the value on reveal by answering the cancelable `ui:secret-value-request` event.
 Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 `preventDefault()` to cancel the reveal. A missing response or rejection shows a retryable alert.
 
@@ -928,8 +932,17 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
     event instanceof CustomEvent && event.target instanceof HTMLElement && event.target.id === 'api-key'
   )
 
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  const loadKey = async (): Promise<string> => {
+    const response = await fetch('/api/key')
+
+    if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+    return response.text()
+  }
+
   document.addEventListener('ui:secret-value-request', event => {
-    if (isKeyRequest(event)) event.detail.respondWith(fetch('/api/key').then(response => response.text()))
+    if (isKeyRequest(event)) event.detail.respondWith(loadKey())
   })
 </script>
 ```

@@ -29,6 +29,8 @@ let nextSecretValueId = 0
 export class LumenSecretValueElement extends LumenElement {
   static override config = lumenSecretValueElementConfig
   private controller: LumenSecretValueController | undefined
+  /** The copy action removed by `copy="false"`, kept so `copy` can restore it. */
+  #detachedCopy: HTMLElement | undefined
 
   /** Reveals the value, requesting it from the host when needed. */
   reveal(): Promise<void> {
@@ -100,8 +102,6 @@ export class LumenSecretValueElement extends LumenElement {
     const actions = this.#create('span', 'secret-value-actions', 'ui-secret-value__actions')
     const toggle = this.#create('button', 'button', 'ui-button ui-button--outline ui-button--sm')
     const toggleLabel = this.#create('span', 'secret-value-toggle-label')
-    const copyWrapper = this.#create('span', 'secret-value-copy')
-    const copy = this.ownerDocument.createElement('lumen-copy-button')
     const status = this.#create('span', 'secret-value-status', 'ui-sr-only')
     const error = this.#create('div', 'secret-value-error', 'ui-secret-value__error')
     const errorMessage = this.#create('span', 'secret-value-error-message')
@@ -138,19 +138,7 @@ export class LumenSecretValueElement extends LumenElement {
 
     toggle.append(toggleLabel)
 
-    copy.setAttribute('size', 'sm')
-
-    copy.setAttribute('variant', 'outline')
-
-    copy.setAttribute('target', `#${text.id}`)
-
-    this.#configureCopy(copy, this.#labels())
-
-    copyWrapper.hidden = true
-
-    copyWrapper.append(copy)
-
-    actions.append(toggle, copyWrapper)
+    actions.append(toggle, this.#createCopy(text.id))
 
     status.setAttribute('role', 'status')
 
@@ -178,6 +166,62 @@ export class LumenSecretValueElement extends LumenElement {
     this.#sync()
   }
 
+  #createCopy(textId: string): HTMLElement {
+    const copyWrapper = this.#create('span', 'secret-value-copy')
+    const copy = this.ownerDocument.createElement('lumen-copy-button')
+
+    copy.setAttribute('size', 'sm')
+
+    copy.setAttribute('variant', 'outline')
+
+    copy.setAttribute('target', `#${textId}`)
+
+    this.#configureCopy(copy, this.#labels())
+
+    copyWrapper.hidden = this.dataset.state !== 'revealed'
+
+    copyWrapper.append(copy)
+
+    return copyWrapper
+  }
+
+  /** Reattaches the removed copy action, or creates one for markup that never had it. */
+  #restoreCopy(): HTMLElement | undefined {
+    const actions = this.#part('secret-value-actions')
+    const textId = this.#part('secret-value-text')?.id
+
+    if (!actions || !textId) return undefined
+
+    const copyWrapper = this.#detachedCopy ?? this.#createCopy(textId)
+
+    copyWrapper.hidden = this.dataset.state !== 'revealed'
+
+    actions.append(copyWrapper)
+
+    return copyWrapper
+  }
+
+  /** Removes the copy action for `copy="false"` and restores it, configured, otherwise. */
+  #syncCopy(labels: LumenSecretValueLabels): void {
+    const current = this.#part('secret-value-copy')
+
+    if (this.getAttribute('copy') === 'false') {
+      if (current) this.#detachedCopy = current
+
+      current?.remove()
+
+      return
+    }
+
+    const copyWrapper = current ?? this.#restoreCopy()
+
+    this.#detachedCopy = undefined
+
+    const copy = copyWrapper?.querySelector('lumen-copy-button')
+
+    if (copy) this.#configureCopy(copy, labels)
+  }
+
   #configureCopy(copy: Element, labels: LumenSecretValueLabels): void {
     copy.setAttribute('label', getLumenSecretValueCopyLabel(labels, this.getAttribute('label') ?? ''))
 
@@ -199,8 +243,6 @@ export class LumenSecretValueElement extends LumenElement {
 
   #sync(): void {
     const labels = this.#labels()
-    const copyWrapper = this.#part('secret-value-copy')
-    const copy = copyWrapper?.querySelector('lumen-copy-button')
     const expanded = this.dataset.state !== undefined && this.dataset.state !== 'hidden'
 
     this.#setText('secret-value-label', this.getAttribute('label') ?? '')
@@ -213,8 +255,7 @@ export class LumenSecretValueElement extends LumenElement {
 
     this.#setText('secret-value-retry-label', labels.retry)
 
-    if (this.getAttribute('copy') === 'false') copyWrapper?.remove()
-    else if (copy) this.#configureCopy(copy, labels)
+    this.#syncCopy(labels)
   }
 
   #setText(slot: string, text: string): void {

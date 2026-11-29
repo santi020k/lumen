@@ -58,9 +58,11 @@ export const useSelectNativeLabels = (
 
   useLayoutEffect(() => {
     const root = rootRef.current
-    const labels = [...getNativeSelect(root)?.labels ?? []]
 
     if (!root) return
+
+    let labels: HTMLLabelElement[] = []
+    const MutationObserverType = root.ownerDocument.defaultView?.MutationObserver
 
     const sync = (): void => {
       const next = readNativeLabel(root, labels)
@@ -68,23 +70,38 @@ export const useSelectNativeLabels = (
       setLabel(previous => previous === next ? previous : next)
     }
 
-    sync()
-
-    const MutationObserverType = root.ownerDocument.defaultView?.MutationObserver
-
-    if (!MutationObserverType || !labels.length) return
-
     // Labels live outside the component, so translated or edited label text is observed directly.
-    const observer = new MutationObserverType(sync)
+    const observer = MutationObserverType ? new MutationObserverType(sync) : undefined
 
-    for (const item of labels) {
-      observer.observe(item, { characterData: true, childList: true, subtree: true })
+    // Labels rendered after the select, such as by a later sibling or portal, resolve on trigger focus.
+    const collect = (): void => {
+      const next = [...getNativeSelect(root)?.labels ?? []]
+
+      if (next.length !== labels.length || next.some((item, index) => item !== labels[index])) {
+        labels = next
+
+        observer?.disconnect()
+
+        for (const item of labels) {
+          observer?.observe(item, { characterData: true, childList: true, subtree: true })
+        }
+      }
+
+      sync()
     }
+
+    collect()
+
+    const trigger = triggerRef.current
+
+    trigger?.addEventListener('focus', collect)
 
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
+
+      trigger?.removeEventListener('focus', collect)
     }
-  }, [rootRef, selectId])
+  }, [rootRef, selectId, triggerRef])
 
   useEffect(() => {
     const root = rootRef.current
