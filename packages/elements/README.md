@@ -280,7 +280,8 @@ internal native control provides the same contract when `ElementInternals` is un
 Set the `items` property or a JSON `items` attribute to render the ordered trail. The host gains
 `role="navigation"` when no role is authored. The first item marked `current`, otherwise the last
 item, renders with `aria-current="page"` and no link. Labels are rendered as text. Authored
-children remain untouched when no valid items are set.
+children remain untouched when no valid items are set and return when items are cleared. An empty
+array renders no list, as in the Astro and React adapters.
 
 ```html
 <lumen-breadcrumb items='[{"label":"Docs","href":"/docs"},{"label":"Breadcrumb"}]'></lumen-breadcrumb>

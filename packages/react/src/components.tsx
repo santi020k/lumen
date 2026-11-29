@@ -516,7 +516,7 @@ export const Breadcrumb = ({
     {...props}
   >
     {items ?
-      (
+      items.length > 0 && (
         <ol>
           {resolveLumenBreadcrumbItems(items).map((item, index) => (
             <li key={`${String(index)}:${item.href ?? ''}`}>

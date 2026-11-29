@@ -372,6 +372,9 @@ describe('@santi020k/lumen-react components', () => {
 
     expect(renderToStaticMarkup(createElement(Breadcrumb, {}, createElement('ol', {}, createElement('li', {}, 'Slot')))))
       .toBe('<nav aria-label="Breadcrumb" class="ui-breadcrumb"><ol><li>Slot</li></ol></nav>')
+
+    expect(renderToStaticMarkup(createElement(Breadcrumb, { items: [] }, createElement('ol', {}, createElement('li', {}, 'Slot')))))
+      .toBe('<nav aria-label="Breadcrumb" class="ui-breadcrumb"></nav>')
   })
 
   test('marks conversation bubbles and messages by author', () => {

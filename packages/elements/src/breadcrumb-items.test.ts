@@ -77,3 +77,33 @@ test('keeps authored children without items and ignores malformed item JSON', ()
 
   expect(element.getAttribute('role')).toBeNull()
 })
+
+test('restores authored children when items are cleared and renders nothing for an empty trail', () => {
+  const element = connect(host => {
+    host.innerHTML = '<nav aria-label="Trail"><ol><li><a href="/">Home</a></li></ol></nav>'
+  })
+  const authored = element.querySelector('nav')
+
+  element.items = [{ label: 'Home', href: '/' }, { label: 'Reports' }]
+
+  expect(element.querySelector('nav')).toBeNull()
+  expect(element.getAttribute('role')).toBe('navigation')
+
+  element.items = []
+
+  expect(element.childNodes).toHaveLength(0)
+  expect(element.querySelector('ol')).toBeNull()
+
+  element.items = undefined
+
+  expect(element.querySelector('nav')).toBe(authored)
+  expect(element.hasAttribute('role')).toBe(false)
+
+  element.setAttribute('items', '[]')
+
+  expect(element.querySelector('ol')).toBeNull()
+
+  element.removeAttribute('items')
+
+  expect(element.querySelector('nav')).toBe(authored)
+})
