@@ -5,6 +5,7 @@ import FormattedDate from './components/FormattedDate.astro'
 import Link from './components/Link.astro'
 import RevealGroup from './components/RevealGroup.astro'
 import ScrollReveal from './components/ScrollReveal.astro'
+import SplitText from './components/SplitText.astro'
 
 const timeAttributes: HTMLAttributes<'time'> = {
   class: null,
@@ -21,3 +22,4 @@ const anchorAttributes: HTMLAttributes<'a'> = {
 <Link {...anchorAttributes}>Documentation</Link>
 <RevealGroup as="ul"><li>One</li></RevealGroup>
 <ScrollReveal as="article">Details</ScrollReveal>
+<h2><SplitText by="char" offset={2} text="Ship calm interfaces" trigger="load" /></h2>

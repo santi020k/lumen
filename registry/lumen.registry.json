@@ -3048,6 +3048,78 @@
       ]
     },
     {
+      "name": "SplitText",
+      "type": "component",
+      "category": "Data display",
+      "description": "Splits a heading or phrase into masked word or character spans for a staggered, reduced-motion-aware reveal.",
+      "contract": {
+        "imports": {
+          "astro": "import { SplitText } from '@santi020k/lumen-astro'"
+        },
+        "usage": {
+          "astro": "<h1><SplitText text=\"Ship calm interfaces\" trigger=\"load\" /></h1>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "default": "required"
+          },
+          {
+            "name": "by",
+            "type": "word | char",
+            "default": "word"
+          },
+          {
+            "name": "as",
+            "type": "span | div | p | h1 | h2 | h3 | h4 | h5 | h6",
+            "default": "span"
+          },
+          {
+            "name": "trigger",
+            "type": "visible | load | none",
+            "default": "visible"
+          },
+          {
+            "name": "stagger",
+            "type": "number",
+            "default": "40"
+          },
+          {
+            "name": "offset",
+            "type": "number",
+            "default": "0"
+          },
+          {
+            "name": "duration",
+            "type": "fast | standard | slow",
+            "default": "slow"
+          }
+        ],
+        "composition": [
+          "Text is split during render; assistive technology reads one visually hidden copy while the split spans are aria-hidden.",
+          "Use offset to continue one stagger across several SplitText runs inside the same heading.",
+          "Use trigger=\"none\" inside ScrollReveal or RevealGroup to let that reveal drive the words."
+        ],
+        "runtime": "Mount the Astro runtime once for trigger=\"visible\"; load reveals are CSS-only, and text stays visible before JavaScript and with reduced motion.",
+        "tokens": [
+          "motion-duration-fast",
+          "motion-duration-standard",
+          "motion-duration-slow"
+        ]
+      },
+      "files": [
+        "packages/astro/components/SplitText.astro",
+        "packages/astro/runtime/UIPrimitives.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/react/src/split-text.tsx"
+      ],
+      "dependencies": [
+        "styles",
+        "runtime"
+      ]
+    },
+    {
       "name": "Stat",
       "type": "component",
       "category": "Data display",

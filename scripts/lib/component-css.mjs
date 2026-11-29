@@ -116,6 +116,8 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-particle-drift') return 'particles'
 
+  if (header === '@keyframes ui-split-text-rise') return 'split-text'
+
   return undefined
 }
 

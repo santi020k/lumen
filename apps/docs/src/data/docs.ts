@@ -463,6 +463,7 @@ const figmaNodeIdByComponent = {
   Sparkline: '490:46',
   SpeedDial: '294:84',
   Spinner: '69:64',
+  SplitText: undefined,
   Stack: '513:303',
   Stat: '513:161',
   StatDescription: '513:139',
@@ -2812,6 +2813,29 @@ const apiReferenceByComponent = {
       'threshold', 'number', '0.15', 'Sets the visible intersection ratio that starts the reveal.'
     )
   ],
+  SplitText: [
+    apiRow(
+      'text', 'string', 'required', 'Sets the text that is split during render and announced once to assistive technology.'
+    ),
+    apiRow(
+      'by', '"word" | "char"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact.'
+    ),
+    apiRow(
+      'as', '"span" | "div" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"', '"span"', 'Sets the root element. Keep the span default inside an existing heading.'
+    ),
+    apiRow(
+      'trigger', '"visible" | "load" | "none"', '"visible"', 'Reveals in view, on load with CSS only, or when an enclosing ScrollReveal or RevealGroup reveals.'
+    ),
+    apiRow(
+      'stagger', 'number', '40', 'Sets the delay in milliseconds between masked items.'
+    ),
+    apiRow(
+      'offset', 'number', '0', 'Starts the stagger index later so several runs in one heading continue one sequence.'
+    ),
+    apiRow(
+      'duration', '"fast" | "standard" | "slow"', '"slow"', 'Uses the shared Lumen motion duration.'
+    )
+  ],
   Stat: [
     apiRow(
       'as', '"article" | "div" | "section"', '"div"', 'Changes the root element when the statistic is a standalone semantic region.'
@@ -3581,6 +3605,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ScrollReveal: [{
     framework: 'React',
     text: 'The React root is a div. Compose a semantic section inside it when needed rather than copying the Astro as prop.'
+  }],
+  SplitText: [{
+    framework: 'Elements',
+    text: 'Place lumen-split-text inside the heading instead of using the Astro as prop. The element reads its text attribute, or its initial text content before upgrade.'
   }],
   Tabs: [{
     framework: 'React',
@@ -4461,6 +4489,12 @@ export const componentDocs: ComponentDoc[] = (
       'Layout',
       'Animates wrapped content as it first enters the viewport.',
       '<ScrollReveal animation="slide-up"><article>New release highlights</article></ScrollReveal>'
+    ],
+    [
+      'SplitText',
+      'Data display',
+      'Splits a heading or phrase into masked word or character spans for a staggered, reduced-motion-aware reveal.',
+      '<h1><SplitText text="Ship calm interfaces" trigger="load" /></h1>'
     ],
     [
       'Stat',

@@ -726,13 +726,21 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(animatedNumber).toContain('class="ui-sr-only"')
     expect(runtime).toContain('import(\'./controllers/motion.js\')')
     expect(motionController).toContain(
-      '\'[data-ui-scroll-reveal], [data-ui-reveal-group]\''
+      '\'[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]\''
     )
     expect(motionController).toContain(
       'const initAnimatedNumbers = (scope: ParentNode): void =>'
     )
     expect(styles).toContain('.ui-motion-duration-fast')
     expect(styles).toContain('.ui-reveal-group.is-revealed > *')
+    const splitText = await readFile(new URL('./components/SplitText.astro', packageRoot), 'utf8')
+
+    expect(splitText).toContain('<span class="ui-sr-only ui-split-text__label">{label}</span>')
+    expect(splitText).toContain('<span aria-hidden="true" class="ui-split-text__visual">')
+    expect(splitText).toContain('style={indexStyle(item.index)}')
+    expect(splitText).toContain('splitLumenText(label, { by: safeBy, offset })')
+    expect(runtime).toContain('[data-ui-split-text][data-trigger="visible"]')
+    expect(styles).toContain('@keyframes ui-split-text-rise')
     expect(styles).toContain(
       'var(--ui-duration-slow) var(--ui-ease-emphasized)'
     )

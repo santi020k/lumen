@@ -139,6 +139,7 @@
       "AnimatedNumber": "c2ca054e1fcc43715e84dec4abf2edfa56f36c77606a0f62682671959acee058",
       "RevealGroup": "da5fe91d3fa1b16d9b152617f63ebc2b39e6647ce9ec0a22f28dd2ef7a6fbdae",
       "ScrollReveal": "f9f3e44071366d31d9ab6db15a12bb936e9d223f8a72aad2243a977e51cbfb7e",
+      "SplitText": "69c32be7aad01cc1593c52bccc4eff6fe862b2ac9ff5cba6ae65a344bd992261",
       "Stat": "23375d79f322b93bd3bc8fdfaddacc7595ba13dbdf39fb0598511c6b95e1d995",
       "StatDescription": "1416f8f5f4b3518f988095b082ff10071e0ec0c16569464087bfc9826af63242",
       "StatIcon": "f550d126e6142a039271ddf87131f646830140b53b214285eff160522d6b5538",
@@ -33009,6 +33010,359 @@
     {
       "apiReference": [
         {
+          "attribute": "text",
+          "defaultValue": "required",
+          "description": "Sets the text that is split during render and announced once to assistive technology.",
+          "values": "string"
+        },
+        {
+          "attribute": "by",
+          "defaultValue": "\"word\"",
+          "description": "Splits into words, or into grapheme clusters that keep emoji and accents intact.",
+          "values": "\"word\" | \"char\""
+        },
+        {
+          "attribute": "as",
+          "defaultValue": "\"span\"",
+          "description": "Sets the root element. Keep the span default inside an existing heading.",
+          "values": "\"span\" | \"div\" | \"p\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\""
+        },
+        {
+          "attribute": "trigger",
+          "defaultValue": "\"visible\"",
+          "description": "Reveals in view, on load with CSS only, or when an enclosing ScrollReveal or RevealGroup reveals.",
+          "values": "\"visible\" | \"load\" | \"none\""
+        },
+        {
+          "attribute": "stagger",
+          "defaultValue": "40",
+          "description": "Sets the delay in milliseconds between masked items.",
+          "values": "number"
+        },
+        {
+          "attribute": "offset",
+          "defaultValue": "0",
+          "description": "Starts the stagger index later so several runs in one heading continue one sequence.",
+          "values": "number"
+        },
+        {
+          "attribute": "duration",
+          "defaultValue": "\"slow\"",
+          "description": "Uses the shared Lumen motion duration.",
+          "values": "\"fast\" | \"standard\" | \"slow\""
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/split-text.css'\n\nimport {\n  type LumenSplitTextBy,\n  type LumenSplitTextTrigger,\n  normalizeLumenSplitTextBy,\n  normalizeLumenSplitTextCount,\n  normalizeLumenSplitTextTrigger,\n  resolveLumenAstroProps,\n  splitLumenText\n} from '@santi020k/lumen-core'\n\ntype SplitTextTag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span'\n\ninterface Props extends Omit<HTMLAttributes<'span'>, 'children'> {\n  as?: SplitTextTag\n  by?: LumenSplitTextBy\n  class?: string | null\n  className?: string\n  duration?: 'fast' | 'standard' | 'slow'\n  offset?: number\n  stagger?: number\n  text: string\n  trigger?: LumenSplitTextTrigger\n}\n\nconst {\n  as: Tag = 'span',\n  by,\n  class: classProp = '',\n  className = '',\n  duration = 'slow',\n  offset,\n  stagger,\n  style,\n  text,\n  trigger,\n  ...rest\n} = Astro.props\n\nconst safeBy = normalizeLumenSplitTextBy(by)\nconst safeTrigger = normalizeLumenSplitTextTrigger(trigger)\nconst safeStagger = normalizeLumenSplitTextCount(stagger, 40)\nconst label = typeof text === 'string' ? text : String(text ?? '')\nconst { parts } = splitLumenText(label, { by: safeBy, offset })\nconst indexStyle = (index: number): string => `--ui-split-index:${index}`\n\nconst motionStyle = [\n  typeof style === 'string' ? style : '',\n  `--ui-split-stagger:${safeStagger}ms`\n].filter(Boolean).join(';')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-split-text',\n  `ui-motion-duration-${duration}`\n], classProp, className)\n---\n\n<Tag\n  class:list={classList}\n  data-by={safeBy}\n  data-trigger={safeTrigger}\n  data-ui-split-text\n  style={motionStyle}\n  {...passthrough}\n>\n  <span class=\"ui-sr-only ui-split-text__label\">{label}</span>\n  <span aria-hidden=\"true\" class=\"ui-split-text__visual\">{parts.map(part => (\n    part.kind === 'space' ?\n      part.value :\n      (\n        <span class=\"ui-split-text__word\">{part.items.map(item => (\n          <span class=\"ui-split-text__mask\"><span class=\"ui-split-text__item\" style={indexStyle(item.index)}>{item.value}</span></span>\n        ))}</span>\n      )\n  ))}</span>\n</Tag>\n",
+      "category": "Data display",
+      "collections": [],
+      "contract": {
+        "imports": {
+          "astro": "import { SplitText } from '@santi020k/lumen-astro'"
+        },
+        "usage": {
+          "astro": "<h1><SplitText text=\"Ship calm interfaces\" trigger=\"load\" /></h1>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "default": "required"
+          },
+          {
+            "name": "by",
+            "type": "word | char",
+            "default": "word"
+          },
+          {
+            "name": "as",
+            "type": "span | div | p | h1 | h2 | h3 | h4 | h5 | h6",
+            "default": "span"
+          },
+          {
+            "name": "trigger",
+            "type": "visible | load | none",
+            "default": "visible"
+          },
+          {
+            "name": "stagger",
+            "type": "number",
+            "default": "40"
+          },
+          {
+            "name": "offset",
+            "type": "number",
+            "default": "0"
+          },
+          {
+            "name": "duration",
+            "type": "fast | standard | slow",
+            "default": "slow"
+          }
+        ],
+        "composition": [
+          "Text is split during render; assistive technology reads one visually hidden copy while the split spans are aria-hidden.",
+          "Use offset to continue one stagger across several SplitText runs inside the same heading.",
+          "Use trigger=\"none\" inside ScrollReveal or RevealGroup to let that reveal drive the words."
+        ],
+        "runtime": "Mount the Astro runtime once for trigger=\"visible\"; load reveals are CSS-only, and text stays visible before JavaScript and with reduced motion.",
+        "tokens": [
+          "motion-duration-fast",
+          "motion-duration-standard",
+          "motion-duration-slow"
+        ]
+      },
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Splits a heading or phrase into masked word or character spans for a staggered, reduced-motion-aware reveal.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/SplitText.astro",
+        "packages/astro/runtime/UIPrimitives.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/react/src/split-text.tsx"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<h1><SplitText text=\"Ship calm interfaces\" trigger=\"load\" /></h1>",
+          "importStatement": "import { SplitText } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "as",
+              "optional": true,
+              "type": "SplitTextTag"
+            },
+            {
+              "name": "by",
+              "optional": true,
+              "type": "LumenSplitTextBy"
+            },
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "duration",
+              "optional": true,
+              "type": "'fast' | 'standard' | 'slow'"
+            },
+            {
+              "name": "offset",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "stagger",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "text",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "trigger",
+              "optional": true,
+              "type": "LumenSplitTextTrigger"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'span'>, 'children'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/split-text.css'\n\nimport {\n  type LumenSplitTextBy,\n  type LumenSplitTextTrigger,\n  normalizeLumenSplitTextBy,\n  normalizeLumenSplitTextCount,\n  normalizeLumenSplitTextTrigger,\n  resolveLumenAstroProps,\n  splitLumenText\n} from '@santi020k/lumen-core'\n\ntype SplitTextTag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span'\n\ninterface Props extends Omit<HTMLAttributes<'span'>, 'children'> {\n  as?: SplitTextTag\n  by?: LumenSplitTextBy\n  class?: string | null\n  className?: string\n  duration?: 'fast' | 'standard' | 'slow'\n  offset?: number\n  stagger?: number\n  text: string\n  trigger?: LumenSplitTextTrigger\n}\n\nconst {\n  as: Tag = 'span',\n  by,\n  class: classProp = '',\n  className = '',\n  duration = 'slow',\n  offset,\n  stagger,\n  style,\n  text,\n  trigger,\n  ...rest\n} = Astro.props\n\nconst safeBy = normalizeLumenSplitTextBy(by)\nconst safeTrigger = normalizeLumenSplitTextTrigger(trigger)\nconst safeStagger = normalizeLumenSplitTextCount(stagger, 40)\nconst label = typeof text === 'string' ? text : String(text ?? '')\nconst { parts } = splitLumenText(label, { by: safeBy, offset })\nconst indexStyle = (index: number): string => `--ui-split-index:${index}`\n\nconst motionStyle = [\n  typeof style === 'string' ? style : '',\n  `--ui-split-stagger:${safeStagger}ms`\n].filter(Boolean).join(';')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-split-text',\n  `ui-motion-duration-${duration}`\n], classProp, className)\n---\n\n<Tag\n  class:list={classList}\n  data-by={safeBy}\n  data-trigger={safeTrigger}\n  data-ui-split-text\n  style={motionStyle}\n  {...passthrough}\n>\n  <span class=\"ui-sr-only ui-split-text__label\">{label}</span>\n  <span aria-hidden=\"true\" class=\"ui-split-text__visual\">{parts.map(part => (\n    part.kind === 'space' ?\n      part.value :\n      (\n        <span class=\"ui-split-text__word\">{part.items.map(item => (\n          <span class=\"ui-split-text__mask\"><span class=\"ui-split-text__item\" style={indexStyle(item.index)}>{item.value}</span></span>\n        ))}</span>\n      )\n  ))}</span>\n</Tag>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "by",
+            "duration",
+            "offset",
+            "stagger",
+            "text",
+            "trigger",
+            "as",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<h1><lumen-split-text text=\"Ship calm interfaces\" trigger=\"load\"></lumen-split-text></h1>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenSplitTextElementConfig = {\n  attributeClasses: {\n    duration: {\n      fast: 'ui-motion-duration-fast',\n      slow: 'ui-motion-duration-slow',\n      standard: 'ui-motion-duration-standard'\n    }\n  },\n  baseClassName: 'ui-split-text',\n  defaults: { duration: 'slow' },\n  observedAttributes: ['by', 'duration', 'offset', 'stagger', 'text', 'trigger'],\n  tagName: 'lumen-split-text'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-split-text"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<h1><SplitText text=\"Ship calm interfaces\" trigger=\"load\" /></h1>",
+          "importStatement": "import { SplitText } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "as",
+              "optional": true,
+              "type": "SplitTextElement"
+            },
+            {
+              "name": "by",
+              "optional": true,
+              "type": "LumenSplitTextBy"
+            },
+            {
+              "name": "duration",
+              "optional": true,
+              "type": "'fast' | 'standard' | 'slow'"
+            },
+            {
+              "name": "offset",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "stagger",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "text",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "trigger",
+              "optional": true,
+              "type": "LumenSplitTextTrigger"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<HTMLElement>, 'children'>",
+          "source": "export interface SplitTextProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {\n  as?: SplitTextElement\n  by?: LumenSplitTextBy\n  duration?: 'fast' | 'standard' | 'slow'\n  offset?: number\n  stagger?: number\n  text: string\n  trigger?: LumenSplitTextTrigger\n}\n\nexport const SplitText = ({\n  as = 'span',\n  by,\n  className,\n  duration = 'slow',\n  offset,\n  stagger,\n  style,\n  text,\n  trigger,\n  ...props\n}: SplitTextProps) => {\n  const [root, setRoot] = useState<HTMLElement | null>(null)\n  const safeBy = normalizeLumenSplitTextBy(by)\n  const safeTrigger = normalizeLumenSplitTextTrigger(trigger)\n  const label = typeof text === 'string' ? text : String(text)\n  const { parts } = splitLumenText(label, { by: safeBy, offset })\n\n  useEffect(() => {\n    if (!root || safeTrigger !== 'visible') return\n\n    return createLumenRevealController(root, {}).destroy\n  }, [root, safeTrigger])\n\n  const motionStyle: CSSProperties & { '--ui-split-stagger': string } = {\n    ...style,\n    '--ui-split-stagger': `${normalizeLumenSplitTextCount(stagger, 40)}ms`\n  }\n\n  return createElement(\n    as,\n    {\n      ...props,\n      className: composeClassName('ui-split-text', `ui-motion-duration-${duration}`, className),\n      'data-by': safeBy,\n      'data-trigger': safeTrigger,\n      'data-ui-split-text': '',\n      ref: setRoot,\n      style: motionStyle\n    },\n    createElement('span', { className: 'ui-sr-only ui-split-text__label' }, label),\n    createElement(\n      'span',\n      { 'aria-hidden': true, className: 'ui-split-text__visual' },\n      parts.map(part => part.kind === 'space' ?\n        part.value :\n        createElement(\n          'span',\n          { className: 'ui-split-text__word', key: part.items[0]?.index },\n          part.items.map(item => createElement(\n            'span',\n            { className: 'ui-split-text__mask', key: item.index },\n            createElement(\n              'span',\n              { className: 'ui-split-text__item', style: indexStyle(item.index) },\n              item.value\n            )\n          ))\n        ))\n    )\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": null,
+      "kebab": "split-text",
+      "keyboardInteractions": [],
+      "keywords": [
+        "aware",
+        "character",
+        "data",
+        "display",
+        "for",
+        "heading",
+        "into",
+        "masked",
+        "motion",
+        "phrase",
+        "reduced",
+        "reveal",
+        "spans",
+        "splits",
+        "splittext",
+        "staggered",
+        "word"
+      ],
+      "name": "SplitText",
+      "props": [
+        {
+          "name": "as",
+          "optional": true,
+          "type": "SplitTextTag"
+        },
+        {
+          "name": "by",
+          "optional": true,
+          "type": "LumenSplitTextBy"
+        },
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "duration",
+          "optional": true,
+          "type": "'fast' | 'standard' | 'slow'"
+        },
+        {
+          "name": "offset",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "stagger",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "text",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "trigger",
+          "optional": true,
+          "type": "LumenSplitTextTrigger"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'span'>, 'children'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "as",
           "defaultValue": "\"div\"",
           "description": "Changes the root element when the statistic is a standalone semantic region.",
@@ -47347,8 +47701,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "2f8ede6bf79a43ed1334d598129fef04dc0b05000a13f0615a69539ad0f5e860",
-    "componentCount": 198,
+    "catalogHash": "e46dbaeaef1e2b2d5b5b1f62f2241aa9c1f3974ddab9bd093b65f63c0c8d5edb",
+    "componentCount": 199,
     "nativeComponentCount": 125,
     "packages": [
       "@santi020k/lumen-astro",

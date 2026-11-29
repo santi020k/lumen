@@ -1,0 +1,13 @@
+---
+import { ScrollReveal, SplitText } from '@santi020k/lumen-astro'
+---
+
+<div style="display: grid; gap: 1.5rem;">
+  <h2 style="margin: 0;">
+    <SplitText text="Ship calm interfaces" trigger="load" /> <SplitText offset={3} text="faster." trigger="load" />
+  </h2>
+  <p style="margin: 0;"><SplitText by="char" stagger={20} text="Character splits keep emoji like 👩‍💻 intact." /></p>
+  <ScrollReveal animation="fade">
+    <h3 style="margin: 0;"><SplitText text="Driven by an enclosing reveal" trigger="none" /></h3>
+  </ScrollReveal>
+</div>

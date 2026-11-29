@@ -170,6 +170,7 @@ import {
   LumenRadioCardElement,
   lumenRadioCardElementConfig
 } from './components/selection-card.js'
+import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
 import { LumenTimelineElement as GranularLumenTimelineElement, lumenTimelineElementConfig } from './components/timeline.js'
 import {
   LumenVirtualListElement as GranularLumenVirtualListElement,
@@ -721,6 +722,7 @@ const elementConfigs = {
     tagName: 'lumen-icon'
   },
   DeviceFrame: lumenDeviceFrameElementConfig,
+  SplitText: lumenSplitTextElementConfig,
 
   WorldMap: lumenWorldMapElementConfig,
   ImageComparison: lumenImageComparisonElementConfig,
@@ -11808,6 +11810,7 @@ const granularElementClasses: Partial<
   Grid: GranularLumenGridElement,
   ScatterChart: LumenScatterChartRegisteredElement,
   DeviceFrame: GranularLumenDeviceFrameElement,
+  SplitText: GranularLumenSplitTextElement,
 
   WorldMap: GranularLumenWorldMapElement,
   ImageComparison: GranularLumenImageComparisonElement,
@@ -12145,6 +12148,7 @@ export const LumenChangeSummaryElement = GranularLumenChangeSummaryElement
 export const LumenFilterBarElement = GranularLumenFilterBarElement
 
 export const LumenDeviceFrameElement = elementClasses.DeviceFrame
+export const LumenSplitTextElement = elementClasses.SplitText
 export const LumenMotionGroupElement = GranularLumenMotionGroupElement
 export const LumenVisualEffectElement = GranularLumenVisualEffectElement
 export const LumenApprovalCardElement = GranularLumenApprovalCardElement

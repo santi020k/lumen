@@ -258,7 +258,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       m.initChartControllers(scope)
     }  })) },
   { name: 'motion',
-    selector: '[data-ui-back-to-top], [data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-animated-number]',
+    selector: '[data-ui-back-to-top], [data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"], [data-ui-animated-number]',
     load: () => import('./controllers/motion.js').then(m => ({ init: scope => {
       m.initMotionControllers(scope)
     },

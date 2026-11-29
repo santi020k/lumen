@@ -1,0 +1,95 @@
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
+
+import { defineLumenElements, LumenSplitTextElement } from './define.js'
+
+const observed: Element[] = []
+
+const stubBrowser = (reduced: boolean): void => {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: reduced }))
+
+  vi.stubGlobal('IntersectionObserver', class implements IntersectionObserver {
+    root = null
+    rootMargin = '0px'
+    scrollMargin = '0px'
+    thresholds = [0]
+    disconnect = vi.fn<() => void>()
+    observe = (element: Element): void => {
+      observed.push(element)
+    }
+
+    unobserve = vi.fn<(element: Element) => void>()
+    takeRecords = (): IntersectionObserverEntry[] => []
+  })
+}
+
+const render = (html: string): HTMLElement => {
+  document.body.innerHTML = html
+
+  const element = document.querySelector<HTMLElement>('lumen-split-text')
+
+  if (!element) throw new Error('Expected lumen-split-text')
+
+  return element
+}
+
+const indexes = (element: HTMLElement): string[] => [...element.querySelectorAll<HTMLElement>('.ui-split-text__item')]
+  .map(item => item.style.getPropertyValue('--ui-split-index'))
+
+beforeAll(() => {
+  defineLumenElements()
+})
+
+beforeEach(() => {
+  observed.length = 0
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+
+test('upgrades initial text into one accessible copy and aria-hidden masks', () => {
+  stubBrowser(false)
+
+  const element = render('<h2><lumen-split-text trigger="load">Ship calm</lumen-split-text></h2>')
+
+  expect(element).toBeInstanceOf(LumenSplitTextElement)
+  expect(element.classList.contains('ui-split-text')).toBe(true)
+  expect(element.dataset.trigger).toBe('load')
+  expect(element.querySelector('.ui-split-text__label')?.textContent).toBe('Ship calm')
+  expect(element.querySelector('.ui-split-text__visual')?.getAttribute('aria-hidden')).toBe('true')
+  expect(element.querySelector('.ui-split-text__visual')?.textContent).toBe('Ship calm')
+  expect(indexes(element)).toEqual(['0', '1'])
+  expect(element.dataset.uiScrollRevealBound).toBeUndefined()
+})
+
+test('re-renders from attributes and continues the stagger from offset', () => {
+  stubBrowser(false)
+
+  const element = render('<lumen-split-text by="char" offset="2" stagger="30" text="Hi" trigger="none"></lumen-split-text>')
+
+  expect(indexes(element)).toEqual(['2', '3'])
+  expect(element.style.getPropertyValue('--ui-split-stagger')).toBe('30ms')
+
+  element.setAttribute('text', 'Hey')
+
+  expect(indexes(element)).toEqual(['2', '3', '4'])
+  expect(element.querySelector('.ui-split-text__label')?.textContent).toBe('Hey')
+})
+
+test('binds the visible trigger and reveals immediately with reduced motion', () => {
+  stubBrowser(false)
+
+  const visible = render('<lumen-split-text text="Ship calm"></lumen-split-text>')
+
+  expect(visible.dataset.trigger).toBe('visible')
+  expect(visible.dataset.uiScrollRevealBound).toBe('true')
+  expect(observed).toContain(visible)
+
+  stubBrowser(true)
+
+  const reduced = render('<lumen-split-text text="Ship calm"></lumen-split-text>')
+
+  expect(reduced.classList.contains('is-revealed')).toBe(true)
+  expect(reduced.dataset.uiScrollRevealBound).toBeUndefined()
+})
