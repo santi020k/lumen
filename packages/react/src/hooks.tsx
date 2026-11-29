@@ -44,6 +44,7 @@ import { type ChangeHandler, type DisclosureOptions, type LumenProps, useControl
 import { type FloatingPanelOptions, useFloatingPanel } from './floating-panel.js'
 import { isLumenFormControl } from './form-workflow.js'
 import { useSelectFormReset } from './select-form.js'
+import { useSelectNativeLabels } from './select-labels.js'
 
 export type { DialogController, DialogOptions } from './dialog-controller.js'
 export { useDialog } from './dialog-controller.js'
@@ -1207,6 +1208,8 @@ export const useSelect = ({
 
   useSelectFormReset(rootRef, defaultValue, value, restoreSelectedValue, close)
 
+  const nativeLabel = useSelectNativeLabels(rootRef, triggerRef, selectId)
+
   useOutsideClose(open, [rootRef, triggerRef, listRef], close)
 
   useEffect(
@@ -1373,6 +1376,12 @@ export const useSelect = ({
     onChange: event => {
       setSelectedValue(event.currentTarget.value)
     },
+    // Labels, validation, and programmatic focus target the hidden control; show focus on the trigger.
+    onFocus: event => {
+      if (event.currentTarget.disabled || !event.currentTarget.matches(':focus')) return
+
+      focusTrigger(triggerRef.current)
+    },
     required,
     tabIndex: -1,
     value: selectedValue
@@ -1380,6 +1389,7 @@ export const useSelect = ({
 
   const triggerProps: LumenProps<'button'> = {
     'aria-controls': listId,
+    'aria-label': nativeLabel,
     'aria-expanded': open,
     'aria-haspopup': 'listbox',
     'aria-required': required || undefined,
@@ -1436,6 +1446,7 @@ export const useSelect = ({
   }
 
   const listProps: LumenProps<'div'> = {
+    'aria-label': nativeLabel,
     'data-state': open ? 'open' : 'closed',
     'data-ui-select-list': true,
     hidden: !open,

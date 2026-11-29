@@ -103,6 +103,24 @@
 }
 
 @layer lumen.components {
+.ui-select-field {
+  min-width: 0;
+}
+}
+
+@layer lumen.components {
+.ui-select__control {
+  min-width: 0;
+}
+}
+
+@layer lumen.components {
+.ui-select__trigger {
+  min-width: 0;
+}
+}
+
+@layer lumen.components {
 .ui-select__trigger > [data-ui-select-value] {
   min-width: 0;
   overflow: hidden;
@@ -159,6 +177,21 @@
 .ui-select__list [role="option"]:is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
   opacity: 0.55;
+}
+}
+
+@layer lumen.components {
+.ui-select__list [role="option"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+}
+
+@layer lumen.components {
+.ui-select__list [role="option"].ui-select__empty {
+  color: hsl(var(--ink-muted));
+  cursor: default;
+  opacity: 1;
 }
 }
 

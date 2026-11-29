@@ -204,7 +204,27 @@ buttons are excluded from the Tab sequence while Enter and pointer selection sti
 Select and `useSelect` treat Space like Enter on the trigger and options unless it continues an
 active typeahead query, focus the target option after the opened listbox renders, and close the
 listbox when focus leaves the field. Select passes its
-`aria-label` or `aria-labelledby` to the listbox as well as the trigger.
+`aria-label` or `aria-labelledby` to the listbox as well as the trigger. Without either, the trigger
+and listbox are named from a `<label for>` or wrapping label associated with the Select `id`.
+Clicking that label focuses the visible trigger instead of the hidden native control, and focus
+that reaches the native control through validation or `focus()` moves to the trigger.
+
+Select reads declarative `<option>` and `<optgroup>` children when `options` is omitted; a
+disabled group disables its options. When both are provided, `options` drives the listbox. Localize
+the trigger text with `placeholder` and the empty listbox with `emptyMessage`.
+While nothing is selected, or a controlled `value` matches no option, the native control keeps an
+empty value, so forms never submit an option the person did not choose and `required` reports a
+missing value.
+
+```tsx
+<Label htmlFor="city">City</Label>
+<Select emptyMessage="No cities yet" id="city" name="city" placeholder="Choose a city">
+  <option value="bog">Bogotá</option>
+  <optgroup label="Andes">
+    <option value="med">Medellín</option>
+  </optgroup>
+</Select>
+```
 
 ```tsx
 import {
@@ -311,6 +331,31 @@ diagnostics, or decide whether retrying is safe.
 
 See the repository [React error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#react) for the complete
 example, error-boundary ownership, announcement behavior, and verification guidance.
+
+`ErrorBoundary` is a React-only adapter utility, not a cross-framework catalog component. It catches
+render errors in its children and, by default, shows a politely announced `ErrorState` with a retry
+`Button`. The default copy never includes the thrown message or stack; localize it with `title`,
+`description`, and `retryLabel`, and record diagnostics through `onError(error, info)`.
+
+```tsx
+import { ErrorBoundary } from '@santi020k/lumen-react'
+
+<ErrorBoundary
+  onError={(error, info) => reportError(error, info.componentStack)}
+  onReset={() => queryClient.resetQueries({ queryKey: ['projects'] })}
+  resetKeys={[projectId]}
+  retryLabel="Try again"
+  title="Could not load projects"
+>
+  <ProjectList projectId={projectId} />
+</ErrorBoundary>
+```
+
+`fallback` replaces the default with a node or a render function receiving `{ error, reset }`; any
+error details you show from it must be sanitized first. The retry action and a change to any
+`resetKeys` entry (compared with `Object.is`) clear the error, render the children again, and call
+`onReset`. Like every React error boundary, it does not catch errors from event handlers, async
+work, or server rendering.
 
 For long articles, `Anchor` accepts optional `depth`, `index`, and `description` metadata plus an
 `activationOffset`. It synchronizes the current link on click and scroll. `ScrollProgress` tracks

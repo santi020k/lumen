@@ -2473,10 +2473,13 @@ const apiReferenceByComponent = {
   ],
   Select: [
     apiRow(
-      'options', 'Array<string | { label, value, disabled? }>', '[]', 'Creates native option elements.'
+      'options', 'Array<string | { label, value, disabled? }>', '[]', 'Creates native option elements. When omitted, React reads declarative option and optgroup children instead; options wins when both are provided.'
     ),
     apiRow(
-      'placeholder', 'string', '-', 'Adds a disabled placeholder option and trigger placeholder text.'
+      'placeholder', 'string', '-', 'Adds a disabled placeholder option and localizable trigger text shown when nothing is selected.'
+    ),
+    apiRow(
+      'emptyMessage', 'ReactNode', '"No options available"', 'React only: localizable text shown in the open listbox when there are no options.', ['react']
     ),
     apiRow(
       'size', '"default" | "sm" | "md" | "lg"', '"default"', 'Controls select height and font size. The md value maps to the default size.'
