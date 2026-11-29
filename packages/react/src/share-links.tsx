@@ -151,7 +151,11 @@ const CopyLinkItem = ({
   </li>
 )
 
+/** An explicit author `aria-label` names the group ahead of the `label` default, as in Astro. */
+const groupLabel = (ariaLabel: string | undefined, label: string): string => ariaLabel ?? label
+
 export const ShareLinks = ({
+  'aria-label': ariaLabel,
   className,
   copy = true,
   copiedLabel,
@@ -180,7 +184,7 @@ export const ShareLinks = ({
   return (
     <div
       {...props}
-      aria-label={label}
+      aria-label={groupLabel(ariaLabel, label)}
       className={composeClassName('ui-share-links', className)}
       data-slot="share-links"
       data-variant={variant}

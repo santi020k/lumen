@@ -1,3 +1,5 @@
+import { hasUnsafeUrlCharacter } from './url-safety.js'
+
 export type LumenStreamStatus = 'idle' | 'streaming' | 'complete' | 'error' | 'canceled'
 export type LumenToolStatus = 'queued' | 'running' | 'success' | 'error' | 'canceled'
 export type LumenApprovalStatus = 'pending' | 'approved' | 'rejected'
@@ -29,16 +31,6 @@ export const canSubmitLumenPrompt = (text: string, limit = 4000): boolean => (
   text.trim().length > 0 && text.length <= normalizeLumenPromptLimit(limit)
 )
 
-const hasUnsafeCitationCharacter = (value: string): boolean => {
-  for (let index = 0; index < value.length; index++) {
-    const code = value.charCodeAt(index)
-
-    if (code <= 32 || code === 127 || code === 92) return true
-  }
-
-  return false
-}
-
 const webCitationHref = (value: string): string | undefined => {
   try {
     const url = new URL(value)
@@ -55,7 +47,7 @@ const webCitationHref = (value: string): string | undefined => {
 export const resolveLumenCitationHref = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined
 
-  if (hasUnsafeCitationCharacter(value)) return undefined
+  if (hasUnsafeUrlCharacter(value)) return undefined
 
   if (value.startsWith('/') && !value.startsWith('//')) return value
 

@@ -3323,7 +3323,7 @@ const apiReferenceByComponent = {
   ],
   Testimonial: [
     apiRow('author', 'string', 'required', 'Names the quoted person in the figure caption.'),
-    apiRow('role, context', 'string', '-', 'Job title and relationship or company. Elements uses author-role because role is the host ARIA attribute.'),
+    apiRow('authorRole, context', 'string', '-', 'Job title and relationship or company. Elements uses author-role. An ARIA role passes through to the figure.'),
     apiRow('children / quote', 'slot / ReactNode / Elements light DOM or quote attribute', '-', 'The quote inside a native blockquote. The Elements quote attribute is rendered as plain text.'),
     apiRow('cite', 'HTTP(S) URL or local absolute path', '-', 'Source URL on the blockquote. Unsafe destinations are dropped.'),
     apiRow('lang', 'BCP 47 language tag', 'inherited', 'Marks the quote language on the blockquote. Elements uses quote-lang.'),
@@ -4942,7 +4942,7 @@ export const componentDocs: ComponentDoc[] = (
     ['SourceCitation', 'Data display', 'Links to a safely validated source with a meaningful label.', '<SourceCitation href="https://lumen.santi020k.com/docs" label="Lumen documentation" />'],
     ['Marquee', 'Layout', 'Drifts a decorative band of short items with pure CSS and rests as a static line under reduced motion.', '<Marquee items={[\'Build\', \'Lead\', \'Ship\']} outline="alternate" />'],
     ['ShareLinks', 'Navigation', 'Shares a page through copy link, the native share sheet, and encoded platform links.', '<ShareLinks url="https://lumen.santi020k.com/docs" title="Lumen documentation" />'],
-    ['Testimonial', 'Data display', 'Attributed quote figure with author identity and an optional source.', '<Testimonial author="Alex Rivera" role="Product lead" context="Example Studio" initials="AR"><p>Calm, thorough handoffs.</p></Testimonial>'],
+    ['Testimonial', 'Data display', 'Attributed quote figure with author identity and an optional source.', '<Testimonial author="Alex Rivera" authorRole="Product lead" context="Example Studio" initials="AR"><p>Calm, thorough handoffs.</p></Testimonial>'],
     ['TestimonialGroup', 'Data display', 'Spotlight or grid layout for several testimonials.', '<TestimonialGroup label="Client testimonials" items={[{ author: "Alex Rivera", quote: "Calm, thorough handoffs." }, { author: "Jordan Lee", quote: "Clear trade-offs." }]} />'],
     ['TextRoll', 'Actions', 'Rolls a short link or button label upward on hover or keyboard focus.', '<ButtonLink href="/docs/"><TextRoll mode="chars" text="Read the guide" /></ButtonLink>'],
     ['StreamMessage', 'Data display', 'Separates streamed content from accessible state announcements.', '<StreamMessage status="complete" statusLabel="Response complete"><p>Your release preview is ready.</p></StreamMessage>'],

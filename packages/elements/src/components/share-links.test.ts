@@ -187,3 +187,25 @@ test('disconnect removes native share listeners', async () => {
 
   expect(share).not.toHaveBeenCalled()
 })
+
+test('an author aria-label survives renders while the label attribute keeps the owned name current', async () => {
+  const explicit = await create({ 'aria-label': 'Share this article', label: 'Share page', url: 'https://example.com' })
+
+  expect(explicit.getAttribute('aria-label')).toBe('Share this article')
+
+  explicit.setAttribute('label', 'Share again')
+
+  await tick()
+
+  expect(explicit.getAttribute('aria-label')).toBe('Share this article')
+
+  const owned = await create({ url: 'https://example.com' })
+
+  expect(owned.getAttribute('aria-label')).toBe('Share')
+
+  owned.setAttribute('label', 'Share page')
+
+  await tick()
+
+  expect(owned.getAttribute('aria-label')).toBe('Share page')
+})

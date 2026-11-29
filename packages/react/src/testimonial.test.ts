@@ -47,10 +47,10 @@ afterEach(() => {
 test('testimonial renders a figure with quote, caption identity, and a decorative mark', () => {
   const container = render(createElement(Testimonial, {
     author: 'Alex Rivera',
+    authorRole: 'Product lead',
     cite: 'https://example.com/reviews/1',
     context: 'Worked together at Example Co',
-    lang: 'es',
-    role: 'Product lead'
+    lang: 'es'
   }, createElement('p', null, 'Clear, calm, and thorough.')))
   const figure = required(container.querySelector('figure'))
   const blockquote = required(figure.querySelector('blockquote'))
@@ -69,6 +69,35 @@ test('testimonial renders a figure with quote, caption identity, and a decorativ
   expect(caption.querySelector('.ui-testimonial__role')?.textContent).toBe('Product lead')
   expect(caption.querySelector('.ui-testimonial__context')?.textContent).toBe('Worked together at Example Co')
   expect(caption.querySelector('.ui-avatar')).toBeNull()
+})
+
+test('testimonial forwards an ARIA role as an attribute and keeps it out of the caption', () => {
+  const container = render(createElement(Testimonial, {
+    author: 'Alex Rivera',
+    authorRole: 'Product lead',
+    role: 'group'
+  }, 'Quote'))
+  const figure = required(container.querySelector('figure'))
+
+  expect(figure.getAttribute('role')).toBe('group')
+  expect(figure.querySelectorAll('.ui-testimonial__role')).toHaveLength(1)
+  expect(figure.querySelector('.ui-testimonial__role')?.textContent).toBe('Product lead')
+  expect(figure.querySelector('figcaption')?.textContent).not.toContain('group')
+
+  const untitled = render(createElement(Testimonial, { author: 'Sam Lee', role: 'note' }, 'Quote'))
+  const untitledFigure = required(untitled.querySelector('figure'))
+
+  expect(untitledFigure.getAttribute('role')).toBe('note')
+  expect(untitledFigure.querySelector('.ui-testimonial__role')).toBeNull()
+})
+
+test('group items render authorRole in each caption', () => {
+  const container = render(createElement(TestimonialGroup, {
+    items: [{ author: 'Alex Rivera', authorRole: 'Product lead', quote: 'First' }]
+  }))
+
+  expect(container.querySelector('.ui-testimonial__role')?.textContent).toBe('Product lead')
+  expect(container.querySelector('figure')?.hasAttribute('role')).toBe(false)
 })
 
 test('testimonial drops unsafe citations and keeps avatars decorative', () => {
