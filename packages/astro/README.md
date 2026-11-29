@@ -649,6 +649,29 @@ reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
 
+## Marquee
+
+`Marquee` drifts a band of short items with CSS only and does not need `UIPrimitives`. Pass text
+`items` for a decorative band (the default), or author `<li>` children in the default slot. Children
+render once in a visible list, named by `label`, and again in an `aria-hidden`, `inert` loop clone
+with `id` attributes removed, so assistive technology and the tab order see each item once.
+
+```astro
+<Marquee items={['Build', 'Lead', 'Ship']} outline="alternate" />
+
+<Marquee fade gap="sm" label="Partner organizations" speed="slow">
+  <li><a href="/partners/north">North Studio</a></li>
+  <li><a href="/partners/harbor">Harbor Labs</a></li>
+</Marquee>
+```
+
+`direction` is `start` (default), `end`, `up` or `down`; vertical loops use
+`--ui-marquee-block-size` (16rem). `gap` (`sm`, `md`, `lg`, `xl`) replaces the responsive default,
+`fade` masks the travel edges, and `duration` sets seconds per loop (clamped to 2–600) over `speed`.
+The loop pauses on hover (`pauseOnHover`), while focus is inside it, and through the native
+`pauseControl` checkbox. Reduced motion stops the loop, hides the clone and lets children wrap.
+`separator` and `outline` apply to `items` only.
+
 ## Glass surfaces
 
 Lumen includes glassmorphism tokens and reusable classes in the shared stylesheet. Cards use a

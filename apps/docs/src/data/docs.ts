@@ -998,6 +998,7 @@ const keyboardInteractionsByComponent: Partial<
   Menubar: rovingGroupKeyboardInteractions,
   NavigationMenu: rovingGroupKeyboardInteractions,
   CheckboxCard: keyboardRows(['Tab', 'Focus the native checkbox.'], ['Space', 'Toggle the focused choice.']),
+  Marquee: keyboardRows(['Tab', 'Reaches focusable children in the visible list once, which pauses the loop; the clone is inert. Then reaches the pause control.'], ['Space', 'Toggles the native pause control.']),
   SecretValue: keyboardRows(['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'], ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']),
   RadioCard: keyboardRows(['Tab', 'Enter or leave the native radio group.'], ['Arrow keys', 'Move and select within enabled choices sharing a name.'], ['Space', 'Select the focused choice.']),
   RadioGroup: rovingGroupKeyboardInteractions,
@@ -3294,16 +3295,20 @@ const apiReferenceByComponent = {
     apiRow('action', 'native form destination', '-', 'An explicit action retains native POST submission. Without an action, UIPrimitives prevents navigation and emits the event bridge.')
   ],
   Marquee: [
-    apiRow('items', 'string[]', 'required', 'Short items rendered twice inside the track for a seamless loop. Blank items are dropped; an empty list renders nothing. Elements reads a JSON string array from items or the items property.'),
+    apiRow('items', 'string[]', '-', 'Short items rendered twice inside the track for a seamless loop. Blank items are dropped; without items or children nothing renders. Elements reads a JSON string array from items or the items property.'),
+    apiRow('children / default slot', '<li> elements', '-', 'Used when items is empty. Rendered once in a visible list and again in an aria-hidden, inert loop clone with id attributes removed. Elements reads its direct children at the first render and wraps non-<li> children in a list item. separator and outline apply to items only.'),
     apiRow('separator', 'string', '"•"', 'Mark rendered after each item and hidden from assistive technology. Pass an empty string to omit it.'),
     apiRow('speed', '"slow" | "normal" | "fast"', '"normal"', 'Maps to --ui-marquee-duration (70s, 40s, 20s). Override the custom property for any other pace.'),
-    apiRow('direction', '"start" | "end"', '"start"', 'Drifts toward the inline start or end. RTL documents reverse the physical direction automatically.'),
+    apiRow('duration', 'number (seconds)', '-', 'Seconds per complete loop, clamped to 2-600. Overrides speed by setting --ui-marquee-duration inline; invalid values keep the speed preset.'),
+    apiRow('direction', '"start" | "end" | "up" | "down"', '"start"', 'Drifts toward the inline start or end; RTL documents reverse the physical direction automatically. up and down loop vertically inside --ui-marquee-block-size (16rem).'),
+    apiRow('gap', '"sm" | "md" | "lg" | "xl"', 'responsive clamp', 'Sets the space between items from the shared spacing scale. Omit it to keep the responsive default.'),
+    apiRow('fade', 'boolean', 'false', 'Masks both travel edges while motion is allowed. Width follows --ui-marquee-fade-size (3rem).'),
     apiRow('pauseControl', 'boolean', 'true', 'Renders a native checkbox at the inline-end corner that pauses the animation without JavaScript (WCAG 2.2.2). Hidden under reduced motion. Elements uses pause-control="false" to omit it.'),
     apiRow('pauseLabel', 'string', '"Pause animation"', 'Visible label and accessible name of the pause checkbox. Elements uses pause-label.'),
-    apiRow('pauseOnHover', 'boolean', 'true', 'Pauses the animation on hover and focus-within. Elements uses pause-on-hover="false" to disable.'),
+    apiRow('pauseOnHover', 'boolean', 'true', 'Pauses the animation on hover and focus-within. Focus inside the loop always pauses it. Elements uses pause-on-hover="false" to disable.'),
     apiRow('outline', '"none" | "alternate"', '"none"', 'Renders every second item as brand-stroked outline text; forced colors fall back to a solid CanvasText fill.'),
-    apiRow('decorative', 'boolean', 'true', 'Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group.'),
-    apiRow('label', 'string', 'none', 'Accessible group name used only when decorative is false.')
+    apiRow('decorative', 'boolean', 'true for items, false for children', 'Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group. With children, true hides the whole track with aria-hidden and inert.'),
+    apiRow('label', 'string', 'none', 'Accessible group name used only when decorative is false, including the children list.')
   ],
   ShareLinks: [
     apiRow('url', 'string', 'required', 'HTTP(S) URL to share. Unsafe schemes or credentials render nothing. Astro resolves relative paths against Astro.site or the page URL; Elements resolves against document.baseURI; React requires an absolute URL.'),

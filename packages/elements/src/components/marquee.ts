@@ -1,13 +1,31 @@
+import {
+  normalizeLumenMarqueeDirection,
+  normalizeLumenMarqueeGap,
+  resolveLumenMarqueeDuration
+} from '@santi020k/lumen-core'
+
 import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
 
+export type { LumenMarqueeDirection } from '@santi020k/lumen-core'
 export type LumenMarqueeSpeed = 'slow' | 'normal' | 'fast'
-export type LumenMarqueeDirection = 'start' | 'end'
 export type LumenMarqueeOutline = 'none' | 'alternate'
 
 export const lumenMarqueeElementConfig = {
   baseClassName: 'ui-marquee',
   observedAttributes: [
-    'decorative', 'direction', 'items', 'label', 'outline', 'pause-control', 'pause-label', 'pause-on-hover', 'separator', 'speed'
+    'decorative',
+    'direction',
+    'duration',
+    'fade',
+    'gap',
+    'items',
+    'label',
+    'outline',
+    'pause-control',
+    'pause-label',
+    'pause-on-hover',
+    'separator',
+    'speed'
   ],
   tagName: 'lumen-marquee'
 } as const satisfies LumenElementConfig
@@ -48,14 +66,47 @@ const booleanAttribute = (root: HTMLElement, name: string, fallback: boolean): b
 
 const resolveSpeed = (value: string | null): LumenMarqueeSpeed => value === 'slow' || value === 'fast' ? value : 'normal'
 
+/** Keeps authored `<li>` children and wraps any other element or non-blank text in one. */
+const toListItem = (document: Document, node: ChildNode): HTMLLIElement | undefined => {
+  if (node instanceof HTMLLIElement) return node
+
+  const isElement = node instanceof Element
+  const isText = node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== ''
+
+  if (!isElement && !isText) return undefined
+
+  const entry = document.createElement('li')
+
+  entry.append(node)
+
+  return entry
+}
+
+/** Deep-copies a list item for the loop clone without any `id`, so the clone never repeats IDs. */
+const cloneWithoutIds = (item: HTMLLIElement): Node => {
+  const clone = item.cloneNode(true)
+
+  if (clone instanceof Element) {
+    clone.removeAttribute('id')
+
+    for (const element of clone.querySelectorAll('[id]')) element.removeAttribute('id')
+  }
+
+  return clone
+}
+
 /**
- * Decorative scrolling band. Provide items through the `items` property or a JSON string array in
- * the `items` attribute. Item text is always assigned with textContent, never parsed as HTML.
+ * Scrolling band. Provide items through the `items` property or a JSON string array in the `items`
+ * attribute; item text is always assigned with textContent, never parsed as HTML. Without items,
+ * the direct children present at the first render become a visible list plus an `aria-hidden`,
+ * `inert` clone without `id` attributes.
  */
 export class LumenMarqueeElement extends LumenElement {
   static override config = lumenMarqueeElementConfig
 
   private itemData: readonly string[] | undefined
+
+  private authoredItems: readonly HTMLLIElement[] | undefined
 
   get items(): readonly string[] {
     return this.itemData ?? parseItemsAttribute(this.getAttribute('items'))
@@ -81,16 +132,35 @@ export class LumenMarqueeElement extends LumenElement {
     if (this.isConnected) this.render()
   }
 
+  /** Reads the authored children once, before the first render replaces them. */
+  private readAuthoredItems(): readonly HTMLLIElement[] {
+    if (this.authoredItems) return this.authoredItems
+
+    const authored: HTMLLIElement[] = []
+
+    for (const node of Array.from(this.childNodes)) {
+      const item = toListItem(this.ownerDocument, node)
+
+      if (item) authored.push(item)
+    }
+
+    this.authoredItems = authored
+
+    return authored
+  }
+
   private render(): void {
+    const authoredItems = this.readAuthoredItems()
     const items = this.items
-    const decorative = booleanAttribute(this, 'decorative', true)
+    const usesList = items.length === 0 && authoredItems.length > 0
+    const decorative = booleanAttribute(this, 'decorative', !usesList)
     const outline: LumenMarqueeOutline = this.getAttribute('outline') === 'alternate' ? 'alternate' : 'none'
 
     this.applyState(outline)
 
-    this.hidden = items.length === 0
+    this.hidden = items.length === 0 && !usesList
 
-    if (items.length === 0) {
+    if (this.hidden) {
       this.replaceChildren()
 
       return
@@ -98,17 +168,8 @@ export class LumenMarqueeElement extends LumenElement {
 
     this.applyAccessibility(decorative)
 
-    const track = this.ownerDocument.createElement('div')
-
-    track.className = 'ui-marquee__track'
-
-    track.setAttribute('aria-hidden', 'true')
-
-    const separator = this.getAttribute('separator') ?? '•'
-
-    track.append(this.createSet(items, outline, separator, false), this.createSet(items, outline, separator, true))
-
-    const children: HTMLElement[] = decorative ? [track] : [this.createList(items), track]
+    const track = usesList ? this.createListTrack(authoredItems, decorative) : this.createItemTrack(items, outline)
+    const children: HTMLElement[] = decorative || usesList ? [track] : [this.createList(items), track]
 
     if (booleanAttribute(this, 'pause-control', true)) children.push(this.createControl())
 
@@ -123,6 +184,55 @@ export class LumenMarqueeElement extends LumenElement {
     this.replaceChildren(...children)
 
     if (toggleFocused) this.currentToggle()?.focus()
+  }
+
+  private createItemTrack(items: readonly string[], outline: LumenMarqueeOutline): HTMLDivElement {
+    const track = this.ownerDocument.createElement('div')
+
+    track.className = 'ui-marquee__track'
+
+    track.setAttribute('aria-hidden', 'true')
+
+    const separator = this.getAttribute('separator') ?? '•'
+
+    track.append(this.createSet(items, outline, separator, false), this.createSet(items, outline, separator, true))
+
+    return track
+  }
+
+  private createListTrack(authoredItems: readonly HTMLLIElement[], decorative: boolean): HTMLDivElement {
+    const document = this.ownerDocument
+    const track = document.createElement('div')
+    const list = document.createElement('ul')
+    const clone = document.createElement('ul')
+
+    track.className = 'ui-marquee__track'
+
+    if (decorative) {
+      track.setAttribute('aria-hidden', 'true')
+
+      track.toggleAttribute('inert', true)
+    }
+
+    for (const set of [list, clone]) {
+      set.className = 'ui-marquee__set ui-marquee__list'
+
+      set.setAttribute('role', 'list')
+    }
+
+    clone.setAttribute('aria-hidden', 'true')
+
+    clone.setAttribute('data-copy', '')
+
+    clone.toggleAttribute('inert', true)
+
+    list.append(...authoredItems)
+
+    clone.append(...authoredItems.map(cloneWithoutIds))
+
+    track.append(list, clone)
+
+    return track
   }
 
   private currentToggle(): HTMLInputElement | null {
@@ -154,7 +264,19 @@ export class LumenMarqueeElement extends LumenElement {
   private applyState(outline: LumenMarqueeOutline): void {
     this.dataset.speed = resolveSpeed(this.getAttribute('speed'))
 
-    this.dataset.direction = this.getAttribute('direction') === 'end' ? 'end' : 'start'
+    this.dataset.direction = normalizeLumenMarqueeDirection(this.getAttribute('direction'))
+
+    const gap = normalizeLumenMarqueeGap(this.getAttribute('gap'))
+
+    if (gap) this.dataset.gap = gap
+    else delete this.dataset.gap
+
+    this.toggleAttribute('data-fade', booleanAttribute(this, 'fade', false))
+
+    const duration = resolveLumenMarqueeDuration(this.getAttribute('duration'))
+
+    if (duration) this.style.setProperty('--ui-marquee-duration', duration)
+    else this.style.removeProperty('--ui-marquee-duration')
 
     this.dataset.outline = outline
 

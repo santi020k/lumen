@@ -261,6 +261,14 @@ export {
   resolveLumenSkeletonSize
 } from './loading.js'
 export {
+  type LumenMarqueeDirection,
+  lumenMarqueeDurationBounds,
+  type LumenMarqueeGap,
+  normalizeLumenMarqueeDirection,
+  normalizeLumenMarqueeGap,
+  resolveLumenMarqueeDuration
+} from './marquee.js'
+export {
   bindLumenMediaViewport,
   formatLumenMediaZoom,
   isLumenMediaViewportAction,

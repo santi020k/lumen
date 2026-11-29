@@ -231,3 +231,178 @@
   }
 }
 }
+
+@layer lumen.components {
+.ui-marquee[data-gap="sm"] {
+  --ui-marquee-gap: var(--ui-space-sm);
+}
+}
+
+@layer lumen.components {
+.ui-marquee[data-gap="md"] {
+  --ui-marquee-gap: var(--ui-space-xl);
+}
+}
+
+@layer lumen.components {
+.ui-marquee[data-gap="lg"] {
+  --ui-marquee-gap: var(--ui-space-2xl);
+}
+}
+
+@layer lumen.components {
+.ui-marquee[data-gap="xl"] {
+  --ui-marquee-gap: var(--ui-space-3xl);
+}
+}
+
+@layer lumen.components {
+.ui-marquee__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+}
+
+@layer lumen.components {
+.ui-marquee__list > li {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding-inline-end: var(--ui-marquee-gap);
+}
+}
+
+@layer lumen.components {
+.ui-marquee__track:focus-within {
+  animation-play-state: paused;
+}
+}
+
+@layer lumen.components {
+.ui-marquee__track:focus-within > .ui-marquee__set {
+  animation-play-state: paused;
+}
+}
+
+@layer lumen.components {
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) {
+  block-size: var(--ui-marquee-block-size, 16rem);
+}
+}
+
+@layer lumen.components {
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
+  flex: 1 1 0;
+  flex-direction: column;
+  inline-size: auto;
+  min-block-size: 0;
+  overflow: hidden;
+  animation: none;
+  will-change: auto;
+}
+}
+
+@layer lumen.components {
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__set {
+  flex-direction: column;
+  align-items: flex-start;
+  min-block-size: 100%;
+  min-inline-size: 0;
+  animation: ui-marquee-scroll-y var(--ui-marquee-duration) linear infinite;
+  will-change: transform;
+}
+}
+
+@layer lumen.components {
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) :is(.ui-marquee__item, .ui-marquee__list > li) {
+  padding-block-end: var(--ui-marquee-gap);
+  padding-inline-end: 0;
+}
+}
+
+@layer lumen.components {
+.ui-marquee[data-direction="down"] .ui-marquee__set {
+  animation-direction: reverse;
+}
+}
+
+@layer lumen.components {
+.ui-marquee[data-pause-on-hover]:is(:hover, :focus-within) .ui-marquee__set {
+  animation-play-state: paused;
+}
+}
+
+@layer lumen.components {
+.ui-marquee:has(.ui-marquee__toggle:checked) .ui-marquee__set {
+  animation-play-state: paused;
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: no-preference) {
+.ui-marquee[data-fade]:not([data-direction="up"], [data-direction="down"]) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--ui-marquee-fade-size, 3rem), #000 calc(100% - var(--ui-marquee-fade-size, 3rem)), transparent);
+  }
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: no-preference) {
+.ui-marquee[data-fade]:not([data-direction="up"], [data-direction="down"]) > .ui-marquee__control {
+    margin-inline-end: var(--ui-marquee-fade-size, 3rem);
+  }
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: no-preference) {
+.ui-marquee[data-fade]:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--ui-marquee-fade-size, 3rem), #000 calc(100% - var(--ui-marquee-fade-size, 3rem)), transparent);
+  }
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: reduce) {
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) {
+    block-size: auto;
+  }
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: reduce) {
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
+    flex: none;
+    overflow: visible;
+  }
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: reduce) {
+.ui-marquee__set {
+    animation: none;
+    will-change: auto;
+  }
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: reduce) {
+.ui-marquee__track:has(> .ui-marquee__list) {
+    inline-size: auto;
+  }
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: reduce) {
+.ui-marquee__list {
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    row-gap: var(--ui-marquee-gap);
+  }
+}
+}

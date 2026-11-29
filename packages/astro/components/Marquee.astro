@@ -1,28 +1,45 @@
 ---
 /**
- * A decorative band of short items that drifts along the inline axis with pure CSS.
+ * A band of short items that drifts along the inline axis, or vertically, with pure CSS.
  * The track renders the item set twice so the loop is seamless; the copy is always hidden from
- * assistive technology. Decorative by default; set `decorative={false}` to expose one plain list.
+ * assistive technology. `items` bands are decorative by default; set `decorative={false}` to
+ * expose one plain list. Authored `<li>` children in the default slot render once in a visible
+ * list and again in an `aria-hidden`, `inert` clone without their `id` attributes.
  */
 import type { HTMLAttributes } from 'astro/types'
 
 import '../styles/foundation.css'
 import '../styles/components/marquee.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenMarqueeDirection,
+  type LumenMarqueeGap,
+  normalizeLumenMarqueeDirection,
+  normalizeLumenMarqueeGap,
+  resolveLumenAstroProps,
+  resolveLumenMarqueeDuration
+} from '@santi020k/lumen-core'
+
+import { removeLumenHtmlIds } from '../internal/html-ids'
+import { appendLumenAstroStyle } from '../internal/style'
 
 type MarqueeSpeed = 'slow' | 'normal' | 'fast'
-
-type MarqueeDirection = 'start' | 'end'
 
 type MarqueeOutline = 'none' | 'alternate'
 
 interface Props extends Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'> {
   class?: string | null
   className?: string
+  /** Defaults to true for `items` and false for authored `<li>` children. */
   decorative?: boolean
-  direction?: MarqueeDirection
-  items: string[]
+  direction?: LumenMarqueeDirection
+  /** Seconds per complete loop, clamped to 2-600; overrides `speed`. */
+  duration?: number
+  /** Masks both travel edges while motion runs. */
+  fade?: boolean
+  gap?: LumenMarqueeGap
+  /** Short text items. Omit to author `<li>` children in the default slot instead. */
+  items?: string[]
   label?: string
   outline?: MarqueeOutline
   pauseControl?: boolean
@@ -35,8 +52,11 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'> {
 const {
   class: classProp = '',
   className = '',
-  decorative = true,
+  decorative: decorativeProp,
   direction = 'start',
+  duration,
+  fade = false,
+  gap,
   items,
   label,
   outline = 'none',
@@ -45,6 +65,7 @@ const {
   pauseOnHover = true,
   separator = '•',
   speed = 'normal',
+  style,
   ...rest
 } = Astro.props
 
@@ -57,53 +78,87 @@ const visibleItems = (Array.isArray(items) ? items : [])
   .map(item => item.trim())
   .filter(item => item.length > 0)
 
+// Authored <li> children are used only when no text items are given.
+const listMarkup = visibleItems.length === 0 && Astro.slots.has('default') ?
+  (await Astro.slots.render('default')).trim() :
+  ''
+
+const usesList = listMarkup.length > 0
+// The loop clone must not repeat document IDs; references inside it are inert and aria-hidden.
+const cloneMarkup = usesList ? removeLumenHtmlIds(listMarkup) : ''
+const decorative = decorativeProp ?? !usesList
 const resolvedSpeed: MarqueeSpeed = speed === 'slow' || speed === 'fast' ? speed : 'normal'
-const resolvedDirection: MarqueeDirection = direction === 'end' ? 'end' : 'start'
+const resolvedDirection = normalizeLumenMarqueeDirection(direction)
+const resolvedGap = normalizeLumenMarqueeGap(gap)
+const loopDuration = resolveLumenMarqueeDuration(duration)
+const marqueeStyle = loopDuration ? appendLumenAstroStyle(style, { '--ui-marquee-duration': loopDuration }) : style
 const resolvedOutline: MarqueeOutline = outline === 'alternate' ? 'alternate' : 'none'
 const accessibleLabel = label?.trim() || undefined
 const resolvedPauseLabel = pauseLabel.trim() || 'Pause animation'
 const copies = ['primary', 'copy'] as const
 ---
 
-{visibleItems.length > 0 && (
+{(visibleItems.length > 0 || usesList) && (
   <div
     {...passthrough}
     aria-label={decorative ? undefined : accessibleLabel}
     class:list={classList}
     data-direction={resolvedDirection}
+    data-fade={fade ? '' : undefined}
+    data-gap={resolvedGap}
     data-outline={resolvedOutline}
     data-pause-on-hover={pauseOnHover ? '' : undefined}
     data-speed={resolvedSpeed}
     role={decorative ? undefined : 'group'}
+    style={marqueeStyle}
   >
-    {!decorative && (
+    {!decorative && !usesList && (
       <ul class="ui-sr-only">
         {visibleItems.map(item => <li>{item}</li>)}
       </ul>
     )}
-    <div aria-hidden="true" class="ui-marquee__track">
-      {copies.map(copy => (
-        <div
-          aria-hidden={copy === 'copy' ? 'true' : undefined}
-          class="ui-marquee__set"
-          data-copy={copy === 'copy' ? '' : undefined}
-        >
-          {visibleItems.map((item, index) => (
-            <span
-              class="ui-marquee__item"
-              data-outline={resolvedOutline === 'alternate' && index % 2 === 1 ? '' : undefined}
-            >
-              {item}
-              {separator && (
-                <span aria-hidden="true" class="ui-marquee__separator">
-                  {separator}
-                </span>
-              )}
-            </span>
-          ))}
-        </div>
-      ))}
-    </div>
+    {usesList && (
+      <div
+        aria-hidden={decorative ? 'true' : undefined}
+        class="ui-marquee__track"
+        inert={decorative}
+      >
+        <ul class="ui-marquee__set ui-marquee__list" role="list" set:html={listMarkup} />
+        <ul
+          aria-hidden="true"
+          class="ui-marquee__set ui-marquee__list"
+          data-copy
+          inert
+          role="list"
+          set:html={cloneMarkup}
+        />
+      </div>
+    )}
+    {!usesList && (
+      <div aria-hidden="true" class="ui-marquee__track">
+        {copies.map(copy => (
+          <div
+            aria-hidden={copy === 'copy' ? 'true' : undefined}
+            class="ui-marquee__set"
+            data-copy={copy === 'copy' ? '' : undefined}
+          >
+            {visibleItems.map((item, index) => (
+              <span
+                class="ui-marquee__item"
+                data-outline={resolvedOutline === 'alternate' && index % 2 === 1 ? '' : undefined}
+              >
+                {item}
+                {separator && (
+                  <span aria-hidden="true" class="ui-marquee__separator">
+                    {separator}
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    )}
     {pauseControl && (
       <label class="ui-marquee__control">
         <input class="ui-marquee__toggle" type="checkbox" />

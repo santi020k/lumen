@@ -19,6 +19,13 @@ React adds an `ErrorBoundary` utility with a safe `ErrorState` fallback, retry, 
 
 Improve existing components:
 
+- `Marquee` accepts `<li>` children (Astro slot, React children, Elements direct children) as an
+  alternative to `items`. They render once in a visible list and again in an `aria-hidden`, `inert`
+  clone without `id` attributes. `direction` adds `up` and `down`, and new `gap`, `fade` and
+  `duration` (seconds, clamped to 2–600, overriding `speed`) options are available. Focus inside
+  the loop pauses it. Existing `items` bands and defaults are unchanged. Core adds
+  `resolveLumenMarqueeDuration`, `normalizeLumenMarqueeDirection`, `normalizeLumenMarqueeGap`,
+  and `lumenMarqueeDurationBounds`.
 - React `Select` accepts declarative `<option>` and `<optgroup>` children, takes its name from an
   associated label, sends label clicks and native focus to the styled trigger, wraps long labels,
   and adds `emptyMessage`. Astro `Select` resolves labels added after setup and leaves option text

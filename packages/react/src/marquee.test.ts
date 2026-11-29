@@ -122,4 +122,64 @@ describe('Marquee', () => {
     expect(root.querySelector('img')).toBeNull()
     expect(root.querySelector('.ui-marquee__item')?.textContent).toContain('<img')
   })
+
+  test('renders <li> children once in an exposed list and again in an inert clone without top-level ids', () => {
+    const items = ['North', 'Harbor'].map(name => createElement('li', { id: `partner-${name}`, key: name }, createElement('a', { href: `/${name}` }, name)))
+    const root = required(render({ children: items, label: 'Partners' }))
+    const track = required(root.querySelector('.ui-marquee__track'))
+    const [list, clone] = [...track.querySelectorAll('ul.ui-marquee__list')]
+
+    expect(track.hasAttribute('aria-hidden')).toBe(false)
+    expect(track.hasAttribute('inert')).toBe(false)
+    expect(root.getAttribute('role')).toBe('group')
+    expect(root.getAttribute('aria-label')).toBe('Partners')
+    expect(root.querySelector('.ui-sr-only')).toBeNull()
+    expect(required(list ?? null).getAttribute('role')).toBe('list')
+    expect([...required(list ?? null).querySelectorAll('li')].map(item => item.id)).toEqual(['partner-North', 'partner-Harbor'])
+
+    const copy = required(clone ?? null)
+
+    expect(copy.getAttribute('aria-hidden')).toBe('true')
+    expect(copy.hasAttribute('inert')).toBe(true)
+    expect(copy.hasAttribute('data-copy')).toBe(true)
+    expect(copy.querySelectorAll('[id]')).toHaveLength(0)
+    expect(copy.querySelectorAll('a')).toHaveLength(2)
+    expect(root.querySelectorAll('[id^="partner-"]')).toHaveLength(2)
+  })
+
+  test('prefers items over children and hides decorative children with aria-hidden and inert', () => {
+    const child = createElement('li', null, 'Child')
+    const withItems = required(render({ children: child, items: ['Item'] }))
+
+    expect(withItems.querySelector('.ui-marquee__list')).toBeNull()
+    expect(withItems.querySelector('.ui-marquee__item')?.textContent).toContain('Item')
+
+    const decorative = required(render({ children: child, decorative: true, label: 'Ignored' }))
+    const track = required(decorative.querySelector('.ui-marquee__track'))
+
+    expect(track.getAttribute('aria-hidden')).toBe('true')
+    expect(track.hasAttribute('inert')).toBe(true)
+    expect(decorative.hasAttribute('role')).toBe(false)
+    expect(render({ children: [null, false, ''] })).toBeNull()
+  })
+
+  test('maps vertical directions, gap and fade, and clamps duration into a custom property', () => {
+    const root = required(render({ direction: 'up', duration: 1, fade: true, gap: 'lg', items: ['A'], style: { color: 'red' } }))
+
+    expect(root.dataset.direction).toBe('up')
+    expect(root.dataset.gap).toBe('lg')
+    expect(root.hasAttribute('data-fade')).toBe(true)
+    expect(root.style.getPropertyValue('--ui-marquee-duration')).toBe('2s')
+    expect(root.style.color).toBe('red')
+    expect(required(render({ direction: 'down', duration: 9000, items: ['A'] })).style.getPropertyValue('--ui-marquee-duration')).toBe('600s')
+  })
+
+  test('keeps the release defaults when no extra option is set', () => {
+    const root = required(render({ duration: Number.NaN, items: ['A'] }))
+
+    expect(root.dataset.direction).toBe('start')
+    expect(root.hasAttribute('data-gap')).toBe(false)
+    expect(root.hasAttribute('data-fade')).toBe(false)
+    expect(root.hasAttribute('style')).toBe(false)
+  })
 })

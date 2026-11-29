@@ -1264,6 +1264,18 @@ package. They render the same markup and classes as their Astro and Elements cou
 `current`, `total`, and `href` to render its own page list, and `BackToTop` accepts `revealAfter`
 and `focusTarget`.
 
+`Marquee` also accepts `<li>` children instead of `items`. They render once in a visible list,
+named by `label`, and again in an `aria-hidden`, `inert` loop clone without their top-level `id`.
+`direction` adds `up` and `down`, `gap` (`sm`, `md`, `lg`, `xl`) and `fade` style the band, and
+`duration` sets seconds per loop (clamped to 2–600) over `speed`. Focus inside the loop pauses it,
+and reduced motion renders a static result.
+
+```tsx
+<Marquee fade gap="sm" label="Partner organizations">
+  {partners.map(partner => <li key={partner.href}><a href={partner.href}>{partner.name}</a></li>)}
+</Marquee>
+```
+
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,

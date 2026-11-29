@@ -1,16 +1,45 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import {
+  type ComponentPropsWithoutRef,
+  createElement,
+  type CSSProperties,
+  Fragment,
+  isValidElement,
+  type ReactNode
+} from 'react'
 
-import { composeClassName } from '@santi020k/lumen-core'
+import {
+  composeClassName,
+  type LumenMarqueeDirection,
+  type LumenMarqueeGap,
+  normalizeLumenMarqueeDirection,
+  normalizeLumenMarqueeGap,
+  resolveLumenMarqueeDuration
+} from '@santi020k/lumen-core'
 
 export type MarqueeSpeed = 'slow' | 'normal' | 'fast'
-export type MarqueeDirection = 'start' | 'end'
+export type MarqueeDirection = LumenMarqueeDirection
+export type MarqueeGap = LumenMarqueeGap
 export type MarqueeOutline = 'none' | 'alternate'
 
 export interface MarqueeProps extends Omit<ComponentPropsWithoutRef<'div'>, 'aria-label' | 'children' | 'role'> {
-  /** Exposes one plain list of items to assistive technology when false. */
+  /**
+   * `<li>` items used when `items` is empty. They render once in the visible list and again in an
+   * `aria-hidden`, `inert` loop clone without their top-level `id`.
+   */
+  children?: ReactNode
+  /**
+   * Hides the animated content from assistive technology. Defaults to true for `items` (which
+   * then also exposes one plain list when false) and false for `<li>` children.
+   */
   decorative?: boolean
   direction?: MarqueeDirection
-  items: readonly string[]
+  /** Seconds per complete loop, clamped to 2-600; overrides `speed`. */
+  duration?: number
+  /** Masks both travel edges while motion runs. */
+  fade?: boolean
+  gap?: MarqueeGap
+  /** Short text items. Omit them to pass `<li>` children instead. */
+  items?: readonly string[]
   /** Accessible group name, used only when the marquee is not decorative. */
   label?: string
   outline?: MarqueeOutline
@@ -29,9 +58,70 @@ const normalizeItems = (items: unknown): string[] => (Array.isArray(items) ? ite
   .map(item => item.trim())
   .filter(item => item.length > 0)
 
+type MarqueeStyle = CSSProperties & Partial<Record<'--ui-marquee-duration', string>>
+
+/**
+ * Copies the loop clone's items without their `id`, so the clone never repeats document IDs.
+ * Item arrays are spread as fragment children, which keeps their authored keys. Nested IDs inside
+ * an item stay the caller's responsibility.
+ */
+const withoutItemIds = (node: ReactNode): ReactNode => {
+  if (isValidElement<{ id?: unknown }>(node)) {
+    if (node.props.id === undefined) return node
+
+    return createElement(node.type, { ...node.props, id: undefined, key: node.key })
+  }
+
+  if (typeof node !== 'object' || node === null || !(Symbol.iterator in node)) return node
+
+  return createElement(Fragment, null, ...Array.from(node, withoutItemIds))
+}
+
+const MarqueeList = ({ children, decorative }: { children: ReactNode, decorative: boolean }) => (
+  <div aria-hidden={decorative || undefined} className="ui-marquee__track" inert={decorative || undefined}>
+    <ul className="ui-marquee__set ui-marquee__list" role="list">{children}</ul>
+    <ul aria-hidden="true" className="ui-marquee__set ui-marquee__list" data-copy="" inert role="list">
+      {withoutItemIds(children)}
+    </ul>
+  </div>
+)
+
 const resolveSpeed = (speed?: MarqueeSpeed): MarqueeSpeed => speed === 'slow' || speed === 'fast' ? speed : 'normal'
 const optionalFlag = (enabled: boolean): '' | undefined => enabled ? '' : undefined
 const resolveOutline = (outline?: MarqueeOutline): MarqueeOutline => outline === 'alternate' ? 'alternate' : 'none'
+
+/** True when the children contain anything React renders, such as `<li>` elements or text. */
+const hasListChildren = (node: ReactNode): boolean => {
+  if (node === null || node === undefined || typeof node === 'boolean' || node === '') return false
+
+  if (typeof node === 'object' && Symbol.iterator in node) return Array.from(node).some(hasListChildren)
+
+  return true
+}
+
+interface MarqueeStateProps {
+  direction: MarqueeDirection | undefined
+  fade: boolean | undefined
+  gap: MarqueeGap | undefined
+  outline: MarqueeOutline
+  pauseOnHover: boolean | undefined
+  speed: MarqueeSpeed | undefined
+}
+
+const resolveStateAttributes = ({ direction, fade, gap, outline, pauseOnHover = true, speed }: MarqueeStateProps) => ({
+  'data-direction': normalizeLumenMarqueeDirection(direction),
+  'data-fade': optionalFlag(fade === true),
+  'data-gap': normalizeLumenMarqueeGap(gap),
+  'data-outline': outline,
+  'data-pause-on-hover': optionalFlag(pauseOnHover),
+  'data-speed': resolveSpeed(speed)
+})
+
+const resolveStyle = (style: CSSProperties | undefined, duration: unknown): MarqueeStyle | undefined => {
+  const loopDuration = resolveLumenMarqueeDuration(duration)
+
+  return loopDuration ? { ...style, '--ui-marquee-duration': loopDuration } : style
+}
 
 interface MarqueeSetProps {
   copy: typeof copies[number]
@@ -63,6 +153,28 @@ const MarqueeSet = ({ copy, items, outline, separator }: MarqueeSetProps) => {
   )
 }
 
+interface MarqueeItemTrackProps {
+  decorative: boolean
+  items: readonly string[]
+  outline: MarqueeOutline
+  separator: string
+}
+
+const MarqueeItemTrack = ({ decorative, items, outline, separator }: MarqueeItemTrackProps) => (
+  <>
+    {!decorative && (
+      <ul className="ui-sr-only">
+        {items.map((item, index) => <li key={`${String(index)}-${item}`}>{item}</li>)}
+      </ul>
+    )}
+    <div aria-hidden="true" className="ui-marquee__track">
+      {copies.map(copy => (
+        <MarqueeSet copy={copy} items={items} key={copy} outline={outline} separator={separator} />
+      ))}
+    </div>
+  </>
+)
+
 const resolveAccessibility = (decorative: boolean, label: string | undefined) => decorative ?
   {} :
   { 'aria-label': label?.trim() || undefined, role: 'group' } as const
@@ -75,23 +187,31 @@ const PauseControl = ({ label }: { label: string | undefined }) => (
 )
 
 export const Marquee = ({
+  children,
   className,
-  decorative = true,
-  direction = 'start',
+  decorative: decorativeProp,
+  direction,
+  duration,
+  fade,
+  gap,
   items,
   label,
   outline,
   pauseControl = true,
   pauseLabel,
-  pauseOnHover = true,
+  pauseOnHover,
   separator = '•',
   speed,
+  style,
   ...props
 }: MarqueeProps) => {
   const visibleItems = normalizeItems(items)
+  // Authored <li> children are used only when no text items are given.
+  const usesList = visibleItems.length === 0 && hasListChildren(children)
 
-  if (visibleItems.length === 0) return null
+  if (visibleItems.length === 0 && !usesList) return null
 
+  const decorative = decorativeProp ?? !usesList
   const resolvedOutline = resolveOutline(outline)
 
   return (
@@ -99,21 +219,19 @@ export const Marquee = ({
       {...props}
       {...resolveAccessibility(decorative, label)}
       className={composeClassName('ui-marquee', className)}
-      data-direction={direction === 'end' ? 'end' : 'start'}
-      data-outline={resolvedOutline}
-      data-pause-on-hover={optionalFlag(pauseOnHover)}
-      data-speed={resolveSpeed(speed)}
+      {...resolveStateAttributes({ direction, fade, gap, outline: resolvedOutline, pauseOnHover, speed })}
+      style={resolveStyle(style, duration)}
     >
-      {!decorative && (
-        <ul className="ui-sr-only">
-          {visibleItems.map((item, index) => <li key={`${String(index)}-${item}`}>{item}</li>)}
-        </ul>
-      )}
-      <div aria-hidden="true" className="ui-marquee__track">
-        {copies.map(copy => (
-          <MarqueeSet copy={copy} items={visibleItems} key={copy} outline={resolvedOutline} separator={separator} />
-        ))}
-      </div>
+      {usesList ?
+        <MarqueeList decorative={decorative}>{children}</MarqueeList> :
+        (
+          <MarqueeItemTrack
+            decorative={decorative}
+            items={visibleItems}
+            outline={resolvedOutline}
+            separator={separator}
+          />
+        )}
       {pauseControl && <PauseControl label={pauseLabel} />}
     </div>
   )

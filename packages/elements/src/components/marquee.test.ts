@@ -155,4 +155,88 @@ describe('lumen-marquee', () => {
     expect(rebuilt.checked).toBe(true)
     expect(document.activeElement).toBe(rebuilt)
   })
+
+  test('renders direct children once in an exposed list and again in an inert clone without ids', () => {
+    const root = document.createElement('lumen-marquee')
+
+    root.setAttribute('label', 'Partners')
+
+    root.innerHTML = '<li id="north"><a href="/north" id="north-link">North</a></li><a href="/harbor">Harbor</a> Summit <!-- note -->'
+
+    document.body.append(root)
+
+    const track = required(root.querySelector('.ui-marquee__track'))
+    const [list, clone] = [...track.querySelectorAll('ul.ui-marquee__list')]
+    const visible = required(list ?? null)
+    const copy = required(clone ?? null)
+
+    expect(track.hasAttribute('aria-hidden')).toBe(false)
+    expect(root.getAttribute('role')).toBe('group')
+    expect(root.getAttribute('aria-label')).toBe('Partners')
+    expect(root.querySelector('.ui-sr-only')).toBeNull()
+    expect(visible.getAttribute('role')).toBe('list')
+    expect([...visible.children].map(item => item.tagName)).toEqual(['LI', 'LI', 'LI'])
+    expect([...visible.children].map(item => item.textContent.trim())).toEqual(['North', 'Harbor', 'Summit'])
+    expect(visible.querySelector('#north-link')).not.toBeNull()
+    expect(copy.getAttribute('aria-hidden')).toBe('true')
+    expect(copy.hasAttribute('inert')).toBe(true)
+    expect(copy.hasAttribute('data-copy')).toBe(true)
+    expect(copy.querySelectorAll('[id]')).toHaveLength(0)
+    expect(copy.children).toHaveLength(3)
+    expect(document.querySelectorAll('#north')).toHaveLength(1)
+  })
+
+  test('keeps authored children across rebuilds and reconnection and hides them when decorative', () => {
+    const root = document.createElement('lumen-marquee')
+    const link = document.createElement('a')
+
+    link.href = '/north'
+
+    link.textContent = 'North'
+
+    root.append(link)
+
+    document.body.append(root)
+
+    root.setAttribute('decorative', '')
+
+    const track = required(root.querySelector('.ui-marquee__track'))
+
+    expect(track.getAttribute('aria-hidden')).toBe('true')
+    expect(track.hasAttribute('inert')).toBe(true)
+    expect(root.hasAttribute('role')).toBe(false)
+    expect(required(root.querySelector('.ui-marquee__list:not([data-copy])')).contains(link)).toBe(true)
+
+    root.remove()
+
+    document.body.append(root)
+
+    expect(root.querySelectorAll('.ui-marquee__list')).toHaveLength(2)
+    expect(required(root.querySelector('.ui-marquee__list:not([data-copy])')).contains(link)).toBe(true)
+  })
+
+  test('maps vertical directions, gap, fade and a clamped duration', () => {
+    const root = mount({ direction: 'down', duration: '1', fade: '', gap: 'xl', items: '["A"]' })
+
+    expect(root.dataset.direction).toBe('down')
+    expect(root.dataset.gap).toBe('xl')
+    expect(root.hasAttribute('data-fade')).toBe(true)
+    expect(root.style.getPropertyValue('--ui-marquee-duration')).toBe('2s')
+
+    root.setAttribute('duration', '45')
+
+    expect(root.style.getPropertyValue('--ui-marquee-duration')).toBe('45s')
+
+    root.setAttribute('direction', 'up')
+
+    expect(root.dataset.direction).toBe('up')
+
+    root.setAttribute('fade', 'false')
+    root.setAttribute('gap', 'huge')
+    root.setAttribute('duration', 'soon')
+
+    expect(root.hasAttribute('data-fade')).toBe(false)
+    expect(root.hasAttribute('data-gap')).toBe(false)
+    expect(root.style.getPropertyValue('--ui-marquee-duration')).toBe('')
+  })
 })

@@ -10106,6 +10106,127 @@ lumen-media-thumbnail > .ui-media-thumbnail { width: 100%; }
   }
 }
 
+/* Opt-in extras: gap presets, authored <li> lists, vertical loops and an edge fade. */
+.ui-marquee[data-gap="sm"] {
+  --ui-marquee-gap: var(--ui-space-sm);
+}
+
+.ui-marquee[data-gap="md"] {
+  --ui-marquee-gap: var(--ui-space-xl);
+}
+
+.ui-marquee[data-gap="lg"] {
+  --ui-marquee-gap: var(--ui-space-2xl);
+}
+
+.ui-marquee[data-gap="xl"] {
+  --ui-marquee-gap: var(--ui-space-3xl);
+}
+
+.ui-marquee__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-marquee__list > li {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding-inline-end: var(--ui-marquee-gap);
+}
+
+/* Focus inside the loop always pauses it, whatever pauseOnHover says. */
+.ui-marquee__track:focus-within,
+.ui-marquee__track:focus-within > .ui-marquee__set {
+  animation-play-state: paused;
+}
+
+/* Vertical loops animate each set inside a fixed-height, clipped track. */
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) {
+  block-size: var(--ui-marquee-block-size, 16rem);
+}
+
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
+  flex: 1 1 0;
+  flex-direction: column;
+  inline-size: auto;
+  min-block-size: 0;
+  overflow: hidden;
+  animation: none;
+  will-change: auto;
+}
+
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__set {
+  flex-direction: column;
+  align-items: flex-start;
+  min-block-size: 100%;
+  min-inline-size: 0;
+  animation: ui-marquee-scroll-y var(--ui-marquee-duration) linear infinite;
+  will-change: transform;
+}
+
+.ui-marquee:is([data-direction="up"], [data-direction="down"]) :is(.ui-marquee__item, .ui-marquee__list > li) {
+  padding-block-end: var(--ui-marquee-gap);
+  padding-inline-end: 0;
+}
+
+.ui-marquee[data-direction="down"] .ui-marquee__set {
+  animation-direction: reverse;
+}
+
+.ui-marquee[data-pause-on-hover]:is(:hover, :focus-within) .ui-marquee__set,
+.ui-marquee:has(.ui-marquee__toggle:checked) .ui-marquee__set {
+  animation-play-state: paused;
+}
+
+@keyframes ui-marquee-scroll-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-marquee[data-fade]:not([data-direction="up"], [data-direction="down"]) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--ui-marquee-fade-size, 3rem), #000 calc(100% - var(--ui-marquee-fade-size, 3rem)), transparent);
+  }
+
+  /* Keep the pause control clear of the faded inline-end edge. */
+  .ui-marquee[data-fade]:not([data-direction="up"], [data-direction="down"]) > .ui-marquee__control {
+    margin-inline-end: var(--ui-marquee-fade-size, 3rem);
+  }
+
+  .ui-marquee[data-fade]:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--ui-marquee-fade-size, 3rem), #000 calc(100% - var(--ui-marquee-fade-size, 3rem)), transparent);
+  }
+}
+
+/* Reduced motion leaves one static set; authored lists wrap so every item stays reachable. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-marquee:is([data-direction="up"], [data-direction="down"]) {
+    block-size: auto;
+  }
+
+  .ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
+    flex: none;
+    overflow: visible;
+  }
+
+  .ui-marquee__set {
+    animation: none;
+    will-change: auto;
+  }
+
+  .ui-marquee__track:has(> .ui-marquee__list) {
+    inline-size: auto;
+  }
+
+  .ui-marquee__list {
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    row-gap: var(--ui-marquee-gap);
+  }
+}
+
 /* share-links */
 .ui-share-links {
   container: ui-share-links / inline-size;
