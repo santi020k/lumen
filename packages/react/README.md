@@ -750,6 +750,10 @@ SSR and hydration.
 ## Input-attached date range selection
 
 `DateRangeInput` wraps `DateRangeCalendar` in an anchored, non-modal popover.
+`useCalendar` presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 It measures and observes its owning viewport, including iframe documents. Apply and Cancel restore
 trigger focus, and native reset follows the current associated form. Outside-focus dismissal
 follows the owning document, including same-origin iframe and portal rendering. Use it

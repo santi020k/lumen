@@ -4824,6 +4824,26 @@ lumen-dialog-close {
   opacity: 0.5;
 }
 
+/* Explicit resets keep generic table rules (user agent, preflight, and layered app styles) out of the date grid.
+ * State rules below are more specific and still apply. Unlayered app CSS wins by design; scope global table
+ * rules with :where(table:not(.ui-calendar__grid)) or place them in a layer. */
+.ui-calendar__grid :is(thead, tbody, tr, th, td) {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: center;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {
+  background: transparent;
+}
+
 .ui-calendar table {
   width: 100%;
   border-collapse: collapse;

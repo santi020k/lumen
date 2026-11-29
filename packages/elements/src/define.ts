@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 import {
   alignLumenChartSeries,
+  bindLumenCalendarPointerFocus,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
   coerceThemeBuilderMode,
@@ -4100,6 +4101,9 @@ const initCalendars = (scope: ParentNode): void => {
     root.dataset.uiBound = 'true'
 
     renderCalendar(root)
+
+    // Safari does not focus pressed buttons; keep focus inside popover-hosted calendars.
+    bindLumenCalendarPointerFocus(root)
 
     root
       .querySelector<HTMLButtonElement>('[data-ui-calendar-prev]')

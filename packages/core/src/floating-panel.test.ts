@@ -86,6 +86,29 @@ test('dismisses when its containing dialog closes, even without a focus change',
   expect(onDismiss).toHaveBeenCalledTimes(1)
 })
 
+test('ignores focus falling back to the document but still dismisses on real outside focus', () => {
+  const onDismiss = vi.fn()
+  const outside = document.createElement('button')
+
+  document.body.append(outside)
+
+  const disconnect = connectLumenFloatingPanel(panel, trigger, { onDismiss })
+
+  try {
+    document.body.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    document.documentElement.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+    expect(onDismiss).not.toHaveBeenCalled()
+
+    outside.focus()
+
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  } finally {
+    disconnect()
+    outside.remove()
+  }
+})
+
 test('follows its trigger after an enclosing transform transition or animation settles', () => {
   const disconnect = connectLumenFloatingPanel(panel, trigger, { onDismiss: () => undefined })
 

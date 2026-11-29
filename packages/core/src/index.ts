@@ -11,6 +11,7 @@ export {
 } from './attachments.js'
 export { type LumenBreadcrumbItem, type LumenResolvedBreadcrumbItem, resolveLumenBreadcrumbItems } from './breadcrumb.js'
 export { createLumenBulletGeometry, type LumenBulletOptions, type LumenBulletRange } from './bullet-chart.js'
+export { bindLumenCalendarPointerFocus, handleLumenCalendarPointerFocus, hasLumenCalendarLostFocus } from './calendar-focus.js'
 export * from './chart-interaction.js'
 export * from './chart-models.js'
 export * from './chart-motion.js'

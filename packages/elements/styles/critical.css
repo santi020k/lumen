@@ -1869,6 +1869,23 @@ lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
   opacity: 0.5;
 }
 
+.ui-calendar__grid :is(thead, tbody, tr, th, td) {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: center;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {
+  background: transparent;
+}
+
 .ui-calendar table {
   width: 100%;
   border-collapse: collapse;

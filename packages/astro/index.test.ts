@@ -46,6 +46,16 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('\'aria-label\': ariaLabel = \'Breadcrumb\'')
   })
 
+  test('resets generic table rules inside the calendar grid before its state styles', async () => {
+    const styles = await readFile(sharedStylesUrl, 'utf8')
+    const reset = styles.indexOf('.ui-calendar__grid :is(thead, tbody, tr, th, td) {')
+
+    expect(reset).toBeGreaterThan(-1)
+    expect(styles.indexOf('.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {')).toBeGreaterThan(reset)
+    expect(styles.indexOf('.ui-calendar td[aria-selected="true"] {')).toBeGreaterThan(reset)
+    expect(styles.slice(reset, styles.indexOf('}', reset))).toContain('text-align: center;')
+  })
+
   test('colors Stat value and icon parts through AA-checked tone properties', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Stat.astro', packageRoot), 'utf8'),

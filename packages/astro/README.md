@@ -213,6 +213,10 @@ Set `data-lumen-preset="studio"` and an optional `data-lumen-scheme="light|dark"
 
 DatePicker, Calendar, and InputOTP enhancement skips markup marked `data-ui-owner`, such as the
 matching React controls, so those islands keep their ids, labels, and state before and after hydration.
+Calendar presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 
 Popover, dropdown menu, tabs, and tooltip parts expose the DOM and ARIA contracts consumed by the
 shared progressive-enhancement runtime. Prefer these parts over recreating roles and `data-ui-*`
