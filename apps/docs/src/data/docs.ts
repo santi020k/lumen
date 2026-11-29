@@ -413,6 +413,7 @@ const figmaNodeIdByComponent = {
   ListBox: '513:98',
   LollipopChart: '610:6156',
   Marker: '41:20',
+  Marquee: undefined,
   MediaFilmstrip: '610:1223',
   MediaThumbnail: '610:1219',
   MediaViewport: '610:1145',
@@ -454,6 +455,7 @@ const figmaNodeIdByComponent = {
   Segmented: '291:28',
   Select: '48:24',
   Separator: '69:15',
+  ShareLinks: undefined,
   Sheet: '45:45',
   Sidebar: '51:99',
   Skeleton: '69:36',
@@ -476,6 +478,9 @@ const figmaNodeIdByComponent = {
   Table: '44:39',
   Tabs: '355:43',
   TagGroup: '48:298',
+  Testimonial: undefined,
+  TestimonialGroup: undefined,
+  TextRoll: undefined,
   Textarea: '40:16',
   ThemeBuilder: '53:126',
   ThemeToggle: '278:33',
@@ -1374,7 +1379,13 @@ const apiReferenceByComponent = {
       'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
     ),
     apiRow(
-      'data-ui-back-to-top', 'boolean attribute', 'generated', 'Marks the button for scroll-to-top behavior from the UIPrimitives runtime.'
+      'revealAfter / reveal-after', 'number (px)', '-', 'Starts hidden and inert, then appears once the page scrolls past this distance; the scroll listener is passive and frame-throttled.'
+    ),
+    apiRow(
+      'focusTarget / focus-target', 'CSS selector', '-', 'Moves focus to this element after activation and before a focused button hides; non-focusable targets get a temporary tabindex="-1".'
+    ),
+    apiRow(
+      'data-ui-back-to-top', 'boolean attribute', 'generated', 'Marks the button for scroll-to-top behavior from the UIPrimitives runtime. Scrolling is instant under reduced motion.', ['astro']
     )
   ],
   Badge: [
@@ -2276,10 +2287,21 @@ const apiReferenceByComponent = {
   ],
   Pagination: [
     apiRow(
-      'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark.'
+      'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.'
     ),
     apiRow(
-      'children', 'links and current-page indicators', 'required', 'Provides native links; use aria-current="page" for the active page and rel for previous and next links.'
+      'children', 'links and current-page indicators', '-', 'Slot mode: provides native links; use aria-current="page" for the active page and rel for previous and next links.'
+    ),
+    apiRow(
+      'current / total', 'number', '-', 'Data mode: renders the page list with boundary pages, a sibling window, and ellipses. Inputs are clamped; a single hidden page is shown instead of an ellipsis.'
+    ),
+    apiRow('href', '(page: number) => string', '-', 'Data mode: builds each destination. Unsafe results (executable or protocol-relative URLs) render as disabled text.', ['astro', 'react']),
+    apiRow('href-template', 'string with {page}', '-', 'Data mode: destination template; every {page} is replaced and the result validated.', ['elements']),
+    apiRow(
+      'siblings / boundaries', 'number', '1 / 1', 'Data mode: pages shown around the current page and pinned at each end.'
+    ),
+    apiRow(
+      'labels', '{ navigation?, previous?, next?, page? }', 'English defaults', 'Data mode: localized names; page accepts "Page {page}" or a function. Elements use label-navigation, label-previous, label-next, label-page.'
     )
   ],
   PhoneInput: [
@@ -3173,6 +3195,49 @@ const apiReferenceByComponent = {
     apiRow('onPromptSubmit / ui:prompt-submit', '{ text: string }', '-', 'React callback or cancelable runtime event carrying trimmed text. Applications own transport and validation.'),
     apiRow('onStop / ui:prompt-stop', 'callback / event', '-', 'Requests application-owned cancellation; the library does not abort a network request itself.'),
     apiRow('action', 'native form destination', '-', 'An explicit action retains native POST submission. Without an action, UIPrimitives prevents navigation and emits the event bridge.')
+  ],
+  Marquee: [
+    apiRow('items', 'string[]', 'required', 'Short items rendered twice inside the track for a seamless loop. Blank items are dropped; an empty list renders nothing. Elements reads a JSON string array from items or the items property.'),
+    apiRow('separator', 'string', '"•"', 'Mark rendered after each item and hidden from assistive technology. Pass an empty string to omit it.'),
+    apiRow('speed', '"slow" | "normal" | "fast"', '"normal"', 'Maps to --ui-marquee-duration (70s, 40s, 20s). Override the custom property for any other pace.'),
+    apiRow('direction', '"start" | "end"', '"start"', 'Drifts toward the inline start or end. RTL documents reverse the physical direction automatically.'),
+    apiRow('pauseControl', 'boolean', 'true', 'Renders a native checkbox at the inline-end corner that pauses the animation without JavaScript (WCAG 2.2.2). Hidden under reduced motion. Elements uses pause-control="false" to omit it.'),
+    apiRow('pauseLabel', 'string', '"Pause animation"', 'Visible label and accessible name of the pause checkbox. Elements uses pause-label.'),
+    apiRow('pauseOnHover', 'boolean', 'true', 'Pauses the animation on hover and focus-within. Elements uses pause-on-hover="false" to disable.'),
+    apiRow('outline', '"none" | "alternate"', '"none"', 'Renders every second item as brand-stroked outline text; forced colors fall back to a solid CanvasText fill.'),
+    apiRow('decorative', 'boolean', 'true', 'Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group.'),
+    apiRow('label', 'string', 'none', 'Accessible group name used only when decorative is false.')
+  ],
+  ShareLinks: [
+    apiRow('url', 'string', 'required', 'HTTP(S) URL to share. Unsafe schemes or credentials render nothing. Astro resolves relative paths against Astro.site or the page URL; Elements resolves against document.baseURI; React requires an absolute URL.'),
+    apiRow('title, text', 'string', '-', 'Optional subject and message passed to email, X, WhatsApp, Bluesky, Reddit, and the native share sheet. Every value is URL-encoded.'),
+    apiRow('targets', '("email" | "linkedin" | "x" | "whatsapp" | "bluesky" | "reddit")[]', '["linkedin", "x", "email"]', 'Orders the platform intent links. Unknown and duplicate targets are dropped. Elements uses a space-separated targets attribute.'),
+    apiRow('labels', 'Partial<Record<target, string>>', 'English "Share on …" labels', 'Localizes visible link text. Elements uses label-<target> attributes.'),
+    apiRow('copy, copyLabel, copiedLabel, copyErrorLabel, recoveryLabel', 'boolean | string', 'true, "Copy link", "Link copied", "Could not copy the link", "Copy the link manually"', 'Configures the reused CopyButton, including its manual-copy recovery field.'),
+    apiRow('nativeShare, nativeShareLabel', 'boolean | string', 'false, "Share"', 'Adds a hidden button revealed only where navigator.share exists. It sets aria-busy while pending and ignores user cancellation. Elements uses native-share and native-share-label.'),
+    apiRow('label, newTabLabel', 'string', '"Share", "(opens in a new tab)"', 'Names the group and appends a visually hidden new-tab hint to web intent links.'),
+    apiRow('variant', '"inline" | "stacked"', '"inline"', 'Wraps actions inline or stacks them full width. Narrow containers stack automatically.'),
+    apiRow('onShareResult / ui:share-result', '"shared" | "aborted" | "failed" | "unsupported"', '-', 'Reports the native share outcome. React uses the callback; Astro and Elements dispatch a bubbling event.')
+  ],
+  Testimonial: [
+    apiRow('author', 'string', 'required', 'Names the quoted person in the figure caption.'),
+    apiRow('role, context', 'string', '-', 'Job title and relationship or company. Elements uses author-role because role is the host ARIA attribute.'),
+    apiRow('children / quote', 'slot / ReactNode / Elements light DOM or quote attribute', '-', 'The quote inside a native blockquote. The Elements quote attribute is rendered as plain text.'),
+    apiRow('cite', 'HTTP(S) URL or local absolute path', '-', 'Source URL on the blockquote. Unsafe destinations are dropped.'),
+    apiRow('lang', 'BCP 47 language tag', 'inherited', 'Marks the quote language on the blockquote. Elements uses quote-lang.'),
+    apiRow('avatarSrc, initials', 'string', '-', 'Decorative Avatar with empty alt, hidden from assistive technology because the caption names the person.'),
+    apiRow('featured', 'boolean', 'false', 'Larger editorial type and a muted surface for a lead testimonial.')
+  ],
+  TestimonialGroup: [
+    apiRow('layout', '"spotlight" | "grid"', '"spotlight"', 'Spotlight features the first testimonial beside a stacked column; grid gives equal weight. Both collapse to one column at narrow widths.'),
+    apiRow('items', 'TestimonialItem[]', '-', 'Renders Testimonial children from data and sets exact --ui-testimonial-count and --ui-testimonial-rows values. Without items, slotted children use a CSS row fallback for up to seven items.'),
+    apiRow('label', 'string', '-', 'Names the group as a region landmark. Without a label the group stays a plain container.')
+  ],
+  TextRoll: [
+    apiRow('text', 'string', 'required', 'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs.'),
+    apiRow('mode', '"line" | "chars"', '"line"', 'Line rolls the whole label on one line; chars rolls each grapheme with a stagger. Chars falls back to line for labels over 160 glyphs. Use short labels: while motion is active a label wider than its control is clipped rather than wrapped.'),
+    apiRow('stagger', 'number (ms)', '18', 'Delay between glyphs in chars mode, clamped to 0–60.'),
+    apiRow('trigger', 'nearest a, button, or [data-ui-text-roll-trigger]', '-', 'Hover rolls only for fine pointers; keyboard focus-visible always rolls. Reduced motion and forced colors show the plain label.')
   ],
   SourceCitation: [
     apiRow('href, label', 'string', 'required', 'Provides a meaningful source link. Unsafe destinations render a text label without a link.'),
@@ -4759,6 +4824,11 @@ export const componentDocs: ComponentDoc[] = (
     ['ApprovalCard', 'Feedback', 'Presents an application-owned proposal and explicit decision controls.', '<ApprovalCard label="Review proposal" requestId="demo-proposal" statusLabel="Awaiting your decision"><p>Apply this change to the demonstration project.</p></ApprovalCard>'],
     ['PromptComposer', 'Forms', 'Composes prompts with explicit submission and cancellation events.', '<PromptComposer label="Ask about your project" />'],
     ['SourceCitation', 'Data display', 'Links to a safely validated source with a meaningful label.', '<SourceCitation href="https://lumen.santi020k.com/docs" label="Lumen documentation" />'],
+    ['Marquee', 'Layout', 'Drifts a decorative band of short items with pure CSS and rests as a static line under reduced motion.', '<Marquee items={[\'Build\', \'Lead\', \'Ship\']} outline="alternate" />'],
+    ['ShareLinks', 'Navigation', 'Shares a page through copy link, the native share sheet, and encoded platform links.', '<ShareLinks url="https://lumen.santi020k.com/docs" title="Lumen documentation" />'],
+    ['Testimonial', 'Data display', 'Attributed quote figure with author identity and an optional source.', '<Testimonial author="Alex Rivera" role="Product lead" context="Example Studio" initials="AR"><p>Calm, thorough handoffs.</p></Testimonial>'],
+    ['TestimonialGroup', 'Data display', 'Spotlight or grid layout for several testimonials.', '<TestimonialGroup label="Client testimonials" items={[{ author: "Alex Rivera", quote: "Calm, thorough handoffs." }, { author: "Jordan Lee", quote: "Clear trade-offs." }]} />'],
+    ['TextRoll', 'Actions', 'Rolls a short link or button label upward on hover or keyboard focus.', '<ButtonLink href="/docs/"><TextRoll mode="chars" text="Read the guide" /></ButtonLink>'],
     ['StreamMessage', 'Data display', 'Separates streamed content from accessible state announcements.', '<StreamMessage status="complete" statusLabel="Response complete"><p>Your release preview is ready.</p></StreamMessage>'],
     ['ToolActivity', 'Feedback', 'Discloses observable tool activity and application-owned results.', '<ToolActivity label="Read project documentation" status="success" statusLabel="Documentation retrieved"><p>Two relevant guides are available.</p></ToolActivity>'],
     [

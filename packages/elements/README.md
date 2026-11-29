@@ -679,6 +679,17 @@ Enter commits an active option; text editing and composition remain native. Esca
 nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
 for dynamic options, controlled inputs and migration guidance.
 
+## Editorial and sharing
+
+`lumen-marquee`, `lumen-text-roll`, `lumen-testimonial`, `lumen-testimonial-group`, and
+`lumen-share-links` share markup and classes with the Astro and React adapters. Some of them render
+other Lumen elements, and defining them also defines those dependencies:
+`defineLumenElements(['ShareLinks'])` also registers `lumen-copy-button`, and `TestimonialGroup`
+also registers `lumen-testimonial`. Pass `items` to `lumen-marquee` as a JSON string array or
+through the `items` property. `lumen-pagination` renders its own page list from `current`, `total`,
+and a validated `href-template` containing `{page}`. `lumen-back-to-top` accepts `reveal-after`
+and `focus-target`.
+
 ## Content flow
 
 Stack and Grid own sibling spacing. Their gap accepts `related`, `group` (default) and `section`,

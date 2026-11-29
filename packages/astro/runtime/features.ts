@@ -257,12 +257,24 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./controllers/charts.js').then(m => ({ init: scope => {
       m.initChartControllers(scope)
     }  })) },
+  { name: 'back-to-top',
+    selector: '[data-ui-back-to-top]',
+    load: () => import('./controllers/back-to-top.js').then(m => ({ init: scope => {
+      m.initBackToTopButtons(scope)
+    },
+    cleanup: m.cleanupBackToTopButtons })) },
   { name: 'motion',
-    selector: '[data-ui-back-to-top], [data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-animated-number]',
+    selector: '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-animated-number]',
     load: () => import('./controllers/motion.js').then(m => ({ init: scope => {
       m.initMotionControllers(scope)
     },
     cleanup: m.cleanupMotionControllers })) },
+  { name: 'share-links',
+    selector: '[data-ui-share-native]',
+    load: () => import('./controllers/share-links.js').then(m => ({ init: scope => {
+      m.initShareLinks(scope)
+    },
+    cleanup: m.cleanupShareLinks })) },
   { name: 'attachments',
     selector: '[data-ui-attachment-preview]',
     load: () => import('./controllers/attachments.js').then(m => ({ init: scope => {

@@ -293,6 +293,7 @@ export {
   parseLumenDecimalDraft,
   stepLumenDecimalDraft
 } from './native-input.js'
+export * from './pagination.js'
 export {
   createEmptyLumenPhoneNumber,
   formatLumenPhoneNumber,
@@ -348,12 +349,46 @@ export {
   saveScheduleEvents,
   scheduleEventsOverlap,
   serializeScheduleEvents } from './schedule.js'
+export {
+  canLumenShareNatively,
+  createLumenShareHref,
+  createLumenShareLinks,
+  isLumenShareTarget,
+  lumenDefaultShareTargets,
+  type LumenNativeShareNavigator,
+  type LumenNativeShareResult,
+  type LumenShareInput,
+  type LumenShareLink,
+  type LumenShareTarget,
+  lumenShareTargetLabels,
+  lumenShareTargetOpensNewTab,
+  lumenShareTargets,
+  requestLumenNativeShare,
+  resolveLumenShareTargets,
+  resolveLumenShareUrl
+} from './share.js'
 export * from './tab-indicator.js'
 export {
   type LumenTabsChangeDetail,
   type LumenTabsChangeEvent,
   scrollLumenTabIntoView
 } from './tabs.js'
+export {
+  countLumenTextRollGlyphs,
+  lumenTextRollDefaultStagger,
+  type LumenTextRollGlyph,
+  lumenTextRollMaxGlyphs,
+  lumenTextRollMaxStagger,
+  type LumenTextRollMode,
+  type LumenTextRollModel,
+  type LumenTextRollSegmenter,
+  type LumenTextRollToken,
+  normalizeLumenTextRollMode,
+  normalizeLumenTextRollStagger,
+  resolveLumenTextRoll,
+  segmentLumenTextRoll,
+  splitLumenTextRollGraphemes
+} from './text-roll.js'
 export {
   createThemeFromHue,
   createThemePalette,

@@ -17,6 +17,7 @@ import {
   createLumenKanbanMoveDetail,
   createLumenLineChartModel,
   createLumenLineGeometry,
+  createLumenPaginationModel,
   createLumenPieGeometry,
   createLumenRangeDatumActivation,
   createLumenRangeGeometry,
@@ -62,6 +63,10 @@ import {
   type LumenIllustrationName,
   type LumenKanbanMoveDetail,
   type LumenLocaleOption,
+  type LumenPaginationLabels,
+  type LumenPaginationModel,
+  type LumenPaginationModelItem,
+  type LumenPaginationStep,
   type LumenPieGeometrySlice,
   type LumenRichTextChangeDetail,
   type LumenRichTextCommandDetail,
@@ -80,6 +85,7 @@ import {
   resolveLumenChartTone,
   resolveLumenDateLabels,
   resolveLumenDateLocale,
+  resolveLumenPaginationTemplateHref,
   resolveLumenPhoneNumber,
   scaleLumenChartValue,
   scoreThemeContrast,
@@ -160,6 +166,7 @@ import {
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
 import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig } from './components/input.js'
+import { LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
 import {
@@ -170,6 +177,14 @@ import {
   LumenRadioCardElement,
   lumenRadioCardElementConfig
 } from './components/selection-card.js'
+import { LumenShareLinksElement as GranularLumenShareLinksElement, lumenShareLinksElementConfig } from './components/share-links.js'
+import {
+  LumenTestimonialElement as GranularLumenTestimonialElement,
+  lumenTestimonialElementConfig,
+  LumenTestimonialGroupElement as GranularLumenTestimonialGroupElement,
+  lumenTestimonialGroupElementConfig
+} from './components/testimonial.js'
+import { LumenTextRollElement as GranularLumenTextRollElement, lumenTextRollElementConfig } from './components/text-roll.js'
 import { LumenTimelineElement as GranularLumenTimelineElement, lumenTimelineElementConfig } from './components/timeline.js'
 import {
   LumenVirtualListElement as GranularLumenVirtualListElement,
@@ -722,6 +737,11 @@ const elementConfigs = {
   DeviceFrame: lumenDeviceFrameElementConfig,
 
   WorldMap: lumenWorldMapElementConfig,
+  Marquee: lumenMarqueeElementConfig,
+  ShareLinks: lumenShareLinksElementConfig,
+  Testimonial: lumenTestimonialElementConfig,
+  TestimonialGroup: lumenTestimonialGroupElementConfig,
+  TextRoll: lumenTextRollElementConfig,
   ImageComparison: lumenImageComparisonElementConfig,
   MediaViewport: lumenMediaViewportElementConfig,
   MediaThumbnail: lumenMediaThumbnailElementConfig,
@@ -10535,27 +10555,418 @@ class LumenKanbanBoardBehaviorElement extends LumenElement {
   }
 }
 
+const backToTopAttributes = ['reveal-after', 'focus-target'] as const
+const backToTopFocusableSelector = 'a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable=""], [contenteditable="true"], [tabindex]'
+
+const isListedAttribute = (list: readonly string[], name: string | undefined): boolean => (
+  name !== undefined && list.includes(name)
+)
+
+const findBackToTopTarget = (selector: string | null): HTMLElement | undefined => {
+  if (!selector) return undefined
+
+  try {
+    const target = document.querySelector(selector)
+
+    return target instanceof HTMLElement ? target : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** Move focus to a landmark, making it programmatically focusable only while it holds focus. */
+const focusBackToTopTarget = (target: HTMLElement): void => {
+  if (!target.matches(backToTopFocusableSelector)) {
+    target.setAttribute('tabindex', '-1')
+
+    target.addEventListener('blur', () => {
+      if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex')
+    }, { once: true })
+  }
+
+  target.focus({ preventScroll: true })
+}
+
+const parseBackToTopReveal = (value: string | null): number | undefined => {
+  if (value === null || value.trim() === '') return undefined
+
+  const parsed = Number(value)
+
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+}
+
 class LumenBackToTopBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return [...new Set([...super.observedAttributes, ...backToTopAttributes])]
+  }
+
   private abortController: AbortController | undefined
+  private frame: number | undefined
+  private ownsRevealState = false
 
   override connectedCallback() {
     super.connectedCallback()
 
-    this.abortController?.abort()
+    this.bind()
+  }
 
-    this.abortController = new AbortController()
+  override attributeChangedCallback(name?: string, previous?: string | null, value?: string | null) {
+    super.attributeChangedCallback(name, previous, value)
 
-    this.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }, { signal: this.abortController.signal })
+    if (this.isConnected && previous !== value && isListedAttribute(backToTopAttributes, name)) this.bind()
   }
 
   override disconnectedCallback() {
+    this.unbind()
+
+    super.disconnectedCallback()
+  }
+
+  private unbind(): void {
     this.abortController?.abort()
 
     this.abortController = undefined
 
+    if (this.frame !== undefined) window.cancelAnimationFrame(this.frame)
+
+    this.frame = undefined
+  }
+
+  private bind(): void {
+    this.unbind()
+
+    const abort = new AbortController()
+    const { signal } = abort
+    const revealAfter = parseBackToTopReveal(this.getAttribute('reveal-after'))
+
+    this.abortController = abort
+
+    this.toggleAttribute('data-ui-back-to-top-reveal', revealAfter !== undefined)
+
+    this.addEventListener('click', () => {
+      window.scrollTo({
+        behavior: typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        top: 0
+      })
+
+      const target = findBackToTopTarget(this.getAttribute('focus-target'))
+
+      if (target) focusBackToTopTarget(target)
+    }, { signal })
+
+    if (revealAfter === undefined) {
+      // Only clear reveal state this element applied, so author or third-party inert survives.
+      if (this.ownsRevealState) {
+        delete this.dataset.state
+
+        this.removeAttribute('inert')
+
+        this.ownsRevealState = false
+      }
+
+      return
+    }
+
+    const update = (): void => {
+      this.frame = undefined
+
+      const shouldShow = window.scrollY > revealAfter
+
+      if (!shouldShow && this.contains(this.ownerDocument.activeElement)) {
+        const target = findBackToTopTarget(this.getAttribute('focus-target'))
+
+        // Without a focus target, keep a focused control visible until keyboard focus moves on.
+        if (!target) return
+
+        focusBackToTopTarget(target)
+      }
+
+      this.dataset.state = shouldShow ? 'visible' : 'hidden'
+
+      this.toggleAttribute('inert', !shouldShow)
+
+      this.ownsRevealState = true
+    }
+
+    const schedule = (): void => {
+      this.frame ??= window.requestAnimationFrame(update)
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true, signal })
+
+    window.addEventListener('resize', schedule, { passive: true, signal })
+
+    this.addEventListener('focusout', schedule, { signal })
+
+    update()
+  }
+}
+
+const paginationAttributes = [
+  'current',
+  'total',
+  'href-template',
+  'siblings',
+  'boundaries',
+  'label-navigation',
+  'label-previous',
+  'label-next',
+  'label-page'
+] as const
+
+const defaultPaginationLabel = 'Pagination'
+
+const createPaginationStepNode = (step: LumenPaginationStep): HTMLLIElement => {
+  const item = document.createElement('li')
+  const control = document.createElement(step.href === undefined ? 'span' : 'a')
+
+  item.className = 'ui-pagination__item'
+
+  control.className = 'ui-pagination__link ui-pagination__step'
+
+  control.dataset.step = step.rel === 'prev' ? 'previous' : 'next'
+
+  control.textContent = step.label
+
+  if (step.href === undefined) control.setAttribute('aria-disabled', 'true')
+  else {
+    control.setAttribute('href', step.href)
+
+    control.setAttribute('rel', step.rel)
+  }
+
+  item.append(control)
+
+  return item
+}
+
+const createPaginationPageNode = (entry: LumenPaginationModelItem): HTMLLIElement => {
+  const item = document.createElement('li')
+
+  item.className = 'ui-pagination__item'
+
+  if (entry.type === 'ellipsis') {
+    const ellipsis = document.createElement('span')
+
+    item.setAttribute('aria-hidden', 'true')
+
+    item.dataset.key = entry.key
+
+    ellipsis.className = 'ui-pagination__ellipsis'
+
+    ellipsis.textContent = '…'
+
+    item.append(ellipsis)
+
+    return item
+  }
+
+  if (entry.href === undefined) {
+    const control = document.createElement('span')
+    const label = document.createElement('span')
+    const number = document.createElement('span')
+
+    control.className = 'ui-pagination__link'
+
+    if (entry.current) control.setAttribute('aria-current', 'page')
+    else control.setAttribute('aria-disabled', 'true')
+
+    label.className = 'ui-sr-only'
+
+    label.textContent = entry.label
+
+    number.setAttribute('aria-hidden', 'true')
+
+    number.textContent = String(entry.page)
+
+    control.append(label, number)
+
+    item.append(control)
+
+    return item
+  }
+
+  const link = document.createElement('a')
+
+  link.className = 'ui-pagination__link'
+
+  link.setAttribute('href', entry.href)
+
+  link.setAttribute('aria-label', entry.label)
+
+  link.textContent = String(entry.page)
+
+  if (entry.current) link.setAttribute('aria-current', 'page')
+
+  item.append(link)
+
+  return item
+}
+
+const createPaginationList = (model: LumenPaginationModel): HTMLUListElement => {
+  const list = document.createElement('ul')
+
+  list.className = 'ui-pagination__list'
+
+  list.setAttribute('role', 'list')
+
+  list.append(
+    createPaginationStepNode(model.previous),
+    ...model.items.map(createPaginationPageNode),
+    createPaginationStepNode(model.next)
+  )
+
+  return list
+}
+
+const readPaginationNumber = (value: string | null): number | undefined => {
+  if (value === null || value.trim() === '') return undefined
+
+  const parsed = Number(value)
+
+  return Number.isFinite(parsed) ? parsed : undefined
+}
+
+const readPaginationLabels = (element: HTMLElement): LumenPaginationLabels => {
+  const labels: LumenPaginationLabels = {}
+  const navigation = element.getAttribute('label-navigation')
+  const next = element.getAttribute('label-next')
+  const page = element.getAttribute('label-page')
+  const previous = element.getAttribute('label-previous')
+
+  if (navigation !== null) labels.navigation = navigation
+
+  if (next !== null) labels.next = next
+
+  if (page !== null) labels.page = page
+
+  if (previous !== null) labels.previous = previous
+
+  return labels
+}
+
+class LumenPaginationBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return [...new Set([...super.observedAttributes, ...paginationAttributes])]
+  }
+
+  private appliedLabel: string | undefined
+  private parseWait: AbortController | undefined
+  private ready = false
+  private rendered: HTMLUListElement | undefined
+  private slotted: Node[] | undefined
+
+  override connectedCallback() {
+    super.connectedCallback()
+
+    // A synchronous define in <head> or a streamed response can upgrade before the parser appends
+    // the slot-mode children, so wait for the document before capturing them.
+    if (!this.ready && this.ownerDocument.readyState === 'loading') {
+      this.waitForParse()
+
+      return
+    }
+
+    this.ready = true
+
+    this.render()
+  }
+
+  override disconnectedCallback() {
+    this.parseWait?.abort()
+
+    this.parseWait = undefined
+
     super.disconnectedCallback()
+  }
+
+  override attributeChangedCallback(name?: string, previous?: string | null, value?: string | null) {
+    super.attributeChangedCallback(name, previous, value)
+
+    if (!this.isConnected || !this.ready) return
+
+    if (previous !== value && isListedAttribute(paginationAttributes, name)) this.render()
+  }
+
+  private waitForParse(): void {
+    if (this.parseWait) return
+
+    const wait = new AbortController()
+
+    this.parseWait = wait
+
+    this.ownerDocument.addEventListener('DOMContentLoaded', () => {
+      this.parseWait = undefined
+
+      this.ready = true
+
+      this.render()
+    }, { once: true, signal: wait.signal })
+  }
+
+  private restoreSlotMode(): void {
+    if (this.rendered) {
+      if (this.slotted) this.rendered.replaceWith(...this.slotted)
+      else this.rendered.remove()
+    }
+
+    if (this.appliedLabel !== undefined && this.getAttribute('aria-label') === this.appliedLabel) {
+      this.setAttribute('aria-label', defaultPaginationLabel)
+    }
+
+    this.rendered = undefined
+
+    this.slotted = undefined
+
+    this.appliedLabel = undefined
+
+    delete this.dataset.uiPaginationMode
+  }
+
+  private render(): void {
+    const current = readPaginationNumber(this.getAttribute('current'))
+    const total = readPaginationNumber(this.getAttribute('total'))
+    const template = this.getAttribute('href-template')
+
+    // Data mode needs every input; otherwise the light-DOM children stay in charge (slot mode).
+    if (current === undefined || total === undefined || template === null) {
+      this.restoreSlotMode()
+
+      return
+    }
+
+    const siblings = readPaginationNumber(this.getAttribute('siblings'))
+    const boundaries = readPaginationNumber(this.getAttribute('boundaries'))
+
+    const model = createLumenPaginationModel({
+      current,
+      href: page => resolveLumenPaginationTemplateHref(template, page),
+      labels: readPaginationLabels(this),
+      total,
+      ...(siblings === undefined ? {} : { siblings }),
+      ...(boundaries === undefined ? {} : { boundaries })
+    })
+
+    const list = createPaginationList(model)
+    const ariaLabel = this.getAttribute('aria-label')
+
+    // An author-provided aria-label wins; the default or a previously derived name follows the labels.
+    if (ariaLabel === null || ariaLabel === defaultPaginationLabel || ariaLabel === this.appliedLabel) {
+      this.setAttribute('aria-label', model.label)
+
+      this.appliedLabel = model.label
+    }
+
+    this.dataset.uiPaginationMode = 'data'
+
+    if (this.rendered) this.rendered.replaceWith(list)
+    else {
+      this.slotted = [...this.childNodes]
+
+      this.replaceChildren(list)
+    }
+
+    this.rendered = list
   }
 }
 
@@ -11734,6 +12145,7 @@ const behaviorElementClasses: Partial<
   MessageScroller: MessageElement,
   NativeSelect: LumenNativeSelectFormControlElement,
   NumberField: LumenScalarFormControlElement,
+  Pagination: LumenPaginationBehaviorElement,
   Particles: LumenParticlesBehaviorElement,
   PieChart: LumenPieChartBehaviorElement,
   PhoneInput: LumenPhoneInputBehaviorElement,
@@ -11809,6 +12221,11 @@ const granularElementClasses: Partial<
   DeviceFrame: GranularLumenDeviceFrameElement,
 
   WorldMap: GranularLumenWorldMapElement,
+  Marquee: GranularLumenMarqueeElement,
+  ShareLinks: GranularLumenShareLinksElement,
+  Testimonial: GranularLumenTestimonialElement,
+  TestimonialGroup: GranularLumenTestimonialGroupElement,
+  TextRoll: GranularLumenTextRollElement,
   ImageComparison: GranularLumenImageComparisonElement,
   MediaViewport: GranularLumenMediaViewportElement,
   MediaThumbnail: GranularLumenMediaThumbnailElement,
@@ -11892,6 +12309,27 @@ export const enhanceLumenElements = (scope: ParentNode = document): void => {
   enhanceLumenListBoxes(scope)
 }
 
+// Components whose rendered markup contains other Lumen custom elements.
+const elementDependencies: Partial<Record<LumenComponentName, readonly LumenComponentName[]>> = {
+  ShareLinks: ['CopyButton'],
+  TestimonialGroup: ['Testimonial']
+}
+
+const withElementDependencies = (names: readonly LumenComponentName[]): Set<LumenComponentName> => {
+  const resolved = new Set<LumenComponentName>()
+  const pending = [...names]
+
+  for (let name = pending.shift(); name !== undefined; name = pending.shift()) {
+    if (resolved.has(name)) continue
+
+    resolved.add(name)
+
+    pending.push(...elementDependencies[name] ?? [])
+  }
+
+  return resolved
+}
+
 export const defineLumenElements = (
   componentNamesOrRegistry?:
     LumenCustomElementRegistry | readonly LumenComponentName[],
@@ -11909,7 +12347,7 @@ export const defineLumenElements = (
 
   if (!customElementsRegistry) return
 
-  for (const componentName of new Set(componentNames)) {
+  for (const componentName of withElementDependencies(componentNames)) {
     const config = (
       elementConfigs as Readonly<Record<string, LumenElementConfig>>
     )[componentName]
@@ -12144,6 +12582,13 @@ export const LumenChangeSummaryElement = GranularLumenChangeSummaryElement
 export const LumenFilterBarElement = GranularLumenFilterBarElement
 
 export const LumenDeviceFrameElement = elementClasses.DeviceFrame
+export const LumenMarqueeElement = GranularLumenMarqueeElement
+export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
+export type { LumenShareResultDetail } from './components/share-links.js'
+export const LumenShareLinksElement = GranularLumenShareLinksElement
+export const LumenTestimonialElement = GranularLumenTestimonialElement
+export const LumenTestimonialGroupElement = GranularLumenTestimonialGroupElement
+export const LumenTextRollElement = GranularLumenTextRollElement
 export const LumenMotionGroupElement = GranularLumenMotionGroupElement
 export const LumenVisualEffectElement = GranularLumenVisualEffectElement
 export const LumenApprovalCardElement = GranularLumenApprovalCardElement

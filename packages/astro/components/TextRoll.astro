@@ -1,0 +1,50 @@
+---
+/**
+ * A short label inside a link or button that rolls upward when its nearest interactive
+ * ancestor is hovered or receives keyboard focus. Line mode moves the whole label; chars mode
+ * staggers each grapheme. Assistive technology reads the label once. No JavaScript.
+ */
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/text-roll.css'
+
+import { type LumenTextRollMode, resolveLumenTextRoll } from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'children' | 'style'> {
+  mode?: LumenTextRollMode
+  stagger?: number
+  style?: string
+  text: string
+}
+
+const { class: className, mode, stagger, style, text, ...rest } = Astro.props
+const model = resolveLumenTextRoll({ mode, stagger, text })
+const staggerStyle = `--ui-text-roll-stagger: ${model.stagger}ms`
+const styleList = [staggerStyle, style ?? ''].filter(Boolean).join('; ')
+const rootClassList = ['ui-text-roll', className]
+const labelClass = 'ui-sr-only'
+const lineClass = 'ui-text-roll__line'
+const glyphsClass = 'ui-text-roll__glyphs'
+const wordClass = 'ui-text-roll__word'
+const glyphClass = 'ui-text-roll__glyph'
+
+const words = model.tokens.map(token => token.kind === 'space' ?
+  token :
+  { ...token, glyphs: token.glyphs.map(glyph => ({ ...glyph, style: `--ui-text-roll-index: ${glyph.index}` })) })
+---
+
+{model.mode === 'chars' ?
+(
+<span {...rest} class:list={rootClassList} data-mode="chars" style={styleList}>
+  <span class={labelClass}>{text}</span>
+  <span aria-hidden="true" class={glyphsClass}>{words.map(token => token.kind === 'space' ?
+token.text :
+(
+<span class={wordClass}>{token.glyphs.map(glyph => <span class={glyphClass} style={glyph.style}>{glyph.character}</span>)}</span>
+))}</span>
+</span>
+) :
+(
+<span {...rest} class:list={rootClassList} data-mode="line" style={styleList}><span class={lineClass}>{text}</span></span>
+)}

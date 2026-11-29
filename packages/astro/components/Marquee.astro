@@ -1,0 +1,114 @@
+---
+/**
+ * A decorative band of short items that drifts along the inline axis with pure CSS.
+ * The track renders the item set twice so the loop is seamless; the copy is always hidden from
+ * assistive technology. Decorative by default; set `decorative={false}` to expose one plain list.
+ */
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/marquee.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+type MarqueeSpeed = 'slow' | 'normal' | 'fast'
+
+type MarqueeDirection = 'start' | 'end'
+
+type MarqueeOutline = 'none' | 'alternate'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'> {
+  class?: string | null
+  className?: string
+  decorative?: boolean
+  direction?: MarqueeDirection
+  items: string[]
+  label?: string
+  outline?: MarqueeOutline
+  pauseControl?: boolean
+  pauseLabel?: string
+  pauseOnHover?: boolean
+  separator?: string
+  speed?: MarqueeSpeed
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  decorative = true,
+  direction = 'start',
+  items,
+  label,
+  outline = 'none',
+  pauseControl = true,
+  pauseLabel = 'Pause animation',
+  pauseOnHover = true,
+  separator = '•',
+  speed = 'normal',
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-marquee'
+], classProp, className)
+
+const visibleItems = (Array.isArray(items) ? items : [])
+  .filter((item): item is string => typeof item === 'string')
+  .map(item => item.trim())
+  .filter(item => item.length > 0)
+
+const resolvedSpeed: MarqueeSpeed = speed === 'slow' || speed === 'fast' ? speed : 'normal'
+const resolvedDirection: MarqueeDirection = direction === 'end' ? 'end' : 'start'
+const resolvedOutline: MarqueeOutline = outline === 'alternate' ? 'alternate' : 'none'
+const accessibleLabel = label?.trim() || undefined
+const resolvedPauseLabel = pauseLabel.trim() || 'Pause animation'
+const copies = ['primary', 'copy'] as const
+---
+
+{visibleItems.length > 0 && (
+  <div
+    {...passthrough}
+    aria-label={decorative ? undefined : accessibleLabel}
+    class:list={classList}
+    data-direction={resolvedDirection}
+    data-outline={resolvedOutline}
+    data-pause-on-hover={pauseOnHover ? '' : undefined}
+    data-speed={resolvedSpeed}
+    role={decorative ? undefined : 'group'}
+  >
+    {!decorative && (
+      <ul class="ui-sr-only">
+        {visibleItems.map(item => <li>{item}</li>)}
+      </ul>
+    )}
+    <div aria-hidden="true" class="ui-marquee__track">
+      {copies.map(copy => (
+        <div
+          aria-hidden={copy === 'copy' ? 'true' : undefined}
+          class="ui-marquee__set"
+          data-copy={copy === 'copy' ? '' : undefined}
+        >
+          {visibleItems.map((item, index) => (
+            <span
+              class="ui-marquee__item"
+              data-outline={resolvedOutline === 'alternate' && index % 2 === 1 ? '' : undefined}
+            >
+              {item}
+              {separator && (
+                <span aria-hidden="true" class="ui-marquee__separator">
+                  {separator}
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+    {pauseControl && (
+      <label class="ui-marquee__control">
+        <input class="ui-marquee__toggle" type="checkbox" />
+        <span>{resolvedPauseLabel}</span>
+      </label>
+    )}
+  </div>
+)}

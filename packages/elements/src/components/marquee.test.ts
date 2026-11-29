@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+
+import { defineLumenMarquee, LumenMarqueeElement } from './marquee.js'
+
+const required = <T extends Element>(element: T | null): T => {
+  if (!element) throw new Error('Expected a rendered marquee part')
+
+  return element
+}
+
+const mount = (attributes: Readonly<Record<string, string>>): LumenMarqueeElement => {
+  const root = document.createElement('lumen-marquee')
+
+  for (const [name, value] of Object.entries(attributes)) root.setAttribute(name, value)
+
+  document.body.append(root)
+
+  if (!(root instanceof LumenMarqueeElement)) throw new Error('Expected a Lumen marquee element')
+
+  return root
+}
+
+beforeAll(() => {
+  defineLumenMarquee()
+})
+
+afterEach(() => {
+  document.body.replaceChildren()
+})
+
+describe('lumen-marquee', () => {
+  test('renders a decorative band with a hidden duplicate set from a JSON items attribute', () => {
+    const root = mount({ items: '["Build","Lead","Ship"]' })
+
+    expect(root.classList.contains('ui-marquee')).toBe(true)
+    expect(root.hasAttribute('aria-hidden')).toBe(false)
+    expect(required(root.querySelector('.ui-marquee__track')).getAttribute('aria-hidden')).toBe('true')
+    expect(root.dataset.speed).toBe('normal')
+    expect(root.dataset.direction).toBe('start')
+    expect(root.hasAttribute('data-pause-on-hover')).toBe(true)
+
+    const sets = root.querySelectorAll('.ui-marquee__set')
+
+    expect(sets).toHaveLength(2)
+    expect(sets[1]?.getAttribute('aria-hidden')).toBe('true')
+    expect(root.querySelectorAll('.ui-marquee__item')).toHaveLength(6)
+    expect(root.querySelectorAll('.ui-marquee__separator[aria-hidden="true"]')).toHaveLength(6)
+  })
+
+  test('exposes one plain list when not decorative and updates on attribute changes', () => {
+    const root = mount({ decorative: 'false', items: '["Build","Lead"]', label: 'Disciplines' })
+
+    expect(root.hasAttribute('aria-hidden')).toBe(false)
+    expect(root.getAttribute('role')).toBe('group')
+    expect(root.getAttribute('aria-label')).toBe('Disciplines')
+    expect([...root.querySelectorAll('.ui-sr-only li')].map(item => item.textContent)).toEqual(['Build', 'Lead'])
+    expect(required(root.querySelector('.ui-marquee__track')).getAttribute('aria-hidden')).toBe('true')
+
+    root.setAttribute('decorative', '')
+
+    expect(root.hasAttribute('aria-hidden')).toBe(false)
+    expect(root.hasAttribute('role')).toBe(false)
+    expect(root.hasAttribute('aria-label')).toBe(false)
+    expect(root.querySelector('.ui-sr-only')).toBeNull()
+  })
+
+  test('maps speed, direction, pause, separator, and alternate outline attributes', () => {
+    const root = mount({
+      direction: 'end', items: '["A","B","C"]', outline: 'alternate', 'pause-on-hover': 'false', separator: '', speed: 'slow'
+    })
+
+    expect(root.dataset.speed).toBe('slow')
+    expect(root.dataset.direction).toBe('end')
+    expect(root.dataset.outline).toBe('alternate')
+    expect(root.hasAttribute('data-pause-on-hover')).toBe(false)
+    expect(root.querySelector('.ui-marquee__separator')).toBeNull()
+
+    const firstSet = required(root.querySelector('.ui-marquee__set'))
+
+    expect([...firstSet.querySelectorAll('.ui-marquee__item')].map(item => item.hasAttribute('data-outline'))).toEqual([false, true, false])
+
+    root.setAttribute('speed', 'warp')
+
+    expect(root.dataset.speed).toBe('normal')
+  })
+
+  test('renders a native pause checkbox that keeps its state across re-renders', () => {
+    const root = mount({ items: '["Build"]', 'pause-label': 'Stop scrolling' })
+    const control = required(root.querySelector('label.ui-marquee__control'))
+    const toggle = required(control.querySelector<HTMLInputElement>('input.ui-marquee__toggle'))
+
+    expect(toggle.type).toBe('checkbox')
+    expect(control.textContent).toBe('Stop scrolling')
+    expect(required(root.querySelector('.ui-marquee__track')).contains(control)).toBe(false)
+
+    toggle.checked = true
+
+    root.setAttribute('speed', 'fast')
+
+    expect(required(root.querySelector<HTMLInputElement>('.ui-marquee__toggle')).checked).toBe(true)
+
+    root.setAttribute('pause-control', 'false')
+
+    expect(root.querySelector('.ui-marquee__control')).toBeNull()
+  })
+
+  test('uses the default pause label', () => {
+    const root = mount({ items: '["Build"]' })
+
+    expect(root.querySelector('.ui-marquee__control')?.textContent).toBe('Pause animation')
+  })
+
+  test('accepts items through the property and treats text as text', () => {
+    const root = mount({})
+
+    expect(root.hidden).toBe(true)
+
+    root.items = ['<img src=x onerror=alert(1)>', '  ', 'Ship']
+
+    expect(root.hidden).toBe(false)
+    expect(root.querySelector('img')).toBeNull()
+    expect(root.items).toEqual(['<img src=x onerror=alert(1)>', 'Ship'])
+
+    root.setAttribute('items', '["Lead"]')
+
+    expect(root.items).toEqual(['Lead'])
+  })
+
+  test('ignores malformed or non-string items', () => {
+    const root = mount({ items: '{not json' })
+
+    expect(root.hidden).toBe(true)
+    expect(root.children).toHaveLength(0)
+
+    root.setAttribute('items', '[1, null, "Valid", {"a": 1}]')
+
+    expect(root.items).toEqual(['Valid'])
+    expect(root.querySelectorAll('.ui-marquee__item')).toHaveLength(2)
+  })
+
+  test('keeps focus and pause state on the toggle across attribute rebuilds', () => {
+    const root = mount({ items: '["Build","Lead"]' })
+    const toggle = required(root.querySelector<HTMLInputElement>('.ui-marquee__toggle'))
+
+    toggle.checked = true
+
+    toggle.focus()
+
+    root.setAttribute('speed', 'fast')
+
+    const rebuilt = required(root.querySelector<HTMLInputElement>('.ui-marquee__toggle'))
+
+    expect(rebuilt).not.toBe(toggle)
+    expect(rebuilt.checked).toBe(true)
+    expect(document.activeElement).toBe(rebuilt)
+  })
+})

@@ -1150,6 +1150,15 @@ an optional moving selection underline. See [visual interactions](https://github
 Install `motion@^14.0.0` only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
 
+## Editorial and sharing
+
+`Marquee`, `TextRoll`, `Testimonial`, `TestimonialGroup`, and `ShareLinks` are exported by the main
+package. They render the same markup and classes as their Astro and Elements counterparts.
+`ShareLinks` requires an absolute `url`; it reveals its native share button only on the client when
+`navigator.share` exists, and it reports the outcome through `onShareResult`. `Pagination` accepts
+`current`, `total`, and `href` to render its own page list, and `BackToTop` accepts `revealAfter`
+and `focusTarget`.
+
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,

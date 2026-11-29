@@ -40,6 +40,7 @@ import {
   createLumenLineChartModel,
   createLumenLineGeometry,
   createLumenMessageScrollerController,
+  createLumenPaginationModel,
   createLumenPieGeometry,
   createLumenRangeDatumActivation,
   createLumenRangeGeometry,
@@ -85,6 +86,8 @@ import {
   type LumenIllustrationElement,
   lumenIllustrations,
   type LumenLineChartOptions,
+  type LumenPaginationLabels,
+  type LumenPaginationStep,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
   type LumenPhoneNumber,
@@ -4715,18 +4718,137 @@ export const ContextNavigation = ({
   </div>
 )
 
-export type PaginationProps = ComponentPropsWithoutRef<'nav'>
-export const Pagination = ({
-  'aria-label': ariaLabel = 'Pagination',
-  className,
-  ...props
-}: PaginationProps) => (
-  <nav
-    aria-label={ariaLabel}
-    className={composeClassName('ui-pagination', className)}
-    {...props}
-  />
+export interface PaginationDataOptions {
+  /** Pages pinned at each end. Defaults to 1. */
+  boundaries?: number
+  /** One-based current page. */
+  current: number
+  /** Build each page destination; unsafe results render as disabled, non-link entries. */
+  href: (page: number) => string
+  /** Localized names for the landmark, steps, and page links. */
+  labels?: LumenPaginationLabels
+  /** Pages shown on each side of the current page. Defaults to 1. */
+  siblings?: number
+  /** Total page count. */
+  total: number
+}
+
+type PaginationSlotProps = ComponentPropsWithoutRef<'nav'> & { [Key in keyof PaginationDataOptions]?: never }
+
+type PaginationDataProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> & PaginationDataOptions & { children?: never }
+
+/** Slot mode renders `children`; data mode (`current`, `total`, `href`) renders the page list. */
+export type PaginationProps = PaginationSlotProps | PaginationDataProps
+
+const PaginationStep = ({ step }: { step: LumenPaginationStep }) => (
+  <li className="ui-pagination__item">
+    {step.href === undefined ?
+      (
+        <span
+          aria-disabled="true"
+          className="ui-pagination__link ui-pagination__step"
+          data-step={step.rel === 'prev' ? 'previous' : 'next'}
+        >
+          {step.label}
+        </span>
+      ) :
+      (
+        <a
+          className="ui-pagination__link ui-pagination__step"
+          data-step={step.rel === 'prev' ? 'previous' : 'next'}
+          href={step.href}
+          rel={step.rel}
+        >
+          {step.label}
+        </a>
+      )}
+  </li>
 )
+
+export const Pagination = ({
+  'aria-label': ariaLabel,
+  boundaries,
+  className,
+  current,
+  href,
+  labels,
+  siblings,
+  total,
+  ...props
+}: PaginationProps) => {
+  // Like the Astro and Elements adapters, data mode needs current, total, and a destination builder;
+  // untyped callers that pass only some of them keep slot mode.
+  const runtimeTotal: unknown = total
+  const runtimeHref: unknown = href
+
+  if (current === undefined || typeof runtimeTotal !== 'number' || typeof runtimeHref !== 'function') {
+    return (
+      <nav
+        aria-label={ariaLabel ?? 'Pagination'}
+        className={composeClassName('ui-pagination', className)}
+        {...props}
+      />
+    )
+  }
+
+  const model = createLumenPaginationModel({
+    current,
+    href,
+    total,
+    ...(boundaries === undefined ? {} : { boundaries }),
+    ...(labels === undefined ? {} : { labels }),
+    ...(siblings === undefined ? {} : { siblings })
+  })
+
+  return (
+    <nav
+      aria-label={ariaLabel ?? model.label}
+      className={composeClassName('ui-pagination', className)}
+      data-ui-pagination-mode="data"
+      {...props}
+    >
+      <ul className="ui-pagination__list" role="list">
+        <PaginationStep step={model.previous} />
+        {model.items.map(item => {
+          if (item.type === 'ellipsis') {
+            return (
+              <li aria-hidden="true" className="ui-pagination__item" data-key={item.key} key={item.key}>
+                <span className="ui-pagination__ellipsis">…</span>
+              </li>
+            )
+          }
+
+          return (
+            <li className="ui-pagination__item" key={item.page}>
+              {item.href === undefined ?
+                (
+                  <span
+                    aria-current={item.current ? 'page' : undefined}
+                    aria-disabled={item.current ? undefined : 'true'}
+                    className="ui-pagination__link"
+                  >
+                    <span className="ui-sr-only">{item.label}</span>
+                    <span aria-hidden="true">{item.page}</span>
+                  </span>
+                ) :
+                (
+                  <a
+                    aria-current={item.current ? 'page' : undefined}
+                    aria-label={item.label}
+                    className="ui-pagination__link"
+                    href={item.href}
+                  >
+                    {item.page}
+                  </a>
+                )}
+            </li>
+          )
+        })}
+        <PaginationStep step={model.next} />
+      </ul>
+    </nav>
+  )
+}
 
 export type PopoverProps = ComponentPropsWithoutRef<'div'> &
   SurfaceProps &
@@ -6296,18 +6418,142 @@ export const TreeGrid = ({
 
 export { VirtualList, type VirtualListDataProps, type VirtualListProps } from './virtual-list.js'
 
-export type BackToTopProps = ComponentPropsWithoutRef<'button'>
+export type BackToTopProps = ComponentPropsWithoutRef<'button'> & {
+  /**
+   * CSS selector focused after activation, and before a focused button hides (for example `#main`).
+   * Setting it, or `revealAfter`, makes the button scroll the page to the top when activated.
+   */
+  focusTarget?: string
+  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */
+  revealAfter?: number
+}
+
+const backToTopFocusableSelector = 'a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable=""], [contenteditable="true"], [tabindex]'
+
+const findBackToTopTarget = (selector: string | undefined): HTMLElement | undefined => {
+  if (!selector) return undefined
+
+  try {
+    const target = document.querySelector(selector)
+
+    return target instanceof HTMLElement ? target : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const focusBackToTopTarget = (target: HTMLElement): void => {
+  if (!target.matches(backToTopFocusableSelector)) {
+    target.setAttribute('tabindex', '-1')
+
+    target.addEventListener('blur', () => {
+      if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex')
+    }, { once: true })
+  }
+
+  target.focus({ preventScroll: true })
+}
+
+const normalizeRevealAfter = (value: number | undefined): number | undefined => (
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
+)
+
 export const BackToTop = ({
   className,
+  focusTarget,
+  onClick,
+  revealAfter,
   type = 'button',
   ...props
-}: BackToTopProps) => (
-  <button
-    className={composeClassName('ui-back-to-top', className)}
-    type={type}
-    {...props}
-  />
-)
+}: BackToTopProps) => {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const reveal = normalizeRevealAfter(revealAfter)
+  const focus = focusTarget?.trim() ? focusTarget : undefined
+  const scrolls = reveal !== undefined || focus !== undefined
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (reveal === undefined) return
+
+    let frame: number | undefined
+
+    const update = (): void => {
+      frame = undefined
+
+      const button = buttonRef.current
+      const shouldShow = window.scrollY > reveal
+
+      if (!shouldShow && button?.ownerDocument.activeElement === button) {
+        const target = findBackToTopTarget(focus)
+
+        // Without a focus target, keep a focused control visible until keyboard focus moves on.
+        if (!target) return
+
+        focusBackToTopTarget(target)
+      }
+
+      setVisible(shouldShow)
+    }
+
+    const schedule = (): void => {
+      frame ??= window.requestAnimationFrame(update)
+    }
+
+    const button = buttonRef.current
+    const listenerOptions: AddEventListenerOptions = { passive: true }
+
+    window.addEventListener('scroll', schedule, listenerOptions)
+
+    window.addEventListener('resize', schedule, listenerOptions)
+
+    button?.addEventListener('blur', schedule)
+
+    schedule()
+
+    return () => {
+      window.removeEventListener('scroll', schedule, listenerOptions)
+
+      window.removeEventListener('resize', schedule, listenerOptions)
+
+      button?.removeEventListener('blur', schedule)
+
+      if (frame !== undefined) window.cancelAnimationFrame(frame)
+    }
+  }, [focus, reveal])
+
+  const handleClick: NonNullable<ComponentPropsWithoutRef<'button'>['onClick']> = event => {
+    onClick?.(event)
+
+    if (!scrolls || event.defaultPrevented) return
+
+    window.scrollTo({
+      behavior: typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      top: 0
+    })
+
+    const target = findBackToTopTarget(focus)
+
+    if (target) focusBackToTopTarget(target)
+  }
+
+  const hidden = reveal !== undefined && !visible
+  let state: 'hidden' | 'visible' | undefined
+
+  if (reveal !== undefined) state = hidden ? 'hidden' : 'visible'
+
+  return (
+    <button
+      className={composeClassName('ui-back-to-top', className)}
+      data-state={state}
+      data-ui-back-to-top-reveal={reveal}
+      inert={hidden || undefined}
+      onClick={scrolls ? handleClick : onClick}
+      ref={buttonRef}
+      type={type}
+      {...props}
+    />
+  )
+}
 
 export type CalloutProps = ComponentPropsWithoutRef<'aside'>
 export const Callout = ({ className, ...props }: CalloutProps) => (

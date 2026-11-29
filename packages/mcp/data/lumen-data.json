@@ -12,7 +12,7 @@
       "Autocomplete": "b0836407f82d476f2736a770d789ea7e12298c728c5919a79bd789045d6a0c77",
       "Avatar": "76512aa8ab3ff30fc238cc2a8775d0776b6bd501ab0dbeebd9b6277b79c4c988",
       "Backdrop": "d832d3bde577cb65c6947f16a62b746015cfb40e30b544ed9dce36bdeb66c713",
-      "BackToTop": "8453900c786c0763155cc467c9d096fcd78d990b60d88e6e083fe04ccc8d65a0",
+      "BackToTop": "6a401a28876fdae6502347cb1b6844bbe25d345dd06adb1ec311e2c11cd76c11",
       "Badge": "2b39b8d2fda9b9d46e2a9eff50d7ca2cd269e177645835074b09e9c33bb4a35d",
       "BarChart": "e3b3bb816a396b71bdac18ce80ba06c8c23b8a28dc41e9ed67c36037391a9787",
       "Breadcrumb": "863f537445faecdb134879ea3b81522ab90e76a2bf06d7ce42a67956e566a884",
@@ -92,7 +92,7 @@
       "NavigationMenu": "871f0a5ed2f184eaee05e0ee42fec71184d9dcf220d9253f55d17e2e09b7bdb3",
       "AmountField": "0a80b7dba577a14b406c65f92e1d2c6ea74dff2d41f624f27604bab526e65f20",
       "NumberField": "3ba8b060f58da0ce8d694f2f6f87e633458b102cc208d6940e5899923370dab8",
-      "Pagination": "49a17d109d1efd167d87ed16fb986e9c8a3813f1a46fad7f6372358ceb92c478",
+      "Pagination": "46a334816f13f896ce100025e522017a485e4ee1f7e2480ea529830373e35f58",
       "PasswordField": "30acb7feecb072f39b0399f965712c4b9adcbab21ac5b72108a2906c1a020eaf",
       "PhoneInput": "ad8df72ffbd2a96b10e5309a6daea2cd0c26b1b094927ccf9e75025d71550a43",
       "PieChart": "3b903ba1c22d4f2f569e71fe12ef29f799c1009ff5476f7acc762af218eff17c",
@@ -196,6 +196,11 @@
       "ApprovalCard": "088dd913ff82d149d5debecbce2705066602f11bb53be27d799fb82d3fad7042",
       "PromptComposer": "04a1fa32afa847fa7df18871b49fe2cfbbe2fe771b892f3503429da09967316e",
       "SourceCitation": "937aec9ffe81ea5ede42800de778dfa5c8dc173091030a5bee89712e1133585f",
+      "Marquee": "e6bed97cbd38fb57df70f73f4fa91933ecd024785101c9f16b5651b60229ab6d",
+      "ShareLinks": "ff989241a875352a51d84c9bd34d7862f193027abe4681eac98cca8430b83ddc",
+      "Testimonial": "4ab2a6a6031856d12324968e378f3d810f16c92f34f307aaaf5a7617fb4bdc6a",
+      "TestimonialGroup": "c8ab1879b281b66a5532f78f58c99dcd07965f2448c7eaa1a8ad62ab24e7abcf",
+      "TextRoll": "cdda4cef85e18ec155ad3cabd1849548811200a7e2b1c5cff823928db4778a10",
       "StreamMessage": "2c027cdd2c4126572176b4d876d3a6da9a482e07d3960449a0bd164d40241fd5",
       "ToolActivity": "4cd7cc5f105465a4a83c93c3d774b25ee03260211dde8a8ae384667ae6c49a5f",
       "WorldMap": "2336c6b92f7e966a374bae0dce6e9cd9de778003f46e8b070ad1dca2930406fc"
@@ -2612,9 +2617,24 @@
           "values": "\"button\" | \"submit\" | \"reset\""
         },
         {
+          "attribute": "revealAfter / reveal-after",
+          "defaultValue": "-",
+          "description": "Starts hidden and inert, then appears once the page scrolls past this distance; the scroll listener is passive and frame-throttled.",
+          "values": "number (px)"
+        },
+        {
+          "attribute": "focusTarget / focus-target",
+          "defaultValue": "-",
+          "description": "Moves focus to this element after activation and before a focused button hides; non-focusable targets get a temporary tabindex=\"-1\".",
+          "values": "CSS selector"
+        },
+        {
+          "frameworks": [
+            "astro"
+          ],
           "attribute": "data-ui-back-to-top",
           "defaultValue": "generated",
-          "description": "Marks the button for scroll-to-top behavior from the UIPrimitives runtime.",
+          "description": "Marks the button for scroll-to-top behavior from the UIPrimitives runtime. Scrolling is instant under reduced motion.",
           "values": "boolean attribute"
         },
         {
@@ -2630,7 +2650,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/back-to-top.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  type = 'button',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-back-to-top'\n], classProp, className)\n---\n\n<button\n  type={type}\n  class:list={classList}\n  data-ui-back-to-top\n  {...passthrough}\n>\n  <slot />\n</button>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/back-to-top.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /** CSS selector focused after activation, and before a focused button hides (for example `#main`). */\n  focusTarget?: string\n  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */\n  revealAfter?: number\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  focusTarget,\n  revealAfter,\n  type = 'button',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-back-to-top'\n], classProp, className)\n\nconst reveal = typeof revealAfter === 'number' && Number.isFinite(revealAfter) && revealAfter >= 0 ?\n  String(revealAfter) :\n  undefined\n\nconst focus = typeof focusTarget === 'string' && focusTarget.trim() !== '' ? focusTarget : undefined\n---\n\n<button\n  type={type}\n  class:list={classList}\n  data-ui-back-to-top\n  data-ui-back-to-top-reveal={reveal}\n  data-ui-back-to-top-focus={focus}\n  data-state={reveal === undefined ? undefined : 'hidden'}\n  inert={reveal === undefined ? undefined : true}\n  {...passthrough}\n>\n  <slot />\n</button>\n",
       "category": "Navigation",
       "collections": [],
       "contract": null,
@@ -2668,16 +2688,27 @@
               "name": "className",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "focusTarget",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "revealAfter",
+              "optional": true,
+              "type": "number"
             }
           ],
           "propsExtends": "HTMLAttributes<'button'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/back-to-top.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  type = 'button',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-back-to-top'\n], classProp, className)\n---\n\n<button\n  type={type}\n  class:list={classList}\n  data-ui-back-to-top\n  {...passthrough}\n>\n  <slot />\n</button>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/back-to-top.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /** CSS selector focused after activation, and before a focused button hides (for example `#main`). */\n  focusTarget?: string\n  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */\n  revealAfter?: number\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  focusTarget,\n  revealAfter,\n  type = 'button',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-back-to-top'\n], classProp, className)\n\nconst reveal = typeof revealAfter === 'number' && Number.isFinite(revealAfter) && revealAfter >= 0 ?\n  String(revealAfter) :\n  undefined\n\nconst focus = typeof focusTarget === 'string' && focusTarget.trim() !== '' ? focusTarget : undefined\n---\n\n<button\n  type={type}\n  class:list={classList}\n  data-ui-back-to-top\n  data-ui-back-to-top-reveal={reveal}\n  data-ui-back-to-top-focus={focus}\n  data-state={reveal === undefined ? undefined : 'hidden'}\n  inert={reveal === undefined ? undefined : true}\n  {...passthrough}\n>\n  <slot />\n</button>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
             "type",
-            "data-ui-back-to-top",
+            "revealAfter / reveal-after",
+            "focusTarget / focus-target",
             "class, className",
             "...native attributes"
           ],
@@ -2700,16 +2731,27 @@
         "react": {
           "available": true,
           "behavior": {
-            "mode": "adapter",
-            "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
           },
           "example": "<BackToTop aria-label=\"Back to top\">↑ Top</BackToTop>",
           "importStatement": "import { BackToTop } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
-          "props": [],
+          "props": [
+            {
+              "name": "focusTarget",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "revealAfter",
+              "optional": true,
+              "type": "number"
+            }
+          ],
           "propsExtends": "ComponentPropsWithoutRef<'button'>",
-          "source": "export type BackToTopProps = ComponentPropsWithoutRef<'button'>\n\nexport const BackToTop = ({\n  className,\n  type = 'button',\n  ...props\n}: BackToTopProps) => (\n  <button\n    className={composeClassName('ui-back-to-top', className)}\n    type={type}\n    {...props}\n  />\n)",
+          "source": "export type BackToTopProps = ComponentPropsWithoutRef<'button'> & {\n  /**\n   * CSS selector focused after activation, and before a focused button hides (for example `#main`).\n   * Setting it, or `revealAfter`, makes the button scroll the page to the top when activated.\n   */\n  focusTarget?: string\n  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */\n  revealAfter?: number\n}\n\nexport const BackToTop = ({\n  className,\n  focusTarget,\n  onClick,\n  revealAfter,\n  type = 'button',\n  ...props\n}: BackToTopProps) => {\n  const buttonRef = useRef<HTMLButtonElement>(null)\n  const reveal = normalizeRevealAfter(revealAfter)\n  const focus = focusTarget?.trim() ? focusTarget : undefined\n  const scrolls = reveal !== undefined || focus !== undefined\n  const [visible, setVisible] = useState(false)\n\n  useEffect(() => {\n    if (reveal === undefined) return\n\n    let frame: number | undefined\n\n    const update = (): void => {\n      frame = undefined\n\n      const button = buttonRef.current\n      const shouldShow = window.scrollY > reveal\n\n      if (!shouldShow && button?.ownerDocument.activeElement === button) {\n        const target = findBackToTopTarget(focus)\n\n        // Without a focus target, keep a focused control visible until keyboard focus moves on.\n        if (!target) return\n\n        focusBackToTopTarget(target)\n      }\n\n      setVisible(shouldShow)\n    }\n\n    const schedule = (): void => {\n      frame ??= window.requestAnimationFrame(update)\n    }\n\n    const button = buttonRef.current\n    const listenerOptions: AddEventListenerOptions = { passive: true }\n\n    window.addEventListener('scroll', schedule, listenerOptions)\n\n    window.addEventListener('resize', schedule, listenerOptions)\n\n    button?.addEventListener('blur', schedule)\n\n    schedule()\n\n    return () => {\n      window.removeEventListener('scroll', schedule, listenerOptions)\n\n      window.removeEventListener('resize', schedule, listenerOptions)\n\n      button?.removeEventListener('blur', schedule)\n\n      if (frame !== undefined) window.cancelAnimationFrame(frame)\n    }\n  }, [focus, reveal])\n\n  const handleClick: NonNullable<ComponentPropsWithoutRef<'button'>['onClick']> = event => {\n    onClick?.(event)\n\n    if (!scrolls || event.defaultPrevented) return\n\n    window.scrollTo({\n      behavior: typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',\n      top: 0\n    })\n\n    const target = findBackToTopTarget(focus)\n\n    if (target) focusBackToTopTarget(target)\n  }\n\n  const hidden = reveal !== undefined && !visible\n  let state: 'hidden' | 'visible' | undefined\n\n  if (reveal !== undefined) state = hidden ? 'hidden' : 'visible'\n\n  return (\n    <button\n      className={composeClassName('ui-back-to-top', className)}\n      data-state={state}\n      data-ui-back-to-top-reveal={reveal}\n      inert={hidden || undefined}\n      onClick={scrolls ? handleClick : onClick}\n      ref={buttonRef}\n      type={type}\n      {...props}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -2741,6 +2783,16 @@
           "name": "className",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "focusTarget",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "revealAfter",
+          "optional": true,
+          "type": "number"
         }
       ],
       "propsExtends": "HTMLAttributes<'button'>",
@@ -21529,14 +21581,51 @@
         {
           "attribute": "aria-label",
           "defaultValue": "\"Pagination\"",
-          "description": "Sets the accessible name of the pagination navigation landmark.",
+          "description": "Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.",
           "values": "string"
         },
         {
           "attribute": "children",
-          "defaultValue": "required",
-          "description": "Provides native links; use aria-current=\"page\" for the active page and rel for previous and next links.",
+          "defaultValue": "-",
+          "description": "Slot mode: provides native links; use aria-current=\"page\" for the active page and rel for previous and next links.",
           "values": "links and current-page indicators"
+        },
+        {
+          "attribute": "current / total",
+          "defaultValue": "-",
+          "description": "Data mode: renders the page list with boundary pages, a sibling window, and ellipses. Inputs are clamped; a single hidden page is shown instead of an ellipsis.",
+          "values": "number"
+        },
+        {
+          "frameworks": [
+            "astro",
+            "react"
+          ],
+          "attribute": "href",
+          "defaultValue": "-",
+          "description": "Data mode: builds each destination. Unsafe results (executable or protocol-relative URLs) render as disabled text.",
+          "values": "(page: number) => string"
+        },
+        {
+          "frameworks": [
+            "elements"
+          ],
+          "attribute": "href-template",
+          "defaultValue": "-",
+          "description": "Data mode: destination template; every {page} is replaced and the result validated.",
+          "values": "string with {page}"
+        },
+        {
+          "attribute": "siblings / boundaries",
+          "defaultValue": "1 / 1",
+          "description": "Data mode: pages shown around the current page and pinned at each end.",
+          "values": "number"
+        },
+        {
+          "attribute": "labels",
+          "defaultValue": "English defaults",
+          "description": "Data mode: localized names; page accepts \"Page {page}\" or a function. Elements use label-navigation, label-previous, label-next, label-page.",
+          "values": "{ navigation?, previous?, next?, page? }"
         },
         {
           "attribute": "class, className",
@@ -21551,7 +21640,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/pagination.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'nav'> {\n  class?: string | null\n  className?: string\n}\n\nconst {\n  'aria-label': ariaLabel = 'Pagination',\n  class: classProp = '',\n  className = '',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-pagination'\n], classProp, className)\n---\n\n<nav\n  aria-label={ariaLabel}\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</nav>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/pagination.css'\n\nimport { createLumenPaginationModel, type LumenPaginationLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'nav'> {\n  /** Pages pinned at each end in data-driven mode. Defaults to 1. */\n  boundaries?: number\n  class?: string | null\n  className?: string\n  /** One-based current page. Together with `total` and `href`, renders the page list. */\n  current?: number\n  /** Build each page destination; unsafe results render as disabled, non-link entries. */\n  href?: (page: number) => string\n  /** Localized names for the landmark, steps, and page links. */\n  labels?: LumenPaginationLabels\n  /** Pages shown on each side of the current page in data-driven mode. Defaults to 1. */\n  siblings?: number\n  /** Total page count. Together with `current` and `href`, renders the page list. */\n  total?: number\n}\n\nconst {\n  'aria-label': ariaLabelProp,\n  boundaries,\n  class: classProp = '',\n  className = '',\n  current,\n  href,\n  labels,\n  siblings,\n  total,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-pagination'\n], classProp, className)\n\nconst model = current !== undefined && total !== undefined && href !== undefined ?\n  createLumenPaginationModel({\n    current,\n    href,\n    total,\n    ...(boundaries === undefined ? {} : { boundaries }),\n    ...(labels === undefined ? {} : { labels }),\n    ...(siblings === undefined ? {} : { siblings })\n  }) :\n  undefined\n\nconst ariaLabel = ariaLabelProp ?? model?.label ?? 'Pagination'\nconst steps = model ? { next: model.next, previous: model.previous } : undefined\n---\n\n{model && steps ?\n  (\n    <nav\n      aria-label={ariaLabel}\n      class:list={classList}\n      data-ui-pagination-mode=\"data\"\n      {...passthrough}\n    >\n      <ul class=\"ui-pagination__list\" role=\"list\">\n        <li class=\"ui-pagination__item\">\n          {steps.previous.href === undefined ?\n            (\n              <span\n                aria-disabled=\"true\"\n                class=\"ui-pagination__link ui-pagination__step\"\n                data-step=\"previous\"\n              >\n                {steps.previous.label}\n              </span>\n            ) :\n            (\n              <a\n                class=\"ui-pagination__link ui-pagination__step\"\n                data-step=\"previous\"\n                href={steps.previous.href}\n                rel=\"prev\"\n              >\n                {steps.previous.label}\n              </a>\n            )}\n        </li>\n        {model.items.map(item => item.type === 'ellipsis' ?\n          (\n            <li aria-hidden=\"true\" class=\"ui-pagination__item\" data-key={item.key}>\n              <span class=\"ui-pagination__ellipsis\">…</span>\n            </li>\n          ) :\n          (\n            <li class=\"ui-pagination__item\">\n              {item.href === undefined ?\n                (\n                  <span\n                    aria-current={item.current ? 'page' : undefined}\n                    aria-disabled={item.current ? undefined : 'true'}\n                    class=\"ui-pagination__link\"\n                  >\n                    <span class=\"ui-sr-only\">{item.label}</span>\n                    <span aria-hidden=\"true\">{item.page}</span>\n                  </span>\n                ) :\n                (\n                  <a\n                    aria-current={item.current ? 'page' : undefined}\n                    aria-label={item.label}\n                    class=\"ui-pagination__link\"\n                    href={item.href}\n                  >\n                    {item.page}\n                  </a>\n                )}\n            </li>\n          ))}\n        <li class=\"ui-pagination__item\">\n          {steps.next.href === undefined ?\n            (\n              <span\n                aria-disabled=\"true\"\n                class=\"ui-pagination__link ui-pagination__step\"\n                data-step=\"next\"\n              >\n                {steps.next.label}\n              </span>\n            ) :\n            (\n              <a\n                class=\"ui-pagination__link ui-pagination__step\"\n                data-step=\"next\"\n                href={steps.next.href}\n                rel=\"next\"\n              >\n                {steps.next.label}\n              </a>\n            )}\n        </li>\n      </ul>\n    </nav>\n  ) :\n  (\n    <nav\n      aria-label={ariaLabel}\n      class:list={classList}\n      {...passthrough}\n    >\n      <slot />\n    </nav>\n  )}\n",
       "category": "Navigation",
       "collections": [
         "Disclosure and navigation"
@@ -21579,6 +21668,11 @@
           "packageName": "@santi020k/lumen-astro",
           "props": [
             {
+              "name": "boundaries",
+              "optional": true,
+              "type": "number"
+            },
+            {
               "name": "class",
               "optional": true,
               "type": "string | null"
@@ -21587,16 +21681,45 @@
               "name": "className",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "current",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "href",
+              "optional": true,
+              "type": "(page: number) => string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "LumenPaginationLabels"
+            },
+            {
+              "name": "siblings",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "total",
+              "optional": true,
+              "type": "number"
             }
           ],
           "propsExtends": "HTMLAttributes<'nav'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/pagination.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'nav'> {\n  class?: string | null\n  className?: string\n}\n\nconst {\n  'aria-label': ariaLabel = 'Pagination',\n  class: classProp = '',\n  className = '',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-pagination'\n], classProp, className)\n---\n\n<nav\n  aria-label={ariaLabel}\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</nav>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/pagination.css'\n\nimport { createLumenPaginationModel, type LumenPaginationLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'nav'> {\n  /** Pages pinned at each end in data-driven mode. Defaults to 1. */\n  boundaries?: number\n  class?: string | null\n  className?: string\n  /** One-based current page. Together with `total` and `href`, renders the page list. */\n  current?: number\n  /** Build each page destination; unsafe results render as disabled, non-link entries. */\n  href?: (page: number) => string\n  /** Localized names for the landmark, steps, and page links. */\n  labels?: LumenPaginationLabels\n  /** Pages shown on each side of the current page in data-driven mode. Defaults to 1. */\n  siblings?: number\n  /** Total page count. Together with `current` and `href`, renders the page list. */\n  total?: number\n}\n\nconst {\n  'aria-label': ariaLabelProp,\n  boundaries,\n  class: classProp = '',\n  className = '',\n  current,\n  href,\n  labels,\n  siblings,\n  total,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-pagination'\n], classProp, className)\n\nconst model = current !== undefined && total !== undefined && href !== undefined ?\n  createLumenPaginationModel({\n    current,\n    href,\n    total,\n    ...(boundaries === undefined ? {} : { boundaries }),\n    ...(labels === undefined ? {} : { labels }),\n    ...(siblings === undefined ? {} : { siblings })\n  }) :\n  undefined\n\nconst ariaLabel = ariaLabelProp ?? model?.label ?? 'Pagination'\nconst steps = model ? { next: model.next, previous: model.previous } : undefined\n---\n\n{model && steps ?\n  (\n    <nav\n      aria-label={ariaLabel}\n      class:list={classList}\n      data-ui-pagination-mode=\"data\"\n      {...passthrough}\n    >\n      <ul class=\"ui-pagination__list\" role=\"list\">\n        <li class=\"ui-pagination__item\">\n          {steps.previous.href === undefined ?\n            (\n              <span\n                aria-disabled=\"true\"\n                class=\"ui-pagination__link ui-pagination__step\"\n                data-step=\"previous\"\n              >\n                {steps.previous.label}\n              </span>\n            ) :\n            (\n              <a\n                class=\"ui-pagination__link ui-pagination__step\"\n                data-step=\"previous\"\n                href={steps.previous.href}\n                rel=\"prev\"\n              >\n                {steps.previous.label}\n              </a>\n            )}\n        </li>\n        {model.items.map(item => item.type === 'ellipsis' ?\n          (\n            <li aria-hidden=\"true\" class=\"ui-pagination__item\" data-key={item.key}>\n              <span class=\"ui-pagination__ellipsis\">…</span>\n            </li>\n          ) :\n          (\n            <li class=\"ui-pagination__item\">\n              {item.href === undefined ?\n                (\n                  <span\n                    aria-current={item.current ? 'page' : undefined}\n                    aria-disabled={item.current ? undefined : 'true'}\n                    class=\"ui-pagination__link\"\n                  >\n                    <span class=\"ui-sr-only\">{item.label}</span>\n                    <span aria-hidden=\"true\">{item.page}</span>\n                  </span>\n                ) :\n                (\n                  <a\n                    aria-current={item.current ? 'page' : undefined}\n                    aria-label={item.label}\n                    class=\"ui-pagination__link\"\n                    href={item.href}\n                  >\n                    {item.page}\n                  </a>\n                )}\n            </li>\n          ))}\n        <li class=\"ui-pagination__item\">\n          {steps.next.href === undefined ?\n            (\n              <span\n                aria-disabled=\"true\"\n                class=\"ui-pagination__link ui-pagination__step\"\n                data-step=\"next\"\n              >\n                {steps.next.label}\n              </span>\n            ) :\n            (\n              <a\n                class=\"ui-pagination__link ui-pagination__step\"\n                data-step=\"next\"\n                href={steps.next.href}\n                rel=\"next\"\n              >\n                {steps.next.label}\n              </a>\n            )}\n        </li>\n      </ul>\n    </nav>\n  ) :\n  (\n    <nav\n      aria-label={ariaLabel}\n      class:list={classList}\n      {...passthrough}\n    >\n      <slot />\n    </nav>\n  )}\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
             "aria-label",
             "children",
+            "current / total",
+            "href-template",
+            "siblings / boundaries",
+            "labels",
             "class, className",
             "...native attributes"
           ],
@@ -21623,8 +21746,8 @@
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
           "props": [],
-          "propsExtends": "ComponentPropsWithoutRef<'nav'>",
-          "source": "export type PaginationProps = ComponentPropsWithoutRef<'nav'>\n\nexport const Pagination = ({\n  'aria-label': ariaLabel = 'Pagination',\n  className,\n  ...props\n}: PaginationProps) => (\n  <nav\n    aria-label={ariaLabel}\n    className={composeClassName('ui-pagination', className)}\n    {...props}\n  />\n)",
+          "propsExtends": "PaginationSlotProps | PaginationDataProps",
+          "source": "export type PaginationProps = PaginationSlotProps | PaginationDataProps\n\nexport const Pagination = ({\n  'aria-label': ariaLabel,\n  boundaries,\n  className,\n  current,\n  href,\n  labels,\n  siblings,\n  total,\n  ...props\n}: PaginationProps) => {\n  // Like the Astro and Elements adapters, data mode needs current, total, and a destination builder;\n  // untyped callers that pass only some of them keep slot mode.\n  const runtimeTotal: unknown = total\n  const runtimeHref: unknown = href\n\n  if (current === undefined || typeof runtimeTotal !== 'number' || typeof runtimeHref !== 'function') {\n    return (\n      <nav\n        aria-label={ariaLabel ?? 'Pagination'}\n        className={composeClassName('ui-pagination', className)}\n        {...props}\n      />\n    )\n  }\n\n  const model = createLumenPaginationModel({\n    current,\n    href,\n    total,\n    ...(boundaries === undefined ? {} : { boundaries }),\n    ...(labels === undefined ? {} : { labels }),\n    ...(siblings === undefined ? {} : { siblings })\n  })\n\n  return (\n    <nav\n      aria-label={ariaLabel ?? model.label}\n      className={composeClassName('ui-pagination', className)}\n      data-ui-pagination-mode=\"data\"\n      {...props}\n    >\n      <ul className=\"ui-pagination__list\" role=\"list\">\n        <PaginationStep step={model.previous} />\n        {model.items.map(item => {\n          if (item.type === 'ellipsis') {\n            return (\n              <li aria-hidden=\"true\" className=\"ui-pagination__item\" data-key={item.key} key={item.key}>\n                <span className=\"ui-pagination__ellipsis\">…</span>\n              </li>\n            )\n          }\n\n          return (\n            <li className=\"ui-pagination__item\" key={item.page}>\n              {item.href === undefined ?\n                (\n                  <span\n                    aria-current={item.current ? 'page' : undefined}\n                    aria-disabled={item.current ? undefined : 'true'}\n                    className=\"ui-pagination__link\"\n                  >\n                    <span className=\"ui-sr-only\">{item.label}</span>\n                    <span aria-hidden=\"true\">{item.page}</span>\n                  </span>\n                ) :\n                (\n                  <a\n                    aria-current={item.current ? 'page' : undefined}\n                    aria-label={item.label}\n                    className=\"ui-pagination__link\"\n                    href={item.href}\n                  >\n                    {item.page}\n                  </a>\n                )}\n            </li>\n          )\n        })}\n        <PaginationStep step={model.next} />\n      </ul>\n    </nav>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -21657,6 +21780,11 @@
       "name": "Pagination",
       "props": [
         {
+          "name": "boundaries",
+          "optional": true,
+          "type": "number"
+        },
+        {
           "name": "class",
           "optional": true,
           "type": "string | null"
@@ -21665,6 +21793,31 @@
           "name": "className",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "current",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "(page: number) => string"
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "LumenPaginationLabels"
+        },
+        {
+          "name": "siblings",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "total",
+          "optional": true,
+          "type": "number"
         }
       ],
       "propsExtends": "HTMLAttributes<'nav'>",
@@ -46412,6 +46565,1506 @@
     {
       "apiReference": [
         {
+          "attribute": "items",
+          "defaultValue": "required",
+          "description": "Short items rendered twice inside the track for a seamless loop. Blank items are dropped; an empty list renders nothing. Elements reads a JSON string array from items or the items property.",
+          "values": "string[]"
+        },
+        {
+          "attribute": "separator",
+          "defaultValue": "\"•\"",
+          "description": "Mark rendered after each item and hidden from assistive technology. Pass an empty string to omit it.",
+          "values": "string"
+        },
+        {
+          "attribute": "speed",
+          "defaultValue": "\"normal\"",
+          "description": "Maps to --ui-marquee-duration (70s, 40s, 20s). Override the custom property for any other pace.",
+          "values": "\"slow\" | \"normal\" | \"fast\""
+        },
+        {
+          "attribute": "direction",
+          "defaultValue": "\"start\"",
+          "description": "Drifts toward the inline start or end. RTL documents reverse the physical direction automatically.",
+          "values": "\"start\" | \"end\""
+        },
+        {
+          "attribute": "pauseControl",
+          "defaultValue": "true",
+          "description": "Renders a native checkbox at the inline-end corner that pauses the animation without JavaScript (WCAG 2.2.2). Hidden under reduced motion. Elements uses pause-control=\"false\" to omit it.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "pauseLabel",
+          "defaultValue": "\"Pause animation\"",
+          "description": "Visible label and accessible name of the pause checkbox. Elements uses pause-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "pauseOnHover",
+          "defaultValue": "true",
+          "description": "Pauses the animation on hover and focus-within. Elements uses pause-on-hover=\"false\" to disable.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "outline",
+          "defaultValue": "\"none\"",
+          "description": "Renders every second item as brand-stroked outline text; forced colors fall back to a solid CanvasText fill.",
+          "values": "\"none\" | \"alternate\""
+        },
+        {
+          "attribute": "decorative",
+          "defaultValue": "true",
+          "description": "Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "label",
+          "defaultValue": "none",
+          "description": "Accessible group name used only when decorative is false.",
+          "values": "string"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\n/**\n * A decorative band of short items that drifts along the inline axis with pure CSS.\n * The track renders the item set twice so the loop is seamless; the copy is always hidden from\n * assistive technology. Decorative by default; set `decorative={false}` to expose one plain list.\n */\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/marquee.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype MarqueeSpeed = 'slow' | 'normal' | 'fast'\n\ntype MarqueeDirection = 'start' | 'end'\n\ntype MarqueeOutline = 'none' | 'alternate'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  direction?: MarqueeDirection\n  items: string[]\n  label?: string\n  outline?: MarqueeOutline\n  pauseControl?: boolean\n  pauseLabel?: string\n  pauseOnHover?: boolean\n  separator?: string\n  speed?: MarqueeSpeed\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  decorative = true,\n  direction = 'start',\n  items,\n  label,\n  outline = 'none',\n  pauseControl = true,\n  pauseLabel = 'Pause animation',\n  pauseOnHover = true,\n  separator = '•',\n  speed = 'normal',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-marquee'\n], classProp, className)\n\nconst visibleItems = (Array.isArray(items) ? items : [])\n  .filter((item): item is string => typeof item === 'string')\n  .map(item => item.trim())\n  .filter(item => item.length > 0)\n\nconst resolvedSpeed: MarqueeSpeed = speed === 'slow' || speed === 'fast' ? speed : 'normal'\nconst resolvedDirection: MarqueeDirection = direction === 'end' ? 'end' : 'start'\nconst resolvedOutline: MarqueeOutline = outline === 'alternate' ? 'alternate' : 'none'\nconst accessibleLabel = label?.trim() || undefined\nconst resolvedPauseLabel = pauseLabel.trim() || 'Pause animation'\nconst copies = ['primary', 'copy'] as const\n---\n\n{visibleItems.length > 0 && (\n  <div\n    {...passthrough}\n    aria-label={decorative ? undefined : accessibleLabel}\n    class:list={classList}\n    data-direction={resolvedDirection}\n    data-outline={resolvedOutline}\n    data-pause-on-hover={pauseOnHover ? '' : undefined}\n    data-speed={resolvedSpeed}\n    role={decorative ? undefined : 'group'}\n  >\n    {!decorative && (\n      <ul class=\"ui-sr-only\">\n        {visibleItems.map(item => <li>{item}</li>)}\n      </ul>\n    )}\n    <div aria-hidden=\"true\" class=\"ui-marquee__track\">\n      {copies.map(copy => (\n        <div\n          aria-hidden={copy === 'copy' ? 'true' : undefined}\n          class=\"ui-marquee__set\"\n          data-copy={copy === 'copy' ? '' : undefined}\n        >\n          {visibleItems.map((item, index) => (\n            <span\n              class=\"ui-marquee__item\"\n              data-outline={resolvedOutline === 'alternate' && index % 2 === 1 ? '' : undefined}\n            >\n              {item}\n              {separator && (\n                <span aria-hidden=\"true\" class=\"ui-marquee__separator\">\n                  {separator}\n                </span>\n              )}\n            </span>\n          ))}\n        </div>\n      ))}\n    </div>\n    {pauseControl && (\n      <label class=\"ui-marquee__control\">\n        <input class=\"ui-marquee__toggle\" type=\"checkbox\" />\n        <span>{resolvedPauseLabel}</span>\n      </label>\n    )}\n  </div>\n)}\n",
+      "category": "Layout",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles"
+      ],
+      "description": "Drifts a decorative band of short items with pure CSS and rests as a static line under reduced motion.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/Marquee.astro",
+        "packages/react/src/marquee.tsx",
+        "packages/elements/src/components/marquee.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<Marquee items={['Build', 'Lead', 'Ship']} outline=\"alternate\" />",
+          "importStatement": "import { Marquee } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "decorative",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "direction",
+              "optional": true,
+              "type": "MarqueeDirection"
+            },
+            {
+              "name": "items",
+              "optional": false,
+              "type": "string[]"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "outline",
+              "optional": true,
+              "type": "MarqueeOutline"
+            },
+            {
+              "name": "pauseControl",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "pauseLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "pauseOnHover",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "separator",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "speed",
+              "optional": true,
+              "type": "MarqueeSpeed"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'>",
+          "source": "---\n/**\n * A decorative band of short items that drifts along the inline axis with pure CSS.\n * The track renders the item set twice so the loop is seamless; the copy is always hidden from\n * assistive technology. Decorative by default; set `decorative={false}` to expose one plain list.\n */\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/marquee.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ntype MarqueeSpeed = 'slow' | 'normal' | 'fast'\n\ntype MarqueeDirection = 'start' | 'end'\n\ntype MarqueeOutline = 'none' | 'alternate'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  direction?: MarqueeDirection\n  items: string[]\n  label?: string\n  outline?: MarqueeOutline\n  pauseControl?: boolean\n  pauseLabel?: string\n  pauseOnHover?: boolean\n  separator?: string\n  speed?: MarqueeSpeed\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  decorative = true,\n  direction = 'start',\n  items,\n  label,\n  outline = 'none',\n  pauseControl = true,\n  pauseLabel = 'Pause animation',\n  pauseOnHover = true,\n  separator = '•',\n  speed = 'normal',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-marquee'\n], classProp, className)\n\nconst visibleItems = (Array.isArray(items) ? items : [])\n  .filter((item): item is string => typeof item === 'string')\n  .map(item => item.trim())\n  .filter(item => item.length > 0)\n\nconst resolvedSpeed: MarqueeSpeed = speed === 'slow' || speed === 'fast' ? speed : 'normal'\nconst resolvedDirection: MarqueeDirection = direction === 'end' ? 'end' : 'start'\nconst resolvedOutline: MarqueeOutline = outline === 'alternate' ? 'alternate' : 'none'\nconst accessibleLabel = label?.trim() || undefined\nconst resolvedPauseLabel = pauseLabel.trim() || 'Pause animation'\nconst copies = ['primary', 'copy'] as const\n---\n\n{visibleItems.length > 0 && (\n  <div\n    {...passthrough}\n    aria-label={decorative ? undefined : accessibleLabel}\n    class:list={classList}\n    data-direction={resolvedDirection}\n    data-outline={resolvedOutline}\n    data-pause-on-hover={pauseOnHover ? '' : undefined}\n    data-speed={resolvedSpeed}\n    role={decorative ? undefined : 'group'}\n  >\n    {!decorative && (\n      <ul class=\"ui-sr-only\">\n        {visibleItems.map(item => <li>{item}</li>)}\n      </ul>\n    )}\n    <div aria-hidden=\"true\" class=\"ui-marquee__track\">\n      {copies.map(copy => (\n        <div\n          aria-hidden={copy === 'copy' ? 'true' : undefined}\n          class=\"ui-marquee__set\"\n          data-copy={copy === 'copy' ? '' : undefined}\n        >\n          {visibleItems.map((item, index) => (\n            <span\n              class=\"ui-marquee__item\"\n              data-outline={resolvedOutline === 'alternate' && index % 2 === 1 ? '' : undefined}\n            >\n              {item}\n              {separator && (\n                <span aria-hidden=\"true\" class=\"ui-marquee__separator\">\n                  {separator}\n                </span>\n              )}\n            </span>\n          ))}\n        </div>\n      ))}\n    </div>\n    {pauseControl && (\n      <label class=\"ui-marquee__control\">\n        <input class=\"ui-marquee__toggle\" type=\"checkbox\" />\n        <span>{resolvedPauseLabel}</span>\n      </label>\n    )}\n  </div>\n)}\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "decorative",
+            "direction",
+            "items",
+            "label",
+            "outline",
+            "pause-control",
+            "pause-label",
+            "pause-on-hover",
+            "separator",
+            "speed",
+            "pauseControl",
+            "pauseLabel",
+            "pauseOnHover",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-marquee></lumen-marquee>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenMarqueeElementConfig = {\n  baseClassName: 'ui-marquee',\n  observedAttributes: [\n    'decorative', 'direction', 'items', 'label', 'outline', 'pause-control', 'pause-label', 'pause-on-hover', 'separator', 'speed'\n  ],\n  tagName: 'lumen-marquee'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-marquee"
+        },
+        "react": {
+          "available": true,
+          "example": "<Marquee items={['Build', 'Lead', 'Ship']} outline=\"alternate\" />",
+          "importStatement": "import { Marquee } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "decorative",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "direction",
+              "optional": true,
+              "type": "MarqueeDirection"
+            },
+            {
+              "name": "items",
+              "optional": false,
+              "type": "readonly string[]"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "outline",
+              "optional": true,
+              "type": "MarqueeOutline"
+            },
+            {
+              "name": "pauseControl",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "pauseLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "pauseOnHover",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "separator",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "speed",
+              "optional": true,
+              "type": "MarqueeSpeed"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'aria-label' | 'children' | 'role'>",
+          "source": "export interface MarqueeProps extends Omit<ComponentPropsWithoutRef<'div'>, 'aria-label' | 'children' | 'role'> {\n  /** Exposes one plain list of items to assistive technology when false. */\n  decorative?: boolean\n  direction?: MarqueeDirection\n  items: readonly string[]\n  /** Accessible group name, used only when the marquee is not decorative. */\n  label?: string\n  outline?: MarqueeOutline\n  /** Renders a native checkbox that pauses the animation without JavaScript. */\n  pauseControl?: boolean\n  pauseLabel?: string\n  pauseOnHover?: boolean\n  separator?: string\n  speed?: MarqueeSpeed\n}\n\nexport const Marquee = ({\n  className,\n  decorative = true,\n  direction = 'start',\n  items,\n  label,\n  outline,\n  pauseControl = true,\n  pauseLabel,\n  pauseOnHover = true,\n  separator = '•',\n  speed,\n  ...props\n}: MarqueeProps) => {\n  const visibleItems = normalizeItems(items)\n\n  if (visibleItems.length === 0) return null\n\n  const resolvedOutline = resolveOutline(outline)\n\n  return (\n    <div\n      {...props}\n      {...resolveAccessibility(decorative, label)}\n      className={composeClassName('ui-marquee', className)}\n      data-direction={direction === 'end' ? 'end' : 'start'}\n      data-outline={resolvedOutline}\n      data-pause-on-hover={optionalFlag(pauseOnHover)}\n      data-speed={resolveSpeed(speed)}\n    >\n      {!decorative && (\n        <ul className=\"ui-sr-only\">\n          {visibleItems.map((item, index) => <li key={`${String(index)}-${item}`}>{item}</li>)}\n        </ul>\n      )}\n      <div aria-hidden=\"true\" className=\"ui-marquee__track\">\n        {copies.map(copy => (\n          <MarqueeSet copy={copy} items={visibleItems} key={copy} outline={resolvedOutline} separator={separator} />\n        ))}\n      </div>\n      {pauseControl && <PauseControl label={pauseLabel} />}\n    </div>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": null,
+      "kebab": "marquee",
+      "keyboardInteractions": [],
+      "keywords": [
+        "and",
+        "band",
+        "css",
+        "decorative",
+        "drifts",
+        "items",
+        "layout",
+        "line",
+        "marquee",
+        "motion",
+        "pure",
+        "reduced",
+        "rests",
+        "short",
+        "static",
+        "under",
+        "with"
+      ],
+      "name": "Marquee",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "decorative",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "direction",
+          "optional": true,
+          "type": "MarqueeDirection"
+        },
+        {
+          "name": "items",
+          "optional": false,
+          "type": "string[]"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "outline",
+          "optional": true,
+          "type": "MarqueeOutline"
+        },
+        {
+          "name": "pauseControl",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "pauseLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "pauseOnHover",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "separator",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "speed",
+          "optional": true,
+          "type": "MarqueeSpeed"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "url",
+          "defaultValue": "required",
+          "description": "HTTP(S) URL to share. Unsafe schemes or credentials render nothing. Astro resolves relative paths against Astro.site or the page URL; Elements resolves against document.baseURI; React requires an absolute URL.",
+          "values": "string"
+        },
+        {
+          "attribute": "title, text",
+          "defaultValue": "-",
+          "description": "Optional subject and message passed to email, X, WhatsApp, Bluesky, Reddit, and the native share sheet. Every value is URL-encoded.",
+          "values": "string"
+        },
+        {
+          "attribute": "targets",
+          "defaultValue": "[\"linkedin\", \"x\", \"email\"]",
+          "description": "Orders the platform intent links. Unknown and duplicate targets are dropped. Elements uses a space-separated targets attribute.",
+          "values": "(\"email\" | \"linkedin\" | \"x\" | \"whatsapp\" | \"bluesky\" | \"reddit\")[]"
+        },
+        {
+          "attribute": "labels",
+          "defaultValue": "English \"Share on …\" labels",
+          "description": "Localizes visible link text. Elements uses label-<target> attributes.",
+          "values": "Partial<Record<target, string>>"
+        },
+        {
+          "attribute": "copy, copyLabel, copiedLabel, copyErrorLabel, recoveryLabel",
+          "defaultValue": "true, \"Copy link\", \"Link copied\", \"Could not copy the link\", \"Copy the link manually\"",
+          "description": "Configures the reused CopyButton, including its manual-copy recovery field.",
+          "values": "boolean | string"
+        },
+        {
+          "attribute": "nativeShare, nativeShareLabel",
+          "defaultValue": "false, \"Share\"",
+          "description": "Adds a hidden button revealed only where navigator.share exists. It sets aria-busy while pending and ignores user cancellation. Elements uses native-share and native-share-label.",
+          "values": "boolean | string"
+        },
+        {
+          "attribute": "label, newTabLabel",
+          "defaultValue": "\"Share\", \"(opens in a new tab)\"",
+          "description": "Names the group and appends a visually hidden new-tab hint to web intent links.",
+          "values": "string"
+        },
+        {
+          "attribute": "variant",
+          "defaultValue": "\"inline\"",
+          "description": "Wraps actions inline or stacks them full width. Narrow containers stack automatically.",
+          "values": "\"inline\" | \"stacked\""
+        },
+        {
+          "attribute": "onShareResult / ui:share-result",
+          "defaultValue": "-",
+          "description": "Reports the native share outcome. React uses the callback; Astro and Elements dispatch a bubbling event.",
+          "values": "\"shared\" | \"aborted\" | \"failed\" | \"unsupported\""
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/share-links.css'\n\nimport {\n  createLumenShareLinks,\n  type LumenShareTarget,\n  resolveLumenAstroProps,\n  resolveLumenShareUrl\n} from '@santi020k/lumen-core'\n\nimport Button from './Button.astro'\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'title'> {\n  class?: string | null\n  className?: string\n  copy?: boolean\n  copiedLabel?: string\n  copyErrorLabel?: string\n  copyLabel?: string\n  label?: string\n  labels?: Partial<Record<LumenShareTarget, string>>\n  nativeShare?: boolean\n  nativeShareLabel?: string\n  newTabLabel?: string\n  recoveryLabel?: string\n  targets?: readonly LumenShareTarget[]\n  text?: string\n  title?: string\n  url: string\n  variant?: 'inline' | 'stacked'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copy = true,\n  copiedLabel = 'Link copied',\n  copyErrorLabel = 'Could not copy the link',\n  copyLabel = 'Copy link',\n  label = 'Share',\n  labels = {},\n  nativeShare = false,\n  nativeShareLabel = 'Share',\n  newTabLabel = '(opens in a new tab)',\n  recoveryLabel = 'Copy the link manually',\n  targets,\n  text,\n  title,\n  url,\n  variant = 'inline',\n  ...rest\n} = Astro.props\n\n// Resolve relative URLs against the current page, on the canonical site origin when configured.\nconst pageUrl = Astro.site ? new URL(`${Astro.url.pathname}${Astro.url.search}`, Astro.site) : Astro.url\nconst shareUrl = resolveLumenShareUrl(url, pageUrl)\nconst links = shareUrl ? createLumenShareLinks({ text, title, url: shareUrl }, targets, labels) : []\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-share-links'], classProp, className)\n---\n\n{shareUrl && (\n  <div\n    aria-label={label}\n    class:list={classList}\n    data-slot=\"share-links\"\n    data-variant={variant}\n    role=\"group\"\n    {...passthrough}\n  >\n    <ul class=\"ui-share-links__list\" role=\"list\">\n      {copy && (\n        <li class=\"ui-share-links__item\" data-slot=\"share-links-copy\">\n          <CopyButton\n            copiedLabel={copiedLabel}\n            errorLabel={copyErrorLabel}\n            label={copyLabel}\n            recoveryLabel={recoveryLabel}\n            value={shareUrl}\n          >{copyLabel}</CopyButton>\n        </li>\n      )}\n      {nativeShare && (\n        <li class=\"ui-share-links__item\" data-slot=\"share-links-native\" hidden>\n          <Button\n            class=\"ui-share-links__native\"\n            data-share-text={text}\n            data-share-title={title}\n            data-share-url={shareUrl}\n            data-ui-share-native\n            hidden\n            variant=\"outline\"\n          >{nativeShareLabel}</Button>\n        </li>\n      )}\n      {links.map(link => (\n        <li class=\"ui-share-links__item\" data-slot=\"share-links-target\" data-target={link.target}>\n          <a\n            class=\"ui-share-links__link\"\n            data-target={link.target}\n            href={link.href}\n            rel={link.newTab ? 'noopener noreferrer' : undefined}\n            target={link.newTab ? '_blank' : undefined}\n          >\n            {link.label}\n            {link.newTab && <span class=\"ui-sr-only\">{` ${newTabLabel}`}</span>}\n          </a>\n        </li>\n      ))}\n    </ul>\n  </div>\n)}\n",
+      "category": "Navigation",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "CopyButton"
+      ],
+      "description": "Shares a page through copy link, the native share sheet, and encoded platform links.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/ShareLinks.astro",
+        "packages/astro/runtime/controllers/share-links.ts",
+        "packages/react/src/share-links.tsx",
+        "packages/elements/src/components/share-links.ts",
+        "packages/core/src/share.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<ShareLinks url=\"https://lumen.santi020k.com/docs\" title=\"Lumen documentation\" />",
+          "importStatement": "import { ShareLinks } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copy",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "copiedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyErrorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "Partial<Record<LumenShareTarget, string>>"
+            },
+            {
+              "name": "nativeShare",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "nativeShareLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "newTabLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "recoveryLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "targets",
+              "optional": true,
+              "type": "readonly LumenShareTarget[]"
+            },
+            {
+              "name": "text",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "url",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "'inline' | 'stacked'"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'div'>, 'title'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/share-links.css'\n\nimport {\n  createLumenShareLinks,\n  type LumenShareTarget,\n  resolveLumenAstroProps,\n  resolveLumenShareUrl\n} from '@santi020k/lumen-core'\n\nimport Button from './Button.astro'\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'title'> {\n  class?: string | null\n  className?: string\n  copy?: boolean\n  copiedLabel?: string\n  copyErrorLabel?: string\n  copyLabel?: string\n  label?: string\n  labels?: Partial<Record<LumenShareTarget, string>>\n  nativeShare?: boolean\n  nativeShareLabel?: string\n  newTabLabel?: string\n  recoveryLabel?: string\n  targets?: readonly LumenShareTarget[]\n  text?: string\n  title?: string\n  url: string\n  variant?: 'inline' | 'stacked'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copy = true,\n  copiedLabel = 'Link copied',\n  copyErrorLabel = 'Could not copy the link',\n  copyLabel = 'Copy link',\n  label = 'Share',\n  labels = {},\n  nativeShare = false,\n  nativeShareLabel = 'Share',\n  newTabLabel = '(opens in a new tab)',\n  recoveryLabel = 'Copy the link manually',\n  targets,\n  text,\n  title,\n  url,\n  variant = 'inline',\n  ...rest\n} = Astro.props\n\n// Resolve relative URLs against the current page, on the canonical site origin when configured.\nconst pageUrl = Astro.site ? new URL(`${Astro.url.pathname}${Astro.url.search}`, Astro.site) : Astro.url\nconst shareUrl = resolveLumenShareUrl(url, pageUrl)\nconst links = shareUrl ? createLumenShareLinks({ text, title, url: shareUrl }, targets, labels) : []\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-share-links'], classProp, className)\n---\n\n{shareUrl && (\n  <div\n    aria-label={label}\n    class:list={classList}\n    data-slot=\"share-links\"\n    data-variant={variant}\n    role=\"group\"\n    {...passthrough}\n  >\n    <ul class=\"ui-share-links__list\" role=\"list\">\n      {copy && (\n        <li class=\"ui-share-links__item\" data-slot=\"share-links-copy\">\n          <CopyButton\n            copiedLabel={copiedLabel}\n            errorLabel={copyErrorLabel}\n            label={copyLabel}\n            recoveryLabel={recoveryLabel}\n            value={shareUrl}\n          >{copyLabel}</CopyButton>\n        </li>\n      )}\n      {nativeShare && (\n        <li class=\"ui-share-links__item\" data-slot=\"share-links-native\" hidden>\n          <Button\n            class=\"ui-share-links__native\"\n            data-share-text={text}\n            data-share-title={title}\n            data-share-url={shareUrl}\n            data-ui-share-native\n            hidden\n            variant=\"outline\"\n          >{nativeShareLabel}</Button>\n        </li>\n      )}\n      {links.map(link => (\n        <li class=\"ui-share-links__item\" data-slot=\"share-links-target\" data-target={link.target}>\n          <a\n            class=\"ui-share-links__link\"\n            data-target={link.target}\n            href={link.href}\n            rel={link.newTab ? 'noopener noreferrer' : undefined}\n            target={link.newTab ? '_blank' : undefined}\n          >\n            {link.label}\n            {link.newTab && <span class=\"ui-sr-only\">{` ${newTabLabel}`}</span>}\n          </a>\n        </li>\n      ))}\n    </ul>\n  </div>\n)}\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "copied-label",
+            "copy",
+            "copy-error-label",
+            "copy-label",
+            "data-slot",
+            "label",
+            "native-share",
+            "native-share-label",
+            "new-tab-label",
+            "recovery-label",
+            "role",
+            "share-text",
+            "share-title",
+            "targets",
+            "url",
+            "variant",
+            "title, text",
+            "labels",
+            "copy, copyLabel, copiedLabel, copyErrorLabel, recoveryLabel",
+            "nativeShare, nativeShareLabel",
+            "label, newTabLabel",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-share-links url=\"https://lumen.santi020k.com/docs\" title=\"Lumen documentation\"></lumen-share-links>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenShareLinksElementConfig = {\n  baseClassName: 'ui-share-links',\n  defaults: { 'data-slot': 'share-links', role: 'group' },\n  observedAttributes: [\n    'copied-label',\n    'copy',\n    'copy-error-label',\n    'copy-label',\n    'label',\n    'native-share',\n    'native-share-label',\n    'new-tab-label',\n    'recovery-label',\n    'share-text',\n    'share-title',\n    'targets',\n    'url',\n    'variant',\n    ...targetLabelAttributes\n  ],\n  tagName: 'lumen-share-links'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-share-links"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "adapter",
+            "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
+          },
+          "example": "<ShareLinks url=\"https://lumen.santi020k.com/docs\" title=\"Lumen documentation\" />",
+          "importStatement": "import { ShareLinks } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "copy",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "copiedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyErrorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "Partial<Record<LumenShareTarget, string>>"
+            },
+            {
+              "name": "nativeShare",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "nativeShareLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "newTabLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "onShareResult",
+              "optional": true,
+              "type": "(result: LumenNativeShareResult) => void"
+            },
+            {
+              "name": "recoveryLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "targets",
+              "optional": true,
+              "type": "readonly LumenShareTarget[]"
+            },
+            {
+              "name": "text",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "url",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "'inline' | 'stacked'"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'title'>",
+          "source": "export interface ShareLinksProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'title'> {\n  copy?: boolean\n  copiedLabel?: string\n  copyErrorLabel?: string\n  copyLabel?: string\n  label?: string\n  labels?: Partial<Record<LumenShareTarget, string>>\n  nativeShare?: boolean\n  nativeShareLabel?: string\n  newTabLabel?: string\n  onShareResult?: (result: LumenNativeShareResult) => void\n  recoveryLabel?: string\n  targets?: readonly LumenShareTarget[]\n  text?: string\n  title?: string\n  /** Absolute HTTP(S) URL. Relative or unsafe values render nothing so server and client output match. */\n  url: string\n  variant?: 'inline' | 'stacked'\n}\n\nexport const ShareLinks = ({\n  className,\n  copy = true,\n  copiedLabel,\n  copyErrorLabel,\n  copyLabel,\n  label = 'Share',\n  labels,\n  nativeShare = false,\n  nativeShareLabel = 'Share',\n  newTabLabel = '(opens in a new tab)',\n  onShareResult,\n  recoveryLabel,\n  targets,\n  text,\n  title,\n  url,\n  variant = 'inline',\n  ...props\n}: ShareLinksProps) => {\n  const shareUrl = resolveLumenShareUrl(url)\n\n  if (!shareUrl) return null\n\n  const input: LumenShareInput = { text, title, url: shareUrl }\n\n  return (\n    <div\n      {...props}\n      aria-label={label}\n      className={composeClassName('ui-share-links', className)}\n      data-slot=\"share-links\"\n      data-variant={variant}\n      role=\"group\"\n    >\n      <ul className=\"ui-share-links__list\" role=\"list\">\n        {copy && (\n          <CopyLinkItem\n            copiedLabel={copiedLabel}\n            copyErrorLabel={copyErrorLabel}\n            copyLabel={copyLabel}\n            recoveryLabel={recoveryLabel}\n            url={shareUrl}\n          />\n        )}\n        {nativeShare && <NativeShareItem input={input} label={nativeShareLabel} onShareResult={onShareResult} />}\n        {createLumenShareLinks(input, targets, labels).map(link => (\n          <ShareLinkItem key={link.target} link={link} newTabLabel={newTabLabel} />\n        ))}\n      </ul>\n    </div>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": null,
+      "kebab": "share-links",
+      "keyboardInteractions": [],
+      "keywords": [
+        "and",
+        "copy",
+        "encoded",
+        "link",
+        "links",
+        "native",
+        "navigation",
+        "page",
+        "platform",
+        "share",
+        "sharelinks",
+        "shares",
+        "sheet",
+        "the",
+        "through"
+      ],
+      "name": "ShareLinks",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copy",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "copiedLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copyErrorLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copyLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "Partial<Record<LumenShareTarget, string>>"
+        },
+        {
+          "name": "nativeShare",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "nativeShareLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "newTabLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "recoveryLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "targets",
+          "optional": true,
+          "type": "readonly LumenShareTarget[]"
+        },
+        {
+          "name": "text",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "url",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'inline' | 'stacked'"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'div'>, 'title'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "author",
+          "defaultValue": "required",
+          "description": "Names the quoted person in the figure caption.",
+          "values": "string"
+        },
+        {
+          "attribute": "role, context",
+          "defaultValue": "-",
+          "description": "Job title and relationship or company. Elements uses author-role because role is the host ARIA attribute.",
+          "values": "string"
+        },
+        {
+          "attribute": "children / quote",
+          "defaultValue": "-",
+          "description": "The quote inside a native blockquote. The Elements quote attribute is rendered as plain text.",
+          "values": "slot / ReactNode / Elements light DOM or quote attribute"
+        },
+        {
+          "attribute": "cite",
+          "defaultValue": "-",
+          "description": "Source URL on the blockquote. Unsafe destinations are dropped.",
+          "values": "HTTP(S) URL or local absolute path"
+        },
+        {
+          "attribute": "lang",
+          "defaultValue": "inherited",
+          "description": "Marks the quote language on the blockquote. Elements uses quote-lang.",
+          "values": "BCP 47 language tag"
+        },
+        {
+          "attribute": "avatarSrc, initials",
+          "defaultValue": "-",
+          "description": "Decorative Avatar with empty alt, hidden from assistive technology because the caption names the person.",
+          "values": "string"
+        },
+        {
+          "attribute": "featured",
+          "defaultValue": "false",
+          "description": "Larger editorial type and a muted surface for a lead testimonial.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/testimonial.css'\n\nimport { resolveLumenAstroProps, resolveLumenCitationHref } from '@santi020k/lumen-core'\n\nimport Avatar from './Avatar.astro'\n\ninterface Props extends Omit<HTMLAttributes<'figure'>, 'role' | 'lang'> {\n  class?: string | null\n  className?: string\n  /** Person quoted. Always rendered in the caption. */\n  author: string\n  /** Absolute HTTP(S) or root-relative source URL for the quote. Unsafe values are dropped. */\n  cite?: string\n  /** Relationship, company, or project context shown beside the identity. */\n  context?: string\n  /** Decorative portrait source. The avatar is hidden from assistive technology. */\n  avatarSrc?: string\n  /** Larger editorial type for a lead testimonial. */\n  featured?: boolean\n  /** Decorative avatar fallback when no portrait is provided. */\n  initials?: string\n  /** Language of the quoted text when it differs from the page. */\n  lang?: string\n  /** Author job title or role. */\n  role?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  author,\n  avatarSrc,\n  cite,\n  context,\n  featured = false,\n  initials,\n  lang,\n  role,\n  ...rest\n} = Astro.props\n\nconst safeCite = cite === undefined ? undefined : resolveLumenCitationHref(cite)\nconst hasAvatar = Boolean(avatarSrc) || Boolean(initials)\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-testimonial'\n], classProp, className)\n---\n\n<figure class:list={classList} data-featured={featured ? 'true' : undefined} {...passthrough}>\n  <span aria-hidden=\"true\" class=\"ui-testimonial__mark\">“</span>\n  <blockquote cite={safeCite} class=\"ui-testimonial__quote\" lang={lang}><slot /></blockquote>\n  <figcaption class=\"ui-testimonial__caption\">\n    {hasAvatar && (\n<Avatar\nalt=\"\"\naria-hidden=\"true\"\nclass=\"ui-testimonial__avatar\"\nfallback={avatarSrc ? undefined : initials}\nsrc={avatarSrc}\n/>\n)}\n    <span class=\"ui-testimonial__identity\">\n      <span class=\"ui-testimonial__author\">{author}</span>\n      {role && <span class=\"ui-testimonial__role\">{role}</span>}\n    </span>\n    {context && <span class=\"ui-testimonial__context\">{context}</span>}\n  </figcaption>\n</figure>\n",
+      "category": "Data display",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "Avatar"
+      ],
+      "description": "Attributed quote figure with author identity and an optional source.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/Testimonial.astro",
+        "packages/react/src/testimonial.tsx",
+        "packages/elements/src/components/testimonial.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<Testimonial author=\"Alex Rivera\" role=\"Product lead\" context=\"Example Studio\" initials=\"AR\"><p>Calm, thorough handoffs.</p></Testimonial>",
+          "importStatement": "import { Testimonial } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "author",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "cite",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "context",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "avatarSrc",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "featured",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "initials",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "lang",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'figure'>, 'role' | 'lang'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/testimonial.css'\n\nimport { resolveLumenAstroProps, resolveLumenCitationHref } from '@santi020k/lumen-core'\n\nimport Avatar from './Avatar.astro'\n\ninterface Props extends Omit<HTMLAttributes<'figure'>, 'role' | 'lang'> {\n  class?: string | null\n  className?: string\n  /** Person quoted. Always rendered in the caption. */\n  author: string\n  /** Absolute HTTP(S) or root-relative source URL for the quote. Unsafe values are dropped. */\n  cite?: string\n  /** Relationship, company, or project context shown beside the identity. */\n  context?: string\n  /** Decorative portrait source. The avatar is hidden from assistive technology. */\n  avatarSrc?: string\n  /** Larger editorial type for a lead testimonial. */\n  featured?: boolean\n  /** Decorative avatar fallback when no portrait is provided. */\n  initials?: string\n  /** Language of the quoted text when it differs from the page. */\n  lang?: string\n  /** Author job title or role. */\n  role?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  author,\n  avatarSrc,\n  cite,\n  context,\n  featured = false,\n  initials,\n  lang,\n  role,\n  ...rest\n} = Astro.props\n\nconst safeCite = cite === undefined ? undefined : resolveLumenCitationHref(cite)\nconst hasAvatar = Boolean(avatarSrc) || Boolean(initials)\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-testimonial'\n], classProp, className)\n---\n\n<figure class:list={classList} data-featured={featured ? 'true' : undefined} {...passthrough}>\n  <span aria-hidden=\"true\" class=\"ui-testimonial__mark\">“</span>\n  <blockquote cite={safeCite} class=\"ui-testimonial__quote\" lang={lang}><slot /></blockquote>\n  <figcaption class=\"ui-testimonial__caption\">\n    {hasAvatar && (\n<Avatar\nalt=\"\"\naria-hidden=\"true\"\nclass=\"ui-testimonial__avatar\"\nfallback={avatarSrc ? undefined : initials}\nsrc={avatarSrc}\n/>\n)}\n    <span class=\"ui-testimonial__identity\">\n      <span class=\"ui-testimonial__author\">{author}</span>\n      {role && <span class=\"ui-testimonial__role\">{role}</span>}\n    </span>\n    {context && <span class=\"ui-testimonial__context\">{context}</span>}\n  </figcaption>\n</figure>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "author",
+            "author-role",
+            "avatar-src",
+            "cite",
+            "context",
+            "featured",
+            "initials",
+            "quote",
+            "quote-lang",
+            "role, context",
+            "children / quote",
+            "lang",
+            "avatarSrc, initials",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-testimonial author=\"Alex Rivera\" role=\"Product lead\" context=\"Example Studio\" initials=\"AR\"><p>Calm, thorough handoffs.</p></lumen-testimonial>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenTestimonialElementConfig = {\n  baseClassName: 'ui-testimonial',\n  observedAttributes: ['author', 'author-role', 'avatar-src', 'cite', 'context', 'featured', 'initials', 'quote', 'quote-lang'],\n  role: 'figure',\n  tagName: 'lumen-testimonial'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-testimonial"
+        },
+        "react": {
+          "available": true,
+          "example": "<Testimonial author=\"Alex Rivera\" role=\"Product lead\" context=\"Example Studio\" initials=\"AR\"><p>Calm, thorough handoffs.</p></Testimonial>",
+          "importStatement": "import { Testimonial } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "author",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "avatarSrc",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "cite",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "context",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "featured",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "initials",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "lang",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "role",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'figure'>, 'cite' | 'lang' | 'role'>",
+          "source": "export interface TestimonialProps extends Omit<ComponentPropsWithoutRef<'figure'>, 'cite' | 'lang' | 'role'> {\n  /** Person quoted. Always rendered in the caption. */\n  author: string\n  /** Decorative portrait source. The avatar is hidden from assistive technology. */\n  avatarSrc?: string\n  /** Absolute HTTP(S) or root-relative source URL for the quote. Unsafe values are dropped. */\n  cite?: string\n  /** Relationship, company, or project context shown beside the identity. */\n  context?: string\n  /** Larger editorial type for a lead testimonial. */\n  featured?: boolean\n  /** Decorative avatar fallback when no portrait is provided. */\n  initials?: string\n  /** Language of the quoted text when it differs from the page. */\n  lang?: string\n  /** Author job title or role. */\n  role?: string\n}\n\nexport const Testimonial = ({\n  author,\n  avatarSrc,\n  children,\n  cite,\n  className,\n  context,\n  featured = false,\n  initials,\n  lang,\n  role,\n  ...props\n}: TestimonialProps) => {\n  const safeCite = cite === undefined ? undefined : resolveLumenCitationHref(cite)\n  const avatarFallback = initials ? { fallback: initials } : undefined\n  const avatarProps = avatarSrc ? { src: avatarSrc } : avatarFallback\n\n  return (\n    <figure {...props} className={composeClassName('ui-testimonial', className)} data-featured={featured ? 'true' : undefined}>\n      <span aria-hidden=\"true\" className=\"ui-testimonial__mark\">“</span>\n      <blockquote cite={safeCite} className=\"ui-testimonial__quote\" lang={lang}>{children}</blockquote>\n      <figcaption className=\"ui-testimonial__caption\">\n        {avatarProps && (\n          <Avatar\n            {...avatarProps}\n            alt=\"\"\n            aria-hidden=\"true\"\n            className=\"ui-testimonial__avatar\"\n          />\n        )}\n        <span className=\"ui-testimonial__identity\">\n          <span className=\"ui-testimonial__author\">{author}</span>\n          {role && <span className=\"ui-testimonial__role\">{role}</span>}\n        </span>\n        {context && <span className=\"ui-testimonial__context\">{context}</span>}\n      </figcaption>\n    </figure>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": null,
+      "kebab": "testimonial",
+      "keyboardInteractions": [],
+      "keywords": [
+        "and",
+        "attributed",
+        "author",
+        "data",
+        "display",
+        "figure",
+        "identity",
+        "optional",
+        "quote",
+        "source",
+        "testimonial",
+        "with"
+      ],
+      "name": "Testimonial",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "author",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "cite",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "context",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "avatarSrc",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "featured",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "initials",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "lang",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "role",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'figure'>, 'role' | 'lang'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "layout",
+          "defaultValue": "\"spotlight\"",
+          "description": "Spotlight features the first testimonial beside a stacked column; grid gives equal weight. Both collapse to one column at narrow widths.",
+          "values": "\"spotlight\" | \"grid\""
+        },
+        {
+          "attribute": "items",
+          "defaultValue": "-",
+          "description": "Renders Testimonial children from data and sets exact --ui-testimonial-count and --ui-testimonial-rows values. Without items, slotted children use a CSS row fallback for up to seven items.",
+          "values": "TestimonialItem[]"
+        },
+        {
+          "attribute": "label",
+          "defaultValue": "-",
+          "description": "Names the group as a region landmark. Without a label the group stays a plain container.",
+          "values": "string"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/testimonial-group.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport Testimonial from './Testimonial.astro'\n\ninterface TestimonialItem {\n  author: string\n  avatarSrc?: string\n  cite?: string\n  context?: string\n  initials?: string\n  lang?: string\n  quote: string\n  role?: string\n}\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'role'> {\n  class?: string | null\n  className?: string\n  /** Renders Testimonial children from data. Without items, the default slot is used. */\n  items?: readonly TestimonialItem[]\n  /** Accessible region name. The group is a landmark only when a label is provided. */\n  label?: string\n  /** Spotlight features the first testimonial; grid gives every testimonial equal weight. */\n  layout?: 'grid' | 'spotlight'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  items,\n  label,\n  layout = 'spotlight',\n  style: userStyle,\n  ...rest\n} = Astro.props\n\nconst resolvedLayout = layout === 'grid' ? 'grid' : 'spotlight'\nconst resolvedLabel = label?.trim() ? label.trim() : undefined\nconst count = items?.length\n\nconst countVariables = count === undefined ?\n  undefined :\n  { '--ui-testimonial-count': String(count), '--ui-testimonial-rows': String(Math.max(1, count - 1)) }\n\nconst mergeCountStyle = (variables: Record<string, string>): typeof userStyle => {\n  if (typeof userStyle !== 'string') return { ...variables, ...userStyle }\n\n  const declarations = Object.entries(variables).map(([name, value]) => [name, value].join(':'))\n\n  return [...declarations, userStyle].join(';')\n}\n\n// Keep the computed row variables when callers pass their own inline style.\nconst style = countVariables === undefined ? userStyle : mergeCountStyle(countVariables)\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-testimonial-group'\n], classProp, className)\n---\n\n<div\n  aria-label={resolvedLabel}\n  class:list={classList}\n  data-layout={resolvedLayout}\n  role={resolvedLabel ? 'region' : undefined}\n  style={style}\n  {...passthrough}\n>\n  {items ?\n    items.map((item, index) => (\n      <Testimonial\n        author={item.author}\n        avatarSrc={item.avatarSrc}\n        cite={item.cite}\n        context={item.context}\n        featured={resolvedLayout === 'spotlight' && index === 0}\n        initials={item.initials}\n        lang={item.lang}\n        role={item.role}\n      >\n        <p>{item.quote}</p>\n      </Testimonial>\n    )) :\n    <slot />}\n</div>\n",
+      "category": "Data display",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "Testimonial"
+      ],
+      "description": "Spotlight or grid layout for several testimonials.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/TestimonialGroup.astro",
+        "packages/react/src/testimonial.tsx",
+        "packages/elements/src/components/testimonial.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<TestimonialGroup label=\"Client testimonials\" items={[{ author: \"Alex Rivera\", quote: \"Calm, thorough handoffs.\" }, { author: \"Jordan Lee\", quote: \"Clear trade-offs.\" }]} />",
+          "importStatement": "import { TestimonialGroup } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "items",
+              "optional": true,
+              "type": "readonly TestimonialItem[]"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "layout",
+              "optional": true,
+              "type": "'grid' | 'spotlight'"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'div'>, 'role'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/testimonial-group.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport Testimonial from './Testimonial.astro'\n\ninterface TestimonialItem {\n  author: string\n  avatarSrc?: string\n  cite?: string\n  context?: string\n  initials?: string\n  lang?: string\n  quote: string\n  role?: string\n}\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'role'> {\n  class?: string | null\n  className?: string\n  /** Renders Testimonial children from data. Without items, the default slot is used. */\n  items?: readonly TestimonialItem[]\n  /** Accessible region name. The group is a landmark only when a label is provided. */\n  label?: string\n  /** Spotlight features the first testimonial; grid gives every testimonial equal weight. */\n  layout?: 'grid' | 'spotlight'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  items,\n  label,\n  layout = 'spotlight',\n  style: userStyle,\n  ...rest\n} = Astro.props\n\nconst resolvedLayout = layout === 'grid' ? 'grid' : 'spotlight'\nconst resolvedLabel = label?.trim() ? label.trim() : undefined\nconst count = items?.length\n\nconst countVariables = count === undefined ?\n  undefined :\n  { '--ui-testimonial-count': String(count), '--ui-testimonial-rows': String(Math.max(1, count - 1)) }\n\nconst mergeCountStyle = (variables: Record<string, string>): typeof userStyle => {\n  if (typeof userStyle !== 'string') return { ...variables, ...userStyle }\n\n  const declarations = Object.entries(variables).map(([name, value]) => [name, value].join(':'))\n\n  return [...declarations, userStyle].join(';')\n}\n\n// Keep the computed row variables when callers pass their own inline style.\nconst style = countVariables === undefined ? userStyle : mergeCountStyle(countVariables)\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-testimonial-group'\n], classProp, className)\n---\n\n<div\n  aria-label={resolvedLabel}\n  class:list={classList}\n  data-layout={resolvedLayout}\n  role={resolvedLabel ? 'region' : undefined}\n  style={style}\n  {...passthrough}\n>\n  {items ?\n    items.map((item, index) => (\n      <Testimonial\n        author={item.author}\n        avatarSrc={item.avatarSrc}\n        cite={item.cite}\n        context={item.context}\n        featured={resolvedLayout === 'spotlight' && index === 0}\n        initials={item.initials}\n        lang={item.lang}\n        role={item.role}\n      >\n        <p>{item.quote}</p>\n      </Testimonial>\n    )) :\n    <slot />}\n</div>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "label",
+            "layout",
+            "items",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-testimonial-group></lumen-testimonial-group>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenTestimonialGroupElementConfig = {\n  baseClassName: 'ui-testimonial-group',\n  observedAttributes: ['label', 'layout'],\n  tagName: 'lumen-testimonial-group'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-testimonial-group"
+        },
+        "react": {
+          "available": true,
+          "example": "<TestimonialGroup label=\"Client testimonials\" items={[{ author: \"Alex Rivera\", quote: \"Calm, thorough handoffs.\" }, { author: \"Jordan Lee\", quote: \"Clear trade-offs.\" }]} />",
+          "importStatement": "import { TestimonialGroup } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "items",
+              "optional": true,
+              "type": "readonly TestimonialItem[]"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "layout",
+              "optional": true,
+              "type": "TestimonialGroupLayout"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'role'>",
+          "source": "export interface TestimonialGroupProps extends Omit<ComponentPropsWithoutRef<'div'>, 'role'> {\n  /** Renders Testimonial children from data. Without items, children are used. */\n  items?: readonly TestimonialItem[]\n  /** Accessible region name. The group is a landmark only when a label is provided. */\n  label?: string\n  /** Spotlight features the first testimonial; grid gives every testimonial equal weight. */\n  layout?: TestimonialGroupLayout\n}\n\nexport const TestimonialGroup = ({\n  children,\n  className,\n  items,\n  label,\n  layout = 'spotlight',\n  style,\n  ...props\n}: TestimonialGroupProps) => {\n  const resolvedLayout: TestimonialGroupLayout = layout === 'grid' ? 'grid' : 'spotlight'\n  const resolvedLabel = label?.trim() ? label.trim() : undefined\n\n  // Children rely on the stylesheet's :has() row fallback; data items set the exact count.\n  const groupStyle: TestimonialGroupStyle | undefined = items ?\n    { '--ui-testimonial-count': items.length, '--ui-testimonial-rows': Math.max(1, items.length - 1), ...style } :\n    style\n\n  return (\n    <div\n      {...props}\n      aria-label={resolvedLabel}\n      className={composeClassName('ui-testimonial-group', className)}\n      data-layout={resolvedLayout}\n      role={resolvedLabel ? 'region' : undefined}\n      style={groupStyle}\n    >\n      {items ?\n        items.map(({ id, quote, ...item }, index) => (\n          <Testimonial key={id ?? item.author} {...item} featured={resolvedLayout === 'spotlight' && index === 0}>\n            {typeof quote === 'string' ? <p>{quote}</p> : quote}\n          </Testimonial>\n        )) :\n        children}\n    </div>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": null,
+      "kebab": "testimonial-group",
+      "keyboardInteractions": [],
+      "keywords": [
+        "data",
+        "display",
+        "for",
+        "grid",
+        "layout",
+        "several",
+        "spotlight",
+        "testimonialgroup",
+        "testimonials"
+      ],
+      "name": "TestimonialGroup",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "items",
+          "optional": true,
+          "type": "readonly TestimonialItem[]"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "layout",
+          "optional": true,
+          "type": "'grid' | 'spotlight'"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'div'>, 'role'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "text",
+          "defaultValue": "required",
+          "description": "The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs.",
+          "values": "string"
+        },
+        {
+          "attribute": "mode",
+          "defaultValue": "\"line\"",
+          "description": "Line rolls the whole label on one line; chars rolls each grapheme with a stagger. Chars falls back to line for labels over 160 glyphs. Use short labels: while motion is active a label wider than its control is clipped rather than wrapped.",
+          "values": "\"line\" | \"chars\""
+        },
+        {
+          "attribute": "stagger",
+          "defaultValue": "18",
+          "description": "Delay between glyphs in chars mode, clamped to 0–60.",
+          "values": "number (ms)"
+        },
+        {
+          "attribute": "trigger",
+          "defaultValue": "-",
+          "description": "Hover rolls only for fine pointers; keyboard focus-visible always rolls. Reduced motion and forced colors show the plain label.",
+          "values": "nearest a, button, or [data-ui-text-roll-trigger]"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\n/**\n * A short label inside a link or button that rolls upward when its nearest interactive\n * ancestor is hovered or receives keyboard focus. Line mode moves the whole label; chars mode\n * staggers each grapheme. Assistive technology reads the label once. No JavaScript.\n */\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/text-roll.css'\n\nimport { type LumenTextRollMode, resolveLumenTextRoll } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'span'>, 'children' | 'style'> {\n  mode?: LumenTextRollMode\n  stagger?: number\n  style?: string\n  text: string\n}\n\nconst { class: className, mode, stagger, style, text, ...rest } = Astro.props\nconst model = resolveLumenTextRoll({ mode, stagger, text })\nconst staggerStyle = `--ui-text-roll-stagger: ${model.stagger}ms`\nconst styleList = [staggerStyle, style ?? ''].filter(Boolean).join('; ')\nconst rootClassList = ['ui-text-roll', className]\nconst labelClass = 'ui-sr-only'\nconst lineClass = 'ui-text-roll__line'\nconst glyphsClass = 'ui-text-roll__glyphs'\nconst wordClass = 'ui-text-roll__word'\nconst glyphClass = 'ui-text-roll__glyph'\n\nconst words = model.tokens.map(token => token.kind === 'space' ?\n  token :\n  { ...token, glyphs: token.glyphs.map(glyph => ({ ...glyph, style: `--ui-text-roll-index: ${glyph.index}` })) })\n---\n\n{model.mode === 'chars' ?\n(\n<span {...rest} class:list={rootClassList} data-mode=\"chars\" style={styleList}>\n  <span class={labelClass}>{text}</span>\n  <span aria-hidden=\"true\" class={glyphsClass}>{words.map(token => token.kind === 'space' ?\ntoken.text :\n(\n<span class={wordClass}>{token.glyphs.map(glyph => <span class={glyphClass} style={glyph.style}>{glyph.character}</span>)}</span>\n))}</span>\n</span>\n) :\n(\n<span {...rest} class:list={rootClassList} data-mode=\"line\" style={styleList}><span class={lineClass}>{text}</span></span>\n)}\n",
+      "category": "Actions",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles"
+      ],
+      "description": "Rolls a short link or button label upward on hover or keyboard focus.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/TextRoll.astro",
+        "packages/react/src/text-roll.tsx",
+        "packages/elements/src/components/text-roll.ts",
+        "packages/core/src/text-roll.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<ButtonLink href=\"/docs/\"><TextRoll mode=\"chars\" text=\"Read the guide\" /></ButtonLink>",
+          "importStatement": "import { ButtonLink, TextRoll } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "mode",
+              "optional": true,
+              "type": "LumenTextRollMode"
+            },
+            {
+              "name": "stagger",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "style",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "text",
+              "optional": false,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'span'>, 'children' | 'style'>",
+          "source": "---\n/**\n * A short label inside a link or button that rolls upward when its nearest interactive\n * ancestor is hovered or receives keyboard focus. Line mode moves the whole label; chars mode\n * staggers each grapheme. Assistive technology reads the label once. No JavaScript.\n */\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/text-roll.css'\n\nimport { type LumenTextRollMode, resolveLumenTextRoll } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'span'>, 'children' | 'style'> {\n  mode?: LumenTextRollMode\n  stagger?: number\n  style?: string\n  text: string\n}\n\nconst { class: className, mode, stagger, style, text, ...rest } = Astro.props\nconst model = resolveLumenTextRoll({ mode, stagger, text })\nconst staggerStyle = `--ui-text-roll-stagger: ${model.stagger}ms`\nconst styleList = [staggerStyle, style ?? ''].filter(Boolean).join('; ')\nconst rootClassList = ['ui-text-roll', className]\nconst labelClass = 'ui-sr-only'\nconst lineClass = 'ui-text-roll__line'\nconst glyphsClass = 'ui-text-roll__glyphs'\nconst wordClass = 'ui-text-roll__word'\nconst glyphClass = 'ui-text-roll__glyph'\n\nconst words = model.tokens.map(token => token.kind === 'space' ?\n  token :\n  { ...token, glyphs: token.glyphs.map(glyph => ({ ...glyph, style: `--ui-text-roll-index: ${glyph.index}` })) })\n---\n\n{model.mode === 'chars' ?\n(\n<span {...rest} class:list={rootClassList} data-mode=\"chars\" style={styleList}>\n  <span class={labelClass}>{text}</span>\n  <span aria-hidden=\"true\" class={glyphsClass}>{words.map(token => token.kind === 'space' ?\ntoken.text :\n(\n<span class={wordClass}>{token.glyphs.map(glyph => <span class={glyphClass} style={glyph.style}>{glyph.character}</span>)}</span>\n))}</span>\n</span>\n) :\n(\n<span {...rest} class:list={rootClassList} data-mode=\"line\" style={styleList}><span class={lineClass}>{text}</span></span>\n)}\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "mode",
+            "stagger",
+            "text",
+            "trigger",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-button-link href=\"/docs/\"><lumen-text-roll mode=\"chars\" text=\"Read the guide\"></lumen-text-roll></lumen-button-link>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenTextRollElementConfig = {\n  baseClassName: 'ui-text-roll',\n  observedAttributes: ['mode', 'stagger', 'text'],\n  tagName: 'lumen-text-roll'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-text-roll"
+        },
+        "react": {
+          "available": true,
+          "example": "<ButtonLink href=\"/docs/\"><TextRoll mode=\"chars\" text=\"Read the guide\" /></ButtonLink>",
+          "importStatement": "import { ButtonLink, TextRoll } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "mode",
+              "optional": true,
+              "type": "LumenTextRollMode"
+            },
+            {
+              "name": "stagger",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "text",
+              "optional": false,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'span'>, 'children'>",
+          "source": "export interface TextRollProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children'> {\n  mode?: LumenTextRollMode\n  /** Milliseconds between glyphs in chars mode, clamped to 0–60. */\n  stagger?: number\n  text: string\n}\n\nexport const TextRoll = ({ className, mode, stagger, style, text, ...props }: TextRollProps) => {\n  const model = resolveLumenTextRoll({ mode, stagger, text })\n  const rootStyle: TextRollStyle = { ...style, '--ui-text-roll-stagger': `${model.stagger}ms` }\n  const rootClassName = composeClassName('ui-text-roll', className)\n\n  if (model.mode === 'line') {\n    return (\n      <span {...props} className={rootClassName} data-mode=\"line\" style={rootStyle}>\n        <span className=\"ui-text-roll__line\">{text}</span>\n      </span>\n    )\n  }\n\n  return (\n    <span {...props} className={rootClassName} data-mode=\"chars\" style={rootStyle}>\n      <span className=\"ui-sr-only\">{text}</span>\n      <span aria-hidden=\"true\" className=\"ui-text-roll__glyphs\">\n        {model.tokens.map((token, position) => {\n          if (token.kind === 'space') return token.text\n\n          const glyphStart = token.glyphs[0]?.index ?? position\n\n          return (\n            <span className=\"ui-text-roll__word\" key={`word-${glyphStart}`}>\n              {token.glyphs.map(glyph => {\n                const glyphStyle: TextRollStyle = { '--ui-text-roll-index': String(glyph.index) }\n\n                return <span className=\"ui-text-roll__glyph\" key={glyph.index} style={glyphStyle}>{glyph.character}</span>\n              })}\n            </span>\n          )\n        })}\n      </span>\n    </span>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": null,
+      "kebab": "text-roll",
+      "keyboardInteractions": [],
+      "keywords": [
+        "actions",
+        "button",
+        "focus",
+        "hover",
+        "keyboard",
+        "label",
+        "link",
+        "rolls",
+        "short",
+        "textroll",
+        "upward"
+      ],
+      "name": "TextRoll",
+      "props": [
+        {
+          "name": "mode",
+          "optional": true,
+          "type": "LumenTextRollMode"
+        },
+        {
+          "name": "stagger",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "text",
+          "optional": false,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'span'>, 'children' | 'style'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "label",
           "defaultValue": "Assistant",
           "description": "Names the message article.",
@@ -47280,8 +48933,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "123eb3216e815da34a92826b64db45c23478032decba0916af34da15d413c5f5",
-    "componentCount": 198,
+    "catalogHash": "3f87c48153567f886659f90764c76391ad4c1f4773d6e659083ecddcb58854ef",
+    "componentCount": 203,
     "nativeComponentCount": 125,
     "packages": [
       "@santi020k/lumen-astro",

@@ -1002,7 +1002,11 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/virtual-list.ts')),
     await readIfExists(p('packages/elements/src/components/dashboard.ts')),
     await readIfExists(p('packages/elements/src/components/ai-surfaces.ts')),
-    await readIfExists(p('packages/elements/src/components/visual-interactions.ts'))
+    await readIfExists(p('packages/elements/src/components/visual-interactions.ts')),
+    await readIfExists(p('packages/elements/src/components/marquee.ts')),
+    await readIfExists(p('packages/elements/src/components/share-links.ts')),
+    await readIfExists(p('packages/elements/src/components/testimonial.ts')),
+    await readIfExists(p('packages/elements/src/components/text-roll.ts'))
   ].join('\n'),
   reactSource: [
     await readIfExists(p('packages/react/src/ai-surfaces.tsx')),
@@ -1032,7 +1036,11 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/virtual-list-data.tsx')),
     await readIfExists(p('packages/react/src/combobox.tsx')),
     await readIfExists(p('packages/react/src/change-summary.tsx')),
-    await readIfExists(p('packages/react/src/dashboard.tsx'))
+    await readIfExists(p('packages/react/src/dashboard.tsx')),
+    await readIfExists(p('packages/react/src/marquee.tsx')),
+    await readIfExists(p('packages/react/src/share-links.tsx')),
+    await readIfExists(p('packages/react/src/testimonial.tsx')),
+    await readIfExists(p('packages/react/src/text-roll.tsx'))
   ].join('\n'),
   readme: await readIfExists(p('README.md')),
   rules: await readIfExists(p('llms.txt')),
