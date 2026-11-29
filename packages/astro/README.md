@@ -917,7 +917,9 @@ disclosure (`aria-expanded` with `aria-controls`) because it shows and hides con
 visible text changes between Show and Hide. While hidden, the value is removed from the DOM and
 the accessibility tree; the Copy action appears only after reveal and never copies the mask.
 
-Supply the value on reveal by answering the cancelable `ui:secret-value-request` event.
+Include `UIPrimitives`: the Show and Copy actions render `hidden` and appear only after runtime
+enhancement, so a page without JavaScript shows the label and mask without a control that does
+nothing. Supply the value on reveal by answering the cancelable `ui:secret-value-request` event.
 Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 `preventDefault()` to cancel the reveal. A missing response or rejection shows a retryable alert.
 
