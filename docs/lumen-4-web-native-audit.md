@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 196 web entries: 96 counterparts, 65 compositions,
-33 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
+Reviewed 201 web entries: 96 counterparts, 68 compositions,
+35 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
 contracts, controlled examples and focused behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -124,6 +124,7 @@ or store update is implied by this audit.
 | `LineChart` | Counterpart | `line-chart` |
 | `ListBox` | Composition | `multi-select` plus host slots/state; no matching standalone export. |
 | `Marker` | Composition | `badge` plus host slots/state; no matching standalone export. |
+| `Marquee` | Platform / host | Web CSS loop with an inert clone and native pause control; native hosts own continuous-motion containers. |
 | `Menubar` | Platform / host | Platform shortcut and menu APIs; LumenMenu covers contextual actions. |
 | `Message` | Composition | `card` plus host slots/state; no matching standalone export. |
 | `MessageScroller` | Platform / host | Native scrolling/lazy-list containers with stable record identities. |
@@ -178,6 +179,7 @@ or store update is implied by this audit.
 | `AnimatedNumber` | Composition | `text` plus host slots/state; no matching standalone export. |
 | `RevealGroup` | Composition | `surface` plus host slots/state; no matching standalone export. |
 | `ScrollReveal` | Composition | `surface` plus host slots/state; no matching standalone export. |
+| `SplitText` | Platform / host | Web DOM span splitting for reveal motion; native text animation remains adapter-owned. |
 | `Stat` | Counterpart | `stat` |
 | `StatDescription` | Composition | `stat` plus host slots/state; no matching standalone export. |
 | `StatIcon` | Composition | `stat` plus host slots/state; no matching standalone export. |
@@ -238,3 +240,4 @@ or store update is implied by this audit.
 | `StreamMessage` | Composition | `surface` plus consumer-owned streamed content and accessible status. |
 | `ToolActivity` | Composition | `surface` plus consumer-owned disclosure and tool status. |
 | `WorldMap` | Gap | Web-only SVG visualization; native map renderers are not implemented. Consumers own travel data and routing. |
+| `SecretValue` | Composition | `text-field` plus host reveal, loading and copy state; native secure-entry and keychain APIs stay platform-owned. |
