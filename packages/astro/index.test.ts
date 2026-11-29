@@ -46,6 +46,21 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('\'aria-label\': ariaLabel = \'Breadcrumb\'')
   })
 
+  test('exposes ScrollProgress tones and a public bar color property', async () => {
+    const [component, styles] = await Promise.all([
+      readFile(new URL('./components/ScrollProgress.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(component).toContain('tone = \'brand\'')
+    expect(component).toContain('getLumenScrollProgressToneClassName(tone)')
+    expect(styles).toContain('background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));')
+
+    for (const tone of ['accent', 'success', 'warning', 'danger', 'ink']) {
+      expect(styles).toContain(`.ui-scroll-progress--${tone} { --ui-scroll-progress-color: hsl(var(--${tone})); }`)
+    }
+  })
+
   test('ships an accessible ErrorState recovery surface', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/ErrorState.astro', packageRoot), 'utf8'),

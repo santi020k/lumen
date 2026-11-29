@@ -42,6 +42,7 @@ import {
   Resizable,
   RevealGroup,
   ScrollProgress,
+  type ScrollProgressProps,
   ScrollReveal,
   Select,
   Stat,
@@ -265,6 +266,15 @@ describe('@santi020k/lumen-react', () => {
       'ui-scroll-progress ui-scroll-progress--bottom'
     )
     expect(progress.props.role).toBe('progressbar')
+  })
+
+  test('maps scroll progress tones to modifier classes and keeps brand markup unchanged', () => {
+    const render = (tone?: ScrollProgressProps['tone']) => (withHookDispatcher(() => ScrollProgress(tone ? { tone } : {})) as ReactElement<{ className: string }>).props.className
+
+    expect(render()).toBe('ui-scroll-progress')
+    expect(render('brand')).toBe('ui-scroll-progress')
+    expect(render('danger')).toBe('ui-scroll-progress ui-scroll-progress--danger')
+    expect(render('ink')).toBe('ui-scroll-progress ui-scroll-progress--ink')
   })
 
   test('applies default button classes and type', () => {

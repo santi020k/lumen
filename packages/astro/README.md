@@ -394,6 +394,9 @@ keep their normal behavior. Passive scrolling only updates the current link and 
 
 `ScrollProgress` derives reading progress from the document and pins the indicator to the top or
 bottom viewport edge. Both use the single root `UIPrimitives` runtime.
+Set `tone` to `brand` (default), `accent`, `success`, `warning`, `danger` or `ink`, or set the
+public `--ui-scroll-progress-color` custom property on the root for any other color instead of
+styling the bar part with descendant selectors.
 
 ```astro
 ---

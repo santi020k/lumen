@@ -324,7 +324,9 @@ Use `lumen-icon` for Lucide icons by name across framework adapters.
 ```
 
 Use `lumen-scroll-progress` on long reading surfaces. Registration supplies its scroll behavior,
-accessible value, and top or bottom positioning.
+accessible value, and top or bottom positioning. The `tone` attribute accepts `accent`, `success`,
+`warning`, `danger` or `ink` (brand is the default); set `--ui-scroll-progress-color` on the host
+for any other bar color.
 
 ```html
 <lumen-scroll-progress

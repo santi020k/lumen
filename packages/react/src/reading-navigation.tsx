@@ -3,12 +3,14 @@
 import type { ComponentPropsWithoutRef, ReactNode  } from 'react'
 import { useEffect, useRef  } from 'react'
 
-import { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress  } from '@santi020k/lumen-core/anchor'
+import { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress, getLumenScrollProgressToneClassName, type LumenScrollProgressTone } from '@santi020k/lumen-core/anchor'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 
 export interface ScrollProgressProps extends ComponentPropsWithoutRef<'div'> {
   position?: 'bottom' | 'top'
   targetId?: string
+  /** Bar color. Override any tone with the public `--ui-scroll-progress-color` custom property. */
+  tone?: LumenScrollProgressTone
 }
 
 export const ScrollProgress = ({
@@ -16,6 +18,7 @@ export const ScrollProgress = ({
   className,
   position = 'top',
   targetId,
+  tone = 'brand',
   ...props
 }: ScrollProgressProps) => {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -85,7 +88,7 @@ export const ScrollProgress = ({
       aria-valuemin={0}
       aria-valuenow={0}
       className={composeClassName(
-        'ui-scroll-progress', position === 'bottom' && 'ui-scroll-progress--bottom', className
+        'ui-scroll-progress', position === 'bottom' && 'ui-scroll-progress--bottom', getLumenScrollProgressToneClassName(tone), className
       )}
       data-position={position}
       data-ui-scroll-progress

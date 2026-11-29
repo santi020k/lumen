@@ -2459,6 +2459,9 @@ const apiReferenceByComponent = {
       'position', '"top" | "bottom"', '"top"', 'Pins the progress indicator to a viewport edge.'
     ),
     apiRow(
+      'tone', '"brand" | "accent" | "success" | "warning" | "danger" | "ink"', '"brand"', 'Colors the bar. Set --ui-scroll-progress-color on the root for any other color instead of targeting the bar part.'
+    ),
+    apiRow(
       'aria-label', 'string', '"Reading progress"', 'Names the live document-progress indicator for assistive technology.'
     )
   ],

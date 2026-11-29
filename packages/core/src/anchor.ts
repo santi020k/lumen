@@ -162,6 +162,23 @@ export const getLumenActiveAnchorIndex = (
   return active
 }
 
+export const lumenScrollProgressTones = ['brand', 'accent', 'success', 'warning', 'danger', 'ink'] as const
+
+export type LumenScrollProgressTone = (typeof lumenScrollProgressTones)[number]
+
+const scrollProgressTones: ReadonlySet<string> = new Set(lumenScrollProgressTones)
+const isScrollProgressTone = (tone: string): tone is LumenScrollProgressTone => scrollProgressTones.has(tone)
+
+/**
+ * Returns the ScrollProgress tone modifier class. The default brand tone, and unknown runtime values, add no
+ * class so existing markup is unchanged. Consumers can also set `--ui-scroll-progress-color` directly.
+ */
+export const getLumenScrollProgressToneClassName = (tone: string | undefined): string | undefined => {
+  if (!tone || tone === 'brand' || !isScrollProgressTone(tone)) return undefined
+
+  return `ui-scroll-progress--${tone}`
+}
+
 /** Returns document or content-scoped reading progress as a ratio between zero and one. */
 export const getLumenScrollProgress = (scroller: Element, target: HTMLElement | null = null): number => {
   const clamp = (ratio: number) => Math.min(1, Math.max(0, ratio))
