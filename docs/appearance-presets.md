@@ -25,6 +25,9 @@ your web adapter, Core, or the umbrella package. Each entry works independently.
 | `styles/themes/paper.css` | Use `data-lumen-preset="paper"` for warm ivory surfaces, burgundy actions, and serif headings in Prose and Typography. Dark mode pairs espresso surfaces with a rose action. |
 | `styles/themes/field.css` | Use `data-lumen-preset="field"` for sage surfaces, pine actions, and rounded controls. Dark mode uses deep green surfaces and a pale green action. |
 | `styles/themes/clay.css` | Use `data-lumen-preset="clay"` for a warm product palette: cream canvas, white surfaces, terracotta actions, an amber accent and rounded controls. Dark mode pairs warm charcoal surfaces with a light terracotta action. |
+| `styles/themes/luminous.css` | Use `data-lumen-preset="luminous"` for cool neutrals, bright cyan-teal actions, a violet accent, Manrope headings, larger radii, pill-shaped buttons and soft brand-tinted shadows. Dark mode uses deep navy surfaces. |
+| `styles/themes/voltage.css` | Use `data-lumen-preset="voltage"` for dense product UI: graphite neutrals, electric indigo actions, a lime accent, Inter with tabular numbers, tighter radii and 1px ring outlines instead of blurred shadows. Controls are compact on fine pointers; coarse pointers keep 44px targets. Dark mode uses near-black surfaces. |
+| `styles/themes/signal.css` | Use `data-lumen-preset="signal"` for an expressive, graphic look: warm light canvas, vermilion actions, a cobalt accent, heavy Bricolage Grotesque headings, ink borders and solid offset shadows. Pressed buttons shift into their shadow unless reduced motion is requested. Dark mode uses warm charcoal surfaces. |
 | `styles/effects/glass.css` | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables. |
 | `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. Set `data-theme="santi020k-mono-light"` or `data-theme="santi020k-mono-dark"` for the monochrome palette: ink on white, white on near-black, ink actions (`--brand-solid` is ink, not violet), and violet kept for charts through `--ui-website-brand`. This entry also styles `Code` with `theme="santi020k"`. |
 
@@ -48,12 +51,28 @@ import '@santi020k/lumen-astro/styles/effects/glass.css'
 </section>
 ```
 
-Paper, Field and Clay have optional web stylesheets. Import any of them from the adapter already in the app.
+Paper, Field, Clay, Luminous, Voltage and Signal have optional web stylesheets. Import any of them from the adapter already in the app.
 For example, import `@santi020k/lumen-react/styles/themes/paper.css` and set
 `data-lumen-preset="paper"` on the article or application root. Switch the surrounding
 `data-theme` between `lumen-light` and `lumen-dark`, or set `data-lumen-scheme="dark"`
-on the preset itself. The same markup works for a form. Both use system fonts and solid
-surfaces. The Core preset builder accepts the three presets in the table above. Mobile adapters also expose Paper, Field, Clay and santi020k as named themes.
+on the preset itself. The same markup works for a form. Paper, Field and Clay use system fonts
+and solid surfaces. The Core preset builder accepts `default`, `studio` and `glass`. Mobile adapters also expose Paper, Field, Clay, Luminous, Voltage, Signal and santi020k as named themes.
+
+To choose a product theme, start from the interface rather than the brand color. Clay suits warm,
+calm product screens. Luminous is a bright, friendly general-purpose look; it is planned to become
+the default appearance in Lumen v6. Voltage suits data-heavy tools, tables and dashboards where
+density and aligned numbers matter. Signal suits marketing pages, launches and other expressive
+surfaces. Each keeps the same components and semantic token roles, so switching is a stylesheet
+and attribute change.
+
+Luminous, Voltage and Signal each self-host one open-licensed font with `@font-face` (Manrope,
+Inter and Bricolage Grotesque, in latin and latin-ext WOFF2 subsets with `font-display: swap`).
+The browser downloads a file only when text in that theme renders. The faces use private family
+names such as `Lumen Manrope`, so they never replace a font your app already loads or installs.
+The files ship in the `fonts/` directory of `@santi020k/lumen-core` and `@santi020k/lumen`, where
+the stylesheets reference them, and their licenses are listed in each package's
+`FONT_NOTICES.md`. The full `styles.css` includes all three themes. A preset nested inside one of
+these themes starts again from the foundation font, borders, shadows and density.
 
 The same attributes work on a React container and around registered Web Components. `glass`,
 `glass="subtle"` and `glass="strong"` retain their existing component contracts. Dense content and
@@ -198,6 +217,9 @@ root palette over Lumen. See the [web theme example](https://lumen.santi020k.com
 
 Paper pairs warm surfaces with serif titles. Field uses pine actions and rounded corners.
 Clay suits product screens with cream surfaces, terracotta actions and rounded controls.
+Luminous, Voltage and Signal match their web themes and bundle their variable fonts: import
+`luminousTheme`, `voltageTheme` or `signalTheme` from `@santi020k/lumen-react-native/themes/<name>`,
+or use `LumenNamedTheme.luminous` in SwiftUI and `LumenNamedThemes.Luminous` in Compose.
 The santi020k theme uses ink for filled primary actions and violet for emphasis and charts.
 In light mode status labels use ink on pale surfaces. Success buttons use a dark label in both schemes.
 Each has a light and a dark palette. Use a named theme at the root or give a single section its
