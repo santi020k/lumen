@@ -51,6 +51,8 @@ const isEnabled = (root: HTMLElement, name: string): boolean => root.hasAttribut
 export class LumenShareLinksElement extends LumenElement {
   static override config = lumenShareLinksElementConfig
   private abortController: AbortController | undefined
+  /** The group name this element last applied, so an author `aria-label` is never overwritten. */
+  private appliedLabel: string | undefined
   private busy = false
 
   override connectedCallback(): void {
@@ -73,6 +75,21 @@ export class LumenShareLinksElement extends LumenElement {
     if (this.isConnected) this.render()
   }
 
+  /** Applies the `label` name unless the author set a different `aria-label` on the host. */
+  private syncGroupLabel(): void {
+    const authorLabel = this.getAttribute('aria-label')
+
+    if (authorLabel !== null && authorLabel !== this.appliedLabel) {
+      this.appliedLabel = undefined
+
+      return
+    }
+
+    this.appliedLabel = this.getAttribute('label') ?? 'Share'
+
+    this.setAttribute('aria-label', this.appliedLabel)
+  }
+
   private render(): void {
     this.abortController?.abort()
 
@@ -80,7 +97,7 @@ export class LumenShareLinksElement extends LumenElement {
 
     this.abortController = controller
 
-    this.setAttribute('aria-label', this.getAttribute('label') ?? 'Share')
+    this.syncGroupLabel()
 
     this.dataset.variant = this.getAttribute('variant') === 'stacked' ? 'stacked' : 'inline'
 

@@ -171,3 +171,17 @@ test('stacked variant and disabled copy are reflected in markup', () => {
   expect(html).not.toContain('data-ui-copy-button')
   expect(html).toContain(`https://www.reddit.com/submit?url=${encodeURIComponent('https://example.com/')}`)
 })
+
+test('an explicit aria-label names the group instead of the default label', () => {
+  const explicit = renderToStaticMarkup(createElement(ShareLinks, {
+    'aria-label': 'Share this article', copy: false, targets: ['x'], url: 'https://example.com'
+  }))
+  const both = renderToStaticMarkup(createElement(ShareLinks, {
+    'aria-label': 'Share this article', copy: false, label: 'Share page', targets: ['x'], url: 'https://example.com'
+  }))
+
+  expect(explicit).toContain('aria-label="Share this article"')
+  expect(explicit).not.toContain('aria-label="Share"')
+  expect(both).toContain('aria-label="Share this article"')
+  expect(both).not.toContain('aria-label="Share page"')
+})
