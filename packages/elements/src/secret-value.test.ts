@@ -165,3 +165,31 @@ test('updates labels and mask from attributes and honors copy="false"', () => {
   expect(label.textContent).toBe('Door PIN')
   expect(mask.textContent).toBe('****')
 })
+
+test('restores the copy action when copy is enabled again', async () => {
+  const { element, text, toggle } = fixture({ copy: 'false' }, 'demo-value')
+  const copyWrapper = () => element.querySelector<HTMLElement>('[data-slot="secret-value-copy"]')
+
+  expect(copyWrapper()).toBeNull()
+
+  element.setAttribute('copy', 'true')
+
+  expect(copyWrapper()?.hidden).toBe(true)
+  expect(copyWrapper()?.querySelector('lumen-copy-button')?.getAttribute('label')).toBe('Copy Account password')
+
+  element.setAttribute('copy', 'false')
+
+  toggle.click()
+
+  await vi.waitFor(() => {
+    expect(element.dataset.state).toBe('revealed')
+  })
+
+  expect(copyWrapper()).toBeNull()
+
+  element.removeAttribute('copy')
+
+  expect(copyWrapper()?.hidden).toBe(false)
+  expect(copyWrapper()?.querySelector('lumen-copy-button')?.getAttribute('target')).toBe(`#${text.id}`)
+  expect(element.querySelectorAll('[data-slot="secret-value-copy"]')).toHaveLength(1)
+})
