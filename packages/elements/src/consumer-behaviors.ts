@@ -1,6 +1,7 @@
 import { createLumenAmountFieldController, createLumenMessageScrollerController, type LumenAmountFieldController, type LumenMessageScrollerController } from '@santi020k/lumen-core'
 
 import { LumenElement } from './element-base.js'
+import { reportLumenError } from './report-error.js'
 
 const lumenAmountFieldElementConfig = {
   baseClassName: 'ui-amount-field-root',
@@ -84,7 +85,7 @@ export class LumenAmountFieldElement extends LumenElement {
         this.value = detail.draft
       })
     } catch (error) {
-      this.ownerDocument.defaultView?.reportError(error)
+      reportLumenError(error, this.ownerDocument)
     }
   }
 

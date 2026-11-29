@@ -232,3 +232,54 @@ test('AmountField reports an invalid bound without breaking sibling fields', () 
     container.remove()
   }
 })
+
+// Simulates browsers without `window.reportError` (Safari before 15.4).
+const withoutReportError = (run: () => void): void => {
+  const own = Object.getOwnPropertyDescriptor(window, 'reportError')
+
+  Object.defineProperty(window, 'reportError', { configurable: true, value: undefined, writable: true })
+
+  vi.useFakeTimers()
+
+  try {
+    run()
+  } finally {
+    vi.useRealTimers()
+
+    if (own) Object.defineProperty(window, 'reportError', own)
+    else Reflect.deleteProperty(window, 'reportError')
+  }
+}
+
+test('AmountField reports invalid bounds without reportError', () => {
+  const container = document.createElement('div')
+  const root = createRoot(container)
+
+  document.body.append(container)
+
+  try {
+    withoutReportError(() => {
+      act(() => {
+        root.render(createElement('div', {}, createElement(AmountField, { 'aria-label': 'Invalid', max: '1e3' }), createElement(AmountField, { 'aria-label': 'Valid' })))
+      })
+
+      expect(() => vi.runAllTimers()).toThrow(RangeError)
+    })
+
+    const valid = container.querySelectorAll<HTMLInputElement>('[data-ui-amount-input]')[1]
+
+    if (!valid) throw new Error('Missing amount input')
+
+    act(() => {
+      valid.value = '1234'
+      valid.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+    })
+
+    expect(valid.value).toBe('1,234')
+  } finally {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+  }
+})

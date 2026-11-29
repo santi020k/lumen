@@ -5,6 +5,8 @@ import { useLayoutEffect, useRef, useState } from 'react'
 
 import { composeClassName, createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountValue, type LumenAmountChangeDetail, type LumenAmountFieldController, type LumenAmountOptions } from '@santi020k/lumen-core'
 
+import { reportLumenError } from './report-error.js'
+
 export interface AmountFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>, LumenAmountOptions {
   value?: string
   defaultValue?: string
@@ -54,7 +56,7 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
         if (latestRef.current.value !== undefined) controller.setValue(latestRef.current.value)
       })
     } catch (error) {
-      root.ownerDocument.defaultView?.reportError(error)
+      reportLumenError(error, root.ownerDocument)
 
       return
     }
