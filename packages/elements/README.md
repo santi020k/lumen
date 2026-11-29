@@ -275,6 +275,17 @@ internal native control provides the same contract when `ElementInternals` is un
 <lumen-native-select size="8" visual-size="lg"></lumen-native-select>
 ```
 
+## Breadcrumb trails
+
+Set the `items` property or a JSON `items` attribute to render the ordered trail. The host gains
+`role="navigation"` when no role is authored. The first item marked `current`, otherwise the last
+item, renders with `aria-current="page"` and no link. Labels are rendered as text. Authored
+children remain untouched when no valid items are set.
+
+```html
+<lumen-breadcrumb items='[{"label":"Docs","href":"/docs"},{"label":"Breadcrumb"}]'></lumen-breadcrumb>
+```
+
 ## Context navigation
 
 Use `lumen-context-navigation` below a primary header when links change with a selected platform,
@@ -313,7 +324,9 @@ Use `lumen-icon` for Lucide icons by name across framework adapters.
 ```
 
 Use `lumen-scroll-progress` on long reading surfaces. Registration supplies its scroll behavior,
-accessible value, and top or bottom positioning.
+accessible value, and top or bottom positioning. The `tone` attribute accepts `accent`, `success`,
+`warning`, `danger` or `ink` (brand is the default); set `--ui-scroll-progress-color` on the host
+for any other bar color.
 
 ```html
 <lumen-scroll-progress
@@ -326,6 +339,10 @@ accessible value, and top or bottom positioning.
 
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
+
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
 
 ```html
 <lumen-stat label="Active workspaces" value="1,234" variant="accent">
@@ -638,6 +655,10 @@ The built-in native pause checkbox satisfies WCAG 2.2.2 and is shown by default;
 property reads or sets it. Reduced-motion preferences render one static, wrapping list. Use
 `decorative` only when the content is duplicated elsewhere. Register it with
 `defineLumenElements(['Marquee'])` or `defineLumenMarquee()`.
+Calendar presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 
 ## Glass surfaces
 
@@ -664,10 +685,14 @@ remains owned by the application.
 `lumen-amount-field` creates a visible localized input and a named hidden input containing the
 complete ASCII decimal string. `ui:amount-change` reports `{ draft, value }`; incomplete drafts
 have an undefined value. A host ID `amount` gives its visible input ID `amount-input` for labels.
+`min` and `max` are exact ASCII decimal bounds that set native validity; `range-underflow-message`
+and `range-overflow-message` localize the messages with `{min}` and `{max}` tokens.
 
 ```html
 <lumen-amount-field name="amount" locale="es-CO" default-value="1234.50"
   aria-label="Amount COP"></lumen-amount-field>
+<lumen-amount-field name="deposit" min="1000" max="5000000" required
+  aria-label="Deposit"></lumen-amount-field>
 ```
 
 See [consumer workflows](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#executable-consumer-workflows) for

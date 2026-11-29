@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 import {
   alignLumenChartSeries,
+  bindLumenCalendarPointerFocus,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
   coerceThemeBuilderMode,
@@ -190,6 +191,7 @@ import {
   LumenWorldMapElement as GranularLumenWorldMapElement,
   lumenWorldMapElementConfig
 } from './components/world-map.js'
+import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
 import { bulletChartHtml, bulletNumberAttribute, parseBulletRanges } from './bullet-chart-html.js'
 import { LumenDatumChartElement } from './chart-activation.js'
 import { chartAnnotationHtml, chartAxesHtml, chartCaptionHtml, chartDataTableHtml, chartHeaderHtml, chartInspectionHtml, chartLabelsFor, chartLegendHtml, chartNumberAttribute, escapeChartHtml, heatmapDataTableHtml, intervalChartHtml, parseChartAnnotations, parseHeatmapData, parseHistogramBins, parseRangeData, parseWaterfallData, rangeDataTableHtml, scatterDataTableHtml, scatterPlotHtml } from './chart-html.js'
@@ -1186,6 +1188,12 @@ const elementConfigs = {
         accent: 'ui-stat--accent',
         bare: 'ui-stat--bare',
         glass: 'ui-stat--glass'
+      },
+      tone: {
+        brand: 'ui-stat--tone-brand',
+        danger: 'ui-stat--tone-danger',
+        success: 'ui-stat--tone-success',
+        warning: 'ui-stat--tone-warning'
       }
     },
     baseClassName: 'ui-stat',
@@ -4101,6 +4109,9 @@ const initCalendars = (scope: ParentNode): void => {
     root.dataset.uiBound = 'true'
 
     renderCalendar(root)
+
+    // Safari does not focus pressed buttons; keep focus inside popover-hosted calendars.
+    bindLumenCalendarPointerFocus(root)
 
     root
       .querySelector<HTMLButtonElement>('[data-ui-calendar-prev]')
@@ -11713,6 +11724,7 @@ const behaviorElementClasses: Partial<
   AnimatedNumber: LumenAnimatedNumberBehaviorElement,
   BackToTop: LumenBackToTopBehaviorElement,
   BarChart: LumenBarChartBehaviorElement,
+  Breadcrumb: LumenBreadcrumbBehaviorElement,
   Cascader: LumenCascaderBehaviorElement,
   Checkbox: LumenScalarFormControlElement,
   Code: LumenCodeBehaviorElement,

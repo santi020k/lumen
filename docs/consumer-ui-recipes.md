@@ -181,13 +181,19 @@ rejects unsupported characters, malformed paste grouping and excess precision. E
 temporarily disturb existing group separators. Rejected input preserves the previous value and
 sets native custom validity until the user edits a valid value. Inputs are bounded to 1024
 characters. Native required, disabled, read-only and form reset behavior remain available.
+The caret follows the same significant digit while grouping changes; deleting a group separator
+removes the adjacent digit, and typing a second decimal separator moves past the existing one.
+`min` and `max` take complete ASCII decimal strings, compare exactly and set native custom validity
+on the visible input. Localize them with `rangeUnderflowMessage` (`{min}`) and
+`rangeOverflowMessage` (`{max}`). The hidden submitted input mirrors `required`, `min`, `max`,
+`disabled`, `form` and `name`.
 
 Astro requires UIPrimitives. Elements uses `<lumen-amount-field name="amount" locale="es-CO"
 default-value="1234.50" aria-label="Amount COP"></lumen-amount-field>`. A host ID `amount` gives the
 visible input ID `amount-input` for labels. React Hook Form uses `LumenAmountFieldController`,
 `getLumenManagedFieldState` and host rules; do not register the formatted visible input as an amount.
 
-Currencies, units, limits, rounding policy and conversion to minor units belong in the application.
+Currencies, units, business limits beyond `min`/`max`, rounding policy and conversion to minor units belong in the application.
 KinJar's explicit minor-unit fields should retain that contract rather than adopting decimal major
 units implicitly. The earlier whole-unit money recipe remains useful for that separate contract.
 

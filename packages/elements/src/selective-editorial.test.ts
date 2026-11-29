@@ -34,3 +34,29 @@ test.each(['selective-first', 'full-first'])('selective and full registration sh
   expect(definitions.get('lumen-search-field')).toBe(LumenSearchFieldElement)
   expect(lumenElementDefinitions.find(([name]) => name === 'lumen-dialog')?.[1]).toBe(LumenDialogElement)
 })
+
+test('scroll progress tone attributes add modifier classes and preserve the default brand markup', () => {
+  defineLumenScrollProgress()
+
+  const progress = document.createElement('lumen-scroll-progress')
+
+  document.body.append(progress)
+
+  try {
+    expect(progress.className).toBe('ui-scroll-progress')
+
+    progress.setAttribute('tone', 'success')
+
+    expect(progress.classList.contains('ui-scroll-progress--success')).toBe(true)
+
+    progress.setAttribute('tone', 'unknown')
+
+    expect(progress.className).toBe('ui-scroll-progress')
+
+    progress.style.setProperty('--ui-scroll-progress-color', 'rgb(1 2 3)')
+
+    expect(progress.style.getPropertyValue('--ui-scroll-progress-color')).toBe('rgb(1 2 3)')
+  } finally {
+    progress.remove()
+  }
+})

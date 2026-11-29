@@ -60,9 +60,11 @@ import {
   getLumenPhoneCountries,
   getLumenPhoneFlagSource,
   getLumenPieChartVariantClassName,
+  getLumenStatToneClassName,
   hasLumenChartData,
   hasLumenPieData,
   type LumenBarChartLayout,
+  type LumenBreadcrumbItem,
   type LumenChartDatum,
   type LumenChartDatumActivationDetail,
   type LumenChartDomain,
@@ -90,10 +92,13 @@ import {
   type LumenPhoneNumber,
   type LumenPieChartVariant,
   type LumenRangeDatum,
+  type LumenResolvedBreadcrumbItem,
   type LumenScatterReference,
   type LumenScatterScaleType,
+  type LumenStatTone,
   type LumenTabsChangeDetail,
   normalizeLumenFormErrors,
+  resolveLumenBreadcrumbItems,
   resolveLumenChartLabels,
   resolveLumenChartTone,
   resolveLumenPhoneNumber,
@@ -488,17 +493,40 @@ export const Avatar = ({
   </span>
 )
 
-export type BreadcrumbProps = ComponentPropsWithoutRef<'nav'>
+const BreadcrumbItemContent = ({ item }: { item: LumenResolvedBreadcrumbItem<ReactNode> }) => {
+  if (item.current) return <span aria-current="page">{item.label}</span>
+
+  return item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>
+}
+
+export interface BreadcrumbProps extends ComponentPropsWithoutRef<'nav'> {
+  /** Renders an ordered trail; the last item, or the first marked `current`, becomes the current page. Replaces children. */
+  items?: readonly LumenBreadcrumbItem<ReactNode>[]
+}
 export const Breadcrumb = ({
   'aria-label': ariaLabel = 'Breadcrumb',
   className,
+  children,
+  items,
   ...props
 }: BreadcrumbProps) => (
   <nav
     aria-label={ariaLabel}
     className={composeClassName('ui-breadcrumb', className)}
     {...props}
-  />
+  >
+    {items ?
+      (
+        <ol>
+          {resolveLumenBreadcrumbItems(items).map((item, index) => (
+            <li key={`${String(index)}:${item.href ?? ''}`}>
+              <BreadcrumbItemContent item={item} />
+            </li>
+          ))}
+        </ol>
+      ) :
+      children}
+  </nav>
 )
 
 export interface BubbleProps extends ComponentPropsWithoutRef<'article'> {
@@ -6881,6 +6909,8 @@ export type StatProps<T extends ElementType = 'div'> =
     label?: string
     value?: string
     variant?: 'accent' | 'bare' | 'default' | 'glass'
+    /** Colors StatValue and StatIcon parts with an AA-contrast semantic tone. */
+    tone?: LumenStatTone
   }
 export const Stat = <T extends ElementType = 'div'>({
   as,
@@ -6888,15 +6918,17 @@ export const Stat = <T extends ElementType = 'div'>({
   label,
   value,
   variant = 'default',
+  tone = 'default',
   children,
   ...props
 }: StatProps<T>) => (
   <Primitive
     {...(as ? { as } : {})}
     className={composeClassName(
-      variant !== 'default' && `ui-stat--${variant}`, className
+      variant !== 'default' && `ui-stat--${variant}`, getLumenStatToneClassName(tone), className
     )}
     data-slot="stat"
+    data-tone={tone === 'default' ? undefined : tone}
     data-variant={variant}
     {...props}
     uiClassName="ui-stat"

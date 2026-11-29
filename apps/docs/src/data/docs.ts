@@ -1449,7 +1449,10 @@ const apiReferenceByComponent = {
   ],
   Breadcrumb: [
     apiRow(
-      'children', '<ol><li>...</li></ol>', 'required', 'Use an ordered list inside the nav and set aria-current="page" on the final item.'
+      'items', '{ label, href?, current? }[]', 'undefined', 'Renders the ordered trail. The first item marked current, otherwise the last item, gets aria-current="page" and no link. Elements accepts the items property or a JSON items attribute.'
+    ),
+    apiRow(
+      'children', '<ol><li>...</li></ol>', 'required without items', 'Use an ordered list inside the nav and set aria-current="page" on the final item. Ignored when items is set.'
     )
   ],
   Button: [
@@ -2314,7 +2317,11 @@ const apiReferenceByComponent = {
     apiRow('allowNegative / allow-negative', 'boolean', 'false', 'Allows negative drafts when enabled.'),
     apiRow('name', 'string', 'undefined', 'Submits complete ASCII decimal strings through the hidden native input.'),
     apiRow('onValueChange / ui:amount-change', 'draft, { draft, value }', 'undefined', 'Returns editable drafts and a complete value when available.'),
-    apiRow('invalidMessage / invalid-message', 'string', 'English', 'Localizes incomplete or rejected input validation.')
+    apiRow('invalidMessage / invalid-message', 'string', 'English', 'Localizes incomplete or rejected input validation.'),
+    apiRow('min / max', 'ASCII decimal string', 'undefined', 'Inclusive exact bounds that set native constraint validity and are mirrored on the hidden input.'),
+    apiRow('rangeUnderflowMessage / range-underflow-message', 'string', 'English', 'Localizes the below-minimum message; {min} is replaced with the formatted bound.'),
+    apiRow('rangeOverflowMessage / range-overflow-message', 'string', 'English', 'Localizes the above-maximum message; {max} is replaced with the formatted bound.'),
+    apiRow('required', 'boolean', 'false', 'Validates the visible input natively and is mirrored on the submitted hidden input.')
   ],
   NumberField: [
     apiRow(
@@ -2497,6 +2504,9 @@ const apiReferenceByComponent = {
   ScrollProgress: [
     apiRow(
       'position', '"top" | "bottom"', '"top"', 'Pins the progress indicator to a viewport edge.'
+    ),
+    apiRow(
+      'tone', '"brand" | "accent" | "success" | "warning" | "danger" | "ink"', '"brand"', 'Colors the bar. Set --ui-scroll-progress-color on the root for any other color instead of targeting the bar part.'
     ),
     apiRow(
       'aria-label', 'string', '"Reading progress"', 'Names the live document-progress indicator for assistive technology.'
@@ -2876,6 +2886,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant', '"accent" | "bare" | "default" | "glass"', '"default"', 'Changes the surface treatment; bare removes framing when composed inside Card.'
+    ),
+    apiRow(
+      'tone', '"default" | "success" | "warning" | "danger" | "brand"', '"default"', 'Colors StatValue and StatIcon parts with AA-contrast semantic color. --ui-stat-tone-color overrides it on the root.'
     ),
     apiRow('label', 'string', '-', 'The label describing the statistic.'),
     apiRow(

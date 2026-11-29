@@ -8,11 +8,11 @@
 }
 
 .ui-stat--accent .ui-stat-value {
-  color: hsl(var(--brand));
+  color: var(--ui-stat-tone-color, hsl(var(--brand)));
 }
 
 .ui-stat-value {
   font-size: 1.5rem;
   font-weight: 600;
-  color: hsl(var(--ink));
+  color: var(--ui-stat-tone-color, hsl(var(--ink)));
 }

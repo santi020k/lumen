@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from 'vitest'
 
-import { createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountValue, parseLumenAmountDraft } from './amount-field.js'
+import { createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountRangeState, getLumenAmountValue, parseLumenAmountDraft } from './amount-field.js'
 
 describe('exact amount presentation', () => {
   test('formats large values without floating-point rounding', () => {
@@ -378,4 +378,214 @@ test('places caret after leading decimal and preserves previous state on rejecte
     controller.destroy()
     root.remove()
   }
+})
+
+const mountAmount = (attributes: Record<string, string> = {}, inputAttributes = '') => {
+  const form = document.createElement('form')
+  const root = document.createElement('span')
+
+  for (const [name, value] of Object.entries(attributes)) root.setAttribute(name, value)
+
+  root.innerHTML = `<input data-ui-amount-input aria-label="Amount" ${inputAttributes}><input data-ui-amount-value type="hidden" name="amount">`
+
+  form.append(root)
+
+  document.body.append(form)
+
+  const input = root.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+  const submission = root.querySelector<HTMLInputElement>('[data-ui-amount-value]')
+
+  if (!input || !submission) throw new Error('Missing amount fixture')
+
+  const controller = createLumenAmountFieldController(root)
+
+  const edit = (value: string, caret: number, inputType: string, data?: string) => {
+    input.value = value
+
+    input.setSelectionRange(caret, caret)
+
+    input.dispatchEvent(new InputEvent('input', { inputType, data: data ?? null }))
+  }
+
+  const dispose = () => {
+    controller.destroy()
+
+    form.remove()
+  }
+
+  return { controller, dispose, edit, form, input, root, submission }
+}
+
+describe('amount caret preservation', () => {
+  test('keeps the caret after the typed digit when grouping shifts characters', () => {
+    const { dispose, edit, input } = mountAmount({ 'default-value': '123' })
+
+    try {
+      // Typing "4" after "1" in "123" produces "1,423"; the caret follows the new digit.
+      edit('1423', 2, 'insertText', '4')
+
+      expect(input.value).toBe('1,423')
+      expect(input.selectionStart).toBe(3)
+
+      // Typing in the middle of a grouped value keeps significant-digit position.
+      edit('1,4253', 5, 'insertText', '5')
+
+      expect(input.value).toBe('14,253')
+      expect(input.selectionStart).toBe(5)
+    } finally {
+      dispose()
+    }
+  })
+
+  test('deleting a group separator removes the adjacent digit in either direction', () => {
+    const { dispose, edit, input, submission } = mountAmount({ 'default-value': '1234567' })
+
+    try {
+      expect(input.value).toBe('1,234,567')
+
+      // Backspace right after the second separator removes "4".
+      edit('1,234567', 5, 'deleteContentBackward')
+
+      expect(input.value).toBe('123,567')
+      expect(submission.value).toBe('123567')
+      expect(input.selectionStart).toBe(3)
+
+      // Delete right before the separator removes the following digit "5".
+      edit('123567', 3, 'deleteContentForward')
+
+      expect(input.value).toBe('12,367')
+      expect(input.selectionStart).toBe(4)
+    } finally {
+      dispose()
+    }
+  })
+
+  test('drops leading zeros from the display without moving the caret past the typed digit', () => {
+    const { dispose, edit, input } = mountAmount({ 'default-value': '0' })
+
+    try {
+      edit('05', 2, 'insertText', '5')
+
+      expect(input.value).toBe('5')
+      expect(input.selectionStart).toBe(1)
+    } finally {
+      dispose()
+    }
+  })
+
+  test('pasting places the caret after the pasted digits and rejected input keeps the caret in place', () => {
+    const { dispose, edit, input, submission } = mountAmount({ 'default-value': '5' })
+
+    try {
+      edit('12345', 4, 'insertFromPaste')
+
+      expect(input.value).toBe('12,345')
+      expect(input.selectionStart).toBe(5)
+
+      edit('12,3x45', 5, 'insertText', 'x')
+
+      expect(input.value).toBe('12,345')
+      expect(submission.value).toBe('12345')
+      expect(input.selectionStart).toBe(4)
+      expect(input.validity.customError).toBe(true)
+    } finally {
+      dispose()
+    }
+  })
+
+  test('a repeated decimal separator moves after the existing one in comma-decimal locales', () => {
+    const { dispose, edit, input, submission } = mountAmount({ locale: 'es-CO', 'default-value': '1234.50' })
+
+    try {
+      expect(input.value).toBe('1.234,50')
+
+      edit('1.2,34,50', 4, 'insertText', ',')
+
+      expect(input.value).toBe('1.234,50')
+      expect(submission.value).toBe('1234.50')
+      expect(input.selectionStart).toBe(6)
+      expect(input.validity.valid).toBe(true)
+
+      // Deleting a fraction digit keeps the caret after the decimal separator.
+      edit('1.234,5', 7, 'deleteContentBackward')
+
+      expect(input.value).toBe('1.234,5')
+      expect(input.selectionStart).toBe(7)
+    } finally {
+      dispose()
+    }
+  })
+})
+
+describe('amount range constraints', () => {
+  test('compares exact decimal strings without floating-point conversion', () => {
+    expect(getLumenAmountRangeState('10', { min: '10', max: '10.00' })).toBeUndefined()
+    expect(getLumenAmountRangeState('9.99', { min: '10' })).toBe('rangeUnderflow')
+    expect(getLumenAmountRangeState('-0', { min: '0' })).toBeUndefined()
+    expect(getLumenAmountRangeState('-2', { min: '-1.5' })).toBe('rangeUnderflow')
+    expect(getLumenAmountRangeState('-1', { min: '-1.5', max: '-0.5' })).toBeUndefined()
+    expect(getLumenAmountRangeState('9007199254740993', { max: '9007199254740992' })).toBe('rangeOverflow')
+    expect(getLumenAmountRangeState('00012.10', { max: '12.1' })).toBeUndefined()
+    expect(getLumenAmountRangeState(undefined, { min: '1' })).toBeUndefined()
+    expect(getLumenAmountRangeState('1.', { min: '5' })).toBeUndefined()
+  })
+
+  test.each(['abc', '1e3', '1.', '.5', '1,000'])('rejects incomplete bound %s', bound => {
+    expect(() => getLumenAmountRangeState('1', { min: bound })).toThrow(RangeError)
+    expect(() => getLumenAmountRangeState('1', { max: bound })).toThrow(RangeError)
+  })
+
+  test('sets localizable constraint validity and mirrors constraints onto the submitted input', () => {
+    const { dispose, edit, form, input, submission } = mountAmount({
+      min: '1000',
+      max: '5000.5',
+      'default-value': '',
+      'range-overflow-message': 'Máximo {max}.'
+    }, 'required')
+
+    try {
+      expect(submission.required).toBe(true)
+      expect(submission.getAttribute('min')).toBe('1000')
+      expect(submission.getAttribute('max')).toBe('5000.5')
+      expect(input.validity.valueMissing).toBe(true)
+      expect(form.checkValidity()).toBe(false)
+
+      edit('999', 3, 'insertText', '9')
+
+      expect(input.validationMessage).toBe('Enter an amount of at least 1,000.')
+      expect(new FormData(form).get('amount')).toBe('999')
+
+      edit('6000', 4, 'insertText', '0')
+
+      expect(input.validationMessage).toBe('Máximo 5,000.5.')
+
+      edit('5,000.5', 7, 'insertText', '5')
+
+      expect(input.validity.valid).toBe(true)
+      expect(form.checkValidity()).toBe(true)
+
+      edit('', 0, 'deleteContentBackward')
+
+      expect(input.validity.customError).toBe(false)
+      expect(input.validity.valueMissing).toBe(true)
+    } finally {
+      dispose()
+    }
+  })
+
+  test('throws for an invalid authored bound and omits absent bounds', () => {
+    expect(() => mountAmount({ min: '1e3' })).toThrow(RangeError)
+
+    for (const form of document.querySelectorAll('form')) form.remove()
+
+    const { dispose, submission } = mountAmount()
+
+    try {
+      expect(submission.hasAttribute('min')).toBe(false)
+      expect(submission.hasAttribute('max')).toBe(false)
+      expect(submission.required).toBe(false)
+    } finally {
+      dispose()
+    }
+  })
 })

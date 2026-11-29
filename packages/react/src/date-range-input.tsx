@@ -151,6 +151,9 @@ const RangePopover = ({ open, onOpenChange, label, trigger, children, disabled, 
     const NodeType = owner.defaultView?.Node
 
     const closeOnFocusOutside = (event: FocusEvent) => {
+      // Focus falling back to the document during a calendar re-render is not a move outside.
+      if (event.target === owner.body || event.target === owner.documentElement) return
+
       if (NodeType && event.target instanceof NodeType && !rootRef.current?.contains(event.target)) onOpenChange(false)
     }
 

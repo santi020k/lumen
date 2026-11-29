@@ -359,7 +359,9 @@ work, or server rendering.
 
 For long articles, `Anchor` accepts optional `depth`, `index`, and `description` metadata plus an
 `activationOffset`. It synchronizes the current link on click and scroll. `ScrollProgress` tracks
-the document without requiring a separate hook. The activation line uses the greater of
+the document without requiring a separate hook. Its `tone` prop accepts `brand` (default),
+`accent`, `success`, `warning`, `danger` or `ink`; the root `--ui-scroll-progress-color` custom
+property sets any other bar color without descendant selectors. The activation line uses the greater of
 `activationOffset` and the root `scroll-padding-top` plus each heading's `scroll-margin-top`, with a
 one CSS pixel rounding tolerance. Live styles keep enlarged text and responsive headers aligned
 with native fragment navigation. A page that cannot scroll keeps its first visible section current.
@@ -539,6 +541,16 @@ import NextLink from 'next/link'
 ```tsx
 <Input size={32} visualSize="sm" />
 <NativeSelect size={8} visualSize="lg" />
+```
+
+## Breadcrumb trails
+
+Pass `items` to render the semantic `<nav><ol>` trail. The first item marked `current`, otherwise
+the last item, renders with `aria-current="page"` and no link; ancestors without `href` render as
+text. Labels accept React nodes. Children keep working when `items` is omitted.
+
+```tsx
+<Breadcrumb items={[{ label: "Docs", href: "/docs" }, { label: "Components", href: "/docs/components" }, { label: "Breadcrumb" }]} />
 ```
 
 ## Context navigation
@@ -773,6 +785,10 @@ form a standalone item, or `as="section"` when it is a labeled region in a large
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
 
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
+
 ## Consumer composition recipes
 
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md) for static React icons, responsive
@@ -798,10 +814,14 @@ shared mobile labels are documented in the consumer recipe linked above.
 complete decimal string through its named hidden input. Use `defaultValue` for an uncontrolled
 field or `value` with `onValueChange` for application-owned drafts. It preserves precision and
 never rounds through a JavaScript number. Updating `defaultValue` changes the next reset baseline
-without replacing the active draft. Currency rules and limits remain application-owned.
+without replacing the active draft. `min` and `max` are exact ASCII decimal bounds that set native
+validity; `rangeUnderflowMessage` and `rangeOverflowMessage` localize the messages with `{min}` and
+`{max}` tokens. `required`, `min` and `max` are mirrored on the submitted hidden input. Currency
+rules remain application-owned.
 
 ```tsx
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />
+<AmountField name="deposit" min="1000" max="5000000" required aria-label="Deposit" />
 ```
 
 See [consumer workflows](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#executable-consumer-workflows) for
@@ -841,6 +861,10 @@ SSR and hydration.
 ## Input-attached date range selection
 
 `DateRangeInput` wraps `DateRangeCalendar` in an anchored, non-modal popover.
+`useCalendar` presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 It measures and observes its owning viewport, including iframe documents. Apply and Cancel restore
 trigger focus, and native reset follows the current associated form. Outside-focus dismissal
 follows the owning document, including same-origin iframe and portal rendering. Use it

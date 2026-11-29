@@ -213,6 +213,10 @@ Set `data-lumen-preset="studio"` and an optional `data-lumen-scheme="light|dark"
 
 DatePicker, Calendar, and InputOTP enhancement skips markup marked `data-ui-owner`, such as the
 matching React controls, so those islands keep their ids, labels, and state before and after hydration.
+Calendar presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 
 Popover, dropdown menu, tabs, and tooltip parts expose the DOM and ARIA contracts consumed by the
 shared progressive-enhancement runtime. Prefer these parts over recreating roles and `data-ui-*`
@@ -284,6 +288,16 @@ import {
   <Button aria-label="Save changes">Save</Button>
   <TooltipContent>Save changes</TooltipContent>
 </Tooltip>
+```
+
+## Breadcrumb trails
+
+Pass `items` to render the semantic `<nav><ol>` trail. The first item marked `current`, otherwise
+the last item, renders with `aria-current="page"` and no link; ancestors without `href` render as
+text. Separators are decorative CSS. Slotted `<ol>` children keep working when `items` is omitted.
+
+```astro
+<Breadcrumb items={[{ label: 'Docs', href: '/docs' }, { label: 'Components', href: '/docs/components' }, { label: 'Breadcrumb' }]} />
 ```
 
 ## Context navigation
@@ -384,6 +398,9 @@ keep their normal behavior. Passive scrolling only updates the current link and 
 
 `ScrollProgress` derives reading progress from the document and pins the indicator to the top or
 bottom viewport edge. Both use the single root `UIPrimitives` runtime.
+Set `tone` to `brand` (default), `accent`, `success`, `warning`, `danger` or `ink`, or set the
+public `--ui-scroll-progress-color` custom property on the root for any other color instead of
+styling the bar part with descendant selectors.
 
 ```astro
 ---
@@ -687,6 +704,10 @@ form a standalone item, or `as="section"` when it is a labeled region in a large
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
 
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
+
 ## Consumer composition recipes
 
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md) for static React icons, responsive
@@ -699,9 +720,14 @@ remains owned by the application.
 `AmountField` formats an ASCII decimal-string `value` in the requested locale and submits a
 complete ungrouped value through its named hidden input. Include `UIPrimitives` for editing,
 validity and reset behavior. Domain validation and monetary units remain application-owned.
+`min` and `max` are exact ASCII decimal bounds that set native validity; `rangeUnderflowMessage` and
+`rangeOverflowMessage` localize the messages with `{min}` and `{max}` tokens. The caret stays with
+the edited digit while grouping changes.
 
 ```astro
 <AmountField name="amount" locale="es-CO" value="1234.50" aria-label="Amount COP" />
+<AmountField name="deposit" min="1000" max="5000000" required
+  rangeUnderflowMessage="El mínimo es {min}." aria-label="Deposit" />
 <UIPrimitives />
 ```
 

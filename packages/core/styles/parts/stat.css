@@ -33,3 +33,11 @@
   background: linear-gradient(145deg, hsl(var(--surface)), hsl(var(--brand-soft) / 0.28));
   box-shadow: var(--ui-shadow-sm);
 }
+
+.ui-stat--tone-brand { --ui-stat-tone-color: hsl(var(--brand)); }
+
+.ui-stat--tone-success { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--success)) 55%, hsl(var(--ink))); }
+
+.ui-stat--tone-warning { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--warning)) 55%, hsl(var(--ink))); }
+
+.ui-stat--tone-danger { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--danger)) 55%, hsl(var(--ink))); }

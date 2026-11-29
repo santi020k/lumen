@@ -8,12 +8,20 @@ import { composeClassName, createLumenAmountFieldController, formatLumenAmountDr
 export interface AmountFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>, LumenAmountOptions {
   value?: string
   defaultValue?: string
+  /** Inclusive lower bound as a complete ASCII decimal string. */
+  min?: string
+  /** Inclusive upper bound as a complete ASCII decimal string. */
+  max?: string
   invalidMessage?: string
+  /** Underflow validation message; `{min}` is replaced with the formatted bound. */
+  rangeUnderflowMessage?: string
+  /** Overflow validation message; `{max}` is replaced with the formatted bound. */
+  rangeOverflowMessage?: string
   onValueChange?: (draft: string, detail: LumenAmountChangeDetail) => void
 }
 
 /** Formatting owns no currency conversion, rounding or domain validation. */
-export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fractionDigits = 2, allowNegative = false, invalidMessage, onValueChange, name, form, disabled, readOnly, className, ...props }: AmountFieldProps) => {
+export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fractionDigits = 2, allowNegative = false, min, max, invalidMessage, rangeUnderflowMessage, rangeOverflowMessage, onValueChange, name, form, disabled, readOnly, required, className, ...props }: AmountFieldProps) => {
   const rootRef = useRef<HTMLSpanElement>(null)
   const controllerRef = useRef<LumenAmountFieldController | undefined>(undefined)
   const latestRef = useRef({ value, onValueChange })
@@ -45,7 +53,7 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
 
       controllerRef.current = undefined
     }
-  }, [locale, fractionDigits, allowNegative, form])
+  }, [locale, fractionDigits, allowNegative, form, min, max])
 
   useLayoutEffect(() => {
     if (value !== undefined) controllerRef.current?.setValue(value)
@@ -55,7 +63,7 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
     <span
       ref={rootRef}
       data-ui-amount-field
-      {...{ locale, 'fraction-digits': String(fractionDigits), 'allow-negative': allowNegative ? '' : undefined, value: value ?? draft, 'default-value': defaultValue, 'invalid-message': invalidMessage }}
+      {...{ locale, 'fraction-digits': String(fractionDigits), 'allow-negative': allowNegative ? '' : undefined, value: value ?? draft, 'default-value': defaultValue, min, max, 'invalid-message': invalidMessage, 'range-underflow-message': rangeUnderflowMessage, 'range-overflow-message': rangeOverflowMessage }}
     >
       <input
         {...props}
@@ -64,11 +72,12 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
         data-ui-amount-input
         disabled={disabled}
         readOnly={readOnly}
+        required={required}
         form={form}
         type="text"
         inputMode="decimal"
       />
-      <input data-ui-amount-value type="hidden" name={name} form={form} disabled={disabled} value={getLumenAmountValue(value ?? draft) ?? ''} />
+      <input data-ui-amount-value type="hidden" name={name} form={form} disabled={disabled} required={required} min={min} max={max} value={getLumenAmountValue(value ?? draft) ?? ''} />
     </span>
   )
 }

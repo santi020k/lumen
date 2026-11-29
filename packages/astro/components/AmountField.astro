@@ -9,16 +9,24 @@ import { formatLumenAmountDraft, getLumenAmountValue, type LumenAmountOptions, r
 interface Props extends Omit<HTMLAttributes<'input'>, 'value' | 'type' | 'min' | 'max' | 'step'>, LumenAmountOptions {
   value?: string
   defaultValue?: string
+  /** Inclusive lower bound as a complete ASCII decimal string. */
+  min?: string
+  /** Inclusive upper bound as a complete ASCII decimal string. */
+  max?: string
   invalidMessage?: string
+  /** Underflow validation message; `{min}` is replaced with the formatted bound. */
+  rangeUnderflowMessage?: string
+  /** Overflow validation message; `{max}` is replaced with the formatted bound. */
+  rangeOverflowMessage?: string
   className?: string
 }
 
-const { value, defaultValue, locale = 'en-US', fractionDigits = 2, allowNegative = false, invalidMessage, name, form, disabled, class: classProp = '', className = '', ...rest } = Astro.props
+const { value, defaultValue, locale = 'en-US', fractionDigits = 2, allowNegative = false, min, max, invalidMessage, rangeUnderflowMessage, rangeOverflowMessage, name, form, disabled, required, class: classProp = '', className = '', ...rest } = Astro.props
 const initial = value ?? defaultValue ?? ''
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-input', 'ui-amount-field'], classProp, className)
 ---
 
-<span data-ui-amount-field locale={locale} fraction-digits={fractionDigits} allow-negative={allowNegative ? '' : undefined} value={value} default-value={defaultValue ?? initial} invalid-message={invalidMessage}>
-  <input {...passthrough} class:list={classList} data-ui-amount-input type="text" inputmode="decimal" value={formatLumenAmountDraft(initial, { locale, fractionDigits, allowNegative })} form={form} disabled={disabled} />
-  <input data-ui-amount-value type="hidden" name={name} form={form} disabled={disabled} value={getLumenAmountValue(initial) ?? ''} />
+<span data-ui-amount-field locale={locale} fraction-digits={fractionDigits} allow-negative={allowNegative ? '' : undefined} value={value} default-value={defaultValue ?? initial} min={min} max={max} invalid-message={invalidMessage} range-underflow-message={rangeUnderflowMessage} range-overflow-message={rangeOverflowMessage}>
+  <input {...passthrough} class:list={classList} data-ui-amount-input type="text" inputmode="decimal" value={formatLumenAmountDraft(initial, { locale, fractionDigits, allowNegative })} form={form} disabled={disabled} required={required} />
+  <input data-ui-amount-value type="hidden" name={name} form={form} disabled={disabled} required={required} min={min} max={max} value={getLumenAmountValue(initial) ?? ''} />
 </span>

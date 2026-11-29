@@ -1021,9 +1021,16 @@ export const defineLumenAnchor = (registry: LumenCustomElementRegistry = customE
 }
 
 export const lumenScrollProgressElementConfig = {
-  observedAttributes: ['position', 'target-id'],
+  observedAttributes: ['position', 'target-id', 'tone'],
   attributeClasses: {
-    position: { bottom: 'ui-scroll-progress--bottom' }
+    position: { bottom: 'ui-scroll-progress--bottom' },
+    tone: {
+      accent: 'ui-scroll-progress--accent',
+      danger: 'ui-scroll-progress--danger',
+      ink: 'ui-scroll-progress--ink',
+      success: 'ui-scroll-progress--success',
+      warning: 'ui-scroll-progress--warning'
+    }
   },
   baseClassName: 'ui-scroll-progress',
   defaults: {

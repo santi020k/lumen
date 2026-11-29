@@ -193,3 +193,50 @@ test('amount element tracks a replacement child identity across reconnects', () 
     field.remove()
   }
 })
+
+test('amount element validates min and max and mirrors required onto the submitted input', () => {
+  defineLumenElements()
+
+  const form = document.createElement('form')
+  const field = document.createElement('lumen-amount-field')
+
+  field.setAttribute('name', 'amount')
+  field.setAttribute('aria-label', 'Amount')
+  field.setAttribute('required', '')
+  field.setAttribute('min', '1')
+  field.setAttribute('max', '9.5')
+  field.setAttribute('range-overflow-message', 'Hasta {max}')
+
+  form.append(field)
+
+  document.body.append(form)
+
+  try {
+    const input = field.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+    const submission = field.querySelector<HTMLInputElement>('[data-ui-amount-value]')
+
+    if (!input || !submission) throw new Error('Missing amount inputs')
+
+    expect(input.validity.valueMissing).toBe(true)
+    expect(submission.required).toBe(true)
+    expect(submission.getAttribute('max')).toBe('9.5')
+
+    input.value = '12'
+
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(input.validationMessage).toBe('Hasta 9.5')
+    expect(form.checkValidity()).toBe(false)
+
+    field.setAttribute('max', '20')
+
+    expect(input.validity.valid).toBe(true)
+    expect(new FormData(form).get('amount')).toBe('12')
+
+    field.removeAttribute('required')
+
+    expect(submission.required).toBe(false)
+  } finally {
+    form.remove()
+  }
+})

@@ -12,7 +12,7 @@ export class LumenAmountFieldElement extends LumenElement {
   static override config = lumenAmountFieldElementConfig
 
   static override get observedAttributes() {
-    return ['value', 'locale', 'fraction-digits', 'allow-negative', 'default-value', 'invalid-message', 'name', 'form', 'disabled', 'readonly', 'required', 'id', 'aria-label', 'aria-labelledby', 'aria-describedby', 'placeholder']
+    return ['value', 'locale', 'fraction-digits', 'allow-negative', 'default-value', 'min', 'max', 'invalid-message', 'range-underflow-message', 'range-overflow-message', 'name', 'form', 'disabled', 'readonly', 'required', 'id', 'aria-label', 'aria-labelledby', 'aria-describedby', 'placeholder']
   }
 
   #amountController: LumenAmountFieldController | undefined

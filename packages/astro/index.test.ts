@@ -36,6 +36,57 @@ describe('@santi020k/lumen-astro package surface', () => {
     ).resolves.toHaveLength(lumenComponentNames.length)
   })
 
+  test('renders Breadcrumb items through the shared resolver while keeping the slot API', async () => {
+    const component = await readFile(new URL('./components/Breadcrumb.astro', packageRoot), 'utf8')
+
+    expect(component).toContain('resolveLumenBreadcrumbItems(items)')
+    expect(component).toContain('{item.current && <span aria-current="page">{item.label}</span>}')
+    expect(component).toContain('{!item.current && item.href && <a href={item.href}>{item.label}</a>}')
+    expect(component).toContain('{!resolvedItems && <slot />}')
+    expect(component).toContain('\'aria-label\': ariaLabel = \'Breadcrumb\'')
+  })
+
+  test('resets generic table rules inside the calendar grid before its state styles', async () => {
+    const styles = await readFile(sharedStylesUrl, 'utf8')
+    const reset = styles.indexOf('.ui-calendar__grid :is(thead, tbody, tr, th, td) {')
+
+    expect(reset).toBeGreaterThan(-1)
+    expect(styles.indexOf('.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {')).toBeGreaterThan(reset)
+    expect(styles.indexOf('.ui-calendar td[aria-selected="true"] {')).toBeGreaterThan(reset)
+    expect(styles.slice(reset, styles.indexOf('}', reset))).toContain('text-align: center;')
+  })
+
+  test('colors Stat value and icon parts through AA-checked tone properties', async () => {
+    const [component, styles] = await Promise.all([
+      readFile(new URL('./components/Stat.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(component).toContain('tone = \'default\'')
+    expect(component).toContain('getLumenStatToneClassName(tone)')
+    expect(styles).toContain('color: var(--ui-stat-tone-color, hsl(var(--ink)));')
+    expect(styles).toContain('color: var(--ui-stat-tone-color, hsl(var(--brand)));')
+
+    for (const tone of ['success', 'warning', 'danger']) {
+      expect(styles).toContain(`.ui-stat--tone-${tone} { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--${tone})) 55%, hsl(var(--ink))); }`)
+    }
+  })
+
+  test('exposes ScrollProgress tones and a public bar color property', async () => {
+    const [component, styles] = await Promise.all([
+      readFile(new URL('./components/ScrollProgress.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(component).toContain('tone = \'brand\'')
+    expect(component).toContain('getLumenScrollProgressToneClassName(tone)')
+    expect(styles).toContain('background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));')
+
+    for (const tone of ['accent', 'success', 'warning', 'danger', 'ink']) {
+      expect(styles).toContain(`.ui-scroll-progress--${tone} { --ui-scroll-progress-color: hsl(var(--${tone})); }`)
+    }
+  })
+
   test('ships an accessible ErrorState recovery surface', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/ErrorState.astro', packageRoot), 'utf8'),

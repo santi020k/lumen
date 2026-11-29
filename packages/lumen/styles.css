@@ -5161,6 +5161,26 @@ lumen-dialog-close {
   opacity: 0.5;
 }
 
+/* Explicit resets keep generic table rules (user agent, preflight, and layered app styles) out of the date grid.
+ * State rules below are more specific and still apply. Unlayered app CSS wins by design; scope global table
+ * rules with :where(table:not(.ui-calendar__grid)) or place them in a layer. */
+.ui-calendar__grid :is(thead, tbody, tr, th, td) {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: center;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+.ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {
+  background: transparent;
+}
+
 .ui-calendar table {
   width: 100%;
   border-collapse: collapse;
@@ -7423,8 +7443,15 @@ lumen-dialog-close {
 }
 
 .ui-stat--accent .ui-stat-value {
-  color: hsl(var(--brand));
+  color: var(--ui-stat-tone-color, hsl(var(--brand)));
 }
+
+/* Tones color StatValue and StatIcon parts through a public custom property. Status hues are mixed with ink
+   so value text keeps WCAG AA contrast on Stat surfaces in every built-in theme. */
+.ui-stat--tone-brand { --ui-stat-tone-color: hsl(var(--brand)); }
+.ui-stat--tone-success { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--success)) 55%, hsl(var(--ink))); }
+.ui-stat--tone-warning { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--warning)) 55%, hsl(var(--ink))); }
+.ui-stat--tone-danger { --ui-stat-tone-color: color-mix(in srgb, hsl(var(--danger)) 55%, hsl(var(--ink))); }
 
 .ui-stat-label {
   font-size: 0.875rem;
@@ -7433,7 +7460,7 @@ lumen-dialog-close {
 .ui-stat-value {
   font-size: 1.5rem;
   font-weight: 600;
-  color: hsl(var(--ink));
+  color: var(--ui-stat-tone-color, hsl(var(--ink)));
 }
 
 .ui-stat-description {
@@ -7444,7 +7471,7 @@ lumen-dialog-close {
 
 .ui-stat-icon {
   align-items: center;
-  color: hsl(var(--brand));
+  color: var(--ui-stat-tone-color, hsl(var(--brand)));
   display: inline-flex;
   justify-content: center;
 }
@@ -7694,9 +7721,16 @@ a.ui-pill:focus-visible {
   height: 100%;
   transform: scaleX(0);
   transform-origin: left;
-  background: hsl(var(--brand-solid));
+  /* Public color hook: set --ui-scroll-progress-color on the root instead of styling the bar part. */
+  background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));
   will-change: transform;
 }
+
+.ui-scroll-progress--accent { --ui-scroll-progress-color: hsl(var(--accent)); }
+.ui-scroll-progress--success { --ui-scroll-progress-color: hsl(var(--success)); }
+.ui-scroll-progress--warning { --ui-scroll-progress-color: hsl(var(--warning)); }
+.ui-scroll-progress--danger { --ui-scroll-progress-color: hsl(var(--danger)); }
+.ui-scroll-progress--ink { --ui-scroll-progress-color: hsl(var(--ink)); }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-scroll-progress__bar {
