@@ -103,6 +103,22 @@ for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
   })
 }
 
+for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
+  test(`${theme} gives phones readable fields, 44px targets and wider card content`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`/internal/reading-themes/${theme}`)
+    // 16px field text prevents iOS Safari from zooming the page when a field gains focus.
+    await expect(page.getByRole('textbox')).toHaveCSS('font-size', '16px')
+    const button = await page.getByRole('button', { name: 'Save article' }).boundingBox()
+    expect(button?.height).toBeGreaterThanOrEqual(44)
+    await expect(page.getByRole('article')).toHaveCSS('padding-left', '16px')
+
+    await page.setViewportSize({ width: 1280, height: 900 })
+    // Voltage is compact on fine pointers, so its desktop cards already use the phone inset.
+    await expect(page.getByRole('article')).toHaveCSS('padding-left', theme === 'voltage' ? '16px' : '24px')
+  })
+}
+
 test('voltage keeps an explicit density on the same element and shields reduced motion in signal', async ({ page }) => {
   await page.goto('/internal/reading-themes/voltage')
   await page.evaluate(() => {
