@@ -304,12 +304,17 @@ export {
   type LumenAppearance,
   type LumenChartColorPalette,
   type LumenColorPalette,
+  type LumenControlShape,
   lumenDarkTheme,
   lumenLightTheme,
   type LumenSurfaceMaterial,
   type LumenTheme,
-  type LumenThemeDefinition, type LumenThemeOptions,
-  type LumenThemePreset } from './theme.js'
+  type LumenThemeDefinition,
+  type LumenThemeDensity,
+  type LumenThemeElevation,
+  type LumenThemeOptions,
+  type LumenThemePreset,
+  type LumenThemeTypography } from './theme.js'
 export { useLumenTheme } from './theme-context.js'
 export { LumenTimeline, LumenTimelineItem, type LumenTimelineItemProps, type LumenTimelineProps } from './timeline-components.js'
 export {

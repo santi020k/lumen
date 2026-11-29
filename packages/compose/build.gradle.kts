@@ -23,6 +23,7 @@ apiValidation {
             "com.santi020k.lumen.ComposableSingletons\$AppBarComponentsKt",
             "com.santi020k.lumen.R",
             "com.santi020k.lumen.R\$drawable",
+            "com.santi020k.lumen.R\$font",
             "com.santi020k.lumen.R\$raw",
             "com.santi020k.lumen.wear.R"
         )

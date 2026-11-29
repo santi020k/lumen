@@ -15,6 +15,39 @@ export { type LumenSurfaceMaterial, type LumenThemePreset } from './theme-preset
 
 type NumberTokens<T> = { [Name in keyof T]: number }
 
+/** Action geometry: `pill` fully rounds buttons; `rounded` keeps the radius scale. */
+export type LumenControlShape = 'pill' | 'rounded'
+
+/** Surface depth: diffuse `soft` shadows, hairline `ring` outlines or hard `offset` shadows. */
+export type LumenThemeElevation = 'offset' | 'ring' | 'soft'
+
+/** Control rhythm. `compact` tightens vertical padding without shrinking touch targets. */
+export type LumenThemeDensity = 'comfortable' | 'compact'
+
+/** A font bundled with `@santi020k/lumen-react-native/fonts`. */
+export type LumenThemeFontId = 'bricolage-grotesque' | 'inter' | 'manrope'
+
+/**
+ * Named-theme typography. `family` is the `fontFamily` the app registers, for example with
+ * `useFonts(lumenThemeFontSources(definition))`. Unregistered families fall back to the system font.
+ */
+export interface LumenThemeTypography {
+  family: string
+  /**
+   * Family to render on Android. React Native Android cannot select weights from one variable
+   * TrueType file, so Android keeps the system font unless the app registers static weights,
+   * such as an XML font family added with `ReactFontManager.addCustomFont`, and names it here.
+   */
+  androidFamily?: string
+  /** Bundled font identifier; `lumenThemeFontSources` resolves its asset. */
+  font?: LumenThemeFontId
+  /** File name of the bundled variable font, for reference. Load it with `lumenThemeFontSources`. */
+  file?: string
+  headingWeight?: number
+  /** Heading letter spacing in em, multiplied by the rendered font size. */
+  headingTracking?: number
+}
+
 export interface LumenAppearance {
   borderWidth: number
   material: LumenSurfaceMaterial
@@ -22,6 +55,17 @@ export interface LumenAppearance {
   statusText?: string
   inkActions?: boolean
   serifHeadings?: boolean
+  controlShape?: LumenControlShape
+  density?: LumenThemeDensity
+  elevation?: LumenThemeElevation
+  /** Font family for iOS and other non-Android platforms. */
+  fontFamily?: string
+  /** Font family for Android; without it Android renders the system font. */
+  androidFontFamily?: string
+  /** Outline width for buttons, icon buttons, text fields and badges. Defaults to 1. */
+  controlBorderWidth?: number
+  headingTracking?: number
+  headingWeight?: number
 }
 
 export type LumenChartColorPalette = {
@@ -58,6 +102,12 @@ export interface LumenThemeDefinition {
   chartBrand?: Record<LumenColorScheme, string> | null
   onSuccess?: Record<LumenColorScheme, string> | null
   statusText?: Partial<Record<LumenColorScheme, string>> | null
+  /** Set to `null` to keep the system font for a named theme. */
+  typography?: LumenThemeTypography | null
+  controlShape?: LumenControlShape
+  elevation?: LumenThemeElevation
+  borderWidth?: number
+  density?: LumenThemeDensity
 }
 
 export interface LumenThemeOptions {
@@ -74,19 +124,53 @@ export interface LumenThemeOptions {
   appearance?: Partial<LumenAppearance>
 }
 
+const definitionStatusAppearance = (
+  definition: LumenThemeDefinition, scheme: LumenColorScheme
+): Partial<LumenAppearance> => {
+  const onSuccess = definition.onSuccess?.[scheme]
+  const statusText = definition.statusText?.[scheme]
+
+  return { ...onSuccess && { onSuccess }, ...statusText && { statusText } }
+}
+
+const definitionStructureAppearance = (definition: LumenThemeDefinition): Partial<LumenAppearance> => {
+  const { borderWidth, controlShape, density, elevation } = definition
+
+  return {
+    // A named theme's outline width reaches controls as well as surfaces.
+    ...borderWidth !== undefined && { borderWidth, controlBorderWidth: borderWidth },
+    ...controlShape && { controlShape },
+    ...density && { density },
+    ...elevation && { elevation }
+  }
+}
+
+const definitionTypographyAppearance = (
+  typography: LumenThemeTypography | null | undefined
+): Partial<LumenAppearance> => {
+  if (!typography) return {}
+
+  const { androidFamily, family, headingTracking, headingWeight } = typography
+
+  return {
+    fontFamily: family,
+    ...androidFamily !== undefined && { androidFontFamily: androidFamily },
+    ...headingWeight !== undefined && { headingWeight },
+    ...headingTracking !== undefined && { headingTracking }
+  }
+}
+
 const definitionAppearance = (
   definition: LumenThemeDefinition | undefined, scheme: LumenColorScheme
 ): Partial<LumenAppearance> => {
   if (!definition) return {}
 
-  const onSuccess = definition.onSuccess?.[scheme]
-  const statusText = definition.statusText?.[scheme]
-
   return {
     inkActions: definition.inkActions ?? false,
     serifHeadings: definition.serifHeadings ?? false,
-    ...onSuccess && { onSuccess },
-    ...statusText && { statusText }
+    ...definitionStatusAppearance(definition, scheme),
+    ...definitionStructureAppearance(definition),
+    ...definitionTypographyAppearance(definition.typography)
   }
 }
 

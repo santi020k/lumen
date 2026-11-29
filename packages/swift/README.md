@@ -451,7 +451,9 @@ Swift, and Xcode baselines, and use the
 
 ## Appearance presets
 
-Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, `.lumenThemeScope(.clay)`, or `.lumenThemeScope(.santi020k)` on a view.
+Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, `.lumenThemeScope(.clay)`,
+`.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`, `.lumenThemeScope(.signal)`, or
+`.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -481,8 +483,17 @@ struct ReadingNotes: View {
 
 Paper uses a scalable serif title. Field supplies rounded corners. Clay pairs cream surfaces with
 terracotta actions and rounded controls for product screens. The santi020k theme gives primary
-buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors. Each named theme uses solid
-surfaces by default. Pick the existing Studio or Glass preset through
+buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
+
+Luminous, Voltage, and Signal also bundle a font family and component treatments. Luminous uses
+Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink rings,
+and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque, 1.5 pt
+outlines, and solid offset shadows on cards and outlined actions. LumenUI registers the bundled
+variable fonts for the process on first use and falls back to the system font when registration
+fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
+[FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
+
+Each named theme uses solid surfaces by default. Pick the existing Studio or Glass preset through
 `LumenTheme(preset: .studio, scheme: .light)`. Surface and Card also support explicitly selected
 glass material with accessibility fallbacks.
 

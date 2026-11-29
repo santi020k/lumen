@@ -30,6 +30,7 @@ public enum LumenTextVariant: Sendable {
 public struct LumenText: View {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.lumenControlContentColor) private var contentColor
+    @ScaledMetric(relativeTo: .title2) private var titleScale: CGFloat = 1
 
     private let content: LumenTextContent
     private let tone: LumenTextTone
@@ -57,8 +58,14 @@ public struct LumenText: View {
 
     public var body: some View {
         content.text
+            .tracking(tracking)
             .font(font)
             .foregroundStyle(foregroundColor)
+    }
+
+    private var tracking: CGFloat {
+        guard variant == .title, theme.headingTracking != 0 else { return 0 }
+        return theme.headingTracking * lumenBasePointSize(.title2) * titleScale
     }
 
     private var font: Font {
@@ -294,10 +301,10 @@ public struct LumenIconButtonStyle: ButtonStyle {
             .frame(width: metrics.touchTarget, height: metrics.touchTarget)
             .background(backgroundColor)
             .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                    .stroke(borderColor, lineWidth: 1)
+                RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
+                    .stroke(borderColor, lineWidth: theme.controlBorderWidth)
             }
-            .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52)
     }
 
@@ -566,20 +573,33 @@ public struct LumenButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         let metrics = LumenButtonMetrics.resolve(size, density: density)
 
+        let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
+        let outlined = theme.elevation == .offset && intent != .quiet
+
         configuration.label
             .environment(\.lumenControlContentColor, foregroundColor)
-            .font(size == .lg ? .body.weight(.semibold) : .callout.weight(.semibold))
+            .font(labelFont(outlined: outlined))
             .foregroundStyle(foregroundColor)
-            .frame(minHeight: metrics.minHeight)
+            .frame(minHeight: theme.visibleControlHeight(metrics.minHeight))
             .padding(.horizontal, metrics.horizontalPadding)
-            .contentShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
             .background(backgroundColor)
             .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                    .stroke(borderColor, lineWidth: 1)
+                shape.stroke(outlined ? theme.colors.line : borderColor, lineWidth: theme.controlBorderWidth)
             }
-            .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
+            .clipShape(shape)
+            // Offset-elevation themes give outlined actions a solid shadow that drops while pressed.
+            .modifier(LumenOffsetActionShadow(active: outlined, lifted: isEnabled && !configuration.isPressed,
+                                              color: theme.colors.line))
+            // Compact themes tighten the chrome while the hit target keeps its full height.
+            .frame(minHeight: metrics.minHeight)
+            .contentShape(shape)
             .opacity(isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52)
+    }
+
+    private func labelFont(outlined: Bool) -> Font {
+        let weight: Font.Weight = outlined ? .bold : .semibold
+        guard theme.fontFamily != nil else { return size == .lg ? .body.weight(weight) : .callout.weight(weight) }
+        return theme.font(size == .lg ? .body : .callout, weight: weight)
     }
 
     private var backgroundColor: Color {

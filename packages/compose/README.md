@@ -294,6 +294,15 @@ LumenThemeScope(LumenNamedThemes.Field) {
 
 Paper uses compact corners and serif titles. Field uses rounded surfaces and controls.
 `LumenNamedThemes.Clay` pairs cream surfaces with terracotta actions and rounded controls.
+`LumenNamedThemes.Luminous` uses Manrope, pill buttons and a soft brand-tinted card shadow.
+`LumenNamedThemes.Voltage` uses Inter, a ring card outline and compact control padding; touch
+targets stay at least 48 dp. `LumenNamedThemes.Signal` uses Bricolage Grotesque, 1.5 dp line
+outlines on actions and cards, and a solid offset card shadow. These three themes apply their
+heading weight and tracking to display, headline and large title styles. When the scope inherits
+its typography, they also apply their bundled variable font; a `typography` passed to
+`LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
+releases keep the inherited font family. The fonts are redistributed under the SIL Open Font
+License 1.1; see `FONT_NOTICES.md`.
 The santi020k theme uses ink for a Lumen primary button, violet for emphasis, and its own
 chart accents. Material controls receive the named theme's solid action and paired foreground.
 A supplied Material color scheme has precedence for Material controls. Scoped typography

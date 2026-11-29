@@ -427,6 +427,77 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+### Luminous, Voltage and Signal
+
+Import `luminousTheme`, `voltageTheme` and `signalTheme` from `/themes/luminous`, `/themes/voltage`
+and `/themes/signal`. Each one also carries typography, control shape, depth, outline width and
+density:
+
+| Theme | Font | Actions | Depth | Density |
+| --- | --- | --- | --- | --- |
+| Luminous | Manrope, 700 headings | Pill buttons | Soft shadows | Comfortable |
+| Voltage | Inter, 600 headings | Rounded | Hairline rings | Compact |
+| Signal | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
+
+`LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
+these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the
+React Native `boxShadow` style. Compact density only reduces vertical padding. Controls keep their
+44pt minimum height. A theme's `borderWidth` applies to controls and cards. A plain
+`appearance.borderWidth` override still applies only to cards. Use `appearance.controlBorderWidth`
+for controls.
+
+The fonts ship in the package under the SIL Open Font License (see `FONT_NOTICES.md`). The app
+registers them. Lumen does not depend on `expo-font`. On iOS, text that names an unregistered family
+renders in the system font. Expo can print a development warning, so register the fonts before you
+render themed text. To keep system fonts everywhere, set `typography: null`, as in
+`{ ...signalTheme, typography: null }`.
+
+**Android keeps the system font by default.** Each bundled font is one variable TrueType file.
+React Native Android reads asset fonts only as `fonts/<family>.ttf` for regular text and
+`fonts/<family>_bold.ttf` for weights from 700. It does not set the variable weight axis. With these
+files, body text would use the file's default instance (Manrope ExtraLight, Bricolage Grotesque
+ExtraBold) and headings would fall back to the system font. Heading weight and tracking still
+apply on Android.
+
+To use a theme font on Android, register static weights under your own family name. For example, use
+an XML font family in `res/font` added with `ReactFontManager.getInstance().addCustomFont(...)`. Then
+set `androidFamily`:
+
+```tsx
+const theme = {
+  ...luminousTheme,
+  typography: { ...luminousTheme.typography, androidFamily: 'manrope' }
+}
+```
+
+With Expo, pass `lumenThemeFontSources` to `useFonts` or `Font.loadAsync`. It keys each bundled
+font by the `fontFamily` the theme renders on iOS:
+
+```tsx
+import { useFonts } from 'expo-font'
+import { LumenProvider } from '@santi020k/lumen-react-native'
+import { lumenThemeFontSources } from '@santi020k/lumen-react-native/fonts'
+import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
+
+const fonts = lumenThemeFontSources(luminousTheme)
+
+export function App() {
+  const [loaded] = useFonts(fonts)
+
+  if (!loaded) return null
+
+  return <LumenProvider definition={luminousTheme}><Root /></LumenProvider>
+}
+```
+
+`lumenThemeFonts` lists each bundled font with its `family`, `file`, variable `weights` range and
+Metro asset `source`. Import `/fonts` only when you use these themes, because Metro bundles every
+font that entry references.
+
+In a bare iOS app, add the files from `node_modules/@santi020k/lumen-react-native/fonts/` to the
+app target and list them under `UIAppFonts` in `Info.plist`. Their family names already match
+`family`. The React Native CLI has no asset linking for dependency packages.
+
 Start with `createLumenTheme(scheme, { preset: 'studio' })` or `<LumenProvider preset="studio">`. Theme options support custom numeric scales and semantic colors. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for the opaque material fallback.
 
 ## Data visualization

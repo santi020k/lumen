@@ -23,8 +23,11 @@ import {
   type LumenSurfaceRadius
 } from './primitives.js'
 import {
+  resolveLumenBorderWidth,
   resolveLumenButtonOpacity,
-  resolveLumenPressableStyle
+  resolveLumenPressableStyle,
+  resolveLumenShadowStyle,
+  resolveLumenStackGap
 } from './recipes.js'
 import {
   type LumenAlertVariant,
@@ -38,8 +41,6 @@ import {
   resolveLumenSurfaceRadius
 } from './shared-recipes.js'
 import { useLumenTheme } from './theme-context.js'
-
-const resolveLumenBorderWidth = (theme: ReturnType<typeof useLumenTheme>): number => theme.appearance?.borderWidth ?? 1
 
 export interface LumenCardProps extends Omit<PressableProps, 'children'> {
   children: ReactNode
@@ -73,8 +74,9 @@ export const LumenCard = ({
     borderColor: colors.borderColor,
     borderRadius: resolveLumenSurfaceRadius(theme, radius),
     borderWidth: resolveLumenBorderWidth(theme),
-    gap: theme.spacing.lg,
-    padding: resolveLumenSurfacePadding(theme, padding)
+    gap: resolveLumenStackGap(theme),
+    padding: resolveLumenSurfacePadding(theme, padding),
+    ...resolveLumenShadowStyle(theme, 'sm')
   }
 
   if (!interactive) {

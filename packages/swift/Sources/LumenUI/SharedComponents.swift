@@ -74,6 +74,7 @@ public struct LumenCard<Content: View>: View {
                     .stroke(borderColor, lineWidth: theme.appearance.borderWidth)
             }
             .clipShape(RoundedRectangle(cornerRadius: theme.surfaceRadius(radius), style: .continuous))
+            .modifier(LumenElevationEffect(cornerRadius: theme.surfaceRadius(radius)))
     }
 
     private var accentColor: Color? {

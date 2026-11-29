@@ -114,8 +114,20 @@ try {
     access(join(installedPackageDirectory, 'dist', 'index.d.ts')),
     access(join(installedPackageDirectory, 'LICENSE')),
     access(join(installedPackageDirectory, 'README.md')),
-    access(join(installedPackageDirectory, 'THIRD_PARTY_NOTICES.md'))
+    access(join(installedPackageDirectory, 'THIRD_PARTY_NOTICES.md')),
+    access(join(installedPackageDirectory, 'FONT_NOTICES.md')),
+    access(join(installedPackageDirectory, 'dist', 'fonts.js')),
+    access(join(installedPackageDirectory, 'fonts', 'BricolageGrotesque.ttf')),
+    access(join(installedPackageDirectory, 'fonts', 'Inter.ttf')),
+    access(join(installedPackageDirectory, 'fonts', 'Manrope.ttf'))
   ])
+
+  // Metro resolves the font assets relative to the compiled module, so the packed layout must keep them reachable.
+  const packedFonts = await readFile(join(installedPackageDirectory, 'dist', 'theme-fonts.js'), 'utf8')
+
+  for (const file of ['BricolageGrotesque.ttf', 'Inter.ttf', 'Manrope.ttf']) {
+    assert.ok(packedFonts.includes(`'../fonts/${file}'`), `dist/theme-fonts.js must reference ../fonts/${file}`)
+  }
 
   await assert.rejects(
     access(join(consumerDirectory, 'node_modules', '@react-native-community', 'datetimepicker', 'package.json')),
@@ -169,9 +181,15 @@ import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
 import { fieldTheme } from '@santi020k/lumen-react-native/themes/field'
 import { clayTheme } from '@santi020k/lumen-react-native/themes/clay'
+import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
+import { signalTheme } from '@santi020k/lumen-react-native/themes/signal'
+import { voltageTheme } from '@santi020k/lumen-react-native/themes/voltage'
+import { type LumenFontAsset, lumenThemeFonts, lumenThemeFontSources } from '@santi020k/lumen-react-native/fonts'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 
 const SearchGraphic = ({ size }: LumenIconGraphicProps): ReactElement => <LumenText>{size}</LumenText>
+const themeFonts: Record<string, LumenFontAsset> = lumenThemeFontSources(luminousTheme, voltageTheme, signalTheme)
+const manropeWeights: readonly [number, number] = lumenThemeFonts.manrope.weights
 
 export function PackedConsumer(): ReactElement {
   const [enabled, setEnabled] = useState(false)
@@ -185,6 +203,15 @@ export function PackedConsumer(): ReactElement {
       </LumenThemeScope>
       <LumenThemeScope definition={clayTheme} scheme="light">
         <LumenText variant="title">Product preview</LumenText>
+      </LumenThemeScope>
+      <LumenThemeScope
+        definition={enabled ? luminousTheme : { ...voltageTheme, typography: { ...voltageTheme.typography, androidFamily: 'inter_static' } }}
+        scheme="dark"
+      >
+        <LumenText variant="title">Fonts {Object.keys(themeFonts).length} {manropeWeights[1]}</LumenText>
+      </LumenThemeScope>
+      <LumenThemeScope definition={{ ...signalTheme, typography: null }} scheme="light">
+        <LumenButton onPress={() => setEnabled(false)}>System font</LumenButton>
       </LumenThemeScope>
       <LumenSurface padding="md">
         <LumenText variant="title">Packed consumer {range.start?.toISOString()}</LumenText>

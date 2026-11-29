@@ -2,9 +2,20 @@ import { describe, expect, test } from 'vitest'
 
 import { clayTheme } from './themes/clay.js'
 import { fieldTheme } from './themes/field.js'
+import { luminousTheme } from './themes/luminous.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
-import { resolveLumenButtonColors, resolveLumenTextStyle } from './recipes.js'
+import { signalTheme } from './themes/signal.js'
+import { voltageTheme } from './themes/voltage.js'
+import { lumenThemeFonts, lumenThemeFontSources } from './fonts.js'
+import {
+  resolveLumenButtonColors,
+  resolveLumenControlBorderWidth,
+  resolveLumenControlPaddingVertical,
+  resolveLumenControlRadius,
+  resolveLumenShadowStyle,
+  resolveLumenTextStyle
+} from './recipes.js'
 import { createLumenTheme } from './theme.js'
 import { lumenChartColorTokens, lumenColorTokens, lumenRadii, lumenSpacing } from './tokens.generated.js'
 
@@ -39,8 +50,8 @@ describe('native appearance presets', () => {
     expect(theme.colors.brand).toBe('#663399')
     expect(theme.radii.md).toBe(14)
     expect(theme.spacing.lg).toBe(20)
-    expect(resolveLumenTextStyle(theme, 'body').fontSize).toBe(18)
-    expect(resolveLumenTextStyle(theme, 'body').lineHeight).toBe(27)
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontSize).toBe(18)
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').lineHeight).toBe(27)
     expect(theme.appearance?.borderWidth).toBe(2)
     expect(createLumenTheme('light', { preset: 'studio' }).radii.md).toBe(6)
   })
@@ -84,5 +95,152 @@ describe('optional theme definitions', () => {
     expect(theme.radii.md).toBe(18)
     expect(theme.appearance?.inkActions).toBe(false)
     expect(theme.chartColors).toEqual(lumenChartColorTokens.dark)
+  })
+})
+
+describe('product theme appearance', () => {
+  const productThemes = [
+    { name: 'luminous', definition: luminousTheme },
+    { name: 'voltage', definition: voltageTheme },
+    { name: 'signal', definition: signalTheme }
+  ] as const
+
+  test.each(['light', 'dark'] as const)('keeps default appearances flat, rounded and system-typed in %s', scheme => {
+    const theme = createLumenTheme(scheme)
+    const title = resolveLumenTextStyle(theme, 'title', 'ios')
+
+    expect(theme.appearance).toEqual({ borderWidth: 1, material: 'solid' })
+    expect(resolveLumenTextStyle(theme, 'body', 'ios')).not.toHaveProperty('fontFamily')
+    expect(title).not.toHaveProperty('letterSpacing')
+    expect(title.fontWeight).toBe(String(theme.fontWeights.bold))
+    expect(resolveLumenControlRadius(theme)).toBe(theme.radii.sm)
+    expect(resolveLumenControlPaddingVertical(theme)).toBe(theme.spacing.sm)
+    expect(resolveLumenShadowStyle(theme, 'md')).toEqual({})
+    expect(createLumenTheme(scheme, { definition: clayTheme }).appearance).not.toHaveProperty('fontFamily')
+  })
+
+  describe.each(productThemes)('$name', ({ definition }) => {
+    test.each(['light', 'dark'] as const)('resolves palette, radii and appearance in %s', scheme => {
+      const theme = createLumenTheme(scheme, { definition })
+
+      expect(theme.colors).toEqual({ ...lumenColorTokens[scheme], ...definition[scheme] })
+      expect(theme.radii).toMatchObject(definition.radii)
+      expect(theme.appearance).toMatchObject({
+        borderWidth: definition.borderWidth,
+        controlShape: definition.controlShape,
+        density: definition.density,
+        elevation: definition.elevation,
+        fontFamily: definition.typography.family,
+        headingTracking: definition.typography.headingTracking,
+        headingWeight: definition.typography.headingWeight,
+        inkActions: false,
+        serifHeadings: false
+      })
+    })
+
+    test('applies the family to every text variant and em tracking to titles', () => {
+      const theme = createLumenTheme('light', { definition })
+      const title = resolveLumenTextStyle(theme, 'title', 'ios')
+
+      for (const variant of ['body', 'caption', 'label', 'title'] as const) {
+        expect(resolveLumenTextStyle(theme, variant, 'ios').fontFamily).toBe(definition.typography.family)
+      }
+
+      expect(title.fontWeight).toBe(String(definition.typography.headingWeight))
+      expect(title.letterSpacing).toBeCloseTo(definition.typography.headingTracking * theme.fontSizes['2xl'])
+    })
+
+    test('bundles the theme font under the family the theme renders', () => {
+      const font = lumenThemeFonts[definition.typography.font]
+
+      expect(font.family).toBe(definition.typography.family)
+      expect(font.file).toBe(definition.typography.file)
+      expect(font.source).toBeDefined()
+      expect(font.weights[0]).toBeLessThanOrEqual(definition.typography.headingWeight)
+      expect(font.weights[1]).toBeGreaterThanOrEqual(definition.typography.headingWeight)
+      expect(Object.keys(lumenThemeFontSources(definition))).toEqual([definition.typography.family])
+    })
+  })
+
+  test('maps control shape, density and elevation to native geometry', () => {
+    const luminous = createLumenTheme('light', { definition: luminousTheme })
+    const voltage = createLumenTheme('dark', { definition: voltageTheme })
+    const signal = createLumenTheme('light', { definition: signalTheme })
+
+    expect(resolveLumenControlRadius(luminous)).toBe(luminous.radii.full)
+    expect(resolveLumenControlRadius(voltage)).toBe(voltageTheme.radii.sm)
+    expect(resolveLumenControlPaddingVertical(voltage)).toBe(voltage.spacing.xs)
+    expect(resolveLumenControlPaddingVertical(luminous)).toBe(luminous.spacing.sm)
+    expect(resolveLumenShadowStyle(signal, 'md')).toEqual({
+      boxShadow: [{ offsetX: 4, offsetY: 4, blurRadius: 0, color: signalTheme.light.line }]
+    })
+    expect(resolveLumenShadowStyle(voltage, 'sm')).toEqual({
+      boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color: 'rgba(243, 244, 247, 0.06)' }]
+    })
+    expect(resolveLumenShadowStyle(luminous, 'lg').boxShadow).toEqual([
+      { offsetX: 0, offsetY: 2, blurRadius: 6, color: 'rgba(17, 24, 39, 0.06)' },
+      { offsetX: 0, offsetY: 24, blurRadius: 60, spreadDistance: -16, color: 'rgba(4, 116, 129, 0.3)' }
+    ])
+    expect(signal.appearance?.borderWidth).toBe(1.5)
+  })
+
+  test('tints non-hex colors with neutral black instead of parsing them', () => {
+    const theme = createLumenTheme('light', { definition: luminousTheme, colors: { ink: 'rgb(1, 2, 3)', brandSolid: '#abc' } })
+
+    expect(resolveLumenShadowStyle(theme, 'md').boxShadow).toEqual([
+      { offsetX: 0, offsetY: 2, blurRadius: 4, color: 'rgba(0, 0, 0, 0.04)' },
+      { offsetX: 0, offsetY: 12, blurRadius: 32, spreadDistance: -8, color: 'rgba(0, 0, 0, 0.2)' }
+    ])
+  })
+
+  test('lets applications keep system fonts and override appearance after a named theme', () => {
+    const systemTyped = createLumenTheme('light', { definition: { ...signalTheme, typography: null } })
+    const overridden = createLumenTheme('light', {
+      definition: luminousTheme,
+      appearance: { controlShape: 'rounded', fontFamily: 'Custom Sans', borderWidth: 2 }
+    })
+
+    expect(systemTyped.appearance).not.toHaveProperty('fontFamily')
+    expect(systemTyped.appearance).not.toHaveProperty('headingWeight')
+    expect(resolveLumenTextStyle(systemTyped, 'title', 'ios').fontWeight).toBe(String(systemTyped.fontWeights.bold))
+    expect(systemTyped.appearance?.elevation).toBe('offset')
+    expect(lumenThemeFontSources({ ...signalTheme, typography: null })).toEqual({})
+    expect(resolveLumenControlRadius(overridden)).toBe(overridden.radii.sm)
+    expect(resolveLumenTextStyle(overridden, 'body', 'ios').fontFamily).toBe('Custom Sans')
+    expect(overridden.appearance?.borderWidth).toBe(2)
+  })
+
+  test('keeps the Android system font unless the app registers static weights', () => {
+    const variable = createLumenTheme('light', { definition: luminousTheme })
+    const registered = createLumenTheme('light', {
+      definition: { ...luminousTheme, typography: { ...luminousTheme.typography, androidFamily: 'manrope_static' } }
+    })
+
+    expect(resolveLumenTextStyle(variable, 'body', 'android')).not.toHaveProperty('fontFamily')
+    expect(resolveLumenTextStyle(variable, 'title', 'android')).toMatchObject({ fontWeight: '700' })
+    expect(resolveLumenTextStyle(variable, 'body', 'ios').fontFamily).toBe('Manrope')
+    expect(resolveLumenTextStyle(registered, 'body', 'android').fontFamily).toBe('manrope_static')
+    expect(resolveLumenTextStyle(registered, 'body', 'ios').fontFamily).toBe('Manrope')
+  })
+
+  test('widens control outlines only for a named theme or an explicit control width', () => {
+    expect(resolveLumenControlBorderWidth(createLumenTheme('light'))).toBe(1)
+    expect(resolveLumenControlBorderWidth(createLumenTheme('light', { appearance: { borderWidth: 0 } }))).toBe(1)
+    expect(resolveLumenControlBorderWidth(createLumenTheme('light', { appearance: { borderWidth: 2 } }))).toBe(1)
+    expect(resolveLumenControlBorderWidth(createLumenTheme('light', { definition: signalTheme }))).toBe(1.5)
+    expect(resolveLumenControlBorderWidth(createLumenTheme('light', { appearance: { controlBorderWidth: 2 } }))).toBe(2)
+  })
+
+  test('collects each bundled family once and ignores custom typography', () => {
+    const sources = lumenThemeFontSources(
+      luminousTheme,
+      luminousTheme,
+      signalTheme,
+      { typography: { family: 'App Sans' } },
+      {}
+    )
+
+    expect(Object.keys(sources).sort()).toEqual(['Bricolage Grotesque', 'Manrope'])
+    expect(sources.Manrope).toBe(lumenThemeFonts.manrope.source)
   })
 })

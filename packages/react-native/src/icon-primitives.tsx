@@ -4,7 +4,7 @@ import { type ColorValue, Pressable, type PressableProps, View, type ViewProps }
 import { useLumenControlContentColor } from './control-content-context.js'
 import { type LumenButtonIntent, type LumenControlSize, type LumenIconSize } from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
-import { resolveLumenButtonColors, resolveLumenButtonOpacity, resolveLumenIconButtonSize, resolveLumenIconSize, resolveLumenPressableStyle } from './recipes.js'
+import { resolveLumenButtonColors, resolveLumenButtonOpacity, resolveLumenControlBorderWidth, resolveLumenControlRadius, resolveLumenIconButtonSize, resolveLumenIconSize, resolveLumenPressableStyle } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenIconGraphicProps {
@@ -110,8 +110,8 @@ export const LumenStaticIconButton = ({
           alignItems: 'center',
           backgroundColor: colors.backgroundColor,
           borderColor: colors.borderColor,
-          borderRadius: theme.radii.sm,
-          borderWidth: 1,
+          borderRadius: resolveLumenControlRadius(theme),
+          borderWidth: resolveLumenControlBorderWidth(theme),
           height: metrics.touchTarget,
           justifyContent: 'center',
           opacity: resolveLumenButtonOpacity(isDisabled, state.pressed),
