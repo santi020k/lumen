@@ -1,96 +1,114 @@
 ---
+/**
+ * A decorative band of short items that drifts along the inline axis with pure CSS.
+ * The track renders the item set twice so the loop is seamless; the copy is always hidden from
+ * assistive technology. Decorative by default; set `decorative={false}` to expose one plain list.
+ */
 import type { HTMLAttributes } from 'astro/types'
 
 import '../styles/foundation.css'
 import '../styles/components/marquee.css'
 
-import {
-  formatLumenMarqueeDuration,
-  lumenMarqueeClassNames,
-  type LumenMarqueeDirection,
-  type LumenMarqueeGap,
-  type LumenMarqueeSpeed,
-  resolveLumenAstroProps
-} from '@santi020k/lumen-core'
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
-import { removeLumenHtmlIds } from '../internal/html-ids'
-import { appendLumenAstroStyle } from '../internal/style'
+type MarqueeSpeed = 'slow' | 'normal' | 'fast'
 
-/** A named list unless the whole marquee is decorative and its content is available elsewhere. */
-type MarqueeLabelRequirement =
-  { decorative: true } |
-  { decorative?: false, label: string }
+type MarqueeDirection = 'start' | 'end'
 
-/** Author `<li>` items in the default slot; the loop clone drops their `id` attributes. Decorative marquees must duplicate content elsewhere. */
-type Props = Omit<HTMLAttributes<'div'>, 'children'> & MarqueeLabelRequirement & {
+type MarqueeOutline = 'none' | 'alternate'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'> {
   class?: string | null
   className?: string
-  /** Shows a native pause toggle while motion is allowed (WCAG 2.2.2). */
-  controls?: boolean
-  /** Hides the whole marquee with aria-hidden and inert; duplicate its content elsewhere. */
   decorative?: boolean
-  direction?: LumenMarqueeDirection
-  /** Seconds per complete loop; overrides speed when finite and positive. */
-  duration?: number
-  fade?: boolean
-  gap?: LumenMarqueeGap
-  /** Accessible name of the visible item list; required unless decorative. */
+  direction?: MarqueeDirection
+  items: string[]
   label?: string
+  outline?: MarqueeOutline
+  pauseControl?: boolean
   pauseLabel?: string
   pauseOnHover?: boolean
-  /** Starts with the pause toggle checked. */
-  paused?: boolean
-  speed?: LumenMarqueeSpeed
+  separator?: string
+  speed?: MarqueeSpeed
 }
 
 const {
   class: classProp = '',
   className = '',
-  controls = true,
-  decorative = false,
-  direction = 'left',
-  duration,
-  fade = false,
-  gap = 'md',
+  decorative = true,
+  direction = 'start',
+  items,
   label,
-  pauseLabel = 'Pause motion',
+  outline = 'none',
+  pauseControl = true,
+  pauseLabel = 'Pause animation',
   pauseOnHover = true,
-  paused = false,
+  separator = '•',
   speed = 'normal',
-  style,
   ...rest
 } = Astro.props
 
-const items = Astro.slots.has('default') ? await Astro.slots.render('default') : ''
-// The loop clone must not repeat document IDs; references inside it are inert and aria-hidden.
-const cloneItems = removeLumenHtmlIds(items)
-const showControls = controls && !decorative
-const marqueeStyle = appendLumenAstroStyle(style, { '--ui-marquee-duration': formatLumenMarqueeDuration(speed, duration) })
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-marquee'
+], classProp, className)
 
-const { classList, passthrough } = resolveLumenAstroProps(
-  rest,
-  lumenMarqueeClassNames({ direction, fade, gap, pauseOnHover }),
-  classProp,
-  className
-)
+const visibleItems = (Array.isArray(items) ? items : [])
+  .filter((item): item is string => typeof item === 'string')
+  .map(item => item.trim())
+  .filter(item => item.length > 0)
+
+const resolvedSpeed: MarqueeSpeed = speed === 'slow' || speed === 'fast' ? speed : 'normal'
+const resolvedDirection: MarqueeDirection = direction === 'end' ? 'end' : 'start'
+const resolvedOutline: MarqueeOutline = outline === 'alternate' ? 'alternate' : 'none'
+const accessibleLabel = label?.trim() || undefined
+const resolvedPauseLabel = pauseLabel.trim() || 'Pause animation'
+const copies = ['primary', 'copy'] as const
 ---
 
-<div
-  {...passthrough}
-  aria-hidden={decorative ? 'true' : undefined}
-  class:list={classList}
-  data-slot="marquee"
-  inert={decorative}
-  style={marqueeStyle}
->
-  <div class="ui-marquee__viewport" data-slot="marquee-viewport">
-    <ul aria-label={decorative ? undefined : label} class="ui-marquee__track" data-slot="marquee-track" role="list" set:html={items} />
-    <ul aria-hidden="true" class="ui-marquee__track" data-marquee-clone data-slot="marquee-track" inert role="list" set:html={cloneItems} />
+{visibleItems.length > 0 && (
+  <div
+    {...passthrough}
+    aria-label={decorative ? undefined : accessibleLabel}
+    class:list={classList}
+    data-direction={resolvedDirection}
+    data-outline={resolvedOutline}
+    data-pause-on-hover={pauseOnHover ? '' : undefined}
+    data-speed={resolvedSpeed}
+    role={decorative ? undefined : 'group'}
+  >
+    {!decorative && (
+      <ul class="ui-sr-only">
+        {visibleItems.map(item => <li>{item}</li>)}
+      </ul>
+    )}
+    <div aria-hidden="true" class="ui-marquee__track">
+      {copies.map(copy => (
+        <div
+          aria-hidden={copy === 'copy' ? 'true' : undefined}
+          class="ui-marquee__set"
+          data-copy={copy === 'copy' ? '' : undefined}
+        >
+          {visibleItems.map((item, index) => (
+            <span
+              class="ui-marquee__item"
+              data-outline={resolvedOutline === 'alternate' && index % 2 === 1 ? '' : undefined}
+            >
+              {item}
+              {separator && (
+                <span aria-hidden="true" class="ui-marquee__separator">
+                  {separator}
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+    {pauseControl && (
+      <label class="ui-marquee__control">
+        <input class="ui-marquee__toggle" type="checkbox" />
+        <span>{resolvedPauseLabel}</span>
+      </label>
+    )}
   </div>
-  {showControls && (
-    <label class="ui-marquee__control" data-slot="marquee-control">
-      <input checked={paused} class="ui-marquee__toggle" data-slot="marquee-toggle" type="checkbox" />
-      <span>{pauseLabel}</span>
-    </label>
-  )}
-</div>
+)}

@@ -261,20 +261,6 @@ export {
   resolveLumenSkeletonSize
 } from './loading.js'
 export {
-  formatLumenMarqueeDuration,
-  lumenMarqueeClassNames,
-  type LumenMarqueeClassOptions,
-  type LumenMarqueeDirection,
-  lumenMarqueeDurationBounds,
-  type LumenMarqueeGap,
-  type LumenMarqueeSpeed,
-  lumenMarqueeSpeedSeconds,
-  normalizeLumenMarqueeDirection,
-  normalizeLumenMarqueeGap,
-  normalizeLumenMarqueeSpeed,
-  resolveLumenMarqueeDuration
-} from './marquee.js'
-export {
   bindLumenMediaViewport,
   formatLumenMediaZoom,
   isLumenMediaViewportAction,
@@ -309,6 +295,7 @@ export {
   parseLumenDecimalDraft,
   stepLumenDecimalDraft
 } from './native-input.js'
+export * from './pagination.js'
 export {
   createEmptyLumenPhoneNumber,
   formatLumenPhoneNumber,
@@ -380,6 +367,24 @@ export {
   resolveLumenSecretValueLabels
 } from './secret-value.js'
 export {
+  canLumenShareNatively,
+  createLumenShareHref,
+  createLumenShareLinks,
+  isLumenShareTarget,
+  lumenDefaultShareTargets,
+  type LumenNativeShareNavigator,
+  type LumenNativeShareResult,
+  type LumenShareInput,
+  type LumenShareLink,
+  type LumenShareTarget,
+  lumenShareTargetLabels,
+  lumenShareTargetOpensNewTab,
+  lumenShareTargets,
+  requestLumenNativeShare,
+  resolveLumenShareTargets,
+  resolveLumenShareUrl
+} from './share.js'
+export {
   type LumenSplitTextBy,
   type LumenSplitTextItem,
   type LumenSplitTextOptions,
@@ -398,6 +403,22 @@ export {
   type LumenTabsChangeEvent,
   scrollLumenTabIntoView
 } from './tabs.js'
+export {
+  countLumenTextRollGlyphs,
+  lumenTextRollDefaultStagger,
+  type LumenTextRollGlyph,
+  lumenTextRollMaxGlyphs,
+  lumenTextRollMaxStagger,
+  type LumenTextRollMode,
+  type LumenTextRollModel,
+  type LumenTextRollSegmenter,
+  type LumenTextRollToken,
+  normalizeLumenTextRollMode,
+  normalizeLumenTextRollStagger,
+  resolveLumenTextRoll,
+  segmentLumenTextRoll,
+  splitLumenTextRollGraphemes
+} from './text-roll.js'
 export {
   createThemeFromHue,
   createThemePalette,

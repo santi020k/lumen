@@ -103,7 +103,7 @@ import "@santi020k/lumen-elements/styles/components/button.css";
 import "@santi020k/lumen-elements/styles/components/dialog.css";
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -635,32 +635,6 @@ control, trigger, and popover children with their `ui-date-picker__native`,
 `data-ui-date-picker-native`. The enhancer mirrors those associations to the visible trigger and
 observes later native-input attribute changes. These host attributes are not forwarded.
 
-## Marquee
-
-`<lumen-marquee>` reads its direct children once when it first connects: `<li>` children are kept
-and other children are wrapped in a list item. It builds a labelled list plus an `aria-hidden`,
-`inert` clone with ids removed, so assistive technology and the tab order see each item once.
-
-```html
-<lumen-marquee label="Partner organizations" fade speed="slow" pause-label="Pause partner names">
-  <a href="/partners/north">North Studio</a>
-  <a href="/partners/harbor">Harbor Labs</a>
-  <a href="/partners/summit">Summit Group</a>
-</lumen-marquee>
-```
-
-Attributes: `speed` (`slow`, `normal`, `fast`: 60, 36 or 20 seconds per loop), `duration` (seconds,
-clamped to 2–600), `direction` (`left`, `right`, `up`, `down`), `gap` (`sm`, `md`, `lg`, `xl`),
-`fade`, `pause-on-hover="false"`, `pause-label`, `paused`, `decorative`, and `controls="false"`.
-The built-in native pause checkbox satisfies WCAG 2.2.2 and is shown by default; the `paused`
-property reads or sets it. Reduced-motion preferences render one static, wrapping list. Use
-`decorative` only when the content is duplicated elsewhere. Register it with
-`defineLumenElements(['Marquee'])` or `defineLumenMarquee()`.
-Calendar presses keep focus on the pressed day or month button, including in Safari, which does
-not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
-grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
-wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
-
 ## Glass surfaces
 
 Load `@santi020k/lumen-elements/styles.css` once, register the elements, then use the shared glass
@@ -762,6 +736,17 @@ In v4, Combobox retains input focus and exposes its active option through `aria-
 Enter commits an active option; text editing and composition remain native. Escape dismisses one
 nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
 for dynamic options, controlled inputs and migration guidance.
+
+## Editorial and sharing
+
+`lumen-marquee`, `lumen-text-roll`, `lumen-testimonial`, `lumen-testimonial-group`, and
+`lumen-share-links` share markup and classes with the Astro and React adapters. Some of them render
+other Lumen elements, and defining them also defines those dependencies:
+`defineLumenElements(['ShareLinks'])` also registers `lumen-copy-button`, and `TestimonialGroup`
+also registers `lumen-testimonial`. Pass `items` to `lumen-marquee` as a JSON string array or
+through the `items` property. `lumen-pagination` renders its own page list from `current`, `total`,
+and a validated `href-template` containing `{page}`. `lumen-back-to-top` accepts `reveal-after`
+and `focus-target`.
 
 ## Content flow
 

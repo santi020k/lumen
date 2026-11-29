@@ -871,6 +871,10 @@ describe('@santi020k/lumen-astro package surface', () => {
       new URL('./runtime/controllers/motion.ts', packageRoot), 'utf8'
     )
 
+    const backToTopController = await readFile(
+      new URL('./runtime/controllers/back-to-top.ts', packageRoot), 'utf8'
+    )
+
     expect(runtime).toContain('import(\'./controllers/motion.js\')')
     expect(runtime).toContain(
       'const initThemeToggles = (scope: ParentNode): void =>'
@@ -880,8 +884,9 @@ describe('@santi020k/lumen-astro package surface', () => {
       'window.matchMedia(\'(prefers-reduced-motion: reduce)\')'
     )
     expect(runtime).toContain('\'ui:theme-change\'')
-    expect(motionController).toContain(
-      'const initBackToTopButtons = (scope: ParentNode): void =>'
+    expect(runtime).toContain('import(\'./controllers/back-to-top.js\')')
+    expect(backToTopController).toContain(
+      'export const initBackToTopButtons = (scope: ParentNode): void =>'
     )
     expect(motionController).toContain(
       'const initScrollReveals = (scope: ParentNode): void =>'

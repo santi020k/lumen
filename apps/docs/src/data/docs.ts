@@ -211,7 +211,7 @@ document.documentElement.dataset.theme = nextTheme`,
   {
     code: '@import "@santi020k/lumen-astro/styles/themes/santi020k.css";',
     description:
-      'Import the website appearance once, then set data-theme="santi020k-light" or data-theme="santi020k-dark" on html. Switch the docs theme family to santi020k to see the same card change.',
+      'Import the website appearance once, then set data-theme="santi020k-light" or data-theme="santi020k-dark" on html for the violet palette, or santi020k-mono-light and santi020k-mono-dark for the monochrome palette. Switch the docs theme family to Santi020k or Santi020k Mono to see the same card change.',
     label: 'santi020k website theme',
     lang: 'css'
   }
@@ -456,6 +456,7 @@ const figmaNodeIdByComponent = {
   Segmented: '291:28',
   Select: '48:24',
   Separator: '69:15',
+  ShareLinks: undefined,
   Sheet: '45:45',
   Sidebar: '51:99',
   Skeleton: '69:36',
@@ -479,6 +480,9 @@ const figmaNodeIdByComponent = {
   Table: '44:39',
   Tabs: '355:43',
   TagGroup: '48:298',
+  Testimonial: undefined,
+  TestimonialGroup: undefined,
+  TextRoll: undefined,
   Textarea: '40:16',
   ThemeBuilder: '53:126',
   ThemeToggle: '278:33',
@@ -994,7 +998,6 @@ const keyboardInteractionsByComponent: Partial<
   Menubar: rovingGroupKeyboardInteractions,
   NavigationMenu: rovingGroupKeyboardInteractions,
   CheckboxCard: keyboardRows(['Tab', 'Focus the native checkbox.'], ['Space', 'Toggle the focused choice.']),
-  Marquee: keyboardRows(['Tab', 'Moves to focusable items in the visible list once; the hidden loop clone is inert. Motion pauses while focus is inside the list.'], ['Space', 'Toggles the native pause control.']),
   SecretValue: keyboardRows(['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'], ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']),
   RadioCard: keyboardRows(['Tab', 'Enter or leave the native radio group.'], ['Arrow keys', 'Move and select within enabled choices sharing a name.'], ['Space', 'Select the focused choice.']),
   RadioGroup: rovingGroupKeyboardInteractions,
@@ -1404,7 +1407,13 @@ const apiReferenceByComponent = {
       'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
     ),
     apiRow(
-      'data-ui-back-to-top', 'boolean attribute', 'generated', 'Marks the button for scroll-to-top behavior from the UIPrimitives runtime.'
+      'revealAfter / reveal-after', 'number (px)', '-', 'Starts hidden and inert, then appears once the page scrolls past this distance; the scroll listener is passive and frame-throttled.'
+    ),
+    apiRow(
+      'focusTarget / focus-target', 'CSS selector', '-', 'Moves focus to this element after activation and before a focused button hides; non-focusable targets get a temporary tabindex="-1".'
+    ),
+    apiRow(
+      'data-ui-back-to-top', 'boolean attribute', 'generated', 'Marks the button for scroll-to-top behavior from the UIPrimitives runtime. Scrolling is instant under reduced motion.', ['astro']
     )
   ],
   Badge: [
@@ -2092,20 +2101,6 @@ const apiReferenceByComponent = {
       'variant', '"default" | "success" | "warning" | "danger"', '"default"', 'Controls the marker tone.'
     )
   ],
-  Marquee: [
-    apiRow('label', 'string', 'required unless decorative', 'Names the visible item list for assistive technology.'),
-    apiRow('children / default slot', '<li> elements', '-', 'Supplies the list items, rendered once in the labelled list and again in the hidden loop clone. Elements also wraps non-<li> children in a list item. Avoid ids in Astro and React items; the clone repeats them.'),
-    apiRow('speed', '"slow" | "normal" | "fast"', '"normal"', 'Seconds per complete loop: 60, 36 or 20.'),
-    apiRow('duration', 'number (seconds)', '-', 'Overrides speed with the seconds for one complete loop, clamped to 2-600.'),
-    apiRow('direction', '"left" | "right" | "up" | "down"', '"left"', 'Sets the visual travel direction. Vertical loops use --ui-marquee-block-size (16rem).'),
-    apiRow('gap', '"sm" | "md" | "lg" | "xl"', '"md"', 'Sets the space between items and between the list and its clone.'),
-    apiRow('fade', 'boolean', 'false', 'Masks both travel edges while motion runs.'),
-    apiRow('pauseOnHover / pause-on-hover', 'boolean', 'true', 'Pauses on pointer hover. Focus inside the list always pauses motion.'),
-    apiRow('controls', 'boolean', 'true', 'Renders a native pause checkbox, required for motion lasting more than five seconds (WCAG 2.2.2). Elements disable it with controls="false".'),
-    apiRow('pauseLabel / pause-label', 'string', '"Pause motion"', 'Sets the visible pause control label.'),
-    apiRow('paused / defaultPaused', 'boolean', 'false', 'Starts with the pause control checked. React uses defaultPaused and onPausedChange; Elements expose a paused property.'),
-    apiRow('decorative', 'boolean', 'false', 'Hides the whole marquee with aria-hidden and inert and removes its controls. Use only when the same content is available elsewhere on the page.')
-  ],
   Item: [
     apiRow(
       'as', '"article" | "div" | "li" | "section"', '"div"', 'Selects the semantic host in Astro and React. Elements consumers can apply the public ui-item class to the equivalent native host.'
@@ -2330,10 +2325,21 @@ const apiReferenceByComponent = {
   ],
   Pagination: [
     apiRow(
-      'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark.'
+      'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.'
     ),
     apiRow(
-      'children', 'links and current-page indicators', 'required', 'Provides native links; use aria-current="page" for the active page and rel for previous and next links.'
+      'children', 'links and current-page indicators', '-', 'Slot mode: provides native links; use aria-current="page" for the active page and rel for previous and next links.'
+    ),
+    apiRow(
+      'current / total', 'number', '-', 'Data mode: renders the page list with boundary pages, a sibling window, and ellipses. Inputs are clamped; a single hidden page is shown instead of an ellipsis.'
+    ),
+    apiRow('href', '(page: number) => string', '-', 'Data mode: builds each destination. Unsafe results (executable or protocol-relative URLs) render as disabled text.', ['astro', 'react']),
+    apiRow('href-template', 'string with {page}', '-', 'Data mode: destination template; every {page} is replaced and the result validated.', ['elements']),
+    apiRow(
+      'siblings / boundaries', 'number', '1 / 1', 'Data mode: pages shown around the current page and pinned at each end.'
+    ),
+    apiRow(
+      'labels', '{ navigation?, previous?, next?, page? }', 'English defaults', 'Data mode: localized names; page accepts "Page {page}" or a function. Elements use label-navigation, label-previous, label-next, label-page.'
     )
   ],
   PhoneInput: [
@@ -3287,6 +3293,49 @@ const apiReferenceByComponent = {
     apiRow('onStop / ui:prompt-stop', 'callback / event', '-', 'Requests application-owned cancellation; the library does not abort a network request itself.'),
     apiRow('action', 'native form destination', '-', 'An explicit action retains native POST submission. Without an action, UIPrimitives prevents navigation and emits the event bridge.')
   ],
+  Marquee: [
+    apiRow('items', 'string[]', 'required', 'Short items rendered twice inside the track for a seamless loop. Blank items are dropped; an empty list renders nothing. Elements reads a JSON string array from items or the items property.'),
+    apiRow('separator', 'string', '"•"', 'Mark rendered after each item and hidden from assistive technology. Pass an empty string to omit it.'),
+    apiRow('speed', '"slow" | "normal" | "fast"', '"normal"', 'Maps to --ui-marquee-duration (70s, 40s, 20s). Override the custom property for any other pace.'),
+    apiRow('direction', '"start" | "end"', '"start"', 'Drifts toward the inline start or end. RTL documents reverse the physical direction automatically.'),
+    apiRow('pauseControl', 'boolean', 'true', 'Renders a native checkbox at the inline-end corner that pauses the animation without JavaScript (WCAG 2.2.2). Hidden under reduced motion. Elements uses pause-control="false" to omit it.'),
+    apiRow('pauseLabel', 'string', '"Pause animation"', 'Visible label and accessible name of the pause checkbox. Elements uses pause-label.'),
+    apiRow('pauseOnHover', 'boolean', 'true', 'Pauses the animation on hover and focus-within. Elements uses pause-on-hover="false" to disable.'),
+    apiRow('outline', '"none" | "alternate"', '"none"', 'Renders every second item as brand-stroked outline text; forced colors fall back to a solid CanvasText fill.'),
+    apiRow('decorative', 'boolean', 'true', 'Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group.'),
+    apiRow('label', 'string', 'none', 'Accessible group name used only when decorative is false.')
+  ],
+  ShareLinks: [
+    apiRow('url', 'string', 'required', 'HTTP(S) URL to share. Unsafe schemes or credentials render nothing. Astro resolves relative paths against Astro.site or the page URL; Elements resolves against document.baseURI; React requires an absolute URL.'),
+    apiRow('title, text', 'string', '-', 'Optional subject and message passed to email, X, WhatsApp, Bluesky, Reddit, and the native share sheet. Every value is URL-encoded.'),
+    apiRow('targets', '("email" | "linkedin" | "x" | "whatsapp" | "bluesky" | "reddit")[]', '["linkedin", "x", "email"]', 'Orders the platform intent links. Unknown and duplicate targets are dropped. Elements uses a space-separated targets attribute.'),
+    apiRow('labels', 'Partial<Record<target, string>>', 'English "Share on …" labels', 'Localizes visible link text. Elements uses label-<target> attributes.'),
+    apiRow('copy, copyLabel, copiedLabel, copyErrorLabel, recoveryLabel', 'boolean | string', 'true, "Copy link", "Link copied", "Could not copy the link", "Copy the link manually"', 'Configures the reused CopyButton, including its manual-copy recovery field.'),
+    apiRow('nativeShare, nativeShareLabel', 'boolean | string', 'false, "Share"', 'Adds a hidden button revealed only where navigator.share exists. It sets aria-busy while pending and ignores user cancellation. Elements uses native-share and native-share-label.'),
+    apiRow('label, newTabLabel', 'string', '"Share", "(opens in a new tab)"', 'Names the group and appends a visually hidden new-tab hint to web intent links.'),
+    apiRow('variant', '"inline" | "stacked"', '"inline"', 'Wraps actions inline or stacks them full width. Narrow containers stack automatically.'),
+    apiRow('onShareResult / ui:share-result', '"shared" | "aborted" | "failed" | "unsupported"', '-', 'Reports the native share outcome. React uses the callback; Astro and Elements dispatch a bubbling event.')
+  ],
+  Testimonial: [
+    apiRow('author', 'string', 'required', 'Names the quoted person in the figure caption.'),
+    apiRow('role, context', 'string', '-', 'Job title and relationship or company. Elements uses author-role because role is the host ARIA attribute.'),
+    apiRow('children / quote', 'slot / ReactNode / Elements light DOM or quote attribute', '-', 'The quote inside a native blockquote. The Elements quote attribute is rendered as plain text.'),
+    apiRow('cite', 'HTTP(S) URL or local absolute path', '-', 'Source URL on the blockquote. Unsafe destinations are dropped.'),
+    apiRow('lang', 'BCP 47 language tag', 'inherited', 'Marks the quote language on the blockquote. Elements uses quote-lang.'),
+    apiRow('avatarSrc, initials', 'string', '-', 'Decorative Avatar with empty alt, hidden from assistive technology because the caption names the person.'),
+    apiRow('featured', 'boolean', 'false', 'Larger editorial type and a muted surface for a lead testimonial.')
+  ],
+  TestimonialGroup: [
+    apiRow('layout', '"spotlight" | "grid"', '"spotlight"', 'Spotlight features the first testimonial beside a stacked column; grid gives equal weight. Both collapse to one column at narrow widths.'),
+    apiRow('items', 'TestimonialItem[]', '-', 'Renders Testimonial children from data and sets exact --ui-testimonial-count and --ui-testimonial-rows values. Without items, slotted children use a CSS row fallback for up to seven items.'),
+    apiRow('label', 'string', '-', 'Names the group as a region landmark. Without a label the group stays a plain container.')
+  ],
+  TextRoll: [
+    apiRow('text', 'string', 'required', 'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs.'),
+    apiRow('mode', '"line" | "chars"', '"line"', 'Line rolls the whole label on one line; chars rolls each grapheme with a stagger. Chars falls back to line for labels over 160 glyphs. Use short labels: while motion is active a label wider than its control is clipped rather than wrapped.'),
+    apiRow('stagger', 'number (ms)', '18', 'Delay between glyphs in chars mode, clamped to 0–60.'),
+    apiRow('trigger', 'nearest a, button, or [data-ui-text-roll-trigger]', '-', 'Hover rolls only for fine pointers; keyboard focus-visible always rolls. Reduced motion and forced colors show the plain label.')
+  ],
   SourceCitation: [
     apiRow('href, label', 'string', 'required', 'Provides a meaningful source link. Unsafe destinations render a text label without a link.'),
     apiRow('destination policy', 'HTTP(S) URL or local absolute path', '-', 'Rejects executable schemes, credentials, protocol-relative paths, control characters, and backslashes.'),
@@ -3470,10 +3519,6 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use BarChart for categorical magnitude comparisons and Sparkline when axes and exact values are unnecessary.'
   },
-  Marquee: {
-    when: 'Use for a short, non-essential list such as partner names or highlights that may move continuously. Keep the pause control unless the page provides an equivalent motion control.',
-    distinction: 'Use Carousel for content people step through deliberately. Under reduced motion Marquee renders one static, wrapping list.'
-  },
   Marker: {
     when: 'Use for compact operational status where a colored dot should carry the visual signal.',
     distinction:
@@ -3612,10 +3657,6 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
 }
 
 const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly FrameworkUsageNote[]>> = {
-  Marquee: [
-    { framework: 'React', text: 'Pass <li> children, as in Astro. The pause checkbox is uncontrolled: set defaultPaused and observe onPausedChange.' },
-    { framework: 'Elements', text: 'Register Marquee before authoring items. The element reads its direct children once at first connection, builds the list and an id-free inert clone, and keeps them across reconnection.' }
-  ],
   InputOTP: [{ framework: 'React', text: 'The onPaste clipboard handler can call preventDefault to cancel Lumen paste handling. Otherwise sanitized paste invokes onChange and onValueChange once, including controlled and form-controller values.' }],
   LollipopChart: [{ framework: 'Elements', text: 'Register LollipopChart, assign numeric rows to the data property or a JSON data attribute, and use domain-min/domain-max for a shared scale. Assign a function to valueFormatter for units; functions cannot be HTML attributes.' }],
   DumbbellChart: [{ framework: 'Elements', text: 'Register DumbbellChart and assign rows with value and reference through the data property or a JSON data attribute. Use reference-label/value-label for the endpoint names and the valueFormatter property for units.' }],
@@ -4251,12 +4292,6 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Highlights status, position, or annotations.',
       '<Marker variant="success">Live</Marker>'
-    ],
-    [
-      'Marquee',
-      'Layout',
-      'Loops a labelled list of items with a hidden clone, a native pause toggle, and a static reduced-motion layout.',
-      '<Marquee label="Partner organizations" fade><li>North Studio</li><li>Harbor Labs</li><li>Summit Group</li></Marquee>'
     ],
     [
       'Menubar',
@@ -4900,6 +4935,11 @@ export const componentDocs: ComponentDoc[] = (
     ['ApprovalCard', 'Feedback', 'Presents an application-owned proposal and explicit decision controls.', '<ApprovalCard label="Review proposal" requestId="demo-proposal" statusLabel="Awaiting your decision"><p>Apply this change to the demonstration project.</p></ApprovalCard>'],
     ['PromptComposer', 'Forms', 'Composes prompts with explicit submission and cancellation events.', '<PromptComposer label="Ask about your project" />'],
     ['SourceCitation', 'Data display', 'Links to a safely validated source with a meaningful label.', '<SourceCitation href="https://lumen.santi020k.com/docs" label="Lumen documentation" />'],
+    ['Marquee', 'Layout', 'Drifts a decorative band of short items with pure CSS and rests as a static line under reduced motion.', '<Marquee items={[\'Build\', \'Lead\', \'Ship\']} outline="alternate" />'],
+    ['ShareLinks', 'Navigation', 'Shares a page through copy link, the native share sheet, and encoded platform links.', '<ShareLinks url="https://lumen.santi020k.com/docs" title="Lumen documentation" />'],
+    ['Testimonial', 'Data display', 'Attributed quote figure with author identity and an optional source.', '<Testimonial author="Alex Rivera" role="Product lead" context="Example Studio" initials="AR"><p>Calm, thorough handoffs.</p></Testimonial>'],
+    ['TestimonialGroup', 'Data display', 'Spotlight or grid layout for several testimonials.', '<TestimonialGroup label="Client testimonials" items={[{ author: "Alex Rivera", quote: "Calm, thorough handoffs." }, { author: "Jordan Lee", quote: "Clear trade-offs." }]} />'],
+    ['TextRoll', 'Actions', 'Rolls a short link or button label upward on hover or keyboard focus.', '<ButtonLink href="/docs/"><TextRoll mode="chars" text="Read the guide" /></ButtonLink>'],
     ['StreamMessage', 'Data display', 'Separates streamed content from accessible state announcements.', '<StreamMessage status="complete" statusLabel="Response complete"><p>Your release preview is ready.</p></StreamMessage>'],
     ['ToolActivity', 'Feedback', 'Discloses observable tool activity and application-owned results.', '<ToolActivity label="Read project documentation" status="success" statusLabel="Documentation retrieved"><p>Two relevant guides are available.</p></ToolActivity>'],
     [

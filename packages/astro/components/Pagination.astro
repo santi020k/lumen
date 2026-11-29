@@ -4,29 +4,150 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/pagination.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { createLumenPaginationModel, type LumenPaginationLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'nav'> {
+  /** Pages pinned at each end in data-driven mode. Defaults to 1. */
+  boundaries?: number
   class?: string | null
   className?: string
+  /** One-based current page. Together with `total` and `href`, renders the page list. */
+  current?: number
+  /** Build each page destination; unsafe results render as disabled, non-link entries. */
+  href?: (page: number) => string
+  /** Localized names for the landmark, steps, and page links. */
+  labels?: LumenPaginationLabels
+  /** Pages shown on each side of the current page in data-driven mode. Defaults to 1. */
+  siblings?: number
+  /** Total page count. Together with `current` and `href`, renders the page list. */
+  total?: number
 }
 
 const {
-  'aria-label': ariaLabel = 'Pagination',
+  'aria-label': ariaLabelProp,
+  boundaries,
   class: classProp = '',
   className = '',
+  current,
+  href,
+  labels,
+  siblings,
+  total,
   ...rest
 } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-pagination'
 ], classProp, className)
+
+const model = current !== undefined && total !== undefined && href !== undefined ?
+  createLumenPaginationModel({
+    current,
+    href,
+    total,
+    ...(boundaries === undefined ? {} : { boundaries }),
+    ...(labels === undefined ? {} : { labels }),
+    ...(siblings === undefined ? {} : { siblings })
+  }) :
+  undefined
+
+const ariaLabel = ariaLabelProp ?? model?.label ?? 'Pagination'
+const steps = model ? { next: model.next, previous: model.previous } : undefined
 ---
 
-<nav
-  aria-label={ariaLabel}
-  class:list={classList}
-  {...passthrough}
->
-  <slot />
-</nav>
+{model && steps ?
+  (
+    <nav
+      aria-label={ariaLabel}
+      class:list={classList}
+      data-ui-pagination-mode="data"
+      {...passthrough}
+    >
+      <ul class="ui-pagination__list" role="list">
+        <li class="ui-pagination__item">
+          {steps.previous.href === undefined ?
+            (
+              <span
+                aria-disabled="true"
+                class="ui-pagination__link ui-pagination__step"
+                data-step="previous"
+              >
+                {steps.previous.label}
+              </span>
+            ) :
+            (
+              <a
+                class="ui-pagination__link ui-pagination__step"
+                data-step="previous"
+                href={steps.previous.href}
+                rel="prev"
+              >
+                {steps.previous.label}
+              </a>
+            )}
+        </li>
+        {model.items.map(item => item.type === 'ellipsis' ?
+          (
+            <li aria-hidden="true" class="ui-pagination__item" data-key={item.key}>
+              <span class="ui-pagination__ellipsis">…</span>
+            </li>
+          ) :
+          (
+            <li class="ui-pagination__item">
+              {item.href === undefined ?
+                (
+                  <span
+                    aria-current={item.current ? 'page' : undefined}
+                    aria-disabled={item.current ? undefined : 'true'}
+                    class="ui-pagination__link"
+                  >
+                    <span class="ui-sr-only">{item.label}</span>
+                    <span aria-hidden="true">{item.page}</span>
+                  </span>
+                ) :
+                (
+                  <a
+                    aria-current={item.current ? 'page' : undefined}
+                    aria-label={item.label}
+                    class="ui-pagination__link"
+                    href={item.href}
+                  >
+                    {item.page}
+                  </a>
+                )}
+            </li>
+          ))}
+        <li class="ui-pagination__item">
+          {steps.next.href === undefined ?
+            (
+              <span
+                aria-disabled="true"
+                class="ui-pagination__link ui-pagination__step"
+                data-step="next"
+              >
+                {steps.next.label}
+              </span>
+            ) :
+            (
+              <a
+                class="ui-pagination__link ui-pagination__step"
+                data-step="next"
+                href={steps.next.href}
+                rel="next"
+              >
+                {steps.next.label}
+              </a>
+            )}
+        </li>
+      </ul>
+    </nav>
+  ) :
+  (
+    <nav
+      aria-label={ariaLabel}
+      class:list={classList}
+      {...passthrough}
+    >
+      <slot />
+    </nav>
+  )}

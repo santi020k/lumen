@@ -1106,6 +1106,15 @@
       ],
       "dependencies": []
     },
+    "ShareLinks": {
+      "parts": [
+        "share-links"
+      ],
+      "dependencies": [
+        "Button",
+        "CopyButton"
+      ]
+    },
     "Sheet": {
       "parts": [
         "sheet"
@@ -1273,6 +1282,28 @@
     "TagGroup": {
       "parts": [
         "tag-group"
+      ],
+      "dependencies": []
+    },
+    "Testimonial": {
+      "parts": [
+        "testimonial"
+      ],
+      "dependencies": [
+        "Avatar"
+      ]
+    },
+    "TestimonialGroup": {
+      "parts": [
+        "testimonial-group"
+      ],
+      "dependencies": [
+        "Testimonial"
+      ]
+    },
+    "TextRoll": {
+      "parts": [
+        "text-roll"
       ],
       "dependencies": []
     },

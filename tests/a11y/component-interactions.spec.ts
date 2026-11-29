@@ -1130,6 +1130,47 @@ behaviorTest(['BackToTop'], 'BackToTop scrolls the document to the beginning', a
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 
+behaviorTest(['ShareLinks'], 'ShareLinks reveals native sharing only when supported and reports the result', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shared: ShareData[] = []
+
+    Object.defineProperty(window, '__lumenShared', { value: shared })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: (data: ShareData) => {
+        shared.push(data)
+
+        return Promise.resolve()
+      }
+    })
+  })
+
+  await openPreview(page, 'share-links')
+
+  const shareLinks = page.locator('.component-doc-preview .ui-share-links').first()
+  const native = shareLinks.locator('[data-ui-share-native]')
+
+  await expect(native).toBeVisible()
+
+  const result = page.evaluate(() => new Promise<string>(resolve => {
+    document.querySelector('.component-doc-preview .ui-share-links')?.addEventListener('ui:share-result', event => {
+      const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
+
+      resolve(typeof detail === 'object' && detail !== null && 'result' in detail ? String(detail.result) : '')
+    }, { once: true })
+  }))
+
+  await native.click()
+
+  expect(await result).toBe('shared')
+  await expect.poll(() => page.evaluate(() => {
+    const shared: unknown = Reflect.get(window, '__lumenShared')
+
+    return Array.isArray(shared) ? shared.length : 0
+  })).toBe(1)
+  await expect(native).not.toHaveAttribute('aria-busy', 'true')
+})
+
 behaviorTest(['ScrollReveal'], 'ScrollReveal becomes visible when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPreview(page, 'scroll-reveal')

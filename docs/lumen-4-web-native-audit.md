@@ -124,7 +124,6 @@ or store update is implied by this audit.
 | `LineChart` | Counterpart | `line-chart` |
 | `ListBox` | Composition | `multi-select` plus host slots/state; no matching standalone export. |
 | `Marker` | Composition | `badge` plus host slots/state; no matching standalone export. |
-| `Marquee` | Platform / host | Web CSS loop with an inert clone and native pause control; native hosts own continuous-motion containers. |
 | `Menubar` | Platform / host | Platform shortcut and menu APIs; LumenMenu covers contextual actions. |
 | `Message` | Composition | `card` plus host slots/state; no matching standalone export. |
 | `MessageScroller` | Platform / host | Native scrolling/lazy-list containers with stable record identities. |
@@ -237,6 +236,11 @@ or store update is implied by this audit.
 | `ApprovalCard` | Composition | `surface` plus consumer-owned approval state and native actions. |
 | `PromptComposer` | Composition | `text-field` plus consumer-owned submission, stop and transport state. |
 | `SourceCitation` | Platform / host | Named native links and OS URL opening plus consumer-owned citation metadata. |
+| `Marquee` | Platform / host | Web CSS loop with an inert clone and native pause control; native hosts own continuous-motion containers. |
+| `ShareLinks` | Composition | `share-button` plus host-built share targets and copy feedback; native share sheets stay platform-owned. |
+| `Testimonial` | Composition | `surface` plus `avatar` and consumer-owned quote and attribution. |
+| `TestimonialGroup` | Composition | `surface` grid of testimonials; consumer-owned layout and ordering. |
+| `TextRoll` | Platform / host | Web CSS glyph roll for hover and focus motion; native text animation remains adapter-owned. |
 | `StreamMessage` | Composition | `surface` plus consumer-owned streamed content and accessible status. |
 | `ToolActivity` | Composition | `surface` plus consumer-owned disclosure and tool status. |
 | `WorldMap` | Gap | Web-only SVG visualization; native map renderers are not implemented. Consumers own travel data and routing. |

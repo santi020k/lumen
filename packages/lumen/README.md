@@ -169,7 +169,7 @@ Lumen 5 wrappers use verified selective component entries and their required CSS
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback
 comment. See [selective installation](../../docs/selective-installation.md) for automatic Astro CSS,
 manual markup setup, source doctor version evidence, and the full stylesheet convenience option.
-For selective styles, add Paper, Field, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
+For selective styles, add Paper, Field, Clay, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
 
 Use `lumen add <component>` for a local Astro wrapper, `--target react` for a React wrapper, or
 `--target elements` for a custom-elements starter. Recipe availability varies by family; the editorial family supports Astro. With `--fail-on-conflict`, existing target files are checked before any recipe
@@ -397,6 +397,7 @@ Use the [appearance guide](https://github.com/santi020k/lumen/blob/main/docs/app
 ThemeBuilder controls and native fallbacks. The Studio preset uses PostLens as its visual reference.
 For the santi020k website’s editorial cards and ink-colored actions, import
 `styles/themes/santi020k.css` and select `santi020k-light` or `santi020k-dark` on the document root.
+Select `santi020k-mono-light` or `santi020k-mono-dark` for the monochrome palette.
 
 ## Preview a v4 migration
 

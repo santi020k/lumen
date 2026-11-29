@@ -2228,19 +2228,6 @@ export const lumenRegistry = {
       ]
     },
     {
-      name: 'Marquee',
-      type: 'component',
-      description: 'Loops a labelled list of items with a hidden clone, a native pause toggle, and a static reduced-motion layout.',
-      category: 'Layout',
-      files: [
-        'packages/astro/components/Marquee.astro',
-        'packages/astro/styles/lumen.css'
-      ],
-      dependencies: [
-        'styles'
-      ]
-    },
-    {
       name: 'Menubar',
       type: 'component',
       description: 'Creates horizontal application menus.',
@@ -3911,6 +3898,87 @@ export const lumenRegistry = {
         'packages/astro/components/SourceCitation.astro',
         'packages/react/src/ai-surfaces.tsx',
         'packages/elements/src/components/ai-surfaces.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'Marquee',
+      type: 'component',
+      category: 'Layout',
+      description: 'Decorative CSS-only scrolling band of short items with a no-JavaScript pause control that rests as a static line under reduced motion.',
+      files: [
+        'packages/astro/components/Marquee.astro',
+        'packages/react/src/marquee.tsx',
+        'packages/elements/src/components/marquee.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'ShareLinks',
+      type: 'component',
+      category: 'Navigation',
+      description: 'Labelled share actions: copy link, optional native share sheet, and encoded platform intent links.',
+      files: [
+        'packages/astro/components/ShareLinks.astro',
+        'packages/astro/runtime/controllers/share-links.ts',
+        'packages/react/src/share-links.tsx',
+        'packages/elements/src/components/share-links.ts',
+        'packages/core/src/share.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles',
+        'CopyButton'
+      ]
+    },
+    {
+      name: 'Testimonial',
+      type: 'component',
+      category: 'Data display',
+      description: 'Attributed quote figure with a decorative mark, optional source, and author identity caption.',
+      files: [
+        'packages/astro/components/Testimonial.astro',
+        'packages/react/src/testimonial.tsx',
+        'packages/elements/src/components/testimonial.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles',
+        'Avatar'
+      ]
+    },
+    {
+      name: 'TestimonialGroup',
+      type: 'component',
+      category: 'Data display',
+      description: 'Spotlight or grid layout for testimonials that collapses to one column at narrow widths.',
+      files: [
+        'packages/astro/components/TestimonialGroup.astro',
+        'packages/react/src/testimonial.tsx',
+        'packages/elements/src/components/testimonial.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles',
+        'Testimonial'
+      ]
+    },
+    {
+      name: 'TextRoll',
+      type: 'component',
+      category: 'Interaction',
+      description: 'Rolls a short link or button label upward on hover or keyboard focus while assistive technology reads it once.',
+      files: [
+        'packages/astro/components/TextRoll.astro',
+        'packages/react/src/text-roll.tsx',
+        'packages/elements/src/components/text-roll.ts',
+        'packages/core/src/text-roll.ts',
         'packages/astro/styles/lumen.css'
       ],
       dependencies: [

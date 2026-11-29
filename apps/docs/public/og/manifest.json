@@ -6055,15 +6055,15 @@
     },
     "/docs/components/marquee": {
       "alt": "Marquee Component — Web components social preview from Lumen UI",
-      "description": "Marquee: Loops a labelled list of items with a hidden clone, a native pause toggle, and a static reduced-motion layout. Usage examples for Astro, React, and Elements.",
+      "description": "Marquee: Drifts a decorative band of short items with pure CSS and rests as a static line under reduced motion. Usage examples for Astro, React, and Elements.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--components--marquee.webp",
           "primary": true,
-          "url": "/og/pages/docs--components--marquee.webp?v=0a24eaf5836f",
-          "version": "0a24eaf5836f",
+          "url": "/og/pages/docs--components--marquee.webp?v=309856998418",
+          "version": "309856998418",
           "width": 1200
         }
       ],
@@ -6784,6 +6784,23 @@
       "pathname": "/docs/components/separator",
       "title": "Separator Component - Lumen UI"
     },
+    "/docs/components/share-links": {
+      "alt": "Share Links Component — Web components social preview from Lumen UI",
+      "description": "ShareLinks: Shares a page through copy link, the native share sheet, and encoded platform links. Usage examples for Astro, React, and Elements.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--share-links.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--share-links.webp?v=b12bdeeafaca",
+          "version": "b12bdeeafaca",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/share-links",
+      "title": "Share Links Component - Lumen UI"
+    },
     "/docs/components/sheet": {
       "alt": "Sheet Component — Web components social preview from Lumen UI",
       "description": "Sheet: Shows a side sheet for secondary flows. Usage examples for Astro, React, and Elements.",
@@ -7174,6 +7191,57 @@
       ],
       "pathname": "/docs/components/tag-group",
       "title": "Tag Group Component - Lumen UI"
+    },
+    "/docs/components/testimonial-group": {
+      "alt": "Testimonial Group Component — Web components social preview from Lumen UI",
+      "description": "TestimonialGroup: Spotlight or grid layout for several testimonials. Usage examples for Astro, React, and Elements.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--testimonial-group.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--testimonial-group.webp?v=8859df5ae1f8",
+          "version": "8859df5ae1f8",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/testimonial-group",
+      "title": "Testimonial Group Component - Lumen UI"
+    },
+    "/docs/components/testimonial": {
+      "alt": "Testimonial Component — Web components social preview from Lumen UI",
+      "description": "Testimonial: Attributed quote figure with author identity and an optional source. Usage examples for Astro, React, and Elements.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--testimonial.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--testimonial.webp?v=868fc508022e",
+          "version": "868fc508022e",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/testimonial",
+      "title": "Testimonial Component - Lumen UI"
+    },
+    "/docs/components/text-roll": {
+      "alt": "Text Roll Component — Web components social preview from Lumen UI",
+      "description": "TextRoll: Rolls a short link or button label upward on hover or keyboard focus. Usage examples for Astro, React, and Elements.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--text-roll.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--text-roll.webp?v=a5deee877d80",
+          "version": "a5deee877d80",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/text-roll",
+      "title": "Text Roll Component - Lumen UI"
     },
     "/docs/components/textarea": {
       "alt": "Textarea Component — Web components social preview from Lumen UI",
@@ -12430,15 +12498,15 @@
     },
     "/": {
       "alt": "Lumen UI — Accessible Components for AI Coding Agents — Lumen UI social preview from Lumen UI",
-      "description": "Build with AI using 201 accessible primitives, agent skills, and focused MCP context. One UI library for web and native apps.",
+      "description": "Build with AI using 205 accessible primitives, agent skills, and focused MCP context. One UI library for web and native apps.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "index.webp",
           "primary": true,
-          "url": "/og/pages/index.webp?v=3e1c99078346",
-          "version": "3e1c99078346",
+          "url": "/og/pages/index.webp?v=07f0365ac042",
+          "version": "07f0365ac042",
           "width": 1200
         }
       ],

@@ -125,7 +125,7 @@ controller; `create` returns a stable ID immediately, and rendering follows asyn
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -205,7 +205,7 @@ ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control 
 
 ## Appearance presets
 
-Import `@santi020k/lumen-astro/styles/themes/santi020k.css` once and set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on `html` for the website appearance. Card, Eyebrow and ButtonLink then use the shared editorial styling.
+Import `@santi020k/lumen-astro/styles/themes/santi020k.css` once and set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on `html` for the website appearance, or `santi020k-mono-light` / `santi020k-mono-dark` for its monochrome palette. Card, Eyebrow and ButtonLink then use the shared editorial styling.
 
 Set `data-lumen-preset="studio"` and an optional `data-lumen-scheme="light|dark"` on the application root. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for Default, Studio, Glass and scoped customization.
 
@@ -648,33 +648,6 @@ ownership of state, focus, and DOM removal. Set `data-ui-motion="reduce"` on a c
 reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
-
-## Marquee
-
-`Marquee` loops a short, labelled list with CSS only; it does not need `UIPrimitives`. Author `<li>`
-items in the default slot. The visible list is named by `label` and exposed once; the loop clone is
-`aria-hidden` and `inert`, so screen readers and the tab order see each item once.
-
-```astro
-<Marquee label="Partner organizations" fade speed="slow">
-  <li><a href="/partners/north">North Studio</a></li>
-  <li><a href="/partners/harbor">Harbor Labs</a></li>
-  <li><a href="/partners/summit">Summit Group</a></li>
-</Marquee>
-```
-
-`speed` (`slow`, `normal`, `fast`) is 60, 36 or 20 seconds per complete loop; `duration` overrides it
-with explicit seconds (clamped to 2–600). `direction` is `left` (default), `right`, `up` or `down`;
-vertical loops use `--ui-marquee-block-size` (16rem). `gap` is `sm`, `md` (default), `lg` or `xl`, and
-`fade` masks the travel edges. Motion pauses on hover (`pauseOnHover`, default `true`) and whenever
-focus is inside the list.
-
-WCAG 2.2.2 requires a pause mechanism for motion lasting more than five seconds, so `controls`
-(default `true`) renders a native "Pause motion" checkbox; set `pauseLabel` to localize it and
-`paused` to start paused. Under `prefers-reduced-motion: reduce` or a local `data-ui-motion="reduce"`,
-the clone and control are hidden and the items render as one static, wrapping list. Set
-`decorative` (which hides the whole marquee with `aria-hidden` and `inert`) only when the same
-content is available elsewhere on the page. Avoid `id` attributes in items: the clone repeats them.
 
 ## Glass surfaces
 

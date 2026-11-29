@@ -12,8 +12,8 @@ test('keeps string and object styles alongside component custom properties', () 
     .toEqual({ color: 'red', 'margin-top': 4, '--ui-marquee-duration': '30s' })
 })
 
-test('SplitText and Marquee pass object styles through instead of dropping them', async () => {
-  for (const component of ['SplitText', 'Marquee']) {
+test('SplitText passes object styles through instead of dropping them', async () => {
+  for (const component of ['SplitText']) {
     const source = await readFile(new URL(`./components/${component}.astro`, import.meta.url), 'utf8')
 
     expect(source).toContain('appendLumenAstroStyle(style, {')

@@ -1334,6 +1334,20 @@
     ],
     "dependencies": []
   },
+  "ShareLinks": {
+    "stylesheet": "styles/components/share-links.css",
+    "parts": [
+      "button",
+      "spinner",
+      "textarea",
+      "copy-button",
+      "share-links"
+    ],
+    "dependencies": [
+      "Button",
+      "CopyButton"
+    ]
+  },
   "Sheet": {
     "stylesheet": "styles/components/sheet.css",
     "parts": [
@@ -1538,6 +1552,34 @@
     "stylesheet": "styles/components/tag-group.css",
     "parts": [
       "tag-group"
+    ],
+    "dependencies": []
+  },
+  "Testimonial": {
+    "stylesheet": "styles/components/testimonial.css",
+    "parts": [
+      "avatar",
+      "testimonial"
+    ],
+    "dependencies": [
+      "Avatar"
+    ]
+  },
+  "TestimonialGroup": {
+    "stylesheet": "styles/components/testimonial-group.css",
+    "parts": [
+      "avatar",
+      "testimonial",
+      "testimonial-group"
+    ],
+    "dependencies": [
+      "Testimonial"
+    ]
+  },
+  "TextRoll": {
+    "stylesheet": "styles/components/text-roll.css",
+    "parts": [
+      "text-roll"
     ],
     "dependencies": []
   },

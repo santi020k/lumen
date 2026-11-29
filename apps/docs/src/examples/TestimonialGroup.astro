@@ -1,0 +1,29 @@
+---
+import { TestimonialGroup } from '@santi020k/lumen-astro'
+
+const items = [
+  {
+    author: 'Alex Rivera',
+    context: 'Client at Example Studio',
+    initials: 'AR',
+    quote: 'The handoff was calm and thorough. Every decision came with a reason we could reuse, and the documentation stayed current long after launch.',
+    role: 'Product lead'
+  },
+  {
+    author: 'Jordan Lee',
+    context: 'Worked together at Sample Co',
+    initials: 'JL',
+    quote: 'Clear trade-offs and careful reviews.',
+    role: 'Engineering manager'
+  },
+  {
+    author: 'Casey Morgan',
+    context: 'Partner at Placeholder Labs',
+    initials: 'CM',
+    quote: 'Accessible from the first prototype.',
+    role: 'Design director'
+  }
+]
+---
+
+<TestimonialGroup items={items} label="Client testimonials" layout="spotlight" />

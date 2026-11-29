@@ -7,10 +7,8 @@
 "@santi020k/lumen-mcp": minor
 ---
 
-Add three components for Astro, React, and Web Components:
+Add two components for Astro, React, and Web Components:
 
-- `Marquee` loops a labelled list with CSS only. The loop clone is hidden and inert, the native
-  pause control is on by default, and reduced motion renders a static, wrapping list.
 - `SplitText` splits text into masked word or character spans with a staggered reveal. It keeps
   grapheme clusters whole, exposes one accessible copy, and stays visible without JavaScript.
 - `SecretValue` masks a credential and reveals it on demand. It can load the value on reveal, shows

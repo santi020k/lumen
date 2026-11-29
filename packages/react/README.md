@@ -112,7 +112,7 @@ import "@santi020k/lumen-react/styles/components/button.css";
 import "@santi020k/lumen-react/styles/components/dialog.css";
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -728,37 +728,6 @@ element and `offset` continues a stagger across several runs.
 <SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
 ```
 
-## Marquee
-
-`Marquee` loops a short, labelled list with CSS only. Pass `<li>` children; they render once in the
-labelled list and again in a loop clone that is `aria-hidden` and `inert`, so assistive technology
-and the tab order see each item once. `label` is required unless `decorative` is set.
-
-```tsx
-import { Marquee } from '@santi020k/lumen-react'
-
-const partners = [
-  { href: '/partners/north', name: 'North Studio' },
-  { href: '/partners/harbor', name: 'Harbor Labs' },
-  { href: '/partners/summit', name: 'Summit Group' }
-]
-
-export const Partners = () => (
-  <Marquee fade label="Partner organizations" speed="slow">
-    {partners.map(partner => <li key={partner.href}><a href={partner.href}>{partner.name}</a></li>)}
-  </Marquee>
-)
-```
-
-`speed` (`slow`, `normal`, `fast`) is 60, 36 or 20 seconds per complete loop; `duration` overrides it
-with explicit seconds (clamped to 2–600). `direction` accepts `left`, `right`, `up` and `down`, `gap`
-accepts `sm`, `md`, `lg` and `xl`, and `fade` masks the travel edges. Motion pauses on hover
-(`pauseOnHover`) and while focus is inside the list. For WCAG 2.2.2, `controls` (default `true`)
-renders an uncontrolled native pause checkbox: set `pauseLabel`, `defaultPaused` and
-`onPausedChange` as needed. Reduced-motion preferences render one static, wrapping list. Use
-`decorative` only when the content is duplicated elsewhere; it hides the whole marquee. Avoid ids in
-items because the clone repeats them.
-
 ## Glass surfaces
 
 Load `@santi020k/lumen-react/styles.css` once in your app, then use the shared glass API from React.
@@ -1285,6 +1254,15 @@ This component uses a client effect to maintain the scaled iframe viewport.
 an optional moving selection underline. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
 Install `motion@^14.0.0` only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
+
+## Editorial and sharing
+
+`Marquee`, `TextRoll`, `Testimonial`, `TestimonialGroup`, and `ShareLinks` are exported by the main
+package. They render the same markup and classes as their Astro and Elements counterparts.
+`ShareLinks` requires an absolute `url`; it reveals its native share button only on the client when
+`navigator.share` exists, and it reports the outcome through `onShareResult`. `Pagination` accepts
+`current`, `total`, and `href` to render its own page list, and `BackToTop` accepts `revealAfter`
+and `focusTarget`.
 
 ## World map
 

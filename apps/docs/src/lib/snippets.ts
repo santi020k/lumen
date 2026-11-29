@@ -707,23 +707,6 @@ export function Example() {
 `
 
 const reactOverrides: Record<string, string> = {
-  Marquee: `import { Badge, Marquee, Stack } from '@santi020k/lumen-react'
-
-// Illustrative names only; replace them with your own partners or highlights.
-const partners = ['North Studio', 'Harbor Labs', 'Summit Group', 'Juniper Works', 'Atlas Collective', 'Meridian Co.']
-const highlights = ['Accessible by default', 'Reduced-motion aware', 'Native pause control', 'No runtime required']
-
-// Pass <li> items; the loop clone repeating them is hidden from assistive technology.
-export const Example = () => (
-  <Stack gap="lg">
-    <Marquee fade label="Illustrative partner organizations" pauseLabel="Pause partner names">
-      {partners.map(name => <li key={name}><Badge variant="outline">{name}</Badge></li>)}
-    </Marquee>
-    <Marquee direction="right" gap="sm" label="Illustrative release highlights" pauseLabel="Pause highlights" speed="slow">
-      {highlights.map(text => <li key={text}><Badge variant="secondary">{text}</Badge></li>)}
-    </Marquee>
-  </Stack>
-)`,
   SecretValue: `import { SecretValue, Stack } from '@santi020k/lumen-react'
 
 // Illustrative only: request the value from your server when the user reveals it.
@@ -1072,13 +1055,6 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
-  Marquee: `${elementsHeader}
-<lumen-marquee label="Illustrative partner organizations" fade pause-label="Pause partner names">
-  <lumen-badge variant="outline">North Studio</lumen-badge>
-  <lumen-badge variant="outline">Harbor Labs</lumen-badge>
-  <lumen-badge variant="outline">Summit Group</lumen-badge>
-  <lumen-badge variant="outline">Juniper Works</lumen-badge>
-</lumen-marquee>`,
   SecretValue: `${elementsHeader}
 <lumen-secret-value id="demo-api-key" label="Sandbox API key" auto-hide-after="30000"></lumen-secret-value>
 <lumen-secret-value label="Demo door PIN" mask="••••">

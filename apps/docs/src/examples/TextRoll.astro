@@ -1,0 +1,15 @@
+---
+import { Button, ButtonLink, TextRoll } from '@santi020k/lumen-astro'
+---
+
+<div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+  <ButtonLink href="/docs/components/">
+    <TextRoll text="Browse components" />
+  </ButtonLink>
+  <Button variant="secondary">
+    <TextRoll mode="chars" text="Start a project" />
+  </Button>
+  <ButtonLink href="/docs/" variant="ghost">
+    <TextRoll mode="chars" stagger={30} text="Read the guide" />
+  </ButtonLink>
+</div>

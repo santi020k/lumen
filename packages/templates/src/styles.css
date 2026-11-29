@@ -411,8 +411,10 @@
 :root[data-theme="santi020k-dark"] .template-gallery-card__theme-image[data-preview-theme="santi020k-dark"],
 :root[data-theme="light"] .template-gallery-card__theme-image[data-preview-theme="lumen-light"],
 :root[data-theme="lumen-light"] .template-gallery-card__theme-image[data-preview-theme="lumen-light"],
+:root[data-theme="santi020k-mono-light"] .template-gallery-card__theme-image[data-preview-theme="lumen-light"],
 :root[data-theme="dark"] .template-gallery-card__theme-image[data-preview-theme="lumen-dark"],
-:root[data-theme="lumen-dark"] .template-gallery-card__theme-image[data-preview-theme="lumen-dark"] {
+:root[data-theme="lumen-dark"] .template-gallery-card__theme-image[data-preview-theme="lumen-dark"],
+:root[data-theme="santi020k-mono-dark"] .template-gallery-card__theme-image[data-preview-theme="lumen-dark"] {
   display: block;
 }
 

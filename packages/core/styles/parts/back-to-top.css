@@ -32,3 +32,47 @@
   transform: translateY(-1px);
 }
 }
+
+@layer lumen.components {
+.ui-back-to-top[data-ui-back-to-top-reveal] {
+  transition:
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 0s linear 0s;
+}
+}
+
+@layer lumen.components {
+.ui-back-to-top[data-state="hidden"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+  visibility: hidden;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 0s linear 200ms;
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: reduce) {
+.ui-back-to-top[data-ui-back-to-top-reveal] {
+    transform: none;
+    transition: none;
+  }
+}
+}
+
+@layer lumen.components {
+@media (prefers-reduced-motion: reduce) {
+.ui-back-to-top[data-state="hidden"] {
+    transform: none;
+    transition: none;
+  }
+}
+}

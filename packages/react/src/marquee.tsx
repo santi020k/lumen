@@ -1,129 +1,120 @@
-'use client'
+import type { ComponentPropsWithoutRef } from 'react'
 
-import { type ComponentPropsWithRef, createElement, type CSSProperties, Fragment, isValidElement, type ReactNode } from 'react'
+import { composeClassName } from '@santi020k/lumen-core'
 
-import {
-  formatLumenMarqueeDuration,
-  lumenMarqueeClassNames,
-  type LumenMarqueeDirection,
-  type LumenMarqueeGap,
-  type LumenMarqueeSpeed
-} from '@santi020k/lumen-core'
-import { composeClassName } from '@santi020k/lumen-core/tokens'
+export type MarqueeSpeed = 'slow' | 'normal' | 'fast'
+export type MarqueeDirection = 'start' | 'end'
+export type MarqueeOutline = 'none' | 'alternate'
 
-/** A named list unless the whole marquee is decorative and its content is available elsewhere. */
-type MarqueeLabelRequirement =
-  { decorative: true } |
-  { decorative?: false, label: string }
-
-/** Name the list with `label`; `decorative` hides the whole marquee and requires the content elsewhere. */
-export type MarqueeProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & MarqueeLabelRequirement & {
-  /** `<li>` items, rendered once in the labelled list and again in the hidden loop clone without their `id`. */
-  children?: ReactNode
-  /** Shows a native pause toggle while motion is allowed (WCAG 2.2.2). */
-  controls?: boolean
-  /** Hides the whole marquee with aria-hidden and inert; duplicate its content elsewhere. */
+export interface MarqueeProps extends Omit<ComponentPropsWithoutRef<'div'>, 'aria-label' | 'children' | 'role'> {
+  /** Exposes one plain list of items to assistive technology when false. */
   decorative?: boolean
-  /** Starts with the uncontrolled pause toggle checked. */
-  defaultPaused?: boolean
-  direction?: LumenMarqueeDirection
-  /** Seconds per complete loop; overrides speed when finite and positive. */
-  duration?: number
-  fade?: boolean
-  gap?: LumenMarqueeGap
-  /** Accessible name of the visible item list; required unless decorative. */
+  direction?: MarqueeDirection
+  items: readonly string[]
+  /** Accessible group name, used only when the marquee is not decorative. */
   label?: string
-  /** Receives the pause toggle state after the user changes it. */
-  onPausedChange?: (paused: boolean) => void
+  outline?: MarqueeOutline
+  /** Renders a native checkbox that pauses the animation without JavaScript. */
+  pauseControl?: boolean
   pauseLabel?: string
   pauseOnHover?: boolean
-  speed?: LumenMarqueeSpeed
+  separator?: string
+  speed?: MarqueeSpeed
 }
 
-type MarqueeStyle = CSSProperties & Record<'--ui-marquee-duration', string>
+const copies = ['primary', 'copy'] as const
 
-interface MarqueePauseControlProps {
-  defaultPaused: boolean | undefined
-  label: string | undefined
-  onPausedChange: ((paused: boolean) => void) | undefined
+const normalizeItems = (items: unknown): string[] => (Array.isArray(items) ? items : [])
+  .filter((item): item is string => typeof item === 'string')
+  .map(item => item.trim())
+  .filter(item => item.length > 0)
+
+const resolveSpeed = (speed?: MarqueeSpeed): MarqueeSpeed => speed === 'slow' || speed === 'fast' ? speed : 'normal'
+const optionalFlag = (enabled: boolean): '' | undefined => enabled ? '' : undefined
+const resolveOutline = (outline?: MarqueeOutline): MarqueeOutline => outline === 'alternate' ? 'alternate' : 'none'
+
+interface MarqueeSetProps {
+  copy: typeof copies[number]
+  items: readonly string[]
+  outline: MarqueeOutline
+  separator: string
 }
 
-const MarqueePauseControl = ({ defaultPaused = false, label = 'Pause motion', onPausedChange }: MarqueePauseControlProps) => (
-  <label className="ui-marquee__control" data-slot="marquee-control">
-    <input
-      className="ui-marquee__toggle"
-      data-slot="marquee-toggle"
-      defaultChecked={defaultPaused}
-      onChange={event => onPausedChange?.(event.currentTarget.checked)}
-      type="checkbox"
-    />
-    <span>{label}</span>
+const MarqueeSet = ({ copy, items, outline, separator }: MarqueeSetProps) => {
+  const duplicate = copy === 'copy'
+
+  return (
+    <div aria-hidden={duplicate || undefined} className="ui-marquee__set" data-copy={optionalFlag(duplicate)}>
+      {items.map((item, index) => (
+        <span
+          className="ui-marquee__item"
+          data-outline={optionalFlag(outline === 'alternate' && index % 2 === 1)}
+          key={`${String(index)}-${item}`}
+        >
+          {item}
+          {separator && (
+            <span aria-hidden="true" className="ui-marquee__separator">
+              {separator}
+            </span>
+          )}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+const resolveAccessibility = (decorative: boolean, label: string | undefined) => decorative ?
+  {} :
+  { 'aria-label': label?.trim() || undefined, role: 'group' } as const
+
+const PauseControl = ({ label }: { label: string | undefined }) => (
+  <label className="ui-marquee__control">
+    <input className="ui-marquee__toggle" type="checkbox" />
+    <span>{label?.trim() || 'Pause animation'}</span>
   </label>
 )
 
-/**
- * Copies the loop clone's items without their `id`, so the clone never repeats document IDs.
- * Item arrays are spread as fragment children, which keeps their authored keys. Nested IDs inside
- * an item stay the caller's responsibility.
- */
-const withoutItemIds = (node: ReactNode): ReactNode => {
-  if (isValidElement<{ id?: unknown }>(node)) {
-    if (node.props.id === undefined) return node
-
-    return createElement(node.type, { ...node.props, id: undefined, key: node.key })
-  }
-
-  if (typeof node !== 'object' || node === null || !(Symbol.iterator in node)) return node
-
-  return createElement(Fragment, null, ...Array.from(node, withoutItemIds))
-}
-
-/** A seamless, reduced-motion-aware loop that exposes each item to assistive technology once. */
 export const Marquee = ({
-  children,
   className,
-  controls = true,
-  decorative = false,
-  defaultPaused,
-  direction,
-  duration,
-  fade,
-  gap,
+  decorative = true,
+  direction = 'start',
+  items,
   label,
-  onPausedChange,
+  outline,
+  pauseControl = true,
   pauseLabel,
-  pauseOnHover,
+  pauseOnHover = true,
+  separator = '•',
   speed,
-  style,
   ...props
 }: MarqueeProps) => {
-  const marqueeStyle: MarqueeStyle = { ...style, '--ui-marquee-duration': formatLumenMarqueeDuration(speed, duration) }
+  const visibleItems = normalizeItems(items)
+
+  if (visibleItems.length === 0) return null
+
+  const resolvedOutline = resolveOutline(outline)
 
   return (
     <div
       {...props}
-      aria-hidden={decorative || undefined}
-      className={composeClassName(...lumenMarqueeClassNames({ direction, fade, gap, pauseOnHover }), className)}
-      data-slot="marquee"
-      inert={decorative}
-      style={marqueeStyle}
+      {...resolveAccessibility(decorative, label)}
+      className={composeClassName('ui-marquee', className)}
+      data-direction={direction === 'end' ? 'end' : 'start'}
+      data-outline={resolvedOutline}
+      data-pause-on-hover={optionalFlag(pauseOnHover)}
+      data-speed={resolveSpeed(speed)}
     >
-      <div className="ui-marquee__viewport" data-slot="marquee-viewport">
-        <ul
-          aria-label={decorative ? undefined : label}
-          className="ui-marquee__track"
-          data-slot="marquee-track"
-          role="list"
-        >
-          {children}
+      {!decorative && (
+        <ul className="ui-sr-only">
+          {visibleItems.map((item, index) => <li key={`${String(index)}-${item}`}>{item}</li>)}
         </ul>
-        <ul aria-hidden="true" className="ui-marquee__track" data-marquee-clone="" data-slot="marquee-track" inert role="list">
-          {withoutItemIds(children)}
-        </ul>
-      </div>
-      {controls && !decorative && (
-        <MarqueePauseControl defaultPaused={defaultPaused} label={pauseLabel} onPausedChange={onPausedChange} />
       )}
+      <div aria-hidden="true" className="ui-marquee__track">
+        {copies.map(copy => (
+          <MarqueeSet copy={copy} items={visibleItems} key={copy} outline={resolvedOutline} separator={separator} />
+        ))}
+      </div>
+      {pauseControl && <PauseControl label={pauseLabel} />}
     </div>
   )
 }

@@ -46,6 +46,7 @@ const palettes = [
   { label: 'Studio', light: '0 0% 100%', dark: '0 0% 7%' },
   { label: 'Paper', light: '41 45% 92%', dark: '24 15% 10%' },
   { label: 'Field', light: '104 18% 90%', dark: '152 18% 9%' },
+  { label: 'Clay', light: '45 23% 96%', dark: '26 14% 9%' },
   { label: 'Glass', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Harbor', light: '186 30% 97%', dark: '195 34% 9%' },
   { label: 'Santi020k', light: '257 64% 98%', dark: '258 41% 8%' },
@@ -134,7 +135,7 @@ test('header offers a native theme selector when JavaScript is unavailable', asy
   const theme = page.getByRole('combobox', { name: 'Theme family' })
   await expect(theme).toHaveJSProperty('tagName', 'SELECT')
   await expect(theme).toBeVisible()
-  await expect(theme.getByRole('option')).toHaveText(['Lumen', 'Santi020k', 'Studio', 'Paper', 'Field', 'Glass', 'Harbor'])
+  await expect(theme.getByRole('option')).toHaveText(['Lumen', 'Santi020k', 'Studio', 'Paper', 'Field', 'Clay', 'Glass', 'Harbor'])
   await theme.selectOption('harbor')
   await expect(theme).toHaveValue('harbor')
   await context.close()
