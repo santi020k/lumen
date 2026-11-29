@@ -18,6 +18,8 @@ export class LumenAmountFieldElement extends LumenElement {
 
   #amountController: LumenAmountFieldController | undefined
   #amountConnected = false
+  /** Set when invalid bounds prevented enhancement; only a `min` or `max` change retries. */
+  #amountMountFailed = false
   #inputIdentity: [HTMLInputElement, string, string] | undefined
 
   get value(): string {
@@ -40,6 +42,8 @@ export class LumenAmountFieldElement extends LumenElement {
     super.attributeChangedCallback()
 
     if (!this.#amountConnected || !this.isConnected || oldValue === newValue) return
+
+    if (this.#amountMountFailed && name !== 'min' && name !== 'max') return
 
     if (name === 'value' && this.#amountController) this.#amountController.setValue(newValue ?? '')
     else this.#mountAmount()
@@ -79,12 +83,16 @@ export class LumenAmountFieldElement extends LumenElement {
     submission.disabled = input.disabled
 
     // Invalid configuration such as a non-decimal `min` is reported and leaves only this field
-    // without enhancement; a later attribute change mounts again.
+    // without enhancement; a later `min` or `max` change mounts again.
     try {
       this.#amountController = createLumenAmountFieldController(this, detail => {
         this.value = detail.draft
       })
+
+      this.#amountMountFailed = false
     } catch (error) {
+      this.#amountMountFailed = true
+
       reportLumenError(error, this.ownerDocument)
     }
   }
