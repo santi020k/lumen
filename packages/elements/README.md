@@ -635,6 +635,11 @@ control, trigger, and popover children with their `ui-date-picker__native`,
 `data-ui-date-picker-native`. The enhancer mirrors those associations to the visible trigger and
 observes later native-input attribute changes. These host attributes are not forwarded.
 
+Calendar presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
+
 ## Glass surfaces
 
 Load `@santi020k/lumen-elements/styles.css` once, register the elements, then use the shared glass
