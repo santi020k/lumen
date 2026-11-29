@@ -30,6 +30,7 @@ export class LumenSplitTextElement extends LumenElement {
   static override config = lumenSplitTextElementConfig
   #controller: { destroy: () => void } | undefined
   #initialText: string | undefined
+  #textObserver: MutationObserver | undefined
 
   override connectedCallback(): void {
     super.connectedCallback()
@@ -44,6 +45,8 @@ export class LumenSplitTextElement extends LumenElement {
   }
 
   override disconnectedCallback(): void {
+    this.#stopWaitingForText()
+
     this.#controller?.destroy()
 
     this.#controller = undefined
@@ -57,8 +60,44 @@ export class LumenSplitTextElement extends LumenElement {
     this.setAttribute('text', value)
   }
 
+  /**
+   * Text content can arrive after connection, as with `createElement`, `append`, then `textContent`.
+   * Until non-empty text arrives, the children are left untouched and observed.
+   */
+  #waitForText(): void {
+    if (this.#textObserver) return
+
+    const MutationObserverType = this.ownerDocument.defaultView?.MutationObserver
+
+    if (!MutationObserverType) return
+
+    this.#textObserver = new MutationObserverType(() => {
+      if (this.isConnected && this.textContent) this.#render()
+    })
+
+    this.#textObserver.observe(this, { characterData: true, childList: true, subtree: true })
+  }
+
+  #stopWaitingForText(): void {
+    this.#textObserver?.disconnect()
+
+    this.#textObserver = undefined
+  }
+
   #render(): void {
-    this.#initialText ??= this.textContent
+    if (!this.hasAttribute('text') && this.#initialText === undefined) {
+      const authored = this.textContent
+
+      if (!authored) {
+        this.#waitForText()
+
+        return
+      }
+
+      this.#initialText = authored
+    }
+
+    this.#stopWaitingForText()
 
     const document = this.ownerDocument
     const by = normalizeLumenSplitTextBy(this.getAttribute('by'))

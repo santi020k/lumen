@@ -106,3 +106,15 @@ test('shows the text immediately with reduced motion', () => {
   expect(element.classList.contains('is-revealed')).toBe(true)
   expect(element.dataset.uiScrollRevealBound).toBeUndefined()
 })
+
+test('renders empty text instead of "undefined" when a JavaScript caller omits text', () => {
+  const props: SplitTextProps = { text: 'placeholder', trigger: 'none' }
+
+  // Simulate an untyped caller that leaves the required prop out.
+  Reflect.deleteProperty(props, 'text')
+
+  const markup = renderToStaticMarkup(createElement(SplitText, props))
+
+  expect(markup).not.toContain('undefined')
+  expect(markup).toContain('<span class="ui-sr-only ui-split-text__label"></span>')
+})

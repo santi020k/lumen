@@ -25,6 +25,13 @@ export interface SplitTextProps extends Omit<HTMLAttributes<HTMLElement>, 'child
   trigger?: LumenSplitTextTrigger
 }
 
+// JavaScript callers can omit or mistype `text`; render an empty label rather than "undefined".
+const toSplitTextLabel = (value: unknown): string => {
+  if (typeof value === 'string') return value
+
+  return typeof value === 'number' ? String(value) : ''
+}
+
 const indexStyle = (index: number): CSSProperties & { '--ui-split-index': number } => ({ '--ui-split-index': index })
 
 /** Splits text into masked spans; assistive technology reads one visually hidden copy. */
@@ -43,7 +50,7 @@ export const SplitText = ({
   const [root, setRoot] = useState<HTMLElement | null>(null)
   const safeBy = normalizeLumenSplitTextBy(by)
   const safeTrigger = normalizeLumenSplitTextTrigger(trigger)
-  const label = typeof text === 'string' ? text : String(text)
+  const label = toSplitTextLabel(text)
   const { parts } = splitLumenText(label, { by: safeBy, offset })
 
   useEffect(() => {
