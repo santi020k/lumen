@@ -111,3 +111,19 @@ test('hides a decorative marquee completely and omits its controls and name', ()
   expect(element.querySelector('.ui-marquee__toggle')).toBeNull()
   expect(element.querySelector('[aria-label]')).toBeNull()
 })
+
+test('keeps item ids on the labelled list only', () => {
+  render(
+    <Marquee label="Partner organizations">
+      <li id="partner-north">North Studio</li>
+      <li>Harbor Labs</li>
+    </Marquee>
+  )
+  const [list, clone] = container.querySelectorAll<HTMLUListElement>('.ui-marquee__track')
+  if (!list || !clone) throw new Error('Missing marquee tracks')
+
+  expect(container.querySelectorAll('#partner-north')).toHaveLength(1)
+  expect(list.querySelector('#partner-north')?.textContent).toBe('North Studio')
+  expect(clone.querySelector('[id]')).toBeNull()
+  expect(clone.textContent).toBe(list.textContent)
+})
