@@ -1788,6 +1788,68 @@
   transform: none;
 }
 
+/* Words stay on one line; whitespace between them remains ordinary text. */
+.ui-split-text__word {
+  white-space: nowrap;
+}
+
+/* clip-path keeps the inline baseline, unlike overflow, and leaves room for glyph overhang. */
+.ui-split-text__mask {
+  clip-path: inset(-0.3em -0.25em);
+  display: inline-block;
+}
+
+.ui-split-text__item {
+  display: inline-block;
+}
+
+.ui-split-text__label {
+  user-select: none;
+}
+
+/* Hidden states exist only while a controller or reveal ancestor is bound. Only the entrance
+   transitions, so binding after first paint hides words at once instead of fading them out. */
+.ui-split-text[data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text__item,
+[data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text[data-trigger="none"] .ui-split-text__item {
+  transition:
+    opacity var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
+      calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms)),
+    transform var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
+      calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms));
+}
+
+.ui-split-text[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text__item,
+[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text[data-trigger="none"] .ui-split-text__item {
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+/* A finite CSS animation always ends visible, so load reveals never depend on JavaScript. */
+.ui-split-text[data-trigger="load"] .ui-split-text__item {
+  animation: ui-split-text-rise var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
+    calc(var(--ui-split-index, 0) * var(--ui-split-stagger, 40ms)) both;
+}
+
+@keyframes ui-split-text-rise {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-split-text[data-trigger="load"] .ui-split-text__item,
+  .ui-split-text[data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text__item,
+  [data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text[data-trigger="none"] .ui-split-text__item,
+  .ui-split-text[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text__item,
+  [data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text[data-trigger="none"] .ui-split-text__item {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-animated-logo > svg,
   .ui-animated-logo[data-animation="sequence"] [data-ui-logo-pop],

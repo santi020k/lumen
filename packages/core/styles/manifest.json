@@ -1382,6 +1382,13 @@
     ],
     "dependencies": []
   },
+  "SplitText": {
+    "stylesheet": "styles/components/split-text.css",
+    "parts": [
+      "split-text"
+    ],
+    "dependencies": []
+  },
   "Stack": {
     "stylesheet": "styles/components/stack.css",
     "parts": [

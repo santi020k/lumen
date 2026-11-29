@@ -20,7 +20,7 @@ const initBackToTopButtons = (scope: ParentNode): void => {
 const revealControllers = new Map<HTMLElement, { destroy: () => void }>()
 
 const initScrollReveals = (scope: ParentNode): void => {
-  for (const root of queryScope(scope, '[data-ui-scroll-reveal], [data-ui-reveal-group]')) {
+  for (const root of queryScope(scope, '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]')) {
     if (revealControllers.has(root) || root.dataset.uiScrollRevealBound === 'true') continue
 
     if (root.matches('[data-ui-reveal-group]')) {

@@ -1,0 +1,81 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/split-text.css'
+
+import {
+  type LumenSplitTextBy,
+  type LumenSplitTextTrigger,
+  normalizeLumenSplitTextBy,
+  normalizeLumenSplitTextCount,
+  normalizeLumenSplitTextTrigger,
+  resolveLumenAstroProps,
+  splitLumenText
+} from '@santi020k/lumen-core'
+
+type SplitTextTag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span'
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'children'> {
+  as?: SplitTextTag
+  by?: LumenSplitTextBy
+  class?: string | null
+  className?: string
+  duration?: 'fast' | 'standard' | 'slow'
+  offset?: number
+  stagger?: number
+  text: string
+  trigger?: LumenSplitTextTrigger
+}
+
+const {
+  as: Tag = 'span',
+  by,
+  class: classProp = '',
+  className = '',
+  duration = 'slow',
+  offset,
+  stagger,
+  style,
+  text,
+  trigger,
+  ...rest
+} = Astro.props
+
+const safeBy = normalizeLumenSplitTextBy(by)
+const safeTrigger = normalizeLumenSplitTextTrigger(trigger)
+const safeStagger = normalizeLumenSplitTextCount(stagger, 40)
+const label = typeof text === 'string' ? text : String(text ?? '')
+const { parts } = splitLumenText(label, { by: safeBy, offset })
+const indexStyle = (index: number): string => `--ui-split-index:${index}`
+
+const motionStyle = [
+  typeof style === 'string' ? style : '',
+  `--ui-split-stagger:${safeStagger}ms`
+].filter(Boolean).join(';')
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-split-text',
+  `ui-motion-duration-${duration}`
+], classProp, className)
+---
+
+<Tag
+  class:list={classList}
+  data-by={safeBy}
+  data-trigger={safeTrigger}
+  data-ui-split-text
+  style={motionStyle}
+  {...passthrough}
+>
+  <span class="ui-sr-only ui-split-text__label">{label}</span>
+  <span aria-hidden="true" class="ui-split-text__visual">{parts.map(part => (
+    part.kind === 'space' ?
+      part.value :
+      (
+        <span class="ui-split-text__word">{part.items.map(item => (
+          <span class="ui-split-text__mask"><span class="ui-split-text__item" style={indexStyle(item.index)}>{item.value}</span></span>
+        ))}</span>
+      )
+  ))}</span>
+</Tag>

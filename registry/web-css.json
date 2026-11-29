@@ -1150,6 +1150,12 @@
       ],
       "dependencies": []
     },
+    "SplitText": {
+      "parts": [
+        "split-text"
+      ],
+      "dependencies": []
+    },
     "Stack": {
       "parts": [
         "stack"
