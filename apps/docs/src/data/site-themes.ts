@@ -3,6 +3,7 @@ export const themeStorageKey = 'lumen-theme'
 export const siteThemeFamilies = [
   { label: 'Lumen', value: 'lumen', preset: null },
   { label: 'Santi020k', value: 'santi020k', preset: null },
+  { label: 'Santi020k Mono', value: 'santi020k-mono', preset: null },
   { label: 'Studio', value: 'studio', preset: 'studio' },
   { label: 'Paper', value: 'paper', preset: 'paper' },
   { label: 'Field', value: 'field', preset: 'field' },
@@ -18,7 +19,7 @@ export const siteTheme = (family: ThemeFamily, mode: ThemeMode) => ({
   family,
   key: `${family.value}-${mode}`,
   mode,
-  rootTheme: `${family.value === 'santi020k' ? 'santi020k' : 'lumen'}-${mode}`
+  rootTheme: `${family.value.startsWith('santi020k') ? family.value : 'lumen'}-${mode}`
 })
 
 export type SiteTheme = ReturnType<typeof siteTheme>

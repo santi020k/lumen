@@ -55,7 +55,11 @@ const compareNativeThemes = async (page, repo, siteColors, { full, base, paper, 
   }
 }
 
+// santi020k-mono uses ink for brand roles so actions stay monochrome.
+const monoInk = { light: '0 0% 4%', dark: '0 0% 100%' }
+
 // Resolve the public imports from a real consumer package, including adapter and Core re-exports.
+
 export const checkAppearanceDelivery = async (browser, repo) => {
   const root = join(repo, 'apps/docs')
   const config = await resolveConfig({ configFile: false, root, logLevel: 'silent' }, 'build')
@@ -94,6 +98,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
     for (const [theme, boundary, scheme] of [
       ['lumen-dark', 'data-theme="lumen-light"', 'light'],
       ['santi020k-dark', '', 'dark'],
+      ['santi020k-mono-dark', '', 'dark'],
       ['lumen-light', 'data-lumen-scheme="dark"', 'dark']
     ]) {
       for (const preset of ['default', 'studio', 'glass']) {
@@ -186,9 +191,29 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
       assert.deepEqual(await read(branded + base, theme, ''), plain)
 
+      // The monochrome santi020k palette keeps ink actions and the published violet for brand marks.
+      const monoTheme = `santi020k-mono-${scheme}`
+      const monoOnly = await read(base + branded, monoTheme, '')
+
+      assert.equal(monoOnly.brand, monoInk[scheme])
+
+      assert.equal(await page.locator('html').evaluate(root =>
+        getComputedStyle(root).getPropertyValue('--ui-website-brand').trim()
+      ), published.brand)
+
+      assert.equal(monoOnly.filter, 'none')
+
+      assert.equal(monoOnly.sheet, brandOnly.sheet)
+
+      assert.equal(monoOnly.primary, monoOnly.ink)
+
+      assert.equal(monoOnly.sectionGap, brandOnly.sectionGap)
+
+      assert.equal(monoOnly.nestedSheet, plain.sheet)
+
       for (const [activeTheme, preset, extra] of [
         [theme, '', ''], [theme, 'paper', paper], [theme, 'field', field], [theme, 'studio', studio], [theme, 'glass', ''], [brandTheme, '', branded],
-        [brandTheme, 'paper', branded + paper], [brandTheme, 'field', branded + field]
+        [brandTheme, 'paper', branded + paper], [brandTheme, 'field', branded + field], [`santi020k-mono-${scheme}`, '', branded]
       ]) {
         const reference = await read(full, activeTheme, preset)
 

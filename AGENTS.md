@@ -40,7 +40,9 @@ and visual guidance.
   Regenerate platform tokens before component CSS when changing these themes.
 - The santi020k web and mobile palettes come from the pinned `@santi020k/theme/site.css`. After a palette
   update, run `generate:platform-tokens`, `generate:critical-web-css`, and `generate:component-css`
-  and review the two santi020k modes in `registry/figma-theme-tokens.json`.
+  and review the two santi020k modes in `registry/figma-theme-tokens.json`. The `santi020k-mono-*` themes in
+  `packages/lumen/styles.css` copy the published violet by hand; update their `--ui-website-brand` and
+  violet chart values in the same change.
 - Treat `icons/lumen.icons.json` as the canonical shared native icon catalog and
   `icons/THIRD_PARTY_NOTICES.md` as its license source. Run `pnpm run generate:platform-icons` after
   changing either file and commit the generated native sources, resources, and package notices.

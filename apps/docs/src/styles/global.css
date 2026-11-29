@@ -25,6 +25,12 @@
   --glow: var(--accent);
 }
 
+:root[data-theme="santi020k-mono-light"],
+:root[data-theme="santi020k-mono-dark"] {
+  --theme-bg: var(--canvas);
+  --glow: var(--ui-website-brand);
+}
+
 :root:not([data-theme]),
 :root[data-theme="light"],
 :root[data-theme="lumen-light"] {
