@@ -882,6 +882,37 @@ authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
 
+## Secret values
+
+`SecretValue` masks a credential, key, or PIN until the user reveals it. The reveal toggle is a
+disclosure (`aria-expanded` with `aria-controls`) because it shows and hides content and its
+visible text changes between Show and Hide. While hidden, the value is removed from the DOM and
+the accessibility tree; the Copy action appears only after reveal and never copies the mask.
+
+Supply the value on reveal by answering the cancelable `ui:secret-value-request` event.
+Call `event.detail.respondWith()` synchronously with a string or a Promise; call
+`preventDefault()` to cancel the reveal. A missing response or rejection shows a retryable alert.
+
+```astro
+<SecretValue id="api-key" label="API key" autoHideAfter={30000} />
+<script>
+  import type { LumenSecretValueRequestDetail } from '@santi020k/lumen-core'
+
+  const isKeyRequest = (event: Event): event is CustomEvent<LumenSecretValueRequestDetail> => (
+    event instanceof CustomEvent && event.target instanceof HTMLElement && event.target.id === 'api-key'
+  )
+
+  document.addEventListener('ui:secret-value-request', event => {
+    if (isKeyRequest(event)) event.detail.respondWith(fetch('/api/key').then(response => response.text()))
+  })
+</script>
+```
+
+`value` requires `embedValue`, which writes the value into page source inside an inert template;
+use it only for values every viewer may read. Loaded values are discarded on hide unless
+`cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
+value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+
 ## Chart datum actions
 
 Set `drilldown` on BarChart, LineChart, PieChart, ScatterChart, ComboChart, Heatmap, or RangeChart

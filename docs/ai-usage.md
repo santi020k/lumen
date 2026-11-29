@@ -165,6 +165,9 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
   visible localized control label and useful image alternatives. See [image comparison](image-comparison.md).
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
+- Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
+  (`loadValue` in React, `ui:secret-value-request` in Astro and Elements) instead of rendering it
+  into page source, and use obviously fake values in examples. Do not build a mask from `ui-*` classes.
 - Use public `asChild` composition when a semantic link needs button styling. Disable nested form
   controls separately. On Input, native numeric `size` and Lumen `visualSize` have different meanings.
 - Map the complete semantic theme in light and dark modes, including `brand-solid`/`on-brand` and
@@ -461,7 +464,7 @@ The shared catalog includes:
 `Graphic`, `Backdrop`, `Illustration`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
 `PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
-`ScrollArea`, `Schedule`, `SearchField`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`,
+`ScrollArea`, `Schedule`, `SearchField`, `SecretValue`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`,
 `Slider`, `Sparkline`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `TagGroup`, `Textarea`, `ThemeBuilder`,
 `TimeField`, `Toast`, `Toggle`, `ToggleGroup`, `Tooltip`, `Tree`, `TreeGrid`, `Typography`, and
 `VirtualList`, and `VisuallyHidden`.

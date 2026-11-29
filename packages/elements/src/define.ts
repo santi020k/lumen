@@ -163,6 +163,7 @@ import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig
 import { defineLumenMarquee, LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
+import { LumenSecretValueElement as GranularLumenSecretValueElement, lumenSecretValueElementConfig } from './components/secret-value.js'
 import {
   defineLumenCheckboxCard,
   defineLumenRadioCard,
@@ -970,6 +971,7 @@ const elementConfigs = {
     tagName: 'lumen-schedule'
   },
   SearchField: lumenSearchFieldElementConfig,
+  SecretValue: lumenSecretValueElementConfig,
   Select: {
     attributeClasses: glassAttributeClasses('ui-select-field--glass'),
     observedAttributes: ['glass', 'size', 'visual-size'],
@@ -11802,6 +11804,7 @@ const granularElementClasses: Partial<
   Anchor: LumenAnchorElement,
   ScrollProgress: LumenScrollProgressElement,
   SearchField: LumenSearchFieldElement,
+  SecretValue: GranularLumenSecretValueElement,
   Collapsible: LumenCollapsibleElement,
   Empty: LumenEmptyElement,
   Kbd: LumenKbdElement,
@@ -11932,6 +11935,11 @@ export const defineLumenElements = (
     if (!customElementsRegistry.get(config.tagName)) {
       customElementsRegistry.define(config.tagName, element)
     }
+  }
+
+  // SecretValue composes the registered CopyButton for its post-reveal copy action.
+  if (componentNames.includes('SecretValue') && !customElementsRegistry.get(elementConfigs.CopyButton.tagName)) {
+    customElementsRegistry.define(elementConfigs.CopyButton.tagName, elementClasses.CopyButton)
   }
 
   if (componentNames.includes('PhoneInput')) {
@@ -12153,6 +12161,7 @@ export const LumenFilterBarElement = GranularLumenFilterBarElement
 
 export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
+export { GranularLumenSecretValueElement as LumenSecretValueElement }
 export const LumenMotionGroupElement = GranularLumenMotionGroupElement
 export const LumenVisualEffectElement = GranularLumenVisualEffectElement
 export const LumenApprovalCardElement = GranularLumenApprovalCardElement

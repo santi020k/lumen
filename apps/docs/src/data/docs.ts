@@ -452,6 +452,7 @@ const figmaNodeIdByComponent = {
   ScrollProgress: '496:32',
   ScrollReveal: '285:44',
   SearchField: '40:18',
+  SecretValue: undefined,
   Segmented: '291:28',
   Select: '48:24',
   Separator: '69:15',
@@ -994,6 +995,7 @@ const keyboardInteractionsByComponent: Partial<
   NavigationMenu: rovingGroupKeyboardInteractions,
   CheckboxCard: keyboardRows(['Tab', 'Focus the native checkbox.'], ['Space', 'Toggle the focused choice.']),
   Marquee: keyboardRows(['Tab', 'Moves to focusable items in the visible list once; the hidden loop clone is inert. Motion pauses while focus is inside the list.'], ['Space', 'Toggles the native pause control.']),
+  SecretValue: keyboardRows(['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'], ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']),
   RadioCard: keyboardRows(['Tab', 'Enter or leave the native radio group.'], ['Arrow keys', 'Move and select within enabled choices sharing a name.'], ['Space', 'Select the focused choice.']),
   RadioGroup: rovingGroupKeyboardInteractions,
   Resizable: keyboardRows(
@@ -1072,6 +1074,18 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:copy-error',
     target: 'CopyButton',
     when: 'Fires when the Clipboard API is unavailable or rejects the write.'
+  },
+  {
+    detail: 'LumenSecretValueRequestDetail: { respondWith(value: Promise<string> | string): void }',
+    name: 'ui:secret-value-request',
+    target: 'SecretValue root ([data-ui-secret-value] or lumen-secret-value)',
+    when: 'Fires on reveal when no value is cached or embedded. Call respondWith synchronously with the value or a Promise; call preventDefault to cancel the reveal. React uses loadValue instead.'
+  },
+  {
+    detail: '{ state: "error" | "hidden" | "loading" | "revealed" }',
+    name: 'ui:secret-value-change',
+    target: 'SecretValue root',
+    when: 'Fires after the reveal state changes. The event never includes the value.'
   },
   {
     detail: '{ from: string, to: string, values: string[] }',
@@ -1225,6 +1239,7 @@ const runtimeEventsByComponent: Partial<
   ImageComparison: runtimeEvents.filter(event => event.name === 'ui:image-comparison-change'),
   Cascader: runtimeEvents.filter(event => event.name === 'ui:cascader-change'),
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
+  SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
   DataTable: runtimeEvents.filter(
     event => event.name === 'ui:data-table-selection-change'
   ),
@@ -3165,6 +3180,33 @@ const apiReferenceByComponent = {
       'selectionFollowsFocus', 'boolean', 'false', 'Selects each enabled option as keyboard focus moves instead of waiting for Space or Enter.', ['astro', 'react']
     )
   ],
+  SecretValue: [
+    apiRow('label', 'string', '-', 'Names the value group, the reveal toggle, and the copy action.'),
+    apiRow(
+      'mask, maskLength', 'string, number', '-, 8', 'Sets the fixed placeholder shown while hidden. The mask never reflects the length of the secret. Elements uses mask and mask-length.'
+    ),
+    apiRow(
+      'labels', 'Partial<LumenSecretValueLabels>', 'English defaults', 'Localizes show, hide, hidden, loading, error, retry, copy, copied, and copyError text. Elements uses show-label, hide-label, and the matching *-label attributes.'
+    ),
+    apiRow(
+      'loadValue', '() => Promise<string>', '-', 'Loads the value on reveal, with a busy state and a retryable alert on failure.', ['react']
+    ),
+    apiRow(
+      'value', 'string', '-', 'React: a value already on the client. Astro: requires embedValue.', ['astro', 'react']
+    ),
+    apiRow(
+      'embedValue', 'boolean', 'false', 'Writes value into page source inside an inert template. Use it only for values every viewer may read; otherwise answer ui:secret-value-request.', ['astro']
+    ),
+    apiRow(
+      'cacheOnHide', 'boolean', 'false', 'Keeps a loaded value in memory after hiding so the next reveal skips the request. By default the value is discarded on hide.'
+    ),
+    apiRow(
+      'autoHideAfter', 'number', '-', 'Hides a revealed value after the given milliseconds and announces that it was hidden. Elements uses auto-hide-after.'
+    ),
+    apiRow(
+      'copy', 'boolean', 'true', 'Shows a CopyButton after reveal. It copies the value, never the mask.'
+    )
+  ],
   PasswordField: [
     apiRow('label', 'string', '"Password"', 'Labels the password input.'),
     apiRow(
@@ -3260,6 +3302,10 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  SecretValue: {
+    when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
+    distinction: 'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
+  },
   CalendarHeatmap: {
     when: 'Use for daily observations where calendar position reveals a pattern. Supply strict date-only identities and an inclusive date range; missing days remain unavailable.',
     distinction: 'Use Heatmap for an arbitrary matrix or LineChart for precise elapsed-time comparison. Format date-only identities with an explicit time zone to avoid shifting a day.'
@@ -4848,6 +4894,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Highlights countries and labeled locations on a reusable animated dotted or solid world map.',
       '<WorldMap countries={lumenWorldMapCountries} label="Sample destinations" highlightedCountries={["CO", "JP"]} />'
+    ],
+    [
+      'SecretValue',
+      'Data display',
+      'Masks a credential or PIN until the user reveals it, loads the value on demand, and offers copy only after reveal.',
+      '<SecretValue id="api-key" label="API key" autoHideAfter={30000} />'
     ]
   ] as const satisfies readonly ComponentDocTuple[]
 ).map(([name, category, summary, example]) => ({

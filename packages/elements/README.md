@@ -844,6 +844,28 @@ authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
 
+## Secret values
+
+`lumen-secret-value` masks a credential, key, or PIN until the user reveals it. Register it with
+`defineLumenElements(['SecretValue'])`, which also registers the `lumen-copy-button` it composes.
+Answer the cancelable `ui:secret-value-request` event by calling `event.detail.respondWith()`
+synchronously with a string or a Promise; `preventDefault()` cancels the reveal.
+
+```html
+<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>
+<script type="module">
+  document.querySelector('#api-key').addEventListener('ui:secret-value-request', event => {
+    event.detail.respondWith(fetch('/api/key').then(response => response.text()))
+  })
+</script>
+```
+
+An authored `<template data-slot="secret-value-source">` child supplies a value without a request,
+but its content is present in page source. Hidden values leave the DOM and accessibility tree;
+`cache-on-hide`, `mask`, `mask-length`, `copy="false"`, and `show-label`/`hide-label` with the
+other `*-label` attributes configure the element. `ui:secret-value-change` reports
+`{ state }` and never includes the value. The element also exposes `reveal()` and `hide()`.
+
 ### Chart datum actions
 
 All seven data charts accept the opt-in `drilldown` attribute. Each plotted observation gains a

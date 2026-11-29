@@ -363,6 +363,21 @@ export {
   scheduleEventsOverlap,
   serializeScheduleEvents } from './schedule.js'
 export {
+  createLumenSecretValueController,
+  createLumenSecretValueMask,
+  getLumenSecretValueCopyLabel,
+  type LumenSecretValueChangeDetail,
+  type LumenSecretValueController,
+  lumenSecretValueLabelAttributes,
+  type LumenSecretValueLabels,
+  lumenSecretValueLabels,
+  type LumenSecretValueRequestDetail,
+  type LumenSecretValueState,
+  readLumenSecretValueLabels,
+  resolveLumenSecretValueAutoHide,
+  resolveLumenSecretValueLabels
+} from './secret-value.js'
+export {
   type LumenSplitTextBy,
   type LumenSplitTextItem,
   type LumenSplitTextOptions,

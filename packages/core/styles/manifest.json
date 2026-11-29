@@ -1298,6 +1298,21 @@
     ],
     "dependencies": []
   },
+  "SecretValue": {
+    "stylesheet": "styles/components/secret-value.css",
+    "parts": [
+      "button",
+      "spinner",
+      "textarea",
+      "copy-button",
+      "secret-value"
+    ],
+    "dependencies": [
+      "Button",
+      "CopyButton",
+      "Spinner"
+    ]
+  },
   "Segmented": {
     "stylesheet": "styles/components/segmented.css",
     "parts": [
