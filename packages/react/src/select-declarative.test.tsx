@@ -498,3 +498,31 @@ test('an authored empty option with a placeholder yields a single empty native o
   expect([...native().options].map(option => option.value)).toEqual(['', 'Lima'])
   expect(trigger().textContent).toBe('Pick a city')
 })
+
+test('resolves a label added after mount when the trigger receives focus', async () => {
+  render(<Select id="late-city" options={['Lima']} />)
+
+  expect(trigger().getAttribute('aria-label')).toBeNull()
+
+  const label = document.createElement('label')
+
+  label.htmlFor = 'late-city'
+
+  label.textContent = 'Late city'
+
+  container.append(label)
+
+  act(() => {
+    trigger().focus()
+  })
+
+  expect(trigger().getAttribute('aria-label')).toBe('Late city')
+
+  await act(async () => {
+    label.textContent = 'Renamed city'
+
+    await Promise.resolve()
+  })
+
+  expect(trigger().getAttribute('aria-label')).toBe('Renamed city')
+})
