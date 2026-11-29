@@ -47,7 +47,19 @@
 }
 
 @layer lumen.components {
+.ui-collapsible:not(details) > details[open] > summary {
+  margin-block-end: var(--ui-space-lg);
+}
+}
+
+@layer lumen.components {
 .ui-collapsible[open] {
+  padding-block-end: var(--ui-space-lg);
+}
+}
+
+@layer lumen.components {
+.ui-collapsible:not(details):has(> details[open]) {
   padding-block-end: var(--ui-space-lg);
 }
 }
@@ -169,7 +181,22 @@
 }
 
 @layer lumen.components {
+.ui-collapsible:not(details) > details[open] > summary::before {
+  border-color: var(--ui-disclosure-indicator-border-color-open, var(--ui-disclosure-indicator-border-color, transparent));
+  background: var(--ui-disclosure-indicator-background-open, hsl(var(--brand-soft)));
+}
+}
+
+@layer lumen.components {
 .ui-collapsible[open] > summary::after {
+  background-size: 100% var(--_ui-disclosure-stroke), var(--_ui-disclosure-stroke) 0%;
+  color: var(--ui-disclosure-icon-color-open, hsl(var(--brand)));
+  transform: var(--_ui-disclosure-icon-transform-open, translateY(calc(var(--_ui-disclosure-glyph) * 0.375)) rotate(225deg));
+}
+}
+
+@layer lumen.components {
+.ui-collapsible:not(details) > details[open] > summary::after {
   background-size: 100% var(--_ui-disclosure-stroke), var(--_ui-disclosure-stroke) 0%;
   color: var(--ui-disclosure-icon-color-open, hsl(var(--brand)));
   transform: var(--_ui-disclosure-icon-transform-open, translateY(calc(var(--_ui-disclosure-glyph) * 0.375)) rotate(225deg));
@@ -184,6 +211,12 @@
 
 @layer lumen.components {
 .ui-collapsible[open] > summary:hover::after {
+  color: var(--ui-disclosure-icon-color-open, hsl(var(--brand)));
+}
+}
+
+@layer lumen.components {
+.ui-collapsible:not(details) > details[open] > summary:hover::after {
   color: var(--ui-disclosure-icon-color-open, hsl(var(--brand)));
 }
 }
