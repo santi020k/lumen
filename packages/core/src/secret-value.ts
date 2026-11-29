@@ -57,8 +57,8 @@ const lumenSecretValueLabelKeys = [
   'show'
 ] as const satisfies readonly (keyof LumenSecretValueLabels)[]
 
-export const lumenSecretValueDefaultMaskLength = 8
-export const lumenSecretValueMaxMaskLength = 64
+const lumenSecretValueDefaultMaskLength = 8
+const lumenSecretValueMaxMaskLength = 64
 
 export interface LumenSecretValueMaskOptions {
   mask?: string | null | undefined
@@ -130,10 +130,8 @@ export interface LumenSecretValueChangeDetail {
   state: LumenSecretValueState
 }
 
-export type LumenSecretValueRequestEvent = CustomEvent<LumenSecretValueRequestDetail>
-
-export const lumenSecretValueRequestEvent = 'ui:secret-value-request'
-export const lumenSecretValueChangeEvent = 'ui:secret-value-change'
+const lumenSecretValueRequestEvent = 'ui:secret-value-request'
+const lumenSecretValueChangeEvent = 'ui:secret-value-change'
 
 export interface LumenSecretValueController {
   destroy: () => void
