@@ -348,6 +348,18 @@ export {
   saveScheduleEvents,
   scheduleEventsOverlap,
   serializeScheduleEvents } from './schedule.js'
+export {
+  type LumenSplitTextBy,
+  type LumenSplitTextItem,
+  type LumenSplitTextOptions,
+  type LumenSplitTextPart,
+  type LumenSplitTextResult,
+  type LumenSplitTextTrigger,
+  normalizeLumenSplitTextBy,
+  normalizeLumenSplitTextCount,
+  normalizeLumenSplitTextTrigger,
+  splitLumenText
+} from './split-text.js'
 export * from './tab-indicator.js'
 export {
   type LumenTabsChangeDetail,
