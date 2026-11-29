@@ -722,7 +722,9 @@ complete ungrouped value through its named hidden input. Include `UIPrimitives` 
 validity and reset behavior. Domain validation and monetary units remain application-owned.
 `min` and `max` are exact ASCII decimal bounds that set native validity; `rangeUnderflowMessage` and
 `rangeOverflowMessage` localize the messages with `{min}` and `{max}` tokens. The caret stays with
-the edited digit while grouping changes.
+the edited digit while grouping changes. A bound such as `"1,000"` or `"1e3"` fails the render with
+a `RangeError`; the runtime reports invalid hand-authored markup with `reportError` and still
+enhances the other fields.
 
 ```astro
 <AmountField name="amount" locale="es-CO" value="1234.50" aria-label="Amount COP" />

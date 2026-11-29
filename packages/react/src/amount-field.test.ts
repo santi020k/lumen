@@ -3,7 +3,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { AmountField } from './amount-field.js'
 
@@ -196,6 +196,39 @@ test('AmountField applies range validity, required state and constraint mirrors 
     act(() => {
       root.unmount()
     })
+    container.remove()
+  }
+})
+
+test('AmountField reports an invalid bound without breaking sibling fields', () => {
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  const error = vi.spyOn(window, 'reportError').mockImplementation(() => undefined)
+
+  document.body.append(container)
+
+  try {
+    act(() => {
+      root.render(createElement('div', {}, createElement(AmountField, { 'aria-label': 'Invalid', min: '1,000' }), createElement(AmountField, { 'aria-label': 'Valid' })))
+    })
+
+    const [invalid, valid] = container.querySelectorAll<HTMLInputElement>('[data-ui-amount-input]')
+
+    if (!invalid || !valid) throw new Error('Missing amount inputs')
+
+    expect(error).toHaveBeenCalledWith(expect.any(RangeError))
+
+    act(() => {
+      valid.value = '1234'
+      valid.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+    })
+
+    expect(valid.value).toBe('1,234')
+  } finally {
+    act(() => {
+      root.unmount()
+    })
+    error.mockRestore()
     container.remove()
   }
 })

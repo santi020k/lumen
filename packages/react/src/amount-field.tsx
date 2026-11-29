@@ -8,9 +8,12 @@ import { composeClassName, createLumenAmountFieldController, formatLumenAmountDr
 export interface AmountFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>, LumenAmountOptions {
   value?: string
   defaultValue?: string
-  /** Inclusive lower bound as a complete ASCII decimal string. */
+  /**
+   * Inclusive lower bound as a complete ASCII decimal string such as `"1000.50"`. An invalid bound
+   * is reported with `reportError` and leaves this field without enhancement.
+   */
   min?: string
-  /** Inclusive upper bound as a complete ASCII decimal string. */
+  /** Inclusive upper bound as a complete ASCII decimal string; invalid bounds behave like `min`. */
   max?: string
   invalidMessage?: string
   /** Underflow validation message; `{min}` is replaced with the formatted bound. */
@@ -38,13 +41,23 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
 
     if (!root) return
 
-    const controller = createLumenAmountFieldController(root, detail => {
-      setDraft(detail.draft)
+    let controller: LumenAmountFieldController
 
-      latestRef.current.onValueChange?.(detail.draft, detail)
+    // Invalid configuration such as a non-decimal `min` is reported and leaves only this field
+    // without enhancement, so sibling components keep rendering.
+    try {
+      controller = createLumenAmountFieldController(root, detail => {
+        setDraft(detail.draft)
 
-      if (latestRef.current.value !== undefined) controller.setValue(latestRef.current.value)
-    })
+        latestRef.current.onValueChange?.(detail.draft, detail)
+
+        if (latestRef.current.value !== undefined) controller.setValue(latestRef.current.value)
+      })
+    } catch (error) {
+      root.ownerDocument.defaultView?.reportError(error)
+
+      return
+    }
 
     controllerRef.current = controller
 

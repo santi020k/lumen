@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { expect, test, vi } from 'vitest'
 
+import { assertLumenAmountFieldBounds } from './internal/amount-field.js'
 import { initAmountFields } from './runtime/controllers/amount-field.js'
 
 test('reinitialization rebinds adopted amount resets without duplicate edits or losing drafts', async () => {
@@ -63,4 +64,65 @@ test('reinitialization rebinds adopted amount resets without duplicate edits or 
 
     frame.remove()
   }
+})
+
+test('an invalid bound leaves only that field without enhancement so later fields still enhance', () => {
+  const host = document.createElement('div')
+  const error = vi.spyOn(window, 'reportError').mockImplementation(() => undefined)
+
+  host.innerHTML = [
+    '<span data-ui-amount-field min="1,000"><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>',
+    '<span data-ui-amount-field max="1e3"><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>',
+    '<span data-ui-amount-field><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>'
+  ].join('')
+
+  document.body.append(host)
+
+  try {
+    initAmountFields(host)
+
+    const [first, second, third] = host.querySelectorAll<HTMLInputElement>('[data-ui-amount-input]')
+
+    if (!first || !second || !third) throw new Error('Missing amount inputs')
+
+    expect(error).toHaveBeenCalledTimes(2)
+
+    third.value = '1234'
+
+    third.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(third.value).toBe('1,234')
+
+    first.value = '1234'
+
+    first.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(first.value).toBe('1234')
+  } finally {
+    error.mockRestore()
+
+    host.remove()
+  }
+})
+
+test('AmountField rejects invalid bounds at render time with a clear message', () => {
+  expect(() => {
+    assertLumenAmountFieldBounds({ min: '0', max: '1000.50' })
+  }).not.toThrow()
+
+  expect(() => {
+    assertLumenAmountFieldBounds({ min: '' })
+  }).not.toThrow()
+
+  expect(() => {
+    assertLumenAmountFieldBounds({ min: '1,000' })
+  }).toThrow('AmountField received an invalid min "1,000"')
+
+  expect(() => {
+    assertLumenAmountFieldBounds({ max: '1e3' })
+  }).toThrow(RangeError)
+
+  expect(() => {
+    assertLumenAmountFieldBounds({ max: '9'.repeat(10_000) + 'x' })
+  }).toThrow(/invalid max "9{64}…"/u)
 })

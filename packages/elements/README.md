@@ -686,7 +686,9 @@ remains owned by the application.
 complete ASCII decimal string. `ui:amount-change` reports `{ draft, value }`; incomplete drafts
 have an undefined value. A host ID `amount` gives its visible input ID `amount-input` for labels.
 `min` and `max` are exact ASCII decimal bounds that set native validity; `range-underflow-message`
-and `range-overflow-message` localize the messages with `{min}` and `{max}` tokens.
+and `range-overflow-message` localize the messages with `{min}` and `{max}` tokens. An invalid
+bound such as `"1,000"` is reported with `reportError` and leaves only that element without
+enhancement until a valid bound is set.
 
 ```html
 <lumen-amount-field name="amount" locale="es-CO" default-value="1234.50"

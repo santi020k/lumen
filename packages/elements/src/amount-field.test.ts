@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { defineLumenElements } from './define.js'
 
@@ -238,5 +238,47 @@ test('amount element validates min and max and mirrors required onto the submitt
     expect(submission.required).toBe(false)
   } finally {
     form.remove()
+  }
+})
+
+test('an invalid bound leaves only that element without enhancement until a valid bound arrives', () => {
+  defineLumenElements()
+
+  const error = vi.spyOn(window, 'reportError').mockImplementation(() => undefined)
+  const invalid = document.createElement('lumen-amount-field')
+  const valid = document.createElement('lumen-amount-field')
+
+  invalid.setAttribute('min', '1,000')
+
+  document.body.append(invalid, valid)
+
+  try {
+    const invalidInput = invalid.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+    const validInput = valid.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+
+    if (!invalidInput || !validInput) throw new Error('Missing amount inputs')
+
+    expect(error).toHaveBeenCalledTimes(1)
+
+    validInput.value = '1234'
+
+    validInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(validInput.value).toBe('1,234')
+
+    invalid.setAttribute('min', '1000')
+
+    invalidInput.value = '1234'
+
+    invalidInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+
+    expect(invalidInput.value).toBe('1,234')
+    expect(invalid.getAttribute('value')).toBe('1234')
+  } finally {
+    error.mockRestore()
+
+    invalid.remove()
+
+    valid.remove()
   }
 })
