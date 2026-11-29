@@ -14,6 +14,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./features/password.js').then(m => ({ init: scope => {
       m.initPasswordFields(scope)
     }  })) },
+  { name: 'secret-value',
+    selector: '[data-ui-secret-value]',
+    load: () => import('./features/secret-value.js').then(m => ({ init: scope => {
+      m.initSecretValues(scope)
+    }  })) },
   { name: 'list-box',
     selector: '[data-ui-list-box]',
     load: () => import('./features/list-box.js').then(m => ({ init: scope => {

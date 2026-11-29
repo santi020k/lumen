@@ -1072,6 +1072,16 @@
       ],
       "dependencies": []
     },
+    "SecretValue": {
+      "parts": [
+        "secret-value"
+      ],
+      "dependencies": [
+        "Button",
+        "CopyButton",
+        "Spinner"
+      ]
+    },
     "Segmented": {
       "parts": [
         "segmented"

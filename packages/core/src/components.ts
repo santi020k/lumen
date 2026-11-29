@@ -199,7 +199,8 @@ export const lumenComponentNames = [
   'SourceCitation',
   'StreamMessage',
   'ToolActivity',
-  'WorldMap'
+  'WorldMap',
+  'SecretValue'
 ] as const
 
 export type LumenComponentName = typeof lumenComponentNames[number]
@@ -365,6 +366,7 @@ export const lumenComponentBehavior = {
   ScrollProgress: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   ScrollReveal: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   SearchField: { astro: 'none', elements: 'registered-element', react: 'component' },
+  SecretValue: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Segmented: { astro: 'none', elements: 'registered-element', react: 'component' },
   Select: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   Separator: { astro: 'none', elements: 'registered-element', react: 'component' },
