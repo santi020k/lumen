@@ -526,3 +526,36 @@ test('resolves a label added after mount when the trigger receives focus', async
 
   expect(trigger().getAttribute('aria-label')).toBe('Renamed city')
 })
+
+test('keeps the generated placeholder first when the authored empty option is not the first direct option', () => {
+  render(
+    <form>
+      <Select aria-label="City" name="city" placeholder="Pick a city" required>
+        <option value="lima">Lima</option>
+        <option value="">Any city</option>
+      </Select>
+    </form>
+  )
+
+  expect([...native().options].map(option => option.value)).toEqual(['', 'lima', ''])
+  expect(native().options[0]?.hasAttribute('data-ui-select-placeholder')).toBe(true)
+  expect(native().selectedIndex).toBe(0)
+  expect(native().validity.valueMissing).toBe(true)
+  expect(trigger().textContent).toBe('Any city')
+
+  render(
+    <form>
+      <Select aria-label="City" name="city" placeholder="Pick a city" required>
+        <optgroup label="Anywhere">
+          <option value="">Any city</option>
+        </optgroup>
+        <option value="lima">Lima</option>
+      </Select>
+    </form>
+  )
+
+  expect([...native().options].map(option => option.value)).toEqual(['', '', 'lima'])
+  expect(native().options[0]?.hasAttribute('data-ui-select-placeholder')).toBe(true)
+  expect(native().selectedIndex).toBe(0)
+  expect(native().validity.valueMissing).toBe(true)
+})

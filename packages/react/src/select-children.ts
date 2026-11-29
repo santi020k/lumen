@@ -60,3 +60,34 @@ const parseNodes = (node: unknown, groupDisabled: boolean): SelectOption[] => fl
  * Disabled groups disable their options; other elements are ignored, matching native parsing.
  */
 export const parseSelectChildren = (children: ReactNode): SelectOption[] => parseNodes(children, false)
+
+const findFirstOption = (node: unknown, direct: boolean): { direct: boolean, option: SelectOption } | undefined => {
+  for (const child of flattenNodes(node)) {
+    if (!isValidElement(child)) continue
+
+    const childNodes = readProp(child.props, 'children')
+    const found = child.type === Fragment ? findFirstOption(childNodes, direct) : undefined
+
+    if (found) return found
+
+    if (child.type === 'optgroup') {
+      const grouped = findFirstOption(childNodes, false)
+
+      if (grouped) return grouped
+    }
+
+    if (child.type === 'option') return { direct, option: toOption(child.props, false) }
+  }
+
+  return undefined
+}
+
+/**
+ * True when the first declarative option is a direct `<option>` child with an empty value: the
+ * native placeholder label option, which keeps `required` meaningful.
+ */
+export const hasSelectPlaceholderLabelChild = (children: ReactNode): boolean => {
+  const first = findFirstOption(children, true)
+
+  return first?.direct === true && first.option.value === ''
+}

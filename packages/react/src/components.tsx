@@ -148,7 +148,7 @@ import {
   resolveReactPhoneInputValue
 } from './phone-recipes.js'
 import { composeHandlers, glassClass, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
-import { parseSelectChildren } from './select-children.js'
+import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import {
   Input,
   type InputProps,
@@ -5001,15 +5001,16 @@ const getSelectSizeClass = (size: SelectProps['visualSize']) => {
 }
 
 interface SelectSourceOptions {
-  /** True when an authored child or an option already submits `""`, so no placeholder option is added. */
-  hasEmptyOption: boolean
+  /** True when the first native option already is an empty-value placeholder label option. */
+  hasPlaceholderOption: boolean
   options: Option[]
 }
 
 /**
- * Declarative children describe the options only when the `options` prop is absent. An existing
- * empty-value option stands in for the placeholder option and takes the placeholder as its label
- * when it has no text of its own.
+ * Declarative children describe the options only when the `options` prop is absent. A first, direct
+ * empty-value option is the native placeholder label option: it replaces the generated placeholder
+ * option and takes the placeholder as its label when it has no text of its own. Children render
+ * before generated options, so they decide the first native option when they contain any.
  */
 const useSelectSourceOptions = (
   children: ReactNode,
@@ -5017,17 +5018,21 @@ const useSelectSourceOptions = (
   placeholder: string | undefined
 ): SelectSourceOptions => useMemo(() => {
   const childOptions = parseSelectChildren(children)
+  const source: Option[] = (options ?? childOptions).map(option => typeof option === 'string' ? { label: option, value: option } : option)
 
-  const source = (options ?? childOptions).map(option => {
-    const normalized: Option = typeof option === 'string' ? { label: option, value: option } : option
+  const hasPlaceholderOption = childOptions.length > 0 ?
+    hasSelectPlaceholderLabelChild(children) :
+    source[0]?.value === ''
 
-    return placeholder && normalized.value === '' && !normalized.label ? { ...normalized, label: placeholder } : normalized
-  })
+  // Only the placeholder label option is relabelled; it is the first entry in either source.
+  const [first] = source
+  const firstFromSource = options === undefined || childOptions.length === 0
 
-  return {
-    hasEmptyOption: childOptions.some(option => option.value === '') || source.some(option => option.value === ''),
-    options: source
+  if (hasPlaceholderOption && placeholder && first && !first.label && firstFromSource) {
+    source[0] = { ...first, label: placeholder }
   }
+
+  return { hasPlaceholderOption, options: source }
 }, [children, options, placeholder])
 
 // Explicit names win; otherwise the trigger reuses labels associated with the native control.
@@ -5129,7 +5134,7 @@ export const Select = ({
         ref={inputRef}
         value={select.selectedOption ? select.value : ''}
       >
-        {!sourceOptions.hasEmptyOption && (
+        {!sourceOptions.hasPlaceholderOption && (
           <SelectPlaceholderOption placeholder={placeholder} unmatched={!select.selectedOption} />
         )}
         {children}
