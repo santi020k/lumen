@@ -1,9 +1,19 @@
 package com.santi020k.lumen
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontListFontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.ResourceFont
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NamedThemeTest {
@@ -24,5 +34,151 @@ class NamedThemeTest {
         assertEquals(0.dp, LumenSurfaceRadius.None.inTheme(radii, 1f))
         assertEquals(10.dp, LumenSurfaceRadius.Md.inTheme(radii, 2f))
         assertThrows(IllegalArgumentException::class.java) { LumenThemeRadii(1f, Float.NaN, 2f) }
+    }
+
+    @Test
+    fun existingThemesKeepEveryNewTreatmentUnset() {
+        val existing = listOf(
+            LumenNamedThemes.Paper,
+            LumenNamedThemes.Field,
+            LumenNamedThemes.Clay,
+            LumenNamedThemes.Santi020k
+        )
+        for (theme in existing) {
+            assertNull(theme.typography)
+            assertNull(theme.controlShape)
+            assertNull(theme.elevation)
+            assertNull(theme.borderWidth)
+            assertNull(theme.density)
+        }
+        assertEquals(RoundedCornerShape(LumenSurfaceRadius.Sm.value), lumenActionShape(null))
+        assertEquals(1.dp, lumenStructuralBorderWidth(LumenNamedThemes.Clay, 1.dp))
+        assertEquals(LumenButtonMetrics.resolve(LumenControlSize.Md), lumenButtonMetrics(LumenControlSize.Md, null))
+        assertEquals(LumenSpacing.Sm, lumenButtonVerticalPadding(null))
+    }
+
+    @Test
+    fun newThemesCarryTheirTypographyShapeElevationAndDensity() {
+        val luminous = LumenNamedThemes.Luminous
+        assertEquals("Manrope", luminous.typography?.family)
+        assertEquals(R.font.lumen_manrope, luminous.typography?.fontResource)
+        assertEquals(700, luminous.typography?.headingWeight)
+        assertEquals(LumenControlShape.Pill, luminous.controlShape)
+        assertEquals(LumenThemeElevation.Soft, luminous.elevation)
+        assertEquals(CircleShape, lumenActionShape(luminous))
+
+        val voltage = LumenNamedThemes.Voltage
+        assertEquals("Inter", voltage.typography?.family)
+        assertEquals(LumenThemeElevation.Ring, voltage.elevation)
+        assertEquals(LumenThemeDensity.Compact, voltage.density)
+        assertEquals(RoundedCornerShape(6.dp), lumenActionShape(voltage))
+
+        val signal = LumenNamedThemes.Signal
+        assertEquals("Bricolage Grotesque", signal.typography?.family)
+        assertEquals(800, signal.typography?.headingWeight)
+        assertEquals(LumenThemeElevation.Offset, signal.elevation)
+        assertEquals(1.5.dp, lumenStructuralBorderWidth(signal, 1.dp))
+
+        val kinjar = LumenNamedThemes.Kinjar
+        assertEquals("Manrope", kinjar.typography?.family)
+        assertEquals(R.font.lumen_manrope, kinjar.typography?.fontResource)
+        assertEquals(LumenControlShape.Pill, kinjar.controlShape)
+        assertEquals(LumenThemeElevation.Soft, kinjar.elevation)
+        assertEquals(LumenThemeDensity.Comfortable, kinjar.density)
+        assertEquals(CircleShape, lumenActionShape(kinjar))
+    }
+
+    @Test
+    fun compactDensityTrimsVisualHeightWithoutShrinkingTouchTargets() {
+        val comfortable = lumenButtonMetrics(LumenControlSize.Md, LumenThemeDensity.Comfortable)
+        val compact = lumenButtonMetrics(LumenControlSize.Md, LumenThemeDensity.Compact)
+        assertEquals(LumenButtonMetrics.resolve(LumenControlSize.Md), comfortable)
+        assertEquals(40.dp, compact.minHeight)
+        assertEquals(comfortable.horizontalPadding, compact.horizontalPadding)
+        assertEquals(LumenSpacing.Xs, lumenButtonVerticalPadding(LumenThemeDensity.Compact))
+        assertEquals(LumenSpacing.Sm, lumenButtonVerticalPadding(LumenThemeDensity.Comfortable))
+        assertEquals(
+            LumenIconButtonMetrics.resolve(LumenControlSize.Sm).touchTarget,
+            44.dp
+        )
+    }
+
+    @Test
+    fun variableFontFamilyCoversBodyAndHeadingWeights() {
+        val typography = LumenThemeTypography("Display", fontResource = 7, headingWeight = 800, headingTracking = -0.04f)
+        assertEquals(listOf(400, 500, 600, 700, 800), typography.fontWeights)
+        assertEquals(listOf(400, 500, 600, 700), typography.copy(headingWeight = 600).fontWeights)
+
+        val family = typography.fontFamily()
+        assertTrue(family is FontListFontFamily)
+        val fonts = (family as FontListFontFamily).fonts.filterIsInstance<ResourceFont>()
+        assertEquals(typography.fontWeights, fonts.map { it.weight.weight })
+        assertTrue(fonts.all { it.resId == 7 })
+        assertEquals(800f, fonts.last().variationSettings.settings.single().toVariationValue(null))
+    }
+
+    @Test
+    fun scopedTypographyAppliesFamilyEverywhereAndHeadingTreatmentToHeadings() {
+        val theme = LumenThemeTypography("Display", fontResource = 7, headingWeight = 650, headingTracking = -0.03f)
+        val family = FontFamily.Monospace
+        val themed = Typography().withLumenTypography(theme, family)
+
+        listOf(themed.displayLarge, themed.headlineSmall, themed.titleLarge).forEach { style ->
+            assertEquals(family, style.fontFamily)
+            assertEquals(FontWeight(650), style.fontWeight)
+            assertEquals((-0.03f).em, style.letterSpacing)
+        }
+        listOf(themed.bodyLarge, themed.labelLarge, themed.titleMedium).forEach { style ->
+            assertEquals(family, style.fontFamily)
+        }
+        assertEquals(Typography().bodyLarge.fontWeight, themed.bodyLarge.fontWeight)
+        assertEquals(Typography().labelLarge.letterSpacing, themed.labelLarge.letterSpacing)
+    }
+
+    @Test
+    fun newTreatmentsRejectInvalidValues() {
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography(" ", 7, 700, 0f) }
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 0, 700, 0f) }
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 0, 0f) }
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 1001, 0f) }
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 700, Float.NaN) }
+        val base = LumenNamedThemes.Field
+        assertThrows(IllegalArgumentException::class.java) { base.copy(borderWidth = 0.5f) }
+        assertThrows(IllegalArgumentException::class.java) { base.copy(borderWidth = 3.5f) }
+        assertThrows(IllegalArgumentException::class.java) { base.copy(borderWidth = Float.NaN) }
+        assertEquals(3f, base.copy(borderWidth = 3f).borderWidth)
+    }
+
+    @Test
+    fun variableFontsFallBackToTheInheritedFamilyBeforeApi26() {
+        val typography = LumenThemeTypography("Display", fontResource = 7, headingWeight = 800, headingTracking = -0.04f)
+        assertNull(typography.fontFamilyOrNull(23))
+        assertNull(typography.fontFamilyOrNull(25))
+        assertEquals(typography.fontFamily(), typography.fontFamilyOrNull(26))
+
+        val base = Typography()
+        val themed = base.withLumenTypography(typography, typography.fontFamilyOrNull(23))
+        assertEquals(base.bodyLarge.fontFamily, themed.bodyLarge.fontFamily)
+        assertEquals(base.headlineSmall.fontFamily, themed.headlineSmall.fontFamily)
+        assertEquals(FontWeight(800), themed.headlineSmall.fontWeight)
+        assertEquals((-0.04f).em, themed.headlineSmall.letterSpacing)
+    }
+
+    @Test
+    fun suppliedTypographyKeepsItsFontFamilies() {
+        val typography = LumenThemeTypography("Display", fontResource = 7, headingWeight = 700, headingTracking = -0.03f)
+        assertNull(lumenScopedFontFamily(typography, inheritsTypography = false, sdkInt = 34))
+        assertNull(lumenScopedFontFamily(typography, inheritsTypography = true, sdkInt = 23))
+        assertEquals(typography.fontFamily(), lumenScopedFontFamily(typography, inheritsTypography = true, sdkInt = 34))
+
+        val supplied = Typography(bodyLarge = Typography().bodyLarge.copy(fontFamily = FontFamily.Serif))
+        val themed = supplied.withLumenTypography(typography, lumenScopedFontFamily(typography, false, 34))
+        assertEquals(FontFamily.Serif, themed.bodyLarge.fontFamily)
+        assertEquals(FontWeight(700), themed.titleLarge.fontWeight)
+    }
+
+    @Test
+    fun offsetCardShadowMatchesTheWebSmallOffset() {
+        assertEquals(2.dp, LumenOffsetShadowDistance)
     }
 }

@@ -37,6 +37,9 @@ individually. Keep foreground/background contrast valid in both light and dark m
 - The v5 selective foundation provides Lumen light and dark. From your web adapter, import
   `styles/themes/paper.css` or `styles/themes/field.css` for the optional web reading palettes,
   `styles/themes/clay.css` for the warm Clay product palette,
+  `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css` or
+  `styles/themes/kinjar.css` for the Luminous, dense Voltage, expressive Signal or warm family and
+  education KinJar product themes, which self-host their fonts,
   `styles/themes/studio.css` for Studio, `styles/themes/santi020k.css` for the docs palette and
   branded Code, or `styles/effects/glass.css` for glass surfaces. Full `styles.css` includes every appearance.
 

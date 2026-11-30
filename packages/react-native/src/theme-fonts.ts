@@ -1,0 +1,57 @@
+// Asset references stay in this optional entrypoint so apps bundle the fonts only when they import it.
+import bricolageGrotesqueAsset from '../fonts/BricolageGrotesque.ttf'
+import interAsset from '../fonts/Inter.ttf'
+import manropeAsset from '../fonts/Manrope.ttf'
+
+import type { LumenThemeDefinition, LumenThemeFontId } from './theme.js'
+
+/** A Metro asset reference, the value `require('./Font.ttf')` returns in a React Native bundle. */
+export type LumenFontAsset = number
+
+export type { LumenThemeFontId } from './theme.js'
+
+/** A bundled OFL variable font. Register `source` under `family` so themed text can resolve it. */
+export interface LumenThemeFont {
+  family: string
+  file: string
+  source: LumenFontAsset
+  /** Inclusive variable weight range. */
+  weights: readonly [number, number]
+}
+
+export const lumenThemeFonts: Readonly<Record<LumenThemeFontId, LumenThemeFont>> = {
+  'bricolage-grotesque': {
+    family: 'Bricolage Grotesque',
+    file: 'BricolageGrotesque.ttf',
+    source: bricolageGrotesqueAsset,
+    weights: [200, 800]
+  },
+  inter: { family: 'Inter', file: 'Inter.ttf', source: interAsset, weights: [100, 900] },
+  manrope: { family: 'Manrope', file: 'Manrope.ttf', source: manropeAsset, weights: [200, 800] }
+}
+
+// Definitions can come from untyped JavaScript, so only own catalog keys resolve.
+const isLumenThemeFontId = (font: string | undefined): font is LumenThemeFontId => {
+  if (font === undefined) return false
+
+  return Object.hasOwn(lumenThemeFonts, font)
+}
+
+/**
+ * Font sources keyed by the `fontFamily` each definition renders, ready for
+ * `useFonts(...)` or `Font.loadAsync(...)` from `expo-font`. Definitions without bundled
+ * typography contribute nothing, so the result can be empty.
+ */
+export const lumenThemeFontSources = (
+  ...definitions: readonly Pick<LumenThemeDefinition, 'typography'>[]
+): Record<string, LumenFontAsset> => {
+  const sources: Record<string, LumenFontAsset> = {}
+
+  for (const { typography } of definitions) {
+    if (!typography || !isLumenThemeFontId(typography.font)) continue
+
+    sources[typography.family] = lumenThemeFonts[typography.font].source
+  }
+
+  return sources
+}

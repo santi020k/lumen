@@ -573,6 +573,7 @@ jobs:
             pnpm run check:native-contracts
             pnpm run check:native-captures
             pnpm run check:platform-tokens
+            pnpm run check:platform-fonts
           fi
 
           if [[ "${{ needs.classify.outputs.dependencies }}" == "true" ]]; then

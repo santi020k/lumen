@@ -111,6 +111,10 @@
     "./styles/themes/paper.css": "./styles/themes/paper.css",
     "./styles/themes/field.css": "./styles/themes/field.css",
     "./styles/themes/clay.css": "./styles/themes/clay.css",
+    "./styles/themes/luminous.css": "./styles/themes/luminous.css",
+    "./styles/themes/voltage.css": "./styles/themes/voltage.css",
+    "./styles/themes/signal.css": "./styles/themes/signal.css",
+    "./styles/themes/kinjar.css": "./styles/themes/kinjar.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css",
@@ -152,7 +156,9 @@
     "LICENSE",
     "PHONE_FLAG_LICENSE.txt",
     "THIRD_PARTY_NOTICES.md",
-    "styles"
+    "styles",
+    "FONT_NOTICES.md",
+    "fonts"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

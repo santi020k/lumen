@@ -745,13 +745,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ0AcA0A12ColorPaletteV_ApA0aD5RadiiVSgS2b05SwiftB00R0VSgA5Wtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -761,6 +761,33 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
+        },
+        {
+          "declaration": "static let signal: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "signal"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let voltage: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "voltage"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7voltageACvpZ"
+        },
+        {
+          "declaration": "static let luminous: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "luminous"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV8luminousACvpZ"
         },
         {
           "declaration": "static let santi020k: LumenNamedTheme",
@@ -3802,6 +3829,32 @@
           "precise": "s:7LumenUI0A12CommandGroupV5labelSSvp"
         },
         {
+          "declaration": "enum LumenControlShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlShape"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO4pillyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO7roundedyA2CmF"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -4372,6 +4425,32 @@
             "init(expanded:compact:)"
           ],
           "precise": "s:7LumenUI0A12TabAccessoryV8expanded7compactACyxq_GxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "enum LumenThemeDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeDensity"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO"
+        },
+        {
+          "declaration": "case comfortable",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "comfortable"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO11comfortableyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO7compactyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenTimelineItem<Content, Dot> where Content : View, Dot : View",
@@ -6280,6 +6359,41 @@
           "precise": "s:7LumenUI0A14TableSortValueO7missingyA2CmF"
         },
         {
+          "declaration": "enum LumenThemeElevation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeElevation"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4ringyA2CmF"
+        },
+        {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4softyA2CmF"
+        },
+        {
+          "declaration": "case offset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "offset"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO6offsetyA2CmF"
+        },
+        {
           "declaration": "struct LumenTreeGridColumn",
           "kind": "swift.struct",
           "path": [
@@ -6857,6 +6971,59 @@
             "solid"
           ],
           "precise": "s:7LumenUI0A15SurfaceMaterialO5solidyA2CmF"
+        },
+        {
+          "declaration": "struct LumenThemeTypography",
+          "kind": "swift.struct",
+          "path": [
+            "LumenThemeTypography"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV"
+        },
+        {
+          "declaration": "let headingWeight: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingWeight"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV13headingWeightSivp"
+        },
+        {
+          "declaration": "let headingTracking: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingTracking"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV15headingTrackingSdvp"
+        },
+        {
+          "declaration": "init(family: String, resource: String, headingWeight: Int = 700, headingTracking: Double = 0)",
+          "kind": "swift.init",
+          "path": [
+            "LumenThemeTypography",
+            "init(family:resource:headingWeight:headingTracking:)"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6family8resource13headingWeight0G8TrackingACSS_SSSiSdtcfc"
+        },
+        {
+          "declaration": "let family: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "family"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6familySSvp"
+        },
+        {
+          "declaration": "let resource: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "resource"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV8resourceSSvp"
         },
         {
           "declaration": "struct LumenTreeSelectModel",
@@ -36664,13 +36831,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ0AcA0A12ColorPaletteV_ApA0aD5RadiiVSgS2b05SwiftB00R0VSgA5Wtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -36680,6 +36847,33 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
+        },
+        {
+          "declaration": "static let signal: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "signal"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let voltage: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "voltage"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7voltageACvpZ"
+        },
+        {
+          "declaration": "static let luminous: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "luminous"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV8luminousACvpZ"
         },
         {
           "declaration": "static let santi020k: LumenNamedTheme",
@@ -39721,6 +39915,32 @@
           "precise": "s:7LumenUI0A12CommandGroupV5labelSSvp"
         },
         {
+          "declaration": "enum LumenControlShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlShape"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO4pillyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO7roundedyA2CmF"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -40203,6 +40423,32 @@
             "init(expanded:compact:)"
           ],
           "precise": "s:7LumenUI0A12TabAccessoryV8expanded7compactACyxq_GxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "enum LumenThemeDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeDensity"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO"
+        },
+        {
+          "declaration": "case comfortable",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "comfortable"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO11comfortableyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO7compactyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenTimelineItem<Content, Dot> where Content : View, Dot : View",
@@ -42243,6 +42489,41 @@
           "precise": "s:7LumenUI0A14TableSortValueO7missingyA2CmF"
         },
         {
+          "declaration": "enum LumenThemeElevation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeElevation"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4ringyA2CmF"
+        },
+        {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4softyA2CmF"
+        },
+        {
+          "declaration": "case offset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "offset"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO6offsetyA2CmF"
+        },
+        {
           "declaration": "struct LumenTreeGridColumn",
           "kind": "swift.struct",
           "path": [
@@ -42820,6 +43101,59 @@
             "solid"
           ],
           "precise": "s:7LumenUI0A15SurfaceMaterialO5solidyA2CmF"
+        },
+        {
+          "declaration": "struct LumenThemeTypography",
+          "kind": "swift.struct",
+          "path": [
+            "LumenThemeTypography"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV"
+        },
+        {
+          "declaration": "let headingWeight: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingWeight"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV13headingWeightSivp"
+        },
+        {
+          "declaration": "let headingTracking: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingTracking"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV15headingTrackingSdvp"
+        },
+        {
+          "declaration": "init(family: String, resource: String, headingWeight: Int = 700, headingTracking: Double = 0)",
+          "kind": "swift.init",
+          "path": [
+            "LumenThemeTypography",
+            "init(family:resource:headingWeight:headingTracking:)"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6family8resource13headingWeight0G8TrackingACSS_SSSiSdtcfc"
+        },
+        {
+          "declaration": "let family: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "family"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6familySSvp"
+        },
+        {
+          "declaration": "let resource: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "resource"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV8resourceSSvp"
         },
         {
           "declaration": "struct LumenTreeSelectModel",
@@ -72426,13 +72760,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ0AcA0A12ColorPaletteV_ApA0aD5RadiiVSgS2b05SwiftB00R0VSgA5Wtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -72442,6 +72776,33 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
+        },
+        {
+          "declaration": "static let signal: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "signal"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let voltage: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "voltage"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7voltageACvpZ"
+        },
+        {
+          "declaration": "static let luminous: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "luminous"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV8luminousACvpZ"
         },
         {
           "declaration": "static let santi020k: LumenNamedTheme",
@@ -74655,6 +75016,32 @@
           "precise": "s:7LumenUI0A12CommandGroupV5labelSSvp"
         },
         {
+          "declaration": "enum LumenControlShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlShape"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO4pillyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO7roundedyA2CmF"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -74970,6 +75357,32 @@
             "init(expanded:compact:)"
           ],
           "precise": "s:7LumenUI0A12TabAccessoryV8expanded7compactACyxq_GxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "enum LumenThemeDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeDensity"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO"
+        },
+        {
+          "declaration": "case comfortable",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "comfortable"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO11comfortableyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO7compactyA2CmF"
         },
         {
           "declaration": "struct LumenTransferItem",
@@ -76511,6 +76924,41 @@
           "precise": "s:7LumenUI0A14SurfacePaddingO4noneyA2CmF"
         },
         {
+          "declaration": "enum LumenThemeElevation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeElevation"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4ringyA2CmF"
+        },
+        {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4softyA2CmF"
+        },
+        {
+          "declaration": "case offset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "offset"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO6offsetyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenWaterfallChart",
           "kind": "swift.struct",
           "path": [
@@ -76798,6 +77246,59 @@
             "solid"
           ],
           "precise": "s:7LumenUI0A15SurfaceMaterialO5solidyA2CmF"
+        },
+        {
+          "declaration": "struct LumenThemeTypography",
+          "kind": "swift.struct",
+          "path": [
+            "LumenThemeTypography"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV"
+        },
+        {
+          "declaration": "let headingWeight: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingWeight"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV13headingWeightSivp"
+        },
+        {
+          "declaration": "let headingTracking: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingTracking"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV15headingTrackingSdvp"
+        },
+        {
+          "declaration": "init(family: String, resource: String, headingWeight: Int = 700, headingTracking: Double = 0)",
+          "kind": "swift.init",
+          "path": [
+            "LumenThemeTypography",
+            "init(family:resource:headingWeight:headingTracking:)"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6family8resource13headingWeight0G8TrackingACSS_SSSiSdtcfc"
+        },
+        {
+          "declaration": "let family: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "family"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6familySSvp"
+        },
+        {
+          "declaration": "let resource: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "resource"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV8resourceSSvp"
         },
         {
           "declaration": "struct LumenTreeSelectModel",
@@ -104908,13 +105409,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ0AcA0A12ColorPaletteV_ApA0aD5RadiiVSgS2b05SwiftB00R0VSgA5Wtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -104924,6 +105425,33 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
+        },
+        {
+          "declaration": "static let signal: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "signal"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let voltage: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "voltage"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7voltageACvpZ"
+        },
+        {
+          "declaration": "static let luminous: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "luminous"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV8luminousACvpZ"
         },
         {
           "declaration": "static let santi020k: LumenNamedTheme",
@@ -107965,6 +108493,32 @@
           "precise": "s:7LumenUI0A12CommandGroupV5labelSSvp"
         },
         {
+          "declaration": "enum LumenControlShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlShape"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO4pillyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO7roundedyA2CmF"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -108447,6 +109001,32 @@
             "init(expanded:compact:)"
           ],
           "precise": "s:7LumenUI0A12TabAccessoryV8expanded7compactACyxq_GxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "enum LumenThemeDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeDensity"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO"
+        },
+        {
+          "declaration": "case comfortable",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "comfortable"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO11comfortableyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO7compactyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenTimelineItem<Content, Dot> where Content : View, Dot : View",
@@ -110487,6 +111067,41 @@
           "precise": "s:7LumenUI0A14TableSortValueO7missingyA2CmF"
         },
         {
+          "declaration": "enum LumenThemeElevation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeElevation"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4ringyA2CmF"
+        },
+        {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4softyA2CmF"
+        },
+        {
+          "declaration": "case offset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "offset"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO6offsetyA2CmF"
+        },
+        {
           "declaration": "struct LumenTreeGridColumn",
           "kind": "swift.struct",
           "path": [
@@ -111064,6 +111679,59 @@
             "solid"
           ],
           "precise": "s:7LumenUI0A15SurfaceMaterialO5solidyA2CmF"
+        },
+        {
+          "declaration": "struct LumenThemeTypography",
+          "kind": "swift.struct",
+          "path": [
+            "LumenThemeTypography"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV"
+        },
+        {
+          "declaration": "let headingWeight: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingWeight"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV13headingWeightSivp"
+        },
+        {
+          "declaration": "let headingTracking: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingTracking"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV15headingTrackingSdvp"
+        },
+        {
+          "declaration": "init(family: String, resource: String, headingWeight: Int = 700, headingTracking: Double = 0)",
+          "kind": "swift.init",
+          "path": [
+            "LumenThemeTypography",
+            "init(family:resource:headingWeight:headingTracking:)"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6family8resource13headingWeight0G8TrackingACSS_SSSiSdtcfc"
+        },
+        {
+          "declaration": "let family: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "family"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6familySSvp"
+        },
+        {
+          "declaration": "let resource: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "resource"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV8resourceSSvp"
         },
         {
           "declaration": "struct LumenTreeSelectModel",
@@ -140670,13 +141338,13 @@
           "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil)",
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ0AcA0A12ColorPaletteV_ApA0aD5RadiiVSgS2b05SwiftB00R0VSgA5Wtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7densityAcA0A12ColorPaletteV_AuA0aD5RadiiVSgS2b05SwiftB00Y0VSgA0_A0_A0_A0_A0_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -140686,6 +141354,33 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
+        },
+        {
+          "declaration": "static let signal: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "signal"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let voltage: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "voltage"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7voltageACvpZ"
+        },
+        {
+          "declaration": "static let luminous: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "luminous"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV8luminousACvpZ"
         },
         {
           "declaration": "static let santi020k: LumenNamedTheme",
@@ -143019,6 +143714,32 @@
           "precise": "s:7LumenUI0A12CommandGroupV5labelSSvp"
         },
         {
+          "declaration": "enum LumenControlShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenControlShape"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO4pillyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenControlShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A12ControlShapeO7roundedyA2CmF"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -143334,6 +144055,32 @@
             "init(expanded:compact:)"
           ],
           "precise": "s:7LumenUI0A12TabAccessoryV8expanded7compactACyxq_GxyXE_q_yXEtcfc"
+        },
+        {
+          "declaration": "enum LumenThemeDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeDensity"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO"
+        },
+        {
+          "declaration": "case comfortable",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "comfortable"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO11comfortableyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeDensity",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A12ThemeDensityO7compactyA2CmF"
         },
         {
           "declaration": "struct LumenTransferItem",
@@ -144910,6 +145657,41 @@
           "precise": "s:7LumenUI0A14SurfacePaddingO4noneyA2CmF"
         },
         {
+          "declaration": "enum LumenThemeElevation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenThemeElevation"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4ringyA2CmF"
+        },
+        {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4softyA2CmF"
+        },
+        {
+          "declaration": "case offset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "offset"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO6offsetyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenWaterfallChart",
           "kind": "swift.struct",
           "path": [
@@ -145197,6 +145979,59 @@
             "solid"
           ],
           "precise": "s:7LumenUI0A15SurfaceMaterialO5solidyA2CmF"
+        },
+        {
+          "declaration": "struct LumenThemeTypography",
+          "kind": "swift.struct",
+          "path": [
+            "LumenThemeTypography"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV"
+        },
+        {
+          "declaration": "let headingWeight: Int",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingWeight"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV13headingWeightSivp"
+        },
+        {
+          "declaration": "let headingTracking: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "headingTracking"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV15headingTrackingSdvp"
+        },
+        {
+          "declaration": "init(family: String, resource: String, headingWeight: Int = 700, headingTracking: Double = 0)",
+          "kind": "swift.init",
+          "path": [
+            "LumenThemeTypography",
+            "init(family:resource:headingWeight:headingTracking:)"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6family8resource13headingWeight0G8TrackingACSS_SSSiSdtcfc"
+        },
+        {
+          "declaration": "let family: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "family"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV6familySSvp"
+        },
+        {
+          "declaration": "let resource: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenThemeTypography",
+            "resource"
+          ],
+          "precise": "s:7LumenUI0A15ThemeTypographyV8resourceSSvp"
         },
         {
           "declaration": "struct LumenTreeSelectModel",

@@ -50,6 +50,8 @@ public struct LumenTextStyles: Sendable {
 
 public struct LumenTheme: Sendable {
     private(set) var named: LumenNamedTheme? = nil
+    /// The named theme's bundled family, resolved once when the theme is built; nil uses system fonts.
+    private(set) var fontFamily: String? = nil
     public let colors: LumenColorPalette
     public let scheme: LumenColorScheme
     public let appearance: LumenAppearance
@@ -77,11 +79,22 @@ public struct LumenTheme: Sendable {
 
     /// Resolve both the semantic palette and the named theme's component appearance.
     public init(_ definition: LumenNamedTheme, scheme: LumenColorScheme, textStyles: LumenTextStyles? = nil) {
-        let title: Font = definition.serifHeadings
-            ? .system(.title2, design: .serif, weight: .bold) : .title2.weight(.bold)
+        let themeStyles: LumenTextStyles
+        let fontFamily: String?
+        if let typography = definition.typography {
+            let available = LumenFontRegistry.register(typography)
+            fontFamily = available ? typography.family : nil
+            themeStyles = .resolve(typography, familyAvailable: available)
+        } else {
+            fontFamily = nil
+            themeStyles = LumenTextStyles(title: definition.serifHeadings
+                ? .system(.title2, design: .serif, weight: .bold) : .title2.weight(.bold))
+        }
         self.init(colors: scheme == .dark ? definition.dark : definition.light, scheme: scheme,
-                  textStyles: textStyles ?? LumenTextStyles(title: title))
+                  appearance: LumenAppearance(borderWidth: definition.borderWidth ?? 1),
+                  textStyles: textStyles ?? themeStyles)
         self.named = definition
+        self.fontFamily = fontFamily
     }
 
     func increasingContrast() -> LumenTheme {
@@ -89,6 +102,7 @@ public struct LumenTheme: Sendable {
         var theme = LumenTheme(colors: colors.overriding(line: colors.inkSoft, inkMuted: colors.ink),
                                scheme: scheme, appearance: appearance, textStyles: textStyles)
         theme.named = named
+        theme.fontFamily = fontFamily
         return theme
     }
 
@@ -240,14 +254,26 @@ public struct LumenNamedTheme: Sendable {
     let lightChartBrand, darkChartBrand: Color?
     let lightOnSuccess, darkOnSuccess: Color?
     let lightStatusText, darkStatusText: Color?
+    let typography: LumenThemeTypography?
+    let controlShape: LumenControlShape
+    let elevation: LumenThemeElevation?
+    let borderWidth: CGFloat?
+    let density: LumenThemeDensity
 
+    /// `typography`, `controlShape`, `elevation`, `borderWidth` and `density` are optional treatments;
+    /// their defaults keep Lumen's system fonts, rounded controls, flat cards, hairlines and spacing.
+    /// `borderWidth` is 1 to 3 points.
     public init(
         light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil,
         serifHeadings: Bool = false, inkActions: Bool = false,
         lightChartBrand: Color? = nil, darkChartBrand: Color? = nil,
         lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil,
-        lightStatusText: Color? = nil, darkStatusText: Color? = nil
+        lightStatusText: Color? = nil, darkStatusText: Color? = nil,
+        typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded,
+        elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil,
+        density: LumenThemeDensity = .comfortable
     ) {
+        if let borderWidth { precondition((1...3).contains(borderWidth), "Named theme borders are 1 to 3 points") }
         self.light = light
         self.dark = dark
         self.radii = radii
@@ -259,15 +285,22 @@ public struct LumenNamedTheme: Sendable {
         self.darkOnSuccess = darkOnSuccess
         self.lightStatusText = lightStatusText
         self.darkStatusText = darkStatusText
+        self.typography = typography
+        self.controlShape = controlShape
+        self.elevation = elevation
+        self.borderWidth = borderWidth
+        self.density = density
     }
 
-    /// Derive an app theme from a named appearance while retaining its shape, title and action treatments.
+    /// Derive an app theme from a named appearance while retaining its shape, type, elevation and action treatments.
     public func overridingColors(_ transform: (LumenColorPalette, LumenColorScheme) -> LumenColorPalette) -> Self {
         Self(light: transform(light, .light), dark: transform(dark, .dark), radii: radii,
              serifHeadings: serifHeadings, inkActions: inkActions,
              lightChartBrand: lightChartBrand, darkChartBrand: darkChartBrand,
              lightOnSuccess: lightOnSuccess, darkOnSuccess: darkOnSuccess,
-             lightStatusText: lightStatusText, darkStatusText: darkStatusText)
+             lightStatusText: lightStatusText, darkStatusText: darkStatusText,
+             typography: typography, controlShape: controlShape, elevation: elevation,
+             borderWidth: borderWidth, density: density)
     }
 }
 

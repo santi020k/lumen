@@ -6,10 +6,14 @@ const axePath = createRequire(new URL('../../packages/elements/package.json', im
 const brands = {
   paper: { light: '354 43% 34%', dark: '8 58% 74%' },
   field: { light: '148 38% 27%', dark: '132 34% 72%' },
-  clay: { light: '19 74% 38%', dark: '20 78% 66%' }
+  clay: { light: '19 74% 38%', dark: '20 78% 66%' },
+  luminous: { light: '186 94% 26%', dark: '178 76% 56%' },
+  voltage: { light: '236 80% 54%', dark: '234 100% 76%' },
+  signal: { light: '12 88% 42%', dark: '16 100% 64%' },
+  kinjar: { light: '166 82% 25%', dark: '160 58% 56%' }
 }
 
-for (const theme of ['paper', 'field', 'clay'] as const) {
+for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'] as const) {
   for (const scheme of ['light', 'dark'] as const) {
     for (const width of [390, 1440]) {
       test(`${theme} article and form in ${scheme} at ${width}px`, async ({ page }, testInfo) => {
@@ -42,6 +46,8 @@ for (const theme of ['paper', 'field', 'clay'] as const) {
         await expect(input).toHaveAttribute('aria-invalid', 'true')
 
         await page.addScriptTag({ path: axePath })
+        // Scheme changes transition colors; measure contrast after they settle.
+        await page.evaluate(async () => { await Promise.all(document.getAnimations().map(animation => animation.finished)) })
         const violations: unknown = await page.evaluate('axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)')
         expect(violations).toEqual([])
 
@@ -54,7 +60,7 @@ for (const theme of ['paper', 'field', 'clay'] as const) {
   }
 }
 
-for (const theme of ['paper', 'field', 'clay'] as const) {
+for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'] as const) {
   test(`${theme} follows the nearest scheme and respects a nested default preset`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -75,3 +81,57 @@ for (const theme of ['paper', 'field', 'clay'] as const) {
     }
   })
 }
+
+for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
+  test(`a preset nested inside ${theme} starts again from the foundation appearance`, async ({ page }) => {
+    await page.goto(`/internal/reading-themes/${theme}`)
+    await page.evaluate(preset => {
+      document.documentElement.dataset.theme = 'lumen-light'
+      document.documentElement.dataset.lumenPreset = preset
+      const article = document.querySelector('article')
+      if (!article) throw new Error('Missing article')
+      // An id no stylesheet defines isolates the reset from another preset's own tokens.
+      article.dataset.lumenPreset = 'nested-probe'
+    }, theme)
+    const article = page.getByRole('article')
+    await expect(article).toHaveCSS('--ui-font', '"Montserrat", "Avenir Next", "Segoe UI", sans-serif')
+    await expect(article).toHaveCSS('--ui-border-width', '1px')
+    const nestedShadow = await article.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-shadow-sm'))
+    await page.evaluate(() => { delete document.documentElement.dataset.lumenPreset })
+    await expect(article).toHaveCSS('--ui-shadow-sm', nestedShadow)
+    await expect(article).toHaveCSS('--ui-density-control-height', '')
+  })
+}
+
+for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
+  test(`${theme} gives phones readable fields, 44px targets and wider card content`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`/internal/reading-themes/${theme}`)
+    // 16px field text prevents iOS Safari from zooming the page when a field gains focus.
+    await expect(page.getByRole('textbox')).toHaveCSS('font-size', '16px')
+    const button = await page.getByRole('button', { name: 'Save article' }).boundingBox()
+    expect(button?.height).toBeGreaterThanOrEqual(44)
+    await expect(page.getByRole('article')).toHaveCSS('padding-left', '16px')
+
+    await page.setViewportSize({ width: 1280, height: 900 })
+    // Voltage is compact on fine pointers, so its desktop cards already use the phone inset.
+    await expect(page.getByRole('article')).toHaveCSS('padding-left', theme === 'voltage' ? '16px' : '24px')
+  })
+}
+
+test('voltage keeps an explicit density on the same element and shields reduced motion in signal', async ({ page }) => {
+  await page.goto('/internal/reading-themes/voltage')
+  await page.evaluate(() => {
+    document.documentElement.dataset.lumenPreset = 'voltage'
+    document.documentElement.dataset.uiDensity = 'comfortable'
+  })
+  await expect(page.locator('html')).toHaveCSS('--ui-density-control-height', '2.75rem')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/internal/reading-themes/signal')
+  const button = page.getByRole('button', { name: 'Save article' })
+  await button.hover()
+  await page.mouse.down()
+  await expect(button).toHaveCSS('translate', 'none')
+  await page.mouse.up()
+})

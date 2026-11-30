@@ -88,7 +88,8 @@ fun LumenText(
             headline.copy(
                 fontFamily = if (LocalLumenNamedTheme.current?.serifHeadings == true &&
                     headline.fontFamily == defaultHeadlineFamily) FontFamily.Serif else headline.fontFamily,
-                fontWeight = FontWeight.Bold
+                fontWeight = LocalLumenNamedTheme.current?.typography?.let { FontWeight(it.headingWeight) }
+                    ?: FontWeight.Bold
             )
         }
     }
@@ -230,14 +231,15 @@ fun LumenIconButton(
 ) {
     val palette = buttonPalette(LocalLumenTheme.current.colors, intent)
     val metrics = LumenIconButtonMetrics.resolve(size)
-    val shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped())
+    val named = LocalLumenNamedTheme.current
+    val shape = lumenActionShape(named)
 
     IconButton(
         onClick = onClick,
         modifier = modifier
             .size(metrics.touchTarget)
             .clip(shape)
-            .border(1.dp, palette.border, shape),
+            .border(lumenStructuralBorderWidth(named, 1.dp), palette.border, shape),
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = palette.background,
@@ -267,14 +269,15 @@ fun LumenIconButton(
 ) {
     val palette = buttonPalette(LocalLumenTheme.current.colors, intent)
     val metrics = LumenIconButtonMetrics.resolve(size)
-    val shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped())
+    val named = LocalLumenNamedTheme.current
+    val shape = lumenActionShape(named)
 
     IconButton(
         onClick = onClick,
         modifier = modifier
             .size(metrics.touchTarget)
             .clip(shape)
-            .border(1.dp, palette.border, shape),
+            .border(lumenStructuralBorderWidth(named, 1.dp), palette.border, shape),
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = palette.background,
@@ -306,6 +309,19 @@ data class LumenButtonMetrics(
     }
 }
 
+/** Compact named themes trim the visual height; Material keeps the 48 dp touch target. */
+internal fun lumenButtonMetrics(size: LumenControlSize, density: LumenThemeDensity?): LumenButtonMetrics {
+    val metrics = LumenButtonMetrics.resolve(size)
+    return if (density == LumenThemeDensity.Compact) {
+        metrics.copy(minHeight = metrics.minHeight - LumenSpacing.Xs)
+    } else {
+        metrics
+    }
+}
+
+internal fun lumenButtonVerticalPadding(density: LumenThemeDensity?): Dp =
+    if (density == LumenThemeDensity.Compact) LumenSpacing.Xs else LumenSpacing.Sm
+
 private data class LumenButtonPalette(
     val background: Color,
     val border: Color,
@@ -314,6 +330,18 @@ private data class LumenButtonPalette(
 
 @Composable
 private fun buttonPalette(
+    colors: LumenColorPalette,
+    intent: LumenButtonIntent
+): LumenButtonPalette {
+    val palette = intentButtonPalette(colors, intent)
+    // Offset-elevation themes outline every visible action in the line color.
+    val graphicOutline = LocalLumenNamedTheme.current?.elevation == LumenThemeElevation.Offset &&
+        intent != LumenButtonIntent.Quiet
+    return if (graphicOutline) palette.copy(border = colors.line) else palette
+}
+
+@Composable
+private fun intentButtonPalette(
     colors: LumenColorPalette,
     intent: LumenButtonIntent
 ): LumenButtonPalette = when (intent) {
@@ -347,7 +375,8 @@ fun LumenButton(
     content: @Composable RowScope.() -> Unit
 ) {
     val palette = buttonPalette(LocalLumenTheme.current.colors, intent)
-    val metrics = LumenButtonMetrics.resolve(size)
+    val named = LocalLumenNamedTheme.current
+    val metrics = lumenButtonMetrics(size, named?.density)
     val semanticsModifier = if (loading) {
         Modifier.semantics { stateDescription = loadingLabel }
     } else {
@@ -360,8 +389,8 @@ fun LumenButton(
             .then(semanticsModifier)
             .defaultMinSize(minHeight = metrics.minHeight),
         enabled = enabled && !loading,
-        shape = RoundedCornerShape(LumenSurfaceRadius.Sm.scoped()),
-        border = BorderStroke(1.dp, palette.border),
+        shape = lumenActionShape(named),
+        border = BorderStroke(lumenStructuralBorderWidth(named, 1.dp), palette.border),
         colors = ButtonDefaults.buttonColors(
             containerColor = palette.background,
             contentColor = palette.foreground,
@@ -370,7 +399,7 @@ fun LumenButton(
         ),
         contentPadding = PaddingValues(
             horizontal = metrics.horizontalPadding,
-            vertical = LumenSpacing.Sm
+            vertical = lumenButtonVerticalPadding(named?.density)
         )
     ) {
         Row(

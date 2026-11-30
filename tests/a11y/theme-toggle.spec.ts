@@ -47,6 +47,10 @@ const palettes = [
   { label: 'Paper', light: '41 45% 92%', dark: '24 15% 10%' },
   { label: 'Field', light: '104 18% 90%', dark: '152 18% 9%' },
   { label: 'Clay', light: '45 23% 96%', dark: '26 14% 9%' },
+  { label: 'Luminous', light: '210 33% 98%', dark: '224 40% 6%' },
+  { label: 'Voltage', light: '220 14% 97%', dark: '228 12% 5%' },
+  { label: 'Signal', light: '40 50% 97%', dark: '24 14% 7%' },
+  { label: 'KinJar', light: '40 33% 97%', dark: '196 28% 7%' },
   { label: 'Glass', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Harbor', light: '186 30% 97%', dark: '195 34% 9%' },
   { label: 'Santi020k', light: '257 64% 98%', dark: '258 41% 8%' },
@@ -112,7 +116,11 @@ for (const themeName of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi0
       if (!bounds) throw new Error('Expected a visible theme menu')
       expect(bounds.x).toBeGreaterThanOrEqual(0)
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
+      // A long family list scrolls inside the menu; every option must still be reachable.
+      const scrollable = await options.evaluate(element => element.scrollHeight <= element.clientHeight || ['auto', 'scroll'].includes(getComputedStyle(element).overflowY))
+      expect(scrollable).toBe(true)
       for (const option of await options.getByRole('option').all()) {
+        await option.scrollIntoViewIfNeeded()
         await expect(option).toBeInViewport()
         const optionBounds = await option.boundingBox()
         expect(optionBounds?.height).toBeGreaterThanOrEqual(44)
@@ -136,7 +144,7 @@ test('header offers a native theme selector when JavaScript is unavailable', asy
   const theme = page.getByRole('combobox', { name: 'Theme family' })
   await expect(theme).toHaveJSProperty('tagName', 'SELECT')
   await expect(theme).toBeVisible()
-  await expect(theme.getByRole('option')).toHaveText(['Lumen', 'Santi020k', 'Santi020k Mono', 'Studio', 'Paper', 'Field', 'Clay', 'Glass', 'Harbor'])
+  await expect(theme.getByRole('option')).toHaveText(['Lumen', 'Santi020k', 'Santi020k Mono', 'Studio', 'Paper', 'Field', 'Clay', 'Luminous', 'Voltage', 'Signal', 'KinJar', 'Glass', 'Harbor'])
   await theme.selectOption('harbor')
   await expect(theme).toHaveValue('harbor')
   await context.close()

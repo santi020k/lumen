@@ -36,7 +36,8 @@ and visual guidance.
   details belong in the matching framework package.
 - Treat `tokens/lumen.tokens.json` as the canonical native foundation source. Run
   `pnpm run generate:platform-tokens` after changing it and commit the generated adapter sources.
-- Paper, Field and Clay share colors and radii in the canonical token document’s `readingThemes` extension.
+- Paper, Field, Clay, Luminous, Voltage and Signal share colors and radii in the canonical token document’s
+  `readingThemes` extension.
   Regenerate platform tokens before component CSS when changing these themes.
 - The santi020k web and mobile palettes come from the pinned `@santi020k/theme/site.css`. After a palette
   update, run `generate:platform-tokens`, `generate:critical-web-css`, and `generate:component-css`
@@ -46,6 +47,9 @@ and visual guidance.
 - Treat `icons/lumen.icons.json` as the canonical shared native icon catalog and
   `icons/THIRD_PARTY_NOTICES.md` as its license source. Run `pnpm run generate:platform-icons` after
   changing either file and commit the generated native sources, resources, and package notices.
+- Treat `fonts/lumen.fonts.json` and the `fonts/<id>/` binaries as the canonical theme font catalog. Run
+  `pnpm run generate:platform-fonts` after changing them, then `generate:platform-tokens` and
+  `generate:component-css`, and commit the generated fonts and `FONT_NOTICES.md` files.
 - Treat `registry/native-playground-catalog.json` as the canonical phone-playground category map.
   Run `pnpm run generate:native-playground-catalogs` after changing it and commit the generated
   React Native, SwiftUI, and Compose catalogs.
@@ -89,8 +93,8 @@ before release-oriented work or broad cross-package changes.
   `on-brand`, `accent`, `success`, `warning`, `danger`, and `on-danger`.
 - Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
   own theme tokens in `apps/docs/src/styles/global.css`.
-- Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Field and Clay stylesheets it
-  imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
+- Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Field, Clay, Luminous, Voltage
+  and Signal stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run
   `pnpm run generate:component-css` after changing either source. Do not edit generated core or
   adapter component styles. Astro imports them automatically; React and Elements import the shared

@@ -32,6 +32,10 @@
       "types": "./dist/graphics.d.ts",
       "import": "./dist/graphics.js"
     },
+    "./fonts": {
+      "types": "./dist/fonts.d.ts",
+      "import": "./dist/fonts.js"
+    },
     "./icons/*": {
       "types": "./dist/static-icons/*.generated.d.ts",
       "import": "./dist/static-icons/*.generated.js"
@@ -51,14 +55,32 @@
     "./themes/clay": {
       "types": "./dist/themes/clay.d.ts",
       "import": "./dist/themes/clay.js"
+    },
+    "./themes/luminous": {
+      "types": "./dist/themes/luminous.d.ts",
+      "import": "./dist/themes/luminous.js"
+    },
+    "./themes/voltage": {
+      "types": "./dist/themes/voltage.d.ts",
+      "import": "./dist/themes/voltage.js"
+    },
+    "./themes/signal": {
+      "types": "./dist/themes/signal.d.ts",
+      "import": "./dist/themes/signal.js"
+    },
+    "./themes/kinjar": {
+      "types": "./dist/themes/kinjar.d.ts",
+      "import": "./dist/themes/kinjar.js"
     }
   },
   "files": [
     "dist",
+    "fonts",
     "README.md",
     "LICENSE",
     "PHONE_FLAG_LICENSE.txt",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "FONT_NOTICES.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

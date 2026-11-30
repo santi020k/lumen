@@ -2,7 +2,10 @@ import { readFile } from 'node:fs/promises'
 
 import { mapSanti020kSiteColors, readSanti020kSiteColors } from './santi020k-site-colors.mjs'
 
-const readingNames = ['paper', 'field', 'clay']
+const readingNames = ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar']
+const controlShapes = ['rounded', 'pill']
+const elevations = ['soft', 'ring', 'offset']
+const densities = ['comfortable', 'compact']
 const schemes = ['light', 'dark']
 const camel = name => name.replaceAll(/-([a-z])/gu, (_, letter) => letter.toUpperCase())
 const pascal = name => name[0].toUpperCase() + name.slice(1)
@@ -31,13 +34,54 @@ const toHex = (value, path) => {
   return `#${[0, 8, 4].map(channel).join('').toUpperCase()}`
 }
 
+// Optional product-theme treatments. Absent fields keep the foundation behavior.
+const resolveTypography = (name, typography, fonts) => {
+  const { font, headingWeight, headingTracking } = typography ?? {}
+  const entry = fonts?.fonts?.[font]
+
+  if (!entry) throw new Error(`Unknown ${name} font: ${font}`)
+
+  const [min, max] = entry.weights
+
+  if (!Number.isInteger(headingWeight) || headingWeight < min || headingWeight > max) throw new Error(`Invalid ${name} heading weight`)
+
+  if (!Number.isFinite(headingTracking) || Math.abs(headingTracking) > 0.1) throw new Error(`Invalid ${name} heading tracking`)
+
+  return { font, family: entry.family, file: entry.variable, headingWeight, headingTracking }
+}
+
+const styleRules = {
+  controlShape: value => controlShapes.includes(value),
+  elevation: value => elevations.includes(value),
+  borderWidth: value => Number.isFinite(value) && value >= 1 && value <= 3,
+  density: value => densities.includes(value)
+}
+
+const styleLabels = { controlShape: 'control shape', elevation: 'elevation', borderWidth: 'border width', density: 'density' }
+
+const resolveStyle = (name, recipe, fonts) => {
+  const style = {}
+
+  if (recipe.typography !== undefined) style.typography = resolveTypography(name, recipe.typography, fonts)
+
+  for (const [key, valid] of Object.entries(styleRules)) {
+    if (recipe[key] === undefined) continue
+
+    if (!valid(recipe[key])) throw new Error(`Invalid ${name} ${styleLabels[key]}`)
+
+    style[key] = recipe[key]
+  }
+
+  return style
+}
+
 const nativeColors = (roles, palette, name) => {
   if (Object.keys(palette).some(key => !roles.includes(key))) throw new Error(`Unknown color role in ${name}`)
 
   return Object.fromEntries(roles.map(role => [camel(role), toHex(palette[role], `${name}.${role}`)]))
 }
 
-export const resolveNamedThemes = (source, site) => {
+export const resolveNamedThemes = (source, site, fonts = null) => {
   const roles = Object.keys(source.color.light).filter(role => !role.startsWith('$'))
   const readings = source.$extensions['com.santi020k.lumen'].readingThemes
   const themes = {}
@@ -62,7 +106,7 @@ export const resolveNamedThemes = (source, site) => {
       return [scheme, nativeColors(roles, { ...palette, brand: palette['brand-solid'] }, `${name}.${scheme}`)]
     }))
 
-    themes[name] = { ...colors, radii, serifHeadings, inkActions: false, chartBrand: null, onSuccess: null, statusText: null }
+    themes[name] = { ...colors, radii, serifHeadings, inkActions: false, chartBrand: null, onSuccess: null, statusText: null, ...resolveStyle(name, recipe, fonts) }
   }
 
   const chartBrand = {}
@@ -88,9 +132,9 @@ export const resolveNamedThemes = (source, site) => {
   return themes
 }
 
-const updateBlock = (source, name, values) => {
-  const open = `    /* BEGIN:generated-${name} */\n`
-  const close = `\n    /* END:generated-${name} */`
+const updateBlock = (source, name, values, indent = '    ') => {
+  const open = `${indent}/* BEGIN:generated-${name} */\n`
+  const close = `\n${indent}/* END:generated-${name} */`
   const start = source.indexOf(open)
   const end = source.indexOf(close, start + open.length)
 
@@ -99,16 +143,109 @@ const updateBlock = (source, name, values) => {
   return source.slice(0, start + open.length) + values.join('\n') + source.slice(end)
 }
 
-const readingCss = (css, name, recipe) => {
-  for (const scheme of schemes) {
-    css = updateBlock(css, scheme, Object.entries(recipe[scheme]).map(([role, hsl]) => `    --_${name}-${role}: ${hsl};`))
+const shadowRecipes = {
+  soft: [
+    '0 1px 2px hsl(var(--ink) / 0.05), 0 0 0 1px hsl(var(--ink) / 0.03)',
+    '0 2px 4px hsl(var(--ink) / 0.04), 0 12px 32px -8px hsl(var(--brand-solid) / 0.2)',
+    '0 2px 6px hsl(var(--ink) / 0.06), 0 24px 60px -16px hsl(var(--brand-solid) / 0.3)'
+  ],
+  ring: [
+    '0 0 0 1px hsl(var(--ink) / 0.06)',
+    '0 0 0 1px hsl(var(--ink) / 0.07), 0 6px 16px -6px hsl(0 0% 0% / 0.2)',
+    '0 0 0 1px hsl(var(--ink) / 0.08), 0 20px 48px -16px hsl(0 0% 0% / 0.36)'
+  ],
+  offset: ['2px 2px 0 hsl(var(--line))', '4px 4px 0 hsl(var(--line))', '6px 6px 0 hsl(var(--line))']
+}
+
+const cssString = value => `"${value.replaceAll(/["\\]/gu, '')}"`
+// Web faces use a private family name so Full CSS never shadows an app's own or installed font.
+const webFamily = family => `Lumen ${family}`
+
+const fontFaces = (font, fonts) => {
+  const entry = fonts.fonts[font]
+
+  return Object.entries(entry.web).map(([subset, file]) => [
+    '@font-face {',
+    `  font-family: ${cssString(webFamily(entry.family))};`,
+    '  font-style: normal;',
+    '  font-display: swap;',
+    `  font-weight: ${entry.weights.join(' ')};`,
+    `  src: url("../../fonts/${file}") format("woff2");`,
+    `  unicode-range: ${fonts.subsets[subset]};`,
+    '}'
+  ].join('\n'))
+}
+
+const appearanceCss = style => {
+  const values = []
+
+  if (style.typography) {
+    const { family, headingWeight, headingTracking } = style.typography
+
+    values.push(`    --ui-font: ${cssString(webFamily(family))}, ${cssString(family)}, system-ui, sans-serif;`, `    --ui-heading-weight: ${headingWeight};`, `    --ui-heading-tracking: ${headingTracking}em;`)
   }
 
-  return updateBlock(css, 'radii', Object.entries(recipe.radii).map(([size, value]) => {
+  if (style.borderWidth !== undefined) values.push(`    --ui-border-width: ${style.borderWidth}px;`)
+
+  if (style.elevation) {
+    shadowRecipes[style.elevation].forEach((shadow, index) => values.push(`    --ui-shadow-${['sm', 'md', 'lg'][index]}: ${shadow};`))
+  }
+
+  return values
+}
+
+const densityTokens = [
+  'control-height', 'control-padding', 'button-padding', 'field-gap', 'card-padding', 'card-gap', 'table-padding', 'menu-padding', 'target-min', 'input-font-size'
+]
+
+const cssFontStack = families => families.map(family => family.includes('-') && !family.includes(' ') ? family : cssString(family)).join(', ')
+
+// A nested preset inside a product theme starts again from the foundation appearance.
+// Zero specificity keeps the nested preset's own declarations and any data-ui-density in charge.
+const nestedReset = (name, style, foundation) => {
+  const values = [
+    `  :where([data-lumen-preset="${name}"] [data-lumen-preset]:not([data-lumen-preset="${name}"])) {`
+  ]
+
+  if (style.typography) values.push(`    --ui-font: ${cssFontStack(foundation.fontFamily)};`, '    --ui-heading-weight: initial;', '    --ui-heading-tracking: initial;')
+
+  if (style.borderWidth !== undefined) values.push(`    --ui-border-width: ${foundation.borderWidth}px;`)
+
+  if (style.elevation) ['sm', 'md', 'lg'].forEach(size => values.push(`    --ui-shadow-${size}: var(--_${name}-base-shadow-${size});`))
+
+  if (style.density === 'compact') densityTokens.forEach(token => values.push(`    --ui-density-${token}: initial;`))
+
+  values.push('  }')
+
+  return values
+}
+
+const readingCss = (css, name, recipe, style, fonts, foundation) => {
+  for (const scheme of schemes) {
+    const base = style.elevation
+      ? ['sm', 'md', 'lg'].map(size => `    --_${name}-base-shadow-${size}: ${foundation.effects[scheme][`ui-shadow-${size}`]};`)
+      : []
+
+    css = updateBlock(css, scheme, [...Object.entries(recipe[scheme]).map(([role, hsl]) => `    --_${name}-${role}: ${hsl};`), ...base])
+  }
+
+  css = updateBlock(css, 'radii', Object.entries(recipe.radii).map(([size, value]) => {
     const suffix = size === 'md' ? '' : `-${size}`
 
     return `    --ui-radius${suffix}: ${value / 16}rem;`
   }))
+
+  const appearance = appearanceCss(style)
+
+  if (appearance.length > 0) css = updateBlock(css, 'appearance', appearance)
+
+  if (style.typography) css = updateBlock(css, 'fonts', fontFaces(style.typography.font, fonts), '')
+
+  const treated = ['typography', 'controlShape', 'elevation', 'borderWidth', 'density'].some(key => style[key] !== undefined)
+
+  if (treated) css = updateBlock(css, 'nested', nestedReset(name, style, foundation), '  ')
+
+  return css
 }
 
 const swiftColor = hex => {
@@ -119,6 +256,40 @@ const swiftColor = hex => {
 
 const kotlinColor = hex => `Color(0xFF${hex.slice(1)})`
 
+const swiftStyle = theme => {
+  const args = []
+  const { typography } = theme
+
+  if (typography) args.push(`typography: .init(family: ${JSON.stringify(typography.family)}, resource: ${JSON.stringify(typography.file.replace(/\.ttf$/u, ''))}, headingWeight: ${typography.headingWeight}, headingTracking: ${typography.headingTracking})`)
+
+  if (theme.controlShape) args.push(`controlShape: .${theme.controlShape}`)
+
+  if (theme.elevation) args.push(`elevation: .${theme.elevation}`)
+
+  if (theme.borderWidth !== undefined) args.push(`borderWidth: ${theme.borderWidth}`)
+
+  if (theme.density) args.push(`density: .${theme.density}`)
+
+  return args.length > 0 ? `,\n        ${args.join(',\n        ')}` : ''
+}
+
+const kotlinStyle = theme => {
+  const args = []
+  const { typography } = theme
+
+  if (typography) args.push(`typography = LumenThemeTypography(family = ${JSON.stringify(typography.family)}, fontResource = R.font.lumen_${typography.font.replaceAll('-', '_')}, headingWeight = ${typography.headingWeight}, headingTracking = ${typography.headingTracking}f)`)
+
+  if (theme.controlShape) args.push(`controlShape = LumenControlShape.${pascal(theme.controlShape)}`)
+
+  if (theme.elevation) args.push(`elevation = LumenThemeElevation.${pascal(theme.elevation)}`)
+
+  if (theme.borderWidth !== undefined) args.push(`borderWidth = ${theme.borderWidth}f`)
+
+  if (theme.density) args.push(`density = LumenThemeDensity.${pascal(theme.density)}`)
+
+  return args.length > 0 ? `,\n        ${args.join(',\n        ')}` : ''
+}
+
 const paletteArgs = (colors, separator, color) =>
   Object.entries(colors).map(([key, hex]) => `            ${key}${separator}${color(hex)}`).join(',\n')
 
@@ -127,7 +298,7 @@ const swiftTheme = ([name, theme]) => {
   const radii = theme.radii ? `.init(sm: ${theme.radii.sm}, md: ${theme.radii.md}, lg: ${theme.radii.lg})` : 'nil'
   const optionalColor = (values, scheme) => values?.[scheme] ? swiftColor(values[scheme]) : 'nil'
 
-  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}\n    )`
+  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}${swiftStyle(theme)}\n    )`
 }
 
 const kotlinTheme = ([name, theme]) => {
@@ -135,17 +306,22 @@ const kotlinTheme = ([name, theme]) => {
   const radii = theme.radii ? `LumenThemeRadii(sm = ${theme.radii.sm}f, md = ${theme.radii.md}f, lg = ${theme.radii.lg}f)` : 'null'
   const optionalColor = (values, scheme) => values?.[scheme] ? kotlinColor(values[scheme]) : 'null'
 
-  return `    val ${pascal(name)} = LumenNamedTheme(\n        light = ${palette('light')},\n        dark = ${palette('dark')},\n        radii = ${radii}, serifHeadings = ${theme.serifHeadings}, inkActions = ${theme.inkActions},\n        lightChartBrand = ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand = ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess = ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess = ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText = ${optionalColor(theme.statusText, 'light')}, darkStatusText = ${optionalColor(theme.statusText, 'dark')}\n    )`
+  return `    val ${pascal(name)} = LumenNamedTheme(\n        light = ${palette('light')},\n        dark = ${palette('dark')},\n        radii = ${radii}, serifHeadings = ${theme.serifHeadings}, inkActions = ${theme.inkActions},\n        lightChartBrand = ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand = ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess = ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess = ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText = ${optionalColor(theme.statusText, 'light')}, darkStatusText = ${optionalColor(theme.statusText, 'dark')}${kotlinStyle(theme)}\n    )`
 }
 
+export const readFontCatalog = async root => JSON.parse(await readFile(`${root}/fonts/lumen.fonts.json`, 'utf8'))
+
 export const namedThemeOutputs = async (source, root) => {
-  const themes = Object.entries(resolveNamedThemes(source, await readSanti020kSiteColors()))
+  const fonts = await readFontCatalog(root)
+  const resolved = resolveNamedThemes(source, await readSanti020kSiteColors(), fonts)
+  const themes = Object.entries(resolved)
   const readings = source.$extensions['com.santi020k.lumen'].readingThemes
+  const foundation = source.$extensions['com.santi020k.lumen'].themePresets.default
 
   const css = await Promise.all(readingNames.map(async name => {
     const path = `packages/lumen/styles/themes/${name}.css`
 
-    return [path, readingCss(await readFile(`${root}/${path}`, 'utf8'), name, readings[name])]
+    return [path, readingCss(await readFile(`${root}/${path}`, 'utf8'), name, readings[name], resolved[name], fonts, foundation)]
   }))
 
   return [

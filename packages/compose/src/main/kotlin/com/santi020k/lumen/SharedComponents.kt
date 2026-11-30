@@ -85,12 +85,20 @@ fun LumenCard(
         Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
     }
 
+    val named = LocalLumenNamedTheme.current
+    val shape = RoundedCornerShape(radius.scoped(theme.appearance.radiusScale))
+
     Surface(
-        modifier = modifier.then(interactionModifier),
+        modifier = modifier
+            .lumenThemeElevation(named?.elevation, shape, colors)
+            .then(interactionModifier),
         color = palette.background,
         contentColor = colors.ink,
-        shape = RoundedCornerShape(radius.scoped(theme.appearance.radiusScale)),
-        border = androidx.compose.foundation.BorderStroke(theme.appearance.borderWidth.dp, palette.border)
+        shape = shape,
+        border = androidx.compose.foundation.BorderStroke(
+            lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
+            palette.border
+        )
     ) {
         Box(modifier = Modifier.padding(padding.value * theme.appearance.spacingScale)) {
             content()

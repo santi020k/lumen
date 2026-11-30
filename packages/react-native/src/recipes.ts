@@ -1,4 +1,6 @@
 import type {
+  BoxShadowValue,
+  PlatformOSType,
   PressableProps,
   PressableStateCallbackType,
   StyleProp,
@@ -34,7 +36,28 @@ export const resolveLumenTextColor = (
   return colors.ink
 }
 
-export const resolveLumenTextStyle = (
+/**
+ * The theme font family, or no family so the platform system font renders. Android uses only
+ * `androidFontFamily`: its asset font lookup cannot select weights from one variable font file.
+ */
+export const resolveLumenFontFamilyStyle = (theme: LumenTheme, platform: PlatformOSType): TextStyle => {
+  const fontFamily = platform === 'android' ? theme.appearance?.androidFontFamily : theme.appearance?.fontFamily
+
+  return fontFamily ? { fontFamily } : {}
+}
+
+/** Heading weight and tracking; tracking is in em, so it scales with the heading size. */
+const resolveLumenHeadingStyle = (theme: LumenTheme, fontSize: number): TextStyle => {
+  const weight = theme.appearance?.headingWeight ?? theme.fontWeights.bold
+  const tracking = theme.appearance?.headingTracking
+
+  return {
+    fontWeight: String(weight) as TextStyle['fontWeight'],
+    ...tracking !== undefined && { letterSpacing: tracking * fontSize }
+  }
+}
+
+const resolveLumenTextMetrics = (
   theme: LumenTheme,
   variant: LumenTextVariant
 ): TextStyle => {
@@ -53,12 +76,102 @@ export const resolveLumenTextStyle = (
   if (variant === 'title') {
     return {
       fontSize: theme.fontSizes['2xl'],
-      fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight'],
+      ...resolveLumenHeadingStyle(theme, theme.fontSizes['2xl']),
       lineHeight: theme.fontSizes['2xl'] * 4 / 3
     }
   }
 
   return { fontSize: theme.fontSizes.md, lineHeight: theme.fontSizes.md * 1.5 }
+}
+
+export const resolveLumenTextStyle = (
+  theme: LumenTheme,
+  variant: LumenTextVariant,
+  platform: PlatformOSType
+): TextStyle => ({ ...resolveLumenTextMetrics(theme, variant), ...resolveLumenFontFamilyStyle(theme, platform) })
+
+/** Structural outline width for surfaces. */
+export const resolveLumenBorderWidth = (theme: LumenTheme): number => theme.appearance?.borderWidth ?? 1
+
+/** Outline width for controls, set by a named theme's `borderWidth` or `appearance.controlBorderWidth`. */
+export const resolveLumenControlBorderWidth = (theme: LumenTheme): number => theme.appearance?.controlBorderWidth ?? 1
+
+/** Button radius: pill themes fully round actions; other themes keep the small radius. */
+export const resolveLumenControlRadius = (theme: LumenTheme): number => (theme.appearance?.controlShape === 'pill' ? theme.radii.full : theme.radii.sm)
+
+/** Compact density removes one spacing step of vertical padding; minimum heights are unchanged. */
+export const resolveLumenControlPaddingVertical = (theme: LumenTheme): number => (theme.appearance?.density === 'compact' ? theme.spacing.xs : theme.spacing.sm)
+
+/** Compact density tightens the gap between stacked surface content by one step. */
+export const resolveLumenStackGap = (theme: LumenTheme): number => (theme.appearance?.density === 'compact' ? theme.spacing.md : theme.spacing.lg)
+
+/** Offset themes outline badges with the structural line in a heavier label weight. */
+export const resolveLumenBadgeOutline = (theme: LumenTheme): { container: ViewStyle, fontWeight: TextStyle['fontWeight'] } => (
+  theme.appearance?.elevation === 'offset' ?
+    { container: { borderColor: theme.colors.line, borderWidth: resolveLumenControlBorderWidth(theme) }, fontWeight: '700' } :
+    { container: {}, fontWeight: '600' }
+)
+
+export type LumenShadowLevel = 'lg' | 'md' | 'sm'
+
+const hexChannel = (color: string, start: number): number => Number.parseInt(color.slice(start, start + 2), 16)
+
+// Only six-digit hex tokens carry channels; other color strings fall back to a neutral black tint.
+const withAlpha = (color: string, alpha: number): string => /^#[\da-f]{6}$/iu.test(color) ?
+  `rgba(${hexChannel(color, 1)}, ${hexChannel(color, 3)}, ${hexChannel(color, 5)}, ${alpha})` :
+  `rgba(0, 0, 0, ${alpha})`
+
+const softShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue[]> => {
+  const { brandSolid, ink } = theme.colors
+
+  return {
+    sm: [
+      { offsetX: 0, offsetY: 1, blurRadius: 2, color: withAlpha(ink, 0.05) },
+      { offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color: withAlpha(ink, 0.03) }
+    ],
+    md: [
+      { offsetX: 0, offsetY: 2, blurRadius: 4, color: withAlpha(ink, 0.04) },
+      { offsetX: 0, offsetY: 12, blurRadius: 32, spreadDistance: -8, color: withAlpha(brandSolid, 0.2) }
+    ],
+    lg: [
+      { offsetX: 0, offsetY: 2, blurRadius: 6, color: withAlpha(ink, 0.06) },
+      { offsetX: 0, offsetY: 24, blurRadius: 60, spreadDistance: -16, color: withAlpha(brandSolid, 0.3) }
+    ]
+  }
+}
+
+const ringShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue[]> => {
+  const ring = (alpha: number): BoxShadowValue => ({
+    offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color: withAlpha(theme.colors.ink, alpha)
+  })
+
+  return {
+    sm: [ring(0.06)],
+    md: [ring(0.07), { offsetX: 0, offsetY: 6, blurRadius: 16, spreadDistance: -6, color: 'rgba(0, 0, 0, 0.2)' }],
+    lg: [ring(0.08), { offsetX: 0, offsetY: 20, blurRadius: 48, spreadDistance: -16, color: 'rgba(0, 0, 0, 0.36)' }]
+  }
+}
+
+const offsetDistances: Record<LumenShadowLevel, number> = { sm: 2, md: 4, lg: 6 }
+
+/**
+ * Theme depth as React Native `boxShadow`, which renders on iOS and Android with the New Architecture.
+ * Returns no style when the theme declares no elevation, so default appearances stay flat.
+ */
+export const resolveLumenShadowStyle = (theme: LumenTheme, level: LumenShadowLevel): ViewStyle => {
+  const elevation = theme.appearance?.elevation
+
+  if (elevation === 'soft') return { boxShadow: softShadows(theme)[level] }
+
+  if (elevation === 'ring') return { boxShadow: ringShadows(theme)[level] }
+
+  if (elevation === 'offset') {
+    const distance = offsetDistances[level]
+
+    return { boxShadow: [{ offsetX: distance, offsetY: distance, blurRadius: 0, color: theme.colors.line }] }
+  }
+
+  return {}
 }
 
 export const resolveLumenSurfaceColor = (

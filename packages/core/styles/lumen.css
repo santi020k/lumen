@@ -11,6 +11,10 @@
 @import "./themes/paper.css";
 @import "./themes/field.css";
 @import "./themes/clay.css";
+@import "./themes/luminous.css";
+@import "./themes/voltage.css";
+@import "./themes/signal.css";
+@import "./themes/kinjar.css";
 
 @layer lumen.tokens {
 :root,

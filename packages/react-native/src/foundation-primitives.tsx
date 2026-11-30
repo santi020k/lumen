@@ -30,11 +30,17 @@ import type {
   LumenViewRef
 } from './native-ref-types.js'
 import {
+  resolveLumenBadgeOutline,
   resolveLumenButtonColors,
   resolveLumenButtonOpacity,
   resolveLumenButtonSize,
+  resolveLumenControlBorderWidth,
   resolveLumenControlMinHeight,
+  resolveLumenControlPaddingVertical,
+  resolveLumenControlRadius,
+  resolveLumenFontFamilyStyle,
   resolveLumenPressableStyle,
+  resolveLumenShadowStyle,
   resolveLumenSurfaceColor,
   resolveLumenTextColor,
   resolveLumenTextStyle
@@ -76,7 +82,7 @@ export const LumenText = ({
       {...props}
       style={[
         { color },
-        resolveLumenTextStyle(theme, variant),
+        resolveLumenTextStyle(theme, variant, Platform.OS),
         variant === 'title' && theme.appearance?.serifHeadings && { fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
         style
       ]}
@@ -144,6 +150,8 @@ export const LumenButton = ({
   const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance)
   const dimensions = resolveLumenButtonSize(theme, size)
   const isDisabled = disabled || loading
+  // Offset themes draw actions as graphic outlines with a hard shadow that settles on press.
+  const outlined = theme.appearance?.elevation === 'offset' && intent !== 'quiet'
 
   return (
     <Pressable
@@ -160,14 +168,15 @@ export const LumenButton = ({
         {
           alignItems: 'center',
           backgroundColor: colors.backgroundColor,
-          borderColor: colors.borderColor,
-          borderRadius: theme.radii.sm,
-          borderWidth: 1,
+          borderColor: outlined ? theme.colors.line : colors.borderColor,
+          borderRadius: resolveLumenControlRadius(theme),
+          borderWidth: resolveLumenControlBorderWidth(theme),
           flexDirection: 'row',
           gap: theme.spacing.sm,
           justifyContent: 'center',
           opacity: resolveLumenButtonOpacity(isDisabled, state.pressed)
         },
+        outlined && !state.pressed && resolveLumenShadowStyle(theme, 'sm'),
         dimensions.container,
         resolveLumenPressableStyle(style, state)
       ]}
@@ -179,6 +188,7 @@ export const LumenButton = ({
             color: colors.color,
             fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
           },
+          resolveLumenFontFamilyStyle(theme, Platform.OS),
           dimensions.label
         ]}
       >
@@ -294,14 +304,15 @@ export const LumenTextField = ({
             theme.colors.line
           ),
           borderRadius: theme.radii.sm,
-          borderWidth: 1,
+          borderWidth: resolveLumenControlBorderWidth(theme),
           color: theme.colors.ink,
           fontSize,
           minHeight,
           opacity: resolveLumenTextFieldOpacity(editable),
           paddingHorizontal: theme.spacing.md,
-          paddingVertical: theme.spacing.sm
+          paddingVertical: resolveLumenControlPaddingVertical(theme)
         },
+        resolveLumenFontFamilyStyle(theme, Platform.OS),
         style
       ]}
     />
@@ -325,6 +336,7 @@ export const LumenBadge = ({
   const color = tone === 'neutral' ? theme.colors.inkSoft : theme.colors[tone]
   const textColor = tone === 'neutral' || tone === 'accent' ? color : theme.appearance?.statusText ?? color
   const backgroundColor = tone === 'neutral' ? theme.colors.surfaceMuted : `${color}1F`
+  const outline = resolveLumenBadgeOutline(theme)
 
   return (
     <View
@@ -338,10 +350,16 @@ export const LumenBadge = ({
           paddingHorizontal: theme.spacing.sm,
           paddingVertical: theme.spacing.xs
         },
+        outline.container,
         style
       ]}
     >
-      <Text style={{ color: textColor, fontSize: theme.fontSizes.xs, fontWeight: '600' }}>
+      <Text
+        style={[
+          { color: textColor, fontSize: theme.fontSizes.xs, fontWeight: outline.fontWeight },
+          resolveLumenFontFamilyStyle(theme, Platform.OS)
+        ]}
+      >
         {children}
       </Text>
     </View>

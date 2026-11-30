@@ -23,5 +23,5 @@ export {
   type LumenTextVariant } from './foundation-primitives.js'
 export { LumenProvider, type LumenProviderProps, LumenThemeScope, type LumenThemeScopeProps } from './provider.js'
 export { createLumenTheme, lumenDarkTheme, lumenLightTheme, type LumenTheme } from './theme.js'
-export { type LumenAppearance, type LumenSurfaceMaterial, type LumenThemeDefinition, type LumenThemeOptions, type LumenThemePreset } from './theme.js'
+export { type LumenAppearance, type LumenControlShape, type LumenSurfaceMaterial, type LumenThemeDefinition, type LumenThemeDensity, type LumenThemeElevation, type LumenThemeOptions, type LumenThemePreset, type LumenThemeTypography } from './theme.js'
 export { useLumenTheme } from './theme-context.js'

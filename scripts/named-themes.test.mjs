@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { resolveNamedThemes } from './lib/named-themes.mjs'
+import { readFontCatalog, resolveNamedThemes } from './lib/named-themes.mjs'
 import { readSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
 
 const source = JSON.parse(await readFile(new URL('../tokens/lumen.tokens.json', import.meta.url), 'utf8'))
 const site = await readSanti020kSiteColors()
-const themes = resolveNamedThemes(source, site)
+const fonts = await readFontCatalog(new URL('..', import.meta.url).pathname.replace(/\/$/u, ''))
+const themes = resolveNamedThemes(source, site, fonts)
 
 const luminance = hex => {
   const channels = [1, 3, 5].map(start => {
@@ -56,7 +57,7 @@ test('requires complete, resolved colors and finite radii in a shared reading th
 
     changed.$extensions['com.santi020k.lumen'].readingThemes.paper.light.ink = invalid
 
-    assert.throws(() => resolveNamedThemes(changed, site), /paper.light.ink/u)
+    assert.throws(() => resolveNamedThemes(changed, site, fonts), /paper.light.ink/u)
   }
 
   const changed = structuredClone(source)
@@ -64,9 +65,55 @@ test('requires complete, resolved colors and finite radii in a shared reading th
 
   readings.field.radii.md = -1
 
-  assert.throws(() => resolveNamedThemes(changed, site), /Invalid field appearance/u)
+  assert.throws(() => resolveNamedThemes(changed, site, fonts), /Invalid field appearance/u)
 
   readings.unregistered = readings.field
 
-  assert.throws(() => resolveNamedThemes(changed, site), /Unknown reading theme/u)
+  assert.throws(() => resolveNamedThemes(changed, site, fonts), /Unknown reading theme/u)
+})
+
+test('resolves product-theme typography, shape, elevation, border and density from the font catalog', () => {
+  assert.deepEqual(themes.luminous.typography, { font: 'manrope', family: 'Manrope', file: 'Manrope.ttf', headingWeight: 700, headingTracking: -0.03 })
+
+  assert.equal(themes.luminous.controlShape, 'pill')
+
+  assert.equal(themes.voltage.density, 'compact')
+
+  assert.equal(themes.voltage.elevation, 'ring')
+
+  assert.equal(themes.signal.elevation, 'offset')
+
+  assert.equal(themes.signal.borderWidth, 1.5)
+
+  assert.deepEqual(themes.kinjar.typography, { font: 'manrope', family: 'Manrope', file: 'Manrope.ttf', headingWeight: 700, headingTracking: -0.02 })
+
+  assert.equal(themes.kinjar.controlShape, 'pill')
+
+  assert.equal(themes.kinjar.elevation, 'soft')
+
+  for (const name of ['paper', 'field', 'clay', 'santi020k']) {
+    for (const key of ['typography', 'controlShape', 'elevation', 'borderWidth', 'density']) assert.equal(Object.hasOwn(themes[name], key), false, `${name}.${key}`)
+  }
+})
+
+test('rejects unknown fonts and out-of-range product-theme treatments', () => {
+  const cases = [
+    [recipe => { recipe.typography.font = 'missing' }, /Unknown luminous font/u],
+    [recipe => { recipe.typography.headingWeight = 950 }, /Invalid luminous heading weight/u],
+    [recipe => { recipe.typography.headingTracking = 1 }, /Invalid luminous heading tracking/u],
+    [recipe => { recipe.controlShape = 'square' }, /Invalid luminous control shape/u],
+    [recipe => { recipe.elevation = 'glow' }, /Invalid luminous elevation/u],
+    [recipe => { recipe.borderWidth = 0 }, /Invalid luminous border width/u],
+    [recipe => { recipe.density = 'spacious' }, /Invalid luminous density/u]
+  ]
+
+  for (const [mutate, message] of cases) {
+    const changed = structuredClone(source)
+
+    mutate(changed.$extensions['com.santi020k.lumen'].readingThemes.luminous)
+
+    assert.throws(() => resolveNamedThemes(changed, site, fonts), message)
+  }
+
+  assert.throws(() => resolveNamedThemes(source, site), /Unknown luminous font/u)
 })
