@@ -9,11 +9,17 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 interface Props extends HTMLAttributes<'button'> {
   class?: string | null
   className?: string
+  /** CSS selector focused after activation, and before a focused button hides (for example `#main`). */
+  focusTarget?: string
+  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */
+  revealAfter?: number
 }
 
 const {
   class: classProp = '',
   className = '',
+  focusTarget,
+  revealAfter,
   type = 'button',
   ...rest
 } = Astro.props
@@ -21,12 +27,22 @@ const {
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-back-to-top'
 ], classProp, className)
+
+const reveal = typeof revealAfter === 'number' && Number.isFinite(revealAfter) && revealAfter >= 0 ?
+  String(revealAfter) :
+  undefined
+
+const focus = typeof focusTarget === 'string' && focusTarget.trim() !== '' ? focusTarget : undefined
 ---
 
 <button
   type={type}
   class:list={classList}
   data-ui-back-to-top
+  data-ui-back-to-top-reveal={reveal}
+  data-ui-back-to-top-focus={focus}
+  data-state={reveal === undefined ? undefined : 'hidden'}
+  inert={reveal === undefined ? undefined : true}
   {...passthrough}
 >
   <slot />

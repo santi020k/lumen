@@ -132,11 +132,14 @@ export const Button = ({
   )
 }
 
-export type CollapsibleProps = ComponentPropsWithoutRef<'details'>
+export interface CollapsibleProps extends ComponentPropsWithoutRef<'details'> {
+  /** Disclosure indicator. Omit it to inherit the parent Accordion icon, or the chevron. */
+  icon?: 'chevron' | 'none' | 'plus'
+}
 
-export const Collapsible = ({ className, ...props }: CollapsibleProps) => (
+export const Collapsible = ({ className, icon, ...props }: CollapsibleProps) => (
   <details
-    className={composeClassName('ui-collapsible', className)}
+    className={composeClassName('ui-collapsible', icon !== undefined && `ui-collapsible--icon-${icon}`, className)}
     data-ui-collapsible
     {...props}
   />

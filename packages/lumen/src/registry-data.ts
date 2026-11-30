@@ -3050,6 +3050,78 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'SplitText',
+      type: 'component',
+      category: 'Data display',
+      description: 'Splits a heading or phrase into masked word or character spans for a staggered, reduced-motion-aware reveal.',
+      contract: {
+        imports: {
+          astro: 'import { SplitText } from \'@santi020k/lumen-astro\''
+        },
+        usage: {
+          astro: '<h1><SplitText text="Ship calm interfaces" trigger="load" /></h1>'
+        },
+        props: [
+          {
+            name: 'text',
+            type: 'string',
+            default: 'required'
+          },
+          {
+            name: 'by',
+            type: 'word | char',
+            default: 'word'
+          },
+          {
+            name: 'as',
+            type: 'span | div | p | h1 | h2 | h3 | h4 | h5 | h6',
+            default: 'span'
+          },
+          {
+            name: 'trigger',
+            type: 'visible | load | none',
+            default: 'visible'
+          },
+          {
+            name: 'stagger',
+            type: 'number',
+            default: '40'
+          },
+          {
+            name: 'offset',
+            type: 'number',
+            default: '0'
+          },
+          {
+            name: 'duration',
+            type: 'fast | standard | slow',
+            default: 'slow'
+          }
+        ],
+        composition: [
+          'Text is split during render; assistive technology reads one visually hidden copy while the split spans are aria-hidden.',
+          'Use offset to continue one stagger across several SplitText runs inside the same heading.',
+          'Use trigger="none" inside ScrollReveal or RevealGroup to let that reveal drive the words.'
+        ],
+        runtime: 'Mount the Astro runtime once for trigger="visible"; load reveals are CSS-only, and text stays visible before JavaScript and with reduced motion.',
+        tokens: [
+          'motion-duration-fast',
+          'motion-duration-standard',
+          'motion-duration-slow'
+        ]
+      },
+      files: [
+        'packages/astro/components/SplitText.astro',
+        'packages/astro/runtime/UIPrimitives.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/react/src/split-text.tsx'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Stat',
       type: 'component',
       category: 'Data display',
@@ -3833,6 +3905,87 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'Marquee',
+      type: 'component',
+      category: 'Layout',
+      description: 'Decorative CSS-only scrolling band of short items with a no-JavaScript pause control that rests as a static line under reduced motion.',
+      files: [
+        'packages/astro/components/Marquee.astro',
+        'packages/react/src/marquee.tsx',
+        'packages/elements/src/components/marquee.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'ShareLinks',
+      type: 'component',
+      category: 'Navigation',
+      description: 'Labelled share actions: copy link, optional native share sheet, and encoded platform intent links.',
+      files: [
+        'packages/astro/components/ShareLinks.astro',
+        'packages/astro/runtime/controllers/share-links.ts',
+        'packages/react/src/share-links.tsx',
+        'packages/elements/src/components/share-links.ts',
+        'packages/core/src/share.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles',
+        'CopyButton'
+      ]
+    },
+    {
+      name: 'Testimonial',
+      type: 'component',
+      category: 'Data display',
+      description: 'Attributed quote figure with a decorative mark, optional source, and author identity caption.',
+      files: [
+        'packages/astro/components/Testimonial.astro',
+        'packages/react/src/testimonial.tsx',
+        'packages/elements/src/components/testimonial.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles',
+        'Avatar'
+      ]
+    },
+    {
+      name: 'TestimonialGroup',
+      type: 'component',
+      category: 'Data display',
+      description: 'Spotlight or grid layout for testimonials that collapses to one column at narrow widths.',
+      files: [
+        'packages/astro/components/TestimonialGroup.astro',
+        'packages/react/src/testimonial.tsx',
+        'packages/elements/src/components/testimonial.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles',
+        'Testimonial'
+      ]
+    },
+    {
+      name: 'TextRoll',
+      type: 'component',
+      category: 'Interaction',
+      description: 'Rolls a short link or button label upward on hover or keyboard focus while assistive technology reads it once.',
+      files: [
+        'packages/astro/components/TextRoll.astro',
+        'packages/react/src/text-roll.tsx',
+        'packages/elements/src/components/text-roll.ts',
+        'packages/core/src/text-roll.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'StreamMessage',
       type: 'component',
       category: 'AI',
@@ -3873,6 +4026,95 @@ export const lumenRegistry = {
         'packages/astro/styles/lumen.css'
       ],
       dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'SecretValue',
+      type: 'component',
+      description: 'Masks a credential or PIN until the user reveals it, loads the value on demand, and offers copy only after reveal.',
+      category: 'Data display',
+      contract: {
+        imports: {
+          astro: 'import { SecretValue } from \'@santi020k/lumen-astro\''
+        },
+        usage: {
+          astro: '<SecretValue id="api-key" label="API key" autoHideAfter={30000} />'
+        },
+        props: [
+          {
+            name: 'label',
+            type: 'string'
+          },
+          {
+            name: 'mask',
+            type: 'string'
+          },
+          {
+            name: 'maskLength',
+            type: 'number',
+            default: '8'
+          },
+          {
+            name: 'labels',
+            type: 'Partial<LumenSecretValueLabels>'
+          },
+          {
+            name: 'autoHideAfter',
+            type: 'number'
+          },
+          {
+            name: 'cacheOnHide',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'copy',
+            type: 'boolean',
+            default: 'true'
+          },
+          {
+            name: 'value',
+            type: 'string'
+          },
+          {
+            name: 'embedValue',
+            type: 'boolean',
+            default: 'false'
+          }
+        ],
+        events: [
+          'ui:secret-value-request',
+          'ui:secret-value-change'
+        ],
+        runtime: 'Mount the default export from @santi020k/lumen-astro/runtime once above the component. Answer ui:secret-value-request with event.detail.respondWith(promise), or opt in to embedValue, which writes the value into page source.',
+        stylingParts: [
+          'secret-value',
+          'secret-value-label',
+          'secret-value-display',
+          'secret-value-mask',
+          'secret-value-text',
+          'secret-value-copy',
+          'secret-value-error'
+        ],
+        tokens: [
+          'line',
+          'surface-muted',
+          'ink',
+          'ink-muted',
+          'danger'
+        ]
+      },
+      files: [
+        'packages/astro/components/SecretValue.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'Button',
+        'CopyButton',
+        'Spinner',
         'styles',
         'runtime'
       ]

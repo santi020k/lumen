@@ -1,4 +1,4 @@
-import { getLumenDirectionalKey, parseLumenDate as parseCalendarDate } from '@santi020k/lumen-core'
+import { bindLumenCalendarPointerFocus, getLumenDirectionalKey, parseLumenDate as parseCalendarDate } from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
@@ -84,6 +84,9 @@ const bindCalendars = (root: HTMLElement): void => {
   root.dataset.uiBound = 'true'
 
   renderCalendar(root)
+
+  // Safari does not focus pressed buttons; keep focus inside popover-hosted calendars.
+  bindLumenCalendarPointerFocus(root)
 
   root.querySelector<HTMLButtonElement>('[data-ui-calendar-prev]')?.addEventListener('click', () => {
     const month = parseCalendarMonth(root.dataset.uiCalendarMonth)

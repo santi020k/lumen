@@ -40,6 +40,7 @@ import {
   createLumenLineChartModel,
   createLumenLineGeometry,
   createLumenMessageScrollerController,
+  createLumenPaginationModel,
   createLumenPieGeometry,
   createLumenRangeDatumActivation,
   createLumenRangeGeometry,
@@ -60,9 +61,11 @@ import {
   getLumenPhoneCountries,
   getLumenPhoneFlagSource,
   getLumenPieChartVariantClassName,
+  getLumenStatToneClassName,
   hasLumenChartData,
   hasLumenPieData,
   type LumenBarChartLayout,
+  type LumenBreadcrumbItem,
   type LumenChartDatum,
   type LumenChartDatumActivationDetail,
   type LumenChartDomain,
@@ -85,15 +88,20 @@ import {
   type LumenIllustrationElement,
   lumenIllustrations,
   type LumenLineChartOptions,
+  type LumenPaginationLabels,
+  type LumenPaginationStep,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
   type LumenPhoneNumber,
   type LumenPieChartVariant,
   type LumenRangeDatum,
+  type LumenResolvedBreadcrumbItem,
   type LumenScatterReference,
   type LumenScatterScaleType,
+  type LumenStatTone,
   type LumenTabsChangeDetail,
   normalizeLumenFormErrors,
+  resolveLumenBreadcrumbItems,
   resolveLumenChartLabels,
   resolveLumenChartTone,
   resolveLumenPhoneNumber,
@@ -143,6 +151,7 @@ import {
   resolveReactPhoneInputValue
 } from './phone-recipes.js'
 import { composeHandlers, glassClass, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
+import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import {
   Input,
   type InputProps,
@@ -199,7 +208,7 @@ export {
 
 type AlertVariant = 'default' | 'destructive' | 'success' | 'warning'
 
-type AccordionVariant = 'default' | 'flush'
+type AccordionVariant = 'default' | 'flush' | 'hairline'
 
 type CodeTheme = 'auto' | 'lumen' | 'santi020k'
 
@@ -313,17 +322,24 @@ const requireContext = <Value,>(
 }
 
 export interface AccordionProps extends ComponentPropsWithoutRef<'div'> {
+  /** Disclosure indicator inherited by every item that does not set its own icon. */
+  icon?: 'chevron' | 'none' | 'plus'
   variant?: AccordionVariant
 }
 
 export const Accordion = ({
   className,
+  icon = 'chevron',
   variant = 'default',
   ...props
 }: AccordionProps) => (
   <div
     className={composeClassName(
-      'ui-accordion', variant === 'flush' && 'ui-accordion--flush', className
+      'ui-accordion',
+      variant === 'flush' && 'ui-accordion--flush',
+      variant === 'hairline' && 'ui-accordion--hairline',
+      icon !== 'chevron' && `ui-accordion--icon-${icon}`,
+      className
     )}
     data-variant={variant}
     {...props}
@@ -480,17 +496,40 @@ export const Avatar = ({
   </span>
 )
 
-export type BreadcrumbProps = ComponentPropsWithoutRef<'nav'>
+const BreadcrumbItemContent = ({ item }: { item: LumenResolvedBreadcrumbItem<ReactNode> }) => {
+  if (item.current) return <span aria-current="page">{item.label}</span>
+
+  return item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>
+}
+
+export interface BreadcrumbProps extends ComponentPropsWithoutRef<'nav'> {
+  /** Renders an ordered trail; the last item, or the first marked `current`, becomes the current page. Replaces children. */
+  items?: readonly LumenBreadcrumbItem<ReactNode>[]
+}
 export const Breadcrumb = ({
   'aria-label': ariaLabel = 'Breadcrumb',
   className,
+  children,
+  items,
   ...props
 }: BreadcrumbProps) => (
   <nav
     aria-label={ariaLabel}
     className={composeClassName('ui-breadcrumb', className)}
     {...props}
-  />
+  >
+    {items ?
+      items.length > 0 && (
+        <ol>
+          {resolveLumenBreadcrumbItems(items).map((item, index) => (
+            <li key={`${String(index)}:${item.href ?? ''}`}>
+              <BreadcrumbItemContent item={item} />
+            </li>
+          ))}
+        </ol>
+      ) :
+      children}
+  </nav>
 )
 
 export interface BubbleProps extends ComponentPropsWithoutRef<'article'> {
@@ -4715,18 +4754,137 @@ export const ContextNavigation = ({
   </div>
 )
 
-export type PaginationProps = ComponentPropsWithoutRef<'nav'>
-export const Pagination = ({
-  'aria-label': ariaLabel = 'Pagination',
-  className,
-  ...props
-}: PaginationProps) => (
-  <nav
-    aria-label={ariaLabel}
-    className={composeClassName('ui-pagination', className)}
-    {...props}
-  />
+export interface PaginationDataOptions {
+  /** Pages pinned at each end. Defaults to 1. */
+  boundaries?: number
+  /** One-based current page. */
+  current: number
+  /** Build each page destination; unsafe results render as disabled, non-link entries. */
+  href: (page: number) => string
+  /** Localized names for the landmark, steps, and page links. */
+  labels?: LumenPaginationLabels
+  /** Pages shown on each side of the current page. Defaults to 1. */
+  siblings?: number
+  /** Total page count. */
+  total: number
+}
+
+type PaginationSlotProps = ComponentPropsWithoutRef<'nav'> & { [Key in keyof PaginationDataOptions]?: never }
+
+type PaginationDataProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> & PaginationDataOptions & { children?: never }
+
+/** Slot mode renders `children`; data mode (`current`, `total`, `href`) renders the page list. */
+export type PaginationProps = PaginationSlotProps | PaginationDataProps
+
+const PaginationStep = ({ step }: { step: LumenPaginationStep }) => (
+  <li className="ui-pagination__item">
+    {step.href === undefined ?
+      (
+        <span
+          aria-disabled="true"
+          className="ui-pagination__link ui-pagination__step"
+          data-step={step.rel === 'prev' ? 'previous' : 'next'}
+        >
+          {step.label}
+        </span>
+      ) :
+      (
+        <a
+          className="ui-pagination__link ui-pagination__step"
+          data-step={step.rel === 'prev' ? 'previous' : 'next'}
+          href={step.href}
+          rel={step.rel}
+        >
+          {step.label}
+        </a>
+      )}
+  </li>
 )
+
+export const Pagination = ({
+  'aria-label': ariaLabel,
+  boundaries,
+  className,
+  current,
+  href,
+  labels,
+  siblings,
+  total,
+  ...props
+}: PaginationProps) => {
+  // Like the Astro and Elements adapters, data mode needs current, total, and a destination builder;
+  // untyped callers that pass only some of them keep slot mode.
+  const runtimeTotal: unknown = total
+  const runtimeHref: unknown = href
+
+  if (current === undefined || typeof runtimeTotal !== 'number' || typeof runtimeHref !== 'function') {
+    return (
+      <nav
+        aria-label={ariaLabel ?? 'Pagination'}
+        className={composeClassName('ui-pagination', className)}
+        {...props}
+      />
+    )
+  }
+
+  const model = createLumenPaginationModel({
+    current,
+    href,
+    total,
+    ...(boundaries === undefined ? {} : { boundaries }),
+    ...(labels === undefined ? {} : { labels }),
+    ...(siblings === undefined ? {} : { siblings })
+  })
+
+  return (
+    <nav
+      aria-label={ariaLabel ?? model.label}
+      className={composeClassName('ui-pagination', className)}
+      data-ui-pagination-mode="data"
+      {...props}
+    >
+      <ul className="ui-pagination__list" role="list">
+        <PaginationStep step={model.previous} />
+        {model.items.map(item => {
+          if (item.type === 'ellipsis') {
+            return (
+              <li aria-hidden="true" className="ui-pagination__item" data-key={item.key} key={item.key}>
+                <span className="ui-pagination__ellipsis">…</span>
+              </li>
+            )
+          }
+
+          return (
+            <li className="ui-pagination__item" key={item.page}>
+              {item.href === undefined ?
+                (
+                  <span
+                    aria-current={item.current ? 'page' : undefined}
+                    aria-disabled={item.current ? undefined : 'true'}
+                    className="ui-pagination__link"
+                  >
+                    <span className="ui-sr-only">{item.label}</span>
+                    <span aria-hidden="true">{item.page}</span>
+                  </span>
+                ) :
+                (
+                  <a
+                    aria-current={item.current ? 'page' : undefined}
+                    aria-label={item.label}
+                    className="ui-pagination__link"
+                    href={item.href}
+                  >
+                    {item.page}
+                  </a>
+                )}
+            </li>
+          )
+        })}
+        <PaginationStep step={model.next} />
+      </ul>
+    </nav>
+  )
+}
 
 export type PopoverProps = ComponentPropsWithoutRef<'div'> &
   SurfaceProps &
@@ -4948,6 +5106,8 @@ export interface SelectProps
     'value'
   >,
   SelectOptions {
+  /** Shown in the open listbox when there are no options. Localize it with the surrounding copy. */
+  emptyMessage?: ReactNode
   glass?: LumenGlassProp
   inputRef?: Ref<HTMLSelectElement>
   onChange?: ComponentPropsWithoutRef<'select'>['onChange']
@@ -4962,37 +5122,122 @@ const getSelectSizeClass = (size: SelectProps['visualSize']) => {
   return false
 }
 
+interface SelectSourceOptions {
+  /** True when the first native option already is an empty-value placeholder label option. */
+  hasPlaceholderOption: boolean
+  options: Option[]
+}
+
+/**
+ * Declarative children describe the options only when the `options` prop is absent. A first, direct
+ * empty-value option is the native placeholder label option: it replaces the generated placeholder
+ * option and takes the placeholder as its label when it has no text of its own. Children render
+ * before generated options, so they decide the first native option when they contain any.
+ */
+const useSelectSourceOptions = (
+  children: ReactNode,
+  options: SelectProps['options'],
+  placeholder: string | undefined
+): SelectSourceOptions => useMemo(() => {
+  const childOptions = parseSelectChildren(children)
+  const source: Option[] = (options ?? childOptions).map(option => typeof option === 'string' ? { label: option, value: option } : option)
+
+  const hasPlaceholderOption = childOptions.length > 0 ?
+    hasSelectPlaceholderLabelChild(children) :
+    source[0]?.value === ''
+
+  // Only the placeholder label option is relabelled; it is the first entry in either source.
+  const [first] = source
+  const firstFromSource = options === undefined || childOptions.length === 0
+
+  if (hasPlaceholderOption && placeholder && first && !first.label && firstFromSource) {
+    source[0] = { ...first, label: placeholder }
+  }
+
+  return { hasPlaceholderOption, options: source }
+}, [children, options, placeholder])
+
+// Explicit names win; otherwise the trigger reuses labels associated with the native control.
+const resolveSelectName = (
+  label: string | undefined,
+  labelledBy: string | undefined,
+  inferred: string | undefined
+): string | undefined => label ?? (labelledBy ? undefined : inferred)
+
+// Children already render natively, so only the `options` prop adds generated native options.
+const emptyNativeOptions: Option[] = []
+
+const getSelectNativeOptions = (
+  options: SelectProps['options'],
+  resolved: Option[]
+): Option[] => options === undefined ? emptyNativeOptions : resolved
+
+/**
+ * Keeps the native value empty while the trigger shows placeholder text, so forms never submit an
+ * option the person did not choose and `required` reports a missing value.
+ */
+const SelectPlaceholderOption = ({
+  placeholder,
+  unmatched
+}: { placeholder: string | undefined, unmatched: boolean }) => {
+  if (placeholder) {
+    return (
+      <option data-ui-select-placeholder disabled value="">
+        {placeholder}
+      </option>
+    )
+  }
+
+  return unmatched ? <option data-ui-select-placeholder disabled hidden value="" /> : null
+}
+
+const SelectEmptyOption = ({
+  message = 'No options available',
+  visible
+}: { message?: ReactNode, visible: boolean }) => visible ?
+  (
+    <div aria-disabled="true" className="ui-select__empty" data-ui-select-empty role="option">
+      {message}
+    </div>
+  ) :
+  null
+
 export const Select = ({
   children,
   className,
   defaultValue,
   disabled = false,
+  emptyMessage,
   glass = false,
   id,
   inputRef,
   name,
   onChange,
+  onFocus,
   onValueChange,
-  options = emptyOptions,
+  options,
   placeholder,
   required = false,
   visualSize = 'default',
   value,
   ...props
 }: SelectProps) => {
+  const sourceOptions = useSelectSourceOptions(children, options, placeholder)
+
   const select = useSelect({
     defaultValue,
     disabled,
     id,
     name,
     onValueChange,
-    options,
+    options: sourceOptions.options,
     placeholder,
     required,
     value
   })
 
   const sizeClass = getSelectSizeClass(visualSize)
+  const accessibleName = resolveSelectName(props['aria-label'], props['aria-labelledby'], select.triggerProps['aria-label'])
 
   return (
     <div
@@ -5007,15 +5252,15 @@ export const Select = ({
         {...props}
         className={composeClassName('ui-select ui-select__native', sizeClass)}
         onChange={composeHandlers(onChange, select.nativeSelectProps.onChange)}
+        onFocus={composeHandlers(onFocus, select.nativeSelectProps.onFocus)}
         ref={inputRef}
+        value={select.selectedOption ? select.value : ''}
       >
-        {placeholder && (
-          <option data-ui-select-placeholder disabled value="">
-            {placeholder}
-          </option>
+        {!sourceOptions.hasPlaceholderOption && (
+          <SelectPlaceholderOption placeholder={placeholder} unmatched={!select.selectedOption} />
         )}
         {children}
-        {select.options.map(option => (
+        {getSelectNativeOptions(options, select.options).map(option => (
           <option
             disabled={option.disabled}
             key={option.value}
@@ -5029,7 +5274,7 @@ export const Select = ({
       <div {...select.controlProps} className="ui-select__control">
         <button
           {...select.triggerProps}
-          aria-label={props['aria-label']}
+          aria-label={accessibleName}
           aria-labelledby={props['aria-labelledby']}
           aria-describedby={props['aria-describedby']}
           aria-invalid={props['aria-invalid']}
@@ -5044,10 +5289,11 @@ export const Select = ({
 
         <div
           {...select.listProps}
-          aria-label={props['aria-label']}
+          aria-label={accessibleName}
           aria-labelledby={props['aria-labelledby']}
           className="ui-select__list"
         >
+          <SelectEmptyOption message={emptyMessage} visible={!select.options.length} />
           {select.options.map(option => {
             const optionProps = select.getOptionProps(option)
 
@@ -6296,18 +6542,142 @@ export const TreeGrid = ({
 
 export { VirtualList, type VirtualListDataProps, type VirtualListProps } from './virtual-list.js'
 
-export type BackToTopProps = ComponentPropsWithoutRef<'button'>
+export type BackToTopProps = ComponentPropsWithoutRef<'button'> & {
+  /**
+   * CSS selector focused after activation, and before a focused button hides (for example `#main`).
+   * Setting it, or `revealAfter`, makes the button scroll the page to the top when activated.
+   */
+  focusTarget?: string
+  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */
+  revealAfter?: number
+}
+
+const backToTopFocusableSelector = 'a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable=""], [contenteditable="true"], [tabindex]'
+
+const findBackToTopTarget = (selector: string | undefined): HTMLElement | undefined => {
+  if (!selector) return undefined
+
+  try {
+    const target = document.querySelector(selector)
+
+    return target instanceof HTMLElement ? target : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const focusBackToTopTarget = (target: HTMLElement): void => {
+  if (!target.matches(backToTopFocusableSelector)) {
+    target.setAttribute('tabindex', '-1')
+
+    target.addEventListener('blur', () => {
+      if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex')
+    }, { once: true })
+  }
+
+  target.focus({ preventScroll: true })
+}
+
+const normalizeRevealAfter = (value: number | undefined): number | undefined => (
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
+)
+
 export const BackToTop = ({
   className,
+  focusTarget,
+  onClick,
+  revealAfter,
   type = 'button',
   ...props
-}: BackToTopProps) => (
-  <button
-    className={composeClassName('ui-back-to-top', className)}
-    type={type}
-    {...props}
-  />
-)
+}: BackToTopProps) => {
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const reveal = normalizeRevealAfter(revealAfter)
+  const focus = focusTarget?.trim() ? focusTarget : undefined
+  const scrolls = reveal !== undefined || focus !== undefined
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (reveal === undefined) return
+
+    let frame: number | undefined
+
+    const update = (): void => {
+      frame = undefined
+
+      const button = buttonRef.current
+      const shouldShow = window.scrollY > reveal
+
+      if (!shouldShow && button?.ownerDocument.activeElement === button) {
+        const target = findBackToTopTarget(focus)
+
+        // Without a focus target, keep a focused control visible until keyboard focus moves on.
+        if (!target) return
+
+        focusBackToTopTarget(target)
+      }
+
+      setVisible(shouldShow)
+    }
+
+    const schedule = (): void => {
+      frame ??= window.requestAnimationFrame(update)
+    }
+
+    const button = buttonRef.current
+    const listenerOptions: AddEventListenerOptions = { passive: true }
+
+    window.addEventListener('scroll', schedule, listenerOptions)
+
+    window.addEventListener('resize', schedule, listenerOptions)
+
+    button?.addEventListener('blur', schedule)
+
+    schedule()
+
+    return () => {
+      window.removeEventListener('scroll', schedule, listenerOptions)
+
+      window.removeEventListener('resize', schedule, listenerOptions)
+
+      button?.removeEventListener('blur', schedule)
+
+      if (frame !== undefined) window.cancelAnimationFrame(frame)
+    }
+  }, [focus, reveal])
+
+  const handleClick: NonNullable<ComponentPropsWithoutRef<'button'>['onClick']> = event => {
+    onClick?.(event)
+
+    if (!scrolls || event.defaultPrevented) return
+
+    window.scrollTo({
+      behavior: typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      top: 0
+    })
+
+    const target = findBackToTopTarget(focus)
+
+    if (target) focusBackToTopTarget(target)
+  }
+
+  const hidden = reveal !== undefined && !visible
+  let state: 'hidden' | 'visible' | undefined
+
+  if (reveal !== undefined) state = hidden ? 'hidden' : 'visible'
+
+  return (
+    <button
+      className={composeClassName('ui-back-to-top', className)}
+      data-state={state}
+      data-ui-back-to-top-reveal={reveal}
+      inert={hidden || undefined}
+      onClick={scrolls ? handleClick : onClick}
+      ref={buttonRef}
+      type={type}
+      {...props}
+    />
+  )
+}
 
 export type CalloutProps = ComponentPropsWithoutRef<'aside'>
 export const Callout = ({ className, ...props }: CalloutProps) => (
@@ -6817,6 +7187,8 @@ export type StatProps<T extends ElementType = 'div'> =
     label?: string
     value?: string
     variant?: 'accent' | 'bare' | 'default' | 'glass'
+    /** Colors StatValue and StatIcon parts with an AA-contrast semantic tone. */
+    tone?: LumenStatTone
   }
 export const Stat = <T extends ElementType = 'div'>({
   as,
@@ -6824,15 +7196,17 @@ export const Stat = <T extends ElementType = 'div'>({
   label,
   value,
   variant = 'default',
+  tone = 'default',
   children,
   ...props
 }: StatProps<T>) => (
   <Primitive
     {...(as ? { as } : {})}
     className={composeClassName(
-      variant !== 'default' && `ui-stat--${variant}`, className
+      variant !== 'default' && `ui-stat--${variant}`, getLumenStatToneClassName(tone), className
     )}
     data-slot="stat"
+    data-tone={tone === 'default' ? undefined : tone}
     data-variant={variant}
     {...props}
     uiClassName="ui-stat"

@@ -935,6 +935,13 @@
     ],
     "dependencies": []
   },
+  "Marquee": {
+    "stylesheet": "styles/components/marquee.css",
+    "parts": [
+      "marquee"
+    ],
+    "dependencies": []
+  },
   "MediaFilmstrip": {
     "stylesheet": "styles/components/media-filmstrip.css",
     "parts": [
@@ -1291,6 +1298,21 @@
     ],
     "dependencies": []
   },
+  "SecretValue": {
+    "stylesheet": "styles/components/secret-value.css",
+    "parts": [
+      "button",
+      "spinner",
+      "textarea",
+      "copy-button",
+      "secret-value"
+    ],
+    "dependencies": [
+      "Button",
+      "CopyButton",
+      "Spinner"
+    ]
+  },
   "Segmented": {
     "stylesheet": "styles/components/segmented.css",
     "parts": [
@@ -1311,6 +1333,20 @@
       "separator"
     ],
     "dependencies": []
+  },
+  "ShareLinks": {
+    "stylesheet": "styles/components/share-links.css",
+    "parts": [
+      "button",
+      "spinner",
+      "textarea",
+      "copy-button",
+      "share-links"
+    ],
+    "dependencies": [
+      "Button",
+      "CopyButton"
+    ]
   },
   "Sheet": {
     "stylesheet": "styles/components/sheet.css",
@@ -1379,6 +1415,13 @@
     "stylesheet": "styles/components/spinner.css",
     "parts": [
       "spinner"
+    ],
+    "dependencies": []
+  },
+  "SplitText": {
+    "stylesheet": "styles/components/split-text.css",
+    "parts": [
+      "split-text"
     ],
     "dependencies": []
   },
@@ -1509,6 +1552,34 @@
     "stylesheet": "styles/components/tag-group.css",
     "parts": [
       "tag-group"
+    ],
+    "dependencies": []
+  },
+  "Testimonial": {
+    "stylesheet": "styles/components/testimonial.css",
+    "parts": [
+      "avatar",
+      "testimonial"
+    ],
+    "dependencies": [
+      "Avatar"
+    ]
+  },
+  "TestimonialGroup": {
+    "stylesheet": "styles/components/testimonial-group.css",
+    "parts": [
+      "avatar",
+      "testimonial",
+      "testimonial-group"
+    ],
+    "dependencies": [
+      "Testimonial"
+    ]
+  },
+  "TextRoll": {
+    "stylesheet": "styles/components/text-roll.css",
+    "parts": [
+      "text-roll"
     ],
     "dependencies": []
   },

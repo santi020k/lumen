@@ -1,5 +1,65 @@
 # @santi020k/lumen-astro
 
+## 5.5.0
+
+### Minor Changes
+
+- Add the optional Clay product theme: a cream canvas with white surfaces, terracotta actions, an amber accent, warm neutral text and rounded controls, with a matching warm charcoal dark scheme. Import `styles/themes/clay.css` and set `data-lumen-preset="clay"` on the web, or use `clayTheme`, `LumenNamedTheme.clay` and `LumenNamedThemes.Clay` on React Native, SwiftUI and Compose. Full CSS includes Clay.
+
+- Add two components for Astro, React, and Web Components:
+  
+  - `SplitText` splits text into masked word or character spans with a staggered reveal. It keeps
+    grapheme clusters whole, exposes one accessible copy, and stays visible without JavaScript.
+  - `SecretValue` masks a credential and reveals it on demand. It can load the value on reveal, shows
+    loading and retry states, offers copy only after reveal, and keeps hidden values out of the
+    accessibility tree.
+  
+  React adds an `ErrorBoundary` utility with a safe `ErrorState` fallback, retry, and `resetKeys`.
+  
+  Improve existing components:
+  
+  - React `Select` accepts declarative `<option>` and `<optgroup>` children, takes its name from an
+    associated label, sends label clicks and native focus to the styled trigger, wraps long labels,
+    and adds `emptyMessage`. Astro `Select` resolves labels added after setup and leaves option text
+    out of a wrapping label's name.
+  
+    **Behavior change (React `Select`):** when no option is selected, the native select now submits an
+    empty value instead of silently submitting the first option. The visible trigger already showed
+    placeholder text in that state, so a `required` Select now correctly blocks submission. To keep
+    submitting the first option, set `defaultValue` (or `value`) to that option.
+  - `Accordion` and `Collapsible` add `icon` (`chevron`, `plus`, `none`), a `hairline` variant, and
+    public `--ui-disclosure-*` properties. A standalone `<lumen-collapsible>` now shows its open state.
+  - `AmountField` keeps the caret in place while reformatting, adds exact decimal `min` and `max`
+    validation with localizable messages, and copies `required`, `min`, and `max` to the submitted
+    input.
+  - `Breadcrumb` accepts an `items` prop that marks the current page.
+  - `ScrollProgress` and `Stat` add a `tone` prop. Stat tones meet 4.5:1 contrast.
+  - Calendar, `DatePicker`, and `DateRangeInput` keep focus and stay open when Safari clicks a day or
+    month button, and calendar grids reset inherited table styles.
+
+- Add the `santi020k-mono-light` and `santi020k-mono-dark` web themes to `styles/themes/santi020k.css`. They pair ink-on-white and white-on-near-black surfaces with ink actions, keep the santi020k violet for charts through `--ui-website-brand`, and share the santi020k editorial component styling. The existing `santi020k-light` and `santi020k-dark` themes are unchanged.
+
+- Add five web components shaped by patterns proven on santi020k.com:
+  
+  - `Marquee`: a CSS-only scrolling band of short items with a pause checkbox that works without JavaScript. It rests as one static line under reduced motion and pauses while focus is inside. Pass `items`, or `<li>` children (Astro slot, React children, Elements direct children); the content renders once in a visible list and again in an `aria-hidden`, `inert` clone without `id` attributes. `decorative` defaults to true for `items` and false for children, so pass `label` with children. `direction` (`start`, `end`, `up`, `down`), `gap`, `fade`, and `duration` (seconds, clamped to 2–600, overriding `speed`) shape the loop. Core adds `resolveLumenMarqueeDuration`, `normalizeLumenMarqueeDirection`, `normalizeLumenMarqueeGap`, `lumenMarqueeDurationBounds`, and the `LumenMarqueeDirection` and `LumenMarqueeGap` types; React adds the `MarqueeGap` type.
+  - `TextRoll`: a hover and focus label roll for links and buttons. Assistive technology reads the label once. Long labels fall back from per-character to line mode, so untrusted input stays bounded.
+  - `Testimonial` and `TestimonialGroup`: an attributed quote figure with a validated `cite`, the author's job title as `authorRole` (Elements: `author-role`, so an ARIA `role` still reaches the figure), a decorative avatar, and spotlight or grid layouts.
+  - `ShareLinks`: a copy-link button (reusing `CopyButton`), an optional native share button shown only where `navigator.share` exists, and URL-encoded intent links for email, LinkedIn, X, WhatsApp, Bluesky, and Reddit.
+  
+  New core helpers: `createLumenShareLinks`, `createLumenShareHref`, `requestLumenNativeShare`, `resolveLumenTextRoll`, `getLumenPaginationItems`, and `createLumenPaginationModel`.
+  
+  Improve existing components. Both changes are additive; without the new props, behavior is unchanged.
+  
+  - `BackToTop` accepts `revealAfter`, which keeps the button hidden and `inert` until the page has scrolled past that distance, and `focusTarget`, which moves focus to that element after activation or before a focused button hides.
+  - `Pagination` gains a data mode: from `current`, `total`, and an `href` builder (Elements: `href-template`) it renders boundary pages, a sibling window, and ellipses. It never hides a single page behind an ellipsis, renders `aria-disabled` previous and next controls at the ends, and accepts localized labels.
+  
+  `defineLumenElements(['ShareLinks'])` also defines `CopyButton`, and `TestimonialGroup` also defines `Testimonial`.
+
+### Patch Changes
+
+- Updated dependencies [`ec5d7ed`, `4a77473`, `807406c`, `c51f3f4`]:
+  - @santi020k/lumen-core@5.5.0
+
 ## 5.3.0
 
 ### Minor Changes

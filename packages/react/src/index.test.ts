@@ -42,6 +42,7 @@ import {
   Resizable,
   RevealGroup,
   ScrollProgress,
+  type ScrollProgressProps,
   ScrollReveal,
   Select,
   Stat,
@@ -267,6 +268,15 @@ describe('@santi020k/lumen-react', () => {
     expect(progress.props.role).toBe('progressbar')
   })
 
+  test('maps scroll progress tones to modifier classes and keeps brand markup unchanged', () => {
+    const render = (tone?: ScrollProgressProps['tone']) => (withHookDispatcher(() => ScrollProgress(tone ? { tone } : {})) as ReactElement<{ className: string }>).props.className
+
+    expect(render()).toBe('ui-scroll-progress')
+    expect(render('brand')).toBe('ui-scroll-progress')
+    expect(render('danger')).toBe('ui-scroll-progress ui-scroll-progress--danger')
+    expect(render('ink')).toBe('ui-scroll-progress ui-scroll-progress--ink')
+  })
+
   test('applies default button classes and type', () => {
     const button = renderComponent(Button, {
       children: 'Save'
@@ -302,6 +312,33 @@ describe('@santi020k/lumen-react', () => {
       'ui-accordion ui-accordion--flush custom-accordion'
     )
     expect(accordion.props['data-variant']).toBe('flush')
+  })
+
+  test('renders hairline accordions whose items inherit or override the disclosure icon', () => {
+    const html = renderToStaticMarkup(React.createElement(
+      LumenReact.Accordion,
+      { icon: 'plus', variant: 'hairline' },
+      React.createElement(LumenReact.Collapsible, { open: true }, React.createElement('summary', null, 'Shipping')),
+      React.createElement(LumenReact.Collapsible, { icon: 'chevron' }, React.createElement('summary', null, 'Returns'))
+    ))
+
+    expect(html).toContain('class="ui-accordion ui-accordion--hairline ui-accordion--icon-plus"')
+    expect(html).toContain('data-variant="hairline"')
+    expect(html).toContain('<details class="ui-collapsible" data-ui-collapsible="true" open="">')
+    expect(html).toContain('class="ui-collapsible ui-collapsible--icon-chevron"')
+  })
+
+  test('keeps default disclosure markup unchanged and supports removing the icon', () => {
+    expect(renderToStaticMarkup(React.createElement(LumenReact.Accordion))).toBe(
+      '<div class="ui-accordion" data-variant="default"></div>'
+    )
+    expect(renderToStaticMarkup(React.createElement(LumenReact.Accordion, { icon: 'none' }))).toContain(
+      'class="ui-accordion ui-accordion--icon-none"'
+    )
+    expect(renderToStaticMarkup(React.createElement(LumenReact.Collapsible, { className: 'faq', icon: 'none' }))).toContain(
+      'class="ui-collapsible ui-collapsible--icon-none faq"'
+    )
+    expect(renderToStaticMarkup(React.createElement(LumenReact.Collapsible))).toContain('class="ui-collapsible"')
   })
 
   test('supports polymorphic cards and glass surfaces', () => {

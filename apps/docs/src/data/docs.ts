@@ -211,7 +211,7 @@ document.documentElement.dataset.theme = nextTheme`,
   {
     code: '@import "@santi020k/lumen-astro/styles/themes/santi020k.css";',
     description:
-      'Import the website appearance once, then set data-theme="santi020k-light" or data-theme="santi020k-dark" on html. Switch the docs theme family to santi020k to see the same card change.',
+      'Import the website appearance once, then set data-theme="santi020k-light" or data-theme="santi020k-dark" on html for the violet palette, or santi020k-mono-light and santi020k-mono-dark for the monochrome palette. Switch the docs theme family to Santi020k or Santi020k Mono to see the same card change.',
     label: 'santi020k website theme',
     lang: 'css'
   }
@@ -413,6 +413,7 @@ const figmaNodeIdByComponent = {
   ListBox: '513:98',
   LollipopChart: '610:6156',
   Marker: '41:20',
+  Marquee: undefined,
   MediaFilmstrip: '610:1223',
   MediaThumbnail: '610:1219',
   MediaViewport: '610:1145',
@@ -451,9 +452,11 @@ const figmaNodeIdByComponent = {
   ScrollProgress: '496:32',
   ScrollReveal: '285:44',
   SearchField: '40:18',
+  SecretValue: undefined,
   Segmented: '291:28',
   Select: '48:24',
   Separator: '69:15',
+  ShareLinks: undefined,
   Sheet: '45:45',
   Sidebar: '51:99',
   Skeleton: '69:36',
@@ -463,6 +466,7 @@ const figmaNodeIdByComponent = {
   Sparkline: '490:46',
   SpeedDial: '294:84',
   Spinner: '69:64',
+  SplitText: undefined,
   Stack: '513:303',
   Stat: '513:161',
   StatDescription: '513:139',
@@ -476,6 +480,9 @@ const figmaNodeIdByComponent = {
   Table: '44:39',
   Tabs: '355:43',
   TagGroup: '48:298',
+  Testimonial: undefined,
+  TestimonialGroup: undefined,
+  TextRoll: undefined,
   Textarea: '40:16',
   ThemeBuilder: '53:126',
   ThemeToggle: '278:33',
@@ -991,6 +998,8 @@ const keyboardInteractionsByComponent: Partial<
   Menubar: rovingGroupKeyboardInteractions,
   NavigationMenu: rovingGroupKeyboardInteractions,
   CheckboxCard: keyboardRows(['Tab', 'Focus the native checkbox.'], ['Space', 'Toggle the focused choice.']),
+  Marquee: keyboardRows(['Tab', 'Reaches focusable children in the visible list once, which pauses the loop; the clone is inert. Then reaches the pause control.'], ['Space', 'Toggles the native pause control.']),
+  SecretValue: keyboardRows(['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'], ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']),
   RadioCard: keyboardRows(['Tab', 'Enter or leave the native radio group.'], ['Arrow keys', 'Move and select within enabled choices sharing a name.'], ['Space', 'Select the focused choice.']),
   RadioGroup: rovingGroupKeyboardInteractions,
   Resizable: keyboardRows(
@@ -1069,6 +1078,18 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:copy-error',
     target: 'CopyButton',
     when: 'Fires when the Clipboard API is unavailable or rejects the write.'
+  },
+  {
+    detail: 'LumenSecretValueRequestDetail: { respondWith(value: Promise<string> | string): void }',
+    name: 'ui:secret-value-request',
+    target: 'SecretValue root ([data-ui-secret-value] or lumen-secret-value)',
+    when: 'Fires on reveal when no value is cached or embedded. Call respondWith synchronously with the value or a Promise; call preventDefault to cancel the reveal. React uses loadValue instead.'
+  },
+  {
+    detail: '{ state: "error" | "hidden" | "loading" | "revealed" }',
+    name: 'ui:secret-value-change',
+    target: 'SecretValue root',
+    when: 'Fires after the reveal state changes. The event never includes the value.'
   },
   {
     detail: '{ from: string, to: string, values: string[] }',
@@ -1222,6 +1243,7 @@ const runtimeEventsByComponent: Partial<
   ImageComparison: runtimeEvents.filter(event => event.name === 'ui:image-comparison-change'),
   Cascader: runtimeEvents.filter(event => event.name === 'ui:cascader-change'),
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
+  SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
   DataTable: runtimeEvents.filter(
     event => event.name === 'ui:data-table-selection-change'
   ),
@@ -1268,7 +1290,19 @@ const apiReferenceByComponent = {
   ],
   Accordion: [
     apiRow(
-      'variant', '"default" | "flush"', '"default"', 'Uses bordered cards by default or a compact, divider-led list with flush.'
+      'variant', '"default" | "flush" | "hairline"', '"default"', 'Uses bordered cards by default, a compact divider-led list with hover feedback and an open accent with flush, or plain top and bottom rules with aligned padding and no summary bleed with hairline.'
+    ),
+    apiRow(
+      'icon', '"chevron" | "plus" | "none"', '"chevron"', 'Sets the disclosure indicator for every item. The plus turns into a minus when an item opens; none removes the indicator and its reserved space. A Collapsible item with its own icon overrides it.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-disclosure-icon-size / --ui-disclosure-icon-stroke / --ui-disclosure-icon-color / --ui-disclosure-icon-color-hover / --ui-disclosure-icon-color-open', 'icon defaults', 'Theme the indicator glyph without overriding internal selectors. Size defaults to 0.5rem for the chevron and 0.875rem for the plus.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-disclosure-indicator-display / --ui-disclosure-indicator-size / --ui-disclosure-indicator-radius / --ui-disclosure-indicator-background / --ui-disclosure-indicator-background-open / --ui-disclosure-indicator-border-width / --ui-disclosure-indicator-border-color / --ui-disclosure-indicator-border-color-open', 'circle on, 2rem', 'Theme the container behind the glyph. Set the display to none to remove the circle, or to block to show it in the hairline variant, where it is off by default.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-disclosure-padding-block', 'var(--ui-space-lg)', 'Sets the summary block padding in the hairline variant; the indicator stays centered on the first line.'
     )
   ],
   Agenda: [
@@ -1374,7 +1408,13 @@ const apiReferenceByComponent = {
       'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
     ),
     apiRow(
-      'data-ui-back-to-top', 'boolean attribute', 'generated', 'Marks the button for scroll-to-top behavior from the UIPrimitives runtime.'
+      'revealAfter / reveal-after', 'number (px)', '-', 'Starts hidden and inert, then appears once the page scrolls past this distance; the scroll listener is passive and frame-throttled.'
+    ),
+    apiRow(
+      'focusTarget / focus-target', 'CSS selector', '-', 'Moves focus to this element after activation and before a focused button hides; non-focusable targets get a temporary tabindex="-1".'
+    ),
+    apiRow(
+      'data-ui-back-to-top', 'boolean attribute', 'generated', 'Marks the button for scroll-to-top behavior from the UIPrimitives runtime. Scrolling is instant under reduced motion.', ['astro']
     )
   ],
   Badge: [
@@ -1419,7 +1459,10 @@ const apiReferenceByComponent = {
   ],
   Breadcrumb: [
     apiRow(
-      'children', '<ol><li>...</li></ol>', 'required', 'Use an ordered list inside the nav and set aria-current="page" on the final item.'
+      'items', '{ label, href?, current? }[]', 'undefined', 'Renders the ordered trail. The first item marked current, otherwise the last item, gets aria-current="page" and no link. Elements accepts the items property or a JSON items attribute.'
+    ),
+    apiRow(
+      'children', '<ol><li>...</li></ol>', 'required without items', 'Use an ordered list inside the nav and set aria-current="page" on the final item. Ignored when items is set.'
     )
   ],
   Button: [
@@ -1666,6 +1709,9 @@ const apiReferenceByComponent = {
   Collapsible: [
     apiRow(
       'open', 'boolean', 'false', 'Uses the native details open state to show the collapsible content.'
+    ),
+    apiRow(
+      'icon', '"chevron" | "plus" | "none"', 'inherited, else "chevron"', 'Sets the disclosure indicator. Omit it to inherit the parent Accordion icon. Accepts the same --ui-disclosure-* CSS variables as Accordion.'
     ),
     apiRow(
       'children', 'summary and flow content', 'required', 'Requires a summary trigger followed by the content controlled by native details behavior.'
@@ -2267,7 +2313,11 @@ const apiReferenceByComponent = {
     apiRow('allowNegative / allow-negative', 'boolean', 'false', 'Allows negative drafts when enabled.'),
     apiRow('name', 'string', 'undefined', 'Submits complete ASCII decimal strings through the hidden native input.'),
     apiRow('onValueChange / ui:amount-change', 'draft, { draft, value }', 'undefined', 'Returns editable drafts and a complete value when available.'),
-    apiRow('invalidMessage / invalid-message', 'string', 'English', 'Localizes incomplete or rejected input validation.')
+    apiRow('invalidMessage / invalid-message', 'string', 'English', 'Localizes incomplete or rejected input validation.'),
+    apiRow('min / max', 'ASCII decimal string', 'undefined', 'Inclusive exact bounds that set native constraint validity and are mirrored on the hidden input.'),
+    apiRow('rangeUnderflowMessage / range-underflow-message', 'string', 'English', 'Localizes the below-minimum message; {min} is replaced with the formatted bound.'),
+    apiRow('rangeOverflowMessage / range-overflow-message', 'string', 'English', 'Localizes the above-maximum message; {max} is replaced with the formatted bound.'),
+    apiRow('required', 'boolean', 'false', 'Validates the visible input natively and is mirrored on the submitted hidden input.')
   ],
   NumberField: [
     apiRow(
@@ -2276,10 +2326,21 @@ const apiReferenceByComponent = {
   ],
   Pagination: [
     apiRow(
-      'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark.'
+      'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.'
     ),
     apiRow(
-      'children', 'links and current-page indicators', 'required', 'Provides native links; use aria-current="page" for the active page and rel for previous and next links.'
+      'children', 'links and current-page indicators', '-', 'Slot mode: provides native links; use aria-current="page" for the active page and rel for previous and next links.'
+    ),
+    apiRow(
+      'current / total', 'number', '-', 'Data mode: renders the page list with boundary pages, a sibling window, and ellipses. Inputs are clamped; a single hidden page is shown instead of an ellipsis.'
+    ),
+    apiRow('href', '(page: number) => string', '-', 'Data mode: builds each destination. Unsafe results (executable or protocol-relative URLs) render as disabled text.', ['astro', 'react']),
+    apiRow('href-template', 'string with {page}', '-', 'Data mode: destination template; every {page} is replaced and the result validated.', ['elements']),
+    apiRow(
+      'siblings / boundaries', 'number', '1 / 1', 'Data mode: pages shown around the current page and pinned at each end.'
+    ),
+    apiRow(
+      'labels', '{ navigation?, previous?, next?, page? }', 'English defaults', 'Data mode: localized names; page accepts "Page {page}" or a function. Elements use label-navigation, label-previous, label-next, label-page.'
     )
   ],
   PhoneInput: [
@@ -2452,15 +2513,21 @@ const apiReferenceByComponent = {
       'position', '"top" | "bottom"', '"top"', 'Pins the progress indicator to a viewport edge.'
     ),
     apiRow(
+      'tone', '"brand" | "accent" | "success" | "warning" | "danger" | "ink"', '"brand"', 'Colors the bar. Set --ui-scroll-progress-color on the root for any other color instead of targeting the bar part.'
+    ),
+    apiRow(
       'aria-label', 'string', '"Reading progress"', 'Names the live document-progress indicator for assistive technology.'
     )
   ],
   Select: [
     apiRow(
-      'options', 'Array<string | { label, value, disabled? }>', '[]', 'Creates native option elements.'
+      'options', 'Array<string | { label, value, disabled? }>', '[]', 'Creates native option elements. When omitted, React reads declarative option and optgroup children instead; options wins when both are provided.'
     ),
     apiRow(
-      'placeholder', 'string', '-', 'Adds a disabled placeholder option and trigger placeholder text.'
+      'placeholder', 'string', '-', 'Adds a disabled placeholder option and localizable trigger text shown when nothing is selected.'
+    ),
+    apiRow(
+      'emptyMessage', 'ReactNode', '"No options available"', 'React only: localizable text shown in the open listbox when there are no options.', ['react']
     ),
     apiRow(
       'size', '"default" | "sm" | "md" | "lg"', '"default"', 'Controls select height and font size. The md value maps to the default size.'
@@ -2797,12 +2864,38 @@ const apiReferenceByComponent = {
       'threshold', 'number', '0.15', 'Sets the visible intersection ratio that starts the reveal.'
     )
   ],
+  SplitText: [
+    apiRow(
+      'text', 'string', 'required', 'Sets the text that is split during render and announced once to assistive technology.'
+    ),
+    apiRow(
+      'by', '"word" | "char"', '"word"', 'Splits into words, or into grapheme clusters that keep emoji and accents intact.'
+    ),
+    apiRow(
+      'as', '"span" | "div" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"', '"span"', 'Sets the root element. Keep the span default inside an existing heading.'
+    ),
+    apiRow(
+      'trigger', '"visible" | "load" | "none"', '"visible"', 'Reveals in view, on load with CSS only, or when an enclosing ScrollReveal or RevealGroup reveals.'
+    ),
+    apiRow(
+      'stagger', 'number', '40', 'Sets the delay in milliseconds between masked items.'
+    ),
+    apiRow(
+      'offset', 'number', '0', 'Starts the stagger index later so several runs in one heading continue one sequence.'
+    ),
+    apiRow(
+      'duration', '"fast" | "standard" | "slow"', '"slow"', 'Uses the shared Lumen motion duration.'
+    )
+  ],
   Stat: [
     apiRow(
       'as', '"article" | "div" | "section"', '"div"', 'Changes the root element when the statistic is a standalone semantic region.'
     ),
     apiRow(
       'variant', '"accent" | "bare" | "default" | "glass"', '"default"', 'Changes the surface treatment; bare removes framing when composed inside Card.'
+    ),
+    apiRow(
+      'tone', '"default" | "success" | "warning" | "danger" | "brand"', '"default"', 'Colors StatValue and StatIcon parts with AA-contrast semantic color. --ui-stat-tone-color overrides it on the root.'
     ),
     apiRow('label', 'string', '-', 'The label describing the statistic.'),
     apiRow(
@@ -3107,6 +3200,33 @@ const apiReferenceByComponent = {
       'selectionFollowsFocus', 'boolean', 'false', 'Selects each enabled option as keyboard focus moves instead of waiting for Space or Enter.', ['astro', 'react']
     )
   ],
+  SecretValue: [
+    apiRow('label', 'string', '-', 'Names the value group, the reveal toggle, and the copy action.'),
+    apiRow(
+      'mask, maskLength', 'string, number', '-, 8', 'Sets the fixed placeholder shown while hidden. The mask never reflects the length of the secret. Elements uses mask and mask-length.'
+    ),
+    apiRow(
+      'labels', 'Partial<LumenSecretValueLabels>', 'English defaults', 'Localizes show, hide, hidden, loading, error, retry, copy, copied, and copyError text. Elements uses show-label, hide-label, and the matching *-label attributes.'
+    ),
+    apiRow(
+      'loadValue', '() => Promise<string>', '-', 'Loads the value on reveal, with a busy state and a retryable alert on failure.', ['react']
+    ),
+    apiRow(
+      'value', 'string', '-', 'React: a value already on the client. Astro: requires embedValue.', ['astro', 'react']
+    ),
+    apiRow(
+      'embedValue', 'boolean', 'false', 'Writes value into page source inside an inert template. Use it only for values every viewer may read; otherwise answer ui:secret-value-request.', ['astro']
+    ),
+    apiRow(
+      'cacheOnHide', 'boolean', 'false', 'Keeps a loaded value in memory after hiding so the next reveal skips the request. By default the value is discarded on hide.'
+    ),
+    apiRow(
+      'autoHideAfter', 'number', '-', 'Hides a revealed value after the given milliseconds and announces that it was hidden. Elements uses auto-hide-after.'
+    ),
+    apiRow(
+      'copy', 'boolean', 'true', 'Shows a CopyButton after reveal. It copies the value, never the mask.'
+    )
+  ],
   PasswordField: [
     apiRow('label', 'string', '"Password"', 'Labels the password input.'),
     apiRow(
@@ -3174,6 +3294,53 @@ const apiReferenceByComponent = {
     apiRow('onStop / ui:prompt-stop', 'callback / event', '-', 'Requests application-owned cancellation; the library does not abort a network request itself.'),
     apiRow('action', 'native form destination', '-', 'An explicit action retains native POST submission. Without an action, UIPrimitives prevents navigation and emits the event bridge.')
   ],
+  Marquee: [
+    apiRow('items', 'string[]', '-', 'Short items rendered twice inside the track for a seamless loop. Blank items are dropped; without items or children nothing renders. Elements reads a JSON string array from items or the items property.'),
+    apiRow('children / default slot', '<li> elements', '-', 'Used when items is empty. Rendered once in a visible list and again in an aria-hidden, inert loop clone with id attributes removed. Elements reads its direct children at the first render and wraps non-<li> children in a list item. separator and outline apply to items only.'),
+    apiRow('separator', 'string', '"•"', 'Mark rendered after each item and hidden from assistive technology. Pass an empty string to omit it.'),
+    apiRow('speed', '"slow" | "normal" | "fast"', '"normal"', 'Maps to --ui-marquee-duration (70s, 40s, 20s). Override the custom property for any other pace.'),
+    apiRow('duration', 'number (seconds)', '-', 'Seconds per complete loop, clamped to 2-600. Overrides speed by setting --ui-marquee-duration inline; invalid values keep the speed preset.'),
+    apiRow('direction', '"start" | "end" | "up" | "down"', '"start"', 'Drifts toward the inline start or end; RTL documents reverse the physical direction automatically. up and down loop vertically inside --ui-marquee-block-size (16rem).'),
+    apiRow('gap', '"sm" | "md" | "lg" | "xl"', 'responsive clamp', 'Sets the space between items from the shared spacing scale. Omit it to keep the responsive default.'),
+    apiRow('fade', 'boolean', 'false', 'Masks both travel edges while motion is allowed. Width follows --ui-marquee-fade-size (3rem).'),
+    apiRow('pauseControl', 'boolean', 'true', 'Renders a native checkbox at the inline-end corner that pauses the animation without JavaScript (WCAG 2.2.2). Hidden under reduced motion. Elements uses pause-control="false" to omit it.'),
+    apiRow('pauseLabel', 'string', '"Pause animation"', 'Visible label and accessible name of the pause checkbox. Elements uses pause-label.'),
+    apiRow('pauseOnHover', 'boolean', 'true', 'Pauses the animation on hover and focus-within. Focus inside the loop always pauses it. Elements uses pause-on-hover="false" to disable.'),
+    apiRow('outline', '"none" | "alternate"', '"none"', 'Renders every second item as brand-stroked outline text; forced colors fall back to a solid CanvasText fill.'),
+    apiRow('decorative', 'boolean', 'true for items, false for children', 'Keeps the animated items hidden from assistive technology (the pause control stays reachable). Set false to also expose one visually hidden plain list and a named group. With children, true hides the whole track with aria-hidden and inert.'),
+    apiRow('label', 'string', 'none', 'Accessible group name used only when decorative is false. Required with children, which are not decorative by default.')
+  ],
+  ShareLinks: [
+    apiRow('url', 'string', 'required', 'HTTP(S) URL to share. Unsafe schemes or credentials render nothing. Astro resolves relative paths against Astro.site or the page URL; Elements resolves against document.baseURI; React requires an absolute URL.'),
+    apiRow('title, text', 'string', '-', 'Optional subject and message passed to email, X, WhatsApp, Bluesky, Reddit, and the native share sheet. Every value is URL-encoded.'),
+    apiRow('targets', '("email" | "linkedin" | "x" | "whatsapp" | "bluesky" | "reddit")[]', '["linkedin", "x", "email"]', 'Orders the platform intent links. Unknown and duplicate targets are dropped. Elements uses a space-separated targets attribute.'),
+    apiRow('labels', 'Partial<Record<target, string>>', 'English "Share on …" labels', 'Localizes visible link text. Elements uses label-<target> attributes.'),
+    apiRow('copy, copyLabel, copiedLabel, copyErrorLabel, recoveryLabel', 'boolean | string', 'true, "Copy link", "Link copied", "Could not copy the link", "Copy the link manually"', 'Configures the reused CopyButton, including its manual-copy recovery field.'),
+    apiRow('nativeShare, nativeShareLabel', 'boolean | string', 'false, "Share"', 'Adds a hidden button revealed only where navigator.share exists. It sets aria-busy while pending and ignores user cancellation. Elements uses native-share and native-share-label.'),
+    apiRow('label, newTabLabel', 'string', '"Share", "(opens in a new tab)"', 'Names the group and appends a visually hidden new-tab hint to web intent links.'),
+    apiRow('variant', '"inline" | "stacked"', '"inline"', 'Wraps actions inline or stacks them full width. Narrow containers stack automatically.'),
+    apiRow('onShareResult / ui:share-result', '"shared" | "aborted" | "failed" | "unsupported"', '-', 'Reports the native share outcome. React uses the callback; Astro and Elements dispatch a bubbling event.')
+  ],
+  Testimonial: [
+    apiRow('author', 'string', 'required', 'Names the quoted person in the figure caption.'),
+    apiRow('authorRole, context', 'string', '-', 'Job title and relationship or company. Elements uses author-role. An ARIA role passes through to the figure.'),
+    apiRow('children / quote', 'slot / ReactNode / Elements light DOM or quote attribute', '-', 'The quote inside a native blockquote. The Elements quote attribute is rendered as plain text.'),
+    apiRow('cite', 'HTTP(S) URL or local absolute path', '-', 'Source URL on the blockquote. Unsafe destinations are dropped.'),
+    apiRow('lang', 'BCP 47 language tag', 'inherited', 'Marks the quote language on the blockquote. Elements uses quote-lang.'),
+    apiRow('avatarSrc, initials', 'string', '-', 'Decorative Avatar with empty alt, hidden from assistive technology because the caption names the person.'),
+    apiRow('featured', 'boolean', 'false', 'Larger editorial type and a muted surface for a lead testimonial.')
+  ],
+  TestimonialGroup: [
+    apiRow('layout', '"spotlight" | "grid"', '"spotlight"', 'Spotlight features the first testimonial beside a stacked column; grid gives equal weight. Both collapse to one column at narrow widths.'),
+    apiRow('items', 'TestimonialItem[]', '-', 'Renders Testimonial children from data and sets exact --ui-testimonial-count and --ui-testimonial-rows values. Without items, slotted children use a CSS row fallback for up to seven items.'),
+    apiRow('label', 'string', '-', 'Names the group as a region landmark. Without a label the group stays a plain container.')
+  ],
+  TextRoll: [
+    apiRow('text', 'string', 'required', 'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs.'),
+    apiRow('mode', '"line" | "chars"', '"line"', 'Line rolls the whole label on one line; chars rolls each grapheme with a stagger. Chars falls back to line for labels over 160 glyphs. Use short labels: while motion is active a label wider than its control is clipped rather than wrapped.'),
+    apiRow('stagger', 'number (ms)', '18', 'Delay between glyphs in chars mode, clamped to 0–60.'),
+    apiRow('trigger', 'nearest a, button, or [data-ui-text-roll-trigger]', '-', 'Hover rolls only for fine pointers; keyboard focus-visible always rolls. Reduced motion and forced colors show the plain label.')
+  ],
   SourceCitation: [
     apiRow('href, label', 'string', 'required', 'Provides a meaningful source link. Unsafe destinations render a text label without a link.'),
     apiRow('destination policy', 'HTTP(S) URL or local absolute path', '-', 'Rejects executable schemes, credentials, protocol-relative paths, control characters, and backslashes.'),
@@ -3202,6 +3369,10 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  SecretValue: {
+    when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
+    distinction: 'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
+  },
   CalendarHeatmap: {
     when: 'Use for daily observations where calendar position reveals a pattern. Supply strict date-only identities and an inclusive date range; missing days remain unavailable.',
     distinction: 'Use Heatmap for an arbitrary matrix or LineChart for precise elapsed-time comparison. Format date-only identities with an explicit time zone to avoid shifting a day.'
@@ -3239,7 +3410,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Stack for one sequence. Grid owns direct-child external spacing; keep surface padding inside each Card.'
   },
   Accordion: {
-    when: 'Use for a list of related sections when people may open and compare more than one section. Use the flush variant for FAQs and content-led lists.',
+    when: 'Use for a list of related sections when people may open and compare more than one section. Use the flush variant for content-led lists, or the hairline variant with the plus icon for FAQs.',
     distinction:
       'Use Collapsible for one standalone disclosure rather than a coordinated group. Give child details the same native name when only one section should remain open.'
   },
@@ -3566,6 +3737,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ScrollReveal: [{
     framework: 'React',
     text: 'The React root is a div. Compose a semantic section inside it when needed rather than copying the Astro as prop.'
+  }],
+  SplitText: [{
+    framework: 'Elements',
+    text: 'Place lumen-split-text inside the heading instead of using the Astro as prop. The element reads its text attribute, or its initial text content before upgrade.'
   }],
   Tabs: [{
     framework: 'React',
@@ -4448,6 +4623,12 @@ export const componentDocs: ComponentDoc[] = (
       '<ScrollReveal animation="slide-up"><article>New release highlights</article></ScrollReveal>'
     ],
     [
+      'SplitText',
+      'Data display',
+      'Splits a heading or phrase into masked word or character spans for a staggered, reduced-motion-aware reveal.',
+      '<h1><SplitText text="Ship calm interfaces" trigger="load" /></h1>'
+    ],
+    [
       'Stat',
       'Data display',
       'Pairs one prominent metric with a concise descriptive label.',
@@ -4759,6 +4940,11 @@ export const componentDocs: ComponentDoc[] = (
     ['ApprovalCard', 'Feedback', 'Presents an application-owned proposal and explicit decision controls.', '<ApprovalCard label="Review proposal" requestId="demo-proposal" statusLabel="Awaiting your decision"><p>Apply this change to the demonstration project.</p></ApprovalCard>'],
     ['PromptComposer', 'Forms', 'Composes prompts with explicit submission and cancellation events.', '<PromptComposer label="Ask about your project" />'],
     ['SourceCitation', 'Data display', 'Links to a safely validated source with a meaningful label.', '<SourceCitation href="https://lumen.santi020k.com/docs" label="Lumen documentation" />'],
+    ['Marquee', 'Layout', 'Drifts a decorative band of short items with pure CSS and rests as a static line under reduced motion.', '<Marquee items={[\'Build\', \'Lead\', \'Ship\']} outline="alternate" />'],
+    ['ShareLinks', 'Navigation', 'Shares a page through copy link, the native share sheet, and encoded platform links.', '<ShareLinks url="https://lumen.santi020k.com/docs" title="Lumen documentation" />'],
+    ['Testimonial', 'Data display', 'Attributed quote figure with author identity and an optional source.', '<Testimonial author="Alex Rivera" authorRole="Product lead" context="Example Studio" initials="AR"><p>Calm, thorough handoffs.</p></Testimonial>'],
+    ['TestimonialGroup', 'Data display', 'Spotlight or grid layout for several testimonials.', '<TestimonialGroup label="Client testimonials" items={[{ author: "Alex Rivera", quote: "Calm, thorough handoffs." }, { author: "Jordan Lee", quote: "Clear trade-offs." }]} />'],
+    ['TextRoll', 'Actions', 'Rolls a short link or button label upward on hover or keyboard focus.', '<ButtonLink href="/docs/"><TextRoll mode="chars" text="Read the guide" /></ButtonLink>'],
     ['StreamMessage', 'Data display', 'Separates streamed content from accessible state announcements.', '<StreamMessage status="complete" statusLabel="Response complete"><p>Your release preview is ready.</p></StreamMessage>'],
     ['ToolActivity', 'Feedback', 'Discloses observable tool activity and application-owned results.', '<ToolActivity label="Read project documentation" status="success" statusLabel="Documentation retrieved"><p>Two relevant guides are available.</p></ToolActivity>'],
     [
@@ -4766,6 +4952,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Highlights countries and labeled locations on a reusable animated dotted or solid world map.',
       '<WorldMap countries={lumenWorldMapCountries} label="Sample destinations" highlightedCountries={["CO", "JP"]} />'
+    ],
+    [
+      'SecretValue',
+      'Data display',
+      'Masks a credential or PIN until the user reveals it, loads the value on demand, and offers copy only after reveal.',
+      '<SecretValue id="api-key" label="API key" autoHideAfter={30000} />'
     ]
   ] as const satisfies readonly ComponentDocTuple[]
 ).map(([name, category, summary, example]) => ({

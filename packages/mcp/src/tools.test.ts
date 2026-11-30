@@ -186,7 +186,20 @@ describe('lumen-mcp data snapshot', () => {
     expect(accordion?.apiReference).toContainEqual(
       expect.objectContaining({
         attribute: 'variant',
-        values: '"default" | "flush"'
+        values: '"default" | "flush" | "hairline"'
+      })
+    )
+    expect(accordion?.apiReference).toContainEqual(
+      expect.objectContaining({
+        attribute: 'icon',
+        defaultValue: '"chevron"',
+        values: '"chevron" | "plus" | "none"'
+      })
+    )
+    expect(accordion?.frameworkDetails.astro.props).toContainEqual(
+      expect.objectContaining({
+        name: 'icon',
+        type: 'AccordionIcon'
       })
     )
     expect(accordion?.frameworkDetails.astro.props).toContainEqual(

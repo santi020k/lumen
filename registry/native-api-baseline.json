@@ -3164,6 +3164,15 @@
           "experimental": [],
           "deprecated": []
         },
+        "./themes/clay": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/clay.ts",
+          "supported": [
+            "clayTheme"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
         "./themes/field": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/field.ts",

@@ -42,11 +42,11 @@ const compareNativePalette = async (page, css, name, scheme, expected) => {
   }
 }
 
-const compareNativeThemes = async (page, repo, siteColors, { full, base, paper, field, branded }) => {
+const compareNativeThemes = async (page, repo, siteColors, { full, base, paper, field, clay, branded }) => {
   const tokens = JSON.parse(await readFile(join(repo, 'tokens/lumen.tokens.json'), 'utf8'))
   const named = resolveNamedThemes(tokens, siteColors)
 
-  for (const [name, optional] of [['paper', paper], ['field', field], ['santi020k', branded]]) {
+  for (const [name, optional] of [['paper', paper], ['field', field], ['clay', clay], ['santi020k', branded]]) {
     for (const scheme of ['light', 'dark']) {
       for (const cssText of [full, base + optional]) {
         await compareNativePalette(page, cssText, name, scheme, named[name][scheme])
@@ -55,7 +55,11 @@ const compareNativeThemes = async (page, repo, siteColors, { full, base, paper, 
   }
 }
 
+// santi020k-mono uses ink for brand roles so actions stay monochrome.
+const monoInk = { light: '0 0% 4%', dark: '0 0% 100%' }
+
 // Resolve the public imports from a real consumer package, including adapter and Core re-exports.
+
 export const checkAppearanceDelivery = async (browser, repo) => {
   const root = join(repo, 'apps/docs')
   const config = await resolveConfig({ configFile: false, root, logLevel: 'silent' }, 'build')
@@ -70,21 +74,24 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   const base = await css(['styles/foundation', 'styles/components/card', 'styles/components/button', 'styles/components/stack', 'styles/components/code', 'styles/components/stat'])
   const paper = await css(['styles/themes/paper'])
   const field = await css(['styles/themes/field'])
+  const clay = await css(['styles/themes/clay'])
   const studio = await css(['styles/themes/studio'])
   const glass = await css(['styles/effects/glass'])
   const branded = await css(['styles/themes/santi020k'])
   const full = await css(['styles'])
   const siteColors = await readSanti020kSiteColors()
 
-  assert.doesNotMatch(base, /data-lumen-preset="(?:studio|glass|paper|field)"|santi020k-dark|ui-card--glass|--glass-bg:/u)
+  assert.doesNotMatch(base, /data-lumen-preset="(?:studio|glass|paper|field|clay)"|santi020k-dark|ui-card--glass|--glass-bg:/u)
 
-  assert.doesNotMatch(base + studio + branded + glass, /--_(?:paper|field)-/u)
+  assert.doesNotMatch(base + studio + branded + glass, /--_(?:paper|field|clay)-/u)
 
-  assert.doesNotMatch(paper, /--_field-|data-lumen-preset="field"/u)
+  assert.doesNotMatch(paper, /--_(?:field|clay)-|data-lumen-preset="(?:field|clay)"/u)
 
-  assert.doesNotMatch(field, /--_paper-|data-lumen-preset="paper"/u)
+  assert.doesNotMatch(field, /--_(?:paper|clay)-|data-lumen-preset="(?:paper|clay)"/u)
 
-  assert.doesNotMatch(paper + field + studio + branded, /backdrop-filter\s*:/u)
+  assert.doesNotMatch(clay, /--_(?:paper|field)-|data-lumen-preset="(?:paper|field)"/u)
+
+  assert.doesNotMatch(paper + field + clay + studio + branded, /backdrop-filter\s*:/u)
 
   assert.doesNotMatch(glass, /data-lumen-preset="studio"|santi020k-(?:light|dark)/u)
 
@@ -94,6 +101,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
     for (const [theme, boundary, scheme] of [
       ['lumen-dark', 'data-theme="lumen-light"', 'light'],
       ['santi020k-dark', '', 'dark'],
+      ['santi020k-mono-dark', '', 'dark'],
       ['lumen-light', 'data-lumen-scheme="dark"', 'dark']
     ]) {
       for (const preset of ['default', 'studio', 'glass']) {
@@ -105,7 +113,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   }
 
   try {
-    await compareNativeThemes(page, repo, siteColors, { full, base, paper, field, branded })
+    await compareNativeThemes(page, repo, siteColors, { full, base, paper, field, clay, branded })
 
     const read = async (styles, theme, preset) => {
       await page.setContent(`<!doctype html><html data-theme="${theme}" data-lumen-preset="${preset}"><head>
@@ -186,9 +194,29 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
       assert.deepEqual(await read(branded + base, theme, ''), plain)
 
+      // The monochrome santi020k palette keeps ink actions and the published violet for brand marks.
+      const monoTheme = `santi020k-mono-${scheme}`
+      const monoOnly = await read(base + branded, monoTheme, '')
+
+      assert.equal(monoOnly.brand, monoInk[scheme])
+
+      assert.equal(await page.locator('html').evaluate(root =>
+        getComputedStyle(root).getPropertyValue('--ui-website-brand').trim()
+      ), published.brand)
+
+      assert.equal(monoOnly.filter, 'none')
+
+      assert.equal(monoOnly.sheet, brandOnly.sheet)
+
+      assert.equal(monoOnly.primary, monoOnly.ink)
+
+      assert.equal(monoOnly.sectionGap, brandOnly.sectionGap)
+
+      assert.equal(monoOnly.nestedSheet, plain.sheet)
+
       for (const [activeTheme, preset, extra] of [
-        [theme, '', ''], [theme, 'paper', paper], [theme, 'field', field], [theme, 'studio', studio], [theme, 'glass', ''], [brandTheme, '', branded],
-        [brandTheme, 'paper', branded + paper], [brandTheme, 'field', branded + field]
+        [theme, '', ''], [theme, 'paper', paper], [theme, 'field', field], [theme, 'clay', clay], [theme, 'studio', studio], [theme, 'glass', ''], [brandTheme, '', branded],
+        [brandTheme, 'paper', branded + paper], [brandTheme, 'field', branded + field], [brandTheme, 'clay', branded + clay], [`santi020k-mono-${scheme}`, '', branded]
       ]) {
         const reference = await read(full, activeTheme, preset)
 

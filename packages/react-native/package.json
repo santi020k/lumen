@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react-native",
-  "version": "4.1.2",
+  "version": "4.2.0",
   "publishConfig": {
     "access": "public"
   },
@@ -47,6 +47,10 @@
     "./themes/field": {
       "types": "./dist/themes/field.d.ts",
       "import": "./dist/themes/field.js"
+    },
+    "./themes/clay": {
+      "types": "./dist/themes/clay.d.ts",
+      "import": "./dist/themes/clay.js"
     }
   },
   "files": [

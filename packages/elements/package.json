@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-elements",
-  "version": "5.3.0",
+  "version": "5.5.0",
   "publishConfig": {
     "access": "public"
   },
@@ -83,6 +83,7 @@
     "./styles/themes/studio.css": "./styles/themes/studio.css",
     "./styles/themes/paper.css": "./styles/themes/paper.css",
     "./styles/themes/field.css": "./styles/themes/field.css",
+    "./styles/themes/clay.css": "./styles/themes/clay.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css",

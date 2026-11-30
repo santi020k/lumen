@@ -249,6 +249,14 @@ describe('@santi020k/lumen-elements primitives', () => {
     stat.setAttribute('variant', 'glass')
 
     expect(classesOf(stat)).toEqual(['ui-stat', 'ui-stat--glass'].sort())
+
+    stat.setAttribute('tone', 'danger')
+
+    expect(classesOf(stat)).toEqual(['ui-stat', 'ui-stat--glass', 'ui-stat--tone-danger'].sort())
+
+    stat.setAttribute('tone', 'default')
+
+    expect(classesOf(stat)).toEqual(['ui-stat', 'ui-stat--glass'].sort())
   })
 
   test('positions sparkline endpoints outside the stretched SVG and honors visibility', () => {

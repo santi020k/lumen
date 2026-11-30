@@ -125,7 +125,7 @@ controller; `create` returns a stable ID immediately, and rendering follows asyn
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -205,7 +205,7 @@ ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control 
 
 ## Appearance presets
 
-Import `@santi020k/lumen-astro/styles/themes/santi020k.css` once and set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on `html` for the website appearance. Card, Eyebrow and ButtonLink then use the shared editorial styling.
+Import `@santi020k/lumen-astro/styles/themes/santi020k.css` once and set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on `html` for the website appearance, or `santi020k-mono-light` / `santi020k-mono-dark` for its monochrome palette. Card, Eyebrow and ButtonLink then use the shared editorial styling.
 
 Set `data-lumen-preset="studio"` and an optional `data-lumen-scheme="light|dark"` on the application root. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for Default, Studio, Glass and scoped customization.
 
@@ -213,6 +213,10 @@ Set `data-lumen-preset="studio"` and an optional `data-lumen-scheme="light|dark"
 
 DatePicker, Calendar, and InputOTP enhancement skips markup marked `data-ui-owner`, such as the
 matching React controls, so those islands keep their ids, labels, and state before and after hydration.
+Calendar presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
 
 Popover, dropdown menu, tabs, and tooltip parts expose the DOM and ARIA contracts consumed by the
 shared progressive-enhancement runtime. Prefer these parts over recreating roles and `data-ui-*`
@@ -284,6 +288,16 @@ import {
   <Button aria-label="Save changes">Save</Button>
   <TooltipContent>Save changes</TooltipContent>
 </Tooltip>
+```
+
+## Breadcrumb trails
+
+Pass `items` to render the semantic `<nav><ol>` trail. The first item marked `current`, otherwise
+the last item, renders with `aria-current="page"` and no link; ancestors without `href` render as
+text. Separators are decorative CSS. Slotted `<ol>` children keep working when `items` is omitted.
+
+```astro
+<Breadcrumb items={[{ label: 'Docs', href: '/docs' }, { label: 'Components', href: '/docs/components' }, { label: 'Breadcrumb' }]} />
 ```
 
 ## Context navigation
@@ -384,6 +398,9 @@ keep their normal behavior. Passive scrolling only updates the current link and 
 
 `ScrollProgress` derives reading progress from the document and pins the indicator to the top or
 bottom viewport edge. Both use the single root `UIPrimitives` runtime.
+Set `tone` to `brand` (default), `accent`, `success`, `warning`, `danger` or `ink`, or set the
+public `--ui-scroll-progress-color` custom property on the root for any other color instead of
+styling the bar part with descendant selectors.
 
 ```astro
 ---
@@ -556,6 +573,32 @@ the cancellable `ui:kanban-move-request` event for keyboard, mouse, and touch mo
 changing the DOM. Keep persistence, pending state, rollback, and status rules in the application.
 Use `Empty variant="compact"` inside empty columns and `Skeleton` cards while loading.
 
+## Disclosure indicators
+
+`Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.
+A `Collapsible` with its own `icon` overrides the inherited value. The plus turns into a minus when
+the item opens. `variant="hairline"` draws top and bottom rules only, without card chrome or summary
+bleed, and hides the indicator circle unless `--ui-disclosure-indicator-display: block` brings it back.
+
+```astro
+<Accordion icon="plus" variant="hairline">
+  <Collapsible>
+    <summary>Can I change my plan later?</summary>
+    <p>Yes. Upgrades apply immediately.</p>
+  </Collapsible>
+</Accordion>
+```
+
+Theme the indicator with public custom properties instead of overriding internal selectors:
+`--ui-disclosure-icon-size`, `--ui-disclosure-icon-stroke`, `--ui-disclosure-icon-color`,
+`--ui-disclosure-icon-color-hover`, `--ui-disclosure-icon-color-open`,
+`--ui-disclosure-indicator-display` (`block` or `none` for the container circle),
+`--ui-disclosure-indicator-size`, `--ui-disclosure-indicator-radius`,
+`--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
+`--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
+`--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
+The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+
 ## Motion
 
 Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives.
@@ -577,6 +620,24 @@ content readable without JavaScript and honor reduced-motion preferences.
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
 ```
 
+`SplitText` splits a string during render into masked word or character spans for a staggered
+rise-in. The split spans are `aria-hidden` and one visually hidden copy carries the text, so it is
+announced once; whitespace stays outside the masks. `trigger="visible"` (default) uses the shared
+reveal runtime, `trigger="load"` is CSS-only, and `trigger="none"` lets an enclosing
+`ScrollReveal` or `RevealGroup` drive the words. Use `offset` to continue one stagger across runs.
+Text is fully visible without JavaScript and with reduced motion.
+
+```astro
+<h1>
+  <SplitText text="Ship calm interfaces" trigger="load" />
+  <SplitText offset={3} text="faster." trigger="load" />
+</h1>
+
+<ScrollReveal>
+  <h2><SplitText by="char" text="Release highlights" trigger="none" /></h2>
+</ScrollReveal>
+```
+
 With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
 `::details-content` and `interpolate-size`. Other browsers retain the immediate native toggle.
 Dialogs, drawers, sheets, menus, and toasts retain their existing shared-token transitions.
@@ -587,6 +648,30 @@ ownership of state, focus, and DOM removal. Set `data-ui-motion="reduce"` on a c
 reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
+
+## Marquee
+
+`Marquee` drifts a band of short items with CSS only and does not need `UIPrimitives`. Pass text
+`items` for a decorative band (the default), or author `<li>` children in the default slot. Children
+render once in a visible list, named by `label`, and again in an `aria-hidden`, `inert` loop clone
+with `id` attributes removed, so assistive technology and the tab order see each item once.
+
+```astro
+<Marquee items={['Build', 'Lead', 'Ship']} outline="alternate" />
+
+<Marquee fade gap="sm" label="Partner organizations" speed="slow">
+  <li><a href="/partners/north">North Studio</a></li>
+  <li><a href="/partners/harbor">Harbor Labs</a></li>
+</Marquee>
+```
+
+`direction` is `start` (default), `end`, `up` or `down`; vertical loops use
+`--ui-marquee-block-size` (16rem). `gap` (`sm`, `md`, `lg`, `xl`) replaces the responsive default,
+`fade` masks the travel edges, and `duration` sets seconds per loop (clamped to 2–600) over `speed`.
+The loop pauses on hover (`pauseOnHover`), while focus is inside it, and through the native
+`pauseControl` checkbox. Reduced motion stops the loop, hides the clone and lets children wrap.
+`separator` and `outline` apply to `items` only. `decorative` defaults to true for `items` and false
+for children, so always pass `label` with children.
 
 ## Glass surfaces
 
@@ -616,6 +701,10 @@ form a standalone item, or `as="section"` when it is a labeled region in a large
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
 
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
+
 ## Consumer composition recipes
 
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md) for static React icons, responsive
@@ -628,9 +717,17 @@ remains owned by the application.
 `AmountField` formats an ASCII decimal-string `value` in the requested locale and submits a
 complete ungrouped value through its named hidden input. Include `UIPrimitives` for editing,
 validity and reset behavior. Domain validation and monetary units remain application-owned.
+`min` and `max` are exact ASCII decimal bounds that set native validity; `rangeUnderflowMessage` and
+`rangeOverflowMessage` localize the messages with `{min}` and `{max}` tokens. The caret stays with
+the edited digit while grouping changes. A bound such as `"1,000"` or `"1e3"` fails the render with
+a `RangeError`; the runtime reports invalid hand-authored markup with `reportError` and still
+enhances the other fields. Because an invalid `min` or `max` fails the render, validate bounds that
+come from request data before passing them in.
 
 ```astro
 <AmountField name="amount" locale="es-CO" value="1234.50" aria-label="Amount COP" />
+<AmountField name="deposit" min="1000" max="5000000" required
+  rangeUnderflowMessage="El mínimo es {min}." aria-label="Deposit" />
 <UIPrimitives />
 ```
 
@@ -810,6 +907,48 @@ than nesting controls inside a linked Attachment. The application retains file v
 authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
+
+## Secret values
+
+`SecretValue` masks a credential, key, or PIN until the user reveals it. The reveal toggle is a
+disclosure (`aria-expanded` with `aria-controls`) because it shows and hides content and its
+visible text changes between Show and Hide. While hidden, the value is removed from the DOM and
+the accessibility tree; the Copy action appears only after reveal and never copies the mask.
+
+Include `UIPrimitives`: the Show and Copy actions render `hidden` and appear only after runtime
+enhancement, so a page without JavaScript shows the label and mask without a control that does
+nothing. Supply the value on reveal by answering the cancelable `ui:secret-value-request` event.
+Call `event.detail.respondWith()` synchronously with a string or a Promise; call
+`preventDefault()` to cancel the reveal. A missing response or rejection shows a retryable alert.
+
+```astro
+<SecretValue id="api-key" label="API key" autoHideAfter={30000} />
+<script>
+  import type { LumenSecretValueRequestDetail } from '@santi020k/lumen-core'
+
+  const isKeyRequest = (event: Event): event is CustomEvent<LumenSecretValueRequestDetail> => (
+    event instanceof CustomEvent && event.target instanceof HTMLElement && event.target.id === 'api-key'
+  )
+
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  const loadKey = async (): Promise<string> => {
+    const response = await fetch('/api/key')
+
+    if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+    return response.text()
+  }
+
+  document.addEventListener('ui:secret-value-request', event => {
+    if (isKeyRequest(event)) event.detail.respondWith(loadKey())
+  })
+</script>
+```
+
+`value` requires `embedValue`, which writes the value into page source inside an inert template;
+use it only for values every viewer may read. Loaded values are discarded on hide unless
+`cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
+value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
 
 ## Chart datum actions
 

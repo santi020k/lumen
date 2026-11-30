@@ -36,11 +36,13 @@ and visual guidance.
   details belong in the matching framework package.
 - Treat `tokens/lumen.tokens.json` as the canonical native foundation source. Run
   `pnpm run generate:platform-tokens` after changing it and commit the generated adapter sources.
-- Paper and Field share colors and radii in the canonical token document’s `readingThemes` extension.
+- Paper, Field and Clay share colors and radii in the canonical token document’s `readingThemes` extension.
   Regenerate platform tokens before component CSS when changing these themes.
 - The santi020k web and mobile palettes come from the pinned `@santi020k/theme/site.css`. After a palette
   update, run `generate:platform-tokens`, `generate:critical-web-css`, and `generate:component-css`
-  and review the two santi020k modes in `registry/figma-theme-tokens.json`.
+  and review the two santi020k modes in `registry/figma-theme-tokens.json`. The `santi020k-mono-*` themes in
+  `packages/lumen/styles.css` copy the published violet by hand; update their `--ui-website-brand` and
+  violet chart values in the same change.
 - Treat `icons/lumen.icons.json` as the canonical shared native icon catalog and
   `icons/THIRD_PARTY_NOTICES.md` as its license source. Run `pnpm run generate:platform-icons` after
   changing either file and commit the generated native sources, resources, and package notices.
@@ -87,7 +89,7 @@ before release-oriented work or broad cross-package changes.
   `on-brand`, `accent`, `success`, `warning`, `danger`, and `on-danger`.
 - Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
   own theme tokens in `apps/docs/src/styles/global.css`.
-- Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper and Field stylesheets it
+- Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Field and Clay stylesheets it
   imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run
   `pnpm run generate:component-css` after changing either source. Do not edit generated core or

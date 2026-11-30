@@ -73,8 +73,8 @@ by the widget target.
 ## Install
 
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen`, and use **Exact Version** `5.4.0` for a reproducible production
-build. Choose **Up to Next Major Version** from `5.4.0` when the application intentionally accepts
+`https://github.com/santi020k/lumen`, and use **Exact Version** `5.5.0` for a reproducible production
+build. Choose **Up to Next Major Version** from `5.5.0` when the application intentionally accepts
 compatible Lumen updates. Reserve the `main` branch for local evaluation. Add the `LumenUI` product
 to your application target. The package manifest lives at the repository root, so the Git
 dependency works directly; no npm package, CocoaPod, or copied source is required.
@@ -85,7 +85,7 @@ For a project managed with `Package.swift`, add the package and product explicit
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen",
-        exact: "5.4.0"
+        exact: "5.5.0"
     )
 ],
 targets: [
@@ -98,11 +98,11 @@ targets: [
 ]
 ```
 
-Use `.package(url: "https://github.com/santi020k/lumen", from: "5.4.0")` instead when the
+Use `.package(url: "https://github.com/santi020k/lumen", from: "5.5.0")` instead when the
 application's update policy accepts later compatible releases. Commit `Package.resolved` for
-applications, generated Xcode projects, and CI builds, then verify its `version` is `5.4.0` and its
-`revision` matches the `v5.4.0` tag before shipping. XcodeGen projects use the same policy in
-`project.yml` with `version: 5.4.0` for compatible updates or `exactVersion: 5.4.0` for an exact
+applications, generated Xcode projects, and CI builds, then verify its `version` is `5.5.0` and its
+`revision` matches the `v5.5.0` tag before shipping. XcodeGen projects use the same policy in
+`project.yml` with `version: 5.5.0` for compatible updates or `exactVersion: 5.5.0` for an exact
 pin. Deterministic project generators should declare the requirement in their checked-in source
 and regenerate the project instead of patching the generated `.xcodeproj`.
 
@@ -451,7 +451,7 @@ Swift, and Xcode baselines, and use the
 
 ## Appearance presets
 
-Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, or `.lumenThemeScope(.santi020k)` on a view.
+Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, `.lumenThemeScope(.clay)`, or `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -479,7 +479,8 @@ struct ReadingNotes: View {
 }
 ```
 
-Paper uses a scalable serif title. Field supplies rounded corners. The santi020k theme gives primary
+Paper uses a scalable serif title. Field supplies rounded corners. Clay pairs cream surfaces with
+terracotta actions and rounded controls for product screens. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors. Each named theme uses solid
 surfaces by default. Pick the existing Studio or Glass preset through
 `LumenTheme(preset: .studio, scheme: .light)`. Surface and Card also support explicitly selected

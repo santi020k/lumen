@@ -5,10 +5,11 @@ import { expect, test } from '@playwright/test'
 const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
 const brands = {
   paper: { light: '354 43% 34%', dark: '8 58% 74%' },
-  field: { light: '148 38% 27%', dark: '132 34% 72%' }
+  field: { light: '148 38% 27%', dark: '132 34% 72%' },
+  clay: { light: '19 74% 38%', dark: '20 78% 66%' }
 }
 
-for (const theme of ['paper', 'field'] as const) {
+for (const theme of ['paper', 'field', 'clay'] as const) {
   for (const scheme of ['light', 'dark'] as const) {
     for (const width of [390, 1440]) {
       test(`${theme} article and form in ${scheme} at ${width}px`, async ({ page }, testInfo) => {
@@ -53,7 +54,7 @@ for (const theme of ['paper', 'field'] as const) {
   }
 }
 
-for (const theme of ['paper', 'field'] as const) {
+for (const theme of ['paper', 'field', 'clay'] as const) {
   test(`${theme} follows the nearest scheme and respects a nested default preset`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {

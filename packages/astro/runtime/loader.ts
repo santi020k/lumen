@@ -1,5 +1,6 @@
 import type { ToastApi } from './features/toast.js'
 import { runtimeFeatures } from './features.js'
+import { reportLumenRuntimeError } from './report-error.js'
 import { matchesScope } from './scope.js'
 import type { LumenRuntimeController, LumenRuntimeFeature } from './types.js'
 
@@ -15,11 +16,7 @@ const lumenWindow = window as Window & {
 }
 
 const reportError = (error: unknown): void => {
-  document.dispatchEvent(new CustomEvent('ui:runtime-error', { detail: { error } }))
-
-  window.setTimeout(() => {
-    throw error
-  })
+  reportLumenRuntimeError(error, document)
 }
 
 const loadFeature = (feature: LumenRuntimeFeature): Promise<LumenRuntimeController> => {

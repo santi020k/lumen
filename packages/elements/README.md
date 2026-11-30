@@ -103,7 +103,7 @@ import "@santi020k/lumen-elements/styles/components/button.css";
 import "@santi020k/lumen-elements/styles/components/dialog.css";
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -275,6 +275,18 @@ internal native control provides the same contract when `ElementInternals` is un
 <lumen-native-select size="8" visual-size="lg"></lumen-native-select>
 ```
 
+## Breadcrumb trails
+
+Set the `items` property or a JSON `items` attribute to render the ordered trail. The host gains
+`role="navigation"` when no role is authored. The first item marked `current`, otherwise the last
+item, renders with `aria-current="page"` and no link. Labels are rendered as text. Authored
+children remain untouched when no valid items are set and return when items are cleared. An empty
+array renders no list, as in the Astro and React adapters.
+
+```html
+<lumen-breadcrumb items='[{"label":"Docs","href":"/docs"},{"label":"Breadcrumb"}]'></lumen-breadcrumb>
+```
+
 ## Context navigation
 
 Use `lumen-context-navigation` below a primary header when links change with a selected platform,
@@ -313,7 +325,9 @@ Use `lumen-icon` for Lucide icons by name across framework adapters.
 ```
 
 Use `lumen-scroll-progress` on long reading surfaces. Registration supplies its scroll behavior,
-accessible value, and top or bottom positioning.
+accessible value, and top or bottom positioning. The `tone` attribute accepts `accent`, `success`,
+`warning`, `danger` or `ink` (brand is the default); set `--ui-scroll-progress-color` on the host
+for any other bar color.
 
 ```html
 <lumen-scroll-progress
@@ -326,6 +340,10 @@ accessible value, and top or bottom positioning.
 
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
 or `variant="glass"` for selective translucency.
+
+Set `tone` to `success`, `warning`, `danger` or `brand` to color the value and icon parts; `default`
+keeps ink values and brand icons. Status tones are mixed with ink to keep WCAG AA text contrast on
+Stat surfaces, and `--ui-stat-tone-color` overrides the tone color on the root.
 
 ```html
 <lumen-stat label="Active workspaces" value="1,234" variant="accent">
@@ -524,6 +542,32 @@ recovery. Missing or invalid targets produce error feedback without an empty rec
 Manual recovery renders beside the trigger in DOM order. Use a vertical Lumen `Stack` with
 `align="start"` for separate copy actions so a recovery field does not stretch neighboring buttons.
 
+## Disclosure indicators
+
+`Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.
+A `Collapsible` with its own `icon` overrides the inherited value. The plus turns into a minus when
+the item opens. `variant="hairline"` draws top and bottom rules only, without card chrome or summary
+bleed, and hides the indicator circle unless `--ui-disclosure-indicator-display: block` brings it back.
+
+```html
+<lumen-accordion icon="plus" variant="hairline">
+  <details>
+    <summary>Can I change my plan later?</summary>
+    <p>Yes. Upgrades apply immediately.</p>
+  </details>
+</lumen-accordion>
+```
+
+Theme the indicator with public custom properties instead of overriding internal selectors:
+`--ui-disclosure-icon-size`, `--ui-disclosure-icon-stroke`, `--ui-disclosure-icon-color`,
+`--ui-disclosure-icon-color-hover`, `--ui-disclosure-icon-color-open`,
+`--ui-disclosure-indicator-display` (`block` or `none` for the container circle),
+`--ui-disclosure-indicator-size`, `--ui-disclosure-indicator-radius`,
+`--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
+`--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
+`--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
+The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+
 ## Motion
 
 The elements adapter exposes the same motion vocabulary as Astro and React. Use
@@ -538,6 +582,14 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 </lumen-reveal-group>
 
 <lumen-animated-number decimals="1" suffix="%" value="99.8"></lumen-animated-number>
+```
+
+`lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
+character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
+accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger across runs.
+
+```html
+<h1><lumen-split-text text="Ship calm interfaces" trigger="load"></lumen-split-text></h1>
 ```
 
 ### Elements labels and dialogs
@@ -583,6 +635,11 @@ control, trigger, and popover children with their `ui-date-picker__native`,
 `data-ui-date-picker-native`. The enhancer mirrors those associations to the visible trigger and
 observes later native-input attribute changes. These host attributes are not forwarded.
 
+Calendar presses keep focus on the pressed day or month button, including in Safari, which does
+not focus buttons on click, so popover-hosted calendars stay open and keep roving focus. The date
+grid resets generic table rules from the user agent and layered app CSS; unlayered app CSS still
+wins, so scope global table rules with `:where(table:not(.ui-calendar__grid))` or a cascade layer.
+
 ## Glass surfaces
 
 Load `@santi020k/lumen-elements/styles.css` once, register the elements, then use the shared glass
@@ -608,10 +665,16 @@ remains owned by the application.
 `lumen-amount-field` creates a visible localized input and a named hidden input containing the
 complete ASCII decimal string. `ui:amount-change` reports `{ draft, value }`; incomplete drafts
 have an undefined value. A host ID `amount` gives its visible input ID `amount-input` for labels.
+`min` and `max` are exact ASCII decimal bounds that set native validity; `range-underflow-message`
+and `range-overflow-message` localize the messages with `{min}` and `{max}` tokens. An invalid
+bound such as `"1,000"` is reported with `reportError` and leaves only that element without
+enhancement until a valid bound is set.
 
 ```html
 <lumen-amount-field name="amount" locale="es-CO" default-value="1234.50"
   aria-label="Amount COP"></lumen-amount-field>
+<lumen-amount-field name="deposit" min="1000" max="5000000" required
+  aria-label="Deposit"></lumen-amount-field>
 ```
 
 See [consumer workflows](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#executable-consumer-workflows) for
@@ -678,6 +741,33 @@ In v4, Combobox retains input focus and exposes its active option through `aria-
 Enter commits an active option; text editing and composition remain native. Escape dismisses one
 nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
 for dynamic options, controlled inputs and migration guidance.
+
+## Editorial and sharing
+
+`lumen-marquee`, `lumen-text-roll`, `lumen-testimonial`, `lumen-testimonial-group`, and
+`lumen-share-links` share markup and classes with the Astro and React adapters. Some of them render
+other Lumen elements, and defining them also defines those dependencies:
+`defineLumenElements(['ShareLinks'])` also registers `lumen-copy-button`, and `TestimonialGroup`
+also registers `lumen-testimonial`. Pass `items` to `lumen-marquee` as a JSON string array or
+through the `items` property. `lumen-pagination` renders its own page list from `current`, `total`,
+and a validated `href-template` containing `{page}`. `lumen-back-to-top` accepts `reveal-after`
+and `focus-target`.
+
+Without `items`, `lumen-marquee` turns the direct children present at its first render into a
+visible list, wrapping non-`<li>` children in a list item, plus an `aria-hidden`, `inert` clone with
+`id` attributes removed. The first non-empty set of children is kept across rebuilds and
+reconnection; children added after connection, as when the element is defined before parsing, are
+picked up until then. `decorative` defaults to true for `items` and false for children, so always
+set `label` with children; `decorative` with children hides the whole track. The `direction`
+attribute adds `up` and `down`; `gap` (`sm`, `md`, `lg`, `xl`), `fade` and `duration` (seconds,
+clamped to 2–600, overriding `speed`) are attributes too. Focus inside the loop pauses it.
+
+```html
+<lumen-marquee label="Partner organizations" fade gap="sm">
+  <a href="/partners/north">North Studio</a>
+  <a href="/partners/harbor">Harbor Labs</a>
+</lumen-marquee>
+```
 
 ## Content flow
 
@@ -787,6 +877,37 @@ than nesting controls inside a linked Attachment. The application retains file v
 authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
+
+## Secret values
+
+`lumen-secret-value` masks a credential, key, or PIN until the user reveals it. Register it with
+`defineLumenElements(['SecretValue'])`, which also registers the `lumen-copy-button` it composes.
+Answer the cancelable `ui:secret-value-request` event by calling `event.detail.respondWith()`
+synchronously with a string or a Promise; `preventDefault()` cancels the reveal.
+
+```html
+<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>
+<script type="module">
+  // Reject failures so the retryable alert appears instead of revealing an error body.
+  const loadKey = async () => {
+    const response = await fetch('/api/key')
+
+    if (!response.ok) throw new Error(`Key request failed with ${response.status}`)
+
+    return response.text()
+  }
+
+  document.querySelector('#api-key').addEventListener('ui:secret-value-request', event => {
+    event.detail.respondWith(loadKey())
+  })
+</script>
+```
+
+An authored `<template data-slot="secret-value-source">` child supplies a value without a request,
+but its content is present in page source. Hidden values leave the DOM and accessibility tree;
+`cache-on-hide`, `mask`, `mask-length`, `copy="false"`, and `show-label`/`hide-label` with the
+other `*-label` attributes configure the element. `ui:secret-value-change` reports
+`{ state }` and never includes the value. The element also exposes `reveal()` and `hide()`.
 
 ### Chart datum actions
 

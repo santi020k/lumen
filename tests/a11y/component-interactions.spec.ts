@@ -1130,6 +1130,47 @@ behaviorTest(['BackToTop'], 'BackToTop scrolls the document to the beginning', a
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 
+behaviorTest(['ShareLinks'], 'ShareLinks reveals native sharing only when supported and reports the result', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shared: ShareData[] = []
+
+    Object.defineProperty(window, '__lumenShared', { value: shared })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: (data: ShareData) => {
+        shared.push(data)
+
+        return Promise.resolve()
+      }
+    })
+  })
+
+  await openPreview(page, 'share-links')
+
+  const shareLinks = page.locator('.component-doc-preview .ui-share-links').first()
+  const native = shareLinks.locator('[data-ui-share-native]')
+
+  await expect(native).toBeVisible()
+
+  const result = page.evaluate(() => new Promise<string>(resolve => {
+    document.querySelector('.component-doc-preview .ui-share-links')?.addEventListener('ui:share-result', event => {
+      const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
+
+      resolve(typeof detail === 'object' && detail !== null && 'result' in detail ? String(detail.result) : '')
+    }, { once: true })
+  }))
+
+  await native.click()
+
+  expect(await result).toBe('shared')
+  await expect.poll(() => page.evaluate(() => {
+    const shared: unknown = Reflect.get(window, '__lumenShared')
+
+    return Array.isArray(shared) ? shared.length : 0
+  })).toBe(1)
+  await expect(native).not.toHaveAttribute('aria-busy', 'true')
+})
+
 behaviorTest(['ScrollReveal'], 'ScrollReveal becomes visible when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPreview(page, 'scroll-reveal')
@@ -1186,6 +1227,35 @@ behaviorTest(['CopyButton'], 'CopyButton copies its target and exposes completio
   await expect(button.locator('[data-slot="copy-copied"]')).toBeVisible()
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toContain('Join the Lumen workspace')
+})
+
+behaviorTest(['SecretValue'], 'SecretValue loads on reveal, offers copy, and removes the value when hidden', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await openPreview(page, 'secret-value')
+
+  const preview = page.locator('.component-doc-preview')
+  const root = preview.locator('[data-ui-secret-value]').first()
+  const toggle = root.getByRole('button', { name: 'Show Sandbox API key' })
+
+  await expect(root).toHaveAttribute('data-state', 'hidden')
+  await expect(root).not.toContainText('demo_sk_0000_not_a_real_key')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+  await toggle.click()
+  await expect(root).toHaveAttribute('data-state', 'revealed')
+  await expect(root.locator('[data-slot="secret-value-text"]')).toHaveText('demo_sk_0000_not_a_real_key')
+
+  const hide = root.getByRole('button', { name: 'Hide Sandbox API key' })
+
+  await expect(hide).toHaveAttribute('aria-expanded', 'true')
+  await root.getByRole('button', { name: 'Copy Sandbox API key' }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe('demo_sk_0000_not_a_real_key')
+
+  await hide.click()
+  await expect(root).toHaveAttribute('data-state', 'hidden')
+  await expect(root).not.toContainText('demo_sk_0000_not_a_real_key')
+  await expect(root.getByRole('button', { name: /^Copy/u })).toHaveCount(0)
 })
 
 behaviorTest(['Form'], 'Form blocks invalid submission and focuses the first invalid control', async ({ page }) => {

@@ -18,4 +18,11 @@ import { Pagination } from '@santi020k/lumen-astro'
     <a href="?page=3">3</a>
     <a href="?page=2" rel="next">Next</a>
   </Pagination>
+
+  <Pagination
+    aria-label="Generated archive pages"
+    current={6}
+    href={page => `?page=${page}`}
+    total={12}
+  />
 </div>

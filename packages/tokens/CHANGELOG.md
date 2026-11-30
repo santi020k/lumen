@@ -1,5 +1,11 @@
 # @santi020k/lumen-tokens
 
+## 4.2.0
+
+### Minor Changes
+
+- Add the optional Clay product theme: a cream canvas with white surfaces, terracotta actions, an amber accent, warm neutral text and rounded controls, with a matching warm charcoal dark scheme. Import `styles/themes/clay.css` and set `data-lumen-preset="clay"` on the web, or use `clayTheme`, `LumenNamedTheme.clay` and `LumenNamedThemes.Clay` on React Native, SwiftUI and Compose. Full CSS includes Clay.
+
 ## 4.1.0
 
 ### Minor Changes

@@ -707,6 +707,22 @@ export function Example() {
 `
 
 const reactOverrides: Record<string, string> = {
+  SecretValue: `import { SecretValue, Stack } from '@santi020k/lumen-react'
+
+// Illustrative only: request the value from your server when the user reveals it.
+const loadDemoKey = () => new Promise<string>(resolve => {
+  setTimeout(() => {
+    resolve('demo_sk_0000_not_a_real_key')
+  }, 600)
+})
+
+export const Example = () => (
+  <Stack gap="related">
+    <SecretValue autoHideAfter={30000} label="Sandbox API key" loadValue={loadDemoKey} />
+    <SecretValue label="Demo door PIN" mask="••••" value="0000" />
+  </Stack>
+)
+`,
   WorldMapRegions: `import type { CSSProperties } from 'react'
 import { WorldMap } from '@santi020k/lumen-react'
 import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
@@ -1039,6 +1055,21 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  SecretValue: `${elementsHeader}
+<lumen-secret-value id="demo-api-key" label="Sandbox API key" auto-hide-after="30000"></lumen-secret-value>
+<lumen-secret-value label="Demo door PIN" mask="••••">
+  <!-- Opt-in: template content is present in page source. -->
+  <template data-slot="secret-value-source">0000</template>
+</lumen-secret-value>
+
+<script type="module">
+  // Illustrative only: request the value from your server on reveal.
+  document.querySelector('#demo-api-key').addEventListener('ui:secret-value-request', event => {
+    event.detail.respondWith(new Promise(resolve => {
+      setTimeout(() => resolve('demo_sk_0000_not_a_real_key'), 600)
+    }))
+  })
+</script>`,
   RadioCard: `${elementsHeader}
 <fieldset>
   <legend>Workspace preferences</legend>

@@ -463,3 +463,74 @@ test('iframe DatePicker dismisses on owning-document outside presses and cleans 
     frame.remove()
   }
 })
+
+// jsdom, like Safari, never focuses an element on mousedown, so these presses reproduce the Safari focus loss.
+const press = async (selector: string) => {
+  await run(() => {
+    element(selector).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))
+  })
+}
+
+test('Safari-style presses keep focus on popover calendar navigation without closing the DatePicker', async () => {
+  await render(createElement(DatePicker, { defaultValue: '2026-09-10', 'aria-label': 'Due date' }))
+  await click('[data-ui-date-picker-trigger]')
+  expect(document.activeElement?.getAttribute('data-date')).toBe('2026-09-10')
+
+  await press('[data-ui-calendar-next]')
+  expect(document.activeElement).toBe(button('[data-ui-calendar-next]'))
+  await click('[data-ui-calendar-next]')
+  expect(element('[data-ui-calendar-label]').textContent).toBe('October 2026')
+  expect(document.activeElement).toBe(button('[data-ui-calendar-next]'))
+  expect(element('[data-ui-date-picker-trigger]').getAttribute('aria-expanded')).toBe('true')
+
+  await press('[data-date="2026-10-14"]')
+  expect(document.activeElement?.getAttribute('data-date')).toBe('2026-10-14')
+  await click('[data-date="2026-10-14"]')
+  expect(element('[data-ui-date-picker-trigger]').getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(element('[data-ui-date-picker-trigger]'))
+})
+
+test('calendar moves focus to the roving day when a pressed navigation button becomes disabled', async () => {
+  await render(createElement(Calendar, { defaultValue: '2026-09-10', locale: 'en', max: '2026-10-31' }))
+  await press('[data-ui-calendar-next]')
+  expect(document.activeElement).toBe(button('[data-ui-calendar-next]'))
+  await click('[data-ui-calendar-next]')
+  expect(element('[data-ui-calendar-label]').textContent).toBe('October 2026')
+  expect(button('[data-ui-calendar-next]').disabled).toBe(true)
+  expect(document.activeElement?.getAttribute('role')).toBe('gridcell')
+  expect(document.activeElement?.getAttribute('tabindex')).toBe('0')
+
+  // Keyboard roving still works after the pointer interaction.
+  const focused = document.activeElement?.getAttribute('data-date') ?? ''
+
+  await key(`[data-date="${focused}"]`, 'ArrowLeft')
+  expect(document.activeElement?.getAttribute('data-date')).not.toBe(focused)
+  expect(document.activeElement?.getAttribute('role')).toBe('gridcell')
+})
+
+test('calendar does not steal focus back after the user moves focus elsewhere', async () => {
+  await render(createElement('div', {}, createElement(Calendar, { defaultValue: '2026-09-10', locale: 'en' }), createElement('button', { id: 'elsewhere', type: 'button' }, 'Elsewhere')))
+  await click('[data-date="2026-09-11"]')
+  expect(document.activeElement).toBe(document.body)
+  button('#elsewhere').focus()
+  await click('[data-ui-calendar-next]')
+  expect(document.activeElement).toBe(button('#elsewhere'))
+})
+
+test('range input stays open when focus falls back to the document during calendar updates', async () => {
+  await render(createElement(DateRangeInput, { value: rangeValue, label: 'Period', labels: rangeLabels, onValueChange: vi.fn() }))
+  await click('[aria-haspopup="dialog"]')
+  await run(() => {
+    document.body.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  })
+  expect(element('[aria-haspopup="dialog"]').getAttribute('aria-expanded')).toBe('true')
+  // jsdom cannot focus inside this manual popover, so assert the press is claimed rather than the focus target.
+  const probe = new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 })
+
+  await run(() => {
+    element('section:first-child [data-ui-calendar-next]').dispatchEvent(probe)
+  })
+  expect(probe.defaultPrevented).toBe(true)
+  await click('section:first-child [data-ui-calendar-next]')
+  expect(element('[aria-haspopup="dialog"]').getAttribute('aria-expanded')).toBe('true')
+})

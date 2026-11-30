@@ -2,25 +2,10 @@ import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 
 import { queryScope } from '../scope.js'
 
-const initBackToTopButtons = (scope: ParentNode): void => {
-  for (const button of queryScope(scope, '[data-ui-back-to-top]', 'button')) {
-    if (button.dataset.uiBound === 'true') continue
-
-    button.dataset.uiBound = 'true'
-
-    button.addEventListener('click', () => {
-      window.scrollTo({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        top: 0
-      })
-    })
-  }
-}
-
 const revealControllers = new Map<HTMLElement, { destroy: () => void }>()
 
 const initScrollReveals = (scope: ParentNode): void => {
-  for (const root of queryScope(scope, '[data-ui-scroll-reveal], [data-ui-reveal-group]')) {
+  for (const root of queryScope(scope, '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]')) {
     if (revealControllers.has(root) || root.dataset.uiScrollRevealBound === 'true') continue
 
     if (root.matches('[data-ui-reveal-group]')) {
@@ -119,8 +104,6 @@ const initAnimatedNumbers = (scope: ParentNode): void => {
 }
 
 export const initMotionControllers = (scope: ParentNode): void => {
-  initBackToTopButtons(scope)
-
   initScrollReveals(scope)
 
   initAnimatedNumbers(scope)

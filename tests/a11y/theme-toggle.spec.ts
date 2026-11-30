@@ -13,7 +13,7 @@ test('header theme select supports keyboard selection, dismissal, persistence an
   await expect(theme).toHaveText('Santi020k')
   await theme.press('ArrowDown')
   await expect(options).toBeVisible()
-  await expect(options.getByRole('option', { name: 'Santi020k' })).toHaveAttribute('aria-selected', 'true')
+  await expect(options.getByRole('option', { name: 'Santi020k', exact: true })).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('Home')
   await expect(options.getByRole('option', { name: 'Lumen', exact: true })).toBeFocused()
   await page.keyboard.press('Escape')
@@ -33,22 +33,24 @@ test('header theme select supports keyboard selection, dismissal, persistence an
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-light')
 
   await theme.click()
-  await options.getByRole('option', { name: 'Santi020k' }).click()
+  await options.getByRole('option', { name: 'Santi020k', exact: true }).click()
   await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Guides', exact: true }).click()
   await expect(page).toHaveURL(/\/guides$/)
   await expect(theme).toHaveText('Santi020k')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'santi020k-light')
   await theme.click()
-  await expect(options.getByRole('option', { name: 'Santi020k' })).toHaveAttribute('aria-selected', 'true')
+  await expect(options.getByRole('option', { name: 'Santi020k', exact: true })).toHaveAttribute('aria-selected', 'true')
 })
 
 const palettes = [
   { label: 'Studio', light: '0 0% 100%', dark: '0 0% 7%' },
   { label: 'Paper', light: '41 45% 92%', dark: '24 15% 10%' },
   { label: 'Field', light: '104 18% 90%', dark: '152 18% 9%' },
+  { label: 'Clay', light: '45 23% 96%', dark: '26 14% 9%' },
   { label: 'Glass', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Harbor', light: '186 30% 97%', dark: '195 34% 9%' },
   { label: 'Santi020k', light: '257 64% 98%', dark: '258 41% 8%' },
+  { label: 'Santi020k Mono', light: '0 0% 100%', dark: '0 0% 4%' },
   { label: 'Lumen', light: '45 24% 95%', dark: '190 14% 8%' }
 ]
 
@@ -134,7 +136,7 @@ test('header offers a native theme selector when JavaScript is unavailable', asy
   const theme = page.getByRole('combobox', { name: 'Theme family' })
   await expect(theme).toHaveJSProperty('tagName', 'SELECT')
   await expect(theme).toBeVisible()
-  await expect(theme.getByRole('option')).toHaveText(['Lumen', 'Santi020k', 'Studio', 'Paper', 'Field', 'Glass', 'Harbor'])
+  await expect(theme.getByRole('option')).toHaveText(['Lumen', 'Santi020k', 'Santi020k Mono', 'Studio', 'Paper', 'Field', 'Clay', 'Glass', 'Harbor'])
   await theme.selectOption('harbor')
   await expect(theme).toHaveValue('harbor')
   await context.close()
@@ -150,7 +152,7 @@ test('theme controls remain usable when preference storage is denied', async ({ 
   await page.goto('/community')
   const theme = enhancedThemeSelect(page)
   await theme.click()
-  await page.getByRole('option', { name: 'Santi020k' }).click()
+  await page.getByRole('option', { name: 'Santi020k', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'santi020k-light')
   await page.locator('.docs-theme-toggle').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'santi020k-dark')

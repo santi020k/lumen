@@ -595,6 +595,8 @@ const reactExampleOverrides = {
     '<AnimatedPortrait><img src="/portrait.jpg" alt="Portrait of Ana" /></AnimatedPortrait>',
   ButtonLink:
     '<ButtonLink href="/docs">Read the docs <span aria-hidden="true">→</span></ButtonLink>',
+  SecretValue:
+    '<SecretValue label="API key" autoHideAfter={30000} loadValue={() => fetch("/api/key").then(response => response.text())} />',
   Combobox:
     '<Combobox label="Framework" list="framework-options" options={["Astro", "React", "Vue"]} placeholder="Search package" />',
   CoverImage:
@@ -702,6 +704,7 @@ const elementsExampleOverrides = {
   <div class="ui-filter-bar__active"><lumen-button aria-label="Remove status: Active">Status: Active ×</lumen-button></div>
   <p role="status" aria-live="polite" aria-atomic="true">12 matching records</p>
 </lumen-filter-bar>`,
+  SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
   DeviceFrame: '<lumen-device-frame device="iphone"><iframe src="/demo" title="Mobile application demo" loading="lazy"></iframe></lumen-device-frame>',
 
   WorldMap: '<lumen-world-map label="Sample destinations" highlighted-countries=\'["CO", "JP"]\'></lumen-world-map>',
@@ -992,7 +995,9 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/button.ts')),
     await readIfExists(p('packages/elements/src/components/card.ts')),
     await readIfExists(p('packages/elements/src/components/input.ts')),
+    await readIfExists(p('packages/elements/src/components/secret-value.ts')),
     await readIfExists(p('packages/elements/src/components/selection-card.ts')),
+    await readIfExists(p('packages/elements/src/components/split-text.ts')),
     await readIfExists(p('packages/elements/src/components/combobox.ts')),
     await readIfExists(p('packages/elements/src/components/device-frame.ts')),
     await readIfExists(p('packages/elements/src/components/image-comparison.ts')),
@@ -1002,7 +1007,11 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/virtual-list.ts')),
     await readIfExists(p('packages/elements/src/components/dashboard.ts')),
     await readIfExists(p('packages/elements/src/components/ai-surfaces.ts')),
-    await readIfExists(p('packages/elements/src/components/visual-interactions.ts'))
+    await readIfExists(p('packages/elements/src/components/visual-interactions.ts')),
+    await readIfExists(p('packages/elements/src/components/marquee.ts')),
+    await readIfExists(p('packages/elements/src/components/share-links.ts')),
+    await readIfExists(p('packages/elements/src/components/testimonial.ts')),
+    await readIfExists(p('packages/elements/src/components/text-roll.ts'))
   ].join('\n'),
   reactSource: [
     await readIfExists(p('packages/react/src/ai-surfaces.tsx')),
@@ -1011,7 +1020,9 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/amount-field.tsx')),
     await readIfExists(p('packages/react/src/components.tsx')),
     await readIfExists(p('packages/react/src/form-primitives.tsx')),
+    await readIfExists(p('packages/react/src/secret-value.tsx')),
     await readIfExists(p('packages/react/src/selection-card.tsx')),
+    await readIfExists(p('packages/react/src/split-text.tsx')),
     await readIfExists(p('packages/react/src/editorial-controls.tsx')),
     await readIfExists(p('packages/react/src/dialog.tsx')),
     await readIfExists(p('packages/react/src/reading-navigation.tsx')),
@@ -1032,7 +1043,11 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/virtual-list-data.tsx')),
     await readIfExists(p('packages/react/src/combobox.tsx')),
     await readIfExists(p('packages/react/src/change-summary.tsx')),
-    await readIfExists(p('packages/react/src/dashboard.tsx'))
+    await readIfExists(p('packages/react/src/dashboard.tsx')),
+    await readIfExists(p('packages/react/src/marquee.tsx')),
+    await readIfExists(p('packages/react/src/share-links.tsx')),
+    await readIfExists(p('packages/react/src/testimonial.tsx')),
+    await readIfExists(p('packages/react/src/text-roll.tsx'))
   ].join('\n'),
   readme: await readIfExists(p('README.md')),
   rules: await readIfExists(p('llms.txt')),

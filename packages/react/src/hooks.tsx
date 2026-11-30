@@ -38,12 +38,13 @@ import {
   type LumenThemeTokens,
   normalizeLumenLocales,
   scrollLumenTabIntoView } from '@santi020k/lumen-core'
-import { isLumenDateBoundsValid as isCalendarBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenDateLocale as getCalendarLocale } from '@santi020k/lumen-core'
+import { bindLumenCalendarPointerFocus, hasLumenCalendarLostFocus, isLumenDateBoundsValid as isCalendarBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenDateLocale as getCalendarLocale } from '@santi020k/lumen-core'
 
 import { type ChangeHandler, type DisclosureOptions, type LumenProps, useControllableState } from './dialog-controller.js'
 import { type FloatingPanelOptions, useFloatingPanel } from './floating-panel.js'
 import { isLumenFormControl } from './form-workflow.js'
 import { useSelectFormReset } from './select-form.js'
+import { useSelectNativeLabels } from './select-labels.js'
 
 export type { DialogController, DialogOptions } from './dialog-controller.js'
 export { useDialog } from './dialog-controller.js'
@@ -1207,6 +1208,8 @@ export const useSelect = ({
 
   useSelectFormReset(rootRef, defaultValue, value, restoreSelectedValue, close)
 
+  const nativeLabel = useSelectNativeLabels(rootRef, triggerRef, selectId)
+
   useOutsideClose(open, [rootRef, triggerRef, listRef], close)
 
   useEffect(
@@ -1373,6 +1376,12 @@ export const useSelect = ({
     onChange: event => {
       setSelectedValue(event.currentTarget.value)
     },
+    // Labels, validation, and programmatic focus target the hidden control; show focus on the trigger.
+    onFocus: event => {
+      if (event.currentTarget.disabled || !event.currentTarget.matches(':focus')) return
+
+      focusTrigger(triggerRef.current)
+    },
     required,
     tabIndex: -1,
     value: selectedValue
@@ -1380,6 +1389,7 @@ export const useSelect = ({
 
   const triggerProps: LumenProps<'button'> = {
     'aria-controls': listId,
+    'aria-label': nativeLabel,
     'aria-expanded': open,
     'aria-haspopup': 'listbox',
     'aria-required': required || undefined,
@@ -1436,6 +1446,7 @@ export const useSelect = ({
   }
 
   const listProps: LumenProps<'div'> = {
+    'aria-label': nativeLabel,
     'data-state': open ? 'open' : 'closed',
     'data-ui-select-list': true,
     hidden: !open,
@@ -1944,6 +1955,38 @@ export const useCalendar = ({
     parseCalendarMonth(month ?? visibleMonthValue) ?? initialMonth
 
   const [focusValue, setFocusValue] = useState<string | null>(null)
+  const restoreFocusRef = useRef(false)
+
+  // Safari does not focus pressed buttons; keep presses on calendar buttons inside the calendar's focus.
+  useEffect(() => {
+    const root = rootRef.current
+
+    return root ? bindLumenCalendarPointerFocus(root) : undefined
+  }, [])
+
+  // Record whether the calendar owns focus before an update that may remove or disable the focused button.
+  const captureCalendarFocus = (): void => {
+    const root = rootRef.current
+
+    restoreFocusRef.current = Boolean(root?.contains(root.ownerDocument.activeElement))
+
+    if (restoreFocusRef.current) {
+      globalThis.setTimeout(() => {
+        restoreFocusRef.current = false
+      })
+    }
+  }
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const owned = restoreFocusRef.current
+
+    restoreFocusRef.current = false
+
+    if (root && hasLumenCalendarLostFocus(root, owned)) {
+      root.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')?.focus({ preventScroll: true })
+    }
+  })
 
   useEffect(() => {
     const root = rootRef.current
@@ -2074,6 +2117,8 @@ export const useCalendar = ({
 
     const nextDate = clampCalendarDate(date, minDate, maxDate)
 
+    captureCalendarFocus()
+
     setVisibleMonthValue(formatCalendarMonth(startOfCalendarMonth(nextDate)))
 
     setFocusValue(formatCalendarDate(nextDate))
@@ -2091,6 +2136,8 @@ export const useCalendar = ({
     if (isCalendarDateDisabled(disabled, nextDate, minDate, maxDate)) return
 
     const nextValue = formatCalendarDate(nextDate)
+
+    captureCalendarFocus()
 
     if (controlledValue === undefined) {
       setUncontrolledValue(nextValue)
@@ -2223,6 +2270,8 @@ export const useCalendar = ({
       onClick: () => {
         if (nextDisabled) return
 
+        captureCalendarFocus()
+
         const nextMonth = startOfCalendarMonth(
           addCalendarMonths(visibleMonth, 1)
         )
@@ -2246,6 +2295,8 @@ export const useCalendar = ({
       disabled: previousDisabled,
       onClick: () => {
         if (previousDisabled) return
+
+        captureCalendarFocus()
 
         const previousMonth = startOfCalendarMonth(
           addCalendarMonths(visibleMonth, -1)

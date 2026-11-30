@@ -20,9 +20,20 @@
   height: 100%;
   transform: scaleX(0);
   transform-origin: left;
-  background: hsl(var(--brand-solid));
+  /* Public color hook: set --ui-scroll-progress-color on the root instead of styling the bar part. */
+  background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));
   will-change: transform;
 }
+
+.ui-scroll-progress--accent { --ui-scroll-progress-color: hsl(var(--accent)); }
+
+.ui-scroll-progress--success { --ui-scroll-progress-color: hsl(var(--success)); }
+
+.ui-scroll-progress--warning { --ui-scroll-progress-color: hsl(var(--warning)); }
+
+.ui-scroll-progress--danger { --ui-scroll-progress-color: hsl(var(--danger)); }
+
+.ui-scroll-progress--ink { --ui-scroll-progress-color: hsl(var(--ink)); }
 
 @media (prefers-reduced-motion: reduce) {
 .ui-scroll-progress__bar {
