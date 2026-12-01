@@ -141,8 +141,7 @@ registerLumenBrandIcons();
 
 Then use any canonical Font Awesome Free brand name, such as `brand:github`, `brand:discord`,
 `brand:figma`, `brand:linkedin`, `brand:whatsapp`, or `brand:youtube`, through the existing Astro,
-React, or Web Component `Icon` API. The package also provides `brand:x` as an alias for
-`brand:x-twitter`.
+React, or Web Component `Icon` API. Lumen 6 removed the `brand:x` alias; use `brand:x-twitter`.
 
 Brand marks keep their recognizable filled geometry instead of being redrawn as Lucide outlines.
 They still inherit the same Lumen size, alignment, `currentColor`, and accessible-label behavior as
