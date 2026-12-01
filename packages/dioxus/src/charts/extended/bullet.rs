@@ -249,6 +249,7 @@ pub fn BulletChart(props: BulletChartProps) -> Element {
         glass: props.glass,
         activation: false,
         attributes: props.attributes.clone(),
+        on_mounted: None,
     };
 
     if !model.valid {

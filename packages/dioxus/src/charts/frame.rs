@@ -71,12 +71,14 @@ pub fn Chart(props: ChartProps) -> Element {
         glass: props.glass,
         activation: false,
         attributes: props.attributes,
+        on_mounted: None,
     };
 
     render_frame(frame, props.children)
 }
 
 /// Everything [`render_frame`] needs; the shared [`Chart`] props of every chart component.
+#[derive(Default)]
 pub(crate) struct ChartFrame {
     /// The chart-specific classes plus the consumer's classes.
     pub(crate) chart_class: Option<String>,
@@ -90,6 +92,8 @@ pub(crate) struct ChartFrame {
     /// Marks the root as handling datum activation in Rust.
     pub(crate) activation: bool,
     pub(crate) attributes: Vec<Attribute>,
+    /// Receives the mounted `<figure>` (web and desktop) for layout measurements.
+    pub(crate) on_mounted: Option<EventHandler<std::rc::Rc<MountedData>>>,
 }
 
 /// Builds a [`ChartFrame`] from a chart's props struct, which all share the same field names.
@@ -106,6 +110,7 @@ macro_rules! chart_frame {
             glass: $props.glass,
             activation: false,
             attributes: $props.attributes.clone(),
+            on_mounted: None,
         }
     };
 }
@@ -121,6 +126,7 @@ pub(crate) fn render_frame(frame: ChartFrame, children: Element) -> Element {
         glass.as_deref(),
         frame.chart_class.as_deref(),
     ]);
+    let on_mounted = frame.on_mounted;
     let has_header = non_empty(frame.heading.as_ref()).is_some()
         || non_empty(frame.description.as_ref()).is_some()
         || non_empty(frame.value.as_ref()).is_some();
@@ -130,6 +136,11 @@ pub(crate) fn render_frame(frame: ChartFrame, children: Element) -> Element {
             class,
             "data-ui-chart-activation": frame.activation.then_some("true"),
             "data-ui-chart-adapter": frame.activation.then_some("dioxus"),
+            onmounted: move |event| {
+                if let Some(handler) = on_mounted {
+                    handler.call(event.data());
+                }
+            },
             ..frame.attributes,
             if has_header {
                 header {

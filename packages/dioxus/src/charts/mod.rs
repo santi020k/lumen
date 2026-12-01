@@ -8,16 +8,24 @@
 
 mod activation;
 mod bar;
+mod combo;
 mod extended;
 mod format;
 mod frame;
 mod geometry;
+mod heatmap;
+mod interaction;
+mod line;
 mod model;
+mod pie;
+mod range;
 mod scale;
+mod scatter;
 mod sparkline;
 
 pub use activation::ChartDatumActivation;
 pub use bar::{BarChart, BarChartProps};
+pub use combo::{ComboChart, ComboChartMark, ComboChartProps, ComboChartSeries};
 pub use extended::*;
 pub use frame::{Chart, ChartPresentation, ChartProps};
 pub use geometry::{
@@ -25,7 +33,13 @@ pub use geometry::{
     LineChartAnnotationAxis, LineChartScale, PieChartVariant, RangeChartDatum,
     ScatterChartReference, ScatterChartScale,
 };
+pub use heatmap::{Heatmap, HeatmapProps};
+pub use interaction::LineChartCursor;
+pub use line::{LineChart, LineChartMarkers, LineChartProps};
 pub use model::{
     ChartBounds, ChartDatum, ChartDomain, ChartLabels, ChartSeries, ChartSummary, ChartTone, ChartX,
 };
+pub use pie::{PieChart, PieChartProps};
+pub use range::{RangeChart, RangeChartProps};
+pub use scatter::{ScatterChart, ScatterChartProps};
 pub use sparkline::{Sparkline, SparklineProps};

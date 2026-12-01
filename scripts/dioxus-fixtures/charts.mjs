@@ -47,6 +47,56 @@ const costs = {
 
 const noop = () => undefined
 
+const share = {
+  data: [
+    { x: 'direct', xLabel: 'Direct', y: 48 },
+    { label: 'Search (organic)', x: 'search', y: 31 },
+    { tone: 'accent', x: 'social', y: 0.4 },
+    { x: 'email', y: 0 },
+    { x: 'other', y: null }
+  ],
+  id: 'traffic',
+  label: 'Traffic'
+}
+
+const bubbles = [
+  {
+    data: [
+      { size: 12, x: 1, y: 4 },
+      { size: 40, x: 3, y: 9 },
+      { id: 'big', label: '7.5k', size: 90, x: 6, xLabel: 'Six', y: 7.5 },
+      { x: 'oops', y: 3 },
+      { x: 8, y: null }
+    ],
+    id: 'north',
+    label: 'North'
+  },
+  { data: [{ size: null, x: 2, y: 2 }, { x: 5, y: 11 }], id: 'south', label: 'South', tone: 'warning' }
+]
+
+const heat = [
+  { value: 3, x: 'Mon', y: 'AM' },
+  { value: 8, x: 'Tue', y: 'AM' },
+  { value: null, x: 'Wed', y: 'AM' },
+  { id: 'mon-pm', label: 'Peak', value: 12, x: 'Mon', y: 'PM' },
+  { value: -4, x: 'Tue', xLabel: 'Tuesday', y: 'PM', yLabel: 'Afternoon' },
+  { value: 99, x: 'Mon', y: 'AM' }
+]
+
+const ranges = [
+  { high: 18, low: 9, x: 'Mon' },
+  { high: 21, id: 'tue', low: 11, x: 'Tue' },
+  { high: null, low: 8, x: 'Wed' },
+  { high: 17, label: 'Mild', low: 10, x: 'Thu', xLabel: 'Thursday' },
+  { high: 19, low: 12, x: 'Fri' }
+]
+
+const combo = [
+  { ...revenue, mark: 'bar' },
+  { ...costs, mark: 'bar' },
+  { data: months.map((x, index) => ({ x, y: [12, 20, 7, 34, 27, 41][index] })), id: 'margin', label: 'Margin', mark: 'line' }
+]
+
 export default ({ h, L }) => ({
   'bar-chart': h(L.BarChart, { description: 'Monthly, in thousands', heading: 'Revenue', series: [revenue] }),
   'bar-chart-activation': h(L.BarChart, { onDatumActivate: noop, series: [revenue, costs] }),
@@ -189,6 +239,84 @@ export default ({ h, L }) => ({
     bins: [{ count: 10, end: 5, start: 0 }, { count: 6, end: 20, start: 5 }],
     valueLabel: 'Requests'
   }),
+  'combo-chart': h(L.ComboChart, { heading: 'Revenue and margin', series: combo }),
+  'combo-chart-activation': h(L.ComboChart, { onDatumActivate: noop, series: combo }),
+  'combo-chart-empty': h(L.ComboChart),
+  'combo-chart-lines': h(L.ComboChart, {
+    series: [
+      { ...revenue, mark: 'area', tone: 'success' },
+      { ...costs, mark: 'line' }
+    ],
+    showLegend: false,
+    showTable: false
+  }),
+  'heatmap-empty': h(L.Heatmap, { showLegend: false }),
+  // Cells with values render `color-mix(in …)` fills; tests/charts_heatmap.rs covers them.
+  'heatmap-missing': h(L.Heatmap, {
+    data: heat.map(cell => ({ ...cell, value: null })),
+    heading: 'Load by shift'
+  }),
+  'line-chart': h(L.LineChart, { heading: 'Revenue and costs', series: [revenue, costs] }),
+  'line-chart-activation': h(L.LineChart, { onDatumActivate: noop, series: [costs] }),
+  'line-chart-annotations': h(L.LineChart, {
+    annotations: [
+      { id: 'goal', label: 'Goal', tone: 'success', value: 70 },
+      { axis: 'x', id: 'launch', label: 'Launch', value: 'Mar' },
+      { id: 'goal', label: 'Duplicate', value: 10 },
+      { id: 'outside', label: 'Outside', value: 500 }
+    ],
+    area: true,
+    markers: 'all',
+    referenceValue: 60,
+    series: [revenue]
+  }),
+  'line-chart-empty': h(L.LineChart, { emptyLabel: 'No trend yet' }),
+  'line-chart-format': h(L.LineChart, {
+    formatCategory: category => `Month ${category}`,
+    formatValue: currency,
+    markers: false,
+    series: [revenue]
+  }),
+  'line-chart-interactive': h(L.LineChart, {
+    'aria-label': 'Sales trend',
+    interactive: true,
+    series: [revenue, costs],
+    syncGroup: 'sales'
+  }),
+  'line-chart-linear': h(L.LineChart, {
+    domain: { max: 100, min: 0 },
+    markers: false,
+    series: [{
+      data: [{ x: 10, y: 20 }, { x: '2.5', y: 40 }, { x: 40, y: null }, { x: 'bad', y: 5 }, { x: 30, y: 80 }],
+      id: 'linear',
+      label: 'Linear'
+    }],
+    xScale: 'linear'
+  }),
+  'line-chart-many': h(L.LineChart, {
+    series: [{
+      data: Array.from({ length: 30 }, (_, index) => ({ x: index + 1, y: (index * 7) % 11 })),
+      id: 'days',
+      label: 'Days'
+    }],
+    showTable: false
+  }),
+  'line-chart-time': h(L.LineChart, {
+    height: 300,
+    markers: 3,
+    series: [{
+      data: [
+        { x: '2024-01-01', y: 3 },
+        { x: '2024-01-15', y: 9 },
+        { x: '2024-02-01', y: -2 },
+        { x: '2024-03-01', y: 6 }
+      ],
+      id: 'time',
+      label: 'Sign-ups'
+    }],
+    width: 800,
+    xScale: 'time'
+  }),
   'lollipop-chart': h(L.LollipopChart, { data: comparisonData, heading: 'Scores' }),
   'lollipop-chart-empty': h(L.LollipopChart, { data: [] }),
   'lollipop-chart-negative': h(L.LollipopChart, {
@@ -201,6 +329,35 @@ export default ({ h, L }) => ({
   'waterfall-chart-currency': h(L.WaterfallChart, { data: waterfallData.slice(0, 3), formatValue: currency, showTable: false }),
   'waterfall-chart-empty': h(L.WaterfallChart, { data: [] }),
   'waterfall-chart-invalid': h(L.WaterfallChart, { data: [{ id: 'a', label: 'A', value: 1 }, { id: 'a', label: 'B', value: 2 }] }),
+  'pie-chart': h(L.PieChart, { centerLabel: 'Visits', centerValue: '79.4k', heading: 'Traffic', series: share }),
+  'pie-chart-activation': h(L.PieChart, { onDatumActivate: noop, series: share }),
+  'pie-chart-empty': h(L.PieChart),
+  'pie-chart-pie': h(L.PieChart, {
+    centerLabel: 'Ignored',
+    series: { data: [{ x: 'only', y: 5 }], id: 'single', label: 'Single' },
+    showLegend: false,
+    variant: 'pie'
+  }),
+  'range-chart': h(L.RangeChart, { data: ranges, heading: 'Temperature' }),
+  'range-chart-activation': h(L.RangeChart, { data: ranges, onDatumActivate: noop, tone: 'warning' }),
+  'range-chart-empty': h(L.RangeChart, { showTable: false }),
+  'scatter-chart': h(L.ScatterChart, {
+    heading: 'Deals',
+    references: [
+      { id: 'target', label: 'Target', y: 8 },
+      { id: 'focus', label: 'Focus area', x: 2, xEnd: 5, y: 3, yEnd: 10 },
+      { id: 'cut', label: 'Cutoff', x: 4 }
+    ],
+    series: bubbles
+  }),
+  'scatter-chart-activation': h(L.ScatterChart, { onDatumActivate: noop, series: bubbles }),
+  'scatter-chart-empty': h(L.ScatterChart),
+  'scatter-chart-log': h(L.ScatterChart, {
+    domain: { max: 20, min: 0 },
+    series: [{ data: [{ x: 1, y: 3 }, { x: 10, y: 5 }, { x: 1000, y: 15 }, { x: -5, y: 1 }], id: 'log', label: 'Log' }],
+    showTable: false,
+    xScale: 'log'
+  }),
   sparkline: h(L.Sparkline, { values: [3, 7, 4, 9, 6] }),
   'sparkline-area-tone': h(L.Sparkline, { area: true, label: 'Revenue', tone: 'success', values: [1, Number.NaN, 4, 2, 8] }),
   'sparkline-empty': h(L.Sparkline),

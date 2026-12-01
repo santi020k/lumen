@@ -11,7 +11,14 @@ const FIXTURES: &str = include_str!("fixtures/charts.json");
 /// Cases with `on_datum_activate`. lumen-react marks their root `data-ui-chart-adapter="react"`;
 /// lumen-dioxus handles activation in Rust and writes `"dioxus"`. That one attribute value is the
 /// only accepted difference, and the test checks that it is present.
-const ADAPTER_CASES: &[&str] = &["bar-chart-activation"];
+const ADAPTER_CASES: &[&str] = &[
+    "bar-chart-activation",
+    "combo-chart-activation",
+    "line-chart-activation",
+    "pie-chart-activation",
+    "range-chart-activation",
+    "scatter-chart-activation",
+];
 
 #[test]
 fn dioxus_markup_matches_lumen_react() {
@@ -73,6 +80,8 @@ fn dioxus_markup_matches_lumen_react() {
 
 fn cases() -> Vec<(&'static str, Element)> {
     let mut cases = core_cases();
+    cases.extend(line_cases());
+    cases.extend(series_cases());
     cases.extend(extended_cases());
     cases
 }
@@ -126,6 +135,362 @@ fn BarChartFormat() -> Element {
             show_table: true,
         }
     }
+}
+
+fn share() -> ChartSeries {
+    ChartSeries::new(
+        "traffic",
+        "Traffic",
+        [
+            ChartDatum::new("direct", 48.0).with_x_label("Direct"),
+            ChartDatum::new("search", 31.0).with_label("Search (organic)"),
+            ChartDatum::new("social", 0.4).with_tone(ChartTone::Accent),
+            ChartDatum::new("email", 0.0),
+            ChartDatum::missing("other"),
+        ],
+    )
+}
+
+fn bubbles() -> Vec<ChartSeries> {
+    vec![
+        ChartSeries::new(
+            "north",
+            "North",
+            [
+                ChartDatum::new(1, 4.0).with_size(12.0),
+                ChartDatum::new(3, 9.0).with_size(40.0),
+                ChartDatum::new(6, 7.5)
+                    .with_id("big")
+                    .with_label("7.5k")
+                    .with_size(90.0)
+                    .with_x_label("Six"),
+                ChartDatum::new("oops", 3.0),
+                ChartDatum::missing(8),
+            ],
+        ),
+        ChartSeries::new(
+            "south",
+            "South",
+            [ChartDatum::new(2, 2.0), ChartDatum::new(5, 11.0)],
+        )
+        .with_tone(ChartTone::Warning),
+    ]
+}
+
+fn heat() -> Vec<HeatmapDatum> {
+    vec![
+        HeatmapDatum::new("Mon", "AM", 3.0),
+        HeatmapDatum::new("Tue", "AM", 8.0),
+        HeatmapDatum::new("Wed", "AM", None),
+        HeatmapDatum::new("Mon", "PM", 12.0)
+            .with_id("mon-pm")
+            .with_label("Peak"),
+        HeatmapDatum::new("Tue", "PM", -4.0).with_axis_labels("Tuesday", "Afternoon"),
+        HeatmapDatum::new("Mon", "AM", 99.0),
+    ]
+}
+
+fn ranges() -> Vec<RangeChartDatum> {
+    vec![
+        RangeChartDatum::new("Mon", 9.0, 18.0),
+        RangeChartDatum::new("Tue", 11.0, 21.0).with_id("tue"),
+        RangeChartDatum::new("Wed", 8.0, None),
+        RangeChartDatum::new("Thu", 10.0, 17.0)
+            .with_label("Mild")
+            .with_x_label("Thursday"),
+        RangeChartDatum::new("Fri", 12.0, 19.0),
+    ]
+}
+
+fn combo() -> Vec<ComboChartSeries> {
+    let margin = [12.0, 20.0, 7.0, 34.0, 27.0, 41.0];
+
+    vec![
+        ComboChartSeries::bar(revenue()),
+        ComboChartSeries::bar(costs()),
+        ComboChartSeries::line(ChartSeries::new(
+            "margin",
+            "Margin",
+            months()
+                .into_iter()
+                .zip(margin)
+                .map(|(x, y)| ChartDatum::new(x, y)),
+        )),
+    ]
+}
+
+#[component]
+fn ComboChartActivation() -> Element {
+    rsx! { ComboChart { on_datum_activate: move |_| {}, series: combo() } }
+}
+
+#[component]
+fn PieChartActivation() -> Element {
+    rsx! { PieChart { on_datum_activate: move |_| {}, series: share() } }
+}
+
+#[component]
+fn RangeChartActivation() -> Element {
+    rsx! { RangeChart { data: ranges(), on_datum_activate: move |_| {}, tone: ChartTone::Warning } }
+}
+
+#[component]
+fn ScatterChartActivation() -> Element {
+    rsx! { ScatterChart { on_datum_activate: move |_| {}, series: bubbles() } }
+}
+
+#[allow(clippy::too_many_lines)]
+fn series_cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "combo-chart",
+            rsx! { ComboChart { heading: "Revenue and margin", series: combo() } },
+        ),
+        ("combo-chart-activation", rsx! { ComboChartActivation {} }),
+        ("combo-chart-empty", rsx! { ComboChart {} }),
+        (
+            "combo-chart-lines",
+            rsx! {
+                ComboChart {
+                    series: vec![
+                        ComboChartSeries::area(revenue().with_tone(ChartTone::Success)),
+                        ComboChartSeries::line(costs()),
+                    ],
+                    show_legend: false,
+                    show_table: false,
+                }
+            },
+        ),
+        ("heatmap-empty", rsx! { Heatmap { show_legend: false } }),
+        (
+            "heatmap-missing",
+            rsx! {
+                Heatmap {
+                    data: heat()
+                        .into_iter()
+                        .map(|cell| HeatmapDatum { value: None, ..cell })
+                        .collect::<Vec<_>>(),
+                    heading: "Load by shift",
+                }
+            },
+        ),
+        (
+            "pie-chart",
+            rsx! {
+                PieChart {
+                    center_label: "Visits",
+                    center_value: "79.4k",
+                    heading: "Traffic",
+                    series: share(),
+                }
+            },
+        ),
+        ("pie-chart-activation", rsx! { PieChartActivation {} }),
+        ("pie-chart-empty", rsx! { PieChart {} }),
+        (
+            "pie-chart-pie",
+            rsx! {
+                PieChart {
+                    center_label: "Ignored",
+                    series: ChartSeries::new("single", "Single", [ChartDatum::new("only", 5.0)]),
+                    show_legend: false,
+                    variant: PieChartVariant::Pie,
+                }
+            },
+        ),
+        (
+            "range-chart",
+            rsx! { RangeChart { data: ranges(), heading: "Temperature" } },
+        ),
+        ("range-chart-activation", rsx! { RangeChartActivation {} }),
+        (
+            "range-chart-empty",
+            rsx! { RangeChart { show_table: false } },
+        ),
+        (
+            "scatter-chart",
+            rsx! {
+                ScatterChart {
+                    heading: "Deals",
+                    references: vec![
+                        ScatterChartReference {
+                            id: "target".into(),
+                            label: "Target".into(),
+                            y: Some(8.0),
+                            ..ScatterChartReference::default()
+                        },
+                        ScatterChartReference {
+                            id: "focus".into(),
+                            label: "Focus area".into(),
+                            x: Some(2.0),
+                            x_end: Some(5.0),
+                            y: Some(3.0),
+                            y_end: Some(10.0),
+                        },
+                        ScatterChartReference {
+                            id: "cut".into(),
+                            label: "Cutoff".into(),
+                            x: Some(4.0),
+                            ..ScatterChartReference::default()
+                        },
+                    ],
+                    series: bubbles(),
+                }
+            },
+        ),
+        (
+            "scatter-chart-activation",
+            rsx! { ScatterChartActivation {} },
+        ),
+        ("scatter-chart-empty", rsx! { ScatterChart {} }),
+        (
+            "scatter-chart-log",
+            rsx! {
+                ScatterChart {
+                    domain: ChartBounds::new(0.0, 20.0),
+                    series: vec![
+                        ChartSeries::new(
+                            "log",
+                            "Log",
+                            [
+                                ChartDatum::new(1, 3.0),
+                                ChartDatum::new(10, 5.0),
+                                ChartDatum::new(1000, 15.0),
+                                ChartDatum::new(-5, 1.0),
+                            ],
+                        ),
+                    ],
+                    show_table: false,
+                    x_scale: ScatterChartScale::Log,
+                }
+            },
+        ),
+    ]
+}
+
+#[component]
+fn LineChartActivation() -> Element {
+    rsx! { LineChart { on_datum_activate: move |_| {}, series: vec![costs()] } }
+}
+
+#[component]
+fn LineChartFormat() -> Element {
+    let format_value = use_callback(currency);
+    let format_category = use_callback(|category: ChartX| format!("Month {}", category.display()));
+
+    rsx! {
+        LineChart {
+            format_category,
+            format_value,
+            markers: false,
+            series: vec![revenue()],
+        }
+    }
+}
+
+#[allow(clippy::too_many_lines)]
+fn line_cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "line-chart",
+            rsx! { LineChart { heading: "Revenue and costs", series: vec![revenue(), costs()] } },
+        ),
+        ("line-chart-activation", rsx! { LineChartActivation {} }),
+        (
+            "line-chart-annotations",
+            rsx! {
+                LineChart {
+                    annotations: vec![
+                        LineChartAnnotation::y("goal", "Goal", 70.0).with_tone(ChartTone::Success),
+                        LineChartAnnotation::x("launch", "Launch", "Mar"),
+                        LineChartAnnotation::y("goal", "Duplicate", 10.0),
+                        LineChartAnnotation::y("outside", "Outside", 500.0),
+                    ],
+                    area: true,
+                    markers: LineChartMarkers::All,
+                    reference_value: 60.0,
+                    series: vec![revenue()],
+                }
+            },
+        ),
+        (
+            "line-chart-empty",
+            rsx! { LineChart { empty_label: "No trend yet" } },
+        ),
+        ("line-chart-format", rsx! { LineChartFormat {} }),
+        (
+            "line-chart-interactive",
+            rsx! {
+                LineChart {
+                    aria_label: "Sales trend",
+                    interactive: true,
+                    series: vec![revenue(), costs()],
+                    sync_group: "sales",
+                }
+            },
+        ),
+        (
+            "line-chart-linear",
+            rsx! {
+                LineChart {
+                    domain: ChartBounds::new(0.0, 100.0),
+                    markers: false,
+                    series: vec![
+                        ChartSeries::new(
+                            "linear",
+                            "Linear",
+                            [
+                                ChartDatum::new(10, 20.0),
+                                ChartDatum::new("2.5", 40.0),
+                                ChartDatum::missing(40),
+                                ChartDatum::new("bad", 5.0),
+                                ChartDatum::new(30, 80.0),
+                            ],
+                        ),
+                    ],
+                    x_scale: LineChartScale::Linear,
+                }
+            },
+        ),
+        (
+            "line-chart-many",
+            rsx! {
+                LineChart {
+                    series: vec![
+                        ChartSeries::new(
+                            "days",
+                            "Days",
+                            (0..30).map(|index| ChartDatum::new(index + 1, f64::from((index * 7) % 11))),
+                        ),
+                    ],
+                    show_table: false,
+                }
+            },
+        ),
+        (
+            "line-chart-time",
+            rsx! {
+                LineChart {
+                    height: 300.0,
+                    markers: LineChartMarkers::Every(3),
+                    series: vec![
+                        ChartSeries::new(
+                            "time",
+                            "Sign-ups",
+                            [
+                                ChartDatum::new("2024-01-01", 3.0),
+                                ChartDatum::new("2024-01-15", 9.0),
+                                ChartDatum::new("2024-02-01", -2.0),
+                                ChartDatum::new("2024-03-01", 6.0),
+                            ],
+                        ),
+                    ],
+                    width: 800.0,
+                    x_scale: LineChartScale::Time,
+                }
+            },
+        ),
+    ]
 }
 
 #[allow(clippy::too_many_lines)]

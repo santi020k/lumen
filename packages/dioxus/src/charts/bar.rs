@@ -263,7 +263,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
         .summary
         .clone()
         .or_else(|| Some(labels.summary(summarize(&aligned, format_value))));
-    let mut frame = ChartFrame {
+    let frame = ChartFrame {
         chart_class: Some(compose([Some("ui-bar-chart"), props.class.as_deref()])),
         heading: props.heading.clone(),
         description: props.description.clone(),
@@ -274,8 +274,8 @@ pub fn BarChart(props: BarChartProps) -> Element {
         glass: props.glass,
         activation: on_activate.is_some(),
         attributes: props.attributes.clone(),
+        on_mounted: None,
     };
-    frame.activation = on_activate.is_some();
     let view_box = format!(
         "0 0 {} {}",
         js_number(geometry.width),
@@ -313,7 +313,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
                             line { key: "{key}", x1: "{coordinate}", x2: "{coordinate}", y1: "{top}", y2: "{bottom}" }
                         } else {
                             line { key: "{key}-line", x1: "{left}", x2: "{right}", y1: "{coordinate}", y2: "{coordinate}" }
-                            text { key: "{key}-text", x: "{label_x}", y: "{coordinate}", "{text}" }
+                            text { x: "{label_x}", y: "{coordinate}", "{text}" }
                         }
                     }
                 }
