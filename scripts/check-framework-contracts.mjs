@@ -43,6 +43,7 @@ const [
     'sidebar-item',
     'site-chrome',
     'split-text',
+    'status-display',
     'status-dot',
     'timer',
     'swipe-card',

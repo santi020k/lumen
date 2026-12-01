@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 222 web entries: 98 counterparts, 80 compositions,
-42 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
+Reviewed 225 web entries: 98 counterparts, 82 compositions,
+43 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
 contracts, controlled examples and focused behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -105,6 +105,7 @@ or store update is implied by this audit.
 | `FloatingBadge` | Composition | `badge` plus host slots/state; no matching standalone export. |
 | `Form` | Composition | `field-group` plus host slots/state; no matching standalone export. |
 | `FormattedDate` | Platform / host | Locale-aware platform date formatting. |
+| `FormattedNumber` | Platform / host | Locale-aware platform number, currency and unit formatting with the full currency name in the accessibility label. |
 | `Graphic` | Counterpart | `graphic` |
 | `Hero` | Composition | `surface` plus `text` title and description and host actions; no matching standalone export. |
 | `HoverCard` | Composition | `sheet` plus host slots/state; no matching standalone export. |
@@ -197,6 +198,7 @@ or store update is implied by this audit.
 | `SplitText` | Platform / host | Web DOM span splitting for reveal motion; native text animation remains adapter-owned. |
 | `Stat` | Counterpart | `stat` |
 | `StatDescription` | Composition | `stat` plus host slots/state; no matching standalone export. |
+| `StatGroup` | Composition | `stat` items in a native adaptive grid or stack with host-owned dividers; no matching standalone export. |
 | `StatIcon` | Composition | `stat` plus host slots/state; no matching standalone export. |
 | `StatLabel` | Composition | `stat` plus host slots/state; no matching standalone export. |
 | `StatTrend` | Composition | `stat` plus host slots/state; no matching standalone export. |

@@ -759,6 +759,13 @@
     ],
     "dependencies": []
   },
+  "FormattedNumber": {
+    "stylesheet": "styles/components/formatted-number.css",
+    "parts": [
+      "formatted-number"
+    ],
+    "dependencies": []
+  },
   "FunnelChart": {
     "stylesheet": "styles/components/funnel-chart.css",
     "parts": [
@@ -1569,6 +1576,13 @@
     "stylesheet": "styles/components/stat-description.css",
     "parts": [
       "stat-description"
+    ],
+    "dependencies": []
+  },
+  "StatGroup": {
+    "stylesheet": "styles/components/stat-group.css",
+    "parts": [
+      "stat-group"
     ],
     "dependencies": []
   },

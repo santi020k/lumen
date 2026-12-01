@@ -706,6 +706,12 @@ const elementsExampleOverrides = {
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
   StatusDot: '<lumen-badge variant="success"><lumen-status-dot pulse></lumen-status-dot>Operational</lumen-badge>',
+  FormattedNumber: '<lumen-formatted-number value="1234.5" format="currency" currency="USD" locale="en-US"></lumen-formatted-number>',
+  Meter: '<lumen-meter aria-label="Seats used" value="3" max="5" segments="5"></lumen-meter>',
+  StatGroup: `<lumen-stat-group aria-label="Workspace usage" dividers>
+  <lumen-stat><lumen-stat-label>Seats</lumen-stat-label><lumen-stat-value>3 of 5</lumen-stat-value></lumen-stat>
+  <lumen-stat><lumen-stat-label>Storage</lumen-stat-label><lumen-stat-value>64%</lumen-stat-value></lumen-stat>
+</lumen-stat-group>`,
   SwipeCard: `<lumen-swipe-card label="Suggested article" start-label="Skip" end-label="Save" end-tone="brand">
   <h3>Designing for reduced motion</h3>
   <p>How to keep interfaces calm without losing feedback.</p>
@@ -1096,6 +1102,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/secret-value.ts')),
     await readIfExists(p('packages/elements/src/components/selection-card.ts')),
     await readIfExists(p('packages/elements/src/components/split-text.ts')),
+    await readIfExists(p('packages/elements/src/components/status-display.ts')),
     await readIfExists(p('packages/elements/src/components/status-dot.ts')),
     await readIfExists(p('packages/elements/src/components/timer.ts')),
     await readIfExists(p('packages/elements/src/components/character-count.ts')),

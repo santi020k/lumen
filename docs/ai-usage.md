@@ -536,6 +536,15 @@ The shared catalog includes:
   `presentation="bare"` inside an existing Card, `categoryWidth` for long horizontal labels,
   `markers="auto"` or a numeric marker step for dense lines, and `emptyLabel` for actionable
   source-specific guidance.
+- Use `FormattedNumber` for display-only numbers, amounts, percentages, compact counts, and
+  units. Pass the raw number as `value` with `locale`, `format` (`decimal`, `currency`, `percent`,
+  or `unit`; not `style`), `currency`, `notation`, `signDisplay`, and fraction digits. It renders
+  `<data value>` without client JavaScript and reads ambiguous symbols such as `$` with the full
+  currency name. Show quotas such as "3 of 5 seats" with `Meter segments={5} max={5} value={3}`,
+  and wrap related `Stat`s in `StatGroup` (`dividers` for a joined strip). Compose a changelog
+  from `Timeline`, `Badge`, and `FormattedDate`, and a notification bell from `Popover`, a bell
+  `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
+  changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
   names and Lucide aliases work. Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register

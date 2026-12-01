@@ -67,6 +67,7 @@ export const lumenComponentNames = [
   'FloatingBadge',
   'Form',
   'FormattedDate',
+  'FormattedNumber',
   'Graphic',
   'Hero',
   'HoverCard',
@@ -159,6 +160,7 @@ export const lumenComponentNames = [
   'SplitText',
   'Stat',
   'StatDescription',
+  'StatGroup',
   'StatIcon',
   'StatLabel',
   'StatTrend',
@@ -325,6 +327,7 @@ export const lumenComponentBehavior = {
   FeatureGrid: { astro: 'none', elements: 'registered-element', react: 'component' },
   Form: { astro: 'ui-primitives', elements: 'none', react: 'hook' },
   FormattedDate: { astro: 'none', elements: 'registered-element', react: 'component' },
+  FormattedNumber: { astro: 'none', elements: 'registered-element', react: 'component' },
   Graphic: { astro: 'none', elements: 'registered-element', react: 'component' },
   Heatmap: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   LollipopChart: { astro: 'none', elements: 'registered-element', react: 'component' },
@@ -421,6 +424,7 @@ export const lumenComponentBehavior = {
   StatusDot: { astro: 'none', elements: 'registered-element', react: 'component' },
   Stack: { astro: 'none', elements: 'registered-element', react: 'component' },
   Stat: { astro: 'none', elements: 'registered-element', react: 'component' },
+  StatGroup: { astro: 'none', elements: 'registered-element', react: 'component' },
   StatDescription: { astro: 'none', elements: 'registered-element', react: 'component' },
   StatIcon: { astro: 'none', elements: 'registered-element', react: 'component' },
   StatLabel: { astro: 'none', elements: 'registered-element', react: 'component' },
@@ -579,6 +583,12 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-stat-gap', '--ui-stat-padding'],
     parts: ['stat-label', 'stat-value', 'stat-description', 'stat-icon', 'stat-trend'],
     rootSlot: 'stat',
+    stability: 'stable'
+  },
+  StatGroup: {
+    customProperties: ['--ui-stat-group-gap', '--ui-stat-group-min-width'],
+    parts: [],
+    rootSlot: 'stat-group',
     stability: 'stable'
   },
   PhoneInput: {

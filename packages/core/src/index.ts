@@ -529,6 +529,35 @@ export {
 } from './split-text.js'
 export { getLumenStatToneClassName, type LumenStatTone, lumenStatTones } from './stat.js'
 export {
+  formatLumenNumber,
+  type LumenCurrencyDisplay,
+  lumenCurrencyDisplays,
+  type LumenCurrencyNameMode,
+  lumenCurrencyNameModes,
+  type LumenFormattedNumber,
+  lumenFormattedNumberFallback,
+  lumenMeterDefaultValueLabel,
+  lumenMeterMaxSegments,
+  type LumenMeterRange,
+  type LumenMeterValueTextOptions,
+  type LumenNumberFormat,
+  type LumenNumberFormatInput,
+  type LumenNumberFormatOptions,
+  lumenNumberFormats,
+  type LumenNumberNotation,
+  lumenNumberNotations,
+  type LumenNumberSignDisplay,
+  lumenNumberSignDisplays,
+  type LumenUnitDisplay,
+  lumenUnitDisplays,
+  parseLumenNumber,
+  resolveLumenMeterRange,
+  resolveLumenMeterSegments,
+  resolveLumenMeterValueText,
+  resolveLumenNumberFormatOptions,
+  resolveLumenNumberLocale
+} from './status-display.js'
+export {
   createLumenSwipeCardVelocityTracker,
   getLumenSwipeCardCommitDistance,
   getLumenSwipeCardCueOpacity,

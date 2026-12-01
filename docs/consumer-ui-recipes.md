@@ -511,6 +511,63 @@ Logical start/end follows text direction; `offset` and `collisionPadding` adjust
 escape every transformed ancestor in older browsers. Cleanup restores styles and owned focus;
 focus moved into a newly opened dialog is retained.
 
+## Changelog list
+
+Compose `Timeline` for release order, one `TimelineItem` per version, a heading with a stable id
+that links to itself, `FormattedDate` for the release date, and `Badge` for change kinds and the
+"Latest" marker. Keep releases newest first and mark only the first one as latest. Badges show
+words such as Added, Fixed, and Breaking; color only repeats them. Format the date in the host
+with a fixed time zone and keep the ISO date in `datetime` so server and client agree.
+
+```astro
+<Timeline aria-label="Release history">
+  <TimelineItem aria-labelledby="changelog-v6-0-0">
+    <Stack gap="sm">
+      <Stack align="center" direction="horizontal" gap="sm" wrap>
+        <h3 id="changelog-v6-0-0"><Link href="#changelog-v6-0-0">Version 6.0.0</Link></h3>
+        <Badge variant="outline">Latest</Badge>
+      </Stack>
+      <FormattedDate datetime="2026-12-01">December 1, 2026</FormattedDate>
+      <Typography><ul><li><Badge variant="success">Added</Badge> Segmented Meter for quotas.</li></ul></Typography>
+    </Stack>
+  </TimelineItem>
+</Timeline>
+```
+
+`ChangeSummary` reviews before-and-after field values and is not a release-notes list. Lumen ships
+no `ReleaseList` component: Timeline and Stack already provide the layout, so a component would
+only add API surface. The live example is in the web docs under Changelog and notifications.
+
+## Notification bell
+
+Compose `Popover` with a `PopoverTrigger` that holds a decorative bell `Icon` and a
+`FloatingBadge`, and a `PopoverPanel` with a heading, a list of notification links, and a "See all"
+link. Put the unread count in the trigger name, such as "Notifications, 2 unread", and set
+`aria-hidden="true"` on the badge so the count is read once. Cap the visible badge at "9+" and keep
+the exact count in the name; omit the badge while the count is zero or unknown. Set
+`aria-haspopup="dialog"` on the trigger and `role="dialog"` with `aria-labelledby` on the panel,
+because the panel holds links rather than menu items.
+
+```astro
+<Popover>
+  <PopoverTrigger aria-haspopup="dialog" aria-label="Notifications, 2 unread" style="position: relative;">
+    <Icon name="bell" decorative />
+    <FloatingBadge aria-hidden="true" style="position: absolute; inset-block-start: -0.5rem; inset-inline-end: -0.5rem;">2</FloatingBadge>
+  </PopoverTrigger>
+  <PopoverPanel aria-labelledby="notifications-title" role="dialog">
+    <h3 id="notifications-title">Notifications</h3>
+    <ul role="list"><li><Link href="/invites/42">Ana invited you to Billing</Link> <Badge>Unread</Badge></li></ul>
+    <Link href="/notifications">See all notifications</Link>
+  </PopoverPanel>
+</Popover>
+<VisuallyHidden aria-live="polite"></VisuallyHidden>
+```
+
+Announce new arrivals once through the separate polite live region instead of relying on the
+changed button name, which screen readers do not announce reliably. Show read state as text and
+mark items read with an explicit action. Paging, empty history, failures, and read cursors follow
+the activity inbox guidance above and stay in the host.
+
 ## Persistent Kanban moves
 
 Use the existing `useKanban` move request or Astro/Elements `ui:kanban-move-request` event as an

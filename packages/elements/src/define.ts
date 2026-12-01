@@ -216,6 +216,14 @@ import {
   lumenSiteHeaderElementConfig
 } from './components/site-chrome.js'
 import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
+import {
+  LumenFormattedNumberElement as GranularLumenFormattedNumberElement,
+  lumenFormattedNumberElementConfig,
+  LumenMeterElement as GranularLumenMeterElement,
+  lumenMeterElementConfig,
+  LumenStatGroupElement as GranularLumenStatGroupElement,
+  lumenStatGroupElementConfig
+} from './components/status-display.js'
 import { LumenStatusDotElement as GranularLumenStatusDotElement, lumenStatusDotElementConfig } from './components/status-dot.js'
 import { LumenSwipeCardElement as GranularLumenSwipeCardElement, lumenSwipeCardElementConfig } from './components/swipe-card.js'
 import { LumenTerminalElement as GranularLumenTerminalElement, lumenTerminalElementConfig } from './components/terminal.js'
@@ -746,6 +754,7 @@ const elementConfigs = {
     baseClassName: 'ui-formatted-date',
     tagName: 'lumen-formatted-date'
   },
+  FormattedNumber: lumenFormattedNumberElementConfig,
   Grid: lumenGridElementConfig,
   Hero: lumenHeroElementConfig,
   HoverCard: {
@@ -1276,6 +1285,7 @@ const elementConfigs = {
     defaults: { 'data-slot': 'stat', variant: 'default' },
     tagName: 'lumen-stat'
   },
+  StatGroup: lumenStatGroupElementConfig,
   StatDescription: {
     baseClassName: 'ui-stat-description',
     defaults: { 'data-slot': 'stat-description' },
@@ -1310,7 +1320,7 @@ const elementConfigs = {
     tagName: 'lumen-stat-value'
   },
   Stack: lumenStackElementConfig,
-  Meter: { baseClassName: 'ui-meter', tagName: 'lumen-meter' },
+  Meter: lumenMeterElementConfig,
   Note: {
     attributeClasses: {
       'border-position': {
@@ -12277,6 +12287,9 @@ const granularElementClasses: Partial<
   Timeline: GranularLumenTimelineElement,
   Timer: GranularLumenTimerElement,
   CharacterCount: GranularLumenCharacterCountElement,
+  FormattedNumber: GranularLumenFormattedNumberElement,
+  Meter: GranularLumenMeterElement,
+  StatGroup: GranularLumenStatGroupElement,
   CardContent: GranularLumenCardContentElement,
   CardDescription: GranularLumenCardDescriptionElement,
   CardFooter: GranularLumenCardFooterElement,
@@ -12697,6 +12710,8 @@ export { GranularLumenSelectionBarElement as LumenSelectionBarElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
 export { GranularLumenTimerElement as LumenTimerElement }
 export { GranularLumenCharacterCountElement as LumenCharacterCountElement }
+export { GranularLumenFormattedNumberElement as LumenFormattedNumberElement }
+export { GranularLumenStatGroupElement as LumenStatGroupElement }
 export { GranularLumenSettingsRowElement as LumenSettingsRowElement }
 export { GranularLumenSidebarItemElement as LumenSidebarItemElement }
 export { GranularLumenSwipeCardElement as LumenSwipeCardElement }
