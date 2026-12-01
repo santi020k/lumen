@@ -320,6 +320,13 @@
     ],
     "dependencies": []
   },
+  "CharacterCount": {
+    "stylesheet": "styles/components/character-count.css",
+    "parts": [
+      "character-count"
+    ],
+    "dependencies": []
+  },
   "Chart": {
     "stylesheet": "styles/components/chart.css",
     "parts": [

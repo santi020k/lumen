@@ -12,6 +12,33 @@ export {
 export { type LumenBreadcrumbItem, type LumenResolvedBreadcrumbItem, resolveLumenBreadcrumbItems } from './breadcrumb.js'
 export { createLumenBulletGeometry, type LumenBulletOptions, type LumenBulletRange } from './bullet-chart.js'
 export { bindLumenCalendarPointerFocus, handleLumenCalendarPointerFocus, hasLumenCalendarLostFocus } from './calendar-focus.js'
+export {
+  addLumenDescribedBy,
+  countLumenCharacters,
+  createLumenCharacterCountController,
+  formatLumenCharacterCountTemplate,
+  getLumenCharacterCountAnnouncement,
+  getLumenCharacterCountLiveText,
+  getLumenCharacterCountSnapshot,
+  type LumenCharacterCountConfig,
+  type LumenCharacterCountControl,
+  type LumenCharacterCountController,
+  type LumenCharacterCountControllerOptions,
+  lumenCharacterCountDefaultOverLabel,
+  lumenCharacterCountDefaultRemainingLabel,
+  lumenCharacterCountDefaultThresholds,
+  type LumenCharacterCountOptions,
+  type LumenCharacterCountPluralTemplate,
+  type LumenCharacterCountSnapshot,
+  type LumenCharacterCountState,
+  type LumenCharacterCountTemplate,
+  removeLumenDescribedBy,
+  resolveLumenCharacterCountConfig,
+  resolveLumenCharacterCountControl,
+  resolveLumenCharacterCountMax,
+  resolveLumenCharacterCountTemplate,
+  resolveLumenCharacterCountThresholds
+} from './character-count.js'
 export * from './chart-interaction.js'
 export * from './chart-models.js'
 export * from './chart-motion.js'
@@ -227,7 +254,10 @@ export {
   type LumenFormStatus,
   lumenFormStatuses,
   type LumenFormSuccess,
-  normalizeLumenFormErrors
+  type LumenSchemaIssue,
+  type LumenSchemaIssuePathSegment,
+  normalizeLumenFormErrors,
+  normalizeLumenSchemaIssues
 } from './forms.js'
 export {
   type LumenHeadingLevel,

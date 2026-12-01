@@ -25,6 +25,7 @@ const [
     'badge',
     'button',
     'card',
+    'character-count',
     'combobox',
     'content-lists',
     'foundations',
@@ -59,7 +60,7 @@ const [
     new URL(`../packages/elements/src/components/${name}.ts`, import.meta.url),
     'utf8'
   ))).then(sources => sources.join('\n')),
-  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'image-comparison', 'media-viewport', 'media-selection', 'secret-value', 'site-header', 'split-text', 'timer', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll', 'install-command', 'terminal', 'reorderable-list', 'selection-bar', 'swipe-card'].map(name => readFile(
+  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'character-count', 'image-comparison', 'media-viewport', 'media-selection', 'secret-value', 'site-header', 'split-text', 'timer', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll', 'install-command', 'terminal', 'reorderable-list', 'selection-bar', 'swipe-card'].map(name => readFile(
     new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'
   ))).then(sources => sources.join('\n')),
   Promise.all([
@@ -116,6 +117,7 @@ const sharedBehaviorAttributes = [
   'data-ui-calendar',
   'data-ui-carousel',
   'data-ui-cascader',
+  'data-ui-character-count',
   'data-ui-combobox',
   'data-ui-command',
   'data-ui-context-menu',

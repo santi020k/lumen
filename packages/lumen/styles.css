@@ -517,6 +517,7 @@
   .ui-calendar,
   .ui-card,
   .ui-carousel,
+  .ui-character-count,
   .ui-chart,
   .ui-checkbox,
   .ui-collapsible,
@@ -3409,6 +3410,31 @@ lumen-date-picker.ui-date-picker-field {
   color: hsl(var(--ink-soft));
   font-size: 0.8125rem;
   line-height: 1.5;
+}
+
+/* Remaining-character counter. Color never carries the state alone: the text says "over the limit". */
+.ui-character-count {
+  margin: 0;
+  color: hsl(var(--ink-soft));
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.ui-character-count[data-state="near"] {
+  color: hsl(var(--warning));
+}
+
+.ui-character-count[data-state="over"] {
+  color: hsl(var(--danger));
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .ui-character-count[data-state="over"] {
+    color: CanvasText;
+    text-decoration: underline;
+  }
 }
 
 .ui-input-group {

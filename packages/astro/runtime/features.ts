@@ -9,6 +9,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
 
       m.initForms(scope)
     }  })) },
+  { name: 'character-count',
+    selector: '[data-ui-character-count]',
+    load: () => import('./features/character-count.js').then(m => ({ init: scope => {
+      m.initCharacterCounts(scope)
+    },
+    cleanup: m.cleanupCharacterCounts })) },
   { name: 'password',
     selector: '[data-ui-password-field]',
     load: () => import('./features/password.js').then(m => ({ init: scope => {
