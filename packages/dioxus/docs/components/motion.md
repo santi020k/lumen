@@ -1,0 +1,417 @@
+# Motion components
+
+<!-- cspell:words onvisible -->
+
+Particles, reveals, effects, marquee, scroll motion, text motion, animated numbers, and brand
+decoration. Lumen's motion is CSS-driven: these components render the same classes, data
+attributes, and custom properties as `@santi020k/lumen-react`, and the shared stylesheet animates
+them. Every example below compiles as a test and appears on the Lumen documentation site.
+
+Behavior that needs browser observers runs on the web and desktop (webview) renderers through
+Dioxus's `onvisible`, `onpointermove`, and `document::eval`. Dioxus Native (Blitz) runs no
+JavaScript and has no visibility, pointer, or mounted events yet, so those components settle in
+their static, fully visible state there, the same fallback lumen-react uses without
+`IntersectionObserver`. Reduced motion is read once after mount from `prefers-reduced-motion` on the
+web and desktop; on Native, Lumen's CSS applies the media query wherever Blitz evaluates it.
+
+Durations shared by `ScrollReveal`, `RevealGroup`, `SplitText`, and `AnimatedNumber` use
+`MotionDuration`: `Fast`, `Standard`, `Slow` (default), `Entrance`, or `Scene`.
+
+## Particles
+
+A decorative field of drifting particles, hidden from assistive technology.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `density` | `ParticlesDensity` | `Medium` | `Low` (15), `Medium` (25), or `High` (40) particles |
+| `children` | `Element` | | Content placed in the field before the particles |
+
+```rust
+rsx! {
+    Particles { density: ParticlesDensity::Low,
+        div { style: "padding: 24px;", "Launch week" }
+    }
+}
+```
+
+Renderer notes: like lumen-react, the first render has no particles; they are generated after
+mount with fresh positions. Browsers that report reduced motion skip them. On Native they render,
+and Lumen's CSS hides them under `prefers-reduced-motion`.
+
+## ScrollReveal
+
+Fades or slides its content in when it scrolls into view.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `animation` | `RevealAnimation` | `Fade` | `Fade`, `SlideUp`, `Scale`, `Curtain`, or `Rule` |
+| `delay` | `f64` | `0` | Milliseconds before the entrance; negative values become 0 |
+| `distance` | `RevealDistance` | `Md` | Slide-up travel: `Sm`, `Md`, or `Lg` |
+| `duration` | `MotionDuration` | `Slow` | Transition length |
+| `once` | `bool` | `true` | When false, hides again after leaving the viewport |
+| `threshold` | `f64` | `0.15` | Clamped to 0..=1 and written to `data-ui-reveal-threshold` |
+| `style` | `Option<String>` | | Inline style; the delay property is appended |
+
+```rust
+rsx! {
+    ScrollReveal { animation: RevealAnimation::SlideUp, delay: 120,
+        Card { CardContent { "Revealed on scroll." } }
+    }
+}
+```
+
+Renderer notes: the first render is visible, like lumen-react's server markup. On the web and
+desktop the element binds after mount (`data-ui-scroll-reveal-bound="true"` hides it) and reveals
+on its first `onvisible` event; focus inside shows it at once. The renderers' shared observer
+reports any visible area, so the reveal starts as soon as part of the element is visible rather
+than at `threshold`. On Native, under reduced motion, and without `IntersectionObserver`, it adds
+`is-revealed` without binding, so content shows without animation.
+
+## RevealGroup
+
+Reveals its direct children one after another when the group scrolls into view.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `animation` | `RevealAnimation` | `SlideUp` | Entrance of every child |
+| `stagger` | `f64` | `80` | Milliseconds between children; negative values become 0 |
+| `delay` | `f64` | `0` | Milliseconds before the first child |
+| `distance`, `duration`, `once`, `threshold`, `style` | | | As in `ScrollReveal` |
+
+```rust
+rsx! {
+    RevealGroup { stagger: 120,
+        Card { CardContent { "Tokens" } }
+        Card { CardContent { "Components" } }
+        Card { CardContent { "Adapters" } }
+    }
+}
+```
+
+Renderer notes: as `ScrollReveal`. After binding on the web and desktop, a script numbers every
+group child with `--ui-reveal-index` for the stagger, as lumen-react's effect does; children added
+later keep index 0.
+
+## VisualEffect
+
+A decorative effect layer behind its content.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `VisualEffectVariant` | `Mesh` | `Mesh`, `Aurora`, `Spotlight`, `Grain`, `Border`, `Draw`, or `Depth` |
+| `animated` | `bool` | `false` | Runs the effect's ambient animation |
+| `intensity` | `f64` | `0.5` | Clamped to 0..=1; non-finite values use 0.5 |
+| `style` | `Option<String>` | | Inline style; the intensity is appended |
+
+```rust
+rsx! {
+    VisualEffect {
+        variant: VisualEffectVariant::Spotlight,
+        intensity: 0.7,
+        style: "min-height: 160px; padding: 24px;",
+        "Move the pointer over this panel."
+    }
+}
+```
+
+Renderer notes: the spotlight follows mouse and pen pointers on the web and desktop, reading the
+root's bounds when the pointer enters, and returns to the center on pointer leave or focus out.
+Touch pointers and reduced motion leave it centered. Dioxus Native has no pointer or mounted
+events yet, so its spotlight rests in the center.
+
+## Marquee
+
+A looping band of short items such as logos, tags, or announcements.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `Vec<String>` | `[]` | Short text items, trimmed; blank ones are dropped |
+| `children` | `Element` | | `li` items, used when `items` is empty |
+| `decorative` | `Option<bool>` | `true` for items, `false` for children | Hides the band from assistive technology |
+| `label` | `Option<String>` | | Accessible group name when not decorative |
+| `direction` | `MarqueeDirection` | `Start` | `Start`, `End`, `Up`, or `Down` |
+| `speed` | `MarqueeSpeed` | `Normal` | `Slow`, `Normal`, or `Fast` |
+| `duration` | `Option<f64>` | | Seconds per loop, clamped to 2..=600; overrides `speed` |
+| `gap` | `Option<MarqueeGap>` | | `Sm`, `Md`, `Lg`, or `Xl` |
+| `outline` | `MarqueeOutline` | `None` | `Alternate` outlines every second text item |
+| `separator` | `String` | `"•"` | Drawn after each text item; empty for none |
+| `fade` | `bool` | `false` | Masks both travel edges |
+| `pause_control` | `bool` | `true` | Renders a native checkbox that pauses the band |
+| `pause_label` | `Option<String>` | `"Pause animation"` | Text of the pause control |
+| `pause_on_hover` | `bool` | `true` | Pauses while hovered |
+
+```rust
+rsx! {
+    Marquee {
+        items: vec!["Astro".to_string(), "React".to_string(), "Dioxus".to_string()],
+        fade: true,
+    }
+    Marquee { label: "Partners",
+        li { "Acme" }
+        li { "Harbor" }
+    }
+}
+```
+
+Renderer notes: the loop and the pause control are CSS, so they need no JavaScript; the pause
+checkbox relies on `:has()`, which Native supports only where Blitz does. The `li` children render
+twice, once visible and once in an `aria-hidden`, `inert` copy. lumen-react strips `id` props
+from that copy; Dioxus cannot rewrite an `Element`, so do not put `id` attributes on marquee
+children.
+
+## Parallax
+
+Moves its direct children while the root crosses the viewport, with a CSS scroll-driven animation.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `from` | `Option<f64>` | `-6` | Start offset in percent of each child's height, clamped to -50..=50 |
+| `to` | `Option<f64>` | `6` | End offset in percent, clamped to -50..=50 |
+| `zoom` | `Option<f64>` | `1` | Constant scale, clamped to 1..=1.5 |
+| `clip` | `bool` | `false` | Clips the moving children to the root's box |
+| `style` | `Option<String>` | | Inline style; the parallax properties are appended |
+
+```rust
+rsx! {
+    Parallax { clip: true, zoom: 1.2, style: "height: 200px;",
+        img { alt: "Mountains at dawn", src: "/mountains.jpg" }
+    }
+}
+```
+
+Renderer notes: decorative only. Children rest in place where scroll-driven animations are
+unsupported, which includes Dioxus Native today, and under reduced motion.
+
+## ViewProgress
+
+Scrubs the registered `--ui-view-progress` number from 0 to 1 on its root while it crosses the
+viewport, for content styled from that property.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `range` | `ViewProgressRange` | `Cover` | `Cover`, `Contain`, `Entry`, or `Exit` |
+
+```rust
+rsx! {
+    ViewProgress { range: ViewProgressRange::Entry,
+        div { class: "ui-card", "Progress follows the scroll position." }
+    }
+}
+```
+
+Renderer notes: the property rests at 1 where scroll-driven animations are unsupported, which
+includes Dioxus Native today, and under reduced motion.
+
+## MotionGroup
+
+A container whose keyed children (`data-ui-motion-key`) keep their identity across updates.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `duration` | `MotionGroupDuration` | `Standard` | `Fast`, `Standard`, or `Slow` in lumen-react's browser runtime |
+| `enter_exit` | `bool` | `true` | Fades children in and out in lumen-react's browser runtime |
+
+```rust
+let mut releases = use_signal(|| vec!["v6.0", "v5.4", "v5.3"]);
+
+rsx! {
+    MotionGroup {
+        for release in releases() {
+            Badge { key: "{release}", "data-ui-motion-key": release, "{release}" }
+        }
+    }
+    Button { onclick: move |_| releases.write().rotate_left(1), "Rotate" }
+}
+```
+
+Renderer notes: renders the same markup as lumen-react. The FLIP reorder, enter, and exit
+animation is a browser runtime built on `MutationObserver` and Web Animations that lumen-dioxus does
+not run on any renderer, so children move to their new places at once, as they do in React under
+reduced motion. `duration` and `enter_exit` are kept for API parity.
+
+## TextRoll
+
+A short label inside a link or button that rolls upward when its nearest interactive ancestor is
+hovered or focused. Assistive technology reads the label once.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | | The label |
+| `mode` | `TextRollMode` | `Line` | `Line` or `Chars` (per-character stagger) |
+| `stagger` | `Option<f64>` | `18` | Milliseconds between glyphs, rounded and clamped to 0..=60 |
+| `style` | `Option<String>` | | Inline style; the stagger is appended |
+
+```rust
+rsx! {
+    a { href: "/docs",
+        TextRoll { mode: TextRollMode::Chars, text: "Read the docs" }
+    }
+}
+```
+
+Renderer notes: the roll is pure CSS. Chars mode falls back to line mode for blank labels and
+labels over 160 glyphs. Glyphs are split with a linear grapheme scan that keeps emoji sequences,
+flags, and common combining marks whole; lumen-react uses `Intl.Segmenter`, so rare scripts may
+split differently.
+
+## SplitText
+
+Splits text into masked words or characters that rise in sequence; assistive technology reads one
+visually hidden copy.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | | The text to split |
+| `element` | `SplitTextElement` | `Span` | Root element, lumen-react's `as`: `Div`, `H1` to `H6`, `P`, or `Span` |
+| `by` | `SplitTextBy` | `Word` | `Word` or `Char` (grapheme clusters) |
+| `trigger` | `SplitTextTrigger` | `Visible` | `Visible`, `Load` (CSS on first paint), or `None` (an ancestor reveal drives it) |
+| `duration` | `MotionDuration` | `Slow` | Transition length of each item |
+| `offset` | `Option<u32>` | `0` | First stagger index, to continue a sequence across runs |
+| `stagger` | `Option<u32>` | `40` | Milliseconds between items; zero also uses 40 |
+| `style` | `Option<String>` | | Inline style; the stagger is appended |
+
+```rust
+rsx! {
+    SplitText {
+        element: SplitTextElement::H2,
+        by: SplitTextBy::Char,
+        trigger: SplitTextTrigger::Load,
+        text: "Ship interfaces that feel alive",
+    }
+}
+```
+
+Renderer notes: `Load` animates with CSS wherever the renderer runs CSS animations. `Visible`
+reveals like `ScrollReveal` on the web and desktop and shows without animation on Native and under
+reduced motion. Only breaking whitespace splits words; no-break spaces stay inside a word.
+
+## AnimatedNumber
+
+A number that counts from `from` to `value` when it scrolls into view. Assistive technology reads
+the final value once.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `f64` | | The final value |
+| `from` | `f64` | `0` | The value the count starts from |
+| `decimals` | `u32` | `0` | Fraction digits, clamped to 0..=20 |
+| `locale` | `Option<String>` | en-US | BCP 47 locale for separators |
+| `prefix`, `suffix` | `String` | `""` | Text around the number |
+| `duration` | `MotionDuration` | `Slow` | Count length, using the token's default milliseconds |
+
+```rust
+let mut revenue = use_signal(|| 12_480.0);
+
+rsx! {
+    AnimatedNumber { value: revenue(), prefix: "$", duration: MotionDuration::Entrance }
+    Button { onclick: move |_| revenue += 1_250.0, "Record a sale" }
+}
+```
+
+Renderer notes: the first render shows the final value. On the web and desktop it resets to `from`
+after mount and counts up with an ease-out curve on its first `onvisible` event, stepping every
+16 ms with portable timers; a new `value` counts again. On Native, under reduced motion, and
+without `IntersectionObserver`, it keeps the final value. Numbers are formatted like
+`Intl.NumberFormat`, including half-away-from-zero rounding, with a built-in separator table for
+common locales (English, Hindi and en-IN grouping, German, Spanish, French, Italian, Dutch,
+Portuguese, Nordic, Slavic, Hebrew, Arabic, and more); other locales fall back to en-US, and native
+digit systems are not used.
+
+## Backdrop
+
+A decorative pattern behind a section's content.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `BackdropVariant` | `Aurora` | `Aurora`, `Dots`, `Grid`, or `Rays` |
+| `tone` | `BackdropTone` | `Brand` | `Accent`, `Brand`, or `Neutral` |
+| `intensity` | `BackdropIntensity` | `Medium` | `Subtle`, `Medium`, or `Strong` |
+
+```rust
+rsx! {
+    Backdrop { variant: BackdropVariant::Grid, tone: BackdropTone::Accent,
+        div { style: "padding: 32px;", "Build once, ship everywhere." }
+    }
+}
+```
+
+Renderer notes: identical on every renderer.
+
+## Graphic
+
+A decorative frame around an icon or mark.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `Option<String>` | | Accessible name; with it the graphic is `role="img"`, without it hidden |
+| `variant` | `GraphicVariant` | `Orbit` | `Glow`, `Grid`, or `Orbit` |
+| `tone` | `GraphicTone` | `Brand` | `Accent`, `Brand`, or `Neutral` |
+| `size` | `GraphicSize` | `Md` | `Sm`, `Md`, or `Lg` |
+
+```rust
+rsx! {
+    Graphic { label: "Lumen", variant: GraphicVariant::Glow,
+        Icon { name: "sparkles" }
+    }
+}
+```
+
+Renderer notes: identical on every renderer.
+
+## AnimatedLogo
+
+A wrapper that animates a logo mark in with CSS.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `animation` | `AnimatedLogoAnimation` | `Reveal` | `Reveal` or `Sequence` |
+
+```rust
+rsx! {
+    AnimatedLogo { animation: AnimatedLogoAnimation::Sequence, aria_label: "Lumen", role: "img",
+        svg { "aria-hidden": "true", view_box: "0 0 24 24", width: "32", height: "32",
+            circle { cx: "12", cy: "12", r: "9", fill: "none", stroke: "currentColor" }
+        }
+    }
+}
+```
+
+Renderer notes: lumen-react renders the same static wrapper and animates it with CSS. The Rive
+runtime is a separate, opt-in `@santi020k/lumen-core/rive` entry that this component does not use,
+so nothing is lost on Dioxus; Rust cannot run Rive files, so pass a static SVG mark.
+
+## AnimatedPortrait
+
+The animated portrait frame used on profile and hero sections.
+
+```rust
+rsx! {
+    AnimatedPortrait { style: "max-width: 240px;",
+        img { alt: "Santiago Molina", src: "/portrait.jpg" }
+    }
+}
+```
+
+Renderer notes: like lumen-react, it is a wrapper whose CSS entrance stops under reduced motion;
+compose the image and decorative parts as children. Its Tailwind utility classes need the
+consumer's Tailwind build.
+
+## Illustration
+
+Line artwork for empty, success, error, and offline states, drawn from Lumen's graphics catalog.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `IllustrationVariant` | `Empty` | `Empty`, `Success`, `Error`, or `Offline` |
+| `tone` | `IllustrationTone` | `Auto` | `Accent`, `Auto` (the artwork's own tone), `Brand`, or `Neutral` |
+| `size` | `IllustrationSize` | `Md` | `Sm`, `Md`, or `Lg` |
+| `label` | `Option<String>` | | Accessible name; with it the artwork is `role="img"`, without it hidden |
+
+```rust
+rsx! {
+    Illustration { variant: IllustrationVariant::Success, label: "Published" }
+}
+```
+
+Renderer notes: identical on every renderer. The artwork is generated from
+`graphics/lumen.graphics.json` by `scripts/generate-dioxus-motion-illustrations.mjs`.
