@@ -39,9 +39,9 @@ const rows = [
 ]
 ---
 
-<div class="docs-example-stack" data-data-table-example>
-  <p aria-live="polite">
-    <strong data-selected-count>0</strong> selected
+<div class="data-table-example" data-data-table-example>
+  <p class="data-table-example__status" aria-live="polite">
+    <span data-selected-count>0</span> of {rows.length} selected
   </p>
 
   <DataTable
@@ -67,3 +67,25 @@ const rows = [
     if (count) count.textContent = String(detail.values.length)
   })
 </script>
+
+<style>
+  .data-table-example {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  /* A quiet toolbar line on the table's start edge; the live count carries full ink. */
+  .data-table-example__status {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .data-table-example__status [data-selected-count] {
+    color: hsl(var(--ink));
+  }
+</style>

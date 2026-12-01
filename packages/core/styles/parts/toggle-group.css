@@ -11,3 +11,17 @@
   padding: 0.25rem;
 }
 }
+
+@layer lumen.components {
+:where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) .ui-toggle-group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+}

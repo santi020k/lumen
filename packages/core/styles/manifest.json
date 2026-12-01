@@ -1617,8 +1617,8 @@
     "stylesheet": "styles/components/stat.css",
     "parts": [
       "stat",
-      "stat-value",
-      "stat-label"
+      "stat-label",
+      "stat-value"
     ],
     "dependencies": []
   },

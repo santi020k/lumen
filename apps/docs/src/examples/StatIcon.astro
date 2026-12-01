@@ -1,5 +1,8 @@
 ---
-import { Icon, Stat, StatIcon, StatLabel, StatValue } from '@santi020k/lumen-astro'
+import { Grid, Icon, Stat, StatIcon, StatLabel, StatValue } from '@santi020k/lumen-astro'
 ---
 
-<Stat><StatIcon><Icon name="users" decorative /></StatIcon><StatLabel>Team members</StatLabel><StatValue>48</StatValue></Stat>
+<Grid gap="md" minItemWidth="14rem">
+  <Stat><StatIcon><Icon name="users" decorative /></StatIcon><StatLabel>Team members</StatLabel><StatValue>48</StatValue></Stat>
+  <Stat tone="success"><StatIcon><Icon name="circle-check" decorative /></StatIcon><StatLabel>Checks passing</StatLabel><StatValue>312</StatValue></Stat>
+</Grid>

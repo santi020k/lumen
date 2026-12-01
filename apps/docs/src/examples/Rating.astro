@@ -1,8 +1,9 @@
 ---
-import { Rating } from '@santi020k/lumen-astro'
+import { Rating, Stack } from '@santi020k/lumen-astro'
 ---
 
-<div style="display: flex; flex-direction: column; gap: 1rem;">
-  <Rating aria-label="Empty rating" max={5} />
-  <Rating aria-label="Filled rating" value={3} max={5} />
-</div>
+<Stack gap="md">
+  <Rating aria-label="Rate this template" max={5} />
+  <Rating aria-label="Your rating" value={3} max={5} />
+  <Rating aria-label="Average rating, 4 out of 5" value={4} max={5} readonly />
+</Stack>

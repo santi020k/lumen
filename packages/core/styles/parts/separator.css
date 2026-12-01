@@ -24,3 +24,27 @@
   height: 100%;
 }
 }
+
+@layer lumen.components {
+:where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) > .ui-separator--vertical {
+  align-self: center;
+  height: 1.25rem;
+  min-height: 0;
+  margin-inline: 0.25rem;
+}
+}
+
+@layer lumen.components {
+.ui-toolbar--vertical > .ui-separator--horizontal {
+  margin-block: 0.25rem;
+}
+}
+
+@layer lumen.components {
+@media (forced-colors: active) {
+:where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) > .ui-separator {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+}
+}

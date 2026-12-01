@@ -67,6 +67,12 @@
 }
 }
 
+@layer lumen.components {
+:where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) :where(.ui-button, .ui-toggle, button[data-ui-editor-command]) .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
+  --ui-icon-size: 1rem;
+}
+}
+
 @media (max-width: 40rem) {
 .ui-transfer__controls .ui-icon {
     transform: rotate(90deg);

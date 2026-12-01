@@ -35,55 +35,262 @@
 }
 
 @layer lumen.components {
-.ui-rich-text-editor [data-ui-editor-command][aria-pressed="true"] {
-  border-color: hsl(var(--brand) / 0.4);
-  background: hsl(var(--brand-soft));
-  color: hsl(var(--brand));
+.ui-rich-text-editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+  transition: border-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor:focus-within {
+  border-color: hsl(var(--brand));
+  outline: 3px solid hsl(var(--brand) / 0.18);
+  outline-offset: 0;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :is([role="toolbar"], [data-ui-editor-toolbar]) {
+  flex: none;
+  justify-content: flex-start;
+  gap: 0.25rem 0.125rem;
+  min-width: 0;
+  border: 0;
+  border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.375rem;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :is([role="toolbar"], [data-ui-editor-toolbar]):not(:first-child):last-child {
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-block-end: 0;
 }
 }
 
 @layer lumen.components {
 .ui-rich-text-editor select[data-ui-editor-command] {
-  min-height: 3rem;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: var(--ui-radius);
-  background: hsl(var(--surface));
+  appearance: none;
+  width: auto;
+  height: var(--_ui-toolbar-control-size, 2rem);
+  min-height: var(--_ui-toolbar-control-size, 2rem);
+  /* No border box: field-edge treatments recolor borders, and a ghost picker has none. */
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background-color: transparent;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.75px),
+      hsl(var(--ink-muted)) calc(50% - 0.75px),
+      hsl(var(--ink-muted)) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.75px),
+      hsl(var(--ink-muted)) calc(50% - 0.75px),
+      hsl(var(--ink-muted)) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+  background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+  background-repeat: no-repeat;
+  background-size:
+    0.3rem 0.3rem,
+    0.3rem 0.3rem;
+  box-shadow: none;
   color: hsl(var(--ink));
   cursor: pointer;
-  padding: 0.25rem 2rem 0.25rem 0.75rem;
   font: inherit;
+  font-size: var(--ui-density-input-font-size, 0.8125rem);
+  font-weight: 500;
+  line-height: 1.2;
+  padding-block: 0;
+  padding-inline: 0.5rem 1.75rem;
+  transition: background-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
 }
 }
 
 @layer lumen.components {
 .ui-rich-text-editor select[data-ui-editor-command]:hover {
-  background: hsl(var(--surface-muted));
+  background-color: hsl(var(--surface-muted));
 }
 }
 
 @layer lumen.components {
 .ui-rich-text-editor select[data-ui-editor-command]:focus-visible {
-  outline: 2px solid hsl(var(--brand) / 0.72);
-  outline-offset: 1px;
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 0;
 }
 }
 
 @layer lumen.components {
 .ui-rich-text-editor :where([contenteditable="true"], textarea, [data-ui-editor-content]) {
-  min-height: 12rem;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: var(--ui-radius-sm);
-  background: hsl(var(--canvas));
-  padding: 1rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 8rem;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: hsl(var(--ink));
+  font: inherit;
   line-height: 1.65;
+  overflow-wrap: break-word;
+  padding: 0.875rem 1rem;
 }
 }
 
 @layer lumen.components {
-.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]):focus-visible {
-  border-color: hsl(var(--brand) / 0.72);
-  outline: 3px solid hsl(var(--brand) / 0.2);
-  outline-offset: 2px;
+.ui-rich-text-editor > :where([contenteditable="true"], textarea, [data-ui-editor-content]):first-child {
+  border-start-start-radius: calc(var(--ui-radius-lg) - var(--ui-border-width, 1px));
+  border-start-end-radius: calc(var(--ui-radius-lg) - var(--ui-border-width, 1px));
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor > :where([contenteditable="true"], textarea, [data-ui-editor-content]):last-child {
+  border-end-start-radius: calc(var(--ui-radius-lg) - var(--ui-border-width, 1px));
+  border-end-end-radius: calc(var(--ui-radius-lg) - var(--ui-border-width, 1px));
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], textarea, [data-ui-editor-content]):focus {
+  outline: none;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], textarea, [data-ui-editor-content]) + :is([contenteditable="true"], textarea, [data-ui-editor-content]) {
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where([contenteditable="true"], [data-ui-editor-content]) {
+  min-height: 0;
+  overflow: visible;
+  border-radius: 0;
+  padding: 0;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(p, ul, ol, blockquote, pre) {
+  margin-block: 0 0.75em;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(h1, h2, h3, h4) {
+  margin-block: 1.25em 0.5em;
+  color: hsl(var(--ink));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(h1) { font-size: 1.5em; }
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(h2) { font-size: 1.25em; }
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(h3) { font-size: 1.125em; }
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(h4) { font-size: 1em; }
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(ul:not([class])) {
+  list-style: disc;
+  padding-inline-start: 1.5em;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(ol:not([class])) {
+  list-style: decimal;
+  padding-inline-start: 1.5em;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(li ul:not([class])) {
+  list-style: circle;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(li) > :where(ul, ol) {
+  margin-block: 0.25em 0;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(li + li) {
+  margin-block-start: 0.25em;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(li)::marker {
+  color: hsl(var(--ink-muted));
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(a) {
+  color: hsl(var(--brand));
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(code:not(pre code)) {
+  border-radius: 0.25rem;
+  background: hsl(var(--surface-muted));
+  padding: 0.125em 0.3em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.875em;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(hr) {
+  margin-block: 1.25em;
+  border: 0;
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) > :where(:first-child) {
+  margin-block-start: 0;
+}
+}
+
+@layer lumen.components {
+.ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) > :where(:last-child) {
+  margin-block-end: 0;
 }
 }
 
@@ -91,7 +298,9 @@
 .ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) :where(blockquote, pre) {
   margin-inline: 0;
   border-inline-start: 3px solid hsl(var(--brand) / 0.55);
-  border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+  border-radius: 0;
+  border-start-end-radius: var(--ui-radius-sm);
+  border-end-end-radius: var(--ui-radius-sm);
   background: hsl(var(--surface-muted) / 0.72);
   padding: 0.75rem 1rem;
 }
@@ -101,5 +310,118 @@
 .ui-rich-text-editor :where([contenteditable="true"], [data-ui-editor-content]) pre {
   overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+}
+
+@layer lumen.components {
+:where(.ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) {
+  --_ui-toolbar-control-size: max(calc(var(--ui-density-control-height, 2.5rem) - 0.5rem), var(--ui-density-target-min, 0rem));
+}
+}
+
+@layer lumen.components {
+:where(.ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) [data-ui-editor-group] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+}
+
+@layer lumen.components {
+:where(.ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) :where(.ui-button-group, .ui-toggle-group, [data-ui-editor-group]) + :where(.ui-button-group, .ui-toggle-group, [data-ui-editor-group])::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  block-size: 1.25rem;
+  margin-inline: 0.25rem;
+  border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+}
+
+@layer lumen.components {
+:where(.ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) :where(button[data-ui-editor-command]:not(.ui-button, .ui-toggle)) {
+  display: inline-flex;
+  min-width: var(--_ui-toolbar-control-size, 2rem);
+  min-height: var(--_ui-toolbar-control-size, 2rem);
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: var(--ui-border-width, 1px) solid transparent;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: hsl(var(--ink-soft));
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  padding-block: 0;
+  padding-inline: calc(0.5rem - var(--ui-border-width, 1px));
+  transition:
+    background-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+    color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+}
+}
+
+@layer lumen.components {
+:where(.ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) :where(button[data-ui-editor-command]:not(.ui-button, .ui-toggle)):hover {
+  background: hsl(var(--surface-muted));
+  color: hsl(var(--ink));
+}
+}
+
+@layer lumen.components {
+:where(.ui-rich-text-editor) :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"], .ui-toggle--pressed) {
+  border-color: transparent;
+  background: hsl(var(--brand-soft));
+  color: hsl(var(--brand));
+}
+}
+
+@layer lumen.components {
+:where(.ui-rich-text-editor) :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"], .ui-toggle--pressed):hover {
+  background: color-mix(in srgb, hsl(var(--brand)) 10%, hsl(var(--brand-soft)));
+}
+}
+
+@layer lumen.components {
+:where(.ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) :where(.ui-button, .ui-toggle, button[data-ui-editor-command], select):focus-visible {
+  outline-offset: 0;
+}
+}
+
+@layer lumen.components {
+@media (forced-colors: active) {
+:where(.ui-rich-text-editor) :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"], .ui-toggle--pressed) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+}
+
+@layer lumen.components {
+@media (forced-colors: active) {
+:where(.ui-rich-text-editor) :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"], .ui-toggle--pressed):hover {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+}
+
+@layer lumen.components {
+@media (forced-colors: active) {
+.ui-rich-text-editor:focus-within {
+    outline: 2px solid Highlight;
+  }
 }
 }
