@@ -573,6 +573,25 @@ indicator. The application owns refreshing state and completion:
 </ScrollView>
 ```
 
+`LumenSwipeCard` lets people swipe a card toward the start or end edge to choose one of two actions,
+for example skip or save. It uses React Native's built-in `PanResponder` and `Animated`, engages only
+horizontal drags so a parent `ScrollView` keeps vertical scrolling, and commits past 35% of the card
+width or on a quick flick; shorter drags spring back. Both actions are always available as visible
+buttons below the card and as named accessibility actions, the outcome is announced politely, and
+Reduce Motion commits without the fly-out animation. `start` and `end` follow the layout direction.
+`onSwipe` fires once per commit; give the next item a new `key` to show a fresh card:
+
+```tsx
+<LumenSwipeCard
+  key={item.id}
+  startAction={{ label: 'Skip' }}
+  endAction={{ label: 'Save', announcement: 'Saved to your list' }}
+  onSwipe={direction => handleChoice(item, direction)}
+>
+  <ItemPreview item={item} />
+</LumenSwipeCard>
+```
+
 Apple applications can constrain native date or date-and-time selection and provide supporting or
 validation text without replacing `DatePicker` behavior:
 

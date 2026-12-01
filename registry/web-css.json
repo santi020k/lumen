@@ -1347,6 +1347,14 @@
         "Stack"
       ]
     },
+    "SwipeCard": {
+      "parts": [
+        "swipe-card"
+      ],
+      "dependencies": [
+        "Button"
+      ]
+    },
     "Switch": {
       "parts": [
         "switch"

@@ -706,6 +706,10 @@ const elementsExampleOverrides = {
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
   StatusDot: '<lumen-badge variant="success"><lumen-status-dot pulse></lumen-status-dot>Operational</lumen-badge>',
+  SwipeCard: `<lumen-swipe-card label="Suggested article" start-label="Skip" end-label="Save" end-tone="brand">
+  <h3>Designing for reduced motion</h3>
+  <p>How to keep interfaces calm without losing feedback.</p>
+</lumen-swipe-card>`,
   Timer: '<lumen-timer to="2026-12-31T23:59:59Z" format="units" announce="complete" aria-label="Offer ends in"></lumen-timer>',
   SettingsRow: `<lumen-settings-row>
   <div data-slot="settings-row-content">
@@ -1091,6 +1095,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/timer.ts')),
     await readIfExists(p('packages/elements/src/components/settings-row.ts')),
     await readIfExists(p('packages/elements/src/components/sidebar-item.ts')),
+    await readIfExists(p('packages/elements/src/components/swipe-card.ts')),
     await readIfExists(p('packages/elements/src/components/headers.ts')),
     await readIfExists(p('packages/elements/src/components/content-lists.ts')),
     await readIfExists(p('packages/elements/src/components/site-chrome.ts')),
@@ -1123,6 +1128,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/secret-value.tsx')),
     await readIfExists(p('packages/react/src/site-header.tsx')),
     await readIfExists(p('packages/react/src/timer.tsx')),
+    await readIfExists(p('packages/react/src/swipe-card.tsx')),
     await readIfExists(p('packages/react/src/install-command.tsx')),
     await readIfExists(p('packages/react/src/reorderable-list.tsx')),
     await readIfExists(p('packages/react/src/selection-bar.tsx')),

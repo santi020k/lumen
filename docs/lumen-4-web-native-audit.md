@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 214 web entries: 97 counterparts, 74 compositions,
-41 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
+Reviewed 222 web entries: 98 counterparts, 80 compositions,
+42 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
 contracts, controlled examples and focused behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -169,6 +169,7 @@ or store update is implied by this audit.
 | `Sparkline` | Counterpart | `sparkline` |
 | `Spinner` | Counterpart | `spinner` |
 | `StatusDot` | Composition | `badge` plus host tone; native status keeps its meaning in text or an accessibility label. |
+| `SwipeCard` | Platform / host | React Native exports `LumenSwipeCard` with PanResponder gestures, accessibility actions, and visible buttons; SwiftUI and Compose use platform gestures. |
 | `Switch` | Counterpart | `toggle` |
 | `Table` | Counterpart | `table`; Named native records or contained horizontal columns; host formats cells. |
 | `Tabs` | Counterpart | `tabs` |

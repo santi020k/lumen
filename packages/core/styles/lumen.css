@@ -595,6 +595,7 @@
   .ui-spinner,
   .ui-status-dot,
   .ui-steps,
+  .ui-swipe-card,
   .ui-switch,
   .ui-table-wrap,
   .ui-tabs,
@@ -2973,6 +2974,142 @@
   .ui-status-dot {
     background: CanvasText;
     forced-color-adjust: none;
+  }
+}
+
+.ui-swipe-card {
+  --ui-swipe-card-duration: 240ms;
+
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: var(--ui-swipe-card-max-width, 24rem);
+  margin-inline: auto;
+}
+
+.ui-swipe-card__card {
+  position: relative;
+  overflow: hidden;
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-radius: var(--ui-radius-lg, 1rem);
+  background: hsl(var(--surface));
+  color: hsl(var(--ink));
+  box-shadow: 0 1px 2px hsl(var(--ink) / 0.06), 0 8px 24px hsl(var(--ink) / 0.08);
+  touch-action: pan-y;
+  translate: var(--ui-swipe-card-offset, 0) 0;
+  rotate: var(--ui-swipe-card-rotate, 0deg);
+}
+
+.ui-swipe-card[data-enhanced] .ui-swipe-card__card {
+  cursor: grab;
+}
+
+.ui-swipe-card[data-state="dragging"] .ui-swipe-card__card {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.ui-swipe-card[data-state="swiped"] .ui-swipe-card__card {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ui-swipe-card__card:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 3px;
+}
+
+.ui-swipe-card__content {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem;
+}
+
+.ui-swipe-card__cue {
+  position: absolute;
+  inset-block-start: 1rem;
+  z-index: 1;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--ui-swipe-card-tone);
+  border-radius: var(--ui-radius-sm);
+  background: hsl(var(--surface));
+  color: hsl(var(--ink));
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+
+.ui-swipe-card__cue[data-direction="start"] {
+  inset-inline-end: 1rem;
+  opacity: var(--ui-swipe-card-start-opacity, 0);
+}
+
+.ui-swipe-card__cue[data-direction="end"] {
+  inset-inline-start: 1rem;
+  opacity: var(--ui-swipe-card-end-opacity, 0);
+}
+
+.ui-swipe-card__cue,
+.ui-swipe-card__action {
+  --ui-swipe-card-tone: hsl(var(--brand));
+}
+
+.ui-swipe-card__cue[data-tone="neutral"],
+.ui-swipe-card__action[data-tone="neutral"] {
+  --ui-swipe-card-tone: hsl(var(--ink-muted));
+}
+
+.ui-swipe-card__cue[data-tone="success"],
+.ui-swipe-card__action[data-tone="success"] {
+  --ui-swipe-card-tone: hsl(var(--success));
+}
+
+.ui-swipe-card__cue[data-tone="warning"],
+.ui-swipe-card__action[data-tone="warning"] {
+  --ui-swipe-card-tone: hsl(var(--warning));
+}
+
+.ui-swipe-card__cue[data-tone="danger"],
+.ui-swipe-card__action[data-tone="danger"] {
+  --ui-swipe-card-tone: hsl(var(--danger));
+}
+
+.ui-swipe-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.ui-swipe-card__action {
+  flex: 1 1 8rem;
+  min-height: max(2.75rem, var(--ui-density-target-min, 0rem));
+  border-color: var(--ui-swipe-card-tone);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-swipe-card:not([data-state="dragging"]) .ui-swipe-card__card {
+    transition:
+      translate var(--ui-swipe-card-duration) cubic-bezier(0.2, 0.8, 0.2, 1),
+      rotate var(--ui-swipe-card-duration) cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity var(--ui-swipe-card-duration) ease;
+  }
+
+  .ui-swipe-card:not([data-state="dragging"]) .ui-swipe-card__cue {
+    transition: opacity var(--ui-swipe-card-duration) ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-swipe-card__card,
+  .ui-swipe-card__cue {
+    border-color: CanvasText;
+  }
+
+  .ui-swipe-card__card:focus-visible {
+    outline-color: Highlight;
   }
 }
 

@@ -77,6 +77,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       m.initTimers(scope)
     },
     cleanup: m.cleanupTimers })) },
+  { name: 'swipe-card',
+    selector: '[data-ui-swipe-card]',
+    load: () => import('./features/swipe-card.js').then(m => ({ init: scope => {
+      m.initSwipeCards(scope)
+    },
+    cleanup: m.cleanupSwipeCards })) },
   { name: 'theme-toggle',
     selector: '[data-ui-theme-toggle]',
     load: () => import('./features/theme-toggle.js').then(m => ({ init: scope => {
