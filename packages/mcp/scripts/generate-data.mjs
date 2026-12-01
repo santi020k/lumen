@@ -740,6 +740,15 @@ const elementsExampleOverrides = {
   <div data-slot="app-header-status"><lumen-badge variant="success">Live</lumen-badge></div>
   <div data-slot="app-header-actions"><lumen-button>Invite</lumen-button></div>
 </lumen-app-header>`,
+  ReorderableList: `<lumen-reorderable-list label="Photos" move-buttons>
+  <li data-value="p1" data-label="Photo 1">Photo 1</li>
+  <li data-value="p2" data-label="Photo 2">Photo 2</li>
+  <li data-value="p3" data-label="Photo 3">Photo 3</li>
+</lumen-reorderable-list>`,
+  SelectionBar: `<lumen-selection-bar count="3" label-one="{count} photo selected" label-other="{count} photos selected" clear-on-escape>
+  <lumen-button size="sm" variant="outline">Download</lumen-button>
+  <lumen-button size="sm" variant="destructive">Delete</lumen-button>
+</lumen-selection-bar>`,
   InstallCommand: '<lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command>',
   Terminal: '<lumen-terminal terminal-title="Setup" copy lines=\'[{"text":"pnpm add @santi020k/lumen"},{"kind":"output","text":"Done","tone":"success"}]\'></lumen-terminal>',
   FeatureGrid: `<lumen-feature-grid columns="3" variant="card">
@@ -1063,6 +1072,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/content-lists.ts')),
     await readIfExists(p('packages/elements/src/components/site-chrome.ts')),
     await readIfExists(p('packages/elements/src/components/install-command.ts')),
+    await readIfExists(p('packages/elements/src/components/reorderable-list.ts')),
+    await readIfExists(p('packages/elements/src/components/selection-bar.ts')),
     await readIfExists(p('packages/elements/src/components/terminal.ts')),
     await readIfExists(p('packages/elements/src/components/combobox.ts')),
     await readIfExists(p('packages/elements/src/components/device-frame.ts')),
@@ -1090,6 +1101,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/site-header.tsx')),
     await readIfExists(p('packages/react/src/timer.tsx')),
     await readIfExists(p('packages/react/src/install-command.tsx')),
+    await readIfExists(p('packages/react/src/reorderable-list.tsx')),
+    await readIfExists(p('packages/react/src/selection-bar.tsx')),
     await readIfExists(p('packages/react/src/terminal.tsx')),
     await readIfExists(p('packages/react/src/selection-card.tsx')),
     await readIfExists(p('packages/react/src/split-text.tsx')),

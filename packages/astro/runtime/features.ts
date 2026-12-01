@@ -53,6 +53,18 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./features/toggles.js').then(m => ({ init: scope => {
       m.initToggles(scope)
     }  })) },
+  { name: 'reorderable-list',
+    selector: '[data-ui-reorderable-list]',
+    load: () => import('./features/reorderable-list.js').then(m => ({ init: scope => {
+      m.initReorderableLists(scope)
+    },
+    cleanup: m.cleanupReorderableLists })) },
+  { name: 'selection-bar',
+    selector: '[data-ui-selection-bar]',
+    load: () => import('./features/selection-bar.js').then(m => ({ init: scope => {
+      m.initSelectionBars(scope)
+    },
+    cleanup: m.cleanupSelectionBars })) },
   { name: 'site-header',
     selector: '[data-ui-site-header]',
     load: () => import('./features/site-header.js').then(m => ({ init: scope => {

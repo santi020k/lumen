@@ -1,0 +1,16 @@
+---
+import { ReorderableList } from '@santi020k/lumen-astro'
+---
+
+<ReorderableList
+  id="demo-reorderable-list"
+  label="Gallery order"
+  moveButtons
+  items={[
+    { id: 'cover', label: 'Cover photo', description: 'Shown first in the gallery' },
+    { id: 'harbor', label: 'Harbor at dawn' },
+    { id: 'market', label: 'Market street' },
+    { id: 'summit', label: 'Summit trail' },
+    { id: 'archive', label: 'Archived draft', disabled: true }
+  ]}
+/>

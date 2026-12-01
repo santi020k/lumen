@@ -146,6 +146,7 @@ or store update is implied by this audit.
 | `Prose` | Composition | `text` plus host slots/state; no matching standalone export. |
 | `RadioCard` | Composition | `radio-group` plus platform-native card layout and descriptive content; no matching standalone export. |
 | `RadioGroup` | Counterpart | `radio-group` |
+| `ReorderableList` | Composition | `list-row` plus native list move and drag APIs (SwiftUI `onMove`, Compose drag modifiers, React Native gesture handlers) with consumer-owned order and announcements. |
 | `Resizable` | Platform / host | Native split-view/pane layout; Compose includes adaptive list/detail scaffolds. |
 | `RichTextEditor` | Gap | React Native rich editing explicitly deferred; no new native editor dependency. SwiftUI/Compose inline formatting is a limited subset. |
 | `ScrollArea` | Platform / host | Native scrolling/lazy-list containers with stable record identities. |
@@ -154,6 +155,7 @@ or store update is implied by this audit.
 | `SearchField` | Counterpart | `search-field` |
 | `SectionHeader` | Counterpart | `section-header` |
 | `Select` | Counterpart | `picker` |
+| `SelectionBar` | Composition | `surface` plus `button` actions over a native multi-select list; edit-mode toolbars and safe-area placement stay platform-owned. |
 | `Separator` | Counterpart | `divider` |
 | `Sheet` | Counterpart | `sheet` |
 | `Sidebar` | Composition | `navigation-bar` plus host slots/state; no matching standalone export. |

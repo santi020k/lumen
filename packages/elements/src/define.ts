@@ -185,7 +185,9 @@ import { LumenInstallCommandElement as GranularLumenInstallCommandElement, lumen
 import { LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
+import { LumenReorderableListElement as GranularLumenReorderableListElement, lumenReorderableListElementConfig } from './components/reorderable-list.js'
 import { LumenSecretValueElement as GranularLumenSecretValueElement, lumenSecretValueElementConfig } from './components/secret-value.js'
+import { LumenSelectionBarElement as GranularLumenSelectionBarElement, lumenSelectionBarElementConfig } from './components/selection-bar.js'
 import {
   defineLumenCheckboxCard,
   defineLumenRadioCard,
@@ -990,6 +992,7 @@ const elementConfigs = {
     role: 'figure',
     tagName: 'lumen-range-chart'
   },
+  ReorderableList: lumenReorderableListElementConfig,
   Resizable: {
     attributeClasses: {
       'data-orientation': { vertical: 'ui-resizable--vertical' }
@@ -1022,6 +1025,7 @@ const elementConfigs = {
   },
   SearchField: lumenSearchFieldElementConfig,
   SecretValue: lumenSecretValueElementConfig,
+  SelectionBar: lumenSelectionBarElementConfig,
   SectionHeader: lumenSectionHeaderElementConfig,
   Select: {
     attributeClasses: glassAttributeClasses('ui-select-field--glass'),
@@ -12266,6 +12270,8 @@ const granularElementClasses: Partial<
   ScrollProgress: LumenScrollProgressElement,
   SearchField: LumenSearchFieldElement,
   SecretValue: GranularLumenSecretValueElement,
+  ReorderableList: GranularLumenReorderableListElement,
+  SelectionBar: GranularLumenSelectionBarElement,
   Collapsible: LumenCollapsibleElement,
   Empty: LumenEmptyElement,
   Kbd: LumenKbdElement,
@@ -12660,6 +12666,8 @@ export const LumenFilterBarElement = GranularLumenFilterBarElement
 export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
 export { GranularLumenSecretValueElement as LumenSecretValueElement }
+export { GranularLumenReorderableListElement as LumenReorderableListElement }
+export { GranularLumenSelectionBarElement as LumenSelectionBarElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
 export { GranularLumenTimerElement as LumenTimerElement }
 export { GranularLumenHeroElement as LumenHeroElement }
