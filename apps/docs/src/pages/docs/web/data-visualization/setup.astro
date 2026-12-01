@@ -6,8 +6,7 @@ import ChartGuideLayout from '../../../../layouts/ChartGuideLayout.astro'
 const setup = [
   { value: 'astro', label: 'Astro', language: 'astro', code: `---
 // pnpm add @santi020k/lumen-astro
-// In your root layout:
-import '@santi020k/lumen-astro/styles.css'
+// In your root layout. Chart components load their own CSS.
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 ---
 
@@ -32,7 +31,7 @@ defineLumenElements(['LollipopChart', 'DumbbellChart', 'BulletChart'])` }
     <header class="chart-guide-heading">
       <span class="chart-guide-step">03 / Set up</span>
       <h2 id="chart-setup-title">One import. Your framework.</h2>
-      <p>Charts ship with the existing Lumen packages. Install the adapter you use and load its complete stylesheet once. No additional chart package is needed.</p>
+      <p>Charts ship with the existing Lumen packages, so no extra chart package is needed. Astro chart components load their own CSS. React and Elements can load the full stylesheet once, as shown, or the foundation plus each chart's component CSS.</p>
     </header>
     <CodeTabs ariaLabel="Chart setup framework" items={setup} />
     <Callout>

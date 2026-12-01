@@ -15,7 +15,7 @@ const { component: Preview } = getExample(guide.name)
   </div>
   <div class="chart-tile-copy">
     <span>{guide.category}</span>
-    <h3><Link href={`/docs/components/${guide.slug}`}>{guide.name}<Icon name="arrow-up-right" decorative size="sm" /></Link></h3>
+    <h3><Link href={`/docs/components/${guide.slug}`}>{guide.name}<Icon name="arrow-right" decorative size="sm" /></Link></h3>
     <p>{guide.question}</p>
   </div>
 </Card>
@@ -26,7 +26,10 @@ const { component: Preview } = getExample(guide.name)
   .chart-tile-stage :global(.ui-chart) { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   .chart-tile-stage :global(.ui-chart > header), .chart-tile-stage :global(figcaption), .chart-tile-stage :global(details), .chart-tile-stage :global(.ui-chart__legend), .chart-tile-stage :global(.ui-chart__summary) { display: none; }
   .chart-tile-stage :global(.ui-sparkline) { width: 100%; height: 10rem; }
-  .chart-tile-stage :global(.ui-stat) { display: none; }
+  /* Hide stat text in previews, but keep a sparkline that a Stat composes. */
+  .chart-tile-stage :global(.ui-stat:not(:has(.ui-sparkline))) { display: none; }
+  .chart-tile-stage :global(.ui-stat:has(.ui-sparkline) > :not(.ui-sparkline)) { display: none; }
+  .chart-tile-stage :global(.ui-stat .ui-sparkline) { margin-block: 0 !important; }
   .chart-tile-copy { display: grid; gap: .5rem; padding: 1rem 1.25rem 1.25rem; }
   .chart-tile-copy > span { color: hsl(var(--ink-soft)); font-size: .625rem; text-transform: uppercase; letter-spacing: .1em; }
   .chart-tile h3, .chart-tile p { margin: 0; }
