@@ -2919,7 +2919,7 @@ const apiReferenceByComponent = {
       'label', 'string', '"Actions"', 'Names both the trigger and its action menu for assistive technology.'
     ),
     apiRow(
-      'UIPrimitives', 'Astro runtime', 'required', 'Adds click-away dismissal and complete trigger and menu keyboard behavior. React provides equivalent behavior.'
+      'UIPrimitives', 'Astro runtime', 'required for Astro', 'Enables dismissal and trigger and menu keyboard navigation. React and the registered lumen-speed-dial custom element handle these interactions directly.'
     )
   ],
   Switch: [
@@ -3299,10 +3299,19 @@ const apiReferenceByComponent = {
   ],
   Tour: [
     apiRow(
-      'steps', 'Array<{ target, content, title? }>', '[]', 'Defines the ordered anchored guidance steps.'
+      'steps', 'Array<{ target, content, title? }>', '[]', 'Defines the ordered anchored steps. React accepts an optional stable string id on each step to preserve its identity when copy changes.'
     ),
     apiRow(
-      'nextLabel, closeLabel', 'string', '"Next", "Close"', 'Sets the tour navigation action labels.'
+      'nextLabel, closeLabel', 'string', '"Next", "Done"', 'Sets the tour navigation action labels.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React boolean state and change callback', 'closed', 'Use defaultOpen to start open, or pair open with onOpenChange to control when the tour opens and closes.'
+    ),
+    apiRow(
+      'step, defaultStep, onStepChange', 'React numeric state and change callback', '0', 'Controls or initializes the zero-based active step. onStepChange receives the requested step index.'
+    ),
+    apiRow(
+      'label, prevLabel', 'string (React)', '"Guided tour", unset', 'label names the dialog. Supply prevLabel to show a Back button after the first step.'
     )
   ],
   Anchor: [
@@ -3382,7 +3391,13 @@ const apiReferenceByComponent = {
     ),
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
     apiRow(
-      'placeholder', 'string', '"Select"', 'Sets the trigger text before a path is selected.'
+      'placeholder', 'string', '"Select…"', 'Sets the trigger text before a path is selected.'
+    ),
+    apiRow(
+      'value, defaultValue, onValueChange', 'React string state and change callback', 'unselected', 'Use defaultValue for an initial leaf or pair value with onValueChange to control the selected leaf.'
+    ),
+    apiRow(
+      'disabled, options[].disabled', 'boolean (React)', 'false', 'Disables the whole picker or an option and its descendants. A disabled picker is excluded from form submission.'
     )
   ],
   TreeSelect: [
