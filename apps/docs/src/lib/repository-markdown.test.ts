@@ -11,7 +11,7 @@ describe('repository document links', () => {
     ['migrating-v5-to-v6.md#keep-the-lumen-5-look-with-classic', '/docs/migrations/v5-to-v6#keep-the-lumen-5-look-with-classic'],
     ['lumen-classic.md', '/docs/classic'],
     ['migrating-v3-to-v4.md#content-flow-and-layout-spacing', '/docs/migrations/v3-to-v4#content-flow-and-layout-spacing'],
-    ['../registry/lumen-4-contract.json', 'https://github.com/santi020k/lumen/blob/main/registry/lumen-4-contract.json'],
+    ['../registry/lumen-5-contract.json', 'https://github.com/santi020k/lumen/blob/main/registry/lumen-5-contract.json'],
     ['native-patterns.md', 'https://github.com/santi020k/lumen/blob/main/docs/native-patterns.md'],
     ['#upgrade', '#upgrade'],
     ['/docs/web', '/docs/web'],
@@ -24,7 +24,7 @@ describe('repository document links', () => {
     const renderer = await satteri({ mdastPlugins: [repositoryMarkdownLinks] }).createRenderer({
       syntaxHighlight: false
     })
-    const source = '[Next](migrating-v2-to-v3.md) and [contract][v4].\n\n[v4]: ../registry/lumen-4-contract.json'
+    const source = '[Next](migrating-v2-to-v3.md) and [contract][v4].\n\n[v4]: ../registry/lumen-5-contract.json'
     const unrelated = await renderer.render(source, { fileURL: new URL('file:///repo/docs/ai-usage.md') })
     const migration = await renderer.render(source, { fileURL: new URL('file:///repo/docs/migrating-v3-to-v4.md') })
 
@@ -41,9 +41,15 @@ describe('repository document links', () => {
 
     expect(fifthUpgrade.code).toContain('href="/docs/migrations/v4-to-v5"')
     expect(fifthUpgrade.code).toContain('href="https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md"')
+    const sixthUpgrade = await renderer.render('[Release](releases/v6.0.0.md) and [previous](migrating-v4-to-v5.md)', {
+      fileURL: new URL('file:///repo/docs/migrating-v5-to-v6.md')
+    })
+
+    expect(sixthUpgrade.code).toContain('href="https://github.com/santi020k/lumen/blob/main/docs/releases/v6.0.0.md"')
+    expect(sixthUpgrade.code).toContain('href="/docs/migrations/v4-to-v5"')
     expect(firstUpgrade.code).toContain('href="/docs/migrations/v2-to-v3"')
     expect(unrelated.code).toContain('href="migrating-v2-to-v3.md"')
     expect(migration.code).toContain('href="/docs/migrations/v2-to-v3"')
-    expect(migration.code).toContain('href="https://github.com/santi020k/lumen/blob/main/registry/lumen-4-contract.json"')
+    expect(migration.code).toContain('href="https://github.com/santi020k/lumen/blob/main/registry/lumen-5-contract.json"')
   })
 })

@@ -8,37 +8,169 @@
   "versionStrategy": "The umbrella and linked web packages use the Changesets release plan; companion packages retain their independently generated release versions.",
   "changes": [
     {
+      "id": "components-and-themes",
+      "kind": "adoption",
       "area": "components and themes",
-      "description": "Consolidate unreleased 5.5 and 5.6 components, interaction fixes, optional themes, and visual polish.",
-      "migration": "Review component changelogs and custom theme overrides; application-owned data remains unchanged."
+      "currentContract": "Lumen 5.4 ships the published component catalog, interaction behavior, and theme set.",
+      "replacement": "Lumen 6 consolidates the unreleased 5.5 and 5.6 components, interaction fixes, optional themes, and visual polish.",
+      "migration": "Review component changelogs and custom theme overrides; application-owned data remains unchanged.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": ["docs/releases/v6.0.0.md", "packages/lumen/CHANGELOG.md"],
+      "docs": ["docs/releases/v6.0.0.md", "docs/migrating-v5-to-v6.md"]
     },
     {
+      "id": "classic-theme",
+      "kind": "adoption",
       "area": "classic theme",
-      "description": "Keep the Lumen 5 default look as the opt-in Classic theme: warm paper neutrals, a deep teal brand, Montserrat and a 10px base radius.",
-      "migration": "To keep the Lumen 5 look, import styles/themes/classic.css and set data-lumen-preset=\"classic\", or use classicTheme, LumenNamedTheme.classic or LumenNamedThemes.Classic natively."
+      "currentContract": "Lumen 5 uses warm paper neutrals, a deep teal brand, Montserrat and a 10px base radius as its default look.",
+      "replacement": "Lumen 6 keeps that look as the opt-in Classic theme.",
+      "migration": "To keep the Lumen 5 look, import styles/themes/classic.css and set data-lumen-preset=\"classic\", or use classicTheme, LumenNamedTheme.classic or LumenNamedThemes.Classic natively.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-react-native"
+      ],
+      "evidence": ["packages/lumen/styles/themes/classic.css", "docs/lumen-classic.md"],
+      "docs": ["docs/lumen-classic.md", "docs/migrating-v5-to-v6.md"]
     },
     {
+      "id": "connected-workflows",
+      "kind": "adoption",
       "area": "connected workflows",
-      "description": "Add project creation, portable theme packs, and editable product workbenches.",
-      "migration": "Existing applications do not need to regenerate source. Create requires a new destination and supports dry runs."
+      "currentContract": "Applications start from lumen init and individually installed registry items.",
+      "replacement": "Lumen 6 adds project creation, portable theme packs, and editable product workbenches.",
+      "migration": "Existing applications do not need to regenerate source. Create requires a new destination and supports dry runs.",
+      "packages": ["@santi020k/lumen"],
+      "evidence": ["packages/lumen/src/create.ts", "docs/releases/v6.0.0.md"],
+      "docs": ["docs/releases/v6.0.0.md", "docs/migrating-v5-to-v6.md"]
     },
     {
+      "id": "dependencies-and-appearance",
+      "kind": "breaking",
       "area": "dependencies and appearance",
-      "description": "Upgrade compatible stable dependencies and adopt Theme 4 neutral surfaces and Inter typography.",
-      "migration": "Review custom colors and font overrides. Preserve the documented Expo, Harmony, TypeScript, and Android compatibility boundaries."
+      "currentContract": "Lumen 5 surfaces and typography follow the previous @santi020k/theme palette and fonts.",
+      "replacement": "Lumen 6 upgrades compatible stable dependencies and adopts Theme 4 neutral surfaces and Inter typography.",
+      "migration": "Review custom colors and font overrides. Preserve the documented Expo, Harmony, TypeScript, and Android compatibility boundaries.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-react-native",
+        "@santi020k/lumen-tokens"
+      ],
+      "evidence": ["packages/lumen/styles.css", "docs/releases/v6.0.0.md"],
+      "docs": ["docs/releases/v6.0.0.md", "docs/migrating-v5-to-v6.md"]
     },
     {
+      "id": "experimental-dioxus-adapter",
+      "kind": "adoption",
       "area": "experimental adapters",
-      "description": "Include the experimental Dioxus adapter without asserting full framework parity or crate publication.",
-      "migration": "Consult the adapter README for its supported surface and renderer limitations."
+      "currentContract": "Lumen 5 has no Rust adapter.",
+      "replacement": "Lumen 6 includes the experimental Dioxus adapter without asserting full framework parity or crate publication.",
+      "migration": "Consult the adapter README for its supported surface and renderer limitations.",
+      "packages": ["lumen-dioxus"],
+      "evidence": ["packages/dioxus/README.md", "packages/dioxus/Cargo.toml"],
+      "docs": ["packages/dioxus/README.md", "docs/releases/v6.0.0.md"]
     },
     {
+      "id": "removed-web-component-aliases",
+      "kind": "breaking",
       "area": "removed compatibility surfaces",
-      "description": "Remove the Card variant=\"glass\" alias, the legacy PhoneInput countries picker, the 48 renamed Lucide static web icon re-exports, the hidden Compose 4.1 LumenNamedTheme binary overloads, and the lumen migrate v2/v3 commands with their migrateLumenV2* exports.",
-      "migration": "Use Card glass, PhoneInput countryOptions and the current Lucide icon names. Recompile Compose consumers built against 4.1. Run npx @santi020k/lumen@5 migrate v2 and v3 before upgrading Lumen 1.x or 2.x projects. See docs/releases/v6.0.0.md for the full icon rename table."
+      "currentContract": "Card accepts the variant=\"glass\" alias and PhoneInput accepts the legacy countries picker.",
+      "replacement": "Card uses the glass prop (glass, glass=\"subtle\" or glass=\"strong\") and PhoneInput uses countryOptions with LumenPhoneCountry entries.",
+      "migration": "Replace Card variant=\"glass\" with glass and PhoneInput countries with countryOptions. lumen doctor reports removed-card-glass-variant and removed-phone-countries for remaining usages.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": ["packages/lumen/src/v6-removals.ts", "docs/releases/v6.0.0.md"],
+      "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
+    },
+    {
+      "id": "removed-icon-aliases",
+      "kind": "breaking",
+      "area": "removed compatibility surfaces",
+      "currentContract": "Web packages re-export 48 renamed Lucide static icons and resolve Lucide runtime string aliases; native adapters accept 48 alias icon names and the brand x alias.",
+      "replacement": "Web and native consumers use the current canonical Lucide icon names and the x-twitter brand icon.",
+      "migration": "Rename icon imports and icon name strings to their canonical names. lumen doctor reports removed-icon-export and removed-icon-name with the replacement for each usage. See docs/migrating-v5-to-v6.md for the full rename table.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-react-native",
+        "LumenUI",
+        "com.santi020k:lumen-compose"
+      ],
+      "evidence": ["packages/lumen/src/v6-removals.ts", "docs/releases/v6.0.0.md"],
+      "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
+    },
+    {
+      "id": "removed-core-aliases",
+      "kind": "breaking",
+      "area": "removed compatibility surfaces",
+      "currentContract": "@santi020k/lumen-core exports the lumenColors, lumenDarkColors, lumenChart, lumenDarkChart, lumenDateLocales, LumenDateLocale, and resolveLumenDateLocale aliases and the public exportThemeFigmaVariables helper.",
+      "replacement": "Consumers import the canonical token, chart, and date-locale exports that the aliases forwarded to.",
+      "migration": "Replace each removed alias import with its canonical export. lumen doctor reports removed-core-export with the replacement for each usage.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core"],
+      "evidence": ["packages/core/package.json", "docs/releases/v6.0.0.md"],
+      "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
+    },
+    {
+      "id": "removed-compose-4-1-overloads",
+      "kind": "breaking",
+      "area": "removed compatibility surfaces",
+      "currentContract": "Compose keeps hidden Lumen 4.1 LumenNamedTheme constructor and copy binary overloads.",
+      "replacement": "Compose exposes only the current LumenNamedTheme constructor and copy signatures.",
+      "migration": "Recompile Compose consumers built against 4.1; source code needs no change.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": ["packages/compose/README.md", "docs/releases/v6.0.0.md"],
+      "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
+    },
+    {
+      "id": "retired-legacy-migrations",
+      "kind": "breaking",
+      "area": "removed compatibility surfaces",
+      "currentContract": "The CLI provides lumen migrate v2, v3, and v4 with their migrateLumenV2* exports, and lumen doctor runs the Lumen 1.x and 2.x rules removed-surface-glass, removed-datatable-event, and removed-root-export for UIPrimitives.",
+      "replacement": "The CLI keeps lumen migrate v5; earlier migrations and Lumen 1.x and 2.x doctor rules remain available from Lumen 5.",
+      "migration": "Run npx @santi020k/lumen@5 migrate v2, v3, and v4 in order before upgrading projects older than Lumen 5, then upgrade to Lumen 6.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
+      "evidence": ["packages/lumen/package.json", "docs/releases/v6.0.0.md"],
+      "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
     }
   ],
-  "documentation": ["docs/releases/v6.0.0.md", "CONTRIBUTING.md"],
+  "removedExports": [
+    "@santi020k/lumen#formatLumenV2Migration",
+    "@santi020k/lumen#lumenChart",
+    "@santi020k/lumen#lumenColors",
+    "@santi020k/lumen#lumenDarkColors",
+    "@santi020k/lumen#migrateLumenV2",
+    "@santi020k/lumen#migrateLumenV2Source",
+    "@santi020k/lumen-core#LumenDateLocale",
+    "@santi020k/lumen-core#exportThemeFigmaVariables",
+    "@santi020k/lumen-core#lumenChart",
+    "@santi020k/lumen-core#lumenColors",
+    "@santi020k/lumen-core#lumenDarkChart",
+    "@santi020k/lumen-core#lumenDarkColors",
+    "@santi020k/lumen-core#lumenDateLocales",
+    "@santi020k/lumen-core#resolveLumenDateLocale",
+    "@santi020k/lumen-core/figma#exportThemeFigmaVariables",
+    "@santi020k/lumen-core/tokens#lumenChart",
+    "@santi020k/lumen-core/tokens#lumenColors",
+    "@santi020k/lumen-core/tokens#lumenDarkChart",
+    "@santi020k/lumen-core/tokens#lumenDarkColors"
+  ],
+  "documentation": ["docs/releases/v6.0.0.md", "docs/migrating-v5-to-v6.md", "CONTRIBUTING.md"],
   "validation": "Run the canonical validation gate, affected rendered and native checks, and independent review on the final revision before publication approval.",
   "recovery": "Keep published tags and package artifacts immutable. Correct failures through a reviewed follow-up release; consumers may pin their previous working package versions."
 }

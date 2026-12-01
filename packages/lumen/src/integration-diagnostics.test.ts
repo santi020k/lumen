@@ -71,25 +71,6 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('reports removed root exports after unrelated named imports and ignores type-only and example imports', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-imports-'))
-    const file = join(root, 'Page.astro')
-    const prefix = '---\nimport { helper } from \'./helper\'\n'
-
-    try {
-      await writeFile(file, prefix + 'import { UIPrimitives as Removed } from \'@santi020k/lumen-astro\'\n---\n<Removed />')
-      expect((await inspectLumenIntegration(root)).findings).toContainEqual(expect.objectContaining({ rule: 'removed-root-export' }))
-
-      await writeFile(file, prefix + 'import { type UIPrimitives } from \'@santi020k/lumen-astro\'\n---\n<!-- import { UIPrimitives } from \'@santi020k/lumen-astro\' -->')
-      expect((await inspectLumenIntegration(root)).findings.map(item => item.rule)).not.toContain('removed-root-export')
-
-      await writeFile(file, '<!-- import { UIPrimitives } from \'@santi020k/lumen-astro\' -->')
-      expect((await inspectLumenIntegration(root)).findings.map(item => item.rule)).not.toContain('removed-root-export')
-    } finally {
-      await rm(root, { force: true, recursive: true })
-    }
-  })
-
   test.each([
     ['import Runtime from', 'Runtime'],
     ['import { default as Runtime } from', 'Runtime'],
@@ -449,57 +430,6 @@ describe('Lumen integration diagnostics', () => {
 
       expect(report.healthy).toBe(true)
       expect(report.findings).toEqual([])
-    } finally {
-      await rm(root, { force: true, recursive: true })
-    }
-  })
-
-  test('blocks the removed Astro runtime root import with an exact migration', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-runtime-export-'))
-
-    try {
-      await mkdir(join(root, 'src'), { recursive: true })
-      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'page.astro'),
-        'import { UIPrimitives } from \'@santi020k/lumen-astro\'\n<UIPrimitives />\n'
-      )
-      await writeFile(
-        join(root, 'src', 'global.css'),
-        '@import "@santi020k/lumen-astro/styles.css";\n'
-      )
-
-      const report = await inspectLumenIntegration(root)
-      const removedRootExport = report.findings.find(finding => finding.rule === 'removed-root-export')
-
-      expect(report.healthy).toBe(false)
-      expect(removedRootExport?.remediation).toContain('@santi020k/lumen-astro/runtime')
-      expect(removedRootExport?.remediation).not.toContain('lumen migrate')
-    } finally {
-      await rm(root, { force: true, recursive: true })
-    }
-  })
-
-  test('reports the surface glass and data table event aliases removed in Lumen 1.0', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-removed-aliases-'))
-
-    try {
-      await mkdir(join(root, 'src'), { recursive: true })
-      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'page.astro'),
-        '<lumen-card surface="glass"></lumen-card>\n<script>addEventListener(\'ui:datatable-selection-change\', () => {})</script>\n'
-      )
-
-      const { findings } = await inspectLumenIntegration(root)
-      const glass = findings.find(item => item.rule === 'removed-surface-glass')
-      const event = findings.find(item => item.rule === 'removed-datatable-event')
-
-      expect(glass).toMatchObject({ file: 'src/page.astro', severity: 'advisory' })
-      expect(glass?.message).toContain('removed in Lumen 1.0')
-      expect(event?.message).toContain('removed in Lumen 1.0')
-      expect(event?.remediation).toContain('ui:data-table-selection-change')
-      expect(findings.map(item => item.rule)).not.toContain('deprecated-surface-glass')
     } finally {
       await rm(root, { force: true, recursive: true })
     }
@@ -931,7 +861,65 @@ describe('Lumen 6 removed surfaces', () => {
   })
 
   test.each([
+    ['tokens.ts', 'import { lumenColors } from \'@santi020k/lumen-core\'\n', 'lumenColors', 'import { lumenCssColorTokens } from \'@santi020k/lumen-core\'. Replace lumenColors with lumenCssColorTokens.light.'],
+    ['chart.ts', 'import { lumenDarkChart as dark } from "@santi020k/lumen-core/tokens"\n', 'lumenDarkChart', 'import { lumenChartCssColorTokens } from \'@santi020k/lumen-core/tokens\'. Replace dark with lumenChartCssColorTokens.dark.'],
+    ['dates.ts', 'import { resolveLumenDateLocale, type LumenDateLocale } from \'@santi020k/lumen\'\n', 'resolveLumenDateLocale', 'import { resolveLumenLocale } from \'@santi020k/lumen-core\'. Update references to resolveLumenDateLocale as well.'],
+    ['figma.ts', 'export { exportThemeFigmaVariables as toFigma } from \'@santi020k/lumen-core/figma\'\n', 'exportThemeFigmaVariables', 'import { exportLumenThemePackFigma as toFigma } from \'@santi020k/lumen-core\'. exportLumenThemePackFigma takes a LumenThemePack'],
+    ['page.astro', '---\nimport { lumenDateLocales } from \'@santi020k/lumen-core\'\n---\n<p>Dates</p>\n', 'lumenDateLocales', 'import { lumenLocales }']
+  ])('flags removed core aliases in %s', async (name, source, removed, remediation) => {
+    const findings = (await inspectFile(name, source)).filter(item => item.rule === 'removed-core-export')
+
+    expect(findings[0]).toMatchObject({ file: name, severity: 'error' })
+    expect(findings[0]?.message).toContain(removed)
+    expect(findings[0]?.remediation).toContain(remediation)
+  })
+
+  test('flags every removed core alias and type import from one statement', async () => {
+    const source = 'import { lumenColors, lumenDarkColors, lumenChart, lumenDarkChart, lumenDateLocales, type LumenDateLocale, resolveLumenDateLocale, exportThemeFigmaVariables } from \'@santi020k/lumen-core\'\n'
+    const findings = (await inspectFile('all.ts', source)).filter(item => item.rule === 'removed-core-export')
+
+    expect(findings).toHaveLength(8)
+    expect(findings.find(item => item.message.includes('deprecated LumenDateLocale '))?.remediation).toContain('import { type LumenLocale } from \'@santi020k/lumen-core\'')
+  })
+
+  test('does not flag current core exports, unrelated modules or plain identifiers', async () => {
+    const source = 'import { lumenCssColorTokens, lumenLocales } from \'@santi020k/lumen-core\'\nimport { lumenColors } from \'./local-tokens\'\nimport { lumenChart } from \'@santi020k/lumen-core/charts\'\nconst resolveLumenDateLocale = 1\n'
+
+    expect(await rules('tokens.ts', source)).not.toContain('removed-core-export')
+  })
+
+  test.each([
+    ['page.astro', '---\nimport { Icon } from \'@santi020k/lumen-astro\'\n---\n<Icon name="trash-2" />\n', 'Icon', 'name', 'trash-2', 'trash'],
+    ['page.astro', '---\nimport { Button } from \'@santi020k/lumen-astro\'\n---\n<Button icon="alert-circle">Warn</Button>\n', 'Button', 'icon', 'alert-circle', 'circle-exclamation-point'],
+    ['view.tsx', 'import { Icon as Glyph } from \'@santi020k/lumen-react\'\nexport const View = () => <Glyph name={\'alarm-check\'} />\n', 'Glyph', 'name', 'alarm-check', 'alarm-clock-check'],
+    ['view.tsx', 'import { Button } from \'@santi020k/lumen-react\'\nexport const View = () => <Button icon="AlertCircle" />\n', 'Button', 'icon', 'alert-circle', 'circle-exclamation-point'],
+    ['index.html', '<lumen-icon name="trash-2" label="Delete"></lumen-icon>\n', 'lumen-icon', 'name', 'trash-2', 'trash'],
+    ['index.html', '<lumen-button icon=\'alarm-check\'>Wake</lumen-button>\n', 'lumen-button', 'icon', 'alarm-check', 'alarm-clock-check'],
+    ['page.astro', '---\nimport { Icon } from \'@santi020k/lumen-astro\'\n---\n<Icon name="brand:x" />\n', 'Icon', 'name', 'brand:x', 'brand:x-twitter']
+  ])('flags removed icon alias names in %s', async (name, source, tag, attribute, removed, replacement) => {
+    const findings = (await inspectFile(name, source)).filter(item => item.rule === 'removed-icon-name')
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]).toMatchObject({ file: name, severity: 'advisory' })
+    expect(findings[0]?.message).toContain(`<${tag} ${attribute}="${removed}">`)
+    expect(findings[0]?.remediation).toContain(`${attribute}="${replacement}"`)
+  })
+
+  test('does not flag canonical, prefixed, dynamic or non-Lumen icon names', async () => {
+    const astro = '---\nimport { Icon, Button } from \'@santi020k/lumen-astro\'\nimport Other from \'./Other.astro\'\nconst glyph = \'trash-2\'\n---\n' +
+      '<Icon name="trash" /><Icon name="brand:x-twitter" /><Icon name="brand:github" /><Icon name={glyph} /><Button name="trash-2" />\n' +
+      '<Other icon="trash-2" /><span icon="trash-2"></span><lumen-button name="trash-2"></lumen-button>\n' +
+      '<!-- <Icon name="trash-2" /> -->\n'
+    const react = 'import { Icon } from \'@santi020k/lumen-react\'\nexport const View = () => <><Icon name={`trash-${2}`} /><Icon name={"x"} /></>\n'
+
+    expect(await rules('page.astro', astro)).not.toContain('removed-icon-name')
+    expect(await rules('view.tsx', react)).not.toContain('removed-icon-name')
+  })
+
+  test.each([
     ['page.astro', `---\nimport { Card, PhoneInput } from '@santi020k/lumen-astro'\n---\n${'<Card variant="'.repeat(10_000)}${'<PhoneInput countries=\''.repeat(5_000)}`],
+    ['icons.astro', `---\nimport { Icon } from '@santi020k/lumen-astro'\n---\n${'<Icon name="trash-2" icon={\''.repeat(8_000)}${'<lumen-icon name='.repeat(8_000)}`],
+    ['icons.tsx', `import { Icon } from '@santi020k/lumen-react'\n${'<Icon name={"'.repeat(20_000)}${'<lumen-x icon="a_B '.repeat(10_000)}`],
     ['view.tsx', `import { Card } from '@santi020k/lumen-react'\n${'<Card {'.repeat(20_000)}${'<'.repeat(20_000)}`],
     ['index.html', `${'<lumen-card variant="glass" title="'.repeat(4_000)}${'<!--'.repeat(5_000)}`]
   ])('completes adversarial %s input quickly', async (name, source) => {

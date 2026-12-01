@@ -91,19 +91,11 @@ See [consumer UI recipes](consumer-ui-recipes.md) for the static React icon entr
 responsive record tables across web adapters, and React Native sheet composition controls.
 Editor layouts, whole-unit amount fields, and asynchronous workflows remain consumer recipes.
 
-## Lumen 4 release priorities
+## Lumen 4
 
-- Complete the [v4 readiness plan](lumen-4-readiness.md), including automated checks, package-consumer
-  canaries, compatibility, security, provenance and exact-revision approval. The
-  [current release policy](native-release-runbook.md#current-release-policy) supersedes historical
-  native consumer/device and stability completion requirements.
-- Versioned migration previews cover v2, v3 and v4. V3 coordinates package updates without
-  inventing web source rewrites; v4 preserves explicit layout gaps and flags application-owned CSS,
-  chart, dialog and native contracts for review.
-- Inherited RTL keyboard navigation is verified across web adapters, including direction changes after
-  mounting. Native range inputs retain browser-owned keyboard behavior.
-- [VirtualList data mode](virtual-list-data.md) provides bounded rendering of large fixed-height
-  collections, with stable keys, total scroll extent and retained keyboard focus.
+Lumen 4 shipped versioned migration previews, verified RTL keyboard navigation across web adapters,
+and [VirtualList data mode](virtual-list-data.md). The
+[v4 readiness record](archive/lumen-4-readiness.md) is archived with its release evidence.
 
 ## Lumen 5
 
