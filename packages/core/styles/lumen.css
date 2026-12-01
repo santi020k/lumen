@@ -3163,11 +3163,12 @@
   }
 
   /* Curtain uncovers content from its bottom edge, as if a panel lifts away, while direct media
-   settles from a slight zoom. Rule draws from the start edge. Both hide with clip-path, which
-   leaves layout and observer geometry intact, and animate only while the controller is bound:
-   once revealed, or when focus reveals them early, nothing stays clipped. */
+   settles from a slight zoom. Rule draws from the start edge. Both hide with a mask, which leaves
+   layout intact and, unlike clip-path, is ignored by IntersectionObserver, so the observed
+   element still reports how much of it is on screen. They animate only while the controller is
+   bound: once revealed, or when focus reveals them early, nothing stays masked. */
   .ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"] {
-    clip-path: inset(100% 0 0 0);
+    mask: linear-gradient(#000 0 0) bottom / 100% 0% no-repeat;
     opacity: 1;
   }
 
@@ -3178,12 +3179,12 @@
   }
 
   .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"] {
-    clip-path: inset(0 100% 0 0);
+    mask: linear-gradient(#000 0 0) left / 0% 100% no-repeat;
     opacity: 1;
   }
 
   .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) {
-    clip-path: inset(0 0 0 100%);
+    mask: linear-gradient(#000 0 0) right / 0% 100% no-repeat;
   }
 
   .ui-scroll-reveal.is-revealed {
@@ -3194,13 +3195,13 @@
   .ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"].is-revealed {
     animation: ui-reveal-curtain var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
       var(--ui-reveal-delay, 0ms) backwards;
-    clip-path: none;
+    mask: none;
   }
 
   .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"].is-revealed {
     animation: ui-reveal-rule var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
       var(--ui-reveal-delay, 0ms) backwards;
-    clip-path: none;
+    mask: none;
   }
 
   .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) {
@@ -3238,7 +3239,7 @@
   }
 
   .ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"] > * {
-    clip-path: inset(100% 0 0 0);
+    mask: linear-gradient(#000 0 0) bottom / 100% 0% no-repeat;
     opacity: 1;
   }
 
@@ -3249,24 +3250,24 @@
   }
 
   .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"] > * {
-    clip-path: inset(0 100% 0 0);
+    mask: linear-gradient(#000 0 0) left / 0% 100% no-repeat;
     opacity: 1;
   }
 
   .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) > * {
-    clip-path: inset(0 0 0 100%);
+    mask: linear-gradient(#000 0 0) right / 0% 100% no-repeat;
   }
 
   .ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"].is-revealed > * {
     animation: ui-reveal-curtain var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
       var(--ui-reveal-start) backwards;
-    clip-path: none;
+    mask: none;
   }
 
   .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"].is-revealed > * {
     animation: ui-reveal-rule var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
       var(--ui-reveal-start) backwards;
-    clip-path: none;
+    mask: none;
   }
 
   .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) > * {
@@ -3280,31 +3281,31 @@
   /* Shared by ScrollReveal and RevealGroup; backwards fill keeps content hidden during a delay. */
   @keyframes ui-reveal-curtain {
     from {
-      clip-path: inset(100% 0 0 0);
+      mask: linear-gradient(#000 0 0) bottom / 100% 0% no-repeat;
     }
 
     to {
-      clip-path: inset(0);
+      mask: linear-gradient(#000 0 0) bottom / 100% 100% no-repeat;
     }
   }
 
   @keyframes ui-reveal-rule {
     from {
-      clip-path: inset(0 100% 0 0);
+      mask: linear-gradient(#000 0 0) left / 0% 100% no-repeat;
     }
 
     to {
-      clip-path: inset(0);
+      mask: linear-gradient(#000 0 0) left / 100% 100% no-repeat;
     }
   }
 
   @keyframes ui-reveal-rule-rtl {
     from {
-      clip-path: inset(0 0 0 100%);
+      mask: linear-gradient(#000 0 0) right / 0% 100% no-repeat;
     }
 
     to {
-      clip-path: inset(0);
+      mask: linear-gradient(#000 0 0) right / 100% 100% no-repeat;
     }
   }
 
