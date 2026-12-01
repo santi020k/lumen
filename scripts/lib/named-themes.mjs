@@ -82,14 +82,14 @@ const nativeColors = (roles, palette, name) => {
 }
 
 // A theme can set a native success-button label per scheme where white fails contrast. Both schemes are required.
-const resolveOnSuccess = (name, values) => {
+const resolveSchemeColors = (name, role, values) => {
   if (values === undefined) return null
 
   if (!values || Object.keys(values).length !== schemes.length || schemes.some(scheme => !Object.hasOwn(values, scheme))) {
-    throw new Error(`Expected ${name} on-success colors for light and dark`)
+    throw new Error(`Expected ${name} ${role} colors for light and dark`)
   }
 
-  return Object.fromEntries(schemes.map(scheme => [scheme, toHex(values[scheme], `${name}.onSuccess.${scheme}`)]))
+  return Object.fromEntries(schemes.map(scheme => [scheme, toHex(values[scheme], `${name}.${role}.${scheme}`)]))
 }
 
 export const resolveNamedThemes = (source, site, fonts = null) => {
@@ -118,9 +118,10 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
       return [scheme, nativeColors(roles, { brand: palette['brand-solid'], ...palette }, `${name}.${scheme}`)]
     }))
 
-    const onSuccess = resolveOnSuccess(name, recipe.onSuccess)
+    const onSuccess = resolveSchemeColors(name, 'onSuccess', recipe.onSuccess)
+    const chartBrand = resolveSchemeColors(name, 'chartBrand', recipe.chartBrand)
 
-    themes[name] = { ...colors, radii, serifHeadings, inkActions: false, chartBrand: null, onSuccess, statusText: null, ...resolveStyle(name, recipe, fonts) }
+    themes[name] = { ...colors, radii, serifHeadings, inkActions: false, chartBrand, onSuccess, statusText: null, ...resolveStyle(name, recipe, fonts) }
   }
 
   const chartBrand = {}

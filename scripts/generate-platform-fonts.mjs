@@ -64,7 +64,7 @@ for (const [id, font] of Object.entries(catalog.fonts)) {
 
   for (const { directory, name } of Object.values(nativeDirectories)) outputs.set(`${directory}/${name(id, font)}`, variable)
 
-  const license = (await read(`fonts/${id}/OFL.txt`)).toString('utf8').trim()
+  const license = (await read(`fonts/${id}/OFL.txt`)).toString('utf8').split('\n').map(line => line.trimEnd()).join('\n').trim()
 
   notice.push(`## ${font.family}`, '', `- Source: ${font.source}`, `- Web subsets: ${font.webSource}`, `- ${font.copyright}`, '', '```text', license, '```', '')
 }

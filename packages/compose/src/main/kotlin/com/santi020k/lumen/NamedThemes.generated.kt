@@ -379,7 +379,7 @@ object LumenNamedThemes {
             onDanger = Color(0xFF121617)
         ),
         radii = LumenThemeRadii(sm = 6f, md = 10f, lg = 12f), serifHeadings = false, inkActions = false,
-        lightChartBrand = null, darkChartBrand = null,
+        lightChartBrand = Color(0xFF0E6077), darkChartBrand = Color(0xFF90D9E0),
         lightOnSuccess = Color(0xFFFFFFFF), darkOnSuccess = Color(0xFF121617),
         lightStatusText = null, darkStatusText = null,
         typography = LumenThemeTypography(family = "Montserrat", fontResource = R.font.lumen_montserrat, headingWeight = 700, headingTracking = 0f)

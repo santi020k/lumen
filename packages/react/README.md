@@ -1648,6 +1648,18 @@ or focus. Root mouse/focus handlers compose with this behavior and can prevent i
 Floating placement options match `Popover`. Existing `glass`, class names, aside attributes,
 and static children keep their previous behavior.
 
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.
+
 ## Cascading selection
 
 `Cascader` supports controlled `value`/`onValueChange` and uncontrolled `defaultValue` leaf

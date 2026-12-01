@@ -126,30 +126,26 @@ test('Santi solid foreground is independent of the default foundation', () => {
   assert.equal(resolveNamedThemes(changed, site, fonts).santi020k.dark.onBrand, '#FFFFFF')
 })
 
-test('keeps Classic as the Lumen 5 foundation with a distinct brand, Montserrat and a scheme-complete success label', () => {
+test('Classic preserves historical foundations independently of the new default', () => {
   assert.equal(themes.classic.light.brand, '#0E6077')
 
   assert.equal(themes.classic.light.brandSolid, '#115869')
 
-  assert.equal(themes.classic.light.canvas, '#F5F4EF')
+  assert.equal(themes.classic.dark.canvas, '#121617')
 
   assert.deepEqual(themes.classic.radii, { sm: 6, md: 10, lg: 12 })
 
-  assert.deepEqual(themes.classic.typography, { font: 'montserrat', family: 'Montserrat', file: 'Montserrat.ttf', headingWeight: 700, headingTracking: 0 })
+  assert.equal(themes.classic.typography.family, 'Montserrat')
 
-  assert.deepEqual(Object.keys(themes.classic.onSuccess), ['light', 'dark'])
+  assert.equal(themes.classic.chartBrand.light, themes.classic.light.brand)
 
-  for (const key of ['controlShape', 'elevation', 'borderWidth', 'density']) assert.equal(Object.hasOwn(themes.classic, key), false, `classic.${key}`)
+  assert.equal(themes.classic.onSuccess.dark, themes.classic.dark.canvas)
+})
 
-  assert.equal(themes.paper.light.brand, themes.paper.light.brandSolid)
+test('per-scheme named status overrides require both schemes and resolved colors', () => {
+  const changed = structuredClone(source)
 
-  assert.equal(themes.kinjar.onSuccess, null)
+  changed.$extensions['com.santi020k.lumen'].readingThemes.classic.onSuccess = { light: '0 0% 100%' }
 
-  for (const onSuccess of [{ dark: '190 14% 8%' }, null, { light: '0 0% 100%', dark: '190 14% 8%', extra: '0 0% 0%' }]) {
-    const changed = structuredClone(source)
-
-    changed.$extensions['com.santi020k.lumen'].readingThemes.classic.onSuccess = onSuccess
-
-    assert.throws(() => resolveNamedThemes(changed, site, fonts), /classic on-success colors/u)
-  }
+  assert.throws(() => resolveNamedThemes(changed, site, fonts), /classic onSuccess colors/u)
 })

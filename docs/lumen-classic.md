@@ -25,9 +25,9 @@ For a new product, start with the Lumen 6 default or one of the product themes i
 | Corners | 8px controls, 12px and 16px surfaces | 6px, 10px and 12px |
 | Charts | Violet-led series | Teal-led series |
 
-Classic keeps the Lumen 5 surfaces, brand, accent and chart colors. Success, warning and danger
-use the Lumen 6 accessible values, so status text reaches 4.5:1 on Classic surfaces. On native
-adapters, chart series follow the shared default palette; the teal chart series apply on the web.
+Classic keeps the Lumen 5 surfaces, brand, accent, shadows and chart colors, including teal chart
+emphasis on React Native, SwiftUI and Compose. Success, warning and danger use the Lumen 6
+accessible values, so status text reaches 4.5:1 on Classic surfaces.
 
 ## Web
 

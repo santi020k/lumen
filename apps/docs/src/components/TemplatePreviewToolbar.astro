@@ -1,7 +1,7 @@
 ---
-import { Icon, Label, Link, Select, ThemeToggle } from '@santi020k/lumen-astro'
+import { Icon, Link, ThemeToggle } from '@santi020k/lumen-astro'
 
-import { defaultThemeFamily, siteThemeFamilies } from '../data/site-themes'
+import ThemePicker from './ThemePicker.astro'
 
 interface Props {
   title: string
@@ -22,15 +22,7 @@ const { title } = Astro.props
   </Link>
   <div class="docs-preview-toolbar__controls">
   <div class="docs-preview-toolbar__theme">
-    <Label class="sr-only" for="preview-color-theme">Theme family</Label>
-    <Select
-      id="preview-color-theme"
-      data-theme-select
-      aria-label="Theme family"
-      visualSize="sm"
-      value={defaultThemeFamily.value}
-      options={[...siteThemeFamilies]}
-    />
+    <ThemePicker id="preview-color-theme" />
   </div>
   <ThemeToggle controlled data-theme-toggle aria-label="Switch color mode" />
   </div>
