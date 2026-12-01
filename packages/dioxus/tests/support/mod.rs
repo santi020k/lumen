@@ -11,6 +11,7 @@
 #![allow(dead_code)]
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 use dioxus::prelude::*;
 
@@ -265,7 +266,7 @@ pub fn normalize_generated_ids(html: &str) -> String {
                     seen.push(id);
                     seen.len() - 1
                 });
-            out.push_str(&format!("{{id{position}}}"));
+            let _ = write!(out, "{{id{position}}}");
             index = end;
         } else {
             out.push(chars[index]);

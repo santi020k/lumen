@@ -23,7 +23,9 @@ the other packages adapt or expose shared pieces.
   Dioxus Native. It mirrors every registry component with lumen-react markup. Run
   `pnpm run generate:dioxus-css` after changing component CSS, `pnpm run generate:dioxus-fixtures`
   after changing the markup of a React component it mirrors, `pnpm run generate:dioxus-icons` after
-  changing the icon catalog, and `pnpm run generate:dioxus-docs` after editing
+  changing the icon catalog, `generate:dioxus-pickers-phone` after upgrading `libphonenumber-js`,
+  `generate:dioxus-data-world-map` and `generate:dioxus-motion-illustrations` after changing their
+  core data, and `pnpm run generate:dioxus-docs` after editing
   `packages/dioxus/docs/components/*.md`. New registry components need a Dioxus port
   (`pnpm run check:dioxus-coverage`). Releases follow [docs/dioxus-release.md](docs/dioxus-release.md).
 - `packages/lumen` is the umbrella package and public package map.

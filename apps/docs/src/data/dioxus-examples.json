@@ -638,5 +638,49 @@
   "Tour": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut open = use_signal(|| false);\n\n    rsx! {\n        div { style: \"display: flex; gap: 8px;\",\n            Input { id: \"tour-search\", aria_label: \"Search projects\" }\n            Button { id: \"tour-create\", \"New project\" }\n        }\n        Button { variant: ButtonVariant::Ghost, onclick: move |_| open.set(true), \"Take the tour\" }\n        Tour {\n            open: open(),\n            on_open_change: move |next| open.set(next),\n            steps: vec![\n                TourStep::new(\"#tour-search\", \"Find any project by name or owner.\").with_title(\"Search\"),\n                TourStep::new(\"#tour-create\", \"Start a new project from a template.\").with_title(\"Create\"),\n            ],\n        }\n    }\n}",
     "group": "overlays"
+  },
+  "Calendar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut due = use_signal(|| \"2024-03-12\".to_string());\n\n    rsx! {\n        Calendar {\n            value: due(),\n            min: \"2024-03-01\",\n            max: \"2024-04-30\",\n            on_value_change: move |date| due.set(date),\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "ColorPicker": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut brand = use_signal(|| \"#3366ff\".to_string());\n\n    rsx! {\n        ColorPicker {\n            aria_label: \"Brand color\",\n            value: brand(),\n            on_value_change: move |color| brand.set(color),\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "DatePicker": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut due = use_signal(String::new);\n\n    rsx! {\n        DatePicker {\n            aria_label: \"Due date\",\n            name: \"due\",\n            value: due(),\n            on_value_change: move |date| due.set(date),\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "DateRangePicker": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DateRangePicker {\n            on_range_change: move |range: DateRangePickerValue| {\n                let _ = range.state();\n            },\n            DatePicker { aria_label: \"Start date\", default_value: \"2024-03-01\" }\n            DatePicker { aria_label: \"End date\", default_value: \"2024-03-09\" }\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "TimeField": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut start = use_signal(|| \"09:30\".to_string());\n\n    rsx! {\n        TimeField {\n            aria_label: \"Start time\",\n            min: \"08:00\",\n            max: \"18:00\",\n            value: start(),\n            oninput: move |event: FormEvent| start.set(event.value()),\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "FileUpload": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut names = use_signal(Vec::<String>::new);\n\n    rsx! {\n        FileUpload {\n            accept: \"image/*\",\n            hint: \"PNG or JPG up to 5 MB\",\n            multiple: true,\n            on_files_change: move |files| names.set(files),\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "Transfer": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Transfer {\n            items: vec![TransferItem::new(\"ana\", \"Ana\"), TransferItem::new(\"bo\", \"Bo\")],\n            target_items: vec![TransferItem::new(\"cy\", \"Cy\")],\n            name: \"members\",\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "Cascader": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Cascader {\n            name: \"region\",\n            options: vec![\n                CascaderOption::new(\"co\", \"Colombia\").with_children(vec![\n                    CascaderOption::new(\"bog\", \"Bogotá\"),\n                    CascaderOption::new(\"med\", \"Medellín\"),\n                ]),\n                CascaderOption::new(\"pt\", \"Portugal\"),\n            ],\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "TreeSelect": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        TreeSelect {\n            aria_label: \"Team\",\n            tree_data: vec![\n                TreeSelectNode::new(\"design\", \"Design\").with_children(vec![\n                    TreeSelectNode::new(\"tokens\", \"Tokens\"),\n                    TreeSelectNode::new(\"icons\", \"Icons\").disabled(),\n                ]),\n                TreeSelectNode::new(\"eng\", \"Engineering\"),\n            ],\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "PhoneInput": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut phone = use_signal(|| None::<PhoneInputNumber>);\n\n    rsx! {\n        PhoneInput {\n            default_country_value: \"CO\",\n            on_value_change: move |number| phone.set(Some(number)),\n        }\n        if let Some(number) = phone() {\n            PhoneNumber { link: true, value: number }\n        }\n    }\n}",
+    "group": "pickers"
+  },
+  "RichTextEditor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        RichTextEditor {\n            RichTextEditorToolbar { aria_label: \"Formatting\",\n                RichTextEditorCommand { aria_label: \"Bold\", command: \"bold\", Icon { name: \"letter-b\" } }\n                RichTextEditorCommand { aria_label: \"Italic\", command: \"italic\", Icon { name: \"italic\" } }\n                RichTextEditorCommand { aria_label: \"Bullet list\", command: \"insertUnorderedList\", Icon { name: \"list\" } }\n            }\n            RichTextEditorContent { aria_label: \"Release notes\",\n                p { \"Draft release notes…\" }\n            }\n        }\n    }\n}",
+    "group": "pickers"
   }
 }

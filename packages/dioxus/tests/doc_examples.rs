@@ -3894,4 +3894,293 @@ mod examples {
             assert!(!html.trim().is_empty(), "the Tour example rendered nothing");
         }
     }
+
+    mod pickers_calendar {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut due = use_signal(|| "2024-03-12".to_string());
+
+            rsx! {
+                Calendar {
+                    value: due(),
+                    min: "2024-03-01",
+                    max: "2024-04-30",
+                    on_value_change: move |date| due.set(date),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Calendar example rendered nothing");
+        }
+    }
+
+    mod pickers_color_picker {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut brand = use_signal(|| "#3366ff".to_string());
+
+            rsx! {
+                ColorPicker {
+                    aria_label: "Brand color",
+                    value: brand(),
+                    on_value_change: move |color| brand.set(color),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ColorPicker example rendered nothing");
+        }
+    }
+
+    mod pickers_date_picker {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut due = use_signal(String::new);
+
+            rsx! {
+                DatePicker {
+                    aria_label: "Due date",
+                    name: "due",
+                    value: due(),
+                    on_value_change: move |date| due.set(date),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DatePicker example rendered nothing");
+        }
+    }
+
+    mod pickers_date_range_picker {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DateRangePicker {
+                    on_range_change: move |range: DateRangePickerValue| {
+                        let _ = range.state();
+                    },
+                    DatePicker { aria_label: "Start date", default_value: "2024-03-01" }
+                    DatePicker { aria_label: "End date", default_value: "2024-03-09" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DateRangePicker example rendered nothing");
+        }
+    }
+
+    mod pickers_time_field {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut start = use_signal(|| "09:30".to_string());
+
+            rsx! {
+                TimeField {
+                    aria_label: "Start time",
+                    min: "08:00",
+                    max: "18:00",
+                    value: start(),
+                    oninput: move |event: FormEvent| start.set(event.value()),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the TimeField example rendered nothing");
+        }
+    }
+
+    mod pickers_file_upload {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut names = use_signal(Vec::<String>::new);
+
+            rsx! {
+                FileUpload {
+                    accept: "image/*",
+                    hint: "PNG or JPG up to 5 MB",
+                    multiple: true,
+                    on_files_change: move |files| names.set(files),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FileUpload example rendered nothing");
+        }
+    }
+
+    mod pickers_transfer {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Transfer {
+                    items: vec![TransferItem::new("ana", "Ana"), TransferItem::new("bo", "Bo")],
+                    target_items: vec![TransferItem::new("cy", "Cy")],
+                    name: "members",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Transfer example rendered nothing");
+        }
+    }
+
+    mod pickers_cascader {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Cascader {
+                    name: "region",
+                    options: vec![
+                        CascaderOption::new("co", "Colombia").with_children(vec![
+                            CascaderOption::new("bog", "Bogotá"),
+                            CascaderOption::new("med", "Medellín"),
+                        ]),
+                        CascaderOption::new("pt", "Portugal"),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Cascader example rendered nothing");
+        }
+    }
+
+    mod pickers_tree_select {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                TreeSelect {
+                    aria_label: "Team",
+                    tree_data: vec![
+                        TreeSelectNode::new("design", "Design").with_children(vec![
+                            TreeSelectNode::new("tokens", "Tokens"),
+                            TreeSelectNode::new("icons", "Icons").disabled(),
+                        ]),
+                        TreeSelectNode::new("eng", "Engineering"),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the TreeSelect example rendered nothing");
+        }
+    }
+
+    mod pickers_phone_input {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut phone = use_signal(|| None::<PhoneInputNumber>);
+
+            rsx! {
+                PhoneInput {
+                    default_country_value: "CO",
+                    on_value_change: move |number| phone.set(Some(number)),
+                }
+                if let Some(number) = phone() {
+                    PhoneNumber { link: true, value: number }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the PhoneInput example rendered nothing");
+        }
+    }
+
+    mod pickers_rich_text_editor {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                RichTextEditor {
+                    RichTextEditorToolbar { aria_label: "Formatting",
+                        RichTextEditorCommand { aria_label: "Bold", command: "bold", Icon { name: "letter-b" } }
+                        RichTextEditorCommand { aria_label: "Italic", command: "italic", Icon { name: "italic" } }
+                        RichTextEditorCommand { aria_label: "Bullet list", command: "insertUnorderedList", Icon { name: "list" } }
+                    }
+                    RichTextEditorContent { aria_label: "Release notes",
+                        p { "Draft release notes…" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the RichTextEditor example rendered nothing");
+        }
+    }
 }
