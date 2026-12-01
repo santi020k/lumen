@@ -11,6 +11,24 @@ export {
   updateLumenWorkspaceSource
 } from './consumer-rollout.js'
 export {
+  createLumenConfig,
+  isLumenCreateWeb,
+  lumenCreateCommand,
+  type LumenCreateConfig,
+  type LumenCreateFramework,
+  lumenCreateFrameworks,
+  lumenCreateQuery,
+  type LumenCreateTemplate,
+  lumenCreateTemplates,
+  type LumenCreateTheme,
+  lumenCreateThemes } from './create.js'
+export {
+  createLumenProject,
+  type LumenCreateOptions,
+  type LumenCreatePlan,
+  planLumenProject,
+  readLumenCreateConfig } from './create-project.js'
+export {
   formatNativeAdoptionAudit,
   inspectNativeAdoption,
   type NativeAuditFinding,

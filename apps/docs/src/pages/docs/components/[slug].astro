@@ -1,6 +1,7 @@
 ---
 import type { InferGetStaticPropsType } from 'astro'
 
+import { getLumenRegistryItem } from '@santi020k/lumen/registry'
 import {
   Badge,
   Breadcrumb,
@@ -48,6 +49,9 @@ const solidMapExample = component.name === 'WorldMap' ? getExample('WorldMapSoli
 const SolidMapExample = solidMapExample?.component
 const solidMapSnippets = solidMapExample ? buildSnippets('WorldMapSolid', solidMapExample.source) : undefined
 const snippets = buildSnippets(component.name, component.name === 'DeviceFrame' ? deviceFrameQuickStart : source)
+const registryEntry = getLumenRegistryItem(component.name)
+const customizationContract = registryEntry?.type === 'component' ? registryEntry.contract : undefined
+const customizationRows = component.apiReference.filter(row => row.attribute.includes('CSS') || row.attribute.includes('data-') || row.attribute.includes('class'))
 const registryCommand = `lumen add ${component.name}`
 
 const packageInstallSetups = frameworkSetups.map(setup => ({
@@ -492,6 +496,16 @@ undefined}
         labelledBy="api-title"
         rows={component.apiReference.map(row => [row.attribute, row.values, row.defaultValue, row.description])}
       />
+    </section>
+
+    <section class="mt-10 space-y-3" aria-labelledby="customize-title">
+      <h2 id="customize-title">Customize {component.name}</h2>
+      <p>Start with semantic theme tokens and a class on the public component. Keep its accessible name, focus treatment, and interaction state intact.</p>
+      <CodeBlock lang="css" title="Scoped theme overrides" code={`.product-${componentSlug} {\n  --surface: 0 0% 100%;\n  --ink: 220 20% 15%;\n  --line: 220 15% 82%;\n}`} />
+      <p>Apply <code>product-{componentSlug}</code> through Astro's <code>class</code>, React's <code>className</code>, or the custom element's <code>class</code>. Verify foreground and background contrast in both schemes.</p>
+      {customizationContract?.stylingParts && <p>Documented styling parts: {customizationContract.stylingParts.map(part => <code>{part} </code>)}</p>}
+      {customizationRows.length > 0 && <DocsReferenceTable columns={['Hook', 'Values', 'Default', 'Contract']} rows={customizationRows.map(row => [row.attribute, row.values, row.defaultValue, row.description])} labelledBy="customize-title" />}
+      <p>Use the documented hooks above and adapter types when targeting component states. <Link href="/docs/web/themes">Theme guide</Link> · <Link href="/docs/accessibility-evidence">Accessibility verification scope</Link></p>
     </section>
 
     {component.keyboardInteractions && (

@@ -76,6 +76,15 @@ surface; React and Web Components expose the same class and data contracts.
   hosts, and `CopyButton` copies arbitrary values or referenced content with event and Toast
   feedback across Astro, React, and Elements.
 
+## Competitive workflow expansion
+
+The local v5.3 candidate connects configuration, native starter paths, paired theme interchange,
+reviewed record editing, AI conversations, collection movement and adaptive overlay recipes.
+See [entry points, contracts and recovery](competitive-improvements.md) and
+[complete React workbenches](workbench-recipes.md). These additions retain the existing primitives
+and application-owned persistence. Candidate source and local verification do not establish
+published-package availability or production adoption.
+
 ## Consumer-driven improvements
 
 See [consumer UI recipes](consumer-ui-recipes.md) for the static React icon entrypoint, opt-in

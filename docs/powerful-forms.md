@@ -94,3 +94,11 @@ and `ChangeSummary`. Its `prepare(FormData)` callback chooses the command and vi
 exclude passwords, hidden security values, files and unrelated fields. The recipe retains drafts,
 invalidates review on edits and supports a caller-provided reconciliation action. An API must still
 validate, authorize and enforce idempotency. Do not use a status-only UI as evidence of persistence.
+
+## Reviewed row and cell editing
+
+`RecordEditor` and `useLumenRecordEditor` add explicit editable fields, immutable change proposals,
+record revision conflicts and outcome reconciliation to a record's in-memory draft. The installable
+`records-workbench` demonstrates cell/row editing alongside table layout and saved views. See
+[complete workbench recipes](workbench-recipes.md#editable-records) for the public contract and
+host persistence requirements.

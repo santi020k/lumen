@@ -2,6 +2,9 @@ version: "0.2"
 language: en
 words:
   - biomejs
+  - HTMLOListElement
+  - listitem
+  - overscroll
   - formaction
   - formenctype
   - formmethod

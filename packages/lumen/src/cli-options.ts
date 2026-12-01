@@ -1,7 +1,14 @@
 import { resolveConsumerRolloutTargets } from './consumer-rollout.js'
+import type { LumenCreateConfig } from './create.js'
 
 const valueOptions = new Set([
+  '--accent-hue',
+  '--config',
   '--cwd',
+  '--hue',
+  '--scheme',
+  '--template',
+  '--theme',
   '--exclude',
   '--framework',
   '--manifest',
@@ -80,6 +87,7 @@ export interface ParsedCliOptions {
   applyRollout: boolean
   command: string
   conflict: 'error' | 'merge' | 'skip'
+  create: { configPath?: string, choices: Partial<Record<keyof LumenCreateConfig, string>> }
   cwd?: string
   dependencies: boolean
   dryRun: boolean
@@ -142,6 +150,24 @@ export const parseCliOptions = (
     'audit-consumer --version requires an exact semantic version.'
   )
 
+  const createConfigOption = readOptionValues(args, '--config', 'Provide a path after --config.')
+
+  const createChoices: Partial<Record<keyof LumenCreateConfig, string>> = {
+    ...optionalEntry('framework', frameworkOption.values[0])
+  }
+
+  for (const [flag, key] of [
+    ['--theme', 'theme'],
+    ['--template', 'template'],
+    ['--scheme', 'scheme'],
+    ['--hue', 'hue'],
+    ['--accent-hue', 'accentHue']
+  ] as const) {
+    const value = readOptionValues(args, flag, `Missing value for ${flag}.`).values[0]
+
+    if (value !== undefined) createChoices[key] = value
+  }
+
   const excludeOption = readOptionValues(args, '--exclude', 'Provide a path after --exclude.')
   const registryToken = registryTokenOption.present ? registryTokenOption.values[0] : envToken
 
@@ -150,6 +176,7 @@ export const parseCliOptions = (
     applyRollout: args.includes('--apply'),
     command,
     conflict: resolveConflictMode(args),
+    create: { ...optionalEntry('configPath', createConfigOption.values[0]), choices: createChoices },
     ...optionalEntry('cwd', cwdOption.values[0]),
     dependencies: args.includes('--dependencies'),
     dryRun: args.includes('--dry-run'),

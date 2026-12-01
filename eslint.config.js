@@ -47,6 +47,7 @@ export default defineConfig({
   // verifies the published-source imports. Keep other unpublished imports errors.
   files: [
     'packages/lumen/templates/elements/article-reading/src/lumen/article-reading.ts',
+    'packages/lumen/templates/elements/adaptive-overlay/src/lumen/adaptive-overlay.ts',
     'packages/lumen/templates/elements/image-viewer/src/lumen/image-viewer.ts',
     'packages/lumen/templates/elements/site-search-dialog/src/lumen/site-search-dialog.ts'
   ],

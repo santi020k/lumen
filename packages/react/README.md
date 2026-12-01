@@ -1471,3 +1471,12 @@ styles the card; the `ref`, `id`, ARIA and remaining input props reach the nativ
 non-interactive. Labels and descriptions receive stable generated IDs; caller-supplied ARIA
 references are preserved. Cards support controlled `checked`/`onChange` or uncontrolled
 `defaultChecked` and are exported from the main React entry, not the server-only entry.
+
+## Record editing and collection workbenches
+
+Use `RecordEditor` for reviewed row or cell changes, `DataTableView`'s optional `layout` controls for
+column widths/order/pinning, and `useCollectionMovement` for controlled collection moves. These
+capabilities preserve host ownership of data, revisions, authorization and persistence. Optional
+entry points are `/components/record-editor`, `/components/data-table-layout` and
+`/collection-movement`. See the [complete workbench recipes](../../docs/workbench-recipes.md) for
+installation, runnable examples and the provider-neutral AI conversation workflow.

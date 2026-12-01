@@ -1,5 +1,42 @@
 // cspell:words Elegir fecha Précédent Suivant valuetext
+// cspell:words Choisir Mois précédent suivant Escolher anterior Próximo
+// cspell:words اختيار تاريخ الشهر السابق التالي
 import { expect, test } from '@playwright/test'
+
+for (const adapter of ['astro', 'elements']) {
+  for (const labels of [
+    { locale: 'fr-CA', choose: 'Choisir une date', previous: 'Mois précédent', next: 'Mois suivant', direction: 'ltr' },
+    { locale: 'pt-BR', choose: 'Escolher data', previous: 'Mês anterior', next: 'Próximo mês', direction: 'ltr' },
+    { locale: 'ar-EG', choose: 'اختيار تاريخ', previous: 'الشهر السابق', next: 'الشهر التالي', direction: 'rtl' }
+  ]) {
+    test(`${adapter} bundled date locale ${labels.locale} preserves selection, overrides and direction`, async ({ page }) => {
+      await page.goto('/internal/date-controls')
+      const form = page.locator(`#${adapter}-form`)
+      const native = form.locator('[data-ui-date-picker-native]')
+      const picker = native.locator('..')
+      const trigger = form.locator('[data-ui-date-picker-trigger]')
+      const popover = form.locator('[data-ui-date-picker-popover]')
+
+      await form.evaluate((element, direction) => { element.setAttribute('dir', direction) }, labels.direction)
+      await picker.evaluate((element, locale) => { element.setAttribute('locale', locale) }, labels.locale)
+      await trigger.click()
+      await expect(popover).toHaveAttribute('aria-label', labels.choose)
+      await expect(popover.locator('[data-ui-calendar-prev]')).toHaveAttribute('aria-label', labels.previous)
+      await expect(popover.locator('[data-ui-calendar-next]')).toHaveAttribute('aria-label', labels.next)
+      await expect(popover.locator('[data-date="2026-07-23"]')).toBeFocused()
+      await page.keyboard.press(labels.direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight')
+      await expect(popover.locator('[data-date="2026-07-24"]')).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(native).toHaveValue('2026-07-24')
+      await expect(trigger).toBeFocused()
+      await picker.evaluate(element => { element.setAttribute('data-choose-date-label', 'Choose travel day') })
+      await trigger.click()
+      await expect(popover).toHaveAttribute('aria-label', 'Choose travel day')
+      await page.keyboard.press('Escape')
+      await expect(trigger).toBeFocused()
+    })
+  }
+}
 
 for (const adapter of ['astro', 'elements']) {
   test(`${adapter} DatePicker closes when removed and can reopen after reinsertion`, async ({ page }) => {

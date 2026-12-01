@@ -183,6 +183,18 @@
     "./components/checkbox": {
       "types": "./dist/entries/checkbox.d.ts",
       "import": "./dist/entries/checkbox.js"
+    },
+    "./components/record-editor": {
+      "types": "./dist/editable-records.d.ts",
+      "import": "./dist/editable-records.js"
+    },
+    "./components/data-table-layout": {
+      "types": "./dist/table-layout.d.ts",
+      "import": "./dist/table-layout.js"
+    },
+    "./collection-movement": {
+      "types": "./dist/collection-movement.d.ts",
+      "import": "./dist/collection-movement.js"
     }
   },
   "files": [

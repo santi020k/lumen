@@ -114,6 +114,27 @@ const designTokens = exportThemeDesignTokens(theme)
 `exportThemeDesignTokens` returns standard color tokens with hex values. That is a practical
 interchange format for token importers and design-system sync scripts.
 
+For a complete light/dark pair, use `createLumenThemePack` and `exportLumenThemePackFigma` from the
+Core root. The collection contains matching named variables in Light and Dark modes: semantic
+colors, numeric dimensions in pixels, and preserved CSS-only values as strings. The pack's
+explicit `rootFontSize` converts rem dimensions. Strings for shadows, motion and font stacks
+require a consumer mapping to appropriate Figma styles; they are not executable expressions.
+The old single-mode exporter above remains color-only for compatibility.
+
+Keep the validated JSON pack as the interchange source of truth. `serializeLumenThemePack` and
+`parseLumenThemePack` preserve its original values and units. To return a reviewed collection from
+a design-tool adapter, call `importLumenThemePackFigma(collection)`. The exported collection keeps
+`rootFontSize` and each variable's `cssValue`; unchanged values round trip exactly. Edited COLOR,
+FLOAT and STRING values take precedence over that metadata. A changed dimension becomes pixels,
+and a changed color becomes HSL; Figma color exports round RGB channels to 8-bit values. Both modes
+must retain matching known names and variable types. Import validates edited values before they
+reach web CSS or native code.
+
+Exporting or importing this offline collection format does not read or write a live Figma file.
+See the
+[portable theme pack examples](../packages/core/README.md#portable-light-and-dark-theme-packs)
+for web and native consumer configuration.
+
 ## Component Mapping
 
 Figma Code Connect connects published design components in Dev Mode to real Astro snippets from

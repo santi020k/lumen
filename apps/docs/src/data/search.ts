@@ -510,6 +510,10 @@ const nativeComponentItems: DocsSearchItem[] = nativeGuidePlatforms.flatMap(plat
 ))
 
 export const docsSearchIndex: DocsSearchItem[] = [
+  { category: 'Getting started', type: 'Recipe', href: '/create', title: 'Create a Lumen project', description: 'Choose a framework, theme and starter.', keywords: 'create init expo native setup starter' },
+  { category: 'Theming', type: 'Recipe', href: '/docs/theme-packs', title: 'Portable theme packs', description: 'Validate paired modes and export web, Figma and native configuration.', keywords: 'theme pack figma swift compose react native export' },
+  { category: 'Accessibility', type: 'Recipe', href: '/docs/accessibility-evidence', title: 'Accessibility evidence', description: 'Verification scope and reproducible assistive technology observations.', keywords: 'keyboard VoiceOver NVDA TalkBack testing evidence' },
+  { category: 'Workflows', type: 'Recipe', href: '/docs/web/workbenches', title: 'Product workbenches', description: 'Editable records, AI conversations and collection movement.', keywords: 'editing records ai chat workbench collection reorder' },
   ...componentItems,
   ...nativeComponentItems,
   ...propItems,

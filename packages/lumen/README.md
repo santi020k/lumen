@@ -159,11 +159,23 @@ lumen audit-tokens ./src
 lumen doctor --json
 lumen doctor-native --json
 lumen init --framework astro --tailwind
+lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
+lumen create --framework react-native --theme studio --cwd ./my-native-app --dry-run
 lumen migrate v2 --dry-run
 lumen migrate v3 --dry-run
 lumen migrate v4 --dry-run
 lumen migrate v5 --dry-run
 ```
+
+Use [Lumen Create](https://lumen.santi020k.com/create) to connect framework, theme, template, preview,
+and local setup. Remove `--dry-run` after reviewing its files. Creation never overwrites existing
+files or installs dependencies. A downloaded configuration works with
+`lumen create --config ./lumen-create.json --cwd ./my-app --dry-run`. SwiftUI outputs an editable
+screen package; Compose outputs a screen and dependency snippet for an existing Android project.
+See the [Create guide](../../docs/create.md) for supported combinations and validation.
+
+Install `lumen add adaptive-overlay --target astro|react|elements` for an editable dialog that
+becomes a bottom sheet on narrow screens while retaining the same content tree and focus.
 
 Lumen 5 wrappers use verified selective component entries and their required CSS. Elements wrappers
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback

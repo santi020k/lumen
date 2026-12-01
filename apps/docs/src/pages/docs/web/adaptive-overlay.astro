@@ -1,0 +1,23 @@
+---
+import '../../../../../../packages/lumen/templates/shared/adaptive-overlay/src/lumen/adaptive-overlay.css'
+
+import { Button, Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle, Field, Input, Label, Link, Typography } from '@santi020k/lumen-astro'
+
+import DocsPageHero from '../../../components/DocsPageHero.astro'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+---
+<DocsLayout title="Adaptive overlay" description="Preserve a form draft while a desktop dialog becomes a mobile sheet.">
+  <Typography>
+  <DocsPageHero compact title="Adaptive overlay" description="Retain draft state and focus as a desktop dialog becomes a mobile sheet." eyebrow="Responsive composition" />
+  <p>Open the editor, change its draft and resize the viewport. The same dialog content becomes a bottom sheet on small screens, retaining the draft and focus.</p>
+  <Button data-ui-dialog-trigger="adaptive-example">Edit preferences</Button>
+  <Dialog class="adaptive-overlay" id="adaptive-example" aria-labelledby="adaptive-example-title">
+    <DialogHeader class="adaptive-overlay__heading"><DialogTitle id="adaptive-example-title">Preferences</DialogTitle><DialogClose variant="outline">Close preferences</DialogClose></DialogHeader>
+    <DialogBody class="adaptive-overlay__body"><Field><Label for="adaptive-draft">Display name</Label><Input id="adaptive-draft" value="Example studio" /></Field><p>This fictional draft stays in the same control when the viewport changes.</p></DialogBody>
+  </Dialog>
+  <h2 class="text-2xl font-bold">Install</h2>
+  <p><code>lumen add adaptive-overlay --target astro</code></p>
+  <p>React and Elements targets are also available. Mount the matching adapter behavior once. The editable stylesheet controls presentation without moving content into a second overlay.</p>
+  <p><Link href="/docs/web/workbenches">Product workbenches</Link> · <Link href="/docs/components/dialog">Dialog contract</Link></p>
+  </Typography>
+</DocsLayout>

@@ -1,4 +1,7 @@
-// cspell:words siguiente Elegir fecha Selecciona intervalo fechas válido
+// cspell:words siguiente Elegir fecha Selecciona intervalo fechas válido Mois précédent suivant Choisir Sélectionnez plage dates valide anterior próximo Escolher Selecione datas
+// cspell:words الشهر السابق التالي اختيار تاريخ اختر نطاق تواريخ صالحًا
+import { lumenLocales, resolveLumenLocale } from './locale.js'
+
 /** Parse a complete Gregorian calendar date without accepting Date's day overflow. */
 export const parseLumenDate = (value: unknown): Date | null => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return null
@@ -27,17 +30,7 @@ export const isLumenDateRangeValid = (range: unknown, min?: string, max?: string
     !(min && range.start < min) && !(max && range.end > max)
 }
 
-export const resolveLumenDateLocale = (locale?: string): string => {
-  const documentLocale = typeof document === 'undefined' ? undefined : document.documentElement.lang
-  const browserLocale = typeof navigator === 'undefined' ? undefined : navigator.language
-  const requested = locale || documentLocale || browserLocale || 'en'
-
-  try {
-    return new Intl.Locale(requested).toString()
-  } catch {
-    return 'en'
-  }
-}
+export const resolveLumenDateLocale = resolveLumenLocale
 
 export interface LumenDateLabels {
   previousMonth: string
@@ -46,10 +39,30 @@ export interface LumenDateLabels {
   invalidRange: string
 }
 
-export const resolveLumenDateLabels = (locale?: string): LumenDateLabels => {
-  const language = resolveLumenDateLocale(locale)
+export const lumenDateLocales = lumenLocales
+export type LumenDateLocale = typeof lumenDateLocales[number]
 
-  return language.toLowerCase().split('-')[0] === 'es' ?
-    { previousMonth: 'Mes anterior', nextMonth: 'Mes siguiente', chooseDate: 'Elegir fecha', invalidRange: 'Selecciona un intervalo de fechas válido.' } :
-    { previousMonth: 'Previous month', nextMonth: 'Next month', chooseDate: 'Choose date', invalidRange: 'Select a valid date range.' }
+const dateLabels: Record<LumenDateLocale, Readonly<LumenDateLabels>> = {
+  en: { previousMonth: 'Previous month', nextMonth: 'Next month', chooseDate: 'Choose date', invalidRange: 'Select a valid date range.' },
+  es: { previousMonth: 'Mes anterior', nextMonth: 'Mes siguiente', chooseDate: 'Elegir fecha', invalidRange: 'Selecciona un intervalo de fechas válido.' },
+  fr: { previousMonth: 'Mois précédent', nextMonth: 'Mois suivant', chooseDate: 'Choisir une date', invalidRange: 'Sélectionnez une plage de dates valide.' },
+  pt: { previousMonth: 'Mês anterior', nextMonth: 'Próximo mês', chooseDate: 'Escolher data', invalidRange: 'Selecione um intervalo de datas válido.' },
+  ar: { previousMonth: 'الشهر السابق', nextMonth: 'الشهر التالي', chooseDate: 'اختيار تاريخ', invalidRange: 'اختر نطاق تواريخ صالحًا.' }
+}
+
+/** Regional tags use their language pack; callers retain ownership of product-specific copy. */
+export const resolveLumenDateLabels = (
+  locale?: string, overrides: Partial<LumenDateLabels> = {}
+): LumenDateLabels => {
+  const language = new Intl.Locale(resolveLumenDateLocale(locale)).language
+  const matched = lumenDateLocales.find(candidate => candidate === language) ?? 'en'
+  const labels = { ...dateLabels[matched] }
+
+  for (const key of ['previousMonth', 'nextMonth', 'chooseDate', 'invalidRange'] as const) {
+    const value = overrides[key]
+
+    if (typeof value === 'string' && value.trim()) labels[key] = value
+  }
+
+  return labels
 }

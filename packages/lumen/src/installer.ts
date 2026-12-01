@@ -196,7 +196,7 @@ const createComponentFile = (name: string, target: LumenAddTarget): LumenRecipeF
   return createAstroComponentFile(name)
 }
 
-const getFilesForItem = async (item: LumenRegistryEntry, target: LumenAddTarget): Promise<LumenRecipeFile[]> => {
+export const getFilesForItem = async (item: LumenRegistryEntry, target: LumenAddTarget): Promise<LumenRecipeFile[]> => {
   if (!['astro', 'elements', 'react'].includes(target)) throw new Error('Unknown Lumen install target')
 
   if (item.type === 'component') return [createComponentFile(item.name, target)]

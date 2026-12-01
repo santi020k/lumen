@@ -962,6 +962,149 @@
           ]
         }
       }
+    },
+    {
+      "name": "records-workbench",
+      "type": "recipe",
+      "components": [
+        "DataTable",
+        "Button",
+        "Field",
+        "Input",
+        "ChangeSummary"
+      ],
+      "files": [
+        "docs/workbench-recipes.md"
+      ],
+      "dependencies": [
+        "@santi020k/lumen-react"
+      ],
+      "setup": {
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react",
+            "react",
+            "react-dom"
+          ],
+          "instructions": [
+            "Use the installed editable recipe and its setup notes. Keep persistence, network access and authorization application-owned.",
+            "Import the matching adapter foundation and the recipe styles once."
+          ]
+        }
+      }
+    },
+    {
+      "name": "ai-workbench",
+      "type": "recipe",
+      "components": [
+        "PromptComposer",
+        "StreamMessage",
+        "MessageScroller",
+        "ToolActivity",
+        "ApprovalCard",
+        "SourceCitation"
+      ],
+      "files": [
+        "docs/workbench-recipes.md"
+      ],
+      "dependencies": [
+        "@santi020k/lumen-react"
+      ],
+      "setup": {
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react",
+            "react",
+            "react-dom"
+          ],
+          "instructions": [
+            "Use the installed editable recipe and its setup notes. Keep persistence, network access and authorization application-owned.",
+            "Import the matching adapter foundation and the recipe styles once."
+          ]
+        }
+      }
+    },
+    {
+      "name": "collection-movement",
+      "type": "recipe",
+      "components": [
+        "Button",
+        "Card",
+        "Tree"
+      ],
+      "files": [
+        "docs/workbench-recipes.md"
+      ],
+      "dependencies": [
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-core"
+      ],
+      "setup": {
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react",
+            "react",
+            "react-dom",
+            "@santi020k/lumen-core"
+          ],
+          "instructions": [
+            "Use the installed editable recipe and its setup notes. Keep persistence, network access and authorization application-owned.",
+            "Import the matching adapter foundation and the recipe styles once."
+          ]
+        }
+      }
+    },
+    {
+      "name": "adaptive-overlay",
+      "type": "recipe",
+      "components": [
+        "Button",
+        "Dialog",
+        "DialogBody",
+        "DialogClose",
+        "DialogHeader",
+        "DialogTitle",
+        "Input",
+        "Label",
+        "Link"
+      ],
+      "files": [
+        "packages/lumen/templates/astro/adaptive-overlay/src/lumen/adaptive-overlay.astro"
+      ],
+      "dependencies": [
+        "@santi020k/lumen-astro"
+      ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "instructions": [
+            "Use the installed editable recipe and its setup notes. Keep persistence, network access and authorization application-owned.",
+            "Import the matching adapter foundation and the recipe styles once."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react",
+            "react",
+            "react-dom"
+          ],
+          "instructions": [
+            "Use the installed editable recipe and its setup notes. Keep persistence, network access and authorization application-owned.",
+            "Import the matching adapter foundation and the recipe styles once."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Use the installed editable recipe and its setup notes. Keep persistence, network access and authorization application-owned.",
+            "Import the matching adapter foundation and the recipe styles once."
+          ]
+        }
+      }
     }
   ],
   "components": [

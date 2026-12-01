@@ -82,6 +82,8 @@ for tokens, icons, integrations, and focused native packages.
 
 | I want to… | Go to |
 | --- | --- |
+| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |
+| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |
 | Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |
 | Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |
 | Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |

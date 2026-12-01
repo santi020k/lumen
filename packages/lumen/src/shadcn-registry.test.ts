@@ -1,0 +1,19 @@
+import { describe, expect, test } from 'vitest'
+
+import { createLumenShadcnRegistryItem, listLumenShadcnRecipes } from './shadcn-registry.js'
+
+describe('shadcn recipe interoperability', () => {
+  test('rejects components and unknown recipes', async () => {
+    await expect(createLumenShadcnRegistryItem('Button')).rejects.toThrow('No supported React recipe')
+    await expect(createLumenShadcnRegistryItem('../outside')).rejects.toThrow()
+  })
+  test('exports canonical React source with explicit destination and dependencies', async () => {
+    const item = await createLumenShadcnRegistryItem('site-search-dialog')
+    expect(item.type).toBe('registry:block')
+    expect(item.dependencies).toContain('@santi020k/lumen-react')
+    expect(item.files.length).toBeGreaterThan(0)
+    expect(item.files.every(file => file.target.startsWith('src/lumen/'))).toBe(true)
+    expect(item.files.some(file => file.content.includes('@santi020k/lumen-react'))).toBe(true)
+    expect(listLumenShadcnRecipes()).toContain('site-search-dialog')
+  })
+})

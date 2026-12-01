@@ -204,12 +204,45 @@ Calendar adapters share `parseLumenDate`, `isLumenDateBoundsValid`, and
 `YYYY-MM-DD` dates in years 0001–9999, reject overflow dates, and require ordered,
 inclusive bounds. `resolveLumenDateLocale` normalizes an explicit locale or the
 browser locale, falling back to English for invalid locale tags.
-`resolveLumenDateLabels` supplies English and Spanish navigation, picker, and
-invalid-range defaults through the `LumenDateLabels` contract. Components allow
-label overrides for other languages; pass an explicit locale during SSR.
+`resolveLumenDateLabels` supplies English, Spanish, French, Portuguese and Arabic navigation,
+picker, and invalid-range defaults through the `LumenDateLabels` contract. Regional locale tags
+select their language pack; unsupported languages fall back to English. `lumenDateLocales` lists
+the bundled languages. Pass an optional second argument with nonempty product-specific label
+overrides, or use each component's existing `labels` API. Returned labels are independent copies.
+Pass an explicit locale during SSR and set `dir="rtl"` on Arabic interfaces. These message packs
+do not change Gregorian date storage, week-start rules or the application's calendar policy.
 
 `isLumenDateRangeValid` accepts unknown restored data and returns `false` for a missing record
 or non-string range fields instead of dereferencing malformed input.
+
+### Shared state and validation messages
+
+`resolveLumenMessages(locale, overrides?)` provides opt-in loading, empty, error, retry, required,
+invalid, saving, saved and cancelled messages in English, Spanish, French, Portuguese and Arabic.
+Pass them to public component props or application-owned status text; no global locale replaces
+consumer copy. Regional tags select their base language, unknown languages use English, and
+nonempty explicit overrides take precedence. `lumenLocales` lists the supported message packs.
+
+```astro
+---
+import { Button, ErrorState, FieldError, Spinner } from '@santi020k/lumen-astro'
+import { resolveLumenMessages } from '@santi020k/lumen-core'
+
+const messages = resolveLumenMessages('fr-CA')
+---
+<Spinner aria-label={messages.loading} />
+<ErrorState kind="empty" title={messages.empty} />
+<ErrorState title={messages.error} announce="polite">
+  <Button type="button">{messages.retry}</Button>
+</ErrorState>
+<FieldError>{messages.required}</FieldError>
+<p role="status">{messages.saved}</p>
+```
+
+Show each state only when it describes the current operation, associate validation with its
+control, and connect retry actions in the application. The application owns detailed domain errors,
+pluralization, translation review, direction and date/number formatting. Set `dir="rtl"` for Arabic
+layouts; messages alone do not change layout direction.
 
 ## Chart Helpers
 
@@ -345,6 +378,73 @@ Color export accepts three finite HSL channels, with optional percent suffixes o
 lightness, and an optional finite numeric alpha after `/`. Hue wraps, saturation/lightness clamp
 to 0–100, and alpha clamps to 0–1. Malformed channels, missing alpha after `/`, and extra channels
 or slash segments throw the existing HSL parsing error instead of producing invalid color values.
+
+### Portable light and dark theme packs
+
+Use a pack to retain both palettes and their appearance values through an editable JSON file:
+
+```ts
+import {
+  createLumenThemePack,
+  createThemeBuilderTokens,
+  exportLumenThemePackCss,
+  exportLumenThemePackFigma,
+  exportLumenThemePackNative,
+  parseLumenThemePack,
+  serializeLumenThemePack
+} from '@santi020k/lumen-core'
+
+const pack = createLumenThemePack({
+  name: 'Harbor',
+  rootFontSize: 16,
+  modes: {
+    light: createThemeBuilderTokens({ hue: 215, scheme: 'light' }).tokens,
+    dark: createThemeBuilderTokens({ hue: 215, scheme: 'dark' }).tokens
+  }
+})
+const serialized = serializeLumenThemePack(pack)
+const decoded: unknown = JSON.parse(serialized)
+const restored = parseLumenThemePack(decoded)
+const css = exportLumenThemePackCss(restored)
+const figma = exportLumenThemePackFigma(restored)
+const native = exportLumenThemePackNative(restored, 'react-native')
+```
+
+The versioned parser validates both semantic palettes and matching known token names. It rejects malformed,
+unresolved color values, rule injection and external-resource values instead of substituting a
+palette. JSON retains original CSS units and values. The CSS uses `data-lumen-theme-pack="light"`
+and `data-lumen-theme-pack="dark"` boundaries; the application selects the scheme.
+
+Figma export includes two modes with matching semantic names, numeric `FLOAT` dimensions resolved
+using `rootFontSize`, and `STRING` variables for CSS-only values. A STRING shadow or font stack
+still needs a design-tool mapping; it is not automatically a Figma effect or typography style.
+The original single-mode `exportThemeFigmaVariables` contract remains color-only.
+
+Import a reviewed collection with `importLumenThemePackFigma(JSON.parse(collectionJson))`. The
+collection retains `rootFontSize` and original `cssValue` metadata. Unchanged values preserve the
+original HSL channels, CSS units and effects; edited COLOR, FLOAT and STRING values take precedence.
+An edited numeric dimension becomes an explicit pixel value, so the changed value reaches both
+web CSS and native output. Colors edited in Figma are converted to HSL; the design export rounds
+RGB channels to 8-bit values. If a design-tool adapter omits collection metadata, supply
+`{ name: 'Reviewed theme', rootFontSize: 16 }` as the second argument. The importer validates both
+modes, known names, matching variable types, channel/dimension bounds and safe CSS. This API
+imports Lumen's collection format; it does not fetch or publish a live Figma file.
+
+Native output returns `{ target, filename, source, unsupportedTokens }`. Save and review the source
+in the consumer application. React Native maps semantic colors, numeric radii, spacing and border
+width through `createLumenTheme`; SwiftUI and Compose map paired semantic palettes and all three
+numeric radii through their public named-theme APIs. CSS effects, typography and other unmapped
+values stay in the pack and appear in `unsupportedTokens`. SwiftUI and Compose spacing and border
+overrides require app-owned appearance configuration. No platform silently approximates those
+values. A rem conversion uses the explicit root size; native accessibility text scaling remains
+platform-owned. Native output is editable configuration, not a visual equivalence guarantee.
+
+Maintainers can compile generated source against the current adapters after building Core and
+React Native with `node scripts/check-theme-pack-native.mjs react-native`, `swiftui`, or `compose`.
+The latter two require the repository's documented Swift/Android toolchains. Consumers should
+also verify their generated themes with real components in the target application.
+After building the umbrella package, add `--include-create` to the Compose command to compile
+every named Create theme in both color schemes alongside the portable theme fixture.
 
 ## Static interface icon data
 
@@ -600,4 +700,6 @@ outside the root entry so native consumers do not traverse browser behavior.
 
 ThemeBuilder accepts `fontFamily: 'sans' | 'serif' | 'mono'` for safe system font stacks and
 `elevation: 'flat' | 'default'` to remove shadows or preserve the preset. Omit either to retain
-existing typography and elevation. Both are included in CSS and design-token JSON exports. Figma variable exports remain color-only.
+existing typography and elevation. Both are included in CSS and design-token JSON exports.
+The legacy `exportThemeFigmaVariables` export remains color-only; `exportLumenThemePackFigma`
+also preserves typography and elevation as appearance variables for paired round trips.

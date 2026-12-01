@@ -102,6 +102,7 @@ export {
   renderLumenCodeHtml,
   tokenizeLumenCode
 } from './code.js'
+export { type LumenCollectionMove, type LumenCollectionMoveResult, type LumenCollectionNode, moveLumenCollectionItem, orderLumenCollection } from './collection-move.js'
 export { createLumenComboboxController, type LumenComboboxController } from './combobox.js'
 export { createLumenComparisonGeometry, isLumenComparisonDatum, type LumenComparisonDatum, type LumenComparisonOptions } from './comparison-chart.js'
 export {
@@ -152,6 +153,8 @@ export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
   type LumenDateLabels,
+  type LumenDateLocale,
+  lumenDateLocales,
   parseLumenDate,
   resolveLumenDateLabels,
   resolveLumenDateLocale
@@ -260,6 +263,7 @@ export {
   resolveLumenSkeletonShape,
   resolveLumenSkeletonSize
 } from './loading.js'
+export { type LumenLocale, lumenLocales, type LumenMessages, resolveLumenLocale, resolveLumenMessages } from './locale.js'
 export {
   type LumenMarqueeDirection,
   lumenMarqueeDurationBounds,
@@ -483,6 +487,9 @@ export {
   normalizeThemeBuilderHue,
   themeBuilderHexToHsl
 } from './theme-builder.js'
+export { createLumenThemePack, exportLumenThemePackCss, exportLumenThemePackFigma, type LumenThemePack, type LumenThemePackFigmaCollection, type LumenThemePackFigmaVariable, type LumenThemePackInput, parseLumenThemePack, serializeLumenThemePack } from './theme-pack.js'
+export { importLumenThemePackFigma, type LumenThemePackFigmaImportOptions } from './theme-pack-figma-import.js'
+export { exportLumenThemePackNative, type LumenThemePackNativeExport, type LumenThemePackNativeTarget } from './theme-pack-native.js'
 export {
   composeClassName,
   lumenChart,

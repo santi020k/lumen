@@ -134,7 +134,11 @@ describe('@santi020k/lumen umbrella package', () => {
       'editable-ticket',
       'card-detail',
       'metric-card',
-      'task-progress'
+      'task-progress',
+      'records-workbench',
+      'ai-workbench',
+      'collection-movement',
+      'adaptive-overlay'
     ])
 
     expect(getLumenRegistryItem('scheduler')).toMatchObject({

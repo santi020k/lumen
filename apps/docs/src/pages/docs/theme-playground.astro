@@ -4,6 +4,7 @@
 import {
   Button,
   ButtonGroup,
+  ButtonLink,
   Card,
   ColorPicker,
   Field,
@@ -381,17 +382,25 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
           <Button data-ui-theme-export type="button">Copy CSS</Button>
           <Button data-ui-theme-import type="button" variant="outline">Import CSS</Button>
           <Button data-ui-theme-check-contrast type="button" variant="secondary">Fix Contrast</Button>
+          <ButtonLink data-create-theme-handoff href="/create?theme=custom&amp;hue=264&amp;accentHue=54" variant="secondary">Start with these base colors</ButtonLink>
+          <ButtonLink href="/docs/theme-packs" variant="inline">Export a portable theme pack</ButtonLink>
         </div>
+        <p>Transfer the preset or generated hues to a starter. Copy the CSS to retain manual colors, dimensions, typography, and elevation. Density applies only to this preview.</p>
       </Card>
     </ThemeBuilder>
   </div>
 
   <script>
     import { initializeAppearanceWorkbench } from '../../lib/appearance-workbench'
+    import { initializeThemeCreateHandoff } from '../../lib/theme-create-handoff'
 
     document.addEventListener('astro:page-load', initializeAppearanceWorkbench)
 
+    document.addEventListener('astro:page-load', initializeThemeCreateHandoff)
+
     initializeAppearanceWorkbench()
+
+    initializeThemeCreateHandoff()
   </script>
 
   <script is:inline>

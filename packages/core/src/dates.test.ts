@@ -1,7 +1,8 @@
-// cspell:words Elegir fecha enero
+// cspell:words Elegir fecha enero Choisir précédent próximo Escolher Mois
+// cspell:words اختيار تاريخ
 import { describe, expect, test } from 'vitest'
 
-import { isLumenDateBoundsValid, isLumenDateRangeValid, parseLumenDate, resolveLumenDateLabels, resolveLumenDateLocale } from './dates.js'
+import { isLumenDateBoundsValid, isLumenDateRangeValid, lumenDateLocales, parseLumenDate, resolveLumenDateLabels, resolveLumenDateLocale } from './dates.js'
 
 describe('Gregorian date contracts', () => {
   test.each([null, undefined, 20260101, [], {}, { start: '2026-01-01' }, { start: 1, end: '2026-01-02' }])('rejects malformed range records (%#)', range => {
@@ -32,11 +33,27 @@ describe('Gregorian date contracts', () => {
     expect(isLumenDateBoundsValid('')).toBe(false)
   })
 
-  test('normalizes locale tags safely and supplies English/Spanish label defaults', () => {
+  test('normalizes locale tags safely and supplies language defaults', () => {
     expect(resolveLumenDateLocale('es-co')).toBe('es-CO')
     expect(resolveLumenDateLocale('not_a_locale')).toBe('en')
     expect(resolveLumenDateLabels('es-CO').previousMonth).toBe('Mes anterior')
     expect(resolveLumenDateLabels('es').chooseDate).toBe('Elegir fecha')
-    expect(resolveLumenDateLabels('fr').chooseDate).toBe('Choose date')
+    expect(resolveLumenDateLabels('fr-CA').chooseDate).toBe('Choisir une date')
+    expect(resolveLumenDateLabels('pt-BR').chooseDate).toBe('Escolher data')
+    expect(resolveLumenDateLabels('ar-EG').chooseDate).toBe('اختيار تاريخ')
+    expect(resolveLumenDateLabels('de').chooseDate).toBe('Choose date')
+    expect(resolveLumenDateLabels('not_a_locale').chooseDate).toBe('Choose date')
+  })
+
+  test.each(lumenDateLocales)('%s supplies all date labels without exposing shared mutable state', locale => {
+    const labels = resolveLumenDateLabels(locale)
+    const values = [labels.previousMonth, labels.nextMonth, labels.chooseDate, labels.invalidRange]
+    expect(values.every(label => label.trim().length > 0)).toBe(true)
+    labels.chooseDate = 'Changed'
+    expect(resolveLumenDateLabels(locale).chooseDate).not.toBe('Changed')
+  })
+
+  test('preserves explicit product copy and ignores empty label overrides', () => {
+    expect(resolveLumenDateLabels('fr', { chooseDate: 'Arrival date', previousMonth: '  ' })).toMatchObject({ chooseDate: 'Arrival date', previousMonth: 'Mois précédent' })
   })
 })

@@ -29,6 +29,14 @@
       "import": "./dist/registry.js"
     },
     "./cli": "./dist/cli.js",
+    "./create": {
+      "types": "./dist/create.d.ts",
+      "import": "./dist/create.js"
+    },
+    "./shadcn-registry": {
+      "types": "./dist/shadcn-registry.d.ts",
+      "import": "./dist/shadcn-registry.js"
+    },
     "./release-manifest.json": "./release-manifest.json",
     "./styles.css": "./styles.css",
     "./styles/critical.css": "./styles/critical.css",
@@ -103,14 +111,16 @@
     "@santi020k/lumen-elements": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@types/semver": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "astro": "catalog:",
     "jsdom": "catalog:",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "tailwindcss": "catalog:",
-    "vitest": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19",

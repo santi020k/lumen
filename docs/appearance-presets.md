@@ -218,6 +218,13 @@ root palette over Lumen. See the [web theme example](https://lumen.santi020k.com
 
 ## Named themes on mobile
 
+For a custom light/dark pair, the [portable theme pack API](../packages/core/README.md#portable-light-and-dark-theme-packs)
+retains colors and appearance tokens in validated JSON. It exports scoped web CSS, paired Figma
+variables including numeric dimensions, and editable native theme configuration. Inspect the
+returned unsupported-token list before using native output: CSS effects and typography do not
+translate automatically, and the named SwiftUI/Compose APIs do not accept arbitrary spacing or
+border overrides. Existing single-mode ThemeBuilder export remains compatible.
+
 Paper pairs warm surfaces with serif titles. Field uses pine actions and rounded corners.
 Clay suits product screens with cream surfaces, terracotta actions and rounded controls.
 Luminous, Voltage, Signal and KinJar match their web themes and bundle their variable fonts:

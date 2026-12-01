@@ -1,5 +1,8 @@
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
@@ -63,6 +66,50 @@ describe('CLI option validation', () => {
     expect(() => parseCliOptions(argv)).toThrow(expected)
   })
 
+  test('parses Create options without treating their values as positional arguments', () => {
+    const parsed = parseCliOptions([
+      'create',
+      '--config',
+      'theme.json',
+      '--framework',
+      'react-native',
+      '--theme',
+      'studio',
+      '--template',
+      'blank',
+      '--scheme',
+      'dark',
+      '--hue',
+      '180',
+      '--accent-hue',
+      '40',
+      '--cwd',
+      'app'
+    ])
+
+    expect(parsed.name).toBeUndefined()
+    expect(parsed.rollout.repositories).toEqual([process.cwd()])
+    expect(parsed.cwd).toBe('app')
+    expect(parsed.create).toEqual({
+      configPath: 'theme.json',
+      choices: { framework: 'react-native', theme: 'studio', template: 'blank', scheme: 'dark', hue: '180', accentHue: '40' }
+    })
+  })
+
+  test.each(['--config', '--theme', '--template', '--scheme', '--hue', '--accent-hue'])(
+    'validates every occurrence of Create option %s', flag => {
+      expect(() => parseCliOptions(['create', flag, 'valid', flag])).toThrow()
+      expect(() => parseCliOptions(['create', flag, 'valid', flag, '--dry-run'])).toThrow()
+    }
+  )
+
+  test('keeps the first valid Create scalar and leaves omitted config-file overrides absent', () => {
+    expect(parseCliOptions(['create', '--theme', 'studio', '--theme', 'paper']).create.choices).toEqual({ theme: 'studio' })
+    expect(parseCliOptions(['create', '--config', 'first.json', '--config', 'second.json']).create).toEqual({
+      configPath: 'first.json', choices: {}
+    })
+  })
+
   test('does not echo registry token values on validation errors', () => {
     const secret = 'secret-lumen-token-value'
 
@@ -78,6 +125,31 @@ describe('CLI option validation', () => {
     expect(resolveAuditRenderedCwd(['audit-rendered', 'http://127.0.0.1:4321', '--build-report', 'r.json'])).toBeUndefined()
     expect(resolveAuditRenderedCwd(['audit-rendered', 'http://127.0.0.1:4321', '--cwd', './app'])).toBe('./app')
     expect(() => resolveAuditRenderedCwd(['audit-rendered', '--cwd'])).toThrow('Provide a path after --cwd.')
+  })
+
+  test.skipIf(!existsSync(distCliPath))('Create CLI reads configuration, applies overrides, and writes a new starter', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-cli-create-'))
+    const destination = join(root, 'starter')
+    const configPath = join(root, 'config.json')
+
+    try {
+      await writeFile(configPath, JSON.stringify({ schemaVersion: 1, framework: 'react', theme: 'paper', scheme: 'dark' }))
+
+      await execFileAsync(process.execPath, [binPath, 'create', '--config', configPath, '--theme', 'studio', '--cwd', destination])
+
+      const saved: unknown = JSON.parse(await readFile(join(destination, 'lumen-create.json'), 'utf8'))
+
+      expect(saved).toMatchObject({ framework: 'react', theme: 'studio', scheme: 'dark' })
+      expect(await readFile(join(destination, 'package.json'), 'utf8')).toContain('@santi020k/lumen-react')
+
+      for (const flag of ['--force', '--merge']) {
+        await expect(execFileAsync(process.execPath, [binPath, 'create', '--cwd', destination, flag])).rejects.toThrow('Lumen Create never overwrites files.')
+      }
+
+      await expect(execFileAsync(process.execPath, [binPath, 'create', '--theme', 'paper', '--theme', '--dry-run'])).rejects.toThrow('Missing value for --theme.')
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 
   test.skipIf(!existsSync(distCliPath))('bin/lumen.mjs runs help and rejects invalid args', async () => {

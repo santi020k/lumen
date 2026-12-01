@@ -12,6 +12,7 @@
     ".": {
       "entry": [
         "scripts/check-maven-pom-metadata.mjs",
+        "scripts/check-theme-pack-native.mjs",
         "scripts/report-android-workspace-runtime.mjs",
         "examples/astro-starter/astro.config.mjs",
         "examples/astro-starter/src/pages/**/*.astro"
@@ -78,13 +79,14 @@
         "templates/astro/editable-ticket/src/lumen/editable-ticket.css",
         "templates/astro/site-search-dialog/src/lumen/site-search-provider.ts",
         "templates/elements/article-reading/src/lumen/article-reading.ts",
+        "templates/elements/adaptive-overlay/src/lumen/adaptive-overlay.ts",
+        "templates/elements/adaptive-overlay/src/lumen/adaptive-overlay-elements.css",
         "templates/elements/image-viewer/src/lumen/image-viewer.ts",
         "templates/elements/site-search-dialog/src/lumen/site-search-dialog.ts",
         "templates/react/article-reading/src/lumen/article-reading.css",
         "templates/react/image-viewer/src/lumen/image-viewer.css",
         "templates/react/site-search-dialog/src/lumen/site-search-dialog.css"
       ],
-      "ignoreDependencies": ["@types/react", "react"],
       "project": ["bin/*.mjs", "**/*.{css,ts}"]
     },
     "packages/mcp": {

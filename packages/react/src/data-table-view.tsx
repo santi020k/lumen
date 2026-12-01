@@ -11,6 +11,8 @@ import {
 } from '@tanstack/react-table'
 
 import { Button, Checkbox, Field, Input, Label, NativeSelect } from './components.js'
+import { DataTableLayoutControls } from './data-table-layout.js'
+import { type DataTableLayoutOptions, type DataTableLayoutResult, useDataTableLayout } from './data-table-layout-state.js'
 import { DataTableRangeControls } from './data-table-range.js'
 import { type DataTableViewRange, matchesDataTableRange } from './data-table-range-model.js'
 import { DataTableSelectionControls } from './data-table-selection.js'
@@ -55,6 +57,7 @@ export interface DataTableViewState {
 }
 
 export interface DataTableViewResult<T> {
+  layout: DataTableLayoutResult | undefined
   rows: readonly T[]
   isColumnVisible: (key: string) => boolean
   visibleColumnCount: number
@@ -104,6 +107,8 @@ const english: DataTableViewLabels = {
 }
 
 export interface DataTableViewProps<T> {
+  /** Optional column sizing, ordering and logical pinning. Apply the result to headers and cells. */
+  layout?: DataTableLayoutOptions
   rows: readonly T[]
   columns: readonly DataTableViewColumn<T>[]
   getRowId: (row: T) => string
@@ -329,12 +334,23 @@ const useViewModel = <T extends { id: string },>({
   return { state, update, visibleRows, count, pages, pageIndex, visible, matching, changeQuery }
 }
 
+const OptionalTableLayout = ({ columns, layout, options, disabled }: {
+  columns: readonly { key: string, label: string }[]
+  layout: DataTableLayoutResult
+  options: DataTableLayoutOptions | undefined
+  disabled: boolean
+}) => options ?
+  <DataTableLayoutControls columns={columns} layout={layout} labels={options.labels} disabled={disabled} /> :
+  null
+
 export const DataTableView = <T extends { id: string },>(props: DataTableViewProps<T>) => {
   const { children, columns, label, labels, toolbar, disabled = false, searchable = true } = props
   const { state, update, visibleRows, count, pages, pageIndex, visible, matching, changeQuery } = useViewModel(props)
   const id = useId()
   const text = { ...english, ...labels }
   const selection = createDataTableSelection(props.rows, visibleRows, props.getRowId, props.selection, disabled)
+  const layoutKeys = columns.filter(column => visible(column.key)).map(column => column.key)
+  const layout = useDataTableLayout(layoutKeys, props.layout, disabled)
 
   return (
     <section role="group" className="ui-data-table-view" data-density={state.density} aria-label={label}>
@@ -424,7 +440,9 @@ export const DataTableView = <T extends { id: string },>(props: DataTableViewPro
         countLabel={text.selected}
         actions={props.selection?.actions}
       />
+      <OptionalTableLayout columns={columns} layout={layout} options={props.layout} disabled={disabled} />
       {children({
+        layout: props.layout ? layout : undefined,
         selection,
         rows: visibleRows,
         isColumnVisible: visible,

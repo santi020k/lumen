@@ -113,7 +113,9 @@ These library capabilities and recipes do not deliver that application integrati
 
 Lumen 4 publication is a prerequisite for a reproducible Cartera dependency upgrade from 2.1.0.
 Local packed-package checks are consumer evidence, not a published package or production release.
-Column resizing/reordering/pinning, grouping and virtualization remain follow-up capabilities.
+Column widths, ordering and logical pinning are available through the optional `layout` companion.
+See [complete workbenches](workbench-recipes.md#optional-table-layout) for the required header/cell
+rendering contract. Grouping and virtualization remain follow-up capabilities.
 Page-scoped selection and batch-action presentation are now opt-in, as described below.
 
 ## Saved operational views

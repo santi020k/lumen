@@ -1,0 +1,65 @@
+---
+import '@santi020k/lumen-react/styles/data-table-view.css'
+
+import { Code, Link, Typography } from '@santi020k/lumen-astro'
+
+import DocsPageHero from '../../../components/DocsPageHero.astro'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+---
+<DocsLayout title="Product workbenches" description="Try editable records, provider-neutral AI conversations and accessible collection movement.">
+  <Typography>
+  <DocsPageHero compact title="Product workbenches" description="Build complete tasks with editable records, AI conversations and collection movement." eyebrow="Workflows" />
+  <p>These runnable recipes use fictional data and local demonstration callbacks. Install their source and connect the typed callbacks to your application's services.</p>
+  <nav aria-label="Workbenches"><Link href="#records">Records</Link> · <Link href="#conversation">AI conversation</Link> · <Link href="#collections">Collection movement</Link> · <Link href="/docs/web/adaptive-overlay">Adaptive overlays</Link></nav>
+  <h2 class="text-2xl font-bold" id="records">Editable records</h2>
+  <p>Search and arrange columns, edit a draft, review changes and save. The demonstration exposes failure and uncertain outcomes so you can exercise recovery.</p>
+  <div data-records-workbench><p>Loading records…</p></div>
+  <h2 class="text-2xl font-bold" id="conversation">AI conversation</h2>
+  <p>The local transport demonstrates message lifecycle and explicit action decisions. No model request is made. Your transport owns conversation persistence, uploads and model access.</p>
+  <div data-ai-workbench><p>Loading conversation…</p></div>
+  <h2 class="text-2xl font-bold" id="collections">Collection movement</h2>
+  <p>Move items with explicit keyboard-accessible actions. The application owns acceptance and persistence of each move.</p>
+  <div data-collection-workbench><p>Loading collection…</p></div>
+  <h2 class="text-2xl font-bold">Install the source</h2>
+  <Code code="lumen add records-workbench --target react\nlumen add ai-workbench --target react\nlumen add collection-movement --target react" language="bash" variant="block" copy />
+  <p>For existing React consumers, import each recipe's stylesheet and follow its setup notes. Keep authentication, authorization and persistence in your application callbacks.</p>
+  </Typography>
+</DocsLayout>
+<script>
+  import { createElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+
+import { AIWorkbenchDemo } from '../../../../../../packages/lumen/templates/react/ai-workbench/src/lumen/ai-workbench'
+import { CollectionMovementDemo } from '../../../../../../packages/lumen/templates/react/collection-movement/src/lumen/collection-movement'
+import { RecordsWorkbenchDemo } from '../../../../../../packages/lumen/templates/react/records-workbench/src/lumen/records-workbench'
+
+  const roots: Root[] = []
+
+  const mount = () => {
+    for (const [selector, component] of [
+      ['[data-records-workbench]', RecordsWorkbenchDemo],
+      ['[data-ai-workbench]', AIWorkbenchDemo],
+      ['[data-collection-workbench]', CollectionMovementDemo]
+    ] as const) {
+      const container = document.querySelector<HTMLElement>(selector)
+
+      if (!container || container.dataset.mounted) continue
+
+      container.dataset.mounted = 'true'
+
+      const root = createRoot(container)
+
+      roots.push(root)
+
+      root.render(createElement(component))
+    }
+  }
+
+  mount()
+
+  document.addEventListener('astro:page-load', mount)
+
+  document.addEventListener('astro:before-swap', () => {
+ for (const root of roots.splice(0)) root.unmount()
+})
+</script>

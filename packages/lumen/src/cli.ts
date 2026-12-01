@@ -10,6 +10,8 @@ import {
   runConsumerRollout
 } from './consumer-rollout.js'
 import { formatLumenConsumerUpgradeAudit, inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
+import { createLumenConfig } from './create.js'
+import { createLumenProject, readLumenCreateConfig } from './create-project.js'
 import {
   createLumenSetup,
   formatLumenDiagnostics,
@@ -213,6 +215,7 @@ const help = [
   '  lumen doctor           Inspect styles, adapters, runtime mounts, and selector usage',
   '  lumen doctor-native    Inspect native versions, package pins, and theme placement',
   '  lumen init             Print canonical framework setup without changing files',
+  '  lumen create           Create a web app, Expo app, Swift package, or Compose screen',
   '  lumen rollout [version] [repositories...]  Inventory or upgrade pnpm consumers',
   '  lumen migrate v2|v3|v4|v5 Preview source migrations and manual review findings',
   '  --dependencies        Include coordinated pnpm upgrades for v3/v4/v5 migrations',
@@ -226,7 +229,11 @@ const help = [
   '  --registry <source>    Load list/show data from a local or remote registry JSON file',
   '  --registry-token <key> Use a bearer token for private remote registries',
   '  --target <framework>   Generate wrappers or recipe starters for astro, react, or elements',
-  '  --framework <name>     Select astro, react, or elements for lumen init',
+  '  --framework <name>     Select astro, react, or elements; create also supports react-native, swiftui, compose',
+  '  --theme <name>         Create: default, studio, glass, paper, field, santi020k, or custom (web)',
+  '  --template <name>      Create: blank, analytics-dashboard, saas-admin, or auth-onboarding (web)',
+  '  --scheme <name>        Create: light or dark; --hue and --accent-hue customize web colors',
+  '  --config <file>        Create: read a downloaded lumen-create.json configuration',
   '  --tailwind             Include the verified Tailwind cascade setup in lumen init',
   '  --json                 Print lumen doctor output as JSON',
   '  --version <semver>    Explicit target for audit-consumer (default bundled release)',
@@ -355,6 +362,27 @@ const run = async () => {
 
     case 'init': {
       output = createLumenSetup(getFramework(frameworkValue), tailwind)
+
+      break
+    }
+
+    case 'create': {
+      if (options.force || options.conflict === 'merge') throw new Error('Lumen Create never overwrites files. Choose a new directory.')
+
+      const { configPath, choices } = options.create
+      const fromFile = configPath ? await readLumenCreateConfig(configPath) : {}
+      const config = createLumenConfig({ ...fromFile, ...choices })
+      const result = await createLumenProject({ config, ...(cwd ? { cwd } : {}), dryRun })
+      const summary = { ...result, plan: { ...result.plan, files: result.plan.files.map(file => file.path) } }
+
+      output = json ?
+        JSON.stringify(summary, null, 2) :
+        [
+          `${dryRun ? 'Preview' : 'Created'}: ${result.plan.kind} for ${config.framework}.`,
+          ...result.files.map(file => `${dryRun ? 'Would create' : 'Created'} ${file}`),
+          '',
+          ...result.plan.instructions
+        ].join('\n')
 
       break
     }
