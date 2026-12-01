@@ -1,8 +1,8 @@
+import { lumenTokenDescriptions } from './figma-token-descriptions.js'
 import type {
   LumenColorTokenName,
   LumenGlassEffectTokenName,
   LumenStructureTokenName,
-  LumenThemeTokenName,
   LumenThemeTokens
 } from './theme.js'
 import {
@@ -74,60 +74,6 @@ export interface LumenDesignTokenExport {
   effect?: Partial<Record<LumenGlassEffectTokenName, LumenEffectDesignToken>>
   structure?: Partial<Record<LumenStructureTokenName, LumenStructureDesignToken>>
 }
-
-const lumenTokenDescriptions = {
-  accent: 'Secondary action and emphasis color.',
-  brand: 'Primary brand color for accents and active states.',
-  'brand-soft': 'Soft brand tint for selected or decorative surfaces.',
-  'brand-solid': 'Solid brand fill for high-emphasis controls.',
-  canvas: 'Base app or page background.',
-  danger: 'Destructive, error, or critical status color.',
-  'glass-bg': 'Default translucent glass fill.',
-  'glass-bg-strong': 'Stronger translucent glass fill for floating surfaces.',
-  'glass-bg-subtle': 'Subtle translucent glass fill for nested surfaces.',
-  'glass-blur': 'Backdrop blur amount for glass surfaces.',
-  'glass-border': 'Translucent glass border color.',
-  'glass-brightness': 'Backdrop brightness multiplier for glass surfaces.',
-  'glass-edge': 'Specular top edge color for glass surfaces.',
-  'glass-edge-soft': 'Soft inner edge color for glass surfaces.',
-  'glass-highlight': 'Glass highlight overlay color.',
-  'glass-refraction': 'Tint used for glass refraction glow.',
-  'glass-saturate': 'Backdrop saturation multiplier for glass surfaces.',
-  'glass-shade': 'Inner glass shade color.',
-  'glass-shadow': 'Layered depth shadow for glass surfaces.',
-  ink: 'Primary readable foreground color.',
-  'ink-muted': 'Muted foreground color for secondary content.',
-  'ink-soft': 'Soft foreground color for tertiary content.',
-  line: 'Borders, dividers, and structural lines.',
-  'on-brand': 'Readable foreground placed on a solid brand fill.',
-  'on-danger': 'Readable foreground placed on a solid danger fill.',
-  success: 'Positive or complete status color.',
-  surface: 'Default component surface.',
-  'surface-muted': 'Subtle component surface.',
-  'surface-strong': 'Raised or stronger component surface.',
-  'ui-duration': 'Base transition duration for interactive states.',
-  'ui-border-width': 'Structural border width; focus indicators remain independent.',
-  'ui-space-zero': 'Zero spacing.',
-  'ui-space-xs': 'Extra small spacing.',
-  'ui-space-sm': 'Small spacing.',
-  'ui-space-md': 'Medium spacing.',
-  'ui-space-lg': 'Large spacing.',
-  'ui-space-xl': 'Extra large spacing.',
-  'ui-space-2xl': 'Section spacing.',
-  'ui-space-3xl': 'Large section spacing.',
-  'ui-duration-fast': 'Fast transition duration for small state changes.',
-  'ui-duration-slow': 'Slow transition duration for larger movements.',
-  'ui-ease': 'Standard easing curve for interface motion.',
-  'ui-ease-emphasized': 'Emphasized easing curve for entrances and overlays.',
-  'ui-font': 'Default interface font family stack.',
-  'ui-radius': 'Base corner radius for controls and surfaces.',
-  'ui-radius-lg': 'Large corner radius for cards and floating surfaces.',
-  'ui-radius-sm': 'Small corner radius for compact controls.',
-  'ui-shadow-lg': 'High-elevation shadow for overlays and popovers.',
-  'ui-shadow-md': 'Medium-elevation shadow for raised surfaces.',
-  'ui-shadow-sm': 'Low-elevation shadow for resting surfaces.',
-  warning: 'Cautionary status color.'
-} as const satisfies Record<LumenThemeTokenName, string>
 
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max)
 
@@ -212,35 +158,6 @@ export const createFigmaVariableName = (
   token: LumenColorTokenName,
   prefix = 'color'
 ): string => `${prefix}/${token.replaceAll('-', '/')}`
-
-export const exportThemeFigmaVariables = (
-  tokens: LumenThemeTokens,
-  options: LumenFigmaVariableExportOptions = {}
-): LumenFigmaVariableCollection => {
-  const collectionName = options.collectionName ?? 'Lumen theme'
-  const modeName = options.modeName ?? 'Light'
-  const variablePrefix = options.variablePrefix ?? 'color'
-  const variables: LumenFigmaVariable[] = []
-
-  for (const token of lumenColorTokenNames) {
-    const value = tokens[token]
-
-    if (!value) continue
-
-    variables.push({
-      cssValue: `hsl(${value})`,
-      description: lumenTokenDescriptions[token],
-      name: createFigmaVariableName(token, variablePrefix),
-      type: 'COLOR' as const,
-      value: hslTokenToFigmaColor(value)
-    })
-  }
-
-  return {
-    collectionName,
-    modes: [{ name: modeName, variables }]
-  }
-}
 
 const getEffectDesignTokenType = (
   token: LumenGlassEffectTokenName

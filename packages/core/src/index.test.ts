@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import { createFigmaColorCollection } from './figma-color-variables.js'
 import {
   applyDataViewState,
   canPlaceScheduleEvent,
@@ -22,7 +23,6 @@ import {
   exportThemeBuilderValue,
   exportThemeCss,
   exportThemeDesignTokens,
-  exportThemeFigmaVariables,
   getContrastRatio,
   getLumenIcon,
   getLumenIconPack,
@@ -33,14 +33,13 @@ import {
   hslTokenToHexColor,
   loadDataViewState,
   loadScheduleEvents,
-  lumenChart,
+  lumenChartCssColorTokens,
   lumenCodeTokenClassNames,
-  lumenColors,
   lumenColorTokenNames,
   lumenColorTokens,
   lumenComponentBehavior,
   lumenComponentNames,
-  lumenDarkColors,
+  lumenCssColorTokens,
   lumenDarkTheme,
   lumenFont,
   lumenGlass,
@@ -101,9 +100,9 @@ describe('lumen core metadata', () => {
   })
 
   test('exports chart tokens and deterministic geometry helpers', () => {
-    expect(lumenChart.series1).toBeTruthy()
-    expect(lumenChart.series7).toBe('44 80% 38%')
-    expect(lumenChart.sequentialHigh).toBeTruthy()
+    expect(lumenChartCssColorTokens.light.series1).toBeTruthy()
+    expect(lumenChartCssColorTokens.light.series7).toBe('44 80% 38%')
+    expect(lumenChartCssColorTokens.light.sequentialHigh).toBeTruthy()
     expect(
       createLumenLineGeometry([{ x: 0, y: 1 }]).points
     ).toHaveLength(1)
@@ -729,7 +728,7 @@ describe('lumen product helpers', () => {
 
   test('exports theme tokens for Figma variables', () => {
     const palette = createThemePalette('221 83% 53%', '168 76% 36%')
-    const variables = exportThemeFigmaVariables(palette, {
+    const variables = createFigmaColorCollection(palette, {
       collectionName: 'Acme theme',
       modeName: 'Brand'
     })
@@ -830,9 +829,9 @@ describe('lumen theme tokens', () => {
     expect(lumenThemeAttribute).toBe('data-theme')
     expect(lumenDarkTheme).toBe('dark')
     expect(lumenLightTheme).toBe('light')
-    expect(lumenColors.brand).toMatch(/^\d+ \d+% \d+%$/)
-    expect(lumenColors.brand).toBe('193 79% 26%')
-    expect(lumenDarkColors.brand).toBe('185 56% 72%')
+    expect(lumenCssColorTokens.light.brand).toMatch(/^\d+ \d+% \d+%$/)
+    expect(lumenCssColorTokens.light.brand).toBe('193 79% 26%')
+    expect(lumenCssColorTokens.dark.brand).toBe('185 56% 72%')
     expect(lumenColorTokens.light.brand).toBe('#0E6077')
     expect(lumenColorTokens.dark.brand).toBe('#90D9E0')
     expect(lumenSpacing.lg).toBe(16)
@@ -851,7 +850,7 @@ describe('lumen theme tokens', () => {
     expect(lumenMotion.ease).toContain('cubic-bezier')
   })
 
-  test.each([['light', lumenColors], ['dark', lumenDarkColors]] as const)(
+  test.each([['light', lumenCssColorTokens.light], ['dark', lumenCssColorTokens.dark]] as const)(
     'keeps default text, selected options and solid actions readable in %s mode',
     (_scheme, colors) => {
       for (const surface of ['canvas', 'surface', 'surfaceMuted', 'surfaceStrong'] as const) {
