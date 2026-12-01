@@ -21,6 +21,7 @@ const measurements = [
   },
   { file: 'packages/core/dist/motion.js', gzip: 1_500, packageName: '@santi020k/lumen-core', raw: 4_500 },
   { file: 'packages/lumen/styles/motion.css', gzip: 1_000, packageName: '@santi020k/lumen', raw: 3_800 },
+  { file: 'packages/lumen/styles/route-motion.css', gzip: 1_600, packageName: '@santi020k/lumen', raw: 7_500 },
   {
     file: 'packages/elements/dist/consumer-behaviors.js',
     gzip: 1_100,

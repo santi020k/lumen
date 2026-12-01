@@ -724,6 +724,34 @@ motion, so make 1 the intended static appearance.
 }
 ```
 
+## Route motion
+
+Page changes through `ClientRouter` can read as one connected map. Import the opt-in presets and
+bind the router hook once, and mark the navigation's section links in order:
+
+```astro
+---
+import '@santi020k/lumen/styles/route-motion.css'
+---
+
+<nav>
+  <a data-ui-route-section href="/">Home</a>
+  <a data-ui-route-section href="/work/">Work</a>
+  <a data-ui-route-section href="/blog/">Blog</a>
+</nav>
+
+<script>
+  import { bindLumenRouteMotion } from '@santi020k/lumen-astro/route-motion'
+
+  bindLumenRouteMotion()
+</script>
+```
+
+Choosing a section pans the way the navigation reads, opening a page rises over the one it left, returning settles back, and a history step back
+replays the move in reverse. Pass `normalizePath` to strip a locale prefix so translated pages only
+fade, and `archivePages: true` to pan through numbered archive pages such as `/blog/2/`. The hook sets `data-ui-route-motion` (and `data-ui-route-glide` when the section changes) on
+the incoming root and clears both once the transition settles; reduced motion keeps pages still.
+
 ## Marquee
 
 `Marquee` drifts a band of short items with CSS only and does not need `UIPrimitives`. Pass text

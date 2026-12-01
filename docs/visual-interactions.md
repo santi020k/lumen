@@ -43,6 +43,23 @@ View Transition API when available. Give the corresponding old and new surface t
 `view-transition-name`. Await the application's render inside `update` if it commits asynchronously.
 Do not reuse one name on multiple simultaneous surfaces. Application exceptions remain observable.
 
+Page transitions can read as one connected map with the opt-in
+`@santi020k/lumen/styles/route-motion.css` (also `@santi020k/lumen-core/styles/route-motion.css`).
+It acts only while the root carries `data-ui-route-motion`: `next` and `prev` pan along sections in
+navigation order or, with `archivePages: true`, through numbered archive pages such as `/blog/2/`
+(mirrored on right-to-left pages), `deeper` rises into a page opened from another, `up` settles back
+to an enclosing page, and `fade` swaps the same page under another prefix such as a locale. Only the
+root snapshots move; reduced motion, system or `data-ui-motion="reduce"`, keeps them still. Tune the
+travel with `--ui-route-pan` and `--ui-route-rise`. `resolveLumenRouteMove({ from, to, direction,
+sections, normalizePath, archivePages })` decides the move, replaying it in reverse for a history
+step back, and `runLumenViewTransition(document, update, { routeMove })` marks the root for one
+transition and clears it when the transition settles; it also sets `data-ui-route-glide` when the
+current section changes, for a shared section marker the application styles. In Astro, call
+`bindLumenRouteMotion()` from `@santi020k/lumen-astro/route-motion` once with the `ClientRouter`,
+and mark section links with `data-ui-route-section`. The presets live in the `lumen.components`
+layer, so an application's unlayered `::view-transition-old(root)` or `::view-transition-new(root)`
+rules override them; remove those rules when adopting the presets.
+
 Set `indicator` on `Tabs` to add a moving decorative selection underline while retaining the existing
 keyboard and focus behavior. Manual integrations can use `bindLumenTabIndicator` and its cleanup.
 

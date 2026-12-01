@@ -242,6 +242,7 @@ test('every independent CSS chunk establishes the complete public order before T
     'packages/lumen/styles.css',
     'packages/lumen/styles/world-map.css',
     'packages/lumen/styles/motion.css',
+    'packages/lumen/styles/route-motion.css',
     ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/foundation.css`)
   ]) {
     assert.equal(readCssNodes(await read(path))[0]?.header, canonical, path)
