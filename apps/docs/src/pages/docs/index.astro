@@ -9,18 +9,27 @@ import {
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
-import { getPlatformGuide, productPlatformGuides } from '../../data/platforms'
+import { type DocsPlatformId, getPlatformGuide, productPlatformGuides } from '../../data/platforms'
 import { documentedComponentCount, primaryPageMetadata } from '../../data/site-metadata'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const foundations = getPlatformGuide('foundations')
 const platformNumbers = ['01', '02', '03', '04']
 
+// Match the homepage platform showcase so each adapter keeps one recognizable mark.
+const platformIcons: Readonly<Record<DocsPlatformId, string>> = {
+  android: 'bot',
+  apple: 'apple',
+  foundations: 'layers',
+  'react-native': 'smartphone',
+  web: 'panels-top-left'
+}
+
 const resources = [
   {
     description: 'Use the same variables, component intent, and handoff vocabulary as the code packages.',
     href: '/docs/figma',
-    icon: 'figma',
+    icon: 'pen-tool',
     label: 'Design workflow',
     linkLabel: 'Open Figma guidance',
     title: 'Figma library'
@@ -70,7 +79,7 @@ const resources = [
         </DocsActionLink>
       </Fragment>
 
-      <div class="docs-platform-map" slot="visual" aria-label="Lumen platform architecture">
+      <div class="docs-platform-map" slot="visual" role="group" aria-label="Lumen platform architecture">
         <div class="docs-platform-map__source">
           <span><Icon decorative name="palette" size="sm" /></span>
           <div>
@@ -82,7 +91,7 @@ const resources = [
         <ul>
           {productPlatformGuides.map(guide => (
             <li>
-              <span>{guide.shortLabel.slice(0, 2).toUpperCase()}</span>
+              <span><Icon decorative name={platformIcons[guide.id]} size="sm" /></span>
               <strong>{guide.shortLabel}</strong>
               <small>{guide.status}</small>
             </li>
@@ -339,9 +348,10 @@ const resources = [
   }
 
   .docs-platform-map li > span {
+    display: inline-grid;
     width: 2rem;
+    place-items: center;
     color: hsl(var(--brand));
-    font: 800 0.62rem/1 var(--font-mono);
   }
 
   .docs-gateway-section__heading {
@@ -370,6 +380,8 @@ const resources = [
     font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 900;
     letter-spacing: -0.035em;
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   .docs-gateway-section__heading > p,

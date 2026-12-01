@@ -579,14 +579,14 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       <Card class="home-delivery__panel">
         <div class="home-delivery__snapshot">
           <div class="home-delivery__snapshot-label">
-            <Badge variant="outline">V5 candidate</Badge>
+            <Badge variant="outline">Lumen 5.0 baseline</Badge>
             <span>Route delivery snapshot</span>
           </div>
           <p><time datetime="2026-11-05">November 5, 2026</time><span aria-hidden="true"> / </span>gzip bytes</p>
         </div>
         <Table class="home-delivery__table" layout="records">
           <table role="table" aria-describedby="delivery-context">
-            <caption class="home-delivery__caption">Astro route asset measurements, V5 candidate snapshot, November 5, 2026, in gzip bytes</caption>
+            <caption class="home-delivery__caption">Astro route asset measurements, Lumen 5.0 baseline, November 5, 2026, in gzip bytes</caption>
             <thead role="rowgroup">
               <tr role="row">
                 <th scope="col" role="columnheader">Route fixture</th>
@@ -640,8 +640,9 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           </div>
           <div>
             <h3>Read it in context</h3>
-            <p>The static fixture omits the root runtime. Shared chunks and app setup affect the result. These local fixture sizes describe this candidate snapshot at revision{' '}
-              <Link href={`https://github.com/santi020k/lumen/commit/${deliverySnapshot}`}>{deliverySnapshot}</Link>.</p>
+            <p>The static fixture omits the root runtime. Shared chunks and app setup affect the result. These local fixture sizes were measured at revision{' '}
+              <Link href={`https://github.com/santi020k/lumen/commit/${deliverySnapshot}`}>{deliverySnapshot}</Link>, when Lumen 5 introduced per-route loading.
+              Lumen 6 keeps the same loading model; run <code>pnpm run measure:route-delivery</code> to measure your revision.</p>
           </div>
         </div>
       </Card>
@@ -703,7 +704,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     overflow: clip;
   }
 
-  .home-container {
+  .home :global(.home-container) {
     width: min(100% - 2.5rem, 74rem);
     margin-inline: auto;
   }
@@ -913,29 +914,29 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     gap: .4rem;
   }
 
-  .home-section {
+  .home :global(.home-section) {
     padding-top: var(--home-section-space);
   }
 
   @media screen {
-    .home-section {
+    .home :global(.home-section) {
       content-visibility: auto;
       contain-intrinsic-block-size: auto 60rem;
     }
   }
 
-  .home-section__head {
+  .home :global(.home-section__head) {
     display: grid;
     gap: .75rem;
   }
 
-  .home-section__head--split {
+  .home :global(.home-section__head--split) {
     grid-template-columns: minmax(0, 1.35fr) minmax(17rem, .65fr);
     align-items: end;
     gap: 3rem;
   }
 
-  .home-section__head h2 {
+  .home :global(.home-section__head h2) {
     margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), "Montserrat", sans-serif;
@@ -946,13 +947,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     line-height: 1.15;
   }
 
-  .home-section__aside {
+  .home :global(.home-section__aside) {
     display: grid;
     justify-items: start;
     gap: 1rem;
   }
 
-  .home-section__aside p {
+  .home :global(.home-section__aside p) {
     margin: 0;
     color: hsl(var(--ink-soft));
     font-size: .95rem;
@@ -1852,13 +1853,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       border-right: 0;
     }
 
-    .home-section__head--split {
+    .home :global(.home-section__head--split) {
       grid-template-columns: 1fr;
       align-items: start;
       gap: 1.5rem;
     }
 
-    .home-section__aside {
+    .home :global(.home-section__aside) {
       max-width: 34rem;
     }
 
@@ -1909,7 +1910,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       grid-template-columns: 1fr;
     }
 
-    .home-container,
+    .home :global(.home-container),
     .home-hero__copy,
     .home-hero__product {
       width: min(100% - 2rem, 74rem);
