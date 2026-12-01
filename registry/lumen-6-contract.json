@@ -134,6 +134,27 @@
       "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
     }
   ],
+  "removedExports": [
+    "@santi020k/lumen#formatLumenV2Migration",
+    "@santi020k/lumen#lumenChart",
+    "@santi020k/lumen#lumenColors",
+    "@santi020k/lumen#lumenDarkColors",
+    "@santi020k/lumen#migrateLumenV2",
+    "@santi020k/lumen#migrateLumenV2Source",
+    "@santi020k/lumen-core#LumenDateLocale",
+    "@santi020k/lumen-core#exportThemeFigmaVariables",
+    "@santi020k/lumen-core#lumenChart",
+    "@santi020k/lumen-core#lumenColors",
+    "@santi020k/lumen-core#lumenDarkChart",
+    "@santi020k/lumen-core#lumenDarkColors",
+    "@santi020k/lumen-core#lumenDateLocales",
+    "@santi020k/lumen-core#resolveLumenDateLocale",
+    "@santi020k/lumen-core/figma#exportThemeFigmaVariables",
+    "@santi020k/lumen-core/tokens#lumenChart",
+    "@santi020k/lumen-core/tokens#lumenColors",
+    "@santi020k/lumen-core/tokens#lumenDarkChart",
+    "@santi020k/lumen-core/tokens#lumenDarkColors"
+  ],
   "documentation": ["docs/releases/v6.0.0.md", "docs/migrating-v5-to-v6.md", "CONTRIBUTING.md"],
   "validation": "Run the canonical validation gate, affected rendered and native checks, and independent review on the final revision before publication approval.",
   "recovery": "Keep published tags and package artifacts immutable. Correct failures through a reviewed follow-up release; consumers may pin their previous working package versions."

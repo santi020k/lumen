@@ -57,8 +57,6 @@ const writeRepository = async (contract, version) => {
 
   await mkdir(resolve(directory, 'registry'), { recursive: true })
 
-  await writeFile(resolve(directory, 'packages/lumen/package.json'), JSON.stringify({ version }))
-
   await writeFile(resolve(directory, releaseContractPath(major)), JSON.stringify(contract))
 
   for (const path of releaseContractReferences(contract)) {
@@ -66,6 +64,9 @@ const writeRepository = async (contract, version) => {
 
     await writeFile(resolve(directory, path), 'Reviewed release fixture evidence\n')
   }
+
+  // Written last because the contract can cite the umbrella manifest as evidence.
+  await writeFile(resolve(directory, 'packages/lumen/package.json'), JSON.stringify({ version }))
 
   return directory
 }
@@ -97,7 +98,8 @@ test('validates the current v6 draft without inventing approval', () => {
 })
 
 test('the v6 draft documents the v5 to v6 migration guide and every removal area', () => {
-  assert.equal(lumen6Contract.status, 'draft')
+  // The approval commit flips the status, so accept both states of the 6.0.0 contract.
+  assert.ok(['draft', 'approved'].includes(lumen6Contract.status))
 
   assert.ok(lumen6Contract.documentation.includes('docs/migrating-v5-to-v6.md'))
 
