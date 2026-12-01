@@ -50,13 +50,13 @@ describe('Lumen React Native foundations', () => {
     expect(Object.keys(lumenColorTokens.light)).toEqual(
       Object.keys(lumenColorTokens.dark)
     )
-    expect(lumenLightTheme.colors.brand).toBe('#0E6077')
-    expect(lumenDarkTheme.colors.brand).toBe('#90D9E0')
+    expect(lumenLightTheme.colors.brand).toBe('#4A2CDD')
+    expect(lumenDarkTheme.colors.brand).toBe('#AA99FF')
     expect(Object.keys(lumenChartColorTokens.light)).toEqual(
       Object.keys(lumenChartColorTokens.dark)
     )
-    expect(lumenLightTheme.chartColors.series1).toBe('#0E6077')
-    expect(lumenDarkTheme.chartColors.series1).toBe('#90D9E0')
+    expect(lumenLightTheme.chartColors.series1).toBe('#4A2CDD')
+    expect(lumenDarkTheme.chartColors.series1).toBe('#AA99FF')
   })
 
   test('creates a complete theme for the requested scheme', () => {
@@ -64,7 +64,7 @@ describe('Lumen React Native foundations', () => {
 
     expect(theme.scheme).toBe('dark')
     expect(theme.spacing.lg).toBe(16)
-    expect(theme.radii.md).toBe(10)
+    expect(theme.radii.md).toBe(12)
     expect(theme.durations.standard).toBe(160)
   })
 

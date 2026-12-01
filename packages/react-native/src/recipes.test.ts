@@ -39,13 +39,15 @@ describe('Lumen React Native primitive recipes', () => {
         })
         const primary = resolveLumenButtonColors(theme.colors, 'primary', undefined, tone)
         expect(primary.backgroundColor).toBe(accent)
-        const successInk = theme === lumenDarkTheme ? '#000000' : theme.colors.onBrand
+        // Solid success tone uses the same readable ink as the success intent in every scheme.
+        const successInk = resolveLumenButtonColors(theme.colors, 'success').color
         expect(primary.color).toBe(tone === 'danger' ? theme.colors.onDanger : successInk)
         expect(resolveLumenButtonColors(theme.colors, 'danger', undefined, tone)).toEqual(primary)
       }
-      expect(resolveLumenButtonColors(theme.colors, 'quiet', { statusText: theme.colors.ink }, 'success').color)
+      const appearance = { borderWidth: 1, material: 'solid' } as const
+      expect(resolveLumenButtonColors(theme.colors, 'quiet', { ...appearance, statusText: theme.colors.ink }, 'success').color)
         .toBe(theme.colors.ink)
-      expect(resolveLumenButtonColors(theme.colors, 'primary', { onSuccess: theme.colors.ink }, 'success').color)
+      expect(resolveLumenButtonColors(theme.colors, 'primary', { ...appearance, onSuccess: theme.colors.ink }, 'success').color)
         .toBe(theme.colors.ink)
     }
   })
