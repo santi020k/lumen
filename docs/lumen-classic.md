@@ -69,11 +69,48 @@ keep one region on Classic, set the attribute on that element:
 
 ## Native
 
-| Platform | Apply Classic at the root | Pin a section to light |
-| --- | --- | --- |
-| React Native | `import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'`, then `<LumenProvider definition={classicTheme}>` | `<LumenThemeScope definition={classicTheme} scheme="light">` |
-| SwiftUI | `.lumenThemeScope(.classic)` | `.lumenThemeScope(.classic, scheme: .light)` |
-| Compose | `LumenThemeScope(theme = LumenNamedThemes.Classic)` | `LumenThemeScope(theme = LumenNamedThemes.Classic, darkTheme = false)` |
+Each native adapter exposes Classic as a named theme. Apply it at the application root, or scope
+it to one section and pin that section's scheme.
+
+### React Native
+
+```tsx
+import { LumenProvider, LumenThemeScope } from '@santi020k/lumen-react-native'
+import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
+
+export const App = () => (
+  <LumenProvider definition={classicTheme}>
+    <Dashboard />
+    {/* Keep one section on the light scheme. */}
+    <LumenThemeScope definition={classicTheme} scheme="light">
+      <LegacyReport />
+    </LumenThemeScope>
+  </LumenProvider>
+)
+```
+
+### SwiftUI
+
+```swift
+ContentView()
+  .lumenThemeScope(.classic)
+
+// Keep one section on the light scheme.
+LegacyReport()
+  .lumenThemeScope(.classic, scheme: .light)
+```
+
+### Compose
+
+```kotlin
+LumenThemeScope(theme = LumenNamedThemes.Classic) {
+  Dashboard()
+  // Keep one section on the light scheme.
+  LumenThemeScope(theme = LumenNamedThemes.Classic, darkTheme = false) {
+    LegacyReport()
+  }
+}
+```
 
 Montserrat is bundled with the web stylesheet and the SwiftUI and Compose packages. React Native
 ships the font file under the `montserrat` font id; register it with your host like the other theme

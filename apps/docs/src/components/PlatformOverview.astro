@@ -168,7 +168,7 @@ const nativeGuideLinks = [
   <section class="docs-section" id="principles" aria-labelledby="principles-title">
     <div class="docs-section-heading">
       <p>Platform contract</p>
-      <h2 id="principles-title">Designed for {guide.label}</h2>
+      <h2 id="principles-title">{guide.id === 'foundations' ? 'Shared contract, native implementation' : `Designed for ${guide.label}`}</h2>
     </div>
     <div class="platform-principles">
       {guide.principles.map((principle, index) => (
@@ -253,7 +253,8 @@ const nativeGuideLinks = [
   .platform-hero h1 {
     max-width: 13ch;
     color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    text-wrap: balance;
     font-weight: 900;
     letter-spacing: -0.045em;
     line-height: 0.98;
@@ -268,7 +269,8 @@ const nativeGuideLinks = [
 
   .platform-hero :global(.platform-hero__package) {
     display: grid;
-    align-content: end;
+    align-self: center;
+    align-content: start;
     gap: 0.8rem;
     min-width: 0;
     padding: 1.5rem;

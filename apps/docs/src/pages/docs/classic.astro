@@ -28,7 +28,8 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
     </DocsPageHero>
 
     <section class="docs-classic-compare" aria-labelledby="classic-compare-title">
-      <div class="docs-classic-compare__head">
+      <div class="docs-section-heading">
+        <p>Side by side</p>
         <h2 id="classic-compare-title">Same components. Two appearances.</h2>
         <p>Both samples render identical markup. Only the preset attribute differs, and both follow the light or dark scheme you choose.</p>
       </div>
@@ -46,18 +47,6 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
   .docs-classic-compare {
     display: grid;
     gap: 1.5rem;
-  }
-
-  .docs-classic-compare__head h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  .docs-classic-compare__head p {
-    max-width: 40rem;
-    margin-top: 0.5rem;
-    color: hsl(var(--ink-soft));
   }
 
   .docs-classic-compare__grid {

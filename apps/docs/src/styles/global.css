@@ -2558,6 +2558,11 @@ pre:where(:not(.ui-code pre)) code {
   border-radius: var(--ui-radius);
 }
 
+/* Give the paragraph after a code sample or table the same breathing room as other blocks. */
+.migration-guide :is(pre, table) {
+  margin-block-end: 1.25rem;
+}
+
 @media (max-width: 840px) {
   .docs-header-actions {
     flex-wrap: wrap;
