@@ -108,7 +108,7 @@ const recipeItems: DocsSearchItem[] = [
   },
   ...packageGuides.map(pkg => ({
     category: 'Packages',
-    description: pkg.packageName,
+    description: `${pkg.packageName}: ${pkg.description}`,
     href: `/docs/packages#${pkg.slug}`,
     keywords: normalizeKeywords(pkg.name, pkg.packageName, pkg.group),
     title: pkg.name,

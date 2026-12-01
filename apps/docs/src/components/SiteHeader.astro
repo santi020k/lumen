@@ -1,13 +1,13 @@
 ---
-import { Badge, Icon, Label, Link, NavigationMenu, Select, ThemeToggle } from '@santi020k/lumen-astro'
+import { Badge, Link, NavigationMenu, ThemeToggle } from '@santi020k/lumen-astro'
 
 import { documentedComponentCount } from '../data/site-metadata'
 import { getActiveSiteNavigationIndex, siteNavigationItems } from '../data/site-navigation'
-import { defaultThemeFamily, siteThemeFamilies } from '../data/site-themes'
 
 import GitHubIcon from './GitHubIcon.astro'
 import GlobalDocsSearch from './GlobalDocsSearch.astro'
 import LumenLogo from './LumenLogo.astro'
+import ThemePicker from './ThemePicker.astro'
 
 const currentPath = Astro.url.pathname
 const activeIndex = getActiveSiteNavigationIndex(currentPath)
@@ -51,17 +51,7 @@ const componentCount = documentedComponentCount
 
       <div class="docs-theme-controls" aria-label="Theme controls">
         <div class="docs-theme-picker">
-          <Icon aria-hidden="true" name="palette" size="sm" />
-          <Label class="sr-only" for="site-color-theme">Theme family</Label>
-          <Select
-            id="site-color-theme"
-            class="docs-theme-select"
-            data-theme-select
-            aria-label="Theme family"
-            visualSize="sm"
-            value={defaultThemeFamily.value}
-            options={[...siteThemeFamilies]}
-          />
+          <ThemePicker id="site-color-theme" />
         </div>
         <ThemeToggle
           class="docs-theme-toggle"

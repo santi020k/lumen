@@ -1,5 +1,5 @@
 ---
-import { Badge, Card, CardDescription, CardTitle, CodeTabs, Icon, Image, Link } from '@santi020k/lumen-astro'
+import { Alert, Badge, Card, CardDescription, CardTitle, CodeTabs, Icon, Image, Link } from '@santi020k/lumen-astro'
 
 import playgroundsCover from '../../assets/figma-community/playgrounds/cover.png'
 import templatesCover from '../../assets/figma-community/templates/cover.png'
@@ -15,7 +15,8 @@ const communityFiles = [
     id: 'file-title',
     cover: libraryCover,
     href: figmaCommunityFiles.library,
-    description: 'Design with shared components, variables, and six themes in light and dark modes.'
+    description:
+      'Design with shared components, variables, and six themes in light and dark modes. Its default look matches Lumen Classic.'
   },
   {
     title: 'Lumen Templates',
@@ -94,24 +95,17 @@ const workflow = [
     >
       <Fragment slot="actions">
         <DocsActionLink
-          href="#plugin"
-          variant="outline"
-        >Explore the plugin
-        </DocsActionLink>
-        <DocsActionLink
           href={figmaCommunityFiles.library}
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open the v5 library in Figma
+          Open the Figma library
           <Icon decorative name="arrow-up-right" size="sm" />
         </DocsActionLink>
         <DocsActionLink
-          href="https://github.com/santi020k/lumen/blob/main/docs/figma.md"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#plugin"
           variant="outline"
-        >Read Figma notes
+        >Explore the plugin
         </DocsActionLink>
       </Fragment>
 
@@ -135,6 +129,18 @@ const workflow = [
       <div class="figma-section__heading">
         <h2 id="working-files-title">Design files on Figma Community</h2>
       </div>
+      <Alert class="figma-version-note">
+        <Icon name="info" size="sm" />
+        <div>
+          <strong>These files and the plugin still follow Lumen 5.</strong>
+          <p>
+            The library shows the Lumen 5 look, which Lumen 6 keeps as <Link href="/docs/classic">Lumen Classic</Link>.
+            Plugin exports target Lumen 5.0.0 and 4.4.0, so check generated code against the{' '}
+            <Link href="/docs/migrations/v5-to-v6">Lumen 6 upgrade guide</Link>. For the new default palette, export
+            the current tokens as Figma variables (see the{' '}<Link href="https://github.com/santi020k/lumen/blob/main/docs/figma.md#theme-tokens" newTab>Figma notes</Link>).
+          </p>
+        </div>
+      </Alert>
       <div class="figma-details">
         {communityFiles.map(({ title, id, cover, href, description }) => (
           <Card as="article" density="compact">
@@ -159,7 +165,6 @@ const workflow = [
 
     <Card as="section" class="figma-plugin-card" aria-labelledby="plugin-title" id="plugin">
       <div class="figma-plugin-card__title">
-        <span id="plugin-beta" aria-hidden="true"></span>
         <h2 id="plugin-title">Lumen for Figma</h2>
         <Badge variant="outline">Local build</Badge>
       </div>
@@ -202,8 +207,8 @@ const workflow = [
         sharing with your coding agent. Changes to the selection or export settings require a fresh inspection.
       </p>
       <p>
-        Community publication follows the Lumen v5 package and documentation release. An install
-        link will appear here after Figma approval and verified public installation.
+        The plugin isn't on Figma Community yet. An install link will appear here once Figma approves
+        it and public installation is verified.
       </p>
       <DocsActionLink
         href="https://github.com/santi020k/lumen/blob/main/apps/figma-plugin/README.md"
@@ -225,7 +230,7 @@ const workflow = [
         </p>
       </div>
 
-      <div class="figma-details">
+      <div class="figma-details figma-details--pairs">
         {figmaDetails.map(([title, description, icon]) => (
           <Card class="figma-detail-card" variant="muted">
             <span class="figma-detail-card__icon">
@@ -281,7 +286,10 @@ const workflow = [
 
   .figma-plugin-card h2 {
     margin: 0;
+    color: hsl(var(--ink));
     font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 850;
+    letter-spacing: -0.025em;
   }
 
   .figma-plugin-card p {
@@ -333,7 +341,7 @@ const workflow = [
 
   .figma-token-stack strong {
     color: hsl(var(--ink));
-    font: 800 0.78rem/1.3 ui-monospace, monospace;
+    font: 800 0.78rem/1.3 var(--docs-font-mono);
   }
 
   .figma-token-stack small {
@@ -380,6 +388,16 @@ const workflow = [
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
     gap: 0.85rem;
+  }
+
+  @media (min-width: 40rem) {
+    .figma-details--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .figma-details--pairs :global(.figma-detail-card) { min-height: 0; }
+  }
+
+  :global(.figma-version-note) p {
+    margin-top: 0.25rem;
+    line-height: 1.6;
   }
 
   .figma-detail-card {

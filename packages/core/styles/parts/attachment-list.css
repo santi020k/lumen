@@ -2,10 +2,13 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-attachment-list {
+    container: ui-attachment-list / inline-size;
     display: grid;
     min-width: 0;
-    gap: var(--ui-space-related);
     margin: 0;
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface));
     padding: 0;
     list-style: none;
   }
@@ -15,5 +18,11 @@
   .ui-attachment-list > li {
     min-width: 0;
     list-style: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment-list > li + li {
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 }

@@ -43,9 +43,9 @@
     --_signal-on-danger: 0 0% 100%;
     --_signal-success: 152 66% 24%;
     --_signal-warning: 30 92% 30%;
-    --_signal-base-shadow-sm: 0 1px 2px hsl(190 22% 12% / 0.05);
-    --_signal-base-shadow-md: 0 4px 12px -3px hsl(190 22% 12% / 0.14);
-    --_signal-base-shadow-lg: 0 16px 40px -10px hsl(190 22% 12% / 0.2);
+    --_signal-base-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05);
+    --_signal-base-shadow-md: 0 4px 12px -3px hsl(240 16% 12% / 0.14);
+    --_signal-base-shadow-lg: 0 16px 40px -10px hsl(240 16% 12% / 0.2);
     /* END:generated-light */
   }
 

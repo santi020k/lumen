@@ -82,3 +82,8 @@
   /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound reveal clip-path rules */
   clip-path: none !important;
 }
+
+[data-ui-motion="reduce"] .ui-animated-number__reel {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound odometer reel rules */
+  translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20) !important;
+}

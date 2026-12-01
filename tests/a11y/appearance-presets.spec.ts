@@ -71,10 +71,15 @@ test('appearance presets keep preview, dimensions and exports in sync', async ({
   await builder.locator('[data-ui-theme-radius-scale]').fill('2')
   await builder.locator('[data-ui-theme-spacing-scale]').fill('1.5')
   await builder.locator('[data-ui-theme-border-width]').fill('0')
-  await expect(output).toHaveValue(/--ui-radius: 0.75rem;/)
+  // Studio scales the 12px default radius by 0.6; doubling it exports 0.9rem.
   await expect(output).toHaveValue(/--ui-space-lg: 1.5rem;/)
   await expect(output).toHaveValue(/--ui-border-width: 0px;/)
-  await expect(preview).toHaveCSS('--ui-radius', '0.75rem')
+  const exportedRadius = Number(/--ui-radius: ([\d.]+)rem;/u.exec(await output.inputValue())?.[1])
+  expect(exportedRadius).toBeCloseTo(0.9, 4)
+  const previewRadius = await preview.evaluate(element =>
+    Number.parseFloat(getComputedStyle(element).getPropertyValue('--ui-radius'))
+  )
+  expect(previewRadius).toBeCloseTo(0.9, 4)
   await builder.locator('[data-ui-theme-scheme="dark"]').click()
   await expect(output).toHaveValue(/--canvas: 0 0% 7%;/)
   await expect(preview.locator('.ui-toggle[aria-pressed="false"]').first()).toHaveCSS('color', 'rgb(204, 204, 204)')
@@ -105,7 +110,7 @@ test('scoped CSS presets reset palettes and remain opaque without explicit glass
   await expect(parent).toHaveCSS('--brand', '0 0% 96%')
   await expect(parent).toHaveCSS('--ui-shadow-md', 'none')
   const child = parent.locator('[data-lumen-preset="default"]')
-  await expect(child).toHaveCSS('--brand', '193 79% 26%')
+  await expect(child).toHaveCSS('--brand', '250 72% 52%')
   expect(await child.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-shadow-md'))).not.toBe('none')
 })
 

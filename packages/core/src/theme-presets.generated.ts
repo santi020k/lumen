@@ -20,9 +20,9 @@ export const lumenThemePresetDefinitions = {
     },
     "effects": {
       "light": {
-        "ui-shadow-sm": "0 1px 2px hsl(190 22% 12% / 0.05)",
-        "ui-shadow-md": "0 4px 12px -3px hsl(190 22% 12% / 0.14)",
-        "ui-shadow-lg": "0 16px 40px -10px hsl(190 22% 12% / 0.2)",
+        "ui-shadow-sm": "0 1px 2px hsl(240 16% 12% / 0.05)",
+        "ui-shadow-md": "0 4px 12px -3px hsl(240 16% 12% / 0.14)",
+        "ui-shadow-lg": "0 16px 40px -10px hsl(240 16% 12% / 0.2)",
         "glass-bg": "0 0% 100% / 0.55",
         "glass-bg-subtle": "0 0% 100% / 0.38",
         "glass-bg-strong": "0 0% 100% / 0.72",

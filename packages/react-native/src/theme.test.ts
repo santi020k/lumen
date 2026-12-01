@@ -275,3 +275,18 @@ describe('product theme appearance', () => {
     expect(sources.Manrope).toBe(lumenThemeFonts.manrope.source)
   })
 })
+
+describe('Lumen Classic', () => {
+  it.each(['light', 'dark'] as const)('preserves teal actions and Montserrat in %s', scheme => {
+    const theme = createLumenTheme(scheme, { definition: classicTheme })
+    expect(theme.colors).toEqual(classicTheme[scheme])
+    expect(theme.radii.md).toBe(10)
+    expect(theme.radii.sm).toBe(6)
+    expect(theme.appearance?.fontFamily).toBe('Montserrat')
+    expect(theme.chartColors.series1).toBe(classicTheme[scheme].brand)
+    expect(lumenThemeFontSources(classicTheme).Montserrat).toBe(lumenThemeFonts.montserrat.source)
+    expect(resolveLumenButtonColors(theme.colors, 'primary', theme.appearance).backgroundColor).toBe(
+      classicTheme[scheme].brandSolid
+    )
+  })
+})

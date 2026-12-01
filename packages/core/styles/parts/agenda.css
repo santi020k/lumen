@@ -47,10 +47,85 @@
 }
 
 @layer lumen.components {
+  .ui-agenda {
+    gap: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer lumen.components {
+  .ui-agenda :where(header, [data-ui-agenda-header]) :where(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.4;
+  }
+}
+
+@layer lumen.components {
+  .ui-agenda :where(header, [data-ui-agenda-header]) :where(p, small, time) {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+}
+
+@layer lumen.components {
+  .ui-agenda :where(ol, ul) {
+    margin: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-agenda :where(ol, ul) {
+    gap: 0;
+  }
+}
+
+@layer lumen.components {
   .ui-agenda :where(li, [data-ui-agenda-item]) {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.45;
+    padding: 0.625rem 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-agenda :where(li, [data-ui-agenda-item]) + :where(li, [data-ui-agenda-item]) {
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+  }
+}
+
+@layer lumen.components {
+  .ui-agenda :where(li:last-child, [data-ui-agenda-item]:last-child) {
+    padding-block-end: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-agenda :where(li, [data-ui-agenda-item]) > :where(strong, b) {
+    min-width: 0;
+    color: hsl(var(--ink));
+    font-weight: 500;
+  }
+}
+
+@layer lumen.components {
+  .ui-agenda :where(li, [data-ui-agenda-item]) > :where(time, small, span:not([class])) {
+    flex-shrink: 0;
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
   }
 }

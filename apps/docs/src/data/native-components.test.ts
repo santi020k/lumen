@@ -13,8 +13,6 @@ const documentedAdapters = [
 // HarmonyOS (ArkUI) is a pilot that covers part of the catalog and has no documentation routes.
 const adapters = [...documentedAdapters, ['harmonyos', 'arkUI']] as const
 
-const arkUIPilotSlugs = ['button', 'card', 'surface', 'text', 'text-field', 'theme']
-
 const advancedSlugs = ['time-field', 'autocomplete', 'number-field', 'password-field', 'input-otp', 'image-comparison']
 
 describe('native component documentation coverage', () => {
@@ -32,17 +30,26 @@ describe('native component documentation coverage', () => {
       for (const component of docs) {
         const implementation = component.implementations[platform]
         expect(implementation?.example.trim().length).toBeGreaterThan(0)
-        expect(implementation?.api.length).toBeGreaterThan(0)
         expect(component.guidance.trim().length).toBeGreaterThan(0)
         expect(component.accessibility.trim().length).toBeGreaterThan(0)
       }
+
+      const withoutProps = docs.filter(component => component.implementations[platform]?.api.length === 0)
+      expect(withoutProps.map(component => component.slug)).toEqual(platform === 'harmonyos' ? ['divider'] : [])
     }
   })
 
-  it('limits the ArkUI pilot to its six components with ArkTS usage', () => {
+  it('matches ArkUI pilot exports and examples to the native registry', () => {
     const docs = getNativeComponentsForPlatform('harmonyos')
+    const symbols = new Map<string, string>()
 
-    expect(docs.map(component => component.slug).sort()).toEqual(arkUIPilotSlugs)
+    for (const { id, symbols: exports } of registry.components) {
+      if ('arkUI' in exports && typeof exports.arkUI === 'string') symbols.set(id, exports.arkUI)
+    }
+
+    for (const component of registry.platformComponents) {
+      if (component.adapter === 'arkUI') symbols.set(component.id, component.symbol)
+    }
 
     for (const component of docs) {
       const implementation = component.implementations.harmonyos
@@ -51,7 +58,12 @@ describe('native component documentation coverage', () => {
 
       const api = implementation.api.map(row => `${row.name} ${row.values} ${row.defaultValue}`).join('\n')
 
-      expect(implementation).toMatchObject({ language: 'arkts', maturity: 'Pilot', platform: 'harmonyos' })
+      expect(implementation).toMatchObject({
+        exportName: symbols.get(component.slug),
+        language: 'arkts',
+        maturity: 'Pilot',
+        platform: 'harmonyos'
+      })
       expect(implementation.example).toContain('LumenTheme(')
       expect(implementation.example).toContain(`${implementation.exportName}(`)
       expect(implementation.example).not.toMatch(/<Lumen|\bpadding\b|\bsize\b|\bonClick\b/)

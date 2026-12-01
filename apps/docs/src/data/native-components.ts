@@ -1287,11 +1287,15 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     tone = LumenBadgeTone.Success
 )`,
       apple: 'LumenBadge("Active", tone: .success)',
+      harmonyos: `LumenTheme() {
+  LumenBadge({ label: 'Active', tone: LumenBadgeTone.Success })
+}`,
       'react-native': '<LumenBadge tone="success">Active</LumenBadge>'
     },
     exports: {
       android: 'LumenBadge',
       apple: 'LumenBadge',
+      harmonyos: 'LumenBadge',
       'react-native': 'LumenBadge'
     },
     guidance:
@@ -1321,6 +1325,12 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Adds platform-native layout adjustments.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('label', 'ResourceStr', 'Empty string', 'Provides the visible status text.'),
+        property('tone', 'LumenBadgeTone', 'LumenBadgeTone.Neutral', 'Selects the semantic foreground and background.')
+      ]
+    },
     slug: 'badge',
     summary: 'Display compact native status and classification labels using semantic tones.'
   },
@@ -1330,15 +1340,19 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     examples: {
       android: 'LumenDivider()',
       apple: 'LumenDivider()',
+      harmonyos: `LumenTheme() {
+  LumenDivider()
+}`,
       'react-native': '<LumenDivider />'
     },
     exports: {
       android: 'LumenDivider',
       apple: 'LumenDivider',
+      harmonyos: 'LumenDivider',
       'react-native': 'LumenDivider'
     },
     guidance:
-      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native supports orientation="vertical" inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI and Compose currently expose horizontal dividers. Avoid creating dense grids of lines.',
+      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native supports orientation="vertical" inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI, Compose, and ArkUI expose horizontal dividers. The ArkUI divider fills its parent width and uses the theme line color. Avoid creating dense grids of lines.',
     name: 'Divider',
     properties: [
       property(
@@ -1353,6 +1367,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       ),
       property('color', 'Semantic line role', 'line', 'Uses the generated divider color.')
     ],
+    platformProperties: { harmonyos: [] },
     slug: 'divider',
     summary: 'Separate related native content with the shared semantic line role.'
   },
@@ -1362,11 +1377,15 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     examples: {
       android: 'LumenSpinner(label = "Loading projects")',
       apple: 'LumenSpinner(label: "Loading projects")',
+      harmonyos: `LumenTheme() {
+  LumenSpinner({ label: 'Loading projects' })
+}`,
       'react-native': '<LumenSpinner accessibilityLabel="Loading projects" />'
     },
     exports: {
       android: 'LumenSpinner',
       apple: 'LumenSpinner',
+      harmonyos: 'LumenSpinner',
       'react-native': 'LumenSpinner'
     },
     guidance: 'Use for indeterminate waits. If progress can be measured, prefer Progress and report the current value.',
@@ -1394,6 +1413,19 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Adjusts native size or layout.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('label', 'string', 'Loading', 'Names the operation for assistive technology.'),
+        property(
+          'decorative',
+          'boolean',
+          'false',
+          'Hides the spinner from assistive technology when another element describes loading.'
+        ),
+        property('indicatorSize', 'number', 'LumenSpacing.xl', 'Sets the indicator diameter in vp.'),
+        property('tint', 'string', 'Empty string', 'Overrides the brand color.')
+      ]
+    },
     slug: 'spinner',
     summary: 'Communicate an indeterminate native loading state with a semantic brand treatment.'
   },
@@ -1505,6 +1537,13 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       apple: `LumenAlert(variant: .success) {
     Text("Profile synced")
 }`,
+      harmonyos: `LumenTheme() {
+  LumenAlert({
+    variant: LumenAlertVariant.Success,
+    title: 'Profile synced',
+    description: 'Available offline.'
+  })
+}`,
       'react-native': `<LumenAlert variant="success">
   <LumenAlertTitle>Profile synced</LumenAlertTitle>
   <LumenAlertDescription>Available offline.</LumenAlertDescription>
@@ -1513,6 +1552,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     exports: {
       android: 'LumenAlert',
       apple: 'LumenAlert',
+      harmonyos: 'LumenAlert',
       'react-native': 'LumenAlert'
     },
     guidance:
@@ -1552,6 +1592,24 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'React Native uses explicit text roles because View does not inherit text color.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property(
+          'title / description',
+          'string / string',
+          'Empty strings',
+          'Provides the heading and supporting text.'
+        ),
+        property(
+          'variant',
+          'LumenAlertVariant',
+          'LumenAlertVariant.Default',
+          'Selects the neutral, destructive, success, or warning treatment.'
+        ),
+        property('fillsWidth', 'boolean', 'true', 'Sets the minimum width to the parent width.'),
+        property('content', '@BuilderParam () => void', 'Empty builder', 'Adds native content below the message.')
+      ]
+    },
     slug: 'alert',
     summary: 'Present inline native feedback using shared neutral, destructive, success, and warning treatments.'
   },
@@ -1568,6 +1626,9 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     value: 72,
     label: "Profile completion"
 )`,
+      harmonyos: `LumenTheme() {
+  LumenProgress({ value: 72, max: 100, label: 'Profile completion' })
+}`,
       'react-native': `<LumenProgress
   value={72}
   label="Profile completion"
@@ -1576,6 +1637,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     exports: {
       android: 'LumenProgress',
       apple: 'LumenProgress',
+      harmonyos: 'LumenProgress',
       'react-native': 'LumenProgress'
     },
     guidance:
@@ -1606,6 +1668,13 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Adjusts native layout or optional indicator color.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('value', 'number', '0', 'Sets the current value within the range from zero to max.'),
+        property('max', 'number', '100', 'Sets a finite positive maximum.'),
+        property('label', 'string', 'Progress', 'Names the measured operation.')
+      ]
+    },
     slug: 'progress',
     summary: 'Show normalized determinate progress with native accessibility semantics.'
   },
@@ -1622,6 +1691,9 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     height: 16,
     label: "Loading profile"
 )`,
+      harmonyos: `LumenTheme() {
+  LumenSkeleton({ blockHeight: 16, label: 'Loading profile' })
+}`,
       'react-native': `<LumenSkeleton
   height={16}
   label="Loading profile"
@@ -1630,6 +1702,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     exports: {
       android: 'LumenSkeleton',
       apple: 'LumenSkeleton',
+      harmonyos: 'LumenSkeleton',
       'react-native': 'LumenSkeleton'
     },
     guidance:
@@ -1651,6 +1724,28 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       ),
       property('label', 'String?', 'nil', 'Exposes an indeterminate loading state instead of decorative content.')
     ],
+    platformProperties: {
+      harmonyos: [
+        property(
+          'shape',
+          'LumenSkeletonShape',
+          'LumenSkeletonShape.Text',
+          'Selects text, rectangle, or circle geometry.'
+        ),
+        property(
+          'blockWidth / blockHeight',
+          'number / number',
+          '0 / 16',
+          'Sets dimensions in vp. Zero width fills the parent. Circles use their height for both dimensions.'
+        ),
+        property(
+          'label / loadingLabel',
+          'string / string',
+          'Empty string / Loading',
+          'A nonblank label exposes the placeholder with its loading description.'
+        )
+      ]
+    },
     slug: 'skeleton',
     summary: 'Represent loading text, rectangles, and circles with quiet semantic placeholders.'
   },
@@ -1793,6 +1888,16 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     text: $notes,
     description: "Summarize the visible changes."
 )`,
+      harmonyos: `LumenTheme() {
+  LumenTextarea({
+    value: this.notes,
+    label: 'Release notes',
+    description: 'Summarize the visible changes.',
+    onValueChange: (value: string) => {
+      this.notes = value
+    }
+  })
+}`,
       'react-native': `<LumenTextarea
   label="Release notes"
   value={notes}
@@ -1803,6 +1908,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     exports: {
       android: 'LumenTextarea',
       apple: 'LumenTextarea',
+      harmonyos: 'LumenTextarea',
       'react-native': 'LumenTextarea'
     },
     guidance:
@@ -1833,6 +1939,27 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       property('description', 'String?', 'nil', 'Adds supporting input guidance.'),
       property('errorMessage', 'String?', 'nil', 'Marks and explains an invalid value.')
     ],
+    platformProperties: {
+      harmonyos: [
+        property('value', 'string', 'Empty string', 'Stores the controlled multiline text.'),
+        property('onValueChange', '(value: string) => void', 'No action', 'Reports edits to the parent.'),
+        property(
+          'label / placeholder',
+          'string / string',
+          'Empty strings',
+          'Names the editor and supplies a hint for an empty value.'
+        ),
+        property(
+          'description / errorMessage',
+          'string / string',
+          'Empty strings',
+          'Provides supporting text. A validation message takes precedence.'
+        ),
+        property('invalid', 'boolean', 'false', 'Applies the invalid border treatment.'),
+        property('lines', 'number', '4', 'Sets the minimum editor height using two to twelve lines.'),
+        property('isDisabled', 'boolean', 'false', 'Disables native interaction.')
+      ]
+    },
     slug: 'textarea',
     summary: 'Capture multiline native text with shared labeling, supporting copy, and error treatment.'
   },
@@ -2028,6 +2155,15 @@ const additionalDefinitions: ComponentDefinition[] = [
     onCheckedChange = ::setAutomaticUpdates
 )`,
       apple: 'LumenToggle("Automatic updates", isOn: $automaticUpdates)',
+      harmonyos: `LumenTheme() {
+  LumenToggle({
+    label: 'Automatic updates',
+    value: this.automaticUpdates,
+    onValueChange: (value: boolean) => {
+      this.automaticUpdates = value
+    }
+  })
+}`,
       'react-native': `<LumenToggle
   label="Automatic updates"
   value={automaticUpdates}
@@ -2037,6 +2173,7 @@ const additionalDefinitions: ComponentDefinition[] = [
     exports: {
       android: 'LumenToggle',
       apple: 'LumenToggle',
+      harmonyos: 'LumenToggle',
       'react-native': 'LumenToggle'
     },
     guidance:
@@ -2085,6 +2222,25 @@ const additionalDefinitions: ComponentDefinition[] = [
       ),
       property('enabled', 'Boolean', 'true', 'Controls native disabled state.')
     ],
+    platformProperties: {
+      harmonyos: [
+        property('value', 'boolean', 'false', 'Stores the controlled switch state.'),
+        property('onValueChange', '(value: boolean) => void', 'No action', 'Reports a change to the parent.'),
+        property(
+          'label / description',
+          'string / string',
+          'Empty strings',
+          'Names the control and supplies optional supporting text.'
+        ),
+        property(
+          'controlSize',
+          'LumenControlSize.Sm · Md · Lg',
+          'LumenControlSize.Md',
+          'Sets the control density while preserving a 44 vp minimum target.'
+        ),
+        property('isDisabled', 'boolean', 'false', 'Disables native interaction.')
+      ]
+    },
     slug: 'toggle',
     summary: 'Present a labeled native switch with Lumen brand tint.'
   },
@@ -2485,7 +2641,7 @@ const [phone, setPhone] = useState(() =>
   },
   {
     accessibility:
-      'The full labeled row is a native checkbox target and exposes checked and disabled state without duplicating the visual indicator.',
+      'The native checkbox exposes its label, checked state, and disabled state. ArkUI reserves a minimum 44 vp control target next to the label.',
     category: 'Forms',
     examples: {
       android: `LumenCheckbox(
@@ -2497,6 +2653,15 @@ const [phone, setPhone] = useState(() =>
     "Share analytics",
     isChecked: $sharesAnalytics
 )`,
+      harmonyos: `LumenTheme() {
+  LumenCheckbox({
+    label: 'Share analytics',
+    checked: this.sharesAnalytics,
+    onCheckedChange: (value: boolean) => {
+      this.sharesAnalytics = value
+    }
+  })
+}`,
       'react-native': `<LumenCheckbox
   label="Share analytics"
   checked={sharesAnalytics}
@@ -2506,6 +2671,7 @@ const [phone, setPhone] = useState(() =>
     exports: {
       android: 'LumenCheckbox',
       apple: 'LumenCheckbox',
+      harmonyos: 'LumenCheckbox',
       'react-native': 'LumenCheckbox'
     },
     guidance:
@@ -2545,6 +2711,25 @@ const [phone, setPhone] = useState(() =>
         'Controls native disabled state.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('checked', 'boolean', 'false', 'Stores the controlled checkbox state.'),
+        property('onCheckedChange', '(value: boolean) => void', 'No action', 'Reports a change to the parent.'),
+        property(
+          'label / description',
+          'string / string',
+          'Empty strings',
+          'Names the control and supplies optional supporting text.'
+        ),
+        property(
+          'controlSize',
+          'LumenControlSize.Sm · Md · Lg',
+          'LumenControlSize.Md',
+          'Sets the control density while preserving a 44 vp minimum target.'
+        ),
+        property('isDisabled', 'boolean', 'false', 'Disables native interaction.')
+      ]
+    },
     slug: 'checkbox',
     summary: 'Capture a controlled Boolean choice with a generous native target and supporting text.'
   },
@@ -2564,6 +2749,19 @@ const [phone, setPhone] = useState(() =>
     selection: $density,
     options: densityOptions
 )`,
+      harmonyos: `LumenTheme() {
+  LumenRadioGroup({
+    label: 'Density',
+    options: [
+      { label: 'Comfortable', value: 'comfortable' },
+      { label: 'Compact', value: 'compact' }
+    ],
+    value: this.density,
+    onValueChange: (value: string) => {
+      this.density = value
+    }
+  })
+}`,
       'react-native': `<LumenRadioGroup
   label="Density"
   options={densityOptions}
@@ -2574,6 +2772,7 @@ const [phone, setPhone] = useState(() =>
     exports: {
       android: 'LumenRadioGroup',
       apple: 'LumenRadioGroup',
+      harmonyos: 'LumenRadioGroup',
       'react-native': 'LumenRadioGroup'
     },
     guidance:
@@ -2612,6 +2811,32 @@ const [phone, setPhone] = useState(() =>
         'Updates the selected value.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('label', 'string', 'Empty string', 'Displays the group heading.'),
+        property(
+          'groupName',
+          'string',
+          'Unique per instance',
+          'Names the native radio group. A blank value uses the instance fallback.'
+        ),
+        property(
+          'options',
+          'LumenRadioOption[]',
+          '[]',
+          'Supplies unique values and labels with optional description and disabled state.'
+        ),
+        property('value', 'string', 'Empty string', 'Identifies the selected option.'),
+        property('onValueChange', '(value: string) => void', 'No action', 'Reports a newly selected enabled option.'),
+        property(
+          'controlSize',
+          'LumenControlSize.Sm · Md · Lg',
+          'LumenControlSize.Md',
+          'Sets the control density while preserving a 44 vp minimum target.'
+        ),
+        property('isDisabled', 'boolean', 'false', 'Disables native interaction.')
+      ]
+    },
     slug: 'radio-group',
     summary: 'Choose one value from a visible, labeled group of native radio options.'
   },

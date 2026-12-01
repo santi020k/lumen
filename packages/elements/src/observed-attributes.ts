@@ -87,6 +87,7 @@ export const observedAttributeNames = [
   'from',
   'form',
   'gap',
+  'grouping',
   'glass',
   'heading',
   'high-label',

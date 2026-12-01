@@ -551,6 +551,46 @@
   }
 }
 
+@layer lumen.components {
+  @property --_ui-message-scroller-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-message-scroller-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-message-scroller-fade-start {
+    from {
+      --_ui-message-scroller-fade-start: 0px;
+    }
+
+    to {
+      --_ui-message-scroller-fade-start: calc(var(--ui-message-scroller-fade-size, 1.25rem) * 2);
+    }
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-message-scroller-fade-end {
+    from {
+      --_ui-message-scroller-fade-end: calc(var(--ui-message-scroller-fade-size, 1.25rem) * 2);
+    }
+
+    to {
+      --_ui-message-scroller-fade-end: 0px;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
@@ -630,9 +670,9 @@
     --_ld-c14: 33 88% 36%;
     --_ld-c15: 3 70% 44%;
     --_ld-c16: 0 0% 100%;
-    --_ld-ui-shadow-sm: 0 1px 2px hsl(190 22% 12% / 0.05);
-    --_ld-ui-shadow-md: 0 4px 12px -3px hsl(190 22% 12% / 0.14);
-    --_ld-ui-shadow-lg: 0 16px 40px -10px hsl(190 22% 12% / 0.2);
+    --_ld-ui-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05);
+    --_ld-ui-shadow-md: 0 4px 12px -3px hsl(240 16% 12% / 0.14);
+    --_ld-ui-shadow-lg: 0 16px 40px -10px hsl(240 16% 12% / 0.2);
   }
 }
 

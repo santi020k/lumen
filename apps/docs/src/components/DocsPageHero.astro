@@ -168,6 +168,11 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     margin: 0;
   }
 
+  /* Four stats read as a balanced pair of rows instead of three plus an orphan. */
+  .docs-page-hero__stats:has(> div:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .docs-page-hero__stats div {
     min-width: 0;
     padding: 0.85rem 0.65rem;

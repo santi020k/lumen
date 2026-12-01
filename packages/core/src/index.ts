@@ -423,11 +423,18 @@ export {
   resolveLumenMessages
 } from './locale.js'
 export {
+  bindLumenMarqueeVelocity,
+  easeLumenMarqueeRate,
   type LumenMarqueeDirection,
   type LumenMarqueeGap,
+  type LumenMarqueeVelocity,
   lumenMarqueeDurationBounds,
+  lumenMarqueeVelocityMaxBoost,
+  lumenMarqueeVelocityScale,
   normalizeLumenMarqueeDirection,
   normalizeLumenMarqueeGap,
+  normalizeLumenMarqueeVelocity,
+  resolveLumenMarqueeBoost,
   resolveLumenMarqueeDuration
 } from './marquee.js'
 export {
@@ -481,6 +488,13 @@ export {
   parseLumenDecimalDraft,
   stepLumenDecimalDraft
 } from './native-input.js'
+export {
+  type LumenAnimatedNumberVariant,
+  type LumenOdometerPart,
+  lumenOdometerMaxReels,
+  normalizeLumenAnimatedNumberVariant,
+  splitLumenOdometer
+} from './odometer.js'
 export {
   type LumenPageNavLabels,
   type LumenPageNavLink,
@@ -661,14 +675,18 @@ export {
   lumenSiteHeaderScrollThreshold
 } from './site-header.js'
 export {
+  bindLumenSplitTextLines,
   type LumenSplitTextBy,
   type LumenSplitTextItem,
   type LumenSplitTextOptions,
   type LumenSplitTextPart,
   type LumenSplitTextResult,
+  type LumenSplitTextStyleOptions,
   type LumenSplitTextTrigger,
+  lumenSplitTextStyleProperties,
   normalizeLumenSplitTextBy,
   normalizeLumenSplitTextCount,
+  normalizeLumenSplitTextMaxDelay,
   normalizeLumenSplitTextTrigger,
   splitLumenText
 } from './split-text.js'

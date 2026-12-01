@@ -2,8 +2,10 @@ import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   type LumenSplitTextPart,
+  lumenSplitTextStyleProperties,
   normalizeLumenSplitTextBy,
   normalizeLumenSplitTextCount,
+  normalizeLumenSplitTextMaxDelay,
   normalizeLumenSplitTextTrigger,
   splitLumenText
 } from './split-text.js'
@@ -98,7 +100,7 @@ describe('splitLumenText', () => {
 describe('split text option normalization', () => {
   it('falls back to documented defaults for uncontrolled values', () => {
     expect(normalizeLumenSplitTextBy('char')).toBe('char')
-    expect(normalizeLumenSplitTextBy('line')).toBe('word')
+    expect(normalizeLumenSplitTextBy('paragraph')).toBe('word')
     expect(normalizeLumenSplitTextTrigger('load')).toBe('load')
     expect(normalizeLumenSplitTextTrigger('none')).toBe('none')
     expect(normalizeLumenSplitTextTrigger('hover')).toBe('visible')
@@ -106,5 +108,51 @@ describe('split text option normalization', () => {
     expect(normalizeLumenSplitTextCount(-2)).toBe(0)
     expect(normalizeLumenSplitTextCount(Number.NaN, 40)).toBe(40)
     expect(normalizeLumenSplitTextCount(Number.POSITIVE_INFINITY, 40)).toBe(40)
+  })
+})
+
+describe('line mode and maxDelay', () => {
+  it('accepts line mode and renders words for it', () => {
+    expect(normalizeLumenSplitTextBy('line')).toBe('line')
+    expect(normalizeLumenSplitTextBy('lines')).toBe('word')
+
+    const { count, parts } = splitLumenText('Ship calm interfaces', { by: 'line', offset: 2 })
+
+    expect(items(parts)).toEqual(['Ship', 'calm', 'interfaces'])
+    expect(count).toBe(3)
+  })
+
+  it.each([
+    [500, 500],
+    ['250', 250],
+    [12.9, 12],
+    [0, 0]
+  ])('keeps a usable maxDelay %s', (value, expected) => {
+    expect(normalizeLumenSplitTextMaxDelay(value)).toBe(expected)
+  })
+
+  it.each([undefined, null, '', -1, 'soon', Number.NaN, Number.POSITIVE_INFINITY, '9'.repeat(5_000)])(
+    'ignores an unusable maxDelay %s',
+    value => {
+      expect(normalizeLumenSplitTextMaxDelay(value)).toBeUndefined()
+    }
+  )
+
+  it('writes the stagger, the last stagger index and an optional maxDelay', () => {
+    expect(lumenSplitTextStyleProperties({ count: 25, maxDelay: 500, offset: 0, stagger: 20 })).toEqual({
+      '--ui-split-last': '24',
+      '--ui-split-max-delay': '500ms',
+      '--ui-split-stagger': '20ms'
+    })
+    expect(lumenSplitTextStyleProperties({ count: 3, offset: 4 })).toEqual({
+      '--ui-split-last': '6',
+      '--ui-split-stagger': '40ms'
+    })
+  })
+
+  it('never writes a last index below one, so the CSS division stays defined', () => {
+    expect(lumenSplitTextStyleProperties({ count: 0 })['--ui-split-last']).toBe('1')
+    expect(lumenSplitTextStyleProperties({ count: 1 })['--ui-split-last']).toBe('1')
+    expect(lumenSplitTextStyleProperties({ count: Number.NaN })['--ui-split-last']).toBe('1')
   })
 })

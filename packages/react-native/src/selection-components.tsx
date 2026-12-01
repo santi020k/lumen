@@ -12,7 +12,7 @@ import {
 } from 'react-native'
 
 import type { LumenViewRef } from './native-ref-types.js'
-import { resolveLumenKeyName } from './radio-keyboard.js'
+import { resolveLumenKeyName, useLumenRadioKeyboard } from './radio-keyboard.js'
 import { resolveLumenButtonOpacity } from './recipes.js'
 import { resolveLumenSelectionState } from './selection-recipes.js'
 import { useLumenTheme } from './theme-context.js'
@@ -127,6 +127,46 @@ export const LumenCheckbox = ({
   )
 }
 
+type RadioKeyEvent = Parameters<NonNullable<PressableProps['onKeyDown']>>[0]
+
+type RadioKeyModifiers = Partial<Record<'altKey' | 'ctrlKey' | 'isComposing' | 'metaKey' | 'shiftKey', boolean>>
+
+const useLumenOptionRadioKeyboard = (
+  options: readonly LumenSelectionOption[],
+  value: string,
+  onValueChange: (value: string) => void
+) => {
+  const keyboard = useLumenRadioKeyboard(
+    options.map(option => option.disabled === true),
+    index => {
+      const option = options[index]
+
+      if (option && !option.disabled) onValueChange(option.value)
+    }
+  )
+
+  const selectedIndex = options.findIndex(option => !option.disabled && option.value === value)
+  const tabStop = selectedIndex < 0 ? options.findIndex(option => !option.disabled) : selectedIndex
+
+  const tabIndex = (index: number): -1 | 0 | undefined => {
+    if (Platform.OS !== 'web') return undefined
+
+    return index === tabStop ? 0 : -1
+  }
+
+  const onKeyDown = (index: number, event: RadioKeyEvent): void => {
+    const native: RadioKeyEvent['nativeEvent'] & RadioKeyModifiers = event.nativeEvent
+
+    if (native.altKey || native.ctrlKey || native.metaKey || native.shiftKey || native.isComposing) return
+
+    if (options[index]?.disabled) return
+
+    keyboard.onKeyDown(index, event)
+  }
+
+  return { onKeyDown, setRef: keyboard.setRef, tabIndex }
+}
+
 export interface LumenRadioGroupProps extends Omit<ViewProps, 'children'> {
   label: string
   onValueChange: (value: string) => void
@@ -145,6 +185,8 @@ export const LumenRadioGroup = ({
   ...props
 }: LumenRadioGroupProps): ReactElement => {
   const theme = useLumenTheme()
+  const groupId = useId()
+  const keyboard = useLumenOptionRadioKeyboard(options, value, onValueChange)
 
   return (
     <View
@@ -163,20 +205,31 @@ export const LumenRadioGroup = ({
       >
         {label}
       </Text>
-      {options.map(option => {
+      {options.map((option, optionIndex) => {
+        const descriptionId = option.description ? `${groupId}-description-${optionIndex}` : undefined
         const selected = value === option.value
         const state = resolveLumenSelectionState(selected, option.disabled ?? false)
 
         return (
           <Pressable
+            ref={node => {
+              keyboard.setRef(optionIndex, node)
+            }}
+            aria-describedby={Platform.OS === 'web' ? descriptionId : undefined}
+            accessibilityHint={option.description}
+            accessibilityLabel={option.label}
             aria-checked={selected}
             aria-disabled={state.disabled}
             key={option.value}
             accessibilityRole="radio"
             accessibilityState={{ checked: selected, disabled: state.disabled }}
             disabled={state.disabled}
+            tabIndex={keyboard.tabIndex(optionIndex)}
+            onKeyDown={event => {
+              keyboard.onKeyDown(optionIndex, event)
+            }}
             onPress={() => {
-              onValueChange(option.value)
+              if (!state.disabled) onValueChange(option.value)
             }}
             style={({ pressed }) => ({
               alignItems: 'flex-start',
@@ -208,7 +261,9 @@ export const LumenRadioGroup = ({
             <View style={{ flex: 1, gap: theme.spacing.xs }}>
               <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{option.label}</Text>
               {option.description ? (
-                <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{option.description}</Text>
+                <Text nativeID={descriptionId} style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>
+                  {option.description}
+                </Text>
               ) : null}
             </View>
           </Pressable>
@@ -238,6 +293,7 @@ export const LumenSegmentedControl = ({
   ...props
 }: LumenSegmentedControlProps): ReactElement => {
   const theme = useLumenTheme()
+  const keyboard = useLumenOptionRadioKeyboard(options, value, onValueChange)
 
   return (
     <View ref={ref} {...props} style={[{ gap: theme.spacing.sm }, style]}>
@@ -264,12 +320,15 @@ export const LumenSegmentedControl = ({
           padding: 2
         }}
       >
-        {options.map(option => {
+        {options.map((option, optionIndex) => {
           const selected = value === option.value
           const state = resolveLumenSelectionState(selected, option.disabled ?? false)
 
           return (
             <Pressable
+              ref={node => {
+                keyboard.setRef(optionIndex, node)
+              }}
               aria-checked={selected}
               aria-disabled={state.disabled}
               key={option.value}
@@ -277,8 +336,12 @@ export const LumenSegmentedControl = ({
               accessibilityRole="radio"
               accessibilityState={{ checked: selected, disabled: state.disabled }}
               disabled={state.disabled}
+              tabIndex={keyboard.tabIndex(optionIndex)}
+              onKeyDown={event => {
+                keyboard.onKeyDown(optionIndex, event)
+              }}
               onPress={() => {
-                onValueChange(option.value)
+                if (!state.disabled) onValueChange(option.value)
               }}
               style={({ pressed }) => ({
                 alignItems: 'center',

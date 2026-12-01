@@ -1,12 +1,13 @@
 'use client'
 
 import {
+  bindLumenSplitTextLines,
   composeClassName,
   type LumenMotionDuration,
   type LumenSplitTextBy,
   type LumenSplitTextTrigger,
+  lumenSplitTextStyleProperties,
   normalizeLumenSplitTextBy,
-  normalizeLumenSplitTextCount,
   normalizeLumenSplitTextTrigger,
   splitLumenText
 } from '@santi020k/lumen-core'
@@ -19,6 +20,8 @@ export interface SplitTextProps extends Omit<HTMLAttributes<HTMLElement>, 'child
   as?: SplitTextElement
   by?: LumenSplitTextBy
   duration?: LumenMotionDuration
+  /** Longest delay in milliseconds for the last item; long runs shorten the stagger to fit. */
+  maxDelay?: number
   offset?: number
   stagger?: number
   text: string
@@ -40,6 +43,7 @@ export const SplitText = ({
   by,
   className,
   duration = 'slow',
+  maxDelay,
   offset,
   stagger,
   style,
@@ -51,7 +55,7 @@ export const SplitText = ({
   const safeBy = normalizeLumenSplitTextBy(by)
   const safeTrigger = normalizeLumenSplitTextTrigger(trigger)
   const label = toSplitTextLabel(text)
-  const { parts } = splitLumenText(label, { by: safeBy, offset })
+  const { count, parts } = splitLumenText(label, { by: safeBy, offset })
 
   useEffect(() => {
     if (!root || safeTrigger !== 'visible') return
@@ -59,9 +63,17 @@ export const SplitText = ({
     return createLumenRevealController(root, {}).destroy
   }, [root, safeTrigger])
 
-  const motionStyle: CSSProperties & { '--ui-split-stagger': string } = {
+  // Regroup when the text changes: the words are new elements with word indices again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: label and offset re-render the words, so lines are grouped again.
+  useEffect(() => {
+    if (!root || safeBy !== 'line') return
+
+    return bindLumenSplitTextLines(root)
+  }, [label, offset, root, safeBy])
+
+  const motionStyle: CSSProperties & Record<`--ui-split-${string}`, string> = {
     ...style,
-    '--ui-split-stagger': `${normalizeLumenSplitTextCount(stagger, 40)}ms`
+    ...lumenSplitTextStyleProperties({ count, maxDelay, offset, stagger })
   }
 
   return createElement(
@@ -78,7 +90,8 @@ export const SplitText = ({
     createElement('span', { className: 'ui-sr-only ui-split-text__label' }, label),
     createElement(
       'span',
-      { 'aria-hidden': true, className: 'ui-split-text__visual' },
+      // Keyed by mode so switching away from line mode renders fresh items with word indices.
+      { 'aria-hidden': true, className: 'ui-split-text__visual', key: safeBy },
       parts.map(part =>
         part.kind === 'space'
           ? part.value

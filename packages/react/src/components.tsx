@@ -36,6 +36,7 @@ import {
   getLumenStatToneClassName,
   hasLumenChartData,
   hasLumenPieData,
+  type LumenAnimatedNumberVariant,
   type LumenBarChartLayout,
   type LumenBreadcrumbItem,
   type LumenChartDatum,
@@ -73,6 +74,7 @@ import {
   type LumenTabsChangeDetail,
   lumenCodeTokenClassNames,
   lumenIllustrations,
+  normalizeLumenAnimatedNumberVariant,
   normalizeLumenFormErrors,
   parseLumenDate as parseCalendarDate,
   resolveLumenDateLabels as resolveDateControlLabels,
@@ -81,6 +83,7 @@ import {
   resolveLumenChartTone,
   resolveLumenPhoneNumber,
   scaleLumenChartValue,
+  splitLumenOdometer,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
 import {
@@ -118,6 +121,25 @@ import {
 } from 'react'
 import { renderSVG } from 'uqr'
 
+import {
+  buildCascaderColumns,
+  type CascaderColumn,
+  type CascaderLeafMatch,
+  type CascaderOption,
+  type CascaderRenderedOption,
+  findCascaderColumnById,
+  findCascaderLeafMatch,
+  focusCascaderInitialOption,
+  focusCascaderOptionInColumn,
+  getCascaderColumnOptions,
+  getCascaderDataLabel,
+  getLoopedCascaderIndex,
+  ignoreCascaderKey,
+  isCascaderColumnVisible,
+  resolveCascaderOptionTarget,
+  restoreCascaderFocus,
+  useCascaderReset
+} from './cascader-helpers.js'
 import { ChartInspection } from './chart-inspection.js'
 import { ChartInteraction, type ChartInteractionProps } from './chart-interaction.js'
 import { getChartPlotLabel } from './chart-label.js'
@@ -168,6 +190,17 @@ import {
 } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import { Input, type InputProps, Label, Textarea } from './server-components.js'
+import {
+  clampTourStep,
+  getTourActiveElement,
+  positionAndFocusTourStep,
+  resolveTourHiddenOpen,
+  resolveTourStepEntries,
+  restoreTourFocus,
+  type TourStep,
+  useTourEscapeListener,
+  useTourOpenerListener
+} from './tour-helpers.js'
 import { useCopyFeedback } from './use-copy-feedback.js'
 
 export {
@@ -6901,40 +6934,106 @@ export interface AnimatedNumberProps extends Omit<ComponentPropsWithoutRef<'span
   decimals?: number
   duration?: MotionDuration
   from?: number
+  /** Groups thousands with the locale separator; turn it off for years and identifiers. */
+  grouping?: boolean
   locale?: string
   prefix?: string
   suffix?: string
   value: number
+  /** `count` eases up from `from`; `odometer` rolls each digit on a reel the first time it is seen. */
+  variant?: LumenAnimatedNumberVariant
 }
+
+type OdometerReelStyle = CSSProperties & Record<'--ui-odometer-digit' | '--ui-odometer-index', number>
+
+const reelStyle = (digit: number, index: number): OdometerReelStyle => ({
+  '--ui-odometer-digit': digit,
+  '--ui-odometer-index': index
+})
+
+/** The odometer rolls over the longer scene duration unless one is given. */
+const resolveAnimatedNumberDuration = (
+  duration: MotionDuration | undefined,
+  variant: LumenAnimatedNumberVariant
+): MotionDuration => duration ?? (variant === 'odometer' ? 'scene' : 'slow')
+
+const animatedNumberClassName = (
+  variant: LumenAnimatedNumberVariant,
+  duration: MotionDuration,
+  className: string | undefined
+): string =>
+  composeClassName(
+    'ui-animated-number',
+    variant === 'odometer' && 'ui-animated-number--odometer',
+    `ui-motion-duration-${duration}`,
+    className
+  )
+
+const OdometerOutput = ({ formatted }: { formatted: string }) => (
+  <>
+    {splitLumenOdometer(formatted).map((part, position) =>
+      part.kind === 'text' ? (
+        part.value
+      ) : (
+        <span
+          className="ui-animated-number__digit"
+          key={`digit-${String(position)}`}
+          style={reelStyle(part.digit, part.index)}
+        >
+          <span className="ui-animated-number__placeholder">{part.digit}</span>
+          <span className="ui-animated-number__reel" />
+        </span>
+      )
+    )}
+  </>
+)
+
 export const AnimatedNumber = ({
   className,
   decimals = 0,
-  duration = 'slow',
+  duration,
   from = 0,
+  grouping = true,
   locale,
   prefix = '',
   suffix = '',
   value,
+  variant,
   ...props
 }: AnimatedNumberProps) => {
   const outputRef = useRef<HTMLSpanElement>(null)
+  const safeVariant = normalizeLumenAnimatedNumberVariant(variant)
+  const safeDuration = resolveAnimatedNumberDuration(duration, safeVariant)
   const safeDecimals = Math.max(0, Math.min(20, Math.floor(decimals)))
 
   const formatter = useMemo(
     () =>
       new Intl.NumberFormat(locale, {
         maximumFractionDigits: safeDecimals,
-        minimumFractionDigits: safeDecimals
+        minimumFractionDigits: safeDecimals,
+        useGrouping: grouping
       }),
-    [locale, safeDecimals]
+    [grouping, locale, safeDecimals]
   )
 
   const formattedValue = `${prefix}${formatter.format(value)}${suffix}`
+  const rootClassName = animatedNumberClassName(safeVariant, safeDuration, className)
+
+  // Odometer reels roll in CSS once the shared reveal controller sees the number. React rewrites
+  // the class attribute when it changes, dropping the revealed state, so rebind then.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a changed class attribute drops the revealed state, so the controller binds again.
+  useEffect(() => {
+    const root = outputRef.current?.parentElement
+
+    if (!root || safeVariant !== 'odometer') return
+
+    return createLumenRevealController(root).destroy
+  }, [rootClassName, safeVariant])
 
   useEffect(() => {
     const output = outputRef.current
 
-    if (!output) return
+    if (!output || safeVariant === 'odometer') return
 
     const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`
 
@@ -6949,6 +7048,9 @@ export const AnimatedNumber = ({
     const root = output.parentElement
 
     if (!root) return
+
+    // Cancel a running count on cleanup, so switching to the odometer never writes into its reels.
+    let frame: number | undefined
 
     const observer = new IntersectionObserver(
       entries => {
@@ -6969,13 +7071,13 @@ export const AnimatedNumber = ({
           output.textContent = format(from + (value - from) * eased)
 
           if (progress < 1) {
-            requestAnimationFrame(update)
+            frame = requestAnimationFrame(update)
           } else {
             output.textContent = format(value)
           }
         }
 
-        requestAnimationFrame(update)
+        frame = requestAnimationFrame(update)
       },
       { threshold: 0.15 }
     )
@@ -6984,17 +7086,20 @@ export const AnimatedNumber = ({
 
     return () => {
       observer.disconnect()
+
+      if (frame !== undefined) cancelAnimationFrame(frame)
     }
-  }, [formatter, from, prefix, suffix, value])
+  }, [formatter, from, prefix, safeVariant, suffix, value])
 
   return (
     <span
-      className={composeClassName('ui-animated-number', `ui-motion-duration-${duration}`, className)}
+      className={rootClassName}
       data-ui-animated-number
+      data-variant={safeVariant === 'odometer' ? 'odometer' : undefined}
       {...props}
     >
       <span aria-hidden="true" data-ui-animated-number-output ref={outputRef}>
-        {formattedValue}
+        {safeVariant === 'odometer' ? <OdometerOutput formatted={formattedValue} /> : formattedValue}
       </span>
       <span className="ui-sr-only">{formattedValue}</span>
     </span>
@@ -7489,57 +7594,211 @@ export const FileUpload = ({
   )
 }
 
-export interface TourStep {
-  content: ReactNode
-  target: string
-  title?: ReactNode
-}
+export type { TourStep } from './tour-helpers.js'
+
 export interface TourProps extends ComponentPropsWithoutRef<'div'> {
   closeLabel?: string
+  defaultOpen?: boolean
+  defaultStep?: number
+  label?: string
   nextLabel?: string
+  onOpenChange?: (open: boolean) => void
+  onStepChange?: (step: number) => void
+  open?: boolean
+  prevLabel?: string
+  step?: number
   steps?: TourStep[]
 }
 
 const emptyTourSteps: TourStep[] = []
 
+const advanceTourStep = (
+  activeStep: number,
+  stepCount: number,
+  setTourStep: (next: number) => void,
+  closeTour: () => void
+): void => {
+  if (activeStep < stepCount - 1) setTourStep(activeStep + 1)
+  else closeTour()
+}
+
+const useTourOpenState = (open: boolean | undefined, defaultOpen: boolean | undefined, hidden: TourProps['hidden']) => {
+  const [prevHiddenProp, setPrevHiddenProp] = useState(hidden)
+  const [localOpen, setLocalOpen] = useState(() => defaultOpen ?? resolveTourHiddenOpen(hidden))
+
+  if (open === undefined && defaultOpen === undefined && prevHiddenProp !== hidden) {
+    setPrevHiddenProp(hidden)
+
+    setLocalOpen(resolveTourHiddenOpen(hidden))
+  }
+
+  return { isOpen: open ?? localOpen, setLocalOpen }
+}
+
 export const Tour = ({
   children,
   className,
   closeLabel = 'Done',
-  hidden = true,
+  defaultOpen,
+  defaultStep = 0,
+  hidden,
+  id,
+  label = 'Guided tour',
   nextLabel = 'Next',
+  onClick,
+  onOpenChange,
+  onStepChange,
+  open,
+  prevLabel,
+  step,
   steps = emptyTourSteps,
   ...props
-}: TourProps) => (
-  <div className={composeClassName('ui-tour', className)} data-ui-tour hidden={hidden} {...props}>
-    <div aria-hidden="true" className="ui-tour__backdrop" data-ui-tour-backdrop />
-    <div className="ui-tour__popover" data-ui-tour-popover role="dialog">
-      {steps.map((step, index) => (
-        <div
-          className="ui-tour__step"
-          data-target={step.target}
-          data-ui-tour-step
-          hidden={index !== 0}
-          key={step.target}
-        >
-          {step.title && <p className="ui-tour__title">{step.title}</p>}
-          <p className="ui-tour__content">{step.content}</p>
-          <div className="ui-tour__actions">
-            <button className="ui-button ui-button--ghost ui-button--sm" data-ui-tour-close type="button">
-              {closeLabel}
-            </button>
-            {index < steps.length - 1 && (
-              <button className="ui-button ui-button--default ui-button--sm" data-ui-tour-next type="button">
-                {nextLabel}
+}: TourProps) => {
+  const { isOpen, setLocalOpen } = useTourOpenState(open, defaultOpen, hidden)
+  const [localStep, setLocalStep] = useState(() => clampTourStep(defaultStep, steps.length))
+  const activeStep = clampTourStep(step ?? localStep, steps.length)
+  const activeTarget = steps[activeStep]?.target
+  const rootRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
+  const wasOpenRef = useRef(false)
+  const previousFocusRef = useRef<Element | null>(null)
+
+  const setTourOpen = useCallback(
+    (nextOpen: boolean): void => {
+      if (open === undefined) setLocalOpen(nextOpen)
+
+      onOpenChange?.(nextOpen)
+    },
+    [onOpenChange, open, setLocalOpen]
+  )
+
+  const setTourStep = useCallback(
+    (nextStep: number): void => {
+      const clamped = clampTourStep(nextStep, steps.length)
+
+      if (step === undefined) setLocalStep(clamped)
+
+      onStepChange?.(clamped)
+    },
+    [onStepChange, step, steps.length]
+  )
+
+  const closeTour = useCallback((): void => {
+    setTourOpen(false)
+  }, [setTourOpen])
+
+  const openFromTrigger = useCallback((): void => {
+    if (activeStep !== 0) setTourStep(0)
+
+    if (!isOpen) setTourOpen(true)
+  }, [activeStep, isOpen, setTourOpen, setTourStep])
+
+  useTourEscapeListener(rootRef, isOpen, closeTour)
+
+  useTourOpenerListener(rootRef, id, openFromTrigger)
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the step is positioned again when its target or the step count changes.
+  useEffect(() => {
+    const root = rootRef.current
+    const popover = popoverRef.current
+
+    if (!root || !popover) return
+
+    if (!isOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false
+
+        const restore = previousFocusRef.current
+
+        previousFocusRef.current = null
+
+        restoreTourFocus(root, restore)
+      }
+
+      return
+    }
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true
+
+      previousFocusRef.current = getTourActiveElement(root)
+    }
+
+    positionAndFocusTourStep(root, popover, activeStep)
+  }, [activeStep, activeTarget, isOpen, steps.length])
+
+  const handleRootClick = (event: ReactMouseEvent<HTMLDivElement>): void => {
+    if (event.defaultPrevented) return
+
+    const target = event.target
+    const htmlElement = event.currentTarget.ownerDocument.defaultView?.HTMLElement
+
+    if (!htmlElement || !(target instanceof htmlElement)) return
+
+    if (target.closest('[data-ui-tour-next]')) {
+      advanceTourStep(activeStep, steps.length, setTourStep, closeTour)
+    } else if (target.closest('[data-ui-tour-prev]')) {
+      if (activeStep > 0) setTourStep(activeStep - 1)
+    } else if (target.closest('[data-ui-tour-close]') || target.hasAttribute('data-ui-tour-backdrop')) {
+      closeTour()
+    }
+  }
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the root delegates clicks from its native step buttons and backdrop; keyboard users activate those buttons directly.
+    <div
+      className={composeClassName('ui-tour', className)}
+      data-ui-bound="true"
+      data-ui-owner="react"
+      data-ui-tour
+      hidden={!isOpen}
+      id={id}
+      onClick={composeHandlers(onClick, handleRootClick)}
+      ref={rootRef}
+      {...props}
+    >
+      <div aria-hidden="true" className="ui-tour__backdrop" data-ui-tour-backdrop />
+      <div
+        aria-label={label}
+        aria-modal="false"
+        className="ui-tour__popover"
+        data-ui-tour-popover
+        ref={popoverRef}
+        role="dialog"
+        tabIndex={-1}
+      >
+        {resolveTourStepEntries(steps).map(({ key, step: stepItem }, index) => (
+          <div
+            className="ui-tour__step"
+            data-target={stepItem.target}
+            data-ui-tour-step
+            hidden={index !== activeStep}
+            key={key}
+          >
+            {stepItem.title && <p className="ui-tour__title">{stepItem.title}</p>}
+            <p className="ui-tour__content">{stepItem.content}</p>
+            <div className="ui-tour__actions">
+              {index > 0 && prevLabel && (
+                <button className="ui-button ui-button--ghost ui-button--sm" data-ui-tour-prev type="button">
+                  {prevLabel}
+                </button>
+              )}
+              <button className="ui-button ui-button--ghost ui-button--sm" data-ui-tour-close type="button">
+                {closeLabel}
               </button>
-            )}
+              {index < steps.length - 1 && (
+                <button className="ui-button ui-button--default ui-button--sm" data-ui-tour-next type="button">
+                  {nextLabel}
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
-      {children}
+        ))}
+        {children}
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 export interface SegmentedProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onChange'> {
   defaultValue?: string
@@ -8112,126 +8371,392 @@ export const Transfer = (props: TransferProps) => (
   />
 )
 
-export interface CascaderOption {
-  children?: CascaderOption[]
-  label: ReactNode
-  value: string
-}
-export interface CascaderProps extends ComponentPropsWithoutRef<'div'> {
+export type { CascaderOption } from './cascader-helpers.js'
+
+export interface CascaderProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: string
+  disabled?: boolean
   name?: string
+  onValueChange?: (value: string) => void
   options?: CascaderOption[]
   placeholder?: string
-}
-
-interface CascaderColumn {
-  id: string
-  options: { label: ReactNode; nextId?: string | undefined; value: string }[]
-  root: boolean
-}
-
-const buildCascaderColumns = (options: CascaderOption[], idPrefix: string): CascaderColumn[] => {
-  const columns: CascaderColumn[] = []
-  let count = 0
-
-  const build = (items: CascaderOption[], root: boolean): string => {
-    count += 1
-
-    const id = `${idPrefix}-column-${count}`
-
-    const rendered: CascaderColumn['options'] = items.map(item => ({
-      label: item.label,
-      value: item.value
-    }))
-
-    columns.push({ id, options: rendered, root })
-
-    for (const [index, item] of items.entries()) {
-      const renderedOption = rendered[index]
-
-      if (item.children && item.children.length > 0 && renderedOption) {
-        renderedOption.nextId = build(item.children, false)
-      }
-    }
-
-    return id
-  }
-
-  if (options.length > 0) build(options, true)
-
-  return columns
+  value?: string
 }
 
 const emptyCascaderOptions: CascaderOption[] = []
+const emptyCascaderPath: string[] = []
 
-export const Cascader = ({
+interface CascaderMenuProps extends Omit<CascaderProps, 'defaultValue' | 'onValueChange' | 'value'> {
+  controlled: boolean
+  defaultSelectedPath: string[]
+  onSelectValue: (value: string) => void
+  onUncontrolledReset: () => void
+  options: CascaderOption[]
+  selected: CascaderLeafMatch | undefined
+}
+
+const findPreviousVisibleCascaderColumn = (
+  columns: CascaderColumn[],
+  columnIndex: number,
+  openPath: readonly string[],
+  maxOpenDepth: number
+): CascaderColumn | undefined => {
+  for (let index = columnIndex - 1; index >= 0; index--) {
+    const candidate = columns[index]
+
+    if (candidate && isCascaderColumnVisible(candidate, openPath, maxOpenDepth)) return candidate
+  }
+
+  return undefined
+}
+
+interface CascaderPendingFocus {
+  columnId: string
+  mode: 'active' | 'first-enabled'
+}
+
+const useCascaderPath = (selected: CascaderLeafMatch | undefined) => {
+  const selectedPath = selected?.path ?? emptyCascaderPath
+  const selectedPathKey = selectedPath.join('\0')
+  const [syncedPathKey, setSyncedPathKey] = useState(selectedPathKey)
+  const [openPath, setOpenPath] = useState<string[]>(() => selectedPath)
+  const [maxOpenDepth, setMaxOpenDepth] = useState(() => selectedPath.length)
+
+  if (syncedPathKey !== selectedPathKey) {
+    setSyncedPathKey(selectedPathKey)
+
+    setOpenPath(selectedPath)
+
+    setMaxOpenDepth(selectedPath.length)
+  }
+
+  return { maxOpenDepth, openPath, selectedPath, setMaxOpenDepth, setOpenPath }
+}
+
+const CascaderMenu = ({
   children,
   className,
+  controlled,
+  defaultSelectedPath,
+  disabled = false,
   id,
   name,
-  options = emptyCascaderOptions,
+  onSelectValue,
+  onUncontrolledReset,
+  options,
   placeholder = 'Select…',
+  selected,
   ...props
-}: CascaderProps) => {
+}: CascaderMenuProps) => {
   const generatedId = useId().replaceAll(':', '')
   const cascaderId = id ?? `ui-cascader-${generatedId}`
   const panelId = `${cascaderId}-panel`
-  const columns = buildCascaderColumns(options, cascaderId)
+  const columns = useMemo(() => buildCascaderColumns(options, cascaderId), [cascaderId, options])
+  const { maxOpenDepth, openPath, selectedPath, setMaxOpenDepth, setOpenPath } = useCascaderPath(selected)
+  const [disclosure, setDisclosure] = useState({ disabled, open: false })
+
+  if (disclosure.disabled !== disabled) setDisclosure({ disabled, open: false })
+
+  const { close, open, panelProps, panelRef, rootProps, rootRef, setOpen, triggerProps, triggerRef } = usePopover({
+    id: panelId,
+    onOpenChange: next => {
+      setDisclosure({ disabled, open: next && !disabled })
+
+      if (next) {
+        setOpenPath(selectedPath)
+
+        setMaxOpenDepth(selectedPath.length)
+      }
+    },
+    open: disclosure.open && !disabled
+  })
+
+  const inputRef = useRef<HTMLInputElement>(null)
+  const wasOpenRef = useRef(false)
+  const pendingFocusRef = useRef<CascaderPendingFocus | null>(null)
+
+  useCascaderReset(
+    rootRef,
+    inputRef,
+    () => {
+      onUncontrolledReset()
+
+      const resetPath = controlled ? selectedPath : defaultSelectedPath
+
+      setOpenPath(resetPath)
+
+      setMaxOpenDepth(resetPath.length)
+    },
+    () => {
+      if (open) restoreCascaderFocus(panelRef.current, triggerRef.current, false)
+
+      close()
+    }
+  )
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus moves again after the open path or visible depth renders new columns.
+  useEffect(() => {
+    if (!open) {
+      wasOpenRef.current = false
+
+      pendingFocusRef.current = null
+
+      return
+    }
+
+    const pending = pendingFocusRef.current
+
+    if (pending) {
+      pendingFocusRef.current = null
+
+      focusCascaderOptionInColumn(findCascaderColumnById(panelRef.current, pending.columnId), pending.mode)
+
+      wasOpenRef.current = true
+
+      return
+    }
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true
+
+      focusCascaderInitialOption(panelRef.current)
+    }
+  }, [maxOpenDepth, open, openPath, panelRef])
+
+  const selectOption = (event: ReactMouseEvent<HTMLButtonElement>, option: CascaderRenderedOption): void => {
+    const button = event.currentTarget
+
+    if (event.defaultPrevented || button.matches(':disabled, [aria-disabled="true"]')) return
+
+    if (button.closest('[hidden], [inert]')) return
+
+    if (option.nextId) {
+      setOpenPath([...option.path])
+
+      setMaxOpenDepth(option.path.length)
+
+      return
+    }
+
+    close()
+
+    restoreCascaderFocus(panelRef.current, triggerRef.current, true)
+
+    rootRef.current?.dispatchEvent(
+      new CustomEvent('ui:cascader-change', {
+        bubbles: true,
+        detail: { value: option.value }
+      })
+    )
+
+    onSelectValue(option.value)
+  }
+
+  const handleHorizontalKey = (
+    event: KeyboardEvent<HTMLDivElement>,
+    columnIndex: number,
+    optionButton: HTMLButtonElement
+  ): void => {
+    const column = columns[columnIndex]
+
+    if (!column) return
+
+    if (event.key === 'ArrowRight') {
+      if (optionButton.matches(':disabled, [aria-disabled="true"]')) return
+
+      const option = column.options.find(candidate => candidate.value === optionButton.dataset.value)
+
+      if (!option?.nextId) return
+
+      event.preventDefault()
+
+      pendingFocusRef.current = { columnId: option.nextId, mode: 'first-enabled' }
+
+      setOpenPath([...option.path])
+
+      setMaxOpenDepth(option.path.length)
+
+      return
+    }
+
+    if (event.key === 'ArrowLeft' && column.depth > 0) {
+      const previous = findPreviousVisibleCascaderColumn(columns, columnIndex, openPath, maxOpenDepth)
+
+      if (!previous) return
+
+      event.preventDefault()
+
+      pendingFocusRef.current = { columnId: previous.id, mode: 'active' }
+
+      setMaxOpenDepth(column.depth - 1)
+    }
+  }
+
+  const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (ignoreCascaderKey(event)) return
+
+    if (event.key === 'Escape') {
+      panelProps.onKeyDown?.(event)
+
+      return
+    }
+
+    const resolved = resolveCascaderOptionTarget(event.target, event.currentTarget, rootRef.current)
+
+    if (!resolved) return
+
+    const { columnElement, optionButton } = resolved
+
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault()
+
+      const columnOptions = getCascaderColumnOptions(columnElement)
+      const nextIndex = getLoopedCascaderIndex(event.key, columnOptions.indexOf(optionButton), columnOptions.length)
+
+      columnOptions[nextIndex]?.focus({ preventScroll: true })
+
+      return
+    }
+
+    const columnIndex = columns.findIndex(candidate => candidate.id === columnElement.id)
+
+    if (columnIndex !== -1) handleHorizontalKey(event, columnIndex, optionButton)
+  }
 
   return (
     <div
+      {...rootProps}
+      {...props}
       className={composeClassName('ui-cascader', className)}
       data-surface="default"
       data-ui-cascader
+      data-ui-cascader-bound="true"
+      data-ui-owner="react"
       data-ui-popover
       id={id}
-      {...props}
     >
       <button
+        {...triggerProps}
         aria-controls={panelId}
-        aria-expanded="false"
+        aria-expanded={open}
         aria-haspopup="listbox"
+        aria-label={props['aria-label']}
+        aria-labelledby={props['aria-labelledby']}
         className="ui-select ui-select__trigger ui-cascader__trigger"
-        data-ui-trigger
+        disabled={disabled}
+        onClick={event => {
+          if (!disabled && !event.currentTarget.matches(':disabled')) triggerProps.onClick?.(event)
+        }}
+        onKeyDown={event => {
+          if (ignoreCascaderKey(event) || event.currentTarget.matches(':disabled')) return
+
+          if (['ArrowUp', 'ArrowDown', 'Enter', ' '].includes(event.key)) {
+            event.preventDefault()
+
+            if (open) focusCascaderInitialOption(panelRef.current)
+            else setOpen(true)
+          } else triggerProps.onKeyDown?.(event)
+        }}
         role="combobox"
         type="button"
       >
         <span data-ui-cascader-placeholder={placeholder} data-ui-cascader-value>
-          {placeholder}
+          {selected ? selected.label : placeholder}
         </span>
       </button>
-      <div className="ui-cascader__panel" data-ui-panel hidden id={panelId}>
-        {columns.map(column => (
-          <ol
-            aria-label={column.root ? 'Options' : 'Sub-options'}
-            className="ui-cascader__column"
-            hidden={!column.root}
-            id={column.id}
-            key={column.id}
-            // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the cascader column markup is shared with the Astro runtime; its options are buttons.
-            role="listbox"
-          >
-            {column.options.map(option => (
-              <li key={option.value} role="presentation">
-                <button
-                  aria-selected="false"
-                  className="ui-cascader__option"
-                  data-ui-cascader-next={option.nextId ? `#${option.nextId}` : undefined}
-                  data-ui-cascader-option
-                  data-value={option.value}
-                  role="option"
-                  type="button"
-                >
-                  <span>{option.label}</span>
-                  {option.nextId && <span aria-hidden="true">&rsaquo;</span>}
-                </button>
-              </li>
-            ))}
-          </ol>
-        ))}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the panel handles arrow keys bubbling from its option buttons; it is not itself interactive. */}
+      <div {...panelProps} className="ui-cascader__panel" data-ui-panel onKeyDown={handlePanelKeyDown}>
+        {columns.map(column => {
+          const visible = isCascaderColumnVisible(column, openPath, maxOpenDepth)
+
+          return (
+            <ol
+              aria-label={column.root ? 'Options' : 'Sub-options'}
+              className="ui-cascader__column"
+              hidden={!visible}
+              id={column.id}
+              key={column.id}
+              // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the cascader column markup is shared with the Astro runtime; its options are buttons.
+              role="listbox"
+            >
+              {column.options.map(option => {
+                const isActive = visible && openPath[column.depth] === option.value
+                const isOptionDisabled = disabled || option.disabled
+
+                return (
+                  <li key={option.value} role="presentation">
+                    <button
+                      aria-disabled={isOptionDisabled ? 'true' : undefined}
+                      aria-selected={isActive ? 'true' : 'false'}
+                      className="ui-cascader__option"
+                      data-active={isActive ? 'true' : 'false'}
+                      data-label={getCascaderDataLabel(option.label)}
+                      data-ui-cascader-next={option.nextId ? `#${option.nextId}` : undefined}
+                      data-ui-cascader-option
+                      data-value={option.value}
+                      onClick={event => {
+                        selectOption(event, option)
+                      }}
+                      role="option"
+                      type="button"
+                    >
+                      <span>{option.label}</span>
+                      {option.nextId && <span aria-hidden="true">&rsaquo;</span>}
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          )
+        })}
         {children}
       </div>
-      {name && <input data-ui-cascader-input name={name} type="hidden" />}
+      {name && (
+        <input
+          data-ui-cascader-input
+          disabled={disabled}
+          name={name}
+          ref={inputRef}
+          type="hidden"
+          value={selected?.value ?? ''}
+        />
+      )}
     </div>
+  )
+}
+
+export const Cascader = ({
+  defaultValue,
+  onValueChange,
+  options = emptyCascaderOptions,
+  value,
+  ...props
+}: CascaderProps) => {
+  const [localValue, setLocalValue] = useState(defaultValue)
+  const currentValue = value ?? localValue
+  const selected = useMemo(() => findCascaderLeafMatch(options, currentValue), [currentValue, options])
+
+  const defaultSelectedPath = useMemo(
+    () => findCascaderLeafMatch(options, defaultValue)?.path ?? emptyCascaderPath,
+    [defaultValue, options]
+  )
+
+  return (
+    <CascaderMenu
+      {...props}
+      controlled={value !== undefined}
+      defaultSelectedPath={defaultSelectedPath}
+      onSelectValue={nextValue => {
+        if (value === undefined) setLocalValue(nextValue)
+
+        onValueChange?.(nextValue)
+      }}
+      onUncontrolledReset={() => {
+        if (value === undefined) setLocalValue(defaultValue)
+      }}
+      options={options}
+      selected={selected}
+    />
   )
 }
 

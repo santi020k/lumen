@@ -3,7 +3,8 @@
 //
 // Usage: start the docs site (`pnpm run dev` or `astro preview`), then run
 //   LUMEN_THUMBNAIL_URL=http://127.0.0.1:4321 node apps/docs/scripts/generate-component-thumbnails.mjs [slug ...]
-// Pass slugs to refresh only those components.
+// Pass slugs to refresh only those components. Set LUMEN_THUMBNAIL_CHANNEL=chrome to capture with an
+// installed Chrome instead of Playwright's downloaded Chromium.
 import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -24,7 +25,7 @@ const concurrency = Number(process.env.LUMEN_THUMBNAIL_CONCURRENCY ?? 2)
 
 await mkdir(output, { recursive: true })
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ channel: process.env.LUMEN_THUMBNAIL_CHANNEL || undefined })
 const failures = []
 
 const captureMode = async mode => {

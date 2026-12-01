@@ -1,6 +1,6 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 
-/* Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat and
+/* Lumen Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat and
    10px radii. The self-hosted OFL font downloads only when a themed element renders text. */
 /* BEGIN:generated-fonts */
 @font-face {
@@ -27,6 +27,10 @@
   /* Scheme values inherit from the nearest light or dark boundary. */
   :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
     --_classic-scheme: light;
+    --_classic-chart-tooltip-foreground: 48 40% 99%;
+    --_classic-shadow-sm: 0 1px 2px hsl(190 22% 12% / 0.05);
+    --_classic-shadow-md: 0 4px 12px -3px hsl(190 22% 12% / 0.14);
+    --_classic-shadow-lg: 0 16px 40px -10px hsl(190 22% 12% / 0.2);
     /* BEGIN:generated-light */
     --_classic-canvas: 45 24% 95%;
     --_classic-surface: 48 40% 99%;
@@ -64,6 +68,10 @@
 
   :where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"]) {
     --_classic-scheme: dark;
+    --_classic-chart-tooltip-foreground: 190 14% 8%;
+    --_classic-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.24);
+    --_classic-shadow-md: 0 4px 14px -3px hsl(0 0% 0% / 0.36);
+    --_classic-shadow-lg: 0 18px 44px -10px hsl(0 0% 0% / 0.48);
     /* BEGIN:generated-dark */
     --_classic-canvas: 190 14% 8%;
     --_classic-surface: 188 11% 12%;
@@ -105,6 +113,9 @@
   :root[data-theme][data-lumen-preset="classic"],
   [data-theme][data-lumen-preset="classic"] {
     color-scheme: var(--_classic-scheme);
+    --ui-shadow-sm: var(--_classic-shadow-sm);
+    --ui-shadow-md: var(--_classic-shadow-md);
+    --ui-shadow-lg: var(--_classic-shadow-lg);
     --canvas: var(--_classic-canvas);
     --surface: var(--_classic-surface);
     --surface-muted: var(--_classic-surface-muted);
@@ -123,6 +134,12 @@
     --danger: var(--_classic-danger);
     --on-danger: var(--_classic-on-danger);
     --ui-on-danger: var(--on-danger);
+    --chart-axis: var(--ink-muted);
+    --chart-grid: var(--line);
+    --chart-reference: var(--ink-soft);
+    --chart-selection: var(--brand);
+    --chart-tooltip-background: var(--ink);
+    --chart-tooltip-foreground: var(--_classic-chart-tooltip-foreground);
     --chart-sequential-low: var(--_classic-chart-sequential-low);
     --chart-sequential-mid: var(--_classic-chart-sequential-mid);
     --chart-sequential-high: var(--_classic-chart-sequential-high);

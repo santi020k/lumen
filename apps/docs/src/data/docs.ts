@@ -150,7 +150,7 @@ export const globalStyleSetups: GlobalStyleSetup[] = [
 @import "tailwindcss";
 @import "@santi020k/lumen-astro/tailwind.css";`,
     description:
-      'Astro v5 components import their own CSS. Keep the layer order and optional Tailwind bridge in the shared entry.',
+      'Astro components import their own CSS. Keep the layer order and optional Tailwind bridge in the shared entry.',
     label: 'Astro + Tailwind',
     lang: 'css'
   },
@@ -649,7 +649,7 @@ export const frameworkSetups: FrameworkSetup[] = [
     installCommands,
     label: 'Astro',
     lang: 'astro',
-    note: 'V5 Astro components import their own CSS. Install @santi020k/lumen separately as a development dependency for CLI commands. Mount UIPrimitives once in your root layout only if you use interactive primitives; do not add it beside every component.',
+    note: 'Astro components import their own CSS. Install @santi020k/lumen separately as a development dependency for CLI commands. Mount UIPrimitives once in your root layout only if you use interactive primitives; do not add it beside every component.',
     packageName: '@santi020k/lumen-astro',
     usage: astroUsage
   },
@@ -704,7 +704,7 @@ export const frameworkGuides = [
   {
     body: [
       'Reference implementation for markup, props, automatic component CSS, and selective progressive enhancement.',
-      'In v5, await LumenInitUiPrimitives(scope); ui:ready follows completion and ui:runtime-error reports failed enhancement.',
+      'Await LumenInitUiPrimitives(scope) for markup you add later; ui:ready follows completion and ui:runtime-error reports failed enhancement.',
       'Mount UIPrimitives once in the root layout for interactive primitives and CustomEvents.',
       'Use lumen add Component or lumen add recipe-name --target astro when you want local .astro starter files.'
     ],
@@ -3580,6 +3580,12 @@ const apiReferenceByComponent = {
       'Message elements or activity rows',
       'required',
       'Provides the ordered feed inside the scrollable region.'
+    ),
+    apiRow(
+      'CSS variables',
+      '--ui-message-scroller-fade-size',
+      '1.25rem',
+      'Sets the edge fade at the top and bottom of the feed. The fade only appears while content is hidden past that edge, and is removed on keyboard focus.'
     )
   ],
   Note: [
@@ -4551,8 +4557,8 @@ const apiReferenceByComponent = {
     apiRow(
       'UIPrimitives',
       'Astro runtime',
-      'required',
-      'Adds click-away dismissal and complete trigger and menu keyboard behavior. React provides equivalent behavior.'
+      'required for Astro',
+      'Enables dismissal and trigger and menu keyboard navigation. React and the registered lumen-speed-dial custom element handle these interactions directly.'
     )
   ],
   Switch: [
@@ -4716,6 +4722,12 @@ const apiReferenceByComponent = {
       'ARIA roles',
       '-',
       'Use on children to build out the hierarchical grid rows and cells.'
+    ),
+    apiRow(
+      'CSS variables',
+      '--ui-tree-grid-columns / --ui-tree-grid-indent',
+      'wider first column, 1rem',
+      'Set explicit grid-template-columns for every row, and the inline indent added per aria-level. Rows with aria-expanded show a rotating chevron.'
     )
   ],
   Typography: [
@@ -4775,14 +4787,31 @@ const apiReferenceByComponent = {
       'required',
       'Sets the final value announced to assistive technology and displayed after the animation.'
     ),
-    apiRow('from', 'number', '0', 'Sets the visual starting value.'),
+    apiRow(
+      'from',
+      'number',
+      '0',
+      'Sets the visual starting value of the count. The odometer always rolls in from zero.'
+    ),
+    apiRow(
+      'variant',
+      '"count" | "odometer"',
+      '"count"',
+      'Count eases the number up from from. Odometer puts each digit on a reel that rolls a full turn into place the first time the number is seen, staggered by digit; separators, affixes, and non-ASCII digits stay plain text, the number stays one left-to-right run that never wraps, and the reels rest on the final value without JavaScript, with reduced motion, and in print.'
+    ),
     apiRow('decimals', 'number', '0', 'Sets the number of displayed decimal places.'),
     apiRow('locale', 'string', 'browser locale', 'Formats the value with Intl.NumberFormat.'),
+    apiRow(
+      'grouping',
+      'boolean',
+      'true',
+      'Groups thousands with the locale separator. Turn it off for years and identifiers, for example grouping={false} with value={2026}. Elements use grouping="false".'
+    ),
     apiRow('prefix, suffix', 'string', '""', 'Adds stable text around the formatted number.'),
     apiRow(
       'duration',
       '"fast" | "standard" | "slow" | "entrance" | "scene"',
-      '"slow"',
+      '"slow", "scene" for the odometer',
       'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     )
   ],
@@ -4854,9 +4883,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'by',
-      '"word" | "char"',
+      '"word" | "char" | "line"',
       '"word"',
-      'Splits into words, or into grapheme clusters that keep emoji and accents intact.'
+      'Splits into words, or into grapheme clusters that keep emoji and accents intact. Line renders words and, once the runtime runs, staggers each rendered line as one step and regroups after resizes; before that, and without JavaScript, the words rise one by one. Pair line with trigger visible or none, because a load animation may start before the lines are grouped.'
     ),
     apiRow(
       'as',
@@ -4871,6 +4900,12 @@ const apiReferenceByComponent = {
       'Reveals in view, on load with CSS only, or when an enclosing ScrollReveal or RevealGroup reveals.'
     ),
     apiRow('stagger', 'number', '40', 'Sets the delay in milliseconds between masked items.'),
+    apiRow(
+      'maxDelay',
+      'number',
+      '-',
+      "Caps the delay of the last item in milliseconds, so long headings shorten the stagger to fit instead of dragging on. It counts this run's offset, and lines in line mode, and applies to this run only: give every run in a multi-run heading the same stagger, or the shorter run can fall behind. Elements use max-delay."
+    ),
     apiRow(
       'offset',
       'number',
@@ -5130,8 +5165,31 @@ const apiReferenceByComponent = {
     )
   ],
   Tour: [
-    apiRow('steps', 'Array<{ target, content, title? }>', '[]', 'Defines the ordered anchored guidance steps.'),
-    apiRow('nextLabel, closeLabel', 'string', '"Next", "Close"', 'Sets the tour navigation action labels.')
+    apiRow(
+      'steps',
+      'Array<{ target, content, title? }>',
+      '[]',
+      'Defines the ordered anchored steps. React accepts an optional stable string id on each step to preserve its identity when copy changes.'
+    ),
+    apiRow('nextLabel, closeLabel', 'string', '"Next", "Done"', 'Sets the tour navigation action labels.'),
+    apiRow(
+      'open, defaultOpen, onOpenChange',
+      'React boolean state and change callback',
+      'closed',
+      'Use defaultOpen to start open, or pair open with onOpenChange to control when the tour opens and closes.'
+    ),
+    apiRow(
+      'step, defaultStep, onStepChange',
+      'React numeric state and change callback',
+      '0',
+      'Controls or initializes the zero-based active step. onStepChange receives the requested step index.'
+    ),
+    apiRow(
+      'label, prevLabel',
+      'string (React)',
+      '"Guided tour", unset',
+      'label names the dialog. Supply prevLabel to show a Back button after the first step.'
+    )
   ],
   Anchor: [
     apiRow(
@@ -5232,7 +5290,19 @@ const apiReferenceByComponent = {
   Cascader: [
     apiRow('options', 'CascaderOption[]', '[]', 'Defines the hierarchical option branches.'),
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
-    apiRow('placeholder', 'string', '"Select"', 'Sets the trigger text before a path is selected.')
+    apiRow('placeholder', 'string', '"Select…"', 'Sets the trigger text before a path is selected.'),
+    apiRow(
+      'value, defaultValue, onValueChange',
+      'React string state and change callback',
+      'unselected',
+      'Use defaultValue for an initial leaf or pair value with onValueChange to control the selected leaf.'
+    ),
+    apiRow(
+      'disabled, options[].disabled',
+      'boolean (React)',
+      'false',
+      'Disables the whole picker or an option and its descendants. A disabled picker is excluded from form submission.'
+    )
   ],
   TreeSelect: [
     apiRow('treeData', 'TreeSelectNode[] (React), TreeNode[] (Astro)', '[]', 'Defines the selectable hierarchy.'),
@@ -5674,6 +5744,12 @@ const apiReferenceByComponent = {
       'boolean',
       'true',
       'Pauses the animation on hover and focus-within. Focus inside the loop always pauses it. Elements uses pause-on-hover="false" to disable.'
+    ),
+    apiRow(
+      'velocity',
+      '"none" | "boost" | "follow"',
+      '"none"',
+      'Boost speeds the loop up with window scroll speed (one extra speed per 220 px/s, up to seven times) and eases it back; follow also reverses it while the page scrolls up. Inner scroll containers do not drive it. In Astro it requires <UIPrimitives />, which loads a small controller only for these bands. A paused loop stays paused and reduced motion stays still.'
     ),
     apiRow(
       'outline',

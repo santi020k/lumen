@@ -2,34 +2,187 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-attachment {
-    display: flex;
+    display: grid;
     min-width: 0;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr min-content min-content 1fr;
     align-items: center;
-    gap: 0.75rem;
+    column-gap: 0.75rem;
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
-    padding: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
     text-decoration: none;
+    transition:
+      background-color var(--ui-duration-fast) ease,
+      border-color var(--ui-duration-fast) ease;
   }
 }
 
 @layer lumen.components {
-  .ui-attachment:hover {
+  .ui-attachment:where(:has(> :is(.ui-icon, .ui-avatar, .ui-spinner, img, svg):first-child)) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment > * {
+    grid-row: 1 / -1;
+    min-width: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment > :where(.ui-icon, img, svg):where(:first-child) {
+    box-sizing: border-box;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--ui-radius-sm);
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink-soft));
+    padding: 0.6875rem;
+    object-fit: cover;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment > :where(img):where(:first-child) {
+    padding: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment > :where(strong, b) {
+    grid-row: 2;
+    overflow: hidden;
+    color: hsl(var(--ink));
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment > :where(span:not([class*="ui-"]), small, p) {
+    grid-row: 3;
+    margin: 0.125rem 0 0;
+    color: hsl(var(--ink-muted));
+    font-size: 0.75rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment > :where(.ui-icon:not(:first-child)) {
+    color: hsl(var(--ink-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment:where(a):hover {
     border-color: hsl(var(--brand) / 0.42);
+    background: hsl(var(--surface-muted) / 0.5);
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment:where(a):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment[aria-busy="true"] {
+    position: relative;
+    overflow: hidden;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment[aria-busy="true"]::after {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, hsl(var(--brand)), transparent) no-repeat;
+    background-size: 40% 100%;
+    content: "";
+    animation: ui-shimmer 1.6s linear infinite reverse;
+    pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment[aria-busy="true"]:dir(rtl)::after {
+    animation-direction: normal;
   }
 }
 
 @layer lumen.components {
   .ui-attachment-list .ui-attachment {
-    flex-wrap: wrap;
-    overflow-wrap: anywhere;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0.75rem;
   }
 }
 
 @layer lumen.components {
-  .ui-attachment-list .ui-attachment > * {
-    min-width: 0;
+  .ui-attachment-list > li:first-child .ui-attachment {
+    border-start-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
+    border-start-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment-list > li:last-child .ui-attachment {
+    border-end-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
+    border-end-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment-list .ui-attachment:where(a):hover {
+    background: hsl(var(--surface-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-attachment-list .ui-attachment:where(a):focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+@layer lumen.components {
+  @container ui-attachment-list (width < 28rem) {
+    .ui-attachment > :where(strong, b) ~ :where(.ui-stack, [role="group"]) {
+      grid-row: 5;
+      justify-self: start;
+      margin-block-start: var(--ui-space-sm);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
+    .ui-attachment[aria-busy="true"]::after {
+      animation: none;
+      background: hsl(var(--brand) / 0.45);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-attachment[aria-busy="true"]::after {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
   }
 }

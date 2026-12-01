@@ -27,16 +27,34 @@
 
 @layer lumen.components {
   .ui-kanban__column {
+    display: grid;
     min-width: 0;
     min-height: var(--ui-kanban-column-min-height);
-    padding: 0.875rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    align-content: start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: var(--ui-border-width, 1px) solid transparent;
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface-muted));
     scroll-snap-align: start;
     transition:
       border-color var(--ui-duration) var(--ui-ease),
       background var(--ui-duration) var(--ui-ease);
+  }
+}
+
+@layer lumen.components {
+  .ui-kanban__column > :where(h2, h3, h4, h5, h6) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.25rem;
+    padding-inline: 0.25rem;
+    color: hsl(var(--ink));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.25rem;
   }
 }
 

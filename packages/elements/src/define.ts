@@ -79,6 +79,7 @@ import {
   type LumenWaterfallDatum,
   lumenChartTones,
   lumenComponentNames,
+  normalizeLumenAnimatedNumberVariant,
   normalizeLumenLocales,
   normalizeThemeBuilderHex,
   parseLumenDate as parseCalendarDate,
@@ -93,6 +94,7 @@ import {
   scaleLumenChartValue,
   scoreThemeContrast,
   scrollLumenTabIntoView,
+  splitLumenOdometer,
   tuneThemeContrast,
   widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
@@ -1366,7 +1368,8 @@ const elementConfigs = {
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
   AnimatedNumber: {
     attributeClasses: {
-      duration: lumenMotionDurationClasses
+      duration: lumenMotionDurationClasses,
+      variant: { odometer: 'ui-animated-number--odometer' }
     },
     baseClassName: 'ui-animated-number',
     defaults: { duration: 'slow', from: '0' },
@@ -11726,11 +11729,57 @@ class LumenRevealGroupBehaviorElement extends LumenScrollRevealBehaviorElement {
   }
 }
 
+/** Odometer reels for a formatted value, matching the Astro and React AnimatedNumber markup. */
+const createOdometerOutput = (document: Document, formatted: string): HTMLSpanElement => {
+  const output = document.createElement('span')
+
+  output.setAttribute('aria-hidden', 'true')
+
+  output.dataset.uiAnimatedNumberOutput = ''
+
+  for (const part of splitLumenOdometer(formatted)) {
+    if (part.kind === 'text') {
+      output.append(part.value)
+
+      continue
+    }
+
+    const digit = document.createElement('span')
+    const placeholder = document.createElement('span')
+    const reel = document.createElement('span')
+
+    digit.className = 'ui-animated-number__digit'
+
+    digit.style.setProperty('--ui-odometer-digit', String(part.digit))
+
+    digit.style.setProperty('--ui-odometer-index', String(part.index))
+
+    placeholder.className = 'ui-animated-number__placeholder'
+
+    placeholder.textContent = String(part.digit)
+
+    reel.className = 'ui-animated-number__reel'
+
+    digit.append(placeholder, reel)
+
+    output.append(digit)
+  }
+
+  return output
+}
+
 class LumenAnimatedNumberBehaviorElement extends LumenElement {
   private animationFrame: number | undefined
   private observer: IntersectionObserver | undefined
+  private reveal: { destroy: () => void } | undefined
 
   override connectedCallback() {
+    // An odometer rolls over the longer scene duration unless one is authored; set it before the
+    // shared defaults add the count's slow duration.
+    if (this.getAttribute('variant') === 'odometer' && !this.hasAttribute('duration')) {
+      this.setAttribute('duration', 'scene')
+    }
+
     super.connectedCallback()
 
     this.#animateValue()
@@ -11745,6 +11794,10 @@ class LumenAnimatedNumberBehaviorElement extends LumenElement {
   override disconnectedCallback() {
     this.observer?.disconnect()
 
+    this.reveal?.destroy()
+
+    this.reveal = undefined
+
     if (this.animationFrame !== undefined) cancelAnimationFrame(this.animationFrame)
   }
 
@@ -11752,6 +11805,10 @@ class LumenAnimatedNumberBehaviorElement extends LumenElement {
     if (!hasDocument()) return
 
     this.observer?.disconnect()
+
+    this.reveal?.destroy()
+
+    this.reveal = undefined
 
     if (this.animationFrame !== undefined) cancelAnimationFrame(this.animationFrame)
 
@@ -11767,11 +11824,20 @@ class LumenAnimatedNumberBehaviorElement extends LumenElement {
 
     const formatter = new Intl.NumberFormat(this.getAttribute('locale') || undefined, {
       maximumFractionDigits: decimals,
-      minimumFractionDigits: decimals
+      minimumFractionDigits: decimals,
+      useGrouping: this.getAttribute('grouping') !== 'false'
     })
 
     const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`
     const finalValue = format(value)
+
+    if (normalizeLumenAnimatedNumberVariant(this.getAttribute('variant')) === 'odometer') {
+      this.#renderOdometer(finalValue)
+
+      return
+    }
+
+    delete this.dataset.variant
 
     this.setAttribute('aria-label', finalValue)
 
@@ -11814,6 +11880,23 @@ class LumenAnimatedNumberBehaviorElement extends LumenElement {
     )
 
     this.observer.observe(this)
+  }
+
+  /** Reels roll in CSS once the shared reveal controller sees the number; one copy is read aloud. */
+  #renderOdometer(finalValue: string): void {
+    const label = this.ownerDocument.createElement('span')
+
+    label.className = 'ui-sr-only'
+
+    label.textContent = finalValue
+
+    this.removeAttribute('aria-label')
+
+    this.dataset.variant = 'odometer'
+
+    this.replaceChildren(createOdometerOutput(this.ownerDocument, finalValue), label)
+
+    this.reveal = createLumenRevealController(this)
   }
 }
 

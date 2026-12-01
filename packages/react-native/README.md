@@ -383,8 +383,15 @@ and web adapters. The exported `lumenIconNames` array contains the complete 2,72
 catalog. Former Lucide names such as `trash-2` and `triangle-alert` were removed in 6.0.
 Applications can still pass any graphic component with `color`, `size`, and `strokeWidth` props
 through `icon`; Lucide React Native components work directly. Standalone icons are decorative unless
-given a label, while every `LumenIconButton` requires an accessible label. See
-`THIRD_PARTY_NOTICES.md` for the artwork licenses and brand attribution.
+given a label, while every `LumenIconButton` requires an accessible label and supports `loading` to
+swap its artwork for a hidden spinner while marking the button `busy` and `disabled`. `LumenSpinner`
+defaults to `"Loading"` (`progressbar`), inherits control content color, and accepts `decorative` to
+hide redundant indicators inside labeled controls. See `THIRD_PARTY_NOTICES.md` for the artwork
+licenses and brand attribution.
+
+On React Native Web, each radio group and segmented control has one tab stop. Arrow keys move
+selection between enabled options. Home and End choose the first and last enabled options.
+Modified keys remain available for browser and assistive technology shortcuts.
 
 Use `LumenPhoneInput` when an application needs a localized country picker and a validated E.164
 result:
@@ -993,3 +1000,14 @@ with Expo Font. The optional font entrypoint keeps registration under app contro
 Android retains the system-font fallback unless the app registers static Inter weights and
 sets `appearance.androidFontFamily` to that registered family; the variable font limitations
 above still apply. Named theme typography and explicit appearance overrides remain unchanged.
+
+## Lumen Classic
+
+Import `classicTheme` from `@santi020k/lumen-react-native/themes/classic` and pass it as
+`definition` to `LumenThemeScope`. Register `lumenThemeFontSources(classicTheme)` through
+the optional `/fonts` entrypoint before rendering Montserrat on iOS. Android keeps its
+system fallback unless static weights are registered using `androidFamily` as described above.
+Classic restores warm neutrals, teal actions, and 6/10/12px radii. Native charts use teal
+series 1 and the existing named-theme scale mapping; sequential middle/high values are not
+an exact copy of historical web gradients. Status contrast safety is retained: the historical
+light warning is slightly darkened to meet AA text contrast on Classic surfaces.

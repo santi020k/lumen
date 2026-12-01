@@ -699,7 +699,7 @@ describe('@santi020k/lumen-astro package surface', () => {
       readFile(sharedStylesUrl, 'utf8')
     ])
 
-    expect(scrollReveal).toContain("duration?: 'fast' | 'standard' | 'slow'")
+    expect(scrollReveal).toContain('duration?: LumenMotionDuration')
     expect(scrollReveal).toContain("as?: 'article' | 'div' | 'section'")
     expect(scrollReveal).toContain('<Tag')
     expect(scrollReveal).toContain('once?: boolean')
@@ -710,10 +710,26 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(revealGroup).toContain('data-ui-reveal-group')
     expect(animatedNumber).toContain('data-ui-animated-number-output')
     expect(animatedNumber).toContain('class="ui-sr-only"')
-    expect(runtime).toContain("import('./controllers/motion.js')")
-    expect(motionController).toContain(
-      '\'[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]\''
+    expect(animatedNumber).toContain('splitLumenOdometer(formattedValue)')
+    expect(animatedNumber).toContain('useGrouping: grouping')
+    expect(motionController).toContain("useGrouping: root.dataset.uiAnimatedNumberGrouping !== 'false'")
+    expect(animatedNumber).toContain(
+      '<span class="ui-animated-number__placeholder">{part.digit}</span><span class="ui-animated-number__reel" /></span>'
     )
+    expect(animatedNumber).toContain(
+      "const safeDuration: LumenMotionDuration = duration ?? (safeVariant === 'odometer' ? 'scene' : 'slow')"
+    )
+    expect(motionController).toContain(
+      'queryScope(scope, \'[data-ui-animated-number]:not([data-variant="odometer"])\')'
+    )
+    expect(runtime).toContain("import('./controllers/motion.js')")
+    for (const selector of [
+      "'[data-ui-scroll-reveal]'",
+      "'[data-ui-reveal-group]'",
+      '\'[data-ui-split-text][data-trigger="visible"]\'',
+      '\'[data-ui-animated-number][data-variant="odometer"]\''
+    ])
+      expect(motionController).toContain(selector)
     expect(motionController).toContain('const initAnimatedNumbers = (scope: ParentNode): void =>')
     expect(styles).toContain('.ui-motion-duration-fast')
     expect(styles).toContain('.ui-reveal-group.is-revealed > *')
@@ -724,6 +740,9 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(splitText).toContain('style={indexStyle(item.index)}')
     expect(splitText).toContain('splitLumenText(label, { by: safeBy, offset })')
     expect(runtime).toContain('[data-ui-split-text][data-trigger="visible"]')
+    expect(runtime).toContain('[data-ui-split-text][data-by="line"]')
+    expect(motionController).toContain('splitLineCleanups.set(root, bindLumenSplitTextLines(root))')
+    expect(splitText).toContain('lumenSplitTextStyleProperties({ count, maxDelay, offset, stagger })')
     expect(styles).toContain('@keyframes ui-split-text-rise')
     expect(styles).toContain('var(--ui-duration-slow) var(--ui-ease-emphasized)')
     expect(styles).not.toContain('transform 220ms cubic-bezier(0.32, 0.72, 0, 1)')
@@ -796,7 +815,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-sr-only')
     expect(styles).toContain('[data-theme$="-dark"]')
     expect(styles).toContain('[data-theme="lumen-light"]')
-    expect(styles).toContain('--brand: 193 79% 26%')
+    expect(styles).toContain('--brand: 250 72% 52%')
   })
 
   it('ships Select as a progressively enhanced listbox distinct from NativeSelect', async () => {

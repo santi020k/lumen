@@ -149,6 +149,12 @@
 }
 
 @layer lumen.components {
+  .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) {
+    overflow-wrap: break-word;
+  }
+}
+
+@layer lumen.components {
   .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) th) {
     color: hsl(var(--ink));
     font-weight: 600;

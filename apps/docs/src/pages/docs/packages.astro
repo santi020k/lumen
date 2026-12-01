@@ -1,36 +1,178 @@
 ---
-import { Card, Link } from '@santi020k/lumen-astro'
+import { Badge, Card, Icon, InstallCommand, Link } from '@santi020k/lumen-astro'
 
-import CodeBlock from '../../components/CodeBlock.astro'
 import DocsGuideContent from '../../components/DocsGuideContent.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
-import { packageGroups, packageGuides, worldMapTopics } from '../../data/package-guides'
+import { nativePackages, packageChoices, packageGroups, packageGuides } from '../../data/package-guides'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 ---
-<DocsLayout title="Packages — Lumen UI" description="Find Lumen npm packages by purpose, with installation commands and focused usage guides.">
+<DocsLayout title="Packages — Lumen UI" description="Find the Lumen package for your framework or platform, with release versions, install commands, and setup guides.">
   <DocsGuideContent>
-  <DocsPageHero compact eyebrow="Package directory" title="Choose what your project needs." description="Framework adapters, shared foundations, and optional integrations. Each package links to its installation and usage guide." />
-  {packageGroups.map(group => (
-    <section aria-labelledby={`packages-${group.id}`}>
-      <h2 id={`packages-${group.id}`}>{group.title}</h2>
-      <p>{group.description}</p>
+    <DocsPageHero
+      compact
+      eyebrow="Package directory"
+      title="Choose what your project needs."
+      description="Install one framework adapter, then add shared foundations or integrations only when you need them. Versions match the Lumen 6 release manifest."
+    />
+
+    <section aria-labelledby="package-choices">
+      <h2 id="package-choices">Which package do I need?</h2>
+      <ul class="docs-package-choices">
+        {packageChoices.map(choice => (
+          <li>
+            <Link class="docs-package-choice no-underline" href={choice.href} variant="inherit">
+              <span>{choice.label}</span>
+              <code>{choice.packageName}</code>
+              <Icon decorative name="arrow-down" size="sm" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {packageGroups.map(group => (
+      <section aria-labelledby={`packages-${group.id}`}>
+        <h2 id={`packages-${group.id}`}>{group.title}</h2>
+        <p>{group.description}</p>
+        <div class="docs-package-list">
+          {packageGuides.filter(pkg => pkg.group === group.id).map(pkg => (
+            <Card as="article" class="docs-package-card" id={pkg.slug} variant="muted" aria-labelledby={`${pkg.slug}-title`}>
+              <div class="docs-package-card__head">
+                <h3 id={`${pkg.slug}-title`}>{pkg.name}</h3>
+                {pkg.version && <Badge variant="outline">v{pkg.version}</Badge>}
+              </div>
+              <p>{pkg.description}</p>
+              <div class="docs-package-card__actions">
+                <InstallCommand command={`pnpm add ${pkg.packageName}`} copyLabel={`Copy the ${pkg.name} install command`} prompt="" />
+                <div class="docs-package-card__links">
+                  <Link href={pkg.href}>Setup guide <Icon decorative name="arrow-right" size="sm" /></Link>
+                  <Link href={`https://www.npmjs.com/package/${pkg.packageName}`} rel="noopener noreferrer" target="_blank">
+                    npm <Icon decorative name="arrow-up-right" size="sm" />
+                  </Link>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section id="native-packages" aria-labelledby="packages-native">
+      <h2 id="packages-native">Native packages</h2>
+      <p>SwiftUI and Compose install through their platform package managers. Each guide covers the dependency, theme setup, and pinning.</p>
       <div class="docs-resource-grid">
-        {packageGuides.filter(pkg => pkg.group === group.id).map(pkg => (
-          <Card id={pkg.slug} variant="muted">
-            <h3><Link href={pkg.href}>{pkg.name}</Link></h3>
-            <p><code>{pkg.packageName}</code></p>
-            <CodeBlock code={`pnpm add ${pkg.packageName}`} lang="bash" title={pkg.packageName} />
-            <Link href={`https://www.npmjs.com/package/${pkg.packageName}`}>View {pkg.name} on npm</Link>
+        {nativePackages.map(pkg => (
+          <Card as="article" class="docs-package-card" variant="muted">
+            <div class="docs-package-card__head">
+              <h3>{pkg.name}</h3>
+              <Badge variant="outline">v{pkg.version}</Badge>
+            </div>
+            <p>{pkg.description}</p>
+            <p class="docs-package-card__meta"><code>{pkg.packageName}</code> · {pkg.manager}</p>
+            <div class="docs-package-card__links">
+              <Link href={pkg.href}>Installation guide <Icon decorative name="arrow-right" size="sm" /></Link>
+            </div>
           </Card>
         ))}
       </div>
     </section>
-  ))}
-  <section aria-labelledby="package-usage-guides">
-    <h2 id="package-usage-guides">Explore focused usage guides.</h2>
-    <p>A package can power several components and use cases. Guides combine live examples with copyable code.</p>
-    <div class="docs-resource-grid">{worldMapTopics.map(topic => <Card variant="muted"><h3><Link href={topic.href}>{topic.label}</Link></h3><p>{topic.description}</p></Card>)}</div>
-    <p>Apple and Android use their native package managers. See <Link href="/docs/apple/installation">Swift installation</Link> and <Link href="/docs/android/installation">Compose installation</Link>.</p>
-  </section>
   </DocsGuideContent>
 </DocsLayout>
+
+<style>
+  .docs-package-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .docs-package-choices :global(.docs-package-choice) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface));
+    transition: border-color var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  .docs-package-choices :global(.docs-package-choice:hover) {
+    border-color: hsl(var(--brand));
+  }
+
+  .docs-package-choices :global(.docs-package-choice) span {
+    color: hsl(var(--ink));
+    font-weight: 650;
+  }
+
+  .docs-package-choices :global(.docs-package-choice) code {
+    grid-row: 2;
+    padding: 0;
+    overflow-wrap: anywhere;
+    background: none;
+    color: hsl(var(--ink-muted));
+    font-size: 0.8rem;
+  }
+
+  .docs-package-choices :global(.docs-package-choice .ui-icon) {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    color: hsl(var(--ink-muted));
+  }
+
+  .docs-package-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .docs-package-list :global(.docs-package-card),
+  :global(.docs-package-card) {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .docs-package-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .docs-package-card__actions :global(.ui-install-command) {
+    flex: 1 1 22rem;
+    min-width: 0;
+  }
+
+  .docs-package-card__head h3 {
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .docs-package-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .docs-package-card__meta code {
+    overflow-wrap: anywhere;
+  }
+
+  .docs-package-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+</style>

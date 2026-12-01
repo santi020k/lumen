@@ -20,7 +20,7 @@ const measurements = [
     raw: 14_000
   },
   { file: 'packages/core/dist/motion.js', gzip: 1_500, packageName: '@santi020k/lumen-core', raw: 4_500 },
-  { file: 'packages/lumen/styles/motion.css', gzip: 720, packageName: '@santi020k/lumen', raw: 2_700 },
+  { file: 'packages/lumen/styles/motion.css', gzip: 1_000, packageName: '@santi020k/lumen', raw: 3_800 },
   {
     file: 'packages/elements/dist/consumer-behaviors.js',
     gzip: 1_100,
@@ -69,10 +69,16 @@ const measurements = [
     raw: 4_000
   },
   {
-    file: 'packages/astro/runtime/controllers/motion.ts',
-    gzip: 1_500,
+    file: 'packages/astro/runtime/controllers/marquee.ts',
+    gzip: 700,
     packageName: '@santi020k/lumen-astro',
-    raw: 5_000
+    raw: 1_800
+  },
+  {
+    file: 'packages/astro/runtime/controllers/motion.ts',
+    gzip: 1_900,
+    packageName: '@santi020k/lumen-astro',
+    raw: 6_200
   },
   {
     file: 'packages/astro/runtime/controllers/share-links.ts',

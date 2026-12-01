@@ -52,6 +52,13 @@
   }
 }
 
+@layer lumen.components {
+  .ui-carousel--glass {
+    border-radius: var(--ui-radius-lg);
+    padding: 0.75rem;
+  }
+}
+
 @layer lumen.glass {
   /* Liquid Glass follows base styles: frosted fill, specular edges, refraction and depth. */
 
@@ -201,17 +208,65 @@
   }
 
   .ui-tree--glass :where([role="treeitem"]) {
-    border-color: transparent;
     background: transparent;
   }
 
-  .ui-tree--glass :where([role="treeitem"]):is(:hover, :focus-visible) {
-    border-color: hsl(var(--glass-border));
+  .ui-tree--glass
+    :where([role="treeitem"]:not([aria-selected="true"], [data-selected="true"], [aria-disabled="true"])):is(
+      :hover,
+      :focus-visible
+    ) {
     background: hsl(var(--glass-highlight));
+  }
+
+  .ui-tree--glass :where([aria-selected="true"], [data-selected="true"]) {
+    background: hsl(var(--brand-soft));
   }
 
   .ui-tree--glass :where([role="group"])::before {
     background: hsl(var(--glass-border));
+  }
+
+  /* Glass list rows stay flat: the frame carries the material and rows fill only on interaction. */
+  /* biome-ignore-start lint/style/noDescendingSpecificity: the glass carousel children above are never virtual-list rows; no cascade-safe reorder */
+  .ui-tree-grid--glass :where([role="row"]),
+  .ui-virtual-list--glass > * {
+    background: transparent;
+  }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: the glass carousel children above are never virtual-list rows; no cascade-safe reorder */
+
+  .ui-virtual-list--glass > [data-ui-virtual-list-content] > * {
+    border-color: hsl(var(--glass-border));
+  }
+
+  .ui-tree-grid--glass :where([role="row"]:has(> [role="columnheader"])) {
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+    background: hsl(var(--glass-bg-strong));
+  }
+
+  .ui-tree-grid--glass
+    :where(
+      [role="row"]:not(
+        :has(> [role="columnheader"]),
+        [aria-selected="true"],
+        [data-selected="true"],
+        [aria-disabled="true"]
+      )
+    ):hover,
+  .ui-virtual-list--glass > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]):hover,
+  .ui-virtual-list--glass > [data-ui-virtual-list-content] > :hover {
+    background: hsl(var(--glass-highlight));
+  }
+
+  .ui-tree-grid--glass :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
+    background: hsl(var(--brand-soft));
+  }
+
+  @media (forced-colors: active) {
+    .ui-tree--glass :where([aria-selected="true"], [data-selected="true"]) {
+      background: Highlight;
+    }
   }
 
   .ui-message-scroller--glass .ui-bubble {
@@ -219,9 +274,28 @@
     background: hsl(var(--glass-bg-strong));
   }
 
-  .ui-calendar--glass td:hover:not([aria-disabled="true"]) {
+  /* The frosted pane is the scroller's frame: keep its edges crisp and use an even inset. */
+  .ui-message-scroller--glass {
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: none;
+    padding: var(--ui-space-md);
+  }
+
+  .ui-calendar--glass td:hover:not([aria-disabled="true"], [aria-selected="true"]) {
     background: hsl(var(--glass-highlight));
     color: hsl(var(--ink));
+  }
+
+  /* Agenda rows and schedule slots stay flat inside glass panels; events keep their tone bar over a translucent tint. */
+  .ui-agenda--glass :where(li, [data-ui-agenda-item]),
+  .ui-schedule--glass :where([data-ui-schedule-slot]) {
+    background: transparent;
+  }
+
+  .ui-schedule--glass :where(li, [data-ui-schedule-event]) {
+    border-inline-start-color: hsl(var(--brand));
+    background: hsl(var(--brand-soft) / 0.6);
   }
 
   @media (prefers-reduced-transparency: reduce) {

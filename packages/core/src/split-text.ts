@@ -1,4 +1,5 @@
-export type LumenSplitTextBy = 'char' | 'word'
+/** `line` renders words and groups them by measured line once the element is laid out. */
+export type LumenSplitTextBy = 'char' | 'line' | 'word'
 
 export type LumenSplitTextTrigger = 'load' | 'none' | 'visible'
 
@@ -28,7 +29,8 @@ export interface LumenSplitTextResult {
   parts: LumenSplitTextPart[]
 }
 
-export const normalizeLumenSplitTextBy = (value: unknown): LumenSplitTextBy => (value === 'char' ? 'char' : 'word')
+export const normalizeLumenSplitTextBy = (value: unknown): LumenSplitTextBy =>
+  value === 'char' || value === 'line' ? value : 'word'
 
 export const normalizeLumenSplitTextTrigger = (value: unknown): LumenSplitTextTrigger =>
   value === 'load' || value === 'none' ? value : 'visible'
@@ -38,6 +40,43 @@ export const normalizeLumenSplitTextCount = (value: unknown, fallback = 0): numb
   const number = typeof value === 'number' ? value : Number(value)
 
   return Number.isFinite(number) && number > 0 ? Math.floor(number) : fallback
+}
+
+/** A maximum delay in milliseconds for the last item, or undefined when none is set. */
+export const normalizeLumenSplitTextMaxDelay = (value: unknown): number | undefined => {
+  if (value === undefined || value === null || value === '') return undefined
+
+  const number = typeof value === 'number' ? value : Number(value)
+
+  return Number.isFinite(number) && number >= 0 ? Math.floor(number) : undefined
+}
+
+export interface LumenSplitTextStyleOptions {
+  /** Number of items in this run. */
+  count: number
+  maxDelay?: unknown
+  offset?: unknown
+  stagger?: unknown
+}
+
+/**
+ * Custom properties every adapter writes on the root. CSS derives the per-item step as
+ * min(stagger, maxDelay / last), so a long run never waits longer than `maxDelay` for its last
+ * item; `--ui-split-last` is the last stagger index, which line grouping updates after layout.
+ */
+export const lumenSplitTextStyleProperties = (
+  options: LumenSplitTextStyleOptions
+): Record<`--ui-split-${string}`, string> => {
+  const offset = normalizeLumenSplitTextCount(options.offset)
+  const maxDelay = normalizeLumenSplitTextMaxDelay(options.maxDelay)
+  const count = Number.isFinite(options.count) ? Math.max(0, Math.floor(options.count)) : 0
+  const last = Math.max(1, offset + count - 1)
+
+  return {
+    '--ui-split-stagger': `${normalizeLumenSplitTextCount(options.stagger, 40)}ms`,
+    '--ui-split-last': String(last),
+    ...(maxDelay === undefined ? {} : { '--ui-split-max-delay': `${maxDelay}ms` })
+  }
 }
 
 /** Breaking whitespace only; no-break spaces stay inside words to keep their no-wrap meaning. */
@@ -148,4 +187,96 @@ export const splitLumenText = (text: unknown, options: LumenSplitTextOptions = {
   push(value.length, value.length > 0 && isBreakingSpace(value.charCodeAt(value.length - 1)))
 
   return { count, parts }
+}
+
+/** The line of each word: a word starts a new line when its top moves by more than half its height. */
+const measureLumenSplitTextLines = (words: readonly HTMLElement[]): number[] => {
+  const boxes = words.map(word => word.getBoundingClientRect())
+  const lines: number[] = []
+  let line = 0
+  let lineTop: number | undefined
+
+  for (const box of boxes) {
+    if (lineTop === undefined) lineTop = box.top
+    else if (Math.abs(box.top - lineTop) > Math.max(1, box.height / 2)) {
+      line += 1
+
+      lineTop = box.top
+    }
+
+    lines.push(line)
+  }
+
+  return lines
+}
+
+/** A root inside display: none has no layout; browsers without checkVisibility always group. */
+const hasLumenSplitTextLayout = (root: HTMLElement): boolean =>
+  typeof root.checkVisibility !== 'function' || root.checkVisibility()
+
+/** Inline roots never report resizes, so observe the layout boxes that wrap them as well. */
+const observeLumenSplitTextLayout = (root: HTMLElement, onResize: () => void): ResizeObserver | undefined => {
+  const view = root.ownerDocument.defaultView
+
+  if (!view || typeof view.ResizeObserver !== 'function') return undefined
+
+  const observer = new view.ResizeObserver(onResize)
+
+  for (let target: HTMLElement | null = root; target; target = target.parentElement) observer.observe(target)
+
+  return observer
+}
+
+/**
+ * Line mode: give every word on one rendered line the same stagger index, starting from the
+ * first item's index (the run's offset), and keep `--ui-split-last` in step so a `maxDelay`
+ * counts lines. Reads every word position first, then writes, and regroups after resizes and
+ * font loads. Returns a cleanup. Without this binding the words keep their word indices.
+ */
+export const bindLumenSplitTextLines = (root: HTMLElement): (() => void) => {
+  const view = root.ownerDocument.defaultView
+  const first = root.querySelector<HTMLElement>('.ui-split-text__item')
+  const offset = first ? normalizeLumenSplitTextCount(first.style.getPropertyValue('--ui-split-index')) : 0
+  let frame: number | undefined
+  let active = true
+
+  const group = (): void => {
+    frame = undefined
+
+    if (!active || !hasLumenSplitTextLayout(root)) return
+
+    const words = [...root.querySelectorAll<HTMLElement>('.ui-split-text__word')]
+    const lines = measureLumenSplitTextLines(words)
+
+    for (const [position, word] of words.entries()) {
+      const index = String(offset + (lines[position] ?? 0))
+
+      for (const item of word.querySelectorAll<HTMLElement>('.ui-split-text__item'))
+        item.style.setProperty('--ui-split-index', index)
+    }
+
+    root.style.setProperty('--ui-split-last', String(Math.max(1, offset + (lines.at(-1) ?? 0))))
+  }
+
+  const schedule = (): void => {
+    if (!active || frame !== undefined) return
+
+    if (view) frame = view.requestAnimationFrame(group)
+    else group()
+  }
+
+  group()
+
+  const observer = observeLumenSplitTextLayout(root, schedule)
+
+  // jsdom and some embedded runtimes have no FontFaceSet.
+  if ('fonts' in root.ownerDocument) root.ownerDocument.fonts.ready.then(schedule).catch(reportError)
+
+  return () => {
+    active = false
+
+    observer?.disconnect()
+
+    if (frame !== undefined) view?.cancelAnimationFrame(frame)
+  }
 }

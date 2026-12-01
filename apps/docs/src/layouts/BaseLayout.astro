@@ -27,6 +27,13 @@ import { siteThemePreferences, themeStorageKey } from '../data/site-themes'
 import { latinFontUrl } from '../data/web-font'
 import { getSocialImageUrl } from '../lib/social-image'
 
+const bootstrapThemePreferences = Object.fromEntries(
+  Object.entries(siteThemePreferences).map(([key, theme]) => [
+    key,
+    { rootTheme: theme.rootTheme, mode: theme.mode, preset: theme.family.preset }
+  ])
+)
+
 interface Props {
   article?: {
     author: string
@@ -201,24 +208,24 @@ const structuredData = composeJsonLd(
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={latinFontUrl} as="font" type="font/woff2" crossorigin />
     <ClientRouter />
-    <script define:vars={{ siteThemePreferences, themeStorageKey }}>
+    <script define:vars={{ bootstrapThemePreferences, themeStorageKey }}>
       const systemMode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
       let key = `lumen-${systemMode}`
 
       try {
         const stored = localStorage.getItem(themeStorageKey)
 
-        if (stored && Object.hasOwn(siteThemePreferences, stored)) key = stored
+        if (stored && Object.hasOwn(bootstrapThemePreferences, stored)) key = stored
       } catch {
         // Use the system scheme when storage is unavailable.
       }
 
-      const theme = siteThemePreferences[key]
+      const theme = bootstrapThemePreferences[key]
       const root = document.documentElement
 
       root.dataset.theme = theme.rootTheme
 
-      if (theme.family.preset) root.dataset.lumenPreset = theme.family.preset
+      if (theme.preset) root.dataset.lumenPreset = theme.preset
 
       root.classList.toggle('dark', theme.mode === 'dark')
     </script>
@@ -293,6 +300,29 @@ const structuredData = composeJsonLd(
     }
   }
 
+  const syncThemePickers = (theme: SiteTheme, targetDocument = document) => {
+    for (const trigger of targetDocument.querySelectorAll<HTMLElement>('[data-theme-picker-trigger]')) {
+      trigger.setAttribute('aria-label', `Choose theme, current: ${theme.family.label}`)
+
+      trigger.querySelector('[data-theme-picker-label]')?.replaceChildren(theme.family.label)
+
+      for (const swatch of trigger.querySelectorAll<HTMLElement>('[data-theme-picker-swatch]')) {
+        const index = Number(swatch.dataset.themePickerSwatch)
+        const color = theme.family.colors[theme.mode][index]
+
+        if (color) swatch.style.backgroundColor = color
+      }
+    }
+
+    for (const choice of targetDocument.querySelectorAll<HTMLElement>('[data-theme-choice]')) {
+      choice.setAttribute('aria-pressed', String(choice.dataset.themeChoice === theme.family.value))
+    }
+
+    for (const palette of targetDocument.querySelectorAll<HTMLElement>('[data-theme-picker-mode]')) {
+      palette.hidden = palette.dataset.themePickerMode !== theme.mode
+    }
+  }
+
   const applyTheme = (theme: SiteTheme, targetDocument = document) => {
     const root = targetDocument.documentElement
 
@@ -312,6 +342,8 @@ const structuredData = composeJsonLd(
     syncThemeToggles(theme, targetDocument)
 
     syncThemeSelects(theme, targetDocument)
+
+    syncThemePickers(theme, targetDocument)
   }
 
   const isDocsNavigation = (sourceElement: unknown) => (
@@ -420,6 +452,17 @@ const structuredData = composeJsonLd(
     const currentTheme = getPreferredTheme()
 
     circularRevealTheme(toggle, siteTheme(currentTheme.family, getNextMode(currentTheme)))
+  })
+
+  document.addEventListener('click', event => {
+    const choice = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-theme-choice]') : null
+    const family = siteThemeFamilies.find(option => option.value === choice?.dataset.themeChoice)
+
+    if (!choice || !family) return
+
+    commitTheme(siteTheme(family, getPreferredTheme().mode))
+
+    choice.closest('dialog')?.close()
   })
 
   document.addEventListener('change', event => {

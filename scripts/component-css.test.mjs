@@ -342,6 +342,18 @@ test('scroll-linked keyframes and the progress registration travel with their co
   assert.doesNotMatch(await read('packages/core/styles/foundation.css'), /--ui-view-progress|ui-parallax/u)
 })
 
+test('prose table cells keep whole words when columns size themselves', async () => {
+  const selector =
+    '.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { overflow-wrap: break-word; }'
+
+  // Biome indents nested rules and may wrap long selectors, so compare whitespace-collapsed text.
+  const collapse = css => css.replaceAll(/\s+/gu, ' ').replaceAll(/\( | \)/gu, match => match.trim())
+
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/prose.css']) {
+    assert(collapse(await read(path)).includes(selector), `${path} keeps prose table words intact`)
+  }
+})
+
 test('every generated part is loaded by a component stylesheet', async () => {
   const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name =>
     name.slice(0, -4)
