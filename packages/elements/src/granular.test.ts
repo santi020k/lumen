@@ -156,3 +156,17 @@ test('combobox binds late children, replaces controls and stops binding when dis
   expect(root.querySelector('input')?.getAttribute('aria-expanded')).toBe('true')
   root.remove()
 })
+
+test('visually-hidden applies focusable modifier class from attribute', () => {
+  const hidden = document.createElement('lumen-visually-hidden')
+
+  document.body.append(hidden)
+  expect(hidden.className).toBe('ui-visually-hidden')
+
+  hidden.setAttribute('focusable', '')
+  expect(hidden.className).toBe('ui-visually-hidden ui-visually-hidden--focusable')
+
+  hidden.setAttribute('focusable', 'false')
+  expect(hidden.className).toBe('ui-visually-hidden')
+  hidden.remove()
+})

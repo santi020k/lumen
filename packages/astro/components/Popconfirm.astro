@@ -27,19 +27,25 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-popover',
   'ui-popconfirm'
 ], classProp, className)
+
+const uid = crypto.randomUUID()
+const panelId = `ui-popconfirm-${uid}-panel`
+const messageId = `ui-popconfirm-${uid}-message`
 ---
 
 <div class:list={classList} data-surface="default" data-ui-popconfirm data-ui-popover {...passthrough}>
-  <span
-    aria-expanded="false"
-    aria-haspopup="dialog"
-    class="ui-popconfirm__trigger"
-    data-ui-trigger
-  >
+  <span class="ui-popconfirm__trigger" data-ui-trigger>
     <slot />
   </span>
-  <div class="ui-popover__panel ui-popconfirm__panel" data-ui-panel hidden role="dialog">
-    <p class="ui-popconfirm__message">{title}</p>
+  <div
+aria-labelledby={messageId}
+class="ui-popover__panel ui-popconfirm__panel"
+data-ui-panel
+hidden
+id={panelId}
+role="dialog"
+  >
+    <p class="ui-popconfirm__message" id={messageId}>{title}</p>
     <div class="ui-popconfirm__actions">
       <button class="ui-button ui-button--ghost ui-button--sm" data-ui-popconfirm-cancel type="button">{cancelLabel}</button>
       <button class="ui-button ui-button--destructive ui-button--sm" data-ui-popconfirm-confirm type="button">{confirmLabel}</button>

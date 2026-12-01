@@ -37,7 +37,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   {...passthrough}
 >
   <div aria-hidden="true" class="ui-tour__backdrop" data-ui-tour-backdrop></div>
-  <div class="ui-tour__popover" data-ui-tour-popover role="dialog" aria-modal="false">
+  <div aria-label="Guided tour" aria-modal="false" class="ui-tour__popover" data-ui-tour-popover role="dialog" tabindex="-1">
     {steps.map((step, index) => (
       <div class="ui-tour__step" data-target={step.target} data-ui-tour-step hidden={index !== 0}>
         {step.title && <p class="ui-tour__title">{step.title}</p>}

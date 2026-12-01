@@ -150,7 +150,7 @@ import {
   resolveReactPhoneInputCountry,
   resolveReactPhoneInputValue
 } from './phone-recipes.js'
-import { composeHandlers, glassClass, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
+import { composeHandlers, composeRefs, glassClass, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import {
   Input,
@@ -4836,6 +4836,7 @@ export type PopoverTriggerProps = ButtonProps
 export const PopoverTrigger = ({
   onClick,
   onKeyDown,
+  ref,
   ...props
 }: PopoverTriggerProps) => {
   const popover = requireContext(use(PopoverContext), 'PopoverTrigger')
@@ -4846,6 +4847,7 @@ export const PopoverTrigger = ({
       {...props}
       onClick={composeHandlers(onClick, popover.triggerProps.onClick)}
       onKeyDown={composeHandlers(onKeyDown, popover.triggerProps.onKeyDown)}
+      ref={composeRefs(popover.triggerProps.ref, ref)}
       type={props.type ?? 'button'}
     />
   )
@@ -6086,21 +6088,20 @@ export const Tabs = ({
   ...props
 }: TabsProps) => {
   const tabs = useTabs({ defaultValue, onValueChange, orientation, value })
-  const indicatorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (indicator && indicatorRef.current) return bindLumenTabIndicator(indicatorRef.current)
-  }, [indicator])
+    if (indicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)
+  }, [indicator, tabs.rootRef])
 
   return (
     <TabsContext value={tabs}>
       <div
-        ref={indicatorRef}
         {...tabs.rootProps}
         {...props}
         className={composeClassName(
           'ui-tabs', glassClass('ui-tabs', glass), className
         )}
+        data-ui-tab-indicator={indicator || undefined}
       >
         {children}
       </div>
@@ -6378,6 +6379,8 @@ export const Tooltip = ({
   className,
   defaultOpen,
   delay,
+  onBlur,
+  onFocus,
   onKeyDown,
   onMouseEnter,
   onMouseLeave,
@@ -6393,6 +6396,8 @@ export const Tooltip = ({
         {...tooltip.rootProps}
         {...props}
         className={composeClassName('ui-tooltip', className)}
+        onBlur={composeHandlers(onBlur, tooltip.rootProps.onBlur)}
+        onFocus={composeHandlers(onFocus, tooltip.rootProps.onFocus)}
         onKeyDown={composeHandlers(onKeyDown, tooltip.rootProps.onKeyDown)}
         onMouseEnter={composeHandlers(
           onMouseEnter, tooltip.rootProps.onMouseEnter

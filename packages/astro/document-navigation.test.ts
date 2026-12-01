@@ -185,3 +185,59 @@ test('disconnects ResizeObserver idempotently on cleanup and reinitializes clean
   initDocumentNavigationControllers(document)
   expect(observe).toHaveBeenCalledTimes(2)
 })
+
+test('cleanupDocumentNavigationControllers removes scroll and resize listeners, cancels queued RAF, and rebinds cleanly', () => {
+  const iframe = document.createElement('iframe')
+
+  document.body.append(iframe)
+
+  const owner = iframe.contentDocument
+  const view = owner?.defaultView
+
+  if (!owner || !view) throw new Error('Expected iframe document')
+
+  const addSpy = vi.spyOn(view, 'addEventListener')
+  const removeSpy = vi.spyOn(view, 'removeEventListener')
+  const frames: FrameRequestCallback[] = []
+  const cancelSpy = vi.fn()
+
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.push(callback)
+
+    return frames.length
+  })
+  vi.stubGlobal('cancelAnimationFrame', cancelSpy)
+
+  owner.body.innerHTML = '<nav data-ui-anchor><a href="#section">Section</a></nav><section id="section"></section>'
+
+  initDocumentNavigationControllers(owner)
+
+  expect(addSpy.mock.calls.filter(([type]) => type === 'scroll')).toHaveLength(1)
+  expect(addSpy.mock.calls.filter(([type]) => type === 'resize')).toHaveLength(1)
+
+  view.dispatchEvent(new Event('scroll'))
+  expect(frames).toHaveLength(1)
+
+  cleanupDocumentNavigationControllers()
+
+  expect(cancelSpy).toHaveBeenCalledWith(1)
+  expect(removeSpy.mock.calls.filter(([type]) => type === 'scroll')).toHaveLength(1)
+  expect(removeSpy.mock.calls.filter(([type]) => type === 'resize')).toHaveLength(1)
+
+  // Dispatching scroll after cleanup does not schedule a frame.
+  view.dispatchEvent(new Event('scroll'))
+  expect(frames).toHaveLength(1)
+
+  // Re-binding fresh markup attaches listeners again cleanly.
+  owner.body.innerHTML = '<nav data-ui-anchor><a href="#next">Next</a></nav><section id="next"></section>'
+  initDocumentNavigationControllers(owner)
+
+  expect(addSpy.mock.calls.filter(([type]) => type === 'scroll')).toHaveLength(2)
+  expect(addSpy.mock.calls.filter(([type]) => type === 'resize')).toHaveLength(2)
+
+  view.dispatchEvent(new Event('scroll'))
+  expect(frames).toHaveLength(2)
+
+  cleanupDocumentNavigationControllers()
+  iframe.remove()
+})

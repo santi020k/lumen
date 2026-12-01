@@ -5,40 +5,66 @@ import { queryScope } from '../scope.js'
 import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
 
 const disclosureSelector = '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]'
+const interactiveTriggerSelector = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
 const boundDisclosures = new WeakSet<HTMLElement>()
 const isNestedMenuEvent = (panel: HTMLElement, event: Event): boolean => panel.matches('[role="menu"]') && event.target instanceof Element && event.target.closest('[role="menu"]') !== panel
 const getDisclosureItems = (panel: HTMLElement): HTMLElement[] => getFocusable(panel).filter(item => !panel.matches('[role="menu"]') || item.closest('[role="menu"]') === panel)
 
+export const resolveDisclosureTrigger = (root: HTMLElement): HTMLElement | null => {
+  const wrapper = root.querySelector<HTMLElement>('[data-ui-trigger]')
+
+  if (!wrapper) return null
+
+  if (wrapper.matches(interactiveTriggerSelector)) return wrapper
+
+  return getFocusable(wrapper)[0] ??
+    wrapper.querySelector<HTMLElement>(interactiveTriggerSelector) ??
+    wrapper
+}
+
+const getDisclosurePanel = (root: HTMLElement, trigger: HTMLElement): HTMLElement | null => {
+  const wrapper = root.querySelector<HTMLElement>('[data-ui-trigger]')
+
+  if (wrapper && wrapper !== trigger) {
+    const candidate = (trigger.hasAttribute('aria-controls') ? getPanel(trigger) : null) ?? getPanel(wrapper)
+
+    if (candidate?.hasAttribute('data-ui-panel')) return candidate
+
+    return Array.from(root.querySelectorAll<HTMLElement>('[data-ui-panel]'))
+      .find(panel => panel.closest(disclosureSelector) === root) ?? candidate
+  }
+
+  return getPanel(trigger)
+}
+
 export const isBoundDisclosure = (root: HTMLElement): boolean => boundDisclosures.has(root)
 
+export const isOpenDisclosure = (root: HTMLElement): boolean => (
+  isBoundDisclosure(root) && resolveDisclosureTrigger(root)?.getAttribute('aria-expanded') === 'true'
+)
+
+export const focusDisclosureTrigger = (root: HTMLElement): void => {
+  resolveDisclosureTrigger(root)?.focus({ preventScroll: true })
+}
+
 export const closeDisclosure = (root: HTMLElement): void => {
-  const trigger = root.querySelector<HTMLElement>('[data-ui-trigger]')
+  const trigger = resolveDisclosureTrigger(root)
 
   if (!trigger) return
 
-  const panel = getPanel(trigger)
+  const panel = getDisclosurePanel(root, trigger)
 
   if (!panel) return
 
   setOpen(trigger, panel, false)
 }
 
-const bindDisclosures = (root: HTMLElement): void => {
-  if (root.closest('[data-ui-owner]')) return
+const configureDisclosurePanel = (root: HTMLElement, trigger: HTMLElement, panel: HTMLElement): void => {
+  const defaultHasPopup = root.hasAttribute('data-ui-popconfirm') ? 'dialog' : 'menu'
 
-  const trigger = root.querySelector<HTMLElement>('[data-ui-trigger]')
+  trigger.setAttribute('aria-haspopup', trigger.getAttribute('aria-haspopup') ?? defaultHasPopup)
 
-  if (!trigger) return
-
-  const panel = getPanel(trigger)
-
-  if (!panel || trigger.dataset.uiBound === 'true') return
-
-  trigger.dataset.uiBound = 'true'
-
-  boundDisclosures.add(root)
-
-  trigger.setAttribute('aria-haspopup', trigger.getAttribute('aria-haspopup') ?? 'menu')
+  if (panel.id && !trigger.hasAttribute('aria-controls')) trigger.setAttribute('aria-controls', panel.id)
 
   if (supportsAnchoredPopovers) {
     const anchorName = nextAnchorName()
@@ -51,6 +77,24 @@ const bindDisclosures = (root: HTMLElement): void => {
 
     panel.style.setProperty('position-anchor', anchorName)
   }
+}
+
+const bindDisclosures = (root: HTMLElement): void => {
+  if (root.closest('[data-ui-owner]')) return
+
+  const trigger = resolveDisclosureTrigger(root)
+
+  if (!trigger) return
+
+  const panel = getDisclosurePanel(root, trigger)
+
+  if (!panel || trigger.dataset.uiBound === 'true') return
+
+  trigger.dataset.uiBound = 'true'
+
+  boundDisclosures.add(root)
+
+  configureDisclosurePanel(root, trigger, panel)
 
   setOpen(trigger, panel, trigger.getAttribute('aria-expanded') === 'true')
 
@@ -130,6 +174,36 @@ const bindDisclosures = (root: HTMLElement): void => {
 
         return
       }
+
+      const restoreFocus = shouldRestorePanelFocus(panel)
+
+      setOpen(trigger, panel, false)
+
+      if (restoreFocus) trigger.focus({ preventScroll: true })
+    })
+  }
+
+  if (root.hasAttribute('data-ui-popconfirm')) {
+    panel.addEventListener('click', event => {
+      const action = event.target instanceof Element ?
+        event.target.closest<HTMLElement>('[data-ui-popconfirm-cancel], [data-ui-popconfirm-confirm]') :
+        null
+
+      if (event.defaultPrevented || !action || !panel.contains(action)) return
+
+      if (action.matches(':disabled, [aria-disabled="true"]') || action.closest('[hidden], [inert]')) {
+        event.preventDefault()
+
+        return
+      }
+
+      const eventName = action.hasAttribute('data-ui-popconfirm-confirm') ?
+        'ui:popconfirm-confirm' :
+        'ui:popconfirm-cancel'
+
+      const customEvent = new CustomEvent(eventName, { bubbles: true, cancelable: true })
+
+      if (!root.dispatchEvent(customEvent)) return
 
       const restoreFocus = shouldRestorePanelFocus(panel)
 

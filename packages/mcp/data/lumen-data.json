@@ -45,7 +45,7 @@
       "DataTable": "c1193c15dafe8c86d3b5679d7d8155e7b22ed01a5d2c00e98498c79ae39e6e05",
       "DatePicker": "f8b632ca1be61a0fb67115fbba0ca232c961aa4ac5cae8e43af5a927aa9b39ab",
       "DateRangePicker": "2df2360d4b8e6bb8d88a87407d637c64e891584511f984d4be414bd8f41164ab",
-      "Dialog": "d05493c4995cd391b0afdde46423871cac228a91468c2fabd5ef23aec4e84e8a",
+      "Dialog": "a40ed21ae71dfc52ab9bb795c0e82b2e3d7d7af66585c7396cd7fa60a36df503",
       "DialogHeader": "ec152e4cf0fbbcb5f31da4ee24bc662a72fa25c4adb70ad053abab0a3fd40b03",
       "DialogTitle": "50efd54a03d52bc1c10bd3cd380bc47c520977fd4d585847e6fe70affda38360",
       "DialogBody": "e3885cb6c81f7c8dd2a23e160985f09c4f7d8a52f32556caef7382c835c13f6c",
@@ -119,22 +119,22 @@
       "Spinner": "76ba2165e33f320d03eb3defdaf68600289b61047897626d351ac62d6d225e31",
       "Switch": "8a81f07613ce36f41ca076c73d5574cfa42e19d321d24df9db30e6ab53d1b75a",
       "Table": "40749d0c798e68e83b2ec13fd1ff32a617072d51c99ef9c005640e0614a6fbbf",
-      "Tabs": "3c167f3fa367d445d2308a424e6805f6f4d6fb029018f86288d6f682991209b8",
+      "Tabs": "749f7621e574c67b62b5a8e37a0451b277a007cf98e53bf4b3b490af593e6dac",
       "TagGroup": "1add288d64495fe6c99c250b7b920e09363c0542f5f8465eb97de31081f21c44",
       "Textarea": "5d2a3b9304d07c1dafd3d6c5d49bf28acf840755933cc61104a9ecfdd23f027c",
       "ThemeBuilder": "01f917fc73a087e7e2e9c3f779b935cd5b4120a154b28ea022b76108738893ae",
-      "ThemeToggle": "d42f070f8dfd6bb042c33e4277b4759364ed319d1b4d38f668b16c4371794073",
+      "ThemeToggle": "5a43152cc99b83f00d9c78db7261349eb56ead2439361224866bb4ae1234075f",
       "TimeField": "164af4c067de2a52f0a2ad49999b3de62303a8d0a84a49ea711ff93da7a98452",
-      "Toast": "56e6f9a4af928c1131b9494a335d92e30c3a3ce975fbcd5b0036b5925215bc26",
+      "Toast": "09349a9a7659eac7e21efd15efd84f1c468ce302dc9d50ba2978450b7d0be26c",
       "ToastViewport": "ba378125a6f176a85e0ccde57b1cc3866150b9db347f4756a195cb3ae9c026d8",
       "Toggle": "e729f51f876c188fa713c833c09845017f3faeae740532d749c8c458b118b4c6",
       "ToggleGroup": "3632923074817becb6ac47c5cb1aa430f396246c8f856c8603d602dae8092418",
-      "Tooltip": "d38540f887733f6648ff5d5a4948c31a2eed18c2ba5670f3f68bbfd36132c1cc",
+      "Tooltip": "93ddad3247f9b409c9a3d5007712f3dba2e1c2eef63b28b9cdf290d5614c0df8",
       "Tree": "c99b76bd51002f6b97e98834c2658b48df9d82cc42406ff942ce7fa2ef535d05",
       "TreeGrid": "752d292771dc9e2a23ab33b575d26cca1cd5b3e05cac187e114987d798ac861d",
       "Typography": "788f568e121c39d3c1f045f711b7abb8ba99223ed3b0ce6126024748f3941a26",
       "VirtualList": "c0622532f5743cd9f5925a0def8f0eae7040bd6dfcd77eea4d07ad935f9da5f2",
-      "LanguageToggle": "63cb567d055857b7ac59f1fc394098f648c11341695b63d66df35eaee0c2469c",
+      "LanguageToggle": "bf704f737cf1784595d436c009c574f923e140ee99b8e445fdd0401cb1b828a6",
       "Particles": "4c16c65292583297dd417f93b0abb720a89030dc1d70619174f30de80ca8fe26",
       "AnimatedNumber": "c2ca054e1fcc43715e84dec4abf2edfa56f36c77606a0f62682671959acee058",
       "RevealGroup": "da5fe91d3fa1b16d9b152617f63ebc2b39e6647ce9ec0a22f28dd2ef7a6fbdae",
@@ -149,7 +149,7 @@
       "Stack": "aba89253292d716f4eff0c1c5ccd7cec79677eb7d9faef5b32956751109a4ff4",
       "Meter": "1214c9d181390a53c80338576a086fa76d187dc9d8886e397e1694680223b518",
       "Note": "f02429c1989198a3af77f779681d2ae47cd57f88464a7459e84545c14bd7395b",
-      "Rating": "8364bc3da70c6ac7ea678c05a688d63876e42e85ca30d9cae9cd7a86a8dfc77b",
+      "Rating": "7604e8ff2c667ac722a6c8977c1f2cd883880c4e6f0360a52a499fde5e49214b",
       "Timeline": "bc4b2a229a21d1980a16f06885e2f27b689f38c07ac72285fdd6219fbade71aa",
       "AnimatedLogo": "e0cbc37bda31a8e8d0d71696262bff0c28e7947d4c034b60503752f20727a3ba",
       "AnimatedPortrait": "4998e080181971c7b59f9c091dd725ddda9ff0e65d204c54b8c3356fc102e1d2",
@@ -158,7 +158,7 @@
       "GradientDivider": "a4d6327eaf1276d1f73664166862258ecfb05266149852744fd2ae70bc85371b",
       "Stepper": "7530c386fccdc3a9c94b5f18bd3d92a82fb3e5168ad6462a158226eddcc13efe",
       "FileUpload": "0f22abc1cf51c932a2cbc92447d7e637281078c4d1a4978943b79010a7ee387f",
-      "Tour": "b7b4c5775758a32433f4470b34b3cebc097b26eff3a27eb01a54475064c1da4c",
+      "Tour": "894eccf9283b1af7d4d0893ad3703c4fc74926c76469ad36ab3beaab2e93aefc",
       "Anchor": "e6ecd011308a41de1e64c4570ea890781408463d8e92d61df8c888d8201a60fa",
       "Segmented": "b55b9e699a8f2a6ffbb1067308a35aaf5c7ef3738874c8a0a653f66b0d4a9add",
       "Toolbar": "9c2fc3a692fd7de5599518696dbab6d77631d1158e0af02e13718bb38d6a589f",
@@ -166,10 +166,10 @@
       "DescriptionItem": "27b325aab775e27da55d58ae7e26bbd1db52821f1b9ea8feba485a439722f7de",
       "DescriptionTerm": "520e195483411b89f848d89f3269e0d12411418aca5aa2b3817b625213338c04",
       "DescriptionDetail": "40b0712488b0c8c4f7f09a92b69b617592b05c2cc0a6fcf9e1d6f0b97e5f0488",
-      "Popconfirm": "5f39f1d4c28fd25147abc2d5d7b1c2a5b43f6ea16786c1e1ae1c81cb09d38461",
+      "Popconfirm": "a1c8aaa52b2d6803733966296159fb169973f31f812ab2ff1764b1365fee07e6",
       "Transfer": "a312f6a3a122a33056f51606e7c06e5f99a2684932f5df9dd9e64eca578b6fc0",
       "Cascader": "c495959eb68487cb94cc5f75e4c11801b358b0fa95966fc8b04da26b643e73f9",
-      "TreeSelect": "7ca8e2457f6637c79981726ae18edc6978786de211107675d155a87f2b42b71f",
+      "TreeSelect": "5f096b96cb4aba8073bc90ad602fd55056c9c4c36f045a4dea9ca90eb091db32",
       "Mentions": "7fb2ed7bed5a4441a5d186e1ab0ecc06047341a7a542fb2bcc54bfc5fcc9fa9e",
       "QRCode": "43e66ab1e1df6e55224815a616fbda557d28d279915b7641ae14223b6a9199ca",
       "Watermark": "2a138badd14f06c6f1b25061e5b4295fe5e9f2a6ff37ba6415d69960d9c19a93",
@@ -180,7 +180,7 @@
       "Heatmap": "9253bbf0fdfe5d7f03069c35fa98945c0daecb524d479019bc07c2a582faf95b",
       "RangeChart": "b5e33ea805c562ddf5d4d10f52f8a156ad0ecfca69abdf09871b6762ef755cdf",
       "ComboChart": "bc89d199beb841a80e35a23d1d75fd8104c0de9e67967fe591695730a1801740",
-      "VisuallyHidden": "93473c5e4405b59f1de0eafe0f3cf5add168fc2fa7905cf86680b50ccac553d3",
+      "VisuallyHidden": "07cea15c4b4d4a1b9b7e1de73fef8affb7ffe5718ad3cd35d8550081f678caf6",
       "CalendarHeatmap": "e00e78012d28cb3a81864199efe7e67b06341bdf0e9df4a639521668470f0006",
       "FunnelChart": "9a175e4c8dff6441baf5fcefc6f801a051bcc3ab5069c86972217ec76efeba20",
       "BoxPlot": "3db1b552220a18ca9502c20dceeec7950042851461abb198dcf50cee93eed43c",
@@ -11191,7 +11191,7 @@
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> & SurfaceProps & Omit<DialogOptions, 'id'>",
-          "source": "export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &\n  SurfaceProps &\n  Omit<DialogOptions, 'id'> & {\n    layout?: 'centered' | 'fullscreen' | 'responsive'\n  }\n\nexport const Dialog = ({\n  children,\n  className,\n  defaultOpen,\n  dismissOnEscape,\n  dismissOnOutsidePress,\n  glass = false,\n  layout = 'centered',\n  onCancel,\n  onClick,\n  onClose,\n  onOpenChange,\n  onPointerDown,\n  open,\n  ...props\n}: DialogProps) => {\n  const dialog = useDialog({ defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })\n\n  return (\n    <dialog\n      {...dialog.dialogProps}\n      {...props}\n      className={composeClassName(\n        'ui-dialog',\n        layout === 'fullscreen' && 'ui-dialog--fullscreen',\n        layout === 'responsive' && 'ui-dialog--responsive',\n        glassSurfaceClass('ui-dialog', glass),\n        className\n      )}\n      data-layout={layout}\n      data-surface={resolveSurface(glass)}\n      onCancel={composeHandlers(onCancel, dialog.dialogProps.onCancel)}\n      onPointerDown={composeHandlers(onPointerDown, dialog.dialogProps.onPointerDown)}\n      onClick={composeHandlers(onClick, dialog.dialogProps.onClick)}\n      onClose={composeHandlers(onClose, dialog.dialogProps.onClose)}\n    >\n      <DialogCloseContext value={dialog.close}>{children}</DialogCloseContext>\n    </dialog>\n  )\n}",
+          "source": "export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &\n  SurfaceProps &\n  Omit<DialogOptions, 'id'> & {\n    layout?: 'centered' | 'fullscreen' | 'responsive'\n  }\n\nexport const Dialog = ({\n  alert,\n  children,\n  className,\n  defaultOpen,\n  dismissOnEscape,\n  dismissOnOutsidePress,\n  glass = false,\n  layout = 'centered',\n  onCancel,\n  onClick,\n  onClose,\n  onOpenChange,\n  onPointerDown,\n  open,\n  ...props\n}: DialogProps) => {\n  const dialog = useDialog({ alert, defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })\n\n  return (\n    <dialog\n      {...dialog.dialogProps}\n      {...props}\n      className={composeClassName(\n        'ui-dialog',\n        alert && 'ui-alert-dialog',\n        layout === 'fullscreen' && 'ui-dialog--fullscreen',\n        layout === 'responsive' && 'ui-dialog--responsive',\n        glassSurfaceClass('ui-dialog', glass),\n        className\n      )}\n      data-layout={layout}\n      data-surface={resolveSurface(glass)}\n      onCancel={composeHandlers(onCancel, dialog.dialogProps.onCancel)}\n      onPointerDown={composeHandlers(onPointerDown, dialog.dialogProps.onPointerDown)}\n      onClick={composeHandlers(onClick, dialog.dialogProps.onClick)}\n      onClose={composeHandlers(onClose, dialog.dialogProps.onClose)}\n    >\n      <DialogCloseContext value={dialog.close}>{children}</DialogCloseContext>\n    </dialog>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -28875,7 +28875,7 @@
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>, Omit<TabsOptions, 'id'>",
-          "source": "export interface TabsProps\n  extends\n  Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,\n  Omit<TabsOptions, 'id'> {\n  indicator?: boolean\n  glass?: LumenGlassProp\n}\n\nexport const Tabs = ({\n  children,\n  className,\n  defaultValue,\n  glass = false,\n  indicator = false,\n  onValueChange,\n  orientation,\n  value,\n  ...props\n}: TabsProps) => {\n  const tabs = useTabs({ defaultValue, onValueChange, orientation, value })\n  const indicatorRef = useRef<HTMLDivElement>(null)\n\n  useEffect(() => {\n    if (indicator && indicatorRef.current) return bindLumenTabIndicator(indicatorRef.current)\n  }, [indicator])\n\n  return (\n    <TabsContext value={tabs}>\n      <div\n        ref={indicatorRef}\n        {...tabs.rootProps}\n        {...props}\n        className={composeClassName(\n          'ui-tabs', glassClass('ui-tabs', glass), className\n        )}\n      >\n        {children}\n      </div>\n    </TabsContext>\n  )\n}",
+          "source": "export interface TabsProps\n  extends\n  Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,\n  Omit<TabsOptions, 'id'> {\n  indicator?: boolean\n  glass?: LumenGlassProp\n}\n\nexport const Tabs = ({\n  children,\n  className,\n  defaultValue,\n  glass = false,\n  indicator = false,\n  onValueChange,\n  orientation,\n  value,\n  ...props\n}: TabsProps) => {\n  const tabs = useTabs({ defaultValue, onValueChange, orientation, value })\n\n  useEffect(() => {\n    if (indicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)\n  }, [indicator, tabs.rootRef])\n\n  return (\n    <TabsContext value={tabs}>\n      <div\n        {...tabs.rootProps}\n        {...props}\n        className={composeClassName(\n          'ui-tabs', glassClass('ui-tabs', glass), className\n        )}\n        data-ui-tab-indicator={indicator || undefined}\n      >\n        {children}\n      </div>\n    </TabsContext>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -29758,6 +29758,7 @@
         "elements": {
           "attributes": [
             "data-slot",
+            "tabindex",
             "storageKey",
             "lightTheme, darkTheme",
             "controlled",
@@ -29776,7 +29777,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "ThemeToggle: {\n    baseClassName: 'ui-theme-toggle',\n    defaults: { 'data-slot': 'theme-toggle' },\n    tagName: 'lumen-theme-toggle'\n  }",
+          "source": "ThemeToggle: {\n    baseClassName: 'ui-theme-toggle',\n    defaults: { 'data-slot': 'theme-toggle', tabindex: '0' },\n    tagName: 'lumen-theme-toggle'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-theme-toggle"
         },
@@ -30131,8 +30132,8 @@
         },
         "elements": {
           "attributes": [
-            "glass",
             "variant",
+            "glass",
             "placement",
             "max",
             "window.LumenToast.create(detail)",
@@ -30153,7 +30154,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Toast: {\n    attributeClasses: {\n      glass: {\n        true: 'ui-toast--glass'\n      },\n      variant: {\n        destructive: 'ui-toast--destructive',\n        success: 'ui-toast--success',\n        warning: 'ui-toast--warning'\n      }\n    },\n    baseClassName: 'ui-toast',\n    defaults: { variant: 'default' },\n    tagName: 'lumen-toast'\n  }",
+          "source": "Toast: {\n    attributeClasses: {\n      ...glassAttributeClasses('ui-toast--glass'),\n      variant: {\n        destructive: 'ui-toast--destructive',\n        success: 'ui-toast--success',\n        warning: 'ui-toast--warning'\n      }\n    },\n    baseClassName: 'ui-toast',\n    defaults: { variant: 'default' },\n    tagName: 'lumen-toast'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-toast"
         },
@@ -31109,7 +31110,7 @@
           "packageName": "@santi020k/lumen-react",
           "props": [],
           "propsExtends": "ComponentPropsWithoutRef<'span'> & Omit<TooltipOptions, 'id'>",
-          "source": "export type TooltipProps = ComponentPropsWithoutRef<'span'> &\n  Omit<TooltipOptions, 'id'>\n\nexport const Tooltip = ({\n  children,\n  className,\n  defaultOpen,\n  delay,\n  onKeyDown,\n  onMouseEnter,\n  onMouseLeave,\n  onOpenChange,\n  open,\n  ...props\n}: TooltipProps) => {\n  const tooltip = useTooltip({ defaultOpen, delay, onOpenChange, open })\n\n  return (\n    <TooltipContext value={tooltip}>\n      <span\n        {...tooltip.rootProps}\n        {...props}\n        className={composeClassName('ui-tooltip', className)}\n        onKeyDown={composeHandlers(onKeyDown, tooltip.rootProps.onKeyDown)}\n        onMouseEnter={composeHandlers(\n          onMouseEnter, tooltip.rootProps.onMouseEnter\n        )}\n        onMouseLeave={composeHandlers(\n          onMouseLeave, tooltip.rootProps.onMouseLeave\n        )}\n      >\n        {children}\n      </span>\n    </TooltipContext>\n  )\n}",
+          "source": "export type TooltipProps = ComponentPropsWithoutRef<'span'> &\n  Omit<TooltipOptions, 'id'>\n\nexport const Tooltip = ({\n  children,\n  className,\n  defaultOpen,\n  delay,\n  onBlur,\n  onFocus,\n  onKeyDown,\n  onMouseEnter,\n  onMouseLeave,\n  onOpenChange,\n  open,\n  ...props\n}: TooltipProps) => {\n  const tooltip = useTooltip({ defaultOpen, delay, onOpenChange, open })\n\n  return (\n    <TooltipContext value={tooltip}>\n      <span\n        {...tooltip.rootProps}\n        {...props}\n        className={composeClassName('ui-tooltip', className)}\n        onBlur={composeHandlers(onBlur, tooltip.rootProps.onBlur)}\n        onFocus={composeHandlers(onFocus, tooltip.rootProps.onFocus)}\n        onKeyDown={composeHandlers(onKeyDown, tooltip.rootProps.onKeyDown)}\n        onMouseEnter={composeHandlers(\n          onMouseEnter, tooltip.rootProps.onMouseEnter\n        )}\n        onMouseLeave={composeHandlers(\n          onMouseLeave, tooltip.rootProps.onMouseLeave\n        )}\n      >\n        {children}\n      </span>\n    </TooltipContext>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -32209,6 +32210,8 @@
         "elements": {
           "attributes": [
             "data-ui-language-toggle",
+            "role",
+            "tabindex",
             "locales",
             "defaultValue",
             "value",
@@ -32231,7 +32234,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "LanguageToggle: {\n    baseClassName: 'ui-language-toggle',\n    defaults: { 'data-ui-language-toggle': '' },\n    tagName: 'lumen-language-toggle'\n  }",
+          "source": "LanguageToggle: {\n    baseClassName: 'ui-language-toggle',\n    defaults: { 'data-ui-language-toggle': '', role: 'button', tabindex: '0' },\n    tagName: 'lumen-language-toggle'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-language-toggle"
         },
@@ -35635,9 +35638,9 @@
         },
         "elements": {
           "attributes": [
+            "readonly",
             "value",
             "max",
-            "readonly",
             "class, className",
             "...native attributes"
           ],
@@ -35653,7 +35656,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Rating: { baseClassName: 'ui-rating', tagName: 'lumen-rating' }",
+          "source": "Rating: {\n    attributeClasses: { readonly: { true: 'ui-rating--readonly' } },\n    baseClassName: 'ui-rating',\n    tagName: 'lumen-rating'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-rating"
         },
@@ -37471,7 +37474,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tour.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TourStep { content: string, target: string, title?: string }\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  closeLabel?: string\n  nextLabel?: string\n  steps?: TourStep[]\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  closeLabel = 'Done',\n  nextLabel = 'Next',\n  steps = [],\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-tour'\n], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-ui-tour\n  hidden\n  {...passthrough}\n>\n  <div aria-hidden=\"true\" class=\"ui-tour__backdrop\" data-ui-tour-backdrop></div>\n  <div class=\"ui-tour__popover\" data-ui-tour-popover role=\"dialog\" aria-modal=\"false\">\n    {steps.map((step, index) => (\n      <div class=\"ui-tour__step\" data-target={step.target} data-ui-tour-step hidden={index !== 0}>\n        {step.title && <p class=\"ui-tour__title\">{step.title}</p>}\n        <p class=\"ui-tour__content\">{step.content}</p>\n        <div class=\"ui-tour__actions\">\n          <button class=\"ui-button ui-button--ghost ui-button--sm\" data-ui-tour-close type=\"button\">{closeLabel}</button>\n          {index < steps.length - 1 && (\n            <button class=\"ui-button ui-button--default ui-button--sm\" data-ui-tour-next type=\"button\">{nextLabel}</button>\n          )}\n        </div>\n      </div>\n    ))}\n    <slot />\n  </div>\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tour.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TourStep { content: string, target: string, title?: string }\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  closeLabel?: string\n  nextLabel?: string\n  steps?: TourStep[]\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  closeLabel = 'Done',\n  nextLabel = 'Next',\n  steps = [],\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-tour'\n], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-ui-tour\n  hidden\n  {...passthrough}\n>\n  <div aria-hidden=\"true\" class=\"ui-tour__backdrop\" data-ui-tour-backdrop></div>\n  <div aria-label=\"Guided tour\" aria-modal=\"false\" class=\"ui-tour__popover\" data-ui-tour-popover role=\"dialog\" tabindex=\"-1\">\n    {steps.map((step, index) => (\n      <div class=\"ui-tour__step\" data-target={step.target} data-ui-tour-step hidden={index !== 0}>\n        {step.title && <p class=\"ui-tour__title\">{step.title}</p>}\n        <p class=\"ui-tour__content\">{step.content}</p>\n        <div class=\"ui-tour__actions\">\n          <button class=\"ui-button ui-button--ghost ui-button--sm\" data-ui-tour-close type=\"button\">{closeLabel}</button>\n          {index < steps.length - 1 && (\n            <button class=\"ui-button ui-button--default ui-button--sm\" data-ui-tour-next type=\"button\">{nextLabel}</button>\n          )}\n        </div>\n      </div>\n    ))}\n    <slot />\n  </div>\n</div>\n",
       "category": "Overlays",
       "collections": [
         "Dialogs and contextual layers"
@@ -37527,7 +37530,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tour.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TourStep { content: string, target: string, title?: string }\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  closeLabel?: string\n  nextLabel?: string\n  steps?: TourStep[]\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  closeLabel = 'Done',\n  nextLabel = 'Next',\n  steps = [],\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-tour'\n], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-ui-tour\n  hidden\n  {...passthrough}\n>\n  <div aria-hidden=\"true\" class=\"ui-tour__backdrop\" data-ui-tour-backdrop></div>\n  <div class=\"ui-tour__popover\" data-ui-tour-popover role=\"dialog\" aria-modal=\"false\">\n    {steps.map((step, index) => (\n      <div class=\"ui-tour__step\" data-target={step.target} data-ui-tour-step hidden={index !== 0}>\n        {step.title && <p class=\"ui-tour__title\">{step.title}</p>}\n        <p class=\"ui-tour__content\">{step.content}</p>\n        <div class=\"ui-tour__actions\">\n          <button class=\"ui-button ui-button--ghost ui-button--sm\" data-ui-tour-close type=\"button\">{closeLabel}</button>\n          {index < steps.length - 1 && (\n            <button class=\"ui-button ui-button--default ui-button--sm\" data-ui-tour-next type=\"button\">{nextLabel}</button>\n          )}\n        </div>\n      </div>\n    ))}\n    <slot />\n  </div>\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tour.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TourStep { content: string, target: string, title?: string }\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  closeLabel?: string\n  nextLabel?: string\n  steps?: TourStep[]\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  closeLabel = 'Done',\n  nextLabel = 'Next',\n  steps = [],\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-tour'\n], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-ui-tour\n  hidden\n  {...passthrough}\n>\n  <div aria-hidden=\"true\" class=\"ui-tour__backdrop\" data-ui-tour-backdrop></div>\n  <div aria-label=\"Guided tour\" aria-modal=\"false\" class=\"ui-tour__popover\" data-ui-tour-popover role=\"dialog\" tabindex=\"-1\">\n    {steps.map((step, index) => (\n      <div class=\"ui-tour__step\" data-target={step.target} data-ui-tour-step hidden={index !== 0}>\n        {step.title && <p class=\"ui-tour__title\">{step.title}</p>}\n        <p class=\"ui-tour__content\">{step.content}</p>\n        <div class=\"ui-tour__actions\">\n          <button class=\"ui-button ui-button--ghost ui-button--sm\" data-ui-tour-close type=\"button\">{closeLabel}</button>\n          {index < steps.length - 1 && (\n            <button class=\"ui-button ui-button--default ui-button--sm\" data-ui-tour-next type=\"button\">{nextLabel}</button>\n          )}\n        </div>\n      </div>\n    ))}\n    <slot />\n  </div>\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -38939,7 +38942,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/popconfirm.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  cancelLabel?: string\n  class?: string | null\n  className?: string\n  confirmLabel?: string\n  title?: string\n}\n\nconst {\n  cancelLabel = 'Cancel',\n  class: classProp = '',\n  className = '',\n  confirmLabel = 'Confirm',\n  title = 'Are you sure?',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-popover',\n  'ui-popconfirm'\n], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popconfirm data-ui-popover {...passthrough}>\n  <span\n    aria-expanded=\"false\"\n    aria-haspopup=\"dialog\"\n    class=\"ui-popconfirm__trigger\"\n    data-ui-trigger\n  >\n    <slot />\n  </span>\n  <div class=\"ui-popover__panel ui-popconfirm__panel\" data-ui-panel hidden role=\"dialog\">\n    <p class=\"ui-popconfirm__message\">{title}</p>\n    <div class=\"ui-popconfirm__actions\">\n      <button class=\"ui-button ui-button--ghost ui-button--sm\" data-ui-popconfirm-cancel type=\"button\">{cancelLabel}</button>\n      <button class=\"ui-button ui-button--destructive ui-button--sm\" data-ui-popconfirm-confirm type=\"button\">{confirmLabel}</button>\n    </div>\n  </div>\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/popconfirm.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  cancelLabel?: string\n  class?: string | null\n  className?: string\n  confirmLabel?: string\n  title?: string\n}\n\nconst {\n  cancelLabel = 'Cancel',\n  class: classProp = '',\n  className = '',\n  confirmLabel = 'Confirm',\n  title = 'Are you sure?',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-popover',\n  'ui-popconfirm'\n], classProp, className)\n\nconst uid = crypto.randomUUID()\nconst panelId = `ui-popconfirm-${uid}-panel`\nconst messageId = `ui-popconfirm-${uid}-message`\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popconfirm data-ui-popover {...passthrough}>\n  <span class=\"ui-popconfirm__trigger\" data-ui-trigger>\n    <slot />\n  </span>\n  <div aria-labelledby={messageId} class=\"ui-popover__panel ui-popconfirm__panel\" data-ui-panel hidden id={panelId} role=\"dialog\">\n    <p class=\"ui-popconfirm__message\" id={messageId}>{title}</p>\n    <div class=\"ui-popconfirm__actions\">\n      <button class=\"ui-button ui-button--ghost ui-button--sm\" data-ui-popconfirm-cancel type=\"button\">{cancelLabel}</button>\n      <button class=\"ui-button ui-button--destructive ui-button--sm\" data-ui-popconfirm-confirm type=\"button\">{confirmLabel}</button>\n    </div>\n  </div>\n</div>\n",
       "category": "Overlays",
       "collections": [
         "Dialogs and contextual layers"
@@ -38995,7 +38998,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/popconfirm.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  cancelLabel?: string\n  class?: string | null\n  className?: string\n  confirmLabel?: string\n  title?: string\n}\n\nconst {\n  cancelLabel = 'Cancel',\n  class: classProp = '',\n  className = '',\n  confirmLabel = 'Confirm',\n  title = 'Are you sure?',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-popover',\n  'ui-popconfirm'\n], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popconfirm data-ui-popover {...passthrough}>\n  <span\n    aria-expanded=\"false\"\n    aria-haspopup=\"dialog\"\n    class=\"ui-popconfirm__trigger\"\n    data-ui-trigger\n  >\n    <slot />\n  </span>\n  <div class=\"ui-popover__panel ui-popconfirm__panel\" data-ui-panel hidden role=\"dialog\">\n    <p class=\"ui-popconfirm__message\">{title}</p>\n    <div class=\"ui-popconfirm__actions\">\n      <button class=\"ui-button ui-button--ghost ui-button--sm\" data-ui-popconfirm-cancel type=\"button\">{cancelLabel}</button>\n      <button class=\"ui-button ui-button--destructive ui-button--sm\" data-ui-popconfirm-confirm type=\"button\">{confirmLabel}</button>\n    </div>\n  </div>\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/popconfirm.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  cancelLabel?: string\n  class?: string | null\n  className?: string\n  confirmLabel?: string\n  title?: string\n}\n\nconst {\n  cancelLabel = 'Cancel',\n  class: classProp = '',\n  className = '',\n  confirmLabel = 'Confirm',\n  title = 'Are you sure?',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-popover',\n  'ui-popconfirm'\n], classProp, className)\n\nconst uid = crypto.randomUUID()\nconst panelId = `ui-popconfirm-${uid}-panel`\nconst messageId = `ui-popconfirm-${uid}-message`\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popconfirm data-ui-popover {...passthrough}>\n  <span class=\"ui-popconfirm__trigger\" data-ui-trigger>\n    <slot />\n  </span>\n  <div aria-labelledby={messageId} class=\"ui-popover__panel ui-popconfirm__panel\" data-ui-panel hidden id={panelId} role=\"dialog\">\n    <p class=\"ui-popconfirm__message\" id={messageId}>{title}</p>\n    <div class=\"ui-popconfirm__actions\">\n      <button class=\"ui-button ui-button--ghost ui-button--sm\" data-ui-popconfirm-cancel type=\"button\">{cancelLabel}</button>\n      <button class=\"ui-button ui-button--destructive ui-button--sm\" data-ui-popconfirm-confirm type=\"button\">{confirmLabel}</button>\n    </div>\n  </div>\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -39132,7 +39135,20 @@
       ],
       "propsExtends": "HTMLAttributes<'div'>",
       "recipes": [],
-      "runtimeEvents": []
+      "runtimeEvents": [
+        {
+          "detail": "null",
+          "name": "ui:popconfirm-confirm",
+          "target": "Astro Popconfirm root ([data-ui-popconfirm])",
+          "when": "Bubbles when the enabled Confirm action is activated, before the panel closes. Handle the confirmed operation in this listener; Popconfirm does not perform it. Call preventDefault() synchronously to keep the panel open."
+        },
+        {
+          "detail": "null",
+          "name": "ui:popconfirm-cancel",
+          "target": "Astro Popconfirm root ([data-ui-popconfirm])",
+          "when": "Bubbles when the enabled Cancel action is activated, before the panel closes. Call preventDefault() synchronously to keep the panel open. Escape and outside dismissal do not emit this event."
+        }
+      ]
     },
     {
       "apiReference": [
@@ -39621,7 +39637,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tree-select.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TreeNode {\n  children?: TreeNode[]\n  label: string\n  value: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  name?: string\n  placeholder?: string\n  treeData?: TreeNode[]\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  name,\n  placeholder = 'Select…',\n  treeData = [],\n  ...rest\n} = Astro.props\n\nconst flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number, label: string, value: string }[] = []) => {\n  for (const node of nodes) {\n    acc.push({ depth, label: node.label, value: node.value })\n\n    if (node.children && node.children.length > 0) {\n      flatten(node.children, depth + 1, acc)\n    }\n  }\n\n  return acc\n}\n\nconst rows = flatten(treeData)\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-tree-select'\n], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popover data-ui-tree-select {...passthrough}>\n  <button\n    aria-expanded=\"false\"\n    aria-haspopup=\"tree\"\n    class=\"ui-select ui-select__trigger ui-tree-select__trigger\"\n    data-ui-trigger\n    type=\"button\"\n  >\n    <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{placeholder}</span>\n  </button>\n  <div class=\"ui-tree-select__panel\" data-ui-panel hidden>\n    <div class=\"ui-tree-select__tree\" role=\"tree\">\n      {rows.map(row => (\n        <button\n          aria-level={row.depth + 1}\n          class=\"ui-tree-select__option\"\n          data-value={row.value}\n          role=\"treeitem\"\n          style={`--ui-tree-depth:${row.depth}`}\n          type=\"button\"\n        >\n          {row.label}\n        </button>\n      ))}\n    </div>\n    <slot />\n  </div>\n  {name && <input data-ui-tree-select-input name={name} type=\"hidden\" />}\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tree-select.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TreeNode {\n  children?: TreeNode[]\n  label: string\n  value: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  name?: string\n  placeholder?: string\n  treeData?: TreeNode[]\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  name,\n  placeholder = 'Select…',\n  treeData = [],\n  ...rest\n} = Astro.props\n\nconst flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number, label: string, value: string }[] = []) => {\n  for (const node of nodes) {\n    acc.push({ depth, label: node.label, value: node.value })\n\n    if (node.children && node.children.length > 0) {\n      flatten(node.children, depth + 1, acc)\n    }\n  }\n\n  return acc\n}\n\nconst rows = flatten(treeData)\nconst panelId = `ui-tree-select-${crypto.randomUUID()}-panel`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-tree-select'\n], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popover data-ui-tree-select {...passthrough}>\n  <button\n    aria-controls={panelId}\n    aria-expanded=\"false\"\n    aria-haspopup=\"tree\"\n    class=\"ui-select ui-select__trigger ui-tree-select__trigger\"\n    data-ui-trigger\n    type=\"button\"\n  >\n    <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{placeholder}</span>\n  </button>\n  <div class=\"ui-tree-select__panel\" data-ui-panel hidden id={panelId}>\n    <div aria-label={placeholder} class=\"ui-tree-select__tree\" role=\"tree\">\n      {rows.map(row => (\n        <button\n          aria-level={row.depth + 1}\n          aria-selected=\"false\"\n          class=\"ui-tree-select__option\"\n          data-value={row.value}\n          role=\"treeitem\"\n          style={`--ui-tree-depth:${row.depth}`}\n          type=\"button\"\n        >\n          {row.label}\n        </button>\n      ))}\n    </div>\n    <slot />\n  </div>\n  {name && <input data-ui-tree-select-input name={name} type=\"hidden\" />}\n</div>\n",
       "category": "Forms",
       "collections": [
         "Selection controls"
@@ -39677,7 +39693,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tree-select.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TreeNode {\n  children?: TreeNode[]\n  label: string\n  value: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  name?: string\n  placeholder?: string\n  treeData?: TreeNode[]\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  name,\n  placeholder = 'Select…',\n  treeData = [],\n  ...rest\n} = Astro.props\n\nconst flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number, label: string, value: string }[] = []) => {\n  for (const node of nodes) {\n    acc.push({ depth, label: node.label, value: node.value })\n\n    if (node.children && node.children.length > 0) {\n      flatten(node.children, depth + 1, acc)\n    }\n  }\n\n  return acc\n}\n\nconst rows = flatten(treeData)\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-tree-select'\n], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popover data-ui-tree-select {...passthrough}>\n  <button\n    aria-expanded=\"false\"\n    aria-haspopup=\"tree\"\n    class=\"ui-select ui-select__trigger ui-tree-select__trigger\"\n    data-ui-trigger\n    type=\"button\"\n  >\n    <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{placeholder}</span>\n  </button>\n  <div class=\"ui-tree-select__panel\" data-ui-panel hidden>\n    <div class=\"ui-tree-select__tree\" role=\"tree\">\n      {rows.map(row => (\n        <button\n          aria-level={row.depth + 1}\n          class=\"ui-tree-select__option\"\n          data-value={row.value}\n          role=\"treeitem\"\n          style={`--ui-tree-depth:${row.depth}`}\n          type=\"button\"\n        >\n          {row.label}\n        </button>\n      ))}\n    </div>\n    <slot />\n  </div>\n  {name && <input data-ui-tree-select-input name={name} type=\"hidden\" />}\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tree-select.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TreeNode {\n  children?: TreeNode[]\n  label: string\n  value: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  name?: string\n  placeholder?: string\n  treeData?: TreeNode[]\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  name,\n  placeholder = 'Select…',\n  treeData = [],\n  ...rest\n} = Astro.props\n\nconst flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number, label: string, value: string }[] = []) => {\n  for (const node of nodes) {\n    acc.push({ depth, label: node.label, value: node.value })\n\n    if (node.children && node.children.length > 0) {\n      flatten(node.children, depth + 1, acc)\n    }\n  }\n\n  return acc\n}\n\nconst rows = flatten(treeData)\nconst panelId = `ui-tree-select-${crypto.randomUUID()}-panel`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-tree-select'\n], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popover data-ui-tree-select {...passthrough}>\n  <button\n    aria-controls={panelId}\n    aria-expanded=\"false\"\n    aria-haspopup=\"tree\"\n    class=\"ui-select ui-select__trigger ui-tree-select__trigger\"\n    data-ui-trigger\n    type=\"button\"\n  >\n    <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{placeholder}</span>\n  </button>\n  <div class=\"ui-tree-select__panel\" data-ui-panel hidden id={panelId}>\n    <div aria-label={placeholder} class=\"ui-tree-select__tree\" role=\"tree\">\n      {rows.map(row => (\n        <button\n          aria-level={row.depth + 1}\n          aria-selected=\"false\"\n          class=\"ui-tree-select__option\"\n          data-value={row.value}\n          role=\"treeitem\"\n          style={`--ui-tree-depth:${row.depth}`}\n          type=\"button\"\n        >\n          {row.label}\n        </button>\n      ))}\n    </div>\n    <slot />\n  </div>\n  {name && <input data-ui-tree-select-input name={name} type=\"hidden\" />}\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -42902,7 +42918,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenVisuallyHiddenElementConfig = {\n  baseClassName: 'ui-visually-hidden',\n  defaults: { 'data-ui-visually-hidden': '' },\n  tagName: 'lumen-visually-hidden'\n} as const satisfies LumenElementConfig",
+          "source": "lumenVisuallyHiddenElementConfig = {\n  attributeClasses: {\n    focusable: { true: 'ui-visually-hidden--focusable' }\n  },\n  baseClassName: 'ui-visually-hidden',\n  defaults: { 'data-ui-visually-hidden': '' },\n  tagName: 'lumen-visually-hidden'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-visually-hidden"
         },
@@ -50134,7 +50150,7 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "5cb0cff429837356a616f7a1dcb867941756af3e58c4d7df16495403ec32b9d8",
+    "catalogHash": "3b37382384c3dcafd1b197390dd1c9668573fc2099aeb755d8ae3a67e6c86155",
     "componentCount": 205,
     "nativeComponentCount": 125,
     "packages": [

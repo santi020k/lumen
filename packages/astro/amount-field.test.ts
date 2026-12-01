@@ -2,7 +2,7 @@
 import { expect, test, vi } from 'vitest'
 
 import { assertLumenAmountFieldBounds } from './internal/amount-field.js'
-import { initAmountFields } from './runtime/controllers/amount-field.js'
+import { cleanupAmountFields, initAmountFields } from './runtime/controllers/amount-field.js'
 
 test('reinitialization rebinds adopted amount resets without duplicate edits or losing drafts', async () => {
   const frame = document.createElement('iframe')
@@ -186,5 +186,53 @@ test('reports invalid bounds without reportError and keeps enhancing later field
     document.removeEventListener('ui:runtime-error', onRuntimeError)
 
     host.remove()
+  }
+})
+
+test('cleanupAmountFields destroys controllers and initAmountFields prunes detached roots', () => {
+  const first = document.createElement('span')
+  const second = document.createElement('span')
+
+  first.setAttribute('data-ui-amount-field', '')
+  first.innerHTML = '<input data-ui-amount-input><input data-ui-amount-value type="hidden">'
+  second.setAttribute('data-ui-amount-field', '')
+  second.innerHTML = '<input data-ui-amount-input><input data-ui-amount-value type="hidden">'
+
+  document.body.append(first, second)
+
+  try {
+    initAmountFields(document)
+
+    const firstInput = first.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+    const secondInput = second.querySelector<HTMLInputElement>('[data-ui-amount-input]')
+
+    if (!firstInput || !secondInput) throw new Error('Missing amount inputs')
+
+    first.remove()
+    initAmountFields(document)
+
+    // Re-attaching a pruned field creates a fresh controller instead of reusing a stale binding.
+    document.body.append(first)
+    initAmountFields(document)
+
+    firstInput.value = '1234'
+    firstInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+    expect(firstInput.value).toBe('1,234')
+
+    cleanupAmountFields()
+
+    secondInput.value = '5678'
+    secondInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+    expect(secondInput.value).toBe('5678')
+
+    initAmountFields(document)
+
+    secondInput.value = '9012'
+    secondInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }))
+    expect(secondInput.value).toBe('9,012')
+  } finally {
+    cleanupAmountFields()
+    first.remove()
+    second.remove()
   }
 })

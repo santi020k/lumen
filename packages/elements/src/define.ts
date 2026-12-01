@@ -1073,7 +1073,7 @@ const elementConfigs = {
   },
   ThemeToggle: {
     baseClassName: 'ui-theme-toggle',
-    defaults: { 'data-slot': 'theme-toggle' },
+    defaults: { 'data-slot': 'theme-toggle', tabindex: '0' },
     tagName: 'lumen-theme-toggle'
   },
   TimeField: {
@@ -1083,9 +1083,7 @@ const elementConfigs = {
   },
   Toast: {
     attributeClasses: {
-      glass: {
-        true: 'ui-toast--glass'
-      },
+      ...glassAttributeClasses('ui-toast--glass'),
       variant: {
         destructive: 'ui-toast--destructive',
         success: 'ui-toast--success',
@@ -1135,7 +1133,7 @@ const elementConfigs = {
   VisuallyHidden: lumenVisuallyHiddenElementConfig,
   LanguageToggle: {
     baseClassName: 'ui-language-toggle',
-    defaults: { 'data-ui-language-toggle': '' },
+    defaults: { 'data-ui-language-toggle': '', role: 'button', tabindex: '0' },
     tagName: 'lumen-language-toggle'
   },
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
@@ -1265,7 +1263,11 @@ const elementConfigs = {
     defaults: { 'border-position': 'left' },
     tagName: 'lumen-note'
   },
-  Rating: { baseClassName: 'ui-rating', tagName: 'lumen-rating' },
+  Rating: {
+    attributeClasses: { readonly: { true: 'ui-rating--readonly' } },
+    baseClassName: 'ui-rating',
+    tagName: 'lumen-rating'
+  },
   Timeline: lumenTimelineElementConfig,
   AnimatedLogo: {
     baseClassName: 'ui-animated-logo',
@@ -6808,7 +6810,9 @@ class LumenDisclosureBehaviorElement extends LumenElement {
     }
 
     trigger.addEventListener(
-      'click', () => {
+      'click', event => {
+        if (event.defaultPrevented || trigger.matches(':disabled, [aria-disabled="true"]')) return
+
         setDisclosureOpen(
           trigger, panel, trigger.getAttribute('aria-expanded') !== 'true'
         )
@@ -6817,7 +6821,11 @@ class LumenDisclosureBehaviorElement extends LumenElement {
 
     trigger.addEventListener(
       'keydown', event => {
-        if (event.defaultPrevented || event.isComposing) return
+        if (
+          event.defaultPrevented ||
+          event.isComposing ||
+          trigger.matches(':disabled, [aria-disabled="true"]')
+        ) return
 
         if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
           event.preventDefault()
@@ -6841,6 +6849,38 @@ class LumenDisclosureBehaviorElement extends LumenElement {
         getFocusable(panel)[0]?.focus()
       }, { signal }
     )
+
+    if (
+      this.hasAttribute('data-ui-dropdown-menu') ||
+      this.tagName.toLowerCase() === 'lumen-dropdown-menu'
+    ) {
+      panel.addEventListener(
+        'click', event => {
+          const target = event.target
+
+          if (!(target instanceof Element)) return
+
+          const item = target.closest<HTMLElement>('[role="menuitem"]')
+
+          if (!item || !panel.contains(item)) return
+
+          if (item.matches(':disabled, [aria-disabled="true"]')) {
+            event.preventDefault()
+
+            return
+          }
+
+          if (event.defaultPrevented) return
+
+          const activeElement = getScopeActiveElement(panel)
+          const hadFocus = activeElement !== null && panel.contains(activeElement)
+
+          close()
+
+          if (hadFocus) trigger.focus({ preventScroll: true })
+        }, { signal }
+      )
+    }
 
     panel.addEventListener(
       'keydown', event => {
@@ -11042,16 +11082,41 @@ class LumenLanguageToggleBehaviorElement extends LumenElement {
     }))
   }
 
+  #handleKeyDown = (event: KeyboardEvent): void => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.repeat ||
+      event.target !== this ||
+      this.matches(':disabled, [aria-disabled="true"]')
+    ) return
+
+    if (event.key === ' ') event.preventDefault()
+    else if (event.key !== 'Enter') return
+
+    this.handleClick()
+  }
+
   override connectedCallback() {
     super.connectedCallback()
 
     this.#initialize(true)
 
+    this.removeEventListener('click', this.handleClick)
+
     this.addEventListener('click', this.handleClick)
+
+    this.removeEventListener('keydown', this.#handleKeyDown)
+
+    this.addEventListener('keydown', this.#handleKeyDown)
   }
 
   override disconnectedCallback() {
     this.removeEventListener('click', this.handleClick)
+
+    this.removeEventListener('keydown', this.#handleKeyDown)
+
+    super.disconnectedCallback()
   }
 
   override attributeChangedCallback(
@@ -11197,7 +11262,10 @@ class LumenRatingBehaviorElement extends LumenElement {
     this.abortController = new AbortController()
 
     this.addEventListener('click', e => {
-      if (this.getAttribute('data-readonly') === 'true') return
+      const isReadonly = (this.hasAttribute('readonly') && this.getAttribute('readonly') !== 'false') ||
+        this.getAttribute('data-readonly') === 'true'
+
+      if (isReadonly) return
 
       const button = (e.target as HTMLElement).closest<HTMLButtonElement>(
         '.ui-rating__star'
@@ -11222,7 +11290,7 @@ class LumenRatingBehaviorElement extends LumenElement {
       }
 
       this.dispatchEvent(
-        new CustomEvent('change', { detail: { value: newValue } })
+        new CustomEvent('change', { bubbles: true, detail: { value: newValue } })
       )
     }, { signal: this.abortController.signal })
   }
@@ -11416,14 +11484,35 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
     this.removeEventListener('click', this.#handleClick)
 
     this.addEventListener('click', this.#handleClick)
+
+    this.removeEventListener('keydown', this.#handleKeyDown)
+
+    this.addEventListener('keydown', this.#handleKeyDown)
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener('click', this.#handleClick)
 
+    this.removeEventListener('keydown', this.#handleKeyDown)
+
     this.#cancelReveal?.()
 
     super.disconnectedCallback()
+  }
+
+  #handleKeyDown = (event: KeyboardEvent): void => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.repeat ||
+      event.target !== this ||
+      this.matches(':disabled, [aria-disabled="true"]')
+    ) return
+
+    if (event.key === ' ') event.preventDefault()
+    else if (event.key !== 'Enter') return
+
+    this.#handleClick()
   }
 
   #handleClick = (): void => {
@@ -11465,7 +11554,11 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
       doc.classList.remove('dark')
     }
 
-    localStorage.setItem('theme', newTheme)
+    try {
+      localStorage.setItem('theme', newTheme)
+    } catch {
+      /* Storage unavailable */
+    }
 
     window.dispatchEvent(new CustomEvent('theme-change', { detail: newTheme }))
 

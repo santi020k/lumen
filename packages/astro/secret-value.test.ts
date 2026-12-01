@@ -7,7 +7,7 @@ import type { LumenSecretValueRequestDetail } from '@santi020k/lumen-core'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { initCopyButtons } from './runtime/features/code.js'
-import { initSecretValues } from './runtime/features/secret-value.js'
+import { cleanupSecretValues, initSecretValues } from './runtime/features/secret-value.js'
 
 const fakeSecret = 'demo-0000-not-real'
 
@@ -16,6 +16,7 @@ const isRequest = (event: Event): event is CustomEvent<LumenSecretValueRequestDe
 )
 
 afterEach(() => {
+  cleanupSecretValues()
   vi.unstubAllGlobals()
   document.body.replaceChildren()
 })
@@ -160,4 +161,41 @@ test('keeps actions hidden until the runtime enhances the markup', async () => {
   initSecretValues(document)
 
   expect(actions.hidden).toBe(false)
+})
+
+test('cleanupSecretValues destroys controllers and initSecretValues prunes detached roots', () => {
+  document.body.innerHTML = [
+    markup('id="first-secret"', `<template data-slot="secret-value-source">${fakeSecret}</template>`),
+    markup('id="second-secret"', `<template data-slot="secret-value-source">${fakeSecret}</template>`)
+  ].join('')
+
+  const first = document.getElementById('first-secret')
+  const second = document.getElementById('second-secret')
+
+  if (!first || !second) throw new Error('Expected secret value roots')
+
+  initSecretValues(document)
+
+  const firstToggle = parts(first).toggle
+  const secondToggle = parts(second).toggle
+
+  first.remove()
+  initSecretValues(document)
+
+  firstToggle.click()
+  expect(parts(first).text.textContent).toBe('')
+
+  document.body.append(first)
+  initSecretValues(document)
+  firstToggle.click()
+  expect(parts(first).text.textContent).toBe(fakeSecret)
+
+  cleanupSecretValues()
+
+  secondToggle.click()
+  expect(parts(second).text.textContent).toBe('')
+
+  initSecretValues(document)
+  secondToggle.click()
+  expect(parts(second).text.textContent).toBe(fakeSecret)
 })
