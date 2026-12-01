@@ -131,6 +131,13 @@ impl ChartDatumActivation {
     }
 }
 
+/// `getLumenChartMotionKey`: the stable `data-ui-chart-motion-key` of a series point.
+pub(crate) fn motion_key(series_id: &str, datum_id: Option<&String>, x: &ChartX) -> String {
+    let point = datum_id.map_or_else(|| x.typed_json(), |id| json_string(id));
+
+    format!("[{},{point}]", json_string(series_id))
+}
+
 /// A datum action: the accessible label and serialized detail of one clickable mark.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct DatumAction {
