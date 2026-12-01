@@ -13,6 +13,11 @@
       "migration": "Review component changelogs and custom theme overrides; application-owned data remains unchanged."
     },
     {
+      "area": "classic theme",
+      "description": "Keep the Lumen 5 default look as the opt-in Classic theme: warm paper neutrals, a deep teal brand, Montserrat and a 10px base radius.",
+      "migration": "To keep the Lumen 5 look, import styles/themes/classic.css and set data-lumen-preset=\"classic\", or use classicTheme, LumenNamedTheme.classic or LumenNamedThemes.Classic natively."
+    },
+    {
       "area": "connected workflows",
       "description": "Add project creation, portable theme packs, and editable product workbenches.",
       "migration": "Existing applications do not need to regenerate source. Create requires a new destination and supports dry runs."

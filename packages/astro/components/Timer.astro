@@ -1,0 +1,78 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/timer.css'
+
+import {
+  getLumenTimerSnapshot,
+  type LumenTimerAnnounce,
+  type LumenTimerFormat,
+  type LumenTimerMode,
+  type LumenTimerUnit,
+  resolveLumenAstroProps,
+  resolveLumenTimerConfig
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'span'> {
+  /** Polite live-region updates: at most once per minute, only at completion, or never. */
+  announce?: LumenTimerAnnounce
+  class?: string | null
+  className?: string
+  /** Announced when a countdown reaches zero. */
+  completeLabel?: string
+  /** `clock` renders `01:02:03`; `units` renders localized `1h 2m 3s`. */
+  format?: LumenTimerFormat
+  /** Elapsed-mode start: ISO 8601 date-time with an offset, a `Date`, or epoch milliseconds. */
+  from?: Date | number | string
+  locale?: string
+  mode?: LumenTimerMode
+  /** Render-time clock in epoch milliseconds, for deterministic output. Defaults to `Date.now()`. */
+  now?: number
+  /** Countdown target: ISO 8601 date-time with an offset, a `Date`, or epoch milliseconds. */
+  to?: Date | number | string
+  units?: readonly LumenTimerUnit[]
+}
+
+const {
+  announce,
+  class: classProp = '',
+  className = '',
+  completeLabel,
+  format,
+  from,
+  locale,
+  mode,
+  now,
+  to,
+  units,
+  ...rest
+} = Astro.props
+
+const config = resolveLumenTimerConfig({ announce, completeLabel, format, from, locale, mode, to, units })
+const snapshot = getLumenTimerSnapshot(config, typeof now === 'number' && Number.isFinite(now) ? now : Date.now())
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-timer'
+], classProp, className)
+---
+
+<span
+  class:list={classList}
+  role="timer"
+  aria-live="off"
+  data-slot="timer"
+  data-state={snapshot.state}
+  data-ui-timer
+  data-ui-timer-mode={config.mode}
+  data-ui-timer-instant={config.instant}
+  data-ui-timer-units={config.units.join(' ')}
+  data-ui-timer-format={config.format}
+  data-ui-timer-locale={config.locale}
+  data-ui-timer-announce={config.announce}
+  data-ui-timer-complete-label={config.completeLabel}
+  {...passthrough}
+>
+  <time class="ui-timer__value" data-slot="timer-value" datetime={snapshot.dateTime}>{snapshot.text}</time>
+  <span class="ui-sr-only" data-slot="timer-announcer" aria-live="polite" aria-atomic="true"></span>
+</span>

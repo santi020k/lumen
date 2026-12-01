@@ -144,11 +144,11 @@ test('all web packages resolve the public appearance styles', async () => {
     const { name } = JSON.parse(await readFile(manifest, 'utf8'))
     const resolve = createRequire(manifest).resolve
 
-    for (const entry of ['themes/studio', 'effects/glass', 'themes/santi020k', 'themes/paper', 'themes/field', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/kinjar']) {
+    for (const entry of ['themes/studio', 'effects/glass', 'themes/santi020k', 'themes/paper', 'themes/field', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/kinjar', 'themes/classic']) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
 
-      if (adapter === 'core' || (adapter === 'lumen' && ['themes/field', 'themes/paper', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/kinjar'].includes(entry))) assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
+      if (adapter === 'core' || (adapter === 'lumen' && ['themes/field', 'themes/paper', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/kinjar', 'themes/classic'].includes(entry))) assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
       else assert(css.includes(`@import "@santi020k/lumen-core/styles/${entry}.css"`))
     }
   }
@@ -292,7 +292,7 @@ test('particle animation keyframes travel with particles instead of the foundati
 
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
-    for (const theme of ['luminous', 'voltage', 'signal', 'kinjar']) {
+    for (const theme of ['luminous', 'voltage', 'signal', 'kinjar', 'classic']) {
       const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
       const css = await readFile(path, 'utf8')
       const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])
@@ -308,6 +308,21 @@ test('theme font faces point at packaged woff2 files in the umbrella and Core pa
       assert.match(css, /font-display: swap;/u)
 
       assert.doesNotMatch(css, /font-family: "(?!Lumen )/u, 'web faces use private Lumen family names')
+    }
+  }
+})
+
+
+test('standalone foundation ships the default font with resolvable package URLs', async () => {
+  for (const path of ['packages/core/styles/foundation.css', 'packages/core/styles/lumen.css']) {
+    const css = await read(path)
+
+    assert.match(css, /font-family: "Lumen Inter"/u)
+
+    for (const name of ['inter-latin', 'inter-latin-ext']) {
+      assert.ok(css.includes(`url("../fonts/${name}.woff2")`))
+
+      assert.ok((await readFile(new URL(`../packages/core/fonts/${name}.woff2`, import.meta.url))).length > 0)
     }
   }
 })

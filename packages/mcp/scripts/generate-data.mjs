@@ -705,6 +705,114 @@ const elementsExampleOverrides = {
   <p role="status" aria-live="polite" aria-atomic="true">12 matching records</p>
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
+  StatusDot: '<lumen-badge variant="success"><lumen-status-dot pulse></lumen-status-dot>Operational</lumen-badge>',
+  FormattedNumber: '<lumen-formatted-number value="1234.5" format="currency" currency="USD" locale="en-US"></lumen-formatted-number>',
+  Meter: '<lumen-meter aria-label="Seats used" value="3" max="5" segments="5"></lumen-meter>',
+  StatGroup: `<lumen-stat-group aria-label="Workspace usage" dividers>
+  <lumen-stat><lumen-stat-label>Seats</lumen-stat-label><lumen-stat-value>3 of 5</lumen-stat-value></lumen-stat>
+  <lumen-stat><lumen-stat-label>Storage</lumen-stat-label><lumen-stat-value>64%</lumen-stat-value></lumen-stat>
+</lumen-stat-group>`,
+  SwipeCard: `<lumen-swipe-card label="Suggested article" start-label="Skip" end-label="Save" end-tone="brand">
+  <h3>Designing for reduced motion</h3>
+  <p>How to keep interfaces calm without losing feedback.</p>
+</lumen-swipe-card>`,
+  CharacterCount: `<lumen-field>
+  <lumen-label for="bio">Bio</lumen-label>
+  <lumen-textarea id="bio" name="bio"></lumen-textarea>
+  <lumen-character-count for="bio" max="160"></lumen-character-count>
+</lumen-field>`,
+  Timer: '<lumen-timer to="2026-12-31T23:59:59Z" format="units" announce="complete" aria-label="Offer ends in"></lumen-timer>',
+  SettingsRow: `<lumen-settings-row>
+  <div data-slot="settings-row-content">
+    <label data-slot="settings-row-label" for="sync" id="sync-label">Sync over cellular</label>
+    <p data-slot="settings-row-description" id="sync-description">Uses mobile data when Wi-Fi is unavailable.</p>
+  </div>
+  <div data-slot="settings-row-control"><lumen-switch id="sync" aria-describedby="sync-description"></lumen-switch></div>
+</lumen-settings-row>`,
+  SidebarItem: `<lumen-sidebar>
+  <nav aria-label="Workspace">
+    <lumen-sidebar-item current>
+      <a data-slot="sidebar-item-link" href="/inbox">
+        <span data-slot="sidebar-item-icon" aria-hidden="true"><lumen-icon name="mail"></lumen-icon></span>
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Inbox</span><span data-slot="sidebar-item-description">Messages and mentions</span></span>
+        <span data-slot="sidebar-item-badge"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span>
+      </a>
+    </lumen-sidebar-item>
+    <lumen-sidebar-item disabled>
+      <a data-slot="sidebar-item-link" href="/billing"><span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Billing</span></span></a>
+    </lumen-sidebar-item>
+  </nav>
+</lumen-sidebar>`,
+  Hero: `<lumen-hero id="home-hero" layout="split" eyebrow="Open source" heading="Build interfaces that ship" description="Accessible primitives for Astro, React, and Web Components.">
+  <div data-slot="hero-actions"><a class="ui-button-link ui-button ui-button--primary" href="/docs">Get started</a></div>
+  <div data-slot="hero-footnote"><lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command></div>
+  <div data-slot="hero-aside"><img src="/hero.png" alt="Dashboard built with Lumen" width="640" height="480"></div>
+</lumen-hero>`,
+  PageHeader: `<header>
+  <lumen-page-header eyebrow="Workspace" heading="Projects" description="Track every active project in one place.">
+    <div data-slot="page-header-actions"><lumen-button>New project</lumen-button></div>
+  </lumen-page-header>
+</header>`,
+  SectionHeader: `<lumen-section-header heading="Members" count="12">
+  <div data-slot="section-header-actions"><lumen-button variant="secondary" size="sm">Invite</lumen-button></div>
+</lumen-section-header>`,
+  SiteHeader: `<lumen-site-header nav-label="Main" menu-label="Menu">
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+  <a href="/docs" aria-current="page">Docs</a>
+  <a href="/pricing">Pricing</a>
+  <div data-slot="site-header-actions"><lumen-theme-toggle></lumen-theme-toggle></div>
+</lumen-site-header>`,
+  SiteFooter: `<lumen-site-footer>
+  <div data-slot="site-footer-brand"><a href="/">Acme</a></div>
+  <div data-slot="site-footer-group">
+    <h2>Product</h2>
+    <ul><li><a href="/docs">Docs</a></li><li><a href="/pricing">Pricing</a></li></ul>
+  </div>
+  <p data-slot="site-footer-legal">© 2026 Acme</p>
+</lumen-site-footer>`,
+  AppHeader: `<lumen-app-header sticky>
+  <div data-slot="app-header-leading"><lumen-button variant="ghost">Sidebar</lumen-button></div>
+  <h1>Billing</h1>
+  <div data-slot="app-header-status"><lumen-badge variant="success">Live</lumen-badge></div>
+  <div data-slot="app-header-actions"><lumen-button>Invite</lumen-button></div>
+</lumen-app-header>`,
+  ReorderableList: `<lumen-reorderable-list label="Photos" move-buttons>
+  <li data-value="p1" data-label="Photo 1">Photo 1</li>
+  <li data-value="p2" data-label="Photo 2">Photo 2</li>
+  <li data-value="p3" data-label="Photo 3">Photo 3</li>
+</lumen-reorderable-list>`,
+  SelectionBar: `<lumen-selection-bar count="3" label-one="{count} photo selected" label-other="{count} photos selected" clear-on-escape>
+  <lumen-button size="sm" variant="outline">Download</lumen-button>
+  <lumen-button size="sm" variant="destructive">Delete</lumen-button>
+</lumen-selection-bar>`,
+  HeadingAnchor: '<lumen-heading-anchor><h2 id="install">Install</h2></lumen-heading-anchor>',
+  LoadMore: '<lumen-load-more target="posts" added-label-one="{count} post added" added-label-other="{count} posts added"></lumen-load-more>',
+  PageNav: '<lumen-page-nav previous-href="/docs/install/" previous-title="Install" next-href="/docs/theming/" next-title="Theming" position="Part 2 of 5"></lumen-page-nav>',
+  RouteProgress: '<lumen-route-progress label="Loading page" delay="150"></lumen-route-progress>',
+  InstallCommand: '<lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command>',
+  Terminal: '<lumen-terminal terminal-title="Setup" copy lines=\'[{"text":"pnpm add @santi020k/lumen"},{"kind":"output","text":"Done","tone":"success"}]\'></lumen-terminal>',
+  FeatureGrid: `<lumen-feature-grid columns="3" variant="card">
+  <li data-slot="feature-grid-item">
+    <span aria-hidden="true" data-slot="feature-grid-index">01</span>
+    <h3 data-slot="feature-grid-title"><a data-slot="feature-grid-link" href="/docs/tokens">Shared tokens</a></h3>
+    <p data-slot="feature-grid-description">One token document drives every adapter.</p>
+  </li>
+  <li data-slot="feature-grid-item">
+    <span aria-hidden="true" data-slot="feature-grid-index">02</span>
+    <h3 data-slot="feature-grid-title">Accessible by default</h3>
+    <p data-slot="feature-grid-description">Keyboard paths, focus states, and semantic markup.</p>
+  </li>
+</lumen-feature-grid>`,
+  Steps: `<lumen-steps layout="rail">
+  <li>
+    <h3 data-slot="steps-title">Install the package</h3>
+    <div data-slot="steps-body"><lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command></div>
+  </li>
+  <li>
+    <h3 data-slot="steps-title">Import the styles</h3>
+    <div data-slot="steps-body"><p>Load the stylesheet once in your root layout.</p></div>
+  </li>
+</lumen-steps>`,
   DeviceFrame: '<lumen-device-frame device="iphone"><iframe src="/demo" title="Mobile application demo" loading="lazy"></iframe></lumen-device-frame>',
 
   WorldMap: '<lumen-world-map label="Sample destinations" highlighted-countries=\'["CO", "JP"]\'></lumen-world-map>',
@@ -998,6 +1106,24 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/secret-value.ts')),
     await readIfExists(p('packages/elements/src/components/selection-card.ts')),
     await readIfExists(p('packages/elements/src/components/split-text.ts')),
+    await readIfExists(p('packages/elements/src/components/status-display.ts')),
+    await readIfExists(p('packages/elements/src/components/status-dot.ts')),
+    await readIfExists(p('packages/elements/src/components/timer.ts')),
+    await readIfExists(p('packages/elements/src/components/character-count.ts')),
+    await readIfExists(p('packages/elements/src/components/settings-row.ts')),
+    await readIfExists(p('packages/elements/src/components/sidebar-item.ts')),
+    await readIfExists(p('packages/elements/src/components/swipe-card.ts')),
+    await readIfExists(p('packages/elements/src/components/headers.ts')),
+    await readIfExists(p('packages/elements/src/components/content-lists.ts')),
+    await readIfExists(p('packages/elements/src/components/site-chrome.ts')),
+    await readIfExists(p('packages/elements/src/components/install-command.ts')),
+    await readIfExists(p('packages/elements/src/components/reorderable-list.ts')),
+    await readIfExists(p('packages/elements/src/components/selection-bar.ts')),
+    await readIfExists(p('packages/elements/src/components/heading-anchor.ts')),
+    await readIfExists(p('packages/elements/src/components/load-more.ts')),
+    await readIfExists(p('packages/elements/src/components/page-nav.ts')),
+    await readIfExists(p('packages/elements/src/components/route-progress.ts')),
+    await readIfExists(p('packages/elements/src/components/terminal.ts')),
     await readIfExists(p('packages/elements/src/components/combobox.ts')),
     await readIfExists(p('packages/elements/src/components/device-frame.ts')),
     await readIfExists(p('packages/elements/src/components/image-comparison.ts')),
@@ -1021,6 +1147,17 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/components.tsx')),
     await readIfExists(p('packages/react/src/form-primitives.tsx')),
     await readIfExists(p('packages/react/src/secret-value.tsx')),
+    await readIfExists(p('packages/react/src/site-header.tsx')),
+    await readIfExists(p('packages/react/src/timer.tsx')),
+    await readIfExists(p('packages/react/src/character-count.tsx')),
+    await readIfExists(p('packages/react/src/swipe-card.tsx')),
+    await readIfExists(p('packages/react/src/install-command.tsx')),
+    await readIfExists(p('packages/react/src/reorderable-list.tsx')),
+    await readIfExists(p('packages/react/src/selection-bar.tsx')),
+    await readIfExists(p('packages/react/src/heading-anchor.tsx')),
+    await readIfExists(p('packages/react/src/load-more.tsx')),
+    await readIfExists(p('packages/react/src/route-progress.tsx')),
+    await readIfExists(p('packages/react/src/terminal.tsx')),
     await readIfExists(p('packages/react/src/selection-card.tsx')),
     await readIfExists(p('packages/react/src/split-text.tsx')),
     await readIfExists(p('packages/react/src/editorial-controls.tsx')),

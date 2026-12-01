@@ -7,9 +7,10 @@ export const lumenThemePresetDefinitions = {
     "borderWidth": 1,
     "elevationScale": 1,
     "fontFamily": [
-      "Montserrat",
-      "Avenir Next",
-      "Segoe UI",
+      "Lumen Inter",
+      "Inter",
+      "ui-sans-serif",
+      "system-ui",
       "sans-serif"
     ],
     "material": "solid",

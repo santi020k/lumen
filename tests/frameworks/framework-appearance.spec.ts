@@ -7,7 +7,8 @@ const themes = [
   { name: 'luminous', light: '186 94% 26%', dark: '178 76% 56%' },
   { name: 'voltage', light: '236 80% 54%', dark: '234 100% 76%' },
   { name: 'signal', light: '12 88% 42%', dark: '16 100% 64%' },
-  { name: 'kinjar', light: '166 82% 25%', dark: '160 58% 56%' }
+  { name: 'kinjar', light: '166 82% 25%', dark: '160 58% 56%' },
+  { name: 'classic', light: '192 72% 24%', dark: '189 66% 30%' }
 ] as const
 
 for (const adapter of ['react', 'elements'] as const) {

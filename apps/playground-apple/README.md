@@ -272,3 +272,9 @@ Home, Examples, Components, and Settings, including light and dark appearances.
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices.
+
+## Button tone visual fixture
+
+Launch with `--component button-tone-audit-ready` to show primary, secondary, and quiet
+danger/success actions, including icon buttons. Replace `ready` with `disabled` or `loading`.
+Use `--dark` for dark appearance, and the simulator's Dynamic Type setting for enlarged text.

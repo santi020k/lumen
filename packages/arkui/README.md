@@ -30,8 +30,25 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and twelve primitives that follow the same
+foundations generated from Lumen's canonical design tokens and thirteen primitives that follow the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
+
+## Action hierarchy and semantic tone
+
+`LumenButton` accepts optional `tone: LumenButtonTone.Danger` or `LumenButtonTone.Success` alongside
+its existing intent. Use `Primary` for a confirmed page-level destructive action or a positive
+Connect action; use `Quiet` with danger tone for a row-level Remove action. `Secondary` retains its
+muted surface and adds a semantic border and label. Quiet keeps a transparent container.
+
+```typescript
+LumenButton({ label: 'Remove device', intent: LumenButtonIntent.Quiet, tone: LumenButtonTone.Danger,
+  onPress: () => this.removeDevice() })
+```
+
+Omitted tone preserves existing rendering. Explicit tone overrides the color of legacy Danger and
+Success intents, which retain primary prominence. Loading, disabled state, and accessible labels
+continue through the existing native Button. Tone does not implement confirmation behavior.
+The TypeScript palette resolver covers this contract; `.ets` rendering still requires DevEco Studio.
 
 ## Status
 
@@ -145,6 +162,7 @@ Token groups are exported for custom components: `LumenColors`, `LumenSpacing`, 
 | `LumenDivider` | One-vp horizontal semantic separator; decorative for screen readers |
 | `LumenSkeleton` | Static text, rectangle, and circle placeholders; decorative unless labeled |
 | `LumenSpinner` | Native indeterminate activity; brand tint by default, named unless decorative |
+| `LumenProgress` | Native determinate progress bar with a named range and a configurable maximum |
 | `LumenCheckbox` | Native Boolean selection with label, supporting description, and disabled state |
 | `LumenToggle` | Native on/off switch with label, supporting description, and disabled state |
 
@@ -165,6 +183,7 @@ LumenSkeleton({ blockWidth: 160, blockHeight: 16 })
 LumenSkeleton({ shape: LumenSkeletonShape.Circle, blockHeight: 40 })
 LumenSkeleton({ label: 'Account details', loadingLabel: 'Loading' })
 LumenSpinner({ label: 'Loading account details', indicatorSize: 24 })
+LumenProgress({ label: 'Uploading photos', value: 3, max: 8 })
 ```
 
 Import these components and enums from the package root. Badge text follows native font scaling
@@ -179,6 +198,12 @@ one screen-reader node with the localized `loadingLabel` description; blank labe
 `label` supplies the loading announcement (blank values fall back to `Loading`). Set `decorative`
 only when a parent already announces loading. `LumenButton` uses a decorative spinner with its
 existing foreground tint and 16-vp size, retaining the button's single loading description.
+
+`LumenProgress` wraps the native linear `Progress` indicator. Pass a localized `label` to name
+the range for screen readers. Blank labels default to `Progress`. The indicator accepts fractional
+units and clamps `value` to the range from zero through `max`. Nonfinite values resolve to zero.
+Nonpositive or nonfinite maxima default to 100. Its fill and track use the active theme’s
+`brandSolid` and `surfaceStrong` colors.
 
 These `.ets` additions still require compilation and device verification with DevEco Studio.
 

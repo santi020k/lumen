@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { addAriaStateAliases, buildDioxusCss, inlineImports } from './generate-dioxus-css.mjs'
+import { addAriaStateAliases, buildDioxusCss, embedLocalFontUrls, inlineImports } from './generate-dioxus-css.mjs'
 
 test('checkbox and switch state rules gain aria-checked twins', () => {
   const css = addAriaStateAliases('.ui-checkbox:checked { color: red; }\n.ui-switch:checked::before { x: 1; }')
@@ -68,10 +68,58 @@ test('local imports are inlined and cycles or remote imports are rejected', asyn
   }
 })
 
+test('embedded fonts preserve bytes and resolve relative to each owning stylesheet', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-dioxus-fonts-'))
+
+  try {
+    await mkdir(join(directory, 'fonts'))
+
+    await mkdir(join(directory, 'themes'))
+
+    await writeFile(join(directory, 'fonts/default.woff2'), new Uint8Array([0, 1, 2, 253, 254, 255]))
+
+    await writeFile(join(directory, 'fonts/theme.woff2'), new Uint8Array([3, 4, 5]))
+
+    await writeFile(join(directory, 'entry.css'), [
+      '@import "./themes/optional.css";',
+      '@font-face { font-family: "Default"; src: url("./fonts/default.woff2") format("woff2"); }'
+    ].join('\n'))
+
+    await writeFile(join(directory, 'themes/optional.css'),
+      "@font-face { font-family: 'Optional'; src: url('../fonts/theme.woff2') format('woff2'); }")
+
+    const css = await inlineImports(join(directory, 'entry.css'))
+    const encoded = Buffer.from([0, 1, 2, 253, 254, 255]).toString('base64')
+
+    assert.ok(css.includes(`url("data:font/woff2;base64,${encoded}") format("woff2")`))
+
+    assert.ok(css.includes('url("data:font/woff2;base64,AwQF") format(\'woff2\')'))
+
+    assert.doesNotMatch(css, /url\(["']?\.\.?\//u)
+  } finally {
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
+test('external, embedded, non-font and quoted lookalike URLs remain unchanged', async () => {
+  const css = [
+    '@font-face { src: url("https://example.com/font.woff2"), url(//example.com/font.woff2); }',
+    '@font-face { src: url("data:font/woff2;base64,"), url(/fonts/public.woff2); }',
+    '.art { background: url("./image.svg"); content: "url(./not-a-font.woff2)"; }',
+    '/* url("./not-a-font.woff2") */'
+  ].join('\n')
+
+  assert.equal(await embedLocalFontUrls(css, '/unused/entry.css'), css)
+})
+
 test('the bundled stylesheet is self-contained and carries the button resets', async () => {
   const css = await buildDioxusCss()
 
   assert.doesNotMatch(css, /@import/u)
+
+  assert.match(css, /data:font\/woff2;base64,/u)
+
+  assert.doesNotMatch(css, /url\(["']?\.\.?\/[^)]*\.woff2/u)
 
   assert.match(css, /button\.ui-checkbox,\nbutton\.ui-switch \{\n {2}padding: 0;/u)
 

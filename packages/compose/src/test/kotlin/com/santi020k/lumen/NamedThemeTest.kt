@@ -86,6 +86,17 @@ class NamedThemeTest {
         assertEquals(LumenThemeElevation.Soft, kinjar.elevation)
         assertEquals(LumenThemeDensity.Comfortable, kinjar.density)
         assertEquals(CircleShape, lumenActionShape(kinjar))
+
+        val classic = LumenNamedThemes.Classic
+        assertEquals("Montserrat", classic.typography?.family)
+        assertEquals(R.font.lumen_montserrat, classic.typography?.fontResource)
+        assertEquals(10f, classic.radii?.md)
+        assertNull(classic.controlShape)
+        assertNull(classic.elevation)
+        assertEquals(Color(0xFF0E6077), classic.light.brand)
+        assertEquals(Color(0xFF115869), classic.light.brandSolid)
+        assertEquals(Color.White, classic.lightOnSuccess)
+        assertEquals(classic.dark.canvas, classic.darkOnSuccess)
     }
 
     @Test

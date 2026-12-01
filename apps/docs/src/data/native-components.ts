@@ -3784,6 +3784,175 @@ const [phone, setPhone] = useState(() =>
   },
   {
     accessibility:
+      'Header and footer stay outside the scroll region, content stays clear of system bars and the software keyboard, and native scroll and refresh semantics are preserved.',
+    category: 'Layout',
+    examples: {
+      'react-native': `<LumenScreen
+  footer={<LumenButton onPress={save}>Save</LumenButton>}
+  header={<LumenText variant="title">Projects</LumenText>}
+  refreshAccessibilityLabel="Refresh projects"
+  refreshing={refreshing}
+  safeAreaInsets={insets}
+  onRefresh={refreshProjects}
+>
+  {content}
+</LumenScreen>`
+    },
+    exports: { 'react-native': 'LumenScreen' },
+    guidance:
+      'Use as the root of a React Native screen. Pass insets from the application safe-area provider, keep refresh state in the application, and set scroll={false} when the body is already a virtualized list.',
+    name: 'Screen',
+    properties: [
+      property(
+        'safeAreaInsets',
+        'LumenSafeAreaInsets',
+        '{}',
+        'Keeps the header, body, and footer clear of system bars and the home indicator.'
+      ),
+      property(
+        'scroll',
+        'boolean',
+        'true',
+        'Scrolls the body between the pinned header and footer.'
+      ),
+      property(
+        'maxContentWidth',
+        'number · null',
+        '720',
+        'Centers content at a readable width on tablets; null uses the full width.'
+      ),
+      property(
+        'refreshing / onRefresh',
+        'boolean · () => void',
+        'undefined',
+        'Adds a Lumen pull-to-refresh indicator to the scrolling body.'
+      ),
+      property(
+        'header / footer',
+        'ReactNode',
+        'undefined',
+        'Pins content above and below the body.'
+      ),
+      property(
+        'avoidKeyboard',
+        'boolean',
+        'true',
+        'Keeps focused fields and the footer above the software keyboard.'
+      )
+    ],
+    slug: 'screen',
+    summary:
+      'Scaffold a themed React Native screen with safe areas, keyboard avoidance, refresh, and pinned slots.'
+  },
+  {
+    accessibility:
+      'The modal contains focus, is named by its heading, moves focus to the heading on open, and closes through the platform back or Escape request unless dismissal is blocked.',
+    category: 'Navigation',
+    examples: {
+      'react-native': `<LumenAdaptiveModal
+  confirmLabel="Rename"
+  confirmLoading={saving}
+  onConfirm={renameProject}
+  onDismiss={() => setRenaming(false)}
+  safeAreaInsets={insets}
+  title="Rename project"
+  visible={renaming}
+>
+  <LumenTextField accessibilityLabel="Project name" value={name} onChangeText={setName} />
+</LumenAdaptiveModal>`
+    },
+    exports: { 'react-native': 'LumenAdaptiveModal' },
+    guidance:
+      'Use for short tasks that need confirmation on every window size. Use LumenAlertDialog for a confirmation without content and LumenSheet for sheet-only presentation.',
+    name: 'Adaptive modal',
+    properties: [
+      property(
+        'title',
+        'string',
+        'Required',
+        'Names the modal and receives focus when it opens.'
+      ),
+      property(
+        'visible / onDismiss',
+        'boolean · () => void',
+        'Required',
+        'Controls presentation and handles cancel, backdrop, back, and Escape requests.'
+      ),
+      property(
+        'confirmLabel / onConfirm',
+        'string · () => void',
+        'undefined',
+        'Adds a primary or destructive confirm action beside cancel.'
+      ),
+      property(
+        'confirmLoading',
+        'boolean',
+        'false',
+        'Shows progress and blocks dismissal until the work settles.'
+      ),
+      property(
+        'destructive',
+        'boolean',
+        'false',
+        'Uses danger styling for the confirm action.'
+      ),
+      property(
+        'avoidKeyboard',
+        'boolean',
+        'true',
+        'Keeps editable content above the software keyboard.'
+      )
+    ],
+    slug: 'adaptive-modal',
+    summary:
+      'Present a bottom sheet on compact windows and a centered dialog from 768 points.'
+  },
+  {
+    accessibility:
+      'Content stays in the accessibility tree during motion. When reduce motion is enabled, the final state renders without animation.',
+    category: 'Feedback',
+    examples: {
+      'react-native': `{projects.map((project, index) => (
+  <LumenEntrance key={project.id} index={index}>
+    <ProjectCard project={project} />
+  </LumenEntrance>
+))}`
+    },
+    exports: { 'react-native': 'LumenEntrance' },
+    guidance:
+      'Use once when a screen or list first appears. Do not wrap content that updates often or animate information the user is waiting to read.',
+    name: 'Entrance',
+    properties: [
+      property(
+        'index',
+        'number',
+        '0',
+        'Adds one stagger step of delay per position in a list.'
+      ),
+      property(
+        'stagger',
+        'number',
+        '40',
+        'Sets milliseconds added for each index step.'
+      ),
+      property(
+        'delay',
+        'number',
+        '0',
+        'Waits before the entrance starts.'
+      ),
+      property(
+        'duration / distance',
+        'number',
+        'Theme slow duration · medium spacing',
+        'Sets the animation length and vertical rise.'
+      )
+    ],
+    slug: 'entrance',
+    summary: 'Fade and rise React Native content into place with reduced-motion support.'
+  },
+  {
+    accessibility:
       'The behavior observes but does not consume nested-scroll input. After exit, the Material navigation bar is absent from layout and semantics.',
     category: 'Navigation',
     examples: {

@@ -358,7 +358,8 @@
       "symbols": {
         "reactNative": "LumenProgress",
         "swiftUI": "LumenProgress",
-        "compose": "LumenProgress"
+        "compose": "LumenProgress",
+        "arkUI": "LumenProgress"
       }
     },
     {
@@ -1295,6 +1296,39 @@
       "contract": "Compact status or action content above a React Native bottom navigation bar",
       "accessibility": "Preserves the semantics of application-owned accessory content and collapses with hidden navigation",
       "symbol": "LumenNavigationAccessory"
+    },
+    {
+      "id": "screen",
+      "adapter": "reactNative",
+      "platforms": [
+        "iOS",
+        "Android"
+      ],
+      "contract": "Themed screen scaffold with application-provided safe-area insets, keyboard avoidance, optional scrolling and pull-to-refresh, a centered readable content width, and pinned header and footer slots",
+      "accessibility": "Keeps content clear of system bars and the software keyboard while preserving native scroll, refresh, and child semantics",
+      "symbol": "LumenScreen"
+    },
+    {
+      "id": "adaptive-modal",
+      "adapter": "reactNative",
+      "platforms": [
+        "iOS",
+        "Android"
+      ],
+      "contract": "Controlled modal that presents a bottom sheet on compact windows and a centered dialog at 768 points, with keyboard avoidance, safe areas, and cancel and confirm actions",
+      "accessibility": "Contains focus in a modal named by its heading, moves focus to the heading on open, and closes through the platform back or Escape request unless loading",
+      "symbol": "LumenAdaptiveModal"
+    },
+    {
+      "id": "entrance",
+      "adapter": "reactNative",
+      "platforms": [
+        "iOS",
+        "Android"
+      ],
+      "contract": "One-time fade and rise entrance with delay and index-based staggering built on React Native Animated",
+      "accessibility": "Renders the final state immediately when reduced motion is enabled and never hides content from assistive technology",
+      "symbol": "LumenEntrance"
     },
     {
       "id": "navigation-bar-scroll-behavior",

@@ -10,6 +10,7 @@ import type {
 
 import type {
   LumenButtonIntent,
+  LumenButtonTone,
   LumenControlSize,
   LumenIconSize,
   LumenSurfaceTone,
@@ -185,11 +186,57 @@ export const resolveLumenSurfaceColor = (
   return theme.colors[tone]
 }
 
+// Native theme colors are opaque hex tokens. Preserve a supplied readable foreground;
+// otherwise choose the higher-contrast black/white ink for a solid semantic fill.
+const readableButtonForeground = (background: string, preferred: string): string => {
+  if (!/^#[\da-f]{6}$/iu.test(background)) return preferred
+
+  const luminance = (color: string): number => [1, 3, 5].reduce((sum, offset, index) => {
+    const channel = hexChannel(color, offset) / 255
+    const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+
+    return sum + linear * ([0.2126, 0.7152, 0.0722][index] ?? 0)
+  }, 0)
+
+  const fill = luminance(background)
+
+  if (/^#[\da-f]{6}$/iu.test(preferred)) {
+    const ink = luminance(preferred)
+
+    if ((Math.max(fill, ink) + 0.05) / (Math.min(fill, ink) + 0.05) >= 4.5) return preferred
+  }
+
+  return (fill + 0.05) / 0.05 >= 1.05 / (fill + 0.05) ? '#000000' : '#FFFFFF'
+}
+
+const resolveLumenButtonToneColors = (
+  colors: LumenTheme['colors'],
+  intent: LumenButtonIntent,
+  tone: LumenButtonTone,
+  appearance?: LumenTheme['appearance']
+) => {
+  const accent = colors[tone]
+  const foreground = appearance?.statusText ?? accent
+
+  if (intent === 'quiet') return { backgroundColor: 'transparent', borderColor: 'transparent', color: foreground }
+
+  if (intent === 'secondary') return { backgroundColor: colors.surfaceMuted, borderColor: accent, color: foreground }
+
+  return {
+    backgroundColor: accent,
+    borderColor: accent,
+    color: tone === 'danger' ? colors.onDanger : appearance?.onSuccess ?? readableButtonForeground(colors.success, colors.onBrand)
+  }
+}
+
 export const resolveLumenButtonColors = (
   colors: LumenTheme['colors'],
   intent: LumenButtonIntent,
-  appearance?: LumenTheme['appearance']
+  appearance?: LumenTheme['appearance'],
+  tone?: LumenButtonTone
 ) => {
+  if (tone) return resolveLumenButtonToneColors(colors, intent, tone, appearance)
+
   if (intent === 'danger') {
     return { backgroundColor: colors.danger, borderColor: colors.danger, color: colors.onDanger }
   }
@@ -206,7 +253,7 @@ export const resolveLumenButtonColors = (
     return {
       backgroundColor: colors.success,
       borderColor: colors.success,
-      color: appearance?.onSuccess ?? colors.onBrand
+      color: appearance?.onSuccess ?? readableButtonForeground(colors.success, colors.onBrand)
     }
   }
 

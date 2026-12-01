@@ -296,6 +296,17 @@ const recipeItems: DocsSearchItem[] = [
   {
     category: 'AI integration',
     description:
+      'Connect the Lumen MCP catalog to Codex, Claude, Cursor, VS Code, Devin Desktop, Zed, Gemini CLI, Cline, or Continue, locally or through the hosted endpoint.',
+    href: '/docs/mcp/clients#setup-title',
+    keywords: normalizeKeywords(
+      'mcp client setup configuration cursor vscode visual studio code copilot windsurf devin zed gemini cline continue hosted endpoint streamable http one click install'
+    ),
+    title: 'Connect Lumen to your coding agent',
+    type: 'Recipe'
+  },
+  {
+    category: 'AI integration',
+    description:
       'Install Lumen UI in ChatGPT or Codex to use the workflow skill and hosted, read-only component catalog.',
     href: '/docs/mcp/clients#plugin-title',
     keywords: normalizeKeywords(
@@ -409,6 +420,22 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Migrations',
+    description: 'Update packages, run lumen doctor, replace removed surfaces, and adopt the new default design or keep Lumen Classic.',
+    href: '/docs/migrations/v5-to-v6',
+    keywords: normalizeKeywords('migration upgrade v5 v6 version 5 version 6 lumen 6 doctor removed card glass phone countries icons classic default design rollback'),
+    title: 'Migrating from Lumen 5 to Lumen 6',
+    type: 'Recipe'
+  },
+  {
+    category: 'Foundations',
+    description: 'Keep the Lumen 5 appearance on Lumen 6 with the opt-in Classic theme on web and native.',
+    href: '/docs/classic',
+    keywords: normalizeKeywords('lumen classic theme preset lumen 5 look legacy appearance warm teal montserrat keep old design'),
+    title: 'Lumen Classic',
+    type: 'Recipe'
+  },
+  {
+    category: 'Migrations',
     description: 'Upgrade to runtime-only adapters and async Astro enhancement; adopt component CSS and editable recipes.',
     href: '/docs/migrations/v4-to-v5',
     keywords: normalizeKeywords('migration upgrade v4 v5 version 4 version 5 modular selective CSS CLI async runtime recipes rollback'),
@@ -513,6 +540,7 @@ export const docsSearchIndex: DocsSearchItem[] = [
   { category: 'Getting started', type: 'Recipe', href: '/create', title: 'Create a Lumen project', description: 'Choose a framework, theme and starter.', keywords: 'create init expo native setup starter' },
   { category: 'Theming', type: 'Recipe', href: '/docs/theme-packs', title: 'Portable theme packs', description: 'Validate paired modes and export web, Figma and native configuration.', keywords: 'theme pack figma swift compose react native export' },
   { category: 'Accessibility', type: 'Recipe', href: '/docs/accessibility-evidence', title: 'Accessibility evidence', description: 'Verification scope and reproducible assistive technology observations.', keywords: 'keyboard VoiceOver NVDA TalkBack testing evidence' },
+  { category: 'Workflows', type: 'Recipe', href: '/docs/web/changelog-and-notifications', title: 'Changelog and notification recipes', description: 'Release history with Timeline and a notification bell with Popover.', keywords: 'changelog release notes version history notification bell unread count inbox' },
   { category: 'Workflows', type: 'Recipe', href: '/docs/web/workbenches', title: 'Product workbenches', description: 'Editable records, AI conversations and collection movement.', keywords: 'editing records ai chat workbench collection reorder' },
   ...componentItems,
   ...nativeComponentItems,

@@ -11,7 +11,7 @@ describe('appearance presets', () => {
 
     expect(tokens.brand).toBe(lumenCssColorTokens[scheme].brand)
     expect(tokens.canvas).toBe(lumenCssColorTokens[scheme].canvas)
-    expect(tokens['ui-radius']).toBe('0.625rem')
+    expect(tokens['ui-radius']).toBe('0.75rem')
   })
 
   test.each(['light', 'dark'] as const)('keeps studio text and action foregrounds readable in %s', scheme => {
@@ -60,10 +60,12 @@ describe('appearance presets', () => {
   test('validates appearance values and exports each adjusted dimension', () => {
     const result = createThemeBuilderTokens({ preset: 'studio', radiusScale: 2, spacingScale: 1.5, borderWidth: 0 })
 
-    expect(result.tokens['ui-radius']).toBe('0.75rem')
+    expect(Number.parseFloat(result.tokens['ui-radius'] ?? '')).toBeCloseTo(0.9)
     expect(result.tokens['ui-space-lg']).toBe('1.5rem')
     expect(result.tokens['ui-border-width']).toBe('0px')
-    expect(createThemeBuilderTokens({ preset: 'studio', radiusScale: -1, spacingScale: Infinity }).tokens['ui-radius']).toBe('0.375rem')
+    expect(Number.parseFloat(createThemeBuilderTokens({
+      preset: 'studio', radiusScale: -1, spacingScale: Infinity
+    }).tokens['ui-radius'] ?? '')).toBeCloseTo(0.45)
   })
   test.each(['default', 'studio', 'glass'] as const)('rejects overflowing spacing scales for %s', preset => {
     const baseline = createThemeBuilderTokens({ preset }).tokens

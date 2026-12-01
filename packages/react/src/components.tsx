@@ -171,6 +171,8 @@ export { Dialog, DialogBody, type DialogBodyProps, DialogClose, type DialogClose
 export { Button, type ButtonProps, Collapsible, type CollapsibleProps, Empty, type EmptyProps, Kbd, type KbdProps, Link, type LinkProps, type LumenGlassProp, SearchField, type SearchFieldProps, SkipLink, type SkipLinkProps } from './editorial-controls.js'
 export { Anchor, type AnchorLink, type AnchorProps, ScrollProgress, type ScrollProgressProps } from './reading-navigation.js'
 export {
+  AppHeader,
+  type AppHeaderProps,
   Badge,
   type BadgeProps,
   Card,
@@ -189,22 +191,54 @@ export {
   type ContainerProps,
   Direction,
   type DirectionProps,
+  FeatureGrid,
+  FeatureGridItem,
+  type FeatureGridItemProps,
+  type FeatureGridProps,
+  FormattedNumber,
+  type FormattedNumberProps,
   Grid,
   type GridProps,
+  Hero,
+  type HeroProps,
   Input,
   type InputProps,
   Label,
   type LabelProps,
+  Meter,
+  type MeterProps,
+  PageHeader,
+  type PageHeaderProps,
+  PageNav,
+  type PageNavProps,
   Progress,
   type ProgressProps,
+  SectionHeader,
+  type SectionHeaderProps,
   Separator,
   type SeparatorProps,
+  SettingsRow,
+  type SettingsRowControlProps,
+  type SettingsRowProps,
+  SidebarItem,
+  type SidebarItemProps,
+  SiteFooter,
+  type SiteFooterProps,
   Skeleton,
   type SkeletonProps,
   Spinner,
   type SpinnerProps,
   Stack,
   type StackProps,
+  StatGroup,
+  type StatGroupProps,
+  StatusDot,
+  type StatusDotProps,
+  type StatusDotTone,
+  Steps,
+  StepsItem,
+  type StepsItemProps,
+  type StepsProps,
   Textarea,
   type TextareaProps,
   Typography,
@@ -961,6 +995,13 @@ export const BarChart = ({
     start: margin.left
   })
 
+  const compactCategoryTicks = getLumenChartCategoryTicks(geometry.categories.map(category => String(category.label)), {
+    end: geometry.width - margin.right,
+    fontSize: 18,
+    positions: geometry.categories.map(category => category.x),
+    start: margin.left
+  })
+
   const valueTicks = getLumenChartCategoryTicks(ticks.map(tick => formatValue(tick)), {
     end: geometry.width - margin.right,
     minimumGap: 48,
@@ -1046,11 +1087,24 @@ export const BarChart = ({
                   {getLumenChartCategoryTicks([String(category.label)], { end: margin.left - 16, start: 0 })[0]?.label}
                 </text>
               )) :
-              categoryTicks.map(tick => (
-                <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
-                  {tick.label}
-                </text>
-              ))}
+              (
+                <>
+                  <g className="ui-chart__category-labels--regular">
+                    {categoryTicks.map(tick => (
+                      <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
+                        {tick.label}
+                      </text>
+                    ))}
+                  </g>
+                  <g className="ui-chart__category-labels--compact">
+                    {compactCategoryTicks.map(tick => (
+                      <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
+                        {tick.label}
+                      </text>
+                    ))}
+                  </g>
+                </>
+              )}
           </g>
           {orientation === 'horizontal' && (
             <g className="ui-chart__axis-labels">
@@ -7334,11 +7388,6 @@ export const StatTrend = ({
   />
 )
 
-export type MeterProps = ComponentPropsWithoutRef<'meter'>
-export const Meter = ({ className, ...props }: MeterProps) => (
-  <meter className={composeClassName('ui-meter', className)} {...props} />
-)
-
 export interface NoteProps extends ComponentPropsWithoutRef<'div'> {
   label?: string
   borderPosition?: 'left' | 'right' | 'none'
@@ -8573,81 +8622,393 @@ export const Cascader = ({
 
 export interface TreeSelectNode {
   children?: TreeSelectNode[]
+  disabled?: boolean
   label: ReactNode
   value: string
 }
-export interface TreeSelectProps extends ComponentPropsWithoutRef<'div'> {
+
+export interface TreeSelectProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: string
+  disabled?: boolean
   name?: string
+  onValueChange?: (value: string) => void
   placeholder?: string
   treeData?: TreeSelectNode[]
+  value?: string
 }
 
-const flattenTreeSelect = (
-  nodes: TreeSelectNode[],
-  depth = 0,
-  acc: { depth: number, label: ReactNode, value: string }[] = []
-) => {
-  for (const node of nodes) {
-    acc.push({ depth, label: node.label, value: node.value })
+interface TreeSelectRow {
+  depth: number
+  parentValue: string | undefined
+  disabled: boolean
+  label: ReactNode
+  value: string
+}
 
-    if (node.children && node.children.length > 0)
-      flattenTreeSelect(node.children, depth + 1, acc)
+const flattenTreeSelect = (nodes: TreeSelectNode[]): TreeSelectRow[] => {
+  const rows: TreeSelectRow[] = []
+  const seen = new Set<string>()
+
+  const branches: { disabled: boolean, nodes: ArrayIterator<TreeSelectNode>, parentValue: string | undefined }[] = [
+    { disabled: false, nodes: nodes.values(), parentValue: undefined }
+  ]
+
+  while (branches.length) {
+    const branch = branches.at(-1)
+
+    if (!branch) break
+
+    const next = branch.nodes.next()
+
+    if (next.done) {
+      branches.pop()
+
+      continue
+    }
+
+    const node = next.value
+
+    if (seen.has(node.value)) continue
+
+    seen.add(node.value)
+
+    const disabled = branch.disabled || Boolean(node.disabled)
+
+    rows.push({
+      depth: branches.length,
+      disabled,
+      label: node.label,
+      parentValue: branch.parentValue,
+      value: node.value
+    })
+
+    if (node.children?.length) branches.push({ disabled, nodes: node.children.values(), parentValue: node.value })
   }
 
-  return acc
+  return rows
+}
+
+const visibleTreeSelectRows = (rows: TreeSelectRow[], collapsed: ReadonlySet<string>) => {
+  let hiddenBelow = Infinity
+
+  return rows.flatMap((row, index) => {
+    if (row.depth > hiddenBelow) return []
+
+    const hasChildren = (rows[index + 1]?.depth ?? 0) > row.depth
+    const expanded = hasChildren ? !collapsed.has(row.value) : undefined
+
+    hiddenBelow = expanded === false ? row.depth : Infinity
+
+    return [{ expanded, row }]
+  })
+}
+
+const ignoreTreeSelectKey = (event: KeyboardEvent): boolean => (
+  event.defaultPrevented || event.nativeEvent.isComposing ||
+  event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+)
+
+const getTreeSelectFocusIndex = (key: string, current: HTMLButtonElement, items: HTMLButtonElement[]): number => {
+  const index = items.indexOf(current)
+
+  if (key === 'ArrowDown') return Math.min(index + 1, items.length - 1)
+
+  if (key === 'ArrowUp') return Math.max(index - 1, 0)
+
+  if (key === 'ArrowRight') return items.findIndex(item => item.dataset.parentValue === current.dataset.value)
+
+  if (key === 'ArrowLeft') return items.findIndex(item => item.dataset.value === current.dataset.parentValue)
+
+  return 0
+}
+
+const focusTreeSelectItem = (
+  tree: HTMLDivElement | null,
+  key = 'selected',
+  current?: HTMLButtonElement
+): void => {
+  if (!tree) return
+
+  const items = Array.from(tree.querySelectorAll<HTMLButtonElement>(':scope > button'))
+    .filter(item => !item.matches(':disabled, [aria-disabled="true"]') && !item.closest('[hidden], [inert]'))
+
+  if (!items.length) return
+
+  let index = 0
+
+  if (key === 'selected') index = Math.max(0, items.findIndex(item => item.getAttribute('aria-selected') === 'true'))
+  else if (key === 'End') index = items.length - 1
+  else if (current) {
+    index = getTreeSelectFocusIndex(key, current, items)
+  }
+
+  items[index]?.focus({ preventScroll: true })
+}
+
+const getTreeSelectActiveElement = (panel: HTMLElement): Element | null => {
+  const owner = panel.ownerDocument
+  const scope = panel.getRootNode()
+  const shadowRoot = owner.defaultView?.ShadowRoot
+
+  if (shadowRoot && scope instanceof shadowRoot) return scope.activeElement ?? owner.activeElement
+
+  return owner.activeElement
+}
+
+const restoreTreeSelectFocus = (
+  panel: HTMLElement | null,
+  trigger: HTMLElement | null,
+  pointerActivation = false
+): void => {
+  if (!panel || !trigger) return
+
+  const active = getTreeSelectActiveElement(panel)
+  const enclosingDialog = active?.matches('dialog[open]') && active.contains(panel)
+  const fallback = pointerActivation && (active === panel.ownerDocument.body || enclosingDialog)
+
+  if (panel.contains(active) || fallback) trigger.focus({ preventScroll: true })
+}
+
+const useTreeSelectReset = (
+  rootRef: RefObject<HTMLElement | null>,
+  restore: () => void,
+  close: () => void
+): void => {
+  const resetRef = useRef({ close, restore })
+
+  useLayoutEffect(() => {
+    resetRef.current = { close, restore }
+  }, [close, restore])
+
+  useEffect(() => {
+    const root = rootRef.current
+    const form = root?.closest('form')
+
+    if (!root || !form) return
+
+    let mounted = true
+
+    const reset = (event: Event): void => {
+      queueMicrotask(() => {
+        if (!mounted || event.defaultPrevented) return
+
+        resetRef.current.restore()
+
+        resetRef.current.close()
+      })
+    }
+
+    form.addEventListener('reset', reset)
+
+    return () => {
+      mounted = false
+
+      form.removeEventListener('reset', reset)
+    }
+  }, [rootRef])
+}
+
+interface TreeSelectMenuProps extends Omit<TreeSelectProps, 'defaultValue' | 'onValueChange' | 'treeData' | 'value'> {
+  onRestore: () => void
+  onSelectValue: (value: string) => void
+  rows: TreeSelectRow[]
+  selected: TreeSelectRow | undefined
+}
+
+const TreeSelectMenu = ({
+  children,
+  className,
+  disabled = false,
+  name,
+  onRestore,
+  onSelectValue,
+  placeholder = 'Select…',
+  rows,
+  selected,
+  ...props
+}: TreeSelectMenuProps) => {
+  const [disclosure, setDisclosure] = useState({ disabled, open: false })
+  const [collapsed, setCollapsed] = useState(() => new Set<string>())
+
+  if (disclosure.disabled !== disabled) setDisclosure({ disabled, open: false })
+
+  const { close, open, panelProps, panelRef, rootProps, rootRef, setOpen, triggerProps, triggerRef } = usePopover({
+    onOpenChange: next => {
+      setDisclosure({ disabled, open: next && !disabled })
+
+      if (next) setCollapsed(new Set())
+    },
+    open: disclosure.open && !disabled
+  })
+
+  const treeId = useId()
+  const treeRef = useRef<HTMLDivElement>(null)
+
+  useTreeSelectReset(rootRef, onRestore, () => {
+    if (open) restoreTreeSelectFocus(panelRef.current, triggerRef.current)
+
+    close()
+  })
+
+  useEffect(() => {
+    if (open) focusTreeSelectItem(treeRef.current)
+  }, [open])
+
+  const select = (event: ReactMouseEvent<HTMLButtonElement>, nextValue: string): void => {
+    const button = event.currentTarget
+
+    if (event.defaultPrevented || button.matches(':disabled, [aria-disabled="true"]')) return
+
+    if (button.closest('[hidden], [inert]')) return
+
+    close()
+
+    restoreTreeSelectFocus(panelRef.current, triggerRef.current, true)
+
+    onSelectValue(nextValue)
+
+    rootRef.current?.dispatchEvent(new CustomEvent('ui:tree-select-change', {
+      bubbles: true, detail: { value: nextValue }
+    }))
+  }
+
+  const navigate = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    row: TreeSelectRow,
+    expanded: boolean | undefined
+  ): void => {
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'ArrowLeft', 'ArrowRight']
+
+    if (ignoreTreeSelectKey(event) || !keys.includes(event.key)) return
+
+    event.preventDefault()
+
+    if (event.key === 'ArrowLeft' && expanded === true) {
+      setCollapsed(current => new Set(current).add(row.value))
+    } else if (event.key === 'ArrowRight' && expanded === false) {
+      setCollapsed(current => {
+        const next = new Set(current)
+
+        next.delete(row.value)
+
+        return next
+      })
+    } else focusTreeSelectItem(treeRef.current, event.key, event.currentTarget)
+  }
+
+  return (
+    <div
+      {...rootProps}
+      {...props}
+      className={composeClassName('ui-tree-select', className)}
+      data-surface="default"
+      data-ui-owner="react"
+      data-ui-popover
+      data-ui-tree-select
+      data-ui-tree-select-bound="true"
+    >
+      <button
+        {...triggerProps}
+        aria-controls={treeId}
+        aria-haspopup="tree"
+        aria-label={props['aria-label']}
+        aria-labelledby={props['aria-labelledby']}
+        className="ui-select ui-select__trigger ui-tree-select__trigger"
+        disabled={disabled}
+        onKeyDown={event => {
+          if (ignoreTreeSelectKey(event) || event.currentTarget.matches(':disabled')) return
+
+          if (['ArrowUp', 'ArrowDown', 'Enter', ' '].includes(event.key)) {
+            event.preventDefault()
+
+            if (open) focusTreeSelectItem(treeRef.current)
+            else setOpen(true)
+          } else triggerProps.onKeyDown?.(event)
+        }}
+        type="button"
+      >
+        <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>
+          {selected ? selected.label : placeholder}
+        </span>
+      </button>
+      <div
+        {...panelProps}
+        className="ui-tree-select__panel"
+        data-ui-panel
+        onKeyDown={event => {
+          if (event.key === 'Escape' && !ignoreTreeSelectKey(event)) panelProps.onKeyDown?.(event)
+        }}
+      >
+        <div
+          aria-label={props['aria-label'] ?? placeholder}
+          aria-labelledby={props['aria-labelledby']}
+          className="ui-tree-select__tree"
+          id={treeId}
+          ref={treeRef}
+          role="tree"
+        >
+          {visibleTreeSelectRows(rows, collapsed).map(({ expanded, row }) => (
+            <button
+              aria-expanded={expanded}
+              aria-level={row.depth}
+              aria-selected={row.value === selected?.value}
+              className="ui-tree-select__option"
+              data-active={row.value === selected?.value}
+              data-parent-value={row.parentValue}
+              data-value={row.value}
+              disabled={disabled || row.disabled}
+              key={row.value}
+              onClick={event => {
+                select(event, row.value)
+              }}
+              onKeyDown={event => {
+                navigate(event, row, expanded)
+              }}
+              role="treeitem"
+              style={{ ['--ui-tree-depth' as string]: row.depth - 1 }}
+              tabIndex={-1}
+              type="button"
+            >
+              {row.label}
+            </button>
+          ))}
+        </div>
+        {children}
+      </div>
+      {name && <input data-ui-tree-select-input disabled={disabled} name={name} type="hidden" value={selected?.value ?? ''} />}
+    </div>
+  )
 }
 
 const emptyTreeSelectNodes: TreeSelectNode[] = []
 
 export const TreeSelect = ({
-  children,
-  className,
-  name,
-  placeholder = 'Select…',
+  defaultValue,
+  onValueChange,
   treeData = emptyTreeSelectNodes,
+  value,
   ...props
-}: TreeSelectProps) => (
-  <div
-    className={composeClassName('ui-tree-select', className)}
-    data-surface="default"
-    data-ui-popover
-    data-ui-tree-select
-    {...props}
-  >
-    <button
-      aria-expanded="false"
-      aria-haspopup="tree"
-      className="ui-select ui-select__trigger ui-tree-select__trigger"
-      data-ui-trigger
-      type="button"
-    >
-      <span
-        data-ui-tree-select-placeholder={placeholder}
-        data-ui-tree-select-value
-      >
-        {placeholder}
-      </span>
-    </button>
-    <div className="ui-tree-select__panel" data-ui-panel hidden>
-      <div className="ui-tree-select__tree" role="tree">
-        {flattenTreeSelect(treeData).map(row => (
-          <button
-            className="ui-tree-select__option"
-            data-value={row.value}
-            key={row.value}
-            role="treeitem"
-            style={{ ['--ui-tree-depth' as string]: row.depth }}
-            type="button"
-          >
-            {row.label}
-          </button>
-        ))}
-      </div>
-      {children}
-    </div>
-    {name && <input data-ui-tree-select-input name={name} type="hidden" />}
-  </div>
-)
+}: TreeSelectProps) => {
+  const [localValue, setLocalValue] = useState(defaultValue)
+  const currentValue = value ?? localValue
+  const rows = useMemo(() => flattenTreeSelect(treeData), [treeData])
+
+  return (
+    <TreeSelectMenu
+      {...props}
+      onRestore={() => {
+        if (value === undefined) setLocalValue(defaultValue)
+      }}
+      onSelectValue={nextValue => {
+        if (value === undefined) setLocalValue(nextValue)
+
+        onValueChange?.(nextValue)
+      }}
+      rows={rows}
+      selected={rows.find(row => row.value === currentValue)}
+    />
+  )
+}
 
 export interface MentionsProps extends Omit<
   ComponentPropsWithoutRef<'div'>,

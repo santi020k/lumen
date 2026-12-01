@@ -103,7 +103,7 @@ import "@santi020k/lumen-elements/styles/components/button.css";
 import "@santi020k/lumen-elements/styles/components/dialog.css";
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -441,6 +441,16 @@ uncanceled form resets clear generated errors while preserving explicit applicat
 `shape`, `width`, `height`, and `animation` attributes update and reset when changed or removed.
 A `loading` `lumen-button` also sets `aria-busy="true"`.
 
+`lumen-cascader` supports Arrow Up, Arrow Down, Home, and End within each column. Arrow Right
+opens a branch and focuses its first available option. Arrow Left returns to the parent column.
+Navigation skips disabled controls and hidden or inert options. An `aria-disabled="true"` option
+can receive focus, but selection is unavailable. Selecting a leaf updates the label and input,
+closes the panel, and returns panel focus to the trigger before emitting `ui:cascader-change`.
+Resetting the hidden input’s form restores the input value, label, column visibility, and selected
+path captured when the picker connected. A picker without a hidden input follows its enclosing
+form. The defaults survive reconnecting the same controls. A canceled reset keeps the current
+selection, and resetting emits no selection change.
+
 Mentions keeps suggestion navigation on the textarea through `aria-activedescendant`; suggestion
 buttons are excluded from the Tab sequence while Enter and pointer selection still insert a mention.
 
@@ -462,6 +472,9 @@ Astro runtime's data event, validation, calendar grids, OTP segmentation, date r
 text command, context menu, schedule drag/drop, resizable pane sizing, theme export, ARIA,
 keyboard, Escape, dismissal, and toast controller semantics while keeping markup declarative and
 Declarative-Shadow-DOM friendly.
+`<lumen-data-table layout="records">` stacks labelled records on narrow screens. A
+`[data-ui-datatable-expand]` button in a record row reveals the `[data-ui-datatable-detail]` row
+after it. The detail stays visible until registration and moves with its record during sorting.
 Calendar attribute updates preserve the focused day in the owning document after iframe adoption.
 Calendar form resets restore the latest configured `value` attribute; interactive date selections
 do not replace that reset baseline. Form error summaries can focus associated native controls
@@ -1189,6 +1202,19 @@ The host accepts `variant="outline"` (default) or `variant="soft"`. An optional 
 `span data-slot="selection-card-icon" aria-hidden="true"` goes between the input and content.
 Keep label contents non-interactive. The original native input remains the form control;
 registration does not clone it or maintain a second checked state.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application. In Elements, use the `tone` attribute on
+`<lumen-button>`; changing or removing it updates the treatment.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
 
 ## Popconfirm actions
 

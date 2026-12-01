@@ -3,7 +3,8 @@
 Use this guide when an AI agent is building an app with Lumen or updating examples that teach
 another agent how to use the library.
 
-For Lumen 5, read the [migration guide](migrating-v4-to-v5.md) and
+For Lumen 6, read the [migration guide](migrating-v5-to-v6.md),
+[Lumen Classic](lumen-classic.md) for keeping the Lumen 5 appearance, and
 [selective installation](selective-installation.md). Use the
 [release manifest](../registry/release-manifest.json) for each package's version; companion packages
 do not all share the umbrella version. The public plugin and hosted MCP describe their deployed
@@ -91,6 +92,41 @@ only after that package version is available. Keep intentional native-control ex
 to specific files with a documented product reason. Library source and fallback implementations
 should not opt into a consumer-only policy.
 
+## Compose a v6 interface
+
+Choose a product, editorial, or expressive direction using the existing themes described in the
+[brand guidelines](brand-guidelines.md#flagship-directions). These are design directions, not new
+preset names. Retrieve the installed component contract before choosing props.
+
+1. Identify the main task, primary content, and one dominant action per task group.
+2. Sketch the reading order with Container, Stack, Grid, and Typography. Let layout own gaps and
+   surfaces own padding; do not add a card merely to obtain spacing.
+3. Give the screen a focal area. Keep summary metrics open, supporting content quiet, and related
+   rows grouped. Avoid equal-weight grids of nested cards.
+4. Choose materials by purpose: default Card for independent content, muted Card for tonal grouping,
+   interactive Card only when an actual action exists. Keep long reading and forms opaque.
+5. Set action emphasis independently from semantic meaning. Web Button supports optional
+   `tone="danger"` or `tone="success"` alongside its existing variant. Native adapters use their
+   documented tone enum/union and intent. Tone never supplies confirmation or authorization.
+6. Compose loading, empty, error, and success states alongside the happy path. Keep labels stable,
+   announce meaningful changes, and preserve keyboard focus across adaptive overlays.
+7. Inspect the rendered phone and desktop layouts in light and dark. Check long labels, enlarged
+   text, keyboard navigation, reduced motion, and control contrast before polishing decoration.
+
+For example, a quiet destructive action in Astro is:
+
+```astro
+<Button tone="danger" variant="ghost">Remove draft</Button>
+```
+
+Use explicit text to communicate consequences. A primary destructive confirmation can use the same
+tone with the default variant. Existing `variant="destructive"` remains supported; omission of tone
+preserves the previous behavior. These v6 contracts require the matching installed package version.
+
+The project-workspace, commerce-dashboard, and editorial templates demonstrate these composition
+patterns. Copy their public component structure and wire actions to the consuming product; their
+illustrative data is not a persistence or authorization implementation.
+
 ## Pick the Right Package
 
 Use the framework requested by the user. Every adapter shares the same Lumen foundation.
@@ -163,6 +199,12 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
   Preserve absent observations explicitly; never turn missing data into a fabricated zero.
 - Compare two media treatments with `ImageComparison` and matching source dimensions. Supply a
   visible localized control label and useful image alternatives. See [image comparison](image-comparison.md).
+  Native apps use `LumenImageComparison` from React Native, SwiftUI, or Compose with a controlled
+  0–1 reveal fraction and optional `LumenImageComparisonMode`; do not rebuild a clip-and-drag view.
+- Use `TextRoll` for a short link or button label that rolls on hover and keyboard focus. It is
+  CSS-only in Astro, React, and Web Components, reads the label once to assistive technology, and
+  respects reduced motion. Pass `mode="chars"` for a per-grapheme stagger. It is web-only; native
+  text animation stays in the app.
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
@@ -401,6 +443,26 @@ export function SubscribeForm() {
 }
 ```
 
+Use `ErrorBoundary` from `@santi020k/lumen-react` for render errors instead of writing a class
+boundary. Its default fallback is a politely announced `ErrorState` with a retry `Button`; it never
+renders the thrown message or stack. Pass localized `title`, `description`, and `retryLabel`, report
+through `onError`, and reset with `resetKeys` or the retry action. A `fallback` node or
+`({ error, reset })` render function replaces the default and must sanitize anything it shows. Event
+handler, async, and server errors stay in the data layer or router.
+
+```tsx
+import { ErrorBoundary } from "@santi020k/lumen-react";
+
+<ErrorBoundary
+  onError={(error, info) => reportError(error, info.componentStack)}
+  resetKeys={[projectId]}
+  retryLabel="Try again"
+  title="Could not load projects"
+>
+  <ProjectList projectId={projectId} />
+</ErrorBoundary>;
+```
+
 For React Hook Form, spread `register()` directly onto native-backed controls. Install
 `@santi020k/lumen-react-hook-form` only for controlled composites such as `Select`, `DatePicker`,
 `InputOTP`, and `ListBox`. Do not combine React Hook Form and `useFormValidation` unless the
@@ -458,7 +520,7 @@ The shared catalog includes:
 
 `Accordion`, `Alert`, `AlertDialog`, `Agenda`, `AspectRatio`, `Attachment`, `Autocomplete`,
 `Avatar`, `Badge`, `BarChart`, `Breadcrumb`, `Bubble`, `Button`, `ButtonGroup`, `Calendar`, `Card`,
-`Carousel`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
+`Carousel`, `CharacterCount`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
 `Container`, `ColorPicker`,
 `ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
@@ -511,6 +573,15 @@ The shared catalog includes:
   `presentation="bare"` inside an existing Card, `categoryWidth` for long horizontal labels,
   `markers="auto"` or a numeric marker step for dense lines, and `emptyLabel` for actionable
   source-specific guidance.
+- Use `FormattedNumber` for display-only numbers, amounts, percentages, compact counts, and
+  units. Pass the raw number as `value` with `locale`, `format` (`decimal`, `currency`, `percent`,
+  or `unit`; not `style`), `currency`, `notation`, `signDisplay`, and fraction digits. It renders
+  `<data value>` without client JavaScript and reads ambiguous symbols such as `$` with the full
+  currency name. Show quotas such as "3 of 5 seats" with `Meter segments={5} max={5} value={3}`,
+  and wrap related `Stat`s in `StatGroup` (`dividers` for a joined strip). Compose a changelog
+  from `Timeline`, `Badge`, and `FormattedDate`, and a notification bell from `Popover`, a bell
+  `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
+  changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
   names and Lucide aliases work. Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register
@@ -539,7 +610,12 @@ The shared catalog includes:
   `fromColumn`, `toColumn`, optional `beforeId`, and keyboard or pointer input, but never moves DOM or
   persists application data. The host owns validation, `aria-busy`, optimistic state, rollback,
   status names, and APIs. Use compact `Empty` states inside columns, preserve every column with
-  `Skeleton` blocks while loading, and paginate large columns. See [Kanban composition and movement](kanban.md).
+  `Skeleton` blocks while loading, and paginate large columns. Left and Right Arrow on a focused handle
+  already request moves to the adjacent column, and the move detail is the server payload: persist
+  `{ itemId, toColumn, beforeId }` and roll back on failure. Show column counts from host data next to
+  the column heading, because paginated columns do not mount every card. Native `LumenKanbanColumn`
+  renders counts through `formatCount`, and native `LumenKanbanBoard` offers localized move actions
+  through `formatMove`. See [Kanban composition and movement](kanban.md).
 - React applications can compose [TanStack-powered table views](data-table-views.md) through
   `DataTableView`, preserving application-owned cells and server queries. Numeric/date ranges and
   page-scoped selection are opt-in. Use `DataTableSavedViews` for explicit host-owned preference
@@ -619,6 +695,7 @@ uses these CustomEvents:
 | Event                            | Target                                                   | Detail                                                                                                                         | Fires When                                                                                                |
 | -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `ui:data-table-selection-change` | `DataTable` root `[data-ui-datatable]`                   | `{ values: string[] }`                                                                                                         | Selectable row checkboxes, the select-all checkbox, or form reset changes selected row values.            |
+| `ui:data-table-expansion-change` | `DataTable` root `[data-ui-datatable]` | `{ value: string, expanded: boolean, values: string[] }` | A `[data-ui-datatable-expand]` button shows or hides its detail row. |
 | `ui:schedule-change`             | `Schedule` root `[data-ui-schedule]`                     | `{ eventId?: string, slot?: string }`                                                                                          | A draggable schedule event is dropped on a `[data-ui-schedule-slot]`.                                     |
 | `ui:virtual-list-range`          | `VirtualList` root `[data-ui-virtual-list]`              | `{ startIndex: number, endIndex: number }`                                                                                     | The virtual list calculates its visible range on init or scroll.                                          |
 | `ui:kanban-move-request`         | `KanbanBoard` root `[data-ui-kanban]`                    | `{ itemId: string, fromColumn: string, toColumn: string, beforeId?: string, input: 'keyboard' \| 'pointer' }`                  | A handle requests a controlled move; the event is cancellable and never moves data or DOM.                |
@@ -819,10 +896,10 @@ focus on option buttons. The DOM adapters match both option labels and values.
 
 ## Appearance presets
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"field"`, `"clay"`, `"luminous"`, `"voltage"`, `"signal"` or `"kinjar"` for the optional web palettes; Luminous, Voltage, Signal and KinJar self-host their open-licensed fonts. See [appearance presets](appearance-presets.md) for exact framework APIs. Studio follows the neutral PostLens look. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"field"`, `"clay"`, `"luminous"`, `"voltage"`, `"signal"`, `"kinjar"` or `"classic"` for the optional web palettes; Luminous, Voltage, Signal, KinJar and Classic self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. See [appearance presets](appearance-presets.md) for exact framework APIs. Studio follows the neutral PostLens look. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
 
 For a native reading screen, scope Paper to the view through the adapter's public named theme.
-Field, Clay, Luminous, Voltage, Signal, KinJar and santi020k follow the same pattern. Use the React Native theme subpath for the selected
+Field, Clay, Luminous, Voltage, Signal, KinJar, Classic and santi020k follow the same pattern. Use the React Native theme subpath for the selected
 definition. Keep preferred scheme and persisted theme selection in the app.
 See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 
@@ -876,6 +953,20 @@ Use the optional `@santi020k/lumen-react/forms` hooks with public form primitive
 validation, unsaved edits, stable repeatable rows, step navigation, and cancellation-safe checks.
 Read [composable form workflows](powerful-forms.md) before implementation. Choose one validation
 owner; keep schemas, financial policy, requests, authorization, and draft storage in the consumer.
+
+Follow [form recipes](form-recipes.md) for four common gaps:
+
+- Put `CharacterCount` under a length-limited input or textarea instead of a hand-built
+  `aria-live` counter. It never truncates; validate the limit in the form with
+  `countLumenCharacters` and show the failure in `FieldError`. Don't add `maxlength` when an
+  over-limit state should be visible.
+- Wrap captcha widgets such as Cloudflare Turnstile with `lumen add captcha-field --target react`
+  (or the same Field, Label, status text and FieldError composition). Lumen loads no vendor script;
+  verify tokens on the server.
+- Use `lumen add schema-form --target react` for Standard Schema validation (Zod, Valibot,
+  ArkType), and `normalizeLumenSchemaIssues` to map schema issues to `LumenFormErrors` elsewhere.
+- Use `lumen add form-dialog --target react` for a form inside a Dialog with pending,
+  destructive, and Cancel/Submit footer states.
 
 For photo and media editors, install the `media-workspace` recipe and follow
 [Studio media workspaces](studio-media-workspaces.md). Reuse public media controls; keep

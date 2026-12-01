@@ -1,0 +1,205 @@
+import { act, createElement, type ReactElement, type Ref, useImperativeHandle } from 'react'
+
+import { createRoot, type Root, type TestInstance } from 'test-renderer'
+import { afterEach, expect, test, vi } from 'vitest'
+
+import { LumenAdaptiveModal, type LumenAdaptiveModalProps } from './overlay-components.js'
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+
+const native = vi.hoisted(() => ({
+  accessibilityEvent: vi.fn(),
+  focus: vi.fn(),
+  window: { fontScale: 1, height: 900, scale: 2, width: 390 }
+}))
+
+vi.mock('react-native', () => {
+  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
+
+  const Text = ({ ref, ...props }: Record<string, unknown> & { ref?: Ref<{ focus: () => void }> }): ReactElement => {
+    useImperativeHandle(ref, () => ({ focus: native.focus }))
+
+    return createElement('Text', props)
+  }
+
+  return {
+    AccessibilityInfo: {
+      addEventListener: () => ({ remove: vi.fn() }),
+      isReduceMotionEnabled: () => Promise.resolve(false),
+      sendAccessibilityEvent: native.accessibilityEvent
+    },
+    KeyboardAvoidingView: host('KeyboardAvoidingView'),
+    Modal: host('Modal'),
+    Platform: { OS: 'ios' },
+    Pressable: host('Pressable'),
+    ScrollView: host('ScrollView'),
+    Share: { share: vi.fn(), sharedAction: 'sharedAction' },
+    Text,
+    useWindowDimensions: () => native.window,
+    View: host('View')
+  }
+})
+
+vi.mock('./primitives.js', () => ({
+  LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props)
+}))
+
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({
+    colors: { ink: '#111111', inkSoft: '#444444', line: '#dddddd', surface: '#ffffff' },
+    fontSizes: { lg: 18, sm: 14 },
+    fontWeights: { semibold: 600 },
+    radii: { lg: 16 },
+    spacing: { lg: 16, sm: 8, xl: 24 }
+  })
+}))
+
+const roots: Root[] = []
+
+afterEach(() => {
+  act(() => {
+    for (const root of roots) root.unmount()
+  })
+
+  roots.length = 0
+  native.window = { fontScale: 1, height: 900, scale: 2, width: 390 }
+  native.focus.mockClear()
+  native.accessibilityEvent.mockClear()
+})
+
+const render = (props: Partial<LumenAdaptiveModalProps> = {}): { onDismiss: ReturnType<typeof vi.fn>, root: Root } => {
+  const root = createRoot()
+  const onDismiss = vi.fn()
+
+  roots.push(root)
+
+  act(() => {
+    root.render(
+      <LumenAdaptiveModal title="Rename project" visible onDismiss={onDismiss} {...props}>
+        Body
+      </LumenAdaptiveModal>
+    )
+  })
+
+  return { onDismiss, root }
+}
+
+const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
+const all = (root: Root, type: string): TestInstance[] => root.container.queryAll(instance => instance.type === type)
+
+const one = (root: Root, type: string): TestInstance => {
+  const [match] = all(root, type)
+
+  if (!match) throw new Error(`Missing ${type}`)
+
+  return match
+}
+
+const invoke = (instance: TestInstance, key: string): void => {
+  const action = read(instance, key)
+
+  if (typeof action !== 'function') throw new Error(`Missing ${key}`)
+
+  act(() => {
+    Reflect.apply(action, undefined, [])
+  })
+}
+
+const button = (root: Root, label: string): TestInstance => {
+  const match = all(root, 'Button').find(instance => read(instance, 'children') === label)
+
+  if (!match) throw new Error(`Missing ${label}`)
+
+  return match
+}
+
+const flatten = (style: unknown): Record<string, unknown> => (
+  style && typeof style === 'object' && !Array.isArray(style) ? { ...style } : {}
+)
+
+test('presents a bottom sheet on compact windows', () => {
+  const { root } = render()
+  const container = flatten(read(one(root, 'KeyboardAvoidingView'), 'style'))
+
+  expect(container).toMatchObject({ alignItems: 'stretch', justifyContent: 'flex-end' })
+  expect(read(one(root, 'Modal'), 'animationType')).toBe('none')
+})
+
+test('presents a centered dialog on windows at least 768 points wide', () => {
+  native.window = { fontScale: 1, height: 1024, scale: 2, width: 768 }
+
+  const { root } = render()
+  const container = flatten(read(one(root, 'KeyboardAvoidingView'), 'style'))
+
+  expect(container).toMatchObject({ alignItems: 'center', justifyContent: 'center' })
+})
+
+test('exposes modal semantics, names the modal by its title, and avoids the keyboard', () => {
+  const { root } = render()
+  const keyboard = one(root, 'KeyboardAvoidingView')
+  const title = all(root, 'Text').find(instance => read(instance, 'children') === 'Rename project')
+
+  expect(read(one(root, 'Modal'), 'accessibilityLabel')).toBe('Rename project')
+  expect(read(keyboard, 'accessibilityViewIsModal')).toBe(true)
+  expect(read(keyboard, 'enabled')).toBe(true)
+  expect(title && read(title, 'accessibilityRole')).toBe('header')
+})
+
+test('moves focus to the title when shown', () => {
+  const { root } = render()
+
+  invoke(one(root, 'Modal'), 'onShow')
+
+  expect(native.focus).toHaveBeenCalledTimes(1)
+  expect(native.accessibilityEvent).toHaveBeenCalledWith(expect.objectContaining({ focus: native.focus }), 'focus')
+})
+
+test('closes through the platform back or Escape request, the backdrop, and cancel', () => {
+  const { onDismiss, root } = render({ cancelLabel: 'Keep editing' })
+
+  invoke(one(root, 'Modal'), 'onRequestClose')
+  invoke(one(root, 'Pressable'), 'onPress')
+  invoke(button(root, 'Keep editing'), 'onPress')
+
+  expect(onDismiss).toHaveBeenCalledTimes(3)
+})
+
+test('ignores dismissal requests when not dismissible', () => {
+  const { onDismiss, root } = render({ dismissible: false })
+
+  invoke(one(root, 'Modal'), 'onRequestClose')
+
+  expect(onDismiss).not.toHaveBeenCalled()
+  expect(read(button(root, 'Cancel'), 'disabled')).toBe(true)
+})
+
+test('renders destructive confirmation consistent with the alert dialog', () => {
+  const onConfirm = vi.fn()
+  const { root } = render({ confirmLabel: 'Delete', destructive: true, onConfirm })
+  const confirm = button(root, 'Delete')
+
+  expect(read(confirm, 'intent')).toBe('danger')
+  expect(read(button(root, 'Cancel'), 'intent')).toBe('quiet')
+
+  invoke(confirm, 'onPress')
+
+  expect(onConfirm).toHaveBeenCalledTimes(1)
+})
+
+test('blocks dismissal while the confirm action is loading', () => {
+  const { onDismiss, root } = render({ confirmDisabled: true, confirmLabel: 'Save', confirmLoading: true, onConfirm: vi.fn() })
+
+  invoke(one(root, 'Modal'), 'onRequestClose')
+
+  expect(onDismiss).not.toHaveBeenCalled()
+  expect(read(button(root, 'Save'), 'loading')).toBe(true)
+  expect(read(button(root, 'Save'), 'intent')).toBe('primary')
+  expect(read(button(root, 'Save'), 'disabled')).toBe(true)
+  expect(read(button(root, 'Cancel'), 'disabled')).toBe(true)
+})
+
+test('omits the confirm action without a confirm handler', () => {
+  const { root } = render()
+
+  expect(all(root, 'Button')).toHaveLength(1)
+})

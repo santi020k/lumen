@@ -5,6 +5,8 @@
       "maturity": "stable",
       "entrypoint": "packages/react-native/src/index.ts",
       "supported": [
+        "LumenAdaptiveModal",
+        "LumenAdaptiveModalProps",
         "LumenAgenda",
         "LumenAgendaEvent",
         "LumenAgendaGroup",
@@ -53,6 +55,7 @@
         "LumenButtonGroupProps",
         "LumenButtonIntent",
         "LumenButtonProps",
+        "LumenButtonTone",
         "LumenCalendar",
         "LumenCalendarDay",
         "LumenCalendarEvent",
@@ -114,6 +117,8 @@
         "LumenDumbbellChart",
         "LumenEmptyState",
         "LumenEmptyStateProps",
+        "LumenEntrance",
+        "LumenEntranceProps",
         "LumenErrorState",
         "LumenErrorStateAnnouncement",
         "LumenErrorStateKind",
@@ -247,6 +252,8 @@
         "LumenScheduleDay",
         "LumenSchedulePlacement",
         "LumenScheduleProps",
+        "LumenScreen",
+        "LumenScreenProps",
         "LumenSearchField",
         "LumenSearchFieldProps",
         "LumenSectionHeader",
@@ -287,6 +294,11 @@
         "LumenSurfaceProps",
         "LumenSurfaceRadius",
         "LumenSurfaceTone",
+        "LumenSwipeCard",
+        "LumenSwipeCardAction",
+        "LumenSwipeCardDirection",
+        "LumenSwipeCardProps",
+        "LumenSwipeCardTone",
         "LumenTable",
         "LumenTableCell",
         "LumenTableColumn",
@@ -477,6 +489,7 @@
             "LumenButton",
             "LumenButtonIntent",
             "LumenButtonProps",
+            "LumenButtonTone",
             "LumenControlShape",
             "LumenControlSize",
             "LumenDivider",
@@ -3311,6 +3324,15 @@
             "LumenZodiacVirgoIconGraphic",
             "LumenZoomInIconGraphic",
             "LumenZoomOutIconGraphic"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
+        "./themes/classic": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/classic.ts",
+          "supported": [
+            "classicTheme"
           ],
           "experimental": [],
           "deprecated": []

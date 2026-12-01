@@ -36,6 +36,24 @@ impl ButtonVariant {
     }
 }
 
+/// Semantic color, independent of button prominence.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ButtonTone {
+    /// A destructive action.
+    Danger,
+    /// A positive action.
+    Success,
+}
+
+impl ButtonTone {
+    fn class(self) -> &'static str {
+        match self {
+            Self::Danger => "ui-button--tone-danger",
+            Self::Success => "ui-button--tone-success",
+        }
+    }
+}
+
 /// Size of a [`Button`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonSize {
@@ -67,6 +85,8 @@ pub struct ButtonProps {
     /// Visual treatment.
     #[props(default)]
     pub variant: ButtonVariant,
+    /// Optional semantic color. Omit to preserve the variant color.
+    pub tone: Option<ButtonTone>,
     /// Control size.
     #[props(default)]
     pub size: ButtonSize,
@@ -100,6 +120,7 @@ pub fn Button(props: ButtonProps) -> Element {
     let variant = format!("ui-button--{}", props.variant.as_str());
     let class = compose([
         Some("ui-button"),
+        props.tone.map(ButtonTone::class),
         Some(variant.as_str()),
         Some(props.size.class()),
         is_disabled.then_some("ui-button--disabled"),

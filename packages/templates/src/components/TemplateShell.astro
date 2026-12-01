@@ -39,7 +39,7 @@ const { activeItem, navigation, product, workspace } = Astro.props
 
     <nav class="template-shell__navigation" aria-label="Workspace">
       {navigation.map(item => (
-        <a
+        <Link
           aria-current={item.label === activeItem ? 'page' : undefined}
           class:list={[
             'template-shell__navigation-item',
@@ -51,7 +51,7 @@ const { activeItem, navigation, product, workspace } = Astro.props
         >
           <Icon name={item.icon} size="sm" />
           <span>{item.label}</span>
-        </a>
+        </Link>
       ))}
     </nav>
 
@@ -66,16 +66,21 @@ const { activeItem, navigation, product, workspace } = Astro.props
 
   <div class="template-shell__body">
     <header class="template-shell__topbar">
-      <nav class="template-shell__mobile-navigation" aria-label="Mobile workspace">
+      <span class="template-shell__context">{workspace} <span aria-hidden="true">/</span> {activeItem}</span>
+      <nav class="template-shell__mobile-navigation" aria-label="Mobile workspace" aria-describedby="template-navigation-hint">
         {navigation.map(item => (
-          <a
+          <Link
             aria-current={item.label === activeItem ? 'page' : undefined}
             href={item.href}
           >
             {item.label}
-          </a>
+          </Link>
         ))}
       </nav>
+      <span class="template-shell__navigation-hint" id="template-navigation-hint">
+        <Icon name="chevrons-left-right" size="sm" />
+        <span class="ui-sr-only">Scroll to see more workspace sections</span>
+      </span>
       <div class="template-shell__topbar-actions">
         <ThemeToggle aria-label="Switch color mode" controlled />
         <Button aria-label="View notifications" size="icon" variant="ghost">

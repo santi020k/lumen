@@ -39,6 +39,69 @@ set `aria-busy="true"` and a visible pending state while saving, update its own 
 restore the previous state with an error announcement after failure. Status names, moderation rules,
 visibility, optimistic data, and rollback stay in the host application.
 
+### Keyboard moves and announcements
+
+Left and Right Arrow on a focused handle request a move to the adjacent column in visual order,
+including right-to-left layouts. Edge columns do not wrap, and an item with `aria-busy="true"` cannot
+request another move. When the request is not prevented, Astro and Web Components announce
+`Move requested to <column>.` in a polite live region inside the board. The column name comes from
+its `aria-label`, then its first `h2`, `h3`, or `[data-ui-kanban-column-label]` element, then its
+`value`. That text is English and reports the request, not the result. Announce success or failure
+from the host application. React's `useKanban` adds no live region, so React hosts render their own
+status message.
+
+### Persisting moves on the server
+
+The move detail is the request payload. Keep the board in host state, update it optimistically,
+send `itemId`, `toColumn`, and an optional `beforeId` to the server, and restore the previous state
+when the request fails:
+
+```tsx
+import { useKanban } from '@santi020k/lumen-react'
+
+const kanban = useKanban({
+  onMoveRequest: async ({ itemId, toColumn, beforeId }) => {
+    const previous = cards
+    setPending(itemId)
+    setCards(moveCard(previous, itemId, toColumn))
+    try {
+      await api.updateStatus({ beforeId, itemId, status: toColumn })
+      setStatus(`Moved to ${columnLabel(toColumn)}.`)
+    } catch {
+      setCards(previous)
+      setStatus('Could not move the card. It is back in its previous column.')
+    } finally {
+      setPending(undefined)
+    }
+  }
+})
+```
+
+Set `aria-busy="true"` on the pending item so it cannot be moved again before the request settles.
+In Astro and Web Components, listen for `ui:kanban-move-request` on the board. Call
+`preventDefault()` synchronously when your rules reject the move, then run the same optimistic
+update and rollback.
+
+## Column counts
+
+Lumen does not count cards for web columns, because a paginated or incrementally loaded column does
+not mount every card. Render the total from host data next to the heading. Keep the heading text
+equal to the column name so the move announcement stays short:
+
+```astro
+<KanbanColumn value="active">
+  <h3>In progress</h3>
+  <Badge variant="secondary">{activeTotal} cards</Badge>
+  …
+</KanbanColumn>
+```
+
+On React Native, SwiftUI, and Compose, `LumenKanbanColumn` renders its count through `formatCount`,
+with an optional capacity. `LumenKanbanBoard` exposes localized accessibility move actions through
+`formatMove`. Both report a move as the complete next column set (`onColumnsChange` or a SwiftUI
+binding), not as a move event. To persist a native move, compare the next set with the previous one
+to find the card's new column and position, then send that to the server.
+
 ## Layout customization
 
 Customize the layout without replacing its behavior:

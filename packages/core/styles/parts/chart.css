@@ -551,6 +551,22 @@
 }
 
 @layer lumen.components {
+.ui-chart__category-labels--compact { display: none; }
+}
+
+@layer lumen.components {
+@container (width < 480px) {
+.ui-chart__category-labels--regular { display: none; }
+}
+}
+
+@layer lumen.components {
+@container (width < 480px) {
+.ui-chart__category-labels--compact { display: inline; }
+}
+}
+
+@layer lumen.components {
 @container (width < 480px) {
 .ui-chart__grid text {
     font-size: 0.875rem;

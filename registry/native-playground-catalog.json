@@ -160,6 +160,21 @@
         "id": "collapsible-navigation-bar",
         "label": "Collapsible navigation bar",
         "category": "navigation"
+      },
+      {
+        "id": "screen",
+        "label": "Screen",
+        "category": "foundations"
+      },
+      {
+        "id": "entrance",
+        "label": "Entrance",
+        "category": "foundations"
+      },
+      {
+        "id": "adaptive-modal",
+        "label": "Adaptive modal",
+        "category": "navigation"
       }
     ],
     "swiftUI": [

@@ -746,6 +746,27 @@ describe('Lumen React Native component behavior', () => {
     })
   })
 
+  test('semantic button tone preserves loading semantics and quiet icon treatment', async () => {
+    const root = await renderNative(<LumenButton intent="quiet" loading tone="danger">Remove device</LumenButton>)
+    const button = findByAccessibilityRole(root, 'button')
+    expect(readProp(button, 'disabled')).toBe(true)
+    expect(readProp(button, 'accessibilityState')).toEqual({ busy: true, disabled: true })
+    expect(readProp(button, 'tone')).toBeUndefined()
+    const style = readProp(button, 'style')
+    if (typeof style !== 'function') throw new Error('Button is missing its pressable style.')
+    const restingStyle: unknown = Reflect.apply(style, undefined, [{ pressed: false }])
+    expect(restingStyle).toEqual(expect.arrayContaining([expect.objectContaining({ backgroundColor: 'transparent' })]))
+
+    const iconRoot = await renderNative(<LumenIconButton intent="quiet" label="Remove device" name="trash" tone="danger" />)
+    const icon = findByAccessibilityLabel(iconRoot, 'Remove device')
+    expect(readProp(icon, 'accessibilityRole')).toBe('button')
+    expect(readProp(icon, 'tone')).toBeUndefined()
+    const iconStyle = readProp(icon, 'style')
+    if (typeof iconStyle !== 'function') throw new Error('Icon button is missing its pressable style.')
+    const iconRestingStyle: unknown = Reflect.apply(iconStyle, undefined, [{ pressed: false }])
+    expect(iconRestingStyle).toEqual(expect.arrayContaining([expect.objectContaining({ backgroundColor: 'transparent' })]))
+  })
+
   test('button preserves its native role when a consumer supplies another role', async () => {
     const root = await renderNative(
       <LumenButton accessibilityRole="link">Open workspace</LumenButton>
@@ -2932,6 +2953,11 @@ describe('progress and history contracts', () => {
         currentLabel="Here"
       />
     )
+    const homeLabel = root.container.queryAll(instance => instance.type === 'Text' && readProp(instance, 'children') === 'Home')
+    expect(homeLabel).toHaveLength(1)
+    for (const label of homeLabel) {
+      expect(readProp(label, 'style')).toMatchObject({ color: createLumenTheme('light').colors.brand })
+    }
     const home = findByAccessibilityLabel(root, 'Home')
     act(() => {
       callAction(readProp(home, 'onPress'), 'Missing breadcrumb action')

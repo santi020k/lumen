@@ -13,6 +13,9 @@
 
 .ui-stat-value {
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: var(--ui-heading-weight, 600);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ui-heading-tracking, -0.025em);
+  line-height: 1.15;
   color: var(--ui-stat-tone-color, hsl(var(--ink)));
 }

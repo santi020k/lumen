@@ -73,7 +73,7 @@ const { category, description, label } = Astro.props
   @container editorial-introduction (width < 28.75rem) {
     .editorial-introduction :global(.editorial-introduction__spread) {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.3125rem;
+      gap: var(--ui-space-md);
     }
     .editorial-introduction__margin {
       flex-direction: row;
@@ -83,7 +83,9 @@ const { category, description, label } = Astro.props
       gap: 0.625rem 1.25rem;
     }
     .editorial-introduction__description {
-      padding-inline-start: 1.25rem;
+      padding-inline-start: var(--ui-space-md);
+      font-size: 1rem;
+      line-height: 1.65;
     }
   }
 </style>

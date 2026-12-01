@@ -16,12 +16,22 @@ describe('documentation context navigation', () => {
     const links = getDocsContextLinks(undefined)
 
     const routes = [
-      '/docs/migrations', '/docs/migrations/v1-to-v2', '/docs/migrations/v2-to-v3', '/docs/migrations/v3-to-v4', '/docs/migrations/v4-to-v5'
+      '/docs/migrations',
+      '/docs/migrations/v1-to-v2',
+      '/docs/migrations/v2-to-v3',
+      '/docs/migrations/v3-to-v4',
+      '/docs/migrations/v4-to-v5',
+      '/docs/migrations/v5-to-v6'
     ]
 
     for (const route of routes) {
       expect(getCurrentDocsContextLink(links, route)?.label).toBe('Migration guides')
     }
+  })
+
+  test('links the Lumen Classic guide from shared documentation', () => {
+    expect(getCurrentDocsContextLink(getDocsContextLinks(undefined), '/docs/classic')?.label).toBe('Lumen Classic')
+    expect(sharedDocumentationLinks.some(link => link.href === '/docs/classic')).toBe(true)
   })
 
   test('gives every platform a focused overview and deeper navigation', () => {

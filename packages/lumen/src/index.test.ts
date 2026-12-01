@@ -118,6 +118,9 @@ describe('@santi020k/lumen umbrella package', () => {
       'marketing-shell',
       'dashboard-shell',
       'validated-form',
+      'schema-form',
+      'form-dialog',
+      'captcha-field',
       'operational-records',
       'review-workflow',
       'import-review',
@@ -275,7 +278,7 @@ describe('@santi020k/lumen umbrella package', () => {
       expect(elementsSource).toContain('<lumen-theme-builder')
       expect(elementsSource).toContain('data-lumen-theme-builder-recipe')
 
-      for (const name of ['validated-form', 'operational-records', 'review-workflow', 'import-review', 'record-workspace']) {
+      for (const name of ['validated-form', 'schema-form', 'form-dialog', 'captcha-field', 'operational-records', 'review-workflow', 'import-review', 'record-workspace']) {
         const recipe = await addLumenRegistryItem(name, { cwd, target: 'react' })
 
         expect(recipe.added).toEqual([`src/lumen/${name}.tsx`])
@@ -341,7 +344,7 @@ describe('@santi020k/lumen umbrella package', () => {
     const sourceMarkers = {
       'analytics-dashboard': 'Growth overview',
       'auth-onboarding': 'Create your workspace',
-      'commerce-dashboard': 'Commerce command center',
+      'commerce-dashboard': 'Your store, in focus.',
       'project-workspace': 'Team workspace',
       'saas-admin': 'Good morning, Maya'
     } as const

@@ -70,6 +70,31 @@ product documented in [`packages/swift-widget`](https://github.com/santi020k/lum
 application component catalog and keeps timelines, App Intents, deep links, and backgrounds owned
 by the widget target.
 
+## Action hierarchy and semantic tone
+
+Solid success actions now choose readable black or white ink when the default on-brand color
+fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
+
+`LumenButton`, `LumenIconButton`, and their public styles accept optional `tone: .danger` or
+`.success`. Keep `intent` as `.primary`, `.secondary`, or `.quiet` to choose prominence. Quiet
+semantic actions remain transparent; secondary actions use a muted surface with a semantic border
+and label. Named theme status-text and on-success overrides remain active.
+
+```swift
+// Present confirmation before performing the destructive operation.
+LumenButton("Delete workspace", intent: .primary, tone: .danger, role: .destructive) { confirmDelete() }
+LumenButton("Remove device", intent: .quiet, tone: .danger, role: .destructive) { removeDevice() }
+LumenButton("Connect", intent: .primary, tone: .success) { connect() }
+```
+
+Tone never infers `ButtonRole`: continue passing `.destructive` to the actual SwiftUI button.
+System alerts, menus, and confirmation dialogs retain their platform presentation. For system-owned
+controls, apply `LumenButtonStyle(intent: .secondary, tone: .danger)` where styling is appropriate.
+
+Existing source needs no migration. Omitted tone retains existing intent rendering; an explicit
+tone overrides the color of legacy `.danger`/`.success` intents, which remain prominent. Loading
+indicators use the resolved foreground, and disabled/loading semantics and target sizes are unchanged.
+
 ## Install
 
 In Xcode, choose **File → Add Package Dependencies**, paste
@@ -453,7 +478,7 @@ Swift, and Xcode baselines, and use the
 
 Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, `.lumenThemeScope(.clay)`,
 `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`, `.lumenThemeScope(.signal)`,
-`.lumenThemeScope(.kinjar)`, or
+`.lumenThemeScope(.kinjar)`, `.lumenThemeScope(.classic)`, or
 `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
@@ -491,7 +516,8 @@ uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Int
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
 1.5 pt outlines, and solid offset shadows on cards and outlined actions. KinJar pairs Manrope and
 pill buttons with sprout-green actions, a honey accent, and soft shadows for family and education
-apps. LumenUI registers the bundled
+apps. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
+and a 10 pt base radius with the default control shape and flat surfaces. LumenUI registers the bundled
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
 [FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
@@ -833,3 +859,7 @@ The Swift release version follows the umbrella version in `registry/release-mani
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+### Default v6 typography
+
+The v6 default preset and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. Dynamic Type and explicitly supplied text styles remain supported. Named themes keep their own typography; Studio and Glass retain their prior font behavior.

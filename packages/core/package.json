@@ -74,6 +74,10 @@
       "types": "./dist/image-comparison.d.ts",
       "import": "./dist/image-comparison.js"
     },
+    "./swipe-card": {
+      "types": "./dist/swipe-card.d.ts",
+      "import": "./dist/swipe-card.js"
+    },
     "./virtual-list": {
       "types": "./dist/virtual-list.d.ts",
       "import": "./dist/virtual-list.js"
@@ -115,6 +119,7 @@
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/kinjar.css": "./styles/themes/kinjar.css",
+    "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css",

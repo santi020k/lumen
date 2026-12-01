@@ -9,6 +9,8 @@ export {
 export { LumenBadge } from './src/main/ets/components/LumenBadge'
 export { LumenDivider } from './src/main/ets/components/LumenDivider'
 export { LumenSpinner } from './src/main/ets/components/LumenSpinner'
+export { LumenProgress } from './src/main/ets/components/LumenProgress'
+export { LumenProgressValue, lumenProgressLabel, lumenProgressValue } from './src/main/ets/components/Progress'
 export { LumenSkeleton } from './src/main/ets/components/LumenSkeleton'
 export {
   LumenBadgePalette,
@@ -29,6 +31,7 @@ export { LumenText } from './src/main/ets/components/LumenText'
 export { LumenTextField } from './src/main/ets/components/LumenTextField'
 export {
   LumenButtonIntent,
+  LumenButtonTone,
   LumenButtonPalette,
   LumenCardPalette,
   LumenCardVariant,
