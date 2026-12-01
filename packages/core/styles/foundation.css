@@ -552,6 +552,66 @@
 }
 
 @layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    @keyframes ui-dialog-edge-start {
+      to {
+        border-block-end-color: hsl(var(--line));
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    @keyframes ui-dialog-edge-end {
+      from {
+        border-block-start-color: hsl(var(--line));
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-install-command-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-install-command-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-install-command-fade-start {
+    from {
+      --_ui-install-command-fade-start: 0px;
+    }
+
+    to {
+      --_ui-install-command-fade-start: calc(var(--_ui-install-command-fade) * 2);
+    }
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-install-command-fade-end {
+    from {
+      --_ui-install-command-fade-end: calc(var(--_ui-install-command-fade) * 2);
+    }
+
+    to {
+      --_ui-install-command-fade-end: 0px;
+    }
+  }
+}
+
+@layer lumen.components {
   @keyframes ui-table-pinned-edge {
     to {
       box-shadow: inset var(--ui-table-pinned-edge) 0 0 hsl(var(--line));

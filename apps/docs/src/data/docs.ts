@@ -7244,7 +7244,12 @@ export const componentDocs: ComponentDoc[] = (
       'Defines a named destination inside a controlled Kanban board.',
       '<KanbanBoard aria-label="Editorial workflow"><KanbanColumn value="planned"><h2>Planned</h2><Card data-ui-kanban-item="draft"><Button data-ui-kanban-handle aria-label="Move Draft article">Move</Button><strong>Draft article</strong></Card></KanbanColumn></KanbanBoard>'
     ],
-    ['Kbd', 'Data display', 'Displays keyboard shortcuts.', '<p>Open the command menu with <Kbd>Cmd K</Kbd>.</p>'],
+    [
+      'Kbd',
+      'Data display',
+      'Displays keyboard shortcuts.',
+      '<p>Open the command menu with <Kbd>⌘</Kbd> <Kbd>K</Kbd>.</p>'
+    ],
     [
       'Label',
       'Forms',

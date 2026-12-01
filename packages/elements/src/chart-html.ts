@@ -136,6 +136,9 @@ export const chartNumberAttribute = (element: HTMLElement, name: string): number
   return value !== null && value.trim() !== '' && Number.isFinite(Number(value)) ? Number(value) : undefined
 }
 
+/** The element's own non-empty `lang` attribute selects the locale of automatically formatted ticks. */
+export const chartLocaleFor = (element: HTMLElement): string | undefined => element.getAttribute('lang') || undefined
+
 export const chartInspectionHtml = (
   model: ReturnType<typeof createLumenLineChartModel>,
   labels: Readonly<LumenChartLabels>,
@@ -164,17 +167,21 @@ export const chartInspectionHtml = (
   return `<div class="ui-chart__inspection" data-ui-chart-inspection hidden>${points}</div><p class="ui-sr-only" aria-live="polite" aria-atomic="true" data-ui-chart-announcement></p>`
 }
 
-export const chartAnnotationHtml = (model: ReturnType<typeof createLumenLineChartModel>): string =>
-  model.annotationMarks
+export const chartAnnotationHtml = (model: ReturnType<typeof createLumenLineChartModel>): string => {
+  const plotBottom = model.height - model.paddingBottom
+  const plotRight = model.width - model.paddingRight
+
+  return model.annotationMarks
     .map(mark => {
       const line =
         mark.axis === 'x'
-          ? `<line x1="${mark.coordinate}" x2="${mark.coordinate}" y1="${model.padding}" y2="${model.height - model.padding}"></line><text x="${mark.coordinate + 4}" y="${model.padding - 8}">${escapeChartHtml(mark.label)}</text>`
-          : `<line x1="${model.paddingLeft}" x2="${model.width - model.padding}" y1="${mark.coordinate}" y2="${mark.coordinate}"></line><text text-anchor="end" x="${model.width - model.padding}" y="${mark.coordinate - 8}">${escapeChartHtml(mark.label)}</text>`
+          ? `<line x1="${mark.coordinate}" x2="${mark.coordinate}" y1="${model.paddingTop}" y2="${plotBottom}"></line><text x="${mark.coordinate + 4}" y="${model.paddingTop - 8}">${escapeChartHtml(mark.label)}</text>`
+          : `<line x1="${model.paddingLeft}" x2="${plotRight}" y1="${mark.coordinate}" y2="${mark.coordinate}"></line><text text-anchor="end" x="${plotRight}" y="${mark.coordinate - 8}">${escapeChartHtml(mark.label)}</text>`
 
       return `<g class="ui-chart__annotation ${getLumenChartToneClassName(mark.tone)}">${line}</g>`
     })
     .join('')
+}
 
 export const chartLabelsFor = (element: HTMLElement): Readonly<LumenChartLabels> => {
   const defaults = resolveLumenChartLabels(undefined)
@@ -219,20 +226,25 @@ export const chartLegendHtml = (
     })
     .join('')}</ul>`
 
+type ChartAxesFrame = Pick<ReturnType<typeof createLumenHistogramGeometry>, 'height' | 'left' | 'right' | 'y'>
+
+/** A value-axis frame whose `tickLabels` are the core's formatted labels for `ticks`, index for index. */
+export interface ChartAxesModel extends ChartAxesFrame {
+  categoryTicks: readonly LumenChartCategoryTick[]
+  tickLabels: readonly string[]
+  ticks: readonly number[]
+}
+
 export const chartAxesHtml = (
-  model: Pick<
-    ReturnType<typeof createLumenHistogramGeometry>,
-    'categoryTicks' | 'height' | 'left' | 'right' | 'ticks' | 'y'
-  >,
-  formatValue: (value: number) => string,
+  model: ChartAxesModel,
   labelOffset = 16,
   compactCategoryTicks?: readonly LumenChartCategoryTick[]
 ): string => {
   const grid = model.ticks
-    .map(tick => {
+    .map((tick, index) => {
       const y = model.y(tick)
 
-      return `<line x1="${model.left}" x2="${model.right}" y1="${y}" y2="${y}"></line><text x="${model.left - 8}" y="${y}">${escapeChartHtml(formatValue(tick))}</text>`
+      return `<line x1="${model.left}" x2="${model.right}" y1="${y}" y2="${y}"></line><text x="${model.left - 8}" y="${y}">${escapeChartHtml(model.tickLabels[index] ?? '')}</text>`
     })
     .join('')
 
@@ -301,7 +313,7 @@ export const intervalChartHtml = (
       labels
     )
 
-  return `<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p><p class="ui-chart__axis-title">${escapeChartHtml(valueLabel)}</p><div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" viewBox="0 0 ${model.width} ${model.height}">${chartAxesHtml(model, formatValue)}${connectors}<g class="ui-bar-chart__marks">${marks}</g></svg></div>${table}`
+  return `<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p><p class="ui-chart__axis-title">${escapeChartHtml(valueLabel)}</p><div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" viewBox="0 0 ${model.width} ${model.height}">${chartAxesHtml(model)}${connectors}<g class="ui-bar-chart__marks">${marks}</g></svg></div>${table}`
 }
 
 export const scatterPlotHtml = (
@@ -315,6 +327,7 @@ export const scatterPlotHtml = (
   datumTargets = ''
 ): string => {
   const referenceGeometry = createLumenScatterReferences(referenceItems, geometry, xScale)
+  const { plot } = geometry
 
   const references = referenceGeometry
     .map(reference =>
@@ -337,7 +350,7 @@ export const scatterPlotHtml = (
 
   return [
     `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" viewBox="0 0 ${geometry.width} ${geometry.height}">`,
-    `<defs><clipPath id="${plotId}"><rect x="44" y="44" width="${geometry.width - 88}" height="${geometry.height - 88}"></rect></clipPath></defs>`,
+    `<defs><clipPath id="${plotId}"><rect x="${plot.left}" y="${plot.top}" width="${plot.right - plot.left}" height="${plot.bottom - plot.top}"></rect></clipPath></defs>`,
     `<g class="ui-scatter-chart__references" clip-path="url(#${plotId})">${references}</g><g class="ui-scatter-chart__marks" clip-path="url(#${plotId})">${marks}</g>${datumTargets}</svg></div>`,
     `<ul class="ui-scatter-chart__reference-labels">${referenceGeometry.map(item => `<li>${escapeChartHtml(item.label)}</li>`).join('')}</ul>`
   ].join('')

@@ -45,7 +45,7 @@
   .ui-breadcrumb a {
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink-soft));
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
     text-underline-offset: 0.2em;
     transition:
@@ -72,6 +72,6 @@
 @layer lumen.components {
   .ui-breadcrumb [aria-current="page"] {
     color: hsl(var(--ink));
-    font-weight: 650;
+    font-weight: 600;
   }
 }

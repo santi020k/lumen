@@ -1,3 +1,5 @@
+import { countLumenCharacters } from './character-count.js'
+
 export {
   createLumenChartActivationController,
   createLumenChartDatumActivation,
@@ -197,6 +199,11 @@ export interface LumenLineGeometryOptions {
   domain?: Partial<LumenChartDomain>
   height?: number
   includeZero?: boolean
+  /**
+   * Horizontal space between the plot edges and the first and last x positions, so end markers
+   * and their category labels sit centred inside the plot instead of being clipped.
+   */
+  inset?: number
   padding?: number
   paddingBottom?: number
   paddingLeft?: number
@@ -235,16 +242,23 @@ export interface LumenBarGeometry {
   height: number
   marks: readonly LumenBarGeometryMark[]
   margin: Readonly<{ bottom: number; left: number; right: number; top: number }>
+  /** Value-axis labels for `ticks`, formatted with {@link createLumenChartTickFormatter}. */
+  tickLabels: readonly string[]
+  /** Value-axis ticks; the automatic domain starts and ends on one of them. */
+  ticks: readonly number[]
   width: number
 }
 
 export interface LumenBarGeometryOptions {
   categoryWidth?: number
+  /** Finite bounds are kept exactly; omitted bounds round outward to the next tick. */
   domain?: Partial<LumenChartDomain>
   formatCategory?: (category: number | string) => string
   formatValue?: (value: number) => string
   height?: number
   layout?: LumenBarChartLayout
+  /** Locale for automatically formatted value ticks. */
+  locale?: string | readonly string[]
   orientation?: LumenChartOrientation
   width?: number
 }
@@ -313,6 +327,8 @@ export interface LumenScatterGeometryPoint extends LumenChartGeometryPoint {
 export interface LumenScatterGeometry {
   domain: LumenChartDomain
   height: number
+  /** Edges of the plotting area that gridlines, clipping, and references share. */
+  plot: LumenChartPlotFrame
   points: readonly LumenScatterGeometryPoint[]
   width: number
   xDomain: LumenChartDomain
@@ -321,11 +337,16 @@ export interface LumenScatterGeometry {
 export type LumenScatterScaleType = 'linear' | 'log' | 'time'
 
 export interface LumenScatterGeometryOptions {
+  /** Finite bounds are kept exactly; automatic linear bounds round outward to nice ticks. */
   domain?: Partial<LumenChartDomain>
   height?: number
   maximumRadius?: number
   minimumRadius?: number
   padding?: number
+  paddingBottom?: number
+  paddingLeft?: number
+  paddingRight?: number
+  paddingTop?: number
   width?: number
   xDomain?: Partial<LumenChartDomain>
   xScale?: LumenScatterScaleType
@@ -374,10 +395,21 @@ export interface LumenRangeGeometryPoint extends LumenRangeDatum {
   xCoordinate: number
 }
 
+/** Edges of a chart's plotting area in SVG coordinates. */
+export interface LumenChartPlotFrame {
+  bottom: number
+  left: number
+  right: number
+  top: number
+}
+
 export interface LumenRangeGeometry {
   areaPath: string
   domain: LumenChartDomain
+  plot: LumenChartPlotFrame
   points: readonly LumenRangeGeometryPoint[]
+  /** Value-axis ticks; the automatic domain starts and ends on one of them. */
+  ticks: readonly number[]
 }
 
 const defaultChartSize = 100
@@ -455,24 +487,153 @@ export const scaleLumenChartValue = (
 const defaultChartTickCount = 5
 const maximumChartTickCount = 4_096
 
-const getNiceChartTickStep = (span: number, count: number): number => {
-  const roughStep = span / (count - 1)
+/**
+ * Tick steps are 1, 2, 2.5 or 5 × 10ⁿ. A 2.5 step below 10 adds a decimal place that the
+ * neighboring 2 and 5 steps avoid, so it ranks behind them when both fit the requested density.
+ */
+const chartTickMultipliers = [1, 2, 2.5, 5] as const
 
-  if (!Number.isFinite(roughStep) || roughStep <= 0) return Number.NaN
+type LumenChartTickMode = 'inner' | 'outer'
 
-  const magnitude = 10 ** Math.floor(Math.log10(roughStep))
+interface LumenChartTickCandidate {
+  aligned: boolean
+  firstIndex: number
+  intervals: number
+  lastIndex: number
+  penalty: number
+  step: number
+}
 
-  if (!Number.isFinite(magnitude) || magnitude <= 0) return Number.NaN
+const resolveChartTickCount = (count: number): number =>
+  Number.isFinite(count) ? Math.min(maximumChartTickCount, Math.max(2, Math.round(count))) : defaultChartTickCount
 
-  const residual = roughStep / magnitude
+const chartTickStep = (multiplier: number, exponent: number): number =>
+  exponent < 0 ? multiplier / 10 ** -exponent : multiplier * 10 ** exponent
 
-  if (residual >= 7.5) return 10 * magnitude
+// Quotients within floating-point error of an integer are treated as that integer.
+const isChartTickQuotientWhole = (quotient: number): boolean =>
+  Math.abs(quotient - Math.round(quotient)) <= Math.max(1e-9, Math.abs(quotient) * 16 * Number.EPSILON)
 
-  if (residual >= 3.5) return 5 * magnitude
+const floorChartTickQuotient = (quotient: number): number =>
+  isChartTickQuotientWhole(quotient) ? Math.round(quotient) : Math.floor(quotient)
 
-  if (residual >= 1.5) return 2 * magnitude
+const ceilChartTickQuotient = (quotient: number): number =>
+  isChartTickQuotientWhole(quotient) ? Math.round(quotient) : Math.ceil(quotient)
 
-  return magnitude
+const createChartTickCandidate = (
+  min: number,
+  max: number,
+  multiplier: number,
+  exponent: number,
+  mode: LumenChartTickMode
+): LumenChartTickCandidate | undefined => {
+  const step = chartTickStep(multiplier, exponent)
+  const low = min / step
+  const high = max / step
+
+  if (!Number.isFinite(step) || step <= 0 || !Number.isFinite(low) || !Number.isFinite(high)) return undefined
+
+  const firstIndex = mode === 'outer' ? floorChartTickQuotient(low) : ceilChartTickQuotient(low)
+  const lastIndex = mode === 'outer' ? ceilChartTickQuotient(high) : floorChartTickQuotient(high)
+
+  return {
+    aligned: isChartTickQuotientWhole(low) && isChartTickQuotientWhole(high),
+    firstIndex,
+    intervals: lastIndex - firstIndex,
+    lastIndex,
+    penalty: multiplier === 2.5 && exponent <= 0 ? 1 : 0,
+    step
+  }
+}
+
+const createChartTickCandidates = (
+  min: number,
+  max: number,
+  target: number,
+  mode: LumenChartTickMode
+): LumenChartTickCandidate[] => {
+  const rough = (max - min) / target
+  const exponent = Math.floor(Math.log10(rough))
+
+  if (!Number.isFinite(rough) || rough <= 0 || !Number.isFinite(exponent)) return []
+
+  const candidates: LumenChartTickCandidate[] = []
+
+  for (let offset = -1; offset <= 1; offset += 1) {
+    for (const multiplier of chartTickMultipliers) {
+      const candidate = createChartTickCandidate(min, max, multiplier, exponent + offset, mode)
+
+      if (candidate && candidate.intervals >= 1) candidates.push(candidate)
+    }
+  }
+
+  return candidates
+}
+
+const compareChartTickKeys = (left: readonly number[], right: readonly number[]): number => {
+  for (const [index, value] of left.entries()) {
+    const difference = value - (right[index] ?? 0)
+
+    if (Math.abs(difference) > 1e-9) return difference
+  }
+
+  return 0
+}
+
+/**
+ * Ranks candidate steps so the chosen ticks land within one of the requested count, prefer
+ * axis ends that are themselves ticks, avoid needless decimals, waste as little of the plot as
+ * possible, and otherwise use the coarser step.
+ */
+const chartTickCandidateKey = (
+  candidate: LumenChartTickCandidate,
+  span: number,
+  target: number,
+  mode: LumenChartTickMode
+): number[] => {
+  const distance = Math.abs(candidate.intervals - target)
+  const acceptable = candidate.intervals >= Math.max(1, target - 1) && candidate.intervals <= target + 1
+  const extent = (candidate.intervals * candidate.step) / span
+  const density = [acceptable ? 0 : 1, acceptable ? 0 : distance]
+
+  if (mode === 'outer') return [...density, candidate.penalty, extent, distance, -candidate.step]
+
+  return [...density, candidate.aligned ? 0 : 1, candidate.penalty, distance, -extent, -candidate.step]
+}
+
+const selectChartTickCandidate = (
+  min: number,
+  max: number,
+  target: number,
+  mode: LumenChartTickMode
+): LumenChartTickCandidate | undefined => {
+  const span = max - min
+  let best: LumenChartTickCandidate | undefined
+  let bestKey: number[] = []
+
+  for (const candidate of createChartTickCandidates(min, max, target, mode)) {
+    const key = chartTickCandidateKey(candidate, span, target, mode)
+
+    if (best === undefined || compareChartTickKeys(key, bestKey) < 0) {
+      best = candidate
+
+      bestKey = key
+    }
+  }
+
+  return best
+}
+
+const isUsableChartDomain = (domain: LumenChartDomain): boolean => {
+  const span = domain.max - domain.min
+
+  return Number.isFinite(domain.min) && Number.isFinite(domain.max) && Number.isFinite(span) && span > 0
+}
+
+const chartTickPrecision = (first: number, last: number, step: number): number => {
+  const maxAbs = Math.max(Math.abs(first), Math.abs(last), step)
+
+  return Math.min(15, Math.max(12, Math.ceil(Math.log10(maxAbs / step)) + 2))
 }
 
 const formatChartTickValue = (rawValue: number, step: number, precision: number): number => {
@@ -480,6 +641,66 @@ const formatChartTickValue = (rawValue: number, step: number, precision: number)
 
   return Number.isFinite(rounded) && Math.abs(rounded - rawValue) <= step * 1e-3 ? rounded : rawValue
 }
+
+/**
+ * Extends a domain outward to the nearest 1, 2, 2.5 or 5 × 10ⁿ ticks so the data never rises past
+ * the last labelled gridline. The result targets `count` ticks (default 5) and keeps within one
+ * tick of it. Non-finite, empty, or overflowing domains are returned unchanged.
+ */
+export const getLumenChartNiceDomain = (domain: LumenChartDomain, count = defaultChartTickCount): LumenChartDomain => {
+  const { max, min } = domain
+
+  if (!isUsableChartDomain(domain)) return { max, min }
+
+  const best = selectChartTickCandidate(min, max, resolveChartTickCount(count) - 1, 'outer')
+
+  if (!best) return { max, min }
+
+  const rawMin = best.firstIndex * best.step
+  const rawMax = best.lastIndex * best.step
+  const precision = chartTickPrecision(rawMin, rawMax, best.step)
+  const niceMin = Math.min(min, formatChartTickValue(rawMin, best.step, precision))
+  const niceMax = Math.max(max, formatChartTickValue(rawMax, best.step, precision))
+
+  return Number.isFinite(niceMin) && Number.isFinite(niceMax) ? { max: niceMax, min: niceMin } : { max, min }
+}
+
+const isFiniteChartBound = (value: number | undefined): value is number => value !== undefined && Number.isFinite(value)
+
+const hasNonZeroChartValue = (values: readonly (number | null)[]): boolean =>
+  values.some(value => value !== null && Number.isFinite(value) && value !== 0)
+
+/**
+ * The automatic extent of a value axis: the data (and zero when requested) rounded outward to nice
+ * ticks. Finite requested bounds stay exact and only the automatic side is rounded. Empty and
+ * all-zero data use 0–1 so the axis still has a readable scale.
+ */
+export const resolveLumenChartAxisDomain = (
+  values: readonly (number | null)[],
+  requested: Partial<LumenChartDomain> | undefined,
+  includeZero = true,
+  count = defaultChartTickCount
+): LumenChartDomain => {
+  const automatic = hasNonZeroChartValue(values) ? getLumenChartDomain(values, includeZero) : { max: 1, min: 0 }
+  const requestedMinimum = requested?.min
+  const requestedMaximum = requested?.max
+  const requestedMin = isFiniteChartBound(requestedMinimum) ? requestedMinimum : undefined
+  const requestedMax = isFiniteChartBound(requestedMaximum) ? requestedMaximum : undefined
+  const merged = { max: requestedMax ?? automatic.max, min: requestedMin ?? automatic.min }
+
+  if ((requestedMin !== undefined && requestedMax !== undefined) || !(merged.max > merged.min)) return merged
+
+  const nice = getLumenChartNiceDomain(merged, count)
+
+  return { max: requestedMax ?? nice.max, min: requestedMin ?? nice.min }
+}
+
+/** {@link resolveLumenChartAxisDomain} without requested bounds. */
+export const getLumenChartAxisDomain = (
+  values: readonly (number | null)[],
+  includeZero = true,
+  count = defaultChartTickCount
+): LumenChartDomain => resolveLumenChartAxisDomain(values, undefined, includeZero, count)
 
 const isValidChartTickSpan = (first: number, last: number, stepCount: number, safeCount: number): boolean =>
   Number.isFinite(first) &&
@@ -489,8 +710,7 @@ const isValidChartTickSpan = (first: number, last: number, stepCount: number, sa
   stepCount <= safeCount * 4
 
 const collectChartTicks = (first: number, last: number, step: number, stepCount: number): number[] | undefined => {
-  const maxAbs = Math.max(Math.abs(first), Math.abs(last), step)
-  const precision = Math.min(15, Math.max(12, Math.ceil(Math.log10(maxAbs / step)) + 2))
+  const precision = chartTickPrecision(first, last, step)
   const ticks: number[] = []
 
   for (let index = 0; index <= stepCount; index += 1) {
@@ -507,27 +727,157 @@ const collectChartTicks = (first: number, last: number, step: number, stepCount:
   return ticks.length >= 2 ? ticks : undefined
 }
 
+/**
+ * Ticks inside a domain on 1, 2, 2.5 or 5 × 10ⁿ steps. When both domain ends are multiples of a
+ * suitable step, as they are for {@link getLumenChartNiceDomain}, the ends are ticks too.
+ */
 export const getLumenChartTicks = (domain: LumenChartDomain, count = defaultChartTickCount): number[] => {
-  const safeCount = Number.isFinite(count)
-    ? Math.min(maximumChartTickCount, Math.max(2, Math.round(count)))
-    : defaultChartTickCount
+  const safeCount = resolveChartTickCount(count)
 
-  const span = domain.max - domain.min
+  if (!isUsableChartDomain(domain)) return [domain.min, domain.max]
 
-  if (!Number.isFinite(domain.min) || !Number.isFinite(domain.max) || !Number.isFinite(span) || span <= 0) {
+  const best = selectChartTickCandidate(domain.min, domain.max, safeCount - 1, 'inner')
+
+  if (!best) return [domain.min, domain.max]
+
+  const first = best.firstIndex * best.step
+  const last = best.lastIndex * best.step
+
+  if (!isValidChartTickSpan(first, last, best.intervals, safeCount)) {
     return [domain.min, domain.max]
   }
 
-  const step = getNiceChartTickStep(span, safeCount)
-  const first = Math.ceil(domain.min / step) * step
-  const last = Math.floor(domain.max / step) * step
-  const stepCount = Math.round((last - first) / step)
+  return collectChartTicks(first, last, best.step, best.intervals) ?? [domain.min, domain.max]
+}
 
-  if (!isValidChartTickSpan(first, last, stepCount, safeCount)) {
-    return [domain.min, domain.max]
+/** Characters of a tick label beyond which a value axis switches to compact notation. */
+const defaultChartTickLabelLength = 5
+/** A fixed default keeps server and client renders identical; pass a locale to localize ticks. */
+const defaultChartTickLocale = 'en-US'
+
+export interface LumenChartTickFormatOptions {
+  /** A consumer formatter always wins, so units, currency, and percentages stay in their control. */
+  formatValue?: ((value: number) => string) | undefined
+  /** BCP 47 locale for grouping and decimal separators. Defaults to `en-US`. */
+  locale?: string | readonly string[] | undefined
+  /** Longest standard label, in characters, before the axis uses compact notation. Defaults to 5. */
+  maximumLength?: number | undefined
+}
+
+const resolveChartTickLocales = (locale: LumenChartTickFormatOptions['locale']): string | string[] => {
+  if (typeof locale === 'string') return locale
+
+  if (locale === undefined) return defaultChartTickLocale
+
+  const locales = Array.from(locale).filter(item => typeof item === 'string')
+
+  return locales.length > 0 ? locales : defaultChartTickLocale
+}
+
+// Decoded options are untrusted: malformed or unsupported locales fall back to the default.
+const createChartNumberFormat = (
+  locale: LumenChartTickFormatOptions['locale'],
+  options: Intl.NumberFormatOptions
+): Intl.NumberFormat => {
+  try {
+    return new Intl.NumberFormat(resolveChartTickLocales(locale), options)
+  } catch {
+    return new Intl.NumberFormat(defaultChartTickLocale, options)
   }
+}
 
-  return collectChartTicks(first, last, step, stepCount) ?? [domain.min, domain.max]
+// Linear scans instead of regular expressions keep untrusted numbers from causing backtracking.
+const trimChartDigits = (digits: string, character: string, fromStart: boolean): string => {
+  let start = 0
+  let end = digits.length
+
+  if (fromStart) while (start < end && digits[start] === character) start += 1
+  else while (end > start && digits[end - 1] === character) end -= 1
+
+  return digits.slice(start, end)
+}
+
+const chartTickMantissa = (value: number): { exponent: number; fraction: string; whole: string } => {
+  const [mantissa = '', exponent = '0'] = Math.abs(value).toPrecision(15).split('e')
+  const [whole = '', fraction = ''] = mantissa.split('.')
+
+  return { exponent: Number(exponent), fraction: trimChartDigits(fraction, '0', false), whole }
+}
+
+const chartTickDecimals = (value: number): number => {
+  if (!Number.isFinite(value) || value === 0) return 0
+
+  const { exponent, fraction } = chartTickMantissa(value)
+
+  return Math.max(0, Math.min(20, fraction.length - exponent))
+}
+
+const chartTickSignificantDigits = (value: number): number => {
+  if (!Number.isFinite(value) || value === 0) return 1
+
+  const { fraction, whole } = chartTickMantissa(value)
+  const digits = trimChartDigits(trimChartDigits(`${whole}${fraction}`, '0', true), '0', false)
+
+  return Math.max(1, Math.min(21, digits.length))
+}
+
+const longestChartLabel = (labels: readonly string[]): number =>
+  labels.reduce((longest, label) => Math.max(longest, countLumenCharacters(label)), 0)
+
+/** Narrows uncontrolled input to an array without widening a typed list to `any[]`. */
+const isChartList = (value: unknown): value is readonly unknown[] => Array.isArray(value)
+
+/**
+ * Formats every tick on one value axis with the same rule. Labels use grouped standard notation
+ * (`1,000`, `2.5`). When the longest standard label exceeds `maximumLength` characters (five by
+ * default, so `15,000` or `1,250.5`), the whole axis switches to compact notation (`15K`, `1.25M`)
+ * with just enough significant digits to keep every tick exact, but only if that is shorter and
+ * keeps the labels distinct. A supplied `formatValue` is used unchanged.
+ */
+export const createLumenChartTickFormatter = (
+  ticks: readonly number[],
+  options: LumenChartTickFormatOptions = {}
+): ((value: number) => string) => {
+  if (options.formatValue) return options.formatValue
+
+  const values = isChartList(ticks) ? ticks.filter(value => typeof value === 'number' && Number.isFinite(value)) : []
+  const decimals = values.reduce((largest, value) => Math.max(largest, chartTickDecimals(value)), 0)
+  const standard = createChartNumberFormat(options.locale, { maximumFractionDigits: decimals })
+  const standardLabels = values.map(value => standard.format(value))
+  const requestedLength = options.maximumLength
+
+  const maximumLength =
+    requestedLength !== undefined && Number.isFinite(requestedLength) && requestedLength >= 1
+      ? requestedLength
+      : defaultChartTickLabelLength
+
+  const standardLength = longestChartLabel(standardLabels)
+
+  if (standardLength <= maximumLength) return value => standard.format(value)
+
+  const significantDigits = values.reduce((largest, value) => Math.max(largest, chartTickSignificantDigits(value)), 1)
+  const compact = createChartNumberFormat(options.locale, {
+    maximumSignificantDigits: significantDigits,
+    notation: 'compact'
+  })
+  const compactLabels = values.map(value => compact.format(value))
+
+  const compactIsUsable =
+    longestChartLabel(compactLabels) < standardLength && new Set(compactLabels).size === new Set(standardLabels).size
+
+  return compactIsUsable ? value => compact.format(value) : value => standard.format(value)
+}
+
+/** Formats a value axis's ticks with {@link createLumenChartTickFormatter}. */
+export const formatLumenChartTicks = (
+  ticks: readonly number[],
+  options: LumenChartTickFormatOptions = {}
+): string[] => {
+  if (!isChartList(ticks)) return []
+
+  const format = createLumenChartTickFormatter(ticks, options)
+
+  return ticks.map(tick => format(tick))
 }
 
 const chartAxisLabelCharacterWidth = 7
@@ -618,17 +968,38 @@ export const getLumenChartAxisPadding = (labels: readonly string[], minimum = 44
 export interface LumenChartCategoryTick {
   index: number
   label: string
+  /** Where to draw the label: its band or point, moved inward only to stay inside `bounds`. */
   position: number
+  /** Labels are centred on `position`; the wider union remains for renderer compatibility. */
   textAnchor: 'end' | 'middle' | 'start'
 }
 
 export interface LumenChartCategoryTickOptions {
+  /**
+   * The extent labels may occupy, usually the SVG viewport. Labels are always centred on their
+   * point or band and move inward only when they would cross these bounds. Omit to leave centred
+   * labels unconstrained.
+   */
+  bounds?: Readonly<{ end: number; start: number }>
   end: number
   /** SVG label font size in user units; defaults to the regular 11px chart label. */
   fontSize?: number
+  /**
+   * Largest size the renderer may draw these labels at, such as the bigger labels of a compact
+   * container. Only `bounds` placement uses it, so labels never overflow at any size while
+   * culling still matches `fontSize`. Defaults to `fontSize`.
+   */
+  maximumFontSize?: number
+  /** Smallest space between neighboring labels, in SVG units. Defaults to 8. */
   minimumGap?: number
   positions?: readonly number[]
   start: number
+}
+
+const defaultChartCategoryLabelGap = 8
+
+interface LumenChartCategoryTickCandidate extends LumenChartCategoryTick {
+  width: number
 }
 
 const fitLumenChartLabel = (label: string, maximumWidth: number): string => {
@@ -649,45 +1020,93 @@ const fitLumenChartLabel = (label: string, maximumWidth: number): string => {
   return result + suffix
 }
 
-const getLumenChartTickAnchor = (index: number, count: number): LumenChartCategoryTick['textAnchor'] => {
-  if (count === 1) return 'middle'
+const chartCategoryLabelsCollide = (
+  previous: LumenChartCategoryTickCandidate,
+  next: LumenChartCategoryTickCandidate,
+  gap: number
+): boolean => next.position - next.width / 2 < previous.position + previous.width / 2 + gap
 
-  if (index === 0) return 'start'
+// Keeps every `stride`-th label, then the final label in place of any stride labels it would hit.
+const selectChartCategoryStride = (
+  candidates: readonly LumenChartCategoryTickCandidate[],
+  stride: number,
+  gap: number
+): LumenChartCategoryTickCandidate[] | undefined => {
+  const selected: LumenChartCategoryTickCandidate[] = []
 
-  return index === count - 1 ? 'end' : 'middle'
-}
+  for (let index = 0; index < candidates.length; index += stride) {
+    const candidate = candidates[index]
+    const previous = selected.at(-1)
 
-const selectLumenChartCategoryTicks = (
-  candidates: readonly LumenChartCategoryTick[],
-  gap: number,
-  fontScale: number
-): LumenChartCategoryTick[] => {
-  const first = candidates[0]
-  const last = candidates.at(-1)
+    if (!candidate) break
 
-  if (!first || !last) return []
+    if (previous && chartCategoryLabelsCollide(previous, candidate, gap)) return undefined
 
-  if (candidates.length === 1) return [first]
-
-  const lastStart = last.position - estimateLumenChartAxisLabelWidth(last.label) * fontScale
-  const ticks = [first]
-  let previousEnd = first.position + estimateLumenChartAxisLabelWidth(first.label) * fontScale
-
-  for (const candidate of candidates.slice(1, -1)) {
-    const halfWidth = (estimateLumenChartAxisLabelWidth(candidate.label) * fontScale) / 2
-    const labelStart = candidate.position - halfWidth
-    const labelEnd = candidate.position + halfWidth
-
-    if (labelStart < previousEnd + gap || labelEnd + gap > lastStart) continue
-
-    ticks.push(candidate)
-
-    previousEnd = labelEnd
+    selected.push(candidate)
   }
 
-  if (lastStart >= previousEnd + gap) ticks.push(last)
+  const last = candidates.at(-1)
 
-  return ticks
+  if (!last || selected.at(-1) === last) return selected
+
+  let previous = selected.at(-1)
+
+  while (selected.length > 1 && previous && chartCategoryLabelsCollide(previous, last, gap)) {
+    selected.pop()
+
+    previous = selected.at(-1)
+  }
+
+  if (previous && chartCategoryLabelsCollide(previous, last, gap)) return undefined
+
+  selected.push(last)
+
+  return selected
+}
+
+/**
+ * Culls labels only when centred labels would actually collide. It keeps an even rhythm by
+ * showing every n-th label with the smallest n that fits, and always keeps the first and last
+ * labels when both fit. Each stride visits candidates.length / stride labels, so the search stays
+ * O(n log n) for adversarially long axes.
+ */
+const selectLumenChartCategoryTicks = (
+  candidates: readonly LumenChartCategoryTickCandidate[],
+  gap: number
+): LumenChartCategoryTickCandidate[] => {
+  const first = candidates[0]
+
+  if (!first) return []
+
+  for (let stride = 1; stride < candidates.length; stride += 1) {
+    const selected = selectChartCategoryStride(candidates, stride, gap)
+
+    if (selected) return selected
+  }
+
+  return [first]
+}
+
+const resolveChartLabelBounds = (
+  bounds: LumenChartCategoryTickOptions['bounds']
+): Readonly<{ end: number; start: number }> | undefined => {
+  if (bounds === undefined || typeof bounds !== 'object') return undefined
+
+  const { end, start } = bounds
+
+  return Number.isFinite(start) && Number.isFinite(end) && end > start ? { end, start } : undefined
+}
+
+const placeChartCategoryLabel = (
+  position: number,
+  width: number,
+  bounds: Readonly<{ end: number; start: number }> | undefined
+): number => {
+  if (!bounds) return position
+
+  const half = Math.min(width, bounds.end - bounds.start) / 2
+
+  return Math.min(bounds.end - half, Math.max(bounds.start + half, position))
 }
 
 const resolveLumenChartTickPositions = (
@@ -710,29 +1129,61 @@ const resolveLumenChartTickPositions = (
 
 const chartLabelFontScale = (fontSize = 11): number => (Number.isFinite(fontSize) && fontSize > 0 ? fontSize / 11 : 1)
 
-/** Selects readable axis labels without changing or downsampling the underlying chart data. */
+/** Estimated rendered width of a chart label at `fontSize` SVG units (11 by default). */
+export const estimateLumenChartLabelWidth = (label: string, fontSize = 11): number =>
+  typeof label === 'string' ? estimateLumenChartAxisLabelWidth(label) * chartLabelFontScale(fontSize) : 0
+
+/**
+ * Selects readable axis labels without changing or downsampling the underlying chart data. Every
+ * label is centred on its point or band; renderers should give edge points a small plot inset (or
+ * pass `bounds`) rather than shifting labels away from the data they describe.
+ */
 export const getLumenChartCategoryTicks = (
   labels: readonly string[],
-  { end, fontSize, minimumGap = 16, positions, start }: LumenChartCategoryTickOptions
+  {
+    bounds,
+    end,
+    fontSize,
+    maximumFontSize,
+    minimumGap = defaultChartCategoryLabelGap,
+    positions,
+    start
+  }: LumenChartCategoryTickOptions
 ): LumenChartCategoryTick[] => {
   if (labels.length === 0 || !Number.isFinite(start) || !Number.isFinite(end) || end < start) return []
 
   const fontScale = chartLabelFontScale(fontSize)
-  const gap = Number.isFinite(minimumGap) ? Math.max(0, minimumGap) : 16
+  const placementScale = Math.max(fontScale, chartLabelFontScale(maximumFontSize ?? fontSize))
+  const gap = Number.isFinite(minimumGap) ? Math.max(0, minimumGap) : defaultChartCategoryLabelGap
+  const labelBounds = resolveChartLabelBounds(bounds)
   const resolvedPositions = resolveLumenChartTickPositions(labels.length, end, positions, start)
   const span = (resolvedPositions.at(-1) ?? end) - (resolvedPositions[0] ?? start)
-  const maximumWidth = Math.max(0, labels.length === 1 ? end - start : (span - gap) / 2)
+  const axisWidth = Math.max(0, labels.length === 1 ? end - start : (span - gap) / 2)
+  const maximumWidth = labelBounds ? Math.min(axisWidth, labelBounds.end - labelBounds.start) : axisWidth
 
-  const candidates = labels.map(
-    (label, index): LumenChartCategoryTick => ({
+  const candidates = labels.map((label, index): LumenChartCategoryTickCandidate => {
+    const fitted = fitLumenChartLabel(label, maximumWidth / fontScale)
+    const width = estimateLumenChartAxisLabelWidth(fitted) * fontScale
+
+    return {
       index,
-      label: fitLumenChartLabel(label, maximumWidth / fontScale),
-      position: resolvedPositions[index] ?? start,
-      textAnchor: getLumenChartTickAnchor(index, labels.length)
-    })
-  )
+      label: fitted,
+      position: placeChartCategoryLabel(
+        resolvedPositions[index] ?? start,
+        (width / fontScale) * placementScale,
+        labelBounds
+      ),
+      textAnchor: 'middle',
+      width
+    }
+  })
 
-  return selectLumenChartCategoryTicks(candidates, gap, fontScale)
+  return selectLumenChartCategoryTicks(candidates, gap).map(({ index, label, position, textAnchor }) => ({
+    index,
+    label,
+    position,
+    textAnchor
+  }))
 }
 
 /** Axis labels prefer xLabel; detail labels prefer an explicitly supplied full formatter. */
@@ -1020,6 +1471,10 @@ const lumenLineAreaPath = (points: readonly LumenChartGeometryPoint[], baseline:
 
 const resolveLumenLinePadding = (value: number | undefined, fallback: number): number => value ?? fallback
 
+/** Insets stay non-negative and never consume more than half of the plot width. */
+const resolveLumenChartInset = (inset: number | undefined, plotWidth: number): number =>
+  inset !== undefined && Number.isFinite(inset) && inset > 0 ? Math.min(inset, Math.max(0, plotWidth) / 4) : 0
+
 export const createLumenLineGeometry = (
   data: readonly LumenChartDatum[],
   options: LumenLineGeometryOptions = {}
@@ -1028,6 +1483,7 @@ export const createLumenLineGeometry = (
     domain: requestedDomain,
     height = defaultChartSize,
     includeZero = false,
+    inset: requestedInset,
     padding = defaultChartPadding,
     paddingBottom: requestedPaddingBottom,
     paddingLeft: requestedPaddingLeft,
@@ -1039,9 +1495,12 @@ export const createLumenLineGeometry = (
   } = options
 
   const paddingBottom = resolveLumenLinePadding(requestedPaddingBottom, padding)
-  const paddingLeft = resolveLumenLinePadding(requestedPaddingLeft, padding)
-  const paddingRight = resolveLumenLinePadding(requestedPaddingRight, padding)
   const paddingTop = resolveLumenLinePadding(requestedPaddingTop, padding)
+  const plotLeft = resolveLumenLinePadding(requestedPaddingLeft, padding)
+  const plotRight = resolveLumenLinePadding(requestedPaddingRight, padding)
+  const inset = resolveLumenChartInset(requestedInset, width - plotLeft - plotRight)
+  const paddingLeft = plotLeft + inset
+  const paddingRight = plotRight + inset
 
   const domainValues =
     xScale === 'categorical'
@@ -1130,10 +1589,7 @@ const getDatumValue = (series: ReadonlyMap<string, LumenChartDatum>, category: n
   return value !== null && value !== undefined && Number.isFinite(value) ? value : 0
 }
 
-const getStackedDomain = (
-  series: readonly LumenChartSeries[],
-  categories: readonly (number | string)[]
-): LumenChartDomain => {
+const getStackedTotals = (series: readonly LumenChartSeries[], categories: readonly (number | string)[]): number[] => {
   const indexedSeries = series.map(indexLumenChartSeries)
 
   const totals = categories.flatMap(category => {
@@ -1150,7 +1606,7 @@ const getStackedDomain = (
     return [negative, positive]
   })
 
-  return getLumenChartDomain(totals)
+  return totals
 }
 
 const getBarStartValue = (
@@ -1174,14 +1630,14 @@ export const createLumenBarGeometry = (
   const layout = options.layout ?? 'grouped'
   const categories = getLumenChartCategories(series)
   const indexedSeries = series.map(indexLumenChartSeries)
-  const values = indexedSeries.flatMap(item => [...item.values()].map(datum => datum.y))
+  const values =
+    layout === 'stacked'
+      ? getStackedTotals(series, categories)
+      : indexedSeries.flatMap(item => [...item.values()].map(datum => datum.y))
 
-  const calculatedDomain = layout === 'stacked' ? getStackedDomain(series, categories) : getLumenChartDomain(values)
-
-  const domain = {
-    max: options.domain?.max ?? calculatedDomain.max,
-    min: options.domain?.min ?? calculatedDomain.min
-  }
+  const domain = resolveLumenChartAxisDomain(values, options.domain)
+  const ticks = getLumenChartTicks(domain)
+  const tickLabels = formatLumenChartTicks(ticks, { formatValue: options.formatValue, locale: options.locale })
 
   const margin =
     orientation === 'horizontal'
@@ -1203,10 +1659,7 @@ export const createLumenBarGeometry = (
         }
       : {
           bottom: 52,
-          left: getLumenChartAxisPadding(
-            getLumenChartTicks(domain).map(tick => (options.formatValue ?? String)(tick)),
-            52
-          ),
+          left: getLumenChartAxisPadding(tickLabels, 52),
           right: 16,
           top: 16
         }
@@ -1302,6 +1755,8 @@ export const createLumenBarGeometry = (
     height,
     margin,
     marks,
+    tickLabels,
+    ticks,
     width
   }
 }
@@ -1647,29 +2102,54 @@ const isLumenScatterReference = (value: unknown): value is LumenScatterReference
   })
 }
 
+const uniformLumenChartPlotFrame = (width: number, height: number, padding: number): LumenChartPlotFrame => ({
+  bottom: height - padding,
+  left: padding,
+  right: width - padding,
+  top: padding
+})
+
+const isLumenChartPlotFrame = (value: unknown): value is LumenChartPlotFrame =>
+  typeof value === 'object' &&
+  value !== null &&
+  ['bottom', 'left', 'right', 'top'].every(key => {
+    const coordinate: unknown = Reflect.get(value, key)
+
+    return typeof coordinate === 'number' && Number.isFinite(coordinate)
+  })
+
+/**
+ * Projects references with the scatter geometry's own plot frame. Passing `padding` keeps the
+ * earlier uniform-padding projection for geometry created with matching uniform padding.
+ */
 export const createLumenScatterReferences = (
   references: readonly LumenScatterReference[],
   geometry: LumenScatterGeometry,
   scale: LumenScatterScaleType = 'linear',
-  padding = 44
+  padding?: number
 ): LumenScatterReferenceGeometry[] => {
   const result: LumenScatterReferenceGeometry[] = []
 
   if (!Array.isArray(references)) return result
 
-  const x = (value: number) => scaleLumenScatterX(value, geometry.xDomain, padding, geometry.width - padding, scale)
-  const y = (value: number) => scaleLumenChartValue(value, geometry.domain, geometry.height - padding, padding)
+  const frame =
+    padding === undefined && isLumenChartPlotFrame(geometry.plot)
+      ? geometry.plot
+      : uniformLumenChartPlotFrame(geometry.width, geometry.height, padding ?? 44)
+
+  const x = (value: number) => scaleLumenScatterX(value, geometry.xDomain, frame.left, frame.right, scale)
+  const y = (value: number) => scaleLumenChartValue(value, geometry.domain, frame.bottom, frame.top)
 
   for (const reference of references) {
     if (!isLumenScatterReference(reference)) continue
 
     const region = reference.xEnd !== undefined && reference.yEnd !== undefined
-    const x1 = scatterReferenceCoordinate(reference.x, padding, x)
-    const y1 = scatterReferenceCoordinate(reference.y, padding, y)
+    const x1 = scatterReferenceCoordinate(reference.x, frame.left, x)
+    const y1 = scatterReferenceCoordinate(reference.y, frame.top, y)
 
-    const x2 = scatterReferenceCoordinate(reference.xEnd, reference.x === undefined ? geometry.width - padding : x1, x)
+    const x2 = scatterReferenceCoordinate(reference.xEnd, reference.x === undefined ? frame.right : x1, x)
 
-    const y2 = scatterReferenceCoordinate(reference.yEnd, reference.y === undefined ? geometry.height - padding : y1, y)
+    const y2 = scatterReferenceCoordinate(reference.yEnd, reference.y === undefined ? frame.bottom : y1, y)
 
     if ([x1, x2, y1, y2].every(Number.isFinite)) result.push({ ...reference, x1, x2, y1, y2, region })
   }
@@ -1679,14 +2159,12 @@ export const createLumenScatterReferences = (
 
 interface LumenScatterPointContext {
   domain: LumenChartDomain
-  height: number
   maximumRadius: number
   minimumRadius: number
-  padding: number
+  plot: LumenChartPlotFrame
   series: LumenChartSeries
   seriesIndex: number
   sizeDomain: LumenChartDomain
-  width: number
   xDomain: LumenChartDomain
   xScale: LumenScatterScaleType
 }
@@ -1695,7 +2173,7 @@ interface ResolvedLumenScatterGeometryOptions {
   height: number
   maximumRadius: number
   minimumRadius: number
-  padding: number
+  plot: LumenChartPlotFrame
   requestedDomain: Partial<LumenChartDomain> | undefined
   requestedXDomain: Partial<LumenChartDomain> | undefined
   width: number
@@ -1704,16 +2182,27 @@ interface ResolvedLumenScatterGeometryOptions {
 
 const resolveLumenScatterGeometryOptions = (
   options: LumenScatterGeometryOptions
-): ResolvedLumenScatterGeometryOptions => ({
-  height: options.height ?? 320,
-  maximumRadius: options.maximumRadius ?? 18,
-  minimumRadius: options.minimumRadius ?? 4,
-  padding: options.padding ?? 44,
-  requestedDomain: options.domain,
-  requestedXDomain: options.xDomain,
-  width: options.width ?? 640,
-  xScale: options.xScale ?? 'linear'
-})
+): ResolvedLumenScatterGeometryOptions => {
+  const height = options.height ?? 320
+  const padding = options.padding ?? 44
+  const width = options.width ?? 640
+
+  return {
+    height,
+    maximumRadius: options.maximumRadius ?? 18,
+    minimumRadius: options.minimumRadius ?? 4,
+    plot: {
+      bottom: height - resolveLumenLinePadding(options.paddingBottom, padding),
+      left: resolveLumenLinePadding(options.paddingLeft, padding),
+      right: width - resolveLumenLinePadding(options.paddingRight, padding),
+      top: resolveLumenLinePadding(options.paddingTop, padding)
+    },
+    requestedDomain: options.domain,
+    requestedXDomain: options.xDomain,
+    width,
+    xScale: options.xScale ?? 'linear'
+  }
+}
 
 const createLumenScatterPoint = (
   datum: LumenChartDatum,
@@ -1734,14 +2223,8 @@ const createLumenScatterPoint = (
     seriesId: context.series.id,
     seriesLabel: context.series.label,
     tone: resolveLumenChartTone(datum.tone ?? context.series.tone, context.seriesIndex),
-    xCoordinate: scaleLumenScatterX(
-      numericX,
-      context.xDomain,
-      context.padding,
-      context.width - context.padding,
-      context.xScale
-    ),
-    yCoordinate: scaleLumenChartValue(datum.y, context.domain, context.height - context.padding, context.padding)
+    xCoordinate: scaleLumenScatterX(numericX, context.xDomain, context.plot.left, context.plot.right, context.xScale),
+    yCoordinate: scaleLumenChartValue(datum.y, context.domain, context.plot.bottom, context.plot.top)
   }
 }
 
@@ -1785,6 +2268,24 @@ const padLumenScatterDomain = (
   }
 }
 
+// Linear extents end on nice ticks; log and time axes keep their padded data extents.
+const niceLumenScatterDomain = (
+  domain: LumenChartDomain,
+  requested: Partial<LumenChartDomain> | undefined,
+  scale: LumenScatterScaleType
+): LumenChartDomain => {
+  if (scale !== 'linear') return domain
+
+  const nice = getLumenChartNiceDomain(domain)
+  const requestedMin = requested?.min
+  const requestedMax = requested?.max
+
+  return {
+    max: isFiniteChartBound(requestedMax) ? domain.max : nice.max,
+    min: isFiniteChartBound(requestedMin) ? domain.min : nice.min
+  }
+}
+
 export const createLumenScatterGeometry = (
   series: readonly LumenChartSeries[],
   options: LumenScatterGeometryOptions = {}
@@ -1793,7 +2294,7 @@ export const createLumenScatterGeometry = (
     height,
     maximumRadius: requestedMaximumRadius,
     minimumRadius: requestedMinimumRadius,
-    padding,
+    plot,
     requestedDomain,
     requestedXDomain,
     width,
@@ -1826,18 +2327,27 @@ export const createLumenScatterGeometry = (
   const minimumRadius = Math.max(1, requestedMinimumRadius)
   const maximumRadius = Math.max(minimumRadius, requestedMaximumRadius)
   const yValues = projectedData.flatMap(datum => (datum.y === null ? [] : [datum.y]))
-  const domain = padLumenScatterDomain(calculatedDomain, yValues, requestedDomain, height - padding * 2, maximumRadius)
 
-  const xDomain = padLumenScatterDomain(
-    calculatedXDomain,
-    projectedData.flatMap(datum => {
-      const value = getLumenScatterNumericX(datum.x, xScale)
+  const domain = niceLumenScatterDomain(
+    padLumenScatterDomain(calculatedDomain, yValues, requestedDomain, plot.bottom - plot.top, maximumRadius),
+    requestedDomain,
+    'linear'
+  )
 
-      return value === null ? [] : [value]
-    }),
+  const xDomain = niceLumenScatterDomain(
+    padLumenScatterDomain(
+      calculatedXDomain,
+      projectedData.flatMap(datum => {
+        const value = getLumenScatterNumericX(datum.x, xScale)
+
+        return value === null ? [] : [value]
+      }),
+      requestedXDomain,
+      plot.right - plot.left,
+      maximumRadius,
+      xScale
+    ),
     requestedXDomain,
-    width - padding * 2,
-    maximumRadius,
     xScale
   )
 
@@ -1847,14 +2357,12 @@ export const createLumenScatterGeometry = (
     for (const datum of item.data) {
       const point = createLumenScatterPoint(datum, {
         domain,
-        height,
         maximumRadius,
         minimumRadius,
-        padding,
+        plot,
         series: item,
         seriesIndex,
         sizeDomain,
-        width,
         xDomain,
         xScale
       })
@@ -1863,7 +2371,7 @@ export const createLumenScatterGeometry = (
     }
   }
 
-  return { domain, height, points, width, xDomain }
+  return { domain, height, plot, points, width, xDomain }
 }
 
 const uniqueLumenChartCategories = (values: readonly (number | string)[]): (number | string)[] => {
@@ -1978,9 +2486,7 @@ const createLumenRangePoint = (
   datum: LumenRangeDatum,
   index: number,
   length: number,
-  width: number,
-  height: number,
-  padding: number,
+  frame: LumenChartPlotFrame,
   domain: LumenChartDomain
 ): LumenRangeGeometryPoint | null => {
   if (datum.low === null || datum.high === null || !Number.isFinite(datum.low) || !Number.isFinite(datum.high))
@@ -1988,21 +2494,45 @@ const createLumenRangePoint = (
 
   const denominator = Math.max(1, length - 1)
 
-  const xCoordinate = padding + (length === 1 ? 0.5 : index / denominator) * (width - padding * 2)
+  const xCoordinate = frame.left + (length === 1 ? 0.5 : index / denominator) * (frame.right - frame.left)
 
   return {
     ...datum,
-    highCoordinate: scaleLumenChartValue(datum.high, domain, height - padding, padding),
-    lowCoordinate: scaleLumenChartValue(datum.low, domain, height - padding, padding),
+    highCoordinate: scaleLumenChartValue(datum.high, domain, frame.bottom, frame.top),
+    lowCoordinate: scaleLumenChartValue(datum.low, domain, frame.bottom, frame.top),
     xCoordinate
   }
 }
 
+/** Range charts inset their first and last intervals so edge strokes and labels stay centred. */
+const defaultLumenRangeInset = 8
+
+/**
+ * Lays out low–high intervals. Automatic value bounds round outward to nice ticks; `plot` reports
+ * the frame gridlines should span, and points sit `inset` units inside its left and right edges.
+ */
 export const createLumenRangeGeometry = (
   data: readonly LumenRangeDatum[],
   options: LumenLineGeometryOptions = {}
 ): LumenRangeGeometry => {
-  const { domain: requestedDomain, height = 320, includeZero = false, padding = 44, width = 640 } = options
+  const {
+    domain: requestedDomain,
+    height = 320,
+    includeZero = false,
+    inset = defaultLumenRangeInset,
+    padding = 44,
+    width = 640
+  } = options
+
+  const plot: LumenChartPlotFrame = {
+    bottom: height - resolveLumenLinePadding(options.paddingBottom, padding),
+    left: resolveLumenLinePadding(options.paddingLeft, padding),
+    right: width - resolveLumenLinePadding(options.paddingRight, padding),
+    top: resolveLumenLinePadding(options.paddingTop, padding)
+  }
+
+  const pointInset = resolveLumenChartInset(inset, plot.right - plot.left)
+  const pointFrame = { ...plot, left: plot.left + pointInset, right: plot.right - pointInset }
 
   const values = data.flatMap(datum =>
     datum.low !== null && datum.high !== null && Number.isFinite(datum.low) && Number.isFinite(datum.high)
@@ -2010,12 +2540,12 @@ export const createLumenRangeGeometry = (
       : []
   )
 
-  const domain = resolveLumenChartDomain(values, requestedDomain, includeZero)
+  const domain = resolveLumenChartAxisDomain(values, requestedDomain, includeZero)
   const segments: LumenRangeGeometryPoint[][] = []
   let currentSegment: LumenRangeGeometryPoint[] = []
 
   for (const [index, datum] of data.entries()) {
-    const point = createLumenRangePoint(datum, index, data.length, width, height, padding, domain)
+    const point = createLumenRangePoint(datum, index, data.length, pointFrame, domain)
 
     if (!point) {
       if (currentSegment.length > 0) segments.push(currentSegment)
@@ -2048,7 +2578,9 @@ export const createLumenRangeGeometry = (
   return {
     areaPath,
     domain,
-    points: segments.flat()
+    plot,
+    points: segments.flat(),
+    ticks: getLumenChartTicks(domain)
   }
 }
 

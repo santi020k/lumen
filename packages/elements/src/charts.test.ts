@@ -340,3 +340,181 @@ test('rejects unsupported waterfall tone strings', () => {
 
   expect(waterfall.querySelector('[role="status"]')?.textContent).toContain('invalid')
 })
+
+const gridLabels = (element: Element) =>
+  [...element.querySelectorAll('.ui-chart__grid text')].map(label => label.textContent)
+
+const attributesOf = (element: Element | null | undefined, names: readonly string[]) =>
+  names.map(name => element?.getAttribute(name) ?? null)
+
+test('line ticks use grouped locale formatting until a consumer formatter is supplied', () => {
+  const series = JSON.stringify([
+    {
+      id: 'a',
+      label: 'A',
+      data: [
+        { x: 'Jan', y: 200 },
+        { x: 'Feb', y: 1450 }
+      ]
+    }
+  ])
+  const element = chart('lumen-line-chart', { 'reference-value': '1000', series })
+
+  expect(gridLabels(element)).toEqual(['0', '500', '1,000', '1,500'])
+  expect(gridLabels(chart('lumen-line-chart', { lang: 'de', series }))).toEqual(['0', '500', '1.000', '1.500'])
+
+  // The plot frame has per-side padding: 16 above, 24 right, and 44 below a 640 × 240 view box.
+  const gridlines = element.querySelectorAll('.ui-chart__grid line')
+
+  expect(attributesOf(gridlines[0], ['y1', 'x2'])).toEqual(['196', '616'])
+  expect(gridlines[gridlines.length - 1]?.getAttribute('y1')).toBe('16')
+  expect(element.querySelector('.ui-chart__reference')?.getAttribute('x2')).toBe('616')
+  // The clip reaches 6 units past the top and bottom gridlines so edge markers stay whole.
+  expect(attributesOf(element.querySelector('.ui-chart__plot > svg > svg'), ['x', 'y', 'width', 'height'])).toEqual([
+    '86',
+    '10',
+    '530',
+    '192'
+  ])
+
+  expect(Reflect.set(element, 'valueFormatter', (value: number) => `${value} u`)).toBe(true)
+  expect(gridLabels(element)).toEqual(['0 u', '500 u', '1000 u', '1500 u'])
+})
+
+test('line annotations and crosshair follow the plot frame and compact large ticks', () => {
+  const element = chart('lumen-line-chart', {
+    annotations: JSON.stringify([{ id: 'launch', label: 'Launch', value: 'Feb', axis: 'x' }]),
+    interactive: '',
+    series: JSON.stringify([
+      {
+        id: 'a',
+        label: 'A',
+        data: [
+          { x: 'Jan', y: 0 },
+          { x: 'Feb', y: 18_000 }
+        ]
+      }
+    ])
+  })
+
+  expect(gridLabels(element)).toEqual(['0', '5K', '10K', '15K', '20K'])
+  // An x annotation reserves 16 more units above the plot for its label.
+  expect(attributesOf(element.querySelector('.ui-chart__annotation line'), ['y1', 'y2'])).toEqual(['32', '196'])
+  expect(element.querySelector('.ui-chart__annotation text')?.getAttribute('y')).toBe('24')
+  expect(attributesOf(element.querySelector('[data-ui-chart-crosshair]'), ['y1', 'y2'])).toEqual(['32', '196'])
+})
+
+test('bar and combo value axes end on nice, compactly formatted ticks', () => {
+  const bars = chart('lumen-bar-chart', {
+    series: JSON.stringify([
+      {
+        id: 'money',
+        label: 'Money',
+        data: [
+          { x: 'a', y: -3_000_000 },
+          { x: 'b', y: 4_000_000 }
+        ]
+      }
+    ])
+  })
+
+  expect(gridLabels(bars)).toEqual(['-4M', '-2M', '0', '2M', '4M'])
+
+  const combo = chart('lumen-combo-chart', {
+    series: JSON.stringify([
+      {
+        id: 'bars',
+        label: 'Bars',
+        mark: 'bar',
+        data: [
+          { x: 'Mon', y: 1200 },
+          { x: 'Tue', y: 9800 }
+        ]
+      },
+      {
+        id: 'line',
+        label: 'Line',
+        mark: 'line',
+        data: [
+          { x: 'Mon', y: 3000 },
+          { x: 'Tue', y: 6000 }
+        ]
+      }
+    ])
+  })
+  const comboGridlines = combo.querySelectorAll('.ui-chart__grid line')
+
+  expect(gridLabels(combo)).toEqual(['0', '2.5K', '5K', '7.5K', '10K'])
+  expect(comboGridlines[comboGridlines.length - 1]?.getAttribute('y1')).toBe('16')
+})
+
+test('range and scatter plots share the per-side plot frame', () => {
+  const range = chart('lumen-range-chart', {
+    data: JSON.stringify([
+      { x: 'Mon', low: 4, high: 12 },
+      { x: 'Tue', low: 1200, high: 2400 }
+    ])
+  })
+  const rangeGridlines = range.querySelectorAll('.ui-chart__grid line')
+
+  expect(gridLabels(range)).toEqual(['0', '500', '1,000', '1,500', '2,000', '2,500'])
+  expect(attributesOf(rangeGridlines[0], ['x1', 'x2', 'y1'])).toEqual(['44', '616', '276'])
+  expect(rangeGridlines[rangeGridlines.length - 1]?.getAttribute('y1')).toBe('16')
+  // Points sit 8 units inside the plot so the centred first and last labels stay whole.
+  expect([...range.querySelectorAll('.ui-chart__axis-labels text')].map(label => label.getAttribute('x'))).toEqual([
+    '52',
+    '608'
+  ])
+
+  const scatter = chart('lumen-scatter-chart', {
+    series: JSON.stringify([
+      {
+        id: 'relationship',
+        label: 'Relationship',
+        data: [
+          { x: 1, y: 4 },
+          { x: 2, y: 8 }
+        ]
+      }
+    ])
+  })
+
+  expect(attributesOf(scatter.querySelector('clipPath rect'), ['x', 'y', 'width', 'height'])).toEqual([
+    '44',
+    '16',
+    '572',
+    '260'
+  ])
+})
+
+test('interval charts format default ticks and boundaries until consumers supply formatters', () => {
+  const histogram = chart('lumen-histogram', {
+    bins: JSON.stringify([
+      { start: 0, end: 1000, count: 2 },
+      { start: 1000, end: 2000, count: 12_000 }
+    ])
+  })
+  const boundaryCells = () => [...histogram.querySelectorAll('tbody td')].map(cell => cell.textContent)
+
+  expect(gridLabels(histogram)).toEqual(['0', '2.5K', '5K', '7.5K', '10K', '12.5K'])
+  expect(boundaryCells().slice(0, 3)).toEqual(['0', '1,000', '2'])
+
+  expect(Reflect.set(histogram, 'boundaryFormatter', (value: number) => `${value} ms`)).toBe(true)
+  expect(boundaryCells().slice(0, 3)).toEqual(['0 ms', '1000 ms', '2'])
+  expect([...histogram.querySelectorAll('.ui-chart__axis-labels text')].map(label => label.textContent)).toEqual([
+    '0 ms',
+    '1000 ms',
+    '2000 ms'
+  ])
+
+  const waterfall = chart('lumen-waterfall-chart', {
+    data: JSON.stringify([
+      { id: 'a', label: 'A', value: 12_000 },
+      { id: 'b', label: 'B', value: -2500 }
+    ])
+  })
+
+  expect(gridLabels(waterfall)).toEqual(['0', '2.5K', '5K', '7.5K', '10K', '12.5K'])
+  expect(Reflect.set(waterfall, 'valueFormatter', (value: number) => `$${value}`)).toBe(true)
+  expect(gridLabels(waterfall)).toEqual(['$0', '$2500', '$5000', '$7500', '$10000', '$12500'])
+})

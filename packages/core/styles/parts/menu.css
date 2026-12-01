@@ -14,26 +14,37 @@
     position: absolute;
     z-index: 50;
     top: calc(100% + 0.5rem);
-    left: 0;
+    inset-inline-start: 0;
     min-width: min(18rem, calc(100vw - 2rem));
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
-    box-shadow: var(--ui-shadow-md);
-    padding: 0.75rem;
+    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+    padding: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}
+
+@layer lumen.components {
+  .ui-menu[data-ui-dropdown-menu] > [role="menu"] {
+    min-width: min(12rem, calc(100vw - 2rem));
+    color: hsl(var(--ink));
+    padding: 0.25rem;
   }
 }
 
 @layer lumen.components {
   .ui-menu {
+    min-width: 10rem;
     margin: 0;
     list-style: none;
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
-    box-shadow: var(--ui-shadow-md);
-    padding: 0.35rem;
+    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+    padding: 0.25rem;
     color: hsl(var(--ink));
     font-size: 0.875rem;
   }
@@ -64,18 +75,27 @@
   .ui-menu :where(a, button, [role="menuitem"]):where(:not(.ui-menu__trigger)) {
     display: flex;
     width: 100%;
-    min-height: var(--ui-density-target-min, 0rem);
+    min-height: max(2rem, var(--ui-density-target-min, 0rem));
     align-items: center;
     gap: 0.5rem;
     border: 0;
     border-radius: var(--ui-radius-sm);
     background: transparent;
-    color: hsl(var(--ink-soft));
+    color: hsl(var(--ink));
     cursor: pointer;
     font: inherit;
-    padding: var(--ui-density-menu-padding, 0.55rem 0.65rem);
+    line-height: 1.25rem;
+    padding: var(--ui-density-menu-padding, 0.375rem 0.5rem);
     text-align: start;
     text-decoration: none;
+  }
+}
+
+@layer lumen.components {
+  @media (pointer: coarse) {
+    .ui-menu :where(a, button, [role="menuitem"]):where(:not(.ui-menu__trigger)) {
+      min-height: max(2.75rem, var(--ui-density-target-min, 0rem));
+    }
   }
 }
 
@@ -85,8 +105,8 @@
       :hover,
       :focus-visible
     ) {
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
   }
 }
 
@@ -94,6 +114,20 @@
   .ui-menu :where(a, button, [role="menuitem"]):where(:not(.ui-menu__trigger)):focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: -2px;
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-menu
+      :where(a, button, [role="menuitem"]):where(:not(.ui-menu__trigger)):not(:disabled, [aria-disabled="true"]):is(
+        :hover,
+        :focus-visible
+      ) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 }
 
@@ -117,14 +151,15 @@
   .ui-menu__item-status {
     color: hsl(var(--ink-muted));
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 }
 
 @layer lumen.components {
   .ui-menu__separator {
     height: 1px;
-    margin: 0.35rem 0.25rem;
+    margin-block: 0.25rem;
+    margin-inline: -0.25rem;
     border: 0;
     background: hsl(var(--line));
   }
@@ -133,7 +168,8 @@
 @layer lumen.components {
   .ui-menu [role="separator"] {
     height: 1px;
-    margin: 0.35rem 0.25rem;
+    margin-block: 0.25rem;
+    margin-inline: -0.25rem;
     border: 0;
     background: hsl(var(--line));
   }

@@ -856,7 +856,8 @@ describe('@santi020k/lumen-react components', () => {
   })
 
   it('renders fewer compact category labels while keeping every bar and table row', () => {
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    // Three-letter days now fit at both sizes with the 8-unit label gap, so longer labels exercise culling.
+    const labels = Array.from({ length: 7 }, (_, index) => `Week ${index + 1}`)
     const chart = BarChart({
       series: [{ id: 'daily', label: 'Daily', data: labels.map((x, index) => ({ x, y: index })) }]
     })
@@ -868,7 +869,8 @@ describe('@santi020k/lumen-react components', () => {
       descendantsOf(regular).filter(element => element.type === 'text').length
     )
     expect(descendants.filter(element => element.type === 'rect')).toHaveLength(7)
-    expect(descendants.filter(element => element.type === 'th' && propsOf(element).scope === 'row')).toHaveLength(7)
+    // The data table is a nested component, so count its rendered row headers.
+    expect(renderToStaticMarkup(chart).match(/<th scope="row">/gu)).toHaveLength(7)
   })
 
   it('formats bar category and value axes without colliding repeated label keys', () => {

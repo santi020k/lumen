@@ -23,12 +23,59 @@
 
 @layer lumen.components {
   .ui-install-command__scroll {
+    --_ui-install-command-fade: 1.25rem;
+    --_ui-install-command-fade-direction: to right;
     flex: 1 1 auto;
     min-inline-size: 0;
     overflow-x: auto;
     padding-block: 0.5rem;
+    padding-inline-end: var(--_ui-install-command-fade);
     white-space: nowrap;
     scrollbar-width: thin;
+    -webkit-mask-image: linear-gradient(
+      var(--_ui-install-command-fade-direction),
+      #000 calc(100% - var(--_ui-install-command-fade)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      var(--_ui-install-command-fade-direction),
+      #000 calc(100% - var(--_ui-install-command-fade)),
+      transparent
+    );
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__scroll:dir(rtl) {
+    --_ui-install-command-fade-direction: to left;
+  }
+}
+
+@layer lumen.components {
+  @supports (animation-timeline: scroll()) {
+    .ui-install-command__scroll {
+      -webkit-mask-image: linear-gradient(
+        var(--_ui-install-command-fade-direction),
+        transparent,
+        #000 var(--_ui-install-command-fade-start),
+        #000 calc(100% - var(--_ui-install-command-fade-end)),
+        transparent
+      );
+      mask-image: linear-gradient(
+        var(--_ui-install-command-fade-direction),
+        transparent,
+        #000 var(--_ui-install-command-fade-start),
+        #000 calc(100% - var(--_ui-install-command-fade-end)),
+        transparent
+      );
+      animation:
+        ui-install-command-fade-start linear both,
+        ui-install-command-fade-end linear both;
+      animation-range:
+        0 calc(var(--_ui-install-command-fade) * 2),
+        calc(100% - var(--_ui-install-command-fade) * 2) 100%;
+      animation-timeline: scroll(self inline), scroll(self inline);
+    }
   }
 }
 
@@ -37,6 +84,8 @@
     border-radius: var(--ui-radius-sm);
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
@@ -69,7 +118,80 @@
 
 @layer lumen.components {
   .ui-install-command .ui-install-command__copy {
+    inline-size: max(2rem, var(--ui-density-target-min, 0rem));
+    min-inline-size: 0;
+    block-size: max(2rem, var(--ui-density-target-min, 0rem));
+    min-block-size: 0;
+    border-color: transparent;
+    padding: 0;
+    color: hsl(var(--ink-muted));
     font-family: inherit;
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command .ui-install-command__copy:hover {
+    background: hsl(var(--surface-strong));
+    color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command .ui-install-command__copy[data-state="copied"] {
+    color: hsl(var(--success));
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command .ui-install-command__copy[data-state="error"] {
+    color: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__copy > [data-slot^="copy-"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__copy::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    background-color: currentColor;
+    /* Lucide copy */
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__copy[data-state="copied"]::before {
+    /* Lucide check */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+}
+
+@layer lumen.components {
+  .ui-install-command__copy[data-state="error"]::before {
+    /* Lucide x */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
   }
 }
 
@@ -83,8 +205,26 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
+    .ui-install-command__scroll {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
     .ui-install-command__scroll:focus-visible {
       outline-color: Highlight;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-install-command__copy::before {
+      background-color: ButtonText;
+      forced-color-adjust: none;
     }
   }
 }

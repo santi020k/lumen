@@ -49,11 +49,12 @@ describe('dashboard adapter contracts', () => {
     chart.references = [{ id: 'reach', label: 'Reach threshold', x: 10 }]
     chart.series = [{ id: 'growth', label: 'Growth', data: [{ x: 10, y: 5 }] }]
     document.body.append(chart)
-    expect(chart.querySelector('circle')?.getAttribute('cx')).toBe('320')
+    // Log 10 sits midway between 1 and 100 on the plot frame: left 44, right 640 - 24.
+    expect(chart.querySelector('circle')?.getAttribute('cx')).toBe('330')
     expect(chart.querySelector('tbody th')?.textContent).toBe('Reach 10')
     expect(chart.querySelector('tbody td:nth-child(3)')?.textContent).toBe('5%')
     expect(chart.querySelector('.ui-scatter-chart__reference-labels')?.textContent).toBe('Reach threshold')
-    expect(chart.querySelector('line')?.getAttribute('x1')).toBe('320')
+    expect(chart.querySelector('line')?.getAttribute('x1')).toBe('330')
   })
 })
 

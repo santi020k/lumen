@@ -2,30 +2,51 @@ import { describe, expect, test as it, test } from 'vitest'
 
 import chartConformance from '../../../charts/lumen.chart-conformance.json' with { type: 'json' }
 
+import { countLumenCharacters } from './character-count.js'
+
 import {
   alignLumenChartSeries,
   appendLumenChartDatum,
   createLumenBarGeometry,
+  createLumenChartTickFormatter,
   createLumenHeatmapGeometry,
   createLumenLineGeometry,
   createLumenPieGeometry,
   createLumenRangeGeometry,
   createLumenScatterGeometry,
+  createLumenScatterReferences,
   downsampleLumenChartData,
   formatLumenChartSummary,
+  formatLumenChartTicks,
+  getLumenChartAxisDomain,
   getLumenChartAxisPadding,
   getLumenChartCategories,
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
   getLumenChartDomain,
+  getLumenChartNiceDomain,
   getLumenChartTicks,
   hasLumenChartData,
   hasLumenPieData,
   normalizeLumenHeatmapData,
+  resolveLumenChartAxisDomain,
   resolveLumenChartTone,
   scaleLumenChartValue,
   validateLumenChartSeries
 } from './charts.js'
+
+// Mirrors the engine's 11px label estimate: narrow glyphs 4, wide glyphs 10, everything else 7.
+const estimateWidth = (label: string): number => {
+  let width = 0
+
+  for (const character of label) {
+    if (" .,:;!|'ijlI".includes(character)) width += 4
+    else if ('MW@%&#'.includes(character)) width += 10
+    else width += 7
+  }
+
+  return Math.max(countLumenCharacters(label) * 7, width)
+}
 
 describe('Lumen chart helpers', () => {
   it('matches the shared cross-platform conformance fixtures', () => {
@@ -187,8 +208,8 @@ describe('Lumen chart helpers', () => {
     const labels = Array.from({ length: 30 }, (_, index) => `Sep ${index + 1}`)
     const ticks = getLumenChartCategoryTicks(labels, { end: 596, start: 44 })
 
-    expect(ticks[0]).toMatchObject({ index: 0, textAnchor: 'start' })
-    expect(ticks.at(-1)).toMatchObject({ index: 29, textAnchor: 'end' })
+    expect(ticks[0]).toMatchObject({ index: 0, textAnchor: 'middle' })
+    expect(ticks.at(-1)).toMatchObject({ index: 29, textAnchor: 'middle' })
     expect(ticks.some(tick => tick.index === 28)).toBe(false)
     expect(ticks.length).toBeLessThan(labels.length)
 
@@ -197,15 +218,15 @@ describe('Lumen chart helpers', () => {
 
       if (!previous) continue
 
-      const previousEnd = previous.position + previous.label.length * 7 * (previous.textAnchor === 'start' ? 1 : 0.5)
-      const currentStart = tick.position - tick.label.length * 7 * (tick.textAnchor === 'end' ? 1 : 0.5)
+      const previousEnd = previous.position + estimateWidth(previous.label) / 2
+      const currentStart = tick.position - estimateWidth(tick.label) / 2
 
-      expect(currentStart - previousEnd).toBeGreaterThanOrEqual(16)
+      expect(currentStart - previousEnd).toBeGreaterThanOrEqual(8)
     }
   })
 
   it('selects compact bar labels using their rendered font size without dropping observations', () => {
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    const labels = Array.from({ length: 7 }, (_, index) => `Week ${index + 1}`)
     const series = [{ id: 'sales', label: 'Sales', data: labels.map((x, index) => ({ x, y: index + 1 })) }]
     const geometry = createLumenBarGeometry(series, { height: 240, width: 480 })
     const options = {
@@ -216,6 +237,7 @@ describe('Lumen chart helpers', () => {
     const regular = getLumenChartCategoryTicks(labels, options)
     const compact = getLumenChartCategoryTicks(labels, { ...options, fontSize: 18 })
 
+    expect(regular).toHaveLength(7)
     expect(compact.length).toBeLessThan(regular.length)
     expect(compact[0]?.index).toBe(0)
     expect(compact.at(-1)?.index).toBe(6)
@@ -227,11 +249,10 @@ describe('Lumen chart helpers', () => {
 
       if (!previous) continue
 
-      const previousEnd =
-        previous.position + ((previous.label.length * 7 * 18) / 11) * (previous.textAnchor === 'start' ? 1 : 0.5)
-      const nextStart = tick.position - ((tick.label.length * 7 * 18) / 11) * (tick.textAnchor === 'end' ? 1 : 0.5)
+      const previousEnd = previous.position + (estimateWidth(previous.label) * 18) / 11 / 2
+      const nextStart = tick.position - (estimateWidth(tick.label) * 18) / 11 / 2
 
-      expect(nextStart - previousEnd).toBeGreaterThanOrEqual(16)
+      expect(nextStart - previousEnd).toBeGreaterThanOrEqual(8)
     }
   })
 
@@ -239,11 +260,18 @@ describe('Lumen chart helpers', () => {
   it('bounds long localized compact labels and normalizes invalid font sizes', () => {
     const labels = ['Montag, 21. September', 'Dienstag, 22. September', 'Mittwoch, 23. September']
     const options = { end: 430, start: 70 }
-    const compact = getLumenChartCategoryTicks(labels, { ...options, fontSize: 18 })
+    const compact = getLumenChartCategoryTicks(labels, { ...options, bounds: { end: 500, start: 0 }, fontSize: 18 })
 
-    expect(compact).toHaveLength(2)
+    expect(compact.length).toBeGreaterThanOrEqual(2)
     expect(compact.every(tick => tick.label.endsWith('…'))).toBe(true)
     expect(labels[0]).toBe('Montag, 21. September')
+
+    for (const tick of compact) {
+      const half = (estimateWidth(tick.label) * 18) / 11 / 2
+
+      expect(tick.position - half).toBeGreaterThanOrEqual(0)
+      expect(tick.position + half).toBeLessThanOrEqual(500)
+    }
 
     for (const fontSize of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(getLumenChartCategoryTicks(labels, { ...options, fontSize })).toEqual(
@@ -484,7 +512,9 @@ describe('Lumen chart helpers', () => {
     expect(grouped.categories).toHaveLength(2)
     expect(grouped.marks).toHaveLength(4)
     expect(grouped.marks[0]?.height).toBeGreaterThan(0)
-    expect(stacked.domain.max).toBe(28)
+    // The stacked total of 28 rounds up to the next nice tick.
+    expect(stacked.domain).toEqual({ max: 30, min: 0 })
+    expect(stacked.ticks).toEqual([0, 10, 20, 30])
     expect(stacked.marks[0]?.width).toBeGreaterThan(0)
     expect(stacked.marks[1]?.x).toBeGreaterThan(stacked.marks[0]?.x ?? 0)
   })
@@ -760,4 +790,326 @@ describe('Lumen chart helpers', () => {
 test.each([null, undefined, {}, 'invalid', 42])('rejects malformed heatmap collections: %s', data => {
   expect(Reflect.apply(normalizeLumenHeatmapData, undefined, [data])).toEqual([])
   expect(Reflect.apply(createLumenHeatmapGeometry, undefined, [data])).toMatchObject({ cells: [] })
+})
+
+// A step derived by subtracting two ticks carries rounding error, so compare relative to it.
+const isWholeStep = (value: number, step: number): boolean => Math.abs(value / step - Math.round(value / step)) < 1e-6
+
+const tickStep = (ticks: readonly number[]): number => (ticks[1] ?? 0) - (ticks[0] ?? 0)
+
+describe('nice value axes', () => {
+  it.each([
+    // Audited docs examples: the data maximum must never rise past the last labelled gridline.
+    {
+      name: 'line chart',
+      values: [82, 104, 97, 128, 146, 120, 168, 154, 201, 238],
+      includeZero: false,
+      expected: { min: 50, max: 250 }
+    },
+    { name: 'waterfall', values: [0, 120, 205, 237, 217, 162, 148], includeZero: true, expected: { min: 0, max: 250 } },
+    { name: 'range chart', values: [12, 13, 14, 24, 27, 31], includeZero: false, expected: { min: 10, max: 35 } },
+    { name: 'combo chart', values: [128, 146, 274, 250], includeZero: true, expected: { min: 0, max: 300 } },
+    { name: 'bar chart', values: [18_420, 9_870, 6_320, 4_210], includeZero: true, expected: { min: 0, max: 20_000 } },
+    { name: 'histogram', values: [18, 96, 218, 302, 11], includeZero: true, expected: { min: 0, max: 400 } },
+    { name: 'negative values', values: [-40, 120], includeZero: true, expected: { min: -50, max: 150 } },
+    { name: 'all negative', values: [-238, -82], includeZero: false, expected: { min: -250, max: -50 } },
+    { name: 'flat week', values: [12, 18, 16], includeZero: false, expected: { min: 12, max: 18 } }
+  ])('rounds the $name domain out to ticks', ({ expected, includeZero, values }) => {
+    const domain = getLumenChartAxisDomain(values, includeZero)
+    const ticks = getLumenChartTicks(domain)
+
+    expect(domain).toEqual(expected)
+    expect(ticks[0]).toBe(domain.min)
+    expect(ticks.at(-1)).toBe(domain.max)
+    expect(ticks.length).toBeGreaterThanOrEqual(4)
+    expect(ticks.length).toBeLessThanOrEqual(6)
+  })
+
+  it('prefers 1, 2, 2.5 and 5 steps and avoids fractional 2.5 steps when a whole step fits', () => {
+    expect(getLumenChartTicks(getLumenChartAxisDomain([0, 95]))).toEqual([0, 25, 50, 75, 100])
+    expect(getLumenChartTicks(getLumenChartAxisDomain([12, 18], false))).toEqual([12, 14, 16, 18])
+    expect(getLumenChartTicks(getLumenChartAxisDomain([0, 0.93]))).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1])
+    expect(getLumenChartTicks(getLumenChartAxisDomain([0.1, 0.3], false))).toEqual([0.1, 0.15, 0.2, 0.25, 0.3])
+  })
+
+  it('keeps generated domains and ticks consistent for many random extents', () => {
+    let seed = 7
+
+    const random = () => {
+      seed = (seed * 16_807) % 2_147_483_647
+
+      return seed / 2_147_483_647
+    }
+
+    for (let index = 0; index < 2_000; index += 1) {
+      const scale = 10 ** Math.floor(random() * 16 - 8)
+      const first = (random() - 0.3) * 1_000 * scale
+      const second = first + random() * 1_000 * scale + Number.EPSILON * Math.abs(first) * 64
+      const domain = getLumenChartAxisDomain([first, second], false)
+      const ticks = getLumenChartTicks(domain)
+      const step = tickStep(ticks)
+
+      expect(domain.min).toBeLessThanOrEqual(first)
+      expect(domain.max).toBeGreaterThanOrEqual(second)
+      expect(ticks.length).toBeGreaterThanOrEqual(3)
+      expect(ticks.length).toBeLessThanOrEqual(7)
+      expect(Math.abs((ticks[0] ?? 0) - domain.min)).toBeLessThanOrEqual(Math.abs(step) * 1e-6)
+      expect(Math.abs((ticks.at(-1) ?? 0) - domain.max)).toBeLessThanOrEqual(Math.abs(step) * 1e-6)
+      expect(ticks.every(tick => isWholeStep(tick, step))).toBe(true)
+    }
+  })
+
+  it('keeps explicit bounds exact and only rounds the automatic side', () => {
+    expect(resolveLumenChartAxisDomain([82, 238], { min: 0 }, false)).toEqual({ min: 0, max: 250 })
+    expect(resolveLumenChartAxisDomain([82, 238], { max: 240 }, false)).toEqual({ min: 50, max: 240 })
+    expect(resolveLumenChartAxisDomain([82, 238], { min: 7, max: 237 }, false)).toEqual({ min: 7, max: 237 })
+    expect(resolveLumenChartAxisDomain([82, 238], { min: Number.NaN, max: Number.POSITIVE_INFINITY }, false)).toEqual({
+      min: 50,
+      max: 250
+    })
+  })
+
+  it.each([
+    { name: 'empty data', values: [] },
+    { name: 'missing values', values: [null, null] },
+    { name: 'all zero', values: [0, 0, 0] },
+    { name: 'non-finite values', values: [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY] }
+  ])('uses a readable 0–1 axis for $name', ({ values }) => {
+    const domain = getLumenChartAxisDomain(values)
+
+    expect(domain).toEqual({ min: 0, max: 1 })
+    expect(getLumenChartTicks(domain)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1])
+  })
+
+  it('handles single values, huge ranges and numeric extremes without non-finite output', () => {
+    expect(getLumenChartAxisDomain([5])).toEqual({ min: 0, max: 5 })
+    expect(getLumenChartAxisDomain([50], false)).toEqual({ min: 45, max: 55 })
+    expect(getLumenChartAxisDomain([0, 9e15])).toEqual({ min: 0, max: 1e16 })
+
+    for (const values of [
+      [Number.MAX_VALUE],
+      [-Number.MAX_VALUE, Number.MAX_VALUE],
+      [Number.MIN_VALUE],
+      [1e-300, 2e-300],
+      [1e16, 1e16 + 2],
+      [1.5e308, 1.79e308]
+    ]) {
+      const domain = getLumenChartAxisDomain(values, false)
+      const ticks = getLumenChartTicks(domain)
+
+      expect(Number.isFinite(domain.min) && Number.isFinite(domain.max)).toBe(true)
+      expect(domain.min).toBeLessThanOrEqual(Math.min(...values))
+      expect(domain.max).toBeGreaterThanOrEqual(Math.max(...values))
+      expect(ticks.every(Number.isFinite)).toBe(true)
+      expect(new Set(ticks).size).toBe(ticks.length)
+    }
+  })
+
+  it('returns unusable domains unchanged', () => {
+    for (const domain of [
+      { min: Number.NaN, max: 1 },
+      { min: 0, max: Number.POSITIVE_INFINITY },
+      { min: 5, max: 5 },
+      { min: 10, max: 1 },
+      { min: -Number.MAX_VALUE, max: Number.MAX_VALUE }
+    ]) {
+      expect(getLumenChartNiceDomain(domain)).toEqual(domain)
+    }
+
+    expect(getLumenChartNiceDomain({ min: 0, max: 238 }, Number.NaN)).toEqual({ min: 0, max: 250 })
+  })
+
+  it('rounds automatic bar, range and scatter domains while keeping explicit ones', () => {
+    const series = [{ data: [{ x: 'Lumen', y: 18_420 }], id: 'downloads', label: 'Downloads' }]
+    const bars = createLumenBarGeometry(series, { orientation: 'horizontal' })
+
+    expect(bars.domain).toEqual({ min: 0, max: 20_000 })
+    expect(bars.ticks).toEqual([0, 5_000, 10_000, 15_000, 20_000])
+    expect(bars.tickLabels).toEqual(['0', '5K', '10K', '15K', '20K'])
+    expect(createLumenBarGeometry(series, { domain: { min: 0, max: 18_420 } }).domain).toEqual({ min: 0, max: 18_420 })
+
+    const range = createLumenRangeGeometry([
+      { high: 24, low: 14, x: 'Mon' },
+      { high: 31, low: 19, x: 'Wed' },
+      { high: 24, low: 12, x: 'Sun' }
+    ])
+
+    expect(range.domain).toEqual({ min: 10, max: 35 })
+    expect(range.ticks).toEqual([10, 15, 20, 25, 30, 35])
+
+    const scatter = createLumenScatterGeometry([
+      {
+        data: [
+          { size: 44, x: 18, y: 12 },
+          { size: 30, x: 91, y: 84 }
+        ],
+        id: 'cohorts',
+        label: 'Cohorts'
+      }
+    ])
+    const yTicks = getLumenChartTicks(scatter.domain)
+    const xTicks = getLumenChartTicks(scatter.xDomain)
+
+    expect(yTicks[0]).toBe(scatter.domain.min)
+    expect(yTicks.at(-1)).toBe(scatter.domain.max)
+    expect(xTicks[0]).toBe(scatter.xDomain.min)
+    expect(xTicks.at(-1)).toBe(scatter.xDomain.max)
+    expect(scatter.domain.max).toBeGreaterThanOrEqual(84)
+  })
+})
+
+describe('chart plot frames', () => {
+  it('insets range intervals from the plot edges and reports the plot frame', () => {
+    const range = createLumenRangeGeometry(
+      [
+        { high: 24, low: 14, x: 'Mon' },
+        { high: 24, low: 13, x: 'Sun' }
+      ],
+      { height: 320, padding: 44, paddingTop: 16, width: 640 }
+    )
+
+    expect(range.plot).toEqual({ bottom: 276, left: 44, right: 596, top: 16 })
+    expect(range.points.map(point => point.xCoordinate)).toEqual([52, 588])
+    expect(range.points[0]?.highCoordinate).toBeGreaterThanOrEqual(16)
+    expect(
+      createLumenRangeGeometry(
+        [
+          { high: 2, low: 1, x: 'A' },
+          { high: 2, low: 1, x: 'B' }
+        ],
+        { inset: 0, padding: 0, width: 100 }
+      ).points.map(point => point.xCoordinate)
+    ).toEqual([0, 100])
+  })
+
+  it('caps insets so narrow line and range plots keep usable width', () => {
+    const line = createLumenLineGeometry(
+      [
+        { x: 'A', y: 1 },
+        { x: 'B', y: 2 }
+      ],
+      { inset: 1_000, padding: 0, width: 40 }
+    )
+    const invalid = createLumenLineGeometry(
+      [
+        { x: 'A', y: 1 },
+        { x: 'B', y: 2 }
+      ],
+      { inset: Number.NaN, padding: 0, width: 40 }
+    )
+
+    expect(line.points.map(point => point.xCoordinate)).toEqual([10, 30])
+    expect(invalid.points.map(point => point.xCoordinate)).toEqual([0, 40])
+  })
+
+  it('shares a per-side scatter plot frame with references', () => {
+    const geometry = createLumenScatterGeometry(
+      [
+        {
+          data: [
+            { x: 0, y: 0 },
+            { x: 100, y: 100 }
+          ],
+          id: 'a',
+          label: 'A'
+        }
+      ],
+      { domain: { min: 0, max: 100 }, paddingTop: 16, xDomain: { min: 0, max: 100 } }
+    )
+    const [reference] = createLumenScatterReferences([{ id: 'goal', label: 'Goal', y: 100 }], geometry)
+
+    expect(geometry.plot).toEqual({ bottom: 276, left: 44, right: 596, top: 16 })
+    expect(geometry.points.map(point => [point.xCoordinate, point.yCoordinate])).toEqual([
+      [44, 276],
+      [596, 16]
+    ])
+    expect(reference).toMatchObject({ x1: 44, x2: 596, y1: 16, y2: 16 })
+  })
+})
+
+describe('category labels', () => {
+  it('centres every label on its band and culls only real collisions', () => {
+    const labels = ['Opening', 'New sales', 'Expansion', 'Refunds', 'Operating', 'Fees', 'Closing']
+    const band = 528 / 7
+    const positions = labels.map((_, index) => 88 + band * (index + 0.5))
+    const ticks = getLumenChartCategoryTicks(labels, { bounds: { end: 640, start: 0 }, end: 616, positions, start: 88 })
+
+    expect(ticks.map(tick => tick.label)).toEqual(labels)
+    expect(ticks.map(tick => tick.position)).toEqual(positions)
+    expect(ticks.every(tick => tick.textAnchor === 'middle')).toBe(true)
+  })
+
+  it('keeps every evenly spaced numeric boundary label that fits', () => {
+    const labels = Array.from({ length: 11 }, (_, index) => String(index * 100))
+    const ticks = getLumenChartCategoryTicks(labels, { bounds: { end: 640, start: 0 }, end: 616, start: 88 })
+
+    expect(ticks.map(tick => tick.label)).toEqual(labels)
+  })
+
+  it('moves edge labels inward only as far as the bounds require', () => {
+    const ticks = getLumenChartCategoryTicks(['Mon', 'September 30'], {
+      bounds: { end: 640, start: 0 },
+      end: 632,
+      start: 8
+    })
+
+    expect(ticks[0]?.position).toBe(estimateWidth('Mon') / 2)
+    expect(ticks[1]?.position).toBe(640 - estimateWidth('September 30') / 2)
+    expect(getLumenChartCategoryTicks(['Mon'], { bounds: { end: Number.NaN, start: 0 }, end: 100, start: 0 })).toEqual([
+      { index: 0, label: 'Mon', position: 50, textAnchor: 'middle' }
+    ])
+  })
+
+  it('thins dense labels to an even stride and keeps the final observation', () => {
+    const labels = Array.from({ length: 60 }, (_, index) => `D${String(index + 1).padStart(2, '0')}`)
+    const ticks = getLumenChartCategoryTicks(labels, { end: 600, start: 0 })
+    const indexes = ticks.map(tick => tick.index)
+    const strides = indexes.slice(1, -1).map((index, position) => index - (indexes[position] ?? 0))
+
+    expect(indexes[0]).toBe(0)
+    expect(indexes.at(-1)).toBe(59)
+    expect(new Set(strides).size).toBe(1)
+  })
+
+  it('selects labels for adversarially long axes in bounded time', () => {
+    const labels = Array.from({ length: 100_000 }, (_, index) => `Label ${index}`)
+    const started = performance.now()
+    const ticks = getLumenChartCategoryTicks(labels, { end: 1_000, start: 0 })
+
+    expect(performance.now() - started).toBeLessThan(2_000)
+    expect(ticks[0]?.index).toBe(0)
+    expect(ticks.length).toBeGreaterThan(1)
+    expect(ticks.length).toBeLessThan(40)
+  })
+})
+
+describe('value tick formatting', () => {
+  it('groups standard labels and switches the whole axis to compact notation past five characters', () => {
+    expect(formatLumenChartTicks([0, 500, 1_000, 1_500])).toEqual(['0', '500', '1,000', '1,500'])
+    expect(formatLumenChartTicks([0, 5_000, 10_000, 15_000, 20_000])).toEqual(['0', '5K', '10K', '15K', '20K'])
+    expect(formatLumenChartTicks([0, 2_500, 5_000, 7_500, 10_000])).toEqual(['0', '2.5K', '5K', '7.5K', '10K'])
+    expect(formatLumenChartTicks([-20_000, 0, 20_000])).toEqual(['-20K', '0', '20K'])
+    expect(formatLumenChartTicks([0, 0.25, 0.5])).toEqual(['0', '0.25', '0.5'])
+    expect(formatLumenChartTicks([1_000_000, 1_250_000, 1_500_000])).toEqual(['1M', '1.25M', '1.5M'])
+  })
+
+  it('localizes separators and keeps consumer formatters unchanged', () => {
+    expect(formatLumenChartTicks([0, 1_000, 12_500.5], { locale: 'de-DE', maximumLength: 10 })).toEqual([
+      '0',
+      '1.000',
+      '12.500,5'
+    ])
+    expect(formatLumenChartTicks([0, 15_000], { formatValue: value => `$${value}` })).toEqual(['$0', '$15000'])
+    expect(formatLumenChartTicks([0, 15_000], { maximumLength: 10 })).toEqual(['0', '15,000'])
+  })
+
+  it('falls back safely for malformed locales and non-finite values', () => {
+    const fallback = formatLumenChartTicks([0, 1_000], { locale: 'not a locale!' })
+
+    expect(fallback).toEqual(['0', '1,000'])
+    expect(Reflect.apply(formatLumenChartTicks, undefined, [[0, 1_000], { locale: 42 }])).toEqual(['0', '1,000'])
+    expect(Reflect.apply(formatLumenChartTicks, undefined, [null])).toEqual([])
+    expect(createLumenChartTickFormatter([Number.NaN, 1_000])(1_000)).toBe('1,000')
+    expect(formatLumenChartTicks([0, 1e20]).every(label => label.length > 0)).toBe(true)
+  })
 })

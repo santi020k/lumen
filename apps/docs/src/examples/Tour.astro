@@ -2,5 +2,8 @@
 import { Button, Tour } from '@santi020k/lumen-astro'
 ---
 
-<Tour id="demo-tour" steps={[{ target: '#demo-btn', content: 'Click this button to get started.' }]} />
+<Tour
+  id="demo-tour"
+  steps={[{ target: '#demo-btn', title: 'Start here', content: 'Click this button to get started.' }]}
+/>
 <Button data-ui-tour-open="#demo-tour" id="demo-btn">Start guided tour</Button>

@@ -102,10 +102,15 @@ export const createLumenPromptComposerController = (root: HTMLElement): LumenPro
 
     submit.disabled = disabled || pending || !canSubmitLumenPrompt(input.value, limit)
 
+    // Server markup can carry the Button disabled class, which also blocks pointer input.
+    submit.classList.toggle('ui-button--disabled', submit.disabled)
+
     if (stop) {
       stop.hidden = !pending
 
       stop.disabled = disabled
+
+      stop.classList.toggle('ui-button--disabled', stop.disabled)
     }
 
     form.setAttribute('aria-busy', String(pending))
