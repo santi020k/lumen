@@ -129,4 +129,21 @@ describe('expandable data table records', () => {
     expect(detailHidden('d-1042')).toBe(false)
     expect(document.querySelectorAll('[data-value="1042"] [data-ui-datatable-expand]')).toHaveLength(1)
   })
+
+  test('names row checkboxes after the record and keeps selection off aria-selected', () => {
+    document.body.innerHTML = expandableTable('selectable')
+      .replace('<tr data-value="1043">', '<tr data-value="1043" data-ui-datatable-row-label="Invoice 1043" aria-selected="true">')
+    const first = required(document.querySelector<HTMLInputElement>('[data-value="1043"] [data-ui-datatable-row-select]'))
+    const second = required(document.querySelector<HTMLInputElement>('[data-value="1042"] [data-ui-datatable-row-select]'))
+    const row = required(document.querySelector<HTMLTableRowElement>('[data-value="1043"]'))
+
+    expect(first.getAttribute('aria-label')).toBe('Select row: Invoice 1043')
+    expect(second.getAttribute('aria-label')).toBe('Select row 2')
+    expect(first.checked).toBe(true)
+    expect(row.dataset.state).toBe('selected')
+    expect(document.querySelectorAll('tbody tr[aria-selected]')).toHaveLength(0)
+    second.click()
+    expect(document.querySelectorAll('tbody tr[aria-selected]')).toHaveLength(0)
+    expect(document.querySelectorAll('tbody tr[data-state="selected"]')).toHaveLength(2)
+  })
 })

@@ -1085,7 +1085,7 @@ describe('@santi020k/lumen-react', () => {
     expect(firstSortButton.props.className).toBe('ui-data-table__sort')
     expect(countHeader.props['data-ui-datatable-sort-type']).toBe('number')
     expect(firstRow.props['data-value']).toBe('beta')
-    expect(firstRow.props['aria-selected']).toBe(false)
+    expect(firstRow.props).not.toHaveProperty('aria-selected')
     expect(selectionCell.props.className).toBe('ui-data-table__selection')
     expect(countCell.props['data-sort-value']).toBe('2')
   })

@@ -157,7 +157,10 @@ export interface DataTableProps extends ComponentPropsWithoutRef<'div'> {
   sorting?: readonly DataTableSort[]
   defaultSorting?: readonly DataTableSort[]
   onSortingChange?: (sorting: DataTableSort[]) => void
-  /** Shift+click or Shift+Enter on a header adds or reverses a secondary criterion. */
+  /**
+   * Shift+click or Shift+Enter on a header adds or reverses a secondary criterion. Use it with
+   * `sorting` or `defaultSorting`: a controlled `sort` holds one criterion, so additions collapse to it.
+   */
   multiSort?: boolean
   sortPriorityLabel?: (priority: number, direction: DataTableSort['direction']) => string
   /** Renders a leading checkbox column. */
@@ -322,8 +325,8 @@ const detailRegionId = (detailsId: string, rowId: string): string => (
   `${detailsId}-${Array.from(rowId, character => character.codePointAt(0)?.toString(16)).join('-')}`
 )
 
-const recordState = (selectable: boolean, selected: boolean, open: boolean) => ({
-  'aria-selected': selectable ? selected : undefined,
+// aria-selected is only valid on grid and treegrid rows; this is a static table, so data-state carries selection.
+const recordState = (selected: boolean, open: boolean) => ({
   'data-expanded': open ? 'true' : undefined,
   'data-state': selected ? 'selected' : undefined
 })
@@ -352,7 +355,7 @@ const renderRow = (ctx: DataTableRecordContext) => {
   const record = (
     <tr
       key={`record:${rowId}`}
-      {...recordState(selectable, selected, open)}
+      {...recordState(selected, open)}
       data-ui-datatable-row
       data-value={rowId}
       role="row"

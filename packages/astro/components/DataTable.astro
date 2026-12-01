@@ -6,6 +6,8 @@ import '../styles/components/data-table.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import { createLumenAstroRenderId } from '../internal/render-id'
+
 import Button from './Button.astro'
 import Icon from './Icon.astro'
 
@@ -99,7 +101,7 @@ const getSortValue = (cell: DataTableCell): string | undefined => {
 const getRowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.value ?? row.id ?? index)
 const columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key
 const detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')
-const tableId = Astro.props.id ?? `ui-datatable-${crypto.randomUUID()}`
+const tableId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-datatable')
 const detailId = (rowValue: string): string => `${tableId}-details-${Array.from(rowValue, character => character.codePointAt(0)?.toString(16)).join('-')}`
 
 const recordLabel = (row: DataTableRow, rowValue: string): string => {
@@ -156,7 +158,7 @@ const records = rows.map((row, rowIndex) => {
         <tbody role="rowgroup">
           {records.map(record => (
             <Fragment>
-              <tr role="row" data-ui-datatable-row data-value={record.value} data-expanded={record.open ? 'true' : undefined}>
+              <tr role="row" data-ui-datatable-row data-value={record.value} data-ui-datatable-row-label={record.label} data-expanded={record.open ? 'true' : undefined}>
                 {columns.map((column, columnIndex) => (
                   <td role="cell" data-sort-value={getSortValue(record.row[column.key])}>
                     {layout === 'records' && <span class="ui-table__label" aria-hidden="true">{columnTitle(column)}</span>}

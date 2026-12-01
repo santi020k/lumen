@@ -8058,6 +8058,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     const cell = document.createElement('td')
     const checkbox = document.createElement('input')
 
+    // Authored aria-selected is still read as a legacy seed, then removed by the first sync.
     const selected =
       row.dataset.state === 'selected' ||
       row.getAttribute('aria-selected') === 'true'
@@ -8074,7 +8075,12 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     checkbox.defaultChecked = selected
 
-    checkbox.setAttribute('aria-label', `Select row ${index + 1}`)
+    const label = row.dataset.uiDatatableRowLabel?.trim()
+
+    checkbox.setAttribute(
+      'aria-label',
+      label ? `Select row: ${label}` : `Select row ${String(index + 1)}`
+    )
 
     cell.append(checkbox)
 
@@ -8098,7 +8104,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
       const selected = checkbox?.checked === true
 
-      row.setAttribute('aria-selected', String(selected))
+      // aria-selected is only valid on grid rows; this is a static table, so data-state carries selection.
+      row.removeAttribute('aria-selected')
 
       if (selected) {
         row.dataset.state = 'selected'

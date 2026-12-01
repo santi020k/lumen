@@ -160,7 +160,7 @@ describe('selection column', () => {
     expect(row.getAttribute('aria-label')).toBe('Select row: Invoice 1042')
     expect(row.name).toBe('invoices')
     expect(row.value).toBe('1042')
-    expect(element('[data-value="1043"]').getAttribute('aria-selected')).toBe('true')
+    expect(element('[data-value="1043"]').hasAttribute('aria-selected')).toBe(false)
     expect(element('[data-value="1043"]').dataset.state).toBe('selected')
 
     await click(row)

@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
+import { readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { afterEach, expect, test } from 'vitest'
 
 import { initDataTableSorting } from './runtime/controllers/data-table.js'
+
+const dataTableSource = join(dirname(fileURLToPath(import.meta.url)), 'components/DataTable.astro')
 
 const tableFixture = (markup: string) => {
   const root = document.createElement('div')
@@ -126,6 +132,25 @@ test('selection skips detail rows and widens them for the inserted checkbox colu
   expect(checkboxes).toHaveLength(2)
   expect([...table.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.cells[0]?.colSpan)).toEqual([3, 3])
   table.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')?.click()
-  expect([...table.querySelectorAll('[data-ui-datatable-detail][aria-selected]')]).toHaveLength(0)
+  expect([...table.querySelectorAll('tr[aria-selected]')]).toHaveLength(0)
+  expect([...table.querySelectorAll('[data-ui-datatable-row][data-state="selected"]')]).toHaveLength(2)
   expect(table.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')?.checked).toBe(true)
+})
+
+test('names row checkboxes after the rendered record label, falling back to the position', async () => {
+  document.body.innerHTML = expandableMarkup(true).replace('data-value="1043"', 'data-value="1043" data-ui-datatable-row-label="Invoice 1043"')
+  const { initDataTables } = await import('./runtime/features/data-table.js')
+
+  initDataTables(document)
+  const labels = [...document.querySelectorAll('[data-ui-datatable-row-select]')].map(checkbox => checkbox.getAttribute('aria-label'))
+
+  expect(labels).toEqual(['Select row: Invoice 1043', 'Select row 2'])
+})
+
+test('the component renders record labels and render-scoped detail ids instead of random ones', async () => {
+  const source = await readFile(dataTableSource, 'utf8')
+
+  expect(source).toContain('data-ui-datatable-row-label={record.label}')
+  expect(source).toContain('createLumenAstroRenderId(Astro.request, \'ui-datatable\')')
+  expect(source).not.toContain('randomUUID')
 })
