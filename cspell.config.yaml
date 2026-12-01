@@ -11,6 +11,10 @@ words:
   - clippy
   - Dioxus
   - gloo
+  - MSRV
+  - msrv
+  - RUSTDOCFLAGS
+  - mktemp
   - onkeydown
   - onblur
   - onfocus

@@ -7,6 +7,7 @@ on:
       - ".github/workflows/release-canary.yml"
       - ".github/workflows/release.yml"
       - ".github/workflows/publish-compose.yml"
+      - ".github/workflows/publish-dioxus.yml"
       - ".github/workflows/verify-native-release.yml"
       - "Package.swift"
       - "apps/playground-android/**"

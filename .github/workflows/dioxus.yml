@@ -5,20 +5,36 @@ on:
     branches: [main, 'release/**']
     paths:
       - .github/workflows/dioxus.yml
+      - .github/workflows/publish-dioxus.yml
       - packages/dioxus/**
       - packages/core/styles/**
-      - scripts/generate-dioxus-css.mjs
+      - icons/**
+      - fonts/**
+      - scripts/check-dioxus-coverage.mjs
+      - scripts/dioxus-fixtures/**
+      - scripts/generate-dioxus-*.mjs
       - scripts/generate-dioxus-css.test.mjs
+      - scripts/sync-dioxus-version.mjs
+      - scripts/sync-dioxus-version.test.mjs
       - scripts/lib/css-source.mjs
+      - registry/lumen.registry.json
   push:
     branches: [main]
     paths:
       - .github/workflows/dioxus.yml
+      - .github/workflows/publish-dioxus.yml
       - packages/dioxus/**
       - packages/core/styles/**
-      - scripts/generate-dioxus-css.mjs
+      - icons/**
+      - fonts/**
+      - scripts/check-dioxus-coverage.mjs
+      - scripts/dioxus-fixtures/**
+      - scripts/generate-dioxus-*.mjs
       - scripts/generate-dioxus-css.test.mjs
+      - scripts/sync-dioxus-version.mjs
+      - scripts/sync-dioxus-version.test.mjs
       - scripts/lib/css-source.mjs
+      - registry/lumen.registry.json
 
 permissions:
   contents: read
@@ -27,11 +43,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
   crate:
     name: lumen-dioxus crate
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: packages/dioxus
@@ -54,17 +73,96 @@ jobs:
             packages/dioxus/target
           key: dioxus-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
 
-      - name: Check that the bundled stylesheet matches Lumen's CSS
+      - name: Check generated sources, catalog coverage, and documented version
         working-directory: .
         run: |
           node scripts/generate-dioxus-css.mjs --check
-          node --test scripts/generate-dioxus-css.test.mjs
+          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs
+          node scripts/check-dioxus-coverage.mjs
+          node scripts/sync-dioxus-version.mjs --check
 
       - name: Check formatting
         run: cargo fmt --check
 
       - name: Lint
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo clippy --all-targets --locked --features brand-icons -- -D warnings
 
       - name: Test
-        run: cargo test --locked
+        run: cargo test --locked --features brand-icons
+
+      - name: Build the API documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps --locked --features brand-icons
+
+      - name: Verify the packaged crate
+        run: cargo package --locked
+
+  compatibility:
+    name: MSRV and WebAssembly
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/dioxus
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the minimum supported and stable toolchains
+        run: |
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
+          rustup toolchain install "$msrv" --profile minimal
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+          echo "LUMEN_DIOXUS_MSRV=$msrv" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            packages/dioxus/target
+          key: dioxus-compat-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+
+      - name: Check the minimum supported Rust version
+        run: cargo "+${LUMEN_DIOXUS_MSRV}" check --locked --lib --features brand-icons
+
+      - name: Check the web target
+        run: cargo check --locked --lib --target wasm32-unknown-unknown
+
+  renderers:
+    name: Native and desktop gallery
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: packages/dioxus
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            packages/dioxus/target
+          key: dioxus-renderers-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+
+      - name: Build the Dioxus Native gallery
+        run: cargo check --locked --example gallery --features native-example
+
+      - name: Build the desktop gallery
+        run: cargo check --locked --example desktop --features desktop-example
