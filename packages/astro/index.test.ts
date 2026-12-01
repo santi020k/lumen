@@ -779,10 +779,19 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(revealGroup).toContain('data-ui-reveal-group')
     expect(animatedNumber).toContain('data-ui-animated-number-output')
     expect(animatedNumber).toContain('class="ui-sr-only"')
+    expect(animatedNumber).toContain('splitLumenOdometer(formattedValue)')
+    expect(animatedNumber).toContain('useGrouping: grouping')
+    expect(motionController).toContain('useGrouping: root.dataset.uiAnimatedNumberGrouping !== \'false\'')
+    expect(animatedNumber).toContain('<span class="ui-animated-number__placeholder">{part.digit}</span><span class="ui-animated-number__reel" /></span>')
+    expect(animatedNumber).toContain('const safeDuration: LumenMotionDuration = duration ?? (safeVariant === \'odometer\' ? \'scene\' : \'slow\')')
+    expect(motionController).toContain('queryScope(scope, \'[data-ui-animated-number]:not([data-variant="odometer"])\')')
     expect(runtime).toContain('import(\'./controllers/motion.js\')')
-    expect(motionController).toContain(
-      '\'[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]\''
-    )
+    for (const selector of [
+      '\'[data-ui-scroll-reveal]\'',
+      '\'[data-ui-reveal-group]\'',
+      '\'[data-ui-split-text][data-trigger="visible"]\'',
+      '\'[data-ui-animated-number][data-variant="odometer"]\''
+    ]) expect(motionController).toContain(selector)
     expect(motionController).toContain(
       'const initAnimatedNumbers = (scope: ParentNode): void =>'
     )

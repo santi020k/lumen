@@ -4,6 +4,15 @@ import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import { queryScope } from '../scope.js'
 
 const revealControllers = new Map<HTMLElement, { destroy: () => void }>()
+
+/** Roots the shared reveal controller drives; odometer reels roll in CSS once revealed. */
+const revealSelector = [
+  '[data-ui-scroll-reveal]',
+  '[data-ui-reveal-group]',
+  '[data-ui-split-text][data-trigger="visible"]',
+  '[data-ui-animated-number][data-variant="odometer"]'
+].join(', ')
+
 const animatedNumberCleanups = new Map<HTMLElement, () => void>()
 const splitLineCleanups = new Map<HTMLElement, () => void>()
 
@@ -16,7 +25,7 @@ const initScrollReveals = (scope: ParentNode): void => {
     }
   }
 
-  for (const root of queryScope(scope, '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]')) {
+  for (const root of queryScope(scope, revealSelector)) {
     if (revealControllers.has(root) || root.dataset.uiScrollRevealBound === 'true') continue
 
     if (root.matches('[data-ui-reveal-group]')) {
@@ -70,7 +79,8 @@ const createNumberFormatter = (root: HTMLElement): ((value: number) => string) =
 
   const formatter = new Intl.NumberFormat(root.dataset.uiAnimatedNumberLocale || undefined, {
     maximumFractionDigits: decimals,
-    minimumFractionDigits: decimals
+    minimumFractionDigits: decimals,
+    useGrouping: root.dataset.uiAnimatedNumberGrouping !== 'false'
   })
 
   return (value: number): string => `${prefix}${formatter.format(value)}${suffix}`
@@ -85,7 +95,8 @@ const initAnimatedNumbers = (scope: ParentNode): void => {
     }
   }
 
-  for (const root of queryScope(scope, '[data-ui-animated-number]')) {
+  // Odometer reels roll in CSS once the shared reveal controller sees them.
+  for (const root of queryScope(scope, '[data-ui-animated-number]:not([data-variant="odometer"])')) {
     if (root.dataset.uiBound === 'true') continue
 
     const output = root.querySelector<HTMLElement>('[data-ui-animated-number-output]')

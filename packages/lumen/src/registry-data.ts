@@ -3472,7 +3472,7 @@ export const lumenRegistry = {
       name: 'AnimatedNumber',
       type: 'component',
       category: 'Data display',
-      description: 'Animates a formatted metric while keeping one stable accessible value.',
+      description: 'Animates a formatted metric while keeping one stable accessible value: a count-up, or an odometer whose digit reels roll into place the first time it is seen.',
       files: [
         'packages/astro/components/AnimatedNumber.astro',
         'packages/astro/runtime/UIPrimitives.astro',

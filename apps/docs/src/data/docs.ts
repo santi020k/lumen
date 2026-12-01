@@ -3080,7 +3080,10 @@ const apiReferenceByComponent = {
     apiRow(
       'value', 'number', 'required', 'Sets the final value announced to assistive technology and displayed after the animation.'
     ),
-    apiRow('from', 'number', '0', 'Sets the visual starting value.'),
+    apiRow('from', 'number', '0', 'Sets the visual starting value of the count. The odometer always rolls in from zero.'),
+    apiRow(
+      'variant', '"count" | "odometer"', '"count"', 'Count eases the number up from from. Odometer puts each digit on a reel that rolls a full turn into place the first time the number is seen, staggered by digit; separators, affixes, and non-ASCII digits stay plain text, the number stays one left-to-right run that never wraps, and the reels rest on the final value without JavaScript, with reduced motion, and in print.'
+    ),
     apiRow(
       'decimals', 'number', '0', 'Sets the number of displayed decimal places.'
     ),
@@ -3088,10 +3091,13 @@ const apiReferenceByComponent = {
       'locale', 'string', 'browser locale', 'Formats the value with Intl.NumberFormat.'
     ),
     apiRow(
+      'grouping', 'boolean', 'true', 'Groups thousands with the locale separator. Turn it off for years and identifiers, for example grouping={false} with value={2026}. Elements use grouping="false".'
+    ),
+    apiRow(
       'prefix, suffix', 'string', '""', 'Adds stable text around the formatted number.'
     ),
     apiRow(
-      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
+      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow", "scene" for the odometer', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     )
   ],
   RevealGroup: [

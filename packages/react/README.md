@@ -806,6 +806,7 @@ to repeat the entrance as the content leaves and enters the viewport.
 </RevealGroup>
 
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
+<AnimatedNumber grouping={false} value={2026} variant="odometer" />
 ```
 
 `SplitText` renders masked word or character spans (`by="char"` keeps emoji and accents intact)

@@ -157,7 +157,7 @@
       "VirtualList": "c0622532f5743cd9f5925a0def8f0eae7040bd6dfcd77eea4d07ad935f9da5f2",
       "LanguageToggle": "bf704f737cf1784595d436c009c574f923e140ee99b8e445fdd0401cb1b828a6",
       "Particles": "4c16c65292583297dd417f93b0abb720a89030dc1d70619174f30de80ca8fe26",
-      "AnimatedNumber": "e9e1b3229adcc6c540b759bc4dd68470743c5e2b2b89d4e5f348f869f537e357",
+      "AnimatedNumber": "fbf0503360784e53858c16176b5b34ef04eb7d4b019f72a523e23d2338cb8e83",
       "RevealGroup": "ac5be7aac4774196b343218d234144d32dbbf9ad71aed2b764ce7584cf492e6b",
       "ScrollReveal": "42a5b9adbdce82c39eeacb1a42f4d0f0131b07bdda9d4493e8cf5032cde42354",
       "SplitText": "7182ded4affb56ff5fdae0aa15b848285ff38f32e1a8ff901ae7a5e4adb76323",
@@ -39384,8 +39384,14 @@
         {
           "attribute": "from",
           "defaultValue": "0",
-          "description": "Sets the visual starting value.",
+          "description": "Sets the visual starting value of the count. The odometer always rolls in from zero.",
           "values": "number"
+        },
+        {
+          "attribute": "variant",
+          "defaultValue": "\"count\"",
+          "description": "Count eases the number up from from. Odometer puts each digit on a reel that rolls a full turn into place the first time the number is seen, staggered by digit; separators, affixes, and non-ASCII digits stay plain text, the number stays one left-to-right run that never wraps, and the reels rest on the final value without JavaScript, with reduced motion, and in print.",
+          "values": "\"count\" | \"odometer\""
         },
         {
           "attribute": "decimals",
@@ -39400,6 +39406,12 @@
           "values": "string"
         },
         {
+          "attribute": "grouping",
+          "defaultValue": "true",
+          "description": "Groups thousands with the locale separator. Turn it off for years and identifiers, for example grouping={false} with value={2026}. Elements use grouping=\"false\".",
+          "values": "boolean"
+        },
+        {
           "attribute": "prefix, suffix",
           "defaultValue": "\"\"",
           "description": "Adds stable text around the formatted number.",
@@ -39407,7 +39419,7 @@
         },
         {
           "attribute": "duration",
-          "defaultValue": "\"slow\"",
+          "defaultValue": "\"slow\", \"scene\" for the odometer",
           "description": "Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.",
           "values": "\"fast\" | \"standard\" | \"slow\" | \"entrance\" | \"scene\""
         },
@@ -39424,7 +39436,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/animated-number.css'\n\nimport { type LumenMotionDuration, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'span'>, 'prefix'> {\n  class?: string | null\n  className?: string\n  decimals?: number\n  duration?: LumenMotionDuration\n  from?: number\n  locale?: string\n  prefix?: string\n  suffix?: string\n  value: number\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  decimals = 0,\n  duration = 'slow',\n  from = 0,\n  locale,\n  prefix = '',\n  suffix = '',\n  value,\n  ...rest\n} = Astro.props\n\nconst safeDecimals = Math.max(0, Math.min(20, (Math.floor(decimals) || 0)))\n\nconst formatter = new Intl.NumberFormat(locale, {\n  maximumFractionDigits: safeDecimals,\n  minimumFractionDigits: safeDecimals\n})\n\nconst formattedValue = `${prefix}${formatter.format(value)}${suffix}`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-animated-number',\n  `ui-motion-duration-${duration}`\n], classProp, className)\n---\n\n<span\n  class:list={classList}\n  data-ui-animated-number\n  data-ui-animated-number-decimals={safeDecimals}\n  data-ui-animated-number-from={from}\n  data-ui-animated-number-locale={locale}\n  data-ui-animated-number-prefix={prefix}\n  data-ui-animated-number-suffix={suffix}\n  data-ui-animated-number-value={value}\n  {...passthrough}\n>\n  <span aria-hidden=\"true\" data-ui-animated-number-output>{formattedValue}</span>\n  <span class=\"ui-sr-only\">{formattedValue}</span>\n</span>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/animated-number.css'\n\nimport {\n  type LumenAnimatedNumberVariant,\n  type LumenMotionDuration,\n  normalizeLumenAnimatedNumberVariant,\n  resolveLumenAstroProps,\n  splitLumenOdometer\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'span'>, 'prefix'> {\n  class?: string | null\n  className?: string\n  decimals?: number\n  duration?: LumenMotionDuration\n  from?: number\n  /** Groups thousands with the locale separator; turn it off for years and identifiers. */\n  grouping?: boolean\n  locale?: string\n  prefix?: string\n  suffix?: string\n  value: number\n  /** `count` eases up from `from`; `odometer` rolls each digit on a reel the first time it is seen. */\n  variant?: LumenAnimatedNumberVariant\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  decimals = 0,\n  duration,\n  from = 0,\n  grouping = true,\n  locale,\n  prefix = '',\n  suffix = '',\n  value,\n  variant,\n  ...rest\n} = Astro.props\n\nconst safeVariant = normalizeLumenAnimatedNumberVariant(variant)\nconst safeDuration: LumenMotionDuration = duration ?? (safeVariant === 'odometer' ? 'scene' : 'slow')\n\nconst safeDecimals = Math.max(0, Math.min(20, (Math.floor(decimals) || 0)))\n\nconst formatter = new Intl.NumberFormat(locale, {\n  maximumFractionDigits: safeDecimals,\n  minimumFractionDigits: safeDecimals,\n  useGrouping: grouping\n})\n\nconst formattedValue = `${prefix}${formatter.format(value)}${suffix}`\nconst odometer = safeVariant === 'odometer' ? splitLumenOdometer(formattedValue) : []\nconst reelStyle = (digit: number, index: number): string => `--ui-odometer-digit:${digit};--ui-odometer-index:${index}`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-animated-number',\n  safeVariant === 'odometer' && 'ui-animated-number--odometer',\n  `ui-motion-duration-${safeDuration}`\n], classProp, className)\n---\n\n<span\n  class:list={classList}\n  data-ui-animated-number\n  data-ui-animated-number-decimals={safeDecimals}\n  data-ui-animated-number-from={from}\n  data-ui-animated-number-grouping={grouping ? undefined : 'false'}\n  data-ui-animated-number-locale={locale}\n  data-ui-animated-number-prefix={prefix}\n  data-ui-animated-number-suffix={suffix}\n  data-ui-animated-number-value={value}\n  data-variant={safeVariant === 'odometer' ? 'odometer' : undefined}\n  {...passthrough}\n>\n  {safeVariant === 'odometer' ?\n    (\n      <span aria-hidden=\"true\" data-ui-animated-number-output>{odometer.map(part => part.kind === 'text' ?\n        part.value :\n        (\n          <span class=\"ui-animated-number__digit\" style={reelStyle(part.digit, part.index)}><span class=\"ui-animated-number__placeholder\">{part.digit}</span><span class=\"ui-animated-number__reel\" /></span>\n        ))}</span>\n    ) :\n    <span aria-hidden=\"true\" data-ui-animated-number-output>{formattedValue}</span>}\n  <span class=\"ui-sr-only\">{formattedValue}</span>\n</span>\n",
       "category": "Data display",
       "collections": [],
       "contract": null,
@@ -39482,6 +39494,11 @@
               "type": "number"
             },
             {
+              "name": "grouping",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "locale",
               "optional": true,
               "type": "string"
@@ -39500,19 +39517,26 @@
               "name": "value",
               "optional": false,
               "type": "number"
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "LumenAnimatedNumberVariant"
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'span'>, 'prefix'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/animated-number.css'\n\nimport { type LumenMotionDuration, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'span'>, 'prefix'> {\n  class?: string | null\n  className?: string\n  decimals?: number\n  duration?: LumenMotionDuration\n  from?: number\n  locale?: string\n  prefix?: string\n  suffix?: string\n  value: number\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  decimals = 0,\n  duration = 'slow',\n  from = 0,\n  locale,\n  prefix = '',\n  suffix = '',\n  value,\n  ...rest\n} = Astro.props\n\nconst safeDecimals = Math.max(0, Math.min(20, (Math.floor(decimals) || 0)))\n\nconst formatter = new Intl.NumberFormat(locale, {\n  maximumFractionDigits: safeDecimals,\n  minimumFractionDigits: safeDecimals\n})\n\nconst formattedValue = `${prefix}${formatter.format(value)}${suffix}`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-animated-number',\n  `ui-motion-duration-${duration}`\n], classProp, className)\n---\n\n<span\n  class:list={classList}\n  data-ui-animated-number\n  data-ui-animated-number-decimals={safeDecimals}\n  data-ui-animated-number-from={from}\n  data-ui-animated-number-locale={locale}\n  data-ui-animated-number-prefix={prefix}\n  data-ui-animated-number-suffix={suffix}\n  data-ui-animated-number-value={value}\n  {...passthrough}\n>\n  <span aria-hidden=\"true\" data-ui-animated-number-output>{formattedValue}</span>\n  <span class=\"ui-sr-only\">{formattedValue}</span>\n</span>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/animated-number.css'\n\nimport {\n  type LumenAnimatedNumberVariant,\n  type LumenMotionDuration,\n  normalizeLumenAnimatedNumberVariant,\n  resolveLumenAstroProps,\n  splitLumenOdometer\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'span'>, 'prefix'> {\n  class?: string | null\n  className?: string\n  decimals?: number\n  duration?: LumenMotionDuration\n  from?: number\n  /** Groups thousands with the locale separator; turn it off for years and identifiers. */\n  grouping?: boolean\n  locale?: string\n  prefix?: string\n  suffix?: string\n  value: number\n  /** `count` eases up from `from`; `odometer` rolls each digit on a reel the first time it is seen. */\n  variant?: LumenAnimatedNumberVariant\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  decimals = 0,\n  duration,\n  from = 0,\n  grouping = true,\n  locale,\n  prefix = '',\n  suffix = '',\n  value,\n  variant,\n  ...rest\n} = Astro.props\n\nconst safeVariant = normalizeLumenAnimatedNumberVariant(variant)\nconst safeDuration: LumenMotionDuration = duration ?? (safeVariant === 'odometer' ? 'scene' : 'slow')\n\nconst safeDecimals = Math.max(0, Math.min(20, (Math.floor(decimals) || 0)))\n\nconst formatter = new Intl.NumberFormat(locale, {\n  maximumFractionDigits: safeDecimals,\n  minimumFractionDigits: safeDecimals,\n  useGrouping: grouping\n})\n\nconst formattedValue = `${prefix}${formatter.format(value)}${suffix}`\nconst odometer = safeVariant === 'odometer' ? splitLumenOdometer(formattedValue) : []\nconst reelStyle = (digit: number, index: number): string => `--ui-odometer-digit:${digit};--ui-odometer-index:${index}`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-animated-number',\n  safeVariant === 'odometer' && 'ui-animated-number--odometer',\n  `ui-motion-duration-${safeDuration}`\n], classProp, className)\n---\n\n<span\n  class:list={classList}\n  data-ui-animated-number\n  data-ui-animated-number-decimals={safeDecimals}\n  data-ui-animated-number-from={from}\n  data-ui-animated-number-grouping={grouping ? undefined : 'false'}\n  data-ui-animated-number-locale={locale}\n  data-ui-animated-number-prefix={prefix}\n  data-ui-animated-number-suffix={suffix}\n  data-ui-animated-number-value={value}\n  data-variant={safeVariant === 'odometer' ? 'odometer' : undefined}\n  {...passthrough}\n>\n  {safeVariant === 'odometer' ?\n    (\n      <span aria-hidden=\"true\" data-ui-animated-number-output>{odometer.map(part => part.kind === 'text' ?\n        part.value :\n        (\n          <span class=\"ui-animated-number__digit\" style={reelStyle(part.digit, part.index)}><span class=\"ui-animated-number__placeholder\">{part.digit}</span><span class=\"ui-animated-number__reel\" /></span>\n        ))}</span>\n    ) :\n    <span aria-hidden=\"true\" data-ui-animated-number-output>{formattedValue}</span>}\n  <span class=\"ui-sr-only\">{formattedValue}</span>\n</span>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
             "duration",
             "from",
+            "variant",
             "value",
             "decimals",
             "locale",
+            "grouping",
             "prefix, suffix",
             "class, className",
             "...native attributes"
@@ -39529,7 +39553,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "AnimatedNumber: {\n    attributeClasses: {\n      duration: lumenMotionDurationClasses\n    },\n    baseClassName: 'ui-animated-number',\n    defaults: { duration: 'slow', from: '0' },\n    tagName: 'lumen-animated-number'\n  }",
+          "source": "AnimatedNumber: {\n    attributeClasses: {\n      duration: lumenMotionDurationClasses,\n      variant: { odometer: 'ui-animated-number--odometer' }\n    },\n    baseClassName: 'ui-animated-number',\n    defaults: { duration: 'slow', from: '0' },\n    tagName: 'lumen-animated-number'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-animated-number"
         },
@@ -39560,6 +39584,11 @@
               "type": "number"
             },
             {
+              "name": "grouping",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "locale",
               "optional": true,
               "type": "string"
@@ -39578,10 +39607,15 @@
               "name": "value",
               "optional": false,
               "type": "number"
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "LumenAnimatedNumberVariant"
             }
           ],
           "propsExtends": "Omit<\n  ComponentPropsWithoutRef<'span'>,\n  'prefix'\n>",
-          "source": "export interface AnimatedNumberProps extends Omit<\n  ComponentPropsWithoutRef<'span'>,\n  'prefix'\n> {\n  decimals?: number\n  duration?: MotionDuration\n  from?: number\n  locale?: string\n  prefix?: string\n  suffix?: string\n  value: number\n}\n\nexport const AnimatedNumber = ({\n  className,\n  decimals = 0,\n  duration = 'slow',\n  from = 0,\n  locale,\n  prefix = '',\n  suffix = '',\n  value,\n  ...props\n}: AnimatedNumberProps) => {\n  const outputRef = useRef<HTMLSpanElement>(null)\n  const safeDecimals = Math.max(0, Math.min(20, Math.floor(decimals)))\n\n  const formatter = useMemo(\n    () => new Intl.NumberFormat(locale, {\n      maximumFractionDigits: safeDecimals,\n      minimumFractionDigits: safeDecimals\n    }), [locale, safeDecimals]\n  )\n\n  const formattedValue = `${prefix}${formatter.format(value)}${suffix}`\n\n  useEffect(() => {\n    const output = outputRef.current\n\n    if (!output) return\n\n    const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`\n\n    if (\n      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||\n      typeof IntersectionObserver === 'undefined'\n    ) {\n      output.textContent = format(value)\n\n      return\n    }\n\n    output.textContent = format(from)\n\n    const root = output.parentElement\n\n    if (!root) return\n\n    const observer = new IntersectionObserver(\n      entries => {\n        if (!entries.some(entry => entry.isIntersecting)) return\n\n        observer.disconnect()\n\n        const durationValue = getComputedStyle(root)\n          .getPropertyValue('--ui-motion-duration')\n          .trim()\n\n        const durationMs = parseMotionDuration(durationValue)\n        const startedAt = performance.now()\n\n        const update = (now: number) => {\n          const progress = Math.min(\n            1, (now - startedAt) / Math.max(1, durationMs)\n          )\n\n          const eased = 1 - Math.pow(1 - progress, 3)\n\n          output.textContent = format(from + (value - from) * eased)\n\n          if (progress < 1) {\n            requestAnimationFrame(update)\n          } else {\n            output.textContent = format(value)\n          }\n        }\n\n        requestAnimationFrame(update)\n      }, { threshold: 0.15 }\n    )\n\n    observer.observe(root)\n\n    return () => {\n      observer.disconnect()\n    }\n  }, [formatter, from, prefix, suffix, value])\n\n  return (\n    <span\n      className={composeClassName(\n        'ui-animated-number', `ui-motion-duration-${duration}`, className\n      )}\n      data-ui-animated-number\n      {...props}\n    >\n      <span aria-hidden=\"true\" data-ui-animated-number-output ref={outputRef}>\n        {formattedValue}\n      </span>\n      <span className=\"ui-sr-only\">{formattedValue}</span>\n    </span>\n  )\n}",
+          "source": "export interface AnimatedNumberProps extends Omit<\n  ComponentPropsWithoutRef<'span'>,\n  'prefix'\n> {\n  decimals?: number\n  duration?: MotionDuration\n  from?: number\n  /** Groups thousands with the locale separator; turn it off for years and identifiers. */\n  grouping?: boolean\n  locale?: string\n  prefix?: string\n  suffix?: string\n  value: number\n  /** `count` eases up from `from`; `odometer` rolls each digit on a reel the first time it is seen. */\n  variant?: LumenAnimatedNumberVariant\n}\n\nexport const AnimatedNumber = ({\n  className,\n  decimals = 0,\n  duration,\n  from = 0,\n  grouping = true,\n  locale,\n  prefix = '',\n  suffix = '',\n  value,\n  variant,\n  ...props\n}: AnimatedNumberProps) => {\n  const outputRef = useRef<HTMLSpanElement>(null)\n  const safeVariant = normalizeLumenAnimatedNumberVariant(variant)\n  const safeDuration: MotionDuration = duration ?? (safeVariant === 'odometer' ? 'scene' : 'slow')\n  const safeDecimals = Math.max(0, Math.min(20, Math.floor(decimals)))\n\n  const formatter = useMemo(\n    () => new Intl.NumberFormat(locale, {\n      maximumFractionDigits: safeDecimals,\n      minimumFractionDigits: safeDecimals,\n      useGrouping: grouping\n    }), [grouping, locale, safeDecimals]\n  )\n\n  const formattedValue = `${prefix}${formatter.format(value)}${suffix}`\n  const rootClassName = composeClassName(\n    'ui-animated-number',\n    safeVariant === 'odometer' && 'ui-animated-number--odometer',\n    `ui-motion-duration-${safeDuration}`,\n    className\n  )\n\n  // Odometer reels roll in CSS once the shared reveal controller sees the number. React rewrites\n  // the class attribute when it changes, dropping the revealed state, so rebind then.\n  useEffect(() => {\n    const root = outputRef.current?.parentElement\n\n    if (!root || safeVariant !== 'odometer') return\n\n    return createLumenRevealController(root).destroy\n  }, [rootClassName, safeVariant])\n\n  useEffect(() => {\n    const output = outputRef.current\n\n    if (!output || safeVariant === 'odometer') return\n\n    const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`\n\n    if (\n      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||\n      typeof IntersectionObserver === 'undefined'\n    ) {\n      output.textContent = format(value)\n\n      return\n    }\n\n    output.textContent = format(from)\n\n    const root = output.parentElement\n\n    if (!root) return\n\n    // Cancel a running count on cleanup, so switching to the odometer never writes into its reels.\n    let frame: number | undefined\n\n    const observer = new IntersectionObserver(\n      entries => {\n        if (!entries.some(entry => entry.isIntersecting)) return\n\n        observer.disconnect()\n\n        const durationValue = getComputedStyle(root)\n          .getPropertyValue('--ui-motion-duration')\n          .trim()\n\n        const durationMs = parseMotionDuration(durationValue)\n        const startedAt = performance.now()\n\n        const update = (now: number) => {\n          const progress = Math.min(\n            1, (now - startedAt) / Math.max(1, durationMs)\n          )\n\n          const eased = 1 - Math.pow(1 - progress, 3)\n\n          output.textContent = format(from + (value - from) * eased)\n\n          if (progress < 1) {\n            frame = requestAnimationFrame(update)\n          } else {\n            output.textContent = format(value)\n          }\n        }\n\n        frame = requestAnimationFrame(update)\n      }, { threshold: 0.15 }\n    )\n\n    observer.observe(root)\n\n    return () => {\n      observer.disconnect()\n\n      if (frame !== undefined) cancelAnimationFrame(frame)\n    }\n  }, [formatter, from, prefix, safeVariant, suffix, value])\n\n  return (\n    <span\n      className={rootClassName}\n      data-ui-animated-number\n      data-variant={safeVariant === 'odometer' ? 'odometer' : undefined}\n      {...props}\n    >\n      <span aria-hidden=\"true\" data-ui-animated-number-output ref={outputRef}>\n        {safeVariant === 'odometer' ? <OdometerOutput formatted={formattedValue} /> : formattedValue}\n      </span>\n      <span className=\"ui-sr-only\">{formattedValue}</span>\n    </span>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -39635,6 +39669,11 @@
           "type": "number"
         },
         {
+          "name": "grouping",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
           "name": "locale",
           "optional": true,
           "type": "string"
@@ -39653,6 +39692,11 @@
           "name": "value",
           "optional": false,
           "type": "number"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "LumenAnimatedNumberVariant"
         }
       ],
       "propsExtends": "Omit<HTMLAttributes<'span'>, 'prefix'>",
@@ -59002,7 +59046,7 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 6?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "c81c4cb959c1cb5163f6b348fb2d73fb0fee75501cf3b488ada1f732395f7b35",
+    "catalogHash": "fcf5b9c8c07879f9c877cac017ee5852ac63ecc4fa0ccbb2e7b225015ea297e6",
     "componentCount": 231,
     "nativeComponentCount": 128,
     "packages": [
