@@ -3248,6 +3248,11 @@
     height: auto;
   }
 
+.ui-hero__aside > :where(img, picture, svg, video, .ui-graphic),
+  .ui-hero > [data-slot="hero-aside"] > :where(img, picture, svg, video, .ui-graphic) {
+    margin-inline: auto;
+  }
+
 @container ui-hero (min-width: 48rem) {
     .ui-hero--split > .ui-hero__content,
     .ui-hero--split > [data-slot="hero-content"],
@@ -3849,9 +3854,10 @@
 .ui-prose.ui-prose--editorial :where(blockquote) {
     max-inline-size: var(--ui-prose-measure, 65ch);
     margin-block: 2rem;
-    border-block: 1px solid hsl(var(--line));
+    /* One rail is enough for a pull quote; top and bottom rules made it read as a boxed panel. */
     border-inline-start: 2px solid hsl(var(--brand));
-    padding: 1.25rem;
+    padding-block: 0.25rem;
+    padding-inline: 1.25rem 0;
     color: hsl(var(--ink));
     font-size: clamp(1rem, 2.5cqi, 1.125rem);
     line-height: 1.8;

@@ -208,6 +208,18 @@
 }
 
 @layer lumen.components {
+  .ui-hero__aside > :where(img, picture, svg, video, .ui-graphic) {
+    margin-inline: auto;
+  }
+}
+
+@layer lumen.components {
+  .ui-hero > [data-slot="hero-aside"] > :where(img, picture, svg, video, .ui-graphic) {
+    margin-inline: auto;
+  }
+}
+
+@layer lumen.components {
   @container ui-hero (min-width: 48rem) {
     .ui-hero--split > .ui-hero__content {
       flex: 1 1 0;
