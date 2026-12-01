@@ -1,0 +1,147 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/load-more.css'
+
+import {
+  lumenLoadMoreAddedLabelAttributes,
+  lumenLoadMoreDefaults,
+  type LumenSelectionCountLabel,
+  resolveLumenAstroProps,
+  resolveLumenLoadMoreButtonText,
+  resolveLumenLoadMoreErrorMessage,
+  resolveLumenLoadMoreState,
+  resolveLumenPaginationHref
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** Announced after a load. Pass an object keyed by plural category, such as `{ one, other }`. */
+  addedLabel?: LumenSelectionCountLabel
+  /** Requests the next page when the end of the feed scrolls into view. The button stays as a fallback. */
+  auto?: boolean
+  class?: string | null
+  className?: string
+  /** Shown, and announced, once `hasMore` is false. */
+  doneLabel?: string
+  /** Initial error state. A string replaces the error copy. */
+  error?: boolean | string
+  /** Default error copy. */
+  errorLabel?: string
+  /** Move focus to the first new item after a load instead of keeping it on the button. */
+  focusNewItems?: boolean
+  /** Initial value; set `data-has-more="false"` on the root at runtime once the feed ends. */
+  hasMore?: boolean
+  /** No-script fallback: the button renders as a link to the next page. */
+  href?: string
+  /** Button text. */
+  label?: string
+  /** Announced after a load when there is no `target` to count. */
+  loadedLabel?: string
+  /** Initial loading state. */
+  loading?: boolean
+  /** Button text while loading. */
+  loadingLabel?: string
+  /** Locale used for plural rules and number formatting. Defaults to the document language. */
+  locale?: string
+  /** Button text after an error. */
+  retryLabel?: string
+  /** IntersectionObserver margin for `auto`. */
+  rootMargin?: string
+  /** Id of the feed container whose children are counted and focused. */
+  target?: string
+}
+
+const {
+  addedLabel,
+  auto = false,
+  class: classProp = '',
+  className = '',
+  doneLabel = lumenLoadMoreDefaults.doneLabel,
+  error = false,
+  errorLabel = lumenLoadMoreDefaults.errorLabel,
+  focusNewItems = false,
+  hasMore = true,
+  href,
+  label = lumenLoadMoreDefaults.label,
+  loadedLabel,
+  loading = false,
+  loadingLabel = lumenLoadMoreDefaults.loadingLabel,
+  locale,
+  retryLabel = lumenLoadMoreDefaults.retryLabel,
+  rootMargin,
+  target,
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-load-more'], classProp, className)
+const state = resolveLumenLoadMoreState({ error, hasMore, loading })
+const buttonText = resolveLumenLoadMoreButtonText(state, { label, loadingLabel, retryLabel })
+
+const messages: Record<typeof state, string> = {
+  done: doneLabel,
+  error: resolveLumenLoadMoreErrorMessage(error, errorLabel),
+  idle: '',
+  loading: ''
+}
+
+const message = messages[state]
+const safeHref = href === undefined ? undefined : resolveLumenPaginationHref(href)
+const buttonClass = 'ui-button ui-button--outline ui-button--default-size ui-load-more__button'
+const errorText = typeof error === 'string' ? error.trim() : ''
+const errorAttribute = errorText || (error ? '' : undefined)
+const addedAttributes = lumenLoadMoreAddedLabelAttributes(addedLabel, 'data-')
+---
+
+<div
+  data-slot="load-more"
+  data-ui-load-more
+  data-state={state}
+  data-auto={auto ? '' : undefined}
+  data-target={target}
+  data-focus-new-items={focusNewItems ? '' : undefined}
+  data-loading={loading ? '' : undefined}
+  data-has-more={hasMore ? undefined : 'false'}
+  data-error={errorAttribute}
+  data-label={label}
+  data-loading-label={loadingLabel}
+  data-retry-label={retryLabel}
+  data-error-label={errorLabel}
+  data-done-label={doneLabel}
+  data-loaded-label={loadedLabel}
+  data-root-margin={rootMargin}
+  aria-busy={loading ? 'true' : undefined}
+  data-locale={locale}
+  class:list={classList}
+  {...addedAttributes}
+  {...passthrough}
+>
+  <span class="ui-load-more__sentinel" data-slot="load-more-sentinel" aria-hidden="true"></span>
+  {safeHref === undefined ?
+    (
+      <button
+        class={buttonClass}
+        data-slot="load-more-button"
+        type="button"
+        aria-disabled={state === 'loading' ? 'true' : undefined}
+        hidden={state === 'done'}
+      >
+        <span aria-hidden="true" class="ui-spinner" data-slot="load-more-spinner" hidden={state !== 'loading'}></span>
+        <span class="ui-button__content" data-slot="load-more-label">{buttonText}</span>
+      </button>
+    ) :
+    (
+      <a
+        class={buttonClass}
+        data-slot="load-more-button"
+        href={safeHref}
+        aria-disabled={state === 'loading' ? 'true' : undefined}
+        hidden={state === 'done'}
+      >
+        <span aria-hidden="true" class="ui-spinner" data-slot="load-more-spinner" hidden={state !== 'loading'}></span>
+        <span class="ui-button__content" data-slot="load-more-label">{buttonText}</span>
+      </a>
+    )}
+  <p class="ui-load-more__message" data-slot="load-more-message" data-state={state} hidden={message === ''}>{message}</p>
+  <span class="ui-load-more__status" data-slot="load-more-status" role="status" aria-live="polite" aria-atomic="true"></span>
+</div>

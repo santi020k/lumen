@@ -1,0 +1,70 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/page-nav.css'
+
+import {
+  type LumenPageNavLabels,
+  type LumenPageNavLink,
+  resolveLumenAstroProps,
+  resolveLumenOptionalText,
+  resolveLumenPageNavLabels,
+  resolveLumenPageNavLink
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'nav'>, 'children'> {
+  class?: string | null
+  className?: string
+  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */
+  labels?: LumenPageNavLabels
+  /** The following page in the series. Unsafe or untitled links are omitted. */
+  next?: LumenPageNavLink
+  /** Optional position text, such as "Part 2 of 5". */
+  position?: string
+  /** The preceding page in the series. Unsafe or untitled links are omitted. */
+  previous?: LumenPageNavLink
+}
+
+const {
+  'aria-label': ariaLabel,
+  class: classProp = '',
+  className = '',
+  labels,
+  next,
+  position,
+  previous,
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-page-nav'], classProp, className)
+const copy = resolveLumenPageNavLabels(labels)
+const label = resolveLumenOptionalText(ariaLabel) ?? copy.label
+const positionText = resolveLumenOptionalText(position)
+
+const sides = [
+  { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },
+  { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }
+] as const
+---
+
+<nav aria-label={label} class:list={classList} data-slot="page-nav" {...passthrough}>
+  {positionText && <p class="ui-page-nav__position" data-slot="page-nav-position">{positionText}</p>}
+  {sides.map(side => side.link && (
+    <a
+      class="ui-page-nav__link"
+      data-direction={side.direction}
+      data-slot={`page-nav-${side.direction}`}
+      href={side.link.href}
+      rel={side.rel}
+    >
+      <span class="ui-page-nav__direction">
+        <svg aria-hidden="true" class="ui-page-nav__icon" focusable="false" viewBox="0 0 24 24">
+          <path d={side.direction === 'previous' ? 'M19 12H5m7 7-7-7 7-7' : 'M5 12h14m-7-7 7 7-7 7'} />
+        </svg>
+        <span>{side.label}</span>
+      </span>
+      <span class="ui-page-nav__title">{side.link.title}</span>
+    </a>
+  ))}
+</nav>

@@ -1,0 +1,85 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/swipe-card.css'
+
+import {
+  type LumenSwipeCardAction,
+  type LumenSwipeCardDirection,
+  resolveLumenAstroProps,
+  resolveLumenSwipeCardTone
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Action chosen by swiping toward the inline end (right in LTR). Defaults to `{ label: 'Save' }`. */
+  endAction?: LumenSwipeCardAction
+  /** Screen-reader hint describing the gesture and keyboard alternatives. */
+  hint?: string
+  /** Accessible name of the card group. */
+  label?: string
+  /** Action chosen by swiping toward the inline start (left in LTR). Defaults to `{ label: 'Skip' }`. */
+  startAction?: LumenSwipeCardAction
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  endAction = { label: 'Save' },
+  hint = 'Swipe the card, press the left or right arrow key, or use the buttons below.',
+  id,
+  label,
+  startAction = { label: 'Skip' },
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-swipe-card'], classProp, className)
+const baseId = id ?? `ui-swipe-card-${crypto.randomUUID()}`
+const hintId = `${baseId}-hint`
+
+const actions = [
+  ['start', startAction],
+  ['end', endAction]
+] as const satisfies readonly (readonly [LumenSwipeCardDirection, LumenSwipeCardAction])[]
+---
+
+<div
+  id={id}
+  role="group"
+  aria-label={label}
+  data-slot="swipe-card"
+  data-ui-swipe-card
+  class:list={classList}
+  {...passthrough}
+>
+  <div class="ui-swipe-card__card" data-slot="swipe-card-card" aria-describedby={hintId}>
+    <div class="ui-swipe-card__content" data-slot="swipe-card-content">
+      <slot />
+    </div>
+    {actions.map(([direction, action]) => (
+      <span
+        class="ui-swipe-card__cue"
+        data-slot="swipe-card-cue"
+        data-direction={direction}
+        data-tone={resolveLumenSwipeCardTone(direction, action.tone)}
+        aria-hidden="true"
+      >{action.label}</span>
+    ))}
+  </div>
+  <div class="ui-swipe-card__actions" data-slot="swipe-card-actions">
+    {actions.map(([direction, action]) => (
+      <button
+        type="button"
+        class="ui-button ui-button--outline ui-swipe-card__action"
+        data-slot="swipe-card-action"
+        data-ui-swipe-card-action={direction}
+        data-tone={resolveLumenSwipeCardTone(direction, action.tone)}
+        data-announcement={action.announcement}
+      >{action.label}</button>
+    ))}
+  </div>
+  <span class="ui-sr-only" id={hintId} data-slot="swipe-card-hint">{hint}</span>
+  <span class="ui-sr-only" data-slot="swipe-card-status" role="status" aria-live="polite" aria-atomic="true"></span>
+</div>

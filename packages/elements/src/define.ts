@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 import {
   alignLumenChartSeries,
+  appendLumenDataTableRecords,
   bindLumenCalendarPointerFocus,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
@@ -12,6 +13,7 @@ import {
   createLumenBarGeometry,
   createLumenChartDatumActivation,
   createLumenChartInteractionController,
+  createLumenDataTableExpansionController,
   createLumenHeatmapDatumActivation,
   createLumenHeatmapModel,
   createLumenHistogramGeometry,
@@ -35,6 +37,7 @@ import {
   getLumenChartDomain,
   getLumenChartMotionKey,
   getLumenChartTicks,
+  getLumenDataTableRecordRows,
   getLumenDirectionalKey,
   getLumenHeatmapColor,
   getLumenLocalePair,
@@ -91,7 +94,8 @@ import {
   scaleLumenChartValue,
   scoreThemeContrast,
   scrollLumenTabIntoView,
-  tuneThemeContrast
+  tuneThemeContrast,
+  widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 
@@ -120,9 +124,19 @@ import {
   lumenCardElementConfig
 } from './components/card.js'
 import {
+  LumenCharacterCountElement as GranularLumenCharacterCountElement,
+  lumenCharacterCountElementConfig
+} from './components/character-count.js'
+import {
   LumenComboboxElement as GranularLumenComboboxElement,
   lumenComboboxElementConfig
 } from './components/combobox.js'
+import {
+  LumenFeatureGridElement as GranularLumenFeatureGridElement,
+  lumenFeatureGridElementConfig,
+  LumenStepsElement as GranularLumenStepsElement,
+  lumenStepsElementConfig
+} from './components/content-lists.js'
 import {
   LumenChangeSummaryElement as GranularLumenChangeSummaryElement,
   lumenChangeSummaryElementConfig,
@@ -163,14 +177,29 @@ import {
   lumenVisuallyHiddenElementConfig
 } from './components/foundations.js'
 import {
+  LumenHeroElement as GranularLumenHeroElement,
+  lumenHeroElementConfig,
+  LumenPageHeaderElement as GranularLumenPageHeaderElement,
+  lumenPageHeaderElementConfig,
+  LumenSectionHeaderElement as GranularLumenSectionHeaderElement,
+  lumenSectionHeaderElementConfig
+} from './components/headers.js'
+import { LumenHeadingAnchorElement as GranularLumenHeadingAnchorElement, lumenHeadingAnchorElementConfig } from './components/heading-anchor.js'
+import {
   LumenImageComparisonElement as GranularLumenImageComparisonElement,
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
 import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig } from './components/input.js'
+import { LumenInstallCommandElement as GranularLumenInstallCommandElement, lumenInstallCommandElementConfig } from './components/install-command.js'
+import { LumenLoadMoreElement as GranularLumenLoadMoreElement, lumenLoadMoreElementConfig } from './components/load-more.js'
 import { LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
+import { LumenPageNavElement as GranularLumenPageNavElement, lumenPageNavElementConfig } from './components/page-nav.js'
+import { LumenReorderableListElement as GranularLumenReorderableListElement, lumenReorderableListElementConfig } from './components/reorderable-list.js'
+import { LumenRouteProgressElement as GranularLumenRouteProgressElement, lumenRouteProgressElementConfig } from './components/route-progress.js'
 import { LumenSecretValueElement as GranularLumenSecretValueElement, lumenSecretValueElementConfig } from './components/secret-value.js'
+import { LumenSelectionBarElement as GranularLumenSelectionBarElement, lumenSelectionBarElementConfig } from './components/selection-bar.js'
 import {
   defineLumenCheckboxCard,
   defineLumenRadioCard,
@@ -179,8 +208,29 @@ import {
   LumenRadioCardElement,
   lumenRadioCardElementConfig
 } from './components/selection-card.js'
+import { LumenSettingsRowElement as GranularLumenSettingsRowElement, lumenSettingsRowElementConfig } from './components/settings-row.js'
 import { LumenShareLinksElement as GranularLumenShareLinksElement, lumenShareLinksElementConfig } from './components/share-links.js'
+import { LumenSidebarItemElement as GranularLumenSidebarItemElement, lumenSidebarItemElementConfig } from './components/sidebar-item.js'
+import {
+  LumenAppHeaderElement as GranularLumenAppHeaderElement,
+  lumenAppHeaderElementConfig,
+  LumenSiteFooterElement as GranularLumenSiteFooterElement,
+  lumenSiteFooterElementConfig,
+  LumenSiteHeaderElement as GranularLumenSiteHeaderElement,
+  lumenSiteHeaderElementConfig
+} from './components/site-chrome.js'
 import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
+import {
+  LumenFormattedNumberElement as GranularLumenFormattedNumberElement,
+  lumenFormattedNumberElementConfig,
+  LumenMeterElement as GranularLumenMeterElement,
+  lumenMeterElementConfig,
+  LumenStatGroupElement as GranularLumenStatGroupElement,
+  lumenStatGroupElementConfig
+} from './components/status-display.js'
+import { LumenStatusDotElement as GranularLumenStatusDotElement, lumenStatusDotElementConfig } from './components/status-dot.js'
+import { LumenSwipeCardElement as GranularLumenSwipeCardElement, lumenSwipeCardElementConfig } from './components/swipe-card.js'
+import { LumenTerminalElement as GranularLumenTerminalElement, lumenTerminalElementConfig } from './components/terminal.js'
 import {
   LumenTestimonialElement as GranularLumenTestimonialElement,
   lumenTestimonialElementConfig,
@@ -189,6 +239,7 @@ import {
 } from './components/testimonial.js'
 import { LumenTextRollElement as GranularLumenTextRollElement, lumenTextRollElementConfig } from './components/text-roll.js'
 import { LumenTimelineElement as GranularLumenTimelineElement, lumenTimelineElementConfig } from './components/timeline.js'
+import { LumenTimerElement as GranularLumenTimerElement, lumenTimerElementConfig } from './components/timer.js'
 import {
   LumenVirtualListElement as GranularLumenVirtualListElement,
   lumenVirtualListElementConfig
@@ -354,6 +405,7 @@ const glassAttributeClasses = (className: string) => ({
 
 const elementConfigs = {
   ApprovalCard: lumenApprovalCardElementConfig,
+  AppHeader: lumenAppHeaderElementConfig,
   PromptComposer: lumenPromptComposerElementConfig,
   SourceCitation: lumenSourceCitationElementConfig,
   StreamMessage: lumenStreamMessageElementConfig,
@@ -480,6 +532,7 @@ const elementConfigs = {
     defaults: { 'data-ui-carousel': '' },
     tagName: 'lumen-carousel'
   },
+  CharacterCount: lumenCharacterCountElementConfig,
   Chart: {
     attributeClasses: {
       ...glassAttributeClasses('ui-chart--glass'),
@@ -603,7 +656,10 @@ const elementConfigs = {
     tagName: 'lumen-context-menu'
   },
   DataTable: {
-    attributeClasses: glassAttributeClasses('ui-data-table--glass'),
+    attributeClasses: {
+      ...glassAttributeClasses('ui-data-table--glass'),
+      layout: { records: 'ui-table-wrap--records' }
+    },
     baseClassName: 'ui-data-table',
     defaults: { 'data-ui-datatable': '' },
     tagName: 'lumen-data-table'
@@ -688,6 +744,7 @@ const elementConfigs = {
     defaults: { 'data-ui-field-error': '' },
     tagName: 'lumen-field-error'
   },
+  FeatureGrid: lumenFeatureGridElementConfig,
   FloatingBadge: {
     baseClassName: 'ui-floating-badge',
     tagName: 'lumen-floating-badge'
@@ -701,7 +758,9 @@ const elementConfigs = {
     baseClassName: 'ui-formatted-date',
     tagName: 'lumen-formatted-date'
   },
+  FormattedNumber: lumenFormattedNumberElementConfig,
   Grid: lumenGridElementConfig,
+  Hero: lumenHeroElementConfig,
   HoverCard: {
     attributeClasses: {
       glass: {
@@ -893,6 +952,7 @@ const elementConfigs = {
     },
     tagName: 'lumen-navigation-menu'
   },
+  PageHeader: lumenPageHeaderElementConfig,
   Pagination: {
     baseClassName: 'ui-pagination',
     defaults: { 'aria-label': 'Pagination' },
@@ -960,6 +1020,7 @@ const elementConfigs = {
     role: 'figure',
     tagName: 'lumen-range-chart'
   },
+  ReorderableList: lumenReorderableListElementConfig,
   Resizable: {
     attributeClasses: {
       'data-orientation': { vertical: 'ui-resizable--vertical' }
@@ -992,6 +1053,8 @@ const elementConfigs = {
   },
   SearchField: lumenSearchFieldElementConfig,
   SecretValue: lumenSecretValueElementConfig,
+  SelectionBar: lumenSelectionBarElementConfig,
+  SectionHeader: lumenSectionHeaderElementConfig,
   Select: {
     attributeClasses: glassAttributeClasses('ui-select-field--glass'),
     observedAttributes: ['glass', 'size', 'visual-size'],
@@ -999,6 +1062,7 @@ const elementConfigs = {
     tagName: 'lumen-select'
   },
   Separator: lumenSeparatorElementConfig,
+  SettingsRow: lumenSettingsRowElementConfig,
   Sheet: {
     attributeClasses: {
       glass: {
@@ -1024,6 +1088,9 @@ const elementConfigs = {
     defaults: { 'data-slot': 'sidebar' },
     tagName: 'lumen-sidebar'
   },
+  SidebarItem: lumenSidebarItemElementConfig,
+  SiteFooter: lumenSiteFooterElementConfig,
+  SiteHeader: lumenSiteHeaderElementConfig,
   Skeleton: lumenSkeletonElementConfig,
   SkipLink: lumenSkipLinkElementConfig,
   Slider: {
@@ -1033,6 +1100,14 @@ const elementConfigs = {
   },
   Sparkline: { baseClassName: 'ui-sparkline', tagName: 'lumen-sparkline' },
   Spinner: lumenSpinnerElementConfig,
+  StatusDot: lumenStatusDotElementConfig,
+  SwipeCard: lumenSwipeCardElementConfig,
+  Terminal: lumenTerminalElementConfig,
+  InstallCommand: lumenInstallCommandElementConfig,
+  HeadingAnchor: lumenHeadingAnchorElementConfig,
+  LoadMore: lumenLoadMoreElementConfig,
+  PageNav: lumenPageNavElementConfig,
+  RouteProgress: lumenRouteProgressElementConfig,
   Switch: {
     baseClassName: 'ui-switch',
     defaults: { role: 'switch', type: 'checkbox' },
@@ -1216,6 +1291,7 @@ const elementConfigs = {
     defaults: { 'data-slot': 'stat', variant: 'default' },
     tagName: 'lumen-stat'
   },
+  StatGroup: lumenStatGroupElementConfig,
   StatDescription: {
     baseClassName: 'ui-stat-description',
     defaults: { 'data-slot': 'stat-description' },
@@ -1250,7 +1326,7 @@ const elementConfigs = {
     tagName: 'lumen-stat-value'
   },
   Stack: lumenStackElementConfig,
-  Meter: { baseClassName: 'ui-meter', tagName: 'lumen-meter' },
+  Meter: lumenMeterElementConfig,
   Note: {
     attributeClasses: {
       'border-position': {
@@ -1269,6 +1345,7 @@ const elementConfigs = {
     tagName: 'lumen-rating'
   },
   Timeline: lumenTimelineElementConfig,
+  Timer: lumenTimerElementConfig,
   AnimatedLogo: {
     baseClassName: 'ui-animated-logo',
     tagName: 'lumen-animated-logo'
@@ -1370,6 +1447,7 @@ const elementConfigs = {
     defaults: { orientation: 'horizontal' },
     tagName: 'lumen-stepper'
   },
+  Steps: lumenStepsElementConfig,
   FileUpload: {
     baseClassName: 'ui-file-upload',
     defaults: { 'data-ui-file-upload': '' },
@@ -4866,9 +4944,7 @@ const compareDataTableValues = (
   })
 }
 
-const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => [
-  ...(table.tBodies[0]?.rows ?? [])
-]
+const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => getLumenDataTableRecordRows(table)
 
 const getDataTableRowValue = (
   row: HTMLTableRowElement,
@@ -7940,6 +8016,12 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.#setupSelection(table, signal)
 
     this.#setupSorting(table, signal)
+
+    const expansion = createLumenDataTableExpansionController(this, table)
+
+    signal.addEventListener('abort', () => {
+      expansion.destroy()
+    }, { once: true })
   }
 
   #setupSorting(table: HTMLTableElement, signal: AbortSignal): void {
@@ -7947,7 +8029,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!body) return
 
-    for (const [index, row] of [...body.rows].entries()) {
+    for (const [index, row] of getDataTableRows(table).entries()) {
       row.dataset.uiDatatableIndex =
         row.dataset.uiDatatableIndex ?? String(index)
     }
@@ -8054,7 +8136,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!body) return
 
-    const rows = [...body.rows]
+    const rows = getDataTableRows(table)
     const sortType = header.dataset.uiDatatableSortType
 
     rows.sort((row, other) => {
@@ -8076,9 +8158,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
       )
     })
 
-    for (const row of rows) {
-      body.append(row)
-    }
+    appendLumenDataTableRecords(body, rows)
   }
 
   #setupSelection(table: HTMLTableElement, signal: AbortSignal): void {
@@ -8093,7 +8173,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!headRow || !body) return
 
-    const selectAll = this.#ensureSelectAll(headRow)
+    const selectAll = this.#ensureSelectAll(table, headRow)
 
     for (const [index, row] of getDataTableRows(table).entries()) {
       const checkbox = this.#ensureRowSelect(row, index)
@@ -8132,7 +8212,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.#syncSelection(table, selectAll)
   }
 
-  #ensureSelectAll(headRow: HTMLTableRowElement): HTMLInputElement {
+  #ensureSelectAll(table: HTMLTableElement, headRow: HTMLTableRowElement): HTMLInputElement {
     const existing = headRow.querySelector<HTMLInputElement>(
       '[data-ui-datatable-select-all]'
     )
@@ -8158,6 +8238,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     headRow.prepend(headerCell)
 
+    widenLumenDataTableDetailRows(table)
+
     return selectAll
   }
 
@@ -8178,6 +8260,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     const cell = document.createElement('td')
     const checkbox = document.createElement('input')
 
+    // Authored aria-selected is still read as a legacy seed, then removed by the first sync.
     const selected =
       row.dataset.state === 'selected' ||
       row.getAttribute('aria-selected') === 'true'
@@ -8194,7 +8277,12 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     checkbox.defaultChecked = selected
 
-    checkbox.setAttribute('aria-label', `Select row ${index + 1}`)
+    const label = row.dataset.uiDatatableRowLabel?.trim()
+
+    checkbox.setAttribute(
+      'aria-label',
+      label ? `Select row: ${label}` : `Select row ${String(index + 1)}`
+    )
 
     cell.append(checkbox)
 
@@ -8218,7 +8306,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
       const selected = checkbox?.checked === true
 
-      row.setAttribute('aria-selected', String(selected))
+      // aria-selected is only valid on grid rows; this is a static table, so data-state carries selection.
+      row.removeAttribute('aria-selected')
 
       if (selected) {
         row.dataset.state = 'selected'
@@ -12592,6 +12681,11 @@ const granularElementClasses: Partial<
   CheckboxCard: LumenCheckboxCardElement,
   RadioCard: LumenRadioCardElement,
   Timeline: GranularLumenTimelineElement,
+  Timer: GranularLumenTimerElement,
+  CharacterCount: GranularLumenCharacterCountElement,
+  FormattedNumber: GranularLumenFormattedNumberElement,
+  Meter: GranularLumenMeterElement,
+  StatGroup: GranularLumenStatGroupElement,
   CardContent: GranularLumenCardContentElement,
   CardDescription: GranularLumenCardDescriptionElement,
   CardFooter: GranularLumenCardFooterElement,
@@ -12608,6 +12702,8 @@ const granularElementClasses: Partial<
   ScrollProgress: LumenScrollProgressElement,
   SearchField: LumenSearchFieldElement,
   SecretValue: GranularLumenSecretValueElement,
+  ReorderableList: GranularLumenReorderableListElement,
+  SelectionBar: GranularLumenSelectionBarElement,
   Collapsible: LumenCollapsibleElement,
   Empty: LumenEmptyElement,
   Kbd: LumenKbdElement,
@@ -12616,6 +12712,11 @@ const granularElementClasses: Partial<
   Container: GranularLumenContainerElement,
   Direction: GranularLumenDirectionElement,
   Grid: GranularLumenGridElement,
+  FeatureGrid: GranularLumenFeatureGridElement,
+  Hero: GranularLumenHeroElement,
+  PageHeader: GranularLumenPageHeaderElement,
+  Steps: GranularLumenStepsElement,
+  SectionHeader: GranularLumenSectionHeaderElement,
   ScatterChart: LumenScatterChartRegisteredElement,
   DeviceFrame: GranularLumenDeviceFrameElement,
   SplitText: GranularLumenSplitTextElement,
@@ -12633,8 +12734,18 @@ const granularElementClasses: Partial<
   Input: GranularLumenInputElement,
   Label: GranularLumenLabelElement,
   Separator: GranularLumenSeparatorElement,
+  SettingsRow: GranularLumenSettingsRowElement,
+  SidebarItem: GranularLumenSidebarItemElement,
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
+  StatusDot: GranularLumenStatusDotElement,
+  SwipeCard: GranularLumenSwipeCardElement,
+  Terminal: GranularLumenTerminalElement,
+  InstallCommand: GranularLumenInstallCommandElement,
+  HeadingAnchor: GranularLumenHeadingAnchorElement,
+  LoadMore: GranularLumenLoadMoreElement,
+  PageNav: GranularLumenPageNavElement,
+  RouteProgress: GranularLumenRouteProgressElement,
   Stack: GranularLumenStackElement,
   Typography: GranularLumenTypographyElement,
   VisuallyHidden: GranularLumenVisuallyHiddenElement,
@@ -12643,6 +12754,9 @@ const granularElementClasses: Partial<
   MotionGroup: GranularLumenMotionGroupElement,
   VisualEffect: GranularLumenVisualEffectElement,
   ApprovalCard: GranularLumenApprovalCardElement,
+  AppHeader: GranularLumenAppHeaderElement,
+  SiteFooter: GranularLumenSiteFooterElement,
+  SiteHeader: GranularLumenSiteHeaderElement,
   PromptComposer: GranularLumenPromptComposerElement,
   SourceCitation: GranularLumenSourceCitationElement,
   StreamMessage: GranularLumenStreamMessageElement,
@@ -12711,7 +12825,10 @@ export const enhanceLumenElements = (scope: ParentNode = document): void => {
 
 // Components whose rendered markup contains other Lumen custom elements.
 const elementDependencies: Partial<Record<LumenComponentName, readonly LumenComponentName[]>> = {
+  HeadingAnchor: ['CopyButton'],
+  InstallCommand: ['CopyButton'],
   ShareLinks: ['CopyButton'],
+  Terminal: ['CopyButton'],
   TestimonialGroup: ['Testimonial']
 }
 
@@ -12989,6 +13106,30 @@ export const LumenFilterBarElement = GranularLumenFilterBarElement
 export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
 export { GranularLumenSecretValueElement as LumenSecretValueElement }
+export { GranularLumenReorderableListElement as LumenReorderableListElement }
+export { GranularLumenSelectionBarElement as LumenSelectionBarElement }
+export { GranularLumenStatusDotElement as LumenStatusDotElement }
+export { GranularLumenTimerElement as LumenTimerElement }
+export { GranularLumenCharacterCountElement as LumenCharacterCountElement }
+export { GranularLumenFormattedNumberElement as LumenFormattedNumberElement }
+export { GranularLumenStatGroupElement as LumenStatGroupElement }
+export { GranularLumenSettingsRowElement as LumenSettingsRowElement }
+export { GranularLumenSidebarItemElement as LumenSidebarItemElement }
+export { GranularLumenSwipeCardElement as LumenSwipeCardElement }
+export { GranularLumenHeroElement as LumenHeroElement }
+export { GranularLumenFeatureGridElement as LumenFeatureGridElement }
+export { GranularLumenStepsElement as LumenStepsElement }
+export { GranularLumenPageHeaderElement as LumenPageHeaderElement }
+export { GranularLumenSectionHeaderElement as LumenSectionHeaderElement }
+export { GranularLumenAppHeaderElement as LumenAppHeaderElement }
+export { GranularLumenSiteFooterElement as LumenSiteFooterElement }
+export { GranularLumenSiteHeaderElement as LumenSiteHeaderElement }
+export { GranularLumenInstallCommandElement as LumenInstallCommandElement }
+export { GranularLumenTerminalElement as LumenTerminalElement }
+export { GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement }
+export { GranularLumenLoadMoreElement as LumenLoadMoreElement }
+export { GranularLumenPageNavElement as LumenPageNavElement }
+export { GranularLumenRouteProgressElement as LumenRouteProgressElement }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
 export type { LumenShareResultDetail } from './components/share-links.js'

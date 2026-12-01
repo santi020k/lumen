@@ -184,6 +184,14 @@ heights. `dismissible={false}` guards backdrop and platform dismissal while the 
 Pass `initialFocusRef` and `returnFocusRef` when an accessible application-owned control should
 receive focus after presentation or closing. Both refs must point to mounted native controls;
 Lumen leaves the choice of field and trigger to the application.
+`LumenAdaptiveModal` composes the sheet as a bottom sheet on compact windows and a centered dialog
+from 768 points. It avoids the keyboard by default, focuses its heading on open, and reuses the alert
+dialog's cancel, confirm, loading, and destructive props; dismissal waits while `confirmLoading` is set.
+`LumenScreen` is an app-structure scaffold: themed canvas, application-supplied safe-area insets,
+keyboard avoidance, optional scrolling and pull-to-refresh, a centered 720-point readable width on
+tablets (`maxContentWidth={null}` opts out), and pinned header and footer slots. `LumenEntrance`
+fades and rises content once with React Native `Animated`, staggers lists through `index`, and renders
+the final state immediately when reduce motion is on. None of them add a runtime dependency.
 `LumenFieldGroup.requiredLabel` and `LumenTabs.panelAccessibilityLabel` accept translated spoken
 text. A tab panel otherwise uses its selected tab's visible label without an English suffix.
 Text fields inherit the field group's label only when no explicit native or ARIA label is supplied.
@@ -397,6 +405,36 @@ Attach the refresh control to a native scroll container without replacing its sc
 >
   {content}
 </ScrollView>
+```
+
+Compose a product screen from the scaffold, staggered entrances, and an adaptive modal:
+
+```tsx
+<LumenScreen
+  footer={<LumenButton onPress={() => setRenaming(true)}>Rename</LumenButton>}
+  header={<LumenText variant="title">Projects</LumenText>}
+  refreshAccessibilityLabel="Refresh projects"
+  refreshing={refreshing}
+  safeAreaInsets={insets}
+  onRefresh={refreshProjects}
+>
+  {projects.map((project, index) => (
+    <LumenEntrance key={project.id} index={index}>
+      <ProjectCard project={project} />
+    </LumenEntrance>
+  ))}
+  <LumenAdaptiveModal
+    confirmLabel="Rename"
+    confirmLoading={saving}
+    onConfirm={renameProject}
+    onDismiss={() => setRenaming(false)}
+    safeAreaInsets={insets}
+    title="Rename project"
+    visible={renaming}
+  >
+    <LumenTextField accessibilityLabel="Project name" value={name} onChangeText={setName} />
+  </LumenAdaptiveModal>
+</LumenScreen>
 ```
 
 See the [native component reference](https://github.com/santi020k/lumen/blob/main/docs/native-components.md) for the complete API matrix,

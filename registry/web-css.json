@@ -64,6 +64,12 @@
       ],
       "dependencies": []
     },
+    "AppHeader": {
+      "parts": [
+        "app-header"
+      ],
+      "dependencies": []
+    },
     "ApprovalCard": {
       "parts": [
         "approval-card"
@@ -267,6 +273,12 @@
       ],
       "dependencies": []
     },
+    "CharacterCount": {
+      "parts": [
+        "character-count"
+      ],
+      "dependencies": []
+    },
     "Chart": {
       "parts": [
         "chart",
@@ -402,7 +414,11 @@
         "data-table",
         "table"
       ],
-      "dependencies": []
+      "dependencies": [
+        "Button",
+        "Checkbox",
+        "Icon"
+      ]
     },
     "DatePicker": {
       "parts": [
@@ -566,6 +582,18 @@
       ],
       "dependencies": []
     },
+    "FeatureGrid": {
+      "parts": [
+        "feature-grid"
+      ],
+      "dependencies": []
+    },
+    "FeatureGridItem": {
+      "parts": [
+        "feature-grid"
+      ],
+      "dependencies": []
+    },
     "Field": {
       "parts": [
         "field"
@@ -608,6 +636,12 @@
       ],
       "dependencies": []
     },
+    "FormattedNumber": {
+      "parts": [
+        "formatted-number"
+      ],
+      "dependencies": []
+    },
     "FunnelChart": {
       "parts": [
         "chart",
@@ -635,6 +669,14 @@
       ],
       "dependencies": []
     },
+    "HeadingAnchor": {
+      "parts": [
+        "heading-anchor"
+      ],
+      "dependencies": [
+        "CopyButton"
+      ]
+    },
     "Heatmap": {
       "parts": [
         "chart",
@@ -643,6 +685,14 @@
       "dependencies": [
         "Chart",
         "ChartDatumActions"
+      ]
+    },
+    "Hero": {
+      "parts": [
+        "hero"
+      ],
+      "dependencies": [
+        "Eyebrow"
       ]
     },
     "Histogram": {
@@ -704,6 +754,14 @@
         "input-otp"
       ],
       "dependencies": []
+    },
+    "InstallCommand": {
+      "parts": [
+        "install-command"
+      ],
+      "dependencies": [
+        "CopyButton"
+      ]
     },
     "Item": {
       "parts": [
@@ -768,6 +826,15 @@
         "list-box"
       ],
       "dependencies": []
+    },
+    "LoadMore": {
+      "parts": [
+        "load-more"
+      ],
+      "dependencies": [
+        "Button",
+        "Spinner"
+      ]
     },
     "LollipopChart": {
       "parts": [
@@ -872,6 +939,20 @@
       "parts": [
         "input",
         "number-field"
+      ],
+      "dependencies": []
+    },
+    "PageHeader": {
+      "parts": [
+        "page-header"
+      ],
+      "dependencies": [
+        "Eyebrow"
+      ]
+    },
+    "PageNav": {
+      "parts": [
+        "page-nav"
       ],
       "dependencies": []
     },
@@ -1019,6 +1100,12 @@
         "Icon"
       ]
     },
+    "ReorderableList": {
+      "parts": [
+        "reorderable-list"
+      ],
+      "dependencies": []
+    },
     "Resizable": {
       "parts": [
         "resizable"
@@ -1034,6 +1121,12 @@
     "RichTextEditor": {
       "parts": [
         "rich-text-editor"
+      ],
+      "dependencies": []
+    },
+    "RouteProgress": {
+      "parts": [
+        "route-progress"
       ],
       "dependencies": []
     },
@@ -1088,6 +1181,14 @@
         "Spinner"
       ]
     },
+    "SectionHeader": {
+      "parts": [
+        "section-header"
+      ],
+      "dependencies": [
+        "Eyebrow"
+      ]
+    },
     "Segmented": {
       "parts": [
         "segmented"
@@ -1100,9 +1201,23 @@
       ],
       "dependencies": []
     },
+    "SelectionBar": {
+      "parts": [
+        "selection-bar"
+      ],
+      "dependencies": [
+        "Button"
+      ]
+    },
     "Separator": {
       "parts": [
         "separator"
+      ],
+      "dependencies": []
+    },
+    "SettingsRow": {
+      "parts": [
+        "settings-row"
       ],
       "dependencies": []
     },
@@ -1124,6 +1239,24 @@
     "Sidebar": {
       "parts": [
         "sidebar"
+      ],
+      "dependencies": []
+    },
+    "SidebarItem": {
+      "parts": [
+        "sidebar-item"
+      ],
+      "dependencies": []
+    },
+    "SiteFooter": {
+      "parts": [
+        "site-footer"
+      ],
+      "dependencies": []
+    },
+    "SiteHeader": {
+      "parts": [
+        "site-header"
       ],
       "dependencies": []
     },
@@ -1201,6 +1334,12 @@
       ],
       "dependencies": []
     },
+    "StatGroup": {
+      "parts": [
+        "stat-group"
+      ],
+      "dependencies": []
+    },
     "StatIcon": {
       "parts": [
         "stat-icon"
@@ -1225,9 +1364,27 @@
       ],
       "dependencies": []
     },
+    "StatusDot": {
+      "parts": [
+        "status-dot"
+      ],
+      "dependencies": []
+    },
     "Stepper": {
       "parts": [
         "stepper"
+      ],
+      "dependencies": []
+    },
+    "Steps": {
+      "parts": [
+        "steps"
+      ],
+      "dependencies": []
+    },
+    "StepsItem": {
+      "parts": [
+        "steps"
       ],
       "dependencies": []
     },
@@ -1239,6 +1396,14 @@
         "Message",
         "Prose",
         "Stack"
+      ]
+    },
+    "SwipeCard": {
+      "parts": [
+        "swipe-card"
+      ],
+      "dependencies": [
+        "Button"
       ]
     },
     "Switch": {
@@ -1284,6 +1449,14 @@
         "tag-group"
       ],
       "dependencies": []
+    },
+    "Terminal": {
+      "parts": [
+        "terminal"
+      ],
+      "dependencies": [
+        "CopyButton"
+      ]
     },
     "Testimonial": {
       "parts": [
@@ -1345,6 +1518,12 @@
     "TimelineItem": {
       "parts": [
         "timeline-item"
+      ],
+      "dependencies": []
+    },
+    "Timer": {
+      "parts": [
+        "timer"
       ],
       "dependencies": []
     },

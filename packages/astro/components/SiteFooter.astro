@@ -1,0 +1,58 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/site-footer.css'
+
+import { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'footer'> {
+  class?: string | null
+  className?: string
+  /** Accessible name of the footer navigation landmark. */
+  navLabel?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  navLabel = 'Footer',
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-site-footer'
+], classProp, className)
+
+const hasBrand = Astro.slots.has('brand')
+const hasNavigation = Astro.slots.has('default')
+const hasLegal = Astro.slots.has('legal')
+---
+
+<footer
+  data-slot="site-footer"
+  class:list={classList}
+  {...passthrough}
+>
+  <div class="ui-site-footer__inner" data-slot="site-footer-inner">
+    {(hasBrand || hasNavigation) && (
+      <div class="ui-site-footer__top" data-slot="site-footer-top">
+        {hasBrand && (
+          <div class="ui-site-footer__brand" data-slot="site-footer-brand">
+            <slot name="brand" />
+          </div>
+        )}
+        {hasNavigation && (
+          <nav class="ui-site-footer__nav" aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'} data-slot="site-footer-nav">
+            <slot />
+          </nav>
+        )}
+      </div>
+    )}
+    {hasLegal && (
+      <div class="ui-site-footer__legal" data-slot="site-footer-legal">
+        <slot name="legal" />
+      </div>
+    )}
+  </div>
+</footer>

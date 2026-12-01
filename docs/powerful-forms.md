@@ -27,6 +27,10 @@ applications must reapply server feedback that depends on other state. `refresh(
 errors and updates the edit comparison after conditional or programmatic changes. Call it after
 React commits those changes, not while rendering.
 
+With a Standard Schema validator, map its issues with `normalizeLumenSchemaIssues` from
+`@santi020k/lumen-core`. The [form recipes](form-recipes.md) include a submit-time schema form, a
+form in a dialog, a captcha slot, and `CharacterCount`.
+
 Do not mount this hook and `useFormValidation` or React Hook Form on the same form. Choose one
 validation owner. The existing React Hook Form adapter remains available for applications that
 already use that library.

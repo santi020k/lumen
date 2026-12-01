@@ -1,0 +1,15 @@
+---
+import {
+  Badge,
+  StatusDot
+} from '@santi020k/lumen-astro'
+---
+
+<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;">
+  <Badge variant="success"><StatusDot pulse />Operational</Badge>
+  <Badge variant="warning"><StatusDot />Degraded</Badge>
+  <Badge variant="secondary"><StatusDot tone="neutral" />Paused</Badge>
+  <span style="display: inline-flex; align-items: center; gap: 0.5rem;">
+    <StatusDot tone="danger" label="Offline" /> Sync server
+  </span>
+</div>

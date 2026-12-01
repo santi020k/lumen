@@ -21,6 +21,9 @@ words:
   - tablist
   - valuemin
   - Vello
+  - Valibot
+  - sitekey
+  - siteverify
   - formaction
   - formenctype
   - formmethod
@@ -241,6 +244,7 @@ words:
   - Grupo
   - Mediana
   - constexpr
+  - contentinfo
   - Layoutable
   - autocorrection
   - Comparación
