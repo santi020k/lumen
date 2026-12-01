@@ -3514,6 +3514,8 @@
 
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { padding: .625rem .75rem; border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line)); text-align: start; }
 
+.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { overflow-wrap: break-word; }
+
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) th) { color: hsl(var(--ink)); font-weight: 600; }
 
 .ui-prose.ui-prose--editorial {

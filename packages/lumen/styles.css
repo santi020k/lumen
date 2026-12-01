@@ -2300,6 +2300,9 @@
 /* Bare prose tables only: a table inside Table or DataTable keeps the component's frame, width, and dividers. */
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table)) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { padding: .625rem .75rem; border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line)); text-align: start; }
+/* Prose wraps long tokens anywhere, but in auto-sized table columns that also shrinks the minimum
+ * width and splits ordinary words. Cells break only overflowing words; wide tables scroll. */
+.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { overflow-wrap: break-word; }
 .ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) th) { color: hsl(var(--ink)); font-weight: 600; }
 
 /* Editorial prose preserves authored HTML and leaves technical/media blocks wide. */
