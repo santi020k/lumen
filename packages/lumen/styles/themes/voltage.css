@@ -197,5 +197,20 @@
     .ui-button {
       --ui-button-font-weight: 500;
     }
+
+    /* Product controls group by tone; tables and numeric content remain the focus. */
+    .ui-tabs [role="tablist"] {
+      gap: var(--ui-space-xs);
+      padding: var(--ui-space-xs);
+    }
+
+    .ui-tabs [role="tab"] {
+      font-weight: 500;
+    }
+
+    .ui-tabs [role="tab"][aria-selected="true"] {
+      font-weight: 650;
+      box-shadow: inset 0 0 0 1px hsl(var(--line) / 0.6);
+    }
   }
 }

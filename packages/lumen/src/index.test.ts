@@ -341,7 +341,7 @@ describe('@santi020k/lumen umbrella package', () => {
     const sourceMarkers = {
       'analytics-dashboard': 'Growth overview',
       'auth-onboarding': 'Create your workspace',
-      'commerce-dashboard': 'Commerce command center',
+      'commerce-dashboard': 'Your store, in focus.',
       'project-workspace': 'Team workspace',
       'saas-admin': 'Good morning, Maya'
     } as const

@@ -1,5 +1,5 @@
 ---
-import { Card, Icon, Link, ThemeToggle, Typography } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, Icon, Link, ThemeToggle, Typography } from '@santi020k/lumen-astro'
 
 import EditorialCard from './editorial-card.astro'
 import EditorialContactPanel from './editorial-contact-panel.astro'
@@ -15,10 +15,14 @@ import EditorialReplacementNotice from './editorial-replacement-notice.astro'
   </nav>
 
   <EditorialCoverSpread
-    eyebrow="An independent product journal"
+    eyebrow="Independent design / Selected work"
     headingId="editorial-title"
-    title="Good ideas deserve a clear story."
+    title="Useful things, thoughtfully made."
   >
+    <div class="editorial-showcase__cover-details" slot="metadata">
+      <p>Digital products, quiet experiments, and the decisions behind them.</p>
+      <ButtonLink href="#editorial-collection" variant="secondary" showArrow>Explore selected work</ButtonLink>
+    </div>
     <div class="editorial-showcase__art" slot="media" aria-hidden="true">
       <div class="editorial-showcase__orbit"></div>
       <Card class="editorial-showcase__paper" variant="unstyled">
@@ -37,34 +41,34 @@ import EditorialReplacementNotice from './editorial-replacement-notice.astro'
   />
 
   <section class="editorial-showcase__section" aria-labelledby="editorial-collection">
-    <Typography><h2 class="editorial-showcase__section-title" id="editorial-collection">A little context goes a long way.</h2></Typography>
+    <Typography><h2 class="editorial-showcase__section-title" id="editorial-collection">Selected work. A closer look.</h2></Typography>
     <div class="editorial-showcase__cards">
       <EditorialCard
-        category="01 / Perspective"
-        description="Give the reader a starting point: the problem, the people it affects, and the reason this work matters."
+        category="01 / Commerce"
+        description="A focused checkout concept that puts delivery details, payment, and the next decision in a clear order."
         headingId="editorial-context-card"
         href="#editorial-methods"
         icon="scan-eye"
         linkLabel="Explore the approach"
-        title="Make room for context."
+        title="A calmer path to checkout."
       />
       <EditorialCard
-        category="02 / Practice"
-        description="Connect each decision to a concrete observation. Let the important details stay visible and easy to read."
+        category="02 / Product design"
+        description="A shared workspace concept that brings priority projects forward and gives supporting detail room to breathe."
         headingId="editorial-evidence-card"
         href="#editorial-methods"
         icon="notebook-text"
         linkLabel="Read the field notes"
-        title="Keep the evidence close."
+        title="Room for the work that matters."
       />
       <EditorialCard
-        category="03 / Continuation"
-        description="Leave the reader with one useful place to go next, whether that is another chapter or a conversation."
+        category="03 / Editorial"
+        description="An independent journal concept with deliberate typography, generous reading space, and a useful next step."
         headingId="editorial-next-card"
         href="#editorial-contact-heading"
         icon="arrow-up-right"
         linkLabel="Continue the conversation"
-        title="Create a useful next step."
+        title="A journal made for reading."
       />
     </div>
   </section>
@@ -114,10 +118,10 @@ import EditorialReplacementNotice from './editorial-replacement-notice.astro'
   .editorial-showcase {
     box-sizing: border-box;
     display: grid;
-    gap: clamp(2.5rem, 6vw, 4.5rem);
+    gap: clamp(3rem, 8vw, 6rem);
     width: min(100% - 2.5rem, 72rem);
     margin-inline: auto;
-    padding-block: 1.5rem 3rem;
+    padding-block: var(--ui-space-2xl) var(--ui-space-3xl);
     color: hsl(var(--ink));
   }
 
@@ -132,6 +136,25 @@ import EditorialReplacementNotice from './editorial-replacement-notice.astro'
   .editorial-showcase__navigation {
     padding-block-end: 1rem;
     border-block-end: 1px solid hsl(var(--line));
+  }
+
+  .editorial-showcase__cover-details {
+    display: grid;
+    justify-items: start;
+    gap: var(--ui-space-xl);
+    max-width: 36rem;
+    margin-block-start: var(--ui-space-xl);
+    padding-block-end: var(--ui-space-lg);
+  }
+
+  .editorial-showcase__cover-details p {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    line-height: 1.65;
+  }
+
+  .editorial-showcase__section {
+    scroll-margin-block-start: 7rem;
   }
 
   .editorial-showcase__art {
@@ -169,7 +192,7 @@ import EditorialReplacementNotice from './editorial-replacement-notice.astro'
 
   .editorial-showcase__paper-title {
     font-size: clamp(1.125rem, 4vw, 2rem);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.04em;
   }
@@ -190,7 +213,7 @@ import EditorialReplacementNotice from './editorial-replacement-notice.astro'
     margin: 0;
     color: hsl(var(--ink));
     font-size: clamp(1.75rem, 4vw, 2.5rem);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.04em;
     overflow-wrap: anywhere;
@@ -199,7 +222,7 @@ import EditorialReplacementNotice from './editorial-replacement-notice.astro'
   .editorial-showcase__cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
+    gap: var(--ui-space-2xl);
   }
 
   .editorial-showcase__footer {

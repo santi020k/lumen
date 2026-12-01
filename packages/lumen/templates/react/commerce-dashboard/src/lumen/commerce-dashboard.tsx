@@ -3,8 +3,9 @@ import './lumen-template.css'
 import {
   Badge,
   BarChart,
-  Button,
+  ButtonLink,
   Card,
+  Link,
   PieChart,
   Progress,
   Sidebar,
@@ -38,44 +39,47 @@ const sources = {
 }
 
 export const CommerceDashboardTemplate = () => (
-  <div className="lumen-template lumen-template__shell">
+  <div className="lumen-template lumen-template__shell lumen-template--product">
     <Sidebar className="lumen-template__sidebar">
       <strong>Mercury Commerce</strong>
       <nav aria-label="Commerce">
-        <a aria-current="page" href="#overview">
+        <Link aria-current="page" href="#overview">
           Overview
-        </a>
-        <a href="#orders">Orders</a>
-        <a href="#inventory">Inventory</a>
+        </Link>
+        <Link href="#orders">Orders</Link>
+        <Link href="#inventory">Inventory</Link>
       </nav>
     </Sidebar>
     <main className="lumen-template__main" id="overview">
       <header className="lumen-template__header">
         <div>
-          <Badge variant="outline">Store overview</Badge>
-          <h1>Commerce command center</h1>
+          <p className="lumen-template__eyebrow">Store overview</p>
+          <h1>Your store, in focus.</h1>
           <p>Sales, fulfillment, and inventory risk.</p>
         </div>
-        <Button>Add product</Button>
+        <ButtonLink href="#orders">Review orders</ButtonLink>
       </header>
       <section
         className="lumen-template__metrics"
         aria-label="Commerce metrics"
       >
-        <Card className="lumen-template__metric">
-          <Stat label="Gross sales" value="$92,840" />
+        <Card
+          variant="muted"
+          className="lumen-template__metric lumen-template__metric--featured"
+        >
+          <Stat variant="bare" label="Gross sales" value="$92,840" />
           <Badge variant="success">+18.6%</Badge>
         </Card>
-        <Card className="lumen-template__metric">
-          <Stat label="Orders" value="1,284" />
+        <Card variant="unstyled" className="lumen-template__metric">
+          <Stat variant="bare" label="Orders" value="1,284" />
           <Badge variant="success">+7.4%</Badge>
         </Card>
-        <Card className="lumen-template__metric">
-          <Stat label="Average order" value="$72.31" />
+        <Card variant="unstyled" className="lumen-template__metric">
+          <Stat variant="bare" label="Average order" value="$72.31" />
           <Badge variant="success">+$6.20</Badge>
         </Card>
-        <Card className="lumen-template__metric">
-          <Stat label="Return rate" value="2.1%" />
+        <Card variant="unstyled" className="lumen-template__metric">
+          <Stat variant="bare" label="Return rate" value="2.1%" />
           <Badge variant="success">-0.4%</Badge>
         </Card>
       </section>
@@ -89,16 +93,16 @@ export const CommerceDashboardTemplate = () => (
         />
       </section>
       <section className="lumen-template__grid" id="inventory">
-        <Card className="lumen-template__panel">
+        <Card variant="unstyled" className="lumen-template__panel">
           <h2>Fulfillment</h2>
-          <Stat label="Orders ready" value="42" />
+          <Stat variant="bare" label="Orders ready" value="42" />
           <Progress
             aria-label="42 of 58 orders fulfilled"
             max={58}
             value={42}
           />
         </Card>
-        <Card className="lumen-template__panel">
+        <Card variant="unstyled" className="lumen-template__panel">
           <h2>Inventory signals</h2>
           <ul className="lumen-template__list">
             <li>3 products below safety stock</li>
@@ -107,10 +111,10 @@ export const CommerceDashboardTemplate = () => (
           </ul>
         </Card>
       </section>
-      <Card className="lumen-template__panel" id="orders">
+      <Card variant="unstyled" className="lumen-template__panel" id="orders">
         <div className="lumen-template__section-header">
           <h2>Recent orders</h2>
-          <Button variant="ghost">View all</Button>
+          <Badge variant="secondary">Latest updates</Badge>
         </div>
         <Table className="lumen-template__table">
           <table>

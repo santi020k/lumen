@@ -57,7 +57,11 @@ queries adapt the components to their available space. No global website stylesh
 fixed component ID, or Tailwind utility is required. Customize the copied styles while keeping focus outlines
 and readable wrapping intact.
 
-The example `editorial.astro` contains one page landmark and illustrative content. Use it once
+The v6 composition uses an expressive cover, an open article grid, and quiet reading surfaces.
+Cards group related content with whitespace and a single rule; their links remain the interaction
+target. Use the cover metadata slot for a short introduction and one primary next step.
+
+The example `editorial.astro` contains one page landmark and illustrative portfolio concepts. Use it once
 per page, or import individual compositions into your own layout. Replace example links and copy
 before using it as a product page.
 

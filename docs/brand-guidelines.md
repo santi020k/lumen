@@ -1,7 +1,8 @@
 # Brand Guidelines
 
-Lumen UI is a calm, production-ready primitive system. It should feel precise, useful, and quietly
-polished rather than flashy.
+Lumen UI is a production-ready primitive system with a precise, tactile, editorial character.
+Strong typography and intentional composition establish its identity; restrained materials and
+responsive interaction make it feel polished. Expression should serve the content and task.
 
 ## Positioning
 
@@ -43,8 +44,8 @@ The shared token vocabulary is the brand contract:
 
 Default Lumen uses a warm paper canvas with near-white cards in light mode and charcoal surfaces
 with warm white text in dark mode. Deep cyan fills identify primary actions; links and selection
-use a brighter cyan on dark surfaces. Use the green accent sparingly and let a fine border carry
-most of the separation between surfaces. The same semantic colors reach every adapter. The docs app may
+use a brighter cyan on dark surfaces. Use the green accent sparingly. Establish separation with spacing and tonal grouping first;
+use a fine border when an edge explains containment or interaction. The same semantic colors reach every adapter. The docs app may
 use the `santi020k-*` themes for neutral surfaces with violet accents, sourced from Theme 4.
 The docs shell uses Theme 4’s self-hosted Inter typography; component examples retain their
 selected Lumen theme’s typography.
@@ -75,11 +76,49 @@ provide pause controls, and honor reduced motion. See the [integration guide](ht
 
 ## Interface Principles
 
-- Prioritize legibility, focus states, keyboard access, and predictable composition.
-- Keep primitives visually restrained so consumers can adapt them.
-- Use radius and shadows sparingly. Components should feel crisp before they feel decorative.
-- Do not hide core behavior behind visual flourish.
-- Prefer real component examples over abstract marketing sections.
+- Establish a clear focal point: a page title, featured content, or the current task.
+- Use scale, alignment, weight, and spacing to distinguish primary content from supporting detail.
+- Keep summary metrics in an open strip; use contained cards for genuinely independent objects.
+  Avoid wrapping every section and every nested group in another bordered card.
+- Pair generous content regions with compact controls. Density follows the task, while touch
+  targets, enlarged text, and keyboard focus remain usable.
+- Keep one dominant action per task group. Supporting and destructive actions can be quiet without
+  becoming ambiguous; their labels must explain the consequence.
+- Use the public primitives and semantic tokens. Visual customization must preserve accessible
+  names, reading order, focus visibility, and predictable keyboard interaction.
+
+### Flagship directions
+
+These are curated uses of existing themes, not additional theme names or new component APIs.
+The default Lumen identity stays precise, tactile, and editorial across all three directions.
+
+| Direction | Starting theme | Composition | Interaction |
+| --- | --- | --- | --- |
+| Product | Voltage or Lumen | Compact controls, open metric strips, grouped rows, one focal work area | Immediate feedback, quiet secondary actions |
+| Editorial | Paper | Confident headings, generous reading rhythm, image-led features, unboxed lists | Subtle disclosures and purposeful navigation |
+| Expressive | Signal | Selective color and shape emphasis, bold focal content, restrained supporting regions | Tactile press feedback and short state transitions |
+
+Choose a direction for the whole screen before styling individual components. Compare the same
+content at phone and desktop widths in both schemes; a theme must not change information order or
+application state. Use the workspace, commerce, and editorial templates as composition references.
+
+### Materials by purpose
+
+| Material | Use | Avoid |
+| --- | --- | --- |
+| Canvas / open layout | Reading flow, metric summaries, adjacent sections | An enclosing card around every section |
+| Tonal surface | Supporting groups; `Card variant="muted"` | Treating a quiet group as a raised interactive object |
+| Contained surface | Independent content; default Card | Repeated borders on nested children |
+| Interactive surface | A genuinely interactive card with an accessible action | Hover elevation suggesting an action on static content |
+| Translucent surface | Selected floating navigation and transient controls with the public glass prop | Dense forms, long reading, or nested glass layers |
+
+Keep content behind translucent controls readable, use opaque fallbacks where needed, and leave
+focus rings unclipped. Glass is an optional material, not the default v6 identity.
+
+Button tone uses semantic colors independently of prominence. Custom web themes may set
+`--ui-button-success-foreground` to HSL channels for the foreground on a filled success action;
+otherwise it follows `on-danger`. Check the actual success foreground/background pair in both
+schemes, including nested themes, rather than assuming a brand foreground fits a status fill.
 
 ## Motion
 
@@ -95,6 +134,20 @@ It should never compete with the content.
 - Do not use marquees, endlessly moving text, or decorative motion on every card.
 - Every animation must preserve readable server-rendered content and honor
   `prefers-reduced-motion`.
+
+### Interaction roles
+
+| Role | Treatment | Reduced motion |
+| --- | --- | --- |
+| Press | Brief tactile feedback only on enabled controls | Color/state feedback without movement |
+| Selection | A clearly filled or outlined active item; do not rely on animation to identify it | Active state changes immediately |
+| Disclosure | Short open/close feedback without moving unrelated content | Immediate visibility change |
+| Overlay | Establish the foreground layer and retain focus/dismissal behavior | Immediate presentation with the same focus behavior |
+| Async action | Reserve label/spinner space, prevent duplicate submission, announce the outcome | Static progress text and the same outcome announcement |
+
+Use existing durations and easing. Do not animate all properties or add springs to every control.
+The application owns request cancellation, retries, success messages, and persistence; styling
+must not imply that an operation has completed.
 
 ## Naming
 

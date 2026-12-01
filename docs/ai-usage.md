@@ -91,6 +91,41 @@ only after that package version is available. Keep intentional native-control ex
 to specific files with a documented product reason. Library source and fallback implementations
 should not opt into a consumer-only policy.
 
+## Compose a v6 interface
+
+Choose a product, editorial, or expressive direction using the existing themes described in the
+[brand guidelines](brand-guidelines.md#flagship-directions). These are design directions, not new
+preset names. Retrieve the installed component contract before choosing props.
+
+1. Identify the main task, primary content, and one dominant action per task group.
+2. Sketch the reading order with Container, Stack, Grid, and Typography. Let layout own gaps and
+   surfaces own padding; do not add a card merely to obtain spacing.
+3. Give the screen a focal area. Keep summary metrics open, supporting content quiet, and related
+   rows grouped. Avoid equal-weight grids of nested cards.
+4. Choose materials by purpose: default Card for independent content, muted Card for tonal grouping,
+   interactive Card only when an actual action exists. Keep long reading and forms opaque.
+5. Set action emphasis independently from semantic meaning. Web Button supports optional
+   `tone="danger"` or `tone="success"` alongside its existing variant. Native adapters use their
+   documented tone enum/union and intent. Tone never supplies confirmation or authorization.
+6. Compose loading, empty, error, and success states alongside the happy path. Keep labels stable,
+   announce meaningful changes, and preserve keyboard focus across adaptive overlays.
+7. Inspect the rendered phone and desktop layouts in light and dark. Check long labels, enlarged
+   text, keyboard navigation, reduced motion, and control contrast before polishing decoration.
+
+For example, a quiet destructive action in Astro is:
+
+```astro
+<Button tone="danger" variant="ghost">Remove draft</Button>
+```
+
+Use explicit text to communicate consequences. A primary destructive confirmation can use the same
+tone with the default variant. Existing `variant="destructive"` remains supported; omission of tone
+preserves the previous behavior. These v6 contracts require the matching installed package version.
+
+The project-workspace, commerce-dashboard, and editorial templates demonstrate these composition
+patterns. Copy their public component structure and wire actions to the consuming product; their
+illustrative data is not a persistence or authorization implementation.
+
 ## Pick the Right Package
 
 Use the framework requested by the user. Every adapter shares the same Lumen foundation.

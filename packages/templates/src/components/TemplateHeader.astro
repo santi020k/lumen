@@ -1,8 +1,9 @@
 ---
-import { Badge, Button, Icon } from '@santi020k/lumen-astro'
+import { Button, ButtonLink, Icon } from '@santi020k/lumen-astro'
 
 interface Props {
   actionIcon?: string
+  actionHref?: string
   actionLabel: string
   description: string
   eyebrow: string
@@ -11,6 +12,7 @@ interface Props {
 
 const {
   actionIcon = 'plus',
+  actionHref,
   actionLabel,
   description,
   eyebrow,
@@ -20,12 +22,21 @@ const {
 
 <header class="template-header">
   <div>
-    <Badge variant="outline">{eyebrow}</Badge>
+    <p class="template-header__eyebrow">{eyebrow}</p>
     <h1>{title}</h1>
     <p>{description}</p>
   </div>
-  <Button>
-    <Icon name={actionIcon} size="sm" />
-    {actionLabel}
-  </Button>
+  {actionHref ?
+(
+    <ButtonLink href={actionHref}>
+      {actionLabel}
+      <Icon name={actionIcon} size="sm" />
+    </ButtonLink>
+  ) :
+(
+    <Button>
+      <Icon name={actionIcon} size="sm" />
+      {actionLabel}
+    </Button>
+  )}
 </header>

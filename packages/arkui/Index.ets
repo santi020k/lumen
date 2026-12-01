@@ -5,6 +5,7 @@ export { LumenText } from './src/main/ets/components/LumenText'
 export { LumenTextField } from './src/main/ets/components/LumenTextField'
 export {
   LumenButtonIntent,
+  LumenButtonTone,
   LumenButtonPalette,
   LumenCardPalette,
   LumenCardVariant,

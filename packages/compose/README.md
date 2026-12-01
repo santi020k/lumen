@@ -64,6 +64,34 @@ motion vocabulary as the web, React Native, and SwiftUI adapters.
 becomes false. Reopening during dismissal cancels the exit. Programmatic closure also works with
 `dismissible = false`; `onDismiss` reports user dismissal requests, not controlled state changes.
 
+## Action hierarchy and semantic tone
+
+Solid success actions now choose readable black or white ink when the default on-brand color
+fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
+
+`LumenButton` and both `LumenIconButton` overloads accept optional `tone` independently of `intent`.
+Use `Primary`, `Secondary`, or `Quiet` intent for prominence and `LumenButtonTone.Danger` or
+`LumenButtonTone.Success` for meaning. Quiet semantic actions remain transparent, including when
+disabled; secondary actions retain a muted surface with semantic border and label. Named theme
+status-text and on-success overrides remain active.
+
+```kotlin
+// Present confirmation before performing the destructive operation.
+LumenButton(onClick = ::confirmDelete, tone = LumenButtonTone.Danger) { LumenText("Delete workspace") }
+LumenButton(onClick = ::removeDevice, intent = LumenButtonIntent.Quiet, tone = LumenButtonTone.Danger) {
+    LumenText("Remove device")
+}
+LumenButton(onClick = ::connect, tone = LumenButtonTone.Success) { LumenText("Connect") }
+```
+
+Omitting tone preserves existing hierarchy. An explicit tone overrides the color of legacy
+`Danger`/`Success` intents, which retain primary prominence. Button semantics, labels, loading,
+and disabled handling are unchanged. Tone is visual and does not implement confirmation behavior.
+
+The released 4.x function signatures remain as forwarding overloads, preserving binary and source
+compatibility, including positional content lambdas. The new overloads require an explicit `tone`
+argument (`null` preserves the legacy appearance), so calls without tone remain unambiguous.
+
 ## Install
 
 ### 4.2.0 release notes

@@ -2,6 +2,7 @@ import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 import {
   LumenButtonIntent,
+  LumenButtonTone,
   LumenControlSize,
   lumenButtonPalette,
   lumenControlMetrics,
@@ -16,6 +17,7 @@ import {
 export struct LumenButton {
   @Prop label: ResourceStr = ''
   @Prop intent: LumenButtonIntent = LumenButtonIntent.Primary
+  @Prop tone: LumenButtonTone | undefined = undefined
   @Prop controlSize: LumenControlSize = LumenControlSize.Md
   @Prop loading: boolean = false
   @Prop loadingLabel: string = 'Loading'
@@ -31,12 +33,12 @@ export struct LumenButton {
           LoadingProgress()
             .width(LumenSpacing.lg)
             .height(LumenSpacing.lg)
-            .color(lumenButtonPalette(this.lumenTheme.colors, this.intent).foreground)
+            .color(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).foreground)
         }
         Text(this.label)
           .fontSize(LumenTypography.smSize)
           .fontWeight(LumenTypography.semiboldWeight)
-          .fontColor(lumenButtonPalette(this.lumenTheme.colors, this.intent).foreground)
+          .fontColor(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).foreground)
       }
       .justifyContent(FlexAlign.Center)
       .padding({
@@ -47,10 +49,10 @@ export struct LumenButton {
       })
     }
     .constraintSize({ minHeight: lumenControlMetrics(this.controlSize).minHeight })
-    .backgroundColor(lumenButtonPalette(this.lumenTheme.colors, this.intent).background)
+    .backgroundColor(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).background)
     .borderRadius(LumenRadius.sm)
     .borderWidth(1)
-    .borderColor(lumenButtonPalette(this.lumenTheme.colors, this.intent).border)
+    .borderColor(lumenButtonPalette(this.lumenTheme.colors, this.intent, this.tone).border)
     .enabled(!this.isDisabled && !this.loading)
     .opacity(this.isDisabled || this.loading ? lumenDisabledOpacity : 1)
     .accessibilityDescription(this.loading ? this.loadingLabel : '')

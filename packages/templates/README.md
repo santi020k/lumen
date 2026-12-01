@@ -56,6 +56,18 @@ The showcase imports the installable sources directly so the preview and copied 
 Dashboard metric cards own their frame and spacing. Their public `Stat` uses the bare
 variant, and change badges wrap below the value when a narrow card needs more room.
 
+The v6 workspace and commerce references use a summary strip for supporting metrics, one focal
+surface for a milestone or sales story, and open groups for operational detail. Primary actions
+navigate to the relevant example section; the previews do not create projects or products.
+The editorial reference uses a large cover and an open article grid with illustrative portfolio
+concepts. All three inherit the selected theme: compare typography, density, and surfaces in
+light and dark modes rather than embedding a separate palette in a recipe.
+
+Keep one prominent next action per region. Use tonal surfaces for a focused group, whitespace
+and alignment for ordinary content, and borders when a control or record boundary needs clarity.
+The installable product recipes use the same hierarchy in smaller standalone examples; editorial
+continues to share its exact source with the preview.
+
 ## Login examples and Auth
 
 The `auth-onboarding` template includes three visual login states: email-code request,

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   LumenButtonIntent,
   lumenButtonPalette,
+  LumenButtonTone,
   lumenCardPalette,
   LumenCardVariant,
   lumenColorWithAlpha,
@@ -262,5 +263,24 @@ describe('lumenFieldDescription', () => {
     expect(lumenFieldDescription('Email', '')).toBe('Email')
     expect(lumenFieldDescription('', 'Enter an email address')).toBe('Enter an email address')
     expect(lumenFieldDescription('Email', 'Enter an email address')).toBe('Email. Enter an email address')
+  })
+})
+
+describe('independent button tone', () => {
+  test('retains quiet and secondary hierarchy for danger and success', () => {
+    for (const palette of [LumenColors.light, LumenColors.dark]) {
+      for (const tone of [LumenButtonTone.Danger, LumenButtonTone.Success]) {
+        const accent = tone === LumenButtonTone.Danger ? palette.danger : palette.success
+        expect(lumenButtonPalette(palette, LumenButtonIntent.Quiet, tone)).toEqual({
+          background: '#00000000', border: '#00000000', foreground: accent
+        })
+        expect(lumenButtonPalette(palette, LumenButtonIntent.Secondary, tone)).toEqual({
+          background: palette.surfaceMuted, border: accent, foreground: accent
+        })
+        expect(lumenButtonPalette(palette, LumenButtonIntent.Primary, tone).background).toBe(accent)
+        expect(lumenButtonPalette(palette, LumenButtonIntent.Danger, tone))
+          .toEqual(lumenButtonPalette(palette, LumenButtonIntent.Primary, tone))
+      }
+    }
   })
 })

@@ -110,7 +110,8 @@ public struct LumenTheme: Sendable {
     var actionFill: Color { named?.inkActions == true ? colors.ink : colors.brandSolid }
     var actionForeground: Color { named?.inkActions == true ? colors.surface : colors.onBrand }
     var successForeground: Color {
-        (scheme == .dark ? named?.darkOnSuccess : named?.lightOnSuccess) ?? colors.onBrand
+        (scheme == .dark ? named?.darkOnSuccess : named?.lightOnSuccess)
+            ?? lumenReadableButtonForeground(background: colors.success, preferred: colors.onBrand)
     }
     func statusText(_ status: Color) -> Color {
         (scheme == .dark ? named?.darkStatusText : named?.lightStatusText) ?? status

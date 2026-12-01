@@ -117,6 +117,34 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### V6 rendered design follow-up
+
+The initial design pass is implemented: curated product/editorial/expressive directions, role-based
+materials, motion-aware controls, independent button tone, refreshed reference compositions, and
+AI composition guidance. See the [v6 audit record](releases/v6.0.0.md#rendered-design-audit) for the
+browser evidence and limits. The following items are the next improvements, not unimplemented
+parts of the initial design pass.
+
+- **P1: Adaptive chart category labels.** Commerce's numeric ticks now use compact formatting, but
+  neighboring weekday labels remain visually tight at phone widths. Improve the shared chart
+  category-tick spacing/selection policy; verify 320/390px, long localized labels, and accessible
+  data-table fallback without losing data points.
+- **P1: Native visual acceptance for button tone.** Capture primary/secondary/quiet danger and
+  success states in RN, SwiftUI, Compose, and the ArkUI pilot where a host is available. Include
+  light/dark, disabled/loading, enlarged text, and icon-only labels. Browser contrast measurements
+  and source-level palette tests do not establish native-device acceptance.
+- **P2: Product chrome in embedded previews.** The docs header plus a product topbar consumes a
+  substantial part of the first phone screen; the desktop product topbar is mostly empty. Design
+  a dedicated preview presentation with a compact return/theme control while preserving access
+  to documentation and all product navigation. Verify keyboard and sticky-header anchor offsets.
+- **P2: Editorial mobile rhythm.** The open project list is legible, but long descriptions and
+  generous action spacing make the phone page lengthy. Tune content-driven spacing and optional
+  media while preserving touch targets and reading order; compare short and long real copy.
+- **P2: Richer reference content.** Replace the editorial sample artwork and repeated illustrative
+  records with a curated set of reusable product/portfolio examples. Include image-led cards,
+  empty/error/loading states, and long content so the design directions demonstrate a broader
+  range of real interfaces without adding more theme names.
+
 ### Rust and Dioxus
 
 `lumen-dioxus` shipped its first wave of components. The remaining Dioxus Native gaps are listed in
@@ -163,7 +191,6 @@ Recipe need examples and interaction tests, not a new primitive.
 - [SwiftUI structured-state verbatim content](archive/native-consumer-backlog-v4.md#swiftui-structured-state-verbatim-content): EmptyState and ErrorState still store localized-key content. Verbatim title/description/reference overloads and their fixtures remain; generic action slots already exist.
 - [SwiftUI semantic icon tones in status labels](archive/native-consumer-backlog-v4.md#swiftui-semantic-icon-tones-in-status-labels): Icon accepts explicit Color and inherits button content color, but has no public semantic-tone initializer. Tone resolution and combined noninteractive status examples remain.
 - [SwiftUI icon-button verbatim accessibility labels](archive/native-consumer-backlog-v4.md#swiftui-icon-button-verbatim-accessibility-labels): IconButton accessible labels remain LocalizedStringKey even though its loading value accepts LumenTextContent. Both named-icon and SF Symbol label overloads remain.
-- [Native button hierarchy and semantic tone](archive/native-consumer-backlog-v4.md#native-button-hierarchy-and-semantic-tone): Button intent still combines hierarchy and color, with a filled danger intent. Independent success/destructive tone across primary, secondary, and quiet hierarchies remains a public-contract proposal.
 - [SwiftUI share-button width and resolved-label contract](archive/native-consumer-backlog-v4.md#swiftui-share-button-width-and-resolved-label-contract): ShareButton has custom-label initializers and localized-key convenience labels, but no explicit full-width/alignment or LumenTextContent convenience contract. System sharing stays host-owned.
 - [SwiftUI divider orientation and contrast contract](archive/native-consumer-backlog-v4.md#swiftui-divider-orientation-and-contrast-contract): Divider remains a horizontal one-point theme-line rectangle. Vertical orientation and semantic media-contrast treatment remain; retain native system-menu dividers.
 - [SwiftUI text-input character-limit contract](archive/native-consumer-backlog-v4.md#swiftui-text-input-character-limit-contract): TextField and Textarea expose no character-limit contract. Specify grapheme counting, validation versus truncation, paste/composition behavior, and counters before implementing an additive API.

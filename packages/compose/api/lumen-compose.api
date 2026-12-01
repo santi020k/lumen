@@ -466,6 +466,14 @@ public final class com/santi020k/lumen/LumenButtonMetrics$Companion {
 	public final fun resolve (Lcom/santi020k/lumen/LumenControlSize;)Lcom/santi020k/lumen/LumenButtonMetrics;
 }
 
+public final class com/santi020k/lumen/LumenButtonTone : java/lang/Enum {
+	public static final field Danger Lcom/santi020k/lumen/LumenButtonTone;
+	public static final field Success Lcom/santi020k/lumen/LumenButtonTone;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenButtonTone;
+	public static fun values ()[Lcom/santi020k/lumen/LumenButtonTone;
+}
+
 public final class com/santi020k/lumen/LumenCalendarDay : java/lang/Comparable {
 	public static final field $stable I
 	public static final field Companion Lcom/santi020k/lumen/LumenCalendarDay$Companion;
@@ -5744,12 +5752,15 @@ public final class com/santi020k/lumen/PlatformComponentsKt {
 
 public final class com/santi020k/lumen/PrimitivesKt {
 	public static final fun LumenBadge (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenBadgeTone;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenButton (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenButtonIntent;Lcom/santi020k/lumen/LumenControlSize;ZLjava/lang/String;ZLcom/santi020k/lumen/LumenButtonTone;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenButton (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenButtonIntent;Lcom/santi020k/lumen/LumenControlSize;ZLjava/lang/String;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenDivider (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenIcon-qxSqUT4 (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenIconSize;JLandroidx/compose/runtime/Composer;II)V
 	public static final fun LumenIcon-yrwZFoE (Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenIconSize;JLandroidx/compose/runtime/Composer;II)V
 	public static final fun LumenIconButton (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenButtonIntent;Lcom/santi020k/lumen/LumenControlSize;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun LumenIconButton (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenButtonIntent;Lcom/santi020k/lumen/LumenControlSize;ZLcom/santi020k/lumen/LumenButtonTone;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenIconButton--xiTcf8 (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenButtonIntent;Lcom/santi020k/lumen/LumenControlSize;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun LumenIconButton-V8w1Gx4 (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenButtonIntent;Lcom/santi020k/lumen/LumenControlSize;ZLcom/santi020k/lumen/LumenButtonTone;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSpinner (Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSpinner-gKt5lHk (Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSurface (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenSurfaceTone;Lcom/santi020k/lumen/LumenSurfacePadding;Lcom/santi020k/lumen/LumenSurfaceRadius;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V

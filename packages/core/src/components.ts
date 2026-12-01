@@ -474,7 +474,8 @@ export const lumenStylingContracts = {
       '--ui-button-gap',
       '--ui-button-min-height',
       '--ui-button-padding',
-      '--ui-button-radius'
+      '--ui-button-radius',
+      '--ui-button-success-foreground'
     ],
     parts: [],
     rootSlot: 'button',

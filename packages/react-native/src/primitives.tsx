@@ -15,6 +15,7 @@ export {
   LumenButton,
   type LumenButtonIntent,
   type LumenButtonProps,
+  type LumenButtonTone,
   type LumenControlSize,
   LumenDivider,
   type LumenDividerProps,

@@ -32,6 +32,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -161,6 +162,11 @@ enum class LumenButtonIntent {
     Success
 }
 
+enum class LumenButtonTone {
+    Danger,
+    Success
+}
+
 enum class LumenControlSize {
     Lg,
     Md,
@@ -219,6 +225,7 @@ data class LumenIconButtonMetrics(
     }
 }
 
+// Keep the released signature for consumers compiled against the stable 4.x adapter.
 @Composable
 fun LumenIconButton(
     imageVector: ImageVector,
@@ -228,8 +235,23 @@ fun LumenIconButton(
     intent: LumenButtonIntent = LumenButtonIntent.Quiet,
     size: LumenControlSize = LumenControlSize.Md,
     enabled: Boolean = true
+) = LumenIconButton(
+    imageVector = imageVector, contentDescription = contentDescription, onClick = onClick,
+    modifier = modifier, intent = intent, size = size, enabled = enabled, tone = null
+)
+
+@Composable
+fun LumenIconButton(
+    imageVector: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    intent: LumenButtonIntent = LumenButtonIntent.Quiet,
+    size: LumenControlSize = LumenControlSize.Md,
+    enabled: Boolean = true,
+    tone: LumenButtonTone?
 ) {
-    val palette = buttonPalette(LocalLumenTheme.current.colors, intent)
+    val palette = buttonPalette(LocalLumenTheme.current.colors, intent, tone)
     val metrics = LumenIconButtonMetrics.resolve(size)
     val named = LocalLumenNamedTheme.current
     val shape = lumenActionShape(named)
@@ -257,6 +279,7 @@ fun LumenIconButton(
     }
 }
 
+// Keep the released signature for consumers compiled against the stable 4.x adapter.
 @Composable
 fun LumenIconButton(
     name: LumenIconName,
@@ -266,8 +289,23 @@ fun LumenIconButton(
     intent: LumenButtonIntent = LumenButtonIntent.Quiet,
     size: LumenControlSize = LumenControlSize.Md,
     enabled: Boolean = true
+) = LumenIconButton(
+    name = name, contentDescription = contentDescription, onClick = onClick,
+    modifier = modifier, intent = intent, size = size, enabled = enabled, tone = null
+)
+
+@Composable
+fun LumenIconButton(
+    name: LumenIconName,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    intent: LumenButtonIntent = LumenButtonIntent.Quiet,
+    size: LumenControlSize = LumenControlSize.Md,
+    enabled: Boolean = true,
+    tone: LumenButtonTone?
 ) {
-    val palette = buttonPalette(LocalLumenTheme.current.colors, intent)
+    val palette = buttonPalette(LocalLumenTheme.current.colors, intent, tone)
     val metrics = LumenIconButtonMetrics.resolve(size)
     val named = LocalLumenNamedTheme.current
     val shape = lumenActionShape(named)
@@ -322,7 +360,7 @@ internal fun lumenButtonMetrics(size: LumenControlSize, density: LumenThemeDensi
 internal fun lumenButtonVerticalPadding(density: LumenThemeDensity?): Dp =
     if (density == LumenThemeDensity.Compact) LumenSpacing.Xs else LumenSpacing.Sm
 
-private data class LumenButtonPalette(
+internal data class LumenButtonPalette(
     val background: Color,
     val border: Color,
     val foreground: Color
@@ -331,9 +369,15 @@ private data class LumenButtonPalette(
 @Composable
 private fun buttonPalette(
     colors: LumenColorPalette,
-    intent: LumenButtonIntent
+    intent: LumenButtonIntent,
+    tone: LumenButtonTone? = null
 ): LumenButtonPalette {
-    val palette = intentButtonPalette(colors, intent)
+    val named = LocalLumenNamedTheme.current
+    val isDark = LocalLumenTheme.current.isDark
+    val statusText = if (isDark) named?.darkStatusText else named?.lightStatusText
+    val onSuccess = (if (isDark) named?.darkOnSuccess else named?.lightOnSuccess) ?: lumenReadableButtonForeground(colors.success, colors.onBrand)
+    val palette = if (tone == null) intentButtonPalette(colors, intent)
+        else lumenToneButtonPalette(colors, intent, tone, statusText, onSuccess)
     // Offset-elevation themes outline every visible action in the line color.
     val graphicOutline = LocalLumenNamedTheme.current?.elevation == LumenThemeElevation.Offset &&
         intent != LumenButtonIntent.Quiet
@@ -356,13 +400,36 @@ private fun intentButtonPalette(
     LumenButtonIntent.Success -> {
         val named = LocalLumenNamedTheme.current
         val foreground = if (LocalLumenTheme.current.isDark) named?.darkOnSuccess else named?.lightOnSuccess
-        LumenButtonPalette(colors.success, colors.success, foreground ?: colors.onBrand)
+        LumenButtonPalette(colors.success, colors.success, foreground ?: lumenReadableButtonForeground(colors.success, colors.onBrand))
+    }
+}
+
+internal fun lumenReadableButtonForeground(background: Color, preferred: Color): Color {
+    val fill = background.luminance()
+    val ink = preferred.luminance()
+    if ((maxOf(fill, ink) + 0.05f) / (minOf(fill, ink) + 0.05f) >= 4.5f) return preferred
+    return if ((fill + 0.05f) / 0.05f >= 1.05f / (fill + 0.05f)) Color.Black else Color.White
+}
+
+internal fun lumenToneButtonPalette(
+    colors: LumenColorPalette,
+    intent: LumenButtonIntent,
+    tone: LumenButtonTone,
+    statusText: Color? = null,
+    onSuccess: Color = lumenReadableButtonForeground(colors.success, colors.onBrand)
+): LumenButtonPalette {
+    val accent = if (tone == LumenButtonTone.Danger) colors.danger else colors.success
+    return when (intent) {
+        LumenButtonIntent.Quiet -> LumenButtonPalette(Color.Transparent, Color.Transparent, statusText ?: accent)
+        LumenButtonIntent.Secondary -> LumenButtonPalette(colors.surfaceMuted, accent, statusText ?: accent)
+        else -> LumenButtonPalette(accent, accent, if (tone == LumenButtonTone.Danger) colors.onDanger else onSuccess)
     }
 }
 
 internal fun lumenDisabledButtonContainerColor(background: Color): Color =
     if (background.alpha == 0f) Color.Transparent else background.copy(alpha = 0.52f)
 
+// The tone overload is additive; keep the original content-lambda and binary signature.
 @Composable
 fun LumenButton(
     onClick: () -> Unit,
@@ -373,8 +440,24 @@ fun LumenButton(
     loadingLabel: String = "Loading",
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
+) = LumenButton(
+    onClick = onClick, modifier = modifier, intent = intent, size = size,
+    loading = loading, loadingLabel = loadingLabel, enabled = enabled, tone = null, content = content
+)
+
+@Composable
+fun LumenButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    intent: LumenButtonIntent = LumenButtonIntent.Primary,
+    size: LumenControlSize = LumenControlSize.Md,
+    loading: Boolean = false,
+    loadingLabel: String = "Loading",
+    enabled: Boolean = true,
+    tone: LumenButtonTone?,
+    content: @Composable RowScope.() -> Unit
 ) {
-    val palette = buttonPalette(LocalLumenTheme.current.colors, intent)
+    val palette = buttonPalette(LocalLumenTheme.current.colors, intent, tone)
     val named = LocalLumenNamedTheme.current
     val metrics = lumenButtonMetrics(size, named?.density)
     val semanticsModifier = if (loading) {

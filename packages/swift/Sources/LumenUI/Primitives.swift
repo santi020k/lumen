@@ -184,6 +184,55 @@ public enum LumenButtonIntent: Sendable {
     case success
 }
 
+public enum LumenButtonTone: Sendable {
+    case danger
+    case success
+}
+
+func lumenReadableButtonForeground(background: Color, preferred: Color) -> Color {
+    func luminance(_ color: Color) -> Double? {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let rgb = color.cgColor?.converted(to: space, intent: .defaultIntent, options: nil),
+              let channels = rgb.components, channels.count >= 3 else { return nil }
+        func linear(_ channel: CGFloat) -> Double {
+            let value = Double(channel)
+            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return linear(channels[0]) * 0.2126 + linear(channels[1]) * 0.7152 + linear(channels[2]) * 0.0722
+    }
+    guard let fill = luminance(background) else { return preferred }
+    if let ink = luminance(preferred), (max(fill, ink) + 0.05) / (min(fill, ink) + 0.05) >= 4.5 {
+        return preferred
+    }
+    return (fill + 0.05) / 0.05 >= 1.05 / (fill + 0.05) ? .black : .white
+}
+
+struct LumenButtonPalette {
+    let background: Color
+    let border: Color
+    let foreground: Color
+
+    static func resolve(theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?) -> Self {
+        if let tone {
+            let accent = tone == .danger ? theme.colors.danger : theme.colors.success
+            let foreground = theme.statusText(accent)
+            switch intent {
+            case .quiet: return Self(background: .clear, border: .clear, foreground: foreground)
+            case .secondary: return Self(background: theme.colors.surfaceMuted, border: accent, foreground: foreground)
+            default: return Self(background: accent, border: accent,
+                                 foreground: tone == .danger ? theme.colors.onDanger : theme.successForeground)
+            }
+        }
+        switch intent {
+        case .danger: return Self(background: theme.colors.danger, border: theme.colors.danger, foreground: theme.colors.onDanger)
+        case .primary: return Self(background: theme.actionFill, border: theme.actionFill, foreground: theme.actionForeground)
+        case .quiet: return Self(background: .clear, border: .clear, foreground: theme.colors.inkSoft)
+        case .secondary: return Self(background: theme.colors.surfaceMuted, border: theme.colors.line, foreground: theme.colors.ink)
+        case .success: return Self(background: theme.colors.success, border: theme.colors.success, foreground: theme.successForeground)
+        }
+    }
+}
+
 public enum LumenControlSize: Sendable {
     case lg
     case md
@@ -285,10 +334,12 @@ public struct LumenIconButtonStyle: ButtonStyle {
     @Environment(\.lumenTheme) private var theme
 
     private let intent: LumenButtonIntent
+    private let tone: LumenButtonTone?
     private let size: LumenControlSize
 
-    public init(intent: LumenButtonIntent = .quiet, size: LumenControlSize = .md) {
+    public init(intent: LumenButtonIntent = .quiet, tone: LumenButtonTone? = nil, size: LumenControlSize = .md) {
         self.intent = intent
+        self.tone = tone
         self.size = size
     }
 
@@ -309,33 +360,15 @@ public struct LumenIconButtonStyle: ButtonStyle {
     }
 
     private var backgroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.danger
-        case .primary: theme.actionFill
-        case .quiet: .clear
-        case .secondary: theme.colors.surfaceMuted
-        case .success: theme.colors.success
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).background
     }
 
     private var foregroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.onDanger
-        case .primary: theme.actionForeground
-        case .quiet: theme.colors.inkSoft
-        case .secondary: theme.colors.ink
-        case .success: theme.successForeground
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).foreground
     }
 
     private var borderColor: Color {
-        switch intent {
-        case .danger: theme.colors.danger
-        case .primary: theme.actionFill
-        case .quiet: .clear
-        case .secondary: theme.colors.line
-        case .success: theme.colors.success
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).border
     }
 }
 
@@ -346,6 +379,7 @@ public struct LumenIconButton: View {
     private let action: () -> Void
     private let disabled: Bool
     private let intent: LumenButtonIntent
+    private let tone: LumenButtonTone?
     private let label: LocalizedStringKey
     private let loading: Bool
     private let loadingAccessibilityValue: LumenTextContent
@@ -358,6 +392,7 @@ public struct LumenIconButton: View {
         name: LumenIconName,
         label: LocalizedStringKey,
         intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         disabled: Bool = false,
         action: @escaping () -> Void
@@ -366,6 +401,7 @@ public struct LumenIconButton: View {
             name: name,
             label: label,
             intent: intent,
+            tone: tone,
             size: size,
             role: nil,
             loading: false,
@@ -378,6 +414,7 @@ public struct LumenIconButton: View {
         name: LumenIconName,
         label: LocalizedStringKey,
         intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         role: ButtonRole?,
         disabled: Bool = false,
@@ -387,6 +424,7 @@ public struct LumenIconButton: View {
             name: name,
             label: label,
             intent: intent,
+            tone: tone,
             size: size,
             role: role,
             loading: false,
@@ -399,6 +437,7 @@ public struct LumenIconButton: View {
         name: LumenIconName,
         label: LocalizedStringKey,
         intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         role: ButtonRole? = nil,
         loading: Bool,
@@ -410,6 +449,7 @@ public struct LumenIconButton: View {
         self.systemName = nil
         self.label = label
         self.intent = intent
+        self.tone = tone
         self.size = size
         self.role = role
         self.loading = loading
@@ -422,6 +462,7 @@ public struct LumenIconButton: View {
         systemName: String,
         label: LocalizedStringKey,
         intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         disabled: Bool = false,
         action: @escaping () -> Void
@@ -430,6 +471,7 @@ public struct LumenIconButton: View {
             systemName: systemName,
             label: label,
             intent: intent,
+            tone: tone,
             size: size,
             role: nil,
             loading: false,
@@ -442,6 +484,7 @@ public struct LumenIconButton: View {
         systemName: String,
         label: LocalizedStringKey,
         intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         role: ButtonRole?,
         disabled: Bool = false,
@@ -451,6 +494,7 @@ public struct LumenIconButton: View {
             systemName: systemName,
             label: label,
             intent: intent,
+            tone: tone,
             size: size,
             role: role,
             loading: false,
@@ -463,6 +507,7 @@ public struct LumenIconButton: View {
         systemName: String,
         label: LocalizedStringKey,
         intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         role: ButtonRole? = nil,
         loading: Bool,
@@ -474,6 +519,7 @@ public struct LumenIconButton: View {
         self.systemName = systemName
         self.label = label
         self.intent = intent
+        self.tone = tone
         self.size = size
         self.role = role
         self.loading = loading
@@ -489,7 +535,7 @@ public struct LumenIconButton: View {
             buttonContent(size: metrics.iconSize)
                 .frame(width: metrics.iconSize.dimension, height: metrics.iconSize.dimension)
         }
-        .buttonStyle(LumenIconButtonStyle(intent: intent, size: size))
+        .buttonStyle(LumenIconButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
         .accessibilityLabel(label)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
@@ -519,13 +565,7 @@ public struct LumenIconButton: View {
     }
 
     private var foregroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.onDanger
-        case .primary: theme.actionForeground
-        case .quiet: theme.colors.inkSoft
-        case .secondary: theme.colors.ink
-        case .success: theme.successForeground
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).foreground
     }
 }
 
@@ -560,13 +600,16 @@ public struct LumenButtonStyle: ButtonStyle {
     @Environment(\.lumenTheme) private var theme
 
     private let intent: LumenButtonIntent
+    private let tone: LumenButtonTone?
     private let size: LumenControlSize
 
     public init(
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md
     ) {
         self.intent = intent
+        self.tone = tone
         self.size = size
     }
 
@@ -603,33 +646,15 @@ public struct LumenButtonStyle: ButtonStyle {
     }
 
     private var backgroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.danger
-        case .primary: theme.actionFill
-        case .quiet: .clear
-        case .secondary: theme.colors.surfaceMuted
-        case .success: theme.colors.success
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).background
     }
 
     private var borderColor: Color {
-        switch intent {
-        case .danger: theme.colors.danger
-        case .primary: theme.actionFill
-        case .quiet: .clear
-        case .secondary: theme.colors.line
-        case .success: theme.colors.success
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).border
     }
 
     private var foregroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.onDanger
-        case .primary: theme.actionForeground
-        case .quiet: theme.colors.inkSoft
-        case .secondary: theme.colors.ink
-        case .success: theme.successForeground
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).foreground
     }
 }
 
@@ -639,6 +664,7 @@ public struct LumenButton<Label: View>: View {
     private let action: () -> Void
     private let disabled: Bool
     private let intent: LumenButtonIntent
+    private let tone: LumenButtonTone?
     private let label: Label
     private let loading: Bool
     private let loadingAccessibilityValue: LumenTextContent
@@ -647,6 +673,7 @@ public struct LumenButton<Label: View>: View {
 
     public init(
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         disabled: Bool = false,
@@ -655,6 +682,7 @@ public struct LumenButton<Label: View>: View {
     ) {
         self.init(
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: .localizedKey("Loading"),
@@ -666,6 +694,7 @@ public struct LumenButton<Label: View>: View {
 
     public init(
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
@@ -675,6 +704,7 @@ public struct LumenButton<Label: View>: View {
     ) {
         self.init(
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: loadingAccessibilityValue,
@@ -687,6 +717,7 @@ public struct LumenButton<Label: View>: View {
 
     public init(
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
@@ -698,6 +729,7 @@ public struct LumenButton<Label: View>: View {
         self.action = action
         self.disabled = disabled
         self.intent = intent
+        self.tone = tone
         self.label = label()
         self.loading = loading
         self.loadingAccessibilityValue = loadingAccessibilityValue
@@ -724,19 +756,13 @@ public struct LumenButton<Label: View>: View {
                     }
                 }
         }
-        .buttonStyle(LumenButtonStyle(intent: intent, size: size))
+        .buttonStyle(LumenButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
     }
 
     private var foregroundColor: Color {
-        switch intent {
-        case .danger: theme.colors.onDanger
-        case .primary: theme.actionForeground
-        case .quiet: theme.colors.inkSoft
-        case .secondary: theme.colors.ink
-        case .success: theme.successForeground
-        }
+        LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone).foreground
     }
 }
 
@@ -744,6 +770,7 @@ public extension LumenButton where Label == Text {
     init(
         _ title: LocalizedStringKey,
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         disabled: Bool = false,
@@ -752,6 +779,7 @@ public extension LumenButton where Label == Text {
         self.init(
             title,
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: .localizedKey("Loading"),
@@ -763,6 +791,7 @@ public extension LumenButton where Label == Text {
     init(
         _ title: LocalizedStringKey,
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
@@ -772,6 +801,7 @@ public extension LumenButton where Label == Text {
         self.init(
             title,
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: loadingAccessibilityValue,
@@ -784,6 +814,7 @@ public extension LumenButton where Label == Text {
     init(
         _ title: LocalizedStringKey,
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
@@ -793,6 +824,7 @@ public extension LumenButton where Label == Text {
     ) {
         self.init(
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: loadingAccessibilityValue,
@@ -807,6 +839,7 @@ public extension LumenButton where Label == Text {
     init(
         _ title: LumenTextContent,
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
@@ -816,6 +849,7 @@ public extension LumenButton where Label == Text {
         self.init(
             title,
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: loadingAccessibilityValue,
@@ -828,6 +862,7 @@ public extension LumenButton where Label == Text {
     init(
         _ title: LumenTextContent,
         intent: LumenButtonIntent = .primary,
+        tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
@@ -837,6 +872,7 @@ public extension LumenButton where Label == Text {
     ) {
         self.init(
             intent: intent,
+            tone: tone,
             size: size,
             loading: loading,
             loadingAccessibilityValue: loadingAccessibilityValue,

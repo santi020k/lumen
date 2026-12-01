@@ -59,6 +59,28 @@
 > [migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) before upgrading.
 > Use the adapter version in the release manifest; playground store delivery has separate gates.
 
+## Action hierarchy and semantic tone
+
+Solid success actions now choose readable black or white ink when the default on-brand color
+fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
+
+`LumenButton` and `LumenIconButton` accept optional `tone="danger" | "success"` independently
+of `intent`. Choose `primary`, `secondary`, or `quiet` for prominence; tone supplies meaning.
+A quiet action keeps its transparent container, while a secondary action keeps its muted surface
+and gains a semantic border and label. Named theme status-text and on-success overrides still apply.
+
+```tsx
+// Show confirmation before invoking the page-level delete.
+<LumenButton intent="primary" tone="danger" onPress={openDeleteConfirmation}>Delete workspace</LumenButton>
+<LumenButton intent="quiet" tone="danger" onPress={removeDevice}>Remove device</LumenButton>
+<LumenButton intent="primary" tone="success" onPress={connect}>Connect</LumenButton>
+```
+
+Migration is opt-in: omitted tone preserves existing hierarchy, including filled `danger`
+and `success` intents. Explicit tone wins if paired with either legacy semantic intent; those
+intents retain primary prominence. Accessible labels, button roles, disabled/loading behavior,
+and touch targets are unchanged. Color does not replace an action label or confirmation flow.
+
 ## Install
 
 Install the package and its required SVG peer in an existing Expo or React Native application:

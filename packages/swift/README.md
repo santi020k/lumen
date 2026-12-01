@@ -70,6 +70,31 @@ product documented in [`packages/swift-widget`](https://github.com/santi020k/lum
 application component catalog and keeps timelines, App Intents, deep links, and backgrounds owned
 by the widget target.
 
+## Action hierarchy and semantic tone
+
+Solid success actions now choose readable black or white ink when the default on-brand color
+fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
+
+`LumenButton`, `LumenIconButton`, and their public styles accept optional `tone: .danger` or
+`.success`. Keep `intent` as `.primary`, `.secondary`, or `.quiet` to choose prominence. Quiet
+semantic actions remain transparent; secondary actions use a muted surface with a semantic border
+and label. Named theme status-text and on-success overrides remain active.
+
+```swift
+// Present confirmation before performing the destructive operation.
+LumenButton("Delete workspace", intent: .primary, tone: .danger, role: .destructive) { confirmDelete() }
+LumenButton("Remove device", intent: .quiet, tone: .danger, role: .destructive) { removeDevice() }
+LumenButton("Connect", intent: .primary, tone: .success) { connect() }
+```
+
+Tone never infers `ButtonRole`: continue passing `.destructive` to the actual SwiftUI button.
+System alerts, menus, and confirmation dialogs retain their platform presentation. For system-owned
+controls, apply `LumenButtonStyle(intent: .secondary, tone: .danger)` where styling is appropriate.
+
+Existing source needs no migration. Omitted tone retains existing intent rendering; an explicit
+tone overrides the color of legacy `.danger`/`.success` intents, which remain prominent. Loading
+indicators use the resolved foreground, and disabled/loading semantics and target sizes are unchanged.
+
 ## Install
 
 In Xcode, choose **File → Add Package Dependencies**, paste

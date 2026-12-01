@@ -1467,6 +1467,9 @@ const apiReferenceByComponent = {
   ],
   Button: [
     apiRow(
+      'tone', '"danger" | "success"', 'undefined', 'Optional semantic color independent of variant emphasis. Explicit tone takes precedence over the legacy destructive color; it does not change behavior or accessible naming.'
+    ),
+    apiRow(
       'variant', '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive"', '"default"', 'Controls the button emphasis.'
     ),
     apiRow(

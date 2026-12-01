@@ -1166,3 +1166,15 @@ Associate an external error with `aria-describedby`. The `class`/`className` sty
 hidden from assistive technology, and the default slot contains non-interactive metadata.
 Keep links, buttons and other controls outside the card label. New selection cards currently
 link to the Figma library overview; exact component design nodes are not yet published.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application. In Elements, use the `tone` attribute on
+`<lumen-button>`; changing or removing it updates the treatment.
+
+Omitting tone preserves existing colors, including the filled `destructive` variant. An explicit
+tone takes precedence over that legacy color. Existing consumers need no migration; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.

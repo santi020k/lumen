@@ -393,7 +393,7 @@ color-scheme: dark;
   border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: var(--ui-radius-lg);
   background: hsl(var(--surface));
-  box-shadow: var(--ui-shadow-sm);
+  box-shadow: none;
   color: hsl(var(--ink));
 }
 }
@@ -405,17 +405,33 @@ color-scheme: dark;
 @layer lumen.components {
 .card-interactive {
   transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    box-shadow var(--ui-duration) var(--ui-ease),
+    transform var(--ui-duration) var(--ui-ease);
 }
 }
 
 @layer lumen.components {
+.card-interactive:focus-within {
+  border-color: hsl(var(--brand));
+  box-shadow: var(--ui-shadow-sm);
+}
+}
+
+@layer lumen.components {
+@media (hover: hover) and (pointer: fine) {
 .card-interactive:hover {
-  border-color: hsl(var(--brand) / 0.36);
-  box-shadow: var(--ui-shadow-md);
-  transform: translateY(-1px);
+    border-color: hsl(var(--brand) / 0.6);
+    box-shadow: var(--ui-shadow-md);
+  }
+}
+}
+
+@layer lumen.components {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+.card-interactive:hover {
+    transform: translateY(-2px);
+  }
 }
 }
 

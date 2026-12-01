@@ -19,7 +19,7 @@
   gap: 0.25rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border: var(--ui-border-width, 1px) solid transparent;
   border-radius: var(--ui-radius);
   background: hsl(var(--surface-muted));
   padding: 0.25rem;
@@ -44,7 +44,19 @@
   font: inherit;
   font-size: 0.875rem;
   font-weight: 650;
+  min-height: max(2.25rem, var(--ui-density-target-min, 0rem));
   padding: 0.45rem 0.75rem;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease),
+    box-shadow var(--ui-duration-fast) var(--ui-ease);
+}
+}
+
+@layer lumen.components {
+.ui-tabs [role="tab"]:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: -2px;
 }
 }
 
@@ -59,6 +71,23 @@
 @layer lumen.components {
 .ui-tabs [role="tabpanel"] {
   color: hsl(var(--ink-soft));
+}
+}
+
+@layer lumen.components {
+@media (forced-colors: active) {
+.ui-tabs [role="tablist"] {
+    border-color: ButtonBorder;
+  }
+}
+}
+
+@layer lumen.components {
+@media (forced-colors: active) {
+.ui-tabs [role="tab"][aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 }
 

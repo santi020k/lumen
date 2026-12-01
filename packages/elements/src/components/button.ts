@@ -7,6 +7,7 @@ import {
 
 export const lumenButtonElementConfig = {
   attributeClasses: {
+    tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },
     variant: {
       default: 'ui-button--default',
       destructive: 'ui-button--destructive',
@@ -32,7 +33,7 @@ export const lumenButtonElementConfig = {
     tabindex: '0',
     variant: 'default'
   },
-  observedAttributes: ['variant', 'size', 'disabled', 'loading', 'aria-busy', 'aria-disabled'],
+  observedAttributes: ['tone', 'variant', 'size', 'disabled', 'loading', 'aria-busy', 'aria-disabled'],
   role: 'button',
   tagName: 'lumen-button'
 } as const satisfies LumenElementConfig

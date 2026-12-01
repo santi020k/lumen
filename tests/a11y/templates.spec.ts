@@ -228,3 +228,21 @@ for (const scheme of ['light', 'dark']) {
     expect(failures).toEqual({ violations: [], incomplete: [] })
   })
 }
+
+for (const [slug, action, target] of [
+  ['project-workspace', 'Review priorities', 'projects'],
+  ['commerce-dashboard', 'Review orders', 'orders'],
+  ['editorial', 'Explore selected work', 'editorial-collection']
+] as const) {
+  test(`${slug} v6 focal action reaches its content on a narrow screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`/templates/${slug}`)
+    const link = page.getByRole('link', { name: action, exact: true })
+
+    await link.focus()
+    await link.press('Enter')
+    await expect(page).toHaveURL(new RegExp(`#${target}$`, 'u'))
+    await expect(page.locator(`#${target}`)).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+}
