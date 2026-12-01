@@ -25,9 +25,9 @@ For a new product, start with the Lumen 6 default or one of the product themes i
 | Corners | 8px controls, 12px and 16px surfaces | 6px, 10px and 12px |
 | Charts | Violet-led series | Teal-led series |
 
-Classic keeps the Lumen 5 colors with one accessibility correction: the light warning color is
-slightly darker so warning text reaches 4.5:1 on Classic surfaces. Status colors keep their
-semantic roles in both schemes.
+Classic keeps the Lumen 5 surfaces, brand, accent and chart colors. Success, warning and danger
+use the Lumen 6 accessible values, so status text reaches 4.5:1 on Classic surfaces. On native
+adapters, chart series follow the shared default palette; the teal chart series apply on the web.
 
 ## Web
 
@@ -75,8 +75,9 @@ keep one region on Classic, set the attribute on that element:
 | SwiftUI | `.lumenThemeScope(.classic)` | `.lumenThemeScope(.classic, scheme: .light)` |
 | Compose | `LumenThemeScope(theme = LumenNamedThemes.Classic)` | `LumenThemeScope(theme = LumenNamedThemes.Classic, darkTheme = false)` |
 
-React Native hosts register Montserrat like the other bundled theme fonts; without registration,
-text uses the system font.
+Montserrat is bundled with the web stylesheet and the SwiftUI and Compose packages. React Native
+ships the font file under the `montserrat` font id; register it with your host like the other theme
+fonts. Without registration, text uses the system font.
 
 ## Customize Classic
 
