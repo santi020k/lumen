@@ -1,6 +1,8 @@
 //! Markup parity with `@santi020k/lumen-react` for the inputs group. See `tests/support/mod.rs` for
 //! the normalization rules.
 
+// cspell:words Queda Quedan
+
 mod support;
 
 use dioxus::prelude::*;
@@ -58,6 +60,37 @@ fn RemovableTags() -> Element {
             TagGroupItem { on_remove: move |_| {}, remove_label: "Remove Rust", value: "rust", "Rust" }
         }
     }
+}
+
+fn settings_row_checkbox(control: SettingsRowControlProps) -> Element {
+    rsx! {
+        input {
+            aria_describedby: control.aria_describedby,
+            aria_labelledby: control.aria_labelledby,
+            id: control.id,
+            r#type: "checkbox",
+        }
+    }
+}
+
+/// Render functions become `Callback`s, which need a Dioxus runtime, so these rows render inside
+/// a component.
+#[component]
+fn SettingsRowRenderControl() -> Element {
+    rsx! {
+        SettingsRow {
+            control: settings_row_checkbox,
+            description: "A weekly summary of activity.",
+            id: "digest",
+            label: "Weekly digest",
+            leading: rsx! { span { aria_hidden: "true", "*" } },
+        }
+    }
+}
+
+#[component]
+fn SettingsRowRenderGenerated() -> Element {
+    rsx! { SettingsRow { control: settings_row_checkbox, label: "Sounds" } }
 }
 
 #[allow(clippy::too_many_lines)]
@@ -645,6 +678,201 @@ fn cases() -> Vec<(&'static str, Element)> {
                     TagGroupItem { class: "tag-pinned", "Pinned" }
                 }
             },
+        ),
+        (
+            "character-count-custom-labels-class",
+            rsx! {
+                CharacterCount {
+                    class: "extra",
+                    max: 5,
+                    over_label: "{{count}} de más",
+                    remaining_label: CharacterCountTemplate::new("Quedan {count}").one("Queda {count}"),
+                    title: "Bio length",
+                    value: "abcd",
+                }
+            },
+        ),
+        (
+            "character-count-invalid-max",
+            rsx! { CharacterCount { max: 0, value: "abc" } },
+        ),
+        (
+            "character-count-near",
+            rsx! { CharacterCount { max: 30, value: "a".repeat(12) } },
+        ),
+        (
+            "character-count-over-graphemes",
+            rsx! { CharacterCount { max: 3, value: "👍🏽é👨‍👩‍👧!" } },
+        ),
+        (
+            "character-count-thousands",
+            rsx! { CharacterCount { max: 2000, value: "a" } },
+        ),
+        (
+            "character-count-within",
+            rsx! { CharacterCount { max: 10, value: "hello" } },
+        ),
+        ("error-summary-empty", rsx! { ErrorSummary {} }),
+        (
+            "error-summary-field-errors",
+            rsx! {
+                ErrorSummary {
+                    errors: vec![
+                        FormFieldError::new("email", "Enter an email address.").control_id("email"),
+                        FormFieldError::new("name", "Enter your name."),
+                        FormFieldError::new("age", "  ").control_id("age"),
+                    ],
+                }
+            },
+        ),
+        (
+            "error-summary-form-errors-heading",
+            rsx! {
+                ErrorSummary {
+                    class: "extra",
+                    errors: FormErrors {
+                        fields: vec![
+                            FormFieldError::new("username", " That name is taken. ")
+                                .control_id("username")
+                                .code("taken"),
+                        ],
+                        form: vec!["The server rejected the request.".to_string(), " ".to_string()],
+                    },
+                    heading: "Fix 2 problems",
+                    id: "signup-errors",
+                }
+            },
+        ),
+        (
+            "error-summary-record",
+            rsx! {
+                ErrorSummary {
+                    errors: vec![
+                        ("email", "Enter an email address."),
+                        ("form", "Try again later."),
+                        ("name", "  "),
+                        ("root", "Session expired."),
+                    ],
+                }
+            },
+        ),
+        (
+            "form-busy-override",
+            rsx! { Form { aria_busy: false, status: FormStatus::Submitting, "Saving" } },
+        ),
+        (
+            "form-default",
+            rsx! { Form { Button { r#type: "submit", "Save" } } },
+        ),
+        (
+            "form-enhanced-success-class",
+            rsx! {
+                Form {
+                    action: "/signup",
+                    class: "extra",
+                    enhance: true,
+                    method: "post",
+                    status: FormStatus::Success,
+                    "Saved"
+                }
+            },
+        ),
+        (
+            "form-error",
+            rsx! { Form { status: FormStatus::Error, "Failed" } },
+        ),
+        (
+            "form-submitting",
+            rsx! { Form { status: FormStatus::Submitting, "Saving" } },
+        ),
+        (
+            "input-group-class",
+            rsx! {
+                InputGroup { aria_label: "Search the docs", class: "extra", role: "group",
+                    SearchField { aria_label: "Query" }
+                }
+            },
+        ),
+        (
+            "input-group-default",
+            rsx! {
+                InputGroup {
+                    span { "$" }
+                    Input { aria_label: "Amount", id: "amount" }
+                    span { "USD" }
+                }
+            },
+        ),
+        (
+            "password-field-default",
+            rsx! { PasswordField { id: "password", name: "password" } },
+        ),
+        ("password-field-generated-id", rsx! { PasswordField {} }),
+        (
+            "password-field-hint-error",
+            rsx! {
+                PasswordField {
+                    aria_describedby: "pw-policy",
+                    autocomplete: "new-password",
+                    class: "extra",
+                    error: "Use at least 12 characters.",
+                    hint: "Use 12 or more characters.",
+                    id: "new-password",
+                    label: "New password",
+                    name: "password",
+                    required: true,
+                }
+            },
+        ),
+        (
+            "password-field-localized",
+            rsx! {
+                PasswordField {
+                    hide_label: "Ocultar contraseña",
+                    hint: "",
+                    id: "clave",
+                    label: "Contraseña",
+                    show_label: "Mostrar contraseña",
+                }
+            },
+        ),
+        (
+            "search-field-class-type",
+            rsx! {
+                SearchField { class: "extra", name: "q", placeholder: "Search docs", r#type: "text" }
+            },
+        ),
+        (
+            "search-field-default",
+            rsx! { SearchField { aria_label: "Search" } },
+        ),
+        (
+            "settings-row-blank-description-class",
+            rsx! {
+                SettingsRow { class: "extra", control_id: "bad id", description: "  ", label: "Language",
+                    span { "English" }
+                }
+            },
+        ),
+        (
+            "settings-row-control-id",
+            rsx! {
+                SettingsRow { control_id: "email", description: "Receipts go here.", label: "Email",
+                    Input { id: "email" }
+                }
+            },
+        ),
+        (
+            "settings-row-label-only",
+            rsx! { SettingsRow { label: "Theme" } },
+        ),
+        (
+            "settings-row-render-control",
+            rsx! { SettingsRowRenderControl {} },
+        ),
+        (
+            "settings-row-render-generated",
+            rsx! { SettingsRowRenderGenerated {} },
         ),
     ]
 }

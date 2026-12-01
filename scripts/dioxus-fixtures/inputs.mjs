@@ -3,6 +3,7 @@
 // packages/dioxus/tests/fixtures/inputs.json and checked by tests/parity_inputs.rs.
 // Components whose Dioxus markup deliberately differs from lumen-react (ARIA-button controls,
 // in-tree panels, the Native slider) are asserted in tests/inputs_*.rs instead.
+// cspell:words Queda Quedan
 const listBoxFruit = ['Apple', { disabled: true, label: 'Banana', value: 'banana' }, 'Cherry']
 
 const listBoxReviewers = [
@@ -27,6 +28,9 @@ const tagGroupRemovable = (h, value, label) => h(
   label,
   h('button', { 'aria-label': `Remove ${label}`, 'data-ui-tag-remove': true, type: 'button' }, 'Remove')
 )
+
+const characterCountLocale = 'en'
+const settingsRowControl = h => control => h('input', { ...control, type: 'checkbox' })
 
 export default ({ h, L }) => ({
   'amount-field-default': h(L.AmountField, { 'aria-label': 'Amount', defaultValue: '1234.5', name: 'amount' }),
@@ -68,6 +72,20 @@ export default ({ h, L }) => ({
     readOnly: true,
     value: 'Mango'
   }),
+  'character-count-custom-labels-class': h(L.CharacterCount, {
+    className: 'extra',
+    locale: characterCountLocale,
+    max: 5,
+    overLabel: '{count} de más',
+    remainingLabel: { one: 'Queda {count}', other: 'Quedan {count}' },
+    title: 'Bio length',
+    value: 'abcd'
+  }),
+  'character-count-invalid-max': h(L.CharacterCount, { locale: characterCountLocale, max: 0, value: 'abc' }),
+  'character-count-near': h(L.CharacterCount, { locale: characterCountLocale, max: 30, value: 'a'.repeat(12) }),
+  'character-count-over-graphemes': h(L.CharacterCount, { locale: characterCountLocale, max: 3, value: '👍🏽é👨‍👩‍👧!' }),
+  'character-count-thousands': h(L.CharacterCount, { locale: characterCountLocale, max: 2000, value: 'a' }),
+  'character-count-within': h(L.CharacterCount, { locale: characterCountLocale, max: 10, value: 'hello' }),
   'checkbox-group-default': h(
     L.CheckboxGroup,
     { legend: 'Notifications' },
@@ -116,6 +134,47 @@ export default ({ h, L }) => ({
     type: 'search',
     value: 'web'
   }),
+  'error-summary-empty': h(L.ErrorSummary, null),
+  'error-summary-field-errors': h(L.ErrorSummary, {
+    errors: [
+      { controlId: 'email', message: 'Enter an email address.', name: 'email' },
+      { message: 'Enter your name.', name: 'name' },
+      { controlId: 'age', message: '  ', name: 'age' }
+    ]
+  }),
+  'error-summary-form-errors-heading': h(L.ErrorSummary, {
+    className: 'extra',
+    errors: {
+      fields: [{ code: 'taken', controlId: 'username', message: ' That name is taken. ', name: 'username' }],
+      form: ['The server rejected the request.', ' ']
+    },
+    heading: 'Fix 2 problems',
+    id: 'signup-errors'
+  }),
+  'error-summary-record': h(L.ErrorSummary, {
+    errors: { email: 'Enter an email address.', form: 'Try again later.', name: '  ', root: 'Session expired.' }
+  }),
+  'form-busy-override': h(L.Form, { 'aria-busy': false, status: 'submitting' }, 'Saving'),
+  'form-default': h(L.Form, null, h(L.Button, { type: 'submit' }, 'Save')),
+  'form-enhanced-success-class': h(
+    L.Form,
+    { action: '/signup', className: 'extra', enhance: true, method: 'post', status: 'success' },
+    'Saved'
+  ),
+  'form-error': h(L.Form, { status: 'error' }, 'Failed'),
+  'form-submitting': h(L.Form, { status: 'submitting' }, 'Saving'),
+  'input-group-class': h(
+    L.InputGroup,
+    { 'aria-label': 'Search the docs', className: 'extra', role: 'group' },
+    h(L.SearchField, { 'aria-label': 'Query' })
+  ),
+  'input-group-default': h(
+    L.InputGroup,
+    null,
+    h('span', null, '$'),
+    h(L.Input, { 'aria-label': 'Amount', id: 'amount' }),
+    h('span', null, 'USD')
+  ),
   'input-otp-default': h(L.InputOTP, { 'aria-label': 'Verification code' }),
   'input-otp-four-digits': h(L.InputOTP, { 'aria-label': 'Code', defaultValue: '12a3', length: 4, name: 'otp' }),
   'input-otp-invalid-disabled': h(L.InputOTP, {
@@ -247,6 +306,26 @@ export default ({ h, L }) => ({
     readOnly: true,
     value: '7'
   }),
+  'password-field-default': h(L.PasswordField, { id: 'password', name: 'password' }),
+  'password-field-generated-id': h(L.PasswordField, null),
+  'password-field-hint-error': h(L.PasswordField, {
+    'aria-describedby': 'pw-policy',
+    autoComplete: 'new-password',
+    className: 'extra',
+    error: 'Use at least 12 characters.',
+    hint: 'Use 12 or more characters.',
+    id: 'new-password',
+    label: 'New password',
+    name: 'password',
+    required: true
+  }),
+  'password-field-localized': h(L.PasswordField, {
+    hideLabel: 'Ocultar contraseña',
+    hint: '',
+    id: 'clave',
+    label: 'Contraseña',
+    showLabel: 'Mostrar contraseña'
+  }),
   'radio-group-class-disabled': h(
     L.RadioGroup,
     { 'aria-label': 'Plan', className: 'extra', disabled: true },
@@ -259,6 +338,13 @@ export default ({ h, L }) => ({
     h('label', null, h('input', { name: 'theme', type: 'radio', value: 'light' }), ' Light'),
     h('label', null, h('input', { defaultChecked: true, name: 'theme', type: 'radio', value: 'dark' }), ' Dark')
   ),
+  'search-field-class-type': h(L.SearchField, {
+    className: 'extra',
+    name: 'q',
+    placeholder: 'Search docs',
+    type: 'text'
+  }),
+  'search-field-default': h(L.SearchField, { 'aria-label': 'Search' }),
   'select-aria': h(L.Select, {
     'aria-describedby': 'plan-hint',
     'aria-errormessage': 'plan-error',
@@ -307,6 +393,28 @@ export default ({ h, L }) => ({
     placeholder: 'Pick a city'
   }),
   'select-placeholder-empty': h(L.Select, { 'aria-label': 'Plan', options: selectPlans, placeholder: '' }),
+  'settings-row-blank-description-class': h(
+    L.SettingsRow,
+    { className: 'extra', controlId: 'bad id', description: '  ', label: 'Language' },
+    h('span', null, 'English')
+  ),
+  'settings-row-control-id': h(
+    L.SettingsRow,
+    { controlId: 'email', description: 'Receipts go here.', label: 'Email' },
+    h(L.Input, { id: 'email' })
+  ),
+  'settings-row-label-only': h(L.SettingsRow, { label: 'Theme' }),
+  'settings-row-render-control': h(
+    L.SettingsRow,
+    {
+      description: 'A weekly summary of activity.',
+      id: 'digest',
+      label: 'Weekly digest',
+      leading: h('span', { 'aria-hidden': true }, '*')
+    },
+    settingsRowControl(h)
+  ),
+  'settings-row-render-generated': h(L.SettingsRow, { label: 'Sounds' }, settingsRowControl(h)),
   'slider-bounds': h(L.Slider, { 'aria-label': 'Volume', defaultValue: 40, max: 100, min: 0, name: 'volume', step: 5 }),
   'slider-default': h(L.Slider, null),
   'slider-disabled-class': h(L.Slider, {

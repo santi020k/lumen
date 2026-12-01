@@ -1,5 +1,7 @@
 //! Gallery section: form inputs and choices, one demo per component, wired to signals.
 
+// cspell:words onreset
+
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
 
@@ -12,12 +14,20 @@ pub fn InputsSection() -> Element {
             AmountFieldDemo {}
             h3 { class: "ui-label", "Autocomplete" }
             AutocompleteDemo {}
+            h3 { class: "ui-label", "CharacterCount" }
+            CharacterCountDemo {}
             h3 { class: "ui-label", "CheckboxCard" }
             CheckboxCardDemo {}
             h3 { class: "ui-label", "CheckboxGroup" }
             CheckboxGroupDemo {}
             h3 { class: "ui-label", "Combobox" }
             ComboboxDemo {}
+            h3 { class: "ui-label", "ErrorSummary" }
+            ErrorSummaryDemo {}
+            h3 { class: "ui-label", "Form" }
+            FormDemo {}
+            h3 { class: "ui-label", "InputGroup" }
+            InputGroupDemo {}
             h3 { class: "ui-label", "InputOTP" }
             InputOTPDemo {}
             h3 { class: "ui-label", "ListBox" }
@@ -28,14 +38,20 @@ pub fn InputsSection() -> Element {
             NativeSelectDemo {}
             h3 { class: "ui-label", "NumberField" }
             NumberFieldDemo {}
+            h3 { class: "ui-label", "PasswordField" }
+            PasswordFieldDemo {}
             h3 { class: "ui-label", "RadioCard" }
             RadioCardDemo {}
             h3 { class: "ui-label", "RadioGroup" }
             RadioGroupDemo {}
+            h3 { class: "ui-label", "SearchField" }
+            SearchFieldDemo {}
             h3 { class: "ui-label", "Segmented" }
             SegmentedDemo {}
             h3 { class: "ui-label", "Select" }
             SelectDemo {}
+            h3 { class: "ui-label", "SettingsRow" }
+            SettingsRowDemo {}
             h3 { class: "ui-label", "Slider" }
             SliderDemo {}
             h3 { class: "ui-label", "TagGroup" }
@@ -538,6 +554,257 @@ fn TagGroupDemo() -> Element {
         }
         if let Some(tag) = removed() {
             p { class: "ui-label", "Removed {tag}" }
+        }
+    }
+}
+
+#[component]
+fn CharacterCountDemo() -> Element {
+    let mut bio = use_signal(|| "Designer and front-end developer.".to_string());
+
+    rsx! {
+        Field { control_id: "demo-bio",
+            Label { r#for: "demo-bio", "Bio" }
+            Textarea {
+                aria_describedby: "demo-bio-count",
+                id: "demo-bio",
+                oninput: move |event: FormEvent| bio.set(event.value()),
+                rows: 3,
+                value: "{bio}",
+            }
+            CharacterCount { max: 60, value: bio(), value_id: "demo-bio-count" }
+        }
+    }
+}
+
+/// The errors for the sign-up demo's current values.
+fn sign_up_errors(email: &str, name: &str) -> FormErrors {
+    let mut fields = Vec::new();
+
+    if !email.contains('@') {
+        fields.push(
+            FormFieldError::new("email", "Enter an email address, like ana@example.com.")
+                .control_id("demo-summary-email"),
+        );
+    }
+
+    if name.trim().is_empty() {
+        fields
+            .push(FormFieldError::new("name", "Enter your name.").control_id("demo-summary-name"));
+    }
+
+    FormErrors::from(fields)
+}
+
+#[component]
+fn ErrorSummaryDemo() -> Element {
+    let mut email = use_signal(String::new);
+    let mut name = use_signal(String::new);
+    let mut errors = use_signal(FormErrors::default);
+    let email_error = errors()
+        .field("email")
+        .first()
+        .map(|error| error.message.clone());
+    let name_error = errors()
+        .field("name")
+        .first()
+        .map(|error| error.message.clone());
+
+    rsx! {
+        Form {
+            novalidate: true,
+            onsubmit: move |event: FormEvent| {
+                event.prevent_default();
+                errors.set(sign_up_errors(&email(), &name()));
+            },
+            status: if errors().is_empty() { FormStatus::Idle } else { FormStatus::Error },
+            ErrorSummary { errors: errors(), id: "demo-sign-up-errors" }
+            Field { control_id: "demo-summary-name", invalid: name_error.is_some(),
+                Label { r#for: "demo-summary-name", "Name" }
+                Input {
+                    id: "demo-summary-name",
+                    oninput: move |event: FormEvent| name.set(event.value()),
+                    value: "{name}",
+                }
+                FieldError { message: name_error }
+            }
+            Field { control_id: "demo-summary-email", invalid: email_error.is_some(),
+                Label { r#for: "demo-summary-email", "Email" }
+                Input {
+                    id: "demo-summary-email",
+                    oninput: move |event: FormEvent| email.set(event.value()),
+                    r#type: "email",
+                    value: "{email}",
+                }
+                FieldError { message: email_error }
+            }
+            Button { r#type: "submit", "Create account" }
+        }
+    }
+}
+
+#[component]
+fn FormDemo() -> Element {
+    let mut status = use_signal(|| FormStatus::Idle);
+    let message = match status() {
+        FormStatus::Submitting => "Sending your message",
+        FormStatus::Success => "Message sent.",
+        _ => "We reply within two working days.",
+    };
+
+    rsx! {
+        Form {
+            onsubmit: move |event: FormEvent| {
+                event.prevent_default();
+                status.set(FormStatus::Submitting);
+                spawn(async move {
+                    lumen_dioxus::time::sleep(std::time::Duration::from_millis(900)).await;
+                    status.set(FormStatus::Success);
+                });
+            },
+            onreset: move |_| status.set(FormStatus::Idle),
+            status: status(),
+            Field { control_id: "demo-form-message",
+                Label { r#for: "demo-form-message", "Message" }
+                Textarea { id: "demo-form-message", name: "message", rows: 3 }
+            }
+            p { class: "ui-field__hint", "{message}" }
+            div { style: "display: flex; gap: 8px;",
+                Button { loading: status() == FormStatus::Submitting, r#type: "submit", "Send" }
+                Button { r#type: "reset", variant: ButtonVariant::Outline, "Reset" }
+            }
+        }
+    }
+}
+
+#[component]
+fn InputGroupDemo() -> Element {
+    let mut amount = use_signal(|| "120".to_string());
+
+    rsx! {
+        div { style: "display: grid; gap: 12px;",
+            InputGroup {
+                span { "$" }
+                Input {
+                    aria_label: "Amount",
+                    inputmode: "decimal",
+                    oninput: move |event: FormEvent| amount.set(event.value()),
+                    value: "{amount}",
+                }
+                span { "USD" }
+            }
+            InputGroup {
+                Icon { name: "search" }
+                SearchField { aria_label: "Search the docs", placeholder: "Search the docs" }
+            }
+        }
+    }
+}
+
+#[component]
+fn PasswordFieldDemo() -> Element {
+    let mut password = use_signal(String::new);
+    let length = password().chars().count();
+    let error = (length > 0 && length < 12)
+        .then(|| format!("Use at least 12 characters ({length} so far)."));
+
+    rsx! {
+        PasswordField {
+            autocomplete: "new-password",
+            error,
+            hint: "Use 12 or more characters. A short phrase works well.",
+            id: "demo-password",
+            label: "New password",
+            name: "password",
+            oninput: move |event: FormEvent| password.set(event.value()),
+            value: "{password}",
+        }
+    }
+}
+
+const SEARCH_DEMO_COMPONENTS: [&str; 7] = [
+    "CharacterCount",
+    "ErrorSummary",
+    "Form",
+    "InputGroup",
+    "PasswordField",
+    "SearchField",
+    "SettingsRow",
+];
+
+#[component]
+fn SearchFieldDemo() -> Element {
+    let mut query = use_signal(String::new);
+    let needle = query().trim().to_lowercase();
+    let matches: Vec<&str> = SEARCH_DEMO_COMPONENTS
+        .into_iter()
+        .filter(|name| name.to_lowercase().contains(&needle))
+        .collect();
+
+    rsx! {
+        div { role: "search", style: "display: grid; gap: 8px;",
+            SearchField {
+                aria_label: "Filter components",
+                oninput: move |event: FormEvent| query.set(event.value()),
+                onkeydown: move |event: KeyboardEvent| {
+                    if event.key() == Key::Escape {
+                        query.set(String::new());
+                    }
+                },
+                placeholder: "Filter components",
+                value: "{query}",
+            }
+            if matches.is_empty() {
+                p { class: "ui-field__hint", "No components match." }
+            } else {
+                ul { style: "margin: 0;",
+                    for name in matches {
+                        li { key: "{name}", "{name}" }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn SettingsRowDemo() -> Element {
+    let mut dark = use_signal(|| false);
+    let mut digest = use_signal(|| true);
+
+    rsx! {
+        div {
+            SettingsRow {
+                control: move |control: SettingsRowControlProps| rsx! {
+                    Switch {
+                        aria_describedby: control.aria_describedby,
+                        aria_labelledby: control.aria_labelledby,
+                        checked: dark(),
+                        id: control.id,
+                        onchange: move |next: bool| dark.set(next),
+                    }
+                },
+                description: "Use dark colors across the workspace.",
+                label: "Dark mode",
+                leading: rsx! { Icon { name: "moon" } },
+            }
+            SettingsRow {
+                control: move |control: SettingsRowControlProps| rsx! {
+                    Switch {
+                        aria_describedby: control.aria_describedby,
+                        aria_labelledby: control.aria_labelledby,
+                        checked: digest(),
+                        id: control.id,
+                        onchange: move |next: bool| digest.set(next),
+                    }
+                },
+                description: "A summary of activity every Monday.",
+                label: "Weekly digest",
+                leading: rsx! { Icon { name: "bell" } },
+            }
+            SettingsRow { description: "Signed in as ana@example.com.", label: "Account",
+                Button { size: ButtonSize::Sm, variant: ButtonVariant::Outline, "Sign out" }
+            }
         }
     }
 }

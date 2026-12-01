@@ -116,6 +116,57 @@ datalist popup, so there the input is a plain search field; use `Combobox` when 
 must show on every renderer. Without `options` the markup matches lumen-react exactly; the
 `options` datalist is a lumen-dioxus convenience (lumen-react expects you to render the datalist).
 
+## CharacterCount
+
+Shows the characters left for an input or textarea and announces politely only when typing crosses
+a threshold or the limit. It never truncates input.
+
+```rust
+let mut bio = use_signal(String::new);
+
+rsx! {
+    Field { control_id: "bio",
+        Label { r#for: "bio", "Bio" }
+        Textarea {
+            aria_describedby: "bio-count",
+            id: "bio",
+            oninput: move |event: FormEvent| bio.set(event.value()),
+            value: "{bio}",
+        }
+        CharacterCount { max: 160, value: bio(), value_id: "bio-count" }
+    }
+}
+```
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `max` | `u32` | required | 1 to one billion; other values render no text. |
+| `value` | `String` | `""` | The paired control's current value. |
+| `announce_at` | `Option<Vec<u32>>` | 20, 10, 0 | Remaining counts that announce. At most 12 are kept. |
+| `remaining_label` | `CharacterCountTemplate` | `{count} characters left` | Singular form via `.one(...)`. |
+| `over_label` | `CharacterCountTemplate` | `{count} characters over the limit` | Singular form via `.one(...)`. |
+| `composing` | `bool` | `false` | Holds announcements while an input method composes text. |
+| `value_id` | `Option<String>` | generated | Id of the count text; add it to the control's `aria-describedby`. |
+
+The root carries `data-state` (`within`, `near`, or `over`, also `CharacterCountState`). Counts are
+user-perceived characters (extended grapheme clusters), so an emoji with modifiers, a flag, or a
+letter with combining marks counts once, exactly like lumen-core with `Intl.Segmenter`.
+`CharacterCountSnapshot::new(value, max)` gives the same count, remaining characters, and state for
+validation.
+
+Deviations from lumen-react:
+
+- The counter cannot read or change other elements, so it takes the control's value as a prop
+  instead of listening to the DOM, and the app adds `value_id` to the control's `aria-describedby`
+  (and `data-ui-character-count-over` when it wants that hook). There is no `control_id` prop.
+- There is no `locale` prop: counts use English digit grouping (`1,999`) and English plural rules,
+  which pick `one` for a count of 1 and `other` otherwise. The `zero`, `two`, `few`, and `many`
+  categories are not ported because the crate has no locale plural data; for other languages, use one
+  template phrased for every count.
+- `{count}` inside an rsx string literal is a format placeholder, so write `"{{count}} left"` or pass
+  `CharacterCountTemplate::new("{count} left")`.
+- Form resets reach the counter through the value signal the app resets.
+
 ## CheckboxCard
 
 A descriptive checkbox choice drawn as a card: label, optional description, icon, and metadata.
@@ -278,6 +329,93 @@ Renderer notes and deviations:
   the caret can land inside the new value; press End to continue typing.
 - A form reset does not restore `default_value`, because Dioxus has no form reset event on the
   input.
+
+## ErrorSummary
+
+Lists a form's errors under a heading, each field message linked to its control, so keyboard users
+can jump straight to the field.
+
+```rust
+let errors = FormErrors::from(vec![
+    FormFieldError::new("email", "Enter an email address.").control_id("email"),
+]);
+
+rsx! {
+    ErrorSummary { errors, id: "sign-up-errors" }
+}
+```
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `errors` | `FormErrors` | empty | Form messages first, then field messages. Hidden while empty. |
+| `heading` | `String` | `There is a problem` | Rendered in an `h2` named `{id}-heading`. |
+| `id` | `Option<String>` | `ui-error-summary` | Give each summary on a page its own id. |
+
+`FormErrors` converts from `Vec<FormFieldError>` and from `(name, message)` pairs, where the names
+`form` and `root` hold form-level messages and pairs never link to a control, like lumen-core's
+record input. Messages are trimmed and blank ones dropped, like `normalizeLumenFormErrors`.
+`FormErrors::field(name)` returns one field's messages for its `FieldError`.
+
+The summary has `tabindex="-1"`: move focus to it after a failed submission with `onmounted` and
+`set_focus` on web and desktop. Dioxus Native never fires `onmounted`, so focus does not move there.
+The heading is text, where lumen-react accepts any node.
+
+## Form
+
+A form with Lumen's vertical rhythm and a `data-status` hook for submission states.
+
+```rust
+let mut status = use_signal(|| FormStatus::Idle);
+
+rsx! {
+    Form {
+        onsubmit: move |event: FormEvent| {
+            event.prevent_default();
+            status.set(FormStatus::Success);
+        },
+        status: status(),
+        PasswordField { name: "password" }
+        Button { r#type: "submit", "Save" }
+    }
+}
+```
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `status` | `FormStatus` | `Idle` | `data-status`; `Submitting` also sets `aria-busy="true"`. |
+| `enhance` | `bool` | `false` | Adds `data-ui-form` for Lumen's web runtime. |
+| `aria_busy` | `Option<bool>` | from `status` | Overrides the implied `aria-busy`. |
+| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>` | none | Call `prevent_default` in `onsubmit` to handle it in the app. |
+
+Other `<form>` attributes, such as `action`, `method`, and `novalidate`, pass through. A
+`PasswordField` inside the form hides its text again when the form is reset or its status changes
+to `Success`; lumen-react observes the DOM for this, lumen-dioxus shares the events through context,
+so it only applies inside this `Form`. lumen-react's `useLumenFormWorkflow` hook, which reads native
+validity from the DOM, is not ported; validate the values in Rust and pass the result to
+`ErrorSummary` and `FieldError`.
+
+## InputGroup
+
+Wraps an input with inline prefixes or suffixes, such as a currency sign, a unit, or an icon, inside
+one bordered control.
+
+```rust
+rsx! {
+    InputGroup {
+        span { "$" }
+        Input { aria_label: "Amount", inputmode: "decimal" }
+        span { "USD" }
+    }
+}
+```
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `class` | `Option<String>` | none | Appended after `ui-input-group`. |
+| `children` | `Element` | none | The control plus `span`, `strong`, icons, or buttons. |
+
+The read-only, invalid, and focus-visible styles use `:has()`, and the focus ring uses
+`:focus-within`; Dioxus Native supports neither yet, so the group keeps its resting border there.
 
 ## InputOTP
 
@@ -531,6 +669,42 @@ Renderer notes:
   `number_field_in_bounds` port lumen-core's `native-input` contracts, with the same 128-character
   limit and errors (`NumberFieldError`) where lumen-core throws a `RangeError`.
 
+## PasswordField
+
+A labelled password input with an icon toggle that shows or hides the text.
+
+```rust
+let mut password = use_signal(String::new);
+
+rsx! {
+    PasswordField {
+        autocomplete: "current-password",
+        hint: "Use 12 or more characters.",
+        name: "password",
+        oninput: move |event: FormEvent| password.set(event.value()),
+        value: "{password}",
+    }
+}
+```
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | `String` | `Password` | Visible label. |
+| `hint` | `Option<String>` | none | `{id}-hint`, linked with `aria-describedby`. |
+| `error` | `Option<String>` | none | Marks the field invalid; `{id}-error`. |
+| `show_label`, `hide_label` | `String` | `Show password`, `Hide password` | Accessible names of the toggle. |
+| `id` | `Option<String>` | `ui-password-` plus a generated id | Id of the input. |
+| `name` | `Option<String>` | none | Form field name. |
+| `aria_describedby` | `Option<String>` | none | Listed before the hint and error. |
+| `oninput`, `onchange` | `EventHandler<FormEvent>` | none | Input events. |
+
+`class` goes on the `ui-field ui-password-field` wrapper and every other attribute (`value`,
+`autocomplete`, `required`) goes on the input, like lumen-react. The toggle switches the input
+between `type="password"` and `type="text"` in Rust, so it works on every renderer, and keeps
+`aria-label` and `aria-pressed` in step. On web and desktop the click moves focus back to the input;
+on Dioxus Native, which never fires `onmounted`, the click keeps focus where it was. Label, hint,
+and error are text, where lumen-react accepts any node.
+
 ## RadioCard
 
 A descriptive radio choice drawn as a card. It takes the same props as `CheckboxCard`
@@ -605,6 +779,32 @@ around consumer-rendered native radios. Blitz draws native radios itself, ignore
 hidden input after its children. Native radio children still work on the web. Dioxus Native cannot
 move focus, so arrow keys continue from the last selected radio instead; `form.reset()` does not
 reset the selection.
+
+## SearchField
+
+A text input for search queries.
+
+```rust
+let mut query = use_signal(String::new);
+
+rsx! {
+    SearchField {
+        aria_label: "Search the docs",
+        oninput: move |event: FormEvent| query.set(event.value()),
+        placeholder: "Search",
+        value: "{query}",
+    }
+}
+```
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `r#type` | `String` | `search` | The native input type. |
+| `oninput`, `onchange` | `EventHandler<FormEvent>` | none | Input events. |
+| `onkeydown` | `EventHandler<KeyboardEvent>` | none | For example, clear the query on Escape. |
+
+Name it with a `Label`, `aria_label`, or `aria_labelledby`. Wrap it in an element with
+`role: "search"` or a `Form` when it filters or submits a whole page.
 
 ## Segmented
 
@@ -710,6 +910,47 @@ Renderer notes and deviations from lumen-react:
   there act on the active option, and the active option shows through `data-active`. Leaving with
   Tab closes the list on every renderer; on the web and desktop, focus leaving the select by other
   means closes it too.
+
+## SettingsRow
+
+A label and description on the start side with a control on the end side. It stacks in narrow
+containers.
+
+```rust
+let mut dark = use_signal(|| false);
+
+rsx! {
+    SettingsRow {
+        control: move |control: SettingsRowControlProps| rsx! {
+            Switch {
+                aria_describedby: control.aria_describedby,
+                aria_labelledby: control.aria_labelledby,
+                checked: dark(),
+                id: control.id,
+                onchange: move |next: bool| dark.set(next),
+            }
+        },
+        description: "Use dark colors everywhere.",
+        label: "Dark mode",
+    }
+}
+```
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | `String` | required | Visible label and accessible name of the control. |
+| `description` | `Option<String>` | none | `{prefix}-description`; blank text renders nothing. |
+| `control_id` | `Option<String>` | none | The label points at it; ids derive from it. |
+| `id` | `Option<String>` | none | Row id and the id prefix without a `control_id`. |
+| `leading` | `Option<Element>` | none | Icon or graphic before the text. |
+| `control` | `Callback<SettingsRowControlProps, Element>` | none | Render function that receives `id`, `aria_labelledby`, and `aria_describedby`. |
+| `children` | `Element` | none | The control when `control` is not used. |
+
+Without `control` or `control_id`, the label is a `span`. With `control` and no `control_id`, the
+control id is `{id}-control` (or a generated prefix). Ids are normalized like lumen-core: trimmed,
+at most 256 characters, and without whitespace. lumen-react takes a function child; lumen-dioxus
+takes the `control` callback instead, and label and description are text. The wide layout uses a
+container query, which Dioxus Native does not evaluate yet, so rows stay stacked there.
 
 ## Slider
 
