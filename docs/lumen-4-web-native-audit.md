@@ -97,6 +97,7 @@ or store update is implied by this audit.
 | `ErrorState` | Counterpart | `error-state` |
 | `ErrorSummary` | Composition | `alert` plus host slots/state; no matching standalone export. |
 | `Eyebrow` | Composition | `text` plus host slots/state; no matching standalone export. |
+| `FeatureGrid` | Composition | `card` or `surface` rows in a native grid with consumer-owned icons, titles and links; no matching standalone export. |
 | `Field` | Composition | `field-group` plus host slots/state; no matching standalone export. |
 | `FieldError` | Composition | `field-group` plus host slots/state; no matching standalone export. |
 | `FloatingBadge` | Composition | `badge` plus host slots/state; no matching standalone export. |
@@ -196,6 +197,7 @@ or store update is implied by this audit.
 | `CoverImage` | Composition | `image` plus host slots/state; no matching standalone export. |
 | `GradientDivider` | Composition | `divider` plus host slots/state; no matching standalone export. |
 | `Stepper` | Counterpart | `stepper`; Host-owned progress with localized state and invalid-ID guards. |
+| `Steps` | Composition | `list-row` items with numbered markers and consumer-owned titles and bodies; native lists announce position. |
 | `FileUpload` | Platform / host | Platform document/media viewer and picker; host owns permissions, upload, retry and file URLs. |
 | `Tour` | Counterpart | `tour`; Controlled guidance using measured host targets and recovery for missing targets. |
 | `Anchor` | Platform / host | OS navigation, URL opening and named native scroll targets. SwiftUI also exports LumenLink. |

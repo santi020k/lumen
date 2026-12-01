@@ -117,6 +117,8 @@ export const reactServerComponents: readonly string[] = [
   'DialogHeader',
   'DialogTitle',
   'Direction',
+  'FeatureGrid',
+  'FeatureGridItem',
   'Grid',
   'Hero',
   'Input',
@@ -130,6 +132,8 @@ export const reactServerComponents: readonly string[] = [
   'Spinner',
   'Stack',
   'StatusDot',
+  'Steps',
+  'StepsItem',
   'Textarea',
   'Typography',
   'VisuallyHidden'

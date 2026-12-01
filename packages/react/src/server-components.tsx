@@ -9,11 +9,20 @@ import {
 } from 'react'
 
 import {
+  isLumenStepsMarkerHidden,
   type LumenControlVisualSize,
+  type LumenFeatureGridColumns,
+  type LumenFeatureGridVariant,
   type LumenHeadingLevel,
   type LumenHeroLayout,
+  type LumenStepsLayout,
+  resolveLumenFeatureGridColumns,
+  resolveLumenFeatureGridVariant,
   resolveLumenHeadingLevel,
-  resolveLumenHeroLayout
+  resolveLumenHeroLayout,
+  resolveLumenStepsCounterOffset,
+  resolveLumenStepsLayout,
+  resolveLumenStepsStart
 } from '@santi020k/lumen-core'
 import {
   type LumenSkeletonAnimation,
@@ -735,6 +744,170 @@ export const Hero = ({
       </div>
       {hasHeaderContent(aside) && <div className="ui-hero__aside" data-slot="hero-aside">{aside}</div>}
     </section>
+  )
+}
+
+export interface StepsProps extends Omit<ComponentPropsWithRef<'ol'>, 'start'> {
+  /** `list` stacks numbered steps; `rail` adds a vertical connector between markers. */
+  layout?: LumenStepsLayout
+  /** First number shown. Maps to the native `start` attribute and the visual markers. */
+  start?: number
+}
+
+/** Numbered documentation or quick-start steps. Use Stepper for multi-step task progress. */
+export const Steps = ({
+  className,
+  layout,
+  start,
+  style,
+  ...props
+}: StepsProps) => {
+  const resolvedLayout = resolveLumenStepsLayout(layout)
+  const resolvedStart = resolveLumenStepsStart(start)
+  const counterOffset = resolveLumenStepsCounterOffset(start)
+  const offsetStyle: LumenCSSProperties = { ...style, '--ui-steps-offset': counterOffset }
+  const stepsStyle = counterOffset === undefined ? style : offsetStyle
+
+  return (
+    <ol
+      className={composeClassName('ui-steps', `ui-steps--${resolvedLayout}`, className)}
+      data-layout={resolvedLayout}
+      data-slot="steps"
+      role="list"
+      start={resolvedStart === 1 ? undefined : resolvedStart}
+      style={stepsStyle}
+      {...props}
+    />
+  )
+}
+
+export interface StepsItemProps extends Omit<ComponentPropsWithRef<'li'>, 'title'> {
+  /** Expose a custom marker to assistive technology when it adds meaning beyond the position. */
+  announceMarker?: boolean
+  /** Step body: text, a Code block, an InstallCommand, or links. */
+  children?: ReactNode
+  /** Heading element for the title. Defaults to 3; invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Custom marker such as "01", "A", or an icon. Defaults to the step number. */
+  marker?: ReactNode
+  title: ReactNode
+}
+
+/** One step inside Steps. The marker is hidden from screen readers, which already announce the list position. */
+export const StepsItem = ({
+  announceMarker = false,
+  children,
+  className,
+  headingLevel,
+  marker,
+  title,
+  ...props
+}: StepsItemProps) => {
+  const hasMarker = hasHeaderContent(marker)
+
+  return (
+    <li className={composeClassName('ui-steps__item', className)} data-slot="steps-item" {...props}>
+      <span
+        aria-hidden={isLumenStepsMarkerHidden({ announceMarker, hasMarker }) ? true : undefined}
+        className="ui-steps__marker"
+        data-slot="steps-marker"
+      >
+        {hasMarker ? marker : null}
+      </span>
+      <div className="ui-steps__content" data-slot="steps-content">
+        {hasHeaderContent(title) && createElement(
+          `h${resolveLumenHeadingLevel(headingLevel, 3)}`,
+          { className: 'ui-steps__title', 'data-slot': 'steps-title' },
+          title
+        )}
+        {hasHeaderContent(children) && <div className="ui-steps__body" data-slot="steps-body">{children}</div>}
+      </div>
+    </li>
+  )
+}
+
+export interface FeatureGridProps extends ComponentPropsWithRef<'ul'> {
+  /** Most columns shown on wide containers. Narrow containers drop to fewer columns. */
+  columns?: LumenFeatureGridColumns
+  /** `plain` lays features on the page; `card` frames each feature in a bordered surface. */
+  variant?: LumenFeatureGridVariant
+}
+
+/** Responsive list of product features. Each child should be a FeatureGridItem. */
+export const FeatureGrid = ({
+  className,
+  columns,
+  variant,
+  ...props
+}: FeatureGridProps) => {
+  const resolvedColumns = resolveLumenFeatureGridColumns(columns)
+  const resolvedVariant = resolveLumenFeatureGridVariant(variant)
+
+  return (
+    <ul
+      className={composeClassName(
+        'ui-feature-grid',
+        `ui-feature-grid--columns-${resolvedColumns}`,
+        `ui-feature-grid--${resolvedVariant}`,
+        className
+      )}
+      data-columns={resolvedColumns}
+      data-slot="feature-grid"
+      data-variant={resolvedVariant}
+      role="list"
+      {...props}
+    />
+  )
+}
+
+export interface FeatureGridItemProps extends Omit<ComponentPropsWithRef<'li'>, 'title'> {
+  /** Extra content under the description, such as secondary links. */
+  children?: ReactNode
+  /** Supporting sentence under the title. */
+  description?: ReactNode
+  /** Heading element for the title. Defaults to 3; invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Turns the title into a link. In the card variant the whole card becomes the click target. */
+  href?: string
+  /** Decorative icon above the title. Takes precedence over `index`. */
+  icon?: ReactNode
+  /** Decorative index such as "01", shown above the title. */
+  index?: ReactNode
+  title: ReactNode
+}
+
+/** One feature inside FeatureGrid. Icon and index markers are decorative. */
+export const FeatureGridItem = ({
+  children,
+  className,
+  description,
+  headingLevel,
+  href,
+  icon,
+  index,
+  title,
+  ...props
+}: FeatureGridItemProps) => {
+  const hasIcon = hasHeaderContent(icon)
+
+  return (
+    <li className={composeClassName('ui-feature-grid__item', className)} data-slot="feature-grid-item" {...props}>
+      {hasIcon && <span aria-hidden="true" className="ui-feature-grid__icon" data-slot="feature-grid-icon">{icon}</span>}
+      {!hasIcon && hasHeaderContent(index) && (
+        <span aria-hidden="true" className="ui-feature-grid__index" data-slot="feature-grid-index">{index}</span>
+      )}
+      {createElement(
+        `h${resolveLumenHeadingLevel(headingLevel, 3)}`,
+        { className: 'ui-feature-grid__title', 'data-slot': 'feature-grid-title' },
+        href ?
+          <a className="ui-feature-grid__link" data-slot="feature-grid-link" href={href}>{title}</a> :
+          title
+      )}
+      {hasHeaderContent(description) && (
+        <p className="ui-feature-grid__description" data-slot="feature-grid-description">{description}</p>
+      )}
+      {hasHeaderContent(children) && <div className="ui-feature-grid__body" data-slot="feature-grid-body">{children}</div>}
+    </li>
   )
 }
 

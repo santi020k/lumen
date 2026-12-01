@@ -26,6 +26,7 @@ const [
     'button',
     'card',
     'combobox',
+    'content-lists',
     'foundations',
     'dashboard',
     'headers',

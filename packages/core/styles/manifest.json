@@ -681,6 +681,20 @@
     ],
     "dependencies": []
   },
+  "FeatureGrid": {
+    "stylesheet": "styles/components/feature-grid.css",
+    "parts": [
+      "feature-grid"
+    ],
+    "dependencies": []
+  },
+  "FeatureGridItem": {
+    "stylesheet": "styles/components/feature-grid-item.css",
+    "parts": [
+      "feature-grid"
+    ],
+    "dependencies": []
+  },
   "Field": {
     "stylesheet": "styles/components/field.css",
     "parts": [
@@ -1550,6 +1564,20 @@
     "stylesheet": "styles/components/stepper.css",
     "parts": [
       "stepper"
+    ],
+    "dependencies": []
+  },
+  "Steps": {
+    "stylesheet": "styles/components/steps.css",
+    "parts": [
+      "steps"
+    ],
+    "dependencies": []
+  },
+  "StepsItem": {
+    "stylesheet": "styles/components/steps-item.css",
+    "parts": [
+      "steps"
     ],
     "dependencies": []
   },

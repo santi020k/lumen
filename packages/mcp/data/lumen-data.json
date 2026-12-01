@@ -59,6 +59,7 @@
       "ErrorState": "9a147b87bf33b5ebc27c5adb6593dd9cc979b842ef031f8858829e42b2ffbe9e",
       "ErrorSummary": "5d6534d86bd7b00abf2a6327c26e7bdb5e7f3f24ce9ff155ce190530837d530c",
       "Eyebrow": "84e8c718b47713897829beac2eaaae5a135618e0d3b294b58829e03aa5fa5f52",
+      "FeatureGrid": "637be684ae18228acba3a545fad331cda121f1f8c98483fffb711246e631b96d",
       "Field": "baf5fa48ac369708273510505f764868cc2853447115b32786cf1df9d486419c",
       "FieldError": "ee5619e197d9b105ed69054ce40eed5764c658ce41b70deca3042a03b257b727",
       "FloatingBadge": "0038ce2259f3314a4980385f4ac23b247d56c5787914492d1ede544548092921",
@@ -165,7 +166,8 @@
       "ButtonLink": "ed3536b36e599e0935df9556bf77c26bf9068409565a061914f92aa6e3a35562",
       "CoverImage": "af8df25f70f6083ce6cabcfe1ad4315cd36112cdcdb9e48c260828256de1cfc9",
       "GradientDivider": "a4d6327eaf1276d1f73664166862258ecfb05266149852744fd2ae70bc85371b",
-      "Stepper": "7530c386fccdc3a9c94b5f18bd3d92a82fb3e5168ad6462a158226eddcc13efe",
+      "Stepper": "d6eed58c234fff939bfdb85b706af8866aef438508323a2dc33623b7b4de7bac",
+      "Steps": "872bb5d4d45a301486e240419f46e020a09e25aff91d94f76750a5d620028109",
       "FileUpload": "0f22abc1cf51c932a2cbc92447d7e637281078c4d1a4978943b79010a7ee387f",
       "Tour": "b7b4c5775758a32433f4470b34b3cebc097b26eff3a27eb01a54475064c1da4c",
       "Anchor": "e6ecd011308a41de1e64c4570ea890781408463d8e92d61df8c888d8201a60fa",
@@ -14062,6 +14064,262 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'p'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "columns",
+          "defaultValue": "3",
+          "description": "Sets the most columns on wide containers. The grid drops to fewer columns as it narrows, down to one.",
+          "values": "2 | 3 | 4"
+        },
+        {
+          "attribute": "variant",
+          "defaultValue": "\"plain\"",
+          "description": "plain lays features on the page. card frames each feature in a bordered surface.",
+          "values": "\"plain\" | \"card\""
+        },
+        {
+          "attribute": "children",
+          "defaultValue": "required",
+          "description": "Provides the features. The grid renders a list, so each item is a list item.",
+          "values": "FeatureGridItem elements"
+        },
+        {
+          "attribute": "FeatureGridItem title",
+          "defaultValue": "required",
+          "description": "Names the feature in a heading element.",
+          "values": "string | ReactNode / title slot"
+        },
+        {
+          "attribute": "FeatureGridItem description",
+          "defaultValue": "-",
+          "description": "Adds a supporting sentence under the title.",
+          "values": "string | ReactNode / description slot"
+        },
+        {
+          "attribute": "FeatureGridItem icon",
+          "defaultValue": "-",
+          "description": "Adds a decorative icon tile above the title. It is hidden from screen readers.",
+          "values": "ReactNode / icon slot"
+        },
+        {
+          "attribute": "FeatureGridItem index",
+          "defaultValue": "-",
+          "description": "Adds a decorative index such as \"01\" when there is no icon. It is hidden from screen readers.",
+          "values": "string"
+        },
+        {
+          "attribute": "FeatureGridItem href",
+          "defaultValue": "-",
+          "description": "Turns the title into a link. In the card variant the whole card becomes the click target.",
+          "values": "string"
+        },
+        {
+          "attribute": "FeatureGridItem headingLevel",
+          "defaultValue": "3",
+          "description": "Chooses the title heading element. Values outside 1 to 6 are clamped.",
+          "values": "1 | 2 | 3 | 4 | 5 | 6"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/feature-grid.css'\n\nimport {\n  type LumenFeatureGridColumns,\n  type LumenFeatureGridVariant,\n  resolveLumenAstroProps,\n  resolveLumenFeatureGridColumns,\n  resolveLumenFeatureGridVariant\n} from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'ul'> {\n  class?: string | null\n  className?: string\n  /** Most columns shown on wide containers. Narrow containers drop to fewer columns. */\n  columns?: LumenFeatureGridColumns\n  /** `plain` lays features on the page; `card` frames each feature in a bordered surface. */\n  variant?: LumenFeatureGridVariant\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  columns,\n  variant,\n  ...rest\n} = Astro.props\n\nconst resolvedColumns = resolveLumenFeatureGridColumns(columns)\nconst resolvedVariant = resolveLumenFeatureGridVariant(variant)\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-feature-grid',\n  `ui-feature-grid--columns-${resolvedColumns}`,\n  `ui-feature-grid--${resolvedVariant}`\n], classProp, className)\n---\n\n<ul\n  class:list={classList}\n  data-columns={resolvedColumns}\n  data-slot=\"feature-grid\"\n  data-variant={resolvedVariant}\n  role=\"list\"\n  {...passthrough}\n>\n  <slot />\n</ul>\n",
+      "category": "Layout",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles"
+      ],
+      "description": "Lists product features in a responsive grid with an optional icon or index, a title, a description, and a link.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/core/src/content-lists.ts",
+        "packages/astro/components/FeatureGrid.astro",
+        "packages/astro/components/FeatureGridItem.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<FeatureGrid columns={3} variant=\"card\"><FeatureGridItem index=\"01\" title=\"Shared tokens\" description=\"One token document drives every adapter.\" /><FeatureGridItem index=\"02\" title=\"Accessible by default\" description=\"Keyboard paths, focus states, and semantic markup.\" /></FeatureGrid>",
+          "importStatement": "import { FeatureGrid, FeatureGridItem } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "columns",
+              "optional": true,
+              "type": "LumenFeatureGridColumns"
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "LumenFeatureGridVariant"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'ul'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/feature-grid.css'\n\nimport {\n  type LumenFeatureGridColumns,\n  type LumenFeatureGridVariant,\n  resolveLumenAstroProps,\n  resolveLumenFeatureGridColumns,\n  resolveLumenFeatureGridVariant\n} from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'ul'> {\n  class?: string | null\n  className?: string\n  /** Most columns shown on wide containers. Narrow containers drop to fewer columns. */\n  columns?: LumenFeatureGridColumns\n  /** `plain` lays features on the page; `card` frames each feature in a bordered surface. */\n  variant?: LumenFeatureGridVariant\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  columns,\n  variant,\n  ...rest\n} = Astro.props\n\nconst resolvedColumns = resolveLumenFeatureGridColumns(columns)\nconst resolvedVariant = resolveLumenFeatureGridVariant(variant)\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-feature-grid',\n  `ui-feature-grid--columns-${resolvedColumns}`,\n  `ui-feature-grid--${resolvedVariant}`\n], classProp, className)\n---\n\n<ul\n  class:list={classList}\n  data-columns={resolvedColumns}\n  data-slot=\"feature-grid\"\n  data-variant={resolvedVariant}\n  role=\"list\"\n  {...passthrough}\n>\n  <slot />\n</ul>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "columns",
+            "data-slot",
+            "variant",
+            "children",
+            "FeatureGridItem title",
+            "FeatureGridItem description",
+            "FeatureGridItem icon",
+            "FeatureGridItem index",
+            "FeatureGridItem href",
+            "FeatureGridItem headingLevel",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-feature-grid columns=\"3\" variant=\"card\">\n  <li data-slot=\"feature-grid-item\">\n    <span aria-hidden=\"true\" data-slot=\"feature-grid-index\">01</span>\n    <h3 data-slot=\"feature-grid-title\"><a data-slot=\"feature-grid-link\" href=\"/docs/tokens\">Shared tokens</a></h3>\n    <p data-slot=\"feature-grid-description\">One token document drives every adapter.</p>\n  </li>\n  <li data-slot=\"feature-grid-item\">\n    <span aria-hidden=\"true\" data-slot=\"feature-grid-index\">02</span>\n    <h3 data-slot=\"feature-grid-title\">Accessible by default</h3>\n    <p data-slot=\"feature-grid-description\">Keyboard paths, focus states, and semantic markup.</p>\n  </li>\n</lumen-feature-grid>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenFeatureGridElementConfig = {\n  attributeClasses: {\n    columns: {\n      2: 'ui-feature-grid--columns-2',\n      3: 'ui-feature-grid--columns-3',\n      4: 'ui-feature-grid--columns-4'\n    },\n    variant: {\n      card: 'ui-feature-grid--card',\n      plain: 'ui-feature-grid--plain'\n    }\n  },\n  baseClassName: 'ui-feature-grid',\n  defaults: { columns: '3', 'data-slot': 'feature-grid', variant: 'plain' },\n  role: 'list',\n  tagName: 'lumen-feature-grid'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-feature-grid"
+        },
+        "react": {
+          "available": true,
+          "example": "<FeatureGrid columns={3} variant=\"card\"><FeatureGridItem index=\"01\" title=\"Shared tokens\" description=\"One token document drives every adapter.\" /><FeatureGridItem index=\"02\" title=\"Accessible by default\" description=\"Keyboard paths, focus states, and semantic markup.\" /></FeatureGrid>",
+          "importStatement": "import { FeatureGrid, FeatureGridItem } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "columns",
+              "optional": true,
+              "type": "LumenFeatureGridColumns"
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "LumenFeatureGridVariant"
+            }
+          ],
+          "propsExtends": "ComponentPropsWithRef<'ul'>",
+          "source": "export interface FeatureGridProps extends ComponentPropsWithRef<'ul'> {\n  /** Most columns shown on wide containers. Narrow containers drop to fewer columns. */\n  columns?: LumenFeatureGridColumns\n  /** `plain` lays features on the page; `card` frames each feature in a bordered surface. */\n  variant?: LumenFeatureGridVariant\n}\n\nexport const FeatureGrid = ({\n  className,\n  columns,\n  variant,\n  ...props\n}: FeatureGridProps) => {\n  const resolvedColumns = resolveLumenFeatureGridColumns(columns)\n  const resolvedVariant = resolveLumenFeatureGridVariant(variant)\n\n  return (\n    <ul\n      className={composeClassName(\n        'ui-feature-grid',\n        `ui-feature-grid--columns-${resolvedColumns}`,\n        `ui-feature-grid--${resolvedVariant}`,\n        className\n      )}\n      data-columns={resolvedColumns}\n      data-slot=\"feature-grid\"\n      data-variant={resolvedVariant}\n      role=\"list\"\n      {...props}\n    />\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use on landing and overview pages to list three to twelve product features, each with a title, a short description, and an optional icon, index, or link.",
+        "distinction": "Use Grid for arbitrary layouts and Card for a single framed surface. FeatureGrid adds list semantics, feature anatomy, and a column cap that collapses on narrow containers."
+      },
+      "kebab": "feature-grid",
+      "keyboardInteractions": [],
+      "keywords": [
+        "adds",
+        "anatomy",
+        "and",
+        "arbitrary",
+        "cap",
+        "card",
+        "collapses",
+        "column",
+        "containers",
+        "description",
+        "each",
+        "feature",
+        "featuregrid",
+        "features",
+        "for",
+        "framed",
+        "grid",
+        "icon",
+        "index",
+        "landing",
+        "layout",
+        "layouts",
+        "link",
+        "list",
+        "lists",
+        "narrow",
+        "optional",
+        "overview",
+        "pages",
+        "product",
+        "responsive",
+        "semantics",
+        "short",
+        "single",
+        "surface",
+        "that",
+        "three",
+        "title",
+        "twelve",
+        "use",
+        "with"
+      ],
+      "name": "FeatureGrid",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "columns",
+          "optional": true,
+          "type": "LumenFeatureGridColumns"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "LumenFeatureGridVariant"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'ul'>",
       "recipes": [],
       "runtimeEvents": []
     },
@@ -39632,29 +39890,52 @@
         "elements": true,
         "react": true
       },
-      "guidance": null,
+      "guidance": {
+        "when": "Use to show where a person is in a multi-step task, such as checkout or onboarding, with complete, current, and upcoming states.",
+        "distinction": "Use Steps for static numbered instructions in documentation or a quick start. Stepper tracks task progress; Steps has no current step."
+      },
       "kebab": "stepper",
       "keyboardInteractions": [],
       "keywords": [
         "and",
+        "checkout",
+        "complete",
         "content",
         "current",
         "disclosure",
+        "documentation",
         "flow",
+        "for",
+        "has",
+        "instructions",
         "local",
         "multi",
         "navigation",
+        "numbered",
+        "onboarding",
         "ordered",
         "organize",
         "person",
         "position",
         "progress",
         "progressive",
+        "quick",
         "related",
+        "show",
         "shows",
+        "start",
+        "states",
+        "static",
         "step",
         "stepper",
+        "steps",
+        "such",
+        "task",
         "through",
+        "tracks",
+        "upcoming",
+        "use",
+        "where",
         "with"
       ],
       "name": "Stepper",
@@ -39692,6 +39973,257 @@
           "type": "recipe"
         }
       ],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "start",
+          "defaultValue": "1",
+          "description": "Sets the first number shown. It maps to the native ol start attribute and the visual markers.",
+          "values": "number"
+        },
+        {
+          "attribute": "layout",
+          "defaultValue": "\"list\"",
+          "description": "list stacks the steps. rail draws a vertical line between the markers.",
+          "values": "\"list\" | \"rail\""
+        },
+        {
+          "attribute": "children",
+          "defaultValue": "required",
+          "description": "Provides the steps in order.",
+          "values": "StepsItem elements"
+        },
+        {
+          "attribute": "StepsItem title",
+          "defaultValue": "required",
+          "description": "Names the step in a heading element.",
+          "values": "string | ReactNode / title slot"
+        },
+        {
+          "attribute": "StepsItem children",
+          "defaultValue": "-",
+          "description": "Adds the step body: text, a Code block, an InstallCommand, or links.",
+          "values": "default slot"
+        },
+        {
+          "attribute": "StepsItem marker",
+          "defaultValue": "step number",
+          "description": "Replaces the number with \"01\", a letter, or an icon. Markers are hidden from screen readers, which already announce the list position.",
+          "values": "string | ReactNode / marker slot"
+        },
+        {
+          "attribute": "StepsItem announceMarker",
+          "defaultValue": "false",
+          "description": "Exposes a custom marker to screen readers when it carries meaning the position does not.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "StepsItem headingLevel",
+          "defaultValue": "3",
+          "description": "Chooses the title heading element. Values outside 1 to 6 are clamped.",
+          "values": "1 | 2 | 3 | 4 | 5 | 6"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/steps.css'\n\nimport {\n  type LumenStepsLayout,\n  resolveLumenAstroProps,\n  resolveLumenStepsCounterOffset,\n  resolveLumenStepsLayout,\n  resolveLumenStepsStart\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'ol'>, 'start'> {\n  class?: string | null\n  className?: string\n  /** `list` stacks numbered steps; `rail` adds a vertical connector between markers. */\n  layout?: LumenStepsLayout\n  /** First number shown. Maps to the native `start` attribute and the visual markers. */\n  start?: number\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  layout,\n  start,\n  style,\n  ...rest\n} = Astro.props\n\nconst resolvedLayout = resolveLumenStepsLayout(layout)\nconst resolvedStart = resolveLumenStepsStart(start)\nconst counterOffset = resolveLumenStepsCounterOffset(start)\n\nconst stepsStyle = [\n  typeof style === 'string' ? style : '',\n  counterOffset === undefined ? '' : `--ui-steps-offset:${counterOffset}`\n].filter(Boolean).join(';')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-steps',\n  `ui-steps--${resolvedLayout}`\n], classProp, className)\n---\n\n<ol\n  class:list={classList}\n  data-layout={resolvedLayout}\n  data-slot=\"steps\"\n  role=\"list\"\n  start={resolvedStart === 1 ? undefined : resolvedStart}\n  style={stepsStyle || undefined}\n  {...passthrough}\n>\n  <slot />\n</ol>\n",
+      "category": "Layout",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles"
+      ],
+      "description": "Numbers documentation or quick-start steps in an ordered list, with an optional rail between markers.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/core/src/content-lists.ts",
+        "packages/astro/components/Steps.astro",
+        "packages/astro/components/StepsItem.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<Steps layout=\"rail\"><StepsItem title=\"Install the package\"><InstallCommand command=\"pnpm add @santi020k/lumen\" label=\"Install Lumen\" /></StepsItem><StepsItem title=\"Import the styles\">Load the stylesheet once in your root layout.</StepsItem></Steps>",
+          "importStatement": "import { Steps, StepsItem, InstallCommand } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "layout",
+              "optional": true,
+              "type": "LumenStepsLayout"
+            },
+            {
+              "name": "start",
+              "optional": true,
+              "type": "number"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'ol'>, 'start'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/steps.css'\n\nimport {\n  type LumenStepsLayout,\n  resolveLumenAstroProps,\n  resolveLumenStepsCounterOffset,\n  resolveLumenStepsLayout,\n  resolveLumenStepsStart\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'ol'>, 'start'> {\n  class?: string | null\n  className?: string\n  /** `list` stacks numbered steps; `rail` adds a vertical connector between markers. */\n  layout?: LumenStepsLayout\n  /** First number shown. Maps to the native `start` attribute and the visual markers. */\n  start?: number\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  layout,\n  start,\n  style,\n  ...rest\n} = Astro.props\n\nconst resolvedLayout = resolveLumenStepsLayout(layout)\nconst resolvedStart = resolveLumenStepsStart(start)\nconst counterOffset = resolveLumenStepsCounterOffset(start)\n\nconst stepsStyle = [\n  typeof style === 'string' ? style : '',\n  counterOffset === undefined ? '' : `--ui-steps-offset:${counterOffset}`\n].filter(Boolean).join(';')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-steps',\n  `ui-steps--${resolvedLayout}`\n], classProp, className)\n---\n\n<ol\n  class:list={classList}\n  data-layout={resolvedLayout}\n  data-slot=\"steps\"\n  role=\"list\"\n  start={resolvedStart === 1 ? undefined : resolvedStart}\n  style={stepsStyle || undefined}\n  {...passthrough}\n>\n  <slot />\n</ol>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "layout",
+            "start",
+            "children",
+            "StepsItem title",
+            "StepsItem children",
+            "StepsItem marker",
+            "StepsItem announceMarker",
+            "StepsItem headingLevel",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-steps layout=\"rail\">\n  <li>\n    <h3 data-slot=\"steps-title\">Install the package</h3>\n    <div data-slot=\"steps-body\"><lumen-install-command command=\"pnpm add @santi020k/lumen\" label=\"Install Lumen\"></lumen-install-command></div>\n  </li>\n  <li>\n    <h3 data-slot=\"steps-title\">Import the styles</h3>\n    <div data-slot=\"steps-body\"><p>Load the stylesheet once in your root layout.</p></div>\n  </li>\n</lumen-steps>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenStepsElementConfig = {\n  attributeClasses: {\n    layout: {\n      list: 'ui-steps--list',\n      rail: 'ui-steps--rail'\n    }\n  },\n  baseClassName: 'ui-steps',\n  defaults: { 'data-slot': 'steps', layout: 'list' },\n  observedAttributes: ['layout', 'start'],\n  role: 'list',\n  tagName: 'lumen-steps'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-steps"
+        },
+        "react": {
+          "available": true,
+          "example": "<Steps layout=\"rail\"><StepsItem title=\"Install the package\"><InstallCommand command=\"pnpm add @santi020k/lumen\" label=\"Install Lumen\" /></StepsItem><StepsItem title=\"Import the styles\">Load the stylesheet once in your root layout.</StepsItem></Steps>",
+          "importStatement": "import { Steps, StepsItem, InstallCommand } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "layout",
+              "optional": true,
+              "type": "LumenStepsLayout"
+            },
+            {
+              "name": "start",
+              "optional": true,
+              "type": "number"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'ol'>, 'start'>",
+          "source": "export interface StepsProps extends Omit<ComponentPropsWithRef<'ol'>, 'start'> {\n  /** `list` stacks numbered steps; `rail` adds a vertical connector between markers. */\n  layout?: LumenStepsLayout\n  /** First number shown. Maps to the native `start` attribute and the visual markers. */\n  start?: number\n}\n\nexport const Steps = ({\n  className,\n  layout,\n  start,\n  style,\n  ...props\n}: StepsProps) => {\n  const resolvedLayout = resolveLumenStepsLayout(layout)\n  const resolvedStart = resolveLumenStepsStart(start)\n  const counterOffset = resolveLumenStepsCounterOffset(start)\n  const offsetStyle: LumenCSSProperties = { ...style, '--ui-steps-offset': counterOffset }\n  const stepsStyle = counterOffset === undefined ? style : offsetStyle\n\n  return (\n    <ol\n      className={composeClassName('ui-steps', `ui-steps--${resolvedLayout}`, className)}\n      data-layout={resolvedLayout}\n      data-slot=\"steps\"\n      role=\"list\"\n      start={resolvedStart === 1 ? undefined : resolvedStart}\n      style={stepsStyle}\n      {...props}\n    />\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use for numbered instructions a reader follows in order, such as install and setup steps, where each step has a title and a body with text, code, or links.",
+        "distinction": "Use Stepper for progress through a multi-step task. Steps is a plain ordered list with no state, and Timeline is for dated events."
+      },
+      "kebab": "steps",
+      "keyboardInteractions": [],
+      "keywords": [
+        "and",
+        "between",
+        "body",
+        "code",
+        "dated",
+        "documentation",
+        "each",
+        "events",
+        "follows",
+        "for",
+        "has",
+        "install",
+        "instructions",
+        "layout",
+        "links",
+        "list",
+        "markers",
+        "multi",
+        "numbered",
+        "numbers",
+        "optional",
+        "order",
+        "ordered",
+        "plain",
+        "progress",
+        "quick",
+        "rail",
+        "reader",
+        "setup",
+        "start",
+        "state",
+        "step",
+        "stepper",
+        "steps",
+        "such",
+        "task",
+        "text",
+        "through",
+        "timeline",
+        "title",
+        "use",
+        "where",
+        "with"
+      ],
+      "name": "Steps",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "layout",
+          "optional": true,
+          "type": "LumenStepsLayout"
+        },
+        {
+          "name": "start",
+          "optional": true,
+          "type": "number"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'ol'>, 'start'>",
+      "recipes": [],
       "runtimeEvents": []
     },
     {
@@ -52595,8 +53127,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "c88603d031b742e537c8b9cde213680d10ce16c8c05c4b3725e9d2743c984dbe",
-    "componentCount": 214,
+    "catalogHash": "2cf98eb40c21e121e02213f96a1baa31a465317ebecd945b6e08a4d314321a43",
+    "componentCount": 216,
     "nativeComponentCount": 125,
     "packages": [
       "@santi020k/lumen-astro",
