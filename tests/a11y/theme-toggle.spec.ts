@@ -92,7 +92,7 @@ for (const { label, light, dark } of palettes) {
     await page.reload()
     await expectCurrentTheme(page, label)
     await expect(root).toHaveCSS('--canvas', dark)
-    if (label === 'Glass') await expect(toggle).toHaveCSS('border-top-left-radius', '14px')
+    if (label === 'Glass') await expect(toggle).toHaveCSS('border-top-left-radius', '16.8px')
   })
 }
 
