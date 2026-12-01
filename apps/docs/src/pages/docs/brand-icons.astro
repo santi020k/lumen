@@ -14,9 +14,17 @@ registerLumenBrandIcons()
 
 const brandCount = brandEntries.length
 
-const featuredIcons = ['github', 'apple', 'discord', 'figma', 'x', 'linkedin', 'youtube', 'whatsapp', 'medium'].map(
-  name => renderLumenIconSvg(`brand:${name}`)
-)
+const featuredIcons = [
+  'github',
+  'apple',
+  'discord',
+  'figma',
+  'x-twitter',
+  'linkedin',
+  'youtube',
+  'whatsapp',
+  'medium'
+].map(name => renderLumenIconSvg(`brand:${name}`))
 
 const webSetup = [
   {

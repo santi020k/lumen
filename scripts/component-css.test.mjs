@@ -365,6 +365,12 @@ test('error summary titles keep their weight under CSS resets', async () => {
   }
 })
 
+test('the world map plot never transitions its zoomed width', async () => {
+  for (const path of ['packages/lumen/styles/world-map.css', 'packages/core/styles/parts/world-map.css']) {
+    assert.match(await read(path), /\.ui-world-map__plot \{[^}]*transition-property: none;/u, path)
+  }
+})
+
 test('every generated part is loaded by a component stylesheet', async () => {
   const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name =>
     name.slice(0, -4)
