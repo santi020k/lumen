@@ -31,6 +31,8 @@ describe('native guide routes', () => {
         expect(getNativeGuideTopic(platform, topic.id)).toBe(topic)
         expect(topic.title).toContain(guide.shortLabel)
         expect(topic.description).toContain(guide.label)
+        expect(topic.summary).not.toContain(guide.label)
+        expect(topic.description.startsWith(topic.summary)).toBe(true)
       }
     }
   })
