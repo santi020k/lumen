@@ -4100,6 +4100,87 @@
   }
 }
 
+.ui-parallax {
+  display: block;
+  view-timeline: --ui-parallax y;
+}
+
+.ui-parallax--clip {
+  overflow: clip;
+}
+
+.ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+  scale: var(--ui-parallax-zoom, none);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+      animation: ui-parallax linear both;
+      animation-range: cover;
+      animation-timeline: --ui-parallax;
+    }
+  }
+}
+
+@keyframes ui-parallax {
+  from {
+    translate: 0 var(--ui-parallax-from, -6%);
+  }
+
+  to {
+    translate: 0 var(--ui-parallax-to, 6%);
+  }
+}
+
+@property --ui-view-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.ui-view-progress {
+  display: block;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-view-progress {
+      animation: ui-view-progress linear both;
+      animation-range: cover;
+      animation-timeline: view();
+    }
+
+    .ui-view-progress--contain {
+      animation-range: contain;
+    }
+
+    .ui-view-progress--entry {
+      animation-range: entry;
+    }
+
+    .ui-view-progress--exit {
+      animation-range: exit;
+    }
+  }
+}
+
+@keyframes ui-view-progress {
+  from {
+    --ui-view-progress: 0;
+  }
+
+  to {
+    --ui-view-progress: 1;
+  }
+}
+
+:is([data-ui-motion="reduce"] .ui-parallax, [data-ui-motion="reduce"].ui-parallax) > *,
+[data-ui-motion="reduce"] .ui-view-progress,
+[data-ui-motion="reduce"].ui-view-progress {
+  animation: none;
+}
+
 .ui-split-text__word {
   white-space: nowrap;
 }

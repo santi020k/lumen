@@ -607,6 +607,32 @@ accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger
 <h1><lumen-split-text text="Ship calm interfaces" trigger="load"></lumen-split-text></h1>
 ```
 
+`lumen-parallax` and `lumen-view-progress` follow the scroll position with CSS scroll-driven
+animations; the elements only turn their attributes into classes and clamped custom properties.
+Both stay static where scroll-driven animations are unsupported, under reduced motion, and inside a
+`data-ui-motion="reduce"` ancestor.
+
+`lumen-parallax` moves its direct children with the individual `translate` and `scale` properties
+while it crosses the viewport. `from` and `to` (defaults `-6` and `6`) are percentages of each
+child's height, clamped to -50–50; `zoom` (1–1.5) keeps an image covering its frame when the
+boolean `clip` attribute is set, so use at least 1 + 2 × the largest offset. Wrap a child that
+already sets `translate`, `scale`, or its own animation. `lumen-view-progress`
+runs a registered, non-inherited `--ui-view-progress` number from 0 to 1 on itself across its
+`range` (`cover`, `contain`, `entry`, or `exit`); style it through `class` with `calc()` and make 1
+the intended static appearance.
+
+```html
+<lumen-parallax clip from="-3" to="3" zoom="1.08">
+  <lumen-image>
+    <img alt="Team planning around a whiteboard" height="800" src="/team.jpg" width="1200">
+  </lumen-image>
+</lumen-parallax>
+
+<lumen-view-progress class="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</lumen-view-progress>
+```
+
 ### Elements labels and dialogs
 
 `lumen-input` owns an internal native control. Name that control using `aria-labelledby` pointing

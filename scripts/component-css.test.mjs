@@ -267,6 +267,28 @@ test('reveal and duration modifiers ship with the components that render them', 
   assert.doesNotMatch(await read('packages/core/styles/foundation.css'), /ui-reveal-(?:curtain|rule)/u)
 })
 
+test('scroll-linked keyframes and the progress registration travel with their components', async () => {
+  const result = partitionComponentCss([`@layer lumen.components {
+    .ui-parallax > * { animation: ui-parallax linear both; }
+    @keyframes ui-parallax { to { translate: 0 6%; } }
+    @property --ui-view-progress { syntax: "<number>"; inherits: false; initial-value: 1; }
+    @keyframes ui-view-progress { to { --ui-view-progress: 1; } }
+    .ui-view-progress { animation: ui-view-progress linear both; }
+  }`])
+
+  assert.doesNotMatch(result.foundation, /ui-parallax|ui-view-progress/u)
+
+  assert.match(result.parts.get('parallax'), /@keyframes ui-parallax/u)
+
+  assert.match(result.parts.get('view-progress'), /@property --ui-view-progress/u)
+
+  assert.match(result.parts.get('view-progress'), /@keyframes ui-view-progress/u)
+
+  assert.match(await read('packages/core/styles/parts/view-progress.css'), /@property --ui-view-progress/u)
+
+  assert.doesNotMatch(await read('packages/core/styles/foundation.css'), /--ui-view-progress|ui-parallax/u)
+})
+
 test('every generated part is loaded by a component stylesheet', async () => {
   const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name => name.slice(0, -4))
   const components = await readdir(new URL('../packages/core/styles/components/', import.meta.url))

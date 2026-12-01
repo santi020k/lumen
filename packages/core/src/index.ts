@@ -504,6 +504,21 @@ export {
   scheduleEventsOverlap,
   serializeScheduleEvents } from './schedule.js'
 export {
+  lumenParallaxDefaultFrom,
+  lumenParallaxDefaultTo,
+  lumenParallaxMaxOffset,
+  lumenParallaxMaxZoom,
+  type LumenParallaxModel,
+  type LumenParallaxOptions,
+  lumenParallaxStyleProperties,
+  type LumenViewProgressRange,
+  lumenViewProgressRanges,
+  normalizeLumenParallaxOffset,
+  normalizeLumenParallaxZoom,
+  normalizeLumenViewProgressRange,
+  resolveLumenParallax
+} from './scroll-motion.js'
+export {
   createLumenSecretValueController,
   createLumenSecretValueMask,
   getLumenSecretValueCopyLabel,

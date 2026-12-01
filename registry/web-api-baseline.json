@@ -136,6 +136,7 @@
     "PageHeader": "d773a95aea9424becbbe44f2d88c1e2c45a80812615fa2f441d570329eb84d22",
     "PageNav": "69d5bf26ba869ebdc51c06b3c908f00993c804f7b624f893e576d4ce575c5da0",
     "Pagination": "eefb739f74085e9393cb93fc23d7442ef14d394220784f1b07fded40f17b5070",
+    "Parallax": "86dbb23fe7461b318babcf13d6a4c5158d2284e6c447188b50b4d63e8d98c896",
     "Particles": "db074fe53b8a358b3176f5055c2e9a201ce9e93918722dbbd4194dbe3fbcdda0",
     "PasswordField": "3db95b17e16e625dfbfd8bb52355f03657aca7a421d1bdd7ba5428d783897cea",
     "PhoneInput": "0cb10875ecdc9750620b8ec10ddf409f6dbaf6558284f257746de95c113f5d47",
@@ -223,6 +224,7 @@
     "TreeGrid": "781bc67c43247b4c889f19c26eea0a9eeaad0827bb8a8f92233f25a81e7974b0",
     "TreeSelect": "bccdff8b183e7fbdf84d1cdac2d3084a55f47e30d39bebb8af30cfb0fae8e567",
     "Typography": "7fd507ce83c2bb06836eda0d7fc703e19b8cdf7d5a385c187d4dbbd8e99d9f5e",
+    "ViewProgress": "f7fd276e26015967af98d95cdc529d08aef772ae1e2735fb53fec5122b400516",
     "VirtualList": "03ec0475e2e55bb62e320e10d0ac110f0142a5bbc664a272d72e48aa1b29390d",
     "VisualEffect": "80aa8392b04ae58703d7a7ba7a0a8a1034659cb0dd4b1f5656ce2568d1cbab7d",
     "VisuallyHidden": "ea4ee41c8142ce7b450516f43b6380cf84d3d915186564d6149c8a6ffd40b291",
@@ -414,6 +416,7 @@
         "PageHeader",
         "PageNav",
         "Pagination",
+        "Parallax",
         "Particles",
         "PasswordField",
         "PhoneInput",
@@ -510,6 +513,7 @@
         "TreeGrid",
         "TreeSelect",
         "Typography",
+        "ViewProgress",
         "VirtualList",
         "VisualEffect",
         "VisuallyHidden",
@@ -772,7 +776,10 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": []
+      "unclassified": [
+        "Parallax",
+        "ViewProgress"
+      ]
     },
     "core": {
       "entrypoint": "packages/core/src/index.ts",
@@ -1127,6 +1134,8 @@
         "LumenPaginationModelOptions",
         "LumenPaginationOptions",
         "LumenPaginationStep",
+        "LumenParallaxModel",
+        "LumenParallaxOptions",
         "LumenPhoneCountry",
         "LumenPhoneCountryOptions",
         "LumenPhoneNumber",
@@ -1268,6 +1277,7 @@
         "LumenToolStatus",
         "LumenTypographyTokenName",
         "LumenUnitDisplay",
+        "LumenViewProgressRange",
         "LumenVirtualCollectionController",
         "LumenVirtualCollectionOptions",
         "LumenVirtualListController",
@@ -1562,6 +1572,11 @@
         "lumenPackages",
         "lumenPageNavDefaults",
         "lumenPaginationPagePlaceholder",
+        "lumenParallaxDefaultFrom",
+        "lumenParallaxDefaultTo",
+        "lumenParallaxMaxOffset",
+        "lumenParallaxMaxZoom",
+        "lumenParallaxStyleProperties",
         "lumenRadii",
         "lumenRadius",
         "lumenRadiusTokenNames",
@@ -1615,6 +1630,7 @@
         "lumenTokenNames",
         "lumenTypographyTokenNames",
         "lumenUnitDisplays",
+        "lumenViewProgressRanges",
         "lumenVisualEffectVariants",
         "mergeThemeTokens",
         "moveLumenCollectionItem",
@@ -1638,6 +1654,8 @@
         "normalizeLumenNumericOTP",
         "normalizeLumenPaginationPage",
         "normalizeLumenPaginationTotal",
+        "normalizeLumenParallaxOffset",
+        "normalizeLumenParallaxZoom",
         "normalizeLumenProgress",
         "normalizeLumenPromptLimit",
         "normalizeLumenSchemaIssues",
@@ -1647,6 +1665,7 @@
         "normalizeLumenSplitTextTrigger",
         "normalizeLumenTextRollMode",
         "normalizeLumenTextRollStagger",
+        "normalizeLumenViewProgressRange",
         "normalizeLumenWorldMapCountries",
         "normalizeLumenWorldMapHighlightedCountries",
         "normalizeLumenWorldMapMarkers",
@@ -1732,6 +1751,7 @@
         "resolveLumenPaginationHref",
         "resolveLumenPaginationLabels",
         "resolveLumenPaginationTemplateHref",
+        "resolveLumenParallax",
         "resolveLumenPhoneNumber",
         "resolveLumenReorderKey",
         "resolveLumenReorderKeyTarget",
@@ -2675,7 +2695,21 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": []
+      "unclassified": [
+        "LumenParallaxModel",
+        "LumenParallaxOptions",
+        "LumenViewProgressRange",
+        "lumenParallaxDefaultFrom",
+        "lumenParallaxDefaultTo",
+        "lumenParallaxMaxOffset",
+        "lumenParallaxMaxZoom",
+        "lumenParallaxStyleProperties",
+        "lumenViewProgressRanges",
+        "normalizeLumenParallaxOffset",
+        "normalizeLumenParallaxZoom",
+        "normalizeLumenViewProgressRange",
+        "resolveLumenParallax"
+      ]
     },
     "elements": {
       "entrypoint": "packages/elements/src/index.ts",
@@ -2948,6 +2982,7 @@
         "LumenPageHeaderElement",
         "LumenPageNavElement",
         "LumenPaginationElement",
+        "LumenParallaxElement",
         "LumenParticlesElement",
         "LumenPasswordFieldElement",
         "LumenPhoneInputElement",
@@ -3040,6 +3075,7 @@
         "LumenTreeGridElement",
         "LumenTreeSelectElement",
         "LumenTypographyElement",
+        "LumenViewProgressElement",
         "LumenVirtualListElement",
         "LumenVisualEffectElement",
         "LumenVisuallyHiddenElement",
@@ -3331,7 +3367,10 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": []
+      "unclassified": [
+        "LumenParallaxElement",
+        "LumenViewProgressElement"
+      ]
     },
     "iconsBrand": {
       "entrypoint": "packages/icons-brand/src/index.ts",
@@ -4532,6 +4571,8 @@
         "Pagination",
         "PaginationDataOptions",
         "PaginationProps",
+        "Parallax",
+        "ParallaxProps",
         "Particles",
         "ParticlesProps",
         "PasswordField",
@@ -4766,6 +4807,8 @@
         "TreeSelectProps",
         "Typography",
         "TypographyProps",
+        "ViewProgress",
+        "ViewProgressProps",
         "VirtualList",
         "VirtualListDataProps",
         "VirtualListProps",
@@ -5464,7 +5507,12 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": []
+      "unclassified": [
+        "Parallax",
+        "ParallaxProps",
+        "ViewProgress",
+        "ViewProgressProps"
+      ]
     },
     "reactHookForm": {
       "entrypoint": "packages/react-hook-form/src/index.ts",

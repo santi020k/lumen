@@ -198,6 +198,12 @@ import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMe
 import { LumenPageNavElement as GranularLumenPageNavElement, lumenPageNavElementConfig } from './components/page-nav.js'
 import { LumenReorderableListElement as GranularLumenReorderableListElement, lumenReorderableListElementConfig } from './components/reorderable-list.js'
 import { LumenRouteProgressElement as GranularLumenRouteProgressElement, lumenRouteProgressElementConfig } from './components/route-progress.js'
+import {
+  LumenParallaxElement as GranularLumenParallaxElement,
+  lumenParallaxElementConfig,
+  LumenViewProgressElement as GranularLumenViewProgressElement,
+  lumenViewProgressElementConfig
+} from './components/scroll-motion.js'
 import { LumenSecretValueElement as GranularLumenSecretValueElement, lumenSecretValueElementConfig } from './components/secret-value.js'
 import { LumenSelectionBarElement as GranularLumenSelectionBarElement, lumenSelectionBarElementConfig } from './components/selection-bar.js'
 import {
@@ -808,6 +814,8 @@ const elementConfigs = {
   Testimonial: lumenTestimonialElementConfig,
   TestimonialGroup: lumenTestimonialGroupElementConfig,
   TextRoll: lumenTextRollElementConfig,
+  Parallax: lumenParallaxElementConfig,
+  ViewProgress: lumenViewProgressElementConfig,
   ImageComparison: lumenImageComparisonElementConfig,
   MediaViewport: lumenMediaViewportElementConfig,
   MediaThumbnail: lumenMediaThumbnailElementConfig,
@@ -12735,6 +12743,8 @@ const granularElementClasses: Partial<
   Testimonial: GranularLumenTestimonialElement,
   TestimonialGroup: GranularLumenTestimonialGroupElement,
   TextRoll: GranularLumenTextRollElement,
+  Parallax: GranularLumenParallaxElement,
+  ViewProgress: GranularLumenViewProgressElement,
   ImageComparison: GranularLumenImageComparisonElement,
   MediaViewport: GranularLumenMediaViewportElement,
   MediaThumbnail: GranularLumenMediaThumbnailElement,
@@ -13145,6 +13155,8 @@ export const LumenShareLinksElement = GranularLumenShareLinksElement
 export const LumenTestimonialElement = GranularLumenTestimonialElement
 export const LumenTestimonialGroupElement = GranularLumenTestimonialGroupElement
 export const LumenTextRollElement = GranularLumenTextRollElement
+export const LumenParallaxElement = GranularLumenParallaxElement
+export const LumenViewProgressElement = GranularLumenViewProgressElement
 export const LumenMotionGroupElement = GranularLumenMotionGroupElement
 export const LumenVisualEffectElement = GranularLumenVisualEffectElement
 export const LumenApprovalCardElement = GranularLumenApprovalCardElement

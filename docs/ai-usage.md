@@ -205,6 +205,12 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
   CSS-only in Astro, React, and Web Components, reads the label once to assistive technology, and
   respects reduced motion. Pass `mode="chars"` for a per-grapheme stagger. It is web-only; native
   text animation stays in the app.
+- Use `Parallax` for decorative scroll depth and `ViewProgress` to scrub one element's own styles;
+  do not add GSAP or scroll listeners for either. Both are CSS-only, web-only, and static under
+  reduced motion. `Parallax` moves its direct children: for a framed photo pass `clip` with a `zoom`
+  of at least 1 + 2 × the largest offset (`from={-3} to={3} zoom={1.08}`). `ViewProgress` runs
+  `--ui-view-progress` from 0 to 1 on its root; read it with `calc()` in a class on that root and
+  make 1 the static appearance.
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal

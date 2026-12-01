@@ -4554,6 +4554,128 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'Parallax',
+      type: 'component',
+      category: 'Layout',
+      description: 'Decorative CSS scroll-driven parallax that moves direct children while the root crosses the viewport, with offsets, a constant zoom, and clipping for framed images. It stays static under reduced motion.',
+      contract: {
+        imports: {
+          astro: 'import { Image, Parallax } from \'@santi020k/lumen-astro\'',
+          react: 'import { Image, Parallax } from \'@santi020k/lumen-react\'',
+          elements: 'import { defineLumenElements } from \'@santi020k/lumen-elements/define\''
+        },
+        usage: {
+          astro: '<Parallax clip from={-3} to={3} zoom={1.08}><Image alt="Team planning around a whiteboard" src={cover} /></Parallax>',
+          react: '<Parallax clip from={-3} to={3} zoom={1.08}><Image alt="Team planning around a whiteboard" height={800} src="/team.jpg" width={1200} /></Parallax>',
+          elements: '<lumen-parallax clip from="-3" to="3" zoom="1.08"><lumen-image><img alt="Team planning around a whiteboard" height="800" src="/team.jpg" width="1200"></lumen-image></lumen-parallax>'
+        },
+        props: [
+          {
+            name: 'as',
+            type: 'div | figure | section',
+            default: 'div'
+          },
+          {
+            name: 'from',
+            type: 'number',
+            default: '-6'
+          },
+          {
+            name: 'to',
+            type: 'number',
+            default: '6'
+          },
+          {
+            name: 'zoom',
+            type: 'number',
+            default: '1'
+          },
+          {
+            name: 'clip',
+            type: 'boolean',
+            default: 'false'
+          }
+        ],
+        composition: [
+          'from and to are vertical offsets as percentages of each child\'s own height, clamped to -50 to 50; zoom is clamped to 1 to 1.5.',
+          'Every direct child moves with the individual translate and scale properties, so the observed root never moves. Lumen owns translate, scale, and animation on direct children; wrap a child that already sets them or runs its own animation, such as a ScrollReveal. A figure caption or a nested Parallax root stays put.',
+          'For framed photos use clip with a zoom of at least 1 + 2 x the largest offset, for example from={-3} to={3} zoom={1.08}. A column that drifts past copy uses from={0} to={-20}; keep unclipped drift modest because a moving child paints above its neighbors and can cover their links. Zoom tops out at 1.5, so clipped offsets beyond 25 cannot stay covered.',
+          'Decorative only: content order, reading order, and focus never change. Keep text readable at every offset.',
+          'as is Astro only. The React root is a div, and lumen-parallax is its own root.'
+        ],
+        runtime: 'None. A CSS scroll-driven animation on a view timeline named on the root (range cover); children rest in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor.',
+        stylingParts: [
+          'parallax',
+          'parallax--clip'
+        ]
+      },
+      files: [
+        'packages/astro/components/Parallax.astro',
+        'packages/react/src/scroll-motion.tsx',
+        'packages/elements/src/components/scroll-motion.ts',
+        'packages/core/src/scroll-motion.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'ViewProgress',
+      type: 'component',
+      category: 'Layout',
+      description: 'Exposes a registered, non-inherited --ui-view-progress number that runs from 0 to 1 on its own root while it crosses the viewport, for CSS-only scroll-linked styles. It rests at 1 under reduced motion.',
+      contract: {
+        imports: {
+          astro: 'import { ViewProgress } from \'@santi020k/lumen-astro\'',
+          react: 'import { ViewProgress } from \'@santi020k/lumen-react\'',
+          elements: 'import { defineLumenElements } from \'@santi020k/lumen-elements/define\''
+        },
+        usage: {
+          astro: '<ViewProgress as="section" class="arc-sheet" range="entry"><h2>Release notes</h2></ViewProgress>',
+          react: '<ViewProgress className="arc-sheet" range="entry"><h2>Release notes</h2></ViewProgress>',
+          elements: '<lumen-view-progress class="arc-sheet" range="entry"><h2>Release notes</h2></lumen-view-progress>'
+        },
+        props: [
+          {
+            name: 'as',
+            type: 'div | section | article',
+            default: 'div'
+          },
+          {
+            name: 'range',
+            type: 'cover | contain | entry | exit',
+            default: 'cover'
+          }
+        ],
+        composition: [
+          'Style the root itself through class with calc(), for example .arc-sheet { border-start-start-radius: calc((1 - var(--ui-view-progress)) * 4rem); }.',
+          '--ui-view-progress is a registered <number> that is not inherited, so a scrubbed frame restyles only that element. A descendant opts in with --ui-view-progress: inherit.',
+          'range selects the part of the pass mapped to 0-1; unknown values use cover.',
+          'Design the value 1 as the intended static appearance and keep text readable at every value.',
+          'as is Astro only. The React root is a div, and lumen-view-progress is its own root.'
+        ],
+        runtime: 'None. A CSS scroll-driven animation on view(); --ui-view-progress rests at 1 where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion="reduce" ancestor.',
+        stylingParts: [
+          'view-progress',
+          'view-progress--cover',
+          'view-progress--contain',
+          'view-progress--entry',
+          'view-progress--exit'
+        ]
+      },
+      files: [
+        'packages/astro/components/ViewProgress.astro',
+        'packages/react/src/scroll-motion.tsx',
+        'packages/elements/src/components/scroll-motion.ts',
+        'packages/core/src/scroll-motion.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'StreamMessage',
       type: 'component',
       category: 'AI',
