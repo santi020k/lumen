@@ -255,8 +255,11 @@ Swift `switch` statements over `LumenIconName`.
 
 ### Compose binaries
 
-Compose consumers compiled against Compose 4.1 must recompile because hidden `LumenNamedTheme`
-constructor and `copy` overloads were removed. Source code needs no change.
+Lumen 6 ships Compose and Wear as `com.santi020k:lumen-compose:5.0.0` and
+`com.santi020k:lumen-compose-wear:5.0.0`. The major version covers the removed
+[icon names](#icon-names). Compose consumers compiled against Compose 4.1 must also recompile
+because hidden `LumenNamedTheme` constructor and `copy` overloads were removed; that part needs no
+source change.
 
 ### Retired tooling
 
