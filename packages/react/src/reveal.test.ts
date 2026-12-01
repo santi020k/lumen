@@ -114,7 +114,7 @@ describe.each(components)('$name', ({ render }) => {
     const reveal = mount(render(true))
     const { observer, options } = latestObserver()
     expect(observer.observe).toHaveBeenCalledWith(reveal)
-    expect(options?.threshold).toBe(1)
+    expect(options?.threshold).toContain(1)
     expect(reveal.dataset.uiScrollRevealBound).toBe('true')
     act(() => root?.unmount())
     root = undefined

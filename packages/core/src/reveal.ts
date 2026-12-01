@@ -36,6 +36,33 @@ const maximumVisibleRatio = (root: HTMLElement, view: Window): number => {
   return (Math.min(width, rectangle.width) * Math.min(height, rectangle.height)) / (rectangle.width * rectangle.height)
 }
 
+/**
+ * Ratios the observer reports at: every hundredth below the threshold, so a tall element is
+ * checked again as its visible part grows, and the threshold itself.
+ */
+const revealRatios = (threshold: number): number[] => {
+  const ratios = new Set([0, threshold])
+
+  for (let hundredth = 1; hundredth < threshold * 100; hundredth += 1) ratios.add(hundredth / 100)
+
+  return [...ratios].sort((left, right) => left - right)
+}
+
+/**
+ * Visible enough: the requested share of the element, or, for an element taller than the
+ * viewport, a visible part that fills that share of the viewport. Rows already on screen in a
+ * long list no longer wait for a fraction of the whole list.
+ */
+const isRevealing = (entry: IntersectionObserverEntry, threshold: number): boolean => {
+  if (!entry.isIntersecting) return false
+
+  if (entry.intersectionRatio >= threshold) return true
+
+  const viewport = entry.rootBounds?.height ?? 0
+
+  return viewport > 0 && entry.intersectionRect.height >= viewport * threshold
+}
+
 const shouldShowImmediately = (root: HTMLElement, media: MediaQueryList | null): boolean =>
   media?.matches === true || root.contains(root.ownerDocument.activeElement)
 
@@ -132,7 +159,7 @@ export const createLumenRevealController = (
 
       if (!entry) return
 
-      const visible = entry.isIntersecting && entry.intersectionRatio >= threshold
+      const visible = isRevealing(entry, threshold)
 
       root.classList.toggle('is-revealed', visible)
 
@@ -142,7 +169,7 @@ export const createLumenRevealController = (
         stopObserving()
       }
     },
-    { threshold }
+    { threshold: revealRatios(threshold) }
   )
 
   observers.resize = observeRevealGeometry(root, view, onResize)
