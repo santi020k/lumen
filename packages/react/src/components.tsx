@@ -188,6 +188,8 @@ export {
   FeatureGridItem,
   type FeatureGridItemProps,
   type FeatureGridProps,
+  FormattedNumber,
+  type FormattedNumberProps,
   Grid,
   type GridProps,
   Hero,
@@ -196,6 +198,8 @@ export {
   type InputProps,
   Label,
   type LabelProps,
+  Meter,
+  type MeterProps,
   PageHeader,
   type PageHeaderProps,
   Progress,
@@ -217,6 +221,8 @@ export {
   type SpinnerProps,
   Stack,
   type StackProps,
+  StatGroup,
+  type StatGroupProps,
   StatusDot,
   type StatusDotProps,
   type StatusDotTone,
@@ -7175,11 +7181,6 @@ export const StatTrend = ({
     data-tone={tone}
     {...props}
   />
-)
-
-export type MeterProps = ComponentPropsWithoutRef<'meter'>
-export const Meter = ({ className, ...props }: MeterProps) => (
-  <meter className={composeClassName('ui-meter', className)} {...props} />
 )
 
 export interface NoteProps extends ComponentPropsWithoutRef<'div'> {

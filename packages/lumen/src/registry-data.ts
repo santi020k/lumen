@@ -2079,6 +2079,20 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'FormattedNumber',
+      type: 'component',
+      description: 'Formats a number, amount, percentage, or measurement with Intl.NumberFormat and keeps the raw value machine-readable.',
+      category: 'Data display',
+      files: [
+        'packages/core/src/status-display.ts',
+        'packages/astro/components/FormattedNumber.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'Graphic',
       type: 'component',
       description: 'Frames custom artwork in a token-aware glow, grid, or orbit graphic.',
@@ -3562,6 +3576,20 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'StatGroup',
+      type: 'component',
+      description: 'Arranges related Stats in a responsive row that wraps on narrow widths, with optional dividers.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/StatGroup.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'Stat',
+        'styles'
+      ]
+    },
+    {
       name: 'StatIcon',
       type: 'component',
       description: 'Provides an icon region for a composed statistic.',
@@ -3634,10 +3662,11 @@ export const lumenRegistry = {
       name: 'Meter',
       type: 'component',
       category: 'Data display',
-      description: 'A meter component.',
+      description: 'Displays a scalar value within a known range, optionally as one segment per slot for quotas.',
       files: [
+        'packages/core/src/status-display.ts',
         'packages/astro/components/Meter.astro',
-        'packages/react/src/components.tsx'
+        'packages/react/src/server-components.tsx'
       ]
     },
     {

@@ -626,6 +626,12 @@
       ],
       "dependencies": []
     },
+    "FormattedNumber": {
+      "parts": [
+        "formatted-number"
+      ],
+      "dependencies": []
+    },
     "FunnelChart": {
       "parts": [
         "chart",
@@ -1286,6 +1292,12 @@
     "StatDescription": {
       "parts": [
         "stat-description"
+      ],
+      "dependencies": []
+    },
+    "StatGroup": {
+      "parts": [
+        "stat-group"
       ],
       "dependencies": []
     },

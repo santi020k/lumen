@@ -9,18 +9,23 @@ import {
 } from 'react'
 
 import {
+  formatLumenNumber,
   isLumenStepsMarkerHidden,
   type LumenControlVisualSize,
   type LumenFeatureGridColumns,
   type LumenFeatureGridVariant,
+  lumenFormattedNumberFallback,
   type LumenHeadingLevel,
   type LumenHeroLayout,
+  type LumenNumberFormatOptions,
   type LumenSettingsRowIds,
   type LumenStepsLayout,
   resolveLumenFeatureGridColumns,
   resolveLumenFeatureGridVariant,
   resolveLumenHeadingLevel,
   resolveLumenHeroLayout,
+  resolveLumenMeterSegments,
+  resolveLumenMeterValueText,
   resolveLumenOptionalText,
   resolveLumenSettingsRowIds,
   resolveLumenSidebarItemBadge,
@@ -931,6 +936,135 @@ export const FeatureGridItem = ({
     </li>
   )
 }
+
+export interface MeterProps extends ComponentPropsWithRef<'meter'> {
+  /** Locale for the numbers in the value text. Defaults to `en`. */
+  locale?: string
+  /**
+   * Draws one mark per slot, such as 5 for "3 of 5 seats". Use whole counts from 2 to 24, normally
+   * `max - min`; other values render the continuous bar.
+   */
+  segments?: number
+  /**
+   * Accessible value text with `{value}`, `{min}`, and `{max}` placeholders. Segmented meters
+   * default to "{value} of {max}"; an explicit `aria-valuetext` wins.
+   */
+  valueLabel?: string
+}
+
+/** Native `<meter>` for a measurement in a known range, with optional quota segments. */
+export const Meter = ({
+  children,
+  className,
+  locale,
+  segments,
+  style,
+  valueLabel,
+  ...props
+}: MeterProps) => {
+  const resolvedSegments = resolveLumenMeterSegments(segments)
+
+  const valueText = resolveLumenMeterValueText({
+    locale,
+    max: props.max,
+    min: props.min,
+    segmented: resolvedSegments !== undefined,
+    value: props.value,
+    valueLabel
+  })
+
+  const segmentStyle: LumenCSSProperties = { ...style, '--ui-meter-segments': resolvedSegments }
+
+  return (
+    <meter
+      aria-valuetext={valueText}
+      className={composeClassName('ui-meter', resolvedSegments !== undefined && 'ui-meter--segmented', className)}
+      data-segments={resolvedSegments}
+      style={resolvedSegments === undefined ? style : segmentStyle}
+      {...props}
+    >
+      {children ?? valueText}
+    </meter>
+  )
+}
+
+export interface FormattedNumberProps extends Omit<ComponentPropsWithoutRef<'data'>, 'children' | 'value'>, LumenNumberFormatOptions {
+  /** Text shown when `value` is not a finite number. */
+  fallback?: string
+  /** The number. Numeric strings are accepted; anything else renders the fallback. */
+  value: number | string
+}
+
+/**
+ * Display-only number formatted with `Intl.NumberFormat` on the server or client. Renders
+ * `<data value>` with the machine-readable number; compact numbers, units, and ambiguous currency
+ * symbols add a screen-reader-only long reading.
+ */
+export const FormattedNumber = ({
+  className,
+  currency,
+  currencyDisplay,
+  currencyName,
+  fallback = lumenFormattedNumberFallback,
+  format,
+  locale,
+  maximumFractionDigits,
+  minimumFractionDigits,
+  notation,
+  signDisplay,
+  unit,
+  unitDisplay,
+  value,
+  ...props
+}: FormattedNumberProps) => {
+  const formatted = formatLumenNumber(value, {
+    currency,
+    currencyDisplay,
+    currencyName,
+    format,
+    locale,
+    maximumFractionDigits,
+    minimumFractionDigits,
+    notation,
+    signDisplay,
+    unit,
+    unitDisplay
+  }, fallback)
+
+  const content = formatted.accessibleText === undefined ?
+    formatted.text :
+    (
+      <>
+        <span aria-hidden="true" data-slot="formatted-number-text">{formatted.text}</span>
+        <span className="ui-sr-only">{formatted.accessibleText}</span>
+      </>
+    )
+
+  // <data value> carries the machine-readable number; invalid input has none, so it renders a span.
+  return createElement(formatted.valid ? 'data' : 'span', {
+    className: composeClassName('ui-formatted-number', className),
+    'data-invalid': formatted.valid ? undefined : '',
+    'data-slot': 'formatted-number',
+    ...props,
+    value: formatted.value
+  }, content)
+}
+
+export interface StatGroupProps extends ComponentPropsWithRef<'div'> {
+  /** Joins the Stats into one framed strip with dividers between them. */
+  dividers?: boolean
+}
+
+/** A responsive row of Stats that wraps on narrow widths. Name the group with `aria-label` or `aria-labelledby`. */
+export const StatGroup = ({ className, dividers = false, ...props }: StatGroupProps) => (
+  <div
+    className={composeClassName('ui-stat-group', dividers && 'ui-stat-group--dividers', className)}
+    data-dividers={dividers ? '' : undefined}
+    data-slot="stat-group"
+    role="group"
+    {...props}
+  />
+)
 
 export type SpinnerProps = ComponentPropsWithoutRef<'span'>
 

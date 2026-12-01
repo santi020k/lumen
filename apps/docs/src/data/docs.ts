@@ -390,6 +390,7 @@ const figmaNodeIdByComponent = {
   FloatingBadge: '272:39',
   Form: '513:30',
   FormattedDate: '259:6',
+  FormattedNumber: undefined,
   FunnelChart: '610:5903',
   GradientDivider: '250:7',
   Graphic: '610:1670',
@@ -484,6 +485,7 @@ const figmaNodeIdByComponent = {
   Stack: '513:303',
   Stat: '513:161',
   StatDescription: '513:139',
+  StatGroup: undefined,
   StatIcon: '513:141',
   StatLabel: '513:135',
   StatTrend: '513:151',
@@ -659,7 +661,9 @@ export const componentCollections: ComponentCollection[] = [
       'Match compact metrics, custom plots, categorical comparisons, ordered trends, relationships, matrices, ranges, mixed marks, and part-to-whole breakdowns to the question.',
     names: [
       'Stat',
+      'StatGroup',
       'Meter',
+      'FormattedNumber',
       'Sparkline',
       'Chart',
       'BarChart',
@@ -1953,6 +1957,19 @@ const apiReferenceByComponent = {
       'children', 'human-readable date text', 'required', 'Provides the localized text shown to people.'
     )
   ],
+  FormattedNumber: [
+    apiRow('value', 'number | numeric string', 'required', 'The number. It becomes the value attribute of the rendered data element. Anything that is not a finite number renders the fallback.'),
+    apiRow('format', '"decimal" | "currency" | "percent" | "unit"', '"decimal"', 'The Intl.NumberFormat style. Named format because style is the CSS attribute. Percent expects a ratio, so 0.25 shows 25%.'),
+    apiRow('locale', 'BCP 47 string', '"en"', 'Formats for this locale. Invalid or unsupported tags fall back to en, so server and client output match.'),
+    apiRow('currency', 'ISO 4217 code', '-', 'Required for the currency format; without a valid three-letter code the number renders as a decimal.'),
+    apiRow('currencyDisplay', '"symbol" | "narrowSymbol" | "code" | "name"', '"symbol"', 'How the visible text shows the currency.'),
+    apiRow('currencyName', '"auto" | "always" | "never"', '"auto"', 'When to read the full currency name to assistive technology. auto names symbols that several currencies share, such as $, ¥, £, and kr.'),
+    apiRow('unit, unitDisplay', 'Intl unit, "short" | "narrow" | "long"', '-, "short"', 'Required for the unit format, such as kilobyte. Unknown units render a plain decimal.'),
+    apiRow('notation', '"standard" | "scientific" | "engineering" | "compact"', '"standard"', 'Compact shows 1.3M and reads "1.3 million" to assistive technology.'),
+    apiRow('signDisplay', '"auto" | "always" | "exceptZero" | "never"', '"auto"', 'Controls the plus and minus signs, for example always for deltas.'),
+    apiRow('minimumFractionDigits, maximumFractionDigits', 'number', 'Intl default', 'Clamped to 0-20. A maximum below the minimum is raised to the minimum.'),
+    apiRow('fallback', 'string', '"—"', 'Text shown for invalid input. The root becomes a span with data-invalid.')
+  ],
   Graphic: [
     apiRow(
       'variant', '"glow" | "grid" | "orbit"', '"orbit"', 'Selects a portable decorative pattern around application-provided artwork.'
@@ -3053,6 +3070,13 @@ const apiReferenceByComponent = {
       'value', 'string', '-', 'The numeric or text value of the statistic.'
     )
   ],
+  StatGroup: [
+    apiRow('dividers', 'boolean', 'false', 'Joins the Stats into one framed strip with dividers between them. Dividers follow wrapped rows.'),
+    apiRow('children', 'Stat elements', 'required', 'Provides the metrics. The group wraps into as many columns as fit, down to one.'),
+    apiRow('aria-label, aria-labelledby', 'string', '-', 'Names the role="group" root, such as "Workspace usage".'),
+    apiRow('--ui-stat-group-min-width', 'CSS length', '10rem', 'Sets the narrowest column before the row wraps.'),
+    apiRow('--ui-stat-group-gap', 'CSS length', '1rem', 'Sets the space between Stats. The dividers variant sets it to 0.')
+  ],
   StatDescription: [
     apiRow(
       'as', '"div" | "p"', '"div"', 'Uses a paragraph only when the supporting content is phrasing content.'
@@ -3100,7 +3124,10 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'low, high, optimum', 'number', '-', 'Defines qualitative ranges for the native meter element.'
-    )
+    ),
+    apiRow('segments', 'number', '-', 'Draws one mark per slot, such as 5 for "3 of 5 seats". Use whole counts from 2 to 24, normally max - min; other values render the continuous bar.'),
+    apiRow('valueLabel', 'string', '"{value} of {max}" when segmented', 'Sets aria-valuetext with {value}, {min}, and {max} placeholders. An explicit aria-valuetext wins.'),
+    apiRow('locale', 'BCP 47 string', '"en"', 'Formats the numbers in the value text.')
   ],
   Rating: [
     apiRow('value', 'number', '0', 'Sets the selected or displayed score.'),
@@ -3852,6 +3879,14 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use LineChart when axes, multiple series, thresholds, exact values, or a data table are important.'
   },
+  StatGroup: {
+    when: 'Use for a row of two to six related metrics, such as a dashboard summary, that should wrap on narrow screens.',
+    distinction: 'Use Grid for arbitrary layouts and Descriptions for many equally weighted facts. StatGroup only arranges Stats; it is a named group, not a list, because each Stat is a label and value pair.'
+  },
+  FormattedNumber: {
+    when: 'Use to show a number, amount, percentage, compact count, or measurement formatted for the reader’s locale without client JavaScript.',
+    distinction: 'Use AnimatedNumber for a one-off count-up, AmountField to edit an amount, and FormattedDate for dates. FormattedNumber never parses localized text; pass the raw number.'
+  },
   Stat: {
     when: 'Use to pair one prominent metric with its concise label.',
     distinction:
@@ -4438,6 +4473,12 @@ export const componentDocs: ComponentDoc[] = (
       '<FormattedDate datetime="2026-07-23">July 23, 2026</FormattedDate>'
     ],
     [
+      'FormattedNumber',
+      'Data display',
+      'Formats a number, amount, percentage, or measurement with Intl.NumberFormat and keeps the raw value machine-readable.',
+      '<FormattedNumber value={1234.5} format="currency" currency="USD" locale="en-US" />'
+    ],
+    [
       'Graphic',
       'Brand',
       'Frames product-owned artwork with portable glow, grid, or orbit treatments.',
@@ -4991,6 +5032,12 @@ export const componentDocs: ComponentDoc[] = (
       '<Stat><StatDescription>Across all workspaces</StatDescription></Stat>'
     ],
     [
+      'StatGroup',
+      'Data display',
+      'Arranges related Stats in a responsive row that wraps on narrow widths, with optional dividers.',
+      '<StatGroup aria-label="Workspace usage" dividers><Stat label="Seats" value="3 of 5" /><Stat label="Storage" value="64%" /></StatGroup>'
+    ],
+    [
       'StatIcon',
       'Data display',
       'Provides an icon region for a composed statistic.',
@@ -5023,8 +5070,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Meter',
       'Data display',
-      'Displays a scalar value within a known range.',
-      '<Meter aria-label="Storage used" value={64} min={0} max={100}>64%</Meter>'
+      'Displays a scalar value within a known range, optionally as one segment per slot for quotas.',
+      '<Meter aria-label="Seats used" value={3} max={5} segments={5} />'
     ],
     [
       'Note',

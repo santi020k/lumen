@@ -1,0 +1,29 @@
+---
+import {
+  Meter,
+  Stat,
+  StatDescription,
+  StatGroup,
+  StatLabel,
+  StatTrend,
+  StatValue
+} from '@santi020k/lumen-astro'
+---
+
+<StatGroup aria-label="Workspace usage" dividers>
+  <Stat>
+    <StatLabel>Seats</StatLabel>
+    <StatValue>3 of 5</StatValue>
+    <Meter aria-label="Seats used" value={3} max={5} segments={5} />
+  </Stat>
+  <Stat>
+    <StatLabel>Storage</StatLabel>
+    <StatValue>64%</StatValue>
+    <StatDescription>32 GB of 50 GB</StatDescription>
+  </Stat>
+  <Stat>
+    <StatLabel>Deploys this week</StatLabel>
+    <StatValue>128</StatValue>
+    <StatTrend tone="success">Up 12%</StatTrend>
+  </Stat>
+</StatGroup>

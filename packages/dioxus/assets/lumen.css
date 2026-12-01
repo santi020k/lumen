@@ -1515,6 +1515,7 @@
   .ui-field,
   .ui-floating-badge,
   .ui-formatted-date,
+  .ui-formatted-number,
   .ui-gradient-divider,
   .ui-graphic,
   .ui-hero,
@@ -3028,6 +3029,10 @@
 
 .ui-formatted-date {
   color: hsl(var(--ink-soft));
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-formatted-number {
   font-variant-numeric: tabular-nums;
 }
 
@@ -10643,6 +10648,33 @@ lumen-dialog-close {
   color: hsl(var(--danger));
 }
 
+.ui-stat-group {
+  --ui-stat-group-gap: 1rem;
+  --ui-stat-group-min-width: 10rem;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-stat-group-min-width)), 1fr));
+  gap: var(--ui-stat-group-gap);
+}
+
+.ui-stat-group.ui-stat-group--dividers {
+  --ui-stat-group-gap: 0;
+
+  overflow: hidden;
+  background: hsl(var(--surface));
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-radius: 0.5rem;
+}
+
+.ui-stat-group.ui-stat-group--dividers > * {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    calc(-1 * var(--ui-border-width, 1px)) 0 0 hsl(var(--line)),
+    0 calc(-1 * var(--ui-border-width, 1px)) 0 hsl(var(--line));
+}
+
 .ui-rating {
   display: flex;
   gap: 0.25rem;
@@ -10714,6 +10746,41 @@ lumen-dialog-close {
 
 .ui-meter::-moz-meter-bar {
   border: 0;
+  background: hsl(var(--brand-solid));
+  border-radius: inherit;
+}
+
+.ui-meter--segmented {
+  --ui-meter-segment-gap: 0.1875rem;
+
+  border-radius: 0.125rem;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent calc(var(--ui-meter-segment-gap) / 2),
+    #000 calc(var(--ui-meter-segment-gap) / 2),
+    #000 calc(100% - var(--ui-meter-segment-gap) / 2),
+    transparent calc(100% - var(--ui-meter-segment-gap) / 2)
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent calc(var(--ui-meter-segment-gap) / 2),
+    #000 calc(var(--ui-meter-segment-gap) / 2),
+    #000 calc(100% - var(--ui-meter-segment-gap) / 2),
+    transparent calc(100% - var(--ui-meter-segment-gap) / 2)
+  );
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: calc(100% / var(--ui-meter-segments, 1)) 100%;
+  mask-size: calc(100% / var(--ui-meter-segments, 1)) 100%;
+}
+
+lumen-meter.ui-meter {
+  display: block;
+}
+
+.ui-meter__fill {
+  display: block;
+  height: 100%;
   background: hsl(var(--brand-solid));
   border-radius: inherit;
 }
