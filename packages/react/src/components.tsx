@@ -4326,6 +4326,35 @@ const PhoneCountryValue = ({ disabled, readOnly, form, name, value }: {
   value: string
 }) => readOnly && !disabled ? <input form={form} name={name} type="hidden" value={value} /> : null
 
+interface OfferedPhoneValueInput {
+  countries: readonly LumenPhoneCountry[]
+  defaultCountryValue: string
+  initialCountry: LumenPhoneCountry
+  locale: LumenPhoneCountryOptions['locale']
+  phoneOptions: LumenPhoneCountryOptions
+  sourceValue: LumenPhoneNumber
+  value: LumenPhoneNumber | undefined
+}
+
+const resolveOfferedPhoneValue = ({
+  countries, defaultCountryValue, initialCountry, locale, phoneOptions, sourceValue, value
+}: OfferedPhoneValueInput): LumenPhoneNumber => {
+  if (value !== undefined) {
+    return value.country.regionCode === initialCountry.regionCode ?
+      value :
+      resolveReactPhoneInputValue(countries, initialCountry, value.nationalNumber, phoneOptions)
+  }
+
+  const isOffered = countries.some(country => country.regionCode === sourceValue.country.regionCode)
+
+  if (isOffered || countries.length === 0) return sourceValue
+
+  // The selected country left countryOptions: prefer the default country, else the first option.
+  const fallbackCountry = resolveReactPhoneInputCountry(countries, defaultCountryValue, locale, undefined)
+
+  return resolveReactPhoneInputValue(countries, fallbackCountry, sourceValue.nationalNumber, phoneOptions)
+}
+
 const MetadataPhoneInput = ({
   className,
   countryOptions,
@@ -4381,14 +4410,19 @@ const MetadataPhoneInput = ({
       { country: initialCountry, e164: null, isValid: false, nationalNumber: '' }
   ))
 
-  const phoneValue = value === undefined || value.country.regionCode === initialCountry.regionCode ?
-    value ?? internalValue :
-    resolveReactPhoneInputValue(
-      metadataCountries,
-      initialCountry,
-      value.nationalNumber,
-      phoneOptions
-    )
+  const sourceValue = value ?? internalValue
+
+  const phoneValue = resolveOfferedPhoneValue({
+    countries: metadataCountries,
+    defaultCountryValue,
+    initialCountry,
+    locale,
+    phoneOptions,
+    sourceValue,
+    value
+  })
+
+  const notifiedFallbackRef = useRef<string | undefined>(undefined)
 
   const resolvedOptions = metadataCountries.map(country => ({
     disabled: false,
@@ -4432,6 +4466,27 @@ const MetadataPhoneInput = ({
   useEffect(() => {
     numberRef.current?.setCustomValidity(effectiveError ?? '')
   }, [effectiveError])
+
+  // When countryOptions no longer offers the selected country, the picker shows a fallback. Persist it
+  // for uncontrolled usage and report it through onValueChange once per transition, so a controlled
+  // consumer can adopt it without the component overriding application-owned state.
+  useEffect(() => {
+    if (phoneValue.country.regionCode === sourceValue.country.regionCode) {
+      notifiedFallbackRef.current = undefined
+
+      return
+    }
+
+    const fallbackKey = `${sourceValue.country.regionCode}>${phoneValue.country.regionCode}`
+
+    if (notifiedFallbackRef.current === fallbackKey) return
+
+    notifiedFallbackRef.current = fallbackKey
+
+    if (value === undefined) setInternalValue(phoneValue)
+
+    onValueChange?.(phoneValue)
+  }, [onValueChange, phoneValue, sourceValue, value])
 
   useEffect(() => {
     const form = numberRef.current?.form

@@ -291,6 +291,91 @@ test('countryOptions falls back to its first country when the default is not off
   expect(select.value).toBe('CO')
 })
 
+const renderPhoneInput = async (props: Parameters<typeof PhoneInput>[0]) => {
+  await act(async () => {
+    await Promise.resolve()
+    root?.render(createElement('form', null, createElement(PhoneInput, props)))
+  })
+}
+
+test.each([
+  { defaultCountryValue: 'CO', nextOptions: ['FR', 'CO'], expected: 'CO', callingCode: '+57' },
+  { defaultCountryValue: 'US', nextOptions: ['FR', 'CO'], expected: 'FR', callingCode: '+33' }
+])('countryOptions rerender dropping the selected country falls back to $expected', async ({ defaultCountryValue, nextOptions, expected, callingCode }) => {
+  const onValueChange = vi.fn<NonNullable<Parameters<typeof PhoneInput>[0]['onValueChange']>>()
+  const props = { countryOptions: getCountryOptions('CO', 'US', 'FR'), defaultCountryValue, onValueChange }
+  const { container, select } = await mount(props)
+  await act(async () => {
+    await Promise.resolve()
+    select.value = 'US'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  expect(select.value).toBe('US')
+  onValueChange.mockClear()
+  await renderPhoneInput({ ...props, countryOptions: getCountryOptions(...nextOptions) })
+  const form = container.querySelector('form')
+  if (!form) throw new Error('Missing phone form')
+  expect([...select.options].map(option => option.value)).toEqual(nextOptions)
+  expect(select.value).toBe(expected)
+  expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe(callingCode)
+  expect(container.querySelector('img')?.src).toBe(getLumenPhoneFlagSource(expected))
+  expect(new FormData(form).get('country')).toBe(expected)
+  expect(onValueChange).toHaveBeenCalledTimes(1)
+  expect(onValueChange.mock.lastCall?.[0].country.regionCode).toBe(expected)
+  await renderPhoneInput({ ...props, countryOptions: getCountryOptions(...nextOptions, 'US') })
+  expect(select.value).toBe(expected)
+  expect(onValueChange).toHaveBeenCalledTimes(1)
+})
+
+test('countryOptions dropping the selected country submits the fallback while read-only', async () => {
+  const props = { countryOptions: getCountryOptions('CO', 'US'), defaultCountryValue: 'US', readOnly: true }
+  const { container } = await mount(props)
+  const form = container.querySelector('form')
+  if (!form) throw new Error('Missing phone form')
+  expect(new FormData(form).get('country')).toBe('US')
+  await renderPhoneInput({ ...props, countryOptions: getCountryOptions('CO') })
+  expect(new FormData(form).get('country')).toBe('CO')
+  expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe('+57')
+})
+
+test('countryOptions rerender keeping the selected country leaves the selection unchanged', async () => {
+  const onValueChange = vi.fn<NonNullable<Parameters<typeof PhoneInput>[0]['onValueChange']>>()
+  const props = { countryOptions: getCountryOptions('CO', 'US', 'FR'), defaultCountryValue: 'CO', defaultValue: '2015550123', onValueChange }
+  const { container, input, select } = await mount(props)
+  await act(async () => {
+    await Promise.resolve()
+    select.value = 'US'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  const enteredNumber = input.value
+  onValueChange.mockClear()
+  await renderPhoneInput({ ...props, countryOptions: getCountryOptions('US', 'FR') })
+  const form = container.querySelector('form')
+  if (!form) throw new Error('Missing phone form')
+  expect(select.value).toBe('US')
+  expect(input.value).toBe(enteredNumber)
+  expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe('+1')
+  expect(new FormData(form).get('country')).toBe('US')
+  expect(onValueChange).not.toHaveBeenCalled()
+})
+
+test('countryOptions dropping a controlled country reports the fallback without overriding the value', async () => {
+  const us = getLumenPhoneCountry('US')
+  if (!us) throw new Error('Missing US fixture')
+  const onValueChange = vi.fn<NonNullable<Parameters<typeof PhoneInput>[0]['onValueChange']>>()
+  const props = { countryOptions: getCountryOptions('CO', 'US'), defaultCountryValue: 'CO', onValueChange, value: createEmptyLumenPhoneNumber(us) }
+  const { container, select } = await mount(props)
+  expect(select.value).toBe('US')
+  await renderPhoneInput({ ...props, countryOptions: getCountryOptions('FR', 'CO') })
+  expect(select.value).toBe('CO')
+  expect(container.querySelector('.ui-phone-input__selection')?.textContent).toBe('+57')
+  expect(onValueChange).toHaveBeenCalledTimes(1)
+  expect(onValueChange.mock.lastCall?.[0].country.regionCode).toBe('CO')
+  // The consumer ignored the callback; re-rendering the same stale value must not notify again.
+  await renderPhoneInput({ ...props, countryOptions: getCountryOptions('FR', 'CO') })
+  expect(onValueChange).toHaveBeenCalledTimes(1)
+})
+
 test('countryOptions keeps the selected country when locking an external form', async () => {
   const form = document.createElement('form')
   form.id = 'options-readonly-phone-form'
