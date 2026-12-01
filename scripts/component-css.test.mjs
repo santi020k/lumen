@@ -267,6 +267,16 @@ test('reveal and duration modifiers ship with the components that render them', 
   assert.doesNotMatch(await read('packages/core/styles/foundation.css'), /ui-reveal-(?:curtain|rule)/u)
 })
 
+test('prose restores author list markers that CSS resets remove', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/prose.css']) {
+    const css = await read(path)
+
+    assert.match(css, /\.ui-prose :where\(ul:not\(\[class\]\)\) \{ list-style-type: disc; \}/u, `${path} keeps bullets`)
+
+    assert.match(css, /\.ui-prose :where\(ol:not\(\[class\]\)\) \{ list-style-type: decimal; \}/u, `${path} keeps numbers`)
+  }
+})
+
 test('every generated part is loaded by a component stylesheet', async () => {
   const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name => name.slice(0, -4))
   const components = await readdir(new URL('../packages/core/styles/components/', import.meta.url))

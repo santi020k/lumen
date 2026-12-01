@@ -2231,6 +2231,12 @@
   padding-inline-start: 1.25rem;
 }
 
+/* Author lists keep their markers when a CSS reset (such as Tailwind preflight) removes them.
+ * Lists with a class belong to a component that owns its own list styling. */
+.ui-prose :where(ul:not([class])) { list-style-type: disc; }
+.ui-prose :where(ol:not([class])) { list-style-type: decimal; }
+.ui-prose :where(:is(ul, ol):not([class]) ul:not([class])) { list-style-type: circle; }
+
 :where(.ui-prose) :where(a:not(.ui-link, .ui-button)) {
   color: hsl(var(--brand));
   text-decoration: underline;

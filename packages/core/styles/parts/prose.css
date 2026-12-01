@@ -23,6 +23,18 @@
 }
 
 @layer lumen.components {
+.ui-prose :where(ul:not([class])) { list-style-type: disc; }
+}
+
+@layer lumen.components {
+.ui-prose :where(ol:not([class])) { list-style-type: decimal; }
+}
+
+@layer lumen.components {
+.ui-prose :where(:is(ul, ol):not([class]) ul:not([class])) { list-style-type: circle; }
+}
+
+@layer lumen.components {
 :where(.ui-prose) :where(a:not(.ui-link, .ui-button)) {
   color: hsl(var(--brand));
   text-decoration: underline;
