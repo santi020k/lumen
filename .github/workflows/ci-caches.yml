@@ -11,10 +11,8 @@ on:
     paths:
       - ".github/actions/setup-playwright/**"
       - ".github/workflows/ci-caches.yml"
-      - "Package.resolved"
       - "Package.swift"
       - "apps/playground-android/**/*.gradle*"
-      - "apps/playground-apple/Package.resolved"
       - "apps/playground-apple/Package.swift"
       - "packages/compose/**/*.gradle*"
       - "packages/compose/gradle/wrapper/gradle-wrapper.properties"
@@ -97,7 +95,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'Package.resolved') }}
+          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift') }}
           lookup-only: true
       - name: Build the Swift package and its tests
         if: steps.swift.outputs.cache-hit != 'true'
@@ -107,13 +105,13 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'Package.resolved') }}
+          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift') }}
       - name: Look up the playground Swift build cache
         id: playground
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'Package.resolved', 'apps/playground-apple/Package.swift', 'apps/playground-apple/Package.resolved') }}
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
           lookup-only: true
       - name: Build the playground Swift package
         if: steps.playground.outputs.cache-hit != 'true'
@@ -123,4 +121,4 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'Package.resolved', 'apps/playground-apple/Package.swift', 'apps/playground-apple/Package.resolved') }}
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}

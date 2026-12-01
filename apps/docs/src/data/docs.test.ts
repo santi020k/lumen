@@ -92,7 +92,7 @@ describe('component docs snippets', () => {
   })
 
   test('documents adapter differences beside their examples', () => {
-    for (const name of ['AnimatedPortrait', 'ButtonLink', 'Combobox', 'CoverImage', 'Dialog', 'PhoneInput', 'Tabs', 'Textarea', 'ThemeToggle', 'Toast']) {
+    for (const name of ['AnimatedPortrait', 'ButtonLink', 'Combobox', 'CoverImage', 'Dialog', 'Parallax', 'PhoneInput', 'Tabs', 'Textarea', 'ThemeToggle', 'Toast', 'ViewProgress']) {
       const component = componentDocs.find(entry => entry.name === name)
 
       expect(component?.adapterNotes?.some(note => note.framework === 'React')).toBe(true)
@@ -100,6 +100,25 @@ describe('component docs snippets', () => {
 
     expect(componentDocs.find(entry => entry.name === 'PieChart')?.adapterNotes?.[0]?.text)
       .toContain('array containing its series')
+  })
+
+  test('keeps clipped Parallax examples covered at every offset', () => {
+    const source = readFileSync(join(examplesDirectory, 'Parallax.astro'), 'utf8')
+
+    const clippedTags = [...source.matchAll(/<Parallax\b[^>]*>/g)]
+      .map(match => match[0])
+      .filter(tag => /\sclip[\s>]/.test(tag))
+
+    expect(clippedTags.length).toBeGreaterThan(0)
+
+    for (const tag of clippedTags) {
+      const matches = [...tag.matchAll(/\s(from|to|zoom)=\{(-?\d+(?:\.\d+)?)\}/g)]
+      const props = new Map(matches.map(match => [match[1], Number(match[2])] as const))
+      // Zoom scales around the center, so each edge gains (zoom - 1) / 2 of the height to cover the travel.
+      const travel = Math.max(Math.abs(props.get('from') ?? -6), Math.abs(props.get('to') ?? 6)) / 100
+
+      expect(props.get('zoom') ?? 1).toBeGreaterThanOrEqual(1 + 2 * travel)
+    }
   })
 
   test('points React ErrorState readers at ErrorBoundary', () => {
@@ -135,7 +154,7 @@ describe('component docs snippets', () => {
     expect(new Set(componentDocs.map(component => component.name))).toEqual(new Set(lumenComponentNames))
     const mappedComponents = componentDocs.filter(component => component.figmaNodeId !== undefined)
     expect(new Set(mappedComponents.map(component => component.figmaNodeId)).size).toBe(mappedComponents.length)
-    expect(componentDocs.filter(component => component.figmaNodeId === undefined).map(component => component.name).sort()).toEqual(['AppHeader', 'CharacterCount', 'CheckboxCard', 'FeatureGrid', 'FormattedNumber', 'HeadingAnchor', 'Hero', 'InstallCommand', 'LoadMore', 'Marquee', 'PageHeader', 'PageNav', 'RadioCard', 'ReorderableList', 'RouteProgress', 'SecretValue', 'SectionHeader', 'SelectionBar', 'SettingsRow', 'ShareLinks', 'SidebarItem', 'SiteFooter', 'SiteHeader', 'SplitText', 'StatGroup', 'StatusDot', 'Steps', 'SwipeCard', 'Terminal', 'Testimonial', 'TestimonialGroup', 'TextRoll', 'Timer'])
+    expect(componentDocs.filter(component => component.figmaNodeId === undefined).map(component => component.name).sort()).toEqual(['AppHeader', 'CharacterCount', 'CheckboxCard', 'FeatureGrid', 'FormattedNumber', 'HeadingAnchor', 'Hero', 'InstallCommand', 'LoadMore', 'Marquee', 'PageHeader', 'PageNav', 'Parallax', 'RadioCard', 'ReorderableList', 'RouteProgress', 'SecretValue', 'SectionHeader', 'SelectionBar', 'SettingsRow', 'ShareLinks', 'SidebarItem', 'SiteFooter', 'SiteHeader', 'SplitText', 'StatGroup', 'StatusDot', 'Steps', 'SwipeCard', 'Terminal', 'Testimonial', 'TestimonialGroup', 'TextRoll', 'Timer', 'ViewProgress'])
 
     for (const { figmaNodeId } of mappedComponents) {
       if (figmaNodeId === undefined) throw new Error('Expected a mapped Figma component')

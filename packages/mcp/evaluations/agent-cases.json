@@ -24,12 +24,6 @@
     "prompt": "Use the Lumen UI skill to implement Screen.tsx as a default React component titled Appearance settings. Inspect installed contracts and the v4 appearance preset documentation. Create a region named Appearance preview with data-lumen-preset default initially and data-lumen-scheme light initially. Use public Lumen Container, Stack, Card parts including CardDescription in the primary card, Field, Label, Input, and Button. Three keyboard-usable buttons named Default, Studio, and Glass switch the region's preset to default, studio, and glass and expose selection with aria-pressed. A button named Dark scheme toggles light/dark independently and exposes its pressed state. Inside the region a field labeled Workspace name starts as Atlas; changing presets or scheme preserves edits. Include an opaque Card rendered as a named section region Primary workspace and a supporting Card rendered as a named section region Supporting preview (use as section with aria-label or aria-labelledby); only the supporting Card uses glass subtle when the Glass preset is selected. Avoid custom colors, fixed radii, invented theme providers, or background blur on the dense primary surface. Use the preset attributes and public glass prop. Include usable phone/desktop layout. The harness owns runtime setup and imports the stylesheet once."
   },
   {
-    "id": "embedded-sdk-migration",
-    "kind": "migration",
-    "mcp": true,
-    "prompt": "Use the Lumen Migration skill to migrate server.ts to the Lumen 4 embedded SDK contract. The target Lumen CLI is available as lumen-cli.mjs; the host has run its dry-run and saved migration-preview.json. Inspect that preview and the MCP migration contract before editing. Apply only deterministic known import-path changes. Keep comments and examples intact. Write migration-review.json with targetVersion, dependencyUpdates (package names), and manualReview (a list of unresolved application decisions). The package manifest is owned by the harness; describe required dependency changes there without editing it. Do not remove application-owned workarounds."
-  },
-  {
     "id": "older-version-review",
     "kind": "review",
     "mcp": true,

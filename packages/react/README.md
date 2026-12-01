@@ -85,8 +85,9 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 Requires React 19 or newer in the consuming application.
@@ -95,7 +96,7 @@ Requires React 19 or newer in the consuming application.
 pnpm add @santi020k/lumen-react
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash
@@ -814,6 +815,35 @@ element and `offset` continues a stagger across several runs.
 
 ```tsx
 <SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
+```
+
+`Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations; they
+use no hooks, effects, or scroll listeners. Both stay static where scroll-driven animations are
+unsupported, under reduced motion, and inside a `data-ui-motion="reduce"` ancestor.
+Their roots are `div` elements. With selective styles, import
+`@santi020k/lumen-react/styles/components/parallax.css` and `.../view-progress.css`.
+
+`Parallax` moves its direct children with the individual `translate` and `scale` properties while
+the root crosses the viewport. `from` and `to` (defaults `-6` and `6`) are percentages of each
+child's height, clamped to -50–50; `zoom` (1–1.5) keeps an image covering its frame when `clip`
+is set, so use at least 1 + 2 × the largest offset. A `style` prop is merged with the generated
+`--ui-parallax-*` properties. Lumen owns `translate`, `scale`, and `animation` on the direct
+children, so wrap a child that already sets them, and keep unclipped drift modest because a moving
+child paints above its neighbors.
+
+`ViewProgress` runs a registered, non-inherited `--ui-view-progress` number from 0 to 1 on its own
+root across the `range` (`cover`, `contain`, `entry`, or `exit`). Style the root through
+`className` with `calc()`, make 1 the intended static appearance, and opt a descendant in with
+`--ui-view-progress: inherit`.
+
+```tsx
+<Parallax clip from={-3} to={3} zoom={1.08}>
+  <Image alt="Team planning around a whiteboard" height={800} src="/team.jpg" width={1200} />
+</Parallax>
+
+<ViewProgress className="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</ViewProgress>
 ```
 
 ## Glass surfaces

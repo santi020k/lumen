@@ -18,19 +18,19 @@ const productThemes = ['Clay', 'Luminous', 'Voltage', 'Signal', 'KinJar'] as con
 
 const highlights = [
   {
-    description: 'Dialog layout="responsive" stays centered on wide screens and becomes a bottom drawer on phones, keeping typed values through rotation.',
+    description: '<code>Dialog layout="responsive"</code> stays centered on wide screens and becomes a bottom drawer on phones, keeping typed values through rotation.',
     href: '/docs/components/dialog',
     icon: 'panel-bottom',
     title: 'Responsive dialogs'
   },
   {
-    description: 'lumen create scaffolds web, Expo, SwiftUI, and Compose starters with a file preview and dry runs.',
+    description: '<code>lumen create</code> scaffolds web, Expo, SwiftUI, and Compose starters with a file preview and dry runs.',
     href: '/create',
     icon: 'wand-sparkles',
     title: 'Lumen Create'
   },
   {
-    description: 'Card glass, PhoneInput countryOptions, and current icon names replace the old aliases. lumen doctor points to each one.',
+    description: 'Card <code>glass</code>, PhoneInput <code>countryOptions</code>, and current icon names replace the old aliases. <code>lumen doctor</code> points to each one.',
     href: '/docs/migrations/v5-to-v6#3-replace-removed-surfaces',
     icon: 'list-checks',
     title: 'Leaner APIs'
@@ -65,10 +65,10 @@ const highlights = [
           <p class="home-six__palette-label">Lumen 6</p>
           <ul class="home-six__swatches" aria-label="Lumen 6 default color roles">
             {swatches.map(swatch => (
-              <li><span class="home-six__swatch" style={`--swatch: var(--${swatch.token})`} aria-hidden="true"></span><span class="
-                home-six__swatch-name
-              "
-                                                                                                                      >{swatch.label}</span></li>
+              <li>
+                <span class="home-six__swatch" style={`--swatch: var(--${swatch.token})`} aria-hidden="true"></span>
+                <span class="home-six__swatch-name">{swatch.label}</span>
+              </li>
             ))}
           </ul>
         </div>
@@ -76,10 +76,10 @@ const highlights = [
           <p class="home-six__palette-label">Classic</p>
           <ul class="home-six__swatches" aria-label="Lumen Classic color roles">
             {swatches.map(swatch => (
-              <li><span class="home-six__swatch" style={`--swatch: var(--${swatch.token})`} aria-hidden="true"></span><span class="
-                home-six__swatch-name
-              "
-                                                                                                                      >{swatch.label}</span></li>
+              <li>
+                <span class="home-six__swatch" style={`--swatch: var(--${swatch.token})`} aria-hidden="true"></span>
+                <span class="home-six__swatch-name">{swatch.label}</span>
+              </li>
             ))}
           </ul>
         </div>
@@ -117,7 +117,7 @@ const highlights = [
         <span class="home-six__icon" aria-hidden="true"><Icon name={highlight.icon} /></span>
         <div class="home-six__tile-copy">
           <h3><Link class="home-six__link" href={highlight.href}>{highlight.title}</Link></h3>
-          <p>{highlight.description}</p>
+          <p set:html={highlight.description} />
         </div>
       </Card>
     ))}
@@ -220,8 +220,10 @@ const highlights = [
     list-style: none;
   }
 
+  /* Start-aligned rows keep a wrapped label from stretching the square swatch past its column. */
   .home-six__swatches li {
     display: grid;
+    align-content: start;
     gap: .35rem;
   }
 

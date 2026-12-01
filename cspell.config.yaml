@@ -841,8 +841,6 @@ ignorePaths:
   - apps/playground-apple/project.yml
   - apps/playground-harmony/harmony/**
 
-# Standard ARIA attribute suffixes used by virtualized collections.
-
 # Canonical icon identifiers and brand names remain checked against generated catalog vocabulary.
 dictionaryDefinitions:
   - name: lumen-native-icons

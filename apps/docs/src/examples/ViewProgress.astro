@@ -1,0 +1,13 @@
+---
+import { Separator, Typography, ViewProgress } from '@santi020k/lumen-astro'
+---
+
+<ViewProgress
+  style="padding: 1.5rem; background: hsl(var(--surface-muted)); border-start-start-radius: calc((1 - var(--ui-view-progress)) * 4rem); border-start-end-radius: calc((1 - var(--ui-view-progress)) * 4rem);"
+>
+  <Typography>
+    <p><strong>An arc that settles as you scroll</strong></p>
+    <p>The top corners of this sheet flatten while it moves through the viewport. Without scroll-driven animations, or with reduced motion, it shows the finished flat state.</p>
+  </Typography>
+  <Separator style="--ui-view-progress: inherit; inline-size: calc(var(--ui-view-progress) * 100%); margin-block-start: 1rem;" />
+</ViewProgress>

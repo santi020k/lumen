@@ -40,10 +40,21 @@ const umbrellaVersion = packages['@santi020k/lumen']?.version
 
 if (!umbrellaVersion) throw new Error('Unable to resolve the @santi020k/lumen release version.')
 
+// The release contract for the umbrella major lists the public exports it removes, as module#name.
+const releaseContract = await readJson(join(repositoryRoot, 'registry', `lumen-${umbrellaVersion.split('.')[0]}-contract.json`))
+  .catch(error => {
+    if (error?.code === 'ENOENT') return {}
+
+    throw error
+  })
+
+const removedExports = Array.isArray(releaseContract.removedExports) ?
+  releaseContract.removedExports.filter(name => typeof name === 'string').sort() :
+  []
+
 const migration = {
   codemod: null,
-  deprecatedExports: [],
-  removedExports: [],
+  removedExports,
   runtime: {
     astro: 'Mount UIPrimitives once when an imported component declares the ui-primitives runtime.',
     elements: 'Call defineLumenElements once before rendering lumen-* elements.',
@@ -83,7 +94,6 @@ const manifest = {
       elements: '@santi020k/lumen-elements/styles.css',
       react: '@santi020k/lumen-react/styles.css'
     },
-    deprecatedExports: migration.deprecatedExports,
     removedExports: migration.removedExports,
     runtime: migration.runtime
   }

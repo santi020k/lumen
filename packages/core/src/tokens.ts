@@ -1,6 +1,4 @@
 import {
-  lumenChartCssColorTokens,
-  lumenCssColorTokens,
   lumenDurations,
   lumenEasings,
   lumenFontFamilies,
@@ -33,12 +31,6 @@ export {
 export const lumenThemeAttribute = 'data-theme'
 export const lumenDarkTheme = 'dark'
 export const lumenLightTheme = 'light'
-
-export const lumenColors = lumenCssColorTokens.light
-export const lumenDarkColors = lumenCssColorTokens.dark
-
-export const lumenChart = lumenChartCssColorTokens.light
-export const lumenDarkChart = lumenChartCssColorTokens.dark
 
 export const lumenGlass = {
   bg: '0 0% 100% / 0.55',

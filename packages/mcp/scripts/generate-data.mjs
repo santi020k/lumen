@@ -1137,7 +1137,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/marquee.ts')),
     await readIfExists(p('packages/elements/src/components/share-links.ts')),
     await readIfExists(p('packages/elements/src/components/testimonial.ts')),
-    await readIfExists(p('packages/elements/src/components/text-roll.ts'))
+    await readIfExists(p('packages/elements/src/components/text-roll.ts')),
+    await readIfExists(p('packages/elements/src/components/scroll-motion.ts'))
   ].join('\n'),
   reactSource: [
     await readIfExists(p('packages/react/src/ai-surfaces.tsx')),
@@ -1184,7 +1185,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/marquee.tsx')),
     await readIfExists(p('packages/react/src/share-links.tsx')),
     await readIfExists(p('packages/react/src/testimonial.tsx')),
-    await readIfExists(p('packages/react/src/text-roll.tsx'))
+    await readIfExists(p('packages/react/src/text-roll.tsx')),
+    await readIfExists(p('packages/react/src/scroll-motion.tsx'))
   ].join('\n'),
   readme: await readIfExists(p('README.md')),
   rules: await readIfExists(p('llms.txt')),
@@ -1634,8 +1636,8 @@ const main = async () => {
       }
     }))
 
-  const migration = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-4-contract.json'), 'utf8'))
   const migrationV5 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-5-contract.json'), 'utf8'))
+  const migrationV6 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-6-contract.json'), 'utf8'))
   const docs = { aiUsage, readme }
 
   const tokens = {
@@ -1681,8 +1683,8 @@ const main = async () => {
   const catalogHash = createCatalogHash({
     components,
     docs,
-    migration,
     migrationV5,
+    migrationV6,
     nativeComponents,
     nativeSources,
     recipes,
@@ -1749,8 +1751,8 @@ const main = async () => {
       schemaVersion: 8,
       serverVersion: packageJson.version
     },
-    migration,
     migrationV5,
+    migrationV6,
     nativeComponents,
     nativeSources,
     recipes,

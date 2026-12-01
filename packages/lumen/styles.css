@@ -2903,6 +2903,97 @@
   }
 }
 
+/* Parallax moves its direct children while the root crosses the viewport. The root names the
+   view timeline and never moves, so its observed box stays stable; the children use the
+   individual translate and scale properties so a consumer transform still composes. Captions
+   and nested Parallax roots stay put, and :where keeps the child selector easy to override.
+   Children rest in place where scroll-driven animations are unsupported or motion is reduced. */
+.ui-parallax {
+  display: block;
+  view-timeline: --ui-parallax y;
+}
+
+.ui-parallax--clip {
+  overflow: clip;
+}
+
+/* Zoom is unset at 1, so resting children keep scale: none and create no stacking context. */
+.ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+  scale: var(--ui-parallax-zoom, none);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+      animation: ui-parallax linear both;
+      animation-range: cover;
+      animation-timeline: --ui-parallax;
+    }
+  }
+}
+
+@keyframes ui-parallax {
+  from {
+    translate: 0 var(--ui-parallax-from, -6%);
+  }
+
+  to {
+    translate: 0 var(--ui-parallax-to, 6%);
+  }
+}
+
+/* ViewProgress scrubs a registered number from 0 to 1 on its own root as it crosses the
+   viewport. It is not inherited, so each frame restyles only that element; it rests at 1, the
+   finished state, without scroll-driven animations or with reduced motion. */
+@property --ui-view-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.ui-view-progress {
+  display: block;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-view-progress {
+      animation: ui-view-progress linear both;
+      animation-range: cover;
+      animation-timeline: view();
+    }
+
+    .ui-view-progress--contain {
+      animation-range: contain;
+    }
+
+    .ui-view-progress--entry {
+      animation-range: entry;
+    }
+
+    .ui-view-progress--exit {
+      animation-range: exit;
+    }
+  }
+}
+
+@keyframes ui-view-progress {
+  from {
+    --ui-view-progress: 0;
+  }
+
+  to {
+    --ui-view-progress: 1;
+  }
+}
+
+/* A local preference holds both static even without the optional motion stylesheet. */
+:is([data-ui-motion="reduce"] .ui-parallax, [data-ui-motion="reduce"].ui-parallax) > *,
+[data-ui-motion="reduce"] .ui-view-progress,
+[data-ui-motion="reduce"].ui-view-progress {
+  animation: none;
+}
+
 /* Words stay on one line; whitespace between them remains ordinary text. */
 .ui-split-text__word {
   white-space: nowrap;

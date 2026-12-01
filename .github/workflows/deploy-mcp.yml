@@ -69,7 +69,7 @@ jobs:
       - name: Verify approval and immutable release revision
         run: |
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-          node scripts/check-lumen-4-contract.mjs --require-approved
+          node scripts/check-release-contract.mjs --require-approved
           node scripts/check-approved-release-revision.mjs
           version="$(node -p "require('./packages/lumen/package.json').version")"
           test "$(git rev-parse "v${version}^{commit}")" = "$(git rev-parse HEAD)"

@@ -14,7 +14,7 @@
 
 - Remove the 48 renamed Lucide icon re-exports (for example `CircleAlert`, `Trash2`, `Bold`) from the
   static web icon exports. Import the current names (`CircleExclamationPoint`, `Trash`, `LetterB`);
-  `docs/releases/v6.0.0.md` lists every rename. Native icon names are unchanged.
+  `docs/releases/v6.0.0.md` lists every rename.
 
 ### Minor Changes
 

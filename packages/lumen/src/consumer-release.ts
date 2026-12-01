@@ -59,7 +59,7 @@ export const loadConsumerRelease = async (
 
   if (!version) throw new Error('Invalid release version in the release manifest.')
 
-  if (major(version) >= 5) throw new Error('Use the bundled release manifest for v5 targets.')
+  if (major(version) >= 5) throw new Error('Use the bundled release manifest for v5 and later targets.')
 
   if (targetVersion && version !== targetVersion) throw new Error('The release manifest version must match the requested target.')
 

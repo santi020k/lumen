@@ -45,6 +45,7 @@
 - [Optimized images](#optimized-images)
 - [Kanban boards](#kanban-boards)
 - [Motion](#motion)
+- [Scroll-linked motion](#scroll-linked-motion)
 - [Glass surfaces](#glass-surfaces)
 - [Semantic stat roots](#semantic-stat-roots)
 - [Consumer composition recipes](#consumer-composition-recipes)
@@ -75,8 +76,9 @@ including options inside a disabled `optgroup`, for pointer selection and keyboa
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 Requires Astro 5 or newer in the consuming application.
@@ -85,7 +87,7 @@ Requires Astro 5 or newer in the consuming application.
 pnpm add @santi020k/lumen-astro
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash
@@ -94,7 +96,7 @@ pnpm exec lumen show Tabs
 pnpm exec lumen doctor
 ```
 
-Astro components import their own styles and shared foundations automatically in v5. Mount
+Astro components import their own styles and shared foundations automatically. Mount
 `UIPrimitives` once in the app shell if you
 use interactive components such as dialogs, menus, popovers, tabs, carousels, toggles, command
 lists, or toasts. Do not add `UIPrimitives` beside each component instance; one root include
@@ -105,7 +107,7 @@ it. The loader shares in-flight module requests, initializes controllers in depe
 cleans up navigation-sensitive controllers before an Astro page swap. Cold button clicks and
 navigation keys wait for the required feature; native inputs and links retain their browser fallback.
 
-Enhancement is asynchronous in v5. After inserting new markup, await
+Enhancement is asynchronous. After inserting new markup, await
 `window.LumenInitUiPrimitives(container)` in browser code before reading enhanced state. A successful
 initialization also dispatches `ui:ready` on `document`, with the initialized `scope` in its detail.
 The scope includes a matching root and its descendants. It can be an element, document fragment,
@@ -659,6 +661,55 @@ ownership of state, focus, and DOM removal. Set `data-ui-motion="reduce"` on a c
 reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
+
+## Scroll-linked motion
+
+`Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations only, so
+they do not need `UIPrimitives`. Both stay static where scroll-driven animations are unsupported,
+under the system reduced-motion preference, and inside a `data-ui-motion="reduce"` ancestor. They
+are decorative: content order, reading order, and focus never change.
+
+`Parallax` moves its direct children while the root crosses the viewport. The root names a view
+timeline and never moves; each child uses the individual `translate` and `scale` properties and an
+animation, so wrap a child that already sets them or runs its own animation, such as a
+`ScrollReveal`. A `figcaption` or a nested `Parallax` root stays put. `from` and `to` (defaults `-6`
+and `6`) are vertical offsets as a percentage of each child's own height, clamped to -50–50. `zoom`
+(1–1.5) is a constant scale, and `clip` clips the children to the root for framed images. Choose a
+zoom of at least 1 + 2 × the largest offset so the image always covers its frame, which caps clipped
+offsets at ±25. Keep unclipped drift modest: a moving child paints above its neighbors and can
+cover their links. Children must be block or replaced boxes (give a `picture` `display: block`),
+and an `overflow: hidden` ancestor becomes the scroll container that drives the timeline. `as`
+accepts `div`, `figure`, or `section`.
+
+```astro
+<Parallax as="figure" clip from={-3} to={3} zoom={1.08}>
+  <Image alt="Team planning around a whiteboard" src={cover} />
+</Parallax>
+
+<Parallax from={0} to={-20}>
+  <Card>Notes that drift past the copy</Card>
+</Parallax>
+```
+
+`ViewProgress` exposes a registered, non-inherited `<number>` custom property,
+`--ui-view-progress`, that runs from 0 to 1 on its own root while the root crosses the viewport.
+Style the root through `class` with `calc()`; a descendant opts in with
+`--ui-view-progress: inherit`. `range` (`cover`, `contain`, `entry`, or `exit`) selects the part of
+the pass that maps to 0–1. The property rests at 1 without scroll-driven animations or with reduced
+motion, so make 1 the intended static appearance.
+
+```astro
+<ViewProgress as="section" class="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</ViewProgress>
+```
+
+```css
+.arc-sheet {
+  border-start-start-radius: calc((1 - var(--ui-view-progress)) * 4rem);
+  border-start-end-radius: calc((1 - var(--ui-view-progress)) * 4rem);
+}
+```
 
 ## Marquee
 

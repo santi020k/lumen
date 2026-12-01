@@ -132,6 +132,11 @@ const keyframeFamily = header => {
   // ScrollReveal and RevealGroup share the distance classes and clipping keyframes.
   if (/^@keyframes ui-reveal-(?:curtain|rule|rule-rtl)$/u.test(header)) return 'reveal-motion'
 
+  if (header === '@keyframes ui-parallax') return 'parallax'
+
+  // The registration travels with the only component that animates the property.
+  if (header === '@keyframes ui-view-progress' || header === '@property --ui-view-progress') return 'view-progress'
+
   return undefined
 }
 

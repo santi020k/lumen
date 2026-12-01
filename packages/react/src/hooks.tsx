@@ -38,7 +38,7 @@ import {
   type LumenThemeTokens,
   normalizeLumenLocales,
   scrollLumenTabIntoView } from '@santi020k/lumen-core'
-import { bindLumenCalendarPointerFocus, hasLumenCalendarLostFocus, isLumenDateBoundsValid as isCalendarBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenDateLocale as getCalendarLocale } from '@santi020k/lumen-core'
+import { bindLumenCalendarPointerFocus, hasLumenCalendarLostFocus, isLumenDateBoundsValid as isCalendarBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenLocale as getCalendarLocale } from '@santi020k/lumen-core'
 
 import { type ChangeHandler, type DisclosureOptions, type LumenProps, useControllableState } from './dialog-controller.js'
 import { type FloatingPanelOptions, useFloatingPanel } from './floating-panel.js'
