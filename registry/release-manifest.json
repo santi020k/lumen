@@ -85,7 +85,6 @@
       "elements": "@santi020k/lumen-elements/styles.css",
       "react": "@santi020k/lumen-react/styles.css"
     },
-    "deprecatedExports": [],
     "removedExports": [],
     "runtime": {
       "astro": "Mount UIPrimitives once when an imported component declares the ui-primitives runtime.",
