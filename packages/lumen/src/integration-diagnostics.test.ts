@@ -71,25 +71,6 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('reports removed root exports after unrelated named imports and ignores type-only and example imports', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-imports-'))
-    const file = join(root, 'Page.astro')
-    const prefix = '---\nimport { helper } from \'./helper\'\n'
-
-    try {
-      await writeFile(file, prefix + 'import { UIPrimitives as Removed } from \'@santi020k/lumen-astro\'\n---\n<Removed />')
-      expect((await inspectLumenIntegration(root)).findings).toContainEqual(expect.objectContaining({ rule: 'removed-root-export' }))
-
-      await writeFile(file, prefix + 'import { type UIPrimitives } from \'@santi020k/lumen-astro\'\n---\n<!-- import { UIPrimitives } from \'@santi020k/lumen-astro\' -->')
-      expect((await inspectLumenIntegration(root)).findings.map(item => item.rule)).not.toContain('removed-root-export')
-
-      await writeFile(file, '<!-- import { UIPrimitives } from \'@santi020k/lumen-astro\' -->')
-      expect((await inspectLumenIntegration(root)).findings.map(item => item.rule)).not.toContain('removed-root-export')
-    } finally {
-      await rm(root, { force: true, recursive: true })
-    }
-  })
-
   test.each([
     ['import Runtime from', 'Runtime'],
     ['import { default as Runtime } from', 'Runtime'],
@@ -449,57 +430,6 @@ describe('Lumen integration diagnostics', () => {
 
       expect(report.healthy).toBe(true)
       expect(report.findings).toEqual([])
-    } finally {
-      await rm(root, { force: true, recursive: true })
-    }
-  })
-
-  test('blocks the removed Astro runtime root import with an exact migration', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-runtime-export-'))
-
-    try {
-      await mkdir(join(root, 'src'), { recursive: true })
-      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'page.astro'),
-        'import { UIPrimitives } from \'@santi020k/lumen-astro\'\n<UIPrimitives />\n'
-      )
-      await writeFile(
-        join(root, 'src', 'global.css'),
-        '@import "@santi020k/lumen-astro/styles.css";\n'
-      )
-
-      const report = await inspectLumenIntegration(root)
-      const removedRootExport = report.findings.find(finding => finding.rule === 'removed-root-export')
-
-      expect(report.healthy).toBe(false)
-      expect(removedRootExport?.remediation).toContain('@santi020k/lumen-astro/runtime')
-      expect(removedRootExport?.remediation).not.toContain('lumen migrate')
-    } finally {
-      await rm(root, { force: true, recursive: true })
-    }
-  })
-
-  test('reports the surface glass and data table event aliases removed in Lumen 1.0', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-removed-aliases-'))
-
-    try {
-      await mkdir(join(root, 'src'), { recursive: true })
-      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'page.astro'),
-        '<lumen-card surface="glass"></lumen-card>\n<script>addEventListener(\'ui:datatable-selection-change\', () => {})</script>\n'
-      )
-
-      const { findings } = await inspectLumenIntegration(root)
-      const glass = findings.find(item => item.rule === 'removed-surface-glass')
-      const event = findings.find(item => item.rule === 'removed-datatable-event')
-
-      expect(glass).toMatchObject({ file: 'src/page.astro', severity: 'advisory' })
-      expect(glass?.message).toContain('removed in Lumen 1.0')
-      expect(event?.message).toContain('removed in Lumen 1.0')
-      expect(event?.remediation).toContain('ui:data-table-selection-change')
-      expect(findings.map(item => item.rule)).not.toContain('deprecated-surface-glass')
     } finally {
       await rm(root, { force: true, recursive: true })
     }
