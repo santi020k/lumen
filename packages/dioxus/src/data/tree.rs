@@ -333,7 +333,15 @@ impl OutlineView {
             return;
         }
 
-        let Some(action) = outline_key_action(&self.rows, index, &event.key()) else {
+        // Dioxus Native cannot move DOM focus, so keys keep acting on the row that holds the
+        // roving tab stop even while the first focused row still receives the events.
+        let current = self
+            .focused
+            .peek()
+            .as_ref()
+            .and_then(|id| self.indexes.get(id).copied())
+            .unwrap_or(index);
+        let Some(action) = outline_key_action(&self.rows, current, &event.key()) else {
             return;
         };
 

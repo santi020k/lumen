@@ -1,7 +1,7 @@
 //! `WorldMap`: an interactive dotted or solid world map with highlighted countries, location
 //! markers, country selection, and zoom and pan that work without JavaScript.
 
-// cspell:words figcaption onpointercancel onpointerleave onresize onwheel
+// cspell:words figcaption onmousedown onmousemove onmouseup onresize onwheel
 
 #[rustfmt::skip]
 mod countries;
@@ -134,7 +134,6 @@ pub struct WorldMapProps {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Drag {
-    pointer: i32,
     x: f64,
     y: f64,
     start: WorldMapView,
@@ -366,24 +365,20 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
                         let next = view.peek().zoom_by_wheel(delta, None);
                         view.set(next);
                     },
-                    onpointerdown: move |event| {
+                    onmousedown: move |event| {
                         let primary = event.trigger_button().is_none_or(|button| button == dioxus::html::input_data::MouseButton::Primary);
 
-                        if !zoomable || !primary || event.pointer_type() == "touch" || view.peek().zoom <= 1.0 {
+                        if !zoomable || !primary || view.peek().zoom <= 1.0 {
                             return;
                         }
 
                         let point = event.client_coordinates();
-                        drag.set(Some(Drag { pointer: event.pointer_id(), x: point.x, y: point.y, start: *view.peek(), moved: false }));
+                        drag.set(Some(Drag { x: point.x, y: point.y, start: *view.peek(), moved: false }));
                     },
-                    onpointermove: move |event| {
+                    onmousemove: move |event| {
                         let Some(mut current) = *drag.peek() else {
                             return;
                         };
-
-                        if current.pointer != event.pointer_id() {
-                            return;
-                        }
 
                         let point = event.client_coordinates();
                         let (dx, dy) = (point.x - current.x, point.y - current.y);
@@ -398,16 +393,11 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
                         view.set(current.start.drag_by(dx, dy, width, height));
                         event.prevent_default();
                     },
-                    onpointerup: move |_| {
+                    onmouseup: move |_| {
                         suppress_click.set(drag.peek().is_some_and(|drag| drag.moved));
                         drag.set(None);
                     },
-                    onpointercancel: move |_| drag.set(None),
-                    onpointerleave: move |_| {
-                        if drag.peek().is_some_and(|drag| !drag.moved) {
-                            drag.set(None);
-                        }
-                    },
+                    onmouseleave: move |_| drag.set(None),
                     svg {
                         "aria-label": "{props.label}",
                         class: "ui-world-map__plot",
@@ -485,7 +475,7 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
                     span { "{props.list_label}" }
                     select {
                         class: "ui-select ui-world-map__select",
-                        onchange: move |event| select_country(event.value()),
+                        oninput: move |event| select_country(event.value()),
                         option { selected: selected_id.is_none(), value: "", "{props.list_label}" }
                         for country in countries.iter() {
                             option {

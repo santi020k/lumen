@@ -137,9 +137,13 @@ pub struct VirtualListProps {
     /// Extra rows rendered on each side of the visible ones. Defaults to 4.
     pub overscan: Option<usize>,
     /// Viewport height in CSS pixels used until the renderer reports one through scroll,
-    /// resize, or mount events. Set it, with a matching CSS height, on renderers that report no
-    /// sizes.
+    /// resize, or mount events.
     pub viewport_height: Option<f64>,
+    /// Renders only the rows near the scroll offset. Set it to `false` on Dioxus Native, which
+    /// reports no scroll events: every row then renders at its fixed height, so the list still
+    /// scrolls correctly, without virtualization.
+    #[props(default = true)]
+    pub windowing: bool,
     /// Called when the rendered range changes.
     pub on_range_change: Option<EventHandler<VirtualListRange>>,
     /// ARIA role of the root in data mode. Defaults to `list`, which also gives rows
@@ -202,7 +206,7 @@ pub fn VirtualList(props: VirtualListProps) -> Element {
         .as_ref()
         .and_then(|key| (0..count).find(|index| key_of(*index) == *key));
     let viewport = measured.read().or(props.viewport_height).unwrap_or(0.0);
-    let window = virtual_list_window(
+    let mut window = virtual_list_window(
         *offset.read(),
         viewport,
         count,
@@ -210,6 +214,12 @@ pub fn VirtualList(props: VirtualListProps) -> Element {
         props.overscan.unwrap_or(VIRTUAL_LIST_DEFAULT_OVERSCAN),
         focused_index,
     );
+
+    if !props.windowing {
+        window.start_index = 0;
+        window.end_index = count.saturating_sub(1);
+        window.indexes = (0..count).collect();
+    }
     let range = VirtualListRange {
         start_index: window.start_index,
         end_index: window.end_index,

@@ -1,6 +1,6 @@
 //! `ReorderableList`: a vertical list reordered by keyboard, Move buttons, or dragging a handle.
 
-// cspell:words onfocusout onpointercancel
+// cspell:words onfocusout onmousedown onmousemove onmouseup
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -188,7 +188,6 @@ struct Session {
 struct PointerState {
     active: bool,
     id: String,
-    pointer_id: i32,
     start_y: f64,
 }
 
@@ -480,20 +479,16 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
         }
     };
 
-    let onpointermove = {
+    let onmousemove = {
         let cancel = cancel.clone();
         let move_to = move_to.clone();
         let committed = committed.clone();
 
-        move |event: PointerEvent| {
+        move |event: MouseEvent| {
             let (mut pointer, mut session, mut slots) = (pointer, session, slots);
             let Some(mut state) = pointer.peek().clone() else {
                 return;
             };
-
-            if state.pointer_id != event.pointer_id() {
-                return;
-            }
 
             let y = event.client_coordinates().y;
 
@@ -576,15 +571,11 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
         let drop_active = drop_active.clone();
         let cancel = cancel.clone();
 
-        move |event: &PointerEvent, commit_move: bool| {
+        move |commit_move: bool| {
             let (mut pointer, mut slots, mut suppress_click) = (pointer, slots, suppress_click);
             let Some(state) = pointer.peek().clone() else {
                 return;
             };
-
-            if state.pointer_id != event.pointer_id() {
-                return;
-            }
 
             pointer.set(None);
             slots.set(Vec::new());
@@ -602,7 +593,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
             }
         }
     };
-    let finish_cancel = finish_pointer.clone();
+    let finish_leave = finish_pointer.clone();
 
     let root_state = active.as_ref().map(|active| match active.input {
         Input::Pointer => "dragging",
@@ -623,9 +614,10 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
             "data-ui-owner": "dioxus",
             "data-ui-reorderable-list": "",
             onkeydown,
-            onpointermove,
-            onpointerup: move |event| finish_pointer(&event, true),
-            onpointercancel: move |event| finish_cancel(&event, false),
+            onmousemove,
+            onmouseup: move |_| finish_pointer(true),
+            // Mouse events stop at the list edge, so leaving it drops the item where it is.
+            onmouseleave: move |_| finish_leave(true),
             ..props.attributes,
             ol {
                 aria_label: props.label.clone(),
@@ -747,17 +739,16 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                             blur_cancel();
                                         }
                                     },
-                                    onpointerdown: move |event| {
+                                    onmousedown: move |event| {
                                         let primary = event.trigger_button().is_none_or(|button| button == dioxus::html::input_data::MouseButton::Primary);
 
-                                        if disabled || (event.pointer_type() == "mouse" && !primary) {
+                                        if disabled || !primary {
                                             return;
                                         }
 
                                         pointer.set(Some(PointerState {
                                             active: false,
                                             id: pointer_id.clone(),
-                                            pointer_id: event.pointer_id(),
                                             start_y: event.client_coordinates().y,
                                         }));
                                     },

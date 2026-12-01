@@ -222,7 +222,7 @@ pub fn DataTableView(props: DataTableViewProps) -> Element {
                                     class: "ui-select",
                                     disabled,
                                     id: "{id}-column-{index}",
-                                    onchange: move |event| view.set(view.peek().with_filter(&key, &event.value()).first_page()),
+                                    oninput: move |event| view.set(view.peek().with_filter(&key, &event.value()).first_page()),
                                     option { selected: current.is_empty(), value: "", "{labels.all}" }
                                     for (value, text) in column.filter_options.iter() {
                                         option { key: "{value}", selected: current == *value, value: "{value}", "{text}" }
@@ -238,7 +238,7 @@ pub fn DataTableView(props: DataTableViewProps) -> Element {
                         class: "ui-select",
                         disabled,
                         id: "{id}-density",
-                        onchange: move |event| {
+                        oninput: move |event| {
                             let mut next = view.peek();
                             next.density = if event.value() == "compact" { DataTableDensity::Compact } else { DataTableDensity::Comfortable };
                             view.set(next);
@@ -282,7 +282,7 @@ pub fn DataTableView(props: DataTableViewProps) -> Element {
                         class: "ui-select",
                         disabled,
                         id: "{id}-size",
-                        onchange: move |event| {
+                        oninput: move |event| {
                             if let Ok(size) = event.value().parse::<usize>() {
                                 let mut next = view.peek();
                                 next.pagination = DataTablePagination { page_index: 0, page_size: size.max(1) };

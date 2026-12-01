@@ -509,7 +509,7 @@ pub fn DataTableSortControls(props: DataTableSortControlsProps) -> Element {
                     class: "ui-select",
                     disabled: props.disabled,
                     id: "{id}",
-                    onchange: move |event| {
+                    oninput: move |event| {
                         let value = event.value();
                         let next = keys.iter().find(|key| **key == value).map(|key| DataTableSort::ascending(key.clone()));
                         on_sort_change.call(next);

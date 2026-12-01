@@ -182,7 +182,18 @@ pub fn PromptComposer(props: PromptComposerProps) -> Element {
                 if let Some(actions) = props.actions {
                     {actions}
                 }
-                Button { "data-ui-prompt-send": "true", disabled: send_disabled, r#type: "submit", "{props.send_label}" }
+                Button {
+                    "data-ui-prompt-send": "true",
+                    disabled: send_disabled,
+                    r#type: "submit",
+                    // Dioxus Native reports no submit events, so the button sends the prompt itself
+                    // and keeps the browser from submitting the form again.
+                    onclick: move |event: MouseEvent| {
+                        event.prevent_default();
+                        submit();
+                    },
+                    "{props.send_label}"
+                }
                 Button {
                     "data-ui-prompt-stop": "true",
                     disabled,
