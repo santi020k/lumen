@@ -162,6 +162,11 @@ fn render_node(node: &'static IconNode) -> Element {
 
 /// Renders icon artwork as an inline, decorative `<svg>` sized to `1em`, like `renderIconSvg` in
 /// `@santi020k/lumen-react`. Components use it for chevrons, close buttons, and status glyphs.
+///
+/// # Errors
+///
+/// Never fails on its own; the `Result` is Dioxus's [`Element`], so it can be returned from a
+/// component or embedded in `rsx!`.
 pub fn icon_svg(icon: &'static IconData, class: &str) -> Element {
     let filled = icon.style == IconStyle::Fill;
     let view_box = format!("0 0 {} {}", icon.width, icon.height);

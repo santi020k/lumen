@@ -381,4 +381,359 @@ mod examples {
             assert!(!html.trim().is_empty(), "the LumenTheme example rendered nothing");
         }
     }
+
+    mod motion_particles {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Particles { density: ParticlesDensity::Low,
+                    div { style: "padding: 24px;", "Launch week" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Particles example rendered nothing");
+        }
+    }
+
+    mod motion_scroll_reveal {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ScrollReveal { animation: RevealAnimation::SlideUp, delay: 120,
+                    Card { CardContent { "Revealed on scroll." } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ScrollReveal example rendered nothing");
+        }
+    }
+
+    mod motion_reveal_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                RevealGroup { stagger: 120,
+                    Card { CardContent { "Tokens" } }
+                    Card { CardContent { "Components" } }
+                    Card { CardContent { "Adapters" } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the RevealGroup example rendered nothing");
+        }
+    }
+
+    mod motion_visual_effect {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                VisualEffect {
+                    variant: VisualEffectVariant::Spotlight,
+                    intensity: 0.7,
+                    style: "min-height: 160px; padding: 24px;",
+                    "Move the pointer over this panel."
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the VisualEffect example rendered nothing");
+        }
+    }
+
+    mod motion_marquee {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Marquee {
+                    items: vec!["Astro".to_string(), "React".to_string(), "Dioxus".to_string()],
+                    fade: true,
+                }
+                Marquee { label: "Partners",
+                    li { "Acme" }
+                    li { "Harbor" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Marquee example rendered nothing");
+        }
+    }
+
+    mod motion_parallax {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Parallax { clip: true, zoom: 1.2, style: "height: 200px;",
+                    img { alt: "Mountains at dawn", src: "/mountains.jpg" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Parallax example rendered nothing");
+        }
+    }
+
+    mod motion_view_progress {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ViewProgress { range: ViewProgressRange::Entry,
+                    div { class: "ui-card", "Progress follows the scroll position." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ViewProgress example rendered nothing");
+        }
+    }
+
+    mod motion_motion_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut releases = use_signal(|| vec!["v6.0", "v5.4", "v5.3"]);
+
+            rsx! {
+                MotionGroup {
+                    for release in releases() {
+                        Badge { key: "{release}", "data-ui-motion-key": release, "{release}" }
+                    }
+                }
+                Button { onclick: move |_| releases.write().rotate_left(1), "Rotate" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the MotionGroup example rendered nothing");
+        }
+    }
+
+    mod motion_text_roll {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                a { href: "/docs",
+                    TextRoll { mode: TextRollMode::Chars, text: "Read the docs" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the TextRoll example rendered nothing");
+        }
+    }
+
+    mod motion_split_text {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SplitText {
+                    element: SplitTextElement::H2,
+                    by: SplitTextBy::Char,
+                    trigger: SplitTextTrigger::Load,
+                    text: "Ship interfaces that feel alive",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SplitText example rendered nothing");
+        }
+    }
+
+    mod motion_animated_number {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut revenue = use_signal(|| 12_480.0);
+
+            rsx! {
+                AnimatedNumber { value: revenue(), prefix: "$", duration: MotionDuration::Entrance }
+                Button { onclick: move |_| revenue += 1_250.0, "Record a sale" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AnimatedNumber example rendered nothing");
+        }
+    }
+
+    mod motion_backdrop {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Backdrop { variant: BackdropVariant::Grid, tone: BackdropTone::Accent,
+                    div { style: "padding: 32px;", "Build once, ship everywhere." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Backdrop example rendered nothing");
+        }
+    }
+
+    mod motion_graphic {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Graphic { label: "Lumen", variant: GraphicVariant::Glow,
+                    Icon { name: "sparkles" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Graphic example rendered nothing");
+        }
+    }
+
+    mod motion_animated_logo {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                AnimatedLogo { animation: AnimatedLogoAnimation::Sequence, aria_label: "Lumen", role: "img",
+                    svg { "aria-hidden": "true", view_box: "0 0 24 24", width: "32", height: "32",
+                        circle { cx: "12", cy: "12", r: "9", fill: "none", stroke: "currentColor" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AnimatedLogo example rendered nothing");
+        }
+    }
+
+    mod motion_animated_portrait {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                AnimatedPortrait { style: "max-width: 240px;",
+                    img { alt: "Santiago Molina", src: "/portrait.jpg" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AnimatedPortrait example rendered nothing");
+        }
+    }
+
+    mod motion_illustration {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Illustration { variant: IllustrationVariant::Success, label: "Published" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Illustration example rendered nothing");
+        }
+    }
 }

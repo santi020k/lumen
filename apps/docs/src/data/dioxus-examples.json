@@ -66,5 +66,69 @@
   "LumenTheme": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut scheme = use_signal(|| LumenScheme::Light);\n\n    rsx! {\n        LumenStyles {}\n        LumenTheme { scheme: scheme(), preset: LumenPreset::Paper,\n            Button { onclick: move |_| scheme.set(scheme().toggled()), \"Toggle dark mode\" }\n        }\n    }\n}",
     "group": "foundation"
+  },
+  "Particles": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Particles { density: ParticlesDensity::Low,\n            div { style: \"padding: 24px;\", \"Launch week\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "ScrollReveal": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ScrollReveal { animation: RevealAnimation::SlideUp, delay: 120,\n            Card { CardContent { \"Revealed on scroll.\" } }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "RevealGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        RevealGroup { stagger: 120,\n            Card { CardContent { \"Tokens\" } }\n            Card { CardContent { \"Components\" } }\n            Card { CardContent { \"Adapters\" } }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "VisualEffect": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        VisualEffect {\n            variant: VisualEffectVariant::Spotlight,\n            intensity: 0.7,\n            style: \"min-height: 160px; padding: 24px;\",\n            \"Move the pointer over this panel.\"\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "Marquee": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Marquee {\n            items: vec![\"Astro\".to_string(), \"React\".to_string(), \"Dioxus\".to_string()],\n            fade: true,\n        }\n        Marquee { label: \"Partners\",\n            li { \"Acme\" }\n            li { \"Harbor\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "Parallax": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Parallax { clip: true, zoom: 1.2, style: \"height: 200px;\",\n            img { alt: \"Mountains at dawn\", src: \"/mountains.jpg\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "ViewProgress": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ViewProgress { range: ViewProgressRange::Entry,\n            div { class: \"ui-card\", \"Progress follows the scroll position.\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "MotionGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut releases = use_signal(|| vec![\"v6.0\", \"v5.4\", \"v5.3\"]);\n\n    rsx! {\n        MotionGroup {\n            for release in releases() {\n                Badge { key: \"{release}\", \"data-ui-motion-key\": release, \"{release}\" }\n            }\n        }\n        Button { onclick: move |_| releases.write().rotate_left(1), \"Rotate\" }\n    }\n}",
+    "group": "motion"
+  },
+  "TextRoll": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        a { href: \"/docs\",\n            TextRoll { mode: TextRollMode::Chars, text: \"Read the docs\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "SplitText": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SplitText {\n            element: SplitTextElement::H2,\n            by: SplitTextBy::Char,\n            trigger: SplitTextTrigger::Load,\n            text: \"Ship interfaces that feel alive\",\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "AnimatedNumber": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut revenue = use_signal(|| 12_480.0);\n\n    rsx! {\n        AnimatedNumber { value: revenue(), prefix: \"$\", duration: MotionDuration::Entrance }\n        Button { onclick: move |_| revenue += 1_250.0, \"Record a sale\" }\n    }\n}",
+    "group": "motion"
+  },
+  "Backdrop": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Backdrop { variant: BackdropVariant::Grid, tone: BackdropTone::Accent,\n            div { style: \"padding: 32px;\", \"Build once, ship everywhere.\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "Graphic": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Graphic { label: \"Lumen\", variant: GraphicVariant::Glow,\n            Icon { name: \"sparkles\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "AnimatedLogo": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AnimatedLogo { animation: AnimatedLogoAnimation::Sequence, aria_label: \"Lumen\", role: \"img\",\n            svg { \"aria-hidden\": \"true\", view_box: \"0 0 24 24\", width: \"32\", height: \"32\",\n                circle { cx: \"12\", cy: \"12\", r: \"9\", fill: \"none\", stroke: \"currentColor\" }\n            }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "AnimatedPortrait": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AnimatedPortrait { style: \"max-width: 240px;\",\n            img { alt: \"Santiago Molina\", src: \"/portrait.jpg\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "Illustration": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Illustration { variant: IllustrationVariant::Success, label: \"Published\" }\n    }\n}",
+    "group": "motion"
   }
 }
