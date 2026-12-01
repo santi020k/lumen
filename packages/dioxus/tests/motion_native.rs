@@ -1,0 +1,135 @@
+//! Motion behavior on renderers without JavaScript, such as Dioxus Native.
+//!
+//! These tests run the components' effects and tasks with a document that cannot evaluate
+//! JavaScript, the same answer Dioxus Native gives, and check the settled markup: reveals show
+//! without animation, particles appear, and counters keep their final value.
+
+mod support;
+
+use dioxus::core::NoOpMutations;
+use dioxus::prelude::*;
+use lumen_dioxus::prelude::*;
+use support::{attribute, opening_tags};
+
+/// Renders `app`, runs its effects and ready tasks, and returns the settled markup.
+fn settled(app: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+
+    for _ in 0..8 {
+        dom.render_immediate(&mut NoOpMutations);
+    }
+
+    dioxus_ssr::render(&dom)
+}
+
+fn class_of(html: &str, tag: &str) -> String {
+    let tags = opening_tags(html, tag);
+    attribute(&tags[0], "class").unwrap_or_default()
+}
+
+#[test]
+fn scroll_reveal_shows_without_animation() {
+    let html = settled(|| rsx! { ScrollReveal { "Content" } });
+    let root = &opening_tags(&html, "div")[0];
+
+    assert!(
+        class_of(&html, "div")
+            .split(' ')
+            .any(|name| name == "is-revealed")
+    );
+    assert_eq!(attribute(root, "data-ui-scroll-reveal-bound"), None);
+}
+
+#[test]
+fn reveal_group_shows_without_animation() {
+    let html = settled(|| {
+        rsx! {
+            RevealGroup {
+                p { "One" }
+                p { "Two" }
+            }
+        }
+    });
+    let root = &opening_tags(&html, "div")[0];
+
+    assert!(class_of(&html, "div").ends_with("is-revealed"));
+    assert_eq!(attribute(root, "data-ui-scroll-reveal-bound"), None);
+}
+
+#[test]
+fn split_text_reveals_only_for_the_visible_trigger() {
+    let visible = settled(|| rsx! { SplitText { text: "Ship it" } });
+    let load = settled(|| rsx! { SplitText { text: "Ship it", trigger: SplitTextTrigger::Load } });
+
+    assert!(class_of(&visible, "span").contains("is-revealed"));
+    assert!(!class_of(&load, "span").contains("is-revealed"));
+}
+
+#[test]
+fn particles_appear_after_mount() {
+    let first = dioxus_ssr::render_element(rsx! { Particles { density: ParticlesDensity::Low } });
+    let html = settled(|| rsx! { Particles { density: ParticlesDensity::Low } });
+    let particles = opening_tags(&html, "span");
+
+    assert!(opening_tags(&first, "span").is_empty());
+    assert_eq!(particles.len(), 15);
+
+    for particle in particles {
+        assert_eq!(
+            attribute(&particle, "class").as_deref(),
+            Some("ui-particles__particle")
+        );
+        assert!(
+            attribute(&particle, "style").is_some_and(|style| style.contains("--ui-particle-size"))
+        );
+    }
+}
+
+#[test]
+fn animated_number_keeps_its_final_value() {
+    let html = settled(|| rsx! { AnimatedNumber { value: 1250.0, from: 10.0, prefix: "$" } });
+
+    assert!(html.contains(r#"data-ui-animated-number-output="true">$1,250</span>"#));
+    assert!(html.contains(r#"<span class="ui-sr-only">$1,250</span>"#));
+}
+
+#[test]
+fn spotlight_starts_without_pointer_properties() {
+    let html = settled(|| {
+        rsx! { VisualEffect { variant: VisualEffectVariant::Spotlight, "Spot" } }
+    });
+    let style = attribute(&opening_tags(&html, "div")[0], "style").unwrap_or_default();
+
+    assert_eq!(style, "--ui-effect-intensity:0.5");
+}
+
+#[test]
+fn empty_labels_stay_decorative_like_lumen_react() {
+    let html = dioxus_ssr::render_element(rsx! { Graphic { label: "", "G" } });
+    let root = &opening_tags(&html, "div")[0];
+
+    assert_eq!(attribute(root, "aria-hidden").as_deref(), Some("true"));
+    assert_eq!(attribute(root, "role"), None);
+}
+
+#[test]
+fn marquee_list_copies_its_children() {
+    let html = dioxus_ssr::render_element(rsx! {
+        Marquee { label: "Partners",
+            for name in ["Acme", "Harbor", "Summit"] {
+                li { key: "{name}", "{name}" }
+            }
+        }
+    });
+
+    assert_eq!(opening_tags(&html, "li").len(), 6);
+    assert_eq!(opening_tags(&html, "ul").len(), 2);
+}
+
+#[test]
+fn marquee_without_content_renders_nothing() {
+    let html = dioxus_ssr::render_element(rsx! { Marquee {} });
+
+    assert!(opening_tags(&html, "div").is_empty());
+}
