@@ -55,10 +55,22 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
   const tools = await rpc('tools/list', {})
   const names = tools.tools.map(tool => tool.name)
 
-  for (const name of ['lumen_list_components', 'lumen_get_component', 'lumen_list_native_components',
-    'lumen_get_native_component', 'lumen_get_recipe', 'lumen_search', 'lumen_check_compatibility',
-    'lumen_get_migration', 'lumen_get_meta', 'lumen_get_catalog_manifest', 'lumen_diff_catalog',
-    'lumen_diagnose', 'lumen_get_tokens', 'lumen_get_rules']) {
+  for (const name of [
+    'lumen_list_components',
+    'lumen_get_component',
+    'lumen_list_native_components',
+    'lumen_get_native_component',
+    'lumen_get_recipe',
+    'lumen_search',
+    'lumen_check_compatibility',
+    'lumen_get_migration',
+    'lumen_get_meta',
+    'lumen_get_catalog_manifest',
+    'lumen_diff_catalog',
+    'lumen_diagnose',
+    'lumen_get_tokens',
+    'lumen_get_rules'
+  ]) {
     assert.ok(names.includes(name), `Hosted catalog is missing ${name}`)
   }
 
@@ -80,10 +92,29 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
 
   assert.equal((await call('lumen_diagnose')).status, 'healthy', 'Hosted catalog integrity failed')
 
-  const samples = ['Button', 'DataTable', 'ImageComparison', 'FilterBar', 'ChangeSummary',
-    'Sparkline', 'BarChart', 'LineChart', 'PieChart', 'ScatterChart', 'Heatmap', 'RangeChart',
-    'ComboChart', 'BulletChart', 'LollipopChart', 'DumbbellChart', 'Histogram', 'WaterfallChart',
-    'CalendarHeatmap', 'FunnelChart', 'BoxPlot']
+  const samples = [
+    'Button',
+    'DataTable',
+    'ImageComparison',
+    'FilterBar',
+    'ChangeSummary',
+    'Sparkline',
+    'BarChart',
+    'LineChart',
+    'PieChart',
+    'ScatterChart',
+    'Heatmap',
+    'RangeChart',
+    'ComboChart',
+    'BulletChart',
+    'LollipopChart',
+    'DumbbellChart',
+    'Histogram',
+    'WaterfallChart',
+    'CalendarHeatmap',
+    'FunnelChart',
+    'BoxPlot'
+  ]
 
   for (const name of samples) {
     const result = await call('lumen_get_component', { detail: 'usage', framework: 'react', name })
@@ -99,5 +130,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
   if (!process.argv.includes('--published-only')) await verifyHostedMcp(snapshot)
 
-  console.log(`MCP ${snapshot.meta.serverVersion}: ${process.argv.includes('--published-only') ? 'published package verified' : 'published package and hosted catalog verified'}`)
+  process.stdout.write(
+    `MCP ${snapshot.meta.serverVersion}: ${process.argv.includes('--published-only') ? 'published package verified' : 'published package and hosted catalog verified'}\n`
+  )
 }

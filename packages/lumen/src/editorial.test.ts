@@ -2,12 +2,12 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { addLumenRegistryItem } from './index.js'
 
 describe('editorial recipe installation', () => {
-  test('copies independent components and an example, preserving consumer edits on reinstall', async () => {
+  it('copies independent components and an example, preserving consumer edits on reinstall', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-editorial-'))
     try {
       const result = await addLumenRegistryItem('editorial', { cwd, target: 'astro' })
@@ -41,7 +41,7 @@ describe('editorial recipe installation', () => {
     }
   })
 
-  test.each(['react', 'elements'] as const)('rejects %s before writing files', async target => {
+  it.each(['react', 'elements'] as const)('rejects %s before writing files', async target => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-editorial-unsupported-'))
     try {
       await expect(addLumenRegistryItem('editorial', { cwd, target })).rejects.toThrow(

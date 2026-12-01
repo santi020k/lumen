@@ -3,11 +3,11 @@ import { queryScope } from '../scope.js'
 
 import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
 
-const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean => !option.matches(':disabled') && !option.closest('[hidden], [inert]')
+const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean =>
+  !option.matches(':disabled') && !option.closest('[hidden], [inert]')
 
-const getCascaderOptions = (column: HTMLElement): HTMLButtonElement[] => [
-  ...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')
-].filter(isCascaderOptionAvailable)
+const getCascaderOptions = (column: HTMLElement): HTMLButtonElement[] =>
+  [...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')].filter(isCascaderOptionAvailable)
 
 const closeCascaderPanel = (trigger: HTMLElement | null, panel: HTMLElement | null): void => {
   if (!trigger || !panel) return
@@ -92,7 +92,12 @@ const bindCascaders = (root: HTMLElement): void => {
     if (option.closest('[data-ui-cascader]') !== root) continue
 
     option.addEventListener('click', event => {
-      if (event.defaultPrevented || option.matches(':disabled, [aria-disabled="true"]') || option.closest('[hidden], [inert]')) return
+      if (
+        event.defaultPrevented ||
+        option.matches(':disabled, [aria-disabled="true"]') ||
+        option.closest('[hidden], [inert]')
+      )
+        return
 
       const column = option.closest<HTMLElement>('.ui-cascader__column')
 

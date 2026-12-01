@@ -5,7 +5,7 @@
 // and writes a single self-contained JSON payload the published server reads at
 // runtime. This keeps @santi020k/lumen-mcp installable without the whole repo.
 import { createHash, randomUUID } from 'node:crypto'
-import { access, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { access, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -88,9 +88,7 @@ const parseComponentBehavior = source => {
 
   if (!match) return new Map()
 
-  return new Map(
-    [...match[1].matchAll(/(\w+):\s*\{([^{}]+)\}/g)].flatMap(parseComponentBehaviorEntry)
-  )
+  return new Map([...match[1].matchAll(/(\w+):\s*\{([^{}]+)\}/g)].flatMap(parseComponentBehaviorEntry))
 }
 
 // Parse a `key: 'value'` object literal block into a record.
@@ -126,10 +124,7 @@ const parsePlatformColors = source => {
   return Object.fromEntries(
     Object.entries(light)
       .filter(([name]) => !name.startsWith('$'))
-      .map(([name, token]) => [
-        toCamel(name),
-        token?.$extensions?.['com.santi020k.lumen']?.cssValue ?? token?.$value
-      ])
+      .map(([name, token]) => [toCamel(name), token?.$extensions?.['com.santi020k.lumen']?.cssValue ?? token?.$value])
       .filter(([, value]) => typeof value === 'string')
   )
 }
@@ -143,10 +138,7 @@ const parseVisualizationColors = source => {
   return Object.fromEntries(
     Object.entries(light)
       .filter(([name]) => !name.startsWith('$'))
-      .map(([name, token]) => [
-        toCamel(name),
-        token.$extensions?.['com.santi020k.lumen']?.cssValue ?? token.$value
-      ])
+      .map(([name, token]) => [toCamel(name), token.$extensions?.['com.santi020k.lumen']?.cssValue ?? token.$value])
   )
 }
 
@@ -180,8 +172,7 @@ const extractTypeBody = source => {
     if (braceStart !== -1 && end !== -1) {
       const between = source.slice(typeStart + 10, braceStart).trim()
 
-      const extendsClause =
-        between.startsWith('=') && between.endsWith('&') ? between.slice(1, -1).trim() : null
+      const extendsClause = between.startsWith('=') && between.endsWith('&') ? between.slice(1, -1).trim() : null
 
       return { body: source.slice(braceStart + 1, end), extendsClause }
     }
@@ -200,8 +191,7 @@ const parseProps = source => {
   for (const line of extracted.body.split('\n')) {
     const trimmed = line.trim()
 
-    if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*'))
-      continue
+    if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) continue
 
     const m = trimmed.match(/^([A-Za-z_][\w-]*)(\?)?\s*:\s*(.+?);?$/)
 
@@ -211,33 +201,34 @@ const parseProps = source => {
   return { extends: extracted.extendsClause, props }
 }
 
-const toKebab = name => name
-  .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
-  .replaceAll(/[\s_]+/g, '-')
-  .toLowerCase()
+const toKebab = name =>
+  name
+    .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replaceAll(/[\s_]+/g, '-')
+    .toLowerCase()
 
-const parseMemberProps = (members, sourceFile) => members.flatMap(member => {
-  if (!ts.isPropertySignature(member) || !member.name || !member.type) return []
+const parseMemberProps = (members, sourceFile) =>
+  members.flatMap(member => {
+    if (!ts.isPropertySignature(member) || !member.name || !member.type) return []
 
-  const name = member.name.getText(sourceFile).replaceAll(/['"]/g, '')
+    const name = member.name.getText(sourceFile).replaceAll(/['"]/g, '')
 
-  return [
-    {
-      name,
-      optional: Boolean(member.questionToken),
-      type: member.type.getText(sourceFile)
-    }
-  ]
-})
+    return [
+      {
+        name,
+        optional: Boolean(member.questionToken),
+        type: member.type.getText(sourceFile)
+      }
+    ]
+  })
 
 const parseTypeScriptProps = (declaration, sourceFile) => {
   if (!declaration) return { extends: null, props: [] }
 
   if (ts.isInterfaceDeclaration(declaration)) {
     const extended =
-      declaration.heritageClauses
-        ?.flatMap(clause => clause.types.map(type => type.getText(sourceFile)))
-        .join(', ') || null
+      declaration.heritageClauses?.flatMap(clause => clause.types.map(type => type.getText(sourceFile))).join(', ') ||
+      null
 
     return {
       extends: extended,
@@ -246,9 +237,7 @@ const parseTypeScriptProps = (declaration, sourceFile) => {
   }
 
   if (ts.isTypeAliasDeclaration(declaration)) {
-    const parts = ts.isIntersectionTypeNode(declaration.type) ?
-      [...declaration.type.types] :
-      [declaration.type]
+    const parts = ts.isIntersectionTypeNode(declaration.type) ? [...declaration.type.types] : [declaration.type]
 
     const literals = parts.filter(ts.isTypeLiteralNode)
 
@@ -277,11 +266,7 @@ const processTypeStatement = (statement, propDeclarations) => {
 }
 
 const processFunctionStatement = (statement, componentNameSet, componentDeclarations) => {
-  if (
-    ts.isFunctionDeclaration(statement) &&
-    statement.name &&
-    componentNameSet.has(statement.name.text)
-  ) {
+  if (ts.isFunctionDeclaration(statement) && statement.name && componentNameSet.has(statement.name.text)) {
     componentDeclarations.set(statement.name.text, statement)
   }
 }
@@ -296,12 +281,7 @@ const processVariableStatement = (statement, componentNameSet, componentDeclarat
   }
 }
 
-const processReactStatement = (
-  statement,
-  componentNameSet,
-  componentDeclarations,
-  propDeclarations
-) => {
+const processReactStatement = (statement, componentNameSet, componentDeclarations, propDeclarations) => {
   processTypeStatement(statement, propDeclarations)
 
   processFunctionStatement(statement, componentNameSet, componentDeclarations)
@@ -336,13 +316,7 @@ const resolveLocalPropDeclarations = (declaration, propDeclarations) => {
 }
 
 const parseReactComponents = (source, componentNames) => {
-  const sourceFile = ts.createSourceFile(
-    'components.tsx',
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX
-  )
+  const sourceFile = ts.createSourceFile('components.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
 
   const componentNameSet = new Set(componentNames)
   const componentDeclarations = new Map()
@@ -392,11 +366,7 @@ const propertyName = (property, sourceFile) => property.name?.getText(sourceFile
 const unwrapExpression = expression => {
   let current = expression
 
-  while (
-    ts.isAsExpression(current) ||
-    ts.isParenthesizedExpression(current) ||
-    ts.isSatisfiesExpression(current)
-  ) {
+  while (ts.isAsExpression(current) || ts.isParenthesizedExpression(current) || ts.isSatisfiesExpression(current)) {
     current = current.expression
   }
 
@@ -411,14 +381,16 @@ const processElementConfig = (name, config, sourceNode, sourceFile) => {
   )
 
   const tagName =
-    tagNameProperty &&
-    ts.isPropertyAssignment(tagNameProperty) &&
-    ts.isStringLiteral(tagNameProperty.initializer) ?
-      tagNameProperty.initializer.text :
-      `lumen-${toKebab(name)}`
+    tagNameProperty && ts.isPropertyAssignment(tagNameProperty) && ts.isStringLiteral(tagNameProperty.initializer)
+      ? tagNameProperty.initializer.text
+      : `lumen-${toKebab(name)}`
 
   const attributes = config.properties.flatMap(entry => {
-    if (ts.isPropertyAssignment(entry) && propertyName(entry, sourceFile) === 'observedAttributes' && ts.isArrayLiteralExpression(entry.initializer)) {
+    if (
+      ts.isPropertyAssignment(entry) &&
+      propertyName(entry, sourceFile) === 'observedAttributes' &&
+      ts.isArrayLiteralExpression(entry.initializer)
+    ) {
       return entry.initializer.elements.filter(ts.isStringLiteral).map(attribute => attribute.text)
     }
 
@@ -429,9 +401,7 @@ const processElementConfig = (name, config, sourceNode, sourceFile) => {
     )
       return []
 
-    return entry.initializer.properties
-      .map(attribute => propertyName(attribute, sourceFile))
-      .filter(Boolean)
+    return entry.initializer.properties.map(attribute => propertyName(attribute, sourceFile)).filter(Boolean)
   })
 
   return {
@@ -444,11 +414,7 @@ const processElementConfig = (name, config, sourceNode, sourceFile) => {
   }
 }
 
-const processGranularElementDeclaration = (
-  declaration,
-  initializer,
-  sourceFile
-) => {
+const processGranularElementDeclaration = (declaration, initializer, sourceFile) => {
   if (!ts.isIdentifier(declaration.name) || !initializer) return null
 
   const name = /^lumen(.+)ElementConfig$/.exec(declaration.name.text)?.[1]
@@ -456,12 +422,7 @@ const processGranularElementDeclaration = (
   return processElementConfig(name, initializer, declaration, sourceFile)
 }
 
-const processElementConfigCollection = (
-  declaration,
-  initializer,
-  entries,
-  sourceFile
-) => {
+const processElementConfigCollection = (declaration, initializer, entries, sourceFile) => {
   if (
     !ts.isIdentifier(declaration.name) ||
     declaration.name.text !== 'elementConfigs' ||
@@ -473,12 +434,7 @@ const processElementConfigCollection = (
   for (const property of initializer.properties) {
     if (!ts.isPropertyAssignment(property)) continue
 
-    const result = processElementConfig(
-      propertyName(property, sourceFile),
-      property.initializer,
-      property,
-      sourceFile
-    )
+    const result = processElementConfig(propertyName(property, sourceFile), property.initializer, property, sourceFile)
 
     if (result) entries.set(result.name, result.config)
   }
@@ -490,11 +446,7 @@ const processElementStatement = (statement, entries, sourceFile) => {
   for (const declaration of statement.declarationList.declarations) {
     const initializer = declaration.initializer && unwrapExpression(declaration.initializer)
 
-    const granularResult = processGranularElementDeclaration(
-      declaration,
-      initializer,
-      sourceFile
-    )
+    const granularResult = processGranularElementDeclaration(declaration, initializer, sourceFile)
 
     if (granularResult) {
       entries.set(granularResult.name, granularResult.config)
@@ -502,23 +454,12 @@ const processElementStatement = (statement, entries, sourceFile) => {
       continue
     }
 
-    processElementConfigCollection(
-      declaration,
-      initializer,
-      entries,
-      sourceFile
-    )
+    processElementConfigCollection(declaration, initializer, entries, sourceFile)
   }
 }
 
 const parseElementComponents = (source, componentNames) => {
-  const sourceFile = ts.createSourceFile(
-    'define.ts',
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TS
-  )
+  const sourceFile = ts.createSourceFile('define.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
 
   const entries = new Map()
 
@@ -551,9 +492,10 @@ const loadDocsData = async source => {
   return import(dataUrl)
 }
 
-const componentNamesFromExample = example => [...example.matchAll(/<\/?([A-Z][A-Za-z0-9]*)\b/g)]
-  .map(match => match[1])
-  .filter((name, index, names) => names.indexOf(name) === index)
+const componentNamesFromExample = example =>
+  [...example.matchAll(/<\/?([A-Z][A-Za-z0-9]*)\b/g)]
+    .map(match => match[1])
+    .filter((name, index, names) => names.indexOf(name) === index)
 
 const reactStyleValue = value => {
   const properties = value
@@ -572,40 +514,41 @@ const reactStyleValue = value => {
 
       const propertyValue = declaration.slice(separator + 1).trim()
 
-      return `${property}: '${propertyValue.replaceAll('\'', '\\\'')}'`
+      return `${property}: '${propertyValue.replaceAll("'", "\\'")}'`
     })
     .filter(Boolean)
 
   return `style={{ ${properties.join(', ')} }}`
 }
 
-const toReactExample = example => example
-  .replaceAll(/\bclass=/g, 'className=')
-  .replaceAll(/\bfor=/g, 'htmlFor=')
-  .replaceAll(/\bdatetime=/g, 'dateTime=')
-  .replaceAll(/\binputmode=/g, 'inputMode=')
-  .replaceAll(/\bcontenteditable=/g, 'contentEditable=')
-  .replaceAll(/\bstroke-width=/g, 'strokeWidth=')
-  .replaceAll(/style="([^"]*)"/g, (_, value) => reactStyleValue(value))
+const toReactExample = example =>
+  example
+    .replaceAll(/\bclass=/g, 'className=')
+    .replaceAll(/\bfor=/g, 'htmlFor=')
+    .replaceAll(/\bdatetime=/g, 'dateTime=')
+    .replaceAll(/\binputmode=/g, 'inputMode=')
+    .replaceAll(/\bcontenteditable=/g, 'contentEditable=')
+    .replaceAll(/\bstroke-width=/g, 'strokeWidth=')
+    .replaceAll(/style="([^"]*)"/g, (_, value) => reactStyleValue(value))
 
 const reactExampleOverrides = {
   AmountField: '<AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />',
-  AttachmentPreview: '<AttachmentPreview src="/logo.svg" contentType="image/svg+xml" alt="Lumen logo" caption="Logo attachment" actions={<Button type="button">Replace</Button>} />',
-  AnimatedPortrait:
-    '<AnimatedPortrait><img src="/portrait.jpg" alt="Portrait of Ana" /></AnimatedPortrait>',
-  ButtonLink:
-    '<ButtonLink href="/docs">Read the docs <span aria-hidden="true">→</span></ButtonLink>',
+  AttachmentPreview:
+    '<AttachmentPreview src="/logo.svg" contentType="image/svg+xml" alt="Lumen logo" caption="Logo attachment" actions={<Button type="button">Replace</Button>} />',
+  AnimatedPortrait: '<AnimatedPortrait><img src="/portrait.jpg" alt="Portrait of Ana" /></AnimatedPortrait>',
+  ButtonLink: '<ButtonLink href="/docs">Read the docs <span aria-hidden="true">→</span></ButtonLink>',
   SecretValue:
     '<SecretValue label="API key" autoHideAfter={30000} loadValue={() => fetch("/api/key").then(response => response.text())} />',
   Combobox:
     '<Combobox label="Framework" list="framework-options" options={["Astro", "React", "Vue"]} placeholder="Search package" />',
-  CoverImage:
-    '<CoverImage showBottomGradient><Image src="/cover.jpg" alt="Abstract purple forms" /></CoverImage>',
+  CoverImage: '<CoverImage showBottomGradient><Image src="/cover.jpg" alt="Abstract purple forms" /></CoverImage>',
   ErrorState:
     '<ErrorState actions={<><Button size="sm">Try again</Button><ButtonLink href="/docs" variant="secondary">Open help</ButtonLink></>} description="Check your connection and try again." id="projects-error" reference="REQ-4F82" title="Could not load projects" />',
   Image: '<Image alt="Lumen UI logo" invertOnDark src="/logo.svg" />',
-  WorldMap: '<WorldMap countries={lumenWorldMapCountries} label="Sample destinations" highlightedCountries={["CO", "JP"]} />',
-  ImageComparison: '<ImageComparison label="Compare the landscape treatment" beforeLabel="Original" afterLabel="Color adjusted" ratio={1.6} defaultValue={50} before={<Image alt="Original landscape illustration" src="/comparison-before.svg" />} after={<Image alt="Color-adjusted landscape illustration" src="/comparison-after.svg" />} />',
+  WorldMap:
+    '<WorldMap countries={lumenWorldMapCountries} label="Sample destinations" highlightedCountries={["CO", "JP"]} />',
+  ImageComparison:
+    '<ImageComparison label="Compare the landscape treatment" beforeLabel="Original" afterLabel="Color adjusted" ratio={1.6} defaultValue={50} before={<Image alt="Original landscape illustration" src="/comparison-before.svg" />} after={<Image alt="Color-adjusted landscape illustration" src="/comparison-after.svg" />} />',
   PhoneInput:
     '<PhoneInput name="phone" defaultCountryValue="+1" countries={[{ label: "+1", value: "+1" }, { label: "+44", value: "+44" }]} placeholder="(555) 000-0000" />',
   Tabs: `import { Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-react'
@@ -626,8 +569,7 @@ export function SettingsTabs() {
     </Tabs>
   )
 }`,
-  VirtualList:
-    '<VirtualList style={{ height: \'16rem\' }}><div>Row 1</div><div>Row 2</div></VirtualList>'
+  VirtualList: "<VirtualList style={{ height: '16rem' }}><div>Row 1</div><div>Row 2</div></VirtualList>"
 }
 
 const reactHookByComponent = {
@@ -653,7 +595,8 @@ const reactHookByComponent = {
 }
 
 const elementsExampleOverrides = {
-  AmountField: '<lumen-amount-field name="amount" locale="es-CO" default-value="1234.50" aria-label="Amount COP"></lumen-amount-field>',
+  AmountField:
+    '<lumen-amount-field name="amount" locale="es-CO" default-value="1234.50" aria-label="Amount COP"></lumen-amount-field>',
   CheckboxCard: `<lumen-checkbox-card variant="soft">
   <label>
     <input type="checkbox" name="updates" value="product" aria-labelledby="updates-label" aria-describedby="updates-description">
@@ -705,7 +648,8 @@ const elementsExampleOverrides = {
   <p role="status" aria-live="polite" aria-atomic="true">12 matching records</p>
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
-  DeviceFrame: '<lumen-device-frame device="iphone"><iframe src="/demo" title="Mobile application demo" loading="lazy"></iframe></lumen-device-frame>',
+  DeviceFrame:
+    '<lumen-device-frame device="iphone"><iframe src="/demo" title="Mobile application demo" loading="lazy"></iframe></lumen-device-frame>',
 
   WorldMap: '<lumen-world-map label="Sample destinations" highlighted-countries=\'["CO", "JP"]\'></lumen-world-map>',
   ImageComparison: `<lumen-image-comparison label="Compare the landscape treatment" before-label="Original" after-label="Color adjusted" ratio="1.6" value="50">
@@ -748,36 +692,28 @@ const reactExampleForComponent = (name, hook, fallback) => {
       .replaceAll('</Dialog>', `</${name}>`)
       .replaceAll('Button, Dialog, Card', `Button, Card, ${name}`)
 
-    return name === 'Drawer' ?
-      example
-        .replaceAll('Open dialog', 'Open filters')
-        .replaceAll('Confirm action', 'Filters')
-        .replaceAll(
-          'Are you sure you want to continue?',
-          'Adjust the records shown in this view.'
-        ) :
-      example
-        .replaceAll('Open dialog', 'Open details')
-        .replaceAll('Confirm action', 'Project details')
-        .replaceAll(
-          'Are you sure you want to continue?',
-          'Review supporting information without leaving the page.'
-        )
+    return name === 'Drawer'
+      ? example
+          .replaceAll('Open dialog', 'Open filters')
+          .replaceAll('Confirm action', 'Filters')
+          .replaceAll('Are you sure you want to continue?', 'Adjust the records shown in this view.')
+      : example
+          .replaceAll('Open dialog', 'Open details')
+          .replaceAll('Confirm action', 'Project details')
+          .replaceAll('Are you sure you want to continue?', 'Review supporting information without leaving the page.')
   }
 
   return hook.code
 }
 
 const toElementsExample = (example, elementComponents) => {
-  let converted = example
-    .replaceAll(/<Form(?=[\s/>])/g, '<form data-ui-form')
-    .replaceAll('</Form>', '</form>')
+  let converted = example.replaceAll(/<Form(?=[\s/>])/g, '<form data-ui-form').replaceAll('</Form>', '</form>')
 
   for (const [name, element] of elementComponents) {
     if (name === 'Form') continue
 
     converted = converted
-      .replaceAll(/<([A-Z][A-Za-z0-9]*)(?=[\s/>])/g, (match, p1) => p1 === name ? `<${element.tagName}` : match)
+      .replaceAll(/<([A-Z][A-Za-z0-9]*)(?=[\s/>])/g, (match, p1) => (p1 === name ? `<${element.tagName}` : match))
       .replaceAll(`</${name}>`, `</${element.tagName}>`)
   }
 
@@ -799,10 +735,8 @@ const getAstroBehavior = (runtimeRequired, runtimeBypass) => {
     ...(runtimeBypass ? { runtimeBypass } : {}),
     mode: 'runtime',
     setup:
-      'Mount UIPrimitives once in the application\'s root layout; do not mount it beside each component.' +
-      (runtimeBypass ?
-        ` Set ${runtimeBypass} when application code owns the complete interaction behavior.` :
-        '')
+      "Mount UIPrimitives once in the application's root layout; do not mount it beside each component." +
+      (runtimeBypass ? ` Set ${runtimeBypass} when application code owns the complete interaction behavior.` : '')
   }
 }
 
@@ -811,7 +745,9 @@ const getElementsBehavior = (runtimeRequired, name) => ({
   setup:
     'Call defineLumenElements() once before rendering Lumen custom elements.' +
     (runtimeRequired ? ' Registration includes this component’s interactive behavior.' : '') +
-    (name === 'DatePicker' ? ' Author the native input, trigger, control and popover children. Place aria-invalid, aria-describedby and aria-errormessage on the input marked data-ui-date-picker-native; the enhancer mirrors them to the visible trigger and observes later input attribute changes. Host ARIA attributes are not forwarded.' : '')
+    (name === 'DatePicker'
+      ? ' Author the native input, trigger, control and popover children. Place aria-invalid, aria-describedby and aria-errormessage on the input marked data-ui-date-picker-native; the enhancer mirrors them to the visible trigger and observes later input attribute changes. Host ARIA attributes are not forwarded.'
+      : '')
 })
 
 const getReactBehavior = (hook, reactSource, runtimeRequired) => {
@@ -831,16 +767,15 @@ const getReactBehavior = (hook, reactSource, runtimeRequired) => {
 
     return {
       mode: builtIn ? 'built-in' : 'adapter',
-      setup: builtIn ?
-        'Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives.' :
-        'The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives.'
+      setup: builtIn
+        ? 'Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives.'
+        : 'The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives.'
     }
   }
 }
 
-const worldMapImport = name => name === 'WorldMap' ?
-  '\nimport { lumenWorldMapCountries } from \'@santi020k/lumen-core/world-map-data\'' :
-  ''
+const worldMapImport = name =>
+  name === 'WorldMap' ? "\nimport { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'" : ''
 
 const frameworkBehavior = ({ framework, hook, name, reactSource, runtimeBypass, runtimeRequired }) => {
   if (framework === 'astro') return getAstroBehavior(runtimeRequired, runtimeBypass)
@@ -872,8 +807,7 @@ const buildFrameworkDetails = ({
     hook = reactHooks.get(hookName)
   }
 
-  let elementsExample = Reflect.get(elementsExampleOverrides, name) ??
-    toElementsExample(doc.example, elementComponents)
+  let elementsExample = Reflect.get(elementsExampleOverrides, name) ?? toElementsExample(doc.example, elementComponents)
 
   if (name === 'ScrollCue') {
     elementsExample = `<lumen-scroll-cue>
@@ -894,10 +828,9 @@ const buildFrameworkDetails = ({
   const reactImportsList = withFallback(reactExampleNames, name)
   const geometryImport = worldMapImport(name)
 
-  const reactImports = hook ?
-    (reactExample.match(/^import .+$/gm)?.join('\n') ??
-      `import { ${hook.name} } from '@santi020k/lumen-react'`) :
-    `import { ${reactImportsList.join(', ')} } from '@santi020k/lumen-react'`
+  const reactImports = hook
+    ? (reactExample.match(/^import .+$/gm)?.join('\n') ?? `import { ${hook.name} } from '@santi020k/lumen-react'`)
+    : `import { ${reactImportsList.join(', ')} } from '@santi020k/lumen-react'`
 
   return {
     astro: {
@@ -914,7 +847,7 @@ const buildFrameworkDetails = ({
       props: parsedAstro.props,
       propsExtends: parsedAstro.extends,
       source: astroSource,
-      styleImport: 'import \'@santi020k/lumen-astro/styles.css\''
+      styleImport: "import '@santi020k/lumen-astro/styles.css'"
     },
     elements: {
       attributes: [
@@ -934,14 +867,14 @@ const buildFrameworkDetails = ({
       available: Boolean(element.source),
       behavior: frameworkBehavior({ framework: 'elements', name, runtimeRequired }),
       example: elementsExample || `<${element.tagName}></${element.tagName}>`,
-      importStatement: 'import { defineLumenElements } from \'@santi020k/lumen-elements/define\'',
+      importStatement: "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
       language: 'html',
       packageName: '@santi020k/lumen-elements',
       props: [],
       propsExtends: 'HTMLElement attributes',
       registration: 'defineLumenElements()',
       source: element.source,
-      styleImport: 'import \'@santi020k/lumen-elements/styles.css\'',
+      styleImport: "import '@santi020k/lumen-elements/styles.css'",
       tagName: name === 'Form' ? 'form' : element.tagName
     },
     react: {
@@ -959,26 +892,27 @@ const buildFrameworkDetails = ({
       props: react.props.props,
       propsExtends: react.props.extends,
       source: react.source,
-      styleImport: 'import \'@santi020k/lumen-react/styles.css\''
+      styleImport: "import '@santi020k/lumen-react/styles.css'"
     }
   }
 }
 
-const keywordsForComponent = (doc, collections) => [
-  ...new Set(
-    [
-      doc.name,
-      doc.category,
-      doc.summary,
-      doc.guidance?.when,
-      doc.guidance?.distinction,
-      ...collections.flatMap(collection => [collection.title, collection.description])
-    ]
-      .filter(Boolean)
-      .flatMap(value => value.toLowerCase().split(/[^a-z0-9]+/))
-      .filter(value => value.length > 2)
-  )
-].sort()
+const keywordsForComponent = (doc, collections) =>
+  [
+    ...new Set(
+      [
+        doc.name,
+        doc.category,
+        doc.summary,
+        doc.guidance?.when,
+        doc.guidance?.distinction,
+        ...collections.flatMap(collection => [collection.title, collection.description])
+      ]
+        .filter(Boolean)
+        .flatMap(value => value.toLowerCase().split(/[^a-z0-9]+/))
+        .filter(value => value.length > 2)
+    )
+  ].sort()
 
 const loadWorkspaceFiles = async p => ({
   aiUsage: await readIfExists(p('docs/ai-usage.md')),
@@ -1088,8 +1022,7 @@ const nativePlatformConfigs = {
     docsPlatform: 'react-native',
     importStatement: symbol => `import { ${symbol} } from '@santi020k/lumen-react-native'`,
     install: 'pnpm add @santi020k/lumen-react-native',
-    setup:
-      'Mount one LumenProvider near the application root. Native adapters do not load CSS or the Astro runtime.'
+    setup: 'Mount one LumenProvider near the application root. Native adapters do not load CSS or the Astro runtime.'
   },
   swiftui: {
     adapter: 'swiftUI',
@@ -1097,8 +1030,7 @@ const nativePlatformConfigs = {
     importStatement: () => 'import LumenUI',
     install:
       'Add https://github.com/santi020k/lumen with Swift Package Manager, pin an exact or compatible release version, and link the LumenUI product to the application target.',
-    setup:
-      'Apply .lumenTheme(...) near the SwiftUI application root and preserve native environment behavior.'
+    setup: 'Apply .lumenTheme(...) near the SwiftUI application root and preserve native environment behavior.'
   }
 }
 
@@ -1115,8 +1047,7 @@ const nativeImplementationOverrides = [
       'Include packages/compose from a shallow Git checkout pinned to the Lumen release tag, then add implementation(project(":wear")).',
     packageName: 'com.santi020k:lumen-compose-wear',
     platform: 'compose',
-    setup:
-      'Wrap wearable content in LumenWearTheme inside the application-owned Wear Material theme.',
+    setup: 'Wrap wearable content in LumenWearTheme inside the application-owned Wear Material theme.',
     sourcePrefix: 'packages/compose/wear/'
   },
   {
@@ -1169,17 +1100,14 @@ const findNativeSourceFile = (sources, platform, symbol) => {
   let declarationPattern
 
   if (platform === 'react-native') {
-    declarationPattern = new RegExp(
-      `\\b(?:export\\s+)?(?:class|const|function)\\s+${escapedSymbol}\\b`
-    )
+    declarationPattern = new RegExp(`\\b(?:export\\s+)?(?:class|const|function)\\s+${escapedSymbol}\\b`)
   } else if (platform === 'swiftui') {
     declarationPattern = new RegExp(`\\b(?:class|enum|func|struct)\\s+${escapedSymbol}\\b`)
   } else if (platform === 'harmonyos') {
     declarationPattern = new RegExp(`\\bexport\\s+struct\\s+${escapedSymbol}\\b`)
   } else {
     declarationPattern = new RegExp(
-      '\\b(?:fun\\s+(?:<[^>]+>\\s*)?|(?:data\\s+|enum\\s+)?class\\s+|object\\s+)' +
-      `${escapedSymbol}\\b`
+      `\\b(?:fun\\s+(?:<[^>]+>\\s*)?|(?:data\\s+|enum\\s+)?class\\s+|object\\s+)${escapedSymbol}\\b`
     )
   }
 
@@ -1190,15 +1118,16 @@ const findNativeSourceFile = (sources, platform, symbol) => {
   return match[0]
 }
 
-const nativeRegistryEntry = (nativeRegistry, id) => nativeRegistry.components.find(component => component.id === id) ??
+const nativeRegistryEntry = (nativeRegistry, id) =>
+  nativeRegistry.components.find(component => component.id === id) ??
   nativeRegistry.platformComponents.find(component => component.id === id)
 
 const buildNativeImplementation = ({ config, implementation, nativeRegistry, platform, sources, symbol }) => {
   const sourceFile = findNativeSourceFile(sources, platform, symbol)
 
-  const implementationOverride = nativeImplementationOverrides.find(candidate => (
-    candidate.platform === platform && sourceFile.startsWith(candidate.sourcePrefix)
-  ))
+  const implementationOverride = nativeImplementationOverrides.find(
+    candidate => candidate.platform === platform && sourceFile.startsWith(candidate.sourcePrefix)
+  )
 
   return {
     api: implementation.api,
@@ -1208,8 +1137,7 @@ const buildNativeImplementation = ({ config, implementation, nativeRegistry, pla
     install: implementationOverride?.install ?? config.install,
     language: implementation.language,
     maturity: implementation.maturity,
-    packageName:
-      implementationOverride?.packageName ?? nativeRegistry.adapters[config.adapter].package,
+    packageName: implementationOverride?.packageName ?? nativeRegistry.adapters[config.adapter].package,
     setup: implementationOverride?.setup ?? config.setup,
     sourceFile,
     symbol
@@ -1223,17 +1151,14 @@ const buildNativeComponents = async (repoRoot, files, nativeRegistry) => {
 
   for (const registryEntry of registryEntries) {
     if (!docsData.nativeComponentDocs.some(doc => doc.slug === registryEntry.id)) {
-      throw new Error(
-        `Native registry entry ${registryEntry.id} is missing from native documentation.`
-      )
+      throw new Error(`Native registry entry ${registryEntry.id} is missing from native documentation.`)
     }
   }
 
   const components = docsData.nativeComponentDocs.map(doc => {
     const registryEntry = nativeRegistryEntry(nativeRegistry, doc.slug)
 
-    if (!registryEntry)
-      throw new Error(`Native documentation entry ${doc.slug} is missing from the native registry.`)
+    if (!registryEntry) throw new Error(`Native documentation entry ${doc.slug} is missing from the native registry.`)
 
     const implementations = {}
 
@@ -1244,8 +1169,7 @@ const buildNativeComponents = async (repoRoot, files, nativeRegistry) => {
 
       const symbol = registryEntry.symbols?.[config.adapter] ?? registryEntry.symbol
 
-      if (!symbol)
-        throw new Error(`Native registry entry ${doc.slug} is missing a ${platform} symbol.`)
+      if (!symbol) throw new Error(`Native registry entry ${doc.slug} is missing a ${platform} symbol.`)
 
       implementations[platform] = buildNativeImplementation({
         config,
@@ -1307,19 +1231,18 @@ const buildContextData = async (files, registry, names) => {
     reactComponents: parseReactComponents(files.reactSource, names),
     reactHooks: new Map(docsData.reactHooksReference.map(hook => [hook.name, hook])),
     recipesByComponent: mapRecipesByComponent(registry),
-    registryComponents: new Map(
-      (registry.components ?? []).map(component => [component.name, component])
-    )
+    registryComponents: new Map((registry.components ?? []).map(component => [component.name, component]))
   }
 }
 
-const getDocDefaults = (name, ctx, registryComponent) => ctx.docsByComponent.get(name) ?? {
-  apiReference: [],
-  category: registryComponent.category ?? 'Uncategorized',
-  example: `<${name} />`,
-  name,
-  summary: registryComponent.description ?? `${name} component.`
-}
+const getDocDefaults = (name, ctx, registryComponent) =>
+  ctx.docsByComponent.get(name) ?? {
+    apiReference: [],
+    category: registryComponent.category ?? 'Uncategorized',
+    example: `<${name} />`,
+    name,
+    summary: registryComponent.description ?? `${name} component.`
+  }
 
 const main = async () => {
   const repoRoot = await findRepoRoot(scriptDir)
@@ -1397,11 +1320,7 @@ const main = async () => {
     const behavior = ctx.componentBehavior.get(name)
     const collections = ctx.docsData.componentCollections.filter(collection => collection.names.includes(name))
 
-    const defaults = getComponentDataDefaults(
-      doc,
-      registryComponent,
-      ctx.recipesByComponent.get(name)
-    )
+    const defaults = getComponentDataDefaults(doc, registryComponent, ctx.recipesByComponent.get(name))
 
     const frameworkDetails = buildFrameworkDetails({
       astroSource,
@@ -1462,40 +1381,55 @@ const main = async () => {
 
   const componentMap = new Map(components.map(component => [component.name, component]))
 
-  const recipes = await Promise.all((registry.items ?? [])
-    .filter(item => item.type === 'recipe' || item.type === 'component-set')
-    .map(async item => {
-      const recipeComponents = (item.components ?? [])
-        .map(name => componentMap.get(name))
-        .filter(Boolean)
+  const recipes = await Promise.all(
+    (registry.items ?? [])
+      .filter(item => item.type === 'recipe' || item.type === 'component-set')
+      .map(async item => {
+        const recipeComponents = (item.components ?? []).map(name => componentMap.get(name)).filter(Boolean)
 
-      const categories = [...new Set(recipeComponents.map(component => component.category))].sort()
+        const categories = [...new Set(recipeComponents.map(component => component.category))].sort()
 
-      const examples = Object.fromEntries((await Promise.all(['astro', 'react', 'elements'].map(async framework => {
-        const extension = { astro: 'astro', elements: 'html', react: 'tsx' }[framework]
-        const example = await readIfExists(join(repoRoot, 'packages/lumen/templates', framework, item.name, 'src/lumen', `${item.name}.${extension}`))
+        const examples = Object.fromEntries(
+          (
+            await Promise.all(
+              ['astro', 'react', 'elements'].map(async framework => {
+                const extension = { astro: 'astro', elements: 'html', react: 'tsx' }[framework]
+                const example = await readIfExists(
+                  join(
+                    repoRoot,
+                    'packages/lumen/templates',
+                    framework,
+                    item.name,
+                    'src/lumen',
+                    `${item.name}.${extension}`
+                  )
+                )
 
-        return [framework, example]
-      }))).filter(([, source]) => source))
+                return [framework, example]
+              })
+            )
+          ).filter(([, source]) => source)
+        )
 
-      const frameworks = Object.keys(examples)
+        const frameworks = Object.keys(examples)
 
-      return {
-        ...item,
-        categories,
-        examples,
-        ...(frameworks.length > 0 ? { frameworks } : {}),
-        description:
-          item.type === 'component-set' ?
-            'The complete Lumen component catalog and shared runtime foundation.' :
-            `${/^[aeiou]/i.test(item.name) ? 'An' : 'A'} ${item.name.replaceAll('-', ' ')} composition using ${recipeComponents.map(component => component.name).join(', ')}.`,
-        install: {
-          astro: `lumen add ${item.name} --target astro`,
-          elements: `lumen add ${item.name} --target elements`,
-          react: `lumen add ${item.name} --target react`
+        return {
+          ...item,
+          categories,
+          examples,
+          ...(frameworks.length > 0 ? { frameworks } : {}),
+          description:
+            item.type === 'component-set'
+              ? 'The complete Lumen component catalog and shared runtime foundation.'
+              : `${/^[aeiou]/i.test(item.name) ? 'An' : 'A'} ${item.name.replaceAll('-', ' ')} composition using ${recipeComponents.map(component => component.name).join(', ')}.`,
+          install: {
+            astro: `lumen add ${item.name} --target astro`,
+            elements: `lumen add ${item.name} --target elements`,
+            react: `lumen add ${item.name} --target react`
+          }
         }
-      }
-    }))
+      })
+  )
 
   const migration = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-4-contract.json'), 'utf8'))
   const migrationV5 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-5-contract.json'), 'utf8'))
@@ -1580,10 +1514,7 @@ const main = async () => {
       ])
     ),
     recipes: Object.fromEntries(
-      recipes.map(recipe => [
-        recipe.name,
-        createHash('sha256').update(JSON.stringify(recipe)).digest('hex')
-      ])
+      recipes.map(recipe => [recipe.name, createHash('sha256').update(JSON.stringify(recipe)).digest('hex')])
     )
   }
 
@@ -1632,9 +1563,7 @@ const main = async () => {
     const current = await readIfExists(outPath)
 
     if (current !== output) {
-      throw new Error(
-        'Lumen MCP snapshot is stale. Run "pnpm --filter @santi020k/lumen-mcp generate".'
-      )
+      throw new Error('Lumen MCP snapshot is stale. Run "pnpm --filter @santi020k/lumen-mcp generate".')
     }
 
     process.stdout.write('lumen-mcp: data/lumen-data.json is current\n')
@@ -1649,18 +1578,18 @@ const main = async () => {
 
     await rename(temporaryPath, outPath)
   } finally {
-    await unlink(temporaryPath).catch(() => {})
+    await rm(temporaryPath, { force: true })
   }
 
   process.stdout.write(
     `lumen-mcp: wrote data/lumen-data.json (${components.length} components, ` +
-    `${nativeComponents.length} native components, ` +
-    `${Object.keys(colors).length} color tokens, ${rules.length} bytes of rules)\n`
+      `${nativeComponents.length} native components, ` +
+      `${Object.keys(colors).length} color tokens, ${rules.length} bytes of rules)\n`
   )
 }
 
 main().catch(error => {
-  process.stderr.write(String(error) + '\n')
+  process.stderr.write(`${String(error)}\n`)
 
   process.exitCode = 1
 })

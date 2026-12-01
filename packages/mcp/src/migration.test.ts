@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import { loadLumenData } from './data.js'
 import { getMigration } from './migration.js'
@@ -14,25 +14,31 @@ const webChanges = [
 ]
 
 describe('v4 migration inventory', () => {
-  test('selects v5 explicitly and separates optional adoption from contract reviews', () => {
+  it('selects v5 explicitly and separates optional adoption from contract reviews', () => {
     const result = getMigration({ targetVersion: '5.0.0', packageName: '@santi020k/lumen-astro' })
 
     expect(result.data.targetVersion).toBe('5.0.0')
     expect(result.data.contractSource).toBe('registry/lumen-5-contract.json')
     expect(result.data.publication).toBe('unverified')
-    expect(result.data.changes).toContainEqual(expect.objectContaining({
-      id: 'async-astro-runtime', classification: 'compatibility-review'
-    }))
-    expect(result.data.changes).toContainEqual(expect.objectContaining({
-      id: 'component-css', classification: 'adoption-opportunity'
-    }))
+    expect(result.data.changes).toContainEqual(
+      expect.objectContaining({
+        id: 'async-astro-runtime',
+        classification: 'compatibility-review'
+      })
+    )
+    expect(result.data.changes).toContainEqual(
+      expect.objectContaining({
+        id: 'component-css',
+        classification: 'adoption-opportunity'
+      })
+    )
     expect(result.data.changes.some(change => webChanges.includes(change.id))).toBe(false)
     expect(result.text).toContain('migrate v5 --dry-run --json')
     expect(result.text).toContain('does not establish registry availability')
     expect(getMigration().data.targetVersion).toBe('5.0.0')
   })
 
-  test.each(['5.2.1', '6.0.0'])('uses the latest supported migration contract with release %s', version => {
+  it.each(['5.2.1', '6.0.0'])('uses the latest supported migration contract with release %s', version => {
     const data = loadLumenData()
     const fixture = {
       ...data,
@@ -47,13 +53,13 @@ describe('v4 migration inventory', () => {
     expect(result.text).toContain('migrate v5 --dry-run --json')
   })
 
-  test('rejects an unsupported future target instead of returning the v4 contract', () => {
+  it('rejects an unsupported future target instead of returning the v4 contract', () => {
     expect(() => {
       Reflect.apply(getMigration, undefined, [{ targetVersion: '6.0.0' }])
     }).toThrow('Unsupported migration target 6.0.0')
   })
 
-  test('returns the complete breaking web inventory for each adapter', () => {
+  it('returns the complete breaking web inventory for each adapter', () => {
     for (const packageName of ['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements']) {
       const result = getMigration({ packageName, targetVersion: '4.0.0' })
 
@@ -63,7 +69,7 @@ describe('v4 migration inventory', () => {
     }
   })
 
-  test.each(['draft', 'approved'])('preserves the %s publication status without changing inventory', status => {
+  it.each(['draft', 'approved'])('preserves the %s publication status without changing inventory', status => {
     const data = loadLumenData()
     const fixture = { ...data, migration: { ...data.migration, status } }
     const result = getMigration({ targetVersion: '4.0.0' }, fixture)
@@ -73,7 +79,7 @@ describe('v4 migration inventory', () => {
     expect(result.data.changes).toHaveLength(data.migration.changes.length)
   })
 
-  test('keeps web-only renames out of Swift migration results', () => {
+  it('keeps web-only renames out of Swift migration results', () => {
     const result = getMigration({ packageName: 'LumenUI' })
 
     expect(result.data.changes.map(change => change.id)).not.toEqual(expect.arrayContaining(webChanges))

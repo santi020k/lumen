@@ -12,7 +12,16 @@ import { Histogram, WaterfallChart } from './interval-charts.js'
 
 let container: HTMLDivElement
 let root: Root
-const series = [{ id: 'a', label: 'A', data: [{ x: 0, y: 2 }, { x: 10, y: 4 }] }]
+const series = [
+  {
+    id: 'a',
+    label: 'A',
+    data: [
+      { x: 0, y: 2 },
+      { x: 10, y: 4 }
+    ]
+  }
+]
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   container = document.createElement('div')
@@ -90,16 +99,30 @@ test('forwards cursor requests from the chart owner realm and rejects malformed 
 
 test('renders histogram counts and waterfall balances in semantic tables', () => {
   act(() => {
-    root.render(createElement(Histogram, {
-      bins: [{ start: 0, end: 10, count: 20 }, { start: 10, end: 30, count: 20 }], frequency: 'density'
-    }))
+    root.render(
+      createElement(Histogram, {
+        bins: [
+          { start: 0, end: 10, count: 20 },
+          { start: 10, end: 30, count: 20 }
+        ],
+        frequency: 'density'
+      })
+    )
   })
   expect(container.querySelector('table')?.textContent).toContain('Frequency density')
-  expect([...container.querySelectorAll('tbody tr')].map(row => row.textContent)).toEqual(['0–10010220', '10–301030120'])
+  expect([...container.querySelectorAll('tbody tr')].map(row => row.textContent)).toEqual([
+    '0–10010220',
+    '10–301030120'
+  ])
   act(() => {
-    root.render(createElement(WaterfallChart, {
-      data: [{ id: 'a', label: 'Opening', kind: 'total', value: 10 }, { id: 'b', label: 'Spent', value: -15 }]
-    }))
+    root.render(
+      createElement(WaterfallChart, {
+        data: [
+          { id: 'a', label: 'Opening', kind: 'total', value: 10 },
+          { id: 'b', label: 'Spent', value: -15 }
+        ]
+      })
+    )
   })
   expect(container.querySelector('tbody tr:last-child')?.textContent).toBe('Spent10-5-15')
 })
@@ -108,7 +131,10 @@ test('waterfall and histogram marks render one formatted SVG title text without 
   const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
   const formatValue = (value: number) => `$${value.toFixed(1)}`
   const waterfall = createElement(WaterfallChart, {
-    data: [{ id: 'a', label: 'Opening', kind: 'total', value: 10 }, { id: 'b', label: 'Spent', value: -15 }],
+    data: [
+      { id: 'a', label: 'Opening', kind: 'total', value: 10 },
+      { id: 'b', label: 'Spent', value: -15 }
+    ],
     formatValue
   })
   const histogram = createElement(Histogram, { bins: [{ start: 0, end: 10, count: 4 }] })
@@ -126,12 +152,27 @@ test('waterfall and histogram marks render one formatted SVG title text without 
 })
 
 test('bullet charts keep localized actual and target values readable and update missing and invalid states', () => {
-  const props = { target: 95, ranges: [{ end: 70, label: 'Developing' }, { end: 100, label: 'Excellent' }], targetLabel: 'Meta', valueLabel: 'Actual', formatValue: (value: number) => `${value}%`, labels: { notAvailable: 'Sin datos' } }
+  const props = {
+    target: 95,
+    ranges: [
+      { end: 70, label: 'Developing' },
+      { end: 100, label: 'Excellent' }
+    ],
+    targetLabel: 'Meta',
+    valueLabel: 'Actual',
+    formatValue: (value: number) => `${value}%`,
+    labels: { notAvailable: 'Sin datos' }
+  }
   act(() => {
     root.render(createElement(BulletChart, { ...props, value: 86 }))
   })
   expect(container.querySelector('.ui-bullet-chart__values')?.textContent).toBe('Actual86%Meta95%')
-  expect([...container.querySelectorAll('tbody tr')].map(row => row.textContent)).toEqual(['Actual86%', 'Meta95%', 'Developing0%–70%', 'Excellent70%–100%'])
+  expect([...container.querySelectorAll('tbody tr')].map(row => row.textContent)).toEqual([
+    'Actual86%',
+    'Meta95%',
+    'Developing0%–70%',
+    'Excellent70%–100%'
+  ])
   act(() => {
     root.render(createElement(BulletChart, { ...props, value: null }))
   })
@@ -152,9 +193,19 @@ test('bullet charts keep localized actual and target values readable and update 
 
 test('comparison charts retain exact data and distinguish absent points from zero', async () => {
   const { DumbbellChart, LollipopChart } = await import('./comparison-chart.js')
-  const data = [{ id: 'a', label: 'A', value: 0, reference: 80 }, { id: 'b', label: 'B', value: null, reference: 60 }]
+  const data = [
+    { id: 'a', label: 'A', value: 0, reference: 80 },
+    { id: 'b', label: 'B', value: null, reference: 60 }
+  ]
   act(() => {
-    root.render(createElement(DumbbellChart, { data, referenceLabel: 'Previous', valueLabel: 'Current', formatValue: value => `${value}%` }))
+    root.render(
+      createElement(DumbbellChart, {
+        data,
+        referenceLabel: 'Previous',
+        valueLabel: 'Current',
+        formatValue: value => `${value}%`
+      })
+    )
   })
   expect(container.querySelectorAll('.ui-comparison-chart__dot')).toHaveLength(1)
   expect(container.querySelectorAll('.ui-comparison-chart__reference')).toHaveLength(2)
@@ -171,13 +222,16 @@ test('comparison charts retain exact data and distinguish absent points from zer
   expect(container.querySelector('[role="status"]')?.textContent).toContain('invalid')
 })
 
-test.each([NaN, Infinity, -Infinity])('does not format invalid bullet measurements %#', value => {
-  const formatValue = vi.fn(() => {
-    throw new Error('Invalid measurements must not reach the application formatter')
-  })
-  act(() => {
-    root.render(createElement(BulletChart, { value, target: 20, formatValue }))
-  })
-  expect(formatValue).not.toHaveBeenCalled()
-  expect(container.querySelector('[role="status"]')?.textContent).toContain('invalid')
-})
+test.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+  'does not format invalid bullet measurements %#',
+  value => {
+    const formatValue = vi.fn(() => {
+      throw new Error('Invalid measurements must not reach the application formatter')
+    })
+    act(() => {
+      root.render(createElement(BulletChart, { value, target: 20, formatValue }))
+    })
+    expect(formatValue).not.toHaveBeenCalled()
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('invalid')
+  }
+)

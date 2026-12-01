@@ -22,10 +22,10 @@ pnpm add @santi020k/lumen-react-native react-native-svg
 ```
 
 ```tsx
-import { LumenProvider } from "@santi020k/lumen-react-native";
+import { LumenProvider } from '@santi020k/lumen-react-native'
 
 export function App() {
-  return <LumenProvider scheme="system">{/* application */}</LumenProvider>;
+  return <LumenProvider scheme="system">{/* application */}</LumenProvider>
 }
 ```
 
@@ -37,10 +37,7 @@ pnpm add @react-native-community/datetimepicker
 ```
 
 ```tsx
-import {
-  LumenDateField,
-  LumenDateRangeField
-} from '@santi020k/lumen-react-native/datetime'
+import { LumenDateField, LumenDateRangeField } from '@santi020k/lumen-react-native/datetime'
 ```
 
 Shared icons use `name="search"`; applications can instead pass graphic components with `color`,
@@ -269,14 +266,14 @@ Native, SwiftUI, and Compose adapters; [HarmonyOS NEXT (preview)](harmonyos.md) 
 | Disclosure        | `LumenDisclosure`       | `LumenDisclosure`        | `LumenDisclosure`       | Controlled expanded state with native trigger and content semantics           |
 | Avatar            | `LumenAvatar`           | `LumenAvatar`            | `LumenAvatar`           | Native image source, fallback, label, and shared sizes                        |
 | Empty state       | `LumenEmptyState`       | `LumenEmptyState`        | `LumenEmptyState`       | Title, supporting copy, optional graphic, and recovery actions                |
-| Error state       | `LumenErrorState`       | `LumenErrorState`        | `LumenErrorState`       | Error/offline context, safe reference, layouts, and recovery actions           |
+| Error state       | `LumenErrorState`       | `LumenErrorState`        | `LumenErrorState`       | Error/offline context, safe reference, layouts, and recovery actions          |
 | List row          | `LumenListRow`          | `LumenListRow`           | `LumenListRow`          | Leading identity, flexible content, and trailing actions                      |
 | Banner            | `LumenBanner`           | `LumenBanner`            | `LumenBanner`           | Semantic notice with optional actions and dismissal                           |
 | Stat              | `LumenStat`             | `LumenStat`              | `LumenStat`             | Compact semantic metric with label, value, and detail                         |
 | Section header    | `LumenSectionHeader`    | `LumenSectionHeader`     | `LumenSectionHeader`    | Section identity, optional count, and trailing actions                        |
-| Status bar        | `LumenStatusBar`        | `LumenStatusBar`         | `LumenStatusBar`        | Wrapping status message with ordered trailing content at its intrinsic size     |
+| Status bar        | `LumenStatusBar`        | `LumenStatusBar`         | `LumenStatusBar`        | Wrapping status message with ordered trailing content at its intrinsic size   |
 | Picker            | `LumenPicker`           | `LumenPicker`            | `LumenPicker`           | Controlled single-value selection with native or accessible menu presentation |
-| Range slider | `LumenRangeSlider` | `LumenRangeSlider` | `LumenRangeSlider` | Controlled interval with independently named adjustable endpoints |
+| Range slider      | `LumenRangeSlider`      | `LumenRangeSlider`       | `LumenRangeSlider`      | Controlled interval with independently named adjustable endpoints             |
 | Slider            | `LumenSlider`           | `LumenSlider`            | `LumenSlider`           | Native or dependency-free continuous and stepped range input                  |
 | Gauge             | `LumenGauge`            | `LumenGauge`             | `LumenGauge`            | Clamped circular metric with a formatted accessible value                     |
 | Sheet             | `LumenSheet`            | `lumenSheet`             | `LumenSheet`            | Safe-area-aware supplemental surface with reachable actions                   |
@@ -306,24 +303,24 @@ documentation, and migration policy as the rest of the supported native catalog.
 Each native adapter also provides a small set of controls grounded in its own interaction model.
 They use Lumen tokens and accessibility rules without promising artificial API parity.
 
-| Component                         | Adapter      | Platforms    | Contract                                                               |
-| --------------------------------- | ------------ | ------------ | ---------------------------------------------------------------------- |
-| `LumenRefreshControl`             | React Native | iOS, Android | Pull-to-refresh state with semantic native indicator colors            |
-| `LumenCollapsibleNavigationBar`   | React Native | iOS, Android | Threshold-based animated navigation visibility for scroll containers   |
-| `LumenNavigationAccessory`        | React Native | iOS, Android | Compact status or actions above bottom navigation                      |
-| `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening          |
-| `lumenTabBarMinimizeBehavior`     | SwiftUI      | iOS          | Native iPhone tab minimization with an iOS 16-compatible fallback      |
-| `LumenTabAccessory`               | SwiftUI      | iOS          | Expanded and compact content for native tab-bar accessory placement    |
-| `LumenShortcutRecorder`           | SwiftUI      | macOS        | Keyboard capture with cancel, clear, and application validation states |
-| `LumenSymbolPicker`               | SwiftUI      | macOS        | Searchable categorized SF Symbols selection                            |
-| `LumenWidgetText`                 | WidgetKit    | iOS, macOS, watchOS | Semantic localized or verbatim widget text with Dynamic Type     |
-| `LumenWidgetIcon`                 | WidgetKit    | iOS, macOS, watchOS | Rendering-mode-aware SF Symbol treatment                         |
-| `LumenWidgetBadge`                | WidgetKit    | iOS, macOS, watchOS | Compact semantic status badge with increased-contrast treatment  |
-| `LumenWidgetCompactStat`          | WidgetKit    | iOS, macOS, watchOS | Compact label and metric composition                             |
-| `LumenFloatingActionButton`       | Compose      | Android      | Material floating action with semantic intent and native sizing        |
-| `LumenNavigationBarScrollState`   | Compose      | Android      | Nested-scroll visibility behavior for a Material navigation bar        |
-| `LumenNavigationBarAccessory`     | Compose      | Android      | Compact content coordinated with Material bottom navigation            |
-| `LumenAdaptiveNavigationScaffold` | Compose      | Android      | Window- and posture-adaptive Material navigation bar or rail           |
+| Component                         | Adapter      | Platforms            | Contract                                                               |
+| --------------------------------- | ------------ | -------------------- | ---------------------------------------------------------------------- |
+| `LumenRefreshControl`             | React Native | iOS, Android         | Pull-to-refresh state with semantic native indicator colors            |
+| `LumenCollapsibleNavigationBar`   | React Native | iOS, Android         | Threshold-based animated navigation visibility for scroll containers   |
+| `LumenNavigationAccessory`        | React Native | iOS, Android         | Compact status or actions above bottom navigation                      |
+| `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening               |
+| `lumenTabBarMinimizeBehavior`     | SwiftUI      | iOS                  | Native iPhone tab minimization with an iOS 16-compatible fallback      |
+| `LumenTabAccessory`               | SwiftUI      | iOS                  | Expanded and compact content for native tab-bar accessory placement    |
+| `LumenShortcutRecorder`           | SwiftUI      | macOS                | Keyboard capture with cancel, clear, and application validation states |
+| `LumenSymbolPicker`               | SwiftUI      | macOS                | Searchable categorized SF Symbols selection                            |
+| `LumenWidgetText`                 | WidgetKit    | iOS, macOS, watchOS  | Semantic localized or verbatim widget text with Dynamic Type           |
+| `LumenWidgetIcon`                 | WidgetKit    | iOS, macOS, watchOS  | Rendering-mode-aware SF Symbol treatment                               |
+| `LumenWidgetBadge`                | WidgetKit    | iOS, macOS, watchOS  | Compact semantic status badge with increased-contrast treatment        |
+| `LumenWidgetCompactStat`          | WidgetKit    | iOS, macOS, watchOS  | Compact label and metric composition                                   |
+| `LumenFloatingActionButton`       | Compose      | Android              | Material floating action with semantic intent and native sizing        |
+| `LumenNavigationBarScrollState`   | Compose      | Android              | Nested-scroll visibility behavior for a Material navigation bar        |
+| `LumenNavigationBarAccessory`     | Compose      | Android              | Compact content coordinated with Material bottom navigation            |
+| `LumenAdaptiveNavigationScaffold` | Compose      | Android              | Window- and posture-adaptive Material navigation bar or rail           |
 
 The WidgetKit-specific contracts ship in the separate `LumenWidgetUI` product so widget extensions
 do not link the complete `LumenUI` catalog. See [WidgetKit foundations](widgetkit-foundations.md).
@@ -425,7 +422,7 @@ labels short, supply a meaningful label for the group, and let the application r
 screen through its existing router or navigation stack.
 
 ```tsx
-<LumenNavigationBar
+;<LumenNavigationBar
   accessibilityLabel="Primary navigation"
   items={destinations}
   value={destination}
@@ -488,7 +485,7 @@ LumenSheet(
 ```
 
 ```tsx
-<LumenAlertDialog
+;<LumenAlertDialog
   visible={showConfirmation}
   title="Delete report?"
   confirmLabel="Delete"
@@ -509,13 +506,9 @@ React Native scroll containers retain ownership of scrolling while Lumen supplie
 indicator. The application owns refreshing state and completion:
 
 ```tsx
-<ScrollView
+;<ScrollView
   refreshControl={
-    <LumenRefreshControl
-      accessibilityLabel="Refresh projects"
-      refreshing={refreshing}
-      onRefresh={refreshProjects}
-    />
+    <LumenRefreshControl accessibilityLabel="Refresh projects" refreshing={refreshing} onRefresh={refreshProjects} />
   }
 >
   {content}
@@ -915,13 +908,11 @@ React Native exposes explicit Alert text roles because text color does not inher
 View:
 
 ```tsx
-<LumenCard variant="muted" padding="lg" radius="2xl">
+;<LumenCard variant="muted" padding="lg" radius="2xl">
   <LumenAvatar fallback="SM" label="Santiago Molina" />
   <LumenAlert variant="success">
     <LumenAlertTitle>Profile synced</LumenAlertTitle>
-    <LumenAlertDescription>
-      Your changes are available offline.
-    </LumenAlertDescription>
+    <LumenAlertDescription>Your changes are available offline.</LumenAlertDescription>
   </LumenAlert>
   <LumenProgress value={72} label="Profile completion" />
 </LumenCard>
@@ -992,7 +983,7 @@ For component changes, run:
 pnpm --filter @santi020k/lumen-react-native run build
 pnpm --filter @santi020k/lumen-react-native run typecheck
 pnpm --filter @santi020k/lumen-react-native run test
-pnpm --filter @santi020k/lumen-react-native run lint
+pnpm run lint:affected
 swift test
 (cd packages/compose && ./gradlew test lint)
 (cd packages/compose && ./gradlew assembleDebugAndroidTest)
@@ -1101,6 +1092,7 @@ and `LumenAdaptiveListDetailScaffold`.
 See the [Compose examples](../packages/compose/README.md#v4-product-controls). These components do
 not expand the Wear artifact or imply equivalent APIs on other adapters. Emulator interactions and
 rendering are separate from physical-device TalkBack and foldable qualification.
+
 - `LumenPasswordField` starts masked, hides on blur or when editing is disabled, and uses native
   password/autofill hints. The application owns authentication, validation and submission. React
   Native retains native input props and refs; SwiftUI uses a String binding. New-password hints
@@ -1140,7 +1132,6 @@ and supplies a visible expandable exact data list plus an accessible alternative
 See [data visualization](data-visualization.md#calendars-funnels-and-box-plots) for contracts,
 formatters, domain validation, and the boundary between application statistics and presentation.
 
-
 ## Native range filters
 
 `LumenRangeSlider` is available in all three native adapters. React Native and SwiftUI compose two
@@ -1163,9 +1154,17 @@ of ten, use `step={10}`, `step: 10`, or `steps = 9`, respectively. A step must b
 and representable in its domain. Keep exact monetary arithmetic in the application.
 
 ```tsx
-<LumenRangeSlider label="Capacidad" value={capacity} onValueChange={setCapacity}
-  min={0} max={100} step={10} startLabel="Mínimo" endLabel="Máximo"
-  formatValue={value => `${value} %`} />
+;<LumenRangeSlider
+  label="Capacidad"
+  value={capacity}
+  onValueChange={setCapacity}
+  min={0}
+  max={100}
+  step={10}
+  startLabel="Mínimo"
+  endLabel="Máximo"
+  formatValue={value => `${value} %`}
+/>
 ```
 
 ```swift
@@ -1276,11 +1275,18 @@ function RecordsExample() {
   const [sort, setSort] = useState<LumenTableSort | null>(null)
   const [selectedIds, setSelectedIds] = useState(new Set<string>())
 
-  return <LumenDataTable label="Records"
-    columns={[{ key: 'quantity', label: 'Quantity', sortable: true }]}
-    rows={[{ id: 'one', label: 'First record', cells: { quantity: { text: '2', sortValue: 2 } } }]}
-    sort={sort} onSortChange={setSort} sortMode="client"
-    selectedIds={selectedIds} onSelectionChange={setSelectedIds} />
+  return (
+    <LumenDataTable
+      label="Records"
+      columns={[{ key: 'quantity', label: 'Quantity', sortable: true }]}
+      rows={[{ id: 'one', label: 'First record', cells: { quantity: { text: '2', sortValue: 2 } } }]}
+      sort={sort}
+      onSortChange={setSort}
+      sortMode="client"
+      selectedIds={selectedIds}
+      onSelectionChange={setSelectedIds}
+    />
+  )
 }
 ```
 
@@ -1333,7 +1339,6 @@ SwiftUI additionally exposes `LumenQRCodeMatrix` and `LumenQRCodeError`.
 `LumenCascader` uses `LumenCascaderModel` to browse branches and select controlled
 leaf paths while retaining invalid or hidden host state. React Native exports
 `LumenCascaderProps`. See the [Cascader guide](native-parity/cascader.md).
-
 
 ## Calendar
 
@@ -1402,7 +1407,6 @@ dismissible guidance; close remains usable during disabled/read-only/status stat
 suggestion insertion. iOS/visionOS and Android preserve native composition. React Native
 hosts provide `isComposing` when available and insertion validates final native editing
 state. ASCII mention values and token boundaries are explicit native constraints.
-
 
 ## Catalog parity completion guides
 

@@ -17,15 +17,15 @@ const platformArgument = process.argv.find(argument => argument.startsWith('--pl
 const sourceArgument = process.argv.find(argument => argument.startsWith('--source='))
 const toleranceArgument = process.argv.find(argument => argument.startsWith('--tolerance='))
 const componentArgument = process.argv.find(argument => argument.startsWith('--components='))
-const selectedComponents = componentArgument ? new Set(componentArgument.slice('--components='.length).split(',').filter(Boolean)) : undefined
+const selectedComponents = componentArgument
+  ? new Set(componentArgument.slice('--components='.length).split(',').filter(Boolean))
+  : undefined
 const selectedPlatform = platformArgument?.slice('--platform='.length)
 const selectedSource = sourceArgument?.slice('--source='.length)
 const visualTolerance = toleranceArgument ? Number(toleranceArgument.slice('--tolerance='.length)) : undefined
 const knownPlatforms = ['react-native', 'apple', 'android']
 
-const getComponentsWithCapturesForPlatform = platform => (
-  getNativeComponentsForPlatform(platform)
-)
+const getComponentsWithCapturesForPlatform = platform => getNativeComponentsForPlatform(platform)
 
 const chartSlugs = new Set([
   'sparkline',
@@ -51,9 +51,9 @@ if (selectedComponents && (selectedComponents.size === 0 || chartsOnly || checkO
 }
 
 if (selectedComponents) {
-  const available = new Set(knownPlatforms.flatMap(platform => (
-    getComponentsWithCapturesForPlatform(platform).map(component => component.slug)
-  )))
+  const available = new Set(
+    knownPlatforms.flatMap(platform => getComponentsWithCapturesForPlatform(platform).map(component => component.slug))
+  )
 
   for (const slug of selectedComponents) {
     if (!available.has(slug)) throw new Error(`Unknown native component slug: ${slug}`)
@@ -72,9 +72,10 @@ if (selectedSource && selectedSource !== 'default') {
   throw new Error(`Unsupported native capture source: ${selectedSource}`)
 }
 
-if (visualTolerance !== undefined && (
-  !Number.isFinite(visualTolerance) || visualTolerance < 0 || visualTolerance > 1
-)) {
+if (
+  visualTolerance !== undefined &&
+  (!Number.isFinite(visualTolerance) || visualTolerance < 0 || visualTolerance > 1)
+) {
   throw new Error('--tolerance must be a number from 0 through 1.')
 }
 
@@ -161,11 +162,8 @@ const isDefaultSource = (platform, slug) => !platformSources[platform].mappings[
 let comparedCaptures = new Map()
 
 const normalizedVisualDifference = async (leftPath, rightPath) => {
-  const normalize = path => sharp(path)
-    .resize(360, 800, { background: '#ffffff', fit: 'contain' })
-    .ensureAlpha()
-    .raw()
-    .toBuffer()
+  const normalize = path =>
+    sharp(path).resize(360, 800, { background: '#ffffff', fit: 'contain' }).ensureAlpha().raw().toBuffer()
 
   const [left, right] = await Promise.all([normalize(leftPath), normalize(rightPath)])
   let difference = 0
@@ -196,7 +194,7 @@ const compareCapture = async ({ digest, platform, renderedHeight, slug, sourcePa
   if (difference > visualTolerance) {
     throw new Error(
       `Native capture changed beyond tolerance: ${platform}:${slug} ` +
-      `(difference ${difference.toFixed(4)}, tolerance ${visualTolerance})`
+        `(difference ${difference.toFixed(4)}, tolerance ${visualTolerance})`
     )
   }
 }
@@ -207,9 +205,9 @@ if (checkOnly) {
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 
   const expectedKeys = new Set(
-    ['react-native', 'apple', 'android'].flatMap(platform => (
+    ['react-native', 'apple', 'android'].flatMap(platform =>
       getComponentsWithCapturesForPlatform(platform).map(component => `${platform}:${component.slug}`)
-    ))
+    )
   )
 
   const actualKeys = manifest.captures.map(capture => `${capture.platform}:${capture.slug}`)
@@ -222,10 +220,7 @@ if (checkOnly) {
     throw new Error('The native component capture manifest contains duplicate entries.')
   }
 
-  if (
-    actualKeys.length !== expectedKeys.size ||
-    actualKeys.some(key => !expectedKeys.has(key))
-  ) {
+  if (actualKeys.length !== expectedKeys.size || actualKeys.some(key => !expectedKeys.has(key))) {
     throw new Error('The native component capture manifest does not match the documented catalog.')
   }
 
@@ -252,7 +247,7 @@ if (checkOnly) {
       if (duplicateSlug) {
         throw new Error(
           `Native chart captures must be visually distinct: ${capture.platform}:${duplicateSlug} ` +
-          `and ${capture.platform}:${capture.slug}`
+            `and ${capture.platform}:${capture.slug}`
         )
       }
 
@@ -278,15 +273,15 @@ if (checkOnly) {
   checkedCount = manifest.captures.length
 }
 
-const existingManifest = (chartsOnly || selectedComponents) && !compareOnly ?
-  JSON.parse(await readFile(manifestPath, 'utf8')) :
-  undefined
+const existingManifest =
+  (chartsOnly || selectedComponents) && !compareOnly ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined
 
-const captureEntries = existingManifest?.captures.filter(capture => (
-  selectedComponents ?
-    !selectedComponents.has(capture.slug) || (selectedPlatform && capture.platform !== selectedPlatform) :
-    !chartSlugs.has(capture.slug)
-)) ?? []
+const captureEntries =
+  existingManifest?.captures.filter(capture =>
+    selectedComponents
+      ? !selectedComponents.has(capture.slug) || (selectedPlatform && capture.platform !== selectedPlatform)
+      : !chartSlugs.has(capture.slug)
+  ) ?? []
 
 const missing = []
 const comparedManifest = compareOnly ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined
@@ -297,79 +292,77 @@ comparedCaptures = new Map(
 
 let comparedCount = 0
 
-if (!checkOnly) for (const platform of knownPlatforms) {
-  if (selectedPlatform && platform !== selectedPlatform) continue
+if (!checkOnly)
+  for (const platform of knownPlatforms) {
+    if (selectedPlatform && platform !== selectedPlatform) continue
 
-  for (const component of getComponentsWithCapturesForPlatform(platform)) {
-    if (chartsOnly && !chartSlugs.has(component.slug)) continue
+    for (const component of getComponentsWithCapturesForPlatform(platform)) {
+      if (chartsOnly && !chartSlugs.has(component.slug)) continue
 
-    if (selectedComponents && !selectedComponents.has(component.slug)) continue
+      if (selectedComponents && !selectedComponents.has(component.slug)) continue
 
-    if (selectedSource === 'default' && !isDefaultSource(platform, component.slug)) continue
+      if (selectedSource === 'default' && !isDefaultSource(platform, component.slug)) continue
 
-    const source = sourceFor(platform, component.slug)
-    const outputPath = join(publicRoot, platform, `${component.slug}.webp`)
+      const source = sourceFor(platform, component.slug)
+      const outputPath = join(publicRoot, platform, `${component.slug}.webp`)
 
-    if (!(await exists(source.path))) {
-      missing.push(relative(repositoryRoot, source.path))
+      if (!(await exists(source.path))) {
+        missing.push(relative(repositoryRoot, source.path))
 
-      continue
-    }
+        continue
+      }
 
-    const image = sharp(source.path)
-    const metadata = await image.metadata()
-    const width = Math.min(metadata.width ?? 1080, 900)
+      const image = sharp(source.path)
+      const metadata = await image.metadata()
+      const width = Math.min(metadata.width ?? 1080, 900)
 
-    const rendered = await image
-      .resize({ width, withoutEnlargement: true })
-      .webp({ effort: 5, quality: 82 })
-      .toBuffer()
+      const rendered = await image
+        .resize({ width, withoutEnlargement: true })
+        .webp({ effort: 5, quality: 82 })
+        .toBuffer()
 
-    const digest = createHash('sha256').update(rendered).digest('hex')
+      const digest = createHash('sha256').update(rendered).digest('hex')
 
-    const renderedHeight = metadata.height && metadata.width ?
-      Math.round(metadata.height * (width / metadata.width)) :
-      undefined
+      const renderedHeight =
+        metadata.height && metadata.width ? Math.round(metadata.height * (width / metadata.width)) : undefined
 
-    if (compareOnly) {
-      await compareCapture({
-        digest,
+      if (compareOnly) {
+        await compareCapture({
+          digest,
+          platform,
+          renderedHeight,
+          slug: component.slug,
+          sourcePath: source.path,
+          width
+        })
+
+        comparedCount += 1
+
+        continue
+      }
+
+      captureEntries.push({
+        alt: `${component.name} rendered in the ${source.device} Lumen playground`,
+        device: source.device,
+        height: renderedHeight,
         platform,
-        renderedHeight,
+        sha256: digest,
         slug: component.slug,
-        sourcePath: source.path,
+        src: `/native-components/${platform}/${component.slug}.webp`,
         width
       })
 
-      comparedCount += 1
+      await mkdir(dirname(outputPath), { recursive: true })
 
-      continue
+      await writeFile(outputPath, rendered)
     }
-
-    captureEntries.push({
-      alt: `${component.name} rendered in the ${source.device} Lumen playground`,
-      device: source.device,
-      height: renderedHeight,
-      platform,
-      sha256: digest,
-      slug: component.slug,
-      src: `/native-components/${platform}/${component.slug}.webp`,
-      width
-    })
-
-    await mkdir(dirname(outputPath), { recursive: true })
-
-    await writeFile(outputPath, rendered)
   }
-}
 
 if (!checkOnly && missing.length > 0) {
   throw new Error(`Native component capture coverage is incomplete:\n${missing.map(path => `- ${path}`).join('\n')}`)
 }
 
-captureEntries.sort((left, right) => (
-  left.platform.localeCompare(right.platform) || left.slug.localeCompare(right.slug)
-))
+captureEntries.sort((left, right) => left.platform.localeCompare(right.platform) || left.slug.localeCompare(right.slug))
 
 const manifest = `${JSON.stringify({ schemaVersion: 1, captures: captureEntries }, undefined, 2)}\n`
 
@@ -382,9 +375,7 @@ if (!checkOnly && !compareOnly) {
     const directory = join(publicRoot, platform)
 
     const expected = new Set(
-      captureEntries
-        .filter(capture => capture.platform === platform)
-        .map(capture => `${capture.slug}.webp`)
+      captureEntries.filter(capture => capture.platform === platform).map(capture => `${capture.slug}.webp`)
     )
 
     if (!(await exists(directory))) continue

@@ -36,7 +36,9 @@ test('preserves an editor save during apply and removes its unapplied ledger fin
 
   try {
     await writeFile(race.source, '<lumen-stack gap="md">Original</lumen-stack>', 'utf8')
-    await expect(migrateLumenVersion({ cwd: root, version: 'v4', apply: true })).rejects.toThrow('Source changed during migration: page.astro')
+    await expect(migrateLumenVersion({ cwd: root, version: 'v4', apply: true })).rejects.toThrow(
+      'Source changed during migration: page.astro'
+    )
     expect(await readFile(race.source, 'utf8')).toBe('<lumen-stack gap="md">New editor content</lumen-stack>')
     expect(JSON.parse(await readFile(race.ledger, 'utf8'))).toEqual({})
     const retry = await migrateLumenVersion({ cwd: root, version: 'v4', apply: true })

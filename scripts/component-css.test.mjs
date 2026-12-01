@@ -22,7 +22,8 @@ test('CSS scanning preserves nested and quoted delimiters', () => {
   assert.equal(nodes[1].header, '.ui-card')
 
   assert.deepEqual(splitCssSelectors('.ui-button:is(:hover, :focus), [data-label="x,y"] .ui-card'), [
-    '.ui-button:is(:hover, :focus)', '[data-label="x,y"] .ui-card'
+    '.ui-button:is(:hover, :focus)',
+    '[data-label="x,y"] .ui-card'
   ])
 
   assert.throws(() => readCssNodes('.ui-button { content: "unterminated'), /Unterminated CSS string/)
@@ -144,11 +145,35 @@ test('all web packages resolve the public appearance styles', async () => {
     const { name } = JSON.parse(await readFile(manifest, 'utf8'))
     const resolve = createRequire(manifest).resolve
 
-    for (const entry of ['themes/studio', 'effects/glass', 'themes/santi020k', 'themes/paper', 'themes/field', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/kinjar']) {
+    for (const entry of [
+      'themes/studio',
+      'effects/glass',
+      'themes/santi020k',
+      'themes/paper',
+      'themes/field',
+      'themes/clay',
+      'themes/luminous',
+      'themes/voltage',
+      'themes/signal',
+      'themes/kinjar'
+    ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
 
-      if (adapter === 'core' || (adapter === 'lumen' && ['themes/field', 'themes/paper', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/kinjar'].includes(entry))) assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
+      if (
+        adapter === 'core' ||
+        (adapter === 'lumen' &&
+          [
+            'themes/field',
+            'themes/paper',
+            'themes/clay',
+            'themes/luminous',
+            'themes/voltage',
+            'themes/signal',
+            'themes/kinjar'
+          ].includes(entry))
+      )
+        assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
       else assert(css.includes(`@import "@santi020k/lumen-core/styles/${entry}.css"`))
     }
   }
@@ -185,15 +210,23 @@ test('generated SVGs include icon defaults without overriding component state ac
 test('every independent CSS chunk establishes the complete public order before Tailwind can create base', async () => {
   const canonical = readCssNodes(await read('packages/lumen/layers.css'))[0].header
 
-  assert.equal(canonical, '@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities')
+  assert.equal(
+    canonical,
+    '@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities'
+  )
 
   const roots = [
-    'packages/core/styles', 'packages/astro/styles/parts', 'packages/astro/styles/runtime',
+    'packages/core/styles',
+    'packages/astro/styles/parts',
+    'packages/astro/styles/runtime',
     ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/components`)
   ]
 
   for (const root of roots) {
-    for (const entry of await readdir(new URL(`../${root}`, import.meta.url), { recursive: true, withFileTypes: true })) {
+    for (const entry of await readdir(new URL(`../${root}`, import.meta.url), {
+      recursive: true,
+      withFileTypes: true
+    })) {
       if (!entry.isFile() || !entry.name.endsWith('.css')) continue
 
       const path = pathToFileURL(`${entry.parentPath}/${entry.name}`)
@@ -203,14 +236,20 @@ test('every independent CSS chunk establishes the complete public order before T
     }
   }
 
-  for (const path of ['packages/lumen/styles.css', 'packages/lumen/styles/world-map.css', 'packages/lumen/styles/motion.css',
-    ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/foundation.css`)]) {
+  for (const path of [
+    'packages/lumen/styles.css',
+    'packages/lumen/styles/world-map.css',
+    'packages/lumen/styles/motion.css',
+    ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/foundation.css`)
+  ]) {
     assert.equal(readCssNodes(await read(path))[0]?.header, canonical, path)
   }
 })
 
 test('map animation keyframes travel with the map instead of the foundation', () => {
-  const result = partitionComponentCss(['.ui-world-map { animation: ui-map-enter 1s; } @keyframes ui-map-enter { from { opacity: 0; } }'])
+  const result = partitionComponentCss([
+    '.ui-world-map { animation: ui-map-enter 1s; } @keyframes ui-map-enter { from { opacity: 0; } }'
+  ])
 
   assert.doesNotMatch(result.foundation, /ui-map-enter/u)
 
@@ -228,11 +267,14 @@ test('portrait animation keyframes travel with the portrait instead of static co
 
   assert.doesNotMatch(result.foundation + result.parts.get('button'), /ui-animated-portrait/u)
 
-  for (const name of names) assert(result.parts.get('animated-portrait').includes(`@keyframes ui-animated-portrait-${name}`))
+  for (const name of names)
+    assert(result.parts.get('animated-portrait').includes(`@keyframes ui-animated-portrait-${name}`))
 })
 
 test('particle animation keyframes travel with particles instead of the foundation', () => {
-  const result = partitionComponentCss(['.ui-particles__particle { animation: ui-particle-drift 1s; } @keyframes ui-particle-drift { to { opacity: 0; } }'])
+  const result = partitionComponentCss([
+    '.ui-particles__particle { animation: ui-particle-drift 1s; } @keyframes ui-particle-drift { to { opacity: 0; } }'
+  ])
 
   assert.doesNotMatch(result.foundation, /ui-particle-drift/u)
 

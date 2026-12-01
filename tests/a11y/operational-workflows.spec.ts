@@ -2,10 +2,14 @@ import { createRequire } from 'node:module'
 
 import { expect, type Page, test } from '@playwright/test'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 const expectAccessible = async (page: Page) => {
-  const violations: unknown = await page.evaluate('axe.run(".consumer-workflows", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)')
+  const violations: unknown = await page.evaluate(
+    'axe.run(".consumer-workflows", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
+  )
   expect(violations).toEqual([])
 }
 
@@ -34,7 +38,10 @@ for (const width of [390, 1440]) {
     await page.getByRole('button', { name: 'Reset view', exact: true }).click()
     await expect(page.getByLabel('Select Example record C', { exact: true })).toBeDisabled()
     await expect(page.getByLabel('Select Example record B', { exact: true })).toBeChecked()
-    await expect(page.getByLabel('Select eligible records on this page', { exact: true })).toHaveJSProperty('indeterminate', true)
+    await expect(page.getByLabel('Select eligible records on this page', { exact: true })).toHaveJSProperty(
+      'indeterminate',
+      true
+    )
     await page.getByRole('button', { name: 'Clear selection', exact: true }).click()
     await expect(page.getByLabel('Select Example record B', { exact: true })).not.toBeChecked()
     await page.getByLabel('Due date: from', { exact: true }).fill('2026-10-10')
@@ -62,7 +69,9 @@ for (const width of [390, 1440]) {
     await page.getByRole('button', { name: 'Resolve example finding', exact: true }).click()
     await review.getByRole('button', { name: 'Confirm example import', exact: true }).click()
     await expect(page.getByText('Example import confirmed. No data was persisted.', { exact: true })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Example record workspace', exact: true })).toContainText('Original event: EXAMPLE-EVENT-001')
+    await expect(page.getByRole('region', { name: 'Example record workspace', exact: true })).toContainText(
+      'Original event: EXAMPLE-EVENT-001'
+    )
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
     await expectAccessible(page)

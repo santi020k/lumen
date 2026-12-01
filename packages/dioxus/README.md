@@ -77,20 +77,20 @@ element accepts, such as `id`, `aria_label`, or `r#for`.
 
 ## Components
 
-| Component | Notes |
-| --- | --- |
-| `Button` | `variant`, `size`, `disabled`, `loading` (spinner, `aria-busy`), `r#type` (defaults to `button`) |
-| `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | `density`, `variant`, `glass` |
-| `Badge` | `variant` |
-| `Alert` | `variant`, `glass` |
-| `Progress` | `value`, `max`; clamped like every Lumen adapter |
-| `Spinner` | Named spinners get `role="status"`; unnamed ones are hidden from assistive technology |
-| `Avatar` | `src`, `alt`, `fallback` |
-| `Separator` | `orientation` |
-| `Label`, `Input`, `Textarea` | `Input` has `visual_size`; both forward `oninput` |
-| `Field`, `FieldError` | An invalid `Field` sets `aria-invalid` on its control and links the error with `aria-describedby` |
-| `Checkbox`, `Switch` | Controlled (`checked`) or uncontrolled (`default_checked`); `indeterminate` shows the mixed state; `onchange` receives the new state |
-| `Tabs`, `TabsList`, `TabsTrigger`, `TabsPanel` | Arrow keys, Home, and End move the selection; disabled tabs are skipped |
+| Component                                                                         | Notes                                                                                                                                |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`                                                                          | `variant`, `size`, `disabled`, `loading` (spinner, `aria-busy`), `r#type` (defaults to `button`)                                     |
+| `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | `density`, `variant`, `glass`                                                                                                        |
+| `Badge`                                                                           | `variant`                                                                                                                            |
+| `Alert`                                                                           | `variant`, `glass`                                                                                                                   |
+| `Progress`                                                                        | `value`, `max`; clamped like every Lumen adapter                                                                                     |
+| `Spinner`                                                                         | Named spinners get `role="status"`; unnamed ones are hidden from assistive technology                                                |
+| `Avatar`                                                                          | `src`, `alt`, `fallback`                                                                                                             |
+| `Separator`                                                                       | `orientation`                                                                                                                        |
+| `Label`, `Input`, `Textarea`                                                      | `Input` has `visual_size`; both forward `oninput`                                                                                    |
+| `Field`, `FieldError`                                                             | An invalid `Field` sets `aria-invalid` on its control and links the error with `aria-describedby`                                    |
+| `Checkbox`, `Switch`                                                              | Controlled (`checked`) or uncontrolled (`default_checked`); `indeterminate` shows the mixed state; `onchange` receives the new state |
+| `Tabs`, `TabsList`, `TabsTrigger`, `TabsPanel`                                    | Arrow keys, Home, and End move the selection; disabled tabs are skipped                                                              |
 
 Option enums (`ButtonVariant`, `BadgeVariant`, `CardVariant`, `Glass`, and so on) live in the
 prelude.
@@ -99,10 +99,10 @@ prelude.
 
 The gallery example was rendered in Chrome and in two Blitz versions and compared pixel by pixel:
 
-| Renderer | Pixels that differ from Chrome | What still differs |
-| --- | --- | --- |
-| Blitz 0.3 beta (Dioxus 0.8 line) | 1.3% | Text anti-aliasing, no textarea resize grip |
-| Blitz 0.2 (Dioxus Native 0.7) | 4.6% | Tab list does not draw, checkbox check mark and switch thumb missing, a space after bold text collapses |
+| Renderer                         | Pixels that differ from Chrome | What still differs                                                                                      |
+| -------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Blitz 0.3 beta (Dioxus 0.8 line) | 1.3%                           | Text anti-aliasing, no textarea resize grip                                                             |
+| Blitz 0.2 (Dioxus Native 0.7)    | 4.6%                           | Tab list does not draw, checkbox check mark and switch thumb missing, a space after bold text collapses |
 
 Dioxus Native 0.7 users get working buttons, cards, badges, alerts, progress, and form fields today;
 tabs, checkboxes, and switches need the newer Blitz that ships with Dioxus 0.8. On every renderer:

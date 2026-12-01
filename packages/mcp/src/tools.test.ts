@@ -1,6 +1,6 @@
 import * as fs from 'node:fs'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { loadLumenData } from './data.js'
 import {
@@ -22,7 +22,7 @@ import {
 } from './tools.js'
 
 describe('lumen-mcp data snapshot', () => {
-  test('bundles components, tokens, and rules', () => {
+  it('bundles components, tokens, and rules', () => {
     const data = loadLumenData()
 
     expect(data.components.length).toBeGreaterThan(50)
@@ -39,7 +39,7 @@ describe('lumen-mcp data snapshot', () => {
     expect(data.releaseManifest.release.compose.artifacts).toContain('com.santi020k:lumen-compose')
   })
 
-  test('bundles rich metadata and real framework contracts', () => {
+  it('bundles rich metadata and real framework contracts', () => {
     const data = loadLumenData()
     const dateRangePicker = resolveComponent('DateRangePicker', data)
 
@@ -47,63 +47,59 @@ describe('lumen-mcp data snapshot', () => {
       category: 'Forms',
       collections: ['Dates and time']
     })
-    expect(dateRangePicker?.dependencies).toEqual(
-      expect.arrayContaining(['DatePicker'])
-    )
-    expect(dateRangePicker?.description).toMatch(
-      /date range|start and end date/i
-    )
+    expect(dateRangePicker?.dependencies).toEqual(expect.arrayContaining(['DatePicker']))
+    expect(dateRangePicker?.description).toMatch(/date range|start and end date/i)
     expect(dateRangePicker?.apiReference).not.toHaveLength(0)
-    expect(dateRangePicker?.frameworkDetails.astro.source).toContain(
-      'interface Props'
-    )
-    expect(dateRangePicker?.frameworkDetails.react.source).toContain(
-      'DateRangePickerProps'
-    )
+    expect(dateRangePicker?.frameworkDetails.astro.source).toContain('interface Props')
+    expect(dateRangePicker?.frameworkDetails.react.source).toContain('DateRangePickerProps')
     expect(dateRangePicker?.frameworkDetails.elements).toMatchObject({
       available: true,
       registration: 'defineLumenElements()',
       tagName: 'lumen-date-range-picker'
     })
     expect(
-      data.components.every(component => Object.values(component.frameworkDetails).every(
-        framework => framework.available
-      ))
+      data.components.every(component =>
+        Object.values(component.frameworkDetails).every(framework => framework.available)
+      )
     ).toBe(true)
   })
 
-  test('discovers attachment previews from their dedicated React module', () => {
+  it('discovers attachment previews from their dedicated React module', () => {
     const preview = resolveComponent('AttachmentPreview', loadLumenData())
 
     expect(preview?.frameworkDetails.react.available).toBe(true)
     expect(preview?.frameworkDetails.react.source).toContain('AttachmentPreviewProps')
     expect(preview?.frameworkDetails.react.example).toContain('actions={<Button')
     expect(preview?.frameworkDetails.react.example).not.toContain('slot=')
-    expect(preview?.frameworkDetails.react.props).toEqual(expect.arrayContaining([
-      expect.objectContaining({ name: 'onStateChange' }),
-      expect.objectContaining({ name: 'retryKey' })
-    ]))
+    expect(preview?.frameworkDetails.react.props).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'onStateChange' }),
+        expect.objectContaining({ name: 'retryKey' })
+      ])
+    )
   })
 
-  test.each(['CheckboxCard', 'RadioCard'])('discovers %s implementations and shared local prop contracts', name => {
+  it.each(['CheckboxCard', 'RadioCard'])('discovers %s implementations and shared local prop contracts', name => {
     const card = resolveComponent(name, loadLumenData())
 
     expect(card?.frameworkDetails.react.available).toBe(true)
     expect(card?.frameworkDetails.react.source).toContain('interface SelectionCardProps')
     expect(card?.frameworkDetails.react.source).toContain(`type ${name}Props = SelectionCardProps`)
-    expect(card?.frameworkDetails.react.props).toEqual(expect.arrayContaining([
-      expect.objectContaining({ name: 'label', optional: false }),
-      expect.objectContaining({ name: 'description', optional: true }),
-      expect.objectContaining({ name: 'invalid', optional: true }),
-      expect.objectContaining({ name: 'variant', type: '\'outline\' | \'soft\'' })
-    ]))
+    expect(card?.frameworkDetails.react.props).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'label', optional: false }),
+        expect.objectContaining({ name: 'description', optional: true }),
+        expect.objectContaining({ name: 'invalid', optional: true }),
+        expect.objectContaining({ name: 'variant', type: "'outline' | 'soft'" })
+      ])
+    )
     expect(card?.frameworkDetails.elements.available).toBe(true)
     expect(card?.frameworkDetails.elements.source).toContain(`lumen${name}ElementConfig`)
     expect(card?.frameworkDetails.elements.attributes).toContain('variant')
     expect(card?.frameworkDetails.elements.example).toContain('<input')
   })
 
-  test('discovers granular image comparison implementations and their public contracts', () => {
+  it('discovers granular image comparison implementations and their public contracts', () => {
     const comparison = resolveComponent('ImageComparison', loadLumenData())
 
     expect(comparison?.frameworkDetails.react).toMatchObject({ available: true })
@@ -114,14 +110,14 @@ describe('lumen-mcp data snapshot', () => {
     expect(comparison?.files).toContain('packages/astro/components/ImageComparison.astro')
   })
 
-  test('keeps React OTP paste handlers out of Elements attributes', () => {
+  it('keeps React OTP paste handlers out of Elements attributes', () => {
     const otp = resolveComponent('InputOTP', loadLumenData())
 
     expect(otp?.frameworkDetails.elements.available).toBe(true)
     expect(otp?.frameworkDetails.elements.attributes).not.toContain('onPaste')
   })
 
-  test('keeps React callbacks out of Elements attributes across controls', () => {
+  it('keeps React callbacks out of Elements attributes across controls', () => {
     const data = loadLumenData()
     const listBox = resolveComponent('ListBox', data)
     const dateRangePicker = resolveComponent('DateRangePicker', data)
@@ -134,9 +130,11 @@ describe('lumen-mcp data snapshot', () => {
     expect(listBox?.frameworkDetails.elements.attributes).toContain('empty-message, data-selection-follows-focus')
   })
 
-  test('documents DatePicker ARIA on its authored native child instead of the Elements host', () => {
+  it('documents DatePicker ARIA on its authored native child instead of the Elements host', () => {
     const picker = resolveComponent('DatePicker', loadLumenData())
-    const attributes = picker?.frameworkDetails.elements.attributes?.flatMap(attribute => attribute.split(',').map(name => name.trim()))
+    const attributes = picker?.frameworkDetails.elements.attributes?.flatMap(attribute =>
+      attribute.split(',').map(name => name.trim())
+    )
     const result = getComponent({ framework: 'elements', name: 'DatePicker' })
 
     for (const unsupported of ['aria-invalid', 'aria-describedby', 'aria-errormessage']) {
@@ -153,18 +151,30 @@ describe('lumen-mcp data snapshot', () => {
     expect(result.text).not.toContain('- `aria-invalid, aria-describedby, aria-errormessage`')
   })
 
-  test('advertises only supported Elements ListBox host naming and validation attributes', () => {
+  it('advertises only supported Elements ListBox host naming and validation attributes', () => {
     const list = resolveComponent('ListBox', loadLumenData())
-    const attributes = list?.frameworkDetails.elements.attributes?.flatMap(attribute => attribute.split(',').map(name => name.trim()))
+    const attributes = list?.frameworkDetails.elements.attributes?.flatMap(attribute =>
+      attribute.split(',').map(name => name.trim())
+    )
 
     expect(attributes).toContain('aria-label')
     expect(attributes).toContain('required')
-    for (const unsupported of ['label', 'aria-labelledby', 'aria-describedby', 'aria-errormessage', 'aria-invalid', 'options', 'value', 'emptyMessage', 'selectionFollowsFocus']) {
+    for (const unsupported of [
+      'label',
+      'aria-labelledby',
+      'aria-describedby',
+      'aria-errormessage',
+      'aria-invalid',
+      'options',
+      'value',
+      'emptyMessage',
+      'selectionFollowsFocus'
+    ]) {
       expect(attributes).not.toContain(unsupported)
     }
   })
 
-  test('preserves Elements values from mixed value and React callback rows', () => {
+  it('preserves Elements values from mixed value and React callback rows', () => {
     const data = loadLumenData()
     const table = resolveComponent('DataTable', data)
     const lineChart = resolveComponent('LineChart', data)
@@ -178,7 +188,7 @@ describe('lumen-mcp data snapshot', () => {
     expect(table?.frameworkDetails.elements.attributes).not.toContain('expandedRowIds')
   })
 
-  test('documents wrapped code and Astro motion runtime requirements', () => {
+  it('documents wrapped code and Astro motion runtime requirements', () => {
     const data = loadLumenData()
     const accordion = resolveComponent('Accordion', data)
     const code = resolveComponent('Code', data)
@@ -223,67 +233,49 @@ describe('lumen-mcp data snapshot', () => {
     )
 
     for (const name of ['AnimatedNumber', 'RevealGroup', 'ScrollReveal']) {
-      expect(resolveComponent(name, data)?.dependencies).toEqual(
-        expect.arrayContaining(['runtime', 'styles'])
-      )
+      expect(resolveComponent(name, data)?.dependencies).toEqual(expect.arrayContaining(['runtime', 'styles']))
     }
   })
 
-  test('matches package versions and contains deterministic freshness metadata', () => {
+  it('matches package versions and contains deterministic freshness metadata', () => {
     const data = loadLumenData()
     const readFsFile = Reflect.get(fs, 'readFileSync')
-    const packageJson = JSON.parse(
-      readFsFile(new URL('../package.json', import.meta.url), 'utf8')
-    ) as {
+    const packageJson = JSON.parse(readFsFile(new URL('../package.json', import.meta.url), 'utf8')) as {
       version: string
     }
 
     expect(data.meta.serverVersion).toBe(packageJson.version)
-    expect(data.meta.packageVersions['@santi020k/lumen-mcp']).toBe(
-      packageJson.version
-    )
+    expect(data.meta.packageVersions['@santi020k/lumen-mcp']).toBe(packageJson.version)
     expect(data.meta).not.toHaveProperty('generatedAt')
   })
 
-  test('bundles framework-specific examples and behavior setup', () => {
+  it('bundles framework-specific examples and behavior setup', () => {
     const data = loadLumenData()
     const dialog = resolveComponent('Dialog', data)
     const dateRangePicker = resolveComponent('DateRangePicker', data)
 
     expect(dialog?.frameworkDetails.react.example).toContain('useDialog()')
-    expect(dialog?.frameworkDetails.react.example).toContain(
-      'dialog.triggerProps'
-    )
-    expect(dialog?.frameworkDetails.react.example).not.toContain(
-      'data-ui-dialog-trigger'
-    )
+    expect(dialog?.frameworkDetails.react.example).toContain('dialog.triggerProps')
+    expect(dialog?.frameworkDetails.react.example).not.toContain('data-ui-dialog-trigger')
     expect(dialog?.frameworkDetails.react.behavior).toMatchObject({
       hook: 'useDialog',
       mode: 'hook'
     })
-    expect(dialog?.frameworkDetails.elements.example).toContain(
-      '<lumen-dialog'
-    )
-    expect(dialog?.frameworkDetails.astro.behavior?.setup).toContain(
-      'UIPrimitives'
-    )
-    expect(dateRangePicker?.frameworkDetails.astro.behavior?.setup).toContain(
-      'UIPrimitives'
-    )
+    expect(dialog?.frameworkDetails.elements.example).toContain('<lumen-dialog')
+    expect(dialog?.frameworkDetails.astro.behavior?.setup).toContain('UIPrimitives')
+    expect(dateRangePicker?.frameworkDetails.astro.behavior?.setup).toContain('UIPrimitives')
   })
 
-  test('bundles conditional Astro runtime bypass metadata', () => {
+  it('bundles conditional Astro runtime bypass metadata', () => {
     const toggle = resolveComponent('Toggle', loadLumenData())
 
     expect(toggle?.frameworkDetails.astro.behavior).toMatchObject({
       runtimeBypass: 'controlled'
     })
-    expect(toggle?.frameworkDetails.astro.behavior?.setup).toContain(
-      'Set controlled'
-    )
+    expect(toggle?.frameworkDetails.astro.behavior?.setup).toContain('Set controlled')
   })
 
-  test('bundles React hook behavior for interactive components', () => {
+  it('bundles React hook behavior for interactive components', () => {
     const data = loadLumenData()
 
     for (const name of ['AlertDialog', 'Dialog', 'Drawer', 'Sheet']) {
@@ -294,13 +286,11 @@ describe('lumen-mcp data snapshot', () => {
         mode: 'hook'
       })
       expect(react?.example).toContain('dialog.triggerProps')
-      expect(react?.example).not.toMatch(
-        /data-ui-(?:alert-dialog|dialog|drawer|sheet)-trigger/
-      )
+      expect(react?.example).not.toMatch(/data-ui-(?:alert-dialog|dialog|drawer|sheet)-trigger/)
     }
   })
 
-  test('associates runtime events with their components', () => {
+  it('associates runtime events with their components', () => {
     expect(resolveComponent('DataTable')?.runtimeEvents).toContainEqual(
       expect.objectContaining({ name: 'ui:data-table-selection-change' })
     )
@@ -309,7 +299,7 @@ describe('lumen-mcp data snapshot', () => {
     )
   })
 
-  test('ships the package license', () => {
+  it('ships the package license', () => {
     const readFsFile = Reflect.get(fs, 'readFileSync')
     const license = readFsFile(new URL('../LICENSE', import.meta.url), 'utf8')
 
@@ -319,13 +309,13 @@ describe('lumen-mcp data snapshot', () => {
 })
 
 describe('native component tools', () => {
-  test('resolves names, ids, and platform symbols', () => {
+  it('resolves names, ids, and platform symbols', () => {
     expect(resolveNativeComponent('Button')?.id).toBe('button')
     expect(resolveNativeComponent('settings-row')?.name).toBe('Settings row')
     expect(resolveNativeComponent('LumenButton')?.id).toBe('button')
   })
 
-  test('lists only components available on the selected platform', () => {
+  it('lists only components available on the selected platform', () => {
     const reactNative = listNativeComponents({ platform: 'react-native' })
     const swiftUI = listNativeComponents({ platform: 'swiftui' })
 
@@ -334,7 +324,7 @@ describe('native component tools', () => {
     expect(swiftUI.text).toContain('Symbol picker')
   })
 
-  test('returns install, API, example, and source for each native family', () => {
+  it('returns install, API, example, and source for each native family', () => {
     const reactNative = getNativeComponent({
       detail: 'source',
       name: 'Button',
@@ -349,7 +339,7 @@ describe('native component tools', () => {
     expect(compose.text).toContain('import com.santi020k.lumen.LumenSettingsRow')
   })
 
-  test('routes wearable Compose components to the Wear OS artifact', () => {
+  it('routes wearable Compose components to the Wear OS artifact', () => {
     const wearable = resolveNativeComponent('wearable-action')
 
     expect(wearable?.implementations.compose).toMatchObject({
@@ -359,21 +349,22 @@ describe('native component tools', () => {
     expect(wearable?.implementations.compose?.install).toContain('project(":wear")')
   })
 
-  test('resolves native source declarations instead of same-name icon references', () => {
+  it('resolves native source declarations instead of same-name icon references', () => {
     for (const componentName of ['Gauge', 'Picker', 'Slider']) {
-      expect(resolveNativeComponent(componentName)?.implementations['react-native']?.sourceFile)
-        .toBe('packages/react-native/src/value-components.tsx')
+      expect(resolveNativeComponent(componentName)?.implementations['react-native']?.sourceFile).toBe(
+        'packages/react-native/src/value-components.tsx'
+      )
     }
   })
 
-  test('reports unavailable platform implementations clearly', () => {
+  it('reports unavailable platform implementations clearly', () => {
     const result = getNativeComponent({ name: 'Symbol picker', platform: 'react-native' })
 
     expect(result.isError).toBe(true)
     expect(result.text).toContain('Available platforms: swiftui')
   })
 
-  test('lists exactly the ArkUI pilot components for harmonyos', () => {
+  it('lists exactly the ArkUI pilot components for harmonyos', () => {
     const result = listNativeComponents({ platform: 'harmonyos' })
 
     expect(result.data.count).toBe(6)
@@ -388,7 +379,7 @@ describe('native component tools', () => {
     expect(result.data.components.every(component => component.platforms.includes('harmonyos'))).toBe(true)
   })
 
-  test.each([
+  it.each([
     ['Theme', 'LumenTheme'],
     ['Text', 'LumenText'],
     ['Surface', 'LumenSurface'],
@@ -418,7 +409,7 @@ describe('native component tools', () => {
     expect(result.text).toContain(`export struct ${symbol}`)
   })
 
-  test('reports components outside the ArkUI pilot as unavailable for harmonyos', () => {
+  it('reports components outside the ArkUI pilot as unavailable for harmonyos', () => {
     const result = getNativeComponent({ name: 'badge', platform: 'harmonyos' })
 
     expect(result.isError).toBe(true)
@@ -428,37 +419,39 @@ describe('native component tools', () => {
     expect(result.text).toContain('Available platforms: compose, react-native, swiftui.')
   })
 
-  test('does not claim a published ArkUI release', () => {
+  it('does not claim a published ArkUI release', () => {
     const data = loadLumenData()
 
     expect(Object.keys(data.meta.packageVersions)).not.toContain('@santi020k/lumen-arkui')
     expect(Object.keys(data.nativeSources.harmonyos).every(file => file.endsWith('.ets'))).toBe(true)
   })
 
-  test('searches native contracts by platform', () => {
+  it('searches native contracts by platform', () => {
     const result = search({ platform: 'compose', query: 'settings row' })
 
-    expect(result.data.results).toContainEqual(expect.objectContaining({
-      kind: 'native-component',
-      name: 'Settings row'
-    }))
+    expect(result.data.results).toContainEqual(
+      expect.objectContaining({
+        kind: 'native-component',
+        name: 'Settings row'
+      })
+    )
     expect(result.data.results.every(item => item.kind !== 'component')).toBe(true)
   })
 })
 
 describe('resolveComponent', () => {
-  test('resolves PascalCase and kebab-case aliases', () => {
+  it('resolves PascalCase and kebab-case aliases', () => {
     expect(resolveComponent('Button')?.name).toBe('Button')
     expect(resolveComponent('data-table')?.name).toBe('DataTable')
   })
 
-  test('returns undefined for unknown names', () => {
+  it('returns undefined for unknown names', () => {
     expect(resolveComponent('NotAComponent')).toBeUndefined()
   })
 })
 
 describe('listComponents', () => {
-  test('lists all components by default', () => {
+  it('lists all components by default', () => {
     const result = listComponents()
 
     expect(result.isError).toBeFalsy()
@@ -467,53 +460,67 @@ describe('listComponents', () => {
     expect(result.data.components[0]).toHaveProperty('description')
   })
 
-  test('filters by framework', () => {
+  it('filters by framework', () => {
     const result = listComponents({ framework: 'astro' })
 
     expect(result.text).toContain('component(s)')
   })
 
-  test('filters by query', () => {
+  it('filters by query', () => {
     const result = listComponents({ query: 'button' })
 
     expect(result.text.toLowerCase()).toContain('button')
   })
 
-  test('respects API framework scopes when filtering discovery queries', () => {
+  it('respects API framework scopes when filtering discovery queries', () => {
     const snapshot = loadLumenData()
     const table = resolveComponent('DataTable', snapshot)
 
     if (!table) throw new Error('Missing DataTable fixture')
     const data = {
       ...snapshot,
-      components: [{
-        ...table,
-        apiReference: [{ attribute: 'sentinel', defaultValue: '-', description: 'Controlled option', frameworks: ['react'] satisfies 'react'[], values: 'string' }]
-      }]
+      components: [
+        {
+          ...table,
+          apiReference: [
+            {
+              attribute: 'sentinel',
+              defaultValue: '-',
+              description: 'Controlled option',
+              frameworks: ['react'] satisfies 'react'[],
+              values: 'string'
+            }
+          ]
+        }
+      ]
     }
     const query = 'sentinel'
 
     expect(listComponents({ framework: 'elements', query }, data).data.components).toHaveLength(0)
     expect(search({ framework: 'elements', kind: 'component', query }, data).data.results).toHaveLength(0)
-    expect(listComponents({ framework: 'react', query }, data).data.components.map(component => component.name)).toEqual(['DataTable'])
-    expect(search({ framework: 'react', kind: 'component', query }, data).data.results.map(result => result.name)).toEqual(['DataTable'])
+    expect(
+      listComponents({ framework: 'react', query }, data).data.components.map(component => component.name)
+    ).toEqual(['DataTable'])
+    expect(
+      search({ framework: 'react', kind: 'component', query }, data).data.results.map(result => result.name)
+    ).toEqual(['DataTable'])
     expect(listComponents({ query }, data).data.components).toHaveLength(1)
   })
 
-  test('filters by recipe membership', () => {
+  it('filters by recipe membership', () => {
     const result = listComponents({ recipe: 'scheduler' })
 
     expect(result.text).toContain('Calendar')
     expect(result.text).not.toContain('Button (button)')
   })
 
-  test('normalizes friendly recipe filters', () => {
+  it('normalizes friendly recipe filters', () => {
     expect(listComponents({ recipe: 'Advanced Fields' }).data.count).toBe(
       listComponents({ recipe: 'advanced-fields' }).data.count
     )
   })
 
-  test('returns a clear empty result', () => {
+  it('returns a clear empty result', () => {
     expect(listComponents({ query: 'definitely-not-a-component' }).text).toBe(
       'No components matched the given filters.'
     )
@@ -521,7 +528,7 @@ describe('listComponents', () => {
 })
 
 describe('getComponent', () => {
-  test('returns framework-specific usage by default', () => {
+  it('returns framework-specific usage by default', () => {
     const result = getComponent({ framework: 'astro', name: 'Button' })
 
     expect(result.isError).toBeFalsy()
@@ -531,7 +538,7 @@ describe('getComponent', () => {
     expect(result.data.found).toBe(true)
   })
 
-  test('returns React props, imports, examples, and source', () => {
+  it('returns React props, imports, examples, and source', () => {
     const result = getComponent({
       detail: 'source',
       framework: 'react',
@@ -544,7 +551,7 @@ describe('getComponent', () => {
     expect(result.data.component).toHaveProperty('framework.source')
   })
 
-  test('returns framework behavior setup with usage detail', () => {
+  it('returns framework behavior setup with usage detail', () => {
     const react = getComponent({ framework: 'react', name: 'Dialog' })
     const astro = getComponent({ framework: 'astro', name: 'Dialog' })
 
@@ -554,7 +561,7 @@ describe('getComponent', () => {
     expect(astro.text).toContain('Mount UIPrimitives once')
   })
 
-  test('returns Web Component registration, attributes, and tag usage', () => {
+  it('returns Web Component registration, attributes, and tag usage', () => {
     const result = getComponent({
       framework: 'elements',
       name: 'DateRangePicker'
@@ -569,14 +576,14 @@ describe('getComponent', () => {
     })
   })
 
-  test('supports a compact summary detail', () => {
+  it('supports a compact summary detail', () => {
     const result = getComponent({ detail: 'summary', name: 'Button' })
 
     expect(result.text).not.toContain('## Example')
     expect(result.data.component).not.toHaveProperty('apiReference')
   })
 
-  test('errors on unknown component', () => {
+  it('errors on unknown component', () => {
     const result = getComponent({ name: 'Nope' })
 
     expect(result.isError).toBe(true)
@@ -584,7 +591,7 @@ describe('getComponent', () => {
 })
 
 describe('getRecipe', () => {
-  test.each(['astro', 'react', 'elements'] as const)('returns complete content-flow recipes for %s', framework => {
+  it.each(['astro', 'react', 'elements'] as const)('returns complete content-flow recipes for %s', framework => {
     for (const name of ['header', 'settings', 'list', 'actions']) {
       const result = getRecipe({ framework, name: `content-flow-${name}` })
 
@@ -594,7 +601,7 @@ describe('getRecipe', () => {
       expect(result.text).toContain('Wire application actions')
     }
   })
-  test('resolves and returns framework-specific recipe installation', () => {
+  it('resolves and returns framework-specific recipe installation', () => {
     expect(resolveRecipe('advanced_fields')?.name).toBe('advanced-fields')
 
     const result = getRecipe({ framework: 'react', name: 'advanced-fields' })
@@ -605,7 +612,7 @@ describe('getRecipe', () => {
     expect(result.data.recipe?.categories).toContain('Forms')
   })
 
-  test('advertises editorial only for its installed Astro target', () => {
+  it('advertises editorial only for its installed Astro target', () => {
     const result = getRecipe({ name: 'editorial', framework: 'astro' })
     expect(result.data.found).toBe(true)
     expect(result.data.recipe?.frameworks).toEqual(['astro'])
@@ -614,19 +621,21 @@ describe('getRecipe', () => {
       expect(getRecipe({ name: 'editorial', framework }).data.found).toBe(false)
       expect(search({ query: 'editorial', kind: 'recipe', framework }).data.results).toEqual([])
     }
-    expect(search({ query: 'editorial', kind: 'recipe', framework: 'astro' }).data.results.map(item => item.name)).toContain('editorial')
+    expect(
+      search({ query: 'editorial', kind: 'recipe', framework: 'astro' }).data.results.map(item => item.name)
+    ).toContain('editorial')
   })
 
-  test.each(['article-reading', 'site-search-dialog', 'image-viewer'])('advertises %s for each web adapter', name => {
+  it.each(['article-reading', 'site-search-dialog', 'image-viewer'])('advertises %s for each web adapter', name => {
     for (const framework of ['astro', 'react', 'elements'] as const) {
       const result = getRecipe({ name, framework })
       expect(result.data.found).toBe(true)
       expect(new Set(result.data.recipe?.frameworks)).toEqual(new Set(['astro', 'react', 'elements']))
-      expect(result.text).toContain('lumen add ' + name + ' --target ' + framework)
+      expect(result.text).toContain(`lumen add ${name} --target ${framework}`)
     }
   })
 
-  test.each(['code-example', 'share'])('exposes %s setup and dependency metadata', name => {
+  it.each(['code-example', 'share'])('exposes %s setup and dependency metadata', name => {
     const result = getRecipe({ name, framework: 'astro' })
 
     expect(result.data.recipe?.frameworks).toEqual(['astro'])
@@ -638,7 +647,7 @@ describe('getRecipe', () => {
     expect(result.text).toContain('Install @santi020k/lumen-astro')
   })
 
-  test('returns a structured domain error for unknown recipes', () => {
+  it('returns a structured domain error for unknown recipes', () => {
     const result = getRecipe({ name: 'missing-recipe' })
 
     expect(result.isError).toBe(true)
@@ -647,7 +656,7 @@ describe('getRecipe', () => {
 })
 
 describe('search', () => {
-  test('filters kinds before limiting and reports the filtered total', () => {
+  it('filters kinds before limiting and reports the filtered total', () => {
     const complete = search({ query: 'button', limit: 100 })
     const expected = complete.data.results.filter(result => result.kind === 'component')
     const focused = search({ query: 'button', kind: 'component', framework: 'react', limit: 1 })
@@ -659,7 +668,7 @@ describe('search', () => {
     expect(all.data.total).toBe(expected.length)
   })
 
-  test.each([
+  it.each([
     ['native-component', 'button'],
     ['recipe', 'theme'],
     ['rule', 'theme'],
@@ -671,7 +680,7 @@ describe('search', () => {
     expect(result.data.results.every(match => match.kind === kind)).toBe(true)
   })
 
-  test('enforces native-only results when platform is specified without affecting default or framework searches', () => {
+  it('enforces native-only results when platform is specified without affecting default or framework searches', () => {
     const composeScheduler = search({ platform: 'compose', query: 'scheduler' })
     const composeButton = search({ platform: 'compose', query: 'button' })
     const swiftuiDialog = search({ platform: 'swiftui', query: 'dialog' })
@@ -693,12 +702,10 @@ describe('search', () => {
     }
 
     expect(defaultScheduler.data.results.some(match => match.kind === 'recipe')).toBe(true)
-    expect(
-      reactDialog.data.results.some(match => match.kind === 'component' && match.name === 'Dialog')
-    ).toBe(true)
+    expect(reactDialog.data.results.some(match => match.kind === 'component' && match.name === 'Dialog')).toBe(true)
   })
 
-  test('searches native components across platforms for native-component kind while preserving web defaults', () => {
+  it('searches native components across platforms for native-component kind while preserving web defaults', () => {
     const nativeCrossPlatform = search({ kind: 'native-component', query: 'symbol' })
     const wearableCrossPlatform = search({ kind: 'native-component', query: 'wearable action' })
     const defaultWeb = search({ limit: 100, query: 'button' })
@@ -711,17 +718,15 @@ describe('search', () => {
     expect(defaultWeb.data.results[0]).toMatchObject({ kind: 'component', name: 'Button' })
   })
 
-  test('finds components by keyword', () => {
+  it('finds components by keyword', () => {
     const result = search({ query: 'button' })
 
     expect(result.text.toLowerCase()).toContain('button')
   })
 
-  test('ranks an exact component name first', () => {
+  it('ranks an exact component name first', () => {
     const result = search({ query: 'button' })
-    const firstResult = result.text
-      .split('\n')
-      .find(line => line.startsWith('component:'))
+    const firstResult = result.text.split('\n').find(line => line.startsWith('component:'))
 
     expect(firstResult).toContain('component: Button')
     expect(result.data.results[0]).toMatchObject({
@@ -731,18 +736,15 @@ describe('search', () => {
     })
   })
 
-  test('finds relevant components from a natural-language use case', () => {
+  it('finds relevant components from a natural-language use case', () => {
     const result = search({ query: 'date input' })
 
     expect(result.text).toContain('DatePicker')
     expect(result.text).toContain('DateRangePicker')
-    expect(
-      result.data.results.find(item => item.name === 'DateRangePicker')
-        ?.matchedTerms
-    ).toEqual(['date', 'input'])
+    expect(result.data.results.find(item => item.name === 'DateRangePicker')?.matchedTerms).toEqual(['date', 'input'])
   })
 
-  test.each([
+  it.each([
     ['admin dashboard', ['DataTable', 'Sidebar']],
     ['booking calendar', ['Calendar', 'Schedule']],
     ['sortable table pagination', ['DataTable', 'Pagination']],
@@ -753,7 +755,7 @@ describe('search', () => {
     expect(names).toEqual(expect.arrayContaining(expectedNames))
   })
 
-  test('filters component contracts by framework', () => {
+  it('filters component contracts by framework', () => {
     const result = search({ framework: 'react', query: 'dialog hook' })
 
     expect(result.data.results[0]).toMatchObject({
@@ -762,36 +764,32 @@ describe('search', () => {
     expect(result.data.results[0]?.frameworks).toContain('react')
   })
 
-  test('honors the result limit', () => {
+  it('honors the result limit', () => {
     const result = search({ limit: 1, query: 'input' })
-    const resultLines = result.text
-      .split('\n')
-      .filter(line => line.startsWith('component:'))
+    const resultLines = result.text.split('\n').filter(line => line.startsWith('component:'))
 
     expect(result.text).toContain('(showing 1)')
     expect(resultLines).toHaveLength(1)
   })
 
-  test('errors on empty query', () => {
+  it('errors on empty query', () => {
     expect(search({ query: '  ' }).isError).toBe(true)
   })
 
-  test('returns a clear response when nothing matches', () => {
-    expect(search({ query: 'definitely-not-in-lumen' }).text).toBe(
-      'No matches for "definitely-not-in-lumen".'
-    )
+  it('returns a clear response when nothing matches', () => {
+    expect(search({ query: 'definitely-not-in-lumen' }).text).toBe('No matches for "definitely-not-in-lumen".')
   })
 })
 
 describe('getTokens and getRules', () => {
-  test('returns deterministic snapshot metadata', () => {
+  it('returns deterministic snapshot metadata', () => {
     const result = getMeta()
 
     expect(result.text).toContain('Catalog hash:')
     expect(result.data.meta.catalogHash).toMatch(/^[a-f0-9]{64}$/)
   })
 
-  test('returns tokens', () => {
+  it('returns tokens', () => {
     const result = getTokens()
 
     expect(result.text).toContain('Semantic token names')
@@ -806,35 +804,31 @@ describe('getTokens and getRules', () => {
     expect(result.text).toContain('surfaces own padding')
   })
 
-  test('returns rules', () => {
+  it('returns rules', () => {
     const result = getRules()
 
     expect(result.text.length).toBeGreaterThan(0)
     expect(result.data.rules).toContain('# Lumen UI')
   })
 
-  test('errors when a custom snapshot has no bundled rules', () => {
+  it('errors when a custom snapshot has no bundled rules', () => {
     expect(getRules({ ...loadLumenData(), rules: '' }).isError).toBe(true)
   })
 })
 
 describe('catalog freshness and diagnostics', () => {
-  test('returns stable fingerprints for every component and recipe', () => {
+  it('returns stable fingerprints for every component and recipe', () => {
     const data = loadLumenData()
     const result = getCatalogManifest()
 
-    expect(Object.keys(result.data.manifest.components)).toHaveLength(
-      data.components.length
-    )
+    expect(Object.keys(result.data.manifest.components)).toHaveLength(data.components.length)
     expect(Object.values(result.data.manifest.components)).toEqual(
       expect.arrayContaining([expect.stringMatching(/^[a-f0-9]{64}$/)])
     )
-    expect(Object.keys(result.data.manifest.recipes)).toHaveLength(
-      data.recipes.length
-    )
+    expect(Object.keys(result.data.manifest.recipes)).toHaveLength(data.recipes.length)
   })
 
-  test('reports unchanged and changed client manifests', () => {
+  it('reports unchanged and changed client manifests', () => {
     const current = getCatalogManifest().data
     const unchanged = diffCatalog({
       baseline: current.manifest,
@@ -861,7 +855,7 @@ describe('catalog freshness and diagnostics', () => {
     )
   })
 
-  test('reports a healthy bundled snapshot and detects corruption', () => {
+  it('reports a healthy bundled snapshot and detects corruption', () => {
     const data = loadLumenData()
 
     expect(diagnose().data.status).toBe('healthy')
@@ -873,7 +867,7 @@ describe('catalog freshness and diagnostics', () => {
     ).toBe('issues')
   })
 
-  test('reports ArkUI pilot coverage beside the other native platforms', () => {
+  it('reports ArkUI pilot coverage beside the other native platforms', () => {
     const data = loadLumenData()
     const result = diagnose()
 
@@ -885,12 +879,12 @@ describe('catalog freshness and diagnostics', () => {
     )
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
-      `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-      'ArkUI (pilot): 6'
+        `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
+        'ArkUI (pilot): 6'
     )
   })
 
-  test('checks manifest presence using own properties when components use Object.prototype names', () => {
+  it('checks manifest presence using own properties when components use Object.prototype names', () => {
     const data = loadLumenData()
     const firstComponent = data.components[0]
     const firstNativeComponent = data.nativeComponents[0]
@@ -913,6 +907,8 @@ describe('catalog freshness and diagnostics', () => {
     expect(missingWebManifest.data.status).toBe('issues')
     expect(missingWebManifest.data.checks.find(check => check.name === 'component-manifest')?.status).toBe('fail')
     expect(missingNativeManifest.data.status).toBe('issues')
-    expect(missingNativeManifest.data.checks.find(check => check.name === 'native-component-manifest')?.status).toBe('fail')
+    expect(missingNativeManifest.data.checks.find(check => check.name === 'native-component-manifest')?.status).toBe(
+      'fail'
+    )
   })
 })

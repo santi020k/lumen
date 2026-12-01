@@ -85,7 +85,7 @@ const resolvedLabels = resolveLumenChartLabels(labels)
 
 const model = createLumenLineChartModel(series, {
   annotations,
-xScale,
+  xScale,
   ...(requestedDomain ? { domain: requestedDomain } : {}),
   ...(requestedHeight === undefined ? {} : { height: requestedHeight }),
   ...(requestedWidth === undefined ? {} : { width: requestedWidth }),
@@ -95,7 +95,18 @@ xScale,
   formatValue
 })
 
-const { width, height, padding, paddingLeft, categories, categoryTicks, domain, geometries, ticks, series: alignedSeries } = model
+const {
+  width,
+  height,
+  padding,
+  paddingLeft,
+  categories,
+  categoryTicks,
+  domain,
+  geometries,
+  ticks,
+  series: alignedSeries
+} = model
 const hasData = hasLumenChartData(alignedSeries)
 const summary = summaryProp ?? formatLumenChartSummary(alignedSeries, formatValue, resolvedLabels)
 let markerStep = 1
@@ -105,29 +116,29 @@ else if (typeof markers === 'number') markerStep = Math.max(1, Math.round(marker
 else if (markers === 'auto') markerStep = Math.max(1, Math.ceil(categories.length / 24))
 
 const valueFor = (item: LumenChartSeries, category: number | string) => item.data.find(datum => datum.x === category)
-const categoryLabelFor = (category: number | string) => getLumenChartCategoryLabel(alignedSeries, category, formatCategory, 'detail')
+const categoryLabelFor = (category: number | string) =>
+  getLumenChartCategoryLabel(alignedSeries, category, formatCategory, 'detail')
 
 const referenceY =
-  referenceValue === undefined ?
-    undefined :
-    scaleLumenChartValue(referenceValue, domain, height - padding, padding)
+  referenceValue === undefined ? undefined : scaleLumenChartValue(referenceValue, domain, height - padding, padding)
 
-const pointActions = drilldown ?
-geometries.map((geometry, index) => {
-  const item = alignedSeries[index]
+const pointActions = drilldown
+  ? geometries.map((geometry, index) => {
+      const item = alignedSeries[index]
 
-  return geometry.points.map(point => item ?
-createChartDatumAction(
-    createLumenChartDatumActivation(item.id, point),
-    `${categoryLabelFor(point.x)} · ${item.label}: ${formatValue(point.y ?? 0)}`,
-    resolvedLabels
-  ) :
-null)
-}) :
-[]
+      return geometry.points.map(point =>
+        item
+          ? createChartDatumAction(
+              createLumenChartDatumActivation(item.id, point),
+              `${categoryLabelFor(point.x)} · ${item.label}: ${formatValue(point.y ?? 0)}`,
+              resolvedLabels
+            )
+          : null
+      )
+    })
+  : []
 
 const datumActions = pointActions.flat()
-
 ---
 
 <Chart

@@ -1,9 +1,15 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ComponentPropsWithRef, HTMLAttributes, KeyboardEvent, MouseEvent as ReactMouseEvent, Ref   } from 'react'
-import { isValidElement } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import {
+  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
+  type HTMLAttributes,
+  isValidElement,
+  type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type Ref
+} from 'react'
 
 import { composeRefs, glassClass, type LumenGlassProp } from './primitive-surface.js'
 
@@ -11,8 +17,7 @@ export type { LumenGlassProp } from './primitive-surface.js'
 
 type ButtonSize = 'default' | 'icon' | 'lg' | 'sm'
 
-type ButtonVariant =
-  'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'
+type ButtonVariant = 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   asChild?: boolean
@@ -104,10 +109,20 @@ const SlottedButton = ({ children, className, disabled, loading, forwardedRef, p
 }
 
 const buttonClassName = (
-  className: string | undefined, disabled: boolean, loading: boolean, size: ButtonSize, variant: ButtonVariant
-): string => composeClassName(
-  'ui-button', 'ui-button--' + variant, size === 'default' ? 'ui-button--default-size' : 'ui-button--' + size, disabled && 'ui-button--disabled', loading && 'ui-button--loading', className
-)
+  className: string | undefined,
+  disabled: boolean,
+  loading: boolean,
+  size: ButtonSize,
+  variant: ButtonVariant
+): string =>
+  composeClassName(
+    'ui-button',
+    `ui-button--${variant}`,
+    size === 'default' ? 'ui-button--default-size' : `ui-button--${size}`,
+    disabled && 'ui-button--disabled',
+    loading && 'ui-button--loading',
+    className
+  )
 
 export const Button = ({
   asChild = false,
@@ -124,17 +139,12 @@ export const Button = ({
   const isDisabled = disabled === true || loading
   const classes = buttonClassName(className, isDisabled, loading, size, variant)
 
-  if (asChild) return (
-    <SlottedButton
-      className={classes}
-      disabled={isDisabled}
-      loading={loading}
-      forwardedRef={ref}
-      props={props}
-    >
-      {children}
-    </SlottedButton>
-  )
+  if (asChild)
+    return (
+      <SlottedButton className={classes} disabled={isDisabled} loading={loading} forwardedRef={ref} props={props}>
+        {children}
+      </SlottedButton>
+    )
 
   return (
     <button
@@ -170,12 +180,7 @@ export interface EmptyProps extends ComponentPropsWithoutRef<'section'> {
   variant?: 'compact' | 'default'
 }
 
-export const Empty = ({
-  className,
-  glass = false,
-  variant = 'default',
-  ...props
-}: EmptyProps) => (
+export const Empty = ({ className, glass = false, variant = 'default', ...props }: EmptyProps) => (
   <section
     className={composeClassName(
       'ui-empty',
@@ -196,18 +201,8 @@ export const Kbd = ({ className, ...props }: KbdProps) => (
 
 export type SearchFieldProps = ComponentPropsWithRef<'input'>
 
-export const SearchField = ({
-  className,
-  ref,
-  type = 'search',
-  ...props
-}: SearchFieldProps) => (
-  <input
-    className={composeClassName('ui-input ui-search-field', className)}
-    ref={ref}
-    type={type}
-    {...props}
-  />
+export const SearchField = ({ className, ref, type = 'search', ...props }: SearchFieldProps) => (
+  <input className={composeClassName('ui-input ui-search-field', className)} ref={ref} type={type} {...props} />
 )
 
 export type LinkProps = ComponentPropsWithRef<'a'> & {
@@ -215,29 +210,13 @@ export type LinkProps = ComponentPropsWithRef<'a'> & {
   variant?: 'default' | 'inherit'
 }
 
-export const Link = ({
-  className,
-  newTab = false,
-  ref,
-  rel,
-  target,
-  variant = 'default',
-  ...props
-}: LinkProps) => (
+export const Link = ({ className, newTab = false, ref, rel, target, variant = 'default', ...props }: LinkProps) => (
   <a
-    className={composeClassName(
-      'ui-link', variant === 'inherit' && 'ui-link--inherit', className
-    )}
+    className={composeClassName('ui-link', variant === 'inherit' && 'ui-link--inherit', className)}
     data-slot="link"
     data-variant={variant}
     ref={ref}
-    rel={
-      newTab ?
-        [
-          ...new Set(`${rel ?? ''} noopener noreferrer`.trim().split(/\s+/))
-        ].join(' ') :
-        rel
-    }
+    rel={newTab ? [...new Set(`${rel ?? ''} noopener noreferrer`.trim().split(/\s+/))].join(' ') : rel}
     target={newTab ? '_blank' : target}
     {...props}
   />

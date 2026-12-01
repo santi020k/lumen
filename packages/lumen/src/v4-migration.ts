@@ -48,8 +48,36 @@ const modules = new Map([
   ['@modelcontextprotocol/sdk/server/stdio.js', '@modelcontextprotocol/server/stdio']
 ])
 
-const sourceExtensions = new Set(['.astro', '.html', '.htm', '.js', '.jsx', '.mjs', '.ts', '.tsx', '.swift', '.kt', '.kts'])
-const ignored = new Set(['.git', '.build', '.astro', '.next', '.expo', '.turbo', '.wrangler', '.swiftpm', 'node_modules', 'dist', 'build', 'coverage', 'Pods', 'DerivedData', 'vendor'])
+const sourceExtensions = new Set([
+  '.astro',
+  '.html',
+  '.htm',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.ts',
+  '.tsx',
+  '.swift',
+  '.kt',
+  '.kts'
+])
+const ignored = new Set([
+  '.git',
+  '.build',
+  '.astro',
+  '.next',
+  '.expo',
+  '.turbo',
+  '.wrangler',
+  '.swiftpm',
+  'node_modules',
+  'dist',
+  'build',
+  'coverage',
+  'Pods',
+  'DerivedData',
+  'vendor'
+])
 const identifier = (character: string): boolean => /[A-Za-z0-9_$]/u.test(character)
 
 const stringToken = (source: string, start: number, quote: string): Token => {
@@ -88,7 +116,7 @@ const tokenAt = (source: string, start: number): Token | number => {
 
   if (commentEnd !== undefined) return commentEnd
 
-  if (['"', '\'', '`'].includes(character)) return stringToken(source, start, character)
+  if (['"', "'", '`'].includes(character)) return stringToken(source, start, character)
 
   if (identifier(character)) {
     let end = start + 1
@@ -127,15 +155,22 @@ const tokenize = (source: string, exclusions: ReadonlyMap<number, number>): Toke
   return tokens
 }
 
-const location = (source: string, index: number): { column: number, line: number } => {
+const location = (source: string, index: number): { column: number; line: number } => {
   const prefix = source.slice(0, index)
 
   return { column: index - prefix.lastIndexOf('\n'), line: prefix.split('\n').length }
 }
 
-interface ImportState { afterFrom: boolean, inImport: boolean }
+interface ImportState {
+  afterFrom: boolean
+  inImport: boolean
+}
 
-interface SourceEdit { end: number, replacement: string, start: number }
+interface SourceEdit {
+  end: number
+  replacement: string
+  start: number
+}
 
 const planImport = (source: string, token: Token, state: ImportState, startsLine: boolean): SourceEdit | undefined => {
   if (token.value === 'import') {
@@ -175,7 +210,12 @@ const planImport = (source: string, token: Token, state: ImportState, startsLine
   return { end: token.end - 1, replacement, start: token.start + 1 }
 }
 
-interface SourcePosition { blankPrefix: boolean, column: number, cursor: number, line: number }
+interface SourcePosition {
+  blankPrefix: boolean
+  column: number
+  cursor: number
+  line: number
+}
 
 const advancePosition = (source: string, end: number, position: SourcePosition): void => {
   while (position.cursor < end) {
@@ -197,7 +237,10 @@ const advancePosition = (source: string, end: number, position: SourcePosition):
   }
 }
 
-export const migrateLumenV4Source = (source: string, file = '<source>'): {
+export const migrateLumenV4Source = (
+  source: string,
+  file = '<source>'
+): {
   changes: LumenV4MigrationFinding[]
   source: string
 } => {
@@ -240,21 +283,25 @@ export const migrateLumenV4Source = (source: string, file = '<source>'): {
   return { changes, source: migrated + source.slice(cursor) }
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const strings = (value: unknown): string[] => {
-  if (!Array.isArray(value) || !value.every((entry: unknown) => typeof entry === 'string')) throw new Error('Invalid v4 migration string list.')
+  if (!Array.isArray(value) || !value.every((entry: unknown) => typeof entry === 'string'))
+    throw new Error('Invalid v4 migration string list.')
 
   return value
 }
 
-const loadRules = async (): Promise<{ rules: MigrationRule[], targetVersion: string }> => {
+const loadRules = async (): Promise<{ rules: MigrationRule[]; targetVersion: string }> => {
   const value: unknown = JSON.parse(await readFile(new URL('../v4-migration.json', import.meta.url), 'utf8'))
 
-  if (!isRecord(value) || typeof value.targetVersion !== 'string' || !Array.isArray(value.changes)) throw new Error('Invalid v4 migration contract.')
+  if (!isRecord(value) || typeof value.targetVersion !== 'string' || !Array.isArray(value.changes))
+    throw new Error('Invalid v4 migration contract.')
 
   const rules = value.changes.map((entry: unknown): MigrationRule => {
-    if (!isRecord(entry) || typeof entry.id !== 'string' || typeof entry.migration !== 'string') throw new Error('Invalid v4 migration rule.')
+    if (!isRecord(entry) || typeof entry.id !== 'string' || typeof entry.migration !== 'string')
+      throw new Error('Invalid v4 migration rule.')
 
     return {
       id: entry.id,
@@ -275,7 +322,7 @@ const discover = async (directory: string): Promise<string[]> => {
 
     const path = join(directory, entry.name)
 
-    if (entry.isDirectory() && !ignored.has(entry.name)) files.push(...await discover(path))
+    if (entry.isDirectory() && !ignored.has(entry.name)) files.push(...(await discover(path)))
     else if (entry.isFile() && (sourceExtensions.has(extname(path)) || entry.name === 'package.json')) files.push(path)
   }
 
@@ -292,7 +339,8 @@ const resolveInstalled = async (path: string, name: string, range: string): Prom
 
     throw new Error(`Invalid installed package metadata for ${name}.`)
   } catch (error: unknown) {
-    if (!isRecord(error) || !['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED'].includes(String(error.code))) throw error
+    if (!isRecord(error) || !['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED'].includes(String(error.code)))
+      throw error
 
     return `unresolved:${range}`
   }
@@ -360,17 +408,11 @@ const migrateFile = async (path: string, rules: MigrationRule[], report: LumenV4
 
   if (!report.applied) return
 
-  await writeGuardedExistingFile(
-    path,
-    migration.source,
-    snapshot,
-    file,
-    `Source changed during migration: ${file}`
-  )
+  await writeGuardedExistingFile(path, migration.source, snapshot, file, `Source changed during migration: ${file}`)
 }
 
 export const migrateLumenV4 = async (
-  options: { apply?: boolean | undefined, cwd?: string | undefined } = {}
+  options: { apply?: boolean | undefined; cwd?: string | undefined } = {}
 ): Promise<LumenV4MigrationReport> => {
   const root = resolve(options.cwd ?? process.cwd())
   const { rules, targetVersion } = await loadRules()

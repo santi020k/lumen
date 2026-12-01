@@ -7,8 +7,14 @@ import type { LumenImageComparisonMode, LumenMediaViewportValue } from '@santi02
 import { Button, Image, ImageComparison, MediaViewport, Stack } from '@santi020k/lumen-react'
 
 import { AdjustmentControlRecipe } from '../../../../packages/lumen/templates/react/media-workspace/src/lumen/adjustment-controls'
-import { MediaProcessingRecipe, type MediaProcessingState } from '../../../../packages/lumen/templates/react/media-workspace/src/lumen/media-processing'
-import { type MediaWorkspaceItem, MediaWorkspaceRecipe } from '../../../../packages/lumen/templates/react/media-workspace/src/lumen/media-workspace'
+import {
+  MediaProcessingRecipe,
+  type MediaProcessingState
+} from '../../../../packages/lumen/templates/react/media-workspace/src/lumen/media-processing'
+import {
+  type MediaWorkspaceItem,
+  MediaWorkspaceRecipe
+} from '../../../../packages/lumen/templates/react/media-workspace/src/lumen/media-workspace'
 
 const workspaceCopy = {
   en: {
@@ -36,12 +42,33 @@ const workspaceCopy = {
 } as const
 
 const initialItems: MediaWorkspaceItem[] = [
-  { id: 'lake', label: 'Lake landscape', src: '/comparison-after.svg', alt: 'Illustrative lake and mountains', width: 960, height: 600 },
-  { id: 'original', label: 'Original landscape', src: '/comparison-before.svg', alt: 'Illustrative landscape before adjustment', width: 960, height: 600 },
-  { id: 'second', label: 'Another landscape', src: '/comparison-after.svg', alt: 'Another illustrative landscape', width: 960, height: 600 }
+  {
+    id: 'lake',
+    label: 'Lake landscape',
+    src: '/comparison-after.svg',
+    alt: 'Illustrative lake and mountains',
+    width: 960,
+    height: 600
+  },
+  {
+    id: 'original',
+    label: 'Original landscape',
+    src: '/comparison-before.svg',
+    alt: 'Illustrative landscape before adjustment',
+    width: 960,
+    height: 600
+  },
+  {
+    id: 'second',
+    label: 'Another landscape',
+    src: '/comparison-after.svg',
+    alt: 'Another illustrative landscape',
+    width: 960,
+    height: 600
+  }
 ]
 
-const modes: readonly { mode: LumenImageComparisonMode, label: string }[] = [
+const modes: readonly { mode: LumenImageComparisonMode; label: string }[] = [
   { mode: 'reveal', label: 'Reveal' },
   { mode: 'side-by-side', label: 'Side by side' },
   { mode: 'before', label: 'Original' },
@@ -59,13 +86,19 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
   const [viewport, setViewport] = useState<LumenMediaViewportValue>({ zoom: 1, x: 0, y: 0 })
   const [exposure, setExposure] = useState(0)
   const [saturation, setSaturation] = useState(100)
-  const [processing, setProcessing] = useState<MediaProcessingState>({ phase: 'idle', message: 'Ready to prepare a preview.' })
+  const [processing, setProcessing] = useState<MediaProcessingState>({
+    phase: 'idle',
+    message: 'Ready to prepare a preview.'
+  })
   const copy = workspaceCopy[longLabels ? 'es' : 'en']
   const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
 
-  useEffect(() => () => {
-    clearInterval(timerRef.current)
-  }, [])
+  useEffect(
+    () => () => {
+      clearInterval(timerRef.current)
+    },
+    []
+  )
 
   const start = () => {
     clearInterval(timerRef.current)
@@ -80,9 +113,15 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
       if (progress >= 100) {
         clearInterval(timerRef.current)
 
-        setProcessing(failPreparation ?
-          { phase: 'error', message: 'Illustrative preparation failed.', recovery: 'Your adjustments are retained. Turn off the failure simulation and retry.' } :
-          { phase: 'success', message: 'Illustrative preview prepared.' })
+        setProcessing(
+          failPreparation
+            ? {
+                phase: 'error',
+                message: 'Illustrative preparation failed.',
+                recovery: 'Your adjustments are retained. Turn off the failure simulation and retry.'
+              }
+            : { phase: 'success', message: 'Illustrative preview prepared.' }
+        )
       } else setProcessing({ phase: 'pending', message: 'Preparing the illustrative preview…', progress })
     }, 300)
   }
@@ -93,7 +132,16 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
     setProcessing({ phase: 'cancelled', message: 'Preview preparation cancelled. Your adjustments remain available.' })
   }
 
-  const adjusted = <Image src="/comparison-after.svg" alt="Illustrative landscape with adjustable brightness and saturation" width={960} height={600} radius="none" style={{ filter: `brightness(${2 ** exposure}) saturate(${saturation / 100})` }} />
+  const adjusted = (
+    <Image
+      src="/comparison-after.svg"
+      alt="Illustrative landscape with adjustable brightness and saturation"
+      width={960}
+      height={600}
+      radius="none"
+      style={{ filter: `brightness(${2 ** exposure}) saturate(${saturation / 100})` }}
+    />
+  )
 
   return (
     <MediaWorkspaceRecipe
@@ -110,7 +158,7 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
       moveLaterLabel={copy.later}
       previewLabel="Image preview"
       toolsLabel="Preview tools"
-      tools={(
+      tools={
         <>
           {modes.map(item => (
             <Button
@@ -136,10 +184,13 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
             Inspect details
           </Button>
         </>
-      )}
-      preview={inspect ?
-        <MediaViewport label="Inspect the landscape" ratio={1.6} value={viewport} onValueChange={setViewport}>{adjusted}</MediaViewport> :
-        (
+      }
+      preview={
+        inspect ? (
+          <MediaViewport label="Inspect the landscape" ratio={1.6} value={viewport} onValueChange={setViewport}>
+            {adjusted}
+          </MediaViewport>
+        ) : (
           <ImageComparison
             mode={mode}
             value={reveal}
@@ -148,17 +199,48 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
             beforeLabel="Original"
             afterLabel="Adjusted"
             ratio={1.6}
-            before={<Image src="/comparison-before.svg" alt="Original illustrative landscape" width={960} height={600} radius="none" />}
+            before={
+              <Image
+                src="/comparison-before.svg"
+                alt="Original illustrative landscape"
+                width={960}
+                height={600}
+                radius="none"
+              />
+            }
             after={adjusted}
           />
-        )}
-      inspector={(
+        )
+      }
+      inspector={
         <Stack gap="group">
-          <AdjustmentControlRecipe label={copy.exposure} value={exposure} defaultValue={0} min={-1} max={1} step={0.1} formatValue={value => `${value.toFixed(1)} EV`} modifiedLabel="Modified" resetLabel={copy.resetExposure} onValueChange={setExposure} />
-          <AdjustmentControlRecipe label={copy.saturation} value={saturation} defaultValue={100} min={0} max={200} step={5} formatValue={value => `${value}%`} modifiedLabel="Modified" resetLabel={copy.resetSaturation} onValueChange={setSaturation} />
+          <AdjustmentControlRecipe
+            label={copy.exposure}
+            value={exposure}
+            defaultValue={0}
+            min={-1}
+            max={1}
+            step={0.1}
+            formatValue={value => `${value.toFixed(1)} EV`}
+            modifiedLabel="Modified"
+            resetLabel={copy.resetExposure}
+            onValueChange={setExposure}
+          />
+          <AdjustmentControlRecipe
+            label={copy.saturation}
+            value={saturation}
+            defaultValue={100}
+            min={0}
+            max={200}
+            step={5}
+            formatValue={value => `${value}%`}
+            modifiedLabel="Modified"
+            resetLabel={copy.resetSaturation}
+            onValueChange={setSaturation}
+          />
         </Stack>
-      )}
-      bottomControls={(
+      }
+      bottomControls={
         <Stack gap="group">
           <Stack direction="horizontal" wrap gap="related" aria-label="Illustrative qualification controls">
             <Button
@@ -181,9 +263,18 @@ export const StudioWorkspaceDemo = ({ showTitle = true }: { showTitle?: boolean 
               Simulate preparation failure
             </Button>
           </Stack>
-          <MediaProcessingRecipe state={processing} startLabel="Prepare preview" cancelLabel="Cancel preparation" retryLabel="Retry preparation" progressLabel="Preview preparation" onStart={start} onRetry={start} onCancel={cancel} />
+          <MediaProcessingRecipe
+            state={processing}
+            startLabel="Prepare preview"
+            cancelLabel="Cancel preparation"
+            retryLabel="Retry preparation"
+            progressLabel="Preview preparation"
+            onStart={start}
+            onRetry={start}
+            onCancel={cancel}
+          />
         </Stack>
-      )}
+      }
     />
   )
 }

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   componentCategories,
@@ -10,7 +10,7 @@ import {
 } from './playground-model.js'
 
 describe('React Native playground model', () => {
-  test('assigns every component to exactly one discovery category', () => {
+  it('assigns every component to exactly one discovery category', () => {
     const categorizedNames = componentCategories.flatMap(category => category.names)
 
     expect(new Set(categorizedNames).size).toBe(categorizedNames.length)
@@ -20,7 +20,7 @@ describe('React Native playground model', () => {
     expect(componentNames.every(name => getComponentCategory(name) !== undefined)).toBe(true)
   })
 
-  test('combines category and partial-name discovery for the full catalog', () => {
+  it('combines category and partial-name discovery for the full catalog', () => {
     expect(getVisibleComponentNames('chart', 'data', false)).toEqual([
       'Line chart',
       'Bar chart',
@@ -49,7 +49,7 @@ describe('React Native playground model', () => {
     expect(getVisibleComponentNames('tooltip', 'actions', false)).toEqual(['Tooltip'])
   })
 
-  test('keeps deterministic embeds exact while ordinary search stays flexible', () => {
+  it('keeps deterministic embeds exact while ordinary search stays flexible', () => {
     expect(getVisibleComponentNames('Button', 'all', true)).toEqual(['Button'])
 
     expect(getVisibleComponentNames('Button', 'all', false)).toEqual([
@@ -60,7 +60,7 @@ describe('React Native playground model', () => {
     ])
   })
 
-  test('accepts component IDs, padded text, and collapsed labels', () => {
+  it('accepts component IDs, padded text, and collapsed labels', () => {
     expect(getVisibleComponentNames('  DATE-range_field  ', 'forms', false)).toEqual(['Date range field'])
     expect(getVisibleComponentNames('IconButton', 'all', false)).toEqual(['Icon button'])
     expect(getVisibleComponentNames('lollipop-chart', 'data', true)).toEqual(['Lollipop chart'])
@@ -72,7 +72,7 @@ describe('React Native playground model', () => {
     expect(getVisibleComponentNames('button', 'all', true)).toEqual(['Button'])
   })
 
-  test('recognizes only supported destinations and categories', () => {
+  it('recognizes only supported destinations and categories', () => {
     expect(isAppDestination('examples')).toBe(true)
 
     expect(isAppDestination('about')).toBe(false)

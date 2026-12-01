@@ -15,14 +15,17 @@ test.each([
   expect(filterDataRecords([inherited, owned], state)).toEqual([owned])
 })
 
-test.each(['__proto__', 'constructor', 'toString', 'valueOf'])('sorting treats inherited %s as missing without changing owned values', key => {
-  const inherited = { id: 'inherited' }
-  const owned = { id: 'owned', [key]: 'a' }
-  const records = [owned, inherited]
+test.each(['__proto__', 'constructor', 'toString', 'valueOf'])(
+  'sorting treats inherited %s as missing without changing owned values',
+  key => {
+    const inherited = { id: 'inherited' }
+    const owned = { id: 'owned', [key]: 'a' }
+    const records = [owned, inherited]
 
-  Object.setPrototypeOf(inherited, { [key]: 'z' })
+    Object.setPrototypeOf(inherited, { [key]: 'z' })
 
-  expect(sortDataRecords(records, { key, direction: 'asc' })).toEqual([inherited, owned])
-  expect(sortDataRecords(records, { key, direction: 'desc' })).toEqual([owned, inherited])
-  expect(records).toEqual([owned, inherited])
-})
+    expect(sortDataRecords(records, { key, direction: 'asc' })).toEqual([inherited, owned])
+    expect(sortDataRecords(records, { key, direction: 'desc' })).toEqual([owned, inherited])
+    expect(records).toEqual([owned, inherited])
+  }
+)

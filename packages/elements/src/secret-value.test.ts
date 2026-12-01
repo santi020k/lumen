@@ -18,9 +18,8 @@ const required = <T extends Element>(element: T | null | undefined): T => {
   return element
 }
 
-const isSecretValue = (element: Element): element is LumenSecretValueElement => (
+const isSecretValue = (element: Element): element is LumenSecretValueElement =>
   element instanceof LumenSecretValueElement
-)
 
 const fixture = (attributes: Record<string, string> = {}, source?: string) => {
   defineLumenElements(['SecretValue'])
@@ -59,9 +58,8 @@ const fixture = (attributes: Record<string, string> = {}, source?: string) => {
   }
 }
 
-const isRequest = (event: Event): event is CustomEvent<LumenSecretValueRequestDetail> => (
+const isRequest = (event: Event): event is CustomEvent<LumenSecretValueRequestDetail> =>
   event instanceof CustomEvent && event.type === 'ui:secret-value-request'
-)
 
 const answer = (element: HTMLElement, value: Promise<string>) => {
   element.addEventListener('ui:secret-value-request', event => {
@@ -121,7 +119,11 @@ test('copies the revealed value through the composed CopyButton', async () => {
 })
 
 test('shows a localized alert with retry when the request fails', async () => {
-  const { element, error, toggle } = fixture({ 'error-label': 'No se pudo cargar.', 'retry-label': 'Reintentar', 'show-label': 'Mostrar' })
+  const { element, error, toggle } = fixture({
+    'error-label': 'No se pudo cargar.',
+    'retry-label': 'Reintentar',
+    'show-label': 'Mostrar'
+  })
 
   expect(toggle.textContent).toBe('Mostrar')
   answer(element, Promise.reject(new Error('offline')))

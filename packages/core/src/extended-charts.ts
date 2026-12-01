@@ -1,13 +1,21 @@
 import { type LumenChartDomain, type LumenChartTone, lumenChartTones, scaleLumenChartValue } from './charts.js'
 
-export interface LumenCalendarHeatmapDatum { date: string, value: number | null }
+export interface LumenCalendarHeatmapDatum {
+  date: string
+  value: number | null
+}
 export interface LumenCalendarHeatmapOptions {
   startDate: string
   endDate: string
   weekStartsOn?: 0 | 1 | undefined
   domain?: LumenChartDomain | undefined
 }
-export interface LumenFunnelDatum { id: string, label: string, value: number | null, tone?: LumenChartTone }
+export interface LumenFunnelDatum {
+  id: string
+  label: string
+  value: number | null
+  tone?: LumenChartTone
+}
 export interface LumenBoxPlotDatum {
   id: string
   label: string
@@ -19,7 +27,9 @@ export interface LumenBoxPlotDatum {
   outliers?: readonly number[]
   tone?: LumenChartTone
 }
-export interface LumenBoxPlotOptions { domain?: LumenChartDomain | undefined }
+export interface LumenBoxPlotOptions {
+  domain?: LumenChartDomain | undefined
+}
 export interface LumenBoxPlotStatisticLabels {
   min: string
   q1: string
@@ -31,7 +41,8 @@ export interface LumenBoxPlotStatisticLabels {
 
 const inRange = (value: number, min: number, max: number): boolean => value >= min && value <= max
 const dayMilliseconds = 86_400_000
-const measurement = (value: unknown): value is number | null => value === null || (typeof value === 'number' && Number.isFinite(value))
+const measurement = (value: unknown): value is number | null =>
+  value === null || (typeof value === 'number' && Number.isFinite(value))
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
 const tone = (value: unknown): boolean => value === undefined || lumenChartTones.some(item => item === value)
 
@@ -54,15 +65,22 @@ export const parseLumenCalendarDate = (value: unknown): number | null => {
   return date.getTime()
 }
 
-export const isLumenCalendarHeatmapDatum = (value: unknown): value is LumenCalendarHeatmapDatum => (
-  typeof value === 'object' && value !== null && 'date' in value && 'value' in value &&
-  parseLumenCalendarDate(value.date) !== null && measurement(value.value)
-)
+export const isLumenCalendarHeatmapDatum = (value: unknown): value is LumenCalendarHeatmapDatum =>
+  typeof value === 'object' &&
+  value !== null &&
+  'date' in value &&
+  'value' in value &&
+  parseLumenCalendarDate(value.date) !== null &&
+  measurement(value.value)
 
-const identityValid = (value: unknown): boolean => (
-  typeof value === 'object' && value !== null && 'id' in value && 'label' in value &&
-  text(value.id) && text(value.label) && (!('tone' in value) || tone(value.tone))
-)
+const identityValid = (value: unknown): boolean =>
+  typeof value === 'object' &&
+  value !== null &&
+  'id' in value &&
+  'label' in value &&
+  text(value.id) &&
+  text(value.label) &&
+  (!('tone' in value) || tone(value.tone))
 
 export const isLumenFunnelDatum = (value: unknown): value is LumenFunnelDatum => {
   if (!identityValid(value) || typeof value !== 'object' || value === null || !('value' in value)) return false
@@ -72,12 +90,16 @@ export const isLumenFunnelDatum = (value: unknown): value is LumenFunnelDatum =>
   return value.value === null || value.value >= 0
 }
 
-const orderedStats = (stats: readonly unknown[]): boolean => stats.every((item, index) => {
-  const previous = stats[index - 1]
+const orderedStats = (stats: readonly unknown[]): boolean =>
+  stats.every((item, index) => {
+    const previous = stats[index - 1]
 
-  return typeof item === 'number' && Number.isFinite(item) &&
-    (index === 0 || (typeof previous === 'number' && item >= previous))
-})
+    return (
+      typeof item === 'number' &&
+      Number.isFinite(item) &&
+      (index === 0 || (typeof previous === 'number' && item >= previous))
+    )
+  })
 
 const validOutliers = (value: unknown, missing: boolean): boolean => {
   if (value === undefined) return true
@@ -91,14 +113,22 @@ const validOutliers = (value: unknown, missing: boolean): boolean => {
   return !missing || value.length === 0
 }
 
-const hasBoxStats = (value: unknown): value is {
+const hasBoxStats = (
+  value: unknown
+): value is {
   min: unknown
   q1: unknown
   median: unknown
   q3: unknown
   max: unknown
-} => typeof value === 'object' && value !== null &&
-  'min' in value && 'q1' in value && 'median' in value && 'q3' in value && 'max' in value
+} =>
+  typeof value === 'object' &&
+  value !== null &&
+  'min' in value &&
+  'q1' in value &&
+  'median' in value &&
+  'q3' in value &&
+  'max' in value
 
 export const isLumenBoxPlotDatum = (value: unknown): value is LumenBoxPlotDatum => {
   if (!identityValid(value) || !hasBoxStats(value)) return false
@@ -136,16 +166,26 @@ const automaticDomain = (values: readonly number[]): LumenChartDomain => {
   return { min, max }
 }
 
-const validDomain = (domain: LumenChartDomain, values: readonly number[]): boolean => (
-  Number.isFinite(domain.min) && Number.isFinite(domain.max) && domain.min < domain.max &&
+const validDomain = (domain: LumenChartDomain, values: readonly number[]): boolean =>
+  Number.isFinite(domain.min) &&
+  Number.isFinite(domain.max) &&
+  domain.min < domain.max &&
   values.every(value => domain.min <= value && value <= domain.max)
-)
 
-interface CalendarCell { date: string, value: number | null, week: number, day: number, ratio: number | null }
+interface CalendarCell {
+  date: string
+  value: number | null
+  week: number
+  day: number
+  ratio: number | null
+}
 
 const createCalendarCells = (
-  start: number, count: number, weekStartsOn: number,
-  dates: ReadonlyMap<string, number | null>, domain: LumenChartDomain
+  start: number,
+  count: number,
+  weekStartsOn: number,
+  dates: ReadonlyMap<string, number | null>,
+  domain: LumenChartDomain
 ): CalendarCell[] => {
   const cells: CalendarCell[] = []
   const offset = (new Date(start).getUTCDay() - weekStartsOn + 7) % 7
@@ -154,11 +194,13 @@ const createCalendarCells = (
     const date = new Date(start + index * dayMilliseconds).toISOString().slice(0, 10)
     const value = dates.get(date) ?? null
 
-    cells.push({ date,
+    cells.push({
+      date,
       value,
       week: Math.floor((offset + index) / 7),
       day: (offset + index) % 7,
-      ratio: value === null ? null : scaleLumenChartValue(value, domain, 0, 1) })
+      ratio: value === null ? null : scaleLumenChartValue(value, domain, 0, 1)
+    })
   }
 
   return cells
@@ -175,24 +217,27 @@ const isArrayCollection = (value: unknown): boolean => Array.isArray(value)
 const calendarDates = (data: readonly LumenCalendarHeatmapDatum[], start: number, end: number) => {
   const dates = new Map<string, number | null>()
 
-  const valid = isArrayCollection(data) && Array.from(data).every(item => {
-    if (!isLumenCalendarHeatmapDatum(item) || dates.has(item.date)) return false
+  const valid =
+    isArrayCollection(data) &&
+    Array.from(data).every(item => {
+      if (!isLumenCalendarHeatmapDatum(item) || dates.has(item.date)) return false
 
-    if (!calendarObservationInRange(item.date, start, end)) return false
+      if (!calendarObservationInRange(item.date, start, end)) return false
 
-    dates.set(item.date, item.value)
+      dates.set(item.date, item.value)
 
-    return true
-  })
+      return true
+    })
 
   return { valid, dates }
 }
 
 const isWeekStart = (value: unknown): boolean => value === 0 || value === 1
-const invalidCalendar = () => ({ valid: false, domain: { min: 0, max: 1 }, cells: Array<CalendarCell>(), weekCount: 0 })
+const invalidCalendar = () => ({ valid: false, domain: { min: 0, max: 1 }, cells: [] as CalendarCell[], weekCount: 0 })
 
 export const createLumenCalendarHeatmapGeometry = (
-  data: readonly LumenCalendarHeatmapDatum[], options: LumenCalendarHeatmapOptions
+  data: readonly LumenCalendarHeatmapDatum[],
+  options: LumenCalendarHeatmapOptions
 ) => {
   const start = parseLumenCalendarDate(options.startDate)
   const end = parseLumenCalendarDate(options.endDate)
@@ -211,7 +256,7 @@ export const createLumenCalendarHeatmapGeometry = (
   if (!validData || !validDomain(domain, values)) return invalidCalendar()
 
   const cells = createCalendarCells(start, count, weekStartsOn, dates, domain)
-  const weekCount = Math.ceil(((new Date(start).getUTCDay() - weekStartsOn + 7) % 7 + count) / 7)
+  const weekCount = Math.ceil((((new Date(start).getUTCDay() - weekStartsOn + 7) % 7) + count) / 7)
 
   return { valid: true, domain, cells, weekCount }
 }
@@ -220,15 +265,17 @@ export const createLumenFunnelGeometry = (data: readonly LumenFunnelDatum[]) => 
   const ids = new Set<string>()
   let max = 0
 
-  const valid = isArrayCollection(data) && Array.from(data).every(item => {
-    if (!isLumenFunnelDatum(item) || ids.has(item.id)) return false
+  const valid =
+    isArrayCollection(data) &&
+    Array.from(data).every(item => {
+      if (!isLumenFunnelDatum(item) || ids.has(item.id)) return false
 
-    ids.add(item.id)
+      ids.add(item.id)
 
-    max = Math.max(max, item.value ?? 0)
+      max = Math.max(max, item.value ?? 0)
 
-    return true
-  })
+      return true
+    })
 
   const ratio = (value: number | null) => {
     if (value === null) return null
@@ -242,36 +289,43 @@ export const createLumenFunnelGeometry = (data: readonly LumenFunnelDatum[]) => 
 export const createLumenBoxPlotGeometry = (data: readonly LumenBoxPlotDatum[], options: LumenBoxPlotOptions = {}) => {
   const ids = new Set<string>()
 
-  const validData = isArrayCollection(data) && Array.from(data).every(item => {
-    if (!isLumenBoxPlotDatum(item) || ids.has(item.id)) return false
+  const validData =
+    isArrayCollection(data) &&
+    Array.from(data).every(item => {
+      if (!isLumenBoxPlotDatum(item) || ids.has(item.id)) return false
 
-    ids.add(item.id)
+      ids.add(item.id)
 
-    return true
-  })
+      return true
+    })
 
-  const values = validData ?
-    data.flatMap(item => (
-      [item.min, item.q1, item.median, item.q3, item.max, ...(item.outliers ?? [])]
-        .filter((value): value is number => value !== null)
-    )) :
-    []
+  const values = validData
+    ? data.flatMap(item =>
+        [item.min, item.q1, item.median, item.q3, item.max, ...(item.outliers ?? [])].filter(
+          (value): value is number => value !== null
+        )
+      )
+    : []
 
   const requested = options.domain ?? automaticDomain(values)
   const valid = validData && validDomain(requested, values)
   const domain = valid ? requested : { min: 0, max: 1 }
-  const position = (value: number | null) => value === null ? null : scaleLumenChartValue(value, domain, 0, 1)
+  const position = (value: number | null) => (value === null ? null : scaleLumenChartValue(value, domain, 0, 1))
 
-  return { valid,
+  return {
+    valid,
     domain,
     ticks: [domain.min, domain.min / 2 + domain.max / 2, domain.max],
-    rows: valid ?
-      data.map(item => ({ ...item,
-        minPosition: position(item.min),
-        q1Position: position(item.q1),
-        medianPosition: position(item.median),
-        q3Position: position(item.q3),
-        maxPosition: position(item.max),
-        outlierPositions: (item.outliers ?? []).map(value => scaleLumenChartValue(value, domain, 0, 1)) })) :
-      [] }
+    rows: valid
+      ? data.map(item => ({
+          ...item,
+          minPosition: position(item.min),
+          q1Position: position(item.q1),
+          medianPosition: position(item.median),
+          q3Position: position(item.q3),
+          maxPosition: position(item.max),
+          outlierPositions: (item.outliers ?? []).map(value => scaleLumenChartValue(value, domain, 0, 1))
+        }))
+      : []
+  }
 }

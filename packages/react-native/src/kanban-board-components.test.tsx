@@ -28,7 +28,7 @@ afterEach(() => {
   })
   roots.length = 0
 })
-const render = (props: Partial<LumenKanbanBoardProps> = {}): { root: Root, change: ReturnType<typeof vi.fn> } => {
+const render = (props: Partial<LumenKanbanBoardProps> = {}): { root: Root; change: ReturnType<typeof vi.fn> } => {
   const root = createRoot()
   const change = vi.fn()
 
@@ -38,7 +38,14 @@ const render = (props: Partial<LumenKanbanBoardProps> = {}): { root: Root, chang
       <LumenKanbanBoard
         label="Work"
         columns={[
-          { id: 'todo', label: 'Todo', cards: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] },
+          {
+            id: 'todo',
+            label: 'Todo',
+            cards: [
+              { id: 'a', label: 'A' },
+              { id: 'b', label: 'B' }
+            ]
+          },
           { id: 'done', label: 'Done', cards: [], capacity: 1 }
         ]}
         onColumnsChange={change}
@@ -61,7 +68,9 @@ const press = (instance: TestInstance): void => {
 
 test('button alternatives localize move labels and propose controlled columns', () => {
   const { root, change } = render({ formatMove: (card, column, position) => `${card}/${column}/${position}` })
-  const button = root.container.queryAll(instance => instance.type === 'Button' && read(instance, 'accessibilityLabel') === 'A/Done/1')[0]
+  const button = root.container.queryAll(
+    instance => instance.type === 'Button' && read(instance, 'accessibilityLabel') === 'A/Done/1'
+  )[0]
 
   if (!button) throw new Error('Missing move alternative')
   press(button)
@@ -69,7 +78,9 @@ test('button alternatives localize move labels and propose controlled columns', 
     { id: 'todo', label: 'Todo', cards: [{ id: 'b', label: 'B' }] },
     { id: 'done', label: 'Done', cards: [{ id: 'a', label: 'A' }], capacity: 1 }
   ])
-  expect(root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'A')).toHaveLength(1)
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'A')
+  ).toHaveLength(1)
 })
 
 test('read-only and disabled guard callbacks even if disabled controls are invoked', () => {
@@ -87,10 +98,12 @@ test('read-only and disabled guard callbacks even if disabled controls are invok
 })
 
 test('loading, error, invalid and empty states hide stale movement controls', () => {
-  for (const props of [{ loading: true, loadingLabel: 'Waiting' },
+  for (const props of [
+    { loading: true, loadingLabel: 'Waiting' },
     { error: 'Unavailable' },
     { columns: [{ id: '', label: '', cards: [] }] },
-    { columns: [] }]) {
+    { columns: [] }
+  ]) {
     const { root, change } = render(props)
 
     expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(0)
@@ -100,17 +113,30 @@ test('loading, error, invalid and empty states hide stale movement controls', ()
 })
 
 test('only real same-column neighbors appear while full cross-column alternatives remain disabled', () => {
-  const { root } = render({ formatMove: (card, column, position) => `${card}/${column}/${position}`,
+  const { root } = render({
+    formatMove: (card, column, position) => `${card}/${column}/${position}`,
     columns: [
-      { id: 'todo', label: 'Todo', cards: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] },
+      {
+        id: 'todo',
+        label: 'Todo',
+        cards: [
+          { id: 'a', label: 'A' },
+          { id: 'b', label: 'B' }
+        ]
+      },
       { id: 'done', label: 'Done', cards: [], capacity: 0 }
-    ] })
-  const moves = root.container.queryAll(instance => instance.type === 'Button' &&
-    String(read(instance, 'accessibilityLabel')).includes('/'))
+    ]
+  })
+  const moves = root.container.queryAll(
+    instance => instance.type === 'Button' && String(read(instance, 'accessibilityLabel')).includes('/')
+  )
 
   expect(moves.map(move => read(move, 'accessibilityLabel'))).toEqual(['A/Todo/2', 'A/Done/1', 'B/Todo/1', 'B/Done/1'])
-  expect(moves.filter(move => String(read(move, 'accessibilityLabel')).includes('/Done/'))
-    .every(move => read(move, 'disabled') === true)).toBe(true)
+  expect(
+    moves
+      .filter(move => String(read(move, 'accessibilityLabel')).includes('/Done/'))
+      .every(move => read(move, 'disabled') === true)
+  ).toBe(true)
 })
 
 test('single-card columns omit same-column move alternatives', () => {

@@ -18,7 +18,7 @@ export const siteThemeFamilies = [
 
 type ThemeMode = 'light' | 'dark'
 
-type ThemeFamily = typeof siteThemeFamilies[number]
+type ThemeFamily = (typeof siteThemeFamilies)[number]
 
 export const siteTheme = (family: ThemeFamily, mode: ThemeMode) => ({
   family,
@@ -35,9 +35,13 @@ export const defaultThemeFamily = siteThemeFamilies[0]
 export const siteThemePreferences: Record<string, SiteTheme> = {
   light: siteTheme(defaultThemeFamily, 'light'),
   dark: siteTheme(defaultThemeFamily, 'dark'),
-  ...Object.fromEntries(siteThemeFamilies.flatMap(family => (['light', 'dark'] as const).map(mode => {
-    const theme = siteTheme(family, mode)
+  ...Object.fromEntries(
+    siteThemeFamilies.flatMap(family =>
+      (['light', 'dark'] as const).map(mode => {
+        const theme = siteTheme(family, mode)
 
-    return [theme.key, theme]
-  })))
+        return [theme.key, theme]
+      })
+    )
+  )
 }

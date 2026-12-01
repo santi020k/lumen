@@ -5,9 +5,8 @@ import { subset, valid } from 'semver'
 
 export type DeliveryVersion = 'legacy' | 'unknown' | 'v5'
 
-const isRecord = (value: unknown): value is Record<string, unknown> => (
+const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-)
 
 const readJson = async (path: string): Promise<unknown> => {
   const source = await readFile(path, 'utf8').catch(() => undefined)
@@ -38,10 +37,12 @@ const installedDeliveryVersion = async (root: string, adapter: string): Promise<
     const installed = await readJson(join(directory, 'node_modules', adapter, 'package.json'))
 
     if (installed !== undefined) {
-      return isRecord(installed) && installed.name === adapter && typeof installed.version === 'string' &&
-        valid(installed.version) ?
-        classifyVersion(installed.version) :
-        'unknown'
+      return isRecord(installed) &&
+        installed.name === adapter &&
+        typeof installed.version === 'string' &&
+        valid(installed.version)
+        ? classifyVersion(installed.version)
+        : 'unknown'
     }
 
     const parent = dirname(directory)
@@ -77,6 +78,5 @@ const declaredDeliveryVersion = async (root: string, adapter: string): Promise<D
   return 'unknown'
 }
 
-export const getDeliveryVersion = async (root: string, adapter: string): Promise<DeliveryVersion> => (
-  await installedDeliveryVersion(root, adapter) ?? await declaredDeliveryVersion(root, adapter)
-)
+export const getDeliveryVersion = async (root: string, adapter: string): Promise<DeliveryVersion> =>
+  (await installedDeliveryVersion(root, adapter)) ?? (await declaredDeliveryVersion(root, adapter))

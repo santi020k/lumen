@@ -3,18 +3,32 @@ import { View, type ViewProps } from 'react-native'
 
 import { useLumenTheme } from './theme-context.js'
 
-export interface LumenTimelineProps extends ViewProps { label: string }
-export interface LumenTimelineItemProps extends ViewProps { dot?: ReactNode, isLast?: boolean }
+export interface LumenTimelineProps extends ViewProps {
+  label: string
+}
+export interface LumenTimelineItemProps extends ViewProps {
+  dot?: ReactNode
+  isLast?: boolean
+}
 
 /** Items retain host content and its accessible controls. */
 export const LumenTimeline = ({ label, children, style, ...props }: LumenTimelineProps): ReactElement => {
   const theme = useLumenTheme()
 
-  return <View {...props} accessibilityLabel={label} style={[{ gap: theme.spacing.md }, style]}>{children}</View>
+  return (
+    <View {...props} accessibilityLabel={label} style={[{ gap: theme.spacing.md }, style]}>
+      {children}
+    </View>
+  )
 }
 
-export const LumenTimelineItem = ({ children, dot, isLast = false, style,
-  ...props }: LumenTimelineItemProps): ReactElement => {
+export const LumenTimelineItem = ({
+  children,
+  dot,
+  isLast = false,
+  style,
+  ...props
+}: LumenTimelineItemProps): ReactElement => {
   const theme = useLumenTheme()
 
   return (
@@ -26,15 +40,24 @@ export const LumenTimelineItem = ({ children, dot, isLast = false, style,
         style={{ alignItems: 'center', width: 20 }}
       >
         {dot ?? (
-          <View style={{
-            width: 8, height: 8, borderRadius: theme.radii.full, backgroundColor: theme.colors.brandSolid
-          }}
+          <View
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: theme.radii.full,
+              backgroundColor: theme.colors.brandSolid
+            }}
           />
         )}
         {!isLast && (
-          <View style={{
-            flex: 1, minHeight: 16, borderLeftWidth: 1, borderColor: theme.colors.line, marginTop: theme.spacing.xs
-          }}
+          <View
+            style={{
+              flex: 1,
+              minHeight: 16,
+              borderLeftWidth: 1,
+              borderColor: theme.colors.line,
+              marginTop: theme.spacing.xs
+            }}
           />
         )}
       </View>

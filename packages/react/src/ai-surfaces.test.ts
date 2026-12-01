@@ -23,9 +23,10 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 })
 afterEach(() => {
-  for (const root of roots.splice(0)) act(() => {
-    root.unmount()
-  })
+  for (const root of roots.splice(0))
+    act(() => {
+      root.unmount()
+    })
   document.body.replaceChildren()
   vi.unstubAllGlobals()
 })
@@ -43,7 +44,9 @@ test('controlled prompt emits trimmed text and stop requests without owning tran
   })
   expect(submit).toHaveBeenCalledWith({ text: 'Hello' })
   act(() => {
-    root.render(createElement(PromptComposer, { value: ' Hello ', pending: true, onPromptSubmit: submit, onStop: stop }))
+    root.render(
+      createElement(PromptComposer, { value: ' Hello ', pending: true, onPromptSubmit: submit, onStop: stop })
+    )
   })
   act(() => {
     required(container.querySelector<HTMLButtonElement>('[data-ui-prompt-stop]')).click()
@@ -56,7 +59,14 @@ test('standard form ID owns external submit controls and the textarea has its ow
   const { root, container } = mount()
   const submit = vi.fn()
   act(() => {
-    root.render(createElement('div', null, createElement(PromptComposer, { id: 'composer', value: 'Hello', onPromptSubmit: submit }), createElement('button', { form: 'composer', type: 'submit' }, 'External send')))
+    root.render(
+      createElement(
+        'div',
+        null,
+        createElement(PromptComposer, { id: 'composer', value: 'Hello', onPromptSubmit: submit }),
+        createElement('button', { form: 'composer', type: 'submit' }, 'External send')
+      )
+    )
   })
   const form = required(container.querySelector('form'))
   const input = required(container.querySelector('textarea'))
@@ -82,11 +92,15 @@ test('native reset updates the uncontrolled React draft and canceled reset keeps
   })
   expect(change).toHaveBeenCalledWith('Initial')
   act(() => {
-    root.render(createElement(PromptComposer, { defaultValue: 'Initial',
-      onValueChange: change,
-      onReset: event => {
-        event.preventDefault()
-      } }))
+    root.render(
+      createElement(PromptComposer, {
+        defaultValue: 'Initial',
+        onValueChange: change,
+        onReset: event => {
+          event.preventDefault()
+        }
+      })
+    )
   })
   act(() => {
     required(container.querySelector('form')).reset()
@@ -98,7 +112,9 @@ test('approval callbacks stop when the consumer changes the request status', () 
   const { root, container } = mount()
   const respond = vi.fn()
   act(() => {
-    root.render(createElement(ApprovalCard, { label: 'Review', requestId: 'one', statusLabel: 'Pending', onResponse: respond }))
+    root.render(
+      createElement(ApprovalCard, { label: 'Review', requestId: 'one', statusLabel: 'Pending', onResponse: respond })
+    )
   })
   const button = required(container.querySelector<HTMLButtonElement>('[data-ui-approval-response="approve"]'))
   act(() => {
@@ -106,7 +122,15 @@ test('approval callbacks stop when the consumer changes the request status', () 
   })
   expect(respond).toHaveBeenCalledWith({ requestId: 'one', response: 'approve' })
   act(() => {
-    root.render(createElement(ApprovalCard, { label: 'Review', requestId: 'one', status: 'approved', statusLabel: 'Approved', onResponse: respond }))
+    root.render(
+      createElement(ApprovalCard, {
+        label: 'Review',
+        requestId: 'one',
+        status: 'approved',
+        statusLabel: 'Approved',
+        onResponse: respond
+      })
+    )
   })
   expect(button.disabled).toBe(true)
   act(() => {
@@ -118,7 +142,14 @@ test('approval callbacks stop when the consumer changes the request status', () 
 test('stream content remains outside polite status and invalid citations are inert', () => {
   const { root, container } = mount()
   act(() => {
-    root.render(createElement(StreamMessage, { status: 'streaming', statusLabel: 'Writing' }, createElement(SourceCitation, { href: 'javascript:alert(1)', label: 'Source' })))
+    root.render(
+      createElement(
+        StreamMessage,
+        { status: 'streaming', statusLabel: 'Writing' },
+        // biome-ignore lint/security/noScriptUrl: the test asserts that a javascript: URL is rejected.
+        createElement(SourceCitation, { href: 'javascript:alert(1)', label: 'Source' })
+      )
+    )
   })
   expect(required(container.querySelector('[data-ui-stream-content]')).getAttribute('aria-live')).toBe('off')
   expect(required(container.querySelector('[role="status"]')).textContent).toBe('Writing')

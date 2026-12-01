@@ -62,9 +62,7 @@ const tabsStateProps = {
   ...(storageKey === undefined ? {} : { storageKey })
 }
 
-const { classList, passthrough } = resolveLumenAstroProps(
-  rest, ['ui-code-tabs'], classProp ?? '', className
-)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-code-tabs'], classProp ?? '', className)
 ---
 
 <Tabs

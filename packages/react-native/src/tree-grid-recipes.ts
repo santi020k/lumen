@@ -6,24 +6,31 @@ export interface LumenTreeGridRecord {
   node: LumenTreeNode
   cells: Readonly<Record<string, LumenTableCell>>
 }
-export interface LumenTreeGridRow { tree: LumenTreeRow, record: LumenTreeGridRecord }
+export interface LumenTreeGridRow {
+  tree: LumenTreeRow
+  record: LumenTreeGridRecord
+}
 
 const hasText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
 
 const validCells = (cells: unknown): boolean => {
   if (typeof cells !== 'object' || cells === null || Array.isArray(cells)) return false
 
-  return Object.values(cells).every((cell: unknown) => typeof cell === 'object' && cell !== null &&
-    'text' in cell && Object.hasOwn(cell, 'text') && typeof cell.text === 'string')
+  return Object.values(cells).every(
+    (cell: unknown) =>
+      typeof cell === 'object' &&
+      cell !== null &&
+      'text' in cell &&
+      Object.hasOwn(cell, 'text') &&
+      typeof cell.text === 'string'
+  )
 }
 
-const isRecord = function (value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const validColumn = function (value: unknown): value is LumenTreeGridColumn {
-  return isRecord(value) && hasText(value.key) && hasText(value.label)
-}
+const validColumn = (value: unknown): value is LumenTreeGridColumn =>
+  isRecord(value) && hasText(value.key) && hasText(value.label)
 
 const validRecord = (value: unknown): value is LumenTreeGridRecord => {
   if (!isRecord(value) || !isRecord(value.node)) return false

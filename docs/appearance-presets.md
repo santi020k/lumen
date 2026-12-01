@@ -3,11 +3,11 @@
 Choose a starting appearance once, then customize semantic tokens and compose the same public
 components. Presets change presentation; they preserve component behavior and application data.
 
-| Preset | Appearance | Recommended surface material |
-| --- | --- | --- |
-| `default` | Warm paper or charcoal surfaces, deep cyan actions and restrained shadows | Solid |
-| `studio` | PostLens-inspired neutral surfaces, monochrome actions, smaller radii and restrained elevation | Solid |
-| `glass` | Default semantic colors with more generous radii and glass effect tokens | Glass on selected supporting surfaces |
+| Preset    | Appearance                                                                                     | Recommended surface material          |
+| --------- | ---------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `default` | Warm paper or charcoal surfaces, deep cyan actions and restrained shadows                      | Solid                                 |
+| `studio`  | PostLens-inspired neutral surfaces, monochrome actions, smaller radii and restrained elevation | Solid                                 |
+| `glass`   | Default semantic colors with more generous radii and glass effect tokens                       | Glass on selected supporting surfaces |
 
 Status colors retain their semantic roles. Light and dark schemes remain independent from the
 preset. A preset does not reproduce PostLens's editor layout or bring photo workflows into Lumen.
@@ -19,17 +19,17 @@ To design a palette for your product, combine several themes on one site or rele
 The selective web foundation provides Lumen light and dark. Import the optional CSS you use from
 your web adapter, Core, or the umbrella package. Each entry works independently.
 
-| Optional import | How to use it |
-| --- | --- |
-| `styles/themes/studio.css` | Set `data-lumen-preset="studio"` on the root or a section for the PostLens palette. |
-| `styles/themes/paper.css` | Use `data-lumen-preset="paper"` for warm ivory surfaces, burgundy actions, and serif headings in Prose and Typography. Dark mode pairs espresso surfaces with a rose action. |
-| `styles/themes/field.css` | Use `data-lumen-preset="field"` for sage surfaces, pine actions, and rounded controls. Dark mode uses deep green surfaces and a pale green action. |
-| `styles/themes/clay.css` | Use `data-lumen-preset="clay"` for a warm product palette: cream canvas, white surfaces, terracotta actions, an amber accent and rounded controls. Dark mode pairs warm charcoal surfaces with a light terracotta action. |
-| `styles/themes/luminous.css` | Use `data-lumen-preset="luminous"` for cool neutrals, bright cyan-teal actions, a violet accent, Manrope headings, larger radii, pill-shaped buttons and soft brand-tinted shadows. Dark mode uses deep navy surfaces. |
-| `styles/themes/voltage.css` | Use `data-lumen-preset="voltage"` for dense product UI: graphite neutrals, electric indigo actions, a lime accent, Inter with tabular numbers, tighter radii and 1px ring outlines instead of blurred shadows. Controls are compact on fine pointers; coarse pointers keep 44px targets. Dark mode uses near-black surfaces. |
-| `styles/themes/signal.css` | Use `data-lumen-preset="signal"` for an expressive, graphic look: warm light canvas, vermilion actions, a cobalt accent, heavy Bricolage Grotesque headings, ink borders and solid offset shadows. Pressed buttons shift into their shadow unless reduced motion is requested. Dark mode uses warm charcoal surfaces. |
-| `styles/themes/kinjar.css` | Use `data-lumen-preset="kinjar"` for a warm, trustworthy family and education look: oat canvas, sprout-green actions, a honey accent, deep night ink, Manrope headings, pill-shaped buttons, soft brand-tinted shadows and comfortable density. Dark mode uses deep blue-green surfaces. |
-| `styles/effects/glass.css` | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables. |
+| Optional import               | How to use it                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/themes/studio.css`    | Set `data-lumen-preset="studio"` on the root or a section for the PostLens palette.                                                                                                                                                                                                                                                                                                                                                                                 |
+| `styles/themes/paper.css`     | Use `data-lumen-preset="paper"` for warm ivory surfaces, burgundy actions, and serif headings in Prose and Typography. Dark mode pairs espresso surfaces with a rose action.                                                                                                                                                                                                                                                                                        |
+| `styles/themes/field.css`     | Use `data-lumen-preset="field"` for sage surfaces, pine actions, and rounded controls. Dark mode uses deep green surfaces and a pale green action.                                                                                                                                                                                                                                                                                                                  |
+| `styles/themes/clay.css`      | Use `data-lumen-preset="clay"` for a warm product palette: cream canvas, white surfaces, terracotta actions, an amber accent and rounded controls. Dark mode pairs warm charcoal surfaces with a light terracotta action.                                                                                                                                                                                                                                           |
+| `styles/themes/luminous.css`  | Use `data-lumen-preset="luminous"` for cool neutrals, bright cyan-teal actions, a violet accent, Manrope headings, larger radii, pill-shaped buttons and soft brand-tinted shadows. Dark mode uses deep navy surfaces.                                                                                                                                                                                                                                              |
+| `styles/themes/voltage.css`   | Use `data-lumen-preset="voltage"` for dense product UI: graphite neutrals, electric indigo actions, a lime accent, Inter with tabular numbers, tighter radii and 1px ring outlines instead of blurred shadows. Controls are compact on fine pointers; coarse pointers keep 44px targets. Dark mode uses near-black surfaces.                                                                                                                                        |
+| `styles/themes/signal.css`    | Use `data-lumen-preset="signal"` for an expressive, graphic look: warm light canvas, vermilion actions, a cobalt accent, heavy Bricolage Grotesque headings, ink borders and solid offset shadows. Pressed buttons shift into their shadow unless reduced motion is requested. Dark mode uses warm charcoal surfaces.                                                                                                                                               |
+| `styles/themes/kinjar.css`    | Use `data-lumen-preset="kinjar"` for a warm, trustworthy family and education look: oat canvas, sprout-green actions, a honey accent, deep night ink, Manrope headings, pill-shaped buttons, soft brand-tinted shadows and comfortable density. Dark mode uses deep blue-green surfaces.                                                                                                                                                                            |
+| `styles/effects/glass.css`    | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables.                                                                                                                                                                                                                                                                                                            |
 | `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. Set `data-theme="santi020k-mono-light"` or `data-theme="santi020k-mono-dark"` for the monochrome palette: ink on white, white on near-black, ink actions (`--brand-solid` is ink, not violet), and violet kept for charts through `--ui-website-brand`. This entry also styles `Code` with `theme="santi020k"`. |
 
 Astro components load the foundation automatically. For React and Elements, import
@@ -152,11 +152,11 @@ import { Button, Card, Field, Input, Label } from '@santi020k/lumen-astro'
 </section>
 ```
 
-| Density | Default control height on desktop | Default card padding | Table cell padding |
-| --- | --- | --- | --- |
-| `compact` | 2.25rem | `lg` spacing | 0.5rem × 0.75rem |
-| `comfortable` | 2.75rem | `inset` spacing | 0.75rem × 1rem |
-| `spacious` | 3.25rem | `2xl` spacing | 1rem × 1.25rem |
+| Density       | Default control height on desktop | Default card padding | Table cell padding |
+| ------------- | --------------------------------- | -------------------- | ------------------ |
+| `compact`     | 2.25rem                           | `lg` spacing         | 0.5rem × 0.75rem   |
+| `comfortable` | 2.75rem                           | `inset` spacing      | 0.75rem × 1rem     |
+| `spacious`    | 3.25rem                           | `2xl` spacing        | 1rem × 1.25rem     |
 
 A nested density resets all density dimensions. Explicit component sizes, such as Input's
 `visualSize` and Card's `density`, keep priority. On coarse-pointer devices or viewports up to
@@ -238,11 +238,11 @@ Each has a light and a dark palette. Use a named theme at the root or give a sin
 own theme. Let a child follow the parent scheme or pin its scheme for a reading view.
 The application owns the user's appearance preference.
 
-| Platform | Follow the system at the root | Pin a reading view to light |
-| --- | --- | --- |
+| Platform     | Follow the system at the root                                                                                                            | Pin a reading view to light                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | React Native | Import `santi020kTheme` from `@santi020k/lumen-react-native/themes/santi020k` and pass `definition={santi020kTheme}` to `LumenProvider`. | Import `paperTheme` from the matching `/themes/paper` entry and wrap the view in `<LumenThemeScope definition={paperTheme} scheme="light">`. |
-| SwiftUI | Apply `.lumenThemeScope(.santi020k)` to the root. | Apply `.lumenThemeScope(.paper, scheme: .light)` to the reading view. |
-| Compose | Wrap the root in `LumenThemeScope(theme = LumenNamedThemes.Santi020k)`. | Wrap the reading view in `LumenThemeScope(theme = LumenNamedThemes.Paper, darkTheme = false)`. |
+| SwiftUI      | Apply `.lumenThemeScope(.santi020k)` to the root.                                                                                        | Apply `.lumenThemeScope(.paper, scheme: .light)` to the reading view.                                                                        |
+| Compose      | Wrap the root in `LumenThemeScope(theme = LumenNamedThemes.Santi020k)`.                                                                  | Wrap the reading view in `LumenThemeScope(theme = LumenNamedThemes.Paper, darkTheme = false)`.                                               |
 
 For a product theme such as Harbor, define its light and dark colors in your app. The adapter
 READMEs show how to compose a typed definition and reuse it across screens:

@@ -5,7 +5,9 @@ for (const width of [390, 1440]) {
     test(`editorial prose retains semantics at ${width}px in ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 })
       await page.goto('/internal/editorial-prose')
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       for (const adapter of ['astro', 'react', 'elements']) {
         const prose = page.locator(`#${adapter}-prose`)
         await expect(prose).toHaveClass(/ui-prose--editorial/)
@@ -14,7 +16,9 @@ for (const width of [390, 1440]) {
         await expect(prose.locator('h2 em')).toHaveText('what matters')
         await expect(prose.locator('blockquote')).toHaveAttribute('cite', /build-an-editorial-article/)
         await expect(prose.locator('blockquote cite')).toHaveText('Example editorial notes')
-        await expect(prose.getByRole('img', { name: 'Illustrated mountains reflected in a lake', exact: true })).toHaveAccessibleName('Illustrated mountains reflected in a lake')
+        await expect(
+          prose.getByRole('img', { name: 'Illustrated mountains reflected in a lake', exact: true })
+        ).toHaveAccessibleName('Illustrated mountains reflected in a lake')
         const figure = prose.locator(`#${adapter}-figure`)
         const image = figure.locator('img')
         await image.evaluate(async element => {
@@ -62,11 +66,15 @@ test('Elements appearance changes preserve the authored tree and default prose',
   const prose = page.locator('#elements-prose')
   await expect(prose).toHaveClass(/ui-prose--editorial/)
   const heading = prose.locator('h2')
-  await prose.evaluate(element => { element.setAttribute('appearance', 'default') })
+  await prose.evaluate(element => {
+    element.setAttribute('appearance', 'default')
+  })
   await expect(prose).not.toHaveClass(/ui-prose--editorial/)
   await expect(prose.locator('blockquote')).toHaveCSS('border-inline-start-width', '3px')
   await expect(heading).toHaveAttribute('id', 'elements-heading')
-  await prose.evaluate(element => { element.setAttribute('appearance', 'editorial') })
+  await prose.evaluate(element => {
+    element.setAttribute('appearance', 'editorial')
+  })
   await expect(prose).toHaveClass(/ui-prose--editorial/)
   await expect(prose.locator('blockquote cite')).toHaveCount(1)
   await expect(page.locator('#default-prose')).not.toHaveClass(/ui-prose--editorial/)
@@ -89,7 +97,9 @@ test('the editorial article remains readable and printable without JavaScript', 
   await page.goto('/guides/build-an-editorial-article')
   const prose = page.locator('.ui-prose--editorial')
   await expect(prose.locator('#content')).toBeVisible()
-  await expect(prose.locator('#content > figure:not([data-slot]) > figcaption')).toContainText('keeps its caption and image together')
+  await expect(prose.locator('#content > figure:not([data-slot]) > figcaption')).toContainText(
+    'keeps its caption and image together'
+  )
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.chapter-disclosure')).toBeHidden()
   await expect(page.locator('.chapter-rail')).toBeHidden()

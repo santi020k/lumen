@@ -7,16 +7,16 @@ import '../styles/components/data-table.css'
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 type DataTableCell =
-  | boolean |
-  null |
-  number |
-  string |
-  undefined |
-  {
-    label?: boolean | null | number | string
-    sortValue?: boolean | null | number | string
-    value?: boolean | null | number | string
-  }
+  | boolean
+  | null
+  | number
+  | string
+  | undefined
+  | {
+      label?: boolean | null | number | string
+      sortValue?: boolean | null | number | string
+      value?: boolean | null | number | string
+    }
 
 interface DataTableColumn {
   header?: string
@@ -59,17 +59,25 @@ const {
 
 const hasData = columns.length > 0
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-data-table',
-  glass && 'ui-data-table--glass',
-  glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-data-table',
+    glass && 'ui-data-table--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong'
+  ],
+  classProp,
+  className
+)
 
-const isCellObject = (cell: DataTableCell): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> => typeof cell === 'object' && cell !== null
+const isCellObject = (
+  cell: DataTableCell
+): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> =>
+  typeof cell === 'object' && cell !== null
 
 const formatCell = (cell: DataTableCell): string => {
-  const value = isCellObject(cell) ? cell.label ?? cell.value : cell
+  const value = isCellObject(cell) ? (cell.label ?? cell.value) : cell
 
   return value === undefined || value === null ? '' : String(value)
 }

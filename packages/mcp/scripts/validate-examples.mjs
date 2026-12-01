@@ -47,11 +47,11 @@ try {
 
     if (component.frameworks.react) {
       const framework = component.frameworkDetails.react
-      const hasPackageImport = framework.example.includes('from \'@santi020k/lumen-react\'')
+      const hasPackageImport = framework.example.includes("from '@santi020k/lumen-react'")
 
-      const source = hasPackageImport ?
-        framework.example :
-        `${framework.importStatement}\n\nexport const Example = () => <>\n${framework.example}\n</>`
+      const source = hasPackageImport
+        ? framework.example
+        : `${framework.importStatement}\n\nexport const Example = () => <>\n${framework.example}\n</>`
 
       const path = join(temporaryRoot, `${component.kebab}.tsx`)
 
@@ -98,9 +98,7 @@ try {
 
   assert.deepEqual(failures, [], `Generated example validation failed:\n${failures.join('\n')}`)
 
-  process.stdout.write(
-    `lumen-mcp: validated ${data.components.length} Astro, React, and Elements component examples\n`
-  )
+  process.stdout.write(`lumen-mcp: validated ${data.components.length} Astro, React, and Elements component examples\n`)
 } finally {
   await rm(temporaryRoot, { force: true, recursive: true })
 }

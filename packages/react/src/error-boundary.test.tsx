@@ -145,7 +145,7 @@ test('retry shows the fallback again when the children still throw', () => {
 })
 
 test('calls onError with the thrown value and component stack', () => {
-  const errors: { error: unknown, info: ErrorInfo }[] = []
+  const errors: { error: unknown; info: ErrorInfo }[] = []
 
   render(
     <ErrorBoundary onError={(error, info) => errors.push({ error, info })}>
@@ -174,7 +174,11 @@ test('renders a fallback node or a render function with error and reset', () => 
   const renderFallback = ({ error, reset }: ErrorBoundaryFallbackProps): ReactNode => {
     received.push(error)
 
-    return <button onClick={reset} type="button">Reload section</button>
+    return (
+      <button onClick={reset} type="button">
+        Reload section
+      </button>
+    )
   }
 
   render(

@@ -1,15 +1,14 @@
 import { act, type ReactElement } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, describe, expect, test, vi } from 'vitest'
-
-import { luminousTheme } from './themes/luminous.js'
-import { signalTheme } from './themes/signal.js'
-import { voltageTheme } from './themes/voltage.js'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 import { LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
 import { LumenProvider } from './provider.js'
 import { LumenCard } from './shared-components.js'
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from './theme.js'
+import { luminousTheme } from './themes/luminous.js'
+import { signalTheme } from './themes/signal.js'
+import { voltageTheme } from './themes/voltage.js'
 import { lumenRadii, lumenSpacing } from './tokens.generated.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -18,7 +17,10 @@ const nativePlatform = vi.hoisted(() => ({ OS: 'ios' }))
 
 vi.mock('react-native', async () => {
   const { createElement } = await import('react')
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
 
   return {
     ActivityIndicator: host('ActivityIndicator'),
@@ -34,9 +36,14 @@ vi.mock('react-native', async () => {
 
 vi.mock('react-native-svg', async () => {
   const { createElement } = await import('react')
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
 
-  return Object.fromEntries(['Circle', 'G', 'Line', 'Path', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [name, host(name)]))
+  return Object.fromEntries(
+    ['Circle', 'G', 'Line', 'Path', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [name, host(name)])
+  )
 })
 
 type Style = Record<string, unknown>
@@ -55,7 +62,7 @@ afterEach(() => {
 const isStyle = (value: unknown): value is Style => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const flatten = (value: unknown): Style => {
-  if (Array.isArray(value)) return value.reduce<Style>((style, entry) => ({ ...style, ...flatten(entry) }), {})
+  if (Array.isArray(value)) return value.reduce<Style>((style, entry) => Object.assign(style, flatten(entry)), {})
 
   return isStyle(value) ? value : {}
 }
@@ -68,7 +75,10 @@ const styleOf = (instance: TestInstance, pressed = false): Style => {
 
 const render = (appearance: LumenTheme | LumenThemeDefinition | undefined, element: ReactElement): Root => {
   const root = createRoot({ publicTextComponentTypes: ['Text'], textComponentTypes: ['Text'] })
-  const theme = appearance && 'colors' in appearance ? appearance : createLumenTheme('light', appearance ? { definition: appearance } : {})
+  const theme =
+    appearance && 'colors' in appearance
+      ? appearance
+      : createLumenTheme('light', appearance ? { definition: appearance } : {})
 
   mountedRoots.push(root)
 
@@ -92,12 +102,14 @@ const sample = (
     <LumenText variant="title">Heading</LumenText>
     <LumenButton onPress={vi.fn()}>Save</LumenButton>
     <LumenTextField accessibilityLabel="Name" />
-    <LumenCard><LumenText>Body</LumenText></LumenCard>
+    <LumenCard>
+      <LumenText>Body</LumenText>
+    </LumenCard>
   </>
 )
 
 describe('themed primitives', () => {
-  test('keep the default appearance unchanged', () => {
+  it('keep the default appearance unchanged', () => {
     const root = render(undefined, sample)
     const button = styleOf(first(root, 'Pressable'))
 
@@ -105,11 +117,15 @@ describe('themed primitives', () => {
     expect(styleOf(first(root, 'Text'))).not.toHaveProperty('letterSpacing')
     expect(button).toMatchObject({ borderRadius: lumenRadii.sm, borderWidth: 1 })
     expect(button).not.toHaveProperty('boxShadow')
-    expect(styleOf(first(root, 'TextInput'))).toMatchObject({ borderWidth: 1, minHeight: 44, paddingVertical: lumenSpacing.sm })
+    expect(styleOf(first(root, 'TextInput'))).toMatchObject({
+      borderWidth: 1,
+      minHeight: 44,
+      paddingVertical: lumenSpacing.sm
+    })
     expect(styleOf(first(root, 'View'))).not.toHaveProperty('boxShadow')
   })
 
-  test('luminous renders Manrope, pill actions and soft card depth', () => {
+  it('luminous renders Manrope, pill actions and soft card depth', () => {
     const root = render(luminousTheme, sample)
     const title = styleOf(first(root, 'Text'))
 
@@ -120,7 +136,7 @@ describe('themed primitives', () => {
     expect(styleOf(first(root, 'View')).boxShadow).toHaveLength(2)
   })
 
-  test('voltage tightens padding without shrinking the 44pt target', () => {
+  it('voltage tightens padding without shrinking the 44pt target', () => {
     const root = render(voltageTheme, sample)
     const input = styleOf(first(root, 'TextInput'))
 
@@ -128,7 +144,7 @@ describe('themed primitives', () => {
     expect(styleOf(first(root, 'Pressable'))).toMatchObject({ borderRadius: voltageTheme.radii.sm, minHeight: 44 })
   })
 
-  test('signal outlines actions with an offset shadow that settles on press', () => {
+  it('signal outlines actions with an offset shadow that settles on press', () => {
     const root = render(signalTheme, sample)
     const button = first(root, 'Pressable')
 
@@ -140,7 +156,7 @@ describe('themed primitives', () => {
     expect(styleOf(button, true)).not.toHaveProperty('boxShadow')
     expect(styleOf(first(root, 'TextInput')).borderWidth).toBe(1.5)
   })
-  test('plain appearance border widths keep 1pt controls and widen only cards', () => {
+  it('plain appearance border widths keep 1pt controls and widen only cards', () => {
     const root = render(createLumenTheme('light', { appearance: { borderWidth: 2 } }), sample)
 
     expect(styleOf(first(root, 'Pressable')).borderWidth).toBe(1)
@@ -148,7 +164,7 @@ describe('themed primitives', () => {
     expect(styleOf(first(root, 'View')).borderWidth).toBe(2)
   })
 
-  test('android keeps the system font for a bundled variable font', () => {
+  it('android keeps the system font for a bundled variable font', () => {
     nativePlatform.OS = 'android'
     const root = render(luminousTheme, sample)
 
@@ -157,9 +173,12 @@ describe('themed primitives', () => {
     expect(styleOf(first(root, 'TextInput'))).not.toHaveProperty('fontFamily')
   })
 
-  test('android renders a registered static family', () => {
+  it('android renders a registered static family', () => {
     nativePlatform.OS = 'android'
-    const root = render({ ...luminousTheme, typography: { ...luminousTheme.typography, androidFamily: 'manrope_static' } }, sample)
+    const root = render(
+      { ...luminousTheme, typography: { ...luminousTheme.typography, androidFamily: 'manrope_static' } },
+      sample
+    )
 
     expect(styleOf(first(root, 'Text')).fontFamily).toBe('manrope_static')
     expect(styleOf(first(root, 'TextInput')).fontFamily).toBe('manrope_static')

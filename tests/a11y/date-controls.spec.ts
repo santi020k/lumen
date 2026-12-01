@@ -9,7 +9,9 @@ for (const adapter of ['astro', 'elements']) {
     { locale: 'pt-BR', choose: 'Escolher data', previous: 'Mês anterior', next: 'Próximo mês', direction: 'ltr' },
     { locale: 'ar-EG', choose: 'اختيار تاريخ', previous: 'الشهر السابق', next: 'الشهر التالي', direction: 'rtl' }
   ]) {
-    test(`${adapter} bundled date locale ${labels.locale} preserves selection, overrides and direction`, async ({ page }) => {
+    test(`${adapter} bundled date locale ${labels.locale} preserves selection, overrides and direction`, async ({
+      page
+    }) => {
       await page.goto('/internal/date-controls')
       const form = page.locator(`#${adapter}-form`)
       const native = form.locator('[data-ui-date-picker-native]')
@@ -17,8 +19,12 @@ for (const adapter of ['astro', 'elements']) {
       const trigger = form.locator('[data-ui-date-picker-trigger]')
       const popover = form.locator('[data-ui-date-picker-popover]')
 
-      await form.evaluate((element, direction) => { element.setAttribute('dir', direction) }, labels.direction)
-      await picker.evaluate((element, locale) => { element.setAttribute('locale', locale) }, labels.locale)
+      await form.evaluate((element, direction) => {
+        element.setAttribute('dir', direction)
+      }, labels.direction)
+      await picker.evaluate((element, locale) => {
+        element.setAttribute('locale', locale)
+      }, labels.locale)
       await trigger.click()
       await expect(popover).toHaveAttribute('aria-label', labels.choose)
       await expect(popover.locator('[data-ui-calendar-prev]')).toHaveAttribute('aria-label', labels.previous)
@@ -29,7 +35,9 @@ for (const adapter of ['astro', 'elements']) {
       await page.keyboard.press('Enter')
       await expect(native).toHaveValue('2026-07-24')
       await expect(trigger).toBeFocused()
-      await picker.evaluate(element => { element.setAttribute('data-choose-date-label', 'Choose travel day') })
+      await picker.evaluate(element => {
+        element.setAttribute('data-choose-date-label', 'Choose travel day')
+      })
       await trigger.click()
       await expect(popover).toHaveAttribute('aria-label', 'Choose travel day')
       await page.keyboard.press('Escape')
@@ -51,7 +59,11 @@ for (const adapter of ['astro', 'elements']) {
       const next = element.nextSibling
       if (!parent) throw new Error('Expected form parent')
       element.remove()
-      await new Promise<void>(resolve => requestAnimationFrame(() => { resolve(); }))
+      await new Promise<void>(resolve =>
+        requestAnimationFrame(() => {
+          resolve()
+        })
+      )
       parent.insertBefore(element, next)
     })
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
@@ -81,11 +93,15 @@ for (const adapter of ['astro', 'elements']) {
     await expect(popover).toBeVisible()
     await expect(popover).toHaveCSS('opacity', '1')
     await page.screenshot({ path: testInfo.outputPath(`date-overlay-${adapter}.png`) })
-    await expect.poll(() => day.evaluate(element => {
-      const bounds = element.getBoundingClientRect()
-      const hit = element.ownerDocument.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
-      return hit !== null && element.contains(hit)
-    })).toBe(true)
+    await expect
+      .poll(() =>
+        day.evaluate(element => {
+          const bounds = element.getBoundingClientRect()
+          const hit = element.ownerDocument.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+          return hit !== null && element.contains(hit)
+        })
+      )
+      .toBe(true)
     await day.click()
     await expect(form.locator('[data-ui-date-picker-native]')).toHaveValue('2026-07-24')
     await expect(trigger).toBeFocused()
@@ -101,7 +117,9 @@ for (const adapter of ['astro', 'elements']) {
   })
 }
 
-test('Astro SSR renders the requested locale, real dates, custom labels and year bounds without JavaScript', async ({ browser }) => {
+test('Astro SSR renders the requested locale, real dates, custom labels and year bounds without JavaScript', async ({
+  browser
+}) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
 
@@ -112,7 +130,9 @@ test('Astro SSR renders the requested locale, real dates, custom labels and year
   await expect(page.locator('#early-calendar [data-ui-calendar-prev]')).toBeDisabled()
   await expect(page.locator('#early-calendar [data-date="0001-01-02"]')).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('#invalid-date')).toHaveValue('')
-  await expect(page.locator('#invalid-date').locator('..').locator('[data-ui-date-picker-value]')).toHaveText('Select appointment')
+  await expect(page.locator('#invalid-date').locator('..').locator('[data-ui-date-picker-value]')).toHaveText(
+    'Select appointment'
+  )
   await expect(page.locator('#astro-date')).toBeVisible()
   await context.close()
 })
@@ -148,7 +168,13 @@ for (const adapter of ['astro', 'elements']) {
     await expect(popover).toBeHidden()
     await trigger.click()
     await form.evaluate(element => {
-      element.addEventListener('reset', event => { event.preventDefault(); }, { once: true })
+      element.addEventListener(
+        'reset',
+        event => {
+          event.preventDefault()
+        },
+        { once: true }
+      )
       if (element instanceof HTMLFormElement) element.reset()
     })
     await expect(native).toHaveValue('2026-07-24')
@@ -162,18 +188,28 @@ for (const adapter of ['astro', 'elements']) {
     await expect(form.locator('[data-ui-date-picker-value]')).toContainText('23')
     await trigger.click()
     await expect(popover).toBeVisible()
-    await form.evaluate(element => { if (element instanceof HTMLFormElement) element.reset() })
+    await form.evaluate(element => {
+      if (element instanceof HTMLFormElement) element.reset()
+    })
     await expect(popover).toBeHidden()
-    await native.evaluate(input => { input.setAttribute('readonly', '') })
+    await native.evaluate(input => {
+      input.setAttribute('readonly', '')
+    })
     await trigger.dispatchEvent('click')
     await expect(popover).toBeHidden()
-    await native.evaluate(input => { input.removeAttribute('readonly') })
+    await native.evaluate(input => {
+      input.removeAttribute('readonly')
+    })
     await trigger.click()
     await expect(popover).toBeVisible()
-    await native.evaluate(input => { input.setAttribute('disabled', '') })
+    await native.evaluate(input => {
+      input.setAttribute('disabled', '')
+    })
     await expect(popover).toBeHidden()
     await expect(trigger).toBeDisabled()
-    expect(await form.evaluate(element => element instanceof HTMLFormElement && new FormData(element).has('appointment'))).toBe(false)
+    expect(
+      await form.evaluate(element => element instanceof HTMLFormElement && new FormData(element).has('appointment'))
+    ).toBe(false)
   })
 }
 
@@ -187,13 +223,23 @@ test('Astro calendar moves keyboard focus across months and restores the initial
   await page.keyboard.press('Enter')
   await expect(calendar.locator('input')).toHaveValue('2026-08-01')
   await page.locator('#calendar-form').evaluate(element => {
-    element.addEventListener('reset', event => { event.preventDefault(); }, { once: true })
+    element.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
     if (element instanceof HTMLFormElement) element.reset()
   })
   await expect(calendar.locator('input')).toHaveValue('2026-08-01')
-  await page.locator('#calendar-form').evaluate(element => { if (element instanceof HTMLFormElement) element.reset() })
+  await page.locator('#calendar-form').evaluate(element => {
+    if (element instanceof HTMLFormElement) element.reset()
+  })
   await expect(calendar.locator('input')).toHaveValue('2026-07-31')
-  await calendar.evaluate(element => { element.setAttribute('data-readonly', 'true') })
+  await calendar.evaluate(element => {
+    element.setAttribute('data-readonly', 'true')
+  })
   await calendar.locator('[data-date="2026-07-30"]').click()
   await expect(calendar.locator('input')).toHaveValue('2026-07-31')
 })
@@ -216,7 +262,9 @@ test('a real reset-button click synchronizes ImageComparison value, frame and ac
   await expect(range).toHaveValue('25')
   await expect(range).toHaveAttribute('aria-valuetext', /25%/)
   await expect(frame).toHaveCSS('--ui-image-comparison-position', '25%')
-  expect(await form.evaluate(element => element instanceof HTMLFormElement && new FormData(element).get('reveal'))).toBe('25')
+  expect(
+    await form.evaluate(element => element instanceof HTMLFormElement && new FormData(element).get('reveal'))
+  ).toBe('25')
 })
 
 test('Calendar navigates after adoption while attribute updates preserve focused day', async ({ page }) => {
@@ -249,7 +297,7 @@ test('Tooltip opens with generated IDs unique in its owning iframe document', as
     // Occupy the next generated IDs in the destination, including IDs absent from the source.
     for (let index = 1; index < 2000; index++) {
       const node = destination.createElement('span')
-      node.id = 'ui-tooltip-' + String(index)
+      node.id = `ui-tooltip-${String(index)}`
       destination.body.append(node)
     }
     const root = destination.createElement('div')
@@ -264,7 +312,7 @@ test('Tooltip opens with generated IDs unique in its owning iframe document', as
     const id = tooltip?.id
     if (!id) throw new Error('Missing generated tooltip ID')
     return {
-      unique: destination.querySelectorAll('[id="' + id + '"]').length === 1,
+      unique: destination.querySelectorAll(`[id="${id}"]`).length === 1,
       linked: root.querySelector('button')?.getAttribute('aria-describedby') === id
     }
   })
@@ -317,7 +365,13 @@ test('ImageComparison follows reassigned and adopted form resets without canceli
 
     input.value = '80'
     input.dispatchEvent(new Event('input', { bubbles: true }))
-    form.addEventListener('reset', event => { event.preventDefault() }, { once: true })
+    form.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
     form.reset()
     await new Promise(resolve => setTimeout(resolve, 0))
     const canceled = frame.style.getPropertyValue('--ui-image-comparison-position')
@@ -329,7 +383,8 @@ test('ImageComparison follows reassigned and adopted form resets without canceli
     if (!destination) throw new Error('Missing destination document')
 
     destination.body.append(destination.adoptNode(form))
-    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
 
     if (!initialize) throw new Error('Missing initializer')
 
@@ -340,20 +395,28 @@ test('ImageComparison follows reassigned and adopted form resets without canceli
 
   expect(result).toEqual({ reset: '25%', canceled: '80%' })
   // Optional media initialization imports asynchronously in the destination scope.
-  await expect.poll(() => page.evaluate(async () => {
-    const form = document.querySelector('iframe')?.contentDocument?.querySelector('form')
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const form = document.querySelector('iframe')?.contentDocument?.querySelector('form')
 
-    if (!form) throw new Error('Missing adopted form')
+        if (!form) throw new Error('Missing adopted form')
 
-    form.reset()
-    await new Promise(resolve => setTimeout(resolve, 0))
+        form.reset()
+        await new Promise(resolve => setTimeout(resolve, 0))
 
-    return form.querySelector<HTMLElement>('.ui-image-comparison__frame')?.style.getPropertyValue('--ui-image-comparison-position')
-  })).toBe('25%')
+        return form
+          .querySelector<HTMLElement>('.ui-image-comparison__frame')
+          ?.style.getPropertyValue('--ui-image-comparison-position')
+      })
+    )
+    .toBe('25%')
 })
 
 for (const adapter of ['astro', 'elements']) {
-  test(`${adapter} DatePicker mirrors dynamic application errors and clears only generated validation`, async ({ page }) => {
+  test(`${adapter} DatePicker mirrors dynamic application errors and clears only generated validation`, async ({
+    page
+  }) => {
     await page.goto('/internal/date-controls')
     const native = page.locator(`#${adapter}-form [data-ui-date-picker-native]`)
     const trigger = page.locator(`#${adapter}-form [data-ui-date-picker-trigger]`)
@@ -406,9 +469,13 @@ for (const adapter of ['astro', 'elements']) {
     await day.focus()
     await native.evaluate(input => {
       for (const [name, value] of Object.entries({
-        'aria-invalid': 'grammar', 'aria-errormessage': 'error', 'aria-describedby': 'help',
-        'aria-label': 'Appointment', 'aria-labelledby': 'appointment-label'
-      })) input.setAttribute(name, value)
+        'aria-invalid': 'grammar',
+        'aria-errormessage': 'error',
+        'aria-describedby': 'help',
+        'aria-label': 'Appointment',
+        'aria-labelledby': 'appointment-label'
+      }))
+        input.setAttribute(name, value)
     })
     await expect(popover).toBeVisible()
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
@@ -418,7 +485,9 @@ for (const adapter of ['astro', 'elements']) {
     await expect(trigger).toHaveAttribute('aria-describedby', 'help')
     await expect(trigger).toHaveAttribute('aria-label', 'Appointment')
     await expect(trigger).toHaveAttribute('aria-labelledby', 'appointment-label')
-    await native.evaluate(input => { input.setAttribute('disabled', '') })
+    await native.evaluate(input => {
+      input.setAttribute('disabled', '')
+    })
     await expect(popover).toBeHidden()
   })
 }

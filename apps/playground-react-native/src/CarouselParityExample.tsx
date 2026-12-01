@@ -1,11 +1,19 @@
 // cspell:words Índice Diapositivas Diapositiva anterior siguiente Vacío inválido Restaurar Deshabilitado cargando
+
+import {
+  LumenButton,
+  LumenCard,
+  LumenCarousel,
+  type LumenCarouselSlide,
+  LumenText
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenButton, LumenCard, LumenCarousel, type LumenCarouselSlide, LumenText } from '@santi020k/lumen-react-native'
-
 const fixture: readonly LumenCarouselSlide[] = [
-  { id: 'dashboard', label: 'Dashboard' }, { id: 'portfolio', label: 'Portfolio' }, { id: 'storefront', label: 'Storefront' }
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'portfolio', label: 'Portfolio' },
+  { id: 'storefront', label: 'Storefront' }
 ]
 
 export const CarouselParityExample = (): ReactElement => {
@@ -18,55 +26,56 @@ export const CarouselParityExample = (): ReactElement => {
 
   return (
     <View testID="carousel-parity-example" style={{ gap: 12 }}>
-      <LumenButton onPress={() => {
-        setSpanish(!spanish)
-      }}
+      <LumenButton
+        onPress={() => {
+          setSpanish(!spanish)
+        }}
       >
         English / Español
       </LumenButton>
-      <LumenButton onPress={() => {
-        setDisabled(!disabled)
-      }}
+      <LumenButton
+        onPress={() => {
+          setDisabled(!disabled)
+        }}
       >
-        {spanish ? 'Deshabilitado' : 'Disabled'}
-        :
-        {' '}
-        {String(disabled)}
+        {spanish ? 'Deshabilitado' : 'Disabled'}: {String(disabled)}
       </LumenButton>
-      <LumenButton onPress={() => {
-        setEmpty(!empty)
-      }}
+      <LumenButton
+        onPress={() => {
+          setEmpty(!empty)
+        }}
       >
-        {spanish ? 'Vacío' : 'Empty'}
-        :
-        {' '}
-        {String(empty)}
+        {spanish ? 'Vacío' : 'Empty'}: {String(empty)}
       </LumenButton>
-      <LumenButton onPress={() => {
-        setStatus(status === 'loading' ? 'ready' : 'loading')
-      }}
+      <LumenButton
+        onPress={() => {
+          setStatus(status === 'loading' ? 'ready' : 'loading')
+        }}
       >
         {spanish ? 'Cargando' : 'Loading'}
       </LumenButton>
-      <LumenButton onPress={() => {
-        setStatus(status === 'error' ? 'ready' : 'error')
-      }}
+      <LumenButton
+        onPress={() => {
+          setStatus(status === 'error' ? 'ready' : 'error')
+        }}
       >
         Error
       </LumenButton>
-      <LumenButton onPress={() => {
-        setIndex(99)
-      }}
+      <LumenButton
+        onPress={() => {
+          setIndex(99)
+        }}
       >
         {spanish ? 'Índice inválido' : 'Invalid index'}
       </LumenButton>
-      <LumenButton onPress={() => {
-        setIndex(0)
+      <LumenButton
+        onPress={() => {
+          setIndex(0)
 
-        setEmpty(false)
+          setEmpty(false)
 
-        setStatus('ready')
-      }}
+          setStatus('ready')
+        }}
       >
         {spanish ? 'Restaurar' : 'Restore'}
       </LumenButton>
@@ -77,21 +86,27 @@ export const CarouselParityExample = (): ReactElement => {
         onIndexChange={setIndex}
         disabled={disabled}
         status={status}
-        labels={spanish ?
-          { previous: 'Diapositiva anterior',
-            next: 'Diapositiva siguiente',
-            empty: 'Sin diapositivas',
-            invalid: 'Índice inválido',
-            loading: 'Cargando diapositivas',
-            error: 'No se pudieron cargar las diapositivas',
-            position: (slide: LumenCarouselSlide, page: number, count: number) => `${slide.label}, diapositiva ${page + 1} de ${count}` } :
-          undefined}
+        labels={
+          spanish
+            ? {
+                previous: 'Diapositiva anterior',
+                next: 'Diapositiva siguiente',
+                empty: 'Sin diapositivas',
+                invalid: 'Índice inválido',
+                loading: 'Cargando diapositivas',
+                error: 'No se pudieron cargar las diapositivas',
+                position: (slide: LumenCarouselSlide, page: number, count: number) =>
+                  `${slide.label}, diapositiva ${page + 1} de ${count}`
+              }
+            : undefined
+        }
         renderSlide={(slide: LumenCarouselSlide) => (
           <LumenCard style={{ flex: 1, justifyContent: 'center' }}>
             <LumenText>{slide.label}</LumenText>
-            <LumenButton onPress={() => {
-              setLastAction(slide.id)
-            }}
+            <LumenButton
+              onPress={() => {
+                setLastAction(slide.id)
+              }}
             >
               {`Open ${slide.label}`}
             </LumenButton>

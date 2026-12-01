@@ -18,8 +18,13 @@ export class LumenCascaderModel {
   canSelect(id: string): boolean {
     const node = this.tree.node(id)
 
-    return this.tree.valid && Boolean(node) && node?.selectable !== false &&
-      !this.tree.isDisabled(id) && this.tree.childrenOf(id).length === 0
+    return (
+      this.tree.valid &&
+      Boolean(node) &&
+      node?.selectable !== false &&
+      !this.tree.isDisabled(id) &&
+      this.tree.childrenOf(id).length === 0
+    )
   }
 
   isPathValid(path: readonly string[]): boolean {

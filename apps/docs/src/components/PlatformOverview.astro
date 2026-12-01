@@ -9,22 +9,51 @@ import DocsLayout from '../layouts/DocsLayout.astro'
 import FoundationVisuals from './FoundationVisuals.astro'
 import NativePlatformPreview from './NativePlatformPreview.astro'
 
-interface Props { guide: PlatformGuide }
+interface Props {
+  guide: PlatformGuide
+}
 
 const { guide } = Astro.props
-const nativePlatform = guide.id === 'android' || guide.id === 'apple' || guide.id === 'react-native' ? guide.id : undefined
+const nativePlatform =
+  guide.id === 'android' || guide.id === 'apple' || guide.id === 'react-native' ? guide.id : undefined
 const hasNativeCatalog = nativePlatform !== undefined
 const components = nativePlatform ? getNativeComponentsForPlatform(nativePlatform) : []
-const featuredComponents = components.filter(component => ['button', 'text-field', 'card', 'alert', 'line-chart', 'calendar-heatmap'].includes(component.slug))
+const featuredComponents = components.filter(component =>
+  ['button', 'text-field', 'card', 'alert', 'line-chart', 'calendar-heatmap'].includes(component.slug)
+)
 const categories = [...new Set(components.map(component => component.category))]
 const nativeTopics = nativePlatform ? getNativeGuideTopics(nativePlatform) : []
 const topicLabels = { installation: 'Install and configure', theming: 'Theme and appearance', ai: 'Build with AI' }
 
 const nativeGuideLinks = [
-  ...nativeTopics.map(topic => ({ icon: topic.icon, label: topicLabels[topic.id], description: topic.description, href: topic.href, hash: topic.legacyHash })),
-  { icon: 'play', label: 'Try the playground', description: 'Explore the gallery, inspect its source, and run it on your device.', href: `${guide.href}/playground`, hash: '#playground' },
-  { icon: 'box', label: 'Component reference', description: `Explore ${components.length} primitives with native examples, APIs, and accessibility notes.`, href: `${guide.href}/components`, hash: '#components' },
-  { icon: 'landmark', label: 'Platform contract', description: `See how Lumen follows ${guide.shortLabel} conventions.`, href: '#principles', hash: '' }
+  ...nativeTopics.map(topic => ({
+    icon: topic.icon,
+    label: topicLabels[topic.id],
+    description: topic.description,
+    href: topic.href,
+    hash: topic.legacyHash
+  })),
+  {
+    icon: 'play',
+    label: 'Try the playground',
+    description: 'Explore the gallery, inspect its source, and run it on your device.',
+    href: `${guide.href}/playground`,
+    hash: '#playground'
+  },
+  {
+    icon: 'box',
+    label: 'Component reference',
+    description: `Explore ${components.length} primitives with native examples, APIs, and accessibility notes.`,
+    href: `${guide.href}/components`,
+    hash: '#components'
+  },
+  {
+    icon: 'landmark',
+    label: 'Platform contract',
+    description: `See how Lumen follows ${guide.shortLabel} conventions.`,
+    href: '#principles',
+    hash: ''
+  }
 ]
 ---
 

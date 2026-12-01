@@ -19,12 +19,15 @@ interface LumenTokenDeclarationScan {
   declaration?: LumenTokenDeclaration
 }
 
-const channelPattern = new RegExp([
-  String.raw`^(?:var\(.+\)|-?(?:\d+(?:\.\d+)?|\.\d+)`,
-  String.raw`(?:deg|grad|rad|turn)?\s+-?(?:\d+(?:\.\d+)?|\.\d+)%`,
-  String.raw`\s+-?(?:\d+(?:\.\d+)?|\.\d+)%`,
-  String.raw`(?:\s*\/\s*(?:\d+(?:\.\d+)?|\.\d+)%?)?)$`
-].join(''), 'iu')
+const channelPattern = new RegExp(
+  [
+    String.raw`^(?:var\(.+\)|-?(?:\d+(?:\.\d+)?|\.\d+)`,
+    String.raw`(?:deg|grad|rad|turn)?\s+-?(?:\d+(?:\.\d+)?|\.\d+)%`,
+    String.raw`\s+-?(?:\d+(?:\.\d+)?|\.\d+)%`,
+    String.raw`(?:\s*\/\s*(?:\d+(?:\.\d+)?|\.\d+)%?)?)$`
+  ].join(''),
+  'iu'
+)
 
 const semanticTokens = new Set<string>(lumenSemanticColorTokenNames)
 const isAsciiLetter = (character: string | undefined): boolean => character !== undefined && /[a-z]/iu.test(character)

@@ -62,14 +62,14 @@ board has no meaningful columns or next action.
 
 Before shipping a board, verify:
 
-| Surface | Required evidence |
-| --- | --- |
-| Keyboard | Every move is possible from the dedicated handle; edge columns do not wrap unexpectedly; focus remains stable. |
-| Screen reader | Board, columns, handles, pending state, successful move, and failed move have understandable names or announcements. |
-| Mouse and touch | Drag starts only from the handle, scrolling remains possible outside it, and invalid targets do not accept a move. |
-| Direction | Left/Right movement follows both LTR and RTL visual order. |
-| Motion | Reduced motion removes decorative transitions without hiding state changes. |
-| Reflow | Columns and controls remain usable at 200% and 400% zoom without page-level horizontal overflow. |
-| Localization | Long translated headings, counts, empty copy, and status text wrap without clipping. |
-| Failure | Slow, rejected, repeated, and out-of-order requests expose pending state and roll back deterministically. |
-| Scale | Pagination or incremental loading bounds DOM size while counts and empty states remain accurate. |
+| Surface         | Required evidence                                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Keyboard        | Every move is possible from the dedicated handle; edge columns do not wrap unexpectedly; focus remains stable.       |
+| Screen reader   | Board, columns, handles, pending state, successful move, and failed move have understandable names or announcements. |
+| Mouse and touch | Drag starts only from the handle, scrolling remains possible outside it, and invalid targets do not accept a move.   |
+| Direction       | Left/Right movement follows both LTR and RTL visual order.                                                           |
+| Motion          | Reduced motion removes decorative transitions without hiding state changes.                                          |
+| Reflow          | Columns and controls remain usable at 200% and 400% zoom without page-level horizontal overflow.                     |
+| Localization    | Long translated headings, counts, empty copy, and status text wrap without clipping.                                 |
+| Failure         | Slow, rejected, repeated, and out-of-order requests expose pending state and roll back deterministically.            |
+| Scale           | Pagination or incremental loading bounds DOM size while counts and empty states remain accurate.                     |

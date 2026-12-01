@@ -1,16 +1,6 @@
 import './lumen-template.css'
 
-import {
-  Badge,
-  BarChart,
-  Button,
-  Card,
-  PieChart,
-  Progress,
-  Sidebar,
-  Stat,
-  Table
-} from '@santi020k/lumen-react'
+import { Badge, BarChart, Button, Card, PieChart, Progress, Sidebar, Stat, Table } from '@santi020k/lumen-react'
 
 const sales = [
   {
@@ -58,10 +48,7 @@ export const CommerceDashboardTemplate = () => (
         </div>
         <Button>Add product</Button>
       </header>
-      <section
-        className="lumen-template__metrics"
-        aria-label="Commerce metrics"
-      >
+      <section className="lumen-template__metrics" aria-label="Commerce metrics">
         <Card className="lumen-template__metric">
           <Stat label="Gross sales" value="$92,840" />
           <Badge variant="success">+18.6%</Badge>
@@ -81,22 +68,13 @@ export const CommerceDashboardTemplate = () => (
       </section>
       <section className="lumen-template__grid">
         <BarChart heading="Sales this week" series={sales} />
-        <PieChart
-          centerLabel="orders"
-          centerValue="1,284"
-          heading="Order sources"
-          series={sources}
-        />
+        <PieChart centerLabel="orders" centerValue="1,284" heading="Order sources" series={sources} />
       </section>
       <section className="lumen-template__grid" id="inventory">
         <Card className="lumen-template__panel">
           <h2>Fulfillment</h2>
           <Stat label="Orders ready" value="42" />
-          <Progress
-            aria-label="42 of 58 orders fulfilled"
-            max={58}
-            value={42}
-          />
+          <Progress aria-label="42 of 58 orders fulfilled" max={58} value={42} />
         </Card>
         <Card className="lumen-template__panel">
           <h2>Inventory signals</h2>

@@ -21,20 +21,15 @@ const safeHeaders = {
   'x-frame-options': 'DENY'
 } as const
 
-const jsonResponse = (
-  data: unknown,
-  status = 200,
-  headers: Record<string, string> = {}
-): Response => new Response(
-  JSON.stringify(data), {
+const jsonResponse = (data: unknown, status = 200, headers: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify(data), {
     headers: {
       'content-type': 'application/json',
       ...safeHeaders,
       ...headers
     },
     status
-  }
-)
+  })
 
 const withSafeHeaders = (response: Response): Response => {
   const headers = new Headers(response.headers)
@@ -80,10 +75,7 @@ const handleMcpRequest = async (request: Request): Promise<Response> => {
   }
 }
 
-const applyRateLimit = async (
-  environment: WorkerEnvironment,
-  clientAddress: string
-): Promise<Response | null> => {
+const applyRateLimit = async (environment: WorkerEnvironment, clientAddress: string): Promise<Response | null> => {
   const limiter = environment.LUMEN_MCP_RATE_LIMITER
 
   if (!limiter) {
@@ -95,23 +87,15 @@ const applyRateLimit = async (
       key: `public-mcp:${clientAddress}`
     })
 
-    return success ?
-      null :
-      jsonResponse(
-        { error: 'Too many MCP requests. Try again later.' },
-        429,
-        { 'retry-after': '60' }
-      )
+    return success
+      ? null
+      : jsonResponse({ error: 'Too many MCP requests. Try again later.' }, 429, { 'retry-after': '60' })
   } catch {
     return jsonResponse({ error: 'Lumen MCP rate limiting is unavailable.' }, 503)
   }
 }
 
-const handleUtilityRequest = (
-  request: Request,
-  environment: WorkerEnvironment,
-  url: URL
-): Response | null => {
+const handleUtilityRequest = (request: Request, environment: WorkerEnvironment, url: URL): Response | null => {
   if (request.method !== 'GET') return null
 
   if (url.pathname === '/health') return jsonResponse({ status: 'ok' })

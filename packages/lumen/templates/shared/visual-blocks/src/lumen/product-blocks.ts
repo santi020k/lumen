@@ -5,12 +5,12 @@ const announce = (root: HTMLElement, text: string): void => {
   if (status) status.textContent = text
 }
 
-const dispatch = (root: HTMLElement, name: string, detail: Readonly<Record<string, string>>): boolean => (
+const dispatch = (root: HTMLElement, name: string, detail: Readonly<Record<string, string>>): boolean =>
   root.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: true, detail }))
-)
 
 const updateBilling = (root: HTMLElement, billing: string): void => {
-  for (const button of root.querySelectorAll<HTMLElement>('[data-billing]')) button.setAttribute('aria-pressed', String(button.dataset.billing === billing))
+  for (const button of root.querySelectorAll<HTMLElement>('[data-billing]'))
+    button.setAttribute('aria-pressed', String(button.dataset.billing === billing))
 
   for (const amount of root.querySelectorAll<HTMLElement>('[data-monthly][data-annual]')) {
     const price = (billing === 'annual' ? amount.dataset.annual : amount.dataset.monthly) ?? '0'
@@ -57,9 +57,11 @@ const bindFeatureBlock = (root: HTMLElement): (() => void) => {
 
     const feature = button.dataset.feature ?? 'plan'
 
-    for (const control of root.querySelectorAll<HTMLElement>('[data-feature]')) control.setAttribute('aria-pressed', String(control.dataset.feature === feature))
+    for (const control of root.querySelectorAll<HTMLElement>('[data-feature]'))
+      control.setAttribute('aria-pressed', String(control.dataset.feature === feature))
 
-    for (const panel of root.querySelectorAll<HTMLElement>('[data-feature-panel]')) panel.hidden = panel.dataset.featurePanel !== feature
+    for (const panel of root.querySelectorAll<HTMLElement>('[data-feature-panel]'))
+      panel.hidden = panel.dataset.featurePanel !== feature
 
     announce(root, `Previewing ${feature}.`)
   }
@@ -93,7 +95,8 @@ export const bindOnboardingBlock = (root: HTMLElement): (() => void) => {
   updateValidity()
 
   const sync = (): void => {
-    for (const panel of root.querySelectorAll<HTMLElement>('[data-onboarding-step]')) panel.hidden = Number(panel.dataset.onboardingStep) !== step
+    for (const panel of root.querySelectorAll<HTMLElement>('[data-onboarding-step]'))
+      panel.hidden = Number(panel.dataset.onboardingStep) !== step
 
     const review = root.querySelector<HTMLElement>('[data-workspace-review]')
 
@@ -188,19 +191,23 @@ export const mountProductBlocks = (scope: ParentNode): (() => void) => {
     let binding: (() => void) | undefined
 
     switch (root.dataset.productBlock) {
-      case 'pricing': binding = bindPricingBlock(root)
+      case 'pricing':
+        binding = bindPricingBlock(root)
 
         break
 
-      case 'feature': binding = bindFeatureBlock(root)
+      case 'feature':
+        binding = bindFeatureBlock(root)
 
         break
 
-      case 'onboarding': binding = bindOnboardingBlock(root)
+      case 'onboarding':
+        binding = bindOnboardingBlock(root)
 
         break
 
-      case 'command': binding = bindCommandBlock(root)
+      case 'command':
+        binding = bindCommandBlock(root)
 
         break
     }

@@ -1,3 +1,8 @@
+export type {
+  LumenMediaViewportLabels,
+  LumenTabsChangeDetail,
+  LumenTabsChangeEvent
+} from '@santi020k/lumen-core'
 export { default as Accordion } from './components/Accordion.astro'
 export { default as Affix } from './components/Affix.astro'
 export { default as Agenda } from './components/Agenda.astro'
@@ -221,8 +226,3 @@ export {
   type LumenControlIdMap,
   normalizeAstroActionErrors
 } from './forms.ts'
-export type {
-  LumenMediaViewportLabels,
-  LumenTabsChangeDetail,
-  LumenTabsChangeEvent
-} from '@santi020k/lumen-core'

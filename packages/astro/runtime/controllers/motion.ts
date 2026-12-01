@@ -14,7 +14,10 @@ const initScrollReveals = (scope: ParentNode): void => {
     }
   }
 
-  for (const root of queryScope(scope, '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]')) {
+  for (const root of queryScope(
+    scope,
+    '[data-ui-scroll-reveal], [data-ui-reveal-group], [data-ui-split-text][data-trigger="visible"]'
+  )) {
     if (revealControllers.has(root) || root.dataset.uiScrollRevealBound === 'true') continue
 
     if (root.matches('[data-ui-reveal-group]')) {
@@ -25,10 +28,13 @@ const initScrollReveals = (scope: ParentNode): void => {
 
     const raw = root.dataset.uiRevealThreshold
 
-    revealControllers.set(root, createLumenRevealController(root, {
-      once: root.dataset.uiRevealOnce !== 'false',
-      ...(raw === undefined ? {} : { threshold: Number(raw) })
-    }))
+    revealControllers.set(
+      root,
+      createLumenRevealController(root, {
+        once: root.dataset.uiRevealOnce !== 'false',
+        ...(raw === undefined ? {} : { threshold: Number(raw) })
+      })
+    )
   }
 }
 
@@ -77,10 +83,7 @@ const initAnimatedNumbers = (scope: ParentNode): void => {
 
     const format = createNumberFormatter(root)
 
-    if (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      typeof IntersectionObserver === 'undefined'
-    ) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
       output.textContent = format(value)
 
       animatedNumberCleanups.set(root, () => {
@@ -95,45 +98,44 @@ const initAnimatedNumbers = (scope: ParentNode): void => {
     let frame = 0
     let cancelled = false
 
-    const observer = new IntersectionObserver(entries => {
-      if (cancelled || !entries.some(entry => entry.isIntersecting)) return
+    const observer = new IntersectionObserver(
+      entries => {
+        if (cancelled || !entries.some(entry => entry.isIntersecting)) return
 
-      observer.disconnect()
+        observer.disconnect()
 
-      const durationValue = getComputedStyle(root)
-        .getPropertyValue('--ui-motion-duration')
-        .trim()
+        const durationValue = getComputedStyle(root).getPropertyValue('--ui-motion-duration').trim()
 
-      const parsedDuration = Number.parseFloat(durationValue)
-      let durationMs = 300
+        const parsedDuration = Number.parseFloat(durationValue)
+        let durationMs = 300
 
-      if (Number.isFinite(parsedDuration)) {
-        durationMs = durationValue.endsWith('ms') ?
-          parsedDuration :
-          parsedDuration * 1000
-      }
-
-      const startedAt = performance.now()
-
-      const update = (now: number): void => {
-        if (cancelled) return
-
-        frame = 0
-
-        const progress = Math.min(1, (now - startedAt) / Math.max(1, durationMs))
-        const eased = 1 - Math.pow(1 - progress, 3)
-
-        output.textContent = format(from + ((value - from) * eased))
-
-        if (progress < 1) {
-          frame = requestAnimationFrame(update)
-        } else {
-          animatedNumberCleanups.delete(root)
+        if (Number.isFinite(parsedDuration)) {
+          durationMs = durationValue.endsWith('ms') ? parsedDuration : parsedDuration * 1000
         }
-      }
 
-      frame = requestAnimationFrame(update)
-    }, { threshold: 0.15 })
+        const startedAt = performance.now()
+
+        const update = (now: number): void => {
+          if (cancelled) return
+
+          frame = 0
+
+          const progress = Math.min(1, (now - startedAt) / Math.max(1, durationMs))
+          const eased = 1 - (1 - progress) ** 3
+
+          output.textContent = format(from + (value - from) * eased)
+
+          if (progress < 1) {
+            frame = requestAnimationFrame(update)
+          } else {
+            animatedNumberCleanups.delete(root)
+          }
+        }
+
+        frame = requestAnimationFrame(update)
+      },
+      { threshold: 0.15 }
+    )
 
     animatedNumberCleanups.set(root, () => {
       cancelled = true

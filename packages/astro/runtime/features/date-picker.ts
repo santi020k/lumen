@@ -1,4 +1,9 @@
-import { connectLumenFloatingPanel, isLumenDateBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels } from '@santi020k/lumen-core'
+import {
+  connectLumenFloatingPanel,
+  isLumenDateBoundsValid,
+  parseLumenDate as parseCalendarDate,
+  resolveLumenDateLabels
+} from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
@@ -67,7 +72,10 @@ const syncDatePickerValue = (root: HTMLElement): void => {
   if (!native || !value) return
 
   const defaultPlaceholder = root.dataset.chooseDateLabel || resolveLumenDateLabels(getCalendarLocale(root)).chooseDate
-  const placeholder = root.dataset.placeholderDefault === 'true' ? defaultPlaceholder : native.getAttribute('placeholder') || defaultPlaceholder
+  const placeholder =
+    root.dataset.placeholderDefault === 'true'
+      ? defaultPlaceholder
+      : native.getAttribute('placeholder') || defaultPlaceholder
 
   value.textContent = formatDatePickerValue(native.value, placeholder, getCalendarLocale(root))
 
@@ -100,14 +108,11 @@ const syncDatePickerCalendar = (root: HTMLElement, calendar: HTMLElement | null,
   renderCalendar(calendar)
 }
 
-const canEditDate = (native: HTMLInputElement): boolean => !native.disabled && !native.readOnly &&
-  isLumenDateBoundsValid(native.min || undefined, native.max || undefined)
+const canEditDate = (native: HTMLInputElement): boolean =>
+  !native.disabled && !native.readOnly && isLumenDateBoundsValid(native.min || undefined, native.max || undefined)
 
-const isDateInBounds = (native: HTMLInputElement, value: string): boolean => (
-  Boolean(parseCalendarDate(value)) &&
-  (!native.min || value >= native.min) &&
-  (!native.max || value <= native.max)
-)
+const isDateInBounds = (native: HTMLInputElement, value: string): boolean =>
+  Boolean(parseCalendarDate(value)) && (!native.min || value >= native.min) && (!native.max || value <= native.max)
 
 const copyDatePickerLabels = (native: HTMLInputElement, trigger: HTMLButtonElement): void => {
   const accessibleName = native.getAttribute('aria-label')
@@ -141,18 +146,22 @@ const openDatePicker = (root: HTMLElement): void => {
 
   datePickerPanels.get(root)?.()
 
-  datePickerPanels.set(root, connectLumenFloatingPanel(popover, trigger, {
-    onDismiss: () => {
-      closeDatePicker(root)
-    }
-  }))
+  datePickerPanels.set(
+    root,
+    connectLumenFloatingPanel(popover, trigger, {
+      onDismiss: () => {
+        closeDatePicker(root)
+      }
+    })
+  )
 
   trigger.setAttribute('aria-expanded', 'true')
 
   window.requestAnimationFrame(() => {
     if (popover.hidden || native.disabled || native.readOnly) return
 
-    const focusTarget = calendar?.querySelector<HTMLElement>('[data-ui-calendar-day][tabindex="0"]') ??
+    const focusTarget =
+      calendar?.querySelector<HTMLElement>('[data-ui-calendar-day][tabindex="0"]') ??
       calendar?.querySelector<HTMLButtonElement>('button:not(:disabled)')
 
     focusTarget?.focus({ preventScroll: true })
@@ -197,7 +206,10 @@ const bindDatePickers = (root: HTMLElement): void => {
 
     trigger.setAttribute('aria-required', String(native.required))
 
-    popover.setAttribute('aria-label', root.dataset.chooseDateLabel || resolveLumenDateLabels(getCalendarLocale(root)).chooseDate)
+    popover.setAttribute(
+      'aria-label',
+      root.dataset.chooseDateLabel || resolveLumenDateLabels(getCalendarLocale(root)).chooseDate
+    )
 
     syncDatePickerValue(root)
   }
@@ -210,9 +222,28 @@ const bindDatePickers = (root: HTMLElement): void => {
     syncState()
   })
 
-  observer.observe(native, { attributes: true, attributeFilter: ['disabled', 'readonly', 'required', 'value', 'min', 'max', 'placeholder', 'aria-invalid', 'aria-errormessage', 'aria-describedby', 'aria-label', 'aria-labelledby'] })
+  observer.observe(native, {
+    attributes: true,
+    attributeFilter: [
+      'disabled',
+      'readonly',
+      'required',
+      'value',
+      'min',
+      'max',
+      'placeholder',
+      'aria-invalid',
+      'aria-errormessage',
+      'aria-describedby',
+      'aria-label',
+      'aria-labelledby'
+    ]
+  })
 
-  observer.observe(root, { attributes: true, attributeFilter: ['locale', 'lang', 'data-locale', 'data-choose-date-label'] })
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: ['locale', 'lang', 'data-locale', 'data-choose-date-label']
+  })
 
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing) return

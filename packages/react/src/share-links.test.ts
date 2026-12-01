@@ -38,9 +38,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  for (const root of roots.splice(0)) act(() => {
-    root.unmount()
-  })
+  for (const root of roots.splice(0))
+    act(() => {
+      root.unmount()
+    })
 
   document.body.replaceChildren()
 
@@ -51,12 +52,14 @@ test('renders a labelled group with copy and encoded platform links', () => {
   const { container, root } = mount()
 
   act(() => {
-    root.render(createElement(ShareLinks, {
-      labels: { linkedin: 'Post on LinkedIn' },
-      targets: ['linkedin', 'email', 'x', 'linkedin'],
-      title: 'Lumen & friends',
-      url: 'https://lumen.santi020k.com/docs'
-    }))
+    root.render(
+      createElement(ShareLinks, {
+        labels: { linkedin: 'Post on LinkedIn' },
+        targets: ['linkedin', 'email', 'x', 'linkedin'],
+        title: 'Lumen & friends',
+        url: 'https://lumen.santi020k.com/docs'
+      })
+    )
   })
 
   const group = required(container.querySelector('[role="group"]'))
@@ -78,7 +81,9 @@ test('renders a labelled group with copy and encoded platform links', () => {
   expect(linkedin?.textContent).toBe('Post on LinkedIn (opens in a new tab)')
   expect(linkedin?.rel).toBe('noopener noreferrer')
   expect(linkedin?.target).toBe('_blank')
-  expect(email?.getAttribute('href')).toBe(`mailto:?subject=Lumen%20%26%20friends&body=${encodeURIComponent('https://lumen.santi020k.com/docs')}`)
+  expect(email?.getAttribute('href')).toBe(
+    `mailto:?subject=Lumen%20%26%20friends&body=${encodeURIComponent('https://lumen.santi020k.com/docs')}`
+  )
   expect(email?.hasAttribute('target')).toBe(false)
   expect(email?.hasAttribute('rel')).toBe(false)
   expect(email?.querySelector('.ui-sr-only')).toBeNull()
@@ -115,11 +120,14 @@ test('native share reveals, marks busy, ignores repeat clicks, and reports abort
   let settle: (() => void) | undefined
   const abort = Object.assign(new Error('cancelled'), { name: 'AbortError' })
 
-  const share = vi.fn(() => new Promise<void>((_resolve, reject) => {
-    settle = () => {
-      reject(abort)
-    }
-  }))
+  const share = vi.fn(
+    () =>
+      new Promise<void>((_resolve, reject) => {
+        settle = () => {
+          reject(abort)
+        }
+      })
+  )
 
   vi.stubGlobal('navigator', { share })
 
@@ -127,7 +135,15 @@ test('native share reveals, marks busy, ignores repeat clicks, and reports abort
   const { container, root } = mount()
 
   act(() => {
-    root.render(createElement(ShareLinks, { nativeShare: true, onShareResult, text: 'Read this', title: 'Lumen', url: 'https://example.com/a' }))
+    root.render(
+      createElement(ShareLinks, {
+        nativeShare: true,
+        onShareResult,
+        text: 'Read this',
+        title: 'Lumen',
+        url: 'https://example.com/a'
+      })
+    )
   })
 
   await flush()
@@ -162,9 +178,15 @@ test('native share reveals, marks busy, ignores repeat clicks, and reports abort
 })
 
 test('stacked variant and disabled copy are reflected in markup', () => {
-  const html = renderToStaticMarkup(createElement(ShareLinks, {
-    copy: false, label: 'Share this', targets: ['reddit'], url: 'https://example.com', variant: 'stacked'
-  }))
+  const html = renderToStaticMarkup(
+    createElement(ShareLinks, {
+      copy: false,
+      label: 'Share this',
+      targets: ['reddit'],
+      url: 'https://example.com',
+      variant: 'stacked'
+    })
+  )
 
   expect(html).toContain('data-variant="stacked"')
   expect(html).toContain('aria-label="Share this"')
@@ -173,12 +195,23 @@ test('stacked variant and disabled copy are reflected in markup', () => {
 })
 
 test('an explicit aria-label names the group instead of the default label', () => {
-  const explicit = renderToStaticMarkup(createElement(ShareLinks, {
-    'aria-label': 'Share this article', copy: false, targets: ['x'], url: 'https://example.com'
-  }))
-  const both = renderToStaticMarkup(createElement(ShareLinks, {
-    'aria-label': 'Share this article', copy: false, label: 'Share page', targets: ['x'], url: 'https://example.com'
-  }))
+  const explicit = renderToStaticMarkup(
+    createElement(ShareLinks, {
+      'aria-label': 'Share this article',
+      copy: false,
+      targets: ['x'],
+      url: 'https://example.com'
+    })
+  )
+  const both = renderToStaticMarkup(
+    createElement(ShareLinks, {
+      'aria-label': 'Share this article',
+      copy: false,
+      label: 'Share page',
+      targets: ['x'],
+      url: 'https://example.com'
+    })
+  )
 
   expect(explicit).toContain('aria-label="Share this article"')
   expect(explicit).not.toContain('aria-label="Share"')

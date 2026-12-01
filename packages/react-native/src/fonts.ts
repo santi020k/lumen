@@ -2,6 +2,6 @@ export {
   type LumenFontAsset,
   type LumenThemeFont,
   type LumenThemeFontId,
-  lumenThemeFonts,
-  lumenThemeFontSources
+  lumenThemeFontSources,
+  lumenThemeFonts
 } from './theme-fonts.js'

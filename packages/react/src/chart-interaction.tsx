@@ -1,13 +1,12 @@
 'use client'
 
-import { type ReactNode, useEffect, useRef } from 'react'
-
 import {
   createLumenChartInteractionController,
   type createLumenLineChartModel,
   type LumenChartCursorChangeDetail,
   type LumenChartInteractionController
 } from '@santi020k/lumen-core'
+import { type ReactNode, useEffect, useRef } from 'react'
 
 export interface ChartInteractionProps {
   interactive?: boolean
@@ -17,13 +16,11 @@ export interface ChartInteractionProps {
   syncGroup?: string
 }
 
-const useChartInteraction = (
-  { cursor, interactive, onCursorChange }: ChartInteractionProps,
-  bindingKey: string
-) => {
+const useChartInteraction = ({ cursor, interactive, onCursorChange }: ChartInteractionProps, bindingKey: string) => {
   const ref = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<LumenChartInteractionController | null>(null)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new binding key renders a new chart root for the controller.
   useEffect(() => {
     if (!interactive || !ref.current) return
 
@@ -39,6 +36,7 @@ const useChartInteraction = (
     }
   }, [interactive, bindingKey])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the controlled cursor is reapplied after the controller is recreated.
   useEffect(() => {
     controllerRef.current?.setControlledCursor(cursor)
   }, [cursor, interactive, bindingKey])
@@ -79,13 +77,25 @@ interface ChartInteractionContainerProps extends ChartInteractionProps {
 }
 
 export const ChartInteraction = ({
-  children, model, showLegend, syncGroup, ...props
+  children,
+  model,
+  showLegend,
+  syncGroup,
+  ...props
 }: ChartInteractionContainerProps) => {
   const bindingKey = JSON.stringify([
-    model.categories, model.positions, model.series.map(series => series.id), showLegend, syncGroup
+    model.categories,
+    model.positions,
+    model.series.map(series => series.id),
+    showLegend,
+    syncGroup
   ])
 
   const ref = useChartInteraction(props, bindingKey)
 
-  return <div className="ui-chart__content" data-ui-chart-sync={syncGroup} ref={ref}>{children}</div>
+  return (
+    <div className="ui-chart__content" data-ui-chart-sync={syncGroup} ref={ref}>
+      {children}
+    </div>
+  )
 }

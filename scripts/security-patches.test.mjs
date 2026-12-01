@@ -12,7 +12,15 @@ import { pathToFileURL } from 'node:url'
 
 import * as zod from 'zod'
 
-import { collectPatchedInstances, evaluateAudit, verifyBracesBehavior, verifyForgeBehavior, verifyInstalledPatch, verifyPatchFiles, verifyZodBehavior } from './security-patches.mjs'
+import {
+  collectPatchedInstances,
+  evaluateAudit,
+  verifyBracesBehavior,
+  verifyForgeBehavior,
+  verifyInstalledPatch,
+  verifyPatchFiles,
+  verifyZodBehavior
+} from './security-patches.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const policies = JSON.parse(await readFile(resolve(root, 'registry/security-patches.json'), 'utf8'))
@@ -30,10 +38,11 @@ const consumerDependencyRequire = (consumer, name) => {
   return createRequire(consumer.resolve(`${name}/package.json`))
 }
 
-const harmonyCliRequire = () => consumerDependencyRequire(
-  createRequire(resolve(root, 'apps/playground-harmony/package.json')),
-  '@react-native-oh/react-native-harmony-cli'
-)
+const harmonyCliRequire = () =>
+  consumerDependencyRequire(
+    createRequire(resolve(root, 'apps/playground-harmony/package.json')),
+    '@react-native-oh/react-native-harmony-cli'
+  )
 
 test('Harmony archive extraction preserves its CommonJS consumer contract', async context => {
   const directory = await mkdtemp(resolve(tmpdir(), 'lumen-harmony-archive-'))
@@ -94,7 +103,10 @@ const createFixture = async context => {
 
   await mkdir(packageDirectory, { recursive: true })
 
-  await writeFile(resolve(packageDirectory, 'package.json'), JSON.stringify({ name: policy.name, version: policy.version }))
+  await writeFile(
+    resolve(packageDirectory, 'package.json'),
+    JSON.stringify({ name: policy.name, version: policy.version })
+  )
 
   await writeFile(resolve(packageDirectory, 'index.js'), 'patched implementation')
 
@@ -129,7 +141,10 @@ test('every installed instance requires the exact package version and patched ru
 
   await writeFile(resolve(packageDirectory, 'index.js'), 'original vulnerable implementation')
 
-  await assert.rejects(verifyInstalledPatch(policy, packageDirectory, policy.version), /Installed patch integrity failed/u)
+  await assert.rejects(
+    verifyInstalledPatch(policy, packageDirectory, policy.version),
+    /Installed patch integrity failed/u
+  )
 })
 
 test('inventory traverses repeated parents and catches an additional unpatched instance', async context => {
@@ -139,11 +154,17 @@ test('inventory traverses repeated parents and catches an additional unpatched i
 
   await mkdir(secondPackage, { recursive: true })
 
-  await writeFile(resolve(secondPackage, 'package.json'), JSON.stringify({ name: policy.name, version: policy.version }))
+  await writeFile(
+    resolve(secondPackage, 'package.json'),
+    JSON.stringify({ name: policy.name, version: policy.version })
+  )
 
   await writeFile(resolve(secondPackage, 'index.js'), 'unpatched second instance')
 
-  const secondProject = { path: secondParent, dependencies: { braces: { path: secondPackage, version: policy.version } } }
+  const secondProject = {
+    path: secondParent,
+    dependencies: { braces: { path: secondPackage, version: policy.version } }
+  }
   const instances = await collectPatchedInstances(directory, [project, secondProject, { path: directory }], [policy])
   const installed = instances.get(policy.name)
 
@@ -151,7 +172,10 @@ test('inventory traverses repeated parents and catches an additional unpatched i
 
   await verifyInstalledPatch(policy, packageDirectory, policy.version)
 
-  await assert.rejects(verifyInstalledPatch(policy, secondPackage, installed.get(await realpath(secondPackage))), /Installed patch integrity failed/u)
+  await assert.rejects(
+    verifyInstalledPatch(policy, secondPackage, installed.get(await realpath(secondPackage))),
+    /Installed patch integrity failed/u
+  )
 })
 
 test('inventory rejects stale installed dependency links even when a patched copy exists', async context => {
@@ -178,7 +202,10 @@ test('missing or invalid inventory cannot grant an exception', async context => 
 
   await assert.rejects(collectPatchedInstances(directory, [], [policy]), /Missing pnpm dependency inventory/u)
 
-  await assert.rejects(collectPatchedInstances(directory, [{ path: directory, dependencies: [] }], [policy]), /Invalid dependency inventory group/u)
+  await assert.rejects(
+    collectPatchedInstances(directory, [{ path: directory, dependencies: [] }], [policy]),
+    /Invalid dependency inventory group/u
+  )
 })
 
 const reportFor = advisories => {
@@ -186,7 +213,10 @@ const reportFor = advisories => {
 
   for (const advisory of advisories) vulnerabilities[advisory.severity]++
 
-  return { advisories: Object.fromEntries(advisories.map((advisory, index) => [index, advisory])), metadata: { vulnerabilities } }
+  return {
+    advisories: Object.fromEntries(advisories.map((advisory, index) => [index, advisory])),
+    metadata: { vulnerabilities }
+  }
 }
 
 const advisoryFor = (policy, overrides = {}) => ({
@@ -211,7 +241,12 @@ test('only verified exact advisory, package and version pairs are mitigated', ()
     { url: 'https://github.com/advisories/new-advisory' },
     { module_name: 'other-package' },
     { findings: [{ version: '0.0.1', paths: ['app>old-version'] }] },
-    { findings: [{ version: policies[0].version, paths: ['app>patched'] }, { version: '0.0.1', paths: ['app>unpatched'] }] }
+    {
+      findings: [
+        { version: policies[0].version, paths: ['app>patched'] },
+        { version: '0.0.1', paths: ['app>unpatched'] }
+      ]
+    }
   ]) {
     const changed = advisoryFor(policies[0], overrides)
 
@@ -221,7 +256,11 @@ test('only verified exact advisory, package and version pairs are mitigated', ()
 
 test('cache and new moderate-or-higher findings remain blocking', () => {
   for (const severity of ['moderate', 'high', 'critical']) {
-    const cache = advisoryFor(policies[0], { module_name: 'http-cache-semantics', url: 'https://github.com/advisories/GHSA-ch52-4w7c-c8xp', severity })
+    const cache = advisoryFor(policies[0], {
+      module_name: 'http-cache-semantics',
+      url: 'https://github.com/advisories/GHSA-ch52-4w7c-c8xp',
+      severity
+    })
 
     assert.equal(evaluateAudit(reportFor([cache]), 1, policies).blocking.length, 1)
   }
@@ -247,7 +286,12 @@ test('coexisting versions do not inherit an exact-version patch exception', asyn
 
   assert.equal(installed.get('braces').size, 1)
 
-  const advisory = advisoryFor(policy, { findings: [{ version: policy.version, paths: ['patched>braces'] }, { version: '3.0.4', paths: ['other>braces'] }] })
+  const advisory = advisoryFor(policy, {
+    findings: [
+      { version: policy.version, paths: ['patched>braces'] },
+      { version: '3.0.4', paths: ['other>braces'] }
+    ]
+  })
 
   assert.equal(evaluateAudit(reportFor([advisory]), 1, [policy]).blocking.length, 1)
 })
@@ -257,7 +301,11 @@ test('network errors, malformed reports, missing findings and inconsistent count
     assert.throws(() => evaluateAudit(report, 1, policies))
   }
 
-  for (const overrides of [{ severity: 'unknown' }, { findings: [] }, { findings: [{ version: '1.4.0', paths: [] }] }]) {
+  for (const overrides of [
+    { severity: 'unknown' },
+    { findings: [] },
+    { findings: [{ version: '1.4.0', paths: [] }] }
+  ]) {
     assert.throws(() => evaluateAudit(reportFor([advisoryFor(policies[0], overrides)]), 1, policies))
   }
 
@@ -275,7 +323,11 @@ test('network errors, malformed reports, missing findings and inconsistent count
 })
 
 test('installed patches preserve bounded glob validation', async () => {
-  const inventory = spawnSync('pnpm', ['list', '--recursive', ...policies.map(policy => policy.name), '--depth', 'Infinity', '--json'], { cwd: root, encoding: 'utf8' })
+  const inventory = spawnSync(
+    'pnpm',
+    ['list', '--recursive', ...policies.map(policy => policy.name), '--depth', 'Infinity', '--json'],
+    { cwd: root, encoding: 'utf8' }
+  )
 
   assert.equal(inventory.status, 0)
 
@@ -301,14 +353,16 @@ test('installed patches preserve bounded glob validation', async () => {
   }
 })
 
-
 test('published Zod preserves bounded collection validation', async () => {
   await verifyZodBehavior(zod)
 })
 
 test('published Forge preserves signature verification and rejects malformed signatures', async () => {
   const forge = { name: 'node-forge', version: '1.4.3' }
-  const inventory = spawnSync('pnpm', ['list', '--recursive', forge.name, '--depth', 'Infinity', '--json'], { cwd: root, encoding: 'utf8' })
+  const inventory = spawnSync('pnpm', ['list', '--recursive', forge.name, '--depth', 'Infinity', '--json'], {
+    cwd: root,
+    encoding: 'utf8'
+  })
 
   assert.equal(inventory.status, 0)
 

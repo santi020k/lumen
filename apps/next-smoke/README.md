@@ -34,14 +34,14 @@ Use a free port when another task owns that port.
 
 ## Fixture map
 
-| Route or source | What it verifies |
-| --- | --- |
-| `/` | A server page composing server-safe primitives and a client panel |
-| `/consumer-recipes` | Editable record tables and whole-unit amount fields |
-| `/dashboard-recipes` | Dashboard composition in a consumer application |
-| `/visual/react` and `/visual/elements` | Cross-adapter rendered component fixtures |
-| `/visual/forms`, `/visual/control-sizes`, `/visual/mentions` | Focused form and interaction regressions |
-| `app/lumen-wrappers.tsx` | Product wrappers crossing the server/client boundary |
+| Route or source                                              | What it verifies                                                  |
+| ------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `/`                                                          | A server page composing server-safe primitives and a client panel |
+| `/consumer-recipes`                                          | Editable record tables and whole-unit amount fields               |
+| `/dashboard-recipes`                                         | Dashboard composition in a consumer application                   |
+| `/visual/react` and `/visual/elements`                       | Cross-adapter rendered component fixtures                         |
+| `/visual/forms`, `/visual/control-sizes`, `/visual/mentions` | Focused form and interaction regressions                          |
+| `app/lumen-wrappers.tsx`                                     | Product wrappers crossing the server/client boundary              |
 
 Import server-safe components from `@santi020k/lumen-react/server` and interactive primitives from
 the public client entries. The fixture layout intentionally imports both adapter stylesheets
@@ -53,7 +53,7 @@ because it hosts both React and Elements comparisons; ordinary apps follow their
 ```bash
 pnpm --filter @santi020k/lumen-next-smoke run typecheck
 pnpm --filter @santi020k/lumen-next-smoke run test
-pnpm --filter @santi020k/lumen-next-smoke run lint
+pnpm run lint:affected
 pnpm run test:framework-conformance
 pnpm run test:framework-visual
 ```

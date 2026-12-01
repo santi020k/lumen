@@ -2,7 +2,11 @@ import { expect, test } from 'vitest'
 
 import { lumenCarouselTarget, resolveLumenCarousel } from './carousel-recipes.js'
 
-const slides = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }]
+const slides = [
+  { id: 'a', label: 'A' },
+  { id: 'b', label: 'B' },
+  { id: 'c', label: 'C' }
+]
 
 test('resolves bounded navigation without wrapping or rewriting host selection', () => {
   const first = resolveLumenCarousel(slides, 0)
@@ -15,15 +19,27 @@ test('resolves bounded navigation without wrapping or rewriting host selection',
 })
 test('rejects duplicate and empty IDs and invalid indices, preserving order', () => {
   expect(resolveLumenCarousel([], 0)).toEqual({ status: 'empty' })
-  for (const index of [-1, 3, 0.5, Number.NaN, Infinity]) expect(resolveLumenCarousel(slides, index)).toEqual({ status: 'invalid' })
-  expect(resolveLumenCarousel([slides[0] ?? { id: '', label: '' }, { id: 'a', label: 'Duplicate' }], 0).status).toBe('invalid')
+  for (const index of [-1, 3, 0.5, Number.NaN, Number.POSITIVE_INFINITY])
+    expect(resolveLumenCarousel(slides, index)).toEqual({ status: 'invalid' })
+  expect(resolveLumenCarousel([slides[0] ?? { id: '', label: '' }, { id: 'a', label: 'Duplicate' }], 0).status).toBe(
+    'invalid'
+  )
   expect(resolveLumenCarousel([{ id: '', label: 'Empty' }], 0).status).toBe('invalid')
-  expect(resolveLumenCarousel([{ id: 'a|b', label: 'A' }, { id: 'b', label: 'B' }], 1).status).toBe('ready')
+  expect(
+    resolveLumenCarousel(
+      [
+        { id: 'a|b', label: 'A' },
+        { id: 'b', label: 'B' }
+      ],
+      1
+    ).status
+  ).toBe('ready')
   expect(slides.map(slide => slide.id)).toEqual(['a', 'b', 'c'])
 })
 
 test('rejects malformed decoded slides and collections without navigation', () => {
-  const malformed: unknown[] = [null,
+  const malformed: unknown[] = [
+    null,
     undefined,
     42,
     'slide',
@@ -32,7 +48,8 @@ test('rejects malformed decoded slides and collections without navigation', () =
     { id: null, label: 'Slide' },
     { id: 42, label: 'Slide' },
     { id: 'slide', label: null },
-    { id: 'slide' }]
+    { id: 'slide' }
+  ]
 
   for (const slide of malformed) {
     expect(Reflect.apply(resolveLumenCarousel, undefined, [[slide], 0])).toEqual({ status: 'invalid' })

@@ -1,11 +1,29 @@
 {
   "name": "@santi020k/lumen",
   "version": "6.0.0",
-  "publishConfig": {
-    "access": "public"
-  },
   "description": "Umbrella package for the Lumen multi-framework primitive UI system.",
-  "type": "module",
+  "keywords": [
+    "accessible-ui",
+    "component-library",
+    "cross-platform",
+    "design-system",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/lumen"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": [
     "./layers.css",
     "./styles.css",
@@ -16,9 +34,7 @@
     "./styles/**/*.css",
     "./mascot/lu.css"
   ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -70,6 +86,12 @@
     "./lu/still.webp": "./mascot/lu-still.webp",
     "./lu/manifest.json": "./dist/lu-manifest.json"
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "lumen": "./bin/lumen.mjs"
+  },
   "files": [
     "bin",
     "fonts",
@@ -88,18 +110,13 @@
     "v5-migration.json",
     "mascot"
   ],
-  "bin": {
-    "lumen": "./bin/lumen.mjs"
-  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project lumen",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project lumen --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist coverage"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
@@ -137,26 +154,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/lumen"
-  },
-  "homepage": "https://lumen.santi020k.com/docs",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "accessible-ui",
-    "component-library",
-    "cross-platform",
-    "design-system",
-    "lumen",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

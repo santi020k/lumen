@@ -13,8 +13,8 @@ export interface LumenSplitTextItem {
  * outside every mask so wrapping, justification and copied text are unaffected.
  */
 export type LumenSplitTextPart =
-  | { kind: 'space', value: string } |
-  { items: LumenSplitTextItem[], kind: 'word', value: string }
+  | { kind: 'space'; value: string }
+  | { items: LumenSplitTextItem[]; kind: 'word'; value: string }
 
 export interface LumenSplitTextOptions {
   by?: LumenSplitTextBy | undefined
@@ -28,13 +28,10 @@ export interface LumenSplitTextResult {
   parts: LumenSplitTextPart[]
 }
 
-export const normalizeLumenSplitTextBy = (value: unknown): LumenSplitTextBy => (
-  value === 'char' ? 'char' : 'word'
-)
+export const normalizeLumenSplitTextBy = (value: unknown): LumenSplitTextBy => (value === 'char' ? 'char' : 'word')
 
-export const normalizeLumenSplitTextTrigger = (value: unknown): LumenSplitTextTrigger => (
+export const normalizeLumenSplitTextTrigger = (value: unknown): LumenSplitTextTrigger =>
   value === 'load' || value === 'none' ? value : 'visible'
-)
 
 /** Clamp an uncontrolled numeric option to a finite, non-negative integer. */
 export const normalizeLumenSplitTextCount = (value: unknown, fallback = 0): number => {
@@ -46,24 +43,20 @@ export const normalizeLumenSplitTextCount = (value: unknown, fallback = 0): numb
 /** Breaking whitespace only; no-break spaces stay inside words to keep their no-wrap meaning. */
 const breakingSpaces = new Set([0x20, 0x1680, 0x2028, 0x2029, 0x205f, 0x3000])
 
-const isBreakingSpace = (code: number): boolean => (
-  breakingSpaces.has(code) ||
-  (code >= 0x09 && code <= 0x0d) ||
-  (code >= 0x2000 && code <= 0x200a && code !== 0x2007)
-)
+const isBreakingSpace = (code: number): boolean =>
+  breakingSpaces.has(code) || (code >= 0x09 && code <= 0x0d) || (code >= 0x2000 && code <= 0x200a && code !== 0x2007)
 
 const combiningMark = /^\p{M}$/u
 const isRegionalIndicator = (code: number): boolean => code >= 0x1f1e6 && code <= 0x1f1ff
 
 /** Code points that extend the previous grapheme in the fallback segmenter. */
-const extendsCluster = (character: string, code: number): boolean => (
+const extendsCluster = (character: string, code: number): boolean =>
   code === 0x200d ||
   (code >= 0xfe00 && code <= 0xfe0f) ||
   (code >= 0x1f3fb && code <= 0x1f3ff) ||
   (code >= 0xe0020 && code <= 0xe007f) ||
   (code >= 0xe0100 && code <= 0xe01ef) ||
   combiningMark.test(character)
-)
 
 /** Linear fallback for runtimes without Intl.Segmenter; keeps common emoji and marks intact. */
 const fallbackGraphemes = (value: string): string[] => {

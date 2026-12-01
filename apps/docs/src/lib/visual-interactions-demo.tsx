@@ -1,8 +1,39 @@
-import type { CSSProperties } from 'react'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-
-import { type LumenApprovalStatus, type LumenStreamStatus, type LumenVisualEffectVariant, lumenVisualEffectVariants, runLumenViewTransition } from '@santi020k/lumen-core'
-import { ApprovalCard, Badge, BarChart, Button, Card, ChartMotion, CodeTabs, Collapsible, Field, Label, LineChart, MotionGroup, NumberField, PromptComposer, Select, SourceCitation, Stack, StreamMessage, Tabs, TabsList, TabsPanel, TabsTrigger, ToolActivity, Typography, VisualEffect } from '@santi020k/lumen-react'
+import {
+  type LumenApprovalStatus,
+  type LumenStreamStatus,
+  type LumenVisualEffectVariant,
+  lumenVisualEffectVariants,
+  runLumenViewTransition
+} from '@santi020k/lumen-core'
+import {
+  ApprovalCard,
+  Badge,
+  BarChart,
+  Button,
+  Card,
+  ChartMotion,
+  CodeTabs,
+  Collapsible,
+  Field,
+  Label,
+  LineChart,
+  MotionGroup,
+  NumberField,
+  PromptComposer,
+  Select,
+  SourceCitation,
+  Stack,
+  StreamMessage,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTrigger,
+  ToolActivity,
+  Typography,
+  VisualEffect
+} from '@santi020k/lumen-react'
+import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 
 import { CommandCenterRecipe } from '../../../../packages/lumen/templates/react/command-center/src/lumen/command-center'
 import { FeaturePreviewRecipe } from '../../../../packages/lumen/templates/react/feature-preview/src/lumen/feature-preview'
@@ -13,7 +44,8 @@ import type { VisualGuideId } from '../data/visual-guide-sections'
 import { VisualProductRecipesDemo } from './visual-product-recipes-demo'
 
 const initialItems = ['Research', 'Prototype', 'Review']
-const reply = 'This is a local demonstration. Your application controls the model, requests, streaming, and authorization.'
+const reply =
+  'This is a local demonstration. Your application controls the model, requests, streaming, and authorization.'
 
 type TimingStyle = CSSProperties & { '--ui-duration': string }
 
@@ -60,7 +92,11 @@ const EffectsWorkbench = () => {
   const [speed, setSpeed] = useState(4)
   const reducedMotion = useReducedMotion()
 
-  const effectStyle: CSSProperties & { '--visual-effect-duration': string, '--visual-effect-play-state': string, '--ui-duration-slow': string } = {
+  const effectStyle: CSSProperties & {
+    '--visual-effect-duration': string
+    '--visual-effect-play-state': string
+    '--ui-duration-slow': string
+  } = {
     '--visual-effect-duration': `${speed}s`,
     '--visual-effect-play-state': animated ? 'running' : 'paused',
     '--ui-duration-slow': `${speed}s`
@@ -68,7 +104,8 @@ const EffectsWorkbench = () => {
 
   const canAnimate = variant === 'aurora' || variant === 'draw' || variant === 'depth'
   const animationLabel = animated ? 'Pause animation' : 'Enable animation'
-  const staticHint = 'This treatment is static. Adjust its intensity or select aurora, draw, or depth to explore motion.'
+  const staticHint =
+    'This treatment is static. Adjust its intensity or select aurora, draw, or depth to explore motion.'
 
   const effectHints: Record<LumenVisualEffectVariant, string> = {
     mesh: staticHint,
@@ -81,7 +118,8 @@ const EffectsWorkbench = () => {
   }
 
   const playbackHint = () => {
-    if (reducedMotion) return 'Your system requests reduced motion. Both previews stay still; pointer tracking is also disabled.'
+    if (reducedMotion)
+      return 'Your system requests reduced motion. Both previews stay still; pointer tracking is also disabled.'
 
     if (!canAnimate || !started) return effectHints[variant]
 
@@ -107,14 +145,11 @@ const EffectsWorkbench = () => {
   return (
     <Stack gap="group">
       <Card variant="muted" className="visual-control-panel">
-        <Stack
-          direction="horizontal"
-          gap="group"
-          wrap
-          className="visual-controls visual-effects-controls"
-        >
+        <Stack direction="horizontal" gap="group" wrap className="visual-controls visual-effects-controls">
           <Field>
-            <Label id="visual-effect-label" htmlFor="visual-effect">Effect</Label>
+            <Label id="visual-effect-label" htmlFor="visual-effect">
+              Effect
+            </Label>
             <Select
               id="visual-effect"
               aria-labelledby="visual-effect-label"
@@ -192,11 +227,7 @@ const EffectsWorkbench = () => {
         </Stack>
       </Card>
       <Typography>
-        <p
-          role="status"
-          aria-label="Effect playback"
-          className="visual-feedback"
-        >
+        <p role="status" aria-label="Effect playback" className="visual-feedback">
           {playbackHint()}
         </p>
       </Typography>
@@ -215,7 +246,11 @@ const EffectsWorkbench = () => {
               <h3>{reduced ? 'Reduced motion' : 'Your system preference'}</h3>
               <p>{reduced ? 'A still comparison of the same treatment.' : previewHint()}</p>
             </Typography>
-            {variant === 'draw' && <svg aria-hidden="true" viewBox="0 0 100 40"><path d="M5 30L30 10L55 25L95 5" fill="none" pathLength="1" stroke="currentColor" strokeWidth="2" /></svg>}
+            {variant === 'draw' && (
+              <svg aria-hidden="true" viewBox="0 0 100 40">
+                <path d="M5 30L30 10L55 25L95 5" fill="none" pathLength="1" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            )}
           </VisualEffect>
         ))}
       </div>
@@ -228,15 +263,6 @@ const MotionWorkbench = () => {
   const [duration, setDuration] = useState(240)
   const [items, setItems] = useState(initialItems)
   const [expanded, setExpanded] = useState(false)
-  const committedRef = useRef<(() => void)[]>([])
-
-  useEffect(() => {
-    for (const resolve of committedRef.current.splice(0)) resolve()
-  }, [expanded])
-
-  useEffect(() => () => {
-    for (const resolve of committedRef.current.splice(0)) resolve()
-  }, [])
 
   const nextIdRef = useRef(1)
   const [saving, setSaving] = useState(false)
@@ -262,12 +288,7 @@ const MotionWorkbench = () => {
   return (
     <Stack gap="group" style={style}>
       <Card variant="muted" className="visual-control-panel">
-        <Stack
-          direction="horizontal"
-          gap="group"
-          wrap
-          className="visual-controls"
-        >
+        <Stack direction="horizontal" gap="group" wrap className="visual-controls">
           <Field>
             <Label htmlFor="motion-duration">Duration · milliseconds</Label>
             <NumberField
@@ -314,11 +335,36 @@ const MotionWorkbench = () => {
       </Card>
       <div className="visual-demo-grid">
         {[false, true].map(reduced => (
-          <Card variant="muted" className="visual-comparison" key={String(reduced)} data-ui-motion={reduced ? 'reduce' : undefined}>
-            <Typography><h3>{reduced ? 'Reduced motion' : 'Your system preference'}</h3></Typography>
-            <p>{reduced ? 'The same updates, with immediate transitions.' : 'Reorder the tasks to follow their movement.'}</p>
-            <MotionGroup className="visual-motion-list" role="list" aria-label={reduced ? 'Tasks with reduced motion' : 'Animated tasks'}>{items.map(item => <Card key={item} data-ui-motion-key={item} role="listitem"><Typography>{item}</Typography></Card>)}</MotionGroup>
-            {items.length === 0 && <Typography><p role="status">No tasks. Add an item to restart the comparison.</p></Typography>}
+          <Card
+            variant="muted"
+            className="visual-comparison"
+            key={String(reduced)}
+            data-ui-motion={reduced ? 'reduce' : undefined}
+          >
+            <Typography>
+              <h3>{reduced ? 'Reduced motion' : 'Your system preference'}</h3>
+            </Typography>
+            <p>
+              {reduced
+                ? 'The same updates, with immediate transitions.'
+                : 'Reorder the tasks to follow their movement.'}
+            </p>
+            <MotionGroup
+              className="visual-motion-list"
+              role="list"
+              aria-label={reduced ? 'Tasks with reduced motion' : 'Animated tasks'}
+            >
+              {items.map(item => (
+                <Card key={item} data-ui-motion-key={item} role="listitem">
+                  <Typography>{item}</Typography>
+                </Card>
+              ))}
+            </MotionGroup>
+            {items.length === 0 && (
+              <Typography>
+                <p role="status">No tasks. Add an item to restart the comparison.</p>
+              </Typography>
+            )}
           </Card>
         ))}
       </div>
@@ -326,34 +372,45 @@ const MotionWorkbench = () => {
         <Card style={{ viewTransitionName: 'lumen-workspace-preview' }}>
           <Typography>
             <h3>{expanded ? 'Workspace details' : 'Workspace overview'}</h3>
-            <p>{expanded ? 'The same named surface stays recognizable across the update.' : 'Open the details to try a native View Transition.'}</p>
+            <p>
+              {expanded
+                ? 'The same named surface stays recognizable across the update.'
+                : 'Open the details to try a native View Transition.'}
+            </p>
           </Typography>
-          <Button onClick={() => {
-            void runLumenViewTransition(document, () => new Promise<void>(resolve => {
-              committedRef.current.push(resolve)
-
-              setExpanded(current => !current)
-            }))
-          }}
+          <Button
+            onClick={() => {
+              runLumenViewTransition(document, () => {
+                // Commit synchronously so the view transition captures the updated DOM.
+                flushSync(() => {
+                  setExpanded(current => !current)
+                })
+              }).catch(reportError)
+            }}
           >
             Change view
           </Button>
         </Card>
         <Card>
-          <Typography><h3>Selection and feedback</h3></Typography>
+          <Typography>
+            <h3>Selection and feedback</h3>
+          </Typography>
           <Tabs indicator defaultValue="overview">
             <TabsList aria-label="Workspace sections">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="activity">Activity</TabsTrigger>
             </TabsList>
-            <TabsPanel value="overview"><Typography>Your project summary.</Typography></TabsPanel>
-            <TabsPanel value="activity"><Typography>Your recent changes.</Typography></TabsPanel>
+            <TabsPanel value="overview">
+              <Typography>Your project summary.</Typography>
+            </TabsPanel>
+            <TabsPanel value="activity">
+              <Typography>Your recent changes.</Typography>
+            </TabsPanel>
           </Tabs>
           <Collapsible>
             <summary>Disclosure resizing</summary>
             <Typography>
-              Browsers that support interpolate-size animate the content height.
-              Other browsers open it immediately.
+              Browsers that support interpolate-size animate the content height. Other browsers open it immediately.
             </Typography>
           </Collapsible>
           <Stack direction="horizontal" gap="related" wrap>
@@ -367,7 +424,9 @@ const MotionWorkbench = () => {
             >
               Save demonstration
             </Button>
-            <span role="status" className="visual-feedback">{saved ? 'Saved for this demonstration.' : saveStatus}</span>
+            <span role="status" className="visual-feedback">
+              {saved ? 'Saved for this demonstration.' : saveStatus}
+            </span>
           </Stack>
         </Card>
       </div>
@@ -403,17 +462,12 @@ const ChartWorkbench = () => {
     <Stack gap="group">
       <Typography>
         <p>
-          Lines, filled areas, and bars animate when values change. The still comparison
-          shows the destination immediately. Line charts share an inspection cursor.
+          Lines, filled areas, and bars animate when values change. The still comparison shows the destination
+          immediately. Line charts share an inspection cursor.
         </p>
       </Typography>
       <Card variant="muted" className="visual-control-panel">
-        <Stack
-          direction="horizontal"
-          gap="related"
-          wrap
-          className="visual-controls"
-        >
+        <Stack direction="horizontal" gap="related" wrap className="visual-controls">
           <Field>
             <Label htmlFor="chart-duration">Transition · milliseconds</Label>
             <NumberField
@@ -452,7 +506,7 @@ const ChartWorkbench = () => {
           <Button
             variant="secondary"
             onClick={() => {
-              setValues(current => [...current, 12 + (current.length * 7) % 34])
+              setValues(current => [...current, 12 + ((current.length * 7) % 34)])
             }}
           >
             Append point
@@ -501,14 +555,67 @@ const ChartWorkbench = () => {
             {loading ? 'Loading the demonstration data…' : 'Demonstration data ready.'}
           </span>
         </MotionGroup>
-        <Typography><p className="visual-feedback">{reducedMotion ? 'Your system requests reduced motion. Charts update immediately.' : `Transitions take ${duration} ms. ${playing ? 'Live playback is running.' : 'Update values or play the charts to see movement.'}`}</p></Typography>
+        <Typography>
+          <p className="visual-feedback">
+            {reducedMotion
+              ? 'Your system requests reduced motion. Charts update immediately.'
+              : `Transitions take ${duration} ms. ${playing ? 'Live playback is running.' : 'Update values or play the charts to see movement.'}`}
+          </p>
+        </Typography>
         <div className="visual-demo-grid" style={style}>
-          <ChartMotion><LineChart series={series} domain={{ min: 0, max: 52 }} heading="Progress" caption="Animated line · move the cursor or use arrow keys." interactive syncGroup="visual-demo" markers="all" /></ChartMotion>
-          <ChartMotion data-ui-motion="reduce"><LineChart series={series} domain={{ min: 0, max: 52 }} heading="Compared progress" caption="Reduced motion · the same values update immediately." interactive syncGroup="visual-demo" markers="all" /></ChartMotion>
-          <ChartMotion><LineChart series={series} domain={{ min: 0, max: 52 }} area heading="Area growth" caption="The filled area and line move together." interactive syncGroup="visual-demo" markers="all" /></ChartMotion>
-          <ChartMotion><BarChart series={series} heading="Task distribution" caption="Bars resize smoothly as the values change." /></ChartMotion>
+          <ChartMotion>
+            <LineChart
+              series={series}
+              domain={{ min: 0, max: 52 }}
+              heading="Progress"
+              caption="Animated line · move the cursor or use arrow keys."
+              interactive
+              syncGroup="visual-demo"
+              markers="all"
+            />
+          </ChartMotion>
+          <ChartMotion data-ui-motion="reduce">
+            <LineChart
+              series={series}
+              domain={{ min: 0, max: 52 }}
+              heading="Compared progress"
+              caption="Reduced motion · the same values update immediately."
+              interactive
+              syncGroup="visual-demo"
+              markers="all"
+            />
+          </ChartMotion>
+          <ChartMotion>
+            <LineChart
+              series={series}
+              domain={{ min: 0, max: 52 }}
+              area
+              heading="Area growth"
+              caption="The filled area and line move together."
+              interactive
+              syncGroup="visual-demo"
+              markers="all"
+            />
+          </ChartMotion>
+          <ChartMotion>
+            <BarChart
+              series={series}
+              heading="Task distribution"
+              caption="Bars resize smoothly as the values change."
+            />
+          </ChartMotion>
         </div>
-        <CodeTabs ariaLabel="Chart animation usage" items={[{ value: 'react', label: 'React', language: 'tsx', code: `import type { CSSProperties } from 'react'\nimport { ChartMotion, LineChart, BarChart } from '@santi020k/lumen-react'\n\nconst timing: CSSProperties & { '--ui-duration': string } = { '--ui-duration': '${duration}ms' }\n\n<ChartMotion style={timing}>\n  <LineChart series={series} markers="all" />\n</ChartMotion>\n<ChartMotion style={timing}>\n  <BarChart series={series} />\n</ChartMotion>` }]} />
+        <CodeTabs
+          ariaLabel="Chart animation usage"
+          items={[
+            {
+              value: 'react',
+              label: 'React',
+              language: 'tsx',
+              code: `import type { CSSProperties } from 'react'\nimport { ChartMotion, LineChart, BarChart } from '@santi020k/lumen-react'\n\nconst timing: CSSProperties & { '--ui-duration': string } = { '--ui-duration': '${duration}ms' }\n\n<ChartMotion style={timing}>\n  <LineChart series={series} markers="all" />\n</ChartMotion>\n<ChartMotion style={timing}>\n  <BarChart series={series} />\n</ChartMotion>`
+            }
+          ]}
+        />
       </div>
     </Stack>
   )
@@ -545,7 +652,9 @@ const AiWorkbench = () => {
 
   return (
     <Stack gap="group">
-      <Typography><p>Local simulation. Nothing is sent to an AI service.</p></Typography>
+      <Typography>
+        <p>Local simulation. Nothing is sent to an AI service.</p>
+      </Typography>
       <PromptComposer
         pending={status === 'streaming'}
         onPromptSubmit={start}
@@ -554,10 +663,21 @@ const AiWorkbench = () => {
         }}
         defaultValue="Explain the proposed workspace update"
       />
-      <StreamMessage status={status} statusLabel={status === 'streaming' ? 'Writing the demonstration response' : `Response ${status}`} actions={status === 'canceled' ? <Button onClick={start}>Retry</Button> : undefined} sources={<SourceCitation href="/docs/web" label="Lumen web guide" />}>
+      <StreamMessage
+        status={status}
+        statusLabel={status === 'streaming' ? 'Writing the demonstration response' : `Response ${status}`}
+        actions={status === 'canceled' ? <Button onClick={start}>Retry</Button> : undefined}
+        sources={<SourceCitation href="/docs/web" label="Lumen web guide" />}
+      >
         {text || 'Send a prompt to preview a response.'}
       </StreamMessage>
-      <ToolActivity label="Inspect project structure" status={status === 'streaming' ? 'running' : 'success'} statusLabel={status === 'streaming' ? 'Inspecting the synthetic fixture' : 'Fixture inspected'}><Typography>Three fictional tasks are available. No files are read.</Typography></ToolActivity>
+      <ToolActivity
+        label="Inspect project structure"
+        status={status === 'streaming' ? 'running' : 'success'}
+        statusLabel={status === 'streaming' ? 'Inspecting the synthetic fixture' : 'Fixture inspected'}
+      >
+        <Typography>Three fictional tasks are available. No files are read.</Typography>
+      </ToolActivity>
       <ApprovalCard
         label="Apply a proposed workspace change"
         requestId="demo-request"
@@ -593,8 +713,8 @@ export const VisualInteractionsDemo = ({ section }: { section?: VisualGuideId })
           <Typography>
             <h2 id="motion-workbench">Coordinated motion</h2>
             <p>
-              Reorder, add, or remove a task. Compare the animation with an immediate update,
-              then try transitions and feedback.
+              Reorder, add, or remove a task. Compare the animation with an immediate update, then try transitions and
+              feedback.
             </p>
           </Typography>
         </header>

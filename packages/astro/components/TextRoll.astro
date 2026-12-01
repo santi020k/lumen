@@ -29,9 +29,11 @@ const glyphsClass = 'ui-text-roll__glyphs'
 const wordClass = 'ui-text-roll__word'
 const glyphClass = 'ui-text-roll__glyph'
 
-const words = model.tokens.map(token => token.kind === 'space' ?
-  token :
-  { ...token, glyphs: token.glyphs.map(glyph => ({ ...glyph, style: `--ui-text-roll-index: ${glyph.index}` })) })
+const words = model.tokens.map(token =>
+  token.kind === 'space'
+    ? token
+    : { ...token, glyphs: token.glyphs.map(glyph => ({ ...glyph, style: `--ui-text-roll-index: ${glyph.index}` })) }
+)
 ---
 
 {model.mode === 'chars' ?

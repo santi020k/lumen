@@ -3,9 +3,8 @@ import { queryScope } from '../scope.js'
 
 import { isOwnedByAnotherAdapter, nextRuntimeId } from './shared.js'
 
-const getListBoxSelectedValues = (select: HTMLSelectElement): string[] => [
-  ...select.selectedOptions
-].map(option => option.value)
+const getListBoxSelectedValues = (select: HTMLSelectElement): string[] =>
+  [...select.selectedOptions].map(option => option.value)
 
 const listBoxResyncs = new WeakMap<HTMLElement, () => void>()
 
@@ -29,7 +28,8 @@ const bindListBoxes = (root: HTMLElement): void => {
   const optionIdPrefix = select.id || nextRuntimeId('ui-list-box', root.ownerDocument)
 
   let activeIndex = Math.max(
-    0, options.findIndex(option => option.getAttribute('aria-disabled') !== 'true')
+    0,
+    options.findIndex(option => option.getAttribute('aria-disabled') !== 'true')
   )
 
   let typeahead = ''
@@ -73,10 +73,12 @@ const bindListBoxes = (root: HTMLElement): void => {
 
     select.dispatchEvent(new Event('change', { bubbles: true }))
 
-    root.dispatchEvent(new CustomEvent('ui:list-box-change', {
-      bubbles: true,
-      detail: { values: getListBoxSelectedValues(select) }
-    }))
+    root.dispatchEvent(
+      new CustomEvent('ui:list-box-change', {
+        bubbles: true,
+        detail: { values: getListBoxSelectedValues(select) }
+      })
+    )
   }
 
   const moveActive = (direction: 1 | -1): void => {
@@ -103,36 +105,58 @@ const bindListBoxes = (root: HTMLElement): void => {
     if (root.dataset.selectionFollowsFocus === 'true') commitOption(activeIndex)
   }
 
-  const keyActions: Record<string, () => void> = {
-    ArrowDown: () => {
-      moveActive(1)
-    },
-    ArrowUp: () => {
-      moveActive(-1)
-    },
-    Home: () => {
-      activeIndex = Math.max(0, options.findIndex(option => option.getAttribute('aria-disabled') !== 'true'))
-
-      followFocus()
-    },
-    End: () => {
-      for (let index = options.length - 1; index >= 0; index -= 1) {
-        if (options[index]?.getAttribute('aria-disabled') !== 'true') {
-          activeIndex = index
-
-          break
-        }
+  // A Map keeps event.key names such as `ArrowDown` from reading as component declarations.
+  const keyActions = new Map<string, () => void>([
+    [
+      'ArrowDown',
+      () => {
+        moveActive(1)
       }
+    ],
+    [
+      'ArrowUp',
+      () => {
+        moveActive(-1)
+      }
+    ],
+    [
+      'Home',
+      () => {
+        activeIndex = Math.max(
+          0,
+          options.findIndex(option => option.getAttribute('aria-disabled') !== 'true')
+        )
 
-      followFocus()
-    },
-    Enter: () => {
-      commitOption(activeIndex)
-    },
-    ' ': () => {
-      commitOption(activeIndex)
-    }
-  }
+        followFocus()
+      }
+    ],
+    [
+      'End',
+      () => {
+        for (let index = options.length - 1; index >= 0; index -= 1) {
+          if (options[index]?.getAttribute('aria-disabled') !== 'true') {
+            activeIndex = index
+
+            break
+          }
+        }
+
+        followFocus()
+      }
+    ],
+    [
+      'Enter',
+      () => {
+        commitOption(activeIndex)
+      }
+    ],
+    [
+      ' ',
+      () => {
+        commitOption(activeIndex)
+      }
+    ]
+  ])
 
   const handleTypeahead = (event: KeyboardEvent): void => {
     if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return
@@ -145,8 +169,10 @@ const bindListBoxes = (root: HTMLElement): void => {
       typeahead = ''
     }, 700)
 
-    const nextIndex = options.findIndex(option => option.getAttribute('aria-disabled') !== 'true' &&
-      option.textContent.trim().toLowerCase().startsWith(typeahead))
+    const nextIndex = options.findIndex(
+      option =>
+        option.getAttribute('aria-disabled') !== 'true' && option.textContent.trim().toLowerCase().startsWith(typeahead)
+    )
 
     if (nextIndex < 0) return
 
@@ -156,7 +182,7 @@ const bindListBoxes = (root: HTMLElement): void => {
   }
 
   list.addEventListener('keydown', event => {
-    const action = Object.hasOwn(keyActions, event.key) ? keyActions[event.key] : undefined
+    const action = keyActions.get(event.key)
 
     if (!action) {
       handleTypeahead(event)
@@ -179,15 +205,27 @@ const bindListBoxes = (root: HTMLElement): void => {
     })
   })
 
-  listBoxResyncs.set(root, bindListBoxProxy(root, select, list, () => nextRuntimeId('ui-list-box-label', root.ownerDocument), () => {
-    if (!options.length) return
+  listBoxResyncs.set(
+    root,
+    bindListBoxProxy(
+      root,
+      select,
+      list,
+      () => nextRuntimeId('ui-list-box-label', root.ownerDocument),
+      () => {
+        if (!options.length) return
 
-    syncSelected()
+        syncSelected()
 
-    activeIndex = Math.max(0, options.findIndex(option => option.getAttribute('aria-selected') === 'true'))
+        activeIndex = Math.max(
+          0,
+          options.findIndex(option => option.getAttribute('aria-selected') === 'true')
+        )
 
-    syncActive()
-  }))
+        syncActive()
+      }
+    )
+  )
 
   select.addEventListener('change', syncSelected)
 

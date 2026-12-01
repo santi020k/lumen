@@ -1,7 +1,7 @@
 /** Bounded, ungrouped decimal drafts. Arithmetic never passes through a floating-point number. */
 export type LumenDecimalDraft =
-  | { kind: 'empty' | 'incomplete' | 'invalid' } |
-  { coefficient: bigint, kind: 'valid', scale: number }
+  | { kind: 'empty' | 'incomplete' | 'invalid' }
+  | { coefficient: bigint; kind: 'valid'; scale: number }
 
 export interface LumenDecimalOptions {
   locale?: string
@@ -18,7 +18,7 @@ const decimalFormatter = (locale?: string): Intl.NumberFormat => {
   }
 }
 
-const decimalSymbols = (locale?: string): { decimal: string, digits: readonly string[], minus: string } => {
+const decimalSymbols = (locale?: string): { decimal: string; digits: readonly string[]; minus: string } => {
   const formatter = decimalFormatter(locale)
   const parts = formatter.formatToParts(-1.1)
 
@@ -44,8 +44,10 @@ const numericDigit = (character: string): number | null => {
 }
 
 const scanDecimalDigits = (
-  value: string, separator: string, localizedDigits: readonly string[]
-): { digits: string, scale: number } | null => {
+  value: string,
+  separator: string,
+  localizedDigits: readonly string[]
+): { digits: string; scale: number } | null => {
   let digits = ''
   let decimalSeen = false
   let scale = 0
@@ -77,10 +79,7 @@ const stripBidiMarks = (value: string): string => {
   return result
 }
 
-const extractUnsignedDecimal = (
-  normalized: string,
-  minus: string
-): { negative: boolean, unsigned: string } => {
+const extractUnsignedDecimal = (normalized: string, minus: string): { negative: boolean; unsigned: string } => {
   if (normalized.startsWith(minus)) return { negative: true, unsigned: normalized.slice(minus.length) }
 
   if (normalized.startsWith('-')) return { negative: true, unsigned: normalized.slice(1) }
@@ -119,7 +118,8 @@ const parseConfiguration = (value: string | undefined): ValidDecimal | undefined
 
   const parsed = parseLumenDecimalDraft(value, 'en-US')
 
-  if (parsed.kind !== 'valid') throw new RangeError('Decimal configuration must be a complete ungrouped decimal of at most 128 characters.')
+  if (parsed.kind !== 'valid')
+    throw new RangeError('Decimal configuration must be a complete ungrouped decimal of at most 128 characters.')
 
   return parsed
 }
@@ -127,8 +127,8 @@ const parseConfiguration = (value: string | undefined): ValidDecimal | undefined
 const compareDecimals = (left: ValidDecimal, right: ValidDecimal): number => {
   const scale = Math.max(left.scale, right.scale)
 
-  const difference = left.coefficient * 10n ** BigInt(scale - left.scale) -
-    right.coefficient * 10n ** BigInt(scale - right.scale)
+  const difference =
+    left.coefficient * 10n ** BigInt(scale - left.scale) - right.coefficient * 10n ** BigInt(scale - right.scale)
 
   return difference < 0n ? -1 : Number(difference > 0n)
 }
@@ -149,9 +149,9 @@ export const isLumenDecimalInBounds = (value: string, options: LumenDecimalOptio
   const { max, min } = decimalConfiguration(options)
   const draft = parseLumenDecimalDraft(value, options.locale)
 
-  return draft.kind === 'valid' &&
-    (!min || compareDecimals(draft, min) >= 0) &&
-    (!max || compareDecimals(draft, max) <= 0)
+  return (
+    draft.kind === 'valid' && (!min || compareDecimals(draft, min) >= 0) && (!max || compareDecimals(draft, max) <= 0)
+  )
 }
 
 const localizeDigits = (value: string, digits: readonly string[]): string => {
@@ -204,7 +204,8 @@ export const stepLumenDecimalDraft = (
   const scale = Math.max(start.scale, step.scale)
 
   let result: ValidDecimal = {
-    coefficient: start.coefficient * 10n ** BigInt(scale - start.scale) +
+    coefficient:
+      start.coefficient * 10n ** BigInt(scale - start.scale) +
       BigInt(direction) * step.coefficient * 10n ** BigInt(scale - step.scale),
     kind: 'valid',
     scale
@@ -245,16 +246,22 @@ export const normalizeLumenNumericOTP = (proposal: string, length = 6): string |
   return result
 }
 
-export interface LumenTimeSelection { hour: number, minute: number }
+export interface LumenTimeSelection {
+  hour: number
+  minute: number
+}
 
-const isTimePart = (value: unknown, limit: number): value is number => (
+const isTimePart = (value: unknown, limit: number): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < limit
-)
 
-export const isLumenTimeSelection = (value: unknown): value is LumenTimeSelection => (
-  typeof value === 'object' && value !== null && !Array.isArray(value) &&
-  'hour' in value && 'minute' in value && isTimePart(value.hour, 24) && isTimePart(value.minute, 60)
-)
+export const isLumenTimeSelection = (value: unknown): value is LumenTimeSelection =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  'hour' in value &&
+  'minute' in value &&
+  isTimePart(value.hour, 24) &&
+  isTimePart(value.minute, 60)
 
 const timeMinutes = (time: LumenTimeSelection): number => time.hour * 60 + time.minute
 
@@ -268,14 +275,12 @@ const validateTimeBounds = (min?: LumenTimeSelection, max?: LumenTimeSelection):
   }
 }
 
-export const isLumenTimeInBounds = (
-  value: unknown,
-  min?: LumenTimeSelection,
-  max?: LumenTimeSelection
-): boolean => {
+export const isLumenTimeInBounds = (value: unknown, min?: LumenTimeSelection, max?: LumenTimeSelection): boolean => {
   validateTimeBounds(min, max)
 
-  return isLumenTimeSelection(value) &&
+  return (
+    isLumenTimeSelection(value) &&
     (!min || timeMinutes(value) >= timeMinutes(min)) &&
     (!max || timeMinutes(value) <= timeMinutes(max))
+  )
 }

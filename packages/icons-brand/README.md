@@ -79,12 +79,12 @@ CC BY 4.0. Read each brand's usage guidelines before publishing brand marks.
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                                             | What you will find                                         |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [Icon licenses and trademark guidance](https://github.com/santi020k/lumen/blob/main/icons/THIRD_PARTY_NOTICES.md) | Artwork attribution, licenses, and brand usage boundaries. |
-| [Import and icon performance](https://github.com/santi020k/lumen/blob/main/docs/import-and-icon-performance.md) | Selective imports and reproducible bundle measurements. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Import and icon performance](https://github.com/santi020k/lumen/blob/main/docs/import-and-icon-performance.md)   | Selective imports and reproducible bundle measurements.    |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                                      | Setup, checks, and contribution workflow.                  |
+| [Release history](https://github.com/santi020k/lumen/releases)                                                    | Published releases and version notes.                      |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

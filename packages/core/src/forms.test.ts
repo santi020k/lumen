@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import {
   createLumenFormFailure,
@@ -8,29 +8,33 @@ import {
 } from './forms.js'
 
 describe('form contracts', () => {
-  test('distinguishes field names fields and form from structured error arrays', () => {
+  it('distinguishes field names fields and form from structured error arrays', () => {
     const errors: Record<string, string[]> = { fields: [' Name error '], form: [' Global error '] }
 
     expect(normalizeLumenFormErrors(errors)).toEqual({
       fields: [{ message: 'Name error', name: 'fields' }],
       form: ['Global error']
     })
-    expect(normalizeLumenFormErrors({
-      fields: [{ message: ' Name error ', name: ' fields ' }],
-      form: [' Global error ']
-    })).toEqual({
+    expect(
+      normalizeLumenFormErrors({
+        fields: [{ message: ' Name error ', name: ' fields ' }],
+        form: [' Global error ']
+      })
+    ).toEqual({
       fields: [{ message: 'Name error', name: 'fields' }],
       form: ['Global error']
     })
   })
 
-  test('normalizes field and form errors in stable input order', () => {
-    expect(normalizeLumenFormErrors({
-      email: ['Email is required', 'Email is invalid'],
-      form: 'Unable to save',
-      name: 'Name is required',
-      root: ['Try again later']
-    })).toEqual({
+  it('normalizes field and form errors in stable input order', () => {
+    expect(
+      normalizeLumenFormErrors({
+        email: ['Email is required', 'Email is invalid'],
+        form: 'Unable to save',
+        name: 'Name is required',
+        root: ['Try again later']
+      })
+    ).toEqual({
       fields: [
         { message: 'Email is required', name: 'email' },
         { message: 'Email is invalid', name: 'email' },
@@ -40,25 +44,27 @@ describe('form contracts', () => {
     })
   })
 
-  test('removes empty errors and preserves optional field metadata', () => {
+  it('removes empty errors and preserves optional field metadata', () => {
     const errors = normalizeLumenFormErrors([
       { code: 'required', controlId: 'email', message: ' Email is required ', name: ' email ' },
       { message: ' ', name: 'ignored' }
     ])
 
     expect(errors).toEqual({
-      fields: [{
-        code: 'required',
-        controlId: 'email',
-        message: 'Email is required',
-        name: 'email'
-      }],
+      fields: [
+        {
+          code: 'required',
+          controlId: 'email',
+          message: 'Email is required',
+          name: 'email'
+        }
+      ],
       form: []
     })
     expect(getLumenFieldErrors(errors, 'email')).toHaveLength(1)
   })
 
-  test('normalizes record field names consistently while retaining exact form-error routing', () => {
+  it('normalizes record field names consistently while retaining exact form-error routing', () => {
     const input = {
       '   ': 'Discard this error',
       ' email ': ' Invalid email ',
@@ -83,7 +89,7 @@ describe('form contracts', () => {
     expect(input[' email ']).toBe(' Invalid email ')
   })
 
-  test('creates discriminated success and failure results', () => {
+  it('creates discriminated success and failure results', () => {
     expect(createLumenFormSuccess({ id: 'profile-1' })).toEqual({
       data: { id: 'profile-1' },
       success: true
@@ -100,16 +106,20 @@ describe('form contracts', () => {
 
 test('retains other field errors when record discriminator arrays are empty', () => {
   const input: Record<string, readonly string[] | string> = {
-    email: ' Email is invalid ', fields: [], form: []
+    email: ' Email is invalid ',
+    fields: [],
+    form: []
   }
   expect(normalizeLumenFormErrors(input)).toEqual({
-    fields: [{ name: 'email', message: 'Email is invalid' }], form: []
+    fields: [{ name: 'email', message: 'Email is invalid' }],
+    form: []
   })
 })
 
 test('retains populated structured errors when extra metadata is present', () => {
   const input = { fields: [{ name: 'email', message: 'Invalid' }], form: [], metadata: 'ignored' }
   expect(normalizeLumenFormErrors(input)).toEqual({
-    fields: [{ name: 'email', message: 'Invalid' }], form: []
+    fields: [{ name: 'email', message: 'Invalid' }],
+    form: []
   })
 })

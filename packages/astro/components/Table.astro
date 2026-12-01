@@ -33,14 +33,19 @@ const {
 const showCue = Boolean(scrollCue) && layout === 'scroll'
 const cueLabel = typeof scrollCue === 'string' ? scrollCue : 'Scroll horizontally to compare'
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-table-wrap',
-  stickyFirstColumn && 'ui-table-wrap--sticky-column',
-  layout === 'records' && 'ui-table-wrap--records',
-  glass && 'ui-table-wrap--glass',
-  glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-table-wrap',
+    stickyFirstColumn && 'ui-table-wrap--sticky-column',
+    layout === 'records' && 'ui-table-wrap--records',
+    glass && 'ui-table-wrap--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong'
+  ],
+  classProp,
+  className
+)
 ---
 
 {showCue ?

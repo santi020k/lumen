@@ -10,9 +10,24 @@ const installCommand = 'npx skills add santi020k/lumen --skill lumen-ui'
 const skillUrl = 'https://github.com/santi020k/lumen/tree/main/skills/lumen-ui'
 
 const workflow = [
-  ['01', 'Understand the app', 'The skill detects the web or native target and preserves the project’s architecture.', 'scan-search'],
-  ['02', 'Use real contracts', 'It retrieves current components, props, tokens, and rules instead of inventing a parallel UI system.', 'blocks'],
-  ['03', 'Compose and verify', 'It maps product intent to accessible Lumen primitives, then checks the edited surface.', 'shield-check']
+  [
+    '01',
+    'Understand the app',
+    'The skill detects the web or native target and preserves the project’s architecture.',
+    'scan-search'
+  ],
+  [
+    '02',
+    'Use real contracts',
+    'It retrieves current components, props, tokens, and rules instead of inventing a parallel UI system.',
+    'blocks'
+  ],
+  [
+    '03',
+    'Compose and verify',
+    'It maps product intent to accessible Lumen primitives, then checks the edited surface.',
+    'shield-check'
+  ]
 ] as const
 
 const targetPackages = [
@@ -52,19 +67,16 @@ Use the lumen-compose module and LumenTheme, and preserve TalkBack and native st
   }
 ] as const
 
-const compatibleAgents = [
-  'Codex',
-  'Claude Code',
-  'Cursor',
-  'Gemini CLI',
-  'GitHub Copilot',
-  'Windsurf'
-] as const
+const compatibleAgents = ['Codex', 'Claude Code', 'Cursor', 'Gemini CLI', 'GitHub Copilot', 'Windsurf'] as const
 
 const installJourney = [
   ['1', 'Run the command', 'Open a terminal anywhere and run the installation command shown above.'],
   ['2', 'Choose your AI tools', 'Follow the installer prompts and select each compatible coding tool you use.'],
-  ['3', 'Open your application', 'Open the project in that tool and ask for Lumen by name or invoke $lumen-ui explicitly.']
+  [
+    '3',
+    'Open your application',
+    'Open the project in that tool and ask for Lumen by name or invoke $lumen-ui explicitly.'
+  ]
 ] as const
 
 const examplePrompt = `Use $lumen-ui to build an account settings page in this app.

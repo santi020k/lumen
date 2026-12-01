@@ -34,7 +34,12 @@ const selectionLabel = (props: LumenCascaderProps, model: LumenCascaderModel): s
   return props.selectedPath.map(id => model.tree.node(id)?.label ?? id).join(' / ')
 }
 
-const CascaderOption = ({ node, model, props, browse }: {
+const CascaderOption = ({
+  node,
+  model,
+  props,
+  browse
+}: {
   node: LumenTreeNode
   model: LumenCascaderModel
   props: LumenCascaderProps
@@ -71,7 +76,7 @@ const browsingParent = (id: string | null, model: LumenCascaderModel): LumenTree
   return model.tree.node(id)
 }
 
-const CascaderOptions = ({ model, props }: { model: LumenCascaderModel, props: LumenCascaderProps }): ReactElement => {
+const CascaderOptions = ({ model, props }: { model: LumenCascaderModel; props: LumenCascaderProps }): ReactElement => {
   const theme = useLumenTheme()
   const [browsingId, setBrowsingId] = useState<string | null>(null)
   const parent = browsingParent(browsingId, model)
@@ -80,20 +85,25 @@ const CascaderOptions = ({ model, props }: { model: LumenCascaderModel, props: L
 
   return (
     <View style={{ gap: theme.spacing.sm }}>
-      {parent ?
-        (
-          <LumenButton
-            disabled={props.disabled}
-            accessibilityLabel={backLabel}
-            onPress={() => {
-              if (!props.disabled) setBrowsingId(parent.parentId ?? null)
-            }}
-          >
-            {backLabel}
-          </LumenButton>
-        ) :
-        null}
-      {parent ? <LumenText>{model.tree.path(parent.id).map(node => node.label).join(' / ')}</LumenText> : null}
+      {parent ? (
+        <LumenButton
+          disabled={props.disabled}
+          accessibilityLabel={backLabel}
+          onPress={() => {
+            if (!props.disabled) setBrowsingId(parent.parentId ?? null)
+          }}
+        >
+          {backLabel}
+        </LumenButton>
+      ) : null}
+      {parent ? (
+        <LumenText>
+          {model.tree
+            .path(parent.id)
+            .map(node => node.label)
+            .join(' / ')}
+        </LumenText>
+      ) : null}
       {options.length === 0 ? <LumenText>{props.emptyLabel ?? 'No options'}</LumenText> : null}
       {options.map(node => (
         <CascaderOption key={node.id} node={node} model={model} props={props} browse={setBrowsingId} />
@@ -109,17 +119,35 @@ const CascaderContent = (props: LumenCascaderProps): ReactElement => {
 
   if (props.error) return <LumenText accessibilityRole="alert">{props.error}</LumenText>
 
-  if (!model.tree.valid) return <LumenText accessibilityRole="alert">{props.invalidLabel ?? 'Invalid options'}</LumenText>
+  if (!model.tree.valid)
+    return <LumenText accessibilityRole="alert">{props.invalidLabel ?? 'Invalid options'}</LumenText>
 
   return <CascaderOptions model={model} props={props} />
 }
 
-export const LumenCascader = ({ label, nodes, selectedPath, onSelectionChange, disabled, readOnly, loading,
-  error, loadingLabel, emptyLabel, invalidLabel, unknownSelectionLabel, placeholder, backLabel,
-  formatDisclosure, style, ...viewProps }: LumenCascaderProps): ReactElement => {
+export const LumenCascader = ({
+  label,
+  nodes,
+  selectedPath,
+  onSelectionChange,
+  disabled,
+  readOnly,
+  loading,
+  error,
+  loadingLabel,
+  emptyLabel,
+  invalidLabel,
+  unknownSelectionLabel,
+  placeholder,
+  backLabel,
+  formatDisclosure,
+  style,
+  ...viewProps
+}: LumenCascaderProps): ReactElement => {
   const theme = useLumenTheme()
 
-  const props: LumenCascaderProps = { label,
+  const props: LumenCascaderProps = {
+    label,
     nodes,
     selectedPath,
     onSelectionChange,
@@ -133,7 +161,8 @@ export const LumenCascader = ({ label, nodes, selectedPath, onSelectionChange, d
     unknownSelectionLabel,
     placeholder,
     backLabel,
-    formatDisclosure }
+    formatDisclosure
+  }
 
   const model = new LumenCascaderModel(nodes)
 

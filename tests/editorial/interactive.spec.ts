@@ -18,14 +18,20 @@ test('article progress follows a chapter and stops at the article end', async ({
   await expect(progress).toHaveAttribute('aria-valuenow', '100')
 })
 
-test('mobile contents, skip link, search link and original image work without scripts', async ({ browser, baseURL }) => {
+test('mobile contents, skip link, search link and original image work without scripts', async ({
+  browser,
+  baseURL
+}) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 600 } })
   try {
     const page = await context.newPage()
     await page.goto('/interactive/')
     await expect(page.getByRole('progressbar')).toHaveCount(0)
     await page.locator('summary').filter({ hasText: 'On this page' }).click()
-    await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Settings reference' }).click()
+    await page
+      .getByRole('navigation', { name: 'On this page' })
+      .getByRole('link', { name: 'Settings reference' })
+      .click()
     await expect(page).toHaveURL(url => url.hash === chapterFragment)
     await expect(page.getByRole('link', { name: 'View larger image' })).toHaveAttribute('href', /inspection.*\.svg$/)
     await page.getByRole('link', { name: 'Search', exact: true }).click()
@@ -41,7 +47,9 @@ test('mobile contents, skip link, search link and original image work without sc
 test('mobile chapter activation keeps the native fragment and focuses the heading', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await page.goto('/interactive/')
-  await page.locator('html').evaluate(root => { root.style.fontSize = '200%' })
+  await page.locator('html').evaluate(root => {
+    root.style.fontSize = '200%'
+  })
   const disclosure = page.locator('details').filter({ hasText: 'On this page' })
   await disclosure.getByText('On this page', { exact: true }).click()
   const link = disclosure.getByRole('link', { name: 'Settings reference' })
@@ -135,7 +143,9 @@ test('mobile contents completes focus after enhanced fragment navigation', async
 
   await summary.press('Enter')
   await expect(summary).not.toHaveCSS('border-block-end-color', 'rgba(0, 0, 0, 0)')
-  await expect.poll(() => chapter.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+  await expect
+    .poll(() => chapter.evaluate(element => element.getBoundingClientRect().height))
+    .toBeGreaterThanOrEqual(44)
   await chapter.press('Enter')
   await expect(disclosure).not.toHaveAttribute('open')
   await expect(page.getByRole('heading', { name: 'Settings reference' })).toBeFocused()

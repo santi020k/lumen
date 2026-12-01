@@ -4,6 +4,7 @@
 import { Link, Table } from '@santi020k/lumen-astro'
 
 import CodeBlock from '../../components/CodeBlock.astro'
+import { layout } from '../../data/snippets/readable-markdown-tables'
 import pluginSource from '../../examples/markdown-tables/rehype-readable-tables.ts?raw'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
@@ -18,15 +19,6 @@ export default defineConfig({
     }]]
   }
 })`
-
-const layout = `---
-// ArticleLayout.astro — generated Markdown needs explicit stylesheet imports.
-import '@santi020k/lumen-astro/styles/foundation.css'
-import '@santi020k/lumen-astro/styles/components/table.css'
-import UIPrimitives from '@santi020k/lumen-astro/runtime'
----
-<main><slot /></main>
-<UIPrimitives />`
 ---
 
 <DocsLayout title="Make Markdown tables readable - Lumen UI" description="Give generated Markdown tables captions, keyboard scrolling, and localized overflow cues with an editable rehype integration.">

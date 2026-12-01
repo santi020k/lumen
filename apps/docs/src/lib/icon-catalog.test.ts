@@ -5,7 +5,11 @@ import { createCatalogSvg, filterIconEntries, parseIconEntries } from './icon-ca
 import { setupIconCatalogs } from './icon-catalog-client'
 
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1h2" /></svg>'
-const entries = Array.from({ length: 110 }, (_, index) => ({ name: `icon-${index}`, svg, terms: `icon-${index} alias-${index}` }))
+const entries = Array.from({ length: 110 }, (_, index) => ({
+  name: `icon-${index}`,
+  svg,
+  terms: `icon-${index} alias-${index}`
+}))
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -25,7 +29,9 @@ test('rejects malformed and duplicate entries and active SVG content', () => {
   expect(() => parseIconEntries([entries[0], entries[0]])).toThrow()
   expect(() => createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>')).toThrow()
   expect(() => createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg"><script /></svg>')).toThrow()
-  expect(() => createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg"><path fill="url(https://example.com)" /></svg>')).toThrow()
+  expect(() =>
+    createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg"><path fill="url(https://example.com)" /></svg>')
+  ).toThrow()
   expect(createCatalogSvg(svg).querySelector('path')).not.toBeNull()
 })
 
@@ -87,10 +93,16 @@ test('loads on demand, shares pending requests, searches beyond the first page, 
 }, 15000)
 
 test('recovers from network failures and reports blocked clipboard access', async () => {
-  const fetcher = vi.fn().mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce(new Response(JSON.stringify(entries)))
+  const fetcher = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('Offline'))
+    .mockResolvedValueOnce(new Response(JSON.stringify(entries)))
 
   vi.stubGlobal('fetch', fetcher)
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error('Blocked')) } })
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: vi.fn().mockRejectedValue(new Error('Blocked')) }
+  })
 
   const { more } = mount()
 
@@ -121,7 +133,13 @@ test('rendered SVGs belong to the active document and remain independent across 
 })
 
 test('validates nested geometry before transferring the SVG into the document', () => {
-  expect(createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg"><g><path d="M1 1h2"/></g></svg>').querySelector('g > path')).not.toBeNull()
-  expect(() => createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg"><g><path onclick="alert(1)"/></g></svg>')).toThrow()
+  expect(
+    createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg"><g><path d="M1 1h2"/></g></svg>').querySelector(
+      'g > path'
+    )
+  ).not.toBeNull()
+  expect(() =>
+    createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg"><g><path onclick="alert(1)"/></g></svg>')
+  ).toThrow()
   expect(() => createCatalogSvg('<svg xmlns="http://www.w3.org/2000/svg"><g><foreignObject/></g></svg>')).toThrow()
 })

@@ -1,23 +1,25 @@
 // @vitest-environment jsdom
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, test, vi } from 'vitest'
 
 import { initToasts, readToastDetail } from './runtime/features/toast.js'
 
 describe('toast runtime boundary', () => {
-  test('ignores malformed event fields and nonfinite numeric options', () => {
+  it('ignores malformed event fields and nonfinite numeric options', () => {
     for (const value of [null, false, 'notice', [], 4]) expect(readToastDetail(value)).toEqual({})
-    expect(readToastDetail({
-      title: { unsafe: true },
-      description: 3,
-      duration: Infinity,
-      max: NaN,
-      id: [],
-      placement: 'somewhere',
-      action: { label: false, onClick: 'callback' }
-    })).toEqual({ action: {} })
+    expect(
+      readToastDetail({
+        title: { unsafe: true },
+        description: 3,
+        duration: Number.POSITIVE_INFINITY,
+        max: Number.NaN,
+        id: [],
+        placement: 'somewhere',
+        action: { label: false, onClick: 'callback' }
+      })
+    ).toEqual({ action: {} })
   })
 
-  test('preserves caller labels, placement, action values, and callbacks', () => {
+  it('preserves caller labels, placement, action values, and callbacks', () => {
     const onClick = vi.fn()
     const detail = {
       id: 'saved',
@@ -33,11 +35,17 @@ describe('toast runtime boundary', () => {
     expect(readToastDetail(detail)).toEqual(detail)
   })
 
-  test('creates and dismisses a toast from events without accepting HTML', () => {
+  it('creates and dismisses a toast from events without accepting HTML', () => {
     initToasts(document)
-    document.dispatchEvent(new CustomEvent('ui:toast', { detail: {
-      id: 'notice', title: '<img src=x onerror=alert(1)>', duration: 0
-    } }))
+    document.dispatchEvent(
+      new CustomEvent('ui:toast', {
+        detail: {
+          id: 'notice',
+          title: '<img src=x onerror=alert(1)>',
+          duration: 0
+        }
+      })
+    )
     const toast = document.getElementById('notice')
 
     expect(toast?.textContent).toContain('<img src=x onerror=alert(1)>')
@@ -51,7 +59,10 @@ test('reopening a toast by ID cancels its pending removal', () => {
   vi.useFakeTimers()
   try {
     initToasts(document)
-    const create = () => document.dispatchEvent(new CustomEvent('ui:toast', { detail: { id: 'retry-toast', title: 'Saving', duration: 0 } }))
+    const create = () =>
+      document.dispatchEvent(
+        new CustomEvent('ui:toast', { detail: { id: 'retry-toast', title: 'Saving', duration: 0 } })
+      )
     const dismiss = () => document.dispatchEvent(new CustomEvent('ui:toast-dismiss', { detail: { id: 'retry-toast' } }))
 
     create()

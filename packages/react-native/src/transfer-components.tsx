@@ -4,7 +4,14 @@ import { ScrollView, View, type ViewProps } from 'react-native'
 import { LumenButton, LumenText } from './primitives.js'
 import { LumenCheckbox } from './selection-components.js'
 import { useLumenTheme } from './theme-context.js'
-import { type LumenTransferItem, lumenTransferLists, type LumenTransferSide, type LumenTransferValue, moveLumenTransferItems, toggleLumenTransferItem } from './transfer-recipes.js'
+import {
+  type LumenTransferItem,
+  type LumenTransferSide,
+  type LumenTransferValue,
+  lumenTransferLists,
+  moveLumenTransferItems,
+  toggleLumenTransferItem
+} from './transfer-recipes.js'
 
 export interface LumenTransferProps extends Pick<ViewProps, 'style' | 'testID'> {
   label: string
@@ -57,26 +64,26 @@ const TransferPanel = (props: TransferPanelProps): ReactElement => {
     >
       <LumenText accessibilityRole="header">{title}</LumenText>
       <LumenText>{formatCount(items.length)}</LumenText>
-      {items.length === 0 ?
-        <LumenText>{emptyLabel}</LumenText> :
-        (
-          <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
-            {items.map(item => (
-              <LumenCheckbox
-                key={item.id}
-                label={item.label || item.id}
-                description={item.detail ?? ''}
-                accessibilityLabel={[item.label || item.id, item.detail].filter(Boolean).join(', ')}
-                checked={checks.has(item.id)}
-                disabled={locked || item.disabled === true}
-                style={{ minHeight: 44 }}
-                onCheckedChange={checked => {
-                  if (!locked && !item.disabled) onCheck(item, checked)
-                }}
-              />
-            ))}
-          </ScrollView>
-        )}
+      {items.length === 0 ? (
+        <LumenText>{emptyLabel}</LumenText>
+      ) : (
+        <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
+          {items.map(item => (
+            <LumenCheckbox
+              key={item.id}
+              label={item.label || item.id}
+              description={item.detail ?? ''}
+              accessibilityLabel={[item.label || item.id, item.detail].filter(Boolean).join(', ')}
+              checked={checks.has(item.id)}
+              disabled={locked || item.disabled === true}
+              style={{ minHeight: 44 }}
+              onCheckedChange={checked => {
+                if (!locked && !item.disabled) onCheck(item, checked)
+              }}
+            />
+          ))}
+        </ScrollView>
+      )}
     </View>
   )
 }
@@ -118,46 +125,47 @@ export const LumenTransfer = (input: LumenTransferProps): ReactElement => {
     { title: props.targetTitle, items: lists?.target ?? [], id: 'target' }
   ]
 
-  const actions: { to: LumenTransferSide, label: string }[] = [
-    { to: 'target', label: props.moveToTargetLabel }, { to: 'source', label: props.moveToSourceLabel }
+  const actions: { to: LumenTransferSide; label: string }[] = [
+    { to: 'target', label: props.moveToTargetLabel },
+    { to: 'source', label: props.moveToSourceLabel }
   ]
 
   return (
     <View style={props.style} testID={props.testID} accessibilityLabel={props.label}>
       <LumenText accessibilityRole="header">{props.label}</LumenText>
-      {status !== null ?
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <View style={{ gap: theme.spacing.sm }}>
-            {panels.map(panel => (
-              <TransferPanel
-                key={panel.id}
-                {...panel}
-                value={props.value}
-                locked={locked}
-                emptyLabel={props.emptyLabel}
-                formatCount={props.formatCount}
-                onCheck={check}
-              />
+      {status === null ? (
+        <View style={{ gap: theme.spacing.sm }}>
+          {panels.map(panel => (
+            <TransferPanel
+              key={panel.id}
+              {...panel}
+              value={props.value}
+              locked={locked}
+              emptyLabel={props.emptyLabel}
+              formatCount={props.formatCount}
+              onCheck={check}
+            />
+          ))}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+            {actions.map(action => (
+              <LumenButton
+                key={action.to}
+                intent="secondary"
+                accessibilityLabel={action.label}
+                disabled={locked || moveLumenTransferItems(props.items, props.value, action.to) === null}
+                style={{ minWidth: 44, minHeight: 44 }}
+                onPress={() => {
+                  move(action.to)
+                }}
+              >
+                <LumenText>{action.label}</LumenText>
+              </LumenButton>
             ))}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-              {actions.map(action => (
-                <LumenButton
-                  key={action.to}
-                  intent="secondary"
-                  accessibilityLabel={action.label}
-                  disabled={locked || moveLumenTransferItems(props.items, props.value, action.to) === null}
-                  style={{ minWidth: 44, minHeight: 44 }}
-                  onPress={() => {
-                    move(action.to)
-                  }}
-                >
-                  <LumenText>{action.label}</LumenText>
-                </LumenButton>
-              ))}
-            </View>
           </View>
-        )}
+        </View>
+      ) : (
+        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+      )}
     </View>
   )
 }

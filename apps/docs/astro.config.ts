@@ -15,16 +15,16 @@ export default defineConfig({
     processor: satteri({ mdastPlugins: [repositoryMarkdownLinks] }),
     shikiConfig: { theme: cachedLumenThemes.dark }
   },
-  integrations: [sitemap({
-    filter: page => {
-      const { pathname } = new URL(page)
+  integrations: [
+    sitemap({
+      filter: page => {
+        const { pathname } = new URL(page)
 
-      return !pathname.startsWith('/internal/')
-    }
-  })],
-  ...(process.env.LUMEN_DOCS_OUT_DIR ?
-    { outDir: process.env.LUMEN_DOCS_OUT_DIR } :
-    {}),
+        return !pathname.startsWith('/internal/')
+      }
+    })
+  ],
+  ...(process.env.LUMEN_DOCS_OUT_DIR ? { outDir: process.env.LUMEN_DOCS_OUT_DIR } : {}),
   site: process.env.PUBLIC_SITE_URL ?? 'https://lumen.santi020k.com',
   trailingSlash: 'never',
   vite: {

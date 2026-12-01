@@ -72,3 +72,6 @@ Desktop.ini
 
 # Scratch output from local audits and screenshots.
 .tmp-*/
+
+# Pawl keeps recoverable copies of engine configs here before it rewrites them.
+.pawl/backups/

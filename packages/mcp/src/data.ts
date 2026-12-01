@@ -123,14 +123,17 @@ interface LumenReleaseManifest {
     runtime: Record<string, string>
   }
   release: {
-    compose: { artifacts: string[], version: string }
+    compose: { artifacts: string[]; version: string }
     npm: {
-      packages: Record<string, {
-        peerDependencies: Record<string, string>
-        version: string
-      }>
+      packages: Record<
+        string,
+        {
+          peerDependencies: Record<string, string>
+          version: string
+        }
+      >
     }
-    swift: { package: string, revision: null | string, tag: string }
+    swift: { package: string; revision: null | string; tag: string }
     version: string
   }
   schemaVersion: number
@@ -173,7 +176,7 @@ export interface LumenNativeImplementationSnapshot {
 /** Native platform keys in reporting order. `harmonyos` is the unpublished ArkUI pilot. */
 export const lumenNativePlatforms = ['react-native', 'swiftui', 'compose', 'harmonyos'] as const
 
-export type LumenNativePlatform = typeof lumenNativePlatforms[number]
+export type LumenNativePlatform = (typeof lumenNativePlatforms)[number]
 
 export type LumenFramework = 'astro' | 'elements' | 'react'
 
@@ -217,7 +220,9 @@ export interface LumenFrameworkSnapshot {
 
 export interface LumenRecipeSnapshot {
   dependencies?: string[]
-  setup?: Partial<Record<'astro' | 'react' | 'elements', { dependencies?: string[], runtime?: string, instructions: string[] }>>
+  setup?: Partial<
+    Record<'astro' | 'react' | 'elements', { dependencies?: string[]; runtime?: string; instructions: string[] }>
+  >
 
   categories: string[]
   components?: string[]

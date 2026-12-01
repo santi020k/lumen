@@ -38,10 +38,10 @@ semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 **Pilot, not published.** The package isn't on ohpm, has no stability guarantee, and its API can
 change in any release.
 
-| Part | State |
-| --- | --- |
-| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/` |
-| ArkUI components (`.ets`) | Written against the API 12 documentation; **not yet compiled** with DevEco Studio or run on a device |
+| Part                                              | State                                                                                                |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/`                                                                    |
+| ArkUI components (`.ets`)                         | Written against the API 12 documentation; **not yet compiled** with DevEco Studio or run on a device |
 
 Treat the first DevEco Studio build as the acceptance test for the `.ets` sources. Everything a
 component decides, such as colors, sizes, and error state, lives in the tested `.ts` resolvers.
@@ -133,14 +133,14 @@ Token groups are exported for custom components: `LumenColors`, `LumenSpacing`, 
 
 ## Components
 
-| Component | Contract |
-| --- | --- |
-| `LumenTheme` | Light and dark semantic foundations; follows the system color mode |
-| `LumenText` | Body, caption, label, and title roles with semantic tones |
-| `LumenSurface` | Canvas, surface, muted, and strong backgrounds with token padding and radius |
-| `LumenButton` | Primary, secondary, quiet, success, and danger intents in three sizes; loading and disabled states |
-| `LumenTextField` | Labeled single-line entry with error and disabled states |
-| `LumenCard` | Neutral or semantic bordered container; `onPress` renders a native button |
+| Component        | Contract                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------- |
+| `LumenTheme`     | Light and dark semantic foundations; follows the system color mode                                 |
+| `LumenText`      | Body, caption, label, and title roles with semantic tones                                          |
+| `LumenSurface`   | Canvas, surface, muted, and strong backgrounds with token padding and radius                       |
+| `LumenButton`    | Primary, secondary, quiet, success, and danger intents in three sizes; loading and disabled states |
+| `LumenTextField` | Labeled single-line entry with error and disabled states                                           |
+| `LumenCard`      | Neutral or semantic bordered container; `onPress` renders a native button                          |
 
 Some property names differ from the other adapters because a custom component can't redeclare
 ArkUI's universal attributes: `controlSize` instead of `size`, `inset` instead of `padding`,
@@ -158,7 +158,7 @@ as its description and ignores activation. An interactive `LumenCard` is a nativ
 ```bash
 pnpm run generate:platform-tokens
 pnpm --filter @santi020k/lumen-arkui run typecheck
-pnpm --filter @santi020k/lumen-arkui run lint
+pnpm run lint:affected
 pnpm --filter @santi020k/lumen-arkui run test
 pnpm run check:native-contracts
 ```

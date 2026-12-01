@@ -27,21 +27,26 @@ const {
 
 const isDisabled = Boolean(disabled) || loading
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-button',
-  variant === 'default' && 'ui-button--default',
-  variant === 'destructive' && 'ui-button--destructive',
-  variant === 'ghost' && 'ui-button--ghost',
-  variant === 'link' && 'ui-button--link',
-  variant === 'outline' && 'ui-button--outline',
-  variant === 'secondary' && 'ui-button--secondary',
-  size === 'default' && 'ui-button--default-size',
-  size === 'sm' && 'ui-button--sm',
-  size === 'lg' && 'ui-button--lg',
-  size === 'icon' && 'ui-button--icon',
-  isDisabled && 'ui-button--disabled',
-  loading && 'ui-button--loading'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-button',
+    variant === 'default' && 'ui-button--default',
+    variant === 'destructive' && 'ui-button--destructive',
+    variant === 'ghost' && 'ui-button--ghost',
+    variant === 'link' && 'ui-button--link',
+    variant === 'outline' && 'ui-button--outline',
+    variant === 'secondary' && 'ui-button--secondary',
+    size === 'default' && 'ui-button--default-size',
+    size === 'sm' && 'ui-button--sm',
+    size === 'lg' && 'ui-button--lg',
+    size === 'icon' && 'ui-button--icon',
+    isDisabled && 'ui-button--disabled',
+    loading && 'ui-button--loading'
+  ],
+  classProp,
+  className
+)
 ---
 
 <button

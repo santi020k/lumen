@@ -8,9 +8,7 @@ import { chromium, expect } from '@playwright/test'
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
 
 if (process.env.LUMEN_REQUIRE_PACKED === '1') {
-  const resolvedAdapter = await realpath(
-    fileURLToPath(import.meta.resolve('@santi020k/lumen-react-native'))
-  )
+  const resolvedAdapter = await realpath(fileURLToPath(import.meta.resolve('@santi020k/lumen-react-native')))
 
   assert.doesNotMatch(
     resolvedAdapter,
@@ -210,12 +208,31 @@ try {
 
   const longNote = 'A long keyboard-edited note. '.repeat(40)
 
-  for (const viewport of [{ height: 844, width: 390 }, { height: 900, width: 1280 }]) {
+  for (const viewport of [
+    { height: 844, width: 390 },
+    { height: 900, width: 1280 }
+  ]) {
     await page.setViewportSize(viewport)
 
     for (const labels of [
-      { language: 'English', search: 'Search records', edit: 'Edit record', note: 'Notes', save: 'Save', saved: 'Changes saved locally', cancel: 'Cancel' },
-      { language: 'Español', search: 'Buscar registros', edit: 'Editar registro', note: 'Notas', save: 'Guardar', saved: 'Cambios guardados localmente', cancel: 'Cancelar' }
+      {
+        language: 'English',
+        search: 'Search records',
+        edit: 'Edit record',
+        note: 'Notes',
+        save: 'Save',
+        saved: 'Changes saved locally',
+        cancel: 'Cancel'
+      },
+      {
+        language: 'Español',
+        search: 'Buscar registros',
+        edit: 'Editar registro',
+        note: 'Notas',
+        save: 'Guardar',
+        saved: 'Cambios guardados localmente',
+        cancel: 'Cancelar'
+      }
     ]) {
       const workspaceURL = new URL(baseURL)
 
@@ -278,7 +295,12 @@ try {
 
       await page.keyboard.press('Enter')
 
-      await expect(comparison.getByText(name === 'Dumbbell chart' ? 'Support. Previous: 81. Current: 74.' : 'Support. Current: 74.', { exact: true })).toBeVisible()
+      await expect(
+        comparison.getByText(
+          name === 'Dumbbell chart' ? 'Support. Previous: 81. Current: 74.' : 'Support. Current: 74.',
+          { exact: true }
+        )
+      ).toBeVisible()
 
       const bounds = await comparison.boundingBox()
 
@@ -310,4 +332,6 @@ try {
   await browser.close()
 }
 
-console.log('React Native web accessibility canary passed, including charts in both themes and English/Spanish long-note editing at phone and desktop sizes.')
+process.stdout.write(
+  'React Native web accessibility canary passed, including charts in both themes and English/Spanish long-note editing at phone and desktop sizes.\n'
+)

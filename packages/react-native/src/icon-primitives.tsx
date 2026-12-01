@@ -2,9 +2,17 @@ import { type ComponentType, createElement, type ReactElement } from 'react'
 import { type ColorValue, Pressable, type PressableProps, View, type ViewProps } from 'react-native'
 
 import { useLumenControlContentColor } from './control-content-context.js'
-import { type LumenButtonIntent, type LumenControlSize, type LumenIconSize } from './foundation-primitives.js'
+import type { LumenButtonIntent, LumenControlSize, LumenIconSize } from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
-import { resolveLumenButtonColors, resolveLumenButtonOpacity, resolveLumenControlBorderWidth, resolveLumenControlRadius, resolveLumenIconButtonSize, resolveLumenIconSize, resolveLumenPressableStyle } from './recipes.js'
+import {
+  resolveLumenButtonColors,
+  resolveLumenButtonOpacity,
+  resolveLumenControlBorderWidth,
+  resolveLumenControlRadius,
+  resolveLumenIconButtonSize,
+  resolveLumenIconSize,
+  resolveLumenPressableStyle
+} from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenIconGraphicProps {
@@ -120,13 +128,7 @@ export const LumenStaticIconButton = ({
         resolveLumenPressableStyle(style, state)
       ]}
     >
-      <LumenStaticIcon
-        color={colors.color}
-        decorative
-        icon={icon}
-        size={metrics.iconSize}
-        strokeWidth={strokeWidth}
-      />
+      <LumenStaticIcon color={colors.color} decorative icon={icon} size={metrics.iconSize} strokeWidth={strokeWidth} />
     </Pressable>
   )
 }

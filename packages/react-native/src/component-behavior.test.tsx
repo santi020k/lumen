@@ -1,29 +1,46 @@
 // cspell:words Espacios Configuración Cambios guardados Registro actualizado Otro
-import { act, type ComponentRef, createRef, type ReactElement, type Ref, StrictMode, useImperativeHandle, useState } from 'react'
-import type { View } from 'react-native'
 
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { getLumenPhoneCountry } from '@santi020k/lumen-core'
 import type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
+import {
+  act,
+  type ComponentRef,
+  createRef,
+  type ReactElement,
+  type Ref,
+  StrictMode,
+  useImperativeHandle,
+  useState
+} from 'react'
+import { Share, type View } from 'react-native'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, describe, expect, test, vi } from 'vitest'
-
-import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generated.js'
-import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
-import { paperTheme } from './themes/paper.js'
-import { santi020kTheme } from './themes/santi020k.js'
+import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
 import { LumenButtonGroup, LumenChip, LumenFieldGroup, LumenTextarea, LumenToast } from './additional-components.js'
 import { LumenAutocomplete, LumenInputOTP, LumenNumberField, LumenPasswordField } from './advanced-form-components.js'
 import { LumenBreadcrumb } from './breadcrumb-components.js'
-import { LumenBarChart, LumenComboChart, LumenHeatmap, LumenHistogram, LumenLineChart, LumenRangeChart, LumenScatterChart, LumenWaterfallChart } from './chart-components.js'
+import {
+  LumenBarChart,
+  LumenComboChart,
+  LumenHeatmap,
+  LumenHistogram,
+  LumenLineChart,
+  LumenRangeChart,
+  LumenScatterChart,
+  LumenWaterfallChart
+} from './chart-components.js'
 import { LumenImageComparison } from './comparison-components.js'
 import { LumenDateField, LumenDateRangeField } from './datetime-components.js'
 import { LumenSearchField, LumenToggle } from './form-components.js'
-import { LumenIcon as GraphicIcon, LumenIconButton as GraphicIconButton, type LumenIconGraphicProps } from './graphics.js'
+import {
+  LumenIcon as GraphicIcon,
+  LumenIconButton as GraphicIconButton,
+  type LumenIconGraphicProps
+} from './graphics.js'
 import { type LumenToastHookController, type LumenToastHookOptions, useToast } from './hooks.js'
 import { LumenMediaThumbnail, LumenMediaViewport } from './media-workspace-components.js'
 import { LumenMultiSelect } from './multi-select-components.js'
-import { LumenAlertDialog, LumenMenu, LumenSheet } from './overlay-components.js'
+import { LumenAlertDialog, LumenMenu, LumenShareButton, LumenSheet } from './overlay-components.js'
 import { LumenPhoneInput } from './phone-components.js'
 import { resolveLumenPhoneInputValue } from './phone-recipes.js'
 import { LumenNavigationBar } from './platform-components.js'
@@ -32,6 +49,8 @@ import { LumenProvider, LumenThemeScope } from './provider.js'
 import { LumenRating } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
 import { LumenCheckbox, LumenTabs } from './selection-components.js'
+import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generated.js'
+import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
 import { LumenStepper } from './stepper-components.js'
 import { resolveLumenStepState } from './stepper-recipes.js'
 import { LumenBanner, LumenErrorState, LumenStatusBar } from './structured-components.js'
@@ -39,6 +58,8 @@ import { LumenDataTable } from './table-components.js'
 import type { LumenTableRow } from './table-recipes.js'
 import { createLumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+import { paperTheme } from './themes/paper.js'
+import { santi020kTheme } from './themes/santi020k.js'
 import { LumenTimeField, type LumenTimeFieldProps } from './time-components.js'
 import { LumenTimeline, LumenTimelineItem } from './timeline-components.js'
 import { LumenPicker, LumenRangeSlider, LumenSlider } from './value-components.js'
@@ -93,9 +114,10 @@ const safeAreaInsets = vi.hoisted(() => ({
 
 vi.mock('react-native', async () => {
   const { createElement, isValidElement, useImperativeHandle } = await import('react')
-  const hostComponent = (name: string) => (
-    props: Record<string, unknown>
-  ): ReactElement => createElement(name, props)
+  const hostComponent =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
   type FocusablePressableProps = Record<string, unknown> & {
     ref?: Ref<{ focus: () => void }>
   }
@@ -134,7 +156,7 @@ vi.mock('react-native', async () => {
     Platform: nativePlatform,
     Pressable: FocusablePressable,
     ScrollView: hostComponent('ScrollView'),
-    Share: { share: () => Promise.resolve({ action: 'sharedAction' }) },
+    Share: { share: () => Promise.resolve({ action: 'sharedAction' }), sharedAction: 'sharedAction' },
     Switch: hostComponent('Switch'),
     Text: hostComponent('Text'),
     TextInput: hostComponent('TextInput'),
@@ -146,9 +168,7 @@ vi.mock('react-native', async () => {
 
 vi.mock('@react-native-community/datetimepicker', async () => {
   const { createElement } = await import('react')
-  const NativeDatePicker = (props: Record<string, unknown>): ReactElement => (
-    createElement('NativeDatePicker', props)
-  )
+  const NativeDatePicker = (props: Record<string, unknown>): ReactElement => createElement('NativeDatePicker', props)
 
   return {
     DateTimePickerAndroid: { dismiss: vi.fn(), open: vi.fn() },
@@ -158,13 +178,27 @@ vi.mock('@react-native-community/datetimepicker', async () => {
 
 vi.mock('react-native-svg', async () => {
   const { createElement } = await import('react')
-  const hostComponent = (name: string) => (
-    props: Record<string, unknown>
-  ): ReactElement => createElement(name, props)
+  const hostComponent =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
 
   return Object.fromEntries(
-    ['Circle', 'Defs', 'Ellipse', 'G', 'Line', 'LinearGradient', 'Path', 'Polygon', 'Polyline', 'Rect', 'Stop', 'Svg', 'Text']
-      .map(name => [name, hostComponent(name)])
+    [
+      'Circle',
+      'Defs',
+      'Ellipse',
+      'G',
+      'Line',
+      'LinearGradient',
+      'Path',
+      'Polygon',
+      'Polyline',
+      'Rect',
+      'Stop',
+      'Svg',
+      'Text'
+    ].map(name => [name, hostComponent(name)])
   )
 })
 
@@ -181,6 +215,91 @@ const ToastProbe = ({ ref, options }: ToastProbeProps): ReactElement | null => {
   useImperativeHandle(ref, () => controller, [controller])
 
   return null
+}
+
+interface KeyboardTabsFixtureProps {
+  onValueChange: (value: string) => void
+}
+
+const KeyboardTabsFixture = ({ onValueChange }: KeyboardTabsFixtureProps): ReactElement => {
+  const [value, setValue] = useState('overview')
+
+  return (
+    <LumenTabs
+      label="Workspace views"
+      onValueChange={nextValue => {
+        onValueChange(nextValue)
+        setValue(nextValue)
+      }}
+      options={[
+        { label: 'Overview', value: 'overview' },
+        { label: 'Activity', value: 'activity' },
+        { disabled: true, label: 'Billing', value: 'billing' }
+      ]}
+      value={value}
+    >
+      <LumenText>Current workspace health</LumenText>
+    </LumenTabs>
+  )
+}
+
+const Graphic = ({ size, strokeWidth }: LumenIconGraphicProps): ReactElement => (
+  <LumenText>{`Graphic ${String(size)} ${String(strokeWidth)}`}</LumenText>
+)
+
+interface MediaPinchHarnessProps {
+  accept: boolean
+  change: (value: LumenMediaViewportValue) => void
+}
+
+const MediaPinchHarness = ({ accept, change }: MediaPinchHarnessProps): ReactElement => {
+  const [value, setValue] = useState<LumenMediaViewportValue>({ zoom: 2, x: 0, y: 0 })
+
+  return (
+    <LumenMediaViewport
+      label="Inspect gesture"
+      value={value}
+      onValueChange={next => {
+        change(next)
+        if (accept) setValue(next)
+      }}
+    >
+      <LumenText>Photo</LumenText>
+    </LumenMediaViewport>
+  )
+}
+
+const ThemeLabel = ({ name }: { name: string }): ReactElement => {
+  const { colors, scheme } = useLumenTheme()
+
+  return <LumenText accessibilityLabel={`${name} ${scheme} ${colors.surface}`} />
+}
+const ThemeScopeFixture = (): ReactElement => {
+  const [dark, setDark] = useState(true)
+  const [draft, setDraft] = useState('')
+
+  return (
+    <LumenProvider scheme={dark ? 'dark' : 'light'}>
+      <LumenButton
+        accessibilityLabel="Change host theme"
+        onPress={() => {
+          setDark(!dark)
+        }}
+      >
+        Change host
+      </LumenButton>
+      <ThemeLabel name="Sibling" />
+      <LumenThemeScope definition={paperTheme}>
+        <ThemeLabel name="Inherited" />
+        <LumenThemeScope definition={paperTheme} scheme="light">
+          <LumenSheet onDismiss={() => undefined} title="Preview" visible>
+            <ThemeLabel name="Sheet" />
+            <LumenTextField accessibilityLabel="Draft" onChangeText={setDraft} value={draft} />
+          </LumenSheet>
+        </LumenThemeScope>
+      </LumenThemeScope>
+    </LumenProvider>
+  )
 }
 
 const readToastController = (ref: { current: LumenToastHookController | null }): LumenToastHookController => {
@@ -233,18 +352,18 @@ const callKeyboardAction = (value: unknown, key: string): ReturnType<typeof vi.f
 
   const preventDefault = vi.fn()
 
-  Reflect.apply(value, undefined, [{
-    nativeEvent: { code: key, key },
-    preventDefault
-  }])
+  Reflect.apply(value, undefined, [
+    {
+      nativeEvent: { code: key, key },
+      preventDefault
+    }
+  ])
 
   return preventDefault
 }
 
 const findByAccessibilityRole = (root: Root, role: string): TestInstance => {
-  const matches = root.container.queryAll(
-    instance => readProp(instance, 'accessibilityRole') === role
-  )
+  const matches = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === role)
 
   expect(matches).toHaveLength(1)
 
@@ -256,9 +375,7 @@ const findByAccessibilityRole = (root: Root, role: string): TestInstance => {
 }
 
 const findByAccessibilityLabel = (root: Root, label: string): TestInstance => {
-  const matches = root.container.queryAll(
-    instance => readProp(instance, 'accessibilityLabel') === label
-  )
+  const matches = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === label)
 
   expect(matches).toHaveLength(1)
 
@@ -288,7 +405,8 @@ const openAndroidDateField = async (root: Root, label: string) => {
 
   const options = vi.mocked(DateTimePickerAndroid.open).mock.calls.at(-1)?.[0]
 
-  if (!options?.onValueChange || !options.onDismiss || !options.onError) throw new Error('Missing Android date picker callbacks')
+  if (!options?.onValueChange || !options.onDismiss || !options.onError)
+    throw new Error('Missing Android date picker callbacks')
 
   return { ...options, onDismiss: options.onDismiss, onError: options.onError, onValueChange: options.onValueChange }
 }
@@ -310,8 +428,9 @@ afterEach(async () => {
 })
 
 describe('Lumen React Native component behavior', () => {
-  test.each(['bar', 'line', 'scatter', 'range', 'combo'] as const)(
-    '%s chart fits its container and resizes without removing data', async kind => {
+  it.each(['bar', 'line', 'scatter', 'range', 'combo'] as const)(
+    '%s chart fits its container and resizes without removing data',
+    async kind => {
       const data = [3, 7, 4, 8, 5].map((y, x) => ({ x, y }))
       const series = [{ id: 'activity', label: 'Changes', data }]
       const props = { label: 'Weekly activity', showData: false, series }
@@ -319,11 +438,19 @@ describe('Lumen React Native component behavior', () => {
         bar: <LumenBarChart {...props} />,
         line: <LumenLineChart {...props} />,
         scatter: <LumenScatterChart {...props} />,
-        range: <LumenRangeChart label="Weekly range" showData={false} data={data.map(({ x, y }) => ({ x, low: y, high: y + 2 }))} />,
+        range: (
+          <LumenRangeChart
+            label="Weekly range"
+            showData={false}
+            data={data.map(({ x, y }) => ({ x, low: y, high: y + 2 }))}
+          />
+        ),
         combo: <LumenComboChart {...props} series={[{ id: 'activity', label: 'Changes', data, mark: 'bar' }]} />
       }
       const root = await renderNative(charts[kind])
-      const layouts = root.container.queryAll(instance => instance.type === 'View' && typeof readProp(instance, 'onLayout') === 'function')
+      const layouts = root.container.queryAll(
+        instance => instance.type === 'View' && typeof readProp(instance, 'onLayout') === 'function'
+      )
       expect(layouts).toHaveLength(1)
       const layout = layouts[0]
       if (!layout) throw new Error('Missing chart container')
@@ -352,7 +479,7 @@ describe('Lumen React Native component behavior', () => {
     }
   )
 
-  test.each([
+  it.each([
     { rtl: false, values: [20, 50, 120, 20, 120] },
     { rtl: true, values: [120, 100, 20, 120, 20] }
   ])('slider touch follows RTL=$rtl while accessibility values remain numeric', async ({ rtl, values }) => {
@@ -385,7 +512,7 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(slider, 'accessibilityValue')).toMatchObject({ min: 20, max: 120, now: 70 })
   })
 
-  test('range endpoints stay controlled, independently named and cannot cross', async () => {
+  it('range endpoints stay controlled, independently named and cannot cross', async () => {
     const onValueChange = vi.fn<(value: readonly [number, number]) => void>()
     const root = await renderNative(
       <LumenRangeSlider
@@ -447,7 +574,10 @@ describe('Lumen React Native component behavior', () => {
     expect(onValueChange).toHaveBeenLastCalledWith([60, 60])
   })
 
-  test.each([{ enabled: false, readOnly: false }, { enabled: true, readOnly: true }])(
+  it.each([
+    { enabled: false, readOnly: false },
+    { enabled: true, readOnly: true }
+  ])(
     'range endpoints reject touch and accessibility when enabled=$enabled readOnly=$readOnly',
     async ({ enabled, readOnly }) => {
       const onValueChange = vi.fn<(value: readonly [number, number]) => void>()
@@ -480,7 +610,7 @@ describe('Lumen React Native component behavior', () => {
     }
   )
 
-  test('uses the Android accessibility timeout before dismissing a toast', async () => {
+  it('uses the Android accessibility timeout before dismissing a toast', async () => {
     nativePlatform.OS = 'android'
     vi.useFakeTimers()
     accessibilityTimeout.mockResolvedValue(20_000)
@@ -505,68 +635,74 @@ describe('Lumen React Native component behavior', () => {
     expect(readToastController(ref).toasts).toHaveLength(0)
   })
 
-  test.each(['shorter', 'invalid', 'oversized', 'rejected'])('retains the requested duration when Android returns a %s recommendation', async result => {
-    nativePlatform.OS = 'android'
-    vi.useFakeTimers()
+  it.each(['shorter', 'invalid', 'oversized', 'rejected'])(
+    'retains the requested duration when Android returns a %s recommendation',
+    async result => {
+      nativePlatform.OS = 'android'
+      vi.useFakeTimers()
 
-    if (result === 'rejected') accessibilityTimeout.mockRejectedValue(new Error('Native timeout unavailable'))
-    else if (result === 'shorter') accessibilityTimeout.mockResolvedValue(1)
-    else if (result === 'oversized') accessibilityTimeout.mockResolvedValue(Number.MAX_SAFE_INTEGER)
-    else accessibilityTimeout.mockResolvedValue(Number.NaN)
+      if (result === 'rejected') accessibilityTimeout.mockRejectedValue(new Error('Native timeout unavailable'))
+      else if (result === 'shorter') accessibilityTimeout.mockResolvedValue(1)
+      else if (result === 'oversized') accessibilityTimeout.mockResolvedValue(Number.MAX_SAFE_INTEGER)
+      else accessibilityTimeout.mockResolvedValue(Number.NaN)
 
-    const ref = createRef<LumenToastHookController>()
+      const ref = createRef<LumenToastHookController>()
 
-    await renderNative(<ToastProbe ref={ref} />)
-    await act(async () => {
-      readToastController(ref).create({ duration: 1000, title: 'Saved' })
-      await Promise.resolve()
-    })
-    expect(accessibilityTimeout).toHaveBeenCalledExactlyOnceWith(1000)
+      await renderNative(<ToastProbe ref={ref} />)
+      await act(async () => {
+        readToastController(ref).create({ duration: 1000, title: 'Saved' })
+        await Promise.resolve()
+      })
+      expect(accessibilityTimeout).toHaveBeenCalledExactlyOnceWith(1000)
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(999)
-    })
-    expect(readToastController(ref).toasts).toHaveLength(1)
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(999)
+      })
+      expect(readToastController(ref).toasts).toHaveLength(1)
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1)
-    })
-    expect(readToastController(ref).toasts).toHaveLength(0)
-  })
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1)
+      })
+      expect(readToastController(ref).toasts).toHaveLength(0)
+    }
+  )
 
-  test.each(['dismiss', 'clear', 'unmount', 'evict'])('ignores late Android timeout results after %s', async operation => {
-    nativePlatform.OS = 'android'
-    vi.useFakeTimers()
-    const pending = deferredTimeout()
+  it.each(['dismiss', 'clear', 'unmount', 'evict'])(
+    'ignores late Android timeout results after %s',
+    async operation => {
+      nativePlatform.OS = 'android'
+      vi.useFakeTimers()
+      const pending = deferredTimeout()
 
-    accessibilityTimeout.mockReturnValueOnce(pending.promise)
+      accessibilityTimeout.mockReturnValueOnce(pending.promise)
 
-    const ref = createRef<LumenToastHookController>()
-    const root = await renderNative(<ToastProbe options={{ maxCount: 1 }} ref={ref} />)
-    let id = ''
+      const ref = createRef<LumenToastHookController>()
+      const root = await renderNative(<ToastProbe options={{ maxCount: 1 }} ref={ref} />)
+      let id = ''
 
-    await act(async () => {
-      id = readToastController(ref).create({ title: 'Saved' })
-      await Promise.resolve()
-    })
-    expect(accessibilityTimeout).toHaveBeenCalledExactlyOnceWith(5000)
+      await act(async () => {
+        id = readToastController(ref).create({ title: 'Saved' })
+        await Promise.resolve()
+      })
+      expect(accessibilityTimeout).toHaveBeenCalledExactlyOnceWith(5000)
 
-    await act(async () => {
-      if (operation === 'dismiss') readToastController(ref).dismiss(id)
-      if (operation === 'clear') readToastController(ref).clear()
-      if (operation === 'unmount') root.unmount()
-      if (operation === 'evict') readToastController(ref).create({ duration: 0, title: 'Persistent replacement' })
-      await Promise.resolve()
-    })
-    await act(async () => {
-      pending.resolve(20_000)
-      await Promise.resolve()
-    })
+      await act(async () => {
+        if (operation === 'dismiss') readToastController(ref).dismiss(id)
+        if (operation === 'clear') readToastController(ref).clear()
+        if (operation === 'unmount') root.unmount()
+        if (operation === 'evict') readToastController(ref).create({ duration: 0, title: 'Persistent replacement' })
+        await Promise.resolve()
+      })
+      await act(async () => {
+        pending.resolve(20_000)
+        await Promise.resolve()
+      })
 
-    expect(vi.getTimerCount()).toBe(0)
-  })
+      expect(vi.getTimerCount()).toBe(0)
+    }
+  )
 
-  test('ignores stale Android recommendations when a toast duration is updated', async () => {
+  it('ignores stale Android recommendations when a toast duration is updated', async () => {
     nativePlatform.OS = 'android'
     vi.useFakeTimers()
     const pending = deferredTimeout()
@@ -596,14 +732,15 @@ describe('Lumen React Native component behavior', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  test('keeps explicitly persistent Android toasts without requesting a timeout', async () => {
+  it('keeps explicitly persistent Android toasts without requesting a timeout', async () => {
     nativePlatform.OS = 'android'
     vi.useFakeTimers()
     const ref = createRef<LumenToastHookController>()
 
     await renderNative(<ToastProbe ref={ref} />)
     await act(async () => {
-      for (const duration of [0, -1, Number.POSITIVE_INFINITY]) readToastController(ref).create({ duration, title: 'Saved' })
+      for (const duration of [0, -1, Number.POSITIVE_INFINITY])
+        readToastController(ref).create({ duration, title: 'Saved' })
       await vi.advanceTimersByTimeAsync(100_000)
     })
 
@@ -612,7 +749,7 @@ describe('Lumen React Native component behavior', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  test.each(['ios', 'web'])('preserves the requested %s toast duration without Android timeout calls', async platform => {
+  it.each(['ios', 'web'])('preserves the requested %s toast duration without Android timeout calls', async platform => {
     nativePlatform.OS = platform
     vi.useFakeTimers()
     const ref = createRef<LumenToastHookController>()
@@ -627,7 +764,7 @@ describe('Lumen React Native component behavior', () => {
     expect(accessibilityTimeout).not.toHaveBeenCalled()
   })
 
-  test('keeps enlarged navigation labels readable and preserves destination semantics', async () => {
+  it('keeps enlarged navigation labels readable and preserves destination semantics', async () => {
     const select = vi.fn()
     const reselect = vi.fn()
     const items = [
@@ -635,21 +772,29 @@ describe('Lumen React Native component behavior', () => {
       { label: 'Configuración', value: 'settings' },
       { disabled: true, label: 'Archivo', value: 'archive' }
     ]
-    const navigation = <LumenNavigationBar items={items} onReselect={reselect} onValueChange={select} value="workspaces" />
+    const navigation = (
+      <LumenNavigationBar items={items} onReselect={reselect} onValueChange={select} value="workspaces" />
+    )
     const root = await renderNative(navigation)
     const labels = () => root.container.queryAll(instance => instance.type === 'Text')
     expect(labels().map(label => readProp(label, 'numberOfLines'))).toEqual([1, 1, 1])
 
     nativeWindow.fontScale = 3
     await act(async () => {
-      root.render(<LumenProvider scheme="light"><LumenNavigationBar items={items} onReselect={reselect} onValueChange={select} value="workspaces" /></LumenProvider>)
+      root.render(
+        <LumenProvider scheme="light">
+          <LumenNavigationBar items={items} onReselect={reselect} onValueChange={select} value="workspaces" />
+        </LumenProvider>
+      )
       await Promise.resolve()
     })
     expect(labels().every(label => readProp(label, 'numberOfLines') === undefined)).toBe(true)
-    expect(labels().every(label => {
-      const style = readProp(label, 'style')
-      return typeof style === 'object' && style !== null && 'maxWidth' in style && style.maxWidth === '100%'
-    })).toBe(true)
+    expect(
+      labels().every(label => {
+        const style = readProp(label, 'style')
+        return typeof style === 'object' && style !== null && 'maxWidth' in style && style.maxWidth === '100%'
+      })
+    ).toBe(true)
     const selected = findByAccessibilityLabel(root, 'Espacios de trabajo')
     expect(readProp(selected, 'accessibilityState')).toMatchObject({ selected: true })
     callAction(readProp(selected, 'onPress'), 'Missing reselect action')
@@ -660,12 +805,12 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(findByAccessibilityLabel(root, 'Archivo'), 'disabled')).toBe(true)
   })
 
-  test('keeps alert actions inside safe areas and makes oversized content scrollable', async () => {
+  it('keeps alert actions inside safe areas and makes oversized content scrollable', async () => {
     const root = await renderNative(
       <LumenAlertDialog
         confirmLabel="Delete"
-        onConfirm={() => {}}
-        onDismiss={() => {}}
+        onConfirm={vi.fn()}
+        onDismiss={vi.fn()}
         safeAreaInsets={safeAreaInsets}
         title="Delete project?"
         visible
@@ -688,11 +833,11 @@ describe('Lumen React Native component behavior', () => {
     })
   })
 
-  test('keeps sheet actions above the bottom inset and scrolls application content', async () => {
+  it('keeps sheet actions above the bottom inset and scrolls application content', async () => {
     const root = await renderNative(
       <LumenSheet
         actions={<LumenButton>Save</LumenButton>}
-        onDismiss={() => {}}
+        onDismiss={vi.fn()}
         safeAreaInsets={safeAreaInsets}
         scrollable
         title="Settings"
@@ -701,16 +846,11 @@ describe('Lumen React Native component behavior', () => {
         <LumenText>Sheet content</LumenText>
       </LumenSheet>
     )
-    const keyboardSurface = root.container.queryAll(
-      instance => instance.type === 'KeyboardAvoidingView'
-    )[0]
+    const keyboardSurface = root.container.queryAll(instance => instance.type === 'KeyboardAvoidingView')[0]
     const sheetPanel = root.container.queryAll(instance => {
       const style = readProp(instance, 'style')
 
-      return typeof style === 'object' &&
-        style !== null &&
-        'paddingBottom' in style &&
-        style.paddingBottom === 34
+      return typeof style === 'object' && style !== null && 'paddingBottom' in style && style.paddingBottom === 34
     })[0]
 
     if (!keyboardSurface || !sheetPanel) throw new Error('Expected the sheet surfaces.')
@@ -725,9 +865,9 @@ describe('Lumen React Native component behavior', () => {
     expect(root.container.queryAll(instance => instance.type === 'ScrollView')).toHaveLength(1)
   })
 
-  test('lets virtualized sheet content own scrolling', async () => {
+  it('lets virtualized sheet content own scrolling', async () => {
     const root = await renderNative(
-      <LumenSheet onDismiss={() => {}} scrollable={false} visible>
+      <LumenSheet onDismiss={vi.fn()} scrollable={false} visible>
         <LumenText>Virtualized content</LumenText>
       </LumenSheet>
     )
@@ -735,7 +875,7 @@ describe('Lumen React Native component behavior', () => {
     expect(root.container.queryAll(instance => instance.type === 'ScrollView')).toHaveLength(0)
   })
 
-  test('button exposes loading as busy and disabled native state', async () => {
+  it('button exposes loading as busy and disabled native state', async () => {
     const root = await renderNative(<LumenButton loading>Save changes</LumenButton>)
     const button = findByAccessibilityRole(root, 'button')
 
@@ -746,31 +886,23 @@ describe('Lumen React Native component behavior', () => {
     })
   })
 
-  test('button preserves its native role when a consumer supplies another role', async () => {
-    const root = await renderNative(
-      <LumenButton accessibilityRole="link">Open workspace</LumenButton>
-    )
+  it('button preserves its native role when a consumer supplies another role', async () => {
+    const root = await renderNative(<LumenButton accessibilityRole="link">Open workspace</LumenButton>)
 
     expect(findByAccessibilityRole(root, 'button')).toBeDefined()
-    expect(root.container.queryAll(
-      instance => readProp(instance, 'accessibilityRole') === 'link'
-    )).toHaveLength(0)
+    expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'link')).toHaveLength(0)
   })
 
-  test('text inputs expose disabled native state without dropping caller state', async () => {
+  it('text inputs expose disabled native state without dropping caller state', async () => {
     const textFieldRoot = await renderNative(
-      <LumenTextField
-        accessibilityLabel="Project name"
-        accessibilityState={{ busy: true }}
-        editable={false}
-      />
+      <LumenTextField accessibilityLabel="Project name" accessibilityState={{ busy: true }} editable={false} />
     )
     const textareaRoot = await renderNative(
       <LumenTextarea
         accessibilityState={{ busy: true }}
         editable={false}
         label="Project notes"
-        onChangeText={() => {}}
+        onChangeText={vi.fn()}
         value=""
       />
     )
@@ -778,7 +910,7 @@ describe('Lumen React Native component behavior', () => {
       <LumenSearchField
         accessibilityState={{ busy: true }}
         editable={false}
-        onChangeText={() => {}}
+        onChangeText={vi.fn()}
         prompt="Search projects"
         value=""
       />
@@ -796,26 +928,19 @@ describe('Lumen React Native component behavior', () => {
     }
   })
 
-  test('validation is exposed on the native controls without dropping caller context', async () => {
-    const textFieldRoot = await renderNative(
-      <LumenTextField accessibilityLabel="Project name" error />
-    )
+  it('validation is exposed on the native controls without dropping caller context', async () => {
+    const textFieldRoot = await renderNative(<LumenTextField accessibilityLabel="Project name" error />)
     const textareaRoot = await renderNative(
       <LumenTextarea
         accessibilityHint="Consumer guidance"
         errorMessage="Project notes are required"
         label="Project notes"
-        onChangeText={() => {}}
+        onChangeText={vi.fn()}
         value=""
       />
     )
     const dateRoot = await renderNative(
-      <LumenDateField
-        errorMessage="Choose a valid birthday"
-        label="Birthday"
-        onValueChange={() => {}}
-        value={null}
-      />
+      <LumenDateField errorMessage="Choose a valid birthday" label="Birthday" onValueChange={vi.fn()} value={null} />
     )
 
     const textField = findByAccessibilityLabel(textFieldRoot, 'Project name')
@@ -829,7 +954,7 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(dateButton, 'accessibilityHint')).toBe('Choose a valid birthday')
   })
 
-  test('grouped fields expose required and range validation context', async () => {
+  it('grouped fields expose required and range validation context', async () => {
     const fieldGroupRoot = await renderNative(
       <LumenFieldGroup label="Project details" required>
         <LumenText>Details</LumenText>
@@ -840,7 +965,7 @@ describe('Lumen React Native component behavior', () => {
         accessibilityHint="Consumer guidance"
         errorMessage="Choose a valid schedule"
         label="Schedule"
-        onValueChange={() => {}}
+        onValueChange={vi.fn()}
         value={{ end: null, start: null }}
       />
     )
@@ -853,16 +978,21 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(dateRange, 'accessibilityHint')).toBe('Choose a valid schedule')
   })
 
-  test('pickers inside field groups announce the group error and description', async () => {
+  it('pickers inside field groups announce the group error and description', async () => {
     const root = await renderNative(
       <>
         <LumenFieldGroup description="Used for billing" errorMessage="Choose a plan" label="Plan" required>
-          <LumenPicker label="Plan" onValueChange={() => {}} options={[{ label: 'Free', value: 'free' }]} value="free" />
+          <LumenPicker label="Plan" onValueChange={vi.fn()} options={[{ label: 'Free', value: 'free' }]} value="free" />
         </LumenFieldGroup>
         <LumenFieldGroup description="Shown on invoices" label="Currency">
-          <LumenPicker label="Currency" onValueChange={() => {}} options={[{ label: 'USD', value: 'usd' }]} value="usd" />
+          <LumenPicker
+            label="Currency"
+            onValueChange={vi.fn()}
+            options={[{ label: 'USD', value: 'usd' }]}
+            value="usd"
+          />
         </LumenFieldGroup>
-        <LumenPicker label="Region" onValueChange={() => {}} options={[{ label: 'EU', value: 'eu' }]} value="eu" />
+        <LumenPicker label="Region" onValueChange={vi.fn()} options={[{ label: 'EU', value: 'eu' }]} value="eu" />
       </>
     )
     const [invalidPicker, describedPicker, standalonePicker] = root.container.queryAll(
@@ -877,20 +1007,26 @@ describe('Lumen React Native component behavior', () => {
     expect(standalonePicker && readProp(standalonePicker, 'aria-invalid')).toBeUndefined()
   })
 
-  test('localizes required-field descriptions without exposing them on optional fields', async () => {
+  it('localizes required-field descriptions without exposing them on optional fields', async () => {
     const root = await renderNative(
       <>
-        <LumenFieldGroup label="Nombre" required requiredLabel="obligatorio"><LumenTextField /></LumenFieldGroup>
-        <LumenFieldGroup label="Notas" requiredLabel="obligatorio"><LumenTextField /></LumenFieldGroup>
+        <LumenFieldGroup label="Nombre" required requiredLabel="obligatorio">
+          <LumenTextField />
+        </LumenFieldGroup>
+        <LumenFieldGroup label="Notas" requiredLabel="obligatorio">
+          <LumenTextField />
+        </LumenFieldGroup>
       </>
     )
 
     expect(findByAccessibilityLabel(root, 'Nombre, obligatorio')).toBeDefined()
-    expect(root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Notas, obligatorio')).toHaveLength(0)
+    expect(
+      root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Notas, obligatorio')
+    ).toHaveLength(0)
     expect(findByAccessibilityLabel(root, 'Notas')).toBeDefined()
   })
 
-  test('field groups provide inherited native and web relationships without overriding inputs', async () => {
+  it('field groups provide inherited native and web relationships without overriding inputs', async () => {
     const root = await renderNative(
       <LumenFieldGroup
         description="Shown on the public profile"
@@ -931,15 +1067,22 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(validationMessage, 'accessibilityRole')).toBe('alert')
   })
 
-  test('read-only phone input locks country selection and number editing', async () => {
+  it('read-only phone input locks country selection and number editing', async () => {
     const country = getLumenPhoneCountry('CO')
     if (!country) throw new Error('Missing phone fixture')
-    const root = await renderNative(<LumenPhoneInput label="Phone" onValueChange={() => {}} readOnly value={resolveLumenPhoneInputValue([country], country, '', {})} />)
+    const root = await renderNative(
+      <LumenPhoneInput
+        label="Phone"
+        onValueChange={vi.fn()}
+        readOnly
+        value={resolveLumenPhoneInputValue([country], country, '', {})}
+      />
+    )
     expect(readProp(findByAccessibilityLabel(root, 'Country code, Colombia, +57'), 'disabled')).toBe(true)
     expect(readProp(findByAccessibilityLabel(root, 'Phone number'), 'editable')).toBe(false)
   })
 
-  test('phone input exposes disabled state on both native controls', async () => {
+  it('phone input exposes disabled state on both native controls', async () => {
     const country = getLumenPhoneCountry('US')
 
     expect(country).toBeDefined()
@@ -948,13 +1091,7 @@ describe('Lumen React Native component behavior', () => {
 
     const value = resolveLumenPhoneInputValue([country], country, '', {})
     const root = await renderNative(
-      <LumenPhoneInput
-        countries={[country]}
-        enabled={false}
-        label="Phone"
-        onValueChange={() => {}}
-        value={value}
-      />
+      <LumenPhoneInput countries={[country]} enabled={false} label="Phone" onValueChange={vi.fn()} value={value} />
     )
     const countrySelector = findByAccessibilityLabel(root, 'Country code, United States, +1')
     const numberInput = findByAccessibilityLabel(root, 'Phone number')
@@ -966,7 +1103,7 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(numberInput, 'accessibilityState')).toEqual({ disabled: true })
   })
 
-  test('phone input exposes validation on the number editor', async () => {
+  it('phone input exposes validation on the number editor', async () => {
     const country = getLumenPhoneCountry('US')
 
     expect(country).toBeDefined()
@@ -979,7 +1116,7 @@ describe('Lumen React Native component behavior', () => {
         countries={[country]}
         errorMessage="Enter a complete phone number"
         label="Phone"
-        onValueChange={() => {}}
+        onValueChange={vi.fn()}
         value={value}
       />
     )
@@ -989,7 +1126,7 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(numberInput, 'accessibilityHint')).toBe('Enter a complete phone number')
   })
 
-  test('phone input exposes an empty country allow-list as a disabled selector', async () => {
+  it('phone input exposes an empty country allow-list as a disabled selector', async () => {
     const country = getLumenPhoneCountry('US')
 
     expect(country).toBeDefined()
@@ -998,12 +1135,7 @@ describe('Lumen React Native component behavior', () => {
 
     const value = resolveLumenPhoneInputValue([country], country, '', {})
     const root = await renderNative(
-      <LumenPhoneInput
-        countries={[]}
-        label="Phone"
-        onValueChange={() => {}}
-        value={value}
-      />
+      <LumenPhoneInput countries={[]} label="Phone" onValueChange={vi.fn()} value={value} />
     )
     const countrySelector = findByAccessibilityLabel(root, 'Country code, United States, +1')
 
@@ -1014,15 +1146,10 @@ describe('Lumen React Native component behavior', () => {
     })
   })
 
-  test('generic picker disables empty options and does not reopen after disabling', async () => {
+  it('generic picker disables empty options and does not reopen after disabling', async () => {
     const onValueChange = vi.fn<(value: string) => void>()
     const root = await renderNative(
-      <LumenPicker
-        label="Workspace"
-        onValueChange={onValueChange}
-        options={[]}
-        value="none"
-      />
+      <LumenPicker label="Workspace" onValueChange={onValueChange} options={[]} value="none" />
     )
     let trigger = findByAccessibilityLabel(root, 'Workspace')
 
@@ -1070,9 +1197,7 @@ describe('Lumen React Native component behavior', () => {
       await Promise.resolve()
     })
 
-    expect(root.container.queryAll(
-      instance => readProp(instance, 'accessibilityRole') === 'menu'
-    )).toHaveLength(0)
+    expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'menu')).toHaveLength(0)
 
     await act(async () => {
       root.render(
@@ -1088,15 +1213,11 @@ describe('Lumen React Native component behavior', () => {
       await Promise.resolve()
     })
 
-    expect(root.container.queryAll(
-      instance => readProp(instance, 'accessibilityRole') === 'menu'
-    )).toHaveLength(0)
+    expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'menu')).toHaveLength(0)
   })
 
-  test('date picker does not reopen after the field is disabled and re-enabled', async () => {
-    const root = await renderNative(
-      <LumenDateField label="Birthday" onValueChange={() => {}} value={null} />
-    )
+  it('date picker does not reopen after the field is disabled and re-enabled', async () => {
+    const root = await renderNative(<LumenDateField label="Birthday" onValueChange={vi.fn()} value={null} />)
     const trigger = findByAccessibilityLabel(root, 'Birthday, Select a date')
 
     await act(async () => {
@@ -1109,7 +1230,7 @@ describe('Lumen React Native component behavior', () => {
     await act(async () => {
       root.render(
         <LumenProvider scheme="light">
-          <LumenDateField enabled={false} label="Birthday" onValueChange={() => {}} value={null} />
+          <LumenDateField enabled={false} label="Birthday" onValueChange={vi.fn()} value={null} />
         </LumenProvider>
       )
       await Promise.resolve()
@@ -1120,7 +1241,7 @@ describe('Lumen React Native component behavior', () => {
     await act(async () => {
       root.render(
         <LumenProvider scheme="light">
-          <LumenDateField label="Birthday" onValueChange={() => {}} value={null} />
+          <LumenDateField label="Birthday" onValueChange={vi.fn()} value={null} />
         </LumenProvider>
       )
       await Promise.resolve()
@@ -1129,7 +1250,7 @@ describe('Lumen React Native component behavior', () => {
     expect(root.container.queryAll(instance => instance.type === 'NativeDatePicker')).toHaveLength(0)
   })
 
-  test('Android date fields commit selections within bounds and ignore dismissal', async () => {
+  it('Android date fields commit selections within bounds and ignore dismissal', async () => {
     nativePlatform.OS = 'android'
     const onValueChange = vi.fn()
     const minimumDate = new Date(2026, 0, 10)
@@ -1137,7 +1258,13 @@ describe('Lumen React Native component behavior', () => {
 
     try {
       const root = await renderNative(
-        <LumenDateField label="Birthday" minimumDate={minimumDate} maximumDate={maximumDate} onValueChange={onValueChange} value={null} />
+        <LumenDateField
+          label="Birthday"
+          minimumDate={minimumDate}
+          maximumDate={maximumDate}
+          onValueChange={onValueChange}
+          value={null}
+        />
       )
 
       const options = await openAndroidDateField(root, 'Birthday')
@@ -1174,13 +1301,11 @@ describe('Lumen React Native component behavior', () => {
     }
   })
 
-  test('disabling an Android date field dismisses its imperative native dialog', async () => {
+  it('disabling an Android date field dismisses its imperative native dialog', async () => {
     nativePlatform.OS = 'android'
 
     try {
-      const root = await renderNative(
-        <LumenDateField label="Birthday" onValueChange={() => {}} value={null} />
-      )
+      const root = await renderNative(<LumenDateField label="Birthday" onValueChange={vi.fn()} value={null} />)
       const trigger = findByAccessibilityLabel(root, 'Birthday, Select a date')
 
       await act(async () => {
@@ -1193,7 +1318,7 @@ describe('Lumen React Native component behavior', () => {
       await act(async () => {
         root.render(
           <LumenProvider scheme="light">
-            <LumenDateField enabled={false} label="Birthday" onValueChange={() => {}} value={null} />
+            <LumenDateField enabled={false} label="Birthday" onValueChange={vi.fn()} value={null} />
           </LumenProvider>
         )
         await Promise.resolve()
@@ -1205,119 +1330,128 @@ describe('Lumen React Native component behavior', () => {
     }
   })
 
-  test.each([
+  it.each([
     { operation: 'disable', wasOpen: false },
     { operation: 'unmount', wasOpen: false },
     { operation: 'disable', wasOpen: true },
     { operation: 'unmount', wasOpen: true }
-  ])('changing an unrelated Android date field by $operation preserves the active picker (previously open: $wasOpen)', async ({ operation, wasOpen }) => {
-    nativePlatform.OS = 'android'
-    const changeA = vi.fn()
-    const changeB = vi.fn()
-    const fields = (changed: boolean): ReactElement => (
-      <>
-        {!(changed && operation === 'unmount') && (
-          <LumenDateField key="a" enabled={!changed} label="Date A" onValueChange={changeA} value={null} />
-        )}
-        <LumenDateField key="b" label="Date B" onValueChange={changeB} value={null} />
-      </>
-    )
+  ])(
+    'changing an unrelated Android date field by $operation preserves the active picker (previously open: $wasOpen)',
+    async ({ operation, wasOpen }) => {
+      nativePlatform.OS = 'android'
+      const changeA = vi.fn()
+      const changeB = vi.fn()
+      const fields = (changed: boolean): ReactElement => (
+        <>
+          {!(changed && operation === 'unmount') && (
+            <LumenDateField key="a" enabled={!changed} label="Date A" onValueChange={changeA} value={null} />
+          )}
+          <LumenDateField key="b" label="Date B" onValueChange={changeB} value={null} />
+        </>
+      )
 
-    try {
-      const root = await renderNative(fields(false))
+      try {
+        const root = await renderNative(fields(false))
 
-      if (wasOpen) {
+        if (wasOpen) {
+          const previous = await openAndroidDateField(root, 'Date A')
+
+          await runNativeAction(() => {
+            previous.onDismiss()
+          })
+        }
+
+        const active = await openAndroidDateField(root, 'Date B')
+
+        await runNativeAction(() => {
+          root.render(<LumenProvider scheme="light">{fields(true)}</LumenProvider>)
+        })
+        expect(DateTimePickerAndroid.dismiss).not.toHaveBeenCalled()
+
+        const selected = new Date(2026, 0, 15)
+
+        await runNativeAction(() => {
+          active.onValueChange({ nativeEvent: { timestamp: selected.getTime(), utcOffset: 0 } }, selected)
+        })
+        expect(changeB).toHaveBeenCalledExactlyOnceWith(selected)
+        expect(changeA).not.toHaveBeenCalled()
+      } finally {
+        nativePlatform.OS = 'ios'
+      }
+    }
+  )
+
+  it.each(['Date A', 'Date B'])(
+    'overlapping Android date requests from %s preserve the original native listener',
+    async nextLabel => {
+      nativePlatform.OS = 'android'
+      const changeA = vi.fn()
+      const changeB = vi.fn()
+      const nativeFragment: {
+        options: Parameters<typeof DateTimePickerAndroid.open>[0] | undefined
+      } = { options: undefined }
+
+      // Android updates an existing fragment without attaching the new open() callback.
+      vi.mocked(DateTimePickerAndroid.open).mockImplementation(options => {
+        nativeFragment.options ??= options
+      })
+
+      try {
+        const root = await renderNative(
+          <>
+            <LumenDateField label="Date A" onValueChange={changeA} value={null} />
+            <LumenDateField label="Date B" onValueChange={changeB} value={null} />
+          </>
+        )
         const previous = await openAndroidDateField(root, 'Date A')
 
         await runNativeAction(() => {
-          previous.onDismiss()
+          callAction(
+            readProp(findByAccessibilityLabel(root, `${nextLabel}, Select a date`), 'onPress'),
+            'Missing overlapping date trigger'
+          )
         })
+        expect(DateTimePickerAndroid.open).toHaveBeenCalledOnce()
+
+        const nativeSelection = nativeFragment.options?.onValueChange
+
+        if (!nativeSelection) throw new Error('Missing original native fragment listener')
+
+        const date = new Date(2026, 0, 15)
+        const event = { nativeEvent: { timestamp: date.getTime(), utcOffset: 0 } }
+
+        await runNativeAction(() => {
+          nativeFragment.options = undefined
+          nativeSelection(event, date)
+        })
+        expect(changeA).toHaveBeenCalledExactlyOnceWith(date)
+        expect(changeB).not.toHaveBeenCalled()
+
+        const current = await openAndroidDateField(root, 'Date B')
+
+        await runNativeAction(() => {
+          previous.onDismiss()
+          previous.onError(new Error('Late native failure'))
+          previous.onValueChange(event, date)
+        })
+        expect(changeA).toHaveBeenCalledOnce()
+        expect(changeB).not.toHaveBeenCalled()
+
+        await runNativeAction(() => {
+          current.onValueChange(event, date)
+          current.onValueChange(event, new Date(2026, 0, 16))
+          root.unmount()
+        })
+        expect(changeB).toHaveBeenCalledExactlyOnceWith(date)
+        expect(DateTimePickerAndroid.dismiss).not.toHaveBeenCalled()
+      } finally {
+        vi.mocked(DateTimePickerAndroid.open).mockReset()
+        nativePlatform.OS = 'ios'
       }
-
-      const active = await openAndroidDateField(root, 'Date B')
-
-      await runNativeAction(() => {
-        root.render(<LumenProvider scheme="light">{fields(true)}</LumenProvider>)
-      })
-      expect(DateTimePickerAndroid.dismiss).not.toHaveBeenCalled()
-
-      const selected = new Date(2026, 0, 15)
-
-      await runNativeAction(() => {
-        active.onValueChange({ nativeEvent: { timestamp: selected.getTime(), utcOffset: 0 } }, selected)
-      })
-      expect(changeB).toHaveBeenCalledExactlyOnceWith(selected)
-      expect(changeA).not.toHaveBeenCalled()
-    } finally {
-      nativePlatform.OS = 'ios'
     }
-  })
+  )
 
-  test.each(['Date A', 'Date B'])('overlapping Android date requests from %s preserve the original native listener', async nextLabel => {
-    nativePlatform.OS = 'android'
-    const changeA = vi.fn()
-    const changeB = vi.fn()
-    const nativeFragment: {
-      options: Parameters<typeof DateTimePickerAndroid.open>[0] | undefined
-    } = { options: undefined }
-
-    // Android updates an existing fragment without attaching the new open() callback.
-    vi.mocked(DateTimePickerAndroid.open).mockImplementation(options => {
-      nativeFragment.options ??= options
-    })
-
-    try {
-      const root = await renderNative(
-        <>
-          <LumenDateField label="Date A" onValueChange={changeA} value={null} />
-          <LumenDateField label="Date B" onValueChange={changeB} value={null} />
-        </>
-      )
-      const previous = await openAndroidDateField(root, 'Date A')
-
-      await runNativeAction(() => {
-        callAction(readProp(findByAccessibilityLabel(root, `${nextLabel}, Select a date`), 'onPress'), 'Missing overlapping date trigger')
-      })
-      expect(DateTimePickerAndroid.open).toHaveBeenCalledOnce()
-
-      const nativeSelection = nativeFragment.options?.onValueChange
-
-      if (!nativeSelection) throw new Error('Missing original native fragment listener')
-
-      const date = new Date(2026, 0, 15)
-      const event = { nativeEvent: { timestamp: date.getTime(), utcOffset: 0 } }
-
-      await runNativeAction(() => {
-        nativeFragment.options = undefined
-        nativeSelection(event, date)
-      })
-      expect(changeA).toHaveBeenCalledExactlyOnceWith(date)
-      expect(changeB).not.toHaveBeenCalled()
-
-      const current = await openAndroidDateField(root, 'Date B')
-
-      await runNativeAction(() => {
-        previous.onDismiss()
-        previous.onError(new Error('Late native failure'))
-        previous.onValueChange(event, date)
-      })
-      expect(changeA).toHaveBeenCalledOnce()
-      expect(changeB).not.toHaveBeenCalled()
-
-      await runNativeAction(() => {
-        current.onValueChange(event, date)
-        current.onValueChange(event, new Date(2026, 0, 16))
-        root.unmount()
-      })
-      expect(changeB).toHaveBeenCalledExactlyOnceWith(date)
-      expect(DateTimePickerAndroid.dismiss).not.toHaveBeenCalled()
-    } finally {
-      vi.mocked(DateTimePickerAndroid.open).mockReset()
-      nativePlatform.OS = 'ios'
-    }
-  })
-
-  test('unmounting the owning Android date field dismisses its picker and ignores its pending callbacks', async () => {
+  it('unmounting the owning Android date field dismisses its picker and ignores its pending callbacks', async () => {
     nativePlatform.OS = 'android'
     const change = vi.fn()
 
@@ -1340,11 +1474,11 @@ describe('Lumen React Native component behavior', () => {
     }
   })
 
-  test('dismissing an Android date picker releases its cleanup ownership', async () => {
+  it('dismissing an Android date picker releases its cleanup ownership', async () => {
     nativePlatform.OS = 'android'
 
     try {
-      const root = await renderNative(<LumenDateField label="Date" onValueChange={() => {}} value={null} />)
+      const root = await renderNative(<LumenDateField label="Date" onValueChange={vi.fn()} value={null} />)
       const picker = await openAndroidDateField(root, 'Date')
 
       await runNativeAction(() => {
@@ -1357,12 +1491,12 @@ describe('Lumen React Native component behavior', () => {
     }
   })
 
-  test('a failed Android date picker open releases its cleanup ownership', async () => {
+  it('a failed Android date picker open releases its cleanup ownership', async () => {
     nativePlatform.OS = 'android'
     const failure = new Error('Picker unavailable')
 
     try {
-      const root = await renderNative(<LumenDateField label="Date" onValueChange={() => {}} value={null} />)
+      const root = await renderNative(<LumenDateField label="Date" onValueChange={vi.fn()} value={null} />)
 
       vi.mocked(DateTimePickerAndroid.open).mockImplementationOnce(() => {
         throw failure
@@ -1378,7 +1512,7 @@ describe('Lumen React Native component behavior', () => {
     }
   })
 
-  test('asynchronous Android date picker failures release ownership without affecting a later picker', async () => {
+  it('asynchronous Android date picker failures release ownership without affecting a later picker', async () => {
     nativePlatform.OS = 'android'
     const failure = new Error('Picker unavailable')
     const changeA = vi.fn()
@@ -1414,60 +1548,66 @@ describe('Lumen React Native component behavior', () => {
     }
   })
 
-  test.each(['resolve', 'reject'])('Android date cleanup waits for native dismissal to %s before accepting another open', async outcome => {
-    nativePlatform.OS = 'android'
-    const change = vi.fn()
-    let resolveDismissal: (value: boolean) => void = () => {
-      throw new Error('Missing native dismissal completion')
+  it.each(['resolve', 'reject'])(
+    'Android date cleanup waits for native dismissal to %s before accepting another open',
+    async outcome => {
+      nativePlatform.OS = 'android'
+      const change = vi.fn()
+      let resolveDismissal: (value: boolean) => void = () => {
+        throw new Error('Missing native dismissal completion')
+      }
+      let rejectDismissal: (reason: Error) => void = () => {
+        throw new Error('Missing native dismissal rejection')
+      }
+      const dismissal = new Promise<boolean>((resolve, reject) => {
+        resolveDismissal = resolve
+        rejectDismissal = reject
+      })
+
+      try {
+        const rootA = await renderNative(<LumenDateField label="Date A" onValueChange={change} value={null} />)
+        const rootB = await renderNative(<LumenDateField label="Date B" onValueChange={change} value={null} />)
+        const closing = await openAndroidDateField(rootA, 'Date A')
+
+        vi.mocked(DateTimePickerAndroid.dismiss).mockReturnValueOnce(dismissal)
+        await runNativeAction(() => {
+          rootA.unmount()
+        })
+        await runNativeAction(() => {
+          closing.onDismiss()
+          closing.onError(new Error('Late failure during cleanup'))
+          callAction(
+            readProp(findByAccessibilityLabel(rootB, 'Date B, Select a date'), 'onPress'),
+            'Missing date trigger during cleanup'
+          )
+        })
+        expect(DateTimePickerAndroid.open).toHaveBeenCalledOnce()
+        expect(DateTimePickerAndroid.dismiss).toHaveBeenCalledExactlyOnceWith('date')
+
+        await runNativeAction(() => {
+          if (outcome === 'resolve') resolveDismissal(true)
+          else rejectDismissal(new Error('Native activity disappeared'))
+        })
+        const current = await openAndroidDateField(rootB, 'Date B')
+
+        expect(DateTimePickerAndroid.open).toHaveBeenCalledTimes(2)
+
+        const date = new Date(2026, 0, 15)
+        const event = { nativeEvent: { timestamp: date.getTime(), utcOffset: 0 } }
+
+        await runNativeAction(() => {
+          closing.onValueChange(event, date)
+          current.onValueChange(event, date)
+        })
+        expect(change).toHaveBeenCalledExactlyOnceWith(date)
+      } finally {
+        resolveDismissal(true)
+        nativePlatform.OS = 'ios'
+      }
     }
-    let rejectDismissal: (reason: Error) => void = () => {
-      throw new Error('Missing native dismissal rejection')
-    }
-    const dismissal = new Promise<boolean>((resolve, reject) => {
-      resolveDismissal = resolve
-      rejectDismissal = reject
-    })
+  )
 
-    try {
-      const rootA = await renderNative(<LumenDateField label="Date A" onValueChange={change} value={null} />)
-      const rootB = await renderNative(<LumenDateField label="Date B" onValueChange={change} value={null} />)
-      const closing = await openAndroidDateField(rootA, 'Date A')
-
-      vi.mocked(DateTimePickerAndroid.dismiss).mockReturnValueOnce(dismissal)
-      await runNativeAction(() => {
-        rootA.unmount()
-      })
-      await runNativeAction(() => {
-        closing.onDismiss()
-        closing.onError(new Error('Late failure during cleanup'))
-        callAction(readProp(findByAccessibilityLabel(rootB, 'Date B, Select a date'), 'onPress'), 'Missing date trigger during cleanup')
-      })
-      expect(DateTimePickerAndroid.open).toHaveBeenCalledOnce()
-      expect(DateTimePickerAndroid.dismiss).toHaveBeenCalledExactlyOnceWith('date')
-
-      await runNativeAction(() => {
-        if (outcome === 'resolve') resolveDismissal(true)
-        else rejectDismissal(new Error('Native activity disappeared'))
-      })
-      const current = await openAndroidDateField(rootB, 'Date B')
-
-      expect(DateTimePickerAndroid.open).toHaveBeenCalledTimes(2)
-
-      const date = new Date(2026, 0, 15)
-      const event = { nativeEvent: { timestamp: date.getTime(), utcOffset: 0 } }
-
-      await runNativeAction(() => {
-        closing.onValueChange(event, date)
-        current.onValueChange(event, date)
-      })
-      expect(change).toHaveBeenCalledExactlyOnceWith(date)
-    } finally {
-      resolveDismissal(true)
-      nativePlatform.OS = 'ios'
-    }
-  })
-
-  test('phone picker closes and clears its query when the input becomes disabled', async () => {
+  it('phone picker closes and clears its query when the input becomes disabled', async () => {
     const country = getLumenPhoneCountry('US')
 
     expect(country).toBeDefined()
@@ -1477,22 +1617,11 @@ describe('Lumen React Native component behavior', () => {
     const value = resolveLumenPhoneInputValue([country], country, '', {})
     const renderPhone = (enabled: boolean): ReactElement => (
       <LumenProvider scheme="light">
-        <LumenPhoneInput
-          countries={[country]}
-          enabled={enabled}
-          label="Phone"
-          onValueChange={() => {}}
-          value={value}
-        />
+        <LumenPhoneInput countries={[country]} enabled={enabled} label="Phone" onValueChange={vi.fn()} value={value} />
       </LumenProvider>
     )
     const root = await renderNative(
-      <LumenPhoneInput
-        countries={[country]}
-        label="Phone"
-        onValueChange={() => {}}
-        value={value}
-      />
+      <LumenPhoneInput countries={[country]} label="Phone" onValueChange={vi.fn()} value={value} />
     )
     const selector = findByAccessibilityLabel(root, 'Country code, United States, +1')
 
@@ -1519,16 +1648,20 @@ describe('Lumen React Native component behavior', () => {
     })
 
     expect(readProp(findHostComponent(root, 'Modal'), 'visible')).toBe(false)
-    expect(readProp(findByAccessibilityLabel(root, 'Country code, United States, +1'), 'accessibilityState'))
-      .toEqual({ disabled: true, expanded: false })
+    expect(readProp(findByAccessibilityLabel(root, 'Country code, United States, +1'), 'accessibilityState')).toEqual({
+      disabled: true,
+      expanded: false
+    })
 
     await act(async () => {
       root.render(renderPhone(true))
       await Promise.resolve()
     })
 
-    expect(readProp(findByAccessibilityLabel(root, 'Country code, United States, +1'), 'accessibilityState'))
-      .toEqual({ disabled: false, expanded: false })
+    expect(readProp(findByAccessibilityLabel(root, 'Country code, United States, +1'), 'accessibilityState')).toEqual({
+      disabled: false,
+      expanded: false
+    })
 
     const reopenedSelector = findByAccessibilityLabel(root, 'Country code, United States, +1')
 
@@ -1543,10 +1676,8 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(findByAccessibilityLabel(root, 'Search countries'), 'value')).toBe('')
   })
 
-  test('chip removal exposes the independent action disabled state', async () => {
-    const root = await renderNative(
-      <LumenChip disabled label="Design" onRemove={() => {}} />
-    )
+  it('chip removal exposes the independent action disabled state', async () => {
+    const root = await renderNative(<LumenChip disabled label="Design" onRemove={vi.fn()} />)
     const removeButton = findByAccessibilityLabel(root, 'Remove Design')
 
     expect(readProp(removeButton, 'accessibilityRole')).toBe('button')
@@ -1560,7 +1691,7 @@ describe('Lumen React Native component behavior', () => {
     })
   })
 
-  test('toast announces politely and keeps dismissal independently operable', async () => {
+  it('toast announces politely and keeps dismissal independently operable', async () => {
     const onDismiss = vi.fn<() => void>()
     const root = await renderNative(
       <LumenToast dismissLabel="Close update" onDismiss={onDismiss} title="Changes saved" />
@@ -1592,13 +1723,17 @@ describe('Lumen React Native component behavior', () => {
     expect(onDismiss).toHaveBeenCalledOnce()
   })
 
-  test('queues localized iOS toast copy once and announces changed content', async () => {
+  it('queues localized iOS toast copy once and announces changed content', async () => {
     const toast = (description: string) => (
-      <StrictMode><LumenToast description={description} title="Cambios guardados" /></StrictMode>
+      <StrictMode>
+        <LumenToast description={description} title="Cambios guardados" />
+      </StrictMode>
     )
     const root = await renderNative(toast('Registro actualizado'))
 
-    expect(accessibilityAnnouncement).toHaveBeenCalledExactlyOnceWith('Cambios guardados. Registro actualizado', { queue: true })
+    expect(accessibilityAnnouncement).toHaveBeenCalledExactlyOnceWith('Cambios guardados. Registro actualizado', {
+      queue: true
+    })
 
     await act(async () => {
       root.render(<LumenProvider scheme="light">{toast('Registro actualizado')}</LumenProvider>)
@@ -1612,24 +1747,41 @@ describe('Lumen React Native component behavior', () => {
       await Promise.resolve()
     })
 
-    expect(accessibilityAnnouncement).toHaveBeenLastCalledWith('Cambios guardados. Otro registro actualizado', { queue: true })
+    expect(accessibilityAnnouncement).toHaveBeenLastCalledWith('Cambios guardados. Otro registro actualizado', {
+      queue: true
+    })
     expect(accessibilityAnnouncement).toHaveBeenCalledTimes(2)
   })
 
-  test('honors iOS error announcement urgency and off without speaking diagnostic references', async () => {
-    const root = await renderNative(<LumenErrorState announcement="assertive" description="Try again" reference="request-123" title="Unable to save" />)
+  it('honors iOS error announcement urgency and off without speaking diagnostic references', async () => {
+    const root = await renderNative(
+      <LumenErrorState
+        announcement="assertive"
+        description="Try again"
+        reference="request-123"
+        title="Unable to save"
+      />
+    )
 
     expect(accessibilityAnnouncement).toHaveBeenCalledExactlyOnceWith('Unable to save. Try again', { queue: false })
 
     await act(async () => {
-      root.render(<LumenProvider scheme="light"><LumenErrorState announcement="off" title="Unable to save" /></LumenProvider>)
+      root.render(
+        <LumenProvider scheme="light">
+          <LumenErrorState announcement="off" title="Unable to save" />
+        </LumenProvider>
+      )
       await Promise.resolve()
     })
 
     expect(accessibilityAnnouncement).toHaveBeenCalledOnce()
 
     await act(async () => {
-      root.render(<LumenProvider scheme="light"><LumenErrorState announcement="polite" title="Unable to save" /></LumenProvider>)
+      root.render(
+        <LumenProvider scheme="light">
+          <LumenErrorState announcement="polite" title="Unable to save" />
+        </LumenProvider>
+      )
       await Promise.resolve()
     })
 
@@ -1637,7 +1789,7 @@ describe('Lumen React Native component behavior', () => {
     expect(accessibilityAnnouncement).toHaveBeenCalledTimes(2)
   })
 
-  test('does not announce initially disabled errors or empty toast copy on iOS', async () => {
+  it('does not announce initially disabled errors or empty toast copy on iOS', async () => {
     await renderNative(
       <>
         <LumenErrorState announcement="off" title="Unable to save" />
@@ -1648,7 +1800,7 @@ describe('Lumen React Native component behavior', () => {
     expect(accessibilityAnnouncement).not.toHaveBeenCalled()
   })
 
-  test.each(['android', 'web'])('keeps %s live regions without duplicate imperative announcements', async platform => {
+  it.each(['android', 'web'])('keeps %s live regions without duplicate imperative announcements', async platform => {
     nativePlatform.OS = platform
     const root = await renderNative(
       <>
@@ -1662,9 +1814,9 @@ describe('Lumen React Native component behavior', () => {
     expect(accessibilityAnnouncement).not.toHaveBeenCalled()
   })
 
-  test('banner dismissal has a full independent touch target', async () => {
+  it('banner dismissal has a full independent touch target', async () => {
     const root = await renderNative(
-      <LumenBanner dismissLabel="Close notice" onDismiss={() => {}} title="Maintenance soon" />
+      <LumenBanner dismissLabel="Close notice" onDismiss={vi.fn()} title="Maintenance soon" />
     )
     const dismissButton = findByAccessibilityLabel(root, 'Close notice')
     const style = readProp(dismissButton, 'style')
@@ -1684,14 +1836,11 @@ describe('Lumen React Native component behavior', () => {
     })
   })
 
-  test('status bars allow long messages to wrap without shrinking trailing content', async () => {
+  it('status bars allow long messages to wrap without shrinking trailing content', async () => {
     const message = 'El análisis permanece en el dispositivo para proteger tu privacidad.'
     const root = await renderNative(
       <LumenProvider>
-        <LumenStatusBar
-          message={message}
-          trailing={<LumenText>Analyze</LumenText>}
-        />
+        <LumenStatusBar message={message} trailing={<LumenText>Analyze</LumenText>} />
       </LumenProvider>
     )
     const messageNodes = root.container.queryAll(
@@ -1710,21 +1859,21 @@ describe('Lumen React Native component behavior', () => {
     const fixedTrailingContainers = root.container.queryAll(instance => {
       const style = readProp(instance, 'style')
 
-      return instance.type === 'View' && typeof style === 'object' && style !== null &&
+      return (
+        instance.type === 'View' &&
+        typeof style === 'object' &&
+        style !== null &&
         Reflect.get(style, 'flexShrink') === 0
+      )
     })
 
     expect(fixedTrailingContainers).toHaveLength(1)
   })
 
-  test('search clear action preserves its label and full touch target', async () => {
+  it('search clear action preserves its label and full touch target', async () => {
     const onChangeText = vi.fn<(value: string) => void>()
     const root = await renderNative(
-      <LumenSearchField
-        clearLabel="Clear query"
-        onChangeText={onChangeText}
-        value="lumen"
-      />
+      <LumenSearchField clearLabel="Clear query" onChangeText={onChangeText} value="lumen" />
     )
     const clearButton = findByAccessibilityLabel(root, 'Clear query')
     const style = readProp(clearButton, 'style')
@@ -1751,14 +1900,10 @@ describe('Lumen React Native component behavior', () => {
     expect(onChangeText).toHaveBeenCalledExactlyOnceWith('')
   })
 
-  test('checkbox announces state and emits the next controlled value', async () => {
+  it('checkbox announces state and emits the next controlled value', async () => {
     const onCheckedChange = vi.fn<(checked: boolean) => void>()
     const root = await renderNative(
-      <LumenCheckbox
-        checked={false}
-        label="Include diagnostics"
-        onCheckedChange={onCheckedChange}
-      />
+      <LumenCheckbox checked={false} label="Include diagnostics" onCheckedChange={onCheckedChange} />
     )
     const checkbox = findByAccessibilityRole(root, 'checkbox')
     const onPress = readProp(checkbox, 'onPress')
@@ -1781,15 +1926,20 @@ describe('Lumen React Native component behavior', () => {
     expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true)
   })
 
-  test('checkbox preserves a host-provided accessible name', async () => {
+  it('checkbox preserves a host-provided accessible name', async () => {
     const root = await renderNative(
-      <LumenCheckbox checked={false} label="Diagnostics" accessibilityLabel="Include diagnostic report" onCheckedChange={() => undefined} />
+      <LumenCheckbox
+        checked={false}
+        label="Diagnostics"
+        accessibilityLabel="Include diagnostic report"
+        onCheckedChange={() => undefined}
+      />
     )
 
     expect(readProp(findByAccessibilityRole(root, 'checkbox'), 'accessibilityLabel')).toBe('Include diagnostic report')
   })
 
-  test('checkbox announces its visible description as a hint like toggle', async () => {
+  it('checkbox announces its visible description as a hint like toggle', async () => {
     const root = await renderNative(
       <>
         <LumenCheckbox
@@ -1815,12 +1965,14 @@ describe('Lumen React Native component behavior', () => {
       </>
     )
 
-    expect(readProp(findByAccessibilityLabel(root, 'Include diagnostics'), 'accessibilityHint')).toBe('Attach logs to the support ticket')
+    expect(readProp(findByAccessibilityLabel(root, 'Include diagnostics'), 'accessibilityHint')).toBe(
+      'Attach logs to the support ticket'
+    )
     expect(readProp(findByAccessibilityLabel(root, 'Share usage'), 'accessibilityHint')).toBe('Consumer guidance')
     expect(readProp(findByAccessibilityLabel(root, 'Quiet hints'), 'accessibilityHint')).toBe('')
   })
 
-  test('toggle makes the full labeled row the single interactive switch', async () => {
+  it('toggle makes the full labeled row the single interactive switch', async () => {
     const onValueChange = vi.fn<(value: boolean) => void>()
     const root = await renderNative(
       <LumenToggle
@@ -1860,7 +2012,7 @@ describe('Lumen React Native component behavior', () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(true)
   })
 
-  test('web toggle keeps the decorative native input out of the tab order', async () => {
+  it('web toggle keeps the decorative native input out of the tab order', async () => {
     nativePlatform.OS = 'web'
     const onValueChange = vi.fn()
     const root = await renderNative(<LumenToggle label="Updates" onValueChange={onValueChange} value={false} />)
@@ -1878,30 +2030,26 @@ describe('Lumen React Native component behavior', () => {
     nativePlatform.OS = 'ios'
   })
 
-  test('toggle preserves a consumer accessibility hint over supporting copy', async () => {
+  it('toggle preserves a consumer accessibility hint over supporting copy', async () => {
     const root = await renderNative(
       <LumenToggle
         accessibilityHint="Changes how updates are installed"
         description="Receive product and security updates"
         label="Automatic updates"
-        onValueChange={() => {}}
+        onValueChange={vi.fn()}
         value={false}
       />
     )
 
-    expect(readProp(findByAccessibilityRole(root, 'switch'), 'accessibilityHint'))
-      .toBe('Changes how updates are installed')
+    expect(readProp(findByAccessibilityRole(root, 'switch'), 'accessibilityHint')).toBe(
+      'Changes how updates are installed'
+    )
   })
 
-  test('disabled toggle row cannot emit a value change', async () => {
+  it('disabled toggle row cannot emit a value change', async () => {
     const onValueChange = vi.fn<(value: boolean) => void>()
     const root = await renderNative(
-      <LumenToggle
-        disabled
-        label="Automatic updates"
-        onValueChange={onValueChange}
-        value
-      />
+      <LumenToggle disabled label="Automatic updates" onValueChange={onValueChange} value />
     )
     const toggle = findByAccessibilityRole(root, 'switch')
 
@@ -1919,7 +2067,7 @@ describe('Lumen React Native component behavior', () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
-  test('tabs preserve selected and disabled semantics while emitting enabled selection', async () => {
+  it('tabs preserve selected and disabled semantics while emitting enabled selection', async () => {
     const onValueChange = vi.fn<(value: string) => void>()
     const root = await renderNative(
       <LumenTabs
@@ -1935,9 +2083,7 @@ describe('Lumen React Native component behavior', () => {
       </LumenTabs>
     )
     const tabList = findByAccessibilityRole(root, 'tablist')
-    const tabs = root.container.queryAll(
-      instance => readProp(instance, 'accessibilityRole') === 'tab'
-    )
+    const tabs = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'tab')
 
     expect(readProp(tabList, 'accessibilityLabel')).toBe('Workspace views')
     expect(tabs).toHaveLength(2)
@@ -1964,9 +2110,15 @@ describe('Lumen React Native component behavior', () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith('overview')
   })
 
-  test('uses the translated tab label by default and accepts an explicit translated panel name', async () => {
+  it('uses the translated tab label by default and accepts an explicit translated panel name', async () => {
     const fixture = (panelAccessibilityLabel?: string): ReactElement => (
-      <LumenTabs label="Vistas" onValueChange={vi.fn()} options={[{ label: 'Resumen', value: 'overview' }]} {...(panelAccessibilityLabel ? { panelAccessibilityLabel } : {})} value="overview">
+      <LumenTabs
+        label="Vistas"
+        onValueChange={vi.fn()}
+        options={[{ label: 'Resumen', value: 'overview' }]}
+        {...(panelAccessibilityLabel ? { panelAccessibilityLabel } : {})}
+        value="overview"
+      >
         <LumenText>Contenido</LumenText>
       </LumenTabs>
     )
@@ -1983,34 +2135,11 @@ describe('Lumen React Native component behavior', () => {
     expect(readProp(translatedPanel, 'accessibilityLabel')).toBe('Contenido del resumen')
   })
 
-  test('tabs support directional keyboard navigation without selecting disabled tabs', async () => {
+  it('tabs support directional keyboard navigation without selecting disabled tabs', async () => {
     const onValueChange = vi.fn<(value: string) => void>()
-    const KeyboardTabsFixture = (): ReactElement => {
-      const [value, setValue] = useState('overview')
-
-      return (
-        <LumenTabs
-          label="Workspace views"
-          onValueChange={nextValue => {
-            onValueChange(nextValue)
-            setValue(nextValue)
-          }}
-          options={[
-            { label: 'Overview', value: 'overview' },
-            { label: 'Activity', value: 'activity' },
-            { disabled: true, label: 'Billing', value: 'billing' }
-          ]}
-          value={value}
-        >
-          <LumenText>Current workspace health</LumenText>
-        </LumenTabs>
-      )
-    }
-    const root = await renderNative(<KeyboardTabsFixture />)
+    const root = await renderNative(<KeyboardTabsFixture onValueChange={onValueChange} />)
     const pressTabKey = async (optionIndex: number, key: string): Promise<void> => {
-      const tab = root.container.queryAll(
-        instance => readProp(instance, 'accessibilityRole') === 'tab'
-      )[optionIndex]
+      const tab = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'tab')[optionIndex]
 
       if (!tab) throw new Error(`Expected tab fixture at index ${optionIndex}.`)
 
@@ -2035,7 +2164,7 @@ describe('Lumen React Native component behavior', () => {
     expect(onValueChange).not.toHaveBeenCalledWith('billing')
   })
 
-  test('tabs do not reselect the current tab when every alternative is disabled', async () => {
+  it('tabs do not reselect the current tab when every alternative is disabled', async () => {
     const onValueChange = vi.fn<(value: string) => void>()
     const root = await renderNative(
       <LumenTabs
@@ -2050,14 +2179,11 @@ describe('Lumen React Native component behavior', () => {
         <LumenText>Current workspace health</LumenText>
       </LumenTabs>
     )
-    const overviewTab = root.container.queryAll(
-      instance => readProp(instance, 'accessibilityRole') === 'tab'
-    )[0]
+    const overviewTab = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'tab')[0]
 
     if (!overviewTab) throw new Error('Expected the selected tab fixture.')
 
-    expect(callKeyboardAction(readProp(overviewTab, 'onKeyDown'), 'ArrowRight'))
-      .toHaveBeenCalledOnce()
+    expect(callKeyboardAction(readProp(overviewTab, 'onKeyDown'), 'ArrowRight')).toHaveBeenCalledOnce()
     expect(onValueChange).not.toHaveBeenCalled()
   })
 })
@@ -2072,13 +2198,19 @@ describe('LumenSheet consumer layouts', () => {
     accessibilityFocus.mockClear()
   })
 
-  test.each([
+  it.each([
     { fontScale: 2, height: 800, alignment: 'center' },
     { fontScale: 1, height: 320, alignment: 'flex-end' }
   ])('keeps headings and actions scrollable when space is limited: %j', async ({ alignment, ...window }) => {
     Object.assign(nativeWindow, window, { width: 1024 })
     const root = await renderNative(
-      <LumenSheet actions={<LumenButton>Save changes</LumenButton>} onDismiss={vi.fn()} presentation="adaptive" title="A long translated heading" visible>
+      <LumenSheet
+        actions={<LumenButton>Save changes</LumenButton>}
+        onDismiss={vi.fn()}
+        presentation="adaptive"
+        title="A long translated heading"
+        visible
+      >
         <LumenTextField accessibilityLabel="Details" />
       </LumenSheet>
     )
@@ -2087,10 +2219,12 @@ describe('LumenSheet consumer layouts', () => {
     expect(scroll.queryAll(instance => readProp(instance, 'accessibilityRole') === 'header')).toHaveLength(1)
     expect(scroll.queryAll(instance => readProp(instance, 'accessibilityRole') === 'button')).toHaveLength(1)
     expect(readProp(scroll, 'keyboardShouldPersistTaps')).toBe('handled')
-    expect(readProp(findHostComponent(root, 'KeyboardAvoidingView'), 'style')).toMatchObject({ justifyContent: alignment })
+    expect(readProp(findHostComponent(root, 'KeyboardAvoidingView'), 'style')).toMatchObject({
+      justifyContent: alignment
+    })
   })
 
-  test('preserves application-owned virtualization at accessibility text sizes', async () => {
+  it('preserves application-owned virtualization at accessibility text sizes', async () => {
     nativeWindow.fontScale = 3
     const root = await renderNative(
       <LumenSheet onDismiss={vi.fn()} scrollable={false} visible>
@@ -2101,7 +2235,7 @@ describe('LumenSheet consumer layouts', () => {
     expect(root.container.queryAll(instance => instance.type === 'ScrollView')).toHaveLength(0)
   })
 
-  test('focuses an explicit initial control after presentation and restores the trigger after closing', async () => {
+  it('focuses an explicit initial control after presentation and restores the trigger after closing', async () => {
     const initialFocusRef = createRef<ComponentRef<typeof View>>()
     const returnFocusRef = createRef<ComponentRef<typeof View>>()
     let restoreFrame: (() => void) | undefined
@@ -2137,7 +2271,7 @@ describe('LumenSheet consumer layouts', () => {
     expect(accessibilityFocus).toHaveBeenLastCalledWith(returnFocusRef.current, 'focus')
   })
 
-  test('wraps related actions at ordinary text sizes and stacks them at accessibility sizes', async () => {
+  it('wraps related actions at ordinary text sizes and stacks them at accessibility sizes', async () => {
     const fixture = (): ReactElement => (
       <LumenButtonGroup accessibilityLabel="Form actions">
         <LumenButton>Cancel</LumenButton>
@@ -2147,7 +2281,9 @@ describe('LumenSheet consumer layouts', () => {
     const root = await renderNative(fixture())
     const group = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Form actions')[0]
     if (!group) throw new Error('Missing action group')
-    expect(readProp(group, 'style')).toEqual(expect.arrayContaining([expect.objectContaining({ flexDirection: 'row', flexWrap: 'wrap' })]))
+    expect(readProp(group, 'style')).toEqual(
+      expect.arrayContaining([expect.objectContaining({ flexDirection: 'row', flexWrap: 'wrap' })])
+    )
     nativeWindow.fontScale = 2
     await act(async () => {
       root.render(<LumenProvider>{fixture()}</LumenProvider>)
@@ -2155,10 +2291,12 @@ describe('LumenSheet consumer layouts', () => {
     })
     const updated = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Form actions')[0]
     if (!updated) throw new Error('Missing updated action group')
-    expect(readProp(updated, 'style')).toEqual(expect.arrayContaining([expect.objectContaining({ flexDirection: 'column', flexWrap: 'nowrap' })]))
+    expect(readProp(updated, 'style')).toEqual(
+      expect.arrayContaining([expect.objectContaining({ flexDirection: 'column', flexWrap: 'nowrap' })])
+    )
   })
 
-  test('keeps actions outside the scrolling body and opts into keyboard avoidance', async () => {
+  it('keeps actions outside the scrolling body and opts into keyboard avoidance', async () => {
     const root = await renderNative(
       <LumenSheet
         actions={<LumenButton>Save</LumenButton>}
@@ -2182,16 +2320,20 @@ describe('LumenSheet consumer layouts', () => {
     expect(readProp(scroll, 'keyboardShouldPersistTaps')).toBe('handled')
     expect(scroll.queryAll(instance => readProp(instance, 'accessibilityRole') === 'button')).toHaveLength(0)
     expect(findByAccessibilityRole(root, 'header')).toBeDefined()
-    expect(root.container.queryAll(instance => {
-      const style = readProp(instance, 'style')
-      return typeof style === 'object' && style !== null && 'paddingBottom' in style && style.paddingBottom === 34
-    })).toHaveLength(1)
+    expect(
+      root.container.queryAll(instance => {
+        const style = readProp(instance, 'style')
+        return typeof style === 'object' && style !== null && 'paddingBottom' in style && style.paddingBottom === 34
+      })
+    ).toHaveLength(1)
   })
 
-  test('blocks platform and backdrop dismissal until the application unlocks it', async () => {
+  it('blocks platform and backdrop dismissal until the application unlocks it', async () => {
     const dismiss = vi.fn()
     const root = await renderNative(
-      <LumenSheet dismissible={false} onDismiss={dismiss} visible><LumenText>Saving</LumenText></LumenSheet>
+      <LumenSheet dismissible={false} onDismiss={dismiss} visible>
+        <LumenText>Saving</LumenText>
+      </LumenSheet>
     )
     const modal = root.container.queryAll(instance => instance.type === 'Modal')[0]
     const backdrop = root.container.queryAll(instance => instance.type === 'Pressable')[0]
@@ -2201,7 +2343,13 @@ describe('LumenSheet consumer layouts', () => {
     expect(dismiss).not.toHaveBeenCalled()
     expect(readProp(backdrop, 'disabled')).toBe(true)
     await act(async () => {
-      root.render(<LumenProvider scheme="light"><LumenSheet onDismiss={dismiss} visible><LumenText>Saved</LumenText></LumenSheet></LumenProvider>)
+      root.render(
+        <LumenProvider scheme="light">
+          <LumenSheet onDismiss={dismiss} visible>
+            <LumenText>Saved</LumenText>
+          </LumenSheet>
+        </LumenProvider>
+      )
       await Promise.resolve()
     })
     const updatedModal = root.container.queryAll(instance => instance.type === 'Modal')[0]
@@ -2210,8 +2358,12 @@ describe('LumenSheet consumer layouts', () => {
     expect(dismiss).toHaveBeenCalledOnce()
   })
 
-  test('names sheets and hides backdrop targets from keyboard and accessibility traversal', async () => {
-    const root = await renderNative(<LumenSheet onDismiss={vi.fn()} title="Edit record" visible><LumenText>Details</LumenText></LumenSheet>)
+  it('names sheets and hides backdrop targets from keyboard and accessibility traversal', async () => {
+    const root = await renderNative(
+      <LumenSheet onDismiss={vi.fn()} title="Edit record" visible>
+        <LumenText>Details</LumenText>
+      </LumenSheet>
+    )
     const modal = root.container.queryAll(instance => instance.type === 'Modal')[0]
     const backdrop = root.container.queryAll(instance => instance.type === 'Pressable')[0]
     if (!modal || !backdrop) throw new Error('Missing modal or backdrop')
@@ -2220,15 +2372,19 @@ describe('LumenSheet consumer layouts', () => {
     expect(readProp(backdrop, 'aria-hidden')).toBe(true)
   })
 
-  test('honors the native reduced-motion setting', async () => {
+  it('honors the native reduced-motion setting', async () => {
     nativeMotion.enabled = true
-    const root = await renderNative(<LumenSheet onDismiss={vi.fn()} visible><LumenText>Details</LumenText></LumenSheet>)
+    const root = await renderNative(
+      <LumenSheet onDismiss={vi.fn()} visible>
+        <LumenText>Details</LumenText>
+      </LumenSheet>
+    )
     const modal = root.container.queryAll(instance => instance.type === 'Modal')[0]
     if (!modal) throw new Error('Missing modal')
     expect(readProp(modal, 'animationType')).toBe('none')
   })
 
-  test('honors reduced motion in confirmation dialogs and menus', async () => {
+  it('honors reduced motion in confirmation dialogs and menus', async () => {
     nativeMotion.enabled = true
     const root = await renderNative(
       <>
@@ -2242,11 +2398,13 @@ describe('LumenSheet consumer layouts', () => {
     expect(modals.map(modal => readProp(modal, 'animationType'))).toEqual(['none', 'none'])
   })
 
-  test('uses a centered adaptive dialog on wide windows and Android keyboard behavior', async () => {
+  it('uses a centered adaptive dialog on wide windows and Android keyboard behavior', async () => {
     nativeWindow.width = 1024
     nativePlatform.OS = 'android'
     const root = await renderNative(
-      <LumenSheet avoidKeyboard onDismiss={vi.fn()} presentation="adaptive" visible><LumenText>Details</LumenText></LumenSheet>
+      <LumenSheet avoidKeyboard onDismiss={vi.fn()} presentation="adaptive" visible>
+        <LumenText>Details</LumenText>
+      </LumenSheet>
     )
     const modal = root.container.queryAll(instance => instance.type === 'Modal')[0]
     const keyboard = root.container.queryAll(instance => instance.type === 'KeyboardAvoidingView')[0]
@@ -2257,26 +2415,90 @@ describe('LumenSheet consumer layouts', () => {
   })
 })
 
-describe('Static graphic icon accessibility', () => {
-  const Graphic = ({ size, strokeWidth }: LumenIconGraphicProps): ReactElement => (
-    <LumenText>{`Graphic ${String(size)} ${String(strokeWidth)}`}</LumenText>
-  )
+describe('LumenShareButton', () => {
+  const pressShare = (root: Root): void => {
+    const button = root.container.queryAll(instance => typeof readProp(instance, 'onPress') === 'function')[0]
 
-  test('names informative graphics and hides decorative graphics', async () => {
+    if (!button) throw new Error('Missing share button')
+
+    callAction(readProp(button, 'onPress'), 'Missing share action')
+  }
+
+  it('opens the share sheet synchronously within the press and reports completion', async () => {
+    const share = vi.spyOn(Share, 'share')
+    const onShared = vi.fn()
+    const content = { message: 'Release notes' }
+    const root = await renderNative(<LumenShareButton content={content} onShared={onShared} />)
+
+    try {
+      pressShare(root)
+
+      // The call must happen before any await so react-native-web keeps the browser's user activation.
+      expect(share).toHaveBeenCalledExactlyOnceWith(content, undefined)
+
+      await vi.waitFor(() => {
+        expect(onShared).toHaveBeenCalledOnce()
+      })
+    } finally {
+      share.mockRestore()
+    }
+  })
+
+  it('routes synchronous and asynchronous share failures to onError', async () => {
+    const syncFailure = new Error('Invalid content')
+    const asyncFailure = new Error('Share sheet unavailable')
+    const share = vi
+      .spyOn(Share, 'share')
+      .mockImplementationOnce(() => {
+        throw syncFailure
+      })
+      .mockRejectedValueOnce(asyncFailure)
+    const onError = vi.fn<(error: unknown) => void>()
+    const onShared = vi.fn()
+    const root = await renderNative(
+      <LumenShareButton content={{ message: 'Release notes' }} onError={onError} onShared={onShared} />
+    )
+
+    try {
+      pressShare(root)
+      await vi.waitFor(() => {
+        expect(onError).toHaveBeenCalledWith(syncFailure)
+      })
+
+      pressShare(root)
+      await vi.waitFor(() => {
+        expect(onError).toHaveBeenLastCalledWith(asyncFailure)
+      })
+      expect(onError).toHaveBeenCalledTimes(2)
+      expect(onShared).not.toHaveBeenCalled()
+    } finally {
+      share.mockRestore()
+    }
+  })
+})
+
+describe('Static graphic icon accessibility', () => {
+  it('names informative graphics and hides decorative graphics', async () => {
     const root = await renderNative(
       <>
         <GraphicIcon icon={Graphic} label="Search records" size="lg" strokeWidth={3} />
         <GraphicIcon icon={Graphic} decorative label="Decorative search" />
       </>
     )
-    const informative = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'image' && readProp(instance, 'accessible') === true)
+    const informative = root.container.queryAll(
+      instance => readProp(instance, 'accessibilityRole') === 'image' && readProp(instance, 'accessible') === true
+    )
     expect(informative).toHaveLength(1)
     const named = informative[0]
     if (!named) throw new Error('Missing informative graphic')
     expect(readProp(named, 'accessibilityLabel')).toBe('Search records')
     expect(readProp(named, 'importantForAccessibility')).toBe('yes')
-    expect(root.container.queryAll(instance => readProp(instance, 'children') === 'Graphic 24 3').length).toBeGreaterThan(0)
-    const hidden = root.container.queryAll(instance => readProp(instance, 'importantForAccessibility') === 'no' && readProp(instance, 'accessible') === false)
+    expect(
+      root.container.queryAll(instance => readProp(instance, 'children') === 'Graphic 24 3').length
+    ).toBeGreaterThan(0)
+    const hidden = root.container.queryAll(
+      instance => readProp(instance, 'importantForAccessibility') === 'no' && readProp(instance, 'accessible') === false
+    )
     expect(hidden).toHaveLength(1)
     const decorative = hidden[0]
     if (!decorative) throw new Error('Missing decorative graphic')
@@ -2284,7 +2506,7 @@ describe('Static graphic icon accessibility', () => {
     expect(readProp(decorative, 'accessibilityElementsHidden')).toBe(true)
   })
 
-  test('preserves named and custom icons through the root entrypoint', async () => {
+  it('preserves named and custom icons through the root entrypoint', async () => {
     const root = await renderNative(
       <>
         <LumenIcon name="search" label="Named search" />
@@ -2296,11 +2518,17 @@ describe('Static graphic icon accessibility', () => {
     const icons = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'image')
     expect(icons.map(icon => readProp(icon, 'accessibilityLabel'))).toEqual(['Named search', 'Custom search'])
     const buttons = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'button')
-    expect(buttons.map(button => readProp(button, 'accessibilityLabel'))).toEqual(['Named search action', 'Custom search action'])
-    expect(buttons.map(button => readProp(button, 'accessibilityState'))).toEqual([{ disabled: true }, { disabled: true }])
+    expect(buttons.map(button => readProp(button, 'accessibilityLabel'))).toEqual([
+      'Named search action',
+      'Custom search action'
+    ])
+    expect(buttons.map(button => readProp(button, 'accessibilityState'))).toEqual([
+      { disabled: true },
+      { disabled: true }
+    ])
   })
 
-  test('canonical per-icon imports match named artwork and preserve accessible labels', async () => {
+  it('canonical per-icon imports match named artwork and preserve accessible labels', async () => {
     const root = await renderNative(
       <>
         <LumenIcon name="search" label="Named search" size="lg" strokeWidth={3} />
@@ -2315,7 +2543,9 @@ describe('Static graphic icon accessibility', () => {
       if (!graphic) throw new Error('Missing canonical SVG')
       return {
         props: Object.fromEntries(Object.entries(graphic.props).filter(([name]) => name !== 'children')),
-        children: graphic.children.filter(child => typeof child !== 'string').map(child => ({ type: child.type, props: child.props }))
+        children: graphic.children
+          .filter(child => typeof child !== 'string')
+          .map(child => ({ type: child.type, props: child.props }))
       }
     }
     expect(geometry(graphics[0])).toEqual(geometry(graphics[1]))
@@ -2324,7 +2554,7 @@ describe('Static graphic icon accessibility', () => {
     expect(icons.map(icon => readProp(icon, 'accessibilityLabel'))).toEqual(['Named search', 'Static search'])
   })
 
-  test('keeps graphic buttons named and announces disabled state', async () => {
+  it('keeps graphic buttons named and announces disabled state', async () => {
     const root = await renderNative(<GraphicIconButton icon={Graphic} label="Search records" disabled />)
     const button = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'button')[0]
     if (!button) throw new Error('Missing graphic button')
@@ -2348,7 +2578,7 @@ const runNativeAction = async (action: () => void): Promise<void> => {
 }
 
 describe('advanced native inputs', () => {
-  test('secure entry hides on blur and after disabling and re-enabling', async () => {
+  it('secure entry hides on blur and after disabling and re-enabling', async () => {
     const props = { label: 'Password', onValueChange: vi.fn(), value: 'synthetic-fixture' }
     const root = await renderNative(<LumenPasswordField {...props} />)
     expect(readProp(findByAccessibilityLabel(root, 'Password'), 'secureTextEntry')).toBe(true)
@@ -2364,18 +2594,28 @@ describe('advanced native inputs', () => {
       callAction(readProp(findByAccessibilityLabel(root, 'Show password'), 'onPress'), 'Missing reveal')
     })
     await runNativeAction(() => {
-      root.render(<LumenProvider><LumenPasswordField {...props} enabled={false} /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenPasswordField {...props} enabled={false} />
+        </LumenProvider>
+      )
     })
     await runNativeAction(() => {
-      root.render(<LumenProvider><LumenPasswordField {...props} /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenPasswordField {...props} />
+        </LumenProvider>
+      )
     })
     expect(readProp(findByAccessibilityLabel(root, 'Password'), 'secureTextEntry')).toBe(true)
   })
 
-  test('OTP preserves native autofill, normalizes paste and emits completion only for changed full codes', async () => {
+  it('OTP preserves native autofill, normalizes paste and emits completion only for changed full codes', async () => {
     const onValueChange = vi.fn<(value: string) => void>()
     const onComplete = vi.fn<(value: string) => void>()
-    const root = await renderNative(<LumenInputOTP label="Code" value="123" onValueChange={onValueChange} onComplete={onComplete} />)
+    const root = await renderNative(
+      <LumenInputOTP label="Code" value="123" onValueChange={onValueChange} onComplete={onComplete} />
+    )
     const input = findByAccessibilityLabel(root, 'Code')
     expect(readProp(input, 'textContentType')).toBe('oneTimeCode')
     await runNativeAction(() => {
@@ -2388,7 +2628,11 @@ describe('advanced native inputs', () => {
     })
     expect(onValueChange).toHaveBeenCalledTimes(1)
     await runNativeAction(() => {
-      root.render(<LumenProvider><LumenInputOTP label="Code" value="123456" onValueChange={onValueChange} onComplete={onComplete} readOnly /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenInputOTP label="Code" value="123456" onValueChange={onValueChange} onComplete={onComplete} readOnly />
+        </LumenProvider>
+      )
     })
     await runNativeAction(() => {
       callInputAction(readProp(findByAccessibilityLabel(root, 'Code'), 'onChangeText'), '654321')
@@ -2396,9 +2640,11 @@ describe('advanced native inputs', () => {
     expect(onValueChange).toHaveBeenCalledTimes(1)
   })
 
-  test('number entry retains raw drafts and steps exact localized values', async () => {
+  it('number entry retains raw drafts and steps exact localized values', async () => {
     const onValueChange = vi.fn<(value: string) => void>()
-    const root = await renderNative(<LumenNumberField label="Amount" value="0,1" locale="es-CO" step="0.2" onValueChange={onValueChange} />)
+    const root = await renderNative(
+      <LumenNumberField label="Amount" value="0,1" locale="es-CO" step="0.2" onValueChange={onValueChange} />
+    )
     await runNativeAction(() => {
       callAction(readProp(findByAccessibilityLabel(root, 'Increase value'), 'onPress'), 'Missing increase')
     })
@@ -2408,13 +2654,17 @@ describe('advanced native inputs', () => {
     })
     expect(onValueChange).toHaveBeenLastCalledWith('12,')
     await runNativeAction(() => {
-      root.render(<LumenProvider><LumenNumberField label="Amount" value="12," locale="es-CO" onValueChange={onValueChange} /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenNumberField label="Amount" value="12," locale="es-CO" onValueChange={onValueChange} />
+        </LumenProvider>
+      )
     })
     expect(readProp(findByAccessibilityLabel(root, 'Increase value'), 'disabled')).toBe(true)
     expect(readProp(findByAccessibilityLabel(root, 'Amount'), 'aria-invalid')).toBe(true)
   })
 
-  test('autocomplete publishes query before selection and closes its results', async () => {
+  it('autocomplete publishes query before selection and closes its results', async () => {
     const calls: string[] = []
     const root = await renderNative(
       <LumenAutocomplete
@@ -2437,26 +2687,42 @@ describe('advanced native inputs', () => {
       callAction(readProp(findByAccessibilityLabel(root, 'Bogotá'), 'onPress'), 'Missing result')
     })
     expect(calls).toEqual(['Bogotá', 'bogota'])
-    expect(root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Close results')).toHaveLength(0)
+    expect(
+      root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Close results')
+    ).toHaveLength(0)
   })
 
-  test('autocomplete loading hides results and disabled state dismisses selection', async () => {
-    const props = { label: 'City', onQueryChange: vi.fn(), onValueChange: vi.fn(), options: [{ label: 'Bogotá', value: 'bogota' }], query: '' }
+  it('autocomplete loading hides results and disabled state dismisses selection', async () => {
+    const props = {
+      label: 'City',
+      onQueryChange: vi.fn(),
+      onValueChange: vi.fn(),
+      options: [{ label: 'Bogotá', value: 'bogota' }],
+      query: ''
+    }
     const root = await renderNative(<LumenAutocomplete {...props} loading />)
     await runNativeAction(() => {
       callInputAction(readProp(findByAccessibilityLabel(root, 'City'), 'onChangeText'), 'Bo')
     })
     expect(root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Bogotá')).toHaveLength(0)
     await runNativeAction(() => {
-      root.render(<LumenProvider><LumenAutocomplete {...props} enabled={false} /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenAutocomplete {...props} enabled={false} />
+        </LumenProvider>
+      )
     })
     await runNativeAction(() => {
-      root.render(<LumenProvider><LumenAutocomplete {...props} /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenAutocomplete {...props} />
+        </LumenProvider>
+      )
     })
     expect(readProp(findByAccessibilityLabel(root, 'City'), 'accessibilityState')).toMatchObject({ expanded: false })
   })
 
-  test.each(['ios', 'android', 'web'])('time formatting tolerates malformed locales on %s', async platform => {
+  it.each(['ios', 'android', 'web'])('time formatting tolerates malformed locales on %s', async platform => {
     nativePlatform.OS = platform
     for (const locale of ['not_a_locale', 'en--US', '💥']) {
       const props = { label: 'Time', value: { hour: 9, minute: 30 }, locale, onValueChange: vi.fn() }
@@ -2464,13 +2730,17 @@ describe('advanced native inputs', () => {
 
       expect(findByAccessibilityLabel(root, 'Time, 09:30')).toBeDefined()
       await runNativeAction(() => {
-        root.render(<LumenProvider><LumenTimeField {...props} is24Hour={false} /></LumenProvider>)
+        root.render(
+          <LumenProvider>
+            <LumenTimeField {...props} is24Hour={false} />
+          </LumenProvider>
+        )
       })
       expect(findByAccessibilityLabel(root, 'Time, 9:30 AM')).toBeDefined()
     }
   })
 
-  test('time selection requires confirmation and cancellation preserves the value', async () => {
+  it('time selection requires confirmation and cancellation preserves the value', async () => {
     nativePlatform.OS = 'ios'
     const onValueChange = vi.fn()
     const root = await renderNative(
@@ -2508,63 +2778,81 @@ describe('advanced native inputs', () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith({ hour: 9, minute: 30 })
   })
 
-  test.each(['ios', 'web'])('time sheet resets controlled changes without discarding equivalent inputs on %s', async platform => {
-    nativePlatform.OS = platform
-    const updates = [
-      { value: { hour: 11, minute: 15 }, expected: { hour: 11, minute: 15 } },
-      { minTime: { hour: 10, minute: 0 }, expected: { hour: 10, minute: 0 } },
-      { maxTime: { hour: 9, minute: 15 }, expected: { hour: 9, minute: 0 } }
-    ]
-    for (const { expected, ...update } of updates) {
-      const onValueChange = vi.fn()
-      const props: LumenTimeFieldProps = { label: 'Time',
-        value: { hour: 9, minute: 30 },
-        locale: 'en-US',
-        is24Hour: true,
-        minTime: { hour: 9, minute: 0 },
-        maxTime: { hour: 17, minute: 0 },
-        onValueChange }
-      const root = await renderNative(<LumenTimeField {...props} />)
-      await runNativeAction(() => {
-        callAction(readProp(findByAccessibilityLabel(root, 'Time, 09:30'), 'onPress'), 'Missing time trigger')
-      })
-      await runNativeAction(() => {
-        const picker = findHostComponent(root, platform === 'web' ? 'input' : 'NativeDatePicker')
-        const change = readProp(picker, 'onChange')
-        if (typeof change !== 'function') throw new Error('Missing time change')
-        Reflect.apply(change, undefined, platform === 'web' ? [{ currentTarget: { value: '10:45' } }] : [{ type: 'set' }, new Date(2000, 0, 1, 10, 45)])
-      })
-      await runNativeAction(() => {
-        root.render(
-          <LumenProvider>
-            <LumenTimeField
-              {...props}
-              value={{ hour: 9, minute: 30 }}
-              minTime={{ hour: 9, minute: 0 }}
-              maxTime={{ hour: 17, minute: 0 }}
-            />
-          </LumenProvider>
-        )
-      })
-      expect(readProp(findHostComponent(root, 'Modal'), 'visible')).toBe(true)
-      const draft = readProp(findHostComponent(root, platform === 'web' ? 'input' : 'NativeDatePicker'), 'value')
-      expect(draft).toEqual(platform === 'web' ? '10:45' : new Date(2000, 0, 1, 10, 45))
-      await runNativeAction(() => {
-        root.render(<LumenProvider><LumenTimeField {...props} {...update} /></LumenProvider>)
-      })
-      expect(readProp(findHostComponent(root, 'Modal'), 'visible')).toBe(false)
-      expect(onValueChange).not.toHaveBeenCalled()
-      await runNativeAction(() => {
-        callAction(readProp(findByAccessibilityLabel(root, `Time, ${update.value ? '11:15' : '09:30'}`), 'onPress'), 'Missing updated time trigger')
-      })
-      await runNativeAction(() => {
-        callAction(readProp(findByAccessibilityLabel(root, 'Confirm'), 'onPress'), 'Missing time confirm')
-      })
-      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(expected)
+  it.each(['ios', 'web'])(
+    'time sheet resets controlled changes without discarding equivalent inputs on %s',
+    async platform => {
+      nativePlatform.OS = platform
+      const updates = [
+        { value: { hour: 11, minute: 15 }, expected: { hour: 11, minute: 15 } },
+        { minTime: { hour: 10, minute: 0 }, expected: { hour: 10, minute: 0 } },
+        { maxTime: { hour: 9, minute: 15 }, expected: { hour: 9, minute: 0 } }
+      ]
+      for (const { expected, ...update } of updates) {
+        const onValueChange = vi.fn()
+        const props: LumenTimeFieldProps = {
+          label: 'Time',
+          value: { hour: 9, minute: 30 },
+          locale: 'en-US',
+          is24Hour: true,
+          minTime: { hour: 9, minute: 0 },
+          maxTime: { hour: 17, minute: 0 },
+          onValueChange
+        }
+        const root = await renderNative(<LumenTimeField {...props} />)
+        await runNativeAction(() => {
+          callAction(readProp(findByAccessibilityLabel(root, 'Time, 09:30'), 'onPress'), 'Missing time trigger')
+        })
+        await runNativeAction(() => {
+          const picker = findHostComponent(root, platform === 'web' ? 'input' : 'NativeDatePicker')
+          const change = readProp(picker, 'onChange')
+          if (typeof change !== 'function') throw new Error('Missing time change')
+          Reflect.apply(
+            change,
+            undefined,
+            platform === 'web'
+              ? [{ currentTarget: { value: '10:45' } }]
+              : [{ type: 'set' }, new Date(2000, 0, 1, 10, 45)]
+          )
+        })
+        await runNativeAction(() => {
+          root.render(
+            <LumenProvider>
+              <LumenTimeField
+                {...props}
+                value={{ hour: 9, minute: 30 }}
+                minTime={{ hour: 9, minute: 0 }}
+                maxTime={{ hour: 17, minute: 0 }}
+              />
+            </LumenProvider>
+          )
+        })
+        expect(readProp(findHostComponent(root, 'Modal'), 'visible')).toBe(true)
+        const draft = readProp(findHostComponent(root, platform === 'web' ? 'input' : 'NativeDatePicker'), 'value')
+        expect(draft).toEqual(platform === 'web' ? '10:45' : new Date(2000, 0, 1, 10, 45))
+        await runNativeAction(() => {
+          root.render(
+            <LumenProvider>
+              <LumenTimeField {...props} {...update} />
+            </LumenProvider>
+          )
+        })
+        expect(readProp(findHostComponent(root, 'Modal'), 'visible')).toBe(false)
+        expect(onValueChange).not.toHaveBeenCalled()
+        await runNativeAction(() => {
+          callAction(
+            readProp(findByAccessibilityLabel(root, `Time, ${update.value ? '11:15' : '09:30'}`), 'onPress'),
+            'Missing updated time trigger'
+          )
+        })
+        await runNativeAction(() => {
+          callAction(readProp(findByAccessibilityLabel(root, 'Confirm'), 'onPress'), 'Missing time confirm')
+        })
+        expect(onValueChange).toHaveBeenCalledExactlyOnceWith(expected)
+      }
     }
-  })
+  )
 
-  test('Android time rejects out-of-range selection and stale callbacks after disabling', async () => {
+  it('Android time rejects out-of-range selection and stale callbacks after disabling', async () => {
     nativePlatform.OS = 'android'
     const onValueChange = vi.fn()
     const props = { label: 'Time', locale: 'en-US', onValueChange, value: null }
@@ -2586,7 +2874,11 @@ describe('advanced native inputs', () => {
     if (!current?.onValueChange) throw new Error('Missing Android time handler')
     const stale = current.onValueChange
     await runNativeAction(() => {
-      root.render(<LumenProvider><LumenTimeField {...props} enabled={false} /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenTimeField {...props} enabled={false} />
+        </LumenProvider>
+      )
     })
     expect(DateTimePickerAndroid.dismiss).toHaveBeenCalledWith('time')
     await runNativeAction(() => {
@@ -2595,7 +2887,7 @@ describe('advanced native inputs', () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
-  test('Android time validates current bounds and uses the current callback while the dialog is open', async () => {
+  it('Android time validates current bounds and uses the current callback while the dialog is open', async () => {
     nativePlatform.OS = 'android'
     const openingCallback = vi.fn()
     const currentCallback = vi.fn()
@@ -2618,7 +2910,17 @@ describe('advanced native inputs', () => {
       if (!options?.onValueChange) throw new Error('Missing Android time handler')
       const change = options.onValueChange
       await runNativeAction(() => {
-        root.render(<LumenProvider><LumenTimeField {...props} minTime={{ hour: 12, minute: 0 }} maxTime={{ hour: 17, minute: 0 }} onValueChange={currentCallback} rangeErrorLabel="Choose an afternoon time" /></LumenProvider>)
+        root.render(
+          <LumenProvider>
+            <LumenTimeField
+              {...props}
+              minTime={{ hour: 12, minute: 0 }}
+              maxTime={{ hour: 17, minute: 0 }}
+              onValueChange={currentCallback}
+              rangeErrorLabel="Choose an afternoon time"
+            />
+          </LumenProvider>
+        )
       })
       await runNativeAction(() => {
         change({ nativeEvent: { timestamp: 0, utcOffset: 0 } }, new Date(2000, 0, 1, hour, 30))
@@ -2627,7 +2929,9 @@ describe('advanced native inputs', () => {
     await chooseAfterUpdate(10)
     expect(openingCallback).not.toHaveBeenCalled()
     expect(currentCallback).not.toHaveBeenCalled()
-    expect(root.container.queryAll(instance => readProp(instance, 'children') === 'Choose an afternoon time').length).toBeGreaterThan(0)
+    expect(
+      root.container.queryAll(instance => readProp(instance, 'children') === 'Choose an afternoon time').length
+    ).toBeGreaterThan(0)
     await chooseAfterUpdate(18)
     expect(currentCallback).not.toHaveBeenCalled()
     await chooseAfterUpdate(13)
@@ -2635,21 +2939,57 @@ describe('advanced native inputs', () => {
     expect(currentCallback).toHaveBeenCalledExactlyOnceWith({ hour: 13, minute: 30 })
   })
 
-  test.each(['en--US', 'invalid_tag', '💥'])('image comparison falls back for malformed locale %s', async locale => {
-    const root = await renderNative(<LumenImageComparison label="Comparison" before={{ uri: 'fixture:before' }} after={{ uri: 'fixture:after' }} value={0.25} locale={locale} onValueChange={() => {}} />)
+  it.each(['en--US', 'invalid_tag', '💥'])('image comparison falls back for malformed locale %s', async locale => {
+    const root = await renderNative(
+      <LumenImageComparison
+        label="Comparison"
+        before={{ uri: 'fixture:before' }}
+        after={{ uri: 'fixture:after' }}
+        value={0.25}
+        locale={locale}
+        onValueChange={vi.fn()}
+      />
+    )
     const control = findByAccessibilityRole(root, 'adjustable')
     expect(readProp(control, 'accessibilityValue')).toMatchObject({ text: 'After 25%' })
   })
 
-  test.each(['side-by-side', 'before', 'after'] as const)('image comparison %s mode presents labels without an adjustable control', async mode => {
-    const root = await renderNative(<LumenImageComparison label="Comparison" before={{ uri: 'fixture:before' }} after={{ uri: 'fixture:after' }} value={0.25} mode={mode} onValueChange={() => {}} />)
-    expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'adjustable')).toHaveLength(0)
-    expect(root.container.queryAll(instance => readProp(instance, 'children') === 'Before').length > 0).toBe(mode !== 'after')
-    expect(root.container.queryAll(instance => readProp(instance, 'children') === 'After').length > 0).toBe(mode !== 'before')
-  })
+  it.each(['side-by-side', 'before', 'after'] as const)(
+    'image comparison %s mode presents labels without an adjustable control',
+    async mode => {
+      const root = await renderNative(
+        <LumenImageComparison
+          label="Comparison"
+          before={{ uri: 'fixture:before' }}
+          after={{ uri: 'fixture:after' }}
+          value={0.25}
+          mode={mode}
+          onValueChange={vi.fn()}
+        />
+      )
+      expect(
+        root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'adjustable')
+      ).toHaveLength(0)
+      expect(root.container.queryAll(instance => readProp(instance, 'children') === 'Before').length > 0).toBe(
+        mode !== 'after'
+      )
+      expect(root.container.queryAll(instance => readProp(instance, 'children') === 'After').length > 0).toBe(
+        mode !== 'before'
+      )
+    }
+  )
 
-  test('image comparison exposes one adjustable control and localized after percentage', async () => {
-    const root = await renderNative(<LumenImageComparison label="Comparison" before={{ uri: 'fixture:before' }} after={{ uri: 'fixture:after' }} value={0.25} locale="es-CO" onValueChange={() => {}} />)
+  it('image comparison exposes one adjustable control and localized after percentage', async () => {
+    const root = await renderNative(
+      <LumenImageComparison
+        label="Comparison"
+        before={{ uri: 'fixture:before' }}
+        after={{ uri: 'fixture:after' }}
+        value={0.25}
+        locale="es-CO"
+        onValueChange={vi.fn()}
+      />
+    )
     const control = findByAccessibilityRole(root, 'adjustable')
     expect(readProp(control, 'accessibilityLabel')).toBe('Comparison')
     expect(readProp(control, 'accessibilityValue')).toMatchObject({ text: 'After 25%' })
@@ -2658,7 +2998,7 @@ describe('advanced native inputs', () => {
 })
 
 describe('native chart data inspection', () => {
-  test('renders zero as neutral and missing measurements with a separate marker and exact fallback', async () => {
+  it('renders zero as neutral and missing measurements with a separate marker and exact fallback', async () => {
     const root = await renderNative(
       <LumenHeatmap
         label="Activity"
@@ -2671,22 +3011,28 @@ describe('native chart data inspection', () => {
         ]}
       />
     )
-    const neutral = root.container.queryAll(instance => instance.type === 'Rect' && readProp(instance, 'fillOpacity') === 0)
+    const neutral = root.container.queryAll(
+      instance => instance.type === 'Rect' && readProp(instance, 'fillOpacity') === 0
+    )
     expect(neutral).toHaveLength(1)
-    const missing = root.container.queryAll(instance => instance.type === 'Text' && readProp(instance, 'children') === '× Not available')
+    const missing = root.container.queryAll(
+      instance => instance.type === 'Text' && readProp(instance, 'children') === '× Not available'
+    )
     expect(missing).toHaveLength(1)
     await act(async () => {
       callAction(readProp(findByAccessibilityRole(root, 'button'), 'onPress'), 'Missing chart disclosure')
       await Promise.resolve()
     })
-    const rows = root.container.queryAll(instance => instance.type === 'Text').map(instance => readProp(instance, 'children'))
+    const rows = root.container
+      .queryAll(instance => instance.type === 'Text')
+      .map(instance => readProp(instance, 'children'))
     expect(rows).toContain('Wed, AM: Not available')
     expect(rows).toContain('Tue, AM: 0')
     expect(rows).toContain('Mon, AM: -2')
     expect(rows).not.toContain('Mon, AM: 40')
   })
 
-  test('opens and closes exact source values using a labeled disclosure', async () => {
+  it('opens and closes exact source values using a labeled disclosure', async () => {
     const root = await renderNative(
       <LumenWaterfallChart
         label="Revenue"
@@ -2704,7 +3050,9 @@ describe('native chart data inspection', () => {
       await Promise.resolve()
     })
     expect(readProp(findByAccessibilityRole(root, 'button'), 'accessibilityState')).toMatchObject({ expanded: true })
-    const rows = root.container.queryAll(instance => instance.type === 'Text').map(instance => readProp(instance, 'children'))
+    const rows = root.container
+      .queryAll(instance => instance.type === 'Text')
+      .map(instance => readProp(instance, 'children'))
     expect(rows).toContain('Costs, Start: 100, End: 75, Value: -25')
     await act(async () => {
       callAction(readProp(findByAccessibilityRole(root, 'button'), 'onPress'), 'Missing chart disclosure')
@@ -2713,13 +3061,14 @@ describe('native chart data inspection', () => {
     expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'list')).toHaveLength(0)
   })
 
-  test('shows a localized invalid-data state rather than a partial histogram', async () => {
+  it('shows a localized invalid-data state rather than a partial histogram', async () => {
     const root = await renderNative(
       <LumenHistogram
         label="Distribution"
         labels={{ invalidData: 'Check the bins' }}
         data={[
-          { start: 0, end: 10, count: 5 }, { start: 5, end: 15, count: 3 }
+          { start: 0, end: 10, count: 5 },
+          { start: 5, end: 15, count: 3 }
         ]}
       />
     )
@@ -2730,11 +3079,22 @@ describe('native chart data inspection', () => {
 })
 
 describe('controlled multiple selection', () => {
-  test('removal retains unavailable values and never mutates the controlled set', async () => {
+  it('removal retains unavailable values and never mutates the controlled set', async () => {
     const values = new Set(['one', 'missing'])
     const onValuesChange = vi.fn<(values: ReadonlySet<string>) => void>()
-    const root = await renderNative(<LumenMultiSelect label="Teams" values={values} onValuesChange={onValuesChange} query="" onQueryChange={() => undefined} options={[{ label: 'One', value: 'one' }]} />)
-    const remove = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Remove One').find(instance => typeof readProp(instance, 'onPress') === 'function')
+    const root = await renderNative(
+      <LumenMultiSelect
+        label="Teams"
+        values={values}
+        onValuesChange={onValuesChange}
+        query=""
+        onQueryChange={() => undefined}
+        options={[{ label: 'One', value: 'one' }]}
+      />
+    )
+    const remove = root.container
+      .queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Remove One')
+      .find(instance => typeof readProp(instance, 'onPress') === 'function')
     if (!remove) throw new Error('Missing selected removal')
     const handler = readProp(remove, 'onPress')
     if (typeof handler !== 'function') throw new Error('Missing removal handler')
@@ -2744,13 +3104,27 @@ describe('controlled multiple selection', () => {
     })
     expect(onValuesChange).toHaveBeenLastCalledWith(new Set(['missing']))
     expect(values).toEqual(new Set(['one', 'missing']))
-    expect(root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Remove missing').length).toBeGreaterThan(0)
+    expect(
+      root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Remove missing').length
+    ).toBeGreaterThan(0)
   })
 
-  test.each([{ readOnly: true }, { enabled: false }])('blocked controls reject removal: %o', async blocked => {
+  it.each([{ readOnly: true }, { enabled: false }])('blocked controls reject removal: %o', async blocked => {
     const onValuesChange = vi.fn<(values: ReadonlySet<string>) => void>()
-    const root = await renderNative(<LumenMultiSelect {...blocked} label="Teams" values={new Set(['one'])} onValuesChange={onValuesChange} query="" onQueryChange={() => undefined} options={[{ label: 'One', value: 'one' }]} />)
-    const remove = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Remove One').find(instance => typeof readProp(instance, 'onPress') === 'function')
+    const root = await renderNative(
+      <LumenMultiSelect
+        {...blocked}
+        label="Teams"
+        values={new Set(['one'])}
+        onValuesChange={onValuesChange}
+        query=""
+        onQueryChange={() => undefined}
+        options={[{ label: 'One', value: 'one' }]}
+      />
+    )
+    const remove = root.container
+      .queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Remove One')
+      .find(instance => typeof readProp(instance, 'onPress') === 'function')
     if (!remove) throw new Error('Missing removal')
     const handler = readProp(remove, 'onPress')
     if (typeof handler !== 'function') throw new Error('Missing removal handler')
@@ -2762,7 +3136,7 @@ describe('controlled multiple selection', () => {
     expect(readProp(remove, 'disabled')).toBe(true)
   })
 
-  test('disabled selected results cannot be removed', async () => {
+  it('disabled selected results cannot be removed', async () => {
     const root = await renderNative(
       <LumenMultiSelect
         label="Teams"
@@ -2775,18 +3149,31 @@ describe('controlled multiple selection', () => {
         options={[{ label: 'One', value: 'one', disabled: true }]}
       />
     )
-    const remove = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Remove One').find(instance => typeof readProp(instance, 'onPress') === 'function')
+    const remove = root.container
+      .queryAll(instance => readProp(instance, 'accessibilityLabel') === 'Remove One')
+      .find(instance => typeof readProp(instance, 'onPress') === 'function')
     if (!remove) throw new Error('Missing removal')
     expect(readProp(remove, 'disabled')).toBe(true)
   })
 })
 
 describe('multiple selection results', () => {
-  test('checkbox intent retains values outside the result list', async () => {
+  it('checkbox intent retains values outside the result list', async () => {
     const onValuesChange = vi.fn<(values: ReadonlySet<string>) => void>()
     const values = new Set(['missing'])
-    const root = await renderNative(<LumenMultiSelect label="Teams" values={values} onValuesChange={onValuesChange} query="" onQueryChange={() => undefined} options={[{ label: 'One', value: 'one' }]} />)
-    const option = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'checkbox').find(instance => typeof readProp(instance, 'onPress') === 'function')
+    const root = await renderNative(
+      <LumenMultiSelect
+        label="Teams"
+        values={values}
+        onValuesChange={onValuesChange}
+        query=""
+        onQueryChange={() => undefined}
+        options={[{ label: 'One', value: 'one' }]}
+      />
+    )
+    const option = root.container
+      .queryAll(instance => readProp(instance, 'accessibilityRole') === 'checkbox')
+      .find(instance => typeof readProp(instance, 'onPress') === 'function')
     if (!option) throw new Error('Missing option')
     const handler = readProp(option, 'onPress')
     if (typeof handler !== 'function') throw new Error('Missing checkbox handler')
@@ -2798,24 +3185,65 @@ describe('multiple selection results', () => {
     expect(values).toEqual(new Set(['missing']))
   })
 
-  test.each([{ loading: true }, { resultsErrorMessage: 'Search failed' }])('stale results are unavailable: %o', async state => {
-    const root = await renderNative(<LumenMultiSelect {...state} label="Teams" values={new Set<string>()} onValuesChange={() => undefined} query="" onQueryChange={() => undefined} options={[{ label: 'One', value: 'one' }]} />)
-    expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'checkbox')).toHaveLength(0)
-  })
+  it.each([{ loading: true }, { resultsErrorMessage: 'Search failed' }])(
+    'stale results are unavailable: %o',
+    async state => {
+      const root = await renderNative(
+        <LumenMultiSelect
+          {...state}
+          label="Teams"
+          values={new Set<string>()}
+          onValuesChange={() => undefined}
+          query=""
+          onQueryChange={() => undefined}
+          options={[{ label: 'One', value: 'one' }]}
+        />
+      )
+      expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'checkbox')).toHaveLength(
+        0
+      )
+    }
+  )
 })
 
 describe('multiple selection option identity', () => {
-  test.each([
+  it.each([
     { options: [{ label: 'One', value: '' }] },
     { options: [{ label: ' ', value: 'one' }] },
-    { options: [{ label: 'One', value: 'one' }, { label: 'Duplicate', value: 'one' }] }
+    {
+      options: [
+        { label: 'One', value: 'one' },
+        { label: 'Duplicate', value: 'one' }
+      ]
+    }
   ])('rejects invalid option identities: %o', async ({ options }) => {
-    await expect(renderNative(<LumenMultiSelect label="Teams" values={new Set<string>()} onValuesChange={() => undefined} query="" onQueryChange={() => undefined} options={options} />)).rejects.toThrow('MultiSelect options require')
+    await expect(
+      renderNative(
+        <LumenMultiSelect
+          label="Teams"
+          values={new Set<string>()}
+          onValuesChange={() => undefined}
+          query=""
+          onQueryChange={() => undefined}
+          options={options}
+        />
+      )
+    ).rejects.toThrow('MultiSelect options require')
   })
 })
 
 test('multiple selection forwards application safe-area insets to its modal', async () => {
-  const root = await renderNative(<LumenMultiSelect label="Teams" values={new Set<string>()} onValuesChange={() => undefined} query="" onQueryChange={() => undefined} options={[]} safeAreaInsets={{ bottom: 96 }} />)
+  const root = await renderNative(
+    <LumenMultiSelect
+      label="Teams"
+      values={new Set<string>()}
+      onValuesChange={() => undefined}
+      query=""
+      onQueryChange={() => undefined}
+      options={[]}
+      safeAreaInsets={{ bottom: 96 }}
+    />
+  )
   const panels = root.container.queryAll(instance => {
     const style = readProp(instance, 'style')
 
@@ -2825,14 +3253,14 @@ test('multiple selection forwards application safe-area insets to its modal', as
 })
 
 describe('rating controlled selection', () => {
-  test('clamps nonfinite values and limits the rendered option count', () => {
+  it('clamps nonfinite values and limits the rendered option count', () => {
     expect(resolveLumenRating(Number.NaN, Number.POSITIVE_INFINITY)).toEqual({ max: 5, value: 0 })
     expect(resolveLumenRating(-5, 0)).toEqual({ max: 1, value: 0 })
     expect(resolveLumenRating(999, 999)).toEqual({ max: 100, value: 100 })
     expect(resolveLumenRating(3.9)).toEqual({ max: 5, value: 3 })
   })
 
-  test('reports selection without mutating controlled value and blocks read-only edits', async () => {
+  it('reports selection without mutating controlled value and blocks read-only edits', async () => {
     const onValueChange = vi.fn<(value: number) => void>()
     const root = await renderNative(
       <LumenRating
@@ -2851,12 +3279,7 @@ describe('rating controlled selection', () => {
     act(() => {
       root.render(
         <LumenProvider>
-          <LumenRating
-            label="Score"
-            value={2}
-            readOnly
-            onValueChange={onValueChange}
-          />
+          <LumenRating label="Score" value={2} readOnly onValueChange={onValueChange} />
         </LumenProvider>
       )
     })
@@ -2870,7 +3293,7 @@ describe('rating controlled selection', () => {
 })
 
 describe('progress and history contracts', () => {
-  test('normalizes step progress without changing host state', () => {
+  it('normalizes step progress without changing host state', () => {
     expect(resolveLumenStepState(0, -1, 3)).toBe('current')
     expect(resolveLumenStepState(0, Number.NaN, 3)).toBe('current')
     expect(resolveLumenStepState(1, 1.9, 3)).toBe('current')
@@ -2878,31 +3301,38 @@ describe('progress and history contracts', () => {
     expect(resolveLumenStepState(2, 1, 3)).toBe('upcoming')
   })
 
-  test('presents localized controlled progression and accepts an empty workflow', async () => {
-    const steps = [{ id: 'prepare', title: 'Prepare' }, { id: 'review', title: 'Review', description: 'Confirm details' }]
+  it('presents localized controlled progression and accepts an empty workflow', async () => {
+    const steps = [
+      { id: 'prepare', title: 'Prepare' },
+      { id: 'review', title: 'Review', description: 'Confirm details' }
+    ]
     const root = await renderNative(
-      <LumenStepper
-        label="Workflow"
-        steps={steps}
-        currentStep={1}
-        formatState={state => `Localized ${state}`}
-      />
+      <LumenStepper label="Workflow" steps={steps} currentStep={1} formatState={state => `Localized ${state}`} />
     )
     const review = findByAccessibilityLabel(root, '2 / 2, Review, Confirm details')
     expect(readProp(review, 'accessibilityValue')).toEqual({ text: 'Localized current' })
     expect(readProp(review, 'accessibilityState')).toEqual({ selected: true })
     act(() => {
-      root.render(<LumenProvider><LumenStepper label="Workflow" steps={steps} currentStep={2} /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenStepper label="Workflow" steps={steps} currentStep={2} />
+        </LumenProvider>
+      )
     })
-    expect(readProp(findByAccessibilityLabel(root, '2 / 2, Review, Confirm details'), 'accessibilityValue'))
-      .toEqual({ text: 'Complete' })
+    expect(readProp(findByAccessibilityLabel(root, '2 / 2, Review, Confirm details'), 'accessibilityValue')).toEqual({
+      text: 'Complete'
+    })
     act(() => {
-      root.render(<LumenProvider><LumenStepper label="Workflow" steps={[]} currentStep={0} /></LumenProvider>)
+      root.render(
+        <LumenProvider>
+          <LumenStepper label="Workflow" steps={[]} currentStep={0} />
+        </LumenProvider>
+      )
     })
     expect(root.container.queryAll(instance => readProp(instance, 'accessible') === true)).toHaveLength(0)
   })
 
-  test('keeps timeline content actions accessible and host owned', async () => {
+  it('keeps timeline content actions accessible and host owned', async () => {
     const onPress = vi.fn()
     const root = await renderNative(
       <LumenTimeline label="History">
@@ -2919,18 +3349,15 @@ describe('progress and history contracts', () => {
     expect(onPress).toHaveBeenCalledOnce()
   })
 
-  test('breadcrumb reports navigation IDs and cannot navigate current or disabled locations', async () => {
+  it('breadcrumb reports navigation IDs and cannot navigate current or disabled locations', async () => {
     const onNavigate = vi.fn<(id: string) => void>()
-    const items = [{ id: 'home', label: 'Home' },
+    const items = [
+      { id: 'home', label: 'Home' },
       { id: 'private', label: 'Private', disabled: true },
-      { id: 'current', label: 'Details' }]
+      { id: 'current', label: 'Details' }
+    ]
     const root = await renderNative(
-      <LumenBreadcrumb
-        label="Location"
-        items={items}
-        onNavigate={onNavigate}
-        currentLabel="Here"
-      />
+      <LumenBreadcrumb label="Location" items={items} onNavigate={onNavigate} currentLabel="Here" />
     )
     const home = findByAccessibilityLabel(root, 'Home')
     act(() => {
@@ -2952,7 +3379,7 @@ describe('data table controlled interactions', () => {
     { id: 'one', label: 'One', cells: { amount: { text: '20', sortValue: 20 } } },
     { id: 'two', label: 'Two', cells: { amount: { text: '2', sortValue: 2 } }, disabled: true }
   ]
-  test('emits manual sort requests without reordering and retains hidden selections', async () => {
+  it('emits manual sort requests without reordering and retains hidden selections', async () => {
     const onSortChange = vi.fn()
     const onSelectionChange = vi.fn()
     const root = await renderNative(
@@ -2973,10 +3400,13 @@ describe('data table controlled interactions', () => {
       callAction(readProp(findByAccessibilityLabel(root, 'Select visible'), 'onPress'), 'Missing bulk selection')
     })
     expect(onSelectionChange).toHaveBeenCalledWith(new Set(['hidden', 'one']))
-    expect(root.container.queryAll(instance => readProp(instance, 'accessible') === true)
-      .map(instance => readProp(instance, 'accessibilityLabel'))).toEqual(['Amount, 20', 'Amount, 2'])
+    expect(
+      root.container
+        .queryAll(instance => readProp(instance, 'accessible') === true)
+        .map(instance => readProp(instance, 'accessibilityLabel'))
+    ).toEqual(['Amount, 20', 'Amount, 2'])
   })
-  test('loading and error states hide stale controls; retry remains host owned', async () => {
+  it('loading and error states hide stale controls; retry remains host owned', async () => {
     const onRetry = vi.fn()
     const root = await renderNative(
       <LumenDataTable
@@ -3010,7 +3440,7 @@ describe('data table controlled interactions', () => {
     expect(onRetry).toHaveBeenCalledOnce()
     expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'checkbox')).toHaveLength(0)
   })
-  test('read-only tables block both sort and selection callbacks', async () => {
+  it('read-only tables block both sort and selection callbacks', async () => {
     const onSortChange = vi.fn()
     const onSelectionChange = vi.fn()
     const root = await renderNative(
@@ -3034,36 +3464,51 @@ describe('data table controlled interactions', () => {
   })
 })
 
-test.each(['light', 'dark'] as const)('nested button content uses its %s foreground without overriding explicit tones', async scheme => {
-  const theme = createLumenTheme(scheme)
-  const root = await renderNative(
-    <LumenProvider theme={theme}>
-      <LumenButton>
-        <LumenText accessibilityLabel="Inherited label">Continue</LumenText>
-        <LumenText accessibilityLabel="Explicit tone" tone="danger">Warning</LumenText>
-        <LumenIcon name="search" label="Inherited icon" />
-      </LumenButton>
-      <LumenText accessibilityLabel="Outside control">Outside</LumenText>
-    </LumenProvider>
-  )
-  expect(readProp(findByAccessibilityLabel(root, 'Inherited label'), 'style')).toEqual(expect.arrayContaining([{ color: theme.colors.onBrand }]))
-  expect(readProp(findByAccessibilityLabel(root, 'Explicit tone'), 'style')).toEqual(expect.arrayContaining([{ color: theme.colors.danger }]))
-  expect(readProp(findByAccessibilityLabel(root, 'Outside control'), 'style')).toEqual(expect.arrayContaining([{ color: theme.colors.ink }]))
-  const svg = findByAccessibilityLabel(root, 'Inherited icon').children[0]
-  if (typeof svg !== 'object') throw new Error('Missing inherited icon content')
-  expect(readProp(svg, 'stroke')).toBe(theme.colors.onBrand)
-})
+test.each(['light', 'dark'] as const)(
+  'nested button content uses its %s foreground without overriding explicit tones',
+  async scheme => {
+    const theme = createLumenTheme(scheme)
+    const root = await renderNative(
+      <LumenProvider theme={theme}>
+        <LumenButton>
+          <LumenText accessibilityLabel="Inherited label">Continue</LumenText>
+          <LumenText accessibilityLabel="Explicit tone" tone="danger">
+            Warning
+          </LumenText>
+          <LumenIcon name="search" label="Inherited icon" />
+        </LumenButton>
+        <LumenText accessibilityLabel="Outside control">Outside</LumenText>
+      </LumenProvider>
+    )
+    expect(readProp(findByAccessibilityLabel(root, 'Inherited label'), 'style')).toEqual(
+      expect.arrayContaining([{ color: theme.colors.onBrand }])
+    )
+    expect(readProp(findByAccessibilityLabel(root, 'Explicit tone'), 'style')).toEqual(
+      expect.arrayContaining([{ color: theme.colors.danger }])
+    )
+    expect(readProp(findByAccessibilityLabel(root, 'Outside control'), 'style')).toEqual(
+      expect.arrayContaining([{ color: theme.colors.ink }])
+    )
+    const svg = findByAccessibilityLabel(root, 'Inherited icon').children[0]
+    if (typeof svg !== 'object') throw new Error('Missing inherited icon content')
+    expect(readProp(svg, 'stroke')).toBe(theme.colors.onBrand)
+  }
+)
 
 test.each([false, true])('web checkbox Space toggles once and respects disabled=%s', async disabled => {
   nativePlatform.OS = 'web'
   const change = vi.fn<(checked: boolean) => void>()
   const hostKey = vi.fn()
-  const root = await renderNative(<LumenCheckbox label="Choice" checked disabled={disabled} onCheckedChange={change} onKeyDown={hostKey} />)
+  const root = await renderNative(
+    <LumenCheckbox label="Choice" checked disabled={disabled} onCheckedChange={change} onKeyDown={hostKey} />
+  )
   const handler = readProp(findByAccessibilityRole(root, 'checkbox'), 'onKeyDown')
   if (typeof handler !== 'function') throw new Error('Missing checkbox keyboard handler')
   const preventDefault = vi.fn()
   await act(async () => {
-    Reflect.apply(handler, undefined, [{ nativeEvent: { key: ' ', repeat: false }, defaultPrevented: false, preventDefault }])
+    Reflect.apply(handler, undefined, [
+      { nativeEvent: { key: ' ', repeat: false }, defaultPrevented: false, preventDefault }
+    ])
     await Promise.resolve()
   })
   expect(hostKey).toHaveBeenCalledOnce()
@@ -3071,8 +3516,12 @@ test.each([false, true])('web checkbox Space toggles once and respects disabled=
   expect(change).toHaveBeenCalledTimes(disabled ? 0 : 1)
   expect(change.mock.calls).toEqual(disabled ? [] : [[false]])
   await act(async () => {
-    Reflect.apply(handler, undefined, [{ nativeEvent: { key: ' ', repeat: true }, defaultPrevented: false, preventDefault }])
-    Reflect.apply(handler, undefined, [{ nativeEvent: { key: ' ', repeat: false }, defaultPrevented: true, preventDefault }])
+    Reflect.apply(handler, undefined, [
+      { nativeEvent: { key: ' ', repeat: true }, defaultPrevented: false, preventDefault }
+    ])
+    Reflect.apply(handler, undefined, [
+      { nativeEvent: { key: ' ', repeat: false }, defaultPrevented: true, preventDefault }
+    ])
     await Promise.resolve()
   })
   expect(change).toHaveBeenCalledTimes(disabled ? 0 : 1)
@@ -3081,7 +3530,11 @@ test.each([false, true])('web checkbox Space toggles once and respects disabled=
 test('media thumbnail keeps controlled selection and blocks loading requests', async () => {
   const onSelectionChange = vi.fn()
   const props = { label: 'Landscape', selected: true, onSelectionChange }
-  const root = await renderNative(<LumenMediaThumbnail {...props}><LumenText>Photo</LumenText></LumenMediaThumbnail>)
+  const root = await renderNative(
+    <LumenMediaThumbnail {...props}>
+      <LumenText>Photo</LumenText>
+    </LumenMediaThumbnail>
+  )
   const button = findByAccessibilityLabel(root, 'Landscape')
   expect(readProp(button, 'accessibilityState')).toMatchObject({ selected: true })
   await runNativeAction(() => {
@@ -3089,7 +3542,13 @@ test('media thumbnail keeps controlled selection and blocks loading requests', a
   })
   expect(onSelectionChange).toHaveBeenCalledWith(false)
   await runNativeAction(() => {
-    root.render(<LumenProvider><LumenMediaThumbnail {...props} state="loading"><LumenText>Photo</LumenText></LumenMediaThumbnail></LumenProvider>)
+    root.render(
+      <LumenProvider>
+        <LumenMediaThumbnail {...props} state="loading">
+          <LumenText>Photo</LumenText>
+        </LumenMediaThumbnail>
+      </LumenProvider>
+    )
   })
   const loading = findByAccessibilityLabel(root, 'Landscape')
   expect(readProp(loading, 'accessibilityState')).toMatchObject({ busy: true, disabled: true })
@@ -3102,7 +3561,11 @@ test('media thumbnail keeps controlled selection and blocks loading requests', a
 test('native media inspection actions request bounded values and respect disabled state', async () => {
   const onValueChange = vi.fn()
   const props = { label: 'Inspect', value: { zoom: 2, x: 1, y: 0 }, onValueChange }
-  const root = await renderNative(<LumenMediaViewport {...props}><LumenText>Photo</LumenText></LumenMediaViewport>)
+  const root = await renderNative(
+    <LumenMediaViewport {...props}>
+      <LumenText>Photo</LumenText>
+    </LumenMediaViewport>
+  )
   const right = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'button')
   expect(right).toHaveLength(7)
   const fit = right[2]
@@ -3114,35 +3577,25 @@ test('native media inspection actions request bounded values and respect disable
   await runNativeAction(() => {
     root.render(
       <LumenProvider>
-        <LumenMediaViewport {...props} disabled><LumenText>Photo</LumenText></LumenMediaViewport>
+        <LumenMediaViewport {...props} disabled>
+          <LumenText>Photo</LumenText>
+        </LumenMediaViewport>
       </LumenProvider>
     )
   })
-  expect(root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'button').every(instance => {
-    const state = readProp(instance, 'accessibilityState')
-    return typeof state === 'object' && state !== null && 'disabled' in state && state.disabled === true
-  })).toBe(true)
+  expect(
+    root.container
+      .queryAll(instance => readProp(instance, 'accessibilityRole') === 'button')
+      .every(instance => {
+        const state = readProp(instance, 'accessibilityState')
+        return typeof state === 'object' && state !== null && 'disabled' in state && state.disabled === true
+      })
+  ).toBe(true)
 })
 
 test.each([true, false])('media pinch-to-pan preserves the host-accepted zoom (accept=%s)', async accept => {
   const change = vi.fn<(value: LumenMediaViewportValue) => void>()
-  const Harness = () => {
-    const [value, setValue] = useState<LumenMediaViewportValue>({ zoom: 2, x: 0, y: 0 })
-
-    return (
-      <LumenMediaViewport
-        label="Inspect gesture"
-        value={value}
-        onValueChange={next => {
-          change(next)
-          if (accept) setValue(next)
-        }}
-      >
-        <LumenText>Photo</LumenText>
-      </LumenMediaViewport>
-    )
-  }
-  const root = await renderNative(<Harness />)
+  const root = await renderNative(<MediaPinchHarness accept={accept} change={change} />)
   const dispatch = async (property: string, nativeEvent: unknown): Promise<void> => {
     const handler = readProp(findByAccessibilityLabel(root, 'Inspect gesture'), property)
     if (typeof handler !== 'function') throw new Error(`Missing media ${property} callback`)
@@ -3164,39 +3617,7 @@ test.each([true, false])('media pinch-to-pan preserves the host-accepted zoom (a
 })
 
 test('scopes follow the parent scheme or pin a sheet while a draft and sibling keep their owners', async () => {
-  const ThemeLabel = ({ name }: { name: string }) => {
-    const { colors, scheme } = useLumenTheme()
-
-    return <LumenText accessibilityLabel={`${name} ${scheme} ${colors.surface}`} />
-  }
-  const Fixture = () => {
-    const [dark, setDark] = useState(true)
-    const [draft, setDraft] = useState('')
-
-    return (
-      <LumenProvider scheme={dark ? 'dark' : 'light'}>
-        <LumenButton
-          accessibilityLabel="Change host theme"
-          onPress={() => {
-            setDark(!dark)
-          }}
-        >
-          Change host
-        </LumenButton>
-        <ThemeLabel name="Sibling" />
-        <LumenThemeScope definition={paperTheme}>
-          <ThemeLabel name="Inherited" />
-          <LumenThemeScope definition={paperTheme} scheme="light">
-            <LumenSheet onDismiss={() => undefined} title="Preview" visible>
-              <ThemeLabel name="Sheet" />
-              <LumenTextField accessibilityLabel="Draft" onChangeText={setDraft} value={draft} />
-            </LumenSheet>
-          </LumenThemeScope>
-        </LumenThemeScope>
-      </LumenProvider>
-    )
-  }
-  const root = await renderNative(<Fixture />)
+  const root = await renderNative(<ThemeScopeFixture />)
   const sheetLabel = `Sheet light ${paperTheme.light.surface}`
 
   findByAccessibilityLabel(root, `Sibling dark ${createLumenTheme('dark').colors.surface}`)
@@ -3216,9 +3637,15 @@ test('scopes follow the parent scheme or pin a sheet while a draft and sibling k
 test('branded status text stays legible while filled success buttons use their own foreground', async () => {
   const root = await renderNative(
     <LumenProvider definition={santi020kTheme} scheme="light">
-      <LumenButton intent="success"><LumenText accessibilityLabel="Saved">Saved</LumenText></LumenButton>
-      <LumenText accessibilityLabel="Status" tone="warning">Review changes</LumenText>
-      <LumenText accessibilityLabel="Validation" tone="danger">Enter a name</LumenText>
+      <LumenButton intent="success">
+        <LumenText accessibilityLabel="Saved">Saved</LumenText>
+      </LumenButton>
+      <LumenText accessibilityLabel="Status" tone="warning">
+        Review changes
+      </LumenText>
+      <LumenText accessibilityLabel="Validation" tone="danger">
+        Enter a name
+      </LumenText>
     </LumenProvider>
   )
 

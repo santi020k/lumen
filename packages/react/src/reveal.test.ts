@@ -31,7 +31,10 @@ class MockIntersectionObserver implements IntersectionObserver {
 
 const components = [
   { name: 'ScrollReveal', render: (once: boolean) => createElement(ScrollReveal, { once, threshold: 2 }) },
-  { name: 'RevealGroup', render: (once: boolean) => createElement(RevealGroup, { once, threshold: 2 }, createElement('span')) }
+  {
+    name: 'RevealGroup',
+    render: (once: boolean) => createElement(RevealGroup, { once, threshold: 2 }, createElement('span'))
+  }
 ]
 
 const mount = (element: ReactElement): HTMLElement => {
@@ -52,15 +55,17 @@ const latestObserver = (): ObserverRecord => {
 
 const deliver = (target: HTMLElement, states: boolean[]) => {
   const { callback, observer } = latestObserver()
-  const entries = states.map((isIntersecting): IntersectionObserverEntry => ({
-    boundingClientRect: target.getBoundingClientRect(),
-    intersectionRatio: isIntersecting ? 1 : 0,
-    intersectionRect: target.getBoundingClientRect(),
-    isIntersecting,
-    rootBounds: null,
-    target,
-    time: 0
-  }))
+  const entries = states.map(
+    (isIntersecting): IntersectionObserverEntry => ({
+      boundingClientRect: target.getBoundingClientRect(),
+      intersectionRatio: isIntersecting ? 1 : 0,
+      intersectionRect: target.getBoundingClientRect(),
+      isIntersecting,
+      rootBounds: null,
+      target,
+      time: 0
+    })
+  )
   act(() => {
     callback(entries, observer)
   })

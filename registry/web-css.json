@@ -3,293 +3,179 @@
   "description": "Canonical CSS parts and public component dependencies for selective web styles. Keep adapter-specific runtime and markup dependencies represented here.",
   "components": {
     "Accordion": {
-      "parts": [
-        "accordion"
-      ],
+      "parts": ["accordion"],
       "dependencies": []
     },
     "Affix": {
-      "parts": [
-        "affix"
-      ],
+      "parts": ["affix"],
       "dependencies": []
     },
     "Agenda": {
-      "parts": [
-        "agenda"
-      ],
+      "parts": ["agenda"],
       "dependencies": []
     },
     "Alert": {
-      "parts": [
-        "alert"
-      ],
+      "parts": ["alert"],
       "dependencies": []
     },
     "AlertDialog": {
-      "parts": [
-        "alert-dialog",
-        "dialog"
-      ],
+      "parts": ["alert-dialog", "dialog"],
       "dependencies": []
     },
     "AmountField": {
-      "parts": [
-        "amount-field",
-        "input"
-      ],
+      "parts": ["amount-field", "input"],
       "dependencies": []
     },
     "Anchor": {
-      "parts": [
-        "anchor"
-      ],
+      "parts": ["anchor"],
       "dependencies": []
     },
     "AnimatedLogo": {
-      "parts": [
-        "animated-logo"
-      ],
+      "parts": ["animated-logo"],
       "dependencies": []
     },
     "AnimatedNumber": {
-      "parts": [
-        "animated-number"
-      ],
+      "parts": ["animated-number"],
       "dependencies": []
     },
     "AnimatedPortrait": {
-      "parts": [
-        "animated-portrait"
-      ],
+      "parts": ["animated-portrait"],
       "dependencies": []
     },
     "ApprovalCard": {
-      "parts": [
-        "approval-card"
-      ],
-      "dependencies": [
-        "Button",
-        "Card",
-        "Stack"
-      ]
+      "parts": ["approval-card"],
+      "dependencies": ["Button", "Card", "Stack"]
     },
     "AspectRatio": {
-      "parts": [
-        "aspect-ratio"
-      ],
+      "parts": ["aspect-ratio"],
       "dependencies": []
     },
     "Attachment": {
-      "parts": [
-        "attachment"
-      ],
+      "parts": ["attachment"],
       "dependencies": []
     },
     "AttachmentList": {
-      "parts": [
-        "attachment-list"
-      ],
+      "parts": ["attachment-list"],
       "dependencies": []
     },
     "AttachmentPreview": {
-      "parts": [
-        "attachment-preview"
-      ],
+      "parts": ["attachment-preview"],
       "dependencies": []
     },
     "Autocomplete": {
-      "parts": [
-        "autocomplete",
-        "input"
-      ],
+      "parts": ["autocomplete", "input"],
       "dependencies": []
     },
     "Avatar": {
-      "parts": [
-        "avatar"
-      ],
+      "parts": ["avatar"],
       "dependencies": []
     },
     "BackToTop": {
-      "parts": [
-        "back-to-top"
-      ],
+      "parts": ["back-to-top"],
       "dependencies": []
     },
     "Backdrop": {
-      "parts": [
-        "backdrop"
-      ],
+      "parts": ["backdrop"],
       "dependencies": []
     },
     "Badge": {
-      "parts": [
-        "badge"
-      ],
+      "parts": ["badge"],
       "dependencies": []
     },
     "BarChart": {
-      "parts": [
-        "bar-chart",
-        "chart"
-      ],
-      "dependencies": [
-        "Chart",
-        "ChartDatumActions"
-      ]
+      "parts": ["bar-chart", "chart"],
+      "dependencies": ["Chart", "ChartDatumActions"]
     },
     "BoxPlot": {
-      "parts": [
-        "box-plot",
-        "bullet-chart",
-        "chart"
-      ],
-      "dependencies": [
-        "Chart"
-      ]
+      "parts": ["box-plot", "bullet-chart", "chart"],
+      "dependencies": ["Chart"]
     },
     "Breadcrumb": {
-      "parts": [
-        "breadcrumb"
-      ],
+      "parts": ["breadcrumb"],
       "dependencies": []
     },
     "Bubble": {
-      "parts": [
-        "bubble"
-      ],
+      "parts": ["bubble"],
       "dependencies": []
     },
     "BulletChart": {
-      "parts": [
-        "bullet-chart",
-        "chart"
-      ],
-      "dependencies": [
-        "Chart"
-      ]
+      "parts": ["bullet-chart", "chart"],
+      "dependencies": ["Chart"]
     },
     "Button": {
-      "parts": [
-        "button",
-        "spinner"
-      ],
+      "parts": ["button", "spinner"],
       "dependencies": []
     },
     "ButtonGroup": {
-      "parts": [
-        "button-group"
-      ],
+      "parts": ["button-group"],
       "dependencies": []
     },
     "ButtonLink": {
-      "parts": [
-        "button"
-      ],
-      "dependencies": [
-        "Icon"
-      ]
+      "parts": ["button"],
+      "dependencies": ["Icon"]
     },
     "Calendar": {
-      "parts": [
-        "calendar"
-      ],
+      "parts": ["calendar"],
       "dependencies": []
     },
     "CalendarHeatmap": {
-      "parts": [
-        "calendar-heatmap",
-        "chart"
-      ],
-      "dependencies": [
-        "Chart"
-      ]
+      "parts": ["calendar-heatmap", "chart"],
+      "dependencies": ["Chart"]
     },
     "Callout": {
-      "parts": [
-        "callout"
-      ],
+      "parts": ["callout"],
       "dependencies": []
     },
     "Card": {
-      "parts": [
-        "card"
-      ],
+      "parts": ["card"],
       "dependencies": []
     },
     "CardContent": {
-      "parts": [
-        "card"
-      ],
+      "parts": ["card"],
       "dependencies": []
     },
     "CardDescription": {
-      "parts": [
-        "card"
-      ],
+      "parts": ["card"],
       "dependencies": []
     },
     "CardFooter": {
-      "parts": [
-        "card"
-      ],
+      "parts": ["card"],
       "dependencies": []
     },
     "CardHeader": {
-      "parts": [
-        "card"
-      ],
+      "parts": ["card"],
       "dependencies": []
     },
     "CardTitle": {
-      "parts": [
-        "card"
-      ],
+      "parts": ["card"],
       "dependencies": []
     },
     "Carousel": {
-      "parts": [
-        "carousel"
-      ],
+      "parts": ["carousel"],
       "dependencies": []
     },
     "Cascader": {
-      "parts": [
-        "cascader",
-        "select"
-      ],
+      "parts": ["cascader", "select"],
       "dependencies": []
     },
     "ChangeSummary": {
-      "parts": [
-        "change-summary"
-      ],
+      "parts": ["change-summary"],
       "dependencies": []
     },
     "Chart": {
-      "parts": [
-        "chart",
-        "chart-tone"
-      ],
+      "parts": ["chart", "chart-tone"],
       "dependencies": []
     },
     "ChartDatumActions": {
-      "parts": [
-        "chart"
-      ],
-      "dependencies": [
-        "Button"
-      ]
+      "parts": ["chart"],
+      "dependencies": ["Button"]
     },
     "ChartMotion": {
       "parts": [],
       "dependencies": []
     },
     "Checkbox": {
-      "parts": [
-        "checkbox"
-      ],
+      "parts": ["checkbox"],
       "dependencies": []
     },
     "CheckboxCard": {
@@ -297,698 +183,407 @@
       "dependencies": []
     },
     "CheckboxGroup": {
-      "parts": [
-        "checkbox-group"
-      ],
+      "parts": ["checkbox-group"],
       "dependencies": []
     },
     "Code": {
-      "parts": [
-        "code"
-      ],
-      "dependencies": [
-        "Icon",
-        "Textarea"
-      ]
+      "parts": ["code"],
+      "dependencies": ["Icon", "Textarea"]
     },
     "CodeTabs": {
-      "parts": [
-        "tabs"
-      ],
-      "dependencies": [
-        "Code",
-        "Tabs"
-      ]
+      "parts": ["tabs"],
+      "dependencies": ["Code", "Tabs"]
     },
     "Collapsible": {
-      "parts": [
-        "collapsible"
-      ],
+      "parts": ["collapsible"],
       "dependencies": []
     },
     "ColorPicker": {
-      "parts": [
-        "color-picker"
-      ],
+      "parts": ["color-picker"],
       "dependencies": []
     },
     "ComboChart": {
-      "parts": [
-        "bar-chart",
-        "chart",
-        "combo-chart",
-        "line-chart"
-      ],
-      "dependencies": [
-        "Chart",
-        "ChartDatumActions"
-      ]
+      "parts": ["bar-chart", "chart", "combo-chart", "line-chart"],
+      "dependencies": ["Chart", "ChartDatumActions"]
     },
     "Combobox": {
-      "parts": [
-        "combobox",
-        "input",
-        "label"
-      ],
+      "parts": ["combobox", "input", "label"],
       "dependencies": []
     },
     "Command": {
-      "parts": [
-        "command"
-      ],
+      "parts": ["command"],
       "dependencies": []
     },
     "Container": {
-      "parts": [
-        "container"
-      ],
+      "parts": ["container"],
       "dependencies": []
     },
     "ContextMenu": {
-      "parts": [
-        "menu"
-      ],
+      "parts": ["menu"],
       "dependencies": []
     },
     "ContextNavigation": {
-      "parts": [
-        "context-navigation"
-      ],
+      "parts": ["context-navigation"],
       "dependencies": []
     },
     "CopyButton": {
-      "parts": [
-        "button",
-        "copy-button"
-      ],
-      "dependencies": [
-        "Textarea"
-      ]
+      "parts": ["button", "copy-button"],
+      "dependencies": ["Textarea"]
     },
     "CountryFlag": {
-      "parts": [
-        "country-flag"
-      ],
+      "parts": ["country-flag"],
       "dependencies": []
     },
     "CoverImage": {
-      "parts": [
-        "cover-image"
-      ],
+      "parts": ["cover-image"],
       "dependencies": []
     },
     "DataTable": {
-      "parts": [
-        "data-table",
-        "table"
-      ],
+      "parts": ["data-table", "table"],
       "dependencies": []
     },
     "DatePicker": {
-      "parts": [
-        "date-picker",
-        "input"
-      ],
-      "dependencies": [
-        "Calendar"
-      ]
+      "parts": ["date-picker", "input"],
+      "dependencies": ["Calendar"]
     },
     "DateRangePicker": {
-      "parts": [
-        "date-range-picker"
-      ],
+      "parts": ["date-range-picker"],
       "dependencies": []
     },
     "DescriptionDetail": {
-      "parts": [
-        "descriptions"
-      ],
+      "parts": ["descriptions"],
       "dependencies": []
     },
     "DescriptionItem": {
-      "parts": [
-        "descriptions"
-      ],
+      "parts": ["descriptions"],
       "dependencies": []
     },
     "DescriptionTerm": {
-      "parts": [
-        "descriptions"
-      ],
+      "parts": ["descriptions"],
       "dependencies": []
     },
     "Descriptions": {
-      "parts": [
-        "descriptions"
-      ],
+      "parts": ["descriptions"],
       "dependencies": []
     },
     "DeviceFrame": {
-      "parts": [
-        "device-frame"
-      ],
+      "parts": ["device-frame"],
       "dependencies": []
     },
     "Dialog": {
-      "parts": [
-        "dialog"
-      ],
+      "parts": ["dialog"],
       "dependencies": []
     },
     "DialogBody": {
-      "parts": [
-        "dialog-body"
-      ],
+      "parts": ["dialog-body"],
       "dependencies": []
     },
     "DialogClose": {
-      "parts": [
-        "dialog-close"
-      ],
-      "dependencies": [
-        "Button"
-      ]
+      "parts": ["dialog-close"],
+      "dependencies": ["Button"]
     },
     "DialogFooter": {
-      "parts": [
-        "dialog"
-      ],
+      "parts": ["dialog"],
       "dependencies": []
     },
     "DialogHeader": {
-      "parts": [
-        "dialog-header"
-      ],
+      "parts": ["dialog-header"],
       "dependencies": []
     },
     "DialogTitle": {
-      "parts": [
-        "dialog-title"
-      ],
+      "parts": ["dialog-title"],
       "dependencies": []
     },
     "Direction": {
-      "parts": [
-        "direction"
-      ],
+      "parts": ["direction"],
       "dependencies": []
     },
     "Drawer": {
-      "parts": [
-        "drawer"
-      ],
+      "parts": ["drawer"],
       "dependencies": []
     },
     "DropdownMenu": {
-      "parts": [
-        "menu"
-      ],
+      "parts": ["menu"],
       "dependencies": []
     },
     "DropdownMenuContent": {
-      "parts": [
-        "menu"
-      ],
+      "parts": ["menu"],
       "dependencies": []
     },
     "DropdownMenuItem": {
-      "parts": [
-        "menu"
-      ],
+      "parts": ["menu"],
       "dependencies": []
     },
     "DropdownMenuSeparator": {
-      "parts": [
-        "menu"
-      ],
+      "parts": ["menu"],
       "dependencies": []
     },
     "DropdownMenuTrigger": {
-      "parts": [
-        "button",
-        "menu"
-      ],
+      "parts": ["button", "menu"],
       "dependencies": []
     },
     "DumbbellChart": {
-      "parts": [
-        "bullet-chart",
-        "chart",
-        "comparison-chart"
-      ],
-      "dependencies": [
-        "Chart"
-      ]
+      "parts": ["bullet-chart", "chart", "comparison-chart"],
+      "dependencies": ["Chart"]
     },
     "Empty": {
-      "parts": [
-        "empty"
-      ],
+      "parts": ["empty"],
       "dependencies": []
     },
     "ErrorState": {
-      "parts": [
-        "error-state"
-      ],
-      "dependencies": [
-        "Illustration"
-      ]
+      "parts": ["error-state"],
+      "dependencies": ["Illustration"]
     },
     "ErrorSummary": {
-      "parts": [
-        "error-summary"
-      ],
+      "parts": ["error-summary"],
       "dependencies": []
     },
     "Eyebrow": {
-      "parts": [
-        "eyebrow"
-      ],
+      "parts": ["eyebrow"],
       "dependencies": []
     },
     "Field": {
-      "parts": [
-        "field"
-      ],
+      "parts": ["field"],
       "dependencies": []
     },
     "FieldError": {
-      "parts": [
-        "field-error"
-      ],
+      "parts": ["field-error"],
       "dependencies": []
     },
     "FileUpload": {
-      "parts": [
-        "file-upload"
-      ],
+      "parts": ["file-upload"],
       "dependencies": []
     },
     "FilterBar": {
-      "parts": [
-        "filter-bar"
-      ],
+      "parts": ["filter-bar"],
       "dependencies": []
     },
     "FloatingBadge": {
-      "parts": [
-        "floating-badge"
-      ],
+      "parts": ["floating-badge"],
       "dependencies": []
     },
     "Form": {
-      "parts": [
-        "form"
-      ],
+      "parts": ["form"],
       "dependencies": []
     },
     "FormattedDate": {
-      "parts": [
-        "formatted-date"
-      ],
+      "parts": ["formatted-date"],
       "dependencies": []
     },
     "FunnelChart": {
-      "parts": [
-        "chart",
-        "funnel-chart"
-      ],
-      "dependencies": [
-        "Chart"
-      ]
+      "parts": ["chart", "funnel-chart"],
+      "dependencies": ["Chart"]
     },
     "GradientDivider": {
-      "parts": [
-        "gradient-divider"
-      ],
+      "parts": ["gradient-divider"],
       "dependencies": []
     },
     "Graphic": {
-      "parts": [
-        "graphic"
-      ],
+      "parts": ["graphic"],
       "dependencies": []
     },
     "Grid": {
-      "parts": [
-        "grid"
-      ],
+      "parts": ["grid"],
       "dependencies": []
     },
     "Heatmap": {
-      "parts": [
-        "chart",
-        "heatmap"
-      ],
-      "dependencies": [
-        "Chart",
-        "ChartDatumActions"
-      ]
+      "parts": ["chart", "heatmap"],
+      "dependencies": ["Chart", "ChartDatumActions"]
     },
     "Histogram": {
-      "parts": [
-        "bar-chart",
-        "chart",
-        "histogram",
-        "waterfall-chart"
-      ],
-      "dependencies": [
-        "Chart"
-      ]
+      "parts": ["bar-chart", "chart", "histogram", "waterfall-chart"],
+      "dependencies": ["Chart"]
     },
     "HoverCard": {
-      "parts": [
-        "hover-card"
-      ],
+      "parts": ["hover-card"],
       "dependencies": []
     },
     "Icon": {
-      "parts": [
-        "icon"
-      ],
+      "parts": ["icon"],
       "dependencies": []
     },
     "Illustration": {
-      "parts": [
-        "illustration"
-      ],
+      "parts": ["illustration"],
       "dependencies": []
     },
     "Image": {
-      "parts": [
-        "image"
-      ],
+      "parts": ["image"],
       "dependencies": []
     },
     "ImageComparison": {
-      "parts": [
-        "image-comparison",
-        "slider"
-      ],
+      "parts": ["image-comparison", "slider"],
       "dependencies": []
     },
     "Input": {
-      "parts": [
-        "input"
-      ],
+      "parts": ["input"],
       "dependencies": []
     },
     "InputGroup": {
-      "parts": [
-        "input-group"
-      ],
+      "parts": ["input-group"],
       "dependencies": []
     },
     "InputOTP": {
-      "parts": [
-        "input-otp"
-      ],
+      "parts": ["input-otp"],
       "dependencies": []
     },
     "Item": {
-      "parts": [
-        "item"
-      ],
+      "parts": ["item"],
       "dependencies": []
     },
     "KanbanBoard": {
-      "parts": [
-        "kanban"
-      ],
-      "dependencies": [
-        "VisuallyHidden"
-      ]
+      "parts": ["kanban"],
+      "dependencies": ["VisuallyHidden"]
     },
     "KanbanColumn": {
-      "parts": [
-        "kanban"
-      ],
-      "dependencies": [
-        "VisuallyHidden"
-      ]
+      "parts": ["kanban"],
+      "dependencies": ["VisuallyHidden"]
     },
     "Kbd": {
-      "parts": [
-        "kbd"
-      ],
+      "parts": ["kbd"],
       "dependencies": []
     },
     "Label": {
-      "parts": [
-        "label"
-      ],
+      "parts": ["label"],
       "dependencies": []
     },
     "LanguageToggle": {
-      "parts": [
-        "language-toggle"
-      ],
+      "parts": ["language-toggle"],
       "dependencies": []
     },
     "LineChart": {
-      "parts": [
-        "chart",
-        "line-chart"
-      ],
-      "dependencies": [
-        "Button",
-        "Chart",
-        "ChartDatumActions"
-      ]
+      "parts": ["chart", "line-chart"],
+      "dependencies": ["Button", "Chart", "ChartDatumActions"]
     },
     "Link": {
-      "parts": [
-        "link"
-      ],
+      "parts": ["link"],
       "dependencies": []
     },
     "ListBox": {
-      "parts": [
-        "label",
-        "list-box"
-      ],
+      "parts": ["label", "list-box"],
       "dependencies": []
     },
     "LollipopChart": {
-      "parts": [
-        "bullet-chart",
-        "chart",
-        "comparison-chart"
-      ],
-      "dependencies": [
-        "Chart"
-      ]
+      "parts": ["bullet-chart", "chart", "comparison-chart"],
+      "dependencies": ["Chart"]
     },
     "Marker": {
-      "parts": [
-        "marker"
-      ],
+      "parts": ["marker"],
       "dependencies": []
     },
     "Marquee": {
-      "parts": [
-        "marquee"
-      ],
+      "parts": ["marquee"],
       "dependencies": []
     },
     "MediaFilmstrip": {
-      "parts": [
-        "media-filmstrip"
-      ],
+      "parts": ["media-filmstrip"],
       "dependencies": []
     },
     "MediaThumbnail": {
-      "parts": [
-        "media-thumbnail"
-      ],
-      "dependencies": [
-        "Button"
-      ]
+      "parts": ["media-thumbnail"],
+      "dependencies": ["Button"]
     },
     "MediaViewport": {
-      "parts": [
-        "media-viewport"
-      ],
-      "dependencies": [
-        "Button"
-      ]
+      "parts": ["media-viewport"],
+      "dependencies": ["Button"]
     },
     "Mentions": {
-      "parts": [
-        "mentions",
-        "textarea"
-      ],
+      "parts": ["mentions", "textarea"],
       "dependencies": []
     },
     "Menubar": {
-      "parts": [
-        "menubar"
-      ],
+      "parts": ["menubar"],
       "dependencies": []
     },
     "Message": {
-      "parts": [
-        "message"
-      ],
+      "parts": ["message"],
       "dependencies": []
     },
     "MessageScroller": {
-      "parts": [
-        "message-scroller"
-      ],
+      "parts": ["message-scroller"],
       "dependencies": []
     },
     "Meter": {
-      "parts": [
-        "meter"
-      ],
+      "parts": ["meter"],
       "dependencies": []
     },
     "MotionGroup": {
-      "parts": [
-        "motion-group"
-      ],
+      "parts": ["motion-group"],
       "dependencies": []
     },
     "NativeSelect": {
-      "parts": [
-        "select"
-      ],
+      "parts": ["select"],
       "dependencies": []
     },
     "NavigationMenu": {
-      "parts": [
-        "navigation-menu"
-      ],
+      "parts": ["navigation-menu"],
       "dependencies": []
     },
     "Note": {
-      "parts": [
-        "note"
-      ],
+      "parts": ["note"],
       "dependencies": []
     },
     "NumberField": {
-      "parts": [
-        "input",
-        "number-field"
-      ],
+      "parts": ["input", "number-field"],
       "dependencies": []
     },
     "Pagination": {
-      "parts": [
-        "pagination"
-      ],
+      "parts": ["pagination"],
       "dependencies": []
     },
     "Particles": {
-      "parts": [
-        "particles"
-      ],
+      "parts": ["particles"],
       "dependencies": []
     },
     "PasswordField": {
-      "parts": [
-        "field",
-        "password-field"
-      ],
-      "dependencies": [
-        "Button",
-        "Field",
-        "FieldError",
-        "Input",
-        "Label"
-      ]
+      "parts": ["field", "password-field"],
+      "dependencies": ["Button", "Field", "FieldError", "Input", "Label"]
     },
     "PhoneInput": {
-      "parts": [
-        "input",
-        "input-group",
-        "phone-input",
-        "select"
-      ],
-      "dependencies": [
-        "CountryFlag"
-      ]
+      "parts": ["input", "input-group", "phone-input", "select"],
+      "dependencies": ["CountryFlag"]
     },
     "PhoneNumber": {
-      "parts": [
-        "phone-number"
-      ],
-      "dependencies": [
-        "CountryFlag"
-      ]
+      "parts": ["phone-number"],
+      "dependencies": ["CountryFlag"]
     },
     "PieChart": {
-      "parts": [
-        "chart",
-        "pie-chart"
-      ],
-      "dependencies": [
-        "Chart",
-        "ChartDatumActions"
-      ]
+      "parts": ["chart", "pie-chart"],
+      "dependencies": ["Chart", "ChartDatumActions"]
     },
     "Pill": {
-      "parts": [
-        "pill"
-      ],
+      "parts": ["pill"],
       "dependencies": []
     },
     "Popconfirm": {
-      "parts": [
-        "button",
-        "popconfirm",
-        "popover"
-      ],
+      "parts": ["button", "popconfirm", "popover"],
       "dependencies": []
     },
     "Popover": {
-      "parts": [
-        "popover"
-      ],
+      "parts": ["popover"],
       "dependencies": []
     },
     "PopoverPanel": {
-      "parts": [
-        "popover"
-      ],
+      "parts": ["popover"],
       "dependencies": []
     },
     "PopoverTrigger": {
-      "parts": [
-        "button"
-      ],
+      "parts": ["button"],
       "dependencies": []
     },
     "Progress": {
-      "parts": [
-        "progress"
-      ],
+      "parts": ["progress"],
       "dependencies": []
     },
     "PromptComposer": {
-      "parts": [
-        "prompt-composer"
-      ],
-      "dependencies": [
-        "Button",
-        "Form",
-        "Label",
-        "Stack",
-        "Textarea"
-      ]
+      "parts": ["prompt-composer"],
+      "dependencies": ["Button", "Form", "Label", "Stack", "Textarea"]
     },
     "Prose": {
-      "parts": [
-        "prose"
-      ],
+      "parts": ["prose"],
       "dependencies": []
     },
     "QRCode": {
-      "parts": [
-        "qr-code"
-      ],
+      "parts": ["qr-code"],
       "dependencies": []
     },
     "RadioCard": {
@@ -996,497 +591,292 @@
       "dependencies": []
     },
     "RadioGroup": {
-      "parts": [
-        "radio-group"
-      ],
+      "parts": ["radio-group"],
       "dependencies": []
     },
     "RangeChart": {
-      "parts": [
-        "chart",
-        "range-chart"
-      ],
-      "dependencies": [
-        "Chart",
-        "ChartDatumActions"
-      ]
+      "parts": ["chart", "range-chart"],
+      "dependencies": ["Chart", "ChartDatumActions"]
     },
     "Rating": {
-      "parts": [
-        "rating"
-      ],
-      "dependencies": [
-        "Icon"
-      ]
+      "parts": ["rating"],
+      "dependencies": ["Icon"]
     },
     "Resizable": {
-      "parts": [
-        "resizable"
-      ],
+      "parts": ["resizable"],
       "dependencies": []
     },
     "RevealGroup": {
-      "parts": [
-        "reveal-group"
-      ],
+      "parts": ["reveal-group"],
       "dependencies": []
     },
     "RichTextEditor": {
-      "parts": [
-        "rich-text-editor"
-      ],
+      "parts": ["rich-text-editor"],
       "dependencies": []
     },
     "ScatterChart": {
-      "parts": [
-        "chart",
-        "scatter-chart"
-      ],
-      "dependencies": [
-        "Chart",
-        "ChartDatumActions"
-      ]
+      "parts": ["chart", "scatter-chart"],
+      "dependencies": ["Chart", "ChartDatumActions"]
     },
     "Schedule": {
-      "parts": [
-        "schedule"
-      ],
+      "parts": ["schedule"],
       "dependencies": []
     },
     "ScrollArea": {
-      "parts": [
-        "scroll-area"
-      ],
+      "parts": ["scroll-area"],
       "dependencies": []
     },
     "ScrollProgress": {
-      "parts": [
-        "scroll-progress"
-      ],
+      "parts": ["scroll-progress"],
       "dependencies": []
     },
     "ScrollReveal": {
-      "parts": [
-        "scroll-reveal"
-      ],
+      "parts": ["scroll-reveal"],
       "dependencies": []
     },
     "SearchField": {
-      "parts": [
-        "input",
-        "search-field"
-      ],
+      "parts": ["input", "search-field"],
       "dependencies": []
     },
     "SecretValue": {
-      "parts": [
-        "secret-value"
-      ],
-      "dependencies": [
-        "Button",
-        "CopyButton",
-        "Spinner"
-      ]
+      "parts": ["secret-value"],
+      "dependencies": ["Button", "CopyButton", "Spinner"]
     },
     "Segmented": {
-      "parts": [
-        "segmented"
-      ],
+      "parts": ["segmented"],
       "dependencies": []
     },
     "Select": {
-      "parts": [
-        "select"
-      ],
+      "parts": ["select"],
       "dependencies": []
     },
     "Separator": {
-      "parts": [
-        "separator"
-      ],
+      "parts": ["separator"],
       "dependencies": []
     },
     "ShareLinks": {
-      "parts": [
-        "share-links"
-      ],
-      "dependencies": [
-        "Button",
-        "CopyButton"
-      ]
+      "parts": ["share-links"],
+      "dependencies": ["Button", "CopyButton"]
     },
     "Sheet": {
-      "parts": [
-        "sheet"
-      ],
+      "parts": ["sheet"],
       "dependencies": []
     },
     "Sidebar": {
-      "parts": [
-        "sidebar"
-      ],
+      "parts": ["sidebar"],
       "dependencies": []
     },
     "Skeleton": {
-      "parts": [
-        "skeleton"
-      ],
+      "parts": ["skeleton"],
       "dependencies": []
     },
     "SkipLink": {
-      "parts": [
-        "skip-link"
-      ],
+      "parts": ["skip-link"],
       "dependencies": []
     },
     "Slider": {
-      "parts": [
-        "slider"
-      ],
+      "parts": ["slider"],
       "dependencies": []
     },
     "SourceCitation": {
-      "parts": [
-        "source-citation"
-      ],
-      "dependencies": [
-        "Link"
-      ]
+      "parts": ["source-citation"],
+      "dependencies": ["Link"]
     },
     "Sparkline": {
-      "parts": [
-        "chart-tone",
-        "sparkline"
-      ],
+      "parts": ["chart-tone", "sparkline"],
       "dependencies": []
     },
     "SpeedDial": {
-      "parts": [
-        "icon",
-        "speed-dial"
-      ],
-      "dependencies": [
-        "Icon"
-      ]
+      "parts": ["icon", "speed-dial"],
+      "dependencies": ["Icon"]
     },
     "Spinner": {
-      "parts": [
-        "spinner"
-      ],
+      "parts": ["spinner"],
       "dependencies": []
     },
     "SplitText": {
-      "parts": [
-        "split-text"
-      ],
+      "parts": ["split-text"],
       "dependencies": []
     },
     "Stack": {
-      "parts": [
-        "stack"
-      ],
+      "parts": ["stack"],
       "dependencies": []
     },
     "Stat": {
-      "parts": [
-        "stat",
-        "stat-label",
-        "stat-value"
-      ],
+      "parts": ["stat", "stat-label", "stat-value"],
       "dependencies": []
     },
     "StatDescription": {
-      "parts": [
-        "stat-description"
-      ],
+      "parts": ["stat-description"],
       "dependencies": []
     },
     "StatIcon": {
-      "parts": [
-        "stat-icon"
-      ],
+      "parts": ["stat-icon"],
       "dependencies": []
     },
     "StatLabel": {
-      "parts": [
-        "stat-label"
-      ],
+      "parts": ["stat-label"],
       "dependencies": []
     },
     "StatTrend": {
-      "parts": [
-        "stat-trend"
-      ],
+      "parts": ["stat-trend"],
       "dependencies": []
     },
     "StatValue": {
-      "parts": [
-        "stat-value"
-      ],
+      "parts": ["stat-value"],
       "dependencies": []
     },
     "Stepper": {
-      "parts": [
-        "stepper"
-      ],
+      "parts": ["stepper"],
       "dependencies": []
     },
     "StreamMessage": {
-      "parts": [
-        "stream-message"
-      ],
-      "dependencies": [
-        "Message",
-        "Prose",
-        "Stack"
-      ]
+      "parts": ["stream-message"],
+      "dependencies": ["Message", "Prose", "Stack"]
     },
     "Switch": {
-      "parts": [
-        "switch"
-      ],
+      "parts": ["switch"],
       "dependencies": []
     },
     "Table": {
-      "parts": [
-        "table"
-      ],
-      "dependencies": [
-        "Icon"
-      ]
+      "parts": ["table"],
+      "dependencies": ["Icon"]
     },
     "Tabs": {
-      "parts": [
-        "tabs"
-      ],
+      "parts": ["tabs"],
       "dependencies": []
     },
     "TabsList": {
       "parts": [],
-      "dependencies": [
-        "Tabs"
-      ]
+      "dependencies": ["Tabs"]
     },
     "TabsPanel": {
       "parts": [],
-      "dependencies": [
-        "Tabs"
-      ]
+      "dependencies": ["Tabs"]
     },
     "TabsTrigger": {
       "parts": [],
-      "dependencies": [
-        "Tabs"
-      ]
+      "dependencies": ["Tabs"]
     },
     "TagGroup": {
-      "parts": [
-        "tag-group"
-      ],
+      "parts": ["tag-group"],
       "dependencies": []
     },
     "Testimonial": {
-      "parts": [
-        "testimonial"
-      ],
-      "dependencies": [
-        "Avatar"
-      ]
+      "parts": ["testimonial"],
+      "dependencies": ["Avatar"]
     },
     "TestimonialGroup": {
-      "parts": [
-        "testimonial-group"
-      ],
-      "dependencies": [
-        "Testimonial"
-      ]
+      "parts": ["testimonial-group"],
+      "dependencies": ["Testimonial"]
     },
     "TextRoll": {
-      "parts": [
-        "text-roll"
-      ],
+      "parts": ["text-roll"],
       "dependencies": []
     },
     "Textarea": {
-      "parts": [
-        "textarea"
-      ],
+      "parts": ["textarea"],
       "dependencies": []
     },
     "ThemeBuilder": {
-      "parts": [
-        "theme-builder"
-      ],
+      "parts": ["theme-builder"],
       "dependencies": []
     },
     "ThemeToggle": {
-      "parts": [
-        "theme-toggle"
-      ],
-      "dependencies": [
-        "Icon"
-      ]
+      "parts": ["theme-toggle"],
+      "dependencies": ["Icon"]
     },
     "TimeField": {
-      "parts": [
-        "input",
-        "time-field"
-      ],
+      "parts": ["input", "time-field"],
       "dependencies": []
     },
     "Timeline": {
-      "parts": [
-        "timeline"
-      ],
-      "dependencies": [
-        "TimelineItem"
-      ]
+      "parts": ["timeline"],
+      "dependencies": ["TimelineItem"]
     },
     "TimelineItem": {
-      "parts": [
-        "timeline-item"
-      ],
+      "parts": ["timeline-item"],
       "dependencies": []
     },
     "Toast": {
-      "parts": [
-        "toast"
-      ],
-      "dependencies": [
-        "Button"
-      ]
+      "parts": ["toast"],
+      "dependencies": ["Button"]
     },
     "ToastViewport": {
-      "parts": [
-        "tvp"
-      ],
-      "dependencies": [
-        "Toast"
-      ]
+      "parts": ["tvp"],
+      "dependencies": ["Toast"]
     },
     "Toggle": {
-      "parts": [
-        "toggle"
-      ],
+      "parts": ["toggle"],
       "dependencies": []
     },
     "ToggleGroup": {
-      "parts": [
-        "toggle-group"
-      ],
+      "parts": ["toggle-group"],
       "dependencies": []
     },
     "ToolActivity": {
-      "parts": [
-        "tool-activity"
-      ],
-      "dependencies": [
-        "Collapsible",
-        "Stack"
-      ]
+      "parts": ["tool-activity"],
+      "dependencies": ["Collapsible", "Stack"]
     },
     "Toolbar": {
-      "parts": [
-        "toolbar"
-      ],
+      "parts": ["toolbar"],
       "dependencies": []
     },
     "Tooltip": {
-      "parts": [
-        "tooltip"
-      ],
+      "parts": ["tooltip"],
       "dependencies": []
     },
     "TooltipContent": {
       "parts": [],
-      "dependencies": [
-        "Tooltip"
-      ]
+      "dependencies": ["Tooltip"]
     },
     "Tour": {
-      "parts": [
-        "button",
-        "tour"
-      ],
+      "parts": ["button", "tour"],
       "dependencies": []
     },
     "Transfer": {
-      "parts": [
-        "button",
-        "checkbox",
-        "transfer"
-      ],
-      "dependencies": [
-        "Icon"
-      ]
+      "parts": ["button", "checkbox", "transfer"],
+      "dependencies": ["Icon"]
     },
     "Tree": {
-      "parts": [
-        "tree"
-      ],
+      "parts": ["tree"],
       "dependencies": []
     },
     "TreeGrid": {
-      "parts": [
-        "tree-grid"
-      ],
+      "parts": ["tree-grid"],
       "dependencies": []
     },
     "TreeSelect": {
-      "parts": [
-        "select",
-        "tree-select"
-      ],
+      "parts": ["select", "tree-select"],
       "dependencies": []
     },
     "Typography": {
-      "parts": [
-        "typography"
-      ],
+      "parts": ["typography"],
       "dependencies": []
     },
     "VirtualList": {
-      "parts": [
-        "virtual-list"
-      ],
+      "parts": ["virtual-list"],
       "dependencies": []
     },
     "VisualEffect": {
-      "parts": [
-        "visual-effect"
-      ],
+      "parts": ["visual-effect"],
       "dependencies": []
     },
     "VisuallyHidden": {
-      "parts": [
-        "visually-hidden"
-      ],
+      "parts": ["visually-hidden"],
       "dependencies": []
     },
     "WaterfallChart": {
-      "parts": [
-        "bar-chart",
-        "chart",
-        "waterfall-chart"
-      ],
-      "dependencies": [
-        "Chart"
-      ]
+      "parts": ["bar-chart", "chart", "waterfall-chart"],
+      "dependencies": ["Chart"]
     },
     "Watermark": {
-      "parts": [
-        "watermark"
-      ],
+      "parts": ["watermark"],
       "dependencies": []
     },
     "WorldMap": {
-      "parts": [
-        "select",
-        "world-map"
-      ],
-      "dependencies": [
-        "Button"
-      ]
+      "parts": ["select", "world-map"],
+      "dependencies": ["Button"]
     }
   }
 }

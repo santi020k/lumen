@@ -1,11 +1,11 @@
 // cspell:words Réessayer Reintentar Nenhum resultado
 // cspell:words جارٍ التحميل
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { lumenLocales, resolveLumenLocale, resolveLumenMessages } from './locale.js'
 
 describe('shared component copy', () => {
-  test.each(lumenLocales)('provides independent complete %s messages', locale => {
+  it.each(lumenLocales)('provides independent complete %s messages', locale => {
     const messages = resolveLumenMessages(locale)
     const values = [
       messages.loading,
@@ -24,7 +24,7 @@ describe('shared component copy', () => {
     expect(resolveLumenMessages(locale).saved).not.toBe('Custom')
   })
 
-  test('selects regional language packs and falls back safely', () => {
+  it('selects regional language packs and falls back safely', () => {
     expect(resolveLumenLocale('fr-ca')).toBe('fr-CA')
     expect(resolveLumenMessages('fr-CA').retry).toBe('Réessayer')
     expect(resolveLumenMessages('es-CO').retry).toBe('Reintentar')
@@ -34,7 +34,10 @@ describe('shared component copy', () => {
     expect(resolveLumenMessages('invalid_locale').retry).toBe('Try again')
   })
 
-  test('explicit product copy wins while empty overrides retain meaningful defaults', () => {
-    expect(resolveLumenMessages('fr', { retry: 'Reload invoices', error: '' })).toMatchObject({ retry: 'Reload invoices', error: resolveLumenMessages('fr').error })
+  it('explicit product copy wins while empty overrides retain meaningful defaults', () => {
+    expect(resolveLumenMessages('fr', { retry: 'Reload invoices', error: '' })).toMatchObject({
+      retry: 'Reload invoices',
+      error: resolveLumenMessages('fr').error
+    })
   })
 })

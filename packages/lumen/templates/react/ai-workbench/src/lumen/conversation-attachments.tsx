@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-
 import { Alert, Attachment, Button, FileUpload, Stack } from '@santi020k/lumen-react'
+import { useEffect, useRef, useState } from 'react'
 
 import type { ConversationAttachment } from './conversation.js'
 
@@ -13,12 +12,30 @@ export interface ConversationUploadOptions {
   maxBytes?: number
 }
 
-interface UploadEntry { id: number, file: File, phase: 'pending' | 'ready' | 'error', attachment?: ConversationAttachment }
+interface UploadEntry {
+  id: number
+  file: File
+  phase: 'pending' | 'ready' | 'error'
+  attachment?: ConversationAttachment
+}
 
-const english = { choose: 'Attach files', remove: 'Remove attachment', retry: 'Retry upload', pending: 'Uploading', ready: 'Ready', error: 'Upload failed. Retry or remove the file.', limits: 'Too many files or a file exceeds the upload size limit.' }
+const english = {
+  choose: 'Attach files',
+  remove: 'Remove attachment',
+  retry: 'Retry upload',
+  pending: 'Uploading',
+  ready: 'Ready',
+  error: 'Upload failed. Retry or remove the file.',
+  limits: 'Too many files or a file exceeds the upload size limit.'
+}
 
 /** Selection starts the host upload. Removal/unmount abort it; stale results never reappear. */
-export const ConversationAttachments = ({ options, onChange, disabled = false, labels }: {
+export const ConversationAttachments = ({
+  options,
+  onChange,
+  disabled = false,
+  labels
+}: {
   options: ConversationUploadOptions
   onChange: (attachments: ConversationAttachment[], pending: boolean) => void
   disabled?: boolean
@@ -59,7 +76,10 @@ export const ConversationAttachments = ({ options, onChange, disabled = false, l
 
     setEntries(next)
 
-    onChange(next.flatMap(entry => entry.attachment ? [entry.attachment] : []), next.some(entry => entry.phase !== 'ready'))
+    onChange(
+      next.flatMap(entry => (entry.attachment ? [entry.attachment] : [])),
+      next.some(entry => entry.phase !== 'ready')
+    )
   }
 
   const upload = async (entry: UploadEntry) => {
@@ -70,16 +90,23 @@ export const ConversationAttachments = ({ options, onChange, disabled = false, l
     try {
       const attachment = await options.upload(entry.file, controller.signal)
 
-      if (!mountedRef.current || controller.signal.aborted ||
-        controllersRef.current.get(entry.id) !== controller) return
+      if (!mountedRef.current || controller.signal.aborted || controllersRef.current.get(entry.id) !== controller)
+        return
 
-      if (!attachment.id.trim() || typeof attachment.name !== 'string') throw new TypeError('Invalid uploaded attachment.')
+      if (!attachment.id.trim() || typeof attachment.name !== 'string')
+        throw new TypeError('Invalid uploaded attachment.')
 
-      commit(latestRef.current.map(item => item.id === entry.id ? { ...item, phase: 'ready', attachment: { id: attachment.id, name: attachment.name } } : item))
+      commit(
+        latestRef.current.map(item =>
+          item.id === entry.id
+            ? { ...item, phase: 'ready', attachment: { id: attachment.id, name: attachment.name } }
+            : item
+        )
+      )
     } catch {
       if (!mountedRef.current || controller.signal.aborted) return
 
-      commit(latestRef.current.map(item => item.id === entry.id ? { ...item, phase: 'error' } : item))
+      commit(latestRef.current.map(item => (item.id === entry.id ? { ...item, phase: 'error' } : item)))
     } finally {
       if (controllersRef.current.get(entry.id) === controller) controllersRef.current.delete(entry.id)
     }
@@ -112,10 +139,14 @@ export const ConversationAttachments = ({ options, onChange, disabled = false, l
 
           commit([...latestRef.current, ...additions])
 
-          for (const entry of additions) void upload(entry)
+          for (const entry of additions) upload(entry).catch(reportError)
         }}
       />
-      {message && <Alert role="alert" variant="warning">{message}</Alert>}
+      {message && (
+        <Alert role="alert" variant="warning">
+          {message}
+        </Alert>
+      )}
       {entries.map(entry => (
         <Attachment key={entry.id}>
           <Stack direction="horizontal" gap="related" wrap>
@@ -127,9 +158,9 @@ export const ConversationAttachments = ({ options, onChange, disabled = false, l
                 variant="outline"
                 disabled={disabled}
                 onClick={() => {
-                  commit(latestRef.current.map(item => item.id === entry.id ? { ...item, phase: 'pending' } : item))
+                  commit(latestRef.current.map(item => (item.id === entry.id ? { ...item, phase: 'pending' } : item)))
 
-                  void upload(entry)
+                  upload(entry).catch(reportError)
                 }}
               >
                 {text.retry}

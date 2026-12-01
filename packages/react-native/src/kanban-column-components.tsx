@@ -26,7 +26,12 @@ export interface LumenKanbanColumnProps extends Pick<ViewProps, 'style' | 'testI
   formatOpen?: ((card: string) => string) | undefined
 }
 
-interface ColumnBounds { x: number, y: number, width: number, height: number }
+interface ColumnBounds {
+  x: number
+  y: number
+  width: number
+  height: number
+}
 
 interface ColumnLayout {
   bounds: Map<string, ColumnBounds>
@@ -71,7 +76,11 @@ const register = (view: ComponentRef<typeof View> | null, layout: ColumnLayout, 
 }
 
 const dragIndex = (
-  props: LumenKanbanColumnProps, layout: ColumnLayout, cardId: string, x: number, y: number
+  props: LumenKanbanColumnProps,
+  layout: ColumnLayout,
+  cardId: string,
+  x: number,
+  y: number
 ): number => {
   const column = layout.bounds.get(`column:${props.column.id}`)
 
@@ -88,7 +97,12 @@ const dragIndex = (
   return index < 0 ? remaining.length : index
 }
 
-const ColumnCard = ({ props, card, index, layout }: {
+const ColumnCard = ({
+  props,
+  card,
+  index,
+  layout
+}: {
   props: LumenKanbanColumnProps
   card: LumenKanbanCard
   index: number
@@ -124,19 +138,17 @@ const ColumnCard = ({ props, card, index, layout }: {
       {...responder.panHandlers}
     >
       <LumenCard>{props.renderCard ? props.renderCard(card) : <LumenText>{card.label}</LumenText>}</LumenCard>
-      {props.onCardPress ?
-        (
-          <LumenButton
-            intent="secondary"
-            disabled={Boolean(props.disabled) || props.column.disabled === true || card.disabled === true}
-            onPress={() => {
-              if (!props.disabled && !props.column.disabled && !card.disabled) props.onCardPress?.(card.id)
-            }}
-          >
-            {(props.formatOpen ?? defaultOpen)(card.label)}
-          </LumenButton>
-        ) :
-        null}
+      {props.onCardPress ? (
+        <LumenButton
+          intent="secondary"
+          disabled={Boolean(props.disabled) || props.column.disabled === true || card.disabled === true}
+          onPress={() => {
+            if (!props.disabled && !props.column.disabled && !card.disabled) props.onCardPress?.(card.id)
+          }}
+        >
+          {(props.formatOpen ?? defaultOpen)(card.label)}
+        </LumenButton>
+      ) : null}
       <LumenButton
         intent="secondary"
         disabled={disabled}
@@ -152,7 +164,8 @@ const ColumnCard = ({ props, card, index, layout }: {
         {(props.formatDrag ?? defaultDrag)(card.label)}
       </LumenButton>
       {[index - 1, index + 1]
-        .filter(position => position >= 0 && position < props.column.cards.length).map(position => (
+        .filter(position => position >= 0 && position < props.column.cards.length)
+        .map(position => (
           <LumenButton
             key={position}
             disabled={disabled || model.moving(card.id, props.column.id, position) === null}
@@ -177,9 +190,8 @@ const columnStatus = (props: LumenKanbanColumnProps, valid: boolean): string | n
   return null
 }
 
-const columnFull = function (column: LumenKanbanColumnData): boolean {
-  return column.capacity !== undefined && column.cards.length >= column.capacity
-}
+const columnFull = (column: LumenKanbanColumnData): boolean =>
+  column.capacity !== undefined && column.cards.length >= column.capacity
 
 export const LumenKanbanColumn = (props: LumenKanbanColumnProps): ReactElement => {
   const theme = useLumenTheme()
@@ -188,16 +200,13 @@ export const LumenKanbanColumn = (props: LumenKanbanColumnProps): ReactElement =
   const model = new LumenKanbanModel([props.column])
   const status = columnStatus(props, model.valid)
 
-  if (!model.valid) return (
-    <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
-  )
+  if (!model.valid) return <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
 
   const full = columnFull(props.column)
   const addDisabled = blockedColumn(props) || full
 
-  const countLabel = status === null ?
-    (props.formatCount ?? defaultCount)(props.column.cards.length, props.column.capacity) :
-    ''
+  const countLabel =
+    status === null ? (props.formatCount ?? defaultCount)(props.column.cards.length, props.column.capacity) : ''
 
   return (
     <View
@@ -212,31 +221,27 @@ export const LumenKanbanColumn = (props: LumenKanbanColumnProps): ReactElement =
       style={[{ gap: theme.spacing.md, minHeight: 88 }, props.style]}
     >
       <LumenText accessibilityRole="header">{props.column.label}</LumenText>
-      {status !== null ?
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <>
-            <LumenText>{countLabel}</LumenText>
-            {props.column.cards.length === 0 ?
-              <LumenText>{props.emptyLabel ?? 'No cards'}</LumenText> :
-              null}
-            {props.column.cards.map((card, index) => (
-              <ColumnCard key={card.id} props={props} card={card} index={index} layout={layout} />
-            ))}
-            {props.onAdd ?
-              (
-                <LumenButton
-                  disabled={addDisabled}
-                  onPress={() => {
-                    if (!addDisabled) props.onAdd?.()
-                  }}
-                >
-                  {props.addLabel ?? 'Add card'}
-                </LumenButton>
-              ) :
-              null}
-          </>
-        )}
+      {status === null ? (
+        <>
+          <LumenText>{countLabel}</LumenText>
+          {props.column.cards.length === 0 ? <LumenText>{props.emptyLabel ?? 'No cards'}</LumenText> : null}
+          {props.column.cards.map((card, index) => (
+            <ColumnCard key={card.id} props={props} card={card} index={index} layout={layout} />
+          ))}
+          {props.onAdd ? (
+            <LumenButton
+              disabled={addDisabled}
+              onPress={() => {
+                if (!addDisabled) props.onAdd?.()
+              }}
+            >
+              {props.addLabel ?? 'Add card'}
+            </LumenButton>
+          ) : null}
+        </>
+      ) : (
+        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+      )}
     </View>
   )
 }

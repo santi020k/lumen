@@ -54,7 +54,7 @@
 }
 
 .ui-transfer__list:not(:has(.ui-transfer__item))::after {
-  content: 'No items';
+  content: "No items";
   display: grid;
   min-height: 100%;
   padding: 1rem;
@@ -106,14 +106,14 @@
 }
 
 @media (max-width: 40rem) {
-.ui-transfer {
+  .ui-transfer {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
   }
 }
 
 @media (max-width: 40rem) {
-.ui-transfer__controls {
+  .ui-transfer__controls {
     flex-direction: row;
   }
 }

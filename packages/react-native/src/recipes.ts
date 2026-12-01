@@ -53,23 +53,20 @@ const resolveLumenHeadingStyle = (theme: LumenTheme, fontSize: number): TextStyl
 
   return {
     fontWeight: String(weight) as TextStyle['fontWeight'],
-    ...tracking !== undefined && { letterSpacing: tracking * fontSize }
+    ...(tracking !== undefined && { letterSpacing: tracking * fontSize })
   }
 }
 
-const resolveLumenTextMetrics = (
-  theme: LumenTheme,
-  variant: LumenTextVariant
-): TextStyle => {
+const resolveLumenTextMetrics = (theme: LumenTheme, variant: LumenTextVariant): TextStyle => {
   if (variant === 'caption') {
-    return { fontSize: theme.fontSizes.xs, lineHeight: theme.fontSizes.xs * 4 / 3 }
+    return { fontSize: theme.fontSizes.xs, lineHeight: (theme.fontSizes.xs * 4) / 3 }
   }
 
   if (variant === 'label') {
     return {
       fontSize: theme.fontSizes.sm,
       fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-      lineHeight: theme.fontSizes.sm * 10 / 7
+      lineHeight: (theme.fontSizes.sm * 10) / 7
     }
   }
 
@@ -77,7 +74,7 @@ const resolveLumenTextMetrics = (
     return {
       fontSize: theme.fontSizes['2xl'],
       ...resolveLumenHeadingStyle(theme, theme.fontSizes['2xl']),
-      lineHeight: theme.fontSizes['2xl'] * 4 / 3
+      lineHeight: (theme.fontSizes['2xl'] * 4) / 3
     }
   }
 
@@ -97,29 +94,37 @@ export const resolveLumenBorderWidth = (theme: LumenTheme): number => theme.appe
 export const resolveLumenControlBorderWidth = (theme: LumenTheme): number => theme.appearance?.controlBorderWidth ?? 1
 
 /** Button radius: pill themes fully round actions; other themes keep the small radius. */
-export const resolveLumenControlRadius = (theme: LumenTheme): number => (theme.appearance?.controlShape === 'pill' ? theme.radii.full : theme.radii.sm)
+export const resolveLumenControlRadius = (theme: LumenTheme): number =>
+  theme.appearance?.controlShape === 'pill' ? theme.radii.full : theme.radii.sm
 
 /** Compact density removes one spacing step of vertical padding; minimum heights are unchanged. */
-export const resolveLumenControlPaddingVertical = (theme: LumenTheme): number => (theme.appearance?.density === 'compact' ? theme.spacing.xs : theme.spacing.sm)
+export const resolveLumenControlPaddingVertical = (theme: LumenTheme): number =>
+  theme.appearance?.density === 'compact' ? theme.spacing.xs : theme.spacing.sm
 
 /** Compact density tightens the gap between stacked surface content by one step. */
-export const resolveLumenStackGap = (theme: LumenTheme): number => (theme.appearance?.density === 'compact' ? theme.spacing.md : theme.spacing.lg)
+export const resolveLumenStackGap = (theme: LumenTheme): number =>
+  theme.appearance?.density === 'compact' ? theme.spacing.md : theme.spacing.lg
 
 /** Offset themes outline badges with the structural line in a heavier label weight. */
-export const resolveLumenBadgeOutline = (theme: LumenTheme): { container: ViewStyle, fontWeight: TextStyle['fontWeight'] } => (
-  theme.appearance?.elevation === 'offset' ?
-    { container: { borderColor: theme.colors.line, borderWidth: resolveLumenControlBorderWidth(theme) }, fontWeight: '700' } :
-    { container: {}, fontWeight: '600' }
-)
+export const resolveLumenBadgeOutline = (
+  theme: LumenTheme
+): { container: ViewStyle; fontWeight: TextStyle['fontWeight'] } =>
+  theme.appearance?.elevation === 'offset'
+    ? {
+        container: { borderColor: theme.colors.line, borderWidth: resolveLumenControlBorderWidth(theme) },
+        fontWeight: '700'
+      }
+    : { container: {}, fontWeight: '600' }
 
 export type LumenShadowLevel = 'lg' | 'md' | 'sm'
 
 const hexChannel = (color: string, start: number): number => Number.parseInt(color.slice(start, start + 2), 16)
 
 // Only six-digit hex tokens carry channels; other color strings fall back to a neutral black tint.
-const withAlpha = (color: string, alpha: number): string => /^#[\da-f]{6}$/iu.test(color) ?
-  `rgba(${hexChannel(color, 1)}, ${hexChannel(color, 3)}, ${hexChannel(color, 5)}, ${alpha})` :
-  `rgba(0, 0, 0, ${alpha})`
+const withAlpha = (color: string, alpha: number): string =>
+  /^#[\da-f]{6}$/iu.test(color)
+    ? `rgba(${hexChannel(color, 1)}, ${hexChannel(color, 3)}, ${hexChannel(color, 5)}, ${alpha})`
+    : `rgba(0, 0, 0, ${alpha})`
 
 const softShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue[]> => {
   const { brandSolid, ink } = theme.colors
@@ -142,7 +147,11 @@ const softShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue
 
 const ringShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue[]> => {
   const ring = (alpha: number): BoxShadowValue => ({
-    offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color: withAlpha(theme.colors.ink, alpha)
+    offsetX: 0,
+    offsetY: 0,
+    blurRadius: 0,
+    spreadDistance: 1,
+    color: withAlpha(theme.colors.ink, alpha)
   })
 
   return {
@@ -174,10 +183,7 @@ export const resolveLumenShadowStyle = (theme: LumenTheme, level: LumenShadowLev
   return {}
 }
 
-export const resolveLumenSurfaceColor = (
-  theme: LumenTheme,
-  tone: LumenSurfaceTone
-): string => {
+export const resolveLumenSurfaceColor = (theme: LumenTheme, tone: LumenSurfaceTone): string => {
   if (tone === 'muted') return theme.colors.surfaceMuted
 
   if (tone === 'strong') return theme.colors.surfaceStrong
@@ -218,7 +224,7 @@ export const resolveLumenButtonColors = (
 export const resolveLumenButtonSize = (
   theme: LumenTheme,
   size: LumenControlSize
-): { container: ViewStyle, label: TextStyle } => {
+): { container: ViewStyle; label: TextStyle } => {
   if (size === 'sm') {
     return {
       container: { minHeight: 36, paddingHorizontal: theme.spacing.md },
@@ -242,12 +248,9 @@ export const resolveLumenButtonSize = (
 export const resolveLumenPressableStyle = (
   style: PressableProps['style'],
   state: PressableStateCallbackType
-): StyleProp<ViewStyle> => typeof style === 'function' ? style(state) : style
+): StyleProp<ViewStyle> => (typeof style === 'function' ? style(state) : style)
 
-export const resolveLumenButtonOpacity = (
-  disabled: boolean,
-  pressed: boolean
-): number => {
+export const resolveLumenButtonOpacity = (disabled: boolean, pressed: boolean): number => {
   if (disabled) return 0.52
 
   if (pressed) return 0.84
@@ -255,9 +258,8 @@ export const resolveLumenButtonOpacity = (
   return 1
 }
 
-export const resolveLumenAriaInvalid = (
-  error: boolean | string | undefined
-): true | undefined => error ? true : undefined
+export const resolveLumenAriaInvalid = (error: boolean | string | undefined): true | undefined =>
+  error ? true : undefined
 
 export const resolveLumenValidationHint = (
   errorMessage: string | undefined,
@@ -283,7 +285,7 @@ export const resolveLumenIconSize = (size: LumenIconSize): number => {
 
 export const resolveLumenIconButtonSize = (
   size: LumenControlSize
-): { iconSize: LumenIconSize, touchTarget: number } => {
+): { iconSize: LumenIconSize; touchTarget: number } => {
   if (size === 'sm') return { iconSize: 'sm', touchTarget: 44 }
 
   if (size === 'lg') return { iconSize: 'lg', touchTarget: 52 }

@@ -9,11 +9,12 @@ import {
 
 export {
   type LumenChartColor,
+  type LumenColorScheme,
+  type LumenSemanticColor,
   lumenChartColorTokens,
   lumenChartCssColorTokens,
   lumenChartOpacities,
   lumenChartStrokeWidths,
-  type LumenColorScheme,
   lumenColorTokens,
   lumenCssColorTokens,
   lumenDurations,
@@ -27,8 +28,8 @@ export {
   lumenGraphicStrokeWidths,
   lumenIllustrationSizes,
   lumenRadii,
-  type LumenSemanticColor,
-  lumenSpacing } from './foundations.generated.js'
+  lumenSpacing
+} from './foundations.generated.js'
 
 export const lumenThemeAttribute = 'data-theme'
 export const lumenDarkTheme = 'dark'
@@ -69,7 +70,7 @@ export const lumenShadow = {
 } as const
 
 export const lumenFont = lumenFontFamilies.sans
-  .map(family => family === 'sans-serif' ? family : `"${family}"`)
+  .map(family => (family === 'sans-serif' ? family : `"${family}"`))
   .join(', ')
 
 export const lumenMotion = {
@@ -80,4 +81,5 @@ export const lumenMotion = {
   easeEmphasized: `cubic-bezier(${lumenEasings.emphasized.join(', ')})`
 } as const
 
-export const composeClassName = (...classes: (boolean | null | string | undefined)[]) => classes.filter(Boolean).join(' ')
+export const composeClassName = (...classes: (boolean | null | string | undefined)[]) =>
+  classes.filter(Boolean).join(' ')

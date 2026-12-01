@@ -21,12 +21,8 @@ export const lumenBadgeElementConfig = {
   tagName: 'lumen-badge'
 } as const satisfies LumenElementConfig
 
-export const LumenBadgeElement = createLumenElementClass(
-  lumenBadgeElementConfig
-)
+export const LumenBadgeElement = createLumenElementClass(lumenBadgeElementConfig)
 
-export const defineLumenBadge = (
-  registry?: LumenCustomElementRegistry
-): void => {
+export const defineLumenBadge = (registry?: LumenCustomElementRegistry): void => {
   defineLumenElement(lumenBadgeElementConfig, LumenBadgeElement, registry)
 }

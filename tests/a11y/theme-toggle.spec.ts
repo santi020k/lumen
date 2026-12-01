@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
-const enhancedThemeSelect = (page: Page) => page.getByRole('combobox', { name: 'Theme family' }).and(page.locator('button'))
+const enhancedThemeSelect = (page: Page) =>
+  page.getByRole('combobox', { name: 'Theme family' }).and(page.locator('button'))
 
 test('header theme select supports keyboard selection, dismissal, persistence and navigation', async ({ page }) => {
   await page.addInitScript(() => {
@@ -34,7 +35,10 @@ test('header theme select supports keyboard selection, dismissal, persistence an
 
   await theme.click()
   await options.getByRole('option', { name: 'Santi020k', exact: true }).click()
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Guides', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Primary', exact: true })
+    .getByRole('link', { name: 'Guides', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/guides$/)
   await expect(theme).toHaveText('Santi020k')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'santi020k-light')
@@ -85,7 +89,9 @@ for (const { label, light, dark } of palettes) {
 }
 
 test('a stored preset applies before enhancement and survives client navigation', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem('lumen-theme', 'field-dark') })
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-theme', 'field-dark')
+  })
   await page.route('**/*.js', route => route.abort())
   await page.goto('/community')
   const root = page.locator('html')
@@ -94,7 +100,10 @@ test('a stored preset applies before enhancement and survives client navigation'
 
   await page.unroute('**/*.js')
   await page.reload()
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Guides', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Primary', exact: true })
+    .getByRole('link', { name: 'Guides', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/guides$/)
   await expect(enhancedThemeSelect(page)).toHaveText('Field')
   await expect(root).toHaveCSS('--canvas', '152 18% 9%')
@@ -105,7 +114,9 @@ for (const themeName of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi0
     test(`header theme menu remains visible and usable at ${width}px in ${themeName}`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.addInitScript(theme => { localStorage.setItem('lumen-theme', theme) }, themeName)
+      await page.addInitScript(theme => {
+        localStorage.setItem('lumen-theme', theme)
+      }, themeName)
       await page.goto('/community')
       await enhancedThemeSelect(page).click()
       const options = page.getByRole('listbox', { name: 'Theme family' })
@@ -117,7 +128,11 @@ for (const themeName of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi0
       expect(bounds.x).toBeGreaterThanOrEqual(0)
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
       // A long family list scrolls inside the menu; every option must still be reachable.
-      const scrollable = await options.evaluate(element => element.scrollHeight <= element.clientHeight || ['auto', 'scroll'].includes(getComputedStyle(element).overflowY))
+      const scrollable = await options.evaluate(
+        element =>
+          element.scrollHeight <= element.clientHeight ||
+          ['auto', 'scroll'].includes(getComputedStyle(element).overflowY)
+      )
       expect(scrollable).toBe(true)
       for (const option of await options.getByRole('option').all()) {
         await option.scrollIntoViewIfNeeded()
@@ -129,7 +144,12 @@ for (const themeName of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi0
       await page.screenshot({ path: testInfo.outputPath(`theme-menu-${themeName}-${width}.png`) })
       await page.screenshot({
         path: testInfo.outputPath(`theme-menu-detail-${themeName}-${width}.png`),
-        clip: { x: Math.max(0, width - 660), y: 0, width: Math.min(width, 660), height: Math.ceil(bounds.y + bounds.height + 4) }
+        clip: {
+          x: Math.max(0, width - 660),
+          y: 0,
+          width: Math.min(width, 660),
+          height: Math.ceil(bounds.y + bounds.height + 4)
+        }
       })
       await options.getByRole('option', { name: 'Lumen', exact: true }).click()
       await expect(options).toBeHidden()
@@ -144,7 +164,21 @@ test('header offers a native theme selector when JavaScript is unavailable', asy
   const theme = page.getByRole('combobox', { name: 'Theme family' })
   await expect(theme).toHaveJSProperty('tagName', 'SELECT')
   await expect(theme).toBeVisible()
-  await expect(theme.getByRole('option')).toHaveText(['Lumen', 'Santi020k', 'Santi020k Mono', 'Studio', 'Paper', 'Field', 'Clay', 'Luminous', 'Voltage', 'Signal', 'KinJar', 'Glass', 'Harbor'])
+  await expect(theme.getByRole('option')).toHaveText([
+    'Lumen',
+    'Santi020k',
+    'Santi020k Mono',
+    'Studio',
+    'Paper',
+    'Field',
+    'Clay',
+    'Luminous',
+    'Voltage',
+    'Signal',
+    'KinJar',
+    'Glass',
+    'Harbor'
+  ])
   await theme.selectOption('harbor')
   await expect(theme).toHaveValue('harbor')
   await context.close()
@@ -154,7 +188,9 @@ test('theme controls remain usable when preference storage is denied', async ({ 
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
-      get: () => { throw new DOMException('Storage blocked', 'SecurityError') }
+      get: () => {
+        throw new DOMException('Storage blocked', 'SecurityError')
+      }
     })
   })
   await page.goto('/community')
@@ -173,7 +209,9 @@ test('a failed preference write does not restore a stale family during toggles o
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     localStorage.setItem('lumen-theme', 'santi020k-dark')
-    Storage.prototype.setItem = () => { throw new DOMException('Storage full', 'QuotaExceededError') }
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Storage full', 'QuotaExceededError')
+    }
   })
   await page.goto('/community')
   const theme = enhancedThemeSelect(page)
@@ -185,7 +223,10 @@ test('a failed preference write does not restore a stale family during toggles o
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-light')
   await page.locator('.docs-theme-toggle').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-dark')
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Guides', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Primary', exact: true })
+    .getByRole('link', { name: 'Guides', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/guides$/)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-dark')
   await expect(theme).toHaveText('Lumen')

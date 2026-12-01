@@ -31,15 +31,15 @@ Link to the root README or package README when the reader needs setup context.
 
 The shared token vocabulary is the brand contract:
 
-| Role | Tokens |
-| --- | --- |
-| Base surfaces | `canvas`, `surface`, `surface-muted`, `surface-strong` |
-| Text | `ink`, `ink-soft`, `ink-muted` |
-| Borders | `line` |
-| Action color | `brand`, `brand-solid`, `brand-soft` |
-| On-color foregrounds | `on-brand`, `on-danger` |
-| Secondary accent | `accent` |
-| Status | `success`, `warning`, `danger` |
+| Role                 | Tokens                                                 |
+| -------------------- | ------------------------------------------------------ |
+| Base surfaces        | `canvas`, `surface`, `surface-muted`, `surface-strong` |
+| Text                 | `ink`, `ink-soft`, `ink-muted`                         |
+| Borders              | `line`                                                 |
+| Action color         | `brand`, `brand-solid`, `brand-soft`                   |
+| On-color foregrounds | `on-brand`, `on-danger`                                |
+| Secondary accent     | `accent`                                               |
+| Status               | `success`, `warning`, `danger`                         |
 
 Default Lumen uses a warm paper canvas with near-white cards in light mode and charcoal surfaces
 with warm white text in dark mode. Deep cyan fills identify primary actions; links and selection

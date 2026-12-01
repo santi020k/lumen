@@ -9,22 +9,45 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-const series = [{ id: 'received',
-  label: 'Cobros',
-  data: [
-    { id: 'zero', x: '2026-10-01', y: 0 },
-    { id: 'positive', x: '2026-10-02', y: 20 },
-    { id: 'missing', x: '2026-10-03', y: null }
-  ] }]
+const series = [
+  {
+    id: 'received',
+    label: 'Cobros',
+    data: [
+      { id: 'zero', x: '2026-10-01', y: 0 },
+      { id: 'positive', x: '2026-10-02', y: 20 },
+      { id: 'missing', x: '2026-10-03', y: null }
+    ]
+  }
+]
 
 const fixtures = [
   { name: 'bar-chart', attribute: 'series', data: series, count: 2 },
   { name: 'line-chart', attribute: 'series', data: series, count: 2 },
   { name: 'pie-chart', attribute: 'series', data: series, count: 1 },
-  { name: 'scatter-chart', attribute: 'series', data: series.map(item => ({ ...item, data: item.data.map((datum, index) => ({ ...datum, x: index })) })), count: 2 },
-  { name: 'combo-chart', attribute: 'series', data: [...series.map(item => ({ ...item, mark: 'bar' })), ...series.map(item => ({ ...item, id: 'forecast', mark: 'line' }))], count: 4 },
-  { name: 'heatmap', attribute: 'data', data: series[0]?.data.map(datum => ({ id: datum.id, x: datum.x, y: 'October', value: datum.y })) ?? [], count: 2 },
-  { name: 'range-chart',
+  {
+    name: 'scatter-chart',
+    attribute: 'series',
+    data: series.map(item => ({ ...item, data: item.data.map((datum, index) => ({ ...datum, x: index })) })),
+    count: 2
+  },
+  {
+    name: 'combo-chart',
+    attribute: 'series',
+    data: [
+      ...series.map(item => ({ ...item, mark: 'bar' })),
+      ...series.map(item => ({ ...item, id: 'forecast', mark: 'line' }))
+    ],
+    count: 4
+  },
+  {
+    name: 'heatmap',
+    attribute: 'data',
+    data: series[0]?.data.map(datum => ({ id: datum.id, x: datum.x, y: 'October', value: datum.y })) ?? [],
+    count: 2
+  },
+  {
+    name: 'range-chart',
     attribute: 'data',
     data: [
       { id: 'zero', x: '2026-10-01', low: 0, high: 0 },
@@ -32,10 +55,11 @@ const fixtures = [
       { id: 'missing', x: '2026-10-03', low: null, high: null },
       { id: 'invalid', x: '2026-10-04', low: 20, high: 10 }
     ],
-    count: 2 }
+    count: 2
+  }
 ]
 
-const mount = (fixture: typeof fixtures[number], enabled = true): HTMLElement => {
+const mount = (fixture: (typeof fixtures)[number], enabled = true): HTMLElement => {
   const root = document.createElement(`lumen-${fixture.name}`)
   root.setAttribute(fixture.attribute, JSON.stringify(fixture.data))
   root.setAttribute('show-table', 'false')
@@ -63,7 +87,9 @@ for (const fixture of fixtures) {
     expect(button.textContent).toMatch(/^Abrir detalles:/)
     const expected: unknown = JSON.parse(button.getAttribute('data-ui-chart-datum') ?? 'null')
     button.click()
-    const mark = [...root.querySelectorAll('svg [data-ui-chart-datum]')].find(element => element.getAttribute('data-ui-chart-datum') === button.getAttribute('data-ui-chart-datum'))
+    const mark = [...root.querySelectorAll('svg [data-ui-chart-datum]')].find(
+      element => element.getAttribute('data-ui-chart-datum') === button.getAttribute('data-ui-chart-datum')
+    )
     if (!mark) throw new Error('Expected a matching plotted mark')
     mark.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(received).toEqual([expected, expected])
@@ -127,7 +153,15 @@ test('keeps action focus, open disclosure, current values and single dispatch ac
   if (!disclosure || !button) throw new Error('Missing actions')
   disclosure.open = true
   button.focus()
-  root.setAttribute('series', JSON.stringify(series.map(item => ({ ...item, data: item.data.map(datum => ({ ...datum, y: datum.id === 'positive' ? 40 : datum.y })) }))))
+  root.setAttribute(
+    'series',
+    JSON.stringify(
+      series.map(item => ({
+        ...item,
+        data: item.data.map(datum => ({ ...datum, y: datum.id === 'positive' ? 40 : datum.y }))
+      }))
+    )
+  )
   expect(root.querySelector('details')?.open).toBe(true)
   const focused = document.activeElement
   expect(focused?.textContent).toContain('40')
@@ -150,7 +184,9 @@ test('honors caller prevention, disabled roots, nested owners, malformed payload
   root.addEventListener('ui:chart-datum-activate', event => {
     if (event instanceof CustomEvent) result.push(event.detail)
   })
-  const button = root.querySelector<HTMLButtonElement>('button[data-ui-chart-datum*="forecast"][data-ui-chart-datum*="positive"]')
+  const button = root.querySelector<HTMLButtonElement>(
+    'button[data-ui-chart-datum*="forecast"][data-ui-chart-datum*="positive"]'
+  )
   if (!button) throw new Error('Missing forecast action')
   button.click()
   expect(result).toEqual([{ kind: 'series', seriesId: 'forecast', datumId: 'positive', x: '2026-10-02', y: 20 }])
@@ -181,7 +217,10 @@ test('escapes untrusted long identities and localized labels without inventing H
   if (!fixture) throw new Error('Missing bar fixture')
   const root = mount(fixture)
   const identity = '<img src=x onerror=alert(1)>"&'.repeat(1000)
-  root.setAttribute('series', JSON.stringify([{ id: identity, label: identity, data: [{ id: identity, x: identity, y: 0 }] }]))
+  root.setAttribute(
+    'series',
+    JSON.stringify([{ id: identity, label: identity, data: [{ id: identity, x: identity, y: 0 }] }])
+  )
   root.setAttribute('datum-action-prefix', '<b>Abrir</b> ')
   expect(root.querySelector('img')).toBeNull()
   expect(root.querySelector('b')).toBeNull()

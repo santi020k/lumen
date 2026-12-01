@@ -1,18 +1,7 @@
 ---
 import './lumen-template.css'
 
-import {
-  Alert,
-  Button,
-  Card,
-  Checkbox,
-  Field,
-  Grid,
-  Input,
-  Label,
-  Progress,
-  Stepper
-} from '@santi020k/lumen-astro'
+import { Alert, Button, Card, Checkbox, Field, Grid, Input, Label, Progress, Stepper } from '@santi020k/lumen-astro'
 ---
 
 <main class="lumen-template lumen-template__form-shell">
@@ -46,8 +35,8 @@ import {
           A personal workspace
         </label>
       </fieldset>
-      <label>
-        <Checkbox checked name="updates" value="updates" />
+      <label for="onboarding-updates">
+        <Checkbox checked id="onboarding-updates" name="updates" value="updates" />
         {' '}
         Send occasional onboarding tips
       </label>

@@ -4,7 +4,13 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/calendar-heatmap.css'
 
-import { createLumenCalendarHeatmapGeometry, type LumenCalendarHeatmapDatum, type LumenCalendarHeatmapOptions, type LumenChartLabels, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenCalendarHeatmapGeometry,
+  type LumenCalendarHeatmapDatum,
+  type LumenCalendarHeatmapOptions,
+  type LumenChartLabels,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import Chart from './Chart.astro'
 
@@ -23,16 +29,31 @@ interface Props extends HTMLAttributes<'figure'>, LumenCalendarHeatmapOptions {
   showTable?: boolean
 }
 
-const { data, startDate, endDate, weekStartsOn = 0, domain, formatValue = String, formatDate = String,
-  weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], labels, showTable = true, summary,
-  class: classProp, className, ...props } = Astro.props
+const {
+  data,
+  startDate,
+  endDate,
+  weekStartsOn = 0,
+  domain,
+  formatValue = String,
+  formatDate = String,
+  weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  labels,
+  showTable = true,
+  summary,
+  class: classProp,
+  className,
+  ...props
+} = Astro.props
 
 const text = resolveLumenChartLabels(labels)
 const model = createLumenCalendarHeatmapGeometry(data, { startDate, endDate, weekStartsOn, domain })
 const observed = model.cells.filter(cell => cell.value !== null).length
-const format = (value: number | null) => value === null ? text.notAvailable : formatValue(value)
+const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
 const width = Math.max(240, model.weekCount * 18 + 52)
-const factual = model.valid ? `${formatDate(startDate)} – ${formatDate(endDate)}. ${text.value}: ${observed}/${model.cells.length}. ${text.notAvailable}: ${model.cells.length - observed}.` : text.invalidData
+const factual = model.valid
+  ? `${formatDate(startDate)} – ${formatDate(endDate)}. ${text.value}: ${observed}/${model.cells.length}. ${text.notAvailable}: ${model.cells.length - observed}.`
+  : text.invalidData
 ---
 <Chart {...props} class:list={['ui-calendar-heatmap', classProp, className]} summary={summary ?? factual}>
   {model.valid ?

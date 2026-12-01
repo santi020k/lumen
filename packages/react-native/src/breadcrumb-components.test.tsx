@@ -12,12 +12,15 @@ vi.mock('react-native', () => ({
   Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props),
   ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ spacing: { xs: 4, sm: 8 },
-  colors: { ink: '#111', inkMuted: '#555', brandSolid: '#135' } }) }))
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({ spacing: { xs: 4, sm: 8 }, colors: { ink: '#111', inkMuted: '#555', brandSolid: '#135' } })
+}))
 const roots: Root[] = []
-const items = [{ id: 'home', label: 'Home' },
+const items = [
+  { id: 'home', label: 'Home' },
   { id: 'locked', label: 'Locked', disabled: true },
-  { id: 'current', label: 'Current location' }]
+  { id: 'current', label: 'Current location' }
+]
 afterEach(() => {
   act(() => {
     for (const root of roots) root.unmount()
@@ -25,7 +28,7 @@ afterEach(() => {
   roots.length = 0
 })
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
-const render = (props: Partial<LumenBreadcrumbProps> = {}): { root: Root, navigate: ReturnType<typeof vi.fn> } => {
+const render = (props: Partial<LumenBreadcrumbProps> = {}): { root: Root; navigate: ReturnType<typeof vi.fn> } => {
   const root = createRoot()
   const navigate = vi.fn()
 
@@ -81,12 +84,16 @@ test('empty and ambiguous paths preserve the group while hiding navigation', () 
     const { root } = render({ items: validItems })
 
     expect(root.container.queryAll(node => node.type === 'Pressable')).toHaveLength(0)
-    expect(root.container.queryAll(node => node.type === 'View' && read(node, 'accessibilityLabel') === 'Location')).toHaveLength(1)
+    expect(
+      root.container.queryAll(node => node.type === 'View' && read(node, 'accessibilityLabel') === 'Location')
+    ).toHaveLength(1)
   }
 })
 
 test('long paths keep every stable ancestor ID within a horizontal scroller', () => {
-  const { root, navigate } = render({ items: Array.from({ length: 200 }, (_, index) => ({ id: `id-${index}`, label: 'Repeated' })) })
+  const { root, navigate } = render({
+    items: Array.from({ length: 200 }, (_, index) => ({ id: `id-${index}`, label: 'Repeated' }))
+  })
   const lastAncestor = root.container.queryAll(node => node.type === 'Pressable').at(-1)
 
   if (!lastAncestor) throw new Error('Missing last ancestor')
@@ -99,11 +106,22 @@ test('long paths keep every stable ancestor ID within a horizontal scroller', ()
 })
 
 test('hides malformed decoded navigation while preserving its labeled container', () => {
-  for (const value of [null, {}, [null], [1], [{ id: 7, label: 'Bad' }], [{ id: 'a', label: {} }], [{ id: 'a', label: 'A', disabled: 'yes' }], Array(1)]) {
+  for (const value of [
+    null,
+    {},
+    [null],
+    [1],
+    [{ id: 7, label: 'Bad' }],
+    [{ id: 'a', label: {} }],
+    [{ id: 'a', label: 'A', disabled: 'yes' }],
+    Array(1)
+  ]) {
     const props: Partial<LumenBreadcrumbProps> = {}
     Object.defineProperty(props, 'items', { value, enumerable: true })
     const { root } = render(props)
-    expect(root.container.queryAll(node => node.type === 'View' && read(node, 'accessibilityLabel') === 'Location')).toHaveLength(1)
+    expect(
+      root.container.queryAll(node => node.type === 'View' && read(node, 'accessibilityLabel') === 'Location')
+    ).toHaveLength(1)
     expect(root.container.queryAll(node => node.type === 'Pressable' || node.type === 'Text')).toHaveLength(0)
   }
 })

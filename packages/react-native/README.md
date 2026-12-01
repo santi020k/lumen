@@ -255,12 +255,7 @@ Use `LumenTabs` when a small peer set changes content in place. The value remain
 the application supplies the active panel, so routing and data ownership stay outside the component:
 
 ```tsx
-<LumenTabs
-  label="Workspace views"
-  options={workspaceTabs}
-  value={activeTab}
-  onValueChange={setActiveTab}
->
+;<LumenTabs label="Workspace views" options={workspaceTabs} value={activeTab} onValueChange={setActiveTab}>
   <WorkspaceTabPanel value={activeTab} />
 </LumenTabs>
 ```
@@ -300,7 +295,7 @@ router, navigation history, and selected screen. Items support dot, text, and ca
 `onReselect` handles app-owned scroll-to-top, refresh, or nested-stack behavior:
 
 ```tsx
-<LumenNavigationBar
+;<LumenNavigationBar
   items={destinations}
   value={destination}
   onValueChange={setDestination}
@@ -370,13 +365,9 @@ Native remains responsible for decoding, caching, and network delivery.
 Attach the refresh control to a native scroll container without replacing its scrolling behavior:
 
 ```tsx
-<ScrollView
+;<ScrollView
   refreshControl={
-    <LumenRefreshControl
-      accessibilityLabel="Refresh projects"
-      refreshing={refreshing}
-      onRefresh={refreshProjects}
-    />
+    <LumenRefreshControl accessibilityLabel="Refresh projects" refreshing={refreshing} onRefresh={refreshProjects} />
   }
 >
   {content}
@@ -433,12 +424,12 @@ Import `luminousTheme`, `voltageTheme`, `signalTheme` and `kinjarTheme` from `/t
 `/themes/voltage`, `/themes/signal` and `/themes/kinjar`. Each one also carries typography, control shape, depth, outline width and
 density:
 
-| Theme | Font | Actions | Depth | Density |
-| --- | --- | --- | --- | --- |
-| Luminous | Manrope, 700 headings | Pill buttons | Soft shadows | Comfortable |
-| Voltage | Inter, 600 headings | Rounded | Hairline rings | Compact |
-| Signal | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
-| KinJar | Manrope, 700 headings | Pill buttons | Soft shadows | Comfortable |
+| Theme    | Font                              | Actions                        | Depth                       | Density     |
+| -------- | --------------------------------- | ------------------------------ | --------------------------- | ----------- |
+| Luminous | Manrope, 700 headings             | Pill buttons                   | Soft shadows                | Comfortable |
+| Voltage  | Inter, 600 headings               | Rounded                        | Hairline rings              | Compact     |
+| Signal   | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
+| KinJar   | Manrope, 700 headings             | Pill buttons                   | Soft shadows                | Comfortable |
 
 `LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
 these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the
@@ -487,7 +478,11 @@ export function App() {
 
   if (!loaded) return null
 
-  return <LumenProvider definition={luminousTheme}><Root /></LumenProvider>
+  return (
+    <LumenProvider definition={luminousTheme}>
+      <Root />
+    </LumenProvider>
+  )
 }
 ```
 
@@ -533,14 +528,16 @@ orientation changes. Axis text retains its size; chart data remains available in
 ```tsx
 import { LumenBarChart, type LumenChartSeries } from '@santi020k/lumen-react-native'
 
-const scores: readonly LumenChartSeries[] = [{
-  id: 'scores',
-  label: 'Score',
-  data: [
-    { x: 'ana', xLabel: 'Ana', y: -4 },
-    { x: 'ben', xLabel: 'Ben', y: 8 }
-  ]
-}]
+const scores: readonly LumenChartSeries[] = [
+  {
+    id: 'scores',
+    label: 'Score',
+    data: [
+      { x: 'ana', xLabel: 'Ana', y: -4 },
+      { x: 'ben', xLabel: 'Ben', y: 8 }
+    ]
+  }
+]
 
 export function FinalScores() {
   return (
@@ -607,7 +604,9 @@ the root catalog, chart, phone, and icon lookup imports. Mixing entrypoints uses
 ```tsx
 import { LumenButton, LumenProvider } from '@santi020k/lumen-react-native/foundations'
 
-<LumenProvider><LumenButton>Continue</LumenButton></LumenProvider>
+;<LumenProvider>
+  <LumenButton>Continue</LumenButton>
+</LumenProvider>
 ```
 
 Native adapters consume focused core entrypoints so the root native catalog does not also load the
@@ -632,7 +631,7 @@ construct a static graphic, since that restores its eager import cost.
 import { LumenIcon, LumenProvider } from '@santi020k/lumen-react-native/graphics'
 import { SearchGraphic } from './SearchGraphic'
 
-<LumenProvider>
+;<LumenProvider>
   <LumenIcon icon={SearchGraphic} label="Search records" />
 </LumenProvider>
 ```
@@ -646,7 +645,7 @@ named catalog. Each module exports one graphic. Pair it with the `graphics` entr
 import { LumenIcon, LumenProvider } from '@santi020k/lumen-react-native/graphics'
 import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
 
-<LumenProvider>
+;<LumenProvider>
   <LumenIcon icon={LumenSearchIconGraphic} label="Search records" />
 </LumenProvider>
 ```
@@ -672,7 +671,7 @@ dismisses it; another time field can open after dismissal settles. Callbacks fro
 cannot update a reopened field.
 
 ```tsx
-<LumenNumberField
+;<LumenNumberField
   label="Cantidad"
   value={quantityDraft}
   onValueChange={setQuantityDraft}
@@ -754,8 +753,15 @@ hides stale results; validation uses `errorMessage`, search failure uses `result
 `selectionLabel(count)` and `removeLabel(label)`.
 
 ```tsx
-<LumenMultiSelect label="Teams" options={matchingTeams} values={teams} onValuesChange={setTeams}
-  query={query} onQueryChange={setQuery} loading={searching} />
+;<LumenMultiSelect
+  label="Teams"
+  options={matchingTeams}
+  values={teams}
+  onValuesChange={setTeams}
+  query={query}
+  onQueryChange={setQuery}
+  loading={searching}
+/>
 ```
 
 ## Rating
@@ -885,13 +891,13 @@ After publication, repeat the native proof against the exact npm artifact with
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [Native component reference](https://github.com/santi020k/lumen/blob/main/docs/native-components.md) | Component coverage and native API responsibilities. |
-| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md) | Supported operating systems, peers, and toolchains. |
+| Guide                                                                                                       | What you will find                                    |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [Native component reference](https://github.com/santi020k/lumen/blob/main/docs/native-components.md)        | Component coverage and native API responsibilities.   |
+| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md)           | Supported operating systems, peers, and toolchains.   |
 | [Device validation evidence](https://github.com/santi020k/lumen/blob/main/docs/native-device-validation.md) | Physical-device checks and outstanding qualification. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                                | Setup, checks, and contribution workflow.             |
+| [Release history](https://github.com/santi020k/lumen/releases)                                              | Published releases and version notes.                 |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

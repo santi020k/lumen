@@ -1,11 +1,4 @@
-import {
-  type ComponentRef,
-  type ReactElement,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef
-} from 'react'
+import { type ComponentRef, type ReactElement, type ReactNode, useCallback, useEffect, useId, useRef } from 'react'
 import {
   type HostInstance,
   Platform,
@@ -19,6 +12,7 @@ import {
 } from 'react-native'
 
 import type { LumenViewRef } from './native-ref-types.js'
+import { resolveLumenKeyName } from './radio-keyboard.js'
 import { resolveLumenButtonOpacity } from './recipes.js'
 import { resolveLumenSelectionState } from './selection-recipes.js'
 import { useLumenTheme } from './theme-context.js'
@@ -68,7 +62,7 @@ export const LumenCheckbox = ({
       onKeyDown={event => {
         onKeyDown?.(event)
 
-        const key = event.nativeEvent.key || event.nativeEvent.code
+        const key = resolveLumenKeyName(event)
 
         if (Platform.OS !== 'web' || event.defaultPrevented || (key !== ' ' && key !== 'Spacebar')) return
 
@@ -111,9 +105,7 @@ export const LumenCheckbox = ({
               width: 22
             }}
           >
-            {checked ?
-              <Text style={{ color: theme.colors.onBrand, fontSize: 14, fontWeight: '700' }}>✓</Text> :
-              null}
+            {checked ? <Text style={{ color: theme.colors.onBrand, fontSize: 14, fontWeight: '700' }}>✓</Text> : null}
           </View>
           <View style={{ flex: 1, gap: theme.spacing.xs }}>
             <Text
@@ -125,9 +117,9 @@ export const LumenCheckbox = ({
             >
               {label}
             </Text>
-            {description ?
-              <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{description}</Text> :
-              null}
+            {description ? (
+              <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{description}</Text>
+            ) : null}
           </View>
         </>
       )}
@@ -209,19 +201,15 @@ export const LumenRadioGroup = ({
                 width: 22
               }}
             >
-              {selected ?
-                <View style={{ backgroundColor: theme.colors.brandSolid, borderRadius: 5, height: 10, width: 10 }} /> :
-                null}
+              {selected ? (
+                <View style={{ backgroundColor: theme.colors.brandSolid, borderRadius: 5, height: 10, width: 10 }} />
+              ) : null}
             </View>
             <View style={{ flex: 1, gap: theme.spacing.xs }}>
               <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{option.label}</Text>
-              {option.description ?
-                (
-                  <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>
-                    {option.description}
-                  </Text>
-                ) :
-                null}
+              {option.description ? (
+                <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{option.description}</Text>
+              ) : null}
             </View>
           </Pressable>
         )
@@ -253,19 +241,17 @@ export const LumenSegmentedControl = ({
 
   return (
     <View ref={ref} {...props} style={[{ gap: theme.spacing.sm }, style]}>
-      {showLabel ?
-        (
-          <Text
-            style={{
-              color: theme.colors.ink,
-              fontSize: theme.fontSizes.sm,
-              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-            }}
-          >
-            {label}
-          </Text>
-        ) :
-        null}
+      {showLabel ? (
+        <Text
+          style={{
+            color: theme.colors.ink,
+            fontSize: theme.fontSizes.sm,
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          }}
+        >
+          {label}
+        </Text>
+      ) : null}
       <View
         accessibilityLabel={label}
         accessibilityRole="radiogroup"
@@ -354,11 +340,11 @@ export const LumenTabs = ({
   const tabsId = useId().replaceAll(':', '')
   const pendingFocusValueRef = useRef<string | undefined>(undefined)
   const tabInstancesRef = useRef<(HostInstance | null)[]>([])
-  const tabLayoutsRef = useRef(new Map<number, { width: number, x: number }>())
+  const tabLayoutsRef = useRef(new Map<number, { width: number; x: number }>())
   const tabListRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const viewportWidthRef = useRef(0)
 
-  const scrollTabIntoView = (index: number, animated: boolean): void => {
+  const scrollTabIntoView = useCallback((index: number, animated: boolean): void => {
     const layout = tabLayoutsRef.current.get(index)
 
     if (!layout) return
@@ -366,7 +352,7 @@ export const LumenTabs = ({
     const centeredOffset = layout.x - Math.max(0, (viewportWidthRef.current - layout.width) / 2)
 
     tabListRef.current?.scrollTo({ animated, x: Math.max(0, centeredOffset) })
-  }
+  }, [])
 
   useEffect(() => {
     if (selectedIndex < 0) return
@@ -378,7 +364,7 @@ export const LumenTabs = ({
 
       pendingFocusValueRef.current = undefined
     }
-  }, [selectedIndex, value])
+  }, [scrollTabIntoView, selectedIndex, value])
 
   const selectTab = (optionIndex: number): boolean => {
     const option = options[optionIndex]
@@ -437,7 +423,7 @@ export const LumenTabs = ({
               key={option.value}
               nativeID={tabId}
               onKeyDown={event => {
-                const key = event.nativeEvent.key || event.nativeEvent.code
+                const key = resolveLumenKeyName(event)
 
                 if (key === 'ArrowLeft') {
                   event.preventDefault()

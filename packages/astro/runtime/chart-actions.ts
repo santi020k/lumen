@@ -10,10 +10,11 @@ export const createChartDatumAction = (
   detail: LumenChartDatumActivationDetail | null,
   context: string,
   labels: Readonly<LumenChartLabels>
-): ChartDatumAction | null => detail ?
-  {
-    detail,
-    label: labels.formatDatumAction(context),
-    serialized: JSON.stringify(detail)
-  } :
-  null
+): ChartDatumAction | null =>
+  detail
+    ? {
+        detail,
+        label: labels.formatDatumAction(context),
+        serialized: JSON.stringify(detail)
+      }
+    : null

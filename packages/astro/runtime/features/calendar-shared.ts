@@ -1,4 +1,9 @@
-import { isLumenDateBoundsValid, parseLumenDate as parseCalendarDate, resolveLumenDateLabels, resolveLumenDateLocale } from '@santi020k/lumen-core'
+import {
+  isLumenDateBoundsValid,
+  parseLumenDate as parseCalendarDate,
+  resolveLumenDateLabels,
+  resolveLumenDateLocale
+} from '@santi020k/lumen-core'
 
 const createCalendarDate = (year: number, month: number, day: number): Date => {
   const date = new Date(0)
@@ -8,41 +13,53 @@ const createCalendarDate = (year: number, month: number, day: number): Date => {
   return date
 }
 
-export const parseCalendarMonth = (value: string | null | undefined): Date | null => value ? parseCalendarDate(`${value}-01`) : null
+export const parseCalendarMonth = (value: string | null | undefined): Date | null =>
+  value ? parseCalendarDate(`${value}-01`) : null
 
 export const formatCalendarDate = (date: Date): string => date.toISOString().split('T')[0] ?? ''
 
 export const formatCalendarMonth = (date: Date): string => formatCalendarDate(date).slice(0, -3)
 
-export const addCalendarDays = (date: Date, days: number): Date => createCalendarDate(
-  date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days
-)
+export const addCalendarDays = (date: Date, days: number): Date =>
+  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
 
-const getCalendarDaysInMonth = (date: Date): number => createCalendarDate(
-  date.getUTCFullYear(), date.getUTCMonth() + 1, 0
-).getUTCDate()
+const getCalendarDaysInMonth = (date: Date): number =>
+  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 0).getUTCDate()
 
 export const addCalendarMonths = (date: Date, months: number): Date => {
   const target = createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + months, 1)
 
   return createCalendarDate(
-    target.getUTCFullYear(), target.getUTCMonth(), Math.min(date.getUTCDate(), getCalendarDaysInMonth(target))
+    target.getUTCFullYear(),
+    target.getUTCMonth(),
+    Math.min(date.getUTCDate(), getCalendarDaysInMonth(target))
   )
 }
 
-export const compareCalendarDates = (date: Date, other: Date | null): number => (
+export const compareCalendarDates = (date: Date, other: Date | null): number =>
   other ? Math.sign(date.getTime() - other.getTime()) : 0
-)
 
-export const getCalendarLocale = (root: HTMLElement): string => resolveLumenDateLocale(root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined)
+export const getCalendarLocale = (root: HTMLElement): string =>
+  resolveLumenDateLocale(
+    root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined
+  )
 
-export const getCalendarMin = (root: HTMLElement): Date | null => parseCalendarDate(root.getAttribute('min') ?? root.dataset.uiCalendarMin ?? '0001-01-01')
+export const getCalendarMin = (root: HTMLElement): Date | null =>
+  parseCalendarDate(root.getAttribute('min') ?? root.dataset.uiCalendarMin ?? '0001-01-01')
 
-export const getCalendarMax = (root: HTMLElement): Date | null => parseCalendarDate(root.getAttribute('max') ?? root.dataset.uiCalendarMax ?? '9999-12-31')
+export const getCalendarMax = (root: HTMLElement): Date | null =>
+  parseCalendarDate(root.getAttribute('max') ?? root.dataset.uiCalendarMax ?? '9999-12-31')
 
-export const isCalendarDisabled = (root: HTMLElement): boolean => root.hasAttribute('disabled') || root.dataset.disabled === 'true' || !isLumenDateBoundsValid(root.getAttribute('min') ?? root.dataset.uiCalendarMin, root.getAttribute('max') ?? root.dataset.uiCalendarMax)
+export const isCalendarDisabled = (root: HTMLElement): boolean =>
+  root.hasAttribute('disabled') ||
+  root.dataset.disabled === 'true' ||
+  !isLumenDateBoundsValid(
+    root.getAttribute('min') ?? root.dataset.uiCalendarMin,
+    root.getAttribute('max') ?? root.dataset.uiCalendarMax
+  )
 
-export const isCalendarReadOnly = (root: HTMLElement): boolean => root.hasAttribute('readonly') || root.dataset.readonly === 'true'
+export const isCalendarReadOnly = (root: HTMLElement): boolean =>
+  root.hasAttribute('readonly') || root.dataset.readonly === 'true'
 
 const getCalendarToday = (): Date => {
   const today = new Date()
@@ -52,14 +69,8 @@ const getCalendarToday = (): Date => {
 
 const getCalendarGridStart = (month: Date): Date => addCalendarDays(month, -((month.getUTCDay() + 6) % 7))
 
-export const isCalendarDateDisabled = (
-  root: HTMLElement,
-  date: Date,
-  min: Date | null,
-  max: Date | null
-): boolean => isCalendarDisabled(root) ||
-  compareCalendarDates(date, min) < 0 ||
-  compareCalendarDates(date, max) > 0
+export const isCalendarDateDisabled = (root: HTMLElement, date: Date, min: Date | null, max: Date | null): boolean =>
+  isCalendarDisabled(root) || compareCalendarDates(date, min) < 0 || compareCalendarDates(date, max) > 0
 
 const getCalendarFocusDate = (
   root: HTMLElement,
@@ -91,12 +102,7 @@ const getCalendarFocusDate = (
   return month
 }
 
-const syncCalendarNavigation = (
-  root: HTMLElement,
-  month: Date,
-  min: Date | null,
-  max: Date | null
-): void => {
+const syncCalendarNavigation = (root: HTMLElement, month: Date, min: Date | null, max: Date | null): void => {
   const previous = root.querySelector<HTMLButtonElement>('[data-ui-calendar-prev]')
   const next = root.querySelector<HTMLButtonElement>('[data-ui-calendar-next]')
   const disabled = isCalendarDisabled(root)
@@ -217,16 +223,16 @@ const syncCalendarLabels = (root: HTMLElement, grid: HTMLElement, locale: string
 
   grid.setAttribute('aria-readonly', String(isCalendarReadOnly(root)))
 
-  root.querySelector('[data-ui-calendar-prev]')?.setAttribute('aria-label', root.dataset.previousMonthLabel || labels.previousMonth)
+  root
+    .querySelector('[data-ui-calendar-prev]')
+    ?.setAttribute('aria-label', root.dataset.previousMonthLabel || labels.previousMonth)
 
-  root.querySelector('[data-ui-calendar-next]')?.setAttribute('aria-label', root.dataset.nextMonthLabel || labels.nextMonth)
+  root
+    .querySelector('[data-ui-calendar-next]')
+    ?.setAttribute('aria-label', root.dataset.nextMonthLabel || labels.nextMonth)
 }
 
-export const renderCalendar = (
-  root: HTMLElement,
-  requestedFocusDate?: Date | null,
-  shouldFocus = false
-): void => {
+export const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | null, shouldFocus = false): void => {
   const label = root.querySelector<HTMLElement>('[data-ui-calendar-label]')
   const grid = root.querySelector<HTMLElement>('[data-ui-calendar-grid]')
 
@@ -271,9 +277,18 @@ export const renderCalendar = (
 
   syncCalendarNavigation(root, visibleMonth, min, max)
 
-  grid.replaceChildren(createCalendarHeader(weekdayLabel), createCalendarBody(root, {
-    min, max, focusIso, selectedIso, todayIso, visibleMonth, dayLabel
-  }))
+  grid.replaceChildren(
+    createCalendarHeader(weekdayLabel),
+    createCalendarBody(root, {
+      min,
+      max,
+      focusIso,
+      selectedIso,
+      todayIso,
+      visibleMonth,
+      dayLabel
+    })
+  )
 
   if (shouldFocus && !isCalendarDisabled(root)) {
     root.querySelector<HTMLElement>(`[data-ui-calendar-day][data-date="${focusIso}"]`)?.focus({ preventScroll: true })

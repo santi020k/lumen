@@ -1,5 +1,4 @@
-import type { LumenData } from './data.js'
-import { loadLumenData } from './data.js'
+import { type LumenData, loadLumenData } from './data.js'
 import type { LumenToolResult } from './tools.js'
 
 const supportedMigrationTarget = (targetVersion: string): '4.0.0' | '5.0.0' => {
@@ -11,10 +10,12 @@ const supportedMigrationTarget = (targetVersion: string): '4.0.0' | '5.0.0' => {
 }
 
 export const getMigration = (
-  args: { packageName?: string | undefined, targetVersion?: '4.0.0' | '5.0.0' | undefined } = {},
+  args: { packageName?: string | undefined; targetVersion?: '4.0.0' | '5.0.0' | undefined } = {},
   data: LumenData = loadLumenData()
 ): LumenToolResult<{
-  changes: (LumenData['migration']['changes'][number] & { classification: 'compatibility-review' | 'adoption-opportunity' })[]
+  changes: (LumenData['migration']['changes'][number] & {
+    classification: 'compatibility-review' | 'adoption-opportunity'
+  })[]
   contractSource: string
   publication?: string
   status: string
@@ -29,7 +30,7 @@ export const getMigration = (
   const changes = contract.changes
     .filter(change => !args.packageName || change.packages.includes(args.packageName))
     .map(({ currentContract, docs, id, kind, migration, packages, replacement }) => ({
-      classification: kind === 'adoption' ? 'adoption-opportunity' as const : 'compatibility-review' as const,
+      classification: kind === 'adoption' ? ('adoption-opportunity' as const) : ('compatibility-review' as const),
       currentContract,
       docs,
       id,
@@ -39,16 +40,25 @@ export const getMigration = (
     }))
 
   return {
-    data: { changes,
+    data: {
+      changes,
       contractSource,
       status: contract.status,
       targetVersion: contract.targetVersion,
-      ...(contract.publication ? { publication: contract.publication } : {}) },
+      ...(contract.publication ? { publication: contract.publication } : {})
+    },
     text: [
       `Lumen ${contract.targetVersion} migration (${contract.status}).`,
       `Preview lumen migrate ${commandVersion} --dry-run --json in the consumer. Review application-specific behavior and dependency versions before applying changes.`,
-      ...(contract.publication ? [`Publication: ${contract.publication}. Bundled contract evidence does not establish registry availability or consumer compatibility.`] : []),
-      ...changes.map(change => `## ${change.id} (${change.classification})\n${change.currentContract}\nReplacement: ${change.replacement}\nMigration: ${change.migration}\nReferences: ${change.docs.join(', ')}`)
+      ...(contract.publication
+        ? [
+            `Publication: ${contract.publication}. Bundled contract evidence does not establish registry availability or consumer compatibility.`
+          ]
+        : []),
+      ...changes.map(
+        change =>
+          `## ${change.id} (${change.classification})\n${change.currentContract}\nReplacement: ${change.replacement}\nMigration: ${change.migration}\nReferences: ${change.docs.join(', ')}`
+      )
     ].join('\n\n')
   }
 }

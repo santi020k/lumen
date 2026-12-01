@@ -28,11 +28,8 @@ const assertRegularSingleLink = (details: Stats, label: string): void => {
   }
 }
 
-const sameFileIdentity = (expected: Stats, actual: Stats): boolean => (
-  expected.dev === actual.dev &&
-  expected.ino === actual.ino &&
-  expected.ctimeMs === actual.ctimeMs
-)
+const sameFileIdentity = (expected: Stats, actual: Stats): boolean =>
+  expected.dev === actual.dev && expected.ino === actual.ino && expected.ctimeMs === actual.ctimeMs
 
 const writeAllAtZeroAndTruncate = async (
   handle: Awaited<ReturnType<typeof open>>,
@@ -57,10 +54,7 @@ const writeAllAtZeroAndTruncate = async (
   return handle.stat()
 }
 
-export const readGuardedRegularFile = async (
-  path: string,
-  label = path
-): Promise<GuardedFileSnapshot> => {
+export const readGuardedRegularFile = async (path: string, label = path): Promise<GuardedFileSnapshot> => {
   const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
 
   try {

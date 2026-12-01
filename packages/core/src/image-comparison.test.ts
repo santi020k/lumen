@@ -12,8 +12,8 @@ test.each([
   [null, 50],
   ['', 50],
   ['invalid', 50],
-  [NaN, 50],
-  [Infinity, 50],
+  [Number.NaN, 50],
+  [Number.POSITIVE_INFINITY, 50],
   [-20, 0],
   [120, 100],
   [0, 0],
@@ -25,7 +25,7 @@ test.each([
 })
 
 test('accepts positive finite ratios and rejects invalid frame geometry', () => {
-  for (const ratio of [0, -1, NaN, Infinity, null, '', '4/3']) {
+  for (const ratio of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, null, '', '4/3']) {
     expect(normalizeLumenImageComparisonRatio(ratio)).toBe(16 / 9)
   }
   expect(normalizeLumenImageComparisonRatio(4 / 3)).toBe(4 / 3)

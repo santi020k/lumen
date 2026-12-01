@@ -37,7 +37,9 @@ export const cardPresentationAttributes = (node: DesignNode, elements: boolean) 
   const variant = property(node, 'Variant')
   const density = property(node, 'Density')
   const surface = variant.startsWith('glass ') ? variant.slice(6) : variant
-  const appearance = ['muted', 'interactive', 'unstyled'].includes(variant) ? ` variant="${variant}"` : glassAttribute(surface, elements)
+  const appearance = ['muted', 'interactive', 'unstyled'].includes(variant)
+    ? ` variant="${variant}"`
+    : glassAttribute(surface, elements)
   const padding = ['compact', 'spacious'].includes(density) ? ` density="${density}"` : ''
 
   return appearance + padding

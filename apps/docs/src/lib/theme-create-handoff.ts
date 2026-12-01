@@ -11,8 +11,12 @@ export const initializeThemeCreateHandoff = (): void => {
   initialized.add(root)
 
   const update = () => {
-    const preset = root.querySelector('[data-ui-theme-preset][aria-pressed="true"]')?.getAttribute('data-ui-theme-preset')
-    const scheme = root.querySelector('[data-ui-theme-scheme][aria-pressed="true"]')?.getAttribute('data-ui-theme-scheme')
+    const preset = root
+      .querySelector('[data-ui-theme-preset][aria-pressed="true"]')
+      ?.getAttribute('data-ui-theme-preset')
+    const scheme = root
+      .querySelector('[data-ui-theme-scheme][aria-pressed="true"]')
+      ?.getAttribute('data-ui-theme-scheme')
     const hue = root.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue]')?.value
     const accentHue = root.querySelector<HTMLInputElement>('[data-ui-theme-accent-hue]')?.value
     const theme = preset === 'default' || preset === 'studio' || preset === 'glass' ? preset : 'custom'
@@ -25,11 +29,15 @@ export const initializeThemeCreateHandoff = (): void => {
 
   root.addEventListener('ui:theme-change', update, { signal: controller.signal })
 
-  document.addEventListener('astro:before-swap', () => {
-    controller.abort()
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      controller.abort()
 
-    initialized.delete(root)
-  }, { once: true })
+      initialized.delete(root)
+    },
+    { once: true }
+  )
 
   update()
 }

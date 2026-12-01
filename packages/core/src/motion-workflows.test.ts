@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { bindLumenMotionGroup, createLumenMotionGroupController, getLumenWorkflowTiming, runLumenViewTransition } from './motion-workflows.js'
+import {
+  bindLumenMotionGroup,
+  createLumenMotionGroupController,
+  getLumenWorkflowTiming,
+  runLumenViewTransition
+} from './motion-workflows.js'
 
 const preference = {
   addEventListener: vi.fn(),
@@ -13,7 +18,7 @@ const preference = {
   removeEventListener: vi.fn(),
   removeListener: vi.fn()
 }
-const animations: { cancel: ReturnType<typeof vi.fn>, finished: Promise<void>, finish: () => void }[] = []
+const animations: { cancel: ReturnType<typeof vi.fn>; finished: Promise<void>; finish: () => void }[] = []
 const animate = vi.fn(() => {
   let finish = (): void => {
     throw new Error('Animation not initialized')
@@ -46,7 +51,9 @@ const fixture = (): HTMLDivElement => {
   root.innerHTML = '<button data-ui-motion-key="one" id="one">One</button><button data-ui-motion-key="two">Two</button>'
   document.body.append(root)
   for (const child of root.querySelectorAll<HTMLElement>('button')) {
-    vi.spyOn(child, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, [...root.children].indexOf(child) * 40, 100, 40))
+    vi.spyOn(child, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, [...root.children].indexOf(child) * 40, 100, 40)
+    )
   }
   return root
 }
@@ -63,7 +70,10 @@ test('moves stable keyed nodes without replacing them or losing keyboard focus',
   expect(document.activeElement).toBe(first)
   expect(root.lastElementChild).toBe(first)
   expect(animate).toHaveBeenCalledTimes(2)
-  expect(animate).toHaveBeenCalledWith([{ translate: '0px -40px' }, { translate: '0px 0px' }], expect.objectContaining({ duration: 160 }))
+  expect(animate).toHaveBeenCalledWith(
+    [{ translate: '0px -40px' }, { translate: '0px 0px' }],
+    expect.objectContaining({ duration: 160 })
+  )
   controller.destroy()
   expect(animations.every(animation => animation.cancel.mock.calls.length === 1)).toBe(true)
 })
@@ -164,10 +174,12 @@ test('view changes execute once when unsupported, reduced, or synchronously reje
   const update = vi.fn()
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(1)
-  Object.defineProperty(document, 'startViewTransition', { configurable: true,
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
     value: () => {
       throw new Error('Unavailable')
-    } })
+    }
+  })
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(2)
   preference.matches = true
@@ -187,7 +199,9 @@ test('view transition rendering failure preserves successful updates and applica
   const update = vi.fn()
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(1)
-  await expect(runLumenViewTransition(document, () => {
-    throw new Error('Application error')
-  })).rejects.toThrow('Application error')
+  await expect(
+    runLumenViewTransition(document, () => {
+      throw new Error('Application error')
+    })
+  ).rejects.toThrow('Application error')
 })

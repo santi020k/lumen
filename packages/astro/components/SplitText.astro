@@ -52,10 +52,12 @@ const { parts } = splitLumenText(label, { by: safeBy, offset })
 const indexStyle = (index: number): string => `--ui-split-index:${index}`
 const motionStyle = appendLumenAstroStyle(style, { '--ui-split-stagger': `${safeStagger}ms` })
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-split-text',
-  `ui-motion-duration-${duration}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-split-text', `ui-motion-duration-${duration}`],
+  classProp,
+  className
+)
 ---
 
 <Tag

@@ -1,7 +1,5 @@
 'use client'
 
-import { createElement, type CSSProperties, type HTMLAttributes, useEffect, useState } from 'react'
-
 import {
   composeClassName,
   type LumenSplitTextBy,
@@ -12,6 +10,7 @@ import {
   splitLumenText
 } from '@santi020k/lumen-core'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
+import { type CSSProperties, createElement, type HTMLAttributes, useEffect, useState } from 'react'
 
 export type SplitTextElement = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span'
 
@@ -79,21 +78,21 @@ export const SplitText = ({
     createElement(
       'span',
       { 'aria-hidden': true, className: 'ui-split-text__visual' },
-      parts.map(part => part.kind === 'space' ?
-        part.value :
-        createElement(
-          'span',
-          { className: 'ui-split-text__word', key: part.items[0]?.index },
-          part.items.map(item => createElement(
-            'span',
-            { className: 'ui-split-text__mask', key: item.index },
-            createElement(
+      parts.map(part =>
+        part.kind === 'space'
+          ? part.value
+          : createElement(
               'span',
-              { className: 'ui-split-text__item', style: indexStyle(item.index) },
-              item.value
+              { className: 'ui-split-text__word', key: part.items[0]?.index },
+              part.items.map(item =>
+                createElement(
+                  'span',
+                  { className: 'ui-split-text__mask', key: item.index },
+                  createElement('span', { className: 'ui-split-text__item', style: indexStyle(item.index) }, item.value)
+                )
+              )
             )
-          ))
-        ))
+      )
     )
   )
 }

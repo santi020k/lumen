@@ -7,19 +7,22 @@ const observed: Element[] = []
 const stubBrowser = (reduced: boolean): void => {
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: reduced }))
 
-  vi.stubGlobal('IntersectionObserver', class implements IntersectionObserver {
-    root = null
-    rootMargin = '0px'
-    scrollMargin = '0px'
-    thresholds = [0]
-    disconnect = vi.fn<() => void>()
-    observe = (element: Element): void => {
-      observed.push(element)
-    }
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class implements IntersectionObserver {
+      root = null
+      rootMargin = '0px'
+      scrollMargin = '0px'
+      thresholds = [0]
+      disconnect = vi.fn<() => void>()
+      observe = (element: Element): void => {
+        observed.push(element)
+      }
 
-    unobserve = vi.fn<(element: Element) => void>()
-    takeRecords = (): IntersectionObserverEntry[] => []
-  })
+      unobserve = vi.fn<(element: Element) => void>()
+      takeRecords = (): IntersectionObserverEntry[] => []
+    }
+  )
 }
 
 const render = (html: string): HTMLElement => {
@@ -32,8 +35,10 @@ const render = (html: string): HTMLElement => {
   return element
 }
 
-const indexes = (element: HTMLElement): string[] => [...element.querySelectorAll<HTMLElement>('.ui-split-text__item')]
-  .map(item => item.style.getPropertyValue('--ui-split-index'))
+const indexes = (element: HTMLElement): string[] =>
+  [...element.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item =>
+    item.style.getPropertyValue('--ui-split-index')
+  )
 
 beforeAll(() => {
   defineLumenElements()
@@ -66,7 +71,9 @@ test('upgrades initial text into one accessible copy and aria-hidden masks', () 
 test('re-renders from attributes and continues the stagger from offset', () => {
   stubBrowser(false)
 
-  const element = render('<lumen-split-text by="char" offset="2" stagger="30" text="Hi" trigger="none"></lumen-split-text>')
+  const element = render(
+    '<lumen-split-text by="char" offset="2" stagger="30" text="Hi" trigger="none"></lumen-split-text>'
+  )
 
   expect(indexes(element)).toEqual(['2', '3'])
   expect(element.style.getPropertyValue('--ui-split-stagger')).toBe('30ms')

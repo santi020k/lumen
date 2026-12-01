@@ -10,10 +10,13 @@ const withoutApproval = contract => {
   return migration
 }
 
-export const createCatalogHash = payload => createHash('sha256')
-  .update(JSON.stringify({
-    ...payload,
-    migration: withoutApproval(payload.migration),
-    ...(payload.migrationV5 === undefined ? {} : { migrationV5: withoutApproval(payload.migrationV5) })
-  }))
-  .digest('hex')
+export const createCatalogHash = payload =>
+  createHash('sha256')
+    .update(
+      JSON.stringify({
+        ...payload,
+        migration: withoutApproval(payload.migration),
+        ...(payload.migrationV5 === undefined ? {} : { migrationV5: withoutApproval(payload.migrationV5) })
+      })
+    )
+    .digest('hex')

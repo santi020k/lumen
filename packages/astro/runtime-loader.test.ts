@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import type { LumenRuntimeController, LumenRuntimeFeature } from './runtime/types.js'
 
@@ -19,10 +19,12 @@ const deferredController = () => {
     complete = resolve
   })
 
-  return { promise,
+  return {
+    promise,
     resolve: (controller: LumenRuntimeController) => {
       complete(controller)
-    } }
+    }
+  }
 }
 
 let listeners = vi.spyOn(document, 'addEventListener')
@@ -41,16 +43,20 @@ afterEach(() => {
 })
 
 describe('selective runtime loading', () => {
-  test('loads only present features, shares in-flight requests, and initializes in registry order', async () => {
+  it('loads only present features, shares in-flight requests, and initializes in registry order', async () => {
     document.body.innerHTML = '<div data-first></div><div data-second></div>'
     const first = deferredController()
     const second = deferredController()
     const order: string[] = []
     const firstLoad = vi.fn(() => first.promise)
     const secondLoad = vi.fn(() => second.promise)
-    const absentLoad = vi.fn(() => Promise.resolve({ init: () => {
-      order.push('absent')
-    } }))
+    const absentLoad = vi.fn(() =>
+      Promise.resolve({
+        init: () => {
+          order.push('absent')
+        }
+      })
+    )
 
     registry.features.push(
       { name: 'first', selector: '[data-first]', load: firstLoad },
@@ -63,12 +69,16 @@ describe('selective runtime loading', () => {
     document.addEventListener('ui:ready', ready)
     const requests = [initUiPrimitives(), initUiPrimitives()]
 
-    second.resolve({ init: () => {
-      order.push('second')
-    } })
-    first.resolve({ init: () => {
-      order.push('first')
-    } })
+    second.resolve({
+      init: () => {
+        order.push('second')
+      }
+    })
+    first.resolve({
+      init: () => {
+        order.push('first')
+      }
+    })
     await Promise.all(requests)
     expect(order).toEqual(['first', 'second', 'first', 'second'])
     expect(firstLoad).toHaveBeenCalledTimes(1)
@@ -77,9 +87,10 @@ describe('selective runtime loading', () => {
     expect(ready).toHaveBeenCalledTimes(2)
   })
 
-  test('retries a failed module and enhances newly inserted markup', async () => {
+  it('retries a failed module and enhances newly inserted markup', async () => {
     const init = vi.fn()
-    const load = vi.fn<() => Promise<LumenRuntimeController>>()
+    const load = vi
+      .fn<() => Promise<LumenRuntimeController>>()
       .mockRejectedValueOnce(new Error('Offline'))
       .mockResolvedValue({ init })
 
@@ -95,7 +106,7 @@ describe('selective runtime loading', () => {
     expect(init).toHaveBeenCalledTimes(1)
   })
 
-  test('initializes available controllers when an unrelated chunk fails', async () => {
+  it('initializes available controllers when an unrelated chunk fails', async () => {
     document.body.innerHTML = '<div data-good></div><div data-offline></div>'
     const init = vi.fn()
     registry.features.push(
@@ -107,7 +118,7 @@ describe('selective runtime loading', () => {
     expect(init).toHaveBeenCalledTimes(1)
   })
 
-  test.each(['click', 'keydown'])('replays a cold first %s once after the controller is ready', async type => {
+  it.each(['click', 'keydown'])('replays a cold first %s once after the controller is ready', async type => {
     document.body.innerHTML = '<button data-control>Open</button>'
     const button = document.querySelector('button')
 
@@ -120,23 +131,26 @@ describe('selective runtime loading', () => {
     const { installRuntime } = await import('./runtime/loader.js')
 
     installRuntime()
-    const event = type === 'click' ?
-      new MouseEvent('click', { bubbles: true, cancelable: true }) :
-      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+    const event =
+      type === 'click'
+        ? new MouseEvent('click', { bubbles: true, cancelable: true })
+        : new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
 
     button.dispatchEvent(event)
     expect(event.defaultPrevented).toBe(true)
-    request.resolve({ init: () => {
-      if (bound) return
-      bound = true
-      button.addEventListener(type, action)
-    } })
+    request.resolve({
+      init: () => {
+        if (bound) return
+        bound = true
+        button.addEventListener(type, action)
+      }
+    })
     await vi.waitFor(() => {
       expect(action).toHaveBeenCalledTimes(1)
     })
   })
 
-  test('leaves native input and link actions available during loading', async () => {
+  it('leaves native input and link actions available during loading', async () => {
     document.body.innerHTML = '<div data-control><input><a href="#destination">Next</a></div>'
     const request = deferredController()
 
@@ -154,7 +168,7 @@ describe('selective runtime loading', () => {
     await Promise.resolve()
   })
 
-  test('ignores stale loads and interactions after navigation and cleans initialized controllers', async () => {
+  it('ignores stale loads and interactions after navigation and cleans initialized controllers', async () => {
     document.body.innerHTML = '<button data-control>Open</button>'
     const request = deferredController()
     const init = vi.fn()

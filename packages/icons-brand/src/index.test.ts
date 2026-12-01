@@ -4,34 +4,32 @@ import {
   renderLumenIconSvg,
   resolveLumenIconName
 } from '@santi020k/lumen-core'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import {
-  lumenBrandIconNames,
-  lumenBrandIcons,
-  registerLumenBrandIcons
-} from './index.js'
+import { lumenBrandIconNames, lumenBrandIcons, registerLumenBrandIcons } from './index.js'
 
 describe('Lumen brand icons', () => {
-  test('ships the complete free brand catalog and the X convenience alias', () => {
+  it('ships the complete free brand catalog and the X convenience alias', () => {
     expect(lumenBrandIconNames.length).toBeGreaterThan(570)
-    expect(lumenBrandIconNames).toEqual(expect.arrayContaining([
-      'apple',
-      'discord',
-      'figma',
-      'github',
-      'linkedin',
-      'medium',
-      'whatsapp',
-      'x',
-      'x-twitter',
-      'youtube'
-    ]))
+    expect(lumenBrandIconNames).toEqual(
+      expect.arrayContaining([
+        'apple',
+        'discord',
+        'figma',
+        'github',
+        'linkedin',
+        'medium',
+        'whatsapp',
+        'x',
+        'x-twitter',
+        'youtube'
+      ])
+    )
     expect(lumenBrandIcons.github?.style).toBe('fill')
     expect(lumenBrandIcons.x?.node).toEqual(lumenBrandIcons['x-twitter']?.node)
   })
 
-  test('registers namespaced icons with the shared renderer', () => {
+  it('registers namespaced icons with the shared renderer', () => {
     expect(resolveLumenIconName('brand:github')).toBeUndefined()
 
     const registeredIcons = registerLumenBrandIcons()
@@ -51,7 +49,7 @@ describe('Lumen brand icons', () => {
     expect(svg).toContain('viewBox="0 0 448 512"')
   })
 
-  test('is safe to register repeatedly', () => {
+  it('is safe to register repeatedly', () => {
     registerLumenBrandIcons()
     registerLumenBrandIcons()
 

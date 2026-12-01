@@ -26,9 +26,15 @@ test('Apple default captures cover phone components and focused arguments overri
 
     await writeFile(shellSetup, 'sleep() { :; }\n')
 
-    await writeFile(join(bin, 'xcodebuild'), '#!/usr/bin/env bash\nprintf "%s\\n" "$*" >> "$LUMEN_CAPTURE_TEST_BUILD_LOG"\n', { mode: 0o755 })
+    await writeFile(
+      join(bin, 'xcodebuild'),
+      '#!/usr/bin/env bash\nprintf "%s\\n" "$*" >> "$LUMEN_CAPTURE_TEST_BUILD_LOG"\n',
+      { mode: 0o755 }
+    )
 
-    await writeFile(join(bin, 'xcrun'), `#!/usr/bin/env bash
+    await writeFile(
+      join(bin, 'xcrun'),
+      `#!/usr/bin/env bash
 if [[ "$1 $2" == "simctl launch" ]]; then
   printf '%s\\n' "\${@: -1}" >> "$LUMEN_CAPTURE_TEST_LOG"
 fi
@@ -44,11 +50,13 @@ if [[ "$1 $2 $3" == "xcresulttool export attachments" ]]; then
     printf 'verified board' > "$directory/board-attachment.png"
   fi
 fi
-`, { mode: 0o755 })
+`,
+      { mode: 0o755 }
+    )
 
     const buildLog = join(directory, 'build.log')
 
-    const capture = async (components, missingAttachment = false, products = undefined) => {
+    const capture = async (components, { missingAttachment = false, products } = {}) => {
       await writeFile(log, '')
 
       await writeFile(buildLog, '')
@@ -94,17 +102,30 @@ fi
 
     assert.equal(await readFile(join(output, 'kanban-column.png'), 'utf8'), 'verified kanban')
 
-    const manifest = JSON.parse(await readFile(join(repositoryRoot, 'apps/docs/src/data/native-component-captures.json'), 'utf8'))
+    const manifest = JSON.parse(
+      await readFile(join(repositoryRoot, 'apps/docs/src/data/native-component-captures.json'), 'utf8')
+    )
 
     const expectedPhoneSlugs = manifest.captures
       .filter(capture => capture.platform === 'apple' && capture.device === 'iPhone simulator')
-      .map(capture => capture.slug).sort()
+      .map(capture => capture.slug)
+      .sort()
 
     const capturedSlugs = catalog.map(name => name.toLowerCase().replaceAll(' ', '-')).sort()
 
     assert.deepEqual(capturedSlugs, expectedPhoneSlugs)
 
-    for (const addition of ['Tooltip', 'Mentions', 'Tour', 'Data table', 'Timeline', 'Command', 'Calendar', 'Kanban board', 'QR code']) {
+    for (const addition of [
+      'Tooltip',
+      'Mentions',
+      'Tour',
+      'Data table',
+      'Timeline',
+      'Command',
+      'Calendar',
+      'Kanban board',
+      'QR code'
+    ]) {
       assert.ok(catalog.includes(addition), `Missing v4 component ${addition}`)
     }
 
@@ -118,7 +139,7 @@ fi
 
     assert.deepEqual(await capture(['Tour']), ['Tour'])
 
-    await capture(['Tour'], true)
+    await capture(['Tour'], { missingAttachment: true })
 
     assert.deepEqual(await capture(['Kanban board']), ['Kanban board'])
 
@@ -130,7 +151,7 @@ fi
 
     assert.doesNotMatch(await readFile(buildLog, 'utf8'), /testTourCaptureMatchesDocumentation/)
 
-    await capture(['Kanban column'], true)
+    await capture(['Kanban column'], { missingAttachment: true })
 
     const products = join(directory, 'products')
 
@@ -144,7 +165,7 @@ fi
 
     await writeFile(join(products, 'lumen-capture-build.json'), JSON.stringify({ revision, toolchain: '' }))
 
-    assert.deepEqual(await capture(['Tour', 'Kanban column'], false, products), ['Tour', 'Kanban column'])
+    assert.deepEqual(await capture(['Tour', 'Kanban column'], { products }), ['Tour', 'Kanban column'])
 
     const sharedBuildLog = await readFile(buildLog, 'utf8')
 

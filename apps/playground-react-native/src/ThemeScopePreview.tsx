@@ -1,8 +1,16 @@
+import {
+  LumenButton,
+  LumenCard,
+  LumenSegmentedControl,
+  LumenSheet,
+  LumenText,
+  LumenTextField,
+  LumenThemeScope,
+  useLumenTheme
+} from '@santi020k/lumen-react-native'
 import { type ComponentRef, useRef, useState } from 'react'
 import type { TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
-import { LumenButton, LumenCard, LumenSegmentedControl, LumenSheet, LumenText, LumenTextField, LumenThemeScope, useLumenTheme } from '@santi020k/lumen-react-native'
 
 import { harborTheme } from './playground-theme'
 
@@ -16,7 +24,9 @@ const HarborPreview = () => {
 
   return (
     <LumenCard style={{ gap: theme.spacing.md }}>
-      <LumenText accessibilityRole="header" variant="title">Harbor preview</LumenText>
+      <LumenText accessibilityRole="header" variant="title">
+        Harbor preview
+      </LumenText>
       <LumenText tone="muted" variant="caption">{`Harbor is using ${theme.scheme} mode.`}</LumenText>
       <LumenButton
         ref={triggerRef}
@@ -27,14 +37,15 @@ const HarborPreview = () => {
         Edit preview note
       </LumenButton>
       <LumenSheet
-        actions={(
-          <LumenButton onPress={() => {
-            setVisible(false)
-          }}
+        actions={
+          <LumenButton
+            onPress={() => {
+              setVisible(false)
+            }}
           >
             Done
           </LumenButton>
-        )}
+        }
         avoidKeyboard
         initialFocusRef={fieldRef}
         onDismiss={() => {
@@ -61,10 +72,13 @@ export const ThemeScopePreview = () => {
         onValueChange={value => {
           if (value === 'inherit' || value === 'light') setScheme(value)
         }}
-        options={[{ label: 'Follow playground', value: 'inherit' }, { label: 'Always light', value: 'light' }]}
+        options={[
+          { label: 'Follow playground', value: 'inherit' },
+          { label: 'Always light', value: 'light' }
+        ]}
         value={scheme}
       />
-      <LumenThemeScope definition={harborTheme} {...scheme === 'light' && { scheme }}>
+      <LumenThemeScope definition={harborTheme} {...(scheme === 'light' && { scheme })}>
         <HarborPreview />
       </LumenThemeScope>
     </LumenCard>

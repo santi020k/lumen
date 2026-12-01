@@ -4,11 +4,51 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import '@santi020k/lumen/styles.css'
 
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Container, Field, FieldError, Grid, Input, Label, Stack } from '@santi020k/lumen-astro'
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Container,
+  Field,
+  FieldError,
+  Grid,
+  Input,
+  Label,
+  Stack
+} from '@santi020k/lumen-astro'
 import { Button as ReactButton } from '@santi020k/lumen-react'
-import { Card as ReactCard, CardContent as ReactCardContent, CardDescription as ReactCardDescription, CardFooter as ReactCardFooter, CardHeader as ReactCardHeader, CardTitle as ReactCardTitle } from '@santi020k/lumen-react/server'
+import {
+  Card as ReactCard,
+  CardContent as ReactCardContent,
+  CardDescription as ReactCardDescription,
+  CardFooter as ReactCardFooter,
+  CardHeader as ReactCardHeader,
+  CardTitle as ReactCardTitle
+} from '@santi020k/lumen-react/server'
 
-const reactCard = renderToStaticMarkup(createElement(ReactCard, { id: 'react-card' }, createElement(ReactCardHeader, null, createElement(ReactCardTitle, { as: 'h2' }, 'React workspace'), createElement(ReactCardDescription, null, 'A shared place for your team.')), createElement(ReactCardContent, null, createElement('p', null, 'Review access before saving your changes.')), createElement(ReactCardFooter, null, createElement(ReactButton, null, 'Save changes'), createElement(ReactButton, { variant: 'secondary' }, 'Cancel'))))
+const reactCard = renderToStaticMarkup(
+  createElement(
+    ReactCard,
+    { id: 'react-card' },
+    createElement(
+      ReactCardHeader,
+      null,
+      createElement(ReactCardTitle, { as: 'h2' }, 'React workspace'),
+      createElement(ReactCardDescription, null, 'A shared place for your team.')
+    ),
+    createElement(ReactCardContent, null, createElement('p', null, 'Review access before saving your changes.')),
+    createElement(
+      ReactCardFooter,
+      null,
+      createElement(ReactButton, null, 'Save changes'),
+      createElement(ReactButton, { variant: 'secondary' }, 'Cancel')
+    )
+  )
+)
 ---
 
 <!doctype html>

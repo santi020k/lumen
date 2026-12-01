@@ -2,10 +2,11 @@ import type { APIRoute, GetStaticPaths } from 'astro'
 
 import { brandCatalog, interfaceCatalog } from '../../data/icon-catalogs'
 
-export const getStaticPaths: GetStaticPaths = () => [interfaceCatalog, brandCatalog].map(catalog => ({
-  params: { hash: catalog.hash },
-  props: { json: catalog.json }
-}))
+export const getStaticPaths: GetStaticPaths = () =>
+  [interfaceCatalog, brandCatalog].map(catalog => ({
+    params: { hash: catalog.hash },
+    props: { json: catalog.json }
+  }))
 
 export const GET: APIRoute = ({ props }) => {
   const json: unknown = props.json

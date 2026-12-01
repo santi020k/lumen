@@ -1,11 +1,30 @@
 {
   "name": "@santi020k/lumen-elements",
   "version": "6.0.0",
-  "publishConfig": {
-    "access": "public"
-  },
   "description": "Web Components for Lumen UI.",
-  "type": "module",
+  "keywords": [
+    "accessible-ui",
+    "component-library",
+    "custom-elements",
+    "design-system",
+    "lumen",
+    "ui",
+    "web-components"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/frameworks/elements",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/elements"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": [
     "./layers.css",
     "./styles.css",
@@ -14,9 +33,7 @@
     "./tailwind.css",
     "./styles/**/*.css"
   ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -140,6 +157,9 @@
       "import": "./dist/entries/input.js"
     }
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "layers.css",
@@ -151,14 +171,12 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/minify-build.mjs",
+    "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "measure:registration": "pnpm run build && node scripts/measure-registration.mjs",
     "test": "vitest run --config ../../vitest.config.ts --project elements",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project elements --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "measure:registration": "pnpm run build && node scripts/measure-registration.mjs",
-    "clean": "rm -rf dist coverage"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^"
@@ -174,27 +192,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/elements"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/frameworks/elements",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "accessible-ui",
-    "component-library",
-    "custom-elements",
-    "design-system",
-    "lumen",
-    "ui",
-    "web-components"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

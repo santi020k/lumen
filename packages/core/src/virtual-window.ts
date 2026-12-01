@@ -14,7 +14,7 @@ export interface LumenVirtualWindowOptions {
   overscan?: number
 }
 
-const normalizeCount = (count: number): number => Number.isSafeInteger(count) && count > 0 ? count : 0
+const normalizeCount = (count: number): number => (Number.isSafeInteger(count) && count > 0 ? count : 0)
 
 const normalizeSize = (size: number, count: number): number => {
   if (!Number.isFinite(size) || size <= 0 || size > Number.MAX_SAFE_INTEGER / Math.max(1, count)) return 44
@@ -49,7 +49,10 @@ export const getLumenVirtualWindow = (
   pinFocus(indexes, focusedIndex, count)
 
   return {
-    ...range, indexes: [...indexes].sort((first, second) => first - second), itemSize: size, totalSize: count * size
+    ...range,
+    indexes: [...indexes].sort((first, second) => first - second),
+    itemSize: size,
+    totalSize: count * size
   }
 }
 
@@ -70,8 +73,9 @@ const getFocusedIndex = (root: HTMLElement): number => {
 }
 
 export const observeLumenVirtualWindow = (
-  root: HTMLElement, options: LumenVirtualWindowOptions
-): { destroy: () => void, update: () => void } => {
+  root: HTMLElement,
+  options: LumenVirtualWindowOptions
+): { destroy: () => void; update: () => void } => {
   const view = root.ownerDocument.defaultView
   let destroyed = false
   let previous = ''
@@ -82,7 +86,12 @@ export const observeLumenVirtualWindow = (
     const viewport = getViewport(root)
 
     const window = getLumenVirtualWindow(
-      root.scrollTop, viewport, options.itemCount, options.itemSize, options.overscan, getFocusedIndex(root)
+      root.scrollTop,
+      viewport,
+      options.itemCount,
+      options.itemSize,
+      options.overscan,
+      getFocusedIndex(root)
     )
 
     root.scrollTop = Math.min(root.scrollTop, Math.max(0, window.totalSize - viewport))
@@ -101,14 +110,20 @@ export const observeLumenVirtualWindow = (
 
     const RangeEvent = view?.CustomEvent ?? CustomEvent
 
-    root.dispatchEvent(new RangeEvent('ui:virtual-list-range', { bubbles: true, detail: { startIndex: window.startIndex, endIndex: window.endIndex } }))
+    root.dispatchEvent(
+      new RangeEvent('ui:virtual-list-range', {
+        bubbles: true,
+        detail: { startIndex: window.startIndex, endIndex: window.endIndex }
+      })
+    )
   }
 
   const onFocusOut = (): void => {
     queueMicrotask(update)
   }
 
-  const ViewResizeObserver = view?.ResizeObserver ?? (typeof ResizeObserver === 'undefined' ? undefined : ResizeObserver)
+  const ViewResizeObserver =
+    view?.ResizeObserver ?? (typeof ResizeObserver === 'undefined' ? undefined : ResizeObserver)
   const resize = ViewResizeObserver ? new ViewResizeObserver(update) : undefined
 
   root.addEventListener('scroll', update, { passive: true })

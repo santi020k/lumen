@@ -51,38 +51,33 @@ export const normalizeLumenProgress = (max?: unknown, value?: unknown): LumenPro
   return { max: safeMax, percentage: (safeValue / safeMax) * 100, value: safeValue }
 }
 
-export const resolveLumenSkeletonShape = (value: unknown): LumenSkeletonShape => (
+export const resolveLumenSkeletonShape = (value: unknown): LumenSkeletonShape =>
   lumenSkeletonShapes.find(shape => shape === value) ?? 'rectangle'
-)
 
-export const resolveLumenSkeletonAnimation = (value: unknown): LumenSkeletonAnimation => (
+export const resolveLumenSkeletonAnimation = (value: unknown): LumenSkeletonAnimation =>
   lumenSkeletonAnimations.find(animation => animation === value) ?? 'shimmer'
-)
 
 // Letters keep their case because custom property names in var() are case-sensitive.
-const isSafeSizeCharacter = (character: string): boolean => (
+const isSafeSizeCharacter = (character: string): boolean =>
   (character >= 'a' && character <= 'z') ||
   (character >= 'A' && character <= 'Z') ||
   (character >= '0' && character <= '9') ||
   '%.+-*/(), _'.includes(character)
-)
 
 /**
  * Resolves a Skeleton width or height to a CSS length. Finite non-negative numbers become pixels;
  * strings may be lengths, percentages, or math and `var()` expressions, limited to ASCII letters,
  * digits, and math characters so they cannot add declarations.
  */
-const toPixelSize = (value: number): string | undefined => (
+const toPixelSize = (value: number): string | undefined =>
   Number.isFinite(value) && value >= 0 ? `${value}px` : undefined
-)
 
-const isIdentifierCharacter = (character: string): boolean => (
+const isIdentifierCharacter = (character: string): boolean =>
   (character >= 'a' && character <= 'z') ||
   (character >= 'A' && character <= 'Z') ||
   (character >= '0' && character <= '9') ||
   character === '_' ||
   character === '-'
-)
 
 const hasCssUrlCall = (size: string): boolean => {
   const lower = size.toLowerCase()

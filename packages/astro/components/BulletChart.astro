@@ -4,7 +4,14 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/bullet-chart.css'
 
-import { createLumenBulletGeometry, getLumenChartToneClassName, type LumenBulletOptions, type LumenChartLabels, type LumenChartTone, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenBulletGeometry,
+  getLumenChartToneClassName,
+  type LumenBulletOptions,
+  type LumenChartLabels,
+  type LumenChartTone,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import Chart from './Chart.astro'
 
@@ -25,7 +32,22 @@ interface Props extends HTMLAttributes<'figure'>, LumenBulletOptions {
   valueLabel?: string
 }
 
-const { class: classProp, className, domain, formatValue = String, labels, ranges, showTable = true, summary, target, targetLabel = 'Target', tone = 'series-1', value, valueLabel, ...props } = Astro.props
+const {
+  class: classProp,
+  className,
+  domain,
+  formatValue = String,
+  labels,
+  ranges,
+  showTable = true,
+  summary,
+  target,
+  targetLabel = 'Target',
+  tone = 'series-1',
+  value,
+  valueLabel,
+  ...props
+} = Astro.props
 const text = resolveLumenChartLabels(labels)
 const model = createLumenBulletGeometry(value, target, { domain, ranges })
 const title = valueLabel ?? text.value

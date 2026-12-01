@@ -30,28 +30,31 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-test.each(['true', 'false', 'grammar', 'spelling'])('DatePicker retains consumer invalid state %s through changes and reset', async invalid => {
-  const { form, native, trigger } = picker({ 'aria-invalid': invalid, 'aria-errormessage': 'date-error' })
+test.each(['true', 'false', 'grammar', 'spelling'])(
+  'DatePicker retains consumer invalid state %s through changes and reset',
+  async invalid => {
+    const { form, native, trigger } = picker({ 'aria-invalid': invalid, 'aria-errormessage': 'date-error' })
 
-  expect(trigger.getAttribute('aria-invalid')).toBe(invalid)
-  expect(trigger.getAttribute('aria-errormessage')).toBe('date-error')
-  native.dispatchEvent(new Event('change', { bubbles: true }))
-  form.reset()
-  await tick()
-  expect(trigger.getAttribute('aria-invalid')).toBe(invalid)
+    expect(trigger.getAttribute('aria-invalid')).toBe(invalid)
+    expect(trigger.getAttribute('aria-errormessage')).toBe('date-error')
+    native.dispatchEvent(new Event('change', { bubbles: true }))
+    form.reset()
+    await tick()
+    expect(trigger.getAttribute('aria-invalid')).toBe(invalid)
 
-  native.setAttribute('aria-describedby', 'date-description')
-  native.setAttribute('aria-errormessage', 'updated-error')
-  await tick()
-  expect(trigger.getAttribute('aria-describedby')).toBe('date-description')
-  expect(trigger.getAttribute('aria-errormessage')).toBe('updated-error')
+    native.setAttribute('aria-describedby', 'date-description')
+    native.setAttribute('aria-errormessage', 'updated-error')
+    await tick()
+    expect(trigger.getAttribute('aria-describedby')).toBe('date-description')
+    expect(trigger.getAttribute('aria-errormessage')).toBe('updated-error')
 
-  native.removeAttribute('aria-invalid')
-  native.removeAttribute('aria-errormessage')
-  await tick()
-  expect(trigger.hasAttribute('aria-invalid')).toBe(false)
-  expect(trigger.hasAttribute('aria-errormessage')).toBe(false)
-})
+    native.removeAttribute('aria-invalid')
+    native.removeAttribute('aria-errormessage')
+    await tick()
+    expect(trigger.hasAttribute('aria-invalid')).toBe(false)
+    expect(trigger.hasAttribute('aria-errormessage')).toBe(false)
+  }
+)
 
 test('DatePicker clears generated errors after valid changes and reset while preserving application errors', async () => {
   const { form, native, trigger } = picker({ required: '' })

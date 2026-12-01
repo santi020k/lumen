@@ -5,7 +5,7 @@ import { lumenBrandIconNames, registerLumenBrandIcons } from '@santi020k/lumen-i
 
 import type { IconEntry } from '../lib/icon-catalog'
 
-const byName = new Map<string, { name: string, terms: Set<string> }>()
+const byName = new Map<string, { name: string; terms: Set<string> }>()
 
 for (const [key, icon] of Object.entries(lumenIcons)) {
   const name = icon.name ?? key

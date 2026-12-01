@@ -1,12 +1,12 @@
 import { fileURLToPath } from 'node:url'
-
-import type { TestProjectConfiguration } from 'vitest/config'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type TestProjectConfiguration } from 'vitest/config'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
 const alias = {
-  '@santi020k/lumen-core/component-delivery': fileURLToPath(new URL('./packages/core/src/component-delivery.ts', import.meta.url)),
+  '@santi020k/lumen-core/component-delivery': fileURLToPath(
+    new URL('./packages/core/src/component-delivery.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/components': fileURLToPath(new URL('./packages/core/src/components.ts', import.meta.url)),
   '@santi020k/lumen-react/server': fileURLToPath(new URL('./packages/react/src/server.ts', import.meta.url)),
   '@santi020k/lumen-core/reveal': fileURLToPath(new URL('./packages/core/src/reveal.ts', import.meta.url)),
@@ -16,15 +16,29 @@ const alias = {
   '@santi020k/lumen-core/native-input': fileURLToPath(new URL('./packages/core/src/native-input.ts', import.meta.url)),
   '@santi020k/lumen-core/loading': fileURLToPath(new URL('./packages/core/src/loading.ts', import.meta.url)),
   '@santi020k/lumen-core/anchor': fileURLToPath(new URL('./packages/core/src/anchor.ts', import.meta.url)),
-  '@santi020k/lumen-core/media-workspace': fileURLToPath(new URL('./packages/core/src/media-workspace.ts', import.meta.url)),
-  '@santi020k/lumen-core/media-viewport': fileURLToPath(new URL('./packages/core/src/media-viewport.ts', import.meta.url)),
-  '@santi020k/lumen-core/image-comparison': fileURLToPath(new URL('./packages/core/src/image-comparison.ts', import.meta.url)),
+  '@santi020k/lumen-core/media-workspace': fileURLToPath(
+    new URL('./packages/core/src/media-workspace.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/media-viewport': fileURLToPath(
+    new URL('./packages/core/src/media-viewport.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/image-comparison': fileURLToPath(
+    new URL('./packages/core/src/image-comparison.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/tokens': fileURLToPath(new URL('./packages/core/src/tokens.ts', import.meta.url)),
   '@santi020k/lumen-core/virtual-list': fileURLToPath(new URL('./packages/core/src/virtual-list.ts', import.meta.url)),
-  '@santi020k/lumen-core/virtual-window': fileURLToPath(new URL('./packages/core/src/virtual-window.ts', import.meta.url)),
-  '@santi020k/lumen-core/icon-data': fileURLToPath(new URL('./packages/core/src/icon-data.generated.ts', import.meta.url)),
-  '@santi020k/lumen-core/world-map-zoom': fileURLToPath(new URL('./packages/core/src/world-map-zoom.ts', import.meta.url)),
-  '@santi020k/lumen-core/world-map-data': fileURLToPath(new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)),
+  '@santi020k/lumen-core/virtual-window': fileURLToPath(
+    new URL('./packages/core/src/virtual-window.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/icon-data': fileURLToPath(
+    new URL('./packages/core/src/icon-data.generated.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/world-map-zoom': fileURLToPath(
+    new URL('./packages/core/src/world-map-zoom.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/world-map-data': fileURLToPath(
+    new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
   '@santi020k/lumen': fileURLToPath(new URL('./packages/lumen/src/index.ts', import.meta.url)),
   '@santi020k/lumen-core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
@@ -48,11 +62,7 @@ if (requestedSuiteWorkers !== '' && !/^[1-9]\d{0,2}$/u.test(requestedSuiteWorker
 // machine, such as the CI coverage lane, raises the bound through LUMEN_VITEST_MAX_WORKERS.
 const suiteWorkers = requestedSuiteWorkers === '' ? 2 : Number(requestedSuiteWorkers)
 
-const project = (
-  name: string,
-  path: string,
-  overrides: Record<string, unknown> = {}
-): TestProjectConfiguration => ({
+const project = (name: string, path: string, overrides: Record<string, unknown> = {}): TestProjectConfiguration => ({
   extends: true,
   test: {
     environment: 'node',

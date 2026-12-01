@@ -3,9 +3,14 @@ import test from 'node:test'
 
 import { verifyHostedMcp, verifyPublishedMcp } from './check-hosted-mcp.mjs'
 
-const snapshot = { meta: {
-  catalogHash: 'released-catalog', componentCount: 182, nativeComponentCount: 100, serverVersion: '4.0.0'
-} }
+const snapshot = {
+  meta: {
+    catalogHash: 'released-catalog',
+    componentCount: 182,
+    nativeComponentCount: 100,
+    serverVersion: '4.0.0'
+  }
+}
 
 const mockHosted = (overrides = {}) => {
   const seen = []
@@ -15,21 +20,40 @@ const mockHosted = (overrides = {}) => {
 
     const { method, params } = JSON.parse(options.body)
 
-    if (method === 'initialize') return Response.json({ result: { serverInfo: { version: overrides.version ?? '4.0.0' } } })
+    if (method === 'initialize')
+      return Response.json({ result: { serverInfo: { version: overrides.version ?? '4.0.0' } } })
 
-    if (method === 'tools/list') return Response.json({ result: { tools:
-      ['lumen_list_components', 'lumen_get_component', 'lumen_list_native_components',
-        'lumen_get_native_component', 'lumen_get_recipe', 'lumen_search', 'lumen_check_compatibility',
-        'lumen_get_migration', 'lumen_get_meta', 'lumen_get_catalog_manifest', 'lumen_diff_catalog',
-        'lumen_diagnose', 'lumen_get_tokens', 'lumen_get_rules']
-        .filter(name => name !== overrides.missingTool).map(name => ({ name }))
-    } })
+    if (method === 'tools/list')
+      return Response.json({
+        result: {
+          tools: [
+            'lumen_list_components',
+            'lumen_get_component',
+            'lumen_list_native_components',
+            'lumen_get_native_component',
+            'lumen_get_recipe',
+            'lumen_search',
+            'lumen_check_compatibility',
+            'lumen_get_migration',
+            'lumen_get_meta',
+            'lumen_get_catalog_manifest',
+            'lumen_diff_catalog',
+            'lumen_diagnose',
+            'lumen_get_tokens',
+            'lumen_get_rules'
+          ]
+            .filter(name => name !== overrides.missingTool)
+            .map(name => ({ name }))
+        }
+      })
 
     assert.equal(method, 'tools/call')
 
-    if (params.name === 'lumen_get_meta') return Response.json({ result: { structuredContent: { meta: { ...snapshot.meta, ...overrides.meta } } } })
+    if (params.name === 'lumen_get_meta')
+      return Response.json({ result: { structuredContent: { meta: { ...snapshot.meta, ...overrides.meta } } } })
 
-    if (params.name === 'lumen_diagnose') return Response.json({ result: { structuredContent: { status: overrides.diagnosis ?? 'healthy' } } })
+    if (params.name === 'lumen_diagnose')
+      return Response.json({ result: { structuredContent: { status: overrides.diagnosis ?? 'healthy' } } })
 
     assert.equal(params.name, 'lumen_get_component')
 
@@ -39,7 +63,9 @@ const mockHosted = (overrides = {}) => {
 
     seen.push(params.arguments.name)
 
-    return Response.json({ result: { structuredContent: { found: params.arguments.name !== overrides.missingComponent } } })
+    return Response.json({
+      result: { structuredContent: { found: params.arguments.name !== overrides.missingComponent } }
+    })
   }
 
   return { request, seen }
@@ -75,11 +101,13 @@ test('rejects an old server, a different snapshot, missing tools, and broken cat
 })
 
 test('rejects HTTP and protocol failures rather than treating them as successful deployment', async () => {
-  await assert.rejects(verifyHostedMcp(snapshot, async () => new Response('', { status: 503 })), /health failed/u)
+  await assert.rejects(
+    verifyHostedMcp(snapshot, async () => new Response('', { status: 503 })),
+    /health failed/u
+  )
 
-  const request = async (_url, options) => options?.body ?
-    Response.json({ error: { code: -32603, message: 'Unavailable' } }) :
-    Response.json({ status: 'ok' })
+  const request = async (_url, options) =>
+    options?.body ? Response.json({ error: { code: -32603, message: 'Unavailable' } }) : Response.json({ status: 'ok' })
 
   await assert.rejects(verifyHostedMcp(snapshot, request), /protocol error/u)
 })
@@ -91,7 +119,13 @@ test('requires the exact npm package version before deployment', async () => {
     return Response.json({ version: '4.0.0' })
   })
 
-  await assert.rejects(verifyPublishedMcp('4.0.0', async () => new Response('', { status: 404 })), /not published/u)
+  await assert.rejects(
+    verifyPublishedMcp('4.0.0', async () => new Response('', { status: 404 })),
+    /not published/u
+  )
 
-  await assert.rejects(verifyPublishedMcp('4.0.0', async () => Response.json({ version: '1.6.0' })), /does not match/u)
+  await assert.rejects(
+    verifyPublishedMcp('4.0.0', async () => Response.json({ version: '1.6.0' })),
+    /does not match/u
+  )
 })

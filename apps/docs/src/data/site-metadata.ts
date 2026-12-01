@@ -12,13 +12,15 @@ export const documentedComponentCount = componentDocs.length
 export const primaryPageMetadata = {
   components: {
     badge: 'Components',
-    description: 'Explore accessible UI components for Astro, React, and Web Components. Try live examples and find installation, props, events, and keyboard guidance.',
+    description:
+      'Explore accessible UI components for Astro, React, and Web Components. Try live examples and find installation, props, events, and keyboard guidance.',
     pathname: '/docs/components',
     title: 'UI Components for Astro, React & Web Components - Lumen UI'
   },
   docs: {
     badge: 'Docs',
-    description: 'Set up Lumen UI for Astro, React, Web Components, React Native, SwiftUI, or Jetpack Compose. Explore component APIs, design tokens, and AI agent tools.',
+    description:
+      'Set up Lumen UI for Astro, React, Web Components, React Native, SwiftUI, or Jetpack Compose. Explore component APIs, design tokens, and AI agent tools.',
     pathname: '/docs',
     title: 'UI Library Setup & API Documentation - Lumen UI'
   },

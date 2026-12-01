@@ -1,6 +1,11 @@
 import { type LumenChangeSummaryItem, readLumenChangeSummaryItems } from '@santi020k/lumen-core'
 
-import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
+import {
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from '../element-base.js'
 
 export const lumenChangeSummaryElementConfig = {
   baseClassName: 'ui-change-summary',
@@ -55,16 +60,33 @@ export class LumenChangeSummaryElement extends LumenElement {
 
     row.dataset.changed = String(item.changed)
 
-    term.append(textNode(document, 'span', this.getAttribute(item.changed ? 'changed-label' : 'unchanged-label') ??
-    (item.changed ? 'Changed' : 'Unchanged'), 'ui-change-summary__state'))
+    term.append(
+      textNode(
+        document,
+        'span',
+        this.getAttribute(item.changed ? 'changed-label' : 'unchanged-label') ??
+          (item.changed ? 'Changed' : 'Unchanged'),
+        'ui-change-summary__state'
+      )
+    )
 
     row.append(term)
 
-    for (const [name, value] of [['before', item.before], ['after', item.after]] as const) {
+    for (const [name, value] of [
+      ['before', item.before],
+      ['after', item.after]
+    ] as const) {
       const detail = document.createElement('dd')
 
-      detail.append(textNode(document, 'span', this.getAttribute(`${name}-label`) ??
-      (name === 'before' ? 'Before' : 'After'), 'ui-change-summary__value-label'), document.createTextNode(value))
+      detail.append(
+        textNode(
+          document,
+          'span',
+          this.getAttribute(`${name}-label`) ?? (name === 'before' ? 'Before' : 'After'),
+          'ui-change-summary__value-label'
+        ),
+        document.createTextNode(value)
+      )
 
       row.append(detail)
     }

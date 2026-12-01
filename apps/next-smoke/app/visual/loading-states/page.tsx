@@ -1,28 +1,43 @@
 'use client'
 
+import {
+  Alert,
+  Button,
+  Card,
+  Progress,
+  Skeleton,
+  Spinner,
+  Stack,
+  Typography,
+  VisuallyHidden
+} from '@santi020k/lumen-react'
 import { createElement, useEffect, useState } from 'react'
-
-import { Alert, Button, Card, Progress, Skeleton, Spinner, Stack, Typography, VisuallyHidden } from '@santi020k/lumen-react'
 
 export default function LoadingStatesPage() {
   const [elementsError, setElementsError] = useState(false)
 
   useEffect(() => {
-    void import('@santi020k/lumen-elements/define').then(({ defineLumenElements }) => {
-      defineLumenElements(['Button', 'Progress', 'Skeleton', 'Spinner'])
+    import('@santi020k/lumen-elements/define')
+      .then(({ defineLumenElements }) => {
+        defineLumenElements(['Button', 'Progress', 'Skeleton', 'Spinner'])
 
-      return true
-    }).catch(() => {
-      setElementsError(true)
-    })
+        return true
+      })
+      .catch(() => {
+        setElementsError(true)
+      })
   }, [])
 
   return (
     <Stack as="main" className="visual-host" gap="section">
-      <Typography><h1>Loading states</h1></Typography>
+      <Typography>
+        <h1>Loading states</h1>
+      </Typography>
       {elementsError && <Alert role="alert">Elements preview unavailable</Alert>}
       <Card data-loading-framework="react">
-        <Typography><h2>React</h2></Typography>
+        <Typography>
+          <h2>React</h2>
+        </Typography>
         <Stack aria-busy role="status" gap="related" data-loading-group="react">
           <VisuallyHidden>Loading React dashboard</VisuallyHidden>
           <Stack direction="horizontal" gap="related" align="center">
@@ -45,7 +60,9 @@ export default function LoadingStatesPage() {
         <Progress aria-label="React upload" max={Number.POSITIVE_INFINITY} value={40} />
       </Card>
       <Card data-loading-framework="elements">
-        <Typography><h2>Elements</h2></Typography>
+        <Typography>
+          <h2>Elements</h2>
+        </Typography>
         <Stack aria-busy role="status" gap="related" data-loading-group="elements">
           <VisuallyHidden>Loading Elements dashboard</VisuallyHidden>
           {createElement('lumen-skeleton', { shape: 'circle', width: '40', 'data-loading-shape': 'circle' })}
@@ -58,7 +75,11 @@ export default function LoadingStatesPage() {
           {createElement('lumen-spinner', { 'data-loading-spinner': 'decorative' })}
           {createElement('lumen-button', { loading: '' }, 'Elements save')}
         </Stack>
-        {createElement('lumen-skeleton', { animation: 'none', style: { width: 96 }, 'data-loading-content': 'text' }, 'Placeholder content wraps across several lines')}
+        {createElement(
+          'lumen-skeleton',
+          { animation: 'none', style: { width: 96 }, 'data-loading-content': 'text' },
+          'Placeholder content wraps across several lines'
+        )}
         {createElement('lumen-progress', { 'aria-label': 'Elements upload', max: 'Infinity', value: '40' })}
       </Card>
     </Stack>

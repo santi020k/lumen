@@ -119,7 +119,9 @@ jobs:
           node-version: 22.x
 
       - name: Build and validate the plugin
-        run: pnpm exec turbo run build typecheck lint test --filter=@santi020k/lumen-figma-plugin
+        run: |
+          pnpm exec turbo run build typecheck test --filter=@santi020k/lumen-figma-plugin
+          pnpm exec pawl check apps/figma-plugin
 
       - name: Install browser
         run: pnpm exec playwright install --with-deps chromium

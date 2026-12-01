@@ -1,20 +1,21 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
-
 import { Button, Card, Form, Input, Label, Stack, Stepper, Typography } from '@santi020k/lumen-react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 export const GuidedOnboardingRecipe = ({ onComplete }: { onComplete?: (workspace: string) => void }) => {
   const id = useId()
   const [step, setStep] = useState(0)
   const [workspace, setWorkspace] = useState('')
   const stepHeadingRef = useRef<HTMLHeadingElement>(null)
-  const mountedRef = useRef(false)
+  const focusedStepRef = useRef(step)
 
   useEffect(() => {
-    if (mountedRef.current) stepHeadingRef.current?.focus()
+    if (focusedStepRef.current === step) return
 
-    mountedRef.current = true
+    focusedStepRef.current = step
+
+    stepHeadingRef.current?.focus()
   }, [step])
 
   const steps = [{ title: 'Workspace' }, { title: 'Review' }, { title: 'Ready' }]
@@ -32,7 +33,8 @@ export const GuidedOnboardingRecipe = ({ onComplete }: { onComplete?: (workspace
           onSubmit={event => {
             event.preventDefault()
 
-            if (step === 0) setStep(1); else {
+            if (step === 0) setStep(1)
+            else {
               onComplete?.(workspace.trim())
 
               setStep(2)
@@ -42,7 +44,9 @@ export const GuidedOnboardingRecipe = ({ onComplete }: { onComplete?: (workspace
           <Stack gap="group">
             {step === 0 && (
               <Stack gap="related">
-                <h3 ref={stepHeadingRef} tabIndex={-1}>Workspace</h3>
+                <h3 ref={stepHeadingRef} tabIndex={-1}>
+                  Workspace
+                </h3>
                 <Label htmlFor={id}>Workspace name</Label>
                 <Input
                   id={id}
@@ -57,13 +61,17 @@ export const GuidedOnboardingRecipe = ({ onComplete }: { onComplete?: (workspace
             )}
             {step === 1 && (
               <Typography>
-                <h3 ref={stepHeadingRef} tabIndex={-1}>Review your draft</h3>
+                <h3 ref={stepHeadingRef} tabIndex={-1}>
+                  Review your draft
+                </h3>
                 <p>{`Workspace: ${workspace}`}</p>
               </Typography>
             )}
             {step === 2 && (
               <Typography>
-                <h3 ref={stepHeadingRef} tabIndex={-1}>Ready</h3>
+                <h3 ref={stepHeadingRef} tabIndex={-1}>
+                  Ready
+                </h3>
                 <p role="status">Workspace draft completed.</p>
               </Typography>
             )}
@@ -79,7 +87,11 @@ export const GuidedOnboardingRecipe = ({ onComplete }: { onComplete?: (workspace
                   Back
                 </Button>
               )}
-              {step < 2 && <Button type="submit" disabled={!workspace.trim()}>{step === 0 ? 'Continue' : 'Complete setup'}</Button>}
+              {step < 2 && (
+                <Button type="submit" disabled={!workspace.trim()}>
+                  {step === 0 ? 'Continue' : 'Complete setup'}
+                </Button>
+              )}
               {step === 2 && (
                 <Button
                   type="button"

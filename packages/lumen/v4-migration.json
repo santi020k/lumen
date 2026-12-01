@@ -13,15 +13,8 @@
       "currentContract": "Consumers carry chart-label, hidden-state, clipboard, date-selection, and native-layout workarounds across older Lumen releases.",
       "replacement": "Shared chart geometry and formatted axes, strict range selection, explicit clipboard recovery, accessible native layout controls, and a cross-framework image comparison primitive.",
       "migration": "Use stable unique chart X identities; remove verified old chart/hidden patches; review button content selectors and loading activation; rebuild native consumers for changed initializer and formatter contracts.",
-      "evidence": [
-        "docs/archive/lumen-4-consumer-audit.md",
-        "docs/lumen-4-readiness.md"
-      ],
-      "docs": [
-        "docs/migrating-to-lumen.md",
-        "docs/data-visualization.md",
-        "docs/ai-usage.md"
-      ],
+      "evidence": ["docs/archive/lumen-4-consumer-audit.md", "docs/lumen-4-readiness.md"],
+      "docs": ["docs/migrating-to-lumen.md", "docs/data-visualization.md", "docs/ai-usage.md"],
       "tests": [
         "pnpm run validate",
         "pnpm run test:a11y",
@@ -37,15 +30,7 @@
         "LumenUI",
         "com.santi020k:lumen-compose"
       ],
-      "signals": [
-        "DatePicker",
-        "DateRange",
-        "Button",
-        "Chart",
-        "CopyButton",
-        "NavigationMenu",
-        "hidden="
-      ]
+      "signals": ["DatePicker", "DateRange", "Button", "Chart", "CopyButton", "NavigationMenu", "hidden="]
     },
     {
       "id": "swift-native-control-polish",
@@ -53,23 +38,10 @@
       "currentContract": "Eight v3 Swift initializer signatures do not expose compact chart, heatmap color scales, chart-data labels and formatting, slider-label, and symbol-selection options. The v3 icon enum lacks four reviewed catalog additions.",
       "replacement": "Defaulted parameters provide bare chart frames, explicit plot height, heatmap color scales and legends, localized interval-chart data and formatting, optional slider headings, contextual symbol tint, and selection completion. The icon enum adds bangladeshiTaka, layoutGridCircles, letters, and printer3d.",
       "migration": "Rebuild consumers against v4. Existing source calls generally retain defaults; method references and binary clients must adopt the new signatures. Exhaustive LumenIconName switches must handle the four new cases or provide an appropriate fallback. See native composition examples and the v4 migration guide.",
-      "packages": [
-        "LumenUI"
-      ],
-      "evidence": [
-        "docs/archive/lumen-4-consumer-audit.md",
-        "docs/native-api-audit.md"
-      ],
-      "docs": [
-        "packages/swift/README.md",
-        "docs/native-patterns.md",
-        "docs/migrating-to-lumen.md"
-      ],
-      "tests": [
-        "swift test",
-        "pnpm run check:swift-api-baseline",
-        "pnpm run check:swift-source-compatibility"
-      ],
+      "packages": ["LumenUI"],
+      "evidence": ["docs/archive/lumen-4-consumer-audit.md", "docs/native-api-audit.md"],
+      "docs": ["packages/swift/README.md", "docs/native-patterns.md", "docs/migrating-to-lumen.md"],
+      "tests": ["swift test", "pnpm run check:swift-api-baseline", "pnpm run check:swift-source-compatibility"],
       "swiftApiBreakages": [
         "constructor LumenBarChart.init(label:series:layout:summary:labels:showData:selection:) has been removed",
         "constructor LumenChartLabels.init(empty:notAvailable:size:viewData:formatHeatmapSummary:formatRangeSummary:formatSummary:) has been removed",
@@ -99,18 +71,9 @@
       "currentContract": "SwiftUI and Compose sheets wrap unbounded content without configurable dismissal protection; native required-field and tab-panel descriptions include fixed English text.",
       "replacement": "Native sheet scroll and dismissal policies, keyboard-safe content, compact-height and large-text fallbacks, explicit React Native focus targets, and caller-localized accessibility descriptions.",
       "migration": "Rebuild SwiftUI and Compose consumers for the new sheet signatures. Set scrollable false for application-owned lazy or virtualized content. Supply translated requiredLabel and panelAccessibilityLabel in Compose and React Native when needed.",
-      "packages": [
-        "@santi020k/lumen-react-native",
-        "LumenUI",
-        "com.santi020k:lumen-compose"
-      ],
-      "evidence": [
-        "docs/archive/lumen-4-native-quality.md"
-      ],
-      "docs": [
-        "docs/native-patterns.md",
-        "docs/migrating-to-lumen.md"
-      ],
+      "packages": ["@santi020k/lumen-react-native", "LumenUI", "com.santi020k:lumen-compose"],
+      "evidence": ["docs/archive/lumen-4-native-quality.md"],
+      "docs": ["docs/native-patterns.md", "docs/migrating-to-lumen.md"],
       "tests": [
         "pnpm --filter @santi020k/lumen-react-native test",
         "swift test",
@@ -125,12 +88,7 @@
         "func View.lumenSheet(isPresented:title:description:onDismiss:content:) has parameter 3 type change from () -> Swift.Void to Swift.Bool",
         "func View.lumenSheet(isPresented:title:description:onDismiss:content:) has parameter 4 type change from () -> SheetContent to Swift.Bool"
       ],
-      "signals": [
-        "lumenSheet",
-        "LumenSheet",
-        "requiredLabel",
-        "panelAccessibilityLabel"
-      ]
+      "signals": ["lumenSheet", "LumenSheet", "requiredLabel", "panelAccessibilityLabel"]
     },
     {
       "id": "embedded-mcp-sdk-v2",
@@ -138,22 +96,11 @@
       "currentContract": "Embedded Lumen MCP integrations import SDK v1 server and transport objects.",
       "replacement": "The embedded server uses SDK v2 server, client and transport packages.",
       "migration": "Migrate known SDK module paths, update SDK dependencies to compatible v2 packages, rebuild and test the real transport. Other SDK imports require manual review.",
-      "packages": [
-        "@santi020k/lumen-mcp"
-      ],
-      "signals": [
-        "@modelcontextprotocol/sdk/"
-      ],
-      "evidence": [
-        "packages/mcp/src/server.ts"
-      ],
-      "docs": [
-        "docs/migrating-to-lumen.md"
-      ],
-      "tests": [
-        "pnpm run check:mcp-evaluation",
-        "pnpm run check:mcp-package"
-      ]
+      "packages": ["@santi020k/lumen-mcp"],
+      "signals": ["@modelcontextprotocol/sdk/"],
+      "evidence": ["packages/mcp/src/server.ts"],
+      "docs": ["docs/migrating-to-lumen.md"],
+      "tests": ["pnpm run check:mcp-evaluation", "pnpm run check:mcp-package"]
     },
     {
       "id": "appearance-presets",
@@ -172,31 +119,16 @@
         "LumenUI",
         "com.santi020k:lumen-compose"
       ],
-      "evidence": [
-        "docs/appearance-presets.md"
-      ],
-      "docs": [
-        "docs/appearance-presets.md",
-        "docs/migrating-to-lumen.md"
-      ],
-      "tests": [
-        "pnpm run validate",
-        "swift test",
-        "cd packages/compose && ./gradlew test lint apiCheck"
-      ],
+      "evidence": ["docs/appearance-presets.md"],
+      "docs": ["docs/appearance-presets.md", "docs/migrating-to-lumen.md"],
+      "tests": ["pnpm run validate", "swift test", "cd packages/compose && ./gradlew test lint apiCheck"],
       "swiftApiBreakages": [
         "constructor LumenCard.init(variant:action:content:) has been removed",
         "constructor LumenCard.init(variant:padding:radius:action:content:) has been removed",
         "constructor LumenSurface.init(tone:padding:radius:content:) has been removed",
         "constructor LumenTheme.init(colors:scheme:) has been removed"
       ],
-      "signals": [
-        "LumenTheme",
-        "LumenProvider",
-        "ThemeBuilder",
-        "data-lumen-preset",
-        "glass"
-      ]
+      "signals": ["LumenTheme", "LumenProvider", "ThemeBuilder", "data-lumen-preset", "glass"]
     },
     {
       "id": "swift-phone-presentation-signature",
@@ -204,26 +136,14 @@
       "currentContract": "The v3 phone initializer does not expose presentation controls.",
       "replacement": "Defaulted v4 selector, display format, placeholder, flag and size options for existing phone selection behavior.",
       "migration": "Rebuild Swift consumers and update initializer references for the added defaulted phone presentation parameters.",
-      "packages": [
-        "LumenUI"
-      ],
-      "evidence": [
-        "docs/lumen-4-readiness.md"
-      ],
-      "docs": [
-        "packages/swift/README.md",
-        "docs/lumen-4-readiness.md"
-      ],
-      "tests": [
-        "swift test",
-        "pnpm run check:swift-source-compatibility"
-      ],
+      "packages": ["LumenUI"],
+      "evidence": ["docs/lumen-4-readiness.md"],
+      "docs": ["packages/swift/README.md", "docs/lumen-4-readiness.md"],
+      "tests": ["swift test", "pnpm run check:swift-source-compatibility"],
       "swiftApiBreakages": [
         "constructor LumenPhoneInput.init(_:value:countries:locale:description:errorMessage:showValidationError:invalidNumberMessage:numberLabel:countrySelectorLabel:countryPickerTitle:countrySearchLabel:required:enabled:) has been removed"
       ],
-      "signals": [
-        "LumenPhoneInput"
-      ]
+      "signals": ["LumenPhoneInput"]
     },
     {
       "id": "web-content-flow",
@@ -237,25 +157,10 @@
         "@santi020k/lumen-react",
         "@santi020k/lumen-elements"
       ],
-      "evidence": [
-        "docs/content-flow.md"
-      ],
-      "docs": [
-        "docs/migrating-v3-to-v4.md",
-        "docs/content-flow.md"
-      ],
-      "tests": [
-        "pnpm run test",
-        "pnpm run test:framework-conformance"
-      ],
-      "signals": [
-        "Stack",
-        "Grid",
-        "Card",
-        "Container",
-        "Prose",
-        "Typography"
-      ]
+      "evidence": ["docs/content-flow.md"],
+      "docs": ["docs/migrating-v3-to-v4.md", "docs/content-flow.md"],
+      "tests": ["pnpm run test", "pnpm run test:framework-conformance"],
+      "signals": ["Stack", "Grid", "Card", "Container", "Prose", "Typography"]
     },
     {
       "id": "web-control-visual-size",
@@ -269,24 +174,10 @@
         "@santi020k/lumen-react",
         "@santi020k/lumen-elements"
       ],
-      "evidence": [
-        "docs/form-controls.md"
-      ],
-      "docs": [
-        "docs/migrating-v3-to-v4.md",
-        "docs/form-controls.md"
-      ],
-      "tests": [
-        "pnpm run test",
-        "pnpm run test:framework-conformance"
-      ],
-      "signals": [
-        "Select",
-        "PhoneInput",
-        "Segmented",
-        "visualSize",
-        "visual-size"
-      ]
+      "evidence": ["docs/form-controls.md"],
+      "docs": ["docs/migrating-v3-to-v4.md", "docs/form-controls.md"],
+      "tests": ["pnpm run test", "pnpm run test:framework-conformance"],
+      "signals": ["Select", "PhoneInput", "Segmented", "visualSize", "visual-size"]
     },
     {
       "id": "web-form-value-ownership",
@@ -300,25 +191,10 @@
         "@santi020k/lumen-react",
         "@santi020k/lumen-elements"
       ],
-      "evidence": [
-        "docs/form-controls.md"
-      ],
-      "docs": [
-        "docs/form-controls.md",
-        "docs/migrating-v3-to-v4.md"
-      ],
-      "tests": [
-        "pnpm run test",
-        "pnpm run test:framework-conformance"
-      ],
-      "signals": [
-        "Segmented",
-        "Select",
-        "NativeSelect",
-        "checked",
-        "defaultChecked",
-        "form.reset"
-      ]
+      "evidence": ["docs/form-controls.md"],
+      "docs": ["docs/form-controls.md", "docs/migrating-v3-to-v4.md"],
+      "tests": ["pnpm run test", "pnpm run test:framework-conformance"],
+      "signals": ["Segmented", "Select", "NativeSelect", "checked", "defaultChecked", "form.reset"]
     },
     {
       "id": "web-combobox-focus",
@@ -332,21 +208,10 @@
         "@santi020k/lumen-react",
         "@santi020k/lumen-elements"
       ],
-      "evidence": [
-        "docs/migrating-v3-to-v4.md"
-      ],
-      "docs": [
-        "docs/migrating-v3-to-v4.md"
-      ],
-      "tests": [
-        "pnpm run test",
-        "pnpm run test:framework-conformance"
-      ],
-      "signals": [
-        "Combobox",
-        "aria-activedescendant",
-        "Escape"
-      ]
+      "evidence": ["docs/migrating-v3-to-v4.md"],
+      "docs": ["docs/migrating-v3-to-v4.md"],
+      "tests": ["pnpm run test", "pnpm run test:framework-conformance"],
+      "signals": ["Combobox", "aria-activedescendant", "Escape"]
     },
     {
       "id": "web-phone-input-identity",
@@ -360,20 +225,10 @@
         "@santi020k/lumen-react",
         "@santi020k/lumen-elements"
       ],
-      "evidence": [
-        "docs/migrating-v3-to-v4.md"
-      ],
-      "docs": [
-        "docs/migrating-v3-to-v4.md"
-      ],
-      "tests": [
-        "pnpm run test",
-        "pnpm run test:framework-conformance"
-      ],
-      "signals": [
-        "PhoneInput",
-        "input-id"
-      ]
+      "evidence": ["docs/migrating-v3-to-v4.md"],
+      "docs": ["docs/migrating-v3-to-v4.md"],
+      "tests": ["pnpm run test", "pnpm run test:framework-conformance"],
+      "signals": ["PhoneInput", "input-id"]
     },
     {
       "id": "web-virtual-list-ranges",
@@ -387,21 +242,10 @@
         "@santi020k/lumen-react",
         "@santi020k/lumen-elements"
       ],
-      "evidence": [
-        "docs/virtual-list-data.md"
-      ],
-      "docs": [
-        "docs/migrating-v3-to-v4.md",
-        "docs/virtual-list-data.md"
-      ],
-      "tests": [
-        "pnpm run test",
-        "pnpm run test:framework-conformance"
-      ],
-      "signals": [
-        "VirtualList",
-        "endIndex"
-      ]
+      "evidence": ["docs/virtual-list-data.md"],
+      "docs": ["docs/migrating-v3-to-v4.md", "docs/virtual-list-data.md"],
+      "tests": ["pnpm run test", "pnpm run test:framework-conformance"],
+      "signals": ["VirtualList", "endIndex"]
     },
     {
       "id": "web-rich-text-command-ownership",
@@ -415,22 +259,10 @@
         "@santi020k/lumen-react",
         "@santi020k/lumen-elements"
       ],
-      "evidence": [
-        "docs/migrating-v3-to-v4.md"
-      ],
-      "docs": [
-        "docs/migrating-v3-to-v4.md",
-        "docs/ai-usage.md"
-      ],
-      "tests": [
-        "pnpm run test",
-        "pnpm run test:framework-conformance"
-      ],
-      "signals": [
-        "ui:editor-command-request",
-        "ui:editor-command",
-        "commandHandler"
-      ]
+      "evidence": ["docs/migrating-v3-to-v4.md"],
+      "docs": ["docs/migrating-v3-to-v4.md", "docs/ai-usage.md"],
+      "tests": ["pnpm run test", "pnpm run test:framework-conformance"],
+      "signals": ["ui:editor-command-request", "ui:editor-command", "commandHandler"]
     }
   ],
   "swiftApiBaseline": "v3.0.1",

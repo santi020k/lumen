@@ -40,57 +40,64 @@ const captionText = (table: Node): string => {
   return caption ? textContent(caption) : ''
 }
 
-export const rehypeReadableTables = ({
-  label = (number, caption) => caption || `Table ${number}`,
-  cue = 'Scroll horizontally to compare'
-}: Options = {}) => (tree: Node): void => {
-  const pending: Frame[] = [{ node: tree, siblings: [tree], index: 0 }]
-  let number = 0
+export const rehypeReadableTables =
+  ({
+    label = (number, caption) => caption || `Table ${number}`,
+    cue = 'Scroll horizontally to compare'
+  }: Options = {}) =>
+  (tree: Node): void => {
+    const pending: Frame[] = [{ node: tree, siblings: [tree], index: 0 }]
+    let number = 0
 
-  for (let frame = pending.pop(); frame; frame = pending.pop()) {
-    const { node, siblings, index } = frame
+    for (let frame = pending.pop(); frame; frame = pending.pop()) {
+      const { node, siblings, index } = frame
 
-    if (node.properties?.dataReadableTable !== undefined) continue
+      if (node.properties?.dataReadableTable !== undefined) continue
 
-    if (node.type !== 'element' || node.tagName !== 'table') {
-      const children = node.children ?? []
+      if (node.type !== 'element' || node.tagName !== 'table') {
+        const children = node.children ?? []
 
-      for (const [childIndex, child] of [...children.entries()].toReversed()) {
-        pending.push({ node: child, siblings: children, index: childIndex })
+        for (const [childIndex, child] of [...children.entries()].toReversed()) {
+          pending.push({ node: child, siblings: children, index: childIndex })
+        }
+
+        continue
       }
 
-      continue
-    }
+      number++
 
-    number++
-
-    const viewport: Node = {
-      type: 'element',
-      tagName: 'div',
-      properties: {
-        className: ['ui-table-wrap'],
-        dataSlot: 'table',
-        dataScrollCueViewport: '',
-        role: 'region',
-        tabIndex: 0,
-        ariaLabel: label(number, captionText(node))
-      },
-      children: [node]
-    }
-
-    siblings[index] = {
-      type: 'element',
-      tagName: 'div',
-      properties: { className: ['ui-table-scroll'], dataUiScrollCue: '', dataReadableTable: '' },
-      children: [
-        {
-          type: 'element',
-          tagName: 'div',
-          properties: { className: ['ui-scroll-cue'], dataScrollCueMessage: '', dataSlot: 'scroll-cue', hidden: true },
-          children: [{ type: 'element', tagName: 'span', properties: {}, children: [{ type: 'text', value: cue }] }]
+      const viewport: Node = {
+        type: 'element',
+        tagName: 'div',
+        properties: {
+          className: ['ui-table-wrap'],
+          dataSlot: 'table',
+          dataScrollCueViewport: '',
+          role: 'region',
+          tabIndex: 0,
+          ariaLabel: label(number, captionText(node))
         },
-        viewport
-      ]
+        children: [node]
+      }
+
+      siblings[index] = {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['ui-table-scroll'], dataUiScrollCue: '', dataReadableTable: '' },
+        children: [
+          {
+            type: 'element',
+            tagName: 'div',
+            properties: {
+              className: ['ui-scroll-cue'],
+              dataScrollCueMessage: '',
+              dataSlot: 'scroll-cue',
+              hidden: true
+            },
+            children: [{ type: 'element', tagName: 'span', properties: {}, children: [{ type: 'text', value: cue }] }]
+          },
+          viewport
+        ]
+      }
     }
   }
-}

@@ -4,7 +4,12 @@ import { relative, resolve } from 'node:path'
 
 import { bundledV5ReleaseVersions, consumerPackageVersion } from './consumer-release-versions.js'
 import { formatConsumerRollout, inspectLumenConsumer } from './consumer-rollout.js'
-import { formatLumenConsumerUpgradeAudit, inspectConsumerSource, inspectLumenConsumerUpgrade, type LumenConsumerUpgradeAudit } from './consumer-upgrade-audit.js'
+import {
+  formatLumenConsumerUpgradeAudit,
+  inspectConsumerSource,
+  inspectLumenConsumerUpgrade,
+  type LumenConsumerUpgradeAudit
+} from './consumer-upgrade-audit.js'
 import {
   createGuardedNewFile,
   GuardedFilePreWriteError,
@@ -51,13 +56,28 @@ export interface LumenVersionMigrationReport extends Omit<LumenVersionSourceMigr
   version: LumenMigrationVersion
 }
 
-const extensions = new Set(['.astro', '.htm', '.html', '.js', '.jsx', '.mjs', '.ts', '.tsx', '.swift', '.kt', '.kts', '.gradle', '.css'])
+const extensions = new Set([
+  '.astro',
+  '.htm',
+  '.html',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.ts',
+  '.tsx',
+  '.swift',
+  '.kt',
+  '.kts',
+  '.gradle',
+  '.css'
+])
 const fingerprint = (source: string): string => createHash('sha256').update(source).digest('hex')
 
 const checkLedgerLocation = async (root: string): Promise<void> => {
   for (const path of [resolve(root, '.lumen'), resolve(root, '.lumen', 'migrations-v4.json')]) {
     try {
-      if ((await lstat(path)).isSymbolicLink()) throw new Error(`Migration ledger must not follow a symbolic link: ${path}`)
+      if ((await lstat(path)).isSymbolicLink())
+        throw new Error(`Migration ledger must not follow a symbolic link: ${path}`)
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') continue
 
@@ -88,7 +108,8 @@ const readLedger = async (path: string): Promise<LedgerState> => {
 
   const entries = Object.entries(value)
 
-  if (entries.some(([, hash]) => typeof hash !== 'string' || !/^[a-f0-9]{64}$/u.test(hash))) throw new Error(`Invalid migration ledger: ${path}`)
+  if (entries.some(([, hash]) => typeof hash !== 'string' || !/^[a-f0-9]{64}$/u.test(hash)))
+    throw new Error(`Invalid migration ledger: ${path}`)
 
   return {
     ledger: Object.fromEntries(entries.map(([file, hash]) => [file, String(hash)])),
@@ -96,11 +117,7 @@ const readLedger = async (path: string): Promise<LedgerState> => {
   }
 }
 
-const writeLedger = async (
-  root: string,
-  ledgerPath: string,
-  ledgerState: LedgerState
-): Promise<void> => {
+const writeLedger = async (root: string, ledgerPath: string, ledgerState: LedgerState): Promise<void> => {
   const content = `${JSON.stringify(ledgerState.ledger, undefined, 2)}\n`
 
   if (!ledgerState.snapshot) {
@@ -124,7 +141,12 @@ const writeMigratedSource = async (
   absoluteFile: string,
   sourceSnapshot: GuardedFileSnapshot,
   nextSource: string,
-  { report, ledgerState, ledgerPath, file }: {
+  {
+    report,
+    ledgerState,
+    ledgerPath,
+    file
+  }: {
     report: LumenVersionMigrationReport
     ledgerState: LedgerState
     ledgerPath: string
@@ -167,11 +189,15 @@ const migrateFile = async (
   const sourceSnapshot = await readGuardedRegularFile(absoluteFile, file)
 
   if (report.version === 'v4' && Object.hasOwn(ledgerState.ledger, file)) {
-    if (ledgerState.ledger[file] !== fingerprint(sourceSnapshot.content)) report.manualReview.push({ file,
-      line: 1,
-      column: 1,
-      kind: 'layout-gap',
-      message: 'This file was already migrated to v4 and has since changed. Review new edits manually; repeating gap rewrites would change spacing twice.' })
+    if (ledgerState.ledger[file] !== fingerprint(sourceSnapshot.content))
+      report.manualReview.push({
+        file,
+        line: 1,
+        column: 1,
+        kind: 'layout-gap',
+        message:
+          'This file was already migrated to v4 and has since changed. Review new edits manually; repeating gap rewrites would change spacing twice.'
+      })
 
     return
   }
@@ -192,13 +218,14 @@ const migrateFile = async (
 }
 
 const createReport = async (
-  options: LumenVersionMigrationOptions, root: string, filesScanned: number
+  options: LumenVersionMigrationOptions,
+  root: string,
+  filesScanned: number
 ): Promise<LumenVersionMigrationReport> => {
   const packageVersions = options.version === 'v5' ? await bundledV5ReleaseVersions() : undefined
 
-  const dependencyVersion = options.version === 'v5' ?
-    consumerPackageVersion('@santi020k/lumen', '', packageVersions) :
-    '4.0.0'
+  const dependencyVersion =
+    options.version === 'v5' ? consumerPackageVersion('@santi020k/lumen', '', packageVersions) : '4.0.0'
 
   return {
     applied: options.apply === true,
@@ -271,8 +298,11 @@ export const migrateLumenVersion = async (
 
     report.packageVersions = sdk.packageVersions
 
-    report.manualReview.push(...sdk.manualReview.filter(finding => finding.rule === 'embedded-mcp-sdk-v2')
-      .map(({ column, file, line, message }) => ({ column, file, kind: 'embedded-mcp-sdk' as const, line, message })))
+    report.manualReview.push(
+      ...sdk.manualReview
+        .filter(finding => finding.rule === 'embedded-mcp-sdk-v2')
+        .map(({ column, file, line, message }) => ({ column, file, kind: 'embedded-mcp-sdk' as const, line, message }))
+    )
   }
 
   for (const absoluteFile of files) {
@@ -302,19 +332,22 @@ const formatManualReview = (findings: LumenVersionMigrationFinding[]): string[] 
   return [...groups].flatMap(([message, locations]) => [`[manual review] ${message}`, ...locations])
 }
 
-export const formatLumenVersionMigration = (report: LumenVersionMigrationReport): string => [
-  `Lumen ${report.version} migration ${report.applied ? 'apply' : 'dry run'}: ${report.root}`,
-  `Scanned ${report.filesScanned} source files. ${report.applied ? 'Applied' : 'Would apply'} ${report.changes.length} changes in ${report.changedFiles.length} files.`,
-  ...report.changes.map(item => `${item.file}:${item.line}:${item.column} [${item.kind}] ${item.message}`),
-  ...formatManualReview(report.manualReview),
-  ...(report.dependencies ? [formatConsumerRollout(report.dependencies)] : []),
-  ...(report.consumerAudit ? [formatLumenConsumerUpgradeAudit(report.consumerAudit)] : []),
-  {
-    v4: 'Review product CSS, pending dialogs, chart identity, native initializers, exhaustive Swift icon switches and embedded MCP SDK v2 integrations. Source changes do not qualify the application for release.',
-    v5: 'V5 performs no automatic source rewrites. Review async Astro readiness and separately installed CLI; delivery and recipes are optional adoption. The candidate contract does not establish publication availability.'
-  }[report.version],
-  report.version === 'v5' ?
-    'Use --dependencies to inventory or upgrade npm packages to their individual bundled release-manifest versions through the existing pnpm rollout. Native Swift/Maven pins remain application-owned.' :
-    `Use --dependencies to inventory or upgrade the coordinated npm family to ${report.dependencyVersion} through the existing pnpm rollout. Native Swift/Maven pins remain application-owned.`,
-  ...(!report.applied && report.changes.length ? [`Run lumen migrate ${report.version} --apply to write the source changes.`] : [])
-].join('\n')
+export const formatLumenVersionMigration = (report: LumenVersionMigrationReport): string =>
+  [
+    `Lumen ${report.version} migration ${report.applied ? 'apply' : 'dry run'}: ${report.root}`,
+    `Scanned ${report.filesScanned} source files. ${report.applied ? 'Applied' : 'Would apply'} ${report.changes.length} changes in ${report.changedFiles.length} files.`,
+    ...report.changes.map(item => `${item.file}:${item.line}:${item.column} [${item.kind}] ${item.message}`),
+    ...formatManualReview(report.manualReview),
+    ...(report.dependencies ? [formatConsumerRollout(report.dependencies)] : []),
+    ...(report.consumerAudit ? [formatLumenConsumerUpgradeAudit(report.consumerAudit)] : []),
+    {
+      v4: 'Review product CSS, pending dialogs, chart identity, native initializers, exhaustive Swift icon switches and embedded MCP SDK v2 integrations. Source changes do not qualify the application for release.',
+      v5: 'V5 performs no automatic source rewrites. Review async Astro readiness and separately installed CLI; delivery and recipes are optional adoption. The candidate contract does not establish publication availability.'
+    }[report.version],
+    report.version === 'v5'
+      ? 'Use --dependencies to inventory or upgrade npm packages to their individual bundled release-manifest versions through the existing pnpm rollout. Native Swift/Maven pins remain application-owned.'
+      : `Use --dependencies to inventory or upgrade the coordinated npm family to ${report.dependencyVersion} through the existing pnpm rollout. Native Swift/Maven pins remain application-owned.`,
+    ...(!report.applied && report.changes.length
+      ? [`Run lumen migrate ${report.version} --apply to write the source changes.`]
+      : [])
+  ].join('\n')

@@ -1,15 +1,30 @@
 {
   "name": "@santi020k/lumen-icons-brand",
   "version": "4.0.2",
-  "publishConfig": {
-    "access": "public"
-  },
   "description": "Optional brand icon pack for Lumen UI.",
-  "type": "module",
+  "keywords": [
+    "brand-icons",
+    "design-system",
+    "icons",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/brand-icons",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/icons-brand"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": false,
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -17,6 +32,9 @@
     },
     "./package.json": "./package.json"
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "README.md",
@@ -25,13 +43,11 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project icons-brand",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project icons-brand --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist coverage"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@fortawesome/free-brands-svg-icons": "catalog:",
@@ -45,25 +61,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/icons-brand"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/brand-icons",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "brand-icons",
-    "design-system",
-    "icons",
-    "lumen",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

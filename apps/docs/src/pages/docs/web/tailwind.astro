@@ -3,6 +3,7 @@ import { ButtonLink, Card, CodeTabs, Grid, Link, Stack } from '@santi020k/lumen-
 
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
+import { astroCardExample } from '../../../data/snippets/tailwind'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 
 const labels = { astro: 'Astro', elements: 'Elements', react: 'React' }
@@ -19,20 +20,10 @@ const styles = (['astro', 'react', 'elements'] as const).map(framework => ({
 
 const examples = [
   {
-    code: `---
-import { ButtonLink, Card } from '@santi020k/lumen-astro'
----
-
-<Card class="rounded-none p-6 sm:p-8">
-  <h3 class="text-xl font-bold text-ink">Your next project</h3>
-  <p class="text-ink-soft">Accessible components, your layout.</p>
-  <ButtonLink href="/projects" class="w-full sm:w-auto sm:self-start">
-    View projects
-  </ButtonLink>
-</Card>`,
+    code: astroCardExample,
     label: 'Astro',
-language: 'astro',
-value: 'astro'
+    language: 'astro',
+    value: 'astro'
   },
   {
     code: `import { ButtonLink, Card } from '@santi020k/lumen-react'
@@ -49,8 +40,8 @@ export function ProjectCard() {
   )
 }`,
     label: 'React',
-language: 'tsx',
-value: 'react'
+    language: 'tsx',
+    value: 'react'
   },
   {
     code: `<lumen-card class="rounded-none p-6 sm:p-8">
@@ -58,8 +49,8 @@ value: 'react'
   <p class="text-ink-soft">Accessible components, your layout.</p>
 </lumen-card>`,
     label: 'Elements',
-language: 'html',
-value: 'elements'
+    language: 'html',
+    value: 'elements'
   }
 ]
 

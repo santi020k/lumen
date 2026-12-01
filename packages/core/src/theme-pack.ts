@@ -1,12 +1,18 @@
 import { exportThemeFigmaVariables, type LumenFigmaVariable } from './figma.js'
-import { exportThemeCss, lumenColorTokenNames, lumenSemanticColorTokenNames, type LumenThemeTokens, lumenTokenNames } from './theme.js'
+import {
+  exportThemeCss,
+  type LumenThemeTokens,
+  lumenColorTokenNames,
+  lumenSemanticColorTokenNames,
+  lumenTokenNames
+} from './theme.js'
 
 export interface LumenThemePack {
   schemaVersion: 1
   name: string
   /** Explicit conversion basis for rem values in design and native output; web CSS retains rem. */
   rootFontSize: number
-  modes: { light: LumenThemeTokens, dark: LumenThemeTokens }
+  modes: { light: LumenThemeTokens; dark: LumenThemeTokens }
 }
 
 export interface LumenThemePackInput {
@@ -15,51 +21,65 @@ export interface LumenThemePackInput {
   modes: LumenThemePack['modes']
 }
 
-export type LumenThemePackFigmaVariable = LumenFigmaVariable | {
-  cssValue: string
-  description: string
-  name: string
-  type: 'FLOAT'
-  value: number
-} | {
-  cssValue: string
-  description: string
-  name: string
-  type: 'STRING'
-  value: string
-}
+export type LumenThemePackFigmaVariable =
+  | LumenFigmaVariable
+  | {
+      cssValue: string
+      description: string
+      name: string
+      type: 'FLOAT'
+      value: number
+    }
+  | {
+      cssValue: string
+      description: string
+      name: string
+      type: 'STRING'
+      value: string
+    }
 
 export interface LumenThemePackFigmaCollection {
   collectionName: string
   rootFontSize: number
-  modes: { name: 'Light' | 'Dark', variables: LumenThemePackFigmaVariable[] }[]
+  modes: { name: 'Light' | 'Dark'; variables: LumenThemePackFigmaVariable[] }[]
 }
 
 const knownTokens = new Set<string>(lumenTokenNames)
 const colors = new Set<string>(lumenColorTokenNames)
 const decimal = /^-?\d+(?:\.\d+)?$/u
 const dimension = /^(\d+(?:\.\d+)?)(px|rem)$/u
-const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const hasControlCharacters = (value: string): boolean => Array.from(value)
-  .some(character => character.charCodeAt(0) < 32)
+const hasControlCharacters = (value: string): boolean =>
+  Array.from(value).some(character => character.charCodeAt(0) < 32)
 
-const hasUnsafeCssControl = (value: string): boolean => Array.from(value).some(character => {
-  const code = character.charCodeAt(0)
+const hasUnsafeCssControl = (value: string): boolean =>
+  Array.from(value).some(character => {
+    const code = character.charCodeAt(0)
 
-  return code < 32 && ![9, 10, 12, 13].includes(code)
-})
+    return code < 32 && ![9, 10, 12, 13].includes(code)
+  })
 
-const percentage = (value: string): boolean => value.endsWith('%') && decimal.test(value.slice(0, -1)) && Number(value.slice(0, -1)) >= 0 && Number(value.slice(0, -1)) <= 100
+const percentage = (value: string): boolean =>
+  value.endsWith('%') &&
+  decimal.test(value.slice(0, -1)) &&
+  Number(value.slice(0, -1)) >= 0 &&
+  Number(value.slice(0, -1)) <= 100
 
-const validAlpha = (value: string | undefined): boolean => value === undefined ||
-  (decimal.test(value) && Number(value) >= 0 && Number(value) <= 1)
+const validAlpha = (value: string | undefined): boolean =>
+  value === undefined || (decimal.test(value) && Number(value) >= 0 && Number(value) <= 1)
 
 const validChannels = (channels: string[]): boolean => {
   const [hue = '', saturation = '', lightness = ''] = channels
 
-  return channels.length === 3 && decimal.test(hue) && Number.isFinite(Number(hue)) &&
-    percentage(saturation) && percentage(lightness)
+  return (
+    channels.length === 3 &&
+    decimal.test(hue) &&
+    Number.isFinite(Number(hue)) &&
+    percentage(saturation) &&
+    percentage(lightness)
+  )
 }
 
 const validColor = (value: string): boolean => {
@@ -87,8 +107,14 @@ export const themePackDimensionToPixels = (value: string, rootFontSize: number):
   return Number.isFinite(pixels) && pixels <= 1_000_000 ? pixels : null
 }
 
-const validTokenInput = (key: string, value: unknown): value is string => knownTokens.has(key) && typeof value === 'string' && value.length > 0 && value.length <= 2048
-const unsafeToken = (value: string): boolean => !value || /[;{}<>\\]/u.test(value) || hasUnsafeCssControl(value) || value.includes('/*') || /(?:url\s*\(|@)/iu.test(value)
+const validTokenInput = (key: string, value: unknown): value is string =>
+  knownTokens.has(key) && typeof value === 'string' && value.length > 0 && value.length <= 2048
+const unsafeToken = (value: string): boolean =>
+  !value ||
+  /[;{}<>\\]/u.test(value) ||
+  hasUnsafeCssControl(value) ||
+  value.includes('/*') ||
+  /(?:url\s*\(|@)/iu.test(value)
 
 const validateToken = (key: string, raw: unknown, scheme: string): string => {
   if (!validTokenInput(key, raw)) throw new TypeError(`Invalid ${scheme} theme token ${key.slice(0, 80)}.`)
@@ -104,7 +130,8 @@ const validateToken = (key: string, raw: unknown, scheme: string): string => {
 }
 
 const validateTokens = (input: unknown, scheme: string): LumenThemeTokens => {
-  if (!record(input) || Object.keys(input).length > lumenTokenNames.length) throw new TypeError(`Invalid ${scheme} theme tokens.`)
+  if (!record(input) || Object.keys(input).length > lumenTokenNames.length)
+    throw new TypeError(`Invalid ${scheme} theme tokens.`)
 
   const result: LumenThemeTokens = {}
 
@@ -117,21 +144,29 @@ const validateTokens = (input: unknown, scheme: string): LumenThemeTokens => {
   return result
 }
 
-const validPackName = (name: unknown): name is string => typeof name === 'string' && name.trim().length > 0 && name.length <= 120 && !hasControlCharacters(name)
-const validRootSize = (size: unknown): size is number => typeof size === 'number' && Number.isFinite(size) && size > 0 && size <= 1000
+const validPackName = (name: unknown): name is string =>
+  typeof name === 'string' && name.trim().length > 0 && name.length <= 120 && !hasControlCharacters(name)
+const validRootSize = (size: unknown): size is number =>
+  typeof size === 'number' && Number.isFinite(size) && size > 0 && size <= 1000
 
 /** Validate decoded JSON and detach both palettes. No defaults silently replace imported colors. */
 export const parseLumenThemePack = (input: unknown): LumenThemePack => {
-  if (!record(input) || input.schemaVersion !== 1 || !validPackName(input.name)) throw new TypeError('Expected a named Lumen theme pack with schemaVersion 1.')
+  if (!record(input) || input.schemaVersion !== 1 || !validPackName(input.name))
+    throw new TypeError('Expected a named Lumen theme pack with schemaVersion 1.')
 
-  if (!validRootSize(input.rootFontSize)) throw new TypeError('Theme pack rootFontSize must be greater than zero and at most 1000 pixels.')
+  if (!validRootSize(input.rootFontSize))
+    throw new TypeError('Theme pack rootFontSize must be greater than zero and at most 1000 pixels.')
 
   if (!record(input.modes)) throw new TypeError('Theme packs require light and dark modes.')
 
   const light = validateTokens(input.modes.light, 'light')
   const dark = validateTokens(input.modes.dark, 'dark')
 
-  if (Object.keys(light).length !== Object.keys(dark).length || Object.keys(light).some(token => !Object.hasOwn(dark, token))) throw new TypeError('Both theme modes need matching token names.')
+  if (
+    Object.keys(light).length !== Object.keys(dark).length ||
+    Object.keys(light).some(token => !Object.hasOwn(dark, token))
+  )
+    throw new TypeError('Both theme modes need matching token names.')
 
   return {
     schemaVersion: 1,
@@ -141,29 +176,40 @@ export const parseLumenThemePack = (input: unknown): LumenThemePack => {
   }
 }
 
-export const createLumenThemePack = (input: LumenThemePackInput): LumenThemePack => parseLumenThemePack({
-  ...input, schemaVersion: 1, rootFontSize: input.rootFontSize ?? 16
-})
+export const createLumenThemePack = (input: LumenThemePackInput): LumenThemePack =>
+  parseLumenThemePack({
+    ...input,
+    schemaVersion: 1,
+    rootFontSize: input.rootFontSize ?? 16
+  })
 
 /** The JSON pack is the lossless interchange format; import using JSON.parse followed by validation. */
-export const serializeLumenThemePack = (pack: LumenThemePack): string => `${JSON.stringify(parseLumenThemePack(pack), null, 2)}\n`
+export const serializeLumenThemePack = (pack: LumenThemePack): string =>
+  `${JSON.stringify(parseLumenThemePack(pack), null, 2)}\n`
 
 export const exportLumenThemePackCss = (input: LumenThemePack): string => {
   const pack = parseLumenThemePack(input)
 
-  return (['light', 'dark'] as const).map(scheme => {
-    const selector = `[data-lumen-theme-pack="${scheme}"]`
+  return (['light', 'dark'] as const)
+    .map(scheme => {
+      const selector = `[data-lumen-theme-pack="${scheme}"]`
 
-    return `${selector} { color-scheme: ${scheme}; }\n${exportThemeCss(pack.modes[scheme], selector)}`
-  }).join('\n\n')
+      return `${selector} { color-scheme: ${scheme}; }\n${exportThemeCss(pack.modes[scheme], selector)}`
+    })
+    .join('\n\n')
 }
 
 /** Both modes share variable names; dimensions use FLOAT while CSS-only values remain STRING. */
 export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePackFigmaCollection => {
   const pack = parseLumenThemePack(input)
 
-  const numericTokens = new Set(lumenTokenNames.filter(token => themePackDimensionToPixels(pack.modes.light[token] ?? '', pack.rootFontSize) !== null &&
-    themePackDimensionToPixels(pack.modes.dark[token] ?? '', pack.rootFontSize) !== null))
+  const numericTokens = new Set(
+    lumenTokenNames.filter(
+      token =>
+        themePackDimensionToPixels(pack.modes.light[token] ?? '', pack.rootFontSize) !== null &&
+        themePackDimensionToPixels(pack.modes.dark[token] ?? '', pack.rootFontSize) !== null
+    )
+  )
 
   return {
     collectionName: pack.name,
@@ -171,7 +217,7 @@ export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePack
     modes: (['light', 'dark'] as const).map(scheme => {
       const tokens = pack.modes[scheme]
       const colorMode = exportThemeFigmaVariables(tokens).modes[0]
-      const variables: LumenThemePackFigmaVariable[] = [...colorMode?.variables ?? []]
+      const variables: LumenThemePackFigmaVariable[] = [...(colorMode?.variables ?? [])]
 
       for (const token of lumenTokenNames) {
         const value = tokens[token]
@@ -179,9 +225,15 @@ export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePack
         if (value === undefined || colors.has(token)) continue
 
         const pixels = numericTokens.has(token) ? themePackDimensionToPixels(value, pack.rootFontSize) : null
-        const common = { cssValue: value, description: `Lumen ${token} token.`, name: `appearance/${token.replaceAll('-', '/')}` }
+        const common = {
+          cssValue: value,
+          description: `Lumen ${token} token.`,
+          name: `appearance/${token.replaceAll('-', '/')}`
+        }
 
-        variables.push(pixels === null ? { ...common, type: 'STRING', value } : { ...common, type: 'FLOAT', value: pixels })
+        variables.push(
+          pixels === null ? { ...common, type: 'STRING', value } : { ...common, type: 'FLOAT', value: pixels }
+        )
       }
 
       return { name: scheme === 'light' ? 'Light' : 'Dark', variables }

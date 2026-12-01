@@ -7,10 +7,7 @@ import test from 'node:test'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 
-const generatorSource = await readFile(
-  resolve(repositoryRoot, 'scripts', 'generate-release-manifest.mjs'),
-  'utf8'
-)
+const generatorSource = await readFile(resolve(repositoryRoot, 'scripts', 'generate-release-manifest.mjs'), 'utf8')
 
 const writeJson = (path, value) => writeFile(path, `${JSON.stringify(value, null, 2)}\n`)
 
@@ -32,22 +29,23 @@ test('generates the default migration metadata without a codemod for a current p
         peerDependencies: { astro: '>=5' },
         version: '6.0.0'
       }),
-      writeFile(
-        resolve(temporaryRoot, 'packages', 'compose', 'gradle.properties'),
-        'lumenComposeVersion=6.0.0\n'
-      ),
+      writeFile(resolve(temporaryRoot, 'packages', 'compose', 'gradle.properties'), 'lumenComposeVersion=6.0.0\n'),
       writeJson(resolve(temporaryRoot, 'packages', 'lumen', 'package.json'), {
         name: '@santi020k/lumen',
         version: '6.0.0'
       }),
-      writeFile(resolve(temporaryRoot, 'scripts', 'generate-release-manifest.mjs'), generatorSource)
+      writeFile(resolve(temporaryRoot, 'scripts', 'generate-release-manifest.mjs'), generatorSource),
+      // The fixture root has no Biome install or configuration; formatting is covered by format-generated.test.mjs.
+      writeFile(
+        resolve(temporaryRoot, 'scripts', 'format-generated.mjs'),
+        'export const formatGenerated = (_path, content) => content\n'
+      )
     ])
 
-    const result = spawnSync(
-      process.execPath,
-      [resolve(temporaryRoot, 'scripts', 'generate-release-manifest.mjs')],
-      { cwd: temporaryRoot, encoding: 'utf8' }
-    )
+    const result = spawnSync(process.execPath, [resolve(temporaryRoot, 'scripts', 'generate-release-manifest.mjs')], {
+      cwd: temporaryRoot,
+      encoding: 'utf8'
+    })
 
     assert.equal(result.status, 0, result.stderr)
 

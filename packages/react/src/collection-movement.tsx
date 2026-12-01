@@ -1,8 +1,12 @@
 'use client'
 
+import {
+  type LumenCollectionMove,
+  type LumenCollectionNode,
+  moveLumenCollectionItem,
+  orderLumenCollection
+} from '@santi020k/lumen-core'
 import { type ButtonHTMLAttributes, type HTMLAttributes, useRef, useState } from 'react'
-
-import { type LumenCollectionMove, type LumenCollectionNode, moveLumenCollectionItem, orderLumenCollection } from '@santi020k/lumen-core'
 
 export interface CollectionMovementOptions<T extends LumenCollectionNode> {
   items: readonly T[]
@@ -18,16 +22,19 @@ export interface CollectionMovementOptions<T extends LumenCollectionNode> {
 
 /** Controlled movement requests with optional desktop drag; buttons expose the same action on touch/keyboard. */
 export const useCollectionMovement = <T extends LumenCollectionNode>({
-  items, onMove, canMove, disabled = false, labels
+  items,
+  onMove,
+  canMove,
+  disabled = false,
+  labels
 }: CollectionMovementOptions<T>) => {
   const ordered = orderLumenCollection(items)
   const draggedRef = useRef<string | undefined>(undefined)
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined)
   const [announcement, setAnnouncement] = useState('')
 
-  const valid = (move: LumenCollectionMove): boolean => (
+  const valid = (move: LumenCollectionMove): boolean =>
     !disabled && canMove?.(move) !== false && moveLumenCollectionItem(items, move).accepted
-  )
 
   const request = (move: LumenCollectionMove): boolean => {
     if (disabled) return false
@@ -97,7 +104,10 @@ export const useCollectionMovement = <T extends LumenCollectionNode>({
         draggedRef.current = undefined
       }
     }),
-    getDropProps: (targetId: string, position: LumenCollectionMove['position'] = 'before'): HTMLAttributes<HTMLElement> => ({
+    getDropProps: (
+      targetId: string,
+      position: LumenCollectionMove['position'] = 'before'
+    ): HTMLAttributes<HTMLElement> => ({
       onDragOver: event => {
         const itemId = draggedRef.current
 

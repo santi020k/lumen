@@ -70,13 +70,13 @@ all consumer contracts have been migrated.
 
 ## 3. Review the web contracts
 
-| V1 contract | V2 replacement |
-| --- | --- |
-| Named `UIPrimitives` from the Astro root | Default import from `@santi020k/lumen-astro/runtime` |
-| Visual `size="sm"`, `"default"`, or `"lg"` on Astro Input / NativeSelect | `visualSize` |
-| The same visual aliases on Elements | `visual-size` |
-| `Sonner` / `SonnerProps` in Astro or React | `ToastViewport` / `ToastViewportProps` |
-| `<lumen-sonner>` | `<lumen-toast-viewport>` |
+| V1 contract                                                              | V2 replacement                                       |
+| ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Named `UIPrimitives` from the Astro root                                 | Default import from `@santi020k/lumen-astro/runtime` |
+| Visual `size="sm"`, `"default"`, or `"lg"` on Astro Input / NativeSelect | `visualSize`                                         |
+| The same visual aliases on Elements                                      | `visual-size`                                        |
+| `Sonner` / `SonnerProps` in Astro or React                               | `ToastViewport` / `ToastViewportProps`               |
+| `<lumen-sonner>`                                                         | `<lumen-toast-viewport>`                             |
 
 Mount the Astro runtime once in the application layout when interactive components require it:
 

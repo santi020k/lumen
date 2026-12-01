@@ -112,9 +112,12 @@ test('copies the revealed value, never the mask', async () => {
 
 test('loads on first reveal with a busy state and discards the value on hide by default', async () => {
   let resolve: (value: string) => void = () => undefined
-  const loadValue = vi.fn(() => new Promise<string>(_resolve => {
-    resolve = _resolve
-  }))
+  const loadValue = vi.fn(
+    () =>
+      new Promise<string>(_resolve => {
+        resolve = _resolve
+      })
+  )
 
   act(() => {
     root.render(<SecretValue label="API key" loadValue={loadValue} />)
@@ -166,12 +169,20 @@ test('caches a loaded value across hides when cacheOnHide is set', async () => {
 
 test('shows an alert with retry, reports the error, and recovers', async () => {
   const onLoadError = vi.fn()
-  const loadValue = vi.fn<() => Promise<string>>()
+  const loadValue = vi
+    .fn<() => Promise<string>>()
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValueOnce(fakeSecret)
 
   act(() => {
-    root.render(<SecretValue label="API key" labels={{ error: 'Could not load the key.', retry: 'Retry' }} loadValue={loadValue} onLoadError={onLoadError} />)
+    root.render(
+      <SecretValue
+        label="API key"
+        labels={{ error: 'Could not load the key.', retry: 'Retry' }}
+        loadValue={loadValue}
+        onLoadError={onLoadError}
+      />
+    )
   })
 
   await click(toggle())
@@ -208,9 +219,11 @@ test('ignores a load that resolves after the value was hidden', async () => {
     root.render(
       <SecretValue
         label="API key"
-        loadValue={() => new Promise<string>(_resolve => {
-          resolve = _resolve
-        })}
+        loadValue={() =>
+          new Promise<string>(_resolve => {
+            resolve = _resolve
+          })
+        }
       />
     )
   })

@@ -18,11 +18,14 @@ vi.mock('./primitives.js', () => ({
 vi.mock('./selection-components.js', () => ({
   LumenCheckbox: (props: Record<string, unknown>): ReactElement => createElement('Checkbox', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ spacing: { xs: 4, sm: 8, md: 16 },
-  radii: { md: 8 },
-  colors: { line: '#888' } }) }))
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({ spacing: { xs: 4, sm: 8, md: 16 }, radii: { md: 8 }, colors: { line: '#888' } })
+}))
 const read = (node: TestInstance, key: string): unknown => (node.props as Record<string, unknown>)[key]
-const columns = [{ key: 'description', label: 'Long description' }, { key: 'owner', label: 'Owner' }]
+const columns = [
+  { key: 'description', label: 'Long description' },
+  { key: 'owner', label: 'Owner' }
+]
 const multiline = 'Synthetic record with long content and Unicode 😀.\nSecond line preserved.'
 
 test('record cells preserve long Unicode content, omit inherited cells and label missing values', () => {
@@ -35,12 +38,17 @@ test('record cells preserve long Unicode content, omit inherited cells and label
   act(() => {
     root.render(<LumenTable label="Records" columns={columns} rows={rows} missingLabel="Missing" />)
   })
-  expect(root.container.queryAll(node => node.type === 'View' &&
-    read(node, 'accessibilityLabel') === `Long description, ${multiline}`)).toHaveLength(1)
-  expect(root.container.queryAll(node => node.type === 'View' && read(node, 'accessibilityLabel') === 'Owner, Missing'))
-    .toHaveLength(1)
-  expect(root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Inherited cell must not render'))
-    .toHaveLength(0)
+  expect(
+    root.container.queryAll(
+      node => node.type === 'View' && read(node, 'accessibilityLabel') === `Long description, ${multiline}`
+    )
+  ).toHaveLength(1)
+  expect(
+    root.container.queryAll(node => node.type === 'View' && read(node, 'accessibilityLabel') === 'Owner, Missing')
+  ).toHaveLength(1)
+  expect(
+    root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Inherited cell must not render')
+  ).toHaveLength(0)
   expect(root.container.queryAll(node => node.type === 'Checkbox' || node.type === 'Button')).toHaveLength(0)
   expect(rows[0]?.cells.description?.text).toBe(multiline)
   act(() => {
@@ -70,7 +78,9 @@ test('invalid/empty tables replace cells and use host labels without mutating re
       )
     })
     expect(root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === expected)).toHaveLength(1)
-    expect(root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === multiline)).toHaveLength(0)
+    expect(root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === multiline)).toHaveLength(
+      0
+    )
   }
   expect(row.cells.description?.text).toBe(multiline)
   act(() => {

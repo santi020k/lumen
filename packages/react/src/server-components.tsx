@@ -1,11 +1,3 @@
-import {
-  type ComponentPropsWithoutRef,
-  type ComponentPropsWithRef,
-  createElement,
-  type CSSProperties,
-  type ElementType
-} from 'react'
-
 import type { LumenControlVisualSize } from '@santi020k/lumen-core'
 import {
   type LumenSkeletonAnimation,
@@ -18,6 +10,13 @@ import {
   resolveLumenSkeletonSize
 } from '@santi020k/lumen-core/loading'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import {
+  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
+  type CSSProperties,
+  createElement,
+  type ElementType
+} from 'react'
 
 export { Label, type LabelProps } from './label.js'
 
@@ -32,12 +31,7 @@ type PrimitiveProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType
 }
 
-const Primitive = ({
-  as,
-  className,
-  uiClassName,
-  ...props
-}: PrimitiveProps & { uiClassName: string }) => {
+const Primitive = ({ as, className, uiClassName, ...props }: PrimitiveProps & { uiClassName: string }) => {
   const tag = as ?? 'div'
   const safeClassName = typeof className === 'string' ? className : undefined
 
@@ -47,38 +41,27 @@ const Primitive = ({
   })
 }
 
-const glassIntensityClass = (glass?: LumenGlassProp) => glass === 'subtle' ?
-  'ui-glass-subtle' :
-  glass === 'strong' && 'ui-glass-strong'
+const glassIntensityClass = (glass?: LumenGlassProp) =>
+  glass === 'subtle' ? 'ui-glass-subtle' : glass === 'strong' && 'ui-glass-strong'
 
-type BadgeVariant =
-  'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning'
+type BadgeVariant = 'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning'
 
 export interface BadgeProps extends ComponentPropsWithRef<'span'> {
   variant?: BadgeVariant
 }
 
-export const Badge = ({
-  className,
-  variant = 'default',
-  ...props
-}: BadgeProps) => (
-  <span
-    className={composeClassName('ui-badge', `ui-badge--${variant}`, className)}
-    data-variant={variant}
-    {...props}
-  />
+export const Badge = ({ className, variant = 'default', ...props }: BadgeProps) => (
+  <span className={composeClassName('ui-badge', `ui-badge--${variant}`, className)} data-variant={variant} {...props} />
 )
 
 type CardVariant = 'default' | 'interactive' | 'muted' | 'unstyled'
 
-export type CardProps<T extends ElementType = 'div'> =
-  LumenPrimitiveProps<T> & {
-    'data-variant'?: CardVariant
-    density?: 'comfortable' | 'compact' | 'spacious'
-    glass?: LumenGlassProp
-    variant?: CardVariant
-  }
+export type CardProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T> & {
+  'data-variant'?: CardVariant
+  density?: 'comfortable' | 'compact' | 'spacious'
+  glass?: LumenGlassProp
+  variant?: CardVariant
+}
 
 export const Card = <T extends ElementType = 'div'>({
   as,
@@ -95,9 +78,7 @@ export const Card = <T extends ElementType = 'div'>({
       variant === 'muted' && 'ui-card--muted',
       variant === 'interactive' && 'ui-card--interactive',
       variant === 'unstyled' && 'ui-card--unstyled',
-      glass && composeClassName(
-        'ui-card--glass', glassIntensityClass(glass)
-      ),
+      glass && composeClassName('ui-card--glass', glassIntensityClass(glass)),
       className
     )}
     data-density={density}
@@ -110,72 +91,32 @@ export const Card = <T extends ElementType = 'div'>({
 
 export type CardHeaderProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardHeader = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardHeaderProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-header"
-    {...props}
-    uiClassName="ui-card__header"
-  />
+export const CardHeader = <T extends ElementType = 'div'>({ as, ...props }: CardHeaderProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-header" {...props} uiClassName="ui-card__header" />
 )
 
 export type CardTitleProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardTitle = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardTitleProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-title"
-    {...props}
-    uiClassName="ui-card__title"
-  />
+export const CardTitle = <T extends ElementType = 'div'>({ as, ...props }: CardTitleProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-title" {...props} uiClassName="ui-card__title" />
 )
 
 export type CardDescriptionProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardDescription = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardDescriptionProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-description"
-    {...props}
-    uiClassName="ui-card__description"
-  />
+export const CardDescription = <T extends ElementType = 'div'>({ as, ...props }: CardDescriptionProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-description" {...props} uiClassName="ui-card__description" />
 )
 
 export type CardContentProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardContent = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardContentProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-content"
-    {...props}
-    uiClassName="ui-card__content"
-  />
+export const CardContent = <T extends ElementType = 'div'>({ as, ...props }: CardContentProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-content" {...props} uiClassName="ui-card__content" />
 )
 
 export type CardFooterProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
 
-export const CardFooter = <T extends ElementType = 'div'>({
-  as,
-  ...props
-}: CardFooterProps<T>) => (
-  <Primitive
-    {...(as ? { as } : {})}
-    data-slot="card-footer"
-    {...props}
-    uiClassName="ui-card__footer"
-  />
+export const CardFooter = <T extends ElementType = 'div'>({ as, ...props }: CardFooterProps<T>) => (
+  <Primitive {...(as ? { as } : {})} data-slot="card-footer" {...props} uiClassName="ui-card__footer" />
 )
 
 export interface ContainerProps extends ComponentPropsWithRef<'div'> {
@@ -183,25 +124,17 @@ export interface ContainerProps extends ComponentPropsWithRef<'div'> {
   size?: 'full' | 'lg' | 'md' | 'sm'
 }
 
-export const Container = ({
-  as = 'div',
-  className,
-  size = 'lg',
-  ...props
-}: ContainerProps) => createElement(as, {
-  className: composeClassName('ui-container', `ui-container--${size}`, className),
-  'data-size': size,
-  'data-ui-container': true,
-  ...props
-})
+export const Container = ({ as = 'div', className, size = 'lg', ...props }: ContainerProps) =>
+  createElement(as, {
+    className: composeClassName('ui-container', `ui-container--${size}`, className),
+    'data-size': size,
+    'data-ui-container': true,
+    ...props
+  })
 
 export type DirectionProps = ComponentPropsWithoutRef<'div'>
 
-export const Direction = ({
-  className,
-  dir = 'ltr',
-  ...props
-}: DirectionProps) => (
+export const Direction = ({ className, dir = 'ltr', ...props }: DirectionProps) => (
   <div className={composeClassName('ui-direction', className)} dir={dir} {...props} />
 )
 
@@ -212,8 +145,7 @@ export interface GridProps extends ComponentPropsWithRef<'div'> {
   minItemWidth?: string
 }
 
-type LumenCSSProperties = CSSProperties &
-  Record<`--ui-${string}`, number | string | undefined>
+type LumenCSSProperties = CSSProperties & Record<`--ui-${string}`, number | string | undefined>
 
 export const Grid = ({
   as = 'div',
@@ -230,9 +162,7 @@ export const Grid = ({
   }
 
   return createElement(as, {
-    className: composeClassName(
-      'ui-grid', `ui-grid--columns-${columns}`, `ui-grid--gap-${gap}`, className
-    ),
+    className: composeClassName('ui-grid', `ui-grid--columns-${columns}`, `ui-grid--gap-${gap}`, className),
     'data-columns': columns,
     'data-ui-grid': true,
     style: gridStyle,
@@ -244,13 +174,7 @@ export interface InputProps extends ComponentPropsWithRef<'input'> {
   visualSize?: LumenControlVisualSize
 }
 
-export const Input = ({
-  className,
-  ref,
-  type = 'text',
-  visualSize = 'default',
-  ...props
-}: InputProps) => (
+export const Input = ({ className, ref, type = 'text', visualSize = 'default', ...props }: InputProps) => (
   <input
     className={composeClassName(
       'ui-input',
@@ -271,12 +195,7 @@ export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {
   value?: number
 }
 
-export const Progress = ({
-  className,
-  max = 100,
-  value = 0,
-  ...props
-}: ProgressProps) => {
+export const Progress = ({ className, max = 100, value = 0, ...props }: ProgressProps) => {
   const { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)
 
   return (
@@ -288,11 +207,7 @@ export const Progress = ({
       role="progressbar"
       {...props}
     >
-      <span
-        className="ui-progress__bar"
-        data-slot="progress-indicator"
-        style={{ width: `${percentage}%` }}
-      />
+      <span className="ui-progress__bar" data-slot="progress-indicator" style={{ width: `${percentage}%` }} />
     </div>
   )
 }
@@ -301,16 +216,10 @@ export interface SeparatorProps extends ComponentPropsWithRef<'hr'> {
   orientation?: Orientation
 }
 
-export const Separator = ({
-  className,
-  orientation = 'horizontal',
-  ...props
-}: SeparatorProps) => (
+export const Separator = ({ className, orientation = 'horizontal', ...props }: SeparatorProps) => (
   <hr
     aria-orientation={orientation}
-    className={composeClassName(
-      'ui-separator', `ui-separator--${orientation}`, className
-    )}
+    className={composeClassName('ui-separator', `ui-separator--${orientation}`, className)}
     data-orientation={orientation}
     {...props}
   />
@@ -349,6 +258,7 @@ export const Skeleton = ({
   }
 
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets its loading role from a conditional role, which this rule can't resolve.
     <div
       aria-hidden={ariaHidden ?? (semantics.ariaHidden ? true : undefined)}
       aria-label={ariaLabel}
@@ -380,6 +290,7 @@ export const Spinner = ({
   const semantics = resolveLumenLoadingSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role })
 
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets its loading role from a conditional role, which this rule can't resolve.
     <span
       aria-hidden={ariaHidden ?? (semantics.ariaHidden ? true : undefined)}
       aria-label={ariaLabel}
@@ -409,35 +320,26 @@ export const Stack = ({
   justify = 'start',
   wrap = false,
   ...props
-}: StackProps) => createElement(as, {
-  className: composeClassName(
-    'ui-stack',
-    `ui-stack--${direction}`,
-    `ui-stack--gap-${gap}`,
-    `ui-stack--align-${align}`,
-    `ui-stack--justify-${justify}`,
-    wrap && 'ui-stack--wrap',
-    className
-  ),
-  'data-direction': direction,
-  'data-ui-stack': true,
-  ...props
-})
+}: StackProps) =>
+  createElement(as, {
+    className: composeClassName(
+      'ui-stack',
+      `ui-stack--${direction}`,
+      `ui-stack--gap-${gap}`,
+      `ui-stack--align-${align}`,
+      `ui-stack--justify-${justify}`,
+      wrap && 'ui-stack--wrap',
+      className
+    ),
+    'data-direction': direction,
+    'data-ui-stack': true,
+    ...props
+  })
 
 export type TextareaProps = ComponentPropsWithRef<'textarea'>
 
-export const Textarea = ({
-  className,
-  ref,
-  rows = 4,
-  ...props
-}: TextareaProps) => (
-  <textarea
-    className={composeClassName('ui-textarea', className)}
-    ref={ref}
-    rows={rows}
-    {...props}
-  />
+export const Textarea = ({ className, ref, rows = 4, ...props }: TextareaProps) => (
+  <textarea className={composeClassName('ui-textarea', className)} ref={ref} rows={rows} {...props} />
 )
 
 export type TypographyProps = ComponentPropsWithoutRef<'div'>
@@ -450,17 +352,9 @@ export interface VisuallyHiddenProps extends ComponentPropsWithRef<'span'> {
   focusable?: boolean
 }
 
-export const VisuallyHidden = ({
-  className,
-  focusable = false,
-  ...props
-}: VisuallyHiddenProps) => (
+export const VisuallyHidden = ({ className, focusable = false, ...props }: VisuallyHiddenProps) => (
   <span
-    className={composeClassName(
-      'ui-visually-hidden',
-      focusable && 'ui-visually-hidden--focusable',
-      className
-    )}
+    className={composeClassName('ui-visually-hidden', focusable && 'ui-visually-hidden--focusable', className)}
     data-ui-visually-hidden
     {...props}
   />
@@ -488,17 +382,29 @@ export const DialogFooter = ({ className, ...props }: DialogFooterProps) => (
 
 export type DescriptionItemProps = ComponentPropsWithRef<'div'>
 export const DescriptionItem = ({ className, ...props }: DescriptionItemProps) => (
-  <div {...props} className={composeClassName('ui-description-item', 'ui-descriptions__item', className)} data-slot="description-item" />
+  <div
+    {...props}
+    className={composeClassName('ui-description-item', 'ui-descriptions__item', className)}
+    data-slot="description-item"
+  />
 )
 
 export type DescriptionTermProps = ComponentPropsWithRef<'dt'>
 export const DescriptionTerm = ({ className, ...props }: DescriptionTermProps) => (
-  <dt {...props} className={composeClassName('ui-description-term', 'ui-descriptions__term', className)} data-slot="description-term" />
+  <dt
+    {...props}
+    className={composeClassName('ui-description-term', 'ui-descriptions__term', className)}
+    data-slot="description-term"
+  />
 )
 
 export type DescriptionDetailProps = ComponentPropsWithRef<'dd'>
 export const DescriptionDetail = ({ className, ...props }: DescriptionDetailProps) => (
-  <dd {...props} className={composeClassName('ui-description-detail', 'ui-descriptions__detail', className)} data-slot="description-detail" />
+  <dd
+    {...props}
+    className={composeClassName('ui-description-detail', 'ui-descriptions__detail', className)}
+    data-slot="description-detail"
+  />
 )
 
 export type AttachmentListProps = ComponentPropsWithRef<'ul'>

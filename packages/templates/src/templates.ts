@@ -1,6 +1,6 @@
 export const templateFrameworks = ['astro', 'react', 'elements'] as const
 
-export type TemplateFramework = typeof templateFrameworks[number]
+export type TemplateFramework = (typeof templateFrameworks)[number]
 
 export const templateSlugs = [
   'editorial',
@@ -11,7 +11,7 @@ export const templateSlugs = [
   'auth-onboarding'
 ] as const
 
-export type TemplateSlug = typeof templateSlugs[number]
+export type TemplateSlug = (typeof templateSlugs)[number]
 
 export interface LumenTemplate {
   description: string
@@ -24,7 +24,8 @@ export interface LumenTemplate {
 
 export const lumenTemplates = [
   {
-    description: 'Cover spreads, introductions, cards, replacement notices, and contact panels for content-led experiences.',
+    description:
+      'Cover spreads, introductions, cards, replacement notices, and contact panels for content-led experiences.',
     eyebrow: 'Stories and evidence',
     frameworks: ['astro'],
     icon: 'notebook-text',
@@ -85,10 +86,7 @@ export const getLumenTemplate = (slug: string): LumenTemplate | undefined => {
   return template
 }
 
-export const getTemplateInstallCommand = (
-  slug: TemplateSlug,
-  framework: TemplateFramework
-): string => {
+export const getTemplateInstallCommand = (slug: TemplateSlug, framework: TemplateFramework): string => {
   const template = getLumenTemplate(slug)
 
   if (!template?.frameworks.includes(framework)) {

@@ -11,27 +11,27 @@ adapter's minimum peer. A native ArkTS and ArkUI adapter has started as a
 
 ## Status
 
-| Layer | State | Evidence |
-| --- | --- | --- |
-| JavaScript bundle | Verified in CI | `pnpm run check:harmony-bundle` bundles the complete React Native playground for the `harmony` platform, and the React Native job in `.github/workflows/ci.yml` runs it on every pull request that changes the adapter, either playground or the workspace catalog. React, React Native, React Native SVG, Safe Area Context and the date picker each resolve to one copy, and those three libraries are redirected to their RNOH ports. |
-| Hermes bytecode | Verified | `pnpm run playground:harmony:bundle` compiles the release `hermes_bundle.hbc` the host loads. |
-| Playground types and lint | Verified | `tsc --noEmit` and ESLint pass for `apps/playground-harmony`, including the shared playground source. |
-| DevEco Studio native build | Not yet verified | Needs DevEco Studio, the HarmonyOS SDK and a Huawei developer account for signing. |
-| Device rendering and accessibility | Not yet verified | Needs a HarmonyOS NEXT emulator or device. The React Native on HarmonyOS row of the [native device validation matrix](native-device-validation.md) is pending; record results there. |
+| Layer                              | State            | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JavaScript bundle                  | Verified in CI   | `pnpm run check:harmony-bundle` bundles the complete React Native playground for the `harmony` platform, and the React Native job in `.github/workflows/ci.yml` runs it on every pull request that changes the adapter, either playground or the workspace catalog. React, React Native, React Native SVG, Safe Area Context and the date picker each resolve to one copy, and those three libraries are redirected to their RNOH ports. |
+| Hermes bytecode                    | Verified         | `pnpm run playground:harmony:bundle` compiles the release `hermes_bundle.hbc` the host loads.                                                                                                                                                                                                                                                                                                                                            |
+| Playground types and lint          | Verified         | `tsc --noEmit` and ESLint pass for `apps/playground-harmony`, including the shared playground source.                                                                                                                                                                                                                                                                                                                                    |
+| DevEco Studio native build         | Not yet verified | Needs DevEco Studio, the HarmonyOS SDK and a Huawei developer account for signing.                                                                                                                                                                                                                                                                                                                                                       |
+| Device rendering and accessibility | Not yet verified | Needs a HarmonyOS NEXT emulator or device. The React Native on HarmonyOS row of the [native device validation matrix](native-device-validation.md) is pending; record results there.                                                                                                                                                                                                                                                     |
 
 ## Versions
 
 These are the versions the `harmony` catalog in `pnpm-workspace.yaml` pins. Upgrade them together and
 rerun the checks above.
 
-| Package | Version | Note |
-| --- | --- | --- |
-| `react-native` | 0.86.3 | Peer of RNOH 0.86.1 |
-| `@react-native-oh/react-native-harmony` | 0.86.1 | Release candidate (`0.86-rc` tag) |
-| `@react-native-oh/react-native-harmony-cli` | 0.86.1 | Provides `init-harmony` and `bundle-harmony` |
-| `react-native-svg` / `@react-native-ohos/react-native-svg` | 15.15.5 / 15.14.0-beta.4 | Port is tagged for RNOH 0.84 |
-| `react-native-safe-area-context` / `@react-native-ohos/react-native-safe-area-context` | 5.8.0 / 5.6.5 | Port is tagged for RNOH 0.84; only the playground uses it |
-| `@react-native-community/datetimepicker` / `@react-native-ohos/datetimepicker` | 9.1.0 / 9.0.0-beta.1 | Optional; port is tagged for RNOH 0.84 |
+| Package                                                                                | Version                  | Note                                                      |
+| -------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------- |
+| `react-native`                                                                         | 0.86.3                   | Peer of RNOH 0.86.1                                       |
+| `@react-native-oh/react-native-harmony`                                                | 0.86.1                   | Release candidate (`0.86-rc` tag)                         |
+| `@react-native-oh/react-native-harmony-cli`                                            | 0.86.1                   | Provides `init-harmony` and `bundle-harmony`              |
+| `react-native-svg` / `@react-native-ohos/react-native-svg`                             | 15.15.5 / 15.14.0-beta.4 | Port is tagged for RNOH 0.84                              |
+| `react-native-safe-area-context` / `@react-native-ohos/react-native-safe-area-context` | 5.8.0 / 5.6.5            | Port is tagged for RNOH 0.84; only the playground uses it |
+| `@react-native-community/datetimepicker` / `@react-native-ohos/datetimepicker`         | 9.1.0 / 9.0.0-beta.1     | Optional; port is tagged for RNOH 0.84                    |
 
 No RNOH port is tagged for 0.86 yet. Expect the third-party ports to be the first place a native
 build fails.
@@ -92,12 +92,12 @@ pnpm run playground:harmony         # Metro server for debug builds
 doesn't use React Native. The pilot covers `LumenTheme`, `LumenText`, `LumenSurface`,
 `LumenButton`, `LumenTextField`, and `LumenCard`, plus every foundation token group.
 
-| Layer | State | Evidence |
-| --- | --- | --- |
-| Tokens | Generated and verified | `pnpm run check:platform-tokens` keeps `Tokens.generated.ts` in step with `tokens/lumen.tokens.json`. |
-| Theme values and style resolvers | Verified | `pnpm --filter @santi020k/lumen-arkui run test`, `typecheck`, and `lint`. Colors, sizes, and error state are decided in these `.ts` files. |
-| Registry and MCP catalog | Verified | `pnpm run check:native-contracts` requires each pilot symbol to be an exported struct. The MCP catalog lists the pilot as the `harmonyos` platform. |
-| ArkUI components | Not yet verified | The `.ets` sources follow the API 12 documentation but haven't been compiled with DevEco Studio or run on a device. |
+| Layer                            | State                  | Evidence                                                                                                                                            |
+| -------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tokens                           | Generated and verified | `pnpm run check:platform-tokens` keeps `Tokens.generated.ts` in step with `tokens/lumen.tokens.json`.                                               |
+| Theme values and style resolvers | Verified               | `pnpm --filter @santi020k/lumen-arkui run test`, `typecheck`, and `lint`. Colors, sizes, and error state are decided in these `.ts` files.          |
+| Registry and MCP catalog         | Verified               | `pnpm run check:native-contracts` requires each pilot symbol to be an exported struct. The MCP catalog lists the pilot as the `harmonyos` platform. |
+| ArkUI components                 | Not yet verified       | The `.ets` sources follow the API 12 documentation but haven't been compiled with DevEco Studio or run on a device.                                 |
 
 The package isn't published to ohpm, and its API can change. `registry/native-components.json`
 marks the adapter `"maturity": "pilot"`, which lets it cover part of the catalog. The pilot

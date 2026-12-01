@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import {
   applyDataViewState,
@@ -86,7 +86,7 @@ import {
 } from './index.js'
 
 describe('lumen core metadata', () => {
-  test('exports a stable component catalog without duplicates', () => {
+  it('exports a stable component catalog without duplicates', () => {
     expect(lumenComponentNames).toContain('Button')
     expect(lumenComponentNames).toContain('CodeTabs')
     expect(lumenComponentNames).toContain('ContextNavigation')
@@ -100,36 +100,39 @@ describe('lumen core metadata', () => {
     expect(new Set(lumenComponentNames).size).toBe(lumenComponentNames.length)
   })
 
-  test('exports chart tokens and deterministic geometry helpers', () => {
+  it('exports chart tokens and deterministic geometry helpers', () => {
     expect(lumenChart.series1).toBeTruthy()
     expect(lumenChart.series7).toBe('44 80% 38%')
     expect(lumenChart.sequentialHigh).toBeTruthy()
-    expect(
-      createLumenLineGeometry([{ x: 0, y: 1 }]).points
-    ).toHaveLength(1)
-    const barGeometry = createLumenBarGeometry([{
-      data: [{ x: 'stable-id', xLabel: 'Visible label', y: 1 }],
-      id: 'a',
-      label: 'A'
-    }], { categoryWidth: 180 })
+    expect(createLumenLineGeometry([{ x: 0, y: 1 }]).points).toHaveLength(1)
+    const barGeometry = createLumenBarGeometry(
+      [
+        {
+          data: [{ x: 'stable-id', xLabel: 'Visible label', y: 1 }],
+          id: 'a',
+          label: 'A'
+        }
+      ],
+      { categoryWidth: 180 }
+    )
 
     expect(
-      createLumenBarGeometry([{
-        data: [{ x: 'A', y: 1 }],
-        id: 'a',
-        label: 'A'
-      }]).marks
+      createLumenBarGeometry([
+        {
+          data: [{ x: 'A', y: 1 }],
+          id: 'a',
+          label: 'A'
+        }
+      ]).marks
     ).toHaveLength(1)
     expect(barGeometry.categories[0]).toMatchObject({
       category: 'stable-id',
       label: 'Visible label'
     })
-    expect(
-      createLumenPieGeometry([{ x: 'A', y: 1 }]).slices
-    ).toHaveLength(1)
+    expect(createLumenPieGeometry([{ x: 'A', y: 1 }]).slices).toHaveLength(1)
   })
 
-  test('describes all package targets', () => {
+  it('describes all package targets', () => {
     expect(lumenPackages.map(pkg => pkg.packageName)).toEqual([
       '@santi020k/lumen',
       '@santi020k/lumen-core',
@@ -145,7 +148,7 @@ describe('lumen core metadata', () => {
     ])
   })
 
-  test.each([
+  it.each([
     'BackToTop',
     'Cascader',
     'DatePicker',
@@ -167,7 +170,7 @@ describe('lumen core metadata', () => {
     expect(lumenComponentBehavior[name].astro).toBe('ui-primitives')
   })
 
-  test('publishes framework behavior for every component and global authored behavior', () => {
+  it('publishes framework behavior for every component and global authored behavior', () => {
     expect(Object.keys(lumenComponentBehavior).sort()).toEqual([...lumenComponentNames].sort())
     expect(lumenComponentBehavior.Card).toEqual({
       astro: 'none',
@@ -198,7 +201,7 @@ describe('lumen core metadata', () => {
 })
 
 describe('lumen icon helpers', () => {
-  test('resolve supported icon names and render Lucide SVGs', () => {
+  it('resolve supported icon names and render Lucide SVGs', () => {
     expect(lumenIconNames).toContain('search')
     expect(lumenIconNames).toContain('wand-sparkles')
     expect(resolveLumenIconName('Home')).toBe('home')
@@ -210,7 +213,7 @@ describe('lumen icon helpers', () => {
     expect(renderLumenIconSvg('missing')).toBe('')
   })
 
-  test.each([
+  it.each([
     'circle-arrow-out-down-left',
     'circle-arrow-out-down-right',
     'circle-arrow-out-up-left',
@@ -235,7 +238,7 @@ describe('lumen icon helpers', () => {
     expect(renderLumenIconSvg(name)).toContain('<svg')
   })
 
-  test('registers namespaced filled icon packs without changing Lucide names', () => {
+  it('registers namespaced filled icon packs without changing Lucide names', () => {
     registerLumenIconPack('test-brand', {
       example: {
         height: 24,
@@ -257,7 +260,7 @@ describe('lumen icon helpers', () => {
     expect(resolveLumenIconName('search')).toBe('search')
   })
 
-  test('rejects invalid icon-pack prefixes', () => {
+  it('rejects invalid icon-pack prefixes', () => {
     expect(() => {
       registerLumenIconPack('', {})
     }).toThrow('must be non-empty')
@@ -268,21 +271,21 @@ describe('lumen icon helpers', () => {
 })
 
 describe('lumen code helpers', () => {
-  test('normalizes multiline code indentation', () => {
-    expect(normalizeLumenCode(`
+  it('normalizes multiline code indentation', () => {
+    expect(
+      normalizeLumenCode(`
       const theme = "lumen";
       const accent = "hsl(var(--accent))";
-    `)).toBe('const theme = "lumen";\nconst accent = "hsl(var(--accent))";')
+    `)
+    ).toBe('const theme = "lumen";\nconst accent = "hsl(var(--accent))";')
   })
 
-  test('normalizes adversarially long code without overflowing the call stack', () => {
+  it('normalizes adversarially long code without overflowing the call stack', () => {
     // A spread-based `Math.min(...indentation)` throws RangeError once the
     // argument count exceeds the engine's call-stack limit (around 100k),
     // so this must stay well past that to guard against a regression.
     const lineCount = 150_000
-    const source = Array.from(
-      { length: lineCount }, (_, index) => `  line${index}`
-    ).join('\n')
+    const source = Array.from({ length: lineCount }, (_, index) => `  line${index}`).join('\n')
 
     const normalized = normalizeLumenCode(source)
     const normalizedLines = normalized.split('\n')
@@ -292,7 +295,7 @@ describe('lumen code helpers', () => {
     expect(normalizedLines.at(-1)).toBe(`line${lineCount - 1}`)
   })
 
-  test('tokenizes and escapes lightweight JavaScript code', () => {
+  it('tokenizes and escapes lightweight JavaScript code', () => {
     const html = renderLumenCodeHtml('const label = "<lumen>";', 'ts')
 
     expect(tokenizeLumenCode('const label = "<lumen>";', 'ts')).toEqual([
@@ -309,7 +312,7 @@ describe('lumen code helpers', () => {
     expect(html).toContain('&lt;lumen&gt;')
   })
 
-  test('classifies comment, number, and type tokens', () => {
+  it('classifies comment, number, and type tokens', () => {
     const tokens = tokenizeLumenCode('let total: number = 42 // sum', 'ts')
     const kinds = new Set(tokens.map(token => token.kind).filter(Boolean))
 
@@ -322,21 +325,24 @@ describe('lumen code helpers', () => {
     expect(tokens.find(token => token.value === 'number')?.kind).toBe('type')
   })
 
-  test('tokenizes YAML keys, values, booleans, numbers, and comments', () => {
-    const tokens = tokenizeLumenCode(`name: Astro Doctor
+  it('tokenizes YAML keys, values, booleans, numbers, and comments', () => {
+    const tokens = tokenizeLumenCode(
+      `name: Astro Doctor
 enabled: true
 retries: 3
 paths: ['**/*.astro']
-# Run on pull requests`, 'yaml')
+# Run on pull requests`,
+      'yaml'
+    )
 
     expect(tokens.find(token => token.value === 'name')?.kind).toBe('keyword')
     expect(tokens.find(token => token.value === 'true')?.kind).toBe('type')
     expect(tokens.find(token => token.value === '3')?.kind).toBe('accent')
-    expect(tokens.find(token => token.value === '\'**/*.astro\'')?.kind).toBe('string')
+    expect(tokens.find(token => token.value === "'**/*.astro'")?.kind).toBe('string')
     expect(tokens.find(token => token.value === '# Run on pull requests')?.kind).toBe('comment')
   })
 
-  test('tokenizes shell commands with semantic token kinds', () => {
+  it('tokenizes shell commands with semantic token kinds', () => {
     const tokens = tokenizeLumenCode('pnpm add -D "$PACKAGE" # install', 'bash')
 
     expect(tokens.find(token => token.value === '-D')?.kind).toBe('type')
@@ -344,7 +350,7 @@ paths: ['**/*.astro']
     expect(tokens.find(token => token.value === '# install')?.kind).toBe('comment')
   })
 
-  test('tokenizes JSON and markup language families', () => {
+  it('tokenizes JSON and markup language families', () => {
     const jsonTokens = tokenizeLumenCode('{"enabled": true, "count": 2}', 'json')
     const markupTokens = tokenizeLumenCode('<Image src="/hero.png" alt="Overview" />', 'astro')
     const quotedChevronTokens = tokenizeLumenCode('<div title="a > b" class="hero">Hello</div>', 'html')
@@ -357,7 +363,7 @@ paths: ['**/*.astro']
     expect(quotedChevronTokens.find(token => token.value === 'Hello')?.kind).toBeUndefined()
   })
 
-  test('tokenizes Markdown and Lua language families', () => {
+  it('tokenizes Markdown and Lua language families', () => {
     const markdownTokens = tokenizeLumenCode('## Install\nUse `pnpm add`.', 'markdown')
     const luaTokens = tokenizeLumenCode('local enabled = true -- ready', 'lua')
 
@@ -367,53 +373,59 @@ paths: ['**/*.astro']
     expect(luaTokens.find(token => token.value === '-- ready')?.kind).toBe('comment')
   })
 
-  test('tokenizes SQL language families', () => {
+  it('tokenizes SQL language families', () => {
     const sqlTokens = tokenizeLumenCode('SELECT name FROM projects WHERE active = 1', 'sql')
 
     expect(sqlTokens.find(token => token.value === 'SELECT')?.kind).toBe('keyword')
     expect(sqlTokens.find(token => token.value === '1')?.kind).toBe('accent')
   })
 
-  test('passes through unsupported languages', () => {
-    expect(tokenizeLumenCode('opaque source', 'plaintext')).toEqual([
-      { start: 0, value: 'opaque source' }
-    ])
+  it('passes through unsupported languages', () => {
+    expect(tokenizeLumenCode('opaque source', 'plaintext')).toEqual([{ start: 0, value: 'opaque source' }])
     expect(tokenizeLumenCode('', 'plaintext')).toEqual([])
   })
 })
 
 describe('lumen product helpers', () => {
-  test('creates schedule slots and moves events between resources', () => {
-    const events = [{
-      end: '2026-07-04T11:00:00.000Z',
-      id: 'planning',
-      resourceId: 'studio',
-      start: '2026-07-04T10:00:00.000Z',
-      title: 'Planning'
-    }]
+  it('creates schedule slots and moves events between resources', () => {
+    const events = [
+      {
+        end: '2026-07-04T11:00:00.000Z',
+        id: 'planning',
+        resourceId: 'studio',
+        start: '2026-07-04T10:00:00.000Z',
+        title: 'Planning'
+      }
+    ]
 
     expect(createScheduleSlots(['2026-07-04'], events, [{ id: 'studio', label: 'Studio' }])[0]?.events).toHaveLength(1)
 
-    expect(moveScheduleEvent(events, 'planning', '2026-07-05T10:00:00.000Z', '2026-07-05T11:00:00.000Z', 'field')[0]).toMatchObject({
+    expect(
+      moveScheduleEvent(events, 'planning', '2026-07-05T10:00:00.000Z', '2026-07-05T11:00:00.000Z', 'field')[0]
+    ).toMatchObject({
       resourceId: 'field',
       start: '2026-07-05T10:00:00.000Z'
     })
   })
 
-  test('expands recurring schedule events', () => {
-    const [first, second] = expandRecurringScheduleEvent({
-      end: '2026-07-04T11:00:00.000Z',
-      id: 'standup',
-      start: '2026-07-04T10:00:00.000Z',
-      title: 'Standup'
-    }, 2, 1)
+  it('expands recurring schedule events', () => {
+    const [first, second] = expandRecurringScheduleEvent(
+      {
+        end: '2026-07-04T11:00:00.000Z',
+        id: 'standup',
+        start: '2026-07-04T10:00:00.000Z',
+        title: 'Standup'
+      },
+      2,
+      1
+    )
 
     expect(first?.id).toBe('standup')
     expect(second?.id).toBe('standup-2')
     expect(second?.start).toBe('2026-07-05T10:00:00.000Z')
   })
 
-  test('detects schedule conflicts', () => {
+  it('detects schedule conflicts', () => {
     const events = [
       { end: '2026-07-04T11:00:00.000Z', id: 'a', resourceId: 'room', start: '2026-07-04T10:00:00.000Z', title: 'A' },
       { end: '2026-07-04T11:30:00.000Z', id: 'b', resourceId: 'room', start: '2026-07-04T10:30:00.000Z', title: 'B' },
@@ -421,10 +433,18 @@ describe('lumen product helpers', () => {
     ]
 
     expect(getScheduleConflicts(events)).toHaveLength(1)
-    expect(canPlaceScheduleEvent(events, { end: '2026-07-04T13:00:00.000Z', id: 'd', resourceId: 'room', start: '2026-07-04T12:00:00.000Z', title: 'D' })).toBe(true)
+    expect(
+      canPlaceScheduleEvent(events, {
+        end: '2026-07-04T13:00:00.000Z',
+        id: 'd',
+        resourceId: 'room',
+        start: '2026-07-04T12:00:00.000Z',
+        title: 'D'
+      })
+    ).toBe(true)
   })
 
-  test('resizes schedule events with snapping and bounds', () => {
+  it('resizes schedule events with snapping and bounds', () => {
     const event = {
       end: '2026-07-04T11:00:00.000Z',
       id: 'planning',
@@ -448,10 +468,12 @@ describe('lumen product helpers', () => {
     expect(resizedEnd.end).toBe('2026-07-04T11:15:00.000Z')
     expect(resizedStart.start).toBe('2026-07-04T10:15:00.000Z')
     expect(resizedPastEnd.start).toBe('2026-07-04T10:59:00.000Z')
-    expect(resizeScheduleEvents([event], 'planning', '2026-07-04T11:30:00.000Z')[0]?.end).toBe('2026-07-04T11:30:00.000Z')
+    expect(resizeScheduleEvents([event], 'planning', '2026-07-04T11:30:00.000Z')[0]?.end).toBe(
+      '2026-07-04T11:30:00.000Z'
+    )
   })
 
-  test('enforces a resize min bound when no max is set', () => {
+  it('enforces a resize min bound when no max is set', () => {
     const event = {
       end: '2026-07-04T11:00:00.000Z',
       id: 'planning',
@@ -467,7 +489,7 @@ describe('lumen product helpers', () => {
     expect(resizedStart.start).toBe('2026-07-04T10:30:00.000Z')
   })
 
-  test('never resizes an end past max even when the event already starts beyond it', () => {
+  it('never resizes an end past max even when the event already starts beyond it', () => {
     // The event's own start already sits after `max`, so the >=1 minute
     // duration floor and the explicit `max` bound are in direct conflict.
     // The explicit caller bound must win: `end` should never exceed `max`.
@@ -486,7 +508,7 @@ describe('lumen product helpers', () => {
     expect(resizedEnd.end).toBe('2026-07-04T09:30:00.000Z')
   })
 
-  test('never resizes a start before min even when the event already ends before it', () => {
+  it('never resizes a start before min even when the event already ends before it', () => {
     const event = {
       end: '2026-07-04T09:35:00.000Z',
       id: 'planning',
@@ -502,30 +524,41 @@ describe('lumen product helpers', () => {
     expect(resizedStart.start).toBe('2026-07-04T09:45:00.000Z')
   })
 
-  test('persists schedule events through storage-like adapters', () => {
+  it('persists schedule events through storage-like adapters', () => {
     const storage = new Map<string, string>()
     const key = createScheduleStorageKey('Production Calendar')
-    const events = [{
-      end: '2026-07-04T11:00:00.000Z',
-      id: 'planning',
-      start: '2026-07-04T10:00:00.000Z',
-      title: 'Planning'
-    }]
+    const events = [
+      {
+        end: '2026-07-04T11:00:00.000Z',
+        id: 'planning',
+        start: '2026-07-04T10:00:00.000Z',
+        title: 'Planning'
+      }
+    ]
 
-    saveScheduleEvents({
-      setItem: (name, value) => storage.set(name, value)
-    }, key, events)
+    saveScheduleEvents(
+      {
+        setItem: (name, value) => storage.set(name, value)
+      },
+      key,
+      events
+    )
 
     expect(key).toBe('lumen:schedule:production-calendar')
-    expect(loadScheduleEvents({
-      getItem: name => storage.get(name) ?? null
-    }, key)).toEqual(events)
+    expect(
+      loadScheduleEvents(
+        {
+          getItem: name => storage.get(name) ?? null
+        },
+        key
+      )
+    ).toEqual(events)
     expect(parseScheduleEvents('[{"id":"broken"}]')).toEqual([])
     expect(parseScheduleEvents('not json')).toEqual([])
     expect(serializeScheduleEvents(events)).toContain('planning')
   })
 
-  test('serializes data view state and virtual ranges', () => {
+  it('serializes data view state and virtual ranges', () => {
     const state = createDataViewState({
       filters: { status: 'ready' },
       pinnedColumns: ['name'],
@@ -539,21 +572,24 @@ describe('lumen product helpers', () => {
     expect(parsed.sort).toEqual({ direction: 'desc', key: 'updated' })
     expect(getVirtualRange(120, 200, 40, 100)).toEqual({ endIndex: 11, startIndex: 0 })
 
-    expect(applyDataViewState([
-      { id: '1', name: 'Docs', status: 'ready', updated: 2 },
-      { id: '2', name: 'API', status: 'draft', updated: 1 }
-    ], state).items).toEqual([{ id: '1', name: 'Docs', status: 'ready', updated: 2 }])
+    expect(
+      applyDataViewState(
+        [
+          { id: '1', name: 'Docs', status: 'ready', updated: 2 },
+          { id: '2', name: 'API', status: 'draft', updated: 1 }
+        ],
+        state
+      ).items
+    ).toEqual([{ id: '1', name: 'Docs', status: 'ready', updated: 2 }])
   })
 
-  test('preserves structured sort keys and normalizes invalid pagination input', () => {
+  it('preserves structured sort keys and normalizes invalid pagination input', () => {
     const state = createDataViewState({
       page: Number.NaN,
       pageSize: 0,
       sort: { direction: 'desc', key: 'metadata:updatedAt' }
     })
-    const parsed = parseDataViewState(
-      'page=1e309&pageSize=-10&sort=metadata:updatedAt:desc'
-    )
+    const parsed = parseDataViewState('page=1e309&pageSize=-10&sort=metadata:updatedAt:desc')
 
     expect(state).toMatchObject({ page: 1, pageSize: 25 })
     expect(parsed).toMatchObject({
@@ -562,27 +598,37 @@ describe('lumen product helpers', () => {
       sort: { direction: 'desc', key: 'metadata:updatedAt' }
     })
     expect(
-      parseDataViewState(serializeDataViewState({
-        ...state,
-        sort: { direction: 'asc', key: 'metadata:updatedAt' }
-      })).sort
+      parseDataViewState(
+        serializeDataViewState({
+          ...state,
+          sort: { direction: 'asc', key: 'metadata:updatedAt' }
+        })
+      ).sort
     ).toEqual({ direction: 'asc', key: 'metadata:updatedAt' })
-    expect(paginateDataRecords(['one', 'two'], Number.POSITIVE_INFINITY, 0))
-      .toEqual({ items: ['one', 'two'], page: 1, pageCount: 1, total: 2 })
+    expect(paginateDataRecords(['one', 'two'], Number.POSITIVE_INFINITY, 0)).toEqual({
+      items: ['one', 'two'],
+      page: 1,
+      pageCount: 1,
+      total: 2
+    })
   })
 
-  test('round-trips reserved filter names as own properties without changing the prototype', () => {
-    const state = parseDataViewState('filter.__proto__=ready&filter.constructor=draft&filter.toString=active&filter.__proto__=updated')
+  it('round-trips reserved filter names as own properties without changing the prototype', () => {
+    const state = parseDataViewState(
+      'filter.__proto__=ready&filter.constructor=draft&filter.toString=active&filter.__proto__=updated'
+    )
 
     expect(Object.getPrototypeOf(state.filters)).toBe(Object.prototype)
     expect(Object.hasOwn(state.filters, '__proto__')).toBe(true)
     expect(Object.entries(state.filters)).toEqual([
-      ['__proto__', 'updated'], ['constructor', 'draft'], ['toString', 'active']
+      ['__proto__', 'updated'],
+      ['constructor', 'draft'],
+      ['toString', 'active']
     ])
     expect(parseDataViewState(serializeDataViewState(state)).filters).toEqual(state.filters)
   })
 
-  test.each([
+  it.each([
     ['/api/orders#results', '/api/orders?page=1&pageSize=25#results'],
     ['/api/orders?tenant=acme#results', '/api/orders?tenant=acme&page=1&pageSize=25#results'],
     ['/api/orders#results?detail=true', '/api/orders?page=1&pageSize=25#results?detail=true'],
@@ -598,7 +644,7 @@ describe('lumen product helpers', () => {
     expect(request.query).toBe('page=1&pageSize=25')
   })
 
-  test('persists data view state through storage-like adapters', () => {
+  it('persists data view state through storage-like adapters', () => {
     const storage = new Map<string, string>()
     const key = createDataViewStorageKey('Orders Table')
     const state = createDataViewState({
@@ -608,14 +654,23 @@ describe('lumen product helpers', () => {
       query: 'handoff'
     })
 
-    saveDataViewState({
-      setItem: (name, value) => storage.set(name, value)
-    }, key, state)
+    saveDataViewState(
+      {
+        setItem: (name, value) => storage.set(name, value)
+      },
+      key,
+      state
+    )
 
     expect(key).toBe('lumen:data-view:orders-table')
-    expect(loadDataViewState({
-      getItem: name => storage.get(name) ?? null
-    }, key)).toMatchObject({
+    expect(
+      loadDataViewState(
+        {
+          getItem: name => storage.get(name) ?? null
+        },
+        key
+      )
+    ).toMatchObject({
       filters: { status: 'ready' },
       page: 3,
       pageSize: 50,
@@ -623,7 +678,7 @@ describe('lumen product helpers', () => {
     })
   })
 
-  test('adapts data view state for pinned columns, selection, and server requests', () => {
+  it('adapts data view state for pinned columns, selection, and server requests', () => {
     const state = createDataViewState({
       filters: { status: 'ready' },
       pinnedColumns: ['name'],
@@ -646,7 +701,7 @@ describe('lumen product helpers', () => {
     expect(request.query).toBe(serializeDataViewState(deselected))
   })
 
-  test('exports and imports theme CSS tokens', () => {
+  it('exports and imports theme CSS tokens', () => {
     const palette = createThemePalette('221 83% 53%', '168 76% 36%')
     const css = exportThemeCss(palette, ':root[data-theme="acme"]')
 
@@ -672,7 +727,11 @@ describe('lumen product helpers', () => {
 
     expect(createThemePalette(longBrand)['brand-soft']).toBe('221 83% 96%')
     expect(createThemePalette('currentColor')['brand-soft']).toBe('currentColor')
-    expect(parseThemeCss(':root { --custom--brand: 0 100% 50%; --café--brand: 0 100% 50%; --foo\\--brand: 0 100% 50%; --\\62 rand: 0 100% 50%; ---brand: 0 100% 50%; --brand: 221 83% 53%; --brand: 0 0% 0%; }')).toEqual({
+    expect(
+      parseThemeCss(
+        ':root { --custom--brand: 0 100% 50%; --café--brand: 0 100% 50%; --foo\\--brand: 0 100% 50%; --\\62 rand: 0 100% 50%; ---brand: 0 100% 50%; --brand: 221 83% 53%; --brand: 0 0% 0%; }'
+      )
+    ).toEqual({
       brand: '221 83% 53%'
     })
     expect(parseThemeCss(':root { --brand:   ; --brand: 221 83% 53%; }')).toEqual({
@@ -680,7 +739,7 @@ describe('lumen product helpers', () => {
     })
   })
 
-  test('creates theme builder tokens and export payloads', () => {
+  it('creates theme builder tokens and export payloads', () => {
     const generated = createThemeBuilderTokens({
       accentHue: 140,
       hue: 260,
@@ -722,12 +781,10 @@ describe('lumen product helpers', () => {
       brand: '260 88% 60% { preserved }'
     }
 
-    expect(exportThemeBuilderValue(tokensWithBraces, 'dark', 'css')).toContain(
-      '--brand: 260 88% 60% { preserved };'
-    )
+    expect(exportThemeBuilderValue(tokensWithBraces, 'dark', 'css')).toContain('--brand: 260 88% 60% { preserved };')
   })
 
-  test('exports theme tokens for Figma variables', () => {
+  it('exports theme tokens for Figma variables', () => {
     const palette = createThemePalette('221 83% 53%', '168 76% 36%')
     const variables = exportThemeFigmaVariables(palette, {
       collectionName: 'Acme theme',
@@ -755,7 +812,7 @@ describe('lumen product helpers', () => {
     })
   })
 
-  test('exports theme tokens for design-token importers (colors)', () => {
+  it('exports theme tokens for design-token importers (colors)', () => {
     const palette = createThemePalette('221 83% 53%', '168 76% 36%')
     const designTokens = exportThemeDesignTokens(palette)
 
@@ -764,7 +821,7 @@ describe('lumen product helpers', () => {
     expect(designTokens.color['surface-muted']?.$type).toBe('color')
   })
 
-  test('exports theme tokens for design-token importers (effects and structure)', () => {
+  it('exports theme tokens for design-token importers (effects and structure)', () => {
     const palette = createThemePalette('221 83% 53%', '168 76% 36%')
     const designTokens = exportThemeDesignTokens(palette)
     const effect = designTokens.effect
@@ -794,7 +851,7 @@ describe('lumen product helpers', () => {
     expect(ease.$type).toBe('cubicBezier')
   })
 
-  test('suggests readable ink and tunes low contrast themes', () => {
+  it('suggests readable ink and tunes low contrast themes', () => {
     const lowContrast = {
       ...createThemePalette('221 83% 53%'),
       canvas: '0 0% 100%',
@@ -826,7 +883,7 @@ test('derives a full palette from a single hue', () => {
 })
 
 describe('lumen theme tokens', () => {
-  test('keeps the public theme constants explicit', () => {
+  it('keeps the public theme constants explicit', () => {
     expect(lumenThemeAttribute).toBe('data-theme')
     expect(lumenDarkTheme).toBe('dark')
     expect(lumenLightTheme).toBe('light')
@@ -851,46 +908,40 @@ describe('lumen theme tokens', () => {
     expect(lumenMotion.ease).toContain('cubic-bezier')
   })
 
-  test.each([['light', lumenColors], ['dark', lumenDarkColors]] as const)(
-    'keeps default text, selected options and solid actions readable in %s mode',
-    (_scheme, colors) => {
-      for (const surface of ['canvas', 'surface', 'surfaceMuted', 'surfaceStrong'] as const) {
-        for (const text of ['ink', 'inkSoft', 'inkMuted', 'brand', 'accent'] as const) {
-          expect(getContrastRatio(colors[text], colors[surface]), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
-        }
-      }
-
-      for (const [text, surface] of [['brand', 'brandSoft'], ['onBrand', 'brandSolid'], ['onDanger', 'danger']] as const) {
+  it.each([
+    ['light', lumenColors],
+    ['dark', lumenDarkColors]
+  ] as const)('keeps default text, selected options and solid actions readable in %s mode', (_scheme, colors) => {
+    for (const surface of ['canvas', 'surface', 'surfaceMuted', 'surfaceStrong'] as const) {
+      for (const text of ['ink', 'inkSoft', 'inkMuted', 'brand', 'accent'] as const) {
         expect(getContrastRatio(colors[text], colors[surface]), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
       }
     }
-  )
 
-  test('composes class names from truthy values only', () => {
+    for (const [text, surface] of [
+      ['brand', 'brandSoft'],
+      ['onBrand', 'brandSolid'],
+      ['onDanger', 'danger']
+    ] as const) {
+      expect(getContrastRatio(colors[text], colors[surface]), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('composes class names from truthy values only', () => {
     expect(composeClassName('ui-button', false, null, undefined, 'ui-button--default')).toBe(
       'ui-button ui-button--default'
     )
   })
 
-  test('resolves Astro class lists and passthrough props without reordering classes', () => {
+  it('resolves Astro class lists and passthrough props without reordering classes', () => {
     const rest = { 'aria-label': 'Revenue', id: 'chart' }
-    const resolved = resolveLumenAstroProps(rest, [
-      'ui-chart',
-      'ui-chart--glass',
-      false
-    ], 'custom-class', 'custom-name')
+    const resolved = resolveLumenAstroProps(rest, ['ui-chart', 'ui-chart--glass', false], 'custom-class', 'custom-name')
 
-    expect(resolved.classList).toEqual([
-      'ui-chart',
-      'ui-chart--glass',
-      false,
-      'custom-class',
-      'custom-name'
-    ])
+    expect(resolved.classList).toEqual(['ui-chart', 'ui-chart--glass', false, 'custom-class', 'custom-name'])
     expect(resolved.passthrough).toBe(rest)
   })
 
-  test('resolves the glass prop shape', () => {
+  it('resolves the glass prop shape', () => {
     expect(resolveLumenGlass()).toBe(false)
     expect(resolveLumenGlass(true)).toBe(true)
     expect(resolveLumenGlass('subtle')).toBe('subtle')

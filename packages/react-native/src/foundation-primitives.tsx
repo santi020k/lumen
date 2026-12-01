@@ -1,7 +1,4 @@
-import {
-  type ReactElement,
-  type ReactNode
-} from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import {
   ActivityIndicator,
   type ActivityIndicatorProps,
@@ -19,16 +16,8 @@ import {
 } from 'react-native'
 
 import { LumenControlContentContext, useLumenControlContentColor } from './control-content-context.js'
-import {
-  type LumenFieldContextValue,
-  useLumenFieldContext
-} from './field-context.js'
-import type {
-  LumenActivityIndicatorRef,
-  LumenTextInputRef,
-  LumenTextRef,
-  LumenViewRef
-} from './native-ref-types.js'
+import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
+import type { LumenActivityIndicatorRef, LumenTextInputRef, LumenTextRef, LumenViewRef } from './native-ref-types.js'
 import {
   resolveLumenBadgeOutline,
   resolveLumenButtonColors,
@@ -47,13 +36,7 @@ import {
 } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
 
-export type LumenTextTone =
-  | 'danger' |
-  'default' |
-  'muted' |
-  'soft' |
-  'success' |
-  'warning'
+export type LumenTextTone = 'danger' | 'default' | 'muted' | 'soft' | 'success' | 'warning'
 export type LumenTextVariant = 'body' | 'caption' | 'label' | 'title'
 
 export interface LumenTextProps extends TextProps {
@@ -72,9 +55,10 @@ export const LumenText = ({
   const theme = useLumenTheme()
   const contentColor = useLumenControlContentColor()
 
-  const color = tone === 'default' ?
-    contentColor ?? theme.colors.ink :
-    resolveLumenTextColor(theme.colors, tone, theme.appearance?.statusText)
+  const color =
+    tone === 'default'
+      ? (contentColor ?? theme.colors.ink)
+      : resolveLumenTextColor(theme.colors, tone, theme.appearance?.statusText)
 
   return (
     <Text
@@ -83,7 +67,8 @@ export const LumenText = ({
       style={[
         { color },
         resolveLumenTextStyle(theme, variant, Platform.OS),
-        variant === 'title' && theme.appearance?.serifHeadings && { fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
+        variant === 'title' &&
+          theme.appearance?.serifHeadings && { fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
         style
       ]}
     />
@@ -115,11 +100,7 @@ export const LumenSurface = ({
   const radiusValue = radius === 'none' ? 0 : theme.radii[radius]
 
   return (
-    <View
-      ref={ref}
-      {...props}
-      style={[{ backgroundColor, borderRadius: radiusValue, padding: paddingValue }, style]}
-    />
+    <View ref={ref} {...props} style={[{ backgroundColor, borderRadius: radiusValue, padding: paddingValue }, style]} />
   )
 }
 
@@ -208,12 +189,10 @@ export interface LumenTextFieldProps extends TextInputProps {
 
 const hasExplicitLumenTextFieldLabel = (
   props: Pick<LumenTextFieldProps, 'accessibilityLabel' | 'accessibilityLabelledBy' | 'aria-label' | 'aria-labelledby'>
-): boolean => [
-  props.accessibilityLabel,
-  props.accessibilityLabelledBy,
-  props['aria-label'],
-  props['aria-labelledby']
-].some(value => value !== undefined)
+): boolean =>
+  [props.accessibilityLabel, props.accessibilityLabelledBy, props['aria-label'], props['aria-labelledby']].some(
+    value => value !== undefined
+  )
 
 const resolveLumenTextFieldDescribedBy = (
   ariaDescribedBy: string | undefined,
@@ -230,15 +209,15 @@ const resolveLumenTextFieldFontSize = (
   size: LumenControlSize,
   mediumFontSize: number,
   smallFontSize: number
-): number => size === 'lg' ? mediumFontSize : smallFontSize
+): number => (size === 'lg' ? mediumFontSize : smallFontSize)
 
 const resolveLumenTextFieldBorderColor = (
   isInvalid: boolean,
   dangerColor: ColorValue,
   lineColor: ColorValue
-): ColorValue => isInvalid ? dangerColor : lineColor
+): ColorValue => (isInvalid ? dangerColor : lineColor)
 
-const resolveLumenTextFieldOpacity = (editable: boolean): number => editable ? 1 : 0.52
+const resolveLumenTextFieldOpacity = (editable: boolean): number => (editable ? 1 : 0.52)
 
 interface LumenTextFieldAccessibility {
   label: string | undefined
@@ -298,11 +277,7 @@ export const LumenTextField = ({
       style={[
         {
           backgroundColor: theme.colors.surface,
-          borderColor: resolveLumenTextFieldBorderColor(
-            isInvalid,
-            theme.colors.danger,
-            theme.colors.line
-          ),
+          borderColor: resolveLumenTextFieldBorderColor(isInvalid, theme.colors.danger, theme.colors.line),
           borderRadius: theme.radii.sm,
           borderWidth: resolveLumenControlBorderWidth(theme),
           color: theme.colors.ink,
@@ -325,16 +300,10 @@ export interface LumenBadgeProps extends ViewProps {
   tone?: 'accent' | 'danger' | 'neutral' | 'success' | 'warning'
 }
 
-export const LumenBadge = ({
-  children,
-  ref,
-  style,
-  tone = 'neutral',
-  ...props
-}: LumenBadgeProps): ReactElement => {
+export const LumenBadge = ({ children, ref, style, tone = 'neutral', ...props }: LumenBadgeProps): ReactElement => {
   const theme = useLumenTheme()
   const color = tone === 'neutral' ? theme.colors.inkSoft : theme.colors[tone]
-  const textColor = tone === 'neutral' || tone === 'accent' ? color : theme.appearance?.statusText ?? color
+  const textColor = tone === 'neutral' || tone === 'accent' ? color : (theme.appearance?.statusText ?? color)
   const backgroundColor = tone === 'neutral' ? theme.colors.surfaceMuted : `${color}1F`
   const outline = resolveLumenBadgeOutline(theme)
 
@@ -370,11 +339,7 @@ export interface LumenDividerProps extends ViewProps {
   ref?: LumenViewRef
 }
 
-export const LumenDivider = ({
-  ref,
-  style,
-  ...props
-}: LumenDividerProps): ReactElement => {
+export const LumenDivider = ({ ref, style, ...props }: LumenDividerProps): ReactElement => {
   const theme = useLumenTheme()
 
   return (
@@ -392,19 +357,8 @@ export interface LumenSpinnerProps extends ActivityIndicatorProps {
   ref?: LumenActivityIndicatorRef
 }
 
-export const LumenSpinner = ({
-  color,
-  ref,
-  ...props
-}: LumenSpinnerProps): ReactElement => {
+export const LumenSpinner = ({ color, ref, ...props }: LumenSpinnerProps): ReactElement => {
   const theme = useLumenTheme()
 
-  return (
-    <ActivityIndicator
-      ref={ref}
-      accessibilityRole="progressbar"
-      color={color ?? theme.colors.brand}
-      {...props}
-    />
-  )
+  return <ActivityIndicator ref={ref} accessibilityRole="progressbar" color={color ?? theme.colors.brand} {...props} />
 }

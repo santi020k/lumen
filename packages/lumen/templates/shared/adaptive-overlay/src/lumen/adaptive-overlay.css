@@ -40,5 +40,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .adaptive-overlay { transition: none; animation: none; }
+  .adaptive-overlay {
+    transition: none;
+    animation: none;
+  }
 }

@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, open, readFile, rm, symlink, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, test, vi } from 'vitest'
 
 import { formatLumenVersionMigration, migrateLumenVersion, migrateLumenVersionSource } from './version-migration.js'
 
@@ -15,12 +15,15 @@ vi.mock('node:fs/promises', async original => {
 })
 
 describe('versioned source migrations', () => {
-  test('groups repeated behavioral reviews and separates source migration from release adoption', async () => {
+  it('groups repeated behavioral reviews and separates source migration from release adoption', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-migration-review-'))
 
     try {
       await writeFile(join(root, 'package.json'), '{"dependencies":{"@santi020k/lumen-react":"4.1.0"}}')
-      await writeFile(join(root, 'Cards.tsx'), 'import { Card } from \'@santi020k/lumen-react\'\nconst view = <><Card /><Card /></>')
+      await writeFile(
+        join(root, 'Cards.tsx'),
+        "import { Card } from '@santi020k/lumen-react'\nconst view = <><Card /><Card /></>"
+      )
       const report = await migrateLumenVersion({ cwd: root, version: 'v4' })
       const formatted = formatLumenVersionMigration(report)
 
@@ -34,7 +37,7 @@ describe('versioned source migrations', () => {
     }
   })
 
-  test.each(['page.astro', 'page.html'])('preserves slash-star text while migrating %s markup', file => {
+  it.each(['page.astro', 'page.html'])('preserves slash-star text while migrating %s markup', file => {
     const source = '<div>Path is /*/user/*.</div><lumen-stack gap="md"></lumen-stack>'
 
     expect(migrateLumenVersionSource(source, file, 'v4').source).toBe(
@@ -42,7 +45,7 @@ describe('versioned source migrations', () => {
     )
   })
 
-  test.each([
+  it.each([
     'const pattern = /<Stack gap="md">/g',
     String.raw`const pattern = /<Grid gap="lg"\/>/u`,
     String.raw`const pattern = /[\/]<Stack gap="md">/`,
@@ -72,32 +75,42 @@ describe('versioned source migrations', () => {
     expect(result.changes).toHaveLength(2)
   })
 
-  test.each(['count / <Stack gap="md" />', 'read() / <Stack gap="md" />', 'values[0] / <Stack gap="md" />', 'count++ / <Stack gap="md" />', '({ value: 1 }) / <Stack gap="md" />'])('distinguishes division from regex before JSX: %s', expression => {
+  it.each([
+    'count / <Stack gap="md" />',
+    'read() / <Stack gap="md" />',
+    'values[0] / <Stack gap="md" />',
+    'count++ / <Stack gap="md" />',
+    '({ value: 1 }) / <Stack gap="md" />'
+  ])('distinguishes division from regex before JSX: %s', expression => {
     const source = `import { Stack } from '@santi020k/lumen-react'\nconst value = ${expression}`
 
     expect(migrateLumenVersionSource(source, 'Screen.tsx', 'v4').source).toContain('gap="group"')
   })
 
-  test.each(['function() {}', 'class {}'])('preserves division after an expression body while migrating following JSX: %s', expression => {
-    const source = `import { Stack } from '@santi020k/lumen-react'\nconst ratio = ${expression} / 2; const View = <Stack gap="md" />`
-    const result = migrateLumenVersionSource(source, 'Screen.tsx', 'v4')
+  it.each(['function() {}', 'class {}'])(
+    'preserves division after an expression body while migrating following JSX: %s',
+    expression => {
+      const source = `import { Stack } from '@santi020k/lumen-react'\nconst ratio = ${expression} / 2; const View = <Stack gap="md" />`
+      const result = migrateLumenVersionSource(source, 'Screen.tsx', 'v4')
 
-    expect(result.changes).toHaveLength(1)
-    expect(result.source).toContain(`${expression} / 2; const View = <Stack gap="group" />`)
-  })
+      expect(result.changes).toHaveLength(1)
+      expect(result.source).toContain(`${expression} / 2; const View = <Stack gap="group" />`)
+    }
+  )
 
-  test('preserves adversarial-length regex bodies without interpreting their markup', () => {
+  it('preserves adversarial-length regex bodies without interpreting their markup', () => {
     const source = `import { Stack } from '@santi020k/lumen-react'\nconst pattern = /${'<Stack gap="md">'.repeat(20_000)}/\nconst View = <Stack gap="md" />`
     const result = migrateLumenVersionSource(source, 'Screen.tsx', 'v4')
 
     expect(result.changes).toHaveLength(1)
-    expect(result.source).toBe(source.slice(0, -6) + 'group" />')
+    expect(result.source).toBe(`${source.slice(0, -6)}group" />`)
   })
 
-  test('combines v4 layout and SDK migrations without changing previews or repeating edits', async () => {
+  it('combines v4 layout and SDK migrations without changing previews or repeating edits', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-combined-migration-'))
-    const sdkSource = 'import { Client } from \'@modelcontextprotocol/sdk/client/index.js\'\n'
-    const layoutSource = 'import { Stack } from \'@santi020k/lumen-react\'\nexport const View = () => <Stack gap="md" />\n'
+    const sdkSource = "import { Client } from '@modelcontextprotocol/sdk/client/index.js'\n"
+    const layoutSource =
+      'import { Stack } from \'@santi020k/lumen-react\'\nexport const View = () => <Stack gap="md" />\n'
 
     try {
       await writeFile(join(root, 'sdk.ts'), sdkSource)
@@ -113,7 +126,7 @@ describe('versioned source migrations', () => {
       const applied = await migrateLumenVersion({ apply: true, cwd: root, version: 'v4' })
 
       expect(applied.applied).toBe(true)
-      expect(await readFile(join(root, 'sdk.ts'), 'utf8')).toContain('from \'@modelcontextprotocol/client\'')
+      expect(await readFile(join(root, 'sdk.ts'), 'utf8')).toContain("from '@modelcontextprotocol/client'")
       expect(await readFile(join(root, 'View.tsx'), 'utf8')).toContain('gap="group"')
       const repeated = await migrateLumenVersion({ apply: true, cwd: root, version: 'v4' })
 
@@ -124,9 +137,13 @@ describe('versioned source migrations', () => {
       await rm(root, { force: true, recursive: true })
     }
   })
-  test('inventories coordinated v4 dependencies without mutating the project', async () => {
+  it('inventories coordinated v4 dependencies without mutating the project', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-dependencies-'))
-    const manifest = JSON.stringify({ name: 'migration-fixture', packageManager: 'pnpm@12.8.1', dependencies: { '@santi020k/lumen-react': '^2.0.0' } })
+    const manifest = JSON.stringify({
+      name: 'migration-fixture',
+      packageManager: 'pnpm@12.8.1',
+      dependencies: { '@santi020k/lumen-react': '^2.0.0' }
+    })
 
     try {
       await writeFile(join(root, 'package.json'), manifest)
@@ -134,13 +151,15 @@ describe('versioned source migrations', () => {
 
       expect(report.dependencies?.mode).toBe('inventory')
       expect(report.dependencies?.targetVersion).toBe('4.0.0')
-      expect(report.dependencies?.repositories[0]?.references).toContainEqual(expect.objectContaining({ packageName: '@santi020k/lumen-react' }))
+      expect(report.dependencies?.repositories[0]?.references).toContainEqual(
+        expect.objectContaining({ packageName: '@santi020k/lumen-react' })
+      )
       expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest)
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
-  test('v4 flags the native enum/rebuild boundary without rewriting native sources', () => {
+  it('v4 flags the native enum/rebuild boundary without rewriting native sources', () => {
     const source = 'import LumenUI\nswitch icon { }'
     const result = migrateLumenVersionSource(source, 'App.swift', 'v4')
 
@@ -149,21 +168,23 @@ describe('versioned source migrations', () => {
     expect(result.manualReview[0]?.message).toContain('LumenIconName')
   })
 
-  test('preserves explicit v3 gaps in aliased Astro, React and Elements markup', () => {
-    const astro = '---\nimport { Stack as Flow, Grid } from \'@santi020k/lumen-astro\'\n---\n<Flow gap=\'md\' /><Grid gap={"lg"} /><lumen-stack gap=xl></lumen-stack>'
+  it('preserves explicit v3 gaps in aliased Astro, React and Elements markup', () => {
+    const astro =
+      "---\nimport { Stack as Flow, Grid } from '@santi020k/lumen-astro'\n---\n<Flow gap='md' /><Grid gap={\"lg\"} /><lumen-stack gap=xl></lumen-stack>"
     const result = migrateLumenVersionSource(astro, 'src/app.astro', 'v4')
 
-    expect(result.source).toContain('<Flow gap=\'group\' />')
+    expect(result.source).toContain("<Flow gap='group' />")
     expect(result.source).toContain('<Grid gap={"xl"} />')
     expect(result.source).toContain('<lumen-stack gap=2xl>')
     expect(result.changes).toHaveLength(3)
     expect(result.changes[0]).toMatchObject({ file: 'src/app.astro', line: 4, column: 7 })
-    const react = 'import { Stack as Flow } from \'@santi020k/lumen-react\'\nexport const View = () => <Flow gap="md" />'
+    const react =
+      'import { Stack as Flow } from \'@santi020k/lumen-react\'\nexport const View = () => <Flow gap="md" />'
 
     expect(migrateLumenVersionSource(react, 'View.tsx', 'v4').source).toContain('gap="group"')
   })
 
-  test('does not rewrite unrelated components, strings, comments, scripts or frontmatter', () => {
+  it('does not rewrite unrelated components, strings, comments, scripts or frontmatter', () => {
     const source = `---
 import { Stack as Flow } from '@santi020k/lumen-astro'
 const example = '<Flow gap="md" />'
@@ -181,8 +202,9 @@ const example = '<Flow gap="md" />'
     expect(migrateLumenVersionSource(script, 'src/fixture.ts', 'v4').changes).toEqual([])
   })
 
-  test('leaves dynamic, spread and duplicated props for explicit review', () => {
-    const source = 'import { Stack } from \'@santi020k/lumen-react\'\n<Stack gap={size} /><Stack gap="md" {...props} /><Stack gap="md" gap="lg" />'
+  it('leaves dynamic, spread and duplicated props for explicit review', () => {
+    const source =
+      'import { Stack } from \'@santi020k/lumen-react\'\n<Stack gap={size} /><Stack gap="md" {...props} /><Stack gap="md" gap="lg" />'
     const result = migrateLumenVersionSource(source, 'app.tsx', 'v4')
 
     expect(result.source).toBe(source)
@@ -190,14 +212,20 @@ const example = '<Flow gap="md" />'
     expect(result.manualReview).toHaveLength(3)
   })
 
-  test('reports product-specific layout and CSS without deleting application fixes', () => {
-    const source = 'import { Card } from \'@santi020k/lumen-react\'\n<Card style={{ margin: 4 }}>Save</Card>'
+  it('reports product-specific layout and CSS without deleting application fixes', () => {
+    const source = "import { Card } from '@santi020k/lumen-react'\n<Card style={{ margin: 4 }}>Save</Card>"
 
-    expect(migrateLumenVersionSource(source, 'app.tsx', 'v4')).toMatchObject({ source, changes: [], manualReview: [{ kind: 'component-review' }] })
-    expect(migrateLumenVersionSource('.ui-button > span { display: none; }', 'theme.css', 'v4').manualReview).toHaveLength(1)
+    expect(migrateLumenVersionSource(source, 'app.tsx', 'v4')).toMatchObject({
+      source,
+      changes: [],
+      manualReview: [{ kind: 'component-review' }]
+    })
+    expect(
+      migrateLumenVersionSource('.ui-button > span { display: none; }', 'theme.css', 'v4').manualReview
+    ).toHaveLength(1)
   })
 
-  test('fails closed with manual review when malformed input exceeds parser nesting limits', () => {
+  it('fails closed with manual review when malformed input exceeds parser nesting limits', () => {
     const source = `import { Stack } from '@santi020k/lumen-react'\n${'<Stack gap="md" />\n'.repeat(10_000)}<Stack gap="${'x'.repeat(200_000)}`
     const result = migrateLumenVersionSource(source, 'large.tsx', 'v4')
 
@@ -208,7 +236,7 @@ const example = '<Flow gap="md" />'
     expect(result.manualReview[0]?.message).toContain('nesting limit')
   }, 5000)
 
-  test('migrates many valid JSX declarations without losing edits or source positions', () => {
+  it('migrates many valid JSX declarations without losing edits or source positions', () => {
     const source = `import { Stack } from '@santi020k/lumen-react'\n${Array.from({ length: 10_000 }, (_value, index) => `const View${index} = <Stack gap="md" />;`).join('\n')}`
     const result = migrateLumenVersionSource(source, 'large.tsx', 'v4')
 
@@ -217,7 +245,7 @@ const example = '<Flow gap="md" />'
     expect(result.changes.at(-1)?.line).toBe(10_001)
   }, 5000)
 
-  test('preserves regex literals in Astro frontmatter while migrating the rendered layout', () => {
+  it('preserves regex literals in Astro frontmatter while migrating the rendered layout', () => {
     const source = String.raw`---
 import { Stack } from '@santi020k/lumen-astro'
 const pattern = /<Stack gap="md">/
@@ -230,7 +258,7 @@ const pattern = /<Stack gap="md">/
     expect(result.source).toContain('<Stack gap="group" />')
   })
 
-  test('preview preserves files and repeated apply cannot rewrite overlapping gap names twice', async () => {
+  it('preview preserves files and repeated apply cannot rewrite overlapping gap names twice', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-migration-'))
     const path = join(root, 'App.tsx')
     const source = 'import { Stack } from \'@santi020k/lumen-react\'\n<Stack gap="lg" />'
@@ -250,24 +278,30 @@ const pattern = /<Stack gap="md">/
       expect(repeated.changes).toEqual([])
       expect(await readFile(path, 'utf8')).toContain('gap="xl"')
       await writeFile(path, `${await readFile(path, 'utf8')}\n// edited`)
-      expect((await migrateLumenVersion({ cwd: root, version: 'v4' })).manualReview[0]?.message).toContain('already migrated')
+      expect((await migrateLumenVersion({ cwd: root, version: 'v4' })).manualReview[0]?.message).toContain(
+        'already migrated'
+      )
       expect(formatLumenVersionMigration(preview)).toContain('lumen migrate v4 --apply')
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test.each(['constructor', '__proto__', 'toString'])('preserves unsupported gap %s rather than inherited object values', gap => {
-    const source = `import { Stack } from '@santi020k/lumen-react'\n<Stack gap="${gap}" />`
+  it.each(['constructor', '__proto__', 'toString'])(
+    'preserves unsupported gap %s rather than inherited object values',
+    gap => {
+      const source = `import { Stack } from '@santi020k/lumen-react'\n<Stack gap="${gap}" />`
 
-    expect(migrateLumenVersionSource(source, 'Screen.tsx', 'v4').source).toBe(source)
-  })
+      expect(migrateLumenVersionSource(source, 'Screen.tsx', 'v4').source).toBe(source)
+    }
+  )
 
-  test('one v4 apply composes layout and SDK edits into the same idempotent ledger', async () => {
+  it('one v4 apply composes layout and SDK edits into the same idempotent ledger', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-v4-composed-'))
     const screen = join(root, 'Screen.tsx')
     const server = join(root, 'server.mjs')
-    const sdkSource = '// Preserve @modelcontextprotocol/sdk/server/stdio.js\nimport { StdioServerTransport } from \'@modelcontextprotocol/sdk/server/stdio.js\'\n'
+    const sdkSource =
+      "// Preserve @modelcontextprotocol/sdk/server/stdio.js\nimport { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'\n"
 
     try {
       await writeFile(screen, 'import { Stack } from \'@santi020k/lumen-react\'\n<Stack gap="lg" />')
@@ -283,14 +317,16 @@ const pattern = /<Stack gap="md">/
 
       expect(applied.changedFiles).toEqual(preview.changedFiles)
       expect(await readFile(screen, 'utf8')).toContain('gap="xl"')
-      expect(await readFile(server, 'utf8')).toBe('// Preserve @modelcontextprotocol/sdk/server/stdio.js\nimport { StdioServerTransport } from \'@modelcontextprotocol/server/stdio\'\n')
+      expect(await readFile(server, 'utf8')).toBe(
+        "// Preserve @modelcontextprotocol/sdk/server/stdio.js\nimport { StdioServerTransport } from '@modelcontextprotocol/server/stdio'\n"
+      )
       expect((await migrateLumenVersion({ apply: true, cwd: root, version: 'v4' })).changedFiles).toEqual([])
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('does not follow source symlinks outside the consumer directory', async () => {
+  it('does not follow source symlinks outside the consumer directory', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-symlink-'))
     const external = await mkdtemp(join(tmpdir(), 'lumen-version-external-'))
     const source = '<lumen-stack gap="md"></lumen-stack>'
@@ -306,7 +342,7 @@ const pattern = /<Stack gap="md">/
     }
   })
 
-  test('rejects malformed and redirected ledgers before writing source', async () => {
+  it('rejects malformed and redirected ledgers before writing source', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-ledger-'))
     const external = await mkdtemp(join(tmpdir(), 'lumen-version-ledger-target-'))
     const source = '<lumen-stack gap="lg"></lumen-stack>'
@@ -315,7 +351,9 @@ const pattern = /<Stack gap="md">/
       await writeFile(join(root, 'app.html'), source)
       await mkdir(join(root, '.lumen'))
       await writeFile(join(root, '.lumen', 'migrations-v4.json'), '["invalid"]')
-      await expect(migrateLumenVersion({ apply: true, cwd: root, version: 'v4' })).rejects.toThrow('Invalid migration ledger')
+      await expect(migrateLumenVersion({ apply: true, cwd: root, version: 'v4' })).rejects.toThrow(
+        'Invalid migration ledger'
+      )
       await rm(join(root, '.lumen'), { recursive: true })
       await symlink(external, join(root, '.lumen'))
       await expect(migrateLumenVersion({ apply: true, cwd: root, version: 'v4' })).rejects.toThrow('symbolic link')
@@ -326,7 +364,7 @@ const pattern = /<Stack gap="md">/
     }
   })
 
-  test('ignores commented and quoted import examples', () => {
+  it('ignores commented and quoted import examples', () => {
     const source = `/*
 import { Stack } from '@santi020k/lumen-react'
 */
@@ -357,7 +395,9 @@ test('aborts apply when a source edit occurs during the ledger write', async () 
 
       return handle
     })
-    await expect(migrateLumenVersion({ cwd: root, version: 'v4', apply: true })).rejects.toThrow('Source changed during migration: View.tsx')
+    await expect(migrateLumenVersion({ cwd: root, version: 'v4', apply: true })).rejects.toThrow(
+      'Source changed during migration: View.tsx'
+    )
     expect(await readFile(path, 'utf8')).toBe(newer)
   } finally {
     vi.mocked(open).mockReset()

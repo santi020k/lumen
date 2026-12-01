@@ -1,5 +1,5 @@
 import { hslTokenToFigmaColor, type LumenFigmaColorValue } from './figma.js'
-import { lumenColorTokenNames, type LumenThemeTokenName, lumenTokenNames } from './theme.js'
+import { type LumenThemeTokenName, lumenColorTokenNames, lumenTokenNames } from './theme.js'
 import { type LumenThemePack, parseLumenThemePack, themePackDimensionToPixels } from './theme-pack.js'
 
 export interface LumenThemePackFigmaImportOptions {
@@ -11,36 +11,53 @@ export interface LumenThemePackFigmaImportOptions {
 type ImportedVariable = {
   token: LumenThemeTokenName
   cssValue: string
-} & ({ type: 'COLOR', value: LumenFigmaColorValue } | { type: 'FLOAT', value: number } | { type: 'STRING', value: string })
+} & (
+  | { type: 'COLOR'; value: LumenFigmaColorValue }
+  | { type: 'FLOAT'; value: number }
+  | { type: 'STRING'; value: string }
+)
 
-const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 const array = (value: unknown): value is unknown[] => Array.isArray(value)
 const colors = new Set<string>(lumenColorTokenNames)
 
-const variableTokens = new Map(lumenTokenNames.map(token => [
-  `${colors.has(token) ? 'color' : 'appearance'}/${token.replaceAll('-', '/')}`, token
-]))
+const variableTokens = new Map(
+  lumenTokenNames.map(token => [`${colors.has(token) ? 'color' : 'appearance'}/${token.replaceAll('-', '/')}`, token])
+)
 
-const channel = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1
+const channel = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1
 
 const parseColor = (value: unknown): LumenFigmaColorValue => {
-  if (!record(value) || !channel(value.r) || !channel(value.g) || !channel(value.b) || !channel(value.a)) throw new TypeError('Figma COLOR values require finite RGBA channels between zero and one.')
+  if (!record(value) || !channel(value.r) || !channel(value.g) || !channel(value.b) || !channel(value.a))
+    throw new TypeError('Figma COLOR values require finite RGBA channels between zero and one.')
 
   return { r: value.r, g: value.g, b: value.b, a: value.a }
 }
 
 const parseAppearance = (
-  token: LumenThemeTokenName, cssValue: string, type: unknown, value: unknown
+  token: LumenThemeTokenName,
+  cssValue: string,
+  type: unknown,
+  value: unknown
 ): ImportedVariable => {
   if (type === 'STRING' && typeof value === 'string' && value.length <= 2048) return { token, cssValue, type, value }
 
-  if (type === 'FLOAT' && typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1_000_000) return { token, cssValue, type, value }
+  if (type === 'FLOAT' && typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1_000_000)
+    return { token, cssValue, type, value }
 
   throw new TypeError('Appearance variables require bounded FLOAT or STRING values.')
 }
 
 const parseVariable = (input: unknown): ImportedVariable => {
-  if (!record(input) || typeof input.name !== 'string' || typeof input.cssValue !== 'string' || input.cssValue.length > 2053) throw new TypeError('Expected a named Figma variable with its original cssValue.')
+  if (
+    !record(input) ||
+    typeof input.name !== 'string' ||
+    typeof input.cssValue !== 'string' ||
+    input.cssValue.length > 2053
+  )
+    throw new TypeError('Expected a named Figma variable with its original cssValue.')
 
   const token = variableTokens.get(input.name)
 
@@ -49,7 +66,8 @@ const parseVariable = (input: unknown): ImportedVariable => {
   const { cssValue, type, value } = input
 
   if (colors.has(token)) {
-    if (type !== 'COLOR' || !cssValue.startsWith('hsl(') || !cssValue.endsWith(')')) throw new TypeError('Semantic color variables require COLOR values and HSL cssValue metadata.')
+    if (type !== 'COLOR' || !cssValue.startsWith('hsl(') || !cssValue.endsWith(')'))
+      throw new TypeError('Semantic color variables require COLOR values and HSL cssValue metadata.')
 
     return { token, cssValue: cssValue.slice(4, -1), type, value: parseColor(value) }
   }
@@ -57,8 +75,16 @@ const parseVariable = (input: unknown): ImportedVariable => {
   return parseAppearance(token, cssValue, type, value)
 }
 
-const parseMode = (input: unknown): { name: 'Light' | 'Dark', variables: Map<LumenThemeTokenName, ImportedVariable> } => {
-  if (!record(input) || (input.name !== 'Light' && input.name !== 'Dark') || !array(input.variables) || input.variables.length > lumenTokenNames.length) throw new TypeError('Expected bounded Light and Dark Figma variable modes.')
+const parseMode = (
+  input: unknown
+): { name: 'Light' | 'Dark'; variables: Map<LumenThemeTokenName, ImportedVariable> } => {
+  if (
+    !record(input) ||
+    (input.name !== 'Light' && input.name !== 'Dark') ||
+    !array(input.variables) ||
+    input.variables.length > lumenTokenNames.length
+  )
+    throw new TypeError('Expected bounded Light and Dark Figma variable modes.')
 
   const variables = new Map<LumenThemeTokenName, ImportedVariable>()
 
@@ -113,7 +139,9 @@ const editedCss = (variable: ImportedVariable, rootFontSize: number): string => 
   if (variable.type === 'STRING') return variable.value
 
   if (variable.type === 'FLOAT') {
-    return themePackDimensionToPixels(variable.cssValue, rootFontSize) === variable.value ? variable.cssValue : `${decimalString(variable.value)}px`
+    return themePackDimensionToPixels(variable.cssValue, rootFontSize) === variable.value
+      ? variable.cssValue
+      : `${decimalString(variable.value)}px`
   }
 
   const previous = hslTokenToFigmaColor(variable.cssValue)
@@ -123,7 +151,8 @@ const editedCss = (variable: ImportedVariable, rootFontSize: number): string => 
 }
 
 const parseModePair = (input: unknown) => {
-  if (!array(input) || input.length !== 2) throw new TypeError('A paired Figma collection requires exactly Light and Dark modes.')
+  if (!array(input) || input.length !== 2)
+    throw new TypeError('A paired Figma collection requires exactly Light and Dark modes.')
 
   const modes = input.map(parseMode)
   const light = modes.find(mode => mode.name === 'Light')
@@ -136,7 +165,8 @@ const parseModePair = (input: unknown) => {
 
 /** Import the paired collection format; edited design values take precedence over retained CSS metadata. */
 export const importLumenThemePackFigma = (
-  input: unknown, options: LumenThemePackFigmaImportOptions = {}
+  input: unknown,
+  options: LumenThemePackFigmaImportOptions = {}
 ): LumenThemePack => {
   if (!record(input)) throw new TypeError('Expected a Lumen Figma collection.')
 
@@ -153,18 +183,19 @@ export const importLumenThemePackFigma = (
   })
 
   for (const [token, variable] of light.variables) {
-    if (dark.variables.get(token)?.type !== variable.type) throw new TypeError('Both Figma modes need matching variable types.')
+    if (dark.variables.get(token)?.type !== variable.type)
+      throw new TypeError('Both Figma modes need matching variable types.')
   }
 
   return parseLumenThemePack({
     ...original,
     modes: {
-      light: Object.fromEntries([...light.variables].map(([token, variable]) => [
-        token, editedCss(variable, original.rootFontSize)
-      ])),
-      dark: Object.fromEntries([...dark.variables].map(([token, variable]) => [
-        token, editedCss(variable, original.rootFontSize)
-      ]))
+      light: Object.fromEntries(
+        [...light.variables].map(([token, variable]) => [token, editedCss(variable, original.rootFontSize)])
+      ),
+      dark: Object.fromEntries(
+        [...dark.variables].map(([token, variable]) => [token, editedCss(variable, original.rootFontSize)])
+      )
     }
   })
 }

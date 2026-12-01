@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { defineLumenChangeSummary, LumenChangeSummaryElement } from './dashboard.js'
 
 defineLumenChangeSummary()
 
 describe('change summary element', () => {
-  test('renders text safely, retains authored audit notes, and validates setters', () => {
+  it('renders text safely, retains authored audit notes, and validates setters', () => {
     const element = new LumenChangeSummaryElement()
     const note = document.createElement('p')
 

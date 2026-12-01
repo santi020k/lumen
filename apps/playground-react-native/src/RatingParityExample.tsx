@@ -1,7 +1,6 @@
+import { LumenButton, LumenCheckbox, LumenRating, LumenText, resolveLumenRating } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
-
-import { LumenButton, LumenCheckbox, LumenRating, LumenText, resolveLumenRating } from '@santi020k/lumen-react-native'
 
 const englishCopy = {
   readOnly: 'Read only',

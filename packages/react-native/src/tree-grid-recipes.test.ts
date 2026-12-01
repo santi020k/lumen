@@ -36,7 +36,12 @@ test('collapse retains hidden descendant and unknown IDs; disabled ancestry prev
 })
 
 test('invalid columns, duplicate or blank IDs and malformed graphs hide all records', () => {
-  for (const badColumns of [[], [columns[0], columns[0]].filter(column => column !== undefined), [{ key: ' ', label: 'Status' }], [{ key: 'status', label: ' ' }]]) {
+  for (const badColumns of [
+    [],
+    [columns[0], columns[0]].filter(column => column !== undefined),
+    [{ key: ' ', label: 'Status' }],
+    [{ key: 'status', label: ' ' }]
+  ]) {
     expect(new LumenTreeGridModel(badColumns, records).valid).toBe(false)
   }
   for (const badRecords of [
@@ -70,9 +75,10 @@ test('own prototype-named cells work; inherited cells do not become displayed va
 })
 
 test('untrusted runtime cell text is rejected before rendering', () => {
-  const model: unknown = Reflect.construct(LumenTreeGridModel, [columns, [
-    { node: { id: 'bad', label: 'Bad' }, cells: { status: { text: 42 } } }
-  ]])
+  const model: unknown = Reflect.construct(LumenTreeGridModel, [
+    columns,
+    [{ node: { id: 'bad', label: 'Bad' }, cells: { status: { text: 42 } } }]
+  ])
 
   expect(model).toBeInstanceOf(LumenTreeGridModel)
   if (!(model instanceof LumenTreeGridModel)) throw new Error('Missing model')
@@ -81,7 +87,8 @@ test('untrusted runtime cell text is rejected before rendering', () => {
 
 test('deep records use the iterative graph and keep uncapped semantic depth', () => {
   const deep = Array.from({ length: 1000 }, (_, index) => ({
-    node: { id: String(index), label: `Record ${index}`, parentId: index === 0 ? null : String(index - 1) }, cells: {}
+    node: { id: String(index), label: `Record ${index}`, parentId: index === 0 ? null : String(index - 1) },
+    cells: {}
   }))
   const model = new LumenTreeGridModel(columns, deep)
 
@@ -89,7 +96,8 @@ test('deep records use the iterative graph and keep uncapped semantic depth', ()
 })
 
 test('rejects malformed decoded grid records before extracting nested tree nodes', () => {
-  for (const records of [null,
+  for (const records of [
+    null,
     {},
     'records',
     [null],
@@ -97,7 +105,8 @@ test('rejects malformed decoded grid records before extracting nested tree nodes
     [{}],
     [{ node: null, cells: {} }],
     [{ node: { id: 42, label: 'Node' }, cells: {} }],
-    new Array<unknown>(1)]) {
+    new Array<unknown>(1)
+  ]) {
     const model: unknown = Reflect.construct(LumenTreeGridModel, [columns, records])
 
     if (!(model instanceof LumenTreeGridModel)) throw new Error('Unexpected model')

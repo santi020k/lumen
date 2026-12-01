@@ -123,7 +123,10 @@ export class LumenVisualEffectElement extends LumenElement {
 
     const raw = this.getAttribute('intensity')
 
-    this.style.setProperty('--ui-effect-intensity', String(normalizeLumenEffectIntensity(raw === null ? undefined : Number(raw))))
+    this.style.setProperty(
+      '--ui-effect-intensity',
+      String(normalizeLumenEffectIntensity(raw === null ? undefined : Number(raw)))
+    )
 
     if (this.dataset.uiVisualEffect === 'spotlight') this.cleanup = createLumenSpotlightController(this)
   }

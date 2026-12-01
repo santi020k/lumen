@@ -1,9 +1,7 @@
 import { initDataTableSorting } from '../controllers/data-table'
 import { queryScope } from '../scope.js'
 
-const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => [
-  ...(table.tBodies[0]?.rows ?? [])
-]
+const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => [...(table.tBodies[0]?.rows ?? [])]
 
 const getDataTableRowValue = (row: HTMLTableRowElement): string => row.dataset.value ?? row.id
 
@@ -49,17 +47,19 @@ const syncDataTableSelection = (
       root.append(inputs)
     }
 
-    inputs.replaceChildren(...selectedValues.map(value => {
-      const input = document.createElement('input')
+    inputs.replaceChildren(
+      ...selectedValues.map(value => {
+        const input = document.createElement('input')
 
-      input.type = 'hidden'
+        input.type = 'hidden'
 
-      input.name = name
+        input.name = name
 
-      input.value = value
+        input.value = value
 
-      return input
-    }))
+        return input
+      })
+    )
   } else {
     inputs?.replaceChildren()
   }

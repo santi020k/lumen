@@ -129,9 +129,7 @@
   min-height: 100vh;
   place-items: center;
   padding: 1rem;
-  background:
-    radial-gradient(circle at 15% 15%, hsl(var(--brand) / 0.2), transparent 28rem),
-    hsl(var(--canvas));
+  background: radial-gradient(circle at 15% 15%, hsl(var(--brand) / 0.2), transparent 28rem), hsl(var(--canvas));
 }
 
 .lumen-template__form {

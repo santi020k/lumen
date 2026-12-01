@@ -19,7 +19,6 @@ const format = Astro.params.format
 const width = format === 'landscape' ? 1920 : 1080
 const height = format === 'portrait' ? 1920 : 1080
 const timeline = transformSync(timelineSource, { loader: 'ts', format: 'iife' }).code
-
 ---
 
 <!doctype html>

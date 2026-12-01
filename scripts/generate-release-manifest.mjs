@@ -2,6 +2,8 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { formatGenerated } from './format-generated.mjs'
+
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const outputPaths = [
@@ -60,10 +62,7 @@ const manifest = {
   schemaVersion: 1,
   release: {
     compose: {
-      artifacts: [
-        'com.santi020k:lumen-compose',
-        'com.santi020k:lumen-compose-wear'
-      ],
+      artifacts: ['com.santi020k:lumen-compose', 'com.santi020k:lumen-compose-wear'],
       version: composeVersion
     },
     npm: {
@@ -95,10 +94,10 @@ if (check) {
   for (const outputPath of outputPaths) {
     const current = await readFile(outputPath, 'utf8').catch(() => '')
 
-    if (current !== desired) {
+    if (current !== formatGenerated(outputPath, desired)) {
       throw new Error(`${relative(repositoryRoot, outputPath)} is stale. Run pnpm run generate:release-manifest.`)
     }
   }
 } else {
-  await Promise.all(outputPaths.map(outputPath => writeFile(outputPath, desired)))
+  await Promise.all(outputPaths.map(outputPath => writeFile(outputPath, formatGenerated(outputPath, desired))))
 }

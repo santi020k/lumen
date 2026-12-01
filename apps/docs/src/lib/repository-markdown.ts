@@ -15,9 +15,9 @@ export const resolveRepositoryLink = (href: string): string => {
   const resolved = new URL(href, 'https://repository.invalid/docs/')
   const route = websiteRoutes[resolved.pathname]
 
-  return route ?
-    `${route}${resolved.hash}` :
-    `https://github.com/santi020k/lumen/blob/main${resolved.pathname}${resolved.hash}`
+  return route
+    ? `${route}${resolved.hash}`
+    : `https://github.com/santi020k/lumen/blob/main${resolved.pathname}${resolved.hash}`
 }
 
 // Only the imported repository documents need repository-relative links adapted for the website.

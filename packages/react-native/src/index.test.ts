@@ -1,14 +1,9 @@
 import { readFile } from 'node:fs/promises'
 
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, vi } from 'vitest'
 
 import { lumenIconNames } from './icons.generated.js'
-import {
-  createLumenTheme,
-  lumenDarkTheme,
-  lumenLightTheme,
-  type LumenTheme
-} from './theme.js'
+import { createLumenTheme, type LumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
 import { lumenChartColorTokens, lumenColorTokens } from './tokens.generated.js'
 
 vi.mock('react-native-svg', () => ({
@@ -23,14 +18,17 @@ vi.mock('react-native-svg', () => ({
 }))
 
 describe('Lumen React Native foundations', () => {
-  test('keeps the optional datetime integration outside the root entrypoint', async () => {
+  it('keeps the optional datetime integration outside the root entrypoint', async () => {
     const [rootSource, datetimeSource, packageManifest] = await Promise.all([
       readFile(new URL('./index.ts', import.meta.url), 'utf8'),
       readFile(new URL('./datetime.ts', import.meta.url), 'utf8'),
-      readFile(new URL('../package.json', import.meta.url), 'utf8').then(source => JSON.parse(source) as {
-        exports: Record<string, unknown>
-        peerDependenciesMeta: Record<string, { optional?: boolean }>
-      })
+      readFile(new URL('../package.json', import.meta.url), 'utf8').then(
+        source =>
+          JSON.parse(source) as {
+            exports: Record<string, unknown>
+            peerDependenciesMeta: Record<string, { optional?: boolean }>
+          }
+      )
     ])
 
     expect(rootSource).not.toContain('LumenDateField')
@@ -40,26 +38,22 @@ describe('Lumen React Native foundations', () => {
     expect(packageManifest.peerDependenciesMeta['@react-native-community/datetimepicker']?.optional).toBe(true)
   })
 
-  test('exports the application-supplied safe-area contract from the root entrypoint', async () => {
+  it('exports the application-supplied safe-area contract from the root entrypoint', async () => {
     const rootSource = await readFile(new URL('./index.ts', import.meta.url), 'utf8')
 
     expect(rootSource).toContain('type LumenSafeAreaInsets')
   })
 
-  test('provides matching semantic roles for light and dark themes', () => {
-    expect(Object.keys(lumenColorTokens.light)).toEqual(
-      Object.keys(lumenColorTokens.dark)
-    )
+  it('provides matching semantic roles for light and dark themes', () => {
+    expect(Object.keys(lumenColorTokens.light)).toEqual(Object.keys(lumenColorTokens.dark))
     expect(lumenLightTheme.colors.brand).toBe('#0E6077')
     expect(lumenDarkTheme.colors.brand).toBe('#90D9E0')
-    expect(Object.keys(lumenChartColorTokens.light)).toEqual(
-      Object.keys(lumenChartColorTokens.dark)
-    )
+    expect(Object.keys(lumenChartColorTokens.light)).toEqual(Object.keys(lumenChartColorTokens.dark))
     expect(lumenLightTheme.chartColors.series1).toBe('#0E6077')
     expect(lumenDarkTheme.chartColors.series1).toBe('#90D9E0')
   })
 
-  test('creates a complete theme for the requested scheme', () => {
+  it('creates a complete theme for the requested scheme', () => {
     const theme = createLumenTheme('dark')
 
     expect(theme.scheme).toBe('dark')
@@ -68,7 +62,7 @@ describe('Lumen React Native foundations', () => {
     expect(theme.durations.standard).toBe(160)
   })
 
-  test('accepts application-defined semantic color palettes', () => {
+  it('accepts application-defined semantic color palettes', () => {
     const baseTheme = createLumenTheme('light')
     const productTheme: LumenTheme = {
       ...baseTheme,
@@ -90,10 +84,12 @@ describe('Lumen React Native foundations', () => {
     expect(baseTheme.colors.brand).toBe(lumenColorTokens.light.brand)
   })
 
-  test('exposes the complete unique interface and brand icon catalog', () => {
+  it('exposes the complete unique interface and brand icon catalog', () => {
     expect(lumenIconNames).toHaveLength(2_772)
     expect(new Set(lumenIconNames).size).toBe(2_772)
-    expect(lumenIconNames).toEqual(expect.arrayContaining(['bangladeshi-taka', 'layout-grid-circles', 'letters', 'printer-3d']))
+    expect(lumenIconNames).toEqual(
+      expect.arrayContaining(['bangladeshi-taka', 'layout-grid-circles', 'letters', 'printer-3d'])
+    )
     expect(lumenIconNames.filter(name => name.startsWith('brand:'))).toHaveLength(573)
     expect(lumenIconNames).toContain('search')
     expect(lumenIconNames).toContain('album')

@@ -5,7 +5,7 @@ import { link, mkdir, mkdtemp, readFile, rm, unlink, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { migrateLumenV4 } from './v4-migration.js'
 import { migrateLumenVersion } from './version-migration.js'
@@ -43,7 +43,7 @@ const sha256 = (value: string) => createHash('sha256').update(value).digest('hex
 const isWriteFlags = (flags: number) => (flags & (constants.O_WRONLY | constants.O_RDWR)) !== 0
 
 describe('migration file-writer safety', () => {
-  test('allows readonly preview and no-op scans on hard-linked source files while refusing apply mutations', async () => {
+  it('allows readonly preview and no-op scans on hard-linked source files while refusing apply mutations', async () => {
     const project = join(cwd, 'project')
     const outsideV4 = join(cwd, 'outside-v4.ts')
     const outsideVersion = join(cwd, 'outside-version.astro')
@@ -83,7 +83,7 @@ describe('migration file-writer safety', () => {
     expect(await readFile(outsideNoop, 'utf8')).toBe(noopContent)
   })
 
-  test('refuses post-discovery source symlink swaps across v4 and version-migration', async () => {
+  it('refuses post-discovery source symlink swaps across v4 and version-migration', async () => {
     const project = join(cwd, 'project')
     const outside = join(cwd, 'outside.txt')
     const v4File = join(project, 'v4.ts')
@@ -91,7 +91,11 @@ describe('migration file-writer safety', () => {
 
     await mkdir(project, { recursive: true })
     await writeFile(outside, 'keep-outside', 'utf8')
-    await writeFile(v4File, 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"\nexport { McpServer }\n', 'utf8')
+    await writeFile(
+      v4File,
+      'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"\nexport { McpServer }\n',
+      'utf8'
+    )
     await writeFile(versionFile, '<lumen-stack gap="md">Content</lumen-stack>', 'utf8')
 
     for (const [target, run] of [
@@ -115,7 +119,7 @@ describe('migration file-writer safety', () => {
     }
   })
 
-  test('version-migration preserves concurrent editor edit and inode replacement during apply', async () => {
+  it('version-migration preserves concurrent editor edit and inode replacement during apply', async () => {
     const project = join(cwd, 'project')
     const file = join(project, 'page.astro')
     const original = '<lumen-stack gap="md">Content</lumen-stack>\n'
@@ -133,7 +137,9 @@ describe('migration file-writer safety', () => {
       }
     }
 
-    await expect(migrateLumenVersion({ apply: true, cwd: project, version: 'v4' })).rejects.toThrow('Source changed during migration: page.astro')
+    await expect(migrateLumenVersion({ apply: true, cwd: project, version: 'v4' })).rejects.toThrow(
+      'Source changed during migration: page.astro'
+    )
     expect(await readFile(file, 'utf8')).toBe(editorSave)
 
     let replaced = false
@@ -147,11 +153,13 @@ describe('migration file-writer safety', () => {
       }
     }
 
-    await expect(migrateLumenVersion({ apply: true, cwd: project, version: 'v4' })).rejects.toThrow('Source changed during migration: page.astro')
+    await expect(migrateLumenVersion({ apply: true, cwd: project, version: 'v4' })).rejects.toThrow(
+      'Source changed during migration: page.astro'
+    )
     expect(await readFile(file, 'utf8')).toBe(original)
   })
 
-  test('refuses new, existing, and rollback v4 ledger symlink swaps and hard-linked ledgers', async () => {
+  it('refuses new, existing, and rollback v4 ledger symlink swaps and hard-linked ledgers', async () => {
     const project = join(cwd, 'project')
     const outside = join(cwd, 'outside.json')
     const ledgerPath = join(project, '.lumen', 'migrations-v4.json')
@@ -220,7 +228,7 @@ describe('migration file-writer safety', () => {
     expect(await readFile(outside, 'utf8')).toBe(outsideContent)
   })
 
-  test('v4 ledger preserves existing entries, is idempotent on repeat, and flags interrupted intent', async () => {
+  it('v4 ledger preserves existing entries, is idempotent on repeat, and flags interrupted intent', async () => {
     const project = join(cwd, 'project')
     const first = join(project, 'first.astro')
     const second = join(project, 'second.astro')
@@ -247,10 +255,14 @@ describe('migration file-writer safety', () => {
     await writeFile(second, '<lumen-stack gap="md">Second</lumen-stack>', 'utf8')
     await writeFile(
       ledgerPath,
-      `${JSON.stringify({
-        'first.astro': sha256('<lumen-stack gap="group">First</lumen-stack>'),
-        'second.astro': sha256('<lumen-stack gap="group">Second</lumen-stack>')
-      }, undefined, 2)}\n`,
+      `${JSON.stringify(
+        {
+          'first.astro': sha256('<lumen-stack gap="group">First</lumen-stack>'),
+          'second.astro': sha256('<lumen-stack gap="group">Second</lumen-stack>')
+        },
+        undefined,
+        2
+      )}\n`,
       'utf8'
     )
 

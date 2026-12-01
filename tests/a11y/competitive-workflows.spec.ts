@@ -2,7 +2,9 @@ import { createRequire } from 'node:module'
 
 import { expect, test } from '@playwright/test'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 for (const width of [390, 1440]) {
   test(`paired theme exports validate and recover at ${width}px`, async ({ page }) => {
@@ -59,16 +61,26 @@ test('records retain rejected edits and save after retry', async ({ page }) => {
   await records.getByRole('button', { name: 'Review changes', exact: true }).click()
   await records.getByRole('button', { name: 'Save changes', exact: true }).click()
   await expect(records.getByRole('alert')).toContainText('draft is retained')
-  await expect(records.getByRole('textbox', { name: 'Record name', exact: true })).toHaveValue('Reviewed customer research')
+  await expect(records.getByRole('textbox', { name: 'Record name', exact: true })).toHaveValue(
+    'Reviewed customer research'
+  )
   await records.getByRole('button', { name: 'Save changes', exact: true }).click()
   await expect(records.getByRole('button', { name: 'Edit name for Reviewed customer research' })).toBeVisible()
 })
 
-for (const route of ['/create', '/docs/theme-packs', '/docs/web/workbenches', '/docs/web/adaptive-overlay', '/docs/accessibility-evidence']) {
+for (const route of [
+  '/create',
+  '/docs/theme-packs',
+  '/docs/web/workbenches',
+  '/docs/web/adaptive-overlay',
+  '/docs/accessibility-evidence'
+]) {
   test(`workflow accessibility scan on ${route}`, async ({ page }) => {
     await page.goto(route)
     await page.addScriptTag({ path: axePath })
-    const report: unknown = await page.evaluate('axe.run("main", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } })')
+    const report: unknown = await page.evaluate(
+      'axe.run("main", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } })'
+    )
     expect(report).toMatchObject({ violations: [] })
   })
 }

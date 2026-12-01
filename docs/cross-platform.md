@@ -19,14 +19,14 @@ pnpm run check:platform-tokens
 
 The generator produces and verifies:
 
-| Target | Generated surface |
-| --- | --- |
-| Core and web tooling | TypeScript CSS and platform-neutral values |
-| React Native | TypeScript hexadecimal colors and numeric dimensions |
-| SwiftUI | Swift `Color`, `CGFloat`, duration, cubic Bezier, and elevation values |
-| Jetpack Compose | Compose `Color`, `Dp`, `Sp`, duration, cubic Bezier, and elevation values |
-| ArkUI (pilot) | Typed ArkTS-compatible hexadecimal colors, `vp` lengths, `fp` font sizes, duration, cubic Bezier, and elevation values |
-| Token consumers | Published `@santi020k/lumen-tokens` JSON |
+| Target               | Generated surface                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Core and web tooling | TypeScript CSS and platform-neutral values                                                                             |
+| React Native         | TypeScript hexadecimal colors and numeric dimensions                                                                   |
+| SwiftUI              | Swift `Color`, `CGFloat`, duration, cubic Bezier, and elevation values                                                 |
+| Jetpack Compose      | Compose `Color`, `Dp`, `Sp`, duration, cubic Bezier, and elevation values                                              |
+| ArkUI (pilot)        | Typed ArkTS-compatible hexadecimal colors, `vp` lengths, `fp` font sizes, duration, cubic Bezier, and elevation values |
+| Token consumers      | Published `@santi020k/lumen-tokens` JSON                                                                               |
 
 The check also compares the semantic light and dark colors with `packages/lumen/styles.css`, so a
 web/native color drift fails validation.
@@ -66,13 +66,13 @@ Native adapters must not depend on the DOM, CSS class names, the Astro runtime, 
 
 ## Support tiers
 
-| Tier | Promise | Examples |
-| --- | --- | --- |
-| Universal foundations | Kept synchronized across every adapter | Colors, spacing, radius, typography, motion, elevation |
-| Universal primitives | Native implementation planned for every adapter | Theme, Text, Icon, Button, IconButton, Surface, TextField, Badge, Divider, Spinner |
-| Shared where appropriate | Added when the interaction maps cleanly | Cards, alerts, toast feedback, chips, field composition, progress, avatars, disclosure controls |
-| Apple-native | Shared across iOS and macOS without forcing parity onto other adapters | Settings rows, native selection, empty states, shortcut recording, SF Symbols selection |
-| Platform-specific | Uses platform conventions and does not promise API parity | Pull-to-refresh controls, floating actions, gestures |
+| Tier                     | Promise                                                                | Examples                                                                                        |
+| ------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Universal foundations    | Kept synchronized across every adapter                                 | Colors, spacing, radius, typography, motion, elevation                                          |
+| Universal primitives     | Native implementation planned for every adapter                        | Theme, Text, Icon, Button, IconButton, Surface, TextField, Badge, Divider, Spinner              |
+| Shared where appropriate | Added when the interaction maps cleanly                                | Cards, alerts, toast feedback, chips, field composition, progress, avatars, disclosure controls |
+| Apple-native             | Shared across iOS and macOS without forcing parity onto other adapters | Settings rows, native selection, empty states, shortcut recording, SF Symbols selection         |
+| Platform-specific        | Uses platform conventions and does not promise API parity              | Pull-to-refresh controls, floating actions, gestures                                            |
 
 The web catalog remains the reference for design intent, not a requirement that all 162 components
 be ported. A native component is considered supported only after its public contract, accessibility

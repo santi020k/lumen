@@ -18,7 +18,7 @@
    and check the [Astro Integrations directory](https://astro.build/integrations/) after its next
    weekly refresh. Astro indexes packages with the documented keyword automatically. If the
    listing is still missing after the refresh, follow [Astro’s submission
-   guidance](https://docs.astro.build/en/guides/integrations/) before opening a support issue.
+guidance](https://docs.astro.build/en/guides/integrations/) before opening a support issue.
 4. Share the walkthrough on Santiago’s personal LinkedIn profile and in an Astro community that
    allows maintainer posts. Disclose who built it. Direct readers to the starter page. Record
    publication URLs and dates in the [publishing queue](PUBLISHING_QUEUE.md), then use the
@@ -26,15 +26,15 @@
 
 ## Astro Themes listing draft
 
-| Field | Value |
-| --- | --- |
-| Name | Lumen Astro Starter |
-| Author | Santiago Molina |
-| Price and license | Free, MIT |
-| Categories | Landing Page, E-commerce, Portfolio |
-| Technology | Astro, TypeScript |
-| Live demo | [Lumen Astro Starter](https://lumen.santi020k.com/starters/astro) |
-| Source | [GitHub starter source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) |
+| Field             | Value                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| Name              | Lumen Astro Starter                                                                          |
+| Author            | Santiago Molina                                                                              |
+| Price and license | Free, MIT                                                                                    |
+| Categories        | Landing Page, E-commerce, Portfolio                                                          |
+| Technology        | Astro, TypeScript                                                                            |
+| Live demo         | [Lumen Astro Starter](https://lumen.santi020k.com/starters/astro)                            |
+| Source            | [GitHub starter source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) |
 
 **Short description**
 
@@ -55,12 +55,12 @@ theme if the listing supports it. Write alt text describing what each image actu
 
 ## Walkthrough draft
 
-| Time | Screen | Voiceover |
-| --- | --- | --- |
-| 0–5 s | Open the Astro starter page and select the landing example | “I built a free Astro starter for four projects I keep seeing people start from scratch.” |
-| 5–13 s | Switch from the landing page to storefront, dashboard, and portfolio | “Pick a landing page, storefront, dashboard, or portfolio. All four use the same Lumen UI components.” |
-| 13–21 s | Switch themes in one layout and show the result | “Try a different theme before you touch the source.” |
-| 21–30 s | Show the setup command and the starter running locally | “Copy the setup command and edit the Astro files in your own project. The starter is free under MIT.” |
+| Time    | Screen                                                               | Voiceover                                                                                              |
+| ------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 0–5 s   | Open the Astro starter page and select the landing example           | “I built a free Astro starter for four projects I keep seeing people start from scratch.”              |
+| 5–13 s  | Switch from the landing page to storefront, dashboard, and portfolio | “Pick a landing page, storefront, dashboard, or portfolio. All four use the same Lumen UI components.” |
+| 13–21 s | Switch themes in one layout and show the result                      | “Try a different theme before you touch the source.”                                                   |
+| 21–30 s | Show the setup command and the starter running locally               | “Copy the setup command and edit the Astro files in your own project. The starter is free under MIT.”  |
 
 Keep captions visible and use a production capture for the closing frame. Show a successful local
 run with the same setup command shown on the page.

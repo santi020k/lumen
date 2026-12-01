@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   resolveLumenBackdropOpacity,
@@ -9,7 +9,7 @@ import {
 } from './content-recipes.js'
 
 describe('content state recipes', () => {
-  test('preserves controlled disclosure state', () => {
+  it('preserves controlled disclosure state', () => {
     expect(resolveLumenDisclosureState(true, false)).toEqual({
       contentVisible: true,
       disabled: false,
@@ -22,19 +22,19 @@ describe('content state recipes', () => {
     })
   })
 
-  test('normalizes invalid skeleton heights', () => {
+  it('normalizes invalid skeleton heights', () => {
     expect(resolveLumenSkeletonHeight(24)).toBe(24)
     expect(resolveLumenSkeletonHeight(0)).toBe(16)
     expect(resolveLumenSkeletonHeight(Number.NaN)).toBe(16)
   })
 
-  test('keeps graphic sizes aligned with the shared contract', () => {
+  it('keeps graphic sizes aligned with the shared contract', () => {
     expect(resolveLumenGraphicSize('sm')).toBe(160)
     expect(resolveLumenGraphicSize('md')).toBe(240)
     expect(resolveLumenGraphicSize('lg')).toBe(320)
   })
 
-  test('normalizes backdrop intensity and illustration sizes', () => {
+  it('normalizes backdrop intensity and illustration sizes', () => {
     expect(resolveLumenBackdropOpacity('subtle')).toBe(0.4)
     expect(resolveLumenBackdropOpacity('medium')).toBe(0.68)
     expect(resolveLumenBackdropOpacity('strong')).toBe(1)

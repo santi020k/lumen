@@ -11,9 +11,8 @@ import { cleanupSecretValues, initSecretValues } from './runtime/features/secret
 
 const fakeSecret = 'demo-0000-not-real'
 
-const isRequest = (event: Event): event is CustomEvent<LumenSecretValueRequestDetail> => (
+const isRequest = (event: Event): event is CustomEvent<LumenSecretValueRequestDetail> =>
   event instanceof CustomEvent && event.type === 'ui:secret-value-request'
-)
 
 afterEach(() => {
   cleanupSecretValues()
@@ -21,7 +20,10 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-const markup = (attributes = '', source = '') => `<div data-ui-secret-value data-slot="secret-value" role="group" aria-labelledby="pin-label" ${attributes}>
+const markup = (
+  attributes = '',
+  source = ''
+) => `<div data-ui-secret-value data-slot="secret-value" role="group" aria-labelledby="pin-label" ${attributes}>
   <span id="pin-label" data-slot="secret-value-label">Door PIN</span>
   <span id="pin-display" data-slot="secret-value-display">
     <span aria-hidden="true" data-slot="secret-value-mask">••••</span>
@@ -107,9 +109,13 @@ test('requests a value from the host when nothing is embedded', async () => {
 
   const { text, toggle } = parts(root)
 
-  document.addEventListener('ui:secret-value-request', event => {
-    if (isRequest(event)) event.detail.respondWith(Promise.resolve(fakeSecret))
-  }, { once: true })
+  document.addEventListener(
+    'ui:secret-value-request',
+    event => {
+      if (isRequest(event)) event.detail.respondWith(Promise.resolve(fakeSecret))
+    },
+    { once: true }
+  )
 
   initSecretValues(document)
   toggle.click()
@@ -134,17 +140,25 @@ test('leaves Elements and React owned instances to their adapters', () => {
 })
 
 test('the Astro component only serializes a value after an explicit opt-in', async () => {
-  const source = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'components', 'SecretValue.astro'), 'utf8')
+  const source = await readFile(
+    join(dirname(fileURLToPath(import.meta.url)), 'components', 'SecretValue.astro'),
+    'utf8'
+  )
 
   expect(source).toContain('if (value !== undefined && !embedValue)')
-  expect(source).toContain('{embedValue && value !== undefined && <template data-slot="secret-value-source">{value}</template>}')
+  expect(source).toContain(
+    '{embedValue && value !== undefined && <template data-slot="secret-value-source">{value}</template>}'
+  )
   expect(source).toContain('aria-expanded="false"')
-  expect(source).toContain('target={`#${textId}`}')
+  expect(source).toContain(`target={\`#\${textId}\`}`)
   expect(source).not.toMatch(/console\./u)
 })
 
 test('keeps actions hidden until the runtime enhances the markup', async () => {
-  const component = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'components', 'SecretValue.astro'), 'utf8')
+  const component = await readFile(
+    join(dirname(fileURLToPath(import.meta.url)), 'components', 'SecretValue.astro'),
+    'utf8'
+  )
 
   expect(component).toContain('<span class="ui-secret-value__actions" data-slot="secret-value-actions" hidden>')
   // Source comments use JSX syntax so they are not sent in page source.

@@ -15,13 +15,7 @@ export interface Props extends HTMLAttributes<'meter'> {
   optimum?: number
 }
 
-const {
-  class: className,
-  value,
-  min = 0,
-  max = 100,
-  ...props
-} = Astro.props
+const { class: className, value, min = 0, max = 100, ...props } = Astro.props
 ---
 
 <meter

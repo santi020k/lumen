@@ -37,7 +37,10 @@ test('observes iframe container resizing and disconnects the owning document obs
   frameDocument.body.append(root)
   const onChange = vi.fn()
   const controller = observeLumenVirtualWindow(root, {
-    itemCount: 20, itemSize: 40, overscan: 0, onChange
+    itemCount: 20,
+    itemSize: 40,
+    overscan: 0,
+    onChange
   })
 
   try {

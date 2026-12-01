@@ -7,13 +7,11 @@ export type LumenMarqueeGap = 'sm' | 'md' | 'lg' | 'xl'
 /** Explicit durations are clamped so a loop is neither a flash nor effectively frozen. */
 export const lumenMarqueeDurationBounds = { max: 600, min: 2 } as const
 
-export const normalizeLumenMarqueeDirection = (value: unknown): LumenMarqueeDirection => (
+export const normalizeLumenMarqueeDirection = (value: unknown): LumenMarqueeDirection =>
   value === 'end' || value === 'up' || value === 'down' ? value : 'start'
-)
 
-export const normalizeLumenMarqueeGap = (value: unknown): LumenMarqueeGap | undefined => (
+export const normalizeLumenMarqueeGap = (value: unknown): LumenMarqueeGap | undefined =>
   value === 'sm' || value === 'md' || value === 'lg' || value === 'xl' ? value : undefined
-)
 
 const durationNumber = (value: unknown): number => {
   if (typeof value === 'number') return value

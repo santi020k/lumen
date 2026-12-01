@@ -823,13 +823,13 @@ The Swift release version follows the umbrella version in `registry/release-mani
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                                | What you will find                                  |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | [Native component reference](https://github.com/santi020k/lumen/blob/main/docs/native-components.md) | Component coverage and native API responsibilities. |
-| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md) | Supported operating systems, peers, and toolchains. |
-| [WidgetKit package](https://github.com/santi020k/lumen/blob/main/packages/swift-widget/README.md) | WidgetKit package guidance and examples. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md)    | Supported operating systems, peers, and toolchains. |
+| [WidgetKit package](https://github.com/santi020k/lumen/blob/main/packages/swift-widget/README.md)    | WidgetKit package guidance and examples.            |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                         | Setup, checks, and contribution workflow.           |
+| [Release history](https://github.com/santi020k/lumen/releases)                                       | Published releases and version notes.               |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

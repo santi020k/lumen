@@ -41,7 +41,8 @@ test('reconnected scalar controls forward one host event and refresh validity', 
 })
 
 test('textarea relocation preserves the configured reset default and edited value', () => {
-  document.body.innerHTML = '<form id="first"><lumen-textarea name="bio">Initial biography</lumen-textarea></form><form id="second"></form>'
+  document.body.innerHTML =
+    '<form id="first"><lumen-textarea name="bio">Initial biography</lumen-textarea></form><form id="second"></form>'
   const host = requireElement(document.querySelector('lumen-textarea'))
   const input = requireElement(host.querySelector('textarea'))
   const form = requireElement(document.querySelector<HTMLFormElement>('#second'))

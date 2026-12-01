@@ -27,14 +27,16 @@ const fixture = async (props: AttachmentPreviewProps) => {
 }
 
 test('unsupported files show localized fallback and independent actions without requesting an image', () => {
-  document.body.innerHTML = renderToStaticMarkup(createElement(AttachmentPreview, {
-    src: '/example.pdf',
-    contentType: 'application/pdf',
-    alt: 'Example PDF',
-    labels: { unavailable: 'Vista previa no disponible.' },
-    actions: createElement('a', { href: '/example.pdf', download: true }, 'Descargar'),
-    caption: 'Documento de ejemplo'
-  }))
+  document.body.innerHTML = renderToStaticMarkup(
+    createElement(AttachmentPreview, {
+      src: '/example.pdf',
+      contentType: 'application/pdf',
+      alt: 'Example PDF',
+      labels: { unavailable: 'Vista previa no disponible.' },
+      actions: createElement('a', { href: '/example.pdf', download: true }, 'Descargar'),
+      caption: 'Documento de ejemplo'
+    })
+  )
   expect(document.querySelector('img')).toBeNull()
   expect(document.querySelector('[role="status"]')?.textContent).toBe('Vista previa no disponible.')
   expect(document.querySelector('a')?.getAttribute('download')).toBe('')
@@ -43,7 +45,11 @@ test('unsupported files show localized fallback and independent actions without 
 
 test('image failures, retry keys and source changes update accessible state and callback once', async () => {
   const states: string[] = []
-  const props: AttachmentPreviewProps = { alt: 'Example', src: '/example.png', onStateChange: state => states.push(state) }
+  const props: AttachmentPreviewProps = {
+    alt: 'Example',
+    src: '/example.png',
+    onStateChange: state => states.push(state)
+  }
   const { container, root } = await fixture(props)
   await act(async () => {
     container.querySelector('img')?.dispatchEvent(new Event('error'))
@@ -73,7 +79,9 @@ test('explicit loading is busy and list preserves native list semantics', async 
   const { container } = await fixture({ alt: 'Example', state: 'loading', labels: { loading: 'Cargando…' } })
   expect(container.querySelector('figure')?.getAttribute('aria-busy')).toBe('true')
   expect(container.querySelector('[role="status"]')?.textContent).toBe('Cargando…')
-  document.body.innerHTML = renderToStaticMarkup(createElement(AttachmentList, { 'aria-label': 'Files' }, createElement('li', null, 'Example file')))
+  document.body.innerHTML = renderToStaticMarkup(
+    createElement(AttachmentList, { 'aria-label': 'Files' }, createElement('li', null, 'Example file'))
+  )
   expect(document.querySelector('ul')?.getAttribute('aria-label')).toBe('Files')
   expect(document.querySelector('ul > li')?.textContent).toBe('Example file')
 })

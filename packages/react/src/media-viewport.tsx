@@ -1,13 +1,10 @@
 'use client'
 
-import type { ComponentPropsWithoutRef } from 'react'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-
 import {
   bindLumenMediaViewport,
   formatLumenMediaZoom,
-  lumenMediaViewportActions,
   type LumenMediaViewportLabels,
+  lumenMediaViewportActions,
   lumenMediaViewportLabels,
   syncLumenMediaViewport
 } from '@santi020k/lumen-core/media-viewport'
@@ -17,6 +14,7 @@ import {
   resolveLumenMediaMaxZoom
 } from '@santi020k/lumen-core/media-workspace'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithoutRef, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { Button } from './editorial-controls.js'
 
@@ -33,8 +31,18 @@ export interface MediaViewportProps extends Omit<ComponentPropsWithoutRef<'figur
 }
 
 export const MediaViewport = ({
-  children, className, defaultValue, disabled = false, label, labels, locale, maxZoom = 4,
-  onValueChange, ratio = 16 / 9, value, ...props
+  children,
+  className,
+  defaultValue,
+  disabled = false,
+  label,
+  labels,
+  locale,
+  maxZoom = 4,
+  onValueChange,
+  ratio = 16 / 9,
+  value,
+  ...props
 }: MediaViewportProps) => {
   const [internal, setInternal] = useState(() => normalizeLumenMediaViewport(defaultValue, maxZoom))
   const current = useMemo(() => normalizeLumenMediaViewport(value ?? internal, maxZoom), [value, internal, maxZoom])
@@ -70,6 +78,7 @@ export const MediaViewport = ({
 
   return (
     <figure {...props} ref={rootRef} className={composeClassName('ui-media-viewport', className)}>
+      {/* biome-ignore lint/a11y/useSemanticElements: the stage is a labelled group of media content, not a form fieldset. */}
       <div
         aria-describedby={statusId}
         aria-disabled={disabled}
@@ -78,22 +87,39 @@ export const MediaViewport = ({
         data-ui-media-viewport-stage
         role="group"
         style={{ aspectRatio: safeRatio, touchAction: current.zoom > 1 && !disabled ? 'none' : 'pan-y' }}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the stage takes keyboard pan and zoom, so it must be focusable.
         tabIndex={0}
       >
         <div
           className="ui-media-viewport__content"
           data-ui-media-viewport-content
-          style={{ transform: `translate(${current.x * (current.zoom - 1) * 50}%, ${current.y * (current.zoom - 1) * 50}%) scale(${current.zoom})` }}
+          style={{
+            transform: `translate(${current.x * (current.zoom - 1) * 50}%, ${current.y * (current.zoom - 1) * 50}%) scale(${current.zoom})`
+          }}
         >
           {children}
         </div>
       </div>
       <figcaption>
         <span>{label}</span>
-        <span id={statusId} role="status" aria-live="polite" data-ui-media-viewport-status>{formatLumenMediaZoom(current.zoom, locale)}</span>
+        <span id={statusId} role="status" aria-live="polite" data-ui-media-viewport-status>
+          {formatLumenMediaZoom(current.zoom, locale)}
+        </span>
+        {/* biome-ignore lint/a11y/useSemanticElements: a labelled group of buttons, not a form fieldset. */}
         <div className="ui-media-viewport__actions" role="group" aria-label={label}>
           {lumenMediaViewportActions.map(action => (
-            <Button key={action} variant="outline" data-ui-media-viewport-action={action} disabled={disabled || (action === 'zoom-in' && current.zoom >= resolveLumenMediaMaxZoom(maxZoom)) || (action !== 'zoom-in' && current.zoom === 1)}>{copy[action]}</Button>
+            <Button
+              key={action}
+              variant="outline"
+              data-ui-media-viewport-action={action}
+              disabled={
+                disabled ||
+                (action === 'zoom-in' && current.zoom >= resolveLumenMediaMaxZoom(maxZoom)) ||
+                (action !== 'zoom-in' && current.zoom === 1)
+              }
+            >
+              {copy[action]}
+            </Button>
           ))}
         </div>
       </figcaption>

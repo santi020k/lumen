@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import releaseManifest from '../release-manifest.json' with { type: 'json' }
 
@@ -10,8 +10,15 @@ import { createLumenConfig, lumenCreateCommand, lumenCreateFrameworks, lumenCrea
 import { createLumenProject, planLumenProject, readLumenCreateConfig } from './create-project.js'
 
 describe('Lumen Create configuration', () => {
-  test('round-trips shared URLs into the same preview command', () => {
-    const config = createLumenConfig({ framework: 'react', template: 'analytics-dashboard', theme: 'custom', hue: '190', accentHue: 40, scheme: 'dark' })
+  it('round-trips shared URLs into the same preview command', () => {
+    const config = createLumenConfig({
+      framework: 'react',
+      template: 'analytics-dashboard',
+      theme: 'custom',
+      hue: '190',
+      accentHue: 40,
+      scheme: 'dark'
+    })
     const restored = createLumenConfig(Object.fromEntries(new URLSearchParams(lumenCreateQuery(config))))
 
     expect(restored).toEqual(config)
@@ -23,11 +30,11 @@ describe('Lumen Create configuration', () => {
     expect(lumenCreateCommand(restored, false)).not.toContain('--dry-run')
   })
 
-  test.each([
+  it.each([
     { framework: 'astro; touch unsafe' },
     { theme: 'invalid' },
     { template: '../outside' },
-    { hue: Infinity },
+    { hue: Number.POSITIVE_INFINITY },
     { hue: -1 },
     { accentHue: '361' },
     { scheme: 'system' },
@@ -37,13 +44,13 @@ describe('Lumen Create configuration', () => {
     expect(() => createLumenConfig(input)).toThrow()
   })
 
-  test('rejects adversarial-length choices without interpreting them', () => {
+  it('rejects adversarial-length choices without interpreting them', () => {
     expect(() => createLumenConfig({ framework: 'x'.repeat(100_000) })).toThrow('Invalid framework')
   })
 })
 
 describe('Lumen Create file plans', () => {
-  test.each(lumenCreateFrameworks)('plans a working %s entry and records selected appearance', async framework => {
+  it.each(lumenCreateFrameworks)('plans a working %s entry and records selected appearance', async framework => {
     const plan = await planLumenProject(createLumenConfig({ framework, theme: 'paper', scheme: 'dark' }))
     const paths = plan.files.map(file => file.path)
 
@@ -53,15 +60,24 @@ describe('Lumen Create file plans', () => {
 
     expect(plan.files.find(file => file.path === 'lumen-create.json')?.source).toContain('"paper"')
 
-    const expected = { astro: 'src/pages/index.astro', react: 'src/main.tsx', elements: 'src/main.ts', 'react-native': 'App.tsx', swiftui: 'Sources/LumenStarter/StarterView.swift', compose: 'LumenStarter.kt' }
+    const expected = {
+      astro: 'src/pages/index.astro',
+      react: 'src/main.tsx',
+      elements: 'src/main.ts',
+      'react-native': 'App.tsx',
+      swiftui: 'Sources/LumenStarter/StarterView.swift',
+      compose: 'LumenStarter.kt'
+    }
 
     expect(paths).toContain(expected[framework])
 
     expect(plan.instructions.length).toBeGreaterThan(1)
   })
 
-  test.each(['astro', 'react'] as const)('includes the existing %s product recipe and custom theme', async framework => {
-    const plan = await planLumenProject(createLumenConfig({ framework, template: 'analytics-dashboard', theme: 'custom', hue: 180 }))
+  it.each(['astro', 'react'] as const)('includes the existing %s product recipe and custom theme', async framework => {
+    const plan = await planLumenProject(
+      createLumenConfig({ framework, template: 'analytics-dashboard', theme: 'custom', hue: 180 })
+    )
 
     expect(plan.files.some(file => file.path.includes('analytics-dashboard.'))).toBe(true)
 
@@ -70,7 +86,7 @@ describe('Lumen Create file plans', () => {
     expect(plan.files.find(file => file.path === 'package.json')?.source).not.toContain('workspace:')
   })
 
-  test('puts Elements initialization and stylesheet references through the HTML build pipeline', async () => {
+  it('puts Elements initialization and stylesheet references through the HTML build pipeline', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'elements', template: 'analytics-dashboard' }))
     const entry = plan.files.find(file => file.path === 'index.html')?.source
 
@@ -83,18 +99,21 @@ describe('Lumen Create file plans', () => {
     expect(plan.files.some(file => file.path.endsWith('analytics-dashboard.html'))).toBe(false)
   })
 
-  test.each([
+  it.each([
     { framework: 'astro', dependency: 'astro', version: '^7.4.13' },
     { framework: 'react', dependency: 'vite', version: '^8.4.0' },
     { framework: 'elements', dependency: 'vite', version: '^8.4.0' }
-  ] as const)('uses the validated $dependency toolchain for $framework starters', async ({ framework, dependency, version }) => {
-    const plan = await planLumenProject(createLumenConfig({ framework }))
-    const manifest = plan.files.find(file => file.path === 'package.json')
+  ] as const)(
+    'uses the validated $dependency toolchain for $framework starters',
+    async ({ framework, dependency, version }) => {
+      const plan = await planLumenProject(createLumenConfig({ framework }))
+      const manifest = plan.files.find(file => file.path === 'package.json')
 
-    expect(manifest?.source).toContain(`"${dependency}": "${version}"`)
-  })
+      expect(manifest?.source).toContain(`"${dependency}": "${version}"`)
+    }
+  )
 
-  test('uses independently published React and React DOM type versions', async () => {
+  it('uses independently published React and React DOM type versions', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react' }))
     const manifest = plan.files.find(file => file.path === 'package.json')
 
@@ -103,11 +122,13 @@ describe('Lumen Create file plans', () => {
     expect(manifest?.source).toContain('"@types/react-dom": "19.3.0"')
   })
 
-  test('keeps native dependency versions independent from the umbrella', async () => {
+  it('keeps native dependency versions independent from the umbrella', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react-native' }))
     const file = plan.files.find(item => item.path === 'package.json')
 
-    expect(file?.source).toContain(`"@santi020k/lumen-react-native": "${releaseManifest.release.npm.packages['@santi020k/lumen-react-native'].version}"`)
+    expect(file?.source).toContain(
+      `"@santi020k/lumen-react-native": "${releaseManifest.release.npm.packages['@santi020k/lumen-react-native'].version}"`
+    )
 
     expect(file?.source).toContain('"react-native-svg": "15.16.0"')
 
@@ -120,7 +141,7 @@ describe('Lumen Create file plans', () => {
 })
 
 describe('Lumen Create installation', () => {
-  test('loads downloaded configurations and rejects unknown schemas or oversized files', async () => {
+  it('loads downloaded configurations and rejects unknown schemas or oversized files', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-create-config-'))
     const path = join(cwd, 'lumen-create.json')
 
@@ -143,7 +164,7 @@ describe('Lumen Create installation', () => {
     }
   })
 
-  test('dry-run creates no files; a real run writes the previewed content', async () => {
+  it('dry-run creates no files; a real run writes the previewed content', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-create-'))
 
     try {
@@ -162,7 +183,7 @@ describe('Lumen Create installation', () => {
     }
   })
 
-  test('checks every conflict before creating or overwriting files', async () => {
+  it('checks every conflict before creating or overwriting files', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-create-conflict-'))
 
     try {
@@ -178,7 +199,7 @@ describe('Lumen Create installation', () => {
     }
   })
 
-  test('refuses a symlink destination', async () => {
+  it('refuses a symlink destination', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-create-link-'))
     const destination = await mkdtemp(join(tmpdir(), 'lumen-create-outside-'))
 

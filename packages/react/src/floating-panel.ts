@@ -1,7 +1,5 @@
-import type { RefObject } from 'react'
-import { useEffect, useLayoutEffect, useRef } from 'react'
-
 import { connectLumenFloatingPanel, type LumenFloatingPanelPlacement } from '@santi020k/lumen-core'
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 
 export interface FloatingPanelOptions {
   /** Logical alignment follows the trigger's inherited text direction. */

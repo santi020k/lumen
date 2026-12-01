@@ -1,6 +1,5 @@
 # Native playgrounds
 
-
 The playgrounds use the local workspace adapters. Published adapter versions and playground store
 builds have independent release workflows; check the release manifest and store listing for each.
 
@@ -63,12 +62,12 @@ publication workflow.
 Start at the [homepage playground section](https://lumen.santi020k.com/#playgrounds). Choose a
 browser preview for a quick evaluation or install a native gallery to explore device interactions.
 
-| Platform | Try it | Guide and implementation reference |
-| --- | --- | --- |
-| Astro, React, Web Components | [Web playground](https://lumen.santi020k.com/docs/web/playground) | [Component examples](https://lumen.santi020k.com/docs/components) and [example source](../apps/docs/src/examples) |
-| iPhone, iPad, Mac | [App Store](https://apps.apple.com/app/id6805250815) | [Apple guide](https://lumen.santi020k.com/docs/apple/playground#reference) and [SwiftUI app source](../apps/playground-apple) |
-| Android phones and tablets | [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) | [Android guide](https://lumen.santi020k.com/docs/android/playground#reference) and [Compose app source](../apps/playground-android) |
-| React Native and Expo | [Browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview) | [Local Expo guide](https://lumen.santi020k.com/docs/react-native/playground#run) and [app source](../apps/playground-react-native) |
+| Platform                     | Try it                                                                                              | Guide and implementation reference                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Astro, React, Web Components | [Web playground](https://lumen.santi020k.com/docs/web/playground)                                   | [Component examples](https://lumen.santi020k.com/docs/components) and [example source](../apps/docs/src/examples)                   |
+| iPhone, iPad, Mac            | [App Store](https://apps.apple.com/app/id6805250815)                                                | [Apple guide](https://lumen.santi020k.com/docs/apple/playground#reference) and [SwiftUI app source](../apps/playground-apple)       |
+| Android phones and tablets   | [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) | [Android guide](https://lumen.santi020k.com/docs/android/playground#reference) and [Compose app source](../apps/playground-android) |
+| React Native and Expo        | [Browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)                 | [Local Expo guide](https://lumen.santi020k.com/docs/react-native/playground#run) and [app source](../apps/playground-react-native)  |
 
 The web playground opens with a live release workspace. Switch between Astro, React, and Web
 Components, advance the readiness state, and try keyboard navigation in the detail tabs. The

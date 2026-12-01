@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   resolveLumenButtonColors,
@@ -10,24 +10,19 @@ import {
   resolveLumenSurfaceColor,
   resolveLumenTextColor
 } from './recipes.js'
-import {
-  lumenDarkTheme,
-  lumenLightTheme
-} from './theme.js'
+import { lumenDarkTheme, lumenLightTheme } from './theme.js'
 
 describe('Lumen React Native primitive recipes', () => {
-  test('maps shared button intents to semantic theme roles', () => {
+  it('maps shared button intents to semantic theme roles', () => {
     expect(resolveLumenButtonColors(lumenLightTheme.colors, 'primary')).toEqual({
       backgroundColor: lumenLightTheme.colors.brandSolid,
       borderColor: lumenLightTheme.colors.brandSolid,
       color: lumenLightTheme.colors.onBrand
     })
-    expect(resolveLumenButtonColors(lumenDarkTheme.colors, 'danger').color).toBe(
-      lumenDarkTheme.colors.onDanger
-    )
+    expect(resolveLumenButtonColors(lumenDarkTheme.colors, 'danger').color).toBe(lumenDarkTheme.colors.onDanger)
   })
 
-  test('keeps touch targets and disabled feedback predictable', () => {
+  it('keeps touch targets and disabled feedback predictable', () => {
     expect(resolveLumenButtonSize(lumenLightTheme, 'md').container.minHeight).toBe(44)
     expect(resolveLumenControlMinHeight('lg')).toBe(52)
     expect(resolveLumenButtonOpacity(true, false)).toBe(0.52)
@@ -39,12 +34,8 @@ describe('Lumen React Native primitive recipes', () => {
     expect(resolveLumenIconButtonSize('lg')).toEqual({ iconSize: 'lg', touchTarget: 52 })
   })
 
-  test('maps content and surfaces without platform-specific color literals', () => {
-    expect(resolveLumenTextColor(lumenDarkTheme.colors, 'muted')).toBe(
-      lumenDarkTheme.colors.inkMuted
-    )
-    expect(resolveLumenSurfaceColor(lumenDarkTheme, 'strong')).toBe(
-      lumenDarkTheme.colors.surfaceStrong
-    )
+  it('maps content and surfaces without platform-specific color literals', () => {
+    expect(resolveLumenTextColor(lumenDarkTheme.colors, 'muted')).toBe(lumenDarkTheme.colors.inkMuted)
+    expect(resolveLumenSurfaceColor(lumenDarkTheme, 'strong')).toBe(lumenDarkTheme.colors.surfaceStrong)
   })
 })

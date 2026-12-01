@@ -118,10 +118,10 @@ available; Swift exhaustive icon switches need review before rebuilding.
 
 Lumen 1.0 removes the compatibility aliases that were deprecated during the pre-1.0 releases:
 
-| Removed contract | Replacement |
-| --- | --- |
-| `ui:datatable-selection-change` | `ui:data-table-selection-change` |
-| Overlay `surface="glass"` | `glass` or `glass="subtle"` / `glass="strong"` |
+| Removed contract                | Replacement                                    |
+| ------------------------------- | ---------------------------------------------- |
+| `ui:datatable-selection-change` | `ui:data-table-selection-change`               |
+| Overlay `surface="glass"`       | `glass` or `glass="subtle"` / `glass="strong"` |
 
 DataTable emits only the canonical event name with `{ values: string[] }` detail. Run
 `lumen doctor <path>` before upgrading to find either removed contract and receive its exact

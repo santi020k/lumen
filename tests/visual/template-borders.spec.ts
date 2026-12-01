@@ -15,9 +15,9 @@ for (const width of [390, 1440]) {
 
       for (const preview of await previews.all()) {
         await preview.scrollIntoViewIfNeeded()
-        for (const frame of await preview.locator(
-          '.template-gallery-card__desktop-preview, .template-gallery-card__mobile-preview'
-        ).all()) {
+        for (const frame of await preview
+          .locator('.template-gallery-card__desktop-preview, .template-gallery-card__mobile-preview')
+          .all()) {
           const image = frame.locator('img:visible')
           await expect(image).toHaveCount(1)
           await image.evaluate(element => {

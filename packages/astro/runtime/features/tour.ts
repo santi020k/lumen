@@ -87,46 +87,55 @@ const bindTours = (root: HTMLElement): void => {
     }
   }
 
-  root.addEventListener('click', event => {
-    const target = event.target
+  root.addEventListener(
+    'click',
+    event => {
+      const target = event.target
 
-    if (!(target instanceof HTMLElement)) return
+      if (!(target instanceof HTMLElement)) return
 
-    if (target.closest('[data-ui-tour-next]')) {
-      if (index < steps.length - 1) {
-        index += 1
+      if (target.closest('[data-ui-tour-next]')) {
+        if (index < steps.length - 1) {
+          index += 1
 
-        positionStep()
+          positionStep()
 
-        focusStep()
-      } else {
+          focusStep()
+        } else {
+          close()
+        }
+      } else if (target.closest('[data-ui-tour-prev]')) {
+        if (index > 0) {
+          index -= 1
+
+          positionStep()
+
+          focusStep()
+        }
+      } else if (target.closest('[data-ui-tour-close]') || target.hasAttribute('data-ui-tour-backdrop')) {
         close()
       }
-    } else if (target.closest('[data-ui-tour-prev]')) {
-      if (index > 0) {
-        index -= 1
+    },
+    { signal }
+  )
 
-        positionStep()
+  document.addEventListener(
+    'keydown',
+    event => {
+      if (root.hidden || event.defaultPrevented || event.isComposing || event.key !== 'Escape') return
 
-        focusStep()
-      }
-    } else if (target.closest('[data-ui-tour-close]') || target.hasAttribute('data-ui-tour-backdrop')) {
+      event.preventDefault()
+
       close()
-    }
-  }, { signal })
+    },
+    { signal }
+  )
 
-  document.addEventListener('keydown', event => {
-    if (root.hidden || event.defaultPrevented || event.isComposing || event.key !== 'Escape') return
-
-    event.preventDefault()
-
-    close()
-  }, { signal })
-
-  const opener = root.id ?
-    Array.from(document.querySelectorAll<HTMLElement>('[data-ui-tour-open]'))
-      .find(el => el.getAttribute('data-ui-tour-open') === `#${root.id}`) ?? null :
-    null
+  const opener = root.id
+    ? (Array.from(document.querySelectorAll<HTMLElement>('[data-ui-tour-open]')).find(
+        el => el.getAttribute('data-ui-tour-open') === `#${root.id}`
+      ) ?? null)
+    : null
 
   if (opener) {
     opener.addEventListener('click', open, { signal })

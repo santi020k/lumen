@@ -12,7 +12,7 @@ interface Props {
   retryLabel: string
 }
 
-declare const Astro: Readonly<{ props: Props, slots: { has: (name: string) => boolean } }>
+declare const Astro: Readonly<{ props: Props; slots: { has: (name: string) => boolean } }>
 
 const { phase, message, recovery, progress, progressLabel, startLabel, cancelLabel, retryLabel } = Astro.props
 ---

@@ -6,13 +6,19 @@ import { pathToFileURL } from 'node:url'
 
 const installationDiagnostic = result => [result.stdout, result.stderr].filter(Boolean).join('\n')
 
-export const installPublishedPackages = async (specs, {
-  run = () => spawnSync('npm', [
-    'install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit', '--no-fund', '--', ...specs
-  ], { encoding: 'utf8' }),
-  wait = () => setTimeout(20_000),
-  report = message => process.stderr.write(message)
-} = {}) => {
+export const installPublishedPackages = async (
+  specs,
+  {
+    run = () =>
+      spawnSync(
+        'npm',
+        ['install', '--ignore-scripts', '--legacy-peer-deps', '--no-audit', '--no-fund', '--', ...specs],
+        { encoding: 'utf8' }
+      ),
+    wait = () => setTimeout(20_000),
+    report = message => process.stderr.write(message)
+  } = {}
+) => {
   for (let attempt = 1; attempt <= 6; attempt++) {
     const result = run()
 

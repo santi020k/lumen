@@ -84,10 +84,10 @@ export const simplifyPoints = (points, tolerance) => {
 }
 
 const ringExtent = points => {
-  let minX = Infinity
-  let minY = Infinity
-  let maxX = -Infinity
-  let maxY = -Infinity
+  let minX = Number.POSITIVE_INFINITY
+  let minY = Number.POSITIVE_INFINITY
+  let maxX = Number.NEGATIVE_INFINITY
+  let maxY = Number.NEGATIVE_INFINITY
 
   for (const point of points) {
     if (point.x < minX) minX = point.x
@@ -112,9 +112,7 @@ const effectiveTolerance = (points, tolerance) => Math.min(tolerance, ringExtent
 export const projectRing = (ring, { decimals = 2, tolerance = 0 } = {}) => {
   const projected = ring.map(([lon, lat]) => projectLonLat(lon, lat))
 
-  const simplified = tolerance > 0 ?
-    simplifyPoints(projected, effectiveTolerance(projected, tolerance)) :
-    projected
+  const simplified = tolerance > 0 ? simplifyPoints(projected, effectiveTolerance(projected, tolerance)) : projected
 
   // A fixed tenth-unit grid erases atolls such as Tuvalu. Preserve their actual
   // outline with finer coordinates rather than replacing it with a made-up shape.
@@ -127,11 +125,12 @@ export const projectRing = (ring, { decimals = 2, tolerance = 0 } = {}) => {
 }
 
 /** Builds an SVG path `d` string for one or more polygon rings (exterior + holes). */
-export const ringsToPathData = rings => rings
-  .filter(ring => ring.length >= 3)
-  .map(ring => {
-    const [first, ...rest] = ring
+export const ringsToPathData = rings =>
+  rings
+    .filter(ring => ring.length >= 3)
+    .map(ring => {
+      const [first, ...rest] = ring
 
-    return `M${first.x} ${first.y}${rest.map(point => `L${point.x} ${point.y}`).join('')}Z`
-  })
-  .join('')
+      return `M${first.x} ${first.y}${rest.map(point => `L${point.x} ${point.y}`).join('')}Z`
+    })
+    .join('')

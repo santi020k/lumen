@@ -5,7 +5,10 @@ import { animateLumenPresence } from './motion.js'
 
 const createFixture = (reduced = false) => {
   const preference = Object.assign(new EventTarget(), { matches: reduced })
-  vi.stubGlobal('matchMedia', vi.fn(() => preference))
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => preference)
+  )
   const element = document.createElement('div')
   document.body.append(element)
   let finish: (() => void) | undefined
@@ -42,10 +45,13 @@ test('uses semantic timing and preserves the resting appearance', async () => {
   const fixture = createFixture()
   fixture.element.style.cssText = '--ui-duration-slow: .4s; opacity: .6; transform: rotate(5deg);'
   const result = animateLumenPresence(fixture.element, { duration: 'slow', preset: 'slide-up' })
-  expect(fixture.animate).toHaveBeenCalledWith([
-    { opacity: '0', transform: 'rotate(5deg) translateY(0.75rem)' },
-    { opacity: '0.6', transform: 'rotate(5deg)' }
-  ], expect.objectContaining({ duration: 400 }))
+  expect(fixture.animate).toHaveBeenCalledWith(
+    [
+      { opacity: '0', transform: 'rotate(5deg) translateY(0.75rem)' },
+      { opacity: '0.6', transform: 'rotate(5deg)' }
+    ],
+    expect.objectContaining({ duration: 400 })
+  )
   fixture.finish()
   expect(await result).toBe('finished')
   expect(fixture.element.style.opacity).toBe('0.6')
@@ -54,17 +60,21 @@ test('uses semantic timing and preserves the resting appearance', async () => {
 test('reverses the preset for exits without owning DOM removal', async () => {
   const fixture = createFixture()
   const result = animateLumenPresence(fixture.element, { phase: 'exit', preset: 'scale' })
-  expect(fixture.animate).toHaveBeenCalledWith([
-    { opacity: '1', transform: 'none' },
-    { opacity: '0', transform: 'scale(0.96)' }
-  ], expect.objectContaining({ duration: 160 }))
+  expect(fixture.animate).toHaveBeenCalledWith(
+    [
+      { opacity: '1', transform: 'none' },
+      { opacity: '0', transform: 'scale(0.96)' }
+    ],
+    expect.objectContaining({ duration: 160 })
+  )
   fixture.finish()
   expect(await result).toBe('finished')
   expect(fixture.element.isConnected).toBe(true)
 })
 
 test.each(['reduced', 'local', 'unsupported', 'detached', 'zero'] as const)(
-  'skips animation for %s while leaving content intact', async mode => {
+  'skips animation for %s while leaving content intact',
+  async mode => {
     const fixture = createFixture(mode === 'reduced')
     if (mode === 'local') fixture.element.dataset.uiMotion = 'reduce'
     if (mode === 'unsupported') Object.defineProperty(fixture.element, 'animate', { value: undefined })
@@ -75,16 +85,14 @@ test.each(['reduced', 'local', 'unsupported', 'detached', 'zero'] as const)(
   }
 )
 
-test.each(['auto', '-2ms', 'NaNms', '12px'])(
-  'falls back to tokens for an invalid CSS duration %s', async value => {
-    const fixture = createFixture()
-    fixture.element.style.setProperty('--ui-duration', value)
-    const result = animateLumenPresence(fixture.element)
-    expect(fixture.animate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: 160 }))
-    fixture.finish()
-    expect(await result).toBe('finished')
-  }
-)
+test.each(['auto', '-2ms', 'NaNms', '12px'])('falls back to tokens for an invalid CSS duration %s', async value => {
+  const fixture = createFixture()
+  fixture.element.style.setProperty('--ui-duration', value)
+  const result = animateLumenPresence(fixture.element)
+  expect(fixture.animate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: 160 }))
+  fixture.finish()
+  expect(await result).toBe('finished')
+})
 
 test('supports cancellation without rejecting or leaving preference listeners', async () => {
   const fixture = createFixture()

@@ -5,8 +5,17 @@ import { chartGuides } from '../../../../data/chart-guides'
 import { getNativeComponentsForPlatform } from '../../../../data/native-components'
 import ChartGuideLayout from '../../../../layouts/ChartGuideLayout.astro'
 
-const platforms = [{ id: 'react-native', label: 'React Native' }, { id: 'apple', label: 'SwiftUI' }, { id: 'android', label: 'Compose' }] as const
-const nativeCharts = chartGuides.map(guide => ({ ...guide, platforms: platforms.filter(platform => getNativeComponentsForPlatform(platform.id).some(component => component.slug === guide.slug)) }))
+const platforms = [
+  { id: 'react-native', label: 'React Native' },
+  { id: 'apple', label: 'SwiftUI' },
+  { id: 'android', label: 'Compose' }
+] as const
+const nativeCharts = chartGuides.map(guide => ({
+  ...guide,
+  platforms: platforms.filter(platform =>
+    getNativeComponentsForPlatform(platform.id).some(component => component.slug === guide.slug)
+  )
+}))
 ---
 <ChartGuideLayout title="Charts on native platforms" description="Find chart components and platform-specific usage for React Native, SwiftUI, and Compose.">
   <section id="native-charts" aria-labelledby="native-charts-title">

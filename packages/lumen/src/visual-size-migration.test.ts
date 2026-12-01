@@ -9,16 +9,19 @@ test('migrates literal visual sizes in aliased imports and custom elements while
   const result = migrateLumenVersionSource(source, 'Screen.tsx', 'v4')
 
   expect(result.source).toContain('<Choice visualSize="default" />')
-  expect(result.source).toContain('<PhoneInput visualSize={\'lg\'} />')
+  expect(result.source).toContain("<PhoneInput visualSize={'lg'} />")
   expect(result.source).toContain('<Segmented visualSize="sm" />')
   expect(result.source).toContain('<Choice size={8} /><Input size={20} /><Button size="sm" />')
   expect(result.changes.filter(change => change.kind === 'control-size')).toHaveLength(3)
-  const elements = '<lumen-select size=lg></lumen-select><lumen-phone-input size="sm"></lumen-phone-input><lumen-segmented size="default"></lumen-segmented><lumen-select size="8"></lumen-select>'
+  const elements =
+    '<lumen-select size=lg></lumen-select><lumen-phone-input size="sm"></lumen-phone-input><lumen-segmented size="default"></lumen-segmented><lumen-select size="8"></lumen-select>'
 
-  expect(migrateLumenVersionSource(elements, 'Screen.html', 'v4').source).toBe(elements
-    .replace('size=lg', 'visual-size=lg')
-    .replace('size="sm"', 'visual-size="sm"')
-    .replace('size="default"', 'visual-size="default"'))
+  expect(migrateLumenVersionSource(elements, 'Screen.html', 'v4').source).toBe(
+    elements
+      .replace('size=lg', 'visual-size=lg')
+      .replace('size="sm"', 'visual-size="sm"')
+      .replace('size="default"', 'visual-size="default"')
+  )
 })
 
 test('preserves ambiguous sizes, examples, unrelated components, and v3 migrations', () => {
@@ -43,7 +46,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
   const result = migrateLumenVersionSource(source, 'Screen.tsx', 'v4')
 
   expect(result.source).toContain('<Stack gap="group"><Select visualSize="sm" /></Stack>')
-  expect(result.source).toContain('from \'@modelcontextprotocol/sdk/server/mcp.js\'')
+  expect(result.source).toContain("from '@modelcontextprotocol/sdk/server/mcp.js'")
   const sizes = migrateLumenVersionSource(result.source, 'Screen.tsx', 'v4')
 
   expect(sizes.source).toBe(result.source)

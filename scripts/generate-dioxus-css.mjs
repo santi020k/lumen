@@ -10,6 +10,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { formatGenerated } from './format-generated.mjs'
 import { readCssNodes, splitCssSelectors } from './lib/css-source.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -121,7 +122,7 @@ export const buildDioxusCss = async () => {
 
   if (aliased === null) throw new Error('Expected checkbox and switch state rules in the standalone CSS.')
 
-  return `${banner}${aliased}\n${adapterRules}`
+  return formatGenerated(outputPath, `${banner}${aliased}\n${adapterRules}`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -131,13 +132,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const current = await readFile(outputPath, 'utf8').catch(() => '')
 
     if (current !== css) {
-      console.error('packages/dioxus/assets/lumen.css is stale. Run `pnpm run generate:dioxus-css`.')
+      process.stderr.write('packages/dioxus/assets/lumen.css is stale. Run `pnpm run generate:dioxus-css`.\n')
 
       process.exitCode = 1
     }
   } else {
     await writeFile(outputPath, css)
 
-    console.log(`Wrote packages/dioxus/assets/lumen.css (${css.length} bytes).`)
+    process.stdout.write(`Wrote packages/dioxus/assets/lumen.css (${css.length} bytes).\n`)
   }
 }

@@ -1,10 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { type FeedbackActions, type FeedbackItem, initializeFeedbackBoard } from '../templates/astro/feedback-board/src/lumen/feedback-board.js'
+import {
+  type FeedbackActions,
+  type FeedbackItem,
+  initializeFeedbackBoard
+} from '../templates/astro/feedback-board/src/lumen/feedback-board.js'
 
 const mount = () => {
-  document.body.innerHTML = '<section data-loading="Loading" data-empty="Empty" data-failure="Failed" data-success="Saved"><form><fieldset data-feedback-fields><input name="title" value="Draft"><button type="submit">Submit</button></fieldset></form><select data-feedback-sort><option value="newest">Newest</option><option value="popular">Popular</option></select><p data-feedback-status tabindex="-1"></p><p data-feedback-action-status tabindex="-1" hidden></p><button data-feedback-retry>Retry</button><ol data-feedback-list></ol><template><li><span data-item-title></span><button data-item-id></button></li></template></section>'
+  document.body.innerHTML =
+    '<section data-loading="Loading" data-empty="Empty" data-failure="Failed" data-success="Saved"><form><fieldset data-feedback-fields><input name="title" value="Draft"><button type="submit">Submit</button></fieldset></form><select data-feedback-sort><option value="newest">Newest</option><option value="popular">Popular</option></select><p data-feedback-status tabindex="-1"></p><p data-feedback-action-status tabindex="-1" hidden></p><button data-feedback-retry>Retry</button><ol data-feedback-list></ol><template><li><span data-item-title></span><button data-item-id></button></li></template></section>'
   const root = document.querySelector('section')
   if (!root) throw new Error('Missing fixture')
   return root
@@ -20,9 +25,17 @@ test('reinitialization removes old listeners and disposed loads cannot replace n
   const oldLoad = new Promise<readonly FeedbackItem[]>(resolve => {
     resolveOld = resolve
   })
-  const old = { load: vi.fn<FeedbackActions['load']>(() => oldLoad), submit: vi.fn(async () => {}), vote: vi.fn(async () => {}) }
+  const old = {
+    load: vi.fn<FeedbackActions['load']>(() => oldLoad),
+    submit: vi.fn(() => Promise.resolve()),
+    vote: vi.fn(() => Promise.resolve())
+  }
   const firstDispose = initializeFeedbackBoard(root, old)
-  const current = { load: vi.fn(() => Promise.resolve([])), submit: vi.fn(async () => {}), vote: vi.fn(async () => {}) }
+  const current = {
+    load: vi.fn(() => Promise.resolve([])),
+    submit: vi.fn(() => Promise.resolve()),
+    vote: vi.fn(() => Promise.resolve())
+  }
   const dispose = initializeFeedbackBoard(root, current)
   await vi.waitFor(() => {
     expect(root.querySelector('[data-feedback-status]')?.textContent).toBe('Empty')
@@ -47,7 +60,7 @@ test('a failed mutation retains the draft and exposes a focused recovery message
   const dispose = initializeFeedbackBoard(root, {
     load: () => Promise.resolve([]),
     submit: () => Promise.reject(new Error('Offline')),
-    vote: async () => {}
+    vote: () => Promise.resolve()
   })
   root.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }))
   await vi.waitFor(() => {
@@ -60,7 +73,8 @@ test('a failed mutation retains the draft and exposes a focused recovery message
 
 test('a successful write stays confirmed when refreshing the board fails', async () => {
   const root = mount()
-  const load = vi.fn<FeedbackActions['load']>()
+  const load = vi
+    .fn<FeedbackActions['load']>()
     .mockResolvedValueOnce([])
     .mockRejectedValueOnce(new Error('Refresh unavailable'))
   const dispose = initializeFeedbackBoard(root, {

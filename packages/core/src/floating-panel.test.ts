@@ -21,16 +21,22 @@ beforeEach(() => {
   popoverStyles = document.createElement('style')
   popoverStyles.textContent = '[popover][data-native-open="true"] { display: block !important; }'
   document.head.append(popoverStyles)
-  Object.defineProperty(HTMLElement.prototype, 'showPopover', { configurable: true,
+  Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+    configurable: true,
     value: function (this: HTMLElement) {
       this.dataset.nativeOpen = 'true'
-    } })
-  Object.defineProperty(HTMLElement.prototype, 'hidePopover', { configurable: true,
+    }
+  })
+  Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+    configurable: true,
     value: function (this: HTMLElement) {
       delete this.dataset.nativeOpen
-    } })
+    }
+  })
   vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(function (this: HTMLElement, selector: string) {
-    return selector === ':popover-open' ? this.dataset.nativeOpen === 'true' : Element.prototype.matches.call(this, selector)
+    return selector === ':popover-open'
+      ? this.dataset.nativeOpen === 'true'
+      : Element.prototype.matches.call(this, selector)
   })
   anchor = new DOMRect(40, 60, 120, 32)
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {

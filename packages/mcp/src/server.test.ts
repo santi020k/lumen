@@ -1,11 +1,12 @@
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import type { McpServer } from '@modelcontextprotocol/server'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { loadLumenData } from './data.js'
 import { createLumenServer } from './server.js'
 
-const isTextContent = (item: unknown): item is { text: string, type: 'text' } => typeof item === 'object' &&
+const isTextContent = (item: unknown): item is { text: string; type: 'text' } =>
+  typeof item === 'object' &&
   item !== null &&
   'text' in item &&
   typeof item.text === 'string' &&
@@ -13,12 +14,8 @@ const isTextContent = (item: unknown): item is { text: string, type: 'text' } =>
   item.type === 'text'
 
 const resultText = (result: unknown): string => {
-  if (
-    typeof result !== 'object' ||
-    result === null ||
-    !('content' in result) ||
-    !Array.isArray(result.content)
-  ) return ''
+  if (typeof result !== 'object' || result === null || !('content' in result) || !Array.isArray(result.content))
+    return ''
 
   const content: unknown[] = result.content
 
@@ -35,7 +32,8 @@ const resultStructuredContent = (result: unknown): Record<string, unknown> => {
     !('structuredContent' in result) ||
     typeof result.structuredContent !== 'object' ||
     result.structuredContent === null
-  ) return {}
+  )
+    return {}
 
   return result.structuredContent as Record<string, unknown>
 }
@@ -45,10 +43,7 @@ const withClient = async (callback: (client: Client, server: McpServer) => Promi
   const client = new Client({ name: 'lumen-mcp-tests', version: '1.0.0' })
   const server = createLumenServer()
 
-  await Promise.all([
-    server.connect(serverTransport),
-    client.connect(clientTransport)
-  ])
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 
   try {
     await callback(client, server)
@@ -60,7 +55,7 @@ const withClient = async (callback: (client: Client, server: McpServer) => Promi
 }
 
 describe('Lumen MCP protocol server', () => {
-  test('reports the package version and usage instructions', async () => {
+  it('reports the package version and usage instructions', async () => {
     await withClient(client => {
       expect(client.getServerVersion()).toEqual({
         name: '@santi020k/lumen-mcp',
@@ -70,7 +65,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('registers the complete read-only tool surface with unique display titles', async () => {
+  it('registers the complete read-only tool surface with unique display titles', async () => {
     await withClient(async client => {
       const response = await client.listTools()
 
@@ -109,7 +104,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('calls a tool and serializes its text result', async () => {
+  it('calls a tool and serializes its text result', async () => {
     await withClient(async client => {
       const result = await client.callTool({
         arguments: { detail: 'usage', framework: 'react', name: 'data-table' },
@@ -125,7 +120,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('executes every catalog discovery tool over MCP', async () => {
+  it('executes every catalog discovery tool over MCP', async () => {
     await withClient(async client => {
       const discoveryResults = await Promise.all([
         client.callTool({
@@ -179,9 +174,12 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('filters search kind over the MCP input/output boundary', async () => {
+  it('filters search kind over the MCP input/output boundary', async () => {
     await withClient(async client => {
-      const result = await client.callTool({ name: 'lumen_search', arguments: { query: 'button', kind: 'component', framework: 'react', limit: 1 } })
+      const result = await client.callTool({
+        name: 'lumen_search',
+        arguments: { query: 'button', kind: 'component', framework: 'react', limit: 1 }
+      })
       expect(result.isError).not.toBe(true)
       const structured = resultStructuredContent(result)
       expect(structured.results).toEqual([expect.objectContaining({ kind: 'component', name: 'Button' })])
@@ -189,7 +187,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test.each([
+  it.each([
     {
       arguments: { kind: 'everything', query: 'button' },
       name: 'lumen_search'
@@ -227,7 +225,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('serves the ArkUI pilot catalog for harmonyos over MCP', async () => {
+  it('serves the ArkUI pilot catalog for harmonyos over MCP', async () => {
     await withClient(async client => {
       const [list, button, badge, diagnostics] = await Promise.all([
         client.callTool({ arguments: { platform: 'harmonyos' }, name: 'lumen_list_native_components' }),
@@ -270,7 +268,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('compares catalog manifests and reports snapshot health over MCP', async () => {
+  it('compares catalog manifests and reports snapshot health over MCP', async () => {
     await withClient(async client => {
       const manifest = await client.callTool({
         arguments: {},
@@ -293,7 +291,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('rejects ambiguous whitespace catalog keys instead of collapsing entries', async () => {
+  it('rejects ambiguous whitespace catalog keys instead of collapsing entries', async () => {
     await withClient(async client => {
       const data = loadLumenData()
       const componentName = Object.keys(data.catalogManifest.components)[0]
@@ -338,7 +336,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('preserves domain errors as MCP tool errors', async () => {
+  it('preserves domain errors as MCP tool errors', async () => {
     await withClient(async client => {
       const result = await client.callTool({
         arguments: { name: 'NotARealComponent' },
@@ -351,21 +349,17 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('lists and reads stable catalog resources', async () => {
+  it('lists and reads stable catalog resources', async () => {
     await withClient(async client => {
       const resources = await client.listResources()
       const templates = await client.listResourceTemplates()
 
       expect(resources.resources.some(resource => resource.uri === 'lumen://rules')).toBe(true)
       expect(resources.resources.some(resource => resource.uri === 'lumen://meta')).toBe(true)
-      expect(resources.resources.some(resource => resource.uri === 'lumen://catalog-manifest'))
-        .toBe(true)
-      expect(resources.resources.some(resource => resource.uri === 'lumen://diagnostics'))
-        .toBe(true)
-      expect(resources.resources.some(resource => resource.uri === 'lumen://components/button'))
-        .toBe(true)
-      expect(resources.resources.some(resource => resource.uri === 'lumen://native-components'))
-        .toBe(true)
+      expect(resources.resources.some(resource => resource.uri === 'lumen://catalog-manifest')).toBe(true)
+      expect(resources.resources.some(resource => resource.uri === 'lumen://diagnostics')).toBe(true)
+      expect(resources.resources.some(resource => resource.uri === 'lumen://components/button')).toBe(true)
+      expect(resources.resources.some(resource => resource.uri === 'lumen://native-components')).toBe(true)
       expect(templates.resourceTemplates.map(template => template.uriTemplate)).toEqual([
         'lumen://components/{name}',
         'lumen://native-components/{name}',
@@ -386,7 +380,7 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  test('decodes resource template variables once safely and resolves native component aliases', async () => {
+  it('decodes resource template variables once safely and resolves native component aliases', async () => {
     await withClient(async client => {
       const parseResource = (resource: Awaited<ReturnType<Client['readResource']>>): unknown => {
         const first = resource.contents[0]

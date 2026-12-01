@@ -136,7 +136,8 @@ export const getComponentEntry = (name: string, target: 'elements' | 'react'): s
   return entry ? `@santi020k/lumen-${target}/components/${entry}` : undefined
 }
 
-export const componentCssName = (name: string): string => name
-  .replaceAll(/([a-z\d])([A-Z])/g, '$1-$2')
-  .replaceAll(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-  .toLowerCase()
+export const componentCssName = (name: string): string =>
+  name
+    .replaceAll(/([a-z\d])([A-Z])/g, '$1-$2')
+    .replaceAll(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .toLowerCase()

@@ -4,7 +4,9 @@ import { Card, Icon, Link } from '@santi020k/lumen-astro'
 import type { ChartGuide } from '../data/chart-guides'
 import { getExample } from '../lib/examples'
 
-interface Props { guide: ChartGuide }
+interface Props {
+  guide: ChartGuide
+}
 
 const { guide } = Astro.props
 const { component: Preview } = getExample(guide.name)

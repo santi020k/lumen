@@ -13,11 +13,13 @@ const activity = [
   { day: 'Sunday', sessions: [2, 6, 14, 20, 18, 12, 6, null] }
 ]
 
-const data = activity.flatMap(({ day, sessions }) => hours.map((hour, index) => ({
-  x: hour,
-  y: day,
-  value: sessions[index] ?? null
-})))
+const data = activity.flatMap(({ day, sessions }) =>
+  hours.map((hour, index) => ({
+    x: hour,
+    y: day,
+    value: sessions[index] ?? null
+  }))
+)
 ---
 
 <Heatmap

@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test } from 'vitest'
 
-import { clearVisualInteractionControllers, initVisualInteractionControllers } from './runtime/controllers/visual-interactions.js'
+import {
+  clearVisualInteractionControllers,
+  initVisualInteractionControllers
+} from './runtime/controllers/visual-interactions.js'
 
 afterEach(() => {
   clearVisualInteractionControllers()
@@ -9,7 +12,8 @@ afterEach(() => {
 })
 
 test('Astro initialization is idempotent and view swaps remove approval listeners', () => {
-  document.body.innerHTML = '<div data-ui-approval-card data-request-id="one" data-status="pending"><button data-ui-approval-response="approve">Approve</button></div>'
+  document.body.innerHTML =
+    '<div data-ui-approval-card data-request-id="one" data-status="pending"><button data-ui-approval-response="approve">Approve</button></div>'
   const root = document.querySelector<HTMLElement>('[data-ui-approval-card]')
   const button = document.querySelector('button')
   if (!root || !button) throw new Error('Expected approval fixture')
@@ -30,7 +34,8 @@ test('Astro initialization is idempotent and view swaps remove approval listener
 })
 
 test('detached Astro roots are cleaned before new controllers bind', () => {
-  document.body.innerHTML = '<form data-ui-prompt-composer><textarea data-ui-prompt-input>Hello</textarea><button data-ui-prompt-send>Send</button></form>'
+  document.body.innerHTML =
+    '<form data-ui-prompt-composer><textarea data-ui-prompt-input>Hello</textarea><button data-ui-prompt-send>Send</button></form>'
   const form = document.querySelector('form')
   if (!form) throw new Error('Expected prompt form')
   initVisualInteractionControllers(document)

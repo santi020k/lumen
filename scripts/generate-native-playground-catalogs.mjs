@@ -5,9 +5,7 @@ const repositoryRoot = resolve(import.meta.dirname, '..')
 const sourcePath = join(repositoryRoot, 'registry/native-playground-catalog.json')
 const nativeRegistryPath = join(repositoryRoot, 'registry/native-components.json')
 
-const { release } = JSON.parse(
-  await readFile(join(repositoryRoot, 'registry/release-manifest.json'), 'utf8')
-)
+const { release } = JSON.parse(await readFile(join(repositoryRoot, 'registry/release-manifest.json'), 'utf8'))
 
 const adapterVersions = {
   compose: release.compose.version,
@@ -24,14 +22,8 @@ const outputPaths = {
     repositoryRoot,
     'apps/playground-android/app/src/main/kotlin/com/santi020k/lumen/playground/compose/PlaygroundCatalog.generated.kt'
   ),
-  reactNative: join(
-    repositoryRoot,
-    'apps/playground-react-native/src/playground-catalog.generated.ts'
-  ),
-  swiftUI: join(
-    repositoryRoot,
-    'apps/playground-apple/Sources/LumenApplePlayground/PlaygroundCatalog.generated.swift'
-  )
+  reactNative: join(repositoryRoot, 'apps/playground-react-native/src/playground-catalog.generated.ts'),
+  swiftUI: join(repositoryRoot, 'apps/playground-apple/Sources/LumenApplePlayground/PlaygroundCatalog.generated.swift')
 }
 
 const requiredRecord = (value, path) => {
@@ -61,18 +53,16 @@ const componentLabel = id => {
 
   if (id === 'qr-code') return 'QR code'
 
-  return id.split('-')
-    .map((part, index) => index === 0 ? `${part.slice(0, 1).toUpperCase()}${part.slice(1)}` : part)
+  return id
+    .split('-')
+    .map((part, index) => (index === 0 ? `${part.slice(0, 1).toUpperCase()}${part.slice(1)}` : part))
     .join(' ')
 }
 
 const readCatalog = async () => {
   const source = requiredRecord(JSON.parse(await readFile(sourcePath, 'utf8')), 'catalog')
 
-  const nativeRegistry = requiredRecord(
-    JSON.parse(await readFile(nativeRegistryPath, 'utf8')),
-    'native registry'
-  )
+  const nativeRegistry = requiredRecord(JSON.parse(await readFile(nativeRegistryPath, 'utf8')), 'native registry')
 
   if (source.schemaVersion !== 1) throw new Error('Unsupported native playground catalog schema.')
 
@@ -80,11 +70,9 @@ const readCatalog = async () => {
     const category = requiredRecord(value, `categories.${categoryIndex}`)
 
     return {
-      componentIds: requiredArray(category.componentIds, `categories.${categoryIndex}.componentIds`)
-        .map((id, componentIndex) => requiredString(
-          id,
-          `categories.${categoryIndex}.componentIds.${componentIndex}`
-        )),
+      componentIds: requiredArray(category.componentIds, `categories.${categoryIndex}.componentIds`).map(
+        (id, componentIndex) => requiredString(id, `categories.${categoryIndex}.componentIds.${componentIndex}`)
+      ),
       description: requiredString(category.description, `categories.${categoryIndex}.description`),
       id: requiredString(category.id, `categories.${categoryIndex}.id`),
       label: requiredString(category.label, `categories.${categoryIndex}.label`)
@@ -103,15 +91,18 @@ const readCatalog = async () => {
     throw new Error('Each shared native playground component must have exactly one category.')
   }
 
-  const nativeComponents = requiredArray(nativeRegistry.components, 'native registry.components')
-    .map((value, index) => requiredRecord(value, `native registry.components.${index}`))
+  const nativeComponents = requiredArray(nativeRegistry.components, 'native registry.components').map((value, index) =>
+    requiredRecord(value, `native registry.components.${index}`)
+  )
 
   const expectedSharedIds = nativeComponents
     .filter(component => {
       const symbols = requiredRecord(component.symbols, `component ${String(component.id)}.symbols`)
 
-      return ['compose', 'reactNative', 'swiftUI'].every(adapter => typeof symbols[adapter] === 'string')
-        && !requiredString(component.id, 'component.id').startsWith('wearable-')
+      return (
+        ['compose', 'reactNative', 'swiftUI'].every(adapter => typeof symbols[adapter] === 'string') &&
+        !requiredString(component.id, 'component.id').startsWith('wearable-')
+      )
     })
     .map(component => requiredString(component.id, 'component.id'))
 
@@ -120,8 +111,8 @@ const readCatalog = async () => {
 
   if (missingShared.length > 0 || unknownShared.length > 0) {
     throw new Error(
-      `Shared native playground catalog mismatch. Missing: ${missingShared.join(', ') || 'none'}. `
-      + `Unknown: ${unknownShared.join(', ') || 'none'}.`
+      `Shared native playground catalog mismatch. Missing: ${missingShared.join(', ') || 'none'}. ` +
+        `Unknown: ${unknownShared.join(', ') || 'none'}.`
     )
   }
 
@@ -129,8 +120,8 @@ const readCatalog = async () => {
 
   const platforms = Object.fromEntries(
     ['compose', 'reactNative', 'swiftUI'].map(platform => {
-      const extras = requiredArray(platformComponents[platform], `platformComponents.${platform}`)
-        .map((value, index) => {
+      const extras = requiredArray(platformComponents[platform], `platformComponents.${platform}`).map(
+        (value, index) => {
           const extra = requiredRecord(value, `platformComponents.${platform}.${index}`)
           const category = requiredString(extra.category, `platformComponents.${platform}.${index}.category`)
 
@@ -143,7 +134,8 @@ const readCatalog = async () => {
             id: requiredString(extra.id, `platformComponents.${platform}.${index}.id`),
             label: requiredString(extra.label, `platformComponents.${platform}.${index}.label`)
           }
-        })
+        }
+      )
 
       return [platform, extras]
     })
@@ -151,26 +143,28 @@ const readCatalog = async () => {
 
   const nonPhoneSwiftIds = requiredArray(nativeRegistry.platformComponents, 'native registry.platformComponents')
     .map((value, index) => requiredRecord(value, `native registry.platformComponents.${index}`))
-    .filter(component => component.adapter === 'swiftUI'
-      && !requiredArray(component.platforms, `platform component ${String(component.id)}.platforms`).includes('iOS'))
+    .filter(
+      component =>
+        component.adapter === 'swiftUI' &&
+        !requiredArray(component.platforms, `platform component ${String(component.id)}.platforms`).includes('iOS')
+    )
     .map(component => requiredString(component.id, 'platform component.id'))
 
   return { categories, platforms, nonPhoneSwiftIds }
 }
 
-const entriesForPlatform = (catalog, platform) => catalog.categories.map(category => ({
-  ...category,
-  names: [
-    ...category.componentIds.map(componentLabel),
-    ...catalog.platforms[platform]
-      .filter(component => component.category === category.id)
-      .map(component => component.label)
-  ]
-}))
+const entriesForPlatform = (catalog, platform) =>
+  catalog.categories.map(category => ({
+    ...category,
+    names: [
+      ...category.componentIds.map(componentLabel),
+      ...catalog.platforms[platform]
+        .filter(component => component.category === category.id)
+        .map(component => component.label)
+    ]
+  }))
 
-const quotedList = (values, indentation) => values
-  .map(value => `${indentation}${JSON.stringify(value)}`)
-  .join(',\n')
+const quotedList = (values, indentation) => values.map(value => `${indentation}${JSON.stringify(value)}`).join(',\n')
 
 const generateReactNative = catalog => {
   const categories = entriesForPlatform(catalog, 'reactNative')
@@ -189,14 +183,18 @@ export interface ComponentCategoryDefinition {
 }
 
 export const componentCategories: readonly ComponentCategoryDefinition[] = [
-${categories.map(category => `  {
+${categories
+  .map(
+    category => `  {
     description: ${JSON.stringify(category.description)},
     label: ${JSON.stringify(category.label)},
     names: [
 ${quotedList(category.names, '      ')}
     ],
     value: '${category.id}'
-  }`).join(',\n')}
+  }`
+  )
+  .join(',\n')}
 ] as const
 
 export const componentNames = componentCategories.flatMap(category => category.names)
@@ -226,12 +224,16 @@ enum PlaygroundCatalog {
     static let lumenVersion = ${JSON.stringify(adapterVersions.swiftUI)}
 
     static let categories: [(category: PlaygroundComponentCategory, names: [String])] = [
-${categories.map(category => `        (
+${categories
+  .map(
+    category => `        (
             .${category.id},
             [
 ${quotedList(category.names, '                ')}
             ]
-        )`).join(',\n')}
+        )`
+  )
+  .join(',\n')}
     ]
 
     static let componentNames = categories.flatMap(\\.names)
@@ -282,13 +284,17 @@ internal data class PlaygroundSection(
 internal const val playgroundLumenVersion = ${JSON.stringify(adapterVersions.compose)}
 
 internal val playgroundSections = listOf(
-${categories.map(category => `    PlaygroundSection(
+${categories
+  .map(
+    category => `    PlaygroundSection(
         title = ${JSON.stringify(category.label)},
         description = ${JSON.stringify(category.description)},
         names = setOf(
 ${quotedList(category.names, '            ')}
         )
-    )`).join(',\n')}
+    )`
+  )
+  .join(',\n')}
 )
 `
 }
@@ -310,17 +316,30 @@ const writeOrCheck = async (path, content) => {
 const catalog = await readCatalog()
 
 await Promise.all([
-  writeOrCheck(outputPaths.swiftCaptures, `${entriesForPlatform({
-    ...catalog,
-    platforms: {
-      ...catalog.platforms,
-      swiftUI: catalog.platforms.swiftUI.filter(component => !catalog.nonPhoneSwiftIds.includes(component.id))
-    }
-  }, 'swiftUI').flatMap(category => category.names).join('\n')}\n`),
+  writeOrCheck(
+    outputPaths.swiftCaptures,
+    `${entriesForPlatform(
+      {
+        ...catalog,
+        platforms: {
+          ...catalog.platforms,
+          swiftUI: catalog.platforms.swiftUI.filter(component => !catalog.nonPhoneSwiftIds.includes(component.id))
+        }
+      },
+      'swiftUI'
+    )
+      .flatMap(category => category.names)
+      .join('\n')}\n`
+  ),
   writeOrCheck(outputPaths.reactNative, generateReactNative(catalog)),
   writeOrCheck(outputPaths.swiftUI, generateSwift(catalog)),
   writeOrCheck(outputPaths.compose, generateCompose(catalog)),
-  writeOrCheck(outputPaths.composeCaptures, `${entriesForPlatform(catalog, 'compose').flatMap(category => category.names).join('\n')}\n`)
+  writeOrCheck(
+    outputPaths.composeCaptures,
+    `${entriesForPlatform(catalog, 'compose')
+      .flatMap(category => category.names)
+      .join('\n')}\n`
+  )
 ])
 
 process.stdout.write(

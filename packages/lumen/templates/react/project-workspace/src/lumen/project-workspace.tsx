@@ -1,16 +1,6 @@
 import './lumen-template.css'
 
-import {
-  Badge,
-  Button,
-  Card,
-  Progress,
-  Sidebar,
-  Stat,
-  Table,
-  Timeline,
-  TimelineItem
-} from '@santi020k/lumen-react'
+import { Badge, Button, Card, Progress, Sidebar, Stat, Table, Timeline, TimelineItem } from '@santi020k/lumen-react'
 
 export const ProjectWorkspaceTemplate = () => (
   <div className="lumen-template lumen-template__shell">
@@ -33,10 +23,7 @@ export const ProjectWorkspaceTemplate = () => (
         </div>
         <Button>New project</Button>
       </header>
-      <section
-        className="lumen-template__metrics"
-        aria-label="Delivery metrics"
-      >
+      <section className="lumen-template__metrics" aria-label="Delivery metrics">
         <Card className="lumen-template__metric">
           <Stat label="Open tasks" value="42" />
           <Badge variant="warning">6 due soon</Badge>

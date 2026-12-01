@@ -1,17 +1,14 @@
-import type { CSSProperties } from 'react'
-import { useMemo, useState } from 'react'
-
 import { createThemeFromHue, exportThemeCss } from '@santi020k/lumen-core'
 import { Button, Card, Input, ThemeBuilder } from '@santi020k/lumen-react'
+import { type CSSProperties, useMemo, useState } from 'react'
 
 export const ThemeBuilderRecipe = () => {
   const [hue, setHue] = useState(264)
   const tokens = useMemo(() => createThemeFromHue(hue), [hue])
 
   const previewStyle = useMemo(
-    () => Object.fromEntries(
-      Object.entries(tokens).map(([token, value]) => [`--${token}`, value])
-    ) as CSSProperties, [tokens]
+    () => Object.fromEntries(Object.entries(tokens).map(([token, value]) => [`--${token}`, value])) as CSSProperties,
+    [tokens]
   )
 
   const css = useMemo(() => exportThemeCss(tokens), [tokens])
@@ -22,22 +19,16 @@ export const ThemeBuilderRecipe = () => {
         <h2>Brand theme</h2>
         <Button
           type="button"
-          onClick={() => navigator.clipboard.writeText(css)}
+          onClick={() => {
+            navigator.clipboard.writeText(css).catch(reportError)
+          }}
         >
           Copy CSS
         </Button>
       </header>
       <Card id="lumen-theme-preview" style={previewStyle}>
-        <span
-          data-ui-swatch
-          style={{ '--ui-swatch': 'hsl(var(--brand))' } as CSSProperties}
-        >
-        </span>
-        <span
-          data-ui-swatch
-          style={{ '--ui-swatch': 'hsl(var(--accent))' } as CSSProperties}
-        >
-        </span>
+        <span data-ui-swatch style={{ '--ui-swatch': 'hsl(var(--brand))' } as CSSProperties} />
+        <span data-ui-swatch style={{ '--ui-swatch': 'hsl(var(--accent))' } as CSSProperties} />
       </Card>
       <Card>
         <Input
@@ -51,7 +42,7 @@ export const ThemeBuilderRecipe = () => {
           }}
         />
       </Card>
-      <textarea aria-label="Theme CSS" readOnly value={css}></textarea>
+      <textarea aria-label="Theme CSS" readOnly value={css} />
     </ThemeBuilder>
   )
 }

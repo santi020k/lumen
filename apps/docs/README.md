@@ -36,17 +36,17 @@ ordinary docs development does not require Xcode or Android Studio.
 
 ## Find the right source
 
-| Location | Responsibility |
-| --- | --- |
-| `src/pages/docs` | Platform setup, component reference, and playground routes |
-| `src/pages/guides` | Task-oriented tutorials |
-| `src/examples` | Live component examples and copyable snippets |
-| `src/data` | Navigation, guide, component, and search metadata |
-| `src/components` and `src/layouts` | Documentation shell and shared page composition |
-| `src/styles/global.css` | Documentation theme layered over Lumen tokens |
-| `public/native-components` | Optimized native component captures |
-| `native-previews` | Small native hosts used to produce reference images |
-| `scripts` | Capture synchronization, social images, and deployment packaging |
+| Location                           | Responsibility                                                   |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `src/pages/docs`                   | Platform setup, component reference, and playground routes       |
+| `src/pages/guides`                 | Task-oriented tutorials                                          |
+| `src/examples`                     | Live component examples and copyable snippets                    |
+| `src/data`                         | Navigation, guide, component, and search metadata                |
+| `src/components` and `src/layouts` | Documentation shell and shared page composition                  |
+| `src/styles/global.css`            | Documentation theme layered over Lumen tokens                    |
+| `public/native-components`         | Optimized native component captures                              |
+| `native-previews`                  | Small native hosts used to produce reference images              |
+| `scripts`                          | Capture synchronization, social images, and deployment packaging |
 
 Use the public Lumen primitive whenever an equivalent exists. Keep a working preview next to its
 copyable example. Update navigation and search metadata with new routes; follow the
@@ -90,7 +90,7 @@ Run these commands from the repository root:
 ```bash
 pnpm --filter @santi020k/lumen-docs run typecheck
 pnpm --filter @santi020k/lumen-docs run test
-pnpm --filter @santi020k/lumen-docs run lint
+pnpm run lint:affected
 pnpm run docs:build
 pnpm --filter @santi020k/lumen-docs run check:og
 pnpm --filter @santi020k/lumen-docs run audit:seo

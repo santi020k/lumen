@@ -16,7 +16,8 @@ const [regular, bold, icon, logo] = await Promise.all([
 ])
 
 // Resolve the existing SVG's CSS colors for image renderers; preserve its canonical paths.
-const logoSource = logo.toString('utf8')
+const logoSource = logo
+  .toString('utf8')
   .replaceAll('var(--lumen-ink)', '#0f172a')
   .replaceAll('var(--lumen-ink-soft)', '#64748b')
 
@@ -94,5 +95,5 @@ export default defineConfig({
     { output: 'icon.png', width: 128, height: 128, data: { kind: 'icon' } },
     { output: 'thumbnail.png', width: 1920, height: 1080, data: { kind: 'thumbnail' } }
   ],
-  renderer: (data, context) => data.kind === 'icon' ? iconRenderer(data, context) : thumbnail(data, context)
+  renderer: (data, context) => (data.kind === 'icon' ? iconRenderer(data, context) : thumbnail(data, context))
 })

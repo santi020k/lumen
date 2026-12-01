@@ -11,9 +11,14 @@ const consumerChangeId = 'consumer-driven-component-polish'
 const swiftChangeId = 'swift-native-control-polish'
 
 const requiredChangeIds = [
-  consumerChangeId, swiftChangeId,
-  'web-content-flow', 'web-control-visual-size', 'web-form-value-ownership',
-  'web-combobox-focus', 'web-phone-input-identity', 'web-virtual-list-ranges',
+  consumerChangeId,
+  swiftChangeId,
+  'web-content-flow',
+  'web-control-visual-size',
+  'web-form-value-ownership',
+  'web-combobox-focus',
+  'web-phone-input-identity',
+  'web-virtual-list-ranges',
   'web-rich-text-command-ownership'
 ]
 
@@ -34,11 +39,12 @@ const validateStringArray = (value, label) => {
   return new Set(value).size === value.length ? [] : [`${label} must not contain duplicates.`]
 }
 
-const isRepositoryPath = value => isNonEmptyString(value)
-  && !isAbsolute(value)
-  && !value.includes('\\')
-  && !value.includes(':')
-  && value.split('/').every(segment => segment && segment !== '.' && segment !== '..')
+const isRepositoryPath = value =>
+  isNonEmptyString(value) &&
+  !isAbsolute(value) &&
+  !value.includes('\\') &&
+  !value.includes(':') &&
+  value.split('/').every(segment => segment && segment !== '.' && segment !== '..')
 
 const validateMetadata = (contract, requireApproved) => {
   const failures = []
@@ -71,16 +77,18 @@ const validateChangePaths = (change, label) => {
     if (!isStringArray(change[field])) continue
 
     for (const path of change[field]) {
-      if (!isRepositoryPath(path)) failures.push(`${label}.${field} must reference files inside the repository: ${path}`)
+      if (!isRepositoryPath(path))
+        failures.push(`${label}.${field} must reference files inside the repository: ${path}`)
     }
   }
 
   return failures
 }
 
-const validateRequiredTests = (change, commands) => commands
-  .filter(command => !isStringArray(change.tests) || !change.tests.includes(command))
-  .map(command => `${change.id}.tests must include ${command}.`)
+const validateRequiredTests = (change, commands) =>
+  commands
+    .filter(command => !isStringArray(change.tests) || !change.tests.includes(command))
+    .map(command => `${change.id}.tests must include ${command}.`)
 
 const validateChange = change => {
   if (!isRecord(change)) return ['Every changes entry must be an object.']
@@ -124,7 +132,9 @@ const validateSwiftDiagnostics = diagnostics => {
     const isInitializerRemoval = diagnostic.startsWith('constructor Lumen') && diagnostic.endsWith(' has been removed')
 
     if (!isInitializerRemoval && !reviewedIconCaseDiagnostics.has(diagnostic)) {
-      failures.push(`${swiftChangeId}.swiftApiBreakages must identify exact removed Lumen initializer or reviewed icon-case addition diagnostics.`)
+      failures.push(
+        `${swiftChangeId}.swiftApiBreakages must identify exact removed Lumen initializer or reviewed icon-case addition diagnostics.`
+      )
     }
   }
 
@@ -142,9 +152,13 @@ const validateSwiftChange = changes => {
     failures.push(`${swiftChangeId}.packages must include LumenUI.`)
   }
 
-  failures.push(...validateRequiredTests(change, [
-    'swift test', 'pnpm run check:swift-api-baseline', 'pnpm run check:swift-source-compatibility'
-  ]))
+  failures.push(
+    ...validateRequiredTests(change, [
+      'swift test',
+      'pnpm run check:swift-api-baseline',
+      'pnpm run check:swift-source-compatibility'
+    ])
+  )
 
   return failures
 }
@@ -192,8 +206,10 @@ export const validateLumen4ContractReferences = async (contract, repository = re
 
   const root = await realpath(repository)
 
-  const references = contract.changes.filter(isRecord).flatMap(change => ['evidence', 'docs']
-    .flatMap(field => isStringArray(change[field]) ? change[field] : [])).filter(isRepositoryPath)
+  const references = contract.changes
+    .filter(isRecord)
+    .flatMap(change => ['evidence', 'docs'].flatMap(field => (isStringArray(change[field]) ? change[field] : [])))
+    .filter(isRepositoryPath)
 
   const failures = await Promise.all([...new Set(references)].map(path => validateReferencedFile(root, path)))
 
@@ -205,7 +221,7 @@ const run = async () => {
 
   const failures = [
     ...validateLumen4Contract(contract, { requireApproved: process.argv.includes('--require-approved') }),
-    ...await validateLumen4ContractReferences(contract)
+    ...(await validateLumen4ContractReferences(contract))
   ]
 
   assert.deepEqual(failures, [], `Lumen 4 contract validation failed:\n${failures.join('\n')}`)

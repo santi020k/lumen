@@ -1,28 +1,289 @@
 {
-  "extends": ["@santi020k/pawl/biome"],
+  "extends": [
+    "@santi020k/pawl/biome",
+    "@santi020k/pawl/biome/react",
+    "@santi020k/pawl/biome/astro",
+    "@santi020k/pawl/biome/tailwind",
+    "@santi020k/pawl/biome/playwright",
+    "@santi020k/pawl/biome/turbo"
+  ],
+  "files": {
+    "includes": [
+      "!packages/dioxus/target",
+      "!**/.build",
+      "!**/.swiftpm",
+      "!apps/playground-harmony/harmony",
+      "!packages/arkui/hvigorfile.ts",
+      "!flags/svg",
+      "!maps/world-map.source.json",
+      "!registry/swift-api-baseline.json",
+      "!packages/mcp/data/lumen-data.json"
+    ]
+  },
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
-  "formatter": {
-    "lineWidth": 100,
-    "includes": [
-      ".github/scripts/docs-deployment-artifact.mjs",
-      ".github/scripts/docs-deployment-artifact.test.mjs"
-    ]
+  "javascript": {
+    "globals": ["HTMLRewriter", "WebSocketPair"]
   },
   "plugins": ["./.pawl/rules/zod.grit"],
+  "overrides": [
+    {
+      "includes": ["apps/next-smoke/**"],
+      "linter": {
+        "domains": {
+          "next": "recommended"
+        },
+        "rules": {}
+      }
+    },
+    {
+      "includes": ["apps/playground-harmony/**"],
+      "linter": {
+        "domains": {
+          "reactNative": "recommended"
+        },
+        "rules": {}
+      }
+    },
+    {
+      "includes": ["apps/playground-react-native/**"],
+      "linter": {
+        "domains": {
+          "reactNative": "recommended"
+        },
+        "rules": {}
+      }
+    },
+    {
+      "includes": ["packages/react-native/**"],
+      "linter": {
+        "domains": {
+          "reactNative": "recommended"
+        },
+        "rules": {}
+      }
+    },
+    {
+      "includes": ["packages/react-native/**", "apps/playground-react-native/**", "apps/playground-harmony/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noReactNativeRawText": {
+              "level": "error",
+              "options": {
+                "skip": [
+                  "LumenText",
+                  "LumenButton",
+                  "LumenBadge",
+                  "LumenAlertTitle",
+                  "LumenAlertDescription",
+                  "SvgText"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/*/styles/critical.css", "packages/dioxus/assets/lumen.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useImportType": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useComponentExportOnlyModules": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/playground-harmony/babel.config.js", "apps/playground-harmony/metro.config.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noCommonJs": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/lumen/templates/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUndeclaredDependencies": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/figma-plugin/src/**/*.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUndeclaredVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/figma-plugin/src/editorial.ts", "apps/figma-plugin/src/native-design.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noComponentHookFactories": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/lumen/templates/elements/**/*.html"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noInteractiveElementToNoninteractiveRole": "off",
+            "useAriaPropsSupportedByRole": "off",
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        ".github/scripts/**",
+        "scripts/**",
+        "apps/*/scripts/**",
+        "**/playwright*.config.ts",
+        "packages/mcp/bin/**",
+        "packages/lumen/src/cli-options.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUndeclaredEnvVars": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**/*.spec.ts", "scripts/check-route-runtime.mjs"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "useDomNodeTextContent": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["figma/**/*.figma.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUndeclaredDependencies": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noDuplicateTestHooks": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useConsistentTestIt": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "useExpect": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveNestedTestSuites": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noIdenticalTestTitle": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**", "!tests/**/*.spec.ts"],
+      "linter": {
+        "domains": {
+          "playwright": "none"
+        }
+      }
+    }
+  ],
   "linter": {
-    "includes": [
-      ".github/scripts/docs-deployment-artifact.mjs",
-      ".github/scripts/docs-deployment-artifact.test.mjs"
-    ]
-  },
-  "assist": {
-    "includes": [
-      ".github/scripts/docs-deployment-artifact.mjs",
-      ".github/scripts/docs-deployment-artifact.test.mjs"
-    ]
+    "rules": {
+      "suspicious": {
+        "noUndeclaredEnvVars": {
+          "level": "error",
+          "options": {
+            "allowedEnvVars": ["DEV"]
+          }
+        }
+      },
+      "style": {
+        "useImportType": {
+          "level": "warn",
+          "options": {
+            "style": "auto"
+          }
+        }
+      }
+    }
   }
 }

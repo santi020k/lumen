@@ -15,28 +15,32 @@ import { SkipLink } from '@santi020k/lumen-react/components/skip-link'
 
 export interface ArticleReadingProps {
   articleId: string
-  chapters: readonly { id: string, label: string, depth?: 2 | 3 | 4 | 5 | 6 }[]
+  chapters: readonly { id: string; label: string; depth?: 2 | 3 | 4 | 5 | 6 }[]
   children: ReactNode
   activationOffset?: number
-  labels?: Partial<{ contents: string, progress: string, skip: string }>
+  labels?: Partial<{ contents: string; progress: string; skip: string }>
 }
 
-const hasModifier = (event: MouseEvent<HTMLDetailsElement>) => (
+const hasModifier = (event: MouseEvent<HTMLDetailsElement>) =>
   event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-)
 
 export const ArticleReading = ({
-  articleId, chapters, children, activationOffset = 96, labels
+  articleId,
+  chapters,
+  children,
+  activationOffset = 96,
+  labels
 }: ArticleReadingProps) => {
   const copy = { contents: 'On this page', progress: 'Reading progress', skip: 'Skip to article text', ...labels }
 
   const items = chapters.map(({ id, label, depth }) => ({
-    href: `#${encodeURIComponent(id)}`, label, depth: depth ?? 2
+    href: `#${encodeURIComponent(id)}`,
+    label,
+    depth: depth ?? 2
   }))
 
   const selectChapter = (event: MouseEvent<HTMLDetailsElement>) => {
-    if (event.defaultPrevented || event.button !== 0 || hasModifier(event) ||
-      !(event.target instanceof Element)) return
+    if (event.defaultPrevented || event.button !== 0 || hasModifier(event) || !(event.target instanceof Element)) return
 
     const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
 
@@ -56,9 +60,13 @@ export const ArticleReading = ({
       if (!target.hasAttribute('tabindex')) {
         target.tabIndex = -1
 
-        target.addEventListener('blur', () => {
-          target.removeAttribute('tabindex')
-        }, { once: true })
+        target.addEventListener(
+          'blur',
+          () => {
+            target.removeAttribute('tabindex')
+          },
+          { once: true }
+        )
       }
 
       target.focus({ preventScroll: true })

@@ -9,9 +9,9 @@ import NavigationMenu from '@santi020k/lumen-astro/components/NavigationMenu'
 
 interface Props {
   id: string
-  home: { label: string, href: string }
-  links: readonly { label: string, href: string, current?: boolean }[]
-  labels: { navigation: string, open: string, close: string }
+  home: { label: string; href: string }
+  links: readonly { label: string; href: string; current?: boolean }[]
+  labels: { navigation: string; open: string; close: string }
   presentation?: 'dialog' | 'disclosure'
 }
 

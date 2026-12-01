@@ -1,6 +1,16 @@
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import { componentDeliveryEntries } from '@santi020k/lumen-core/component-delivery'
-import { createSourceFile, type ImportDeclaration, isImportDeclaration, isNamedImports, isStringLiteral, ScriptKind, ScriptTarget, type SourceFile, SyntaxKind } from 'typescript'
+import {
+  createSourceFile,
+  type ImportDeclaration,
+  isImportDeclaration,
+  isNamedImports,
+  isStringLiteral,
+  ScriptKind,
+  ScriptTarget,
+  type SourceFile,
+  SyntaxKind
+} from 'typescript'
 
 import { findMarkupTagEnd } from './source-parsing.js'
 
@@ -28,16 +38,18 @@ const valueImport = (statement: ImportDeclaration): ValueImport[] => {
 
   const bindings = clause.namedBindings
 
-  const named = bindings && isNamedImports(bindings) ?
-    bindings.elements.filter(binding => !binding.isTypeOnly)
-      .map(binding => (binding.propertyName ?? binding.name).text) :
-    []
+  const named =
+    bindings && isNamedImports(bindings)
+      ? bindings.elements
+          .filter(binding => !binding.isTypeOnly)
+          .map(binding => (binding.propertyName ?? binding.name).text)
+      : []
 
   return [{ defaultImport: Boolean(clause.name), named, path: statement.moduleSpecifier.text }]
 }
 
 const componentsFromImport = (entry: ValueImport, framework: Adapter, root: string): string[] => {
-  const prefix = root + '/components/'
+  const prefix = `${root}/components/`
 
   if (entry.path !== root && !entry.path.startsWith(prefix)) return []
 
@@ -131,7 +143,9 @@ export const readComponentImports = (source: string, file = '') => {
   const end = opening ? /^---[ \t]*\r?$/mu.exec(script)?.index : undefined
   const body = script.slice(0, end)
   // Loose Astro snippets can begin with imports. Markup and HTML comments cannot declare components.
-  const entries = /\.html?$/u.test(file) ? htmlImports(source) : scriptImports(body, !opening && file.endsWith('.astro'))
+  const entries = /\.html?$/u.test(file)
+    ? htmlImports(source)
+    : scriptImports(body, !opening && file.endsWith('.astro'))
 
   return {
     astro: adapterImports(entries, 'astro'),

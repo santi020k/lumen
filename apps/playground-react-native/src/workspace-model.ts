@@ -19,6 +19,4 @@ export const filterWorkspaceRecords = (records: readonly WorkspaceRecord[], quer
 export const updateWorkspaceRecord = (
   records: readonly WorkspaceRecord[],
   updated: WorkspaceRecord
-): WorkspaceRecord[] => (
-  records.map(record => record.id === updated.id ? updated : record)
-)
+): WorkspaceRecord[] => records.map(record => (record.id === updated.id ? updated : record))

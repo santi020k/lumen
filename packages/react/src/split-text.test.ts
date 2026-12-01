@@ -13,19 +13,22 @@ let root: Root | undefined
 const stubBrowser = (reduced: boolean): void => {
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: reduced }))
 
-  vi.stubGlobal('IntersectionObserver', class implements IntersectionObserver {
-    root = null
-    rootMargin = '0px'
-    scrollMargin = '0px'
-    thresholds = [0]
-    disconnect = vi.fn<() => void>()
-    observe = (element: Element): void => {
-      observed.push(element)
-    }
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class implements IntersectionObserver {
+      root = null
+      rootMargin = '0px'
+      scrollMargin = '0px'
+      thresholds = [0]
+      disconnect = vi.fn<() => void>()
+      observe = (element: Element): void => {
+        observed.push(element)
+      }
 
-    unobserve = vi.fn<(element: Element) => void>()
-    takeRecords = (): IntersectionObserverEntry[] => []
-  })
+      unobserve = vi.fn<(element: Element) => void>()
+      takeRecords = (): IntersectionObserverEntry[] => []
+    }
+  )
 }
 
 const mount = (props: SplitTextProps): HTMLElement => {
@@ -72,8 +75,11 @@ test('renders one accessible copy and aria-hidden masked words', () => {
   expect(element?.querySelector('.ui-split-text__label')?.textContent).toBe('Ship  calm')
   expect(element?.querySelector('.ui-split-text__visual')?.getAttribute('aria-hidden')).toBe('true')
   expect(element?.querySelector('.ui-split-text__visual')?.textContent).toBe('Ship  calm')
-  expect([...host.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item => item.style.getPropertyValue('--ui-split-index')))
-    .toEqual(['0', '1'])
+  expect(
+    [...host.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item =>
+      item.style.getPropertyValue('--ui-split-index')
+    )
+  ).toEqual(['0', '1'])
   expect(host.querySelectorAll('.ui-split-text__mask .ui-split-text__item')).toHaveLength(2)
 })
 
@@ -82,8 +88,11 @@ test('continues the stagger from offset when splitting characters', () => {
 
   const element = mount({ by: 'char', offset: 3, stagger: 25, text: 'Hi', trigger: 'none' })
 
-  expect([...element.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item => item.style.getPropertyValue('--ui-split-index')))
-    .toEqual(['3', '4'])
+  expect(
+    [...element.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item =>
+      item.style.getPropertyValue('--ui-split-index')
+    )
+  ).toEqual(['3', '4'])
   expect(element.style.getPropertyValue('--ui-split-stagger')).toBe('25ms')
   expect(element.dataset.uiScrollRevealBound).toBeUndefined()
 })

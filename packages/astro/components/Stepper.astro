@@ -6,7 +6,7 @@ import '../styles/components/stepper.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
-type StepItem = string | { description?: string, title: string }
+type StepItem = string | { description?: string; title: string }
 
 interface Props extends HTMLAttributes<'ol'> {
   class?: string | null
@@ -25,7 +25,7 @@ const {
   ...rest
 } = Astro.props
 
-const normalized = steps.map(step => typeof step === 'string' ? { description: undefined, title: step } : step)
+const normalized = steps.map(step => (typeof step === 'string' ? { description: undefined, title: step } : step))
 
 const stepState = (index: number) => {
   if (index < currentStep) return 'complete'
@@ -35,10 +35,12 @@ const stepState = (index: number) => {
   return 'upcoming'
 }
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-stepper',
-  orientation === 'vertical' && 'ui-stepper--vertical'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-stepper', orientation === 'vertical' && 'ui-stepper--vertical'],
+  classProp,
+  className
+)
 ---
 
 <ol

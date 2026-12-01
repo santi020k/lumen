@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { playwrightWorkers } from './playwright.shared.config'
+import { playwrightWorkers } from './playwright.shared.config.js'
 
 const port = process.env.LUMEN_WORKFLOWS_PORT ?? '4378'
-const baseURL = 'http://127.0.0.1:' + port
+const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
@@ -17,7 +17,9 @@ export default defineConfig({
   use: { baseURL },
   workers: playwrightWorkers,
   webServer: {
-    command: 'node apps/docs/node_modules/astro/bin/astro.mjs preview --root .cache/product-workflow-consumer --ignore-lock --host 127.0.0.1 --port ' + port,
+    command:
+      'node apps/docs/node_modules/astro/bin/astro.mjs preview --root .cache/product-workflow-consumer --ignore-lock --host 127.0.0.1 --port ' +
+      port,
     reuseExistingServer: !process.env.CI,
     url: baseURL
   }

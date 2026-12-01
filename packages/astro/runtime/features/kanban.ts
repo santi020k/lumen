@@ -5,34 +5,31 @@ import { queryScope } from '../scope.js'
 const kanbanColumnSelector = '[data-ui-kanban-column]'
 
 const bindKanbanBoards = (root: HTMLElement): void => {
-  for (const handle of root.querySelectorAll<HTMLElement>('[data-ui-kanban-handle]'))
-    handle.draggable = true
+  for (const handle of root.querySelectorAll<HTMLElement>('[data-ui-kanban-handle]')) handle.draggable = true
 
   if (root.dataset.uiKanbanBound === 'true') return
 
   root.dataset.uiKanbanBound = 'true'
 
-  let pointer: {
-    active: boolean
-    handle: HTMLElement
-    item: HTMLElement
-    pointerId: number
-    startX: number
-    startY: number
-  } | undefined
+  let pointer:
+    | {
+        active: boolean
+        handle: HTMLElement
+        item: HTMLElement
+        pointerId: number
+        startX: number
+        startY: number
+      }
+    | undefined
 
   const itemFor = (target: EventTarget | null): HTMLElement | null => {
-    const item = target instanceof Element ?
-      target.closest<HTMLElement>('[data-ui-kanban-item]') :
-      null
+    const item = target instanceof Element ? target.closest<HTMLElement>('[data-ui-kanban-item]') : null
 
     return item?.closest<HTMLElement>('[data-ui-kanban]') === root ? item : null
   }
 
   const columnFor = (target: EventTarget | null): HTMLElement | null => {
-    const column = target instanceof Element ?
-      target.closest<HTMLElement>(kanbanColumnSelector) :
-      null
+    const column = target instanceof Element ? target.closest<HTMLElement>(kanbanColumnSelector) : null
 
     return column?.closest<HTMLElement>('[data-ui-kanban]') === root ? column : null
   }
@@ -64,20 +61,17 @@ const bindKanbanBoards = (root: HTMLElement): void => {
       root.append(live)
     }
 
-    const label = column.getAttribute('aria-label') ||
+    const label =
+      column.getAttribute('aria-label') ||
       column.querySelector('h2, h3, [data-ui-kanban-column-label]')?.textContent.trim() ||
-      column.dataset.uiKanbanColumn || ''
+      column.dataset.uiKanbanColumn ||
+      ''
 
     live.textContent = `Move requested to ${label}.`
   }
 
-  const requestMove = (
-    item: HTMLElement,
-    targetColumn: HTMLElement,
-    input: 'keyboard' | 'pointer'
-  ): void => {
-    const fromColumn = item.closest<HTMLElement>(kanbanColumnSelector)
-      ?.dataset.uiKanbanColumn ?? ''
+  const requestMove = (item: HTMLElement, targetColumn: HTMLElement, input: 'keyboard' | 'pointer'): void => {
+    const fromColumn = item.closest<HTMLElement>(kanbanColumnSelector)?.dataset.uiKanbanColumn ?? ''
 
     const detail = createLumenKanbanMoveDetail({
       fromColumn,
@@ -88,19 +82,19 @@ const bindKanbanBoards = (root: HTMLElement): void => {
 
     if (!detail) return
 
-    const accepted = root.dispatchEvent(new CustomEvent('ui:kanban-move-request', {
-      bubbles: true,
-      cancelable: true,
-      detail
-    }))
+    const accepted = root.dispatchEvent(
+      new CustomEvent('ui:kanban-move-request', {
+        bubbles: true,
+        cancelable: true,
+        detail
+      })
+    )
 
     if (accepted) announce(targetColumn)
   }
 
   root.addEventListener('dragstart', event => {
-    const handle = event.target instanceof Element ?
-      event.target.closest<HTMLElement>('[data-ui-kanban-handle]') :
-      null
+    const handle = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ui-kanban-handle]') : null
 
     const item = itemFor(handle)
 
@@ -134,10 +128,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
   root.addEventListener('dragleave', event => {
     const column = columnFor(event.target)
 
-    if (
-      !column ||
-      (event.relatedTarget instanceof Node && column.contains(event.relatedTarget))
-    ) return
+    if (!column || (event.relatedTarget instanceof Node && column.contains(event.relatedTarget))) return
 
     delete column.dataset.state
   })
@@ -146,8 +137,9 @@ const bindKanbanBoards = (root: HTMLElement): void => {
     const column = columnFor(event.target)
     const itemId = event.dataTransfer?.getData('text/plain') ?? ''
 
-    const item = [...root.querySelectorAll<HTMLElement>('[data-ui-kanban-item]')]
-      .find(candidate => (candidate.dataset.uiKanbanItem ?? candidate.id) === itemId)
+    const item = [...root.querySelectorAll<HTMLElement>('[data-ui-kanban-item]')].find(
+      candidate => (candidate.dataset.uiKanbanItem ?? candidate.id) === itemId
+    )
 
     if (!column || !item) return
 
@@ -167,9 +159,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
   root.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
 
-    const handle = event.target instanceof Element ?
-      event.target.closest<HTMLElement>('[data-ui-kanban-handle]') :
-      null
+    const handle = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ui-kanban-handle]') : null
 
     const item = itemFor(handle)
     const currentColumn = columnFor(item)
@@ -190,9 +180,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
   root.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse') return
 
-    const handle = event.target instanceof Element ?
-      event.target.closest<HTMLElement>('[data-ui-kanban-handle]') :
-      null
+    const handle = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ui-kanban-handle]') : null
 
     const item = itemFor(handle)
 
@@ -211,10 +199,7 @@ const bindKanbanBoards = (root: HTMLElement): void => {
   root.addEventListener('pointermove', event => {
     if (pointer?.pointerId !== event.pointerId) return
 
-    if (!pointer.active && Math.hypot(
-      event.clientX - pointer.startX,
-      event.clientY - pointer.startY
-    ) < 8) return
+    if (!pointer.active && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) < 8) return
 
     pointer.active = true
 

@@ -14,11 +14,8 @@ const numberPattern = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/
 const isSeparator = character => character === ',' || /\s/.test(character)
 const isPathCommand = command => pathCommandParameterCounts.has(command) || command === 'z'
 
-const requiresArcSeparator = (previousToken, token, tokenStart) => (
-  Boolean(previousToken) &&
-  previousToken.end === tokenStart &&
-  (previousToken.isArcFlag || token.isArcFlag)
-)
+const requiresArcSeparator = (previousToken, token, tokenStart) =>
+  Boolean(previousToken) && previousToken.end === tokenStart && (previousToken.isArcFlag || token.isArcFlag)
 
 const skipSeparators = (pathData, startIndex) => {
   let index = startIndex

@@ -69,6 +69,51 @@
   --animate-shimmer: shimmer 3s linear infinite;
 }
 
+@utility docs-code-tabs {
+  --docs-code-tabs: 1;
+}
+
+@utility docs-code-panel {
+  & pre {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    padding: 1.1rem 1.3rem;
+  }
+}
+
+@utility docs-preview {
+  display: flow-root;
+  align-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 9rem;
+  border: 1px solid hsl(var(--line));
+  border-radius: 0.75rem;
+  background: hsl(var(--surface));
+  padding: clamp(0.75rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 2rem);
+  box-shadow: 0 1px 2px hsl(var(--ink) / 0.04);
+
+  & > * + * {
+    margin-top: 0.85rem;
+  }
+
+  & .ui-button + .ui-button,
+  & .ui-badge + .ui-badge,
+  & .ui-marker + .ui-marker,
+  & .ui-avatar + .ui-avatar,
+  & .ui-toggle + .ui-toggle {
+    margin-top: 0;
+    margin-left: 0.6rem;
+  }
+}
+
+@utility docs-example-compact {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
 html {
   overflow-x: clip;
   background: hsl(var(--theme-bg));
@@ -118,8 +163,12 @@ body {
 }
 
 @keyframes border-spin {
-  from { --border-angle: 0deg; }
-  to { --border-angle: 360deg; }
+  from {
+    --border-angle: 0deg;
+  }
+  to {
+    --border-angle: 360deg;
+  }
 }
 
 .docs-site-header {
@@ -200,6 +249,10 @@ body {
   padding: 0;
 }
 
+.docs-nav-link:hover {
+  color: hsl(var(--ink));
+}
+
 .docs-nav-track .docs-nav-link:hover,
 .docs-nav-track .docs-nav-link[aria-current="page"] {
   background: transparent;
@@ -239,10 +292,6 @@ body {
   padding: 0.45rem 1rem;
   white-space: nowrap;
   transition: color 200ms ease;
-}
-
-.docs-nav-link:hover {
-  color: hsl(var(--ink));
 }
 
 .docs-nav-link:focus-visible {
@@ -311,12 +360,6 @@ body {
 
 .docs-global-search-dialog__search .ui-search-field {
   min-height: 3rem;
-}
-
-.docs-global-search-dialog__search .docs-search__results {
-  position: static;
-  max-height: min(25rem, calc(100dvh - 12rem));
-  box-shadow: none;
 }
 
 .docs-header-github {
@@ -586,12 +629,6 @@ body {
   color: hsl(var(--brand));
 }
 
-.docs-site-footer__nav a .ui-icon,
-.docs-site-footer__meta a .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
 .docs-site-footer__meta {
   display: flex;
   flex-wrap: wrap;
@@ -665,7 +702,11 @@ pre:where(:not(.ui-code pre)) code {
 }
 
 .docs-shell [id] {
-  scroll-margin-top: calc(var(--docs-sticky-top) + var(--docs-sticky-navigation-height, var(--docs-anchor-navigation-fallback)) + 1rem);
+  scroll-margin-top: calc(
+    var(--docs-sticky-top) +
+    var(--docs-sticky-navigation-height, var(--docs-anchor-navigation-fallback)) +
+    1rem
+  );
 }
 
 .docs-site-content:has(.docs-shell, .home) + .docs-site-footer {
@@ -762,6 +803,12 @@ pre:where(:not(.ui-code pre)) code {
   border-radius: 0.75rem;
   font-size: 0.8125rem;
   font-weight: 500;
+}
+
+.docs-search__results > [role="option"] {
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .docs-platform-select .ui-select__list [role="option"] {
@@ -865,10 +912,10 @@ pre:where(:not(.ui-code pre)) code {
   box-shadow: 0 1.25rem 3rem hsl(var(--ink) / 0.15);
 }
 
-.docs-search__results > [role="option"] {
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
+.docs-global-search-dialog__search .docs-search__results {
+  position: static;
+  max-height: min(25rem, calc(100dvh - 12rem));
+  box-shadow: none;
 }
 
 .docs-search__results > [role="option"][data-active="true"] {
@@ -1006,15 +1053,6 @@ pre:where(:not(.ui-code pre)) code {
   letter-spacing: 0;
 }
 
-.docs-sidebar__group--collapsible summary .ui-icon {
-  color: hsl(var(--ink-muted));
-  transition: transform 150ms ease;
-}
-
-.docs-sidebar__group--collapsible[open] summary .ui-icon {
-  transform: rotate(90deg);
-}
-
 .docs-sidebar__group--collapsible > div {
   display: grid;
   gap: 0.2rem;
@@ -1069,8 +1107,7 @@ pre:where(:not(.ui-code pre)) code {
 }
 
 .docs-sidebar__link.is-current {
-  background:
-    linear-gradient(90deg, hsl(var(--brand-soft) / 0.9), hsl(var(--brand-soft) / 0.42));
+  background: linear-gradient(90deg, hsl(var(--brand-soft) / 0.9), hsl(var(--brand-soft) / 0.42));
   color: hsl(var(--ink));
   font-weight: 800;
 }
@@ -1102,8 +1139,9 @@ pre:where(:not(.ui-code pre)) code {
   min-width: 0;
 }
 
-.docs-content > :where(.docs-section, .ui-card, .ui-code-tabs, .docs-code-block) +
-  :where(.ui-card, .ui-code-tabs, .docs-code-block) {
+.docs-content
+  > :where(.docs-section, .ui-card, .ui-code-tabs, .docs-code-block)
+  + :where(.ui-card, .ui-code-tabs, .docs-code-block) {
   margin-top: 1rem;
 }
 
@@ -1216,11 +1254,6 @@ pre:where(:not(.ui-code pre)) code {
   padding: 1rem 1rem 0.25rem;
 }
 
-/* The drawer places the picker lower on screen, so leave room for its list in short windows. */
-.docs-mobile-drawer .docs-platform-select .ui-select__list {
-  max-height: min(22rem, calc(100dvh - 15rem));
-}
-
 .docs-mobile-drawer .docs-sidebar__nav {
   align-content: start;
   overscroll-behavior: contain;
@@ -1244,8 +1277,7 @@ pre:where(:not(.ui-code pre)) code {
     max-height: calc(100dvh - var(--docs-sticky-header-height, 7.75rem) - 2rem);
     border: 1px solid hsl(var(--line) / 0.72);
     border-radius: 1.15rem;
-    background:
-      linear-gradient(180deg, hsl(var(--surface) / 0.8), hsl(var(--surface-muted) / 0.62));
+    background: linear-gradient(180deg, hsl(var(--surface) / 0.8), hsl(var(--surface-muted) / 0.62));
     box-shadow:
       0 1px 0 hsl(0 0% 100% / 0.12) inset,
       0 20px 50px hsl(var(--ink) / 0.045);
@@ -1300,27 +1332,6 @@ pre:where(:not(.ui-code pre)) code {
   margin-bottom: 0.5rem;
 }
 
-.framework-page .docs-section {
-  position: relative;
-  padding-top: 2rem;
-  border-top: 1px solid hsl(var(--line) / 0.72);
-}
-
-.framework-page .docs-section-heading h2 {
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
-  letter-spacing: -0.025em;
-}
-
-.framework-page .docs-section > .grid > .ui-card {
-  border-color: hsl(var(--line) / 0.72);
-  border-radius: 1rem;
-  background:
-    linear-gradient(150deg, hsl(var(--surface) / 0.96), hsl(var(--surface-muted) / 0.72));
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.12),
-    0 12px 28px hsl(var(--ink) / 0.035);
-}
-
 .framework-page table,
 .component-doc-page table {
   background: hsl(var(--surface) / 0.76);
@@ -1357,7 +1368,11 @@ pre:where(:not(.ui-code pre)) code {
     linear-gradient(90deg, hsl(var(--line) / 0.16) 1px, transparent 1px),
     radial-gradient(circle at 92% 4%, hsl(var(--brand) / 0.2), transparent 34%),
     linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
-  background-size: 2rem 2rem, 2rem 2rem, auto, auto;
+  background-size:
+    2rem 2rem,
+    2rem 2rem,
+    auto,
+    auto;
   box-shadow:
     inset 0 1px 0 hsl(0 0% 100% / 0.15),
     0 28px 60px hsl(var(--ink) / 0.055);
@@ -1452,10 +1467,6 @@ pre:where(:not(.ui-code pre)) code {
   font-weight: 700;
 }
 
-.component-doc-hero__facts dt .ui-icon {
-  color: hsl(var(--brand));
-}
-
 .component-doc-hero__facts dd {
   min-width: 0;
   margin: 0;
@@ -1524,14 +1535,22 @@ pre:where(:not(.ui-code pre)) code {
   padding: 1rem;
   border: 1px solid hsl(var(--line) / 0.78);
   border-radius: 1rem;
-  background:
-    linear-gradient(135deg, hsl(var(--brand-soft) / 0.34), hsl(var(--surface) / 0.86));
+  background: linear-gradient(135deg, hsl(var(--brand-soft) / 0.34), hsl(var(--surface) / 0.86));
 }
 
 .component-doc-related > div {
   display: grid;
   align-content: start;
   gap: 0.3rem;
+}
+
+.component-doc-pagination__copy small {
+  color: hsl(var(--ink-muted));
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .component-doc-related > div > small {
@@ -1547,44 +1566,6 @@ pre:where(:not(.ui-code pre)) code {
   font-size: 1.05rem;
   font-weight: 900;
   letter-spacing: -0.025em;
-}
-
-.component-doc-related > div > p {
-  color: hsl(var(--ink-soft));
-  font-size: 0.8rem;
-  line-height: 1.55;
-}
-
-.component-doc-related nav {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.5rem;
-}
-
-.component-doc-related nav a {
-  display: grid;
-  gap: 0.15rem;
-  padding: 0.7rem 0.75rem;
-  border: 1px solid hsl(var(--line) / 0.8);
-  border-radius: 0.7rem;
-  background: hsl(var(--surface) / 0.78);
-  color: hsl(var(--ink));
-  text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    transform 150ms ease;
-}
-
-.component-doc-related nav a:hover {
-  border-color: hsl(var(--brand) / 0.5);
-  background: hsl(var(--brand-soft) / 0.48);
-  transform: translateY(-1px);
-}
-
-.component-doc-related nav a > span {
-  font-size: 0.78rem;
-  font-weight: 800;
 }
 
 .component-doc-related nav a > small {
@@ -1613,8 +1594,7 @@ pre:where(:not(.ui-code pre)) code {
   padding: 0.9rem;
   border-color: hsl(var(--line) / 0.72);
   border-radius: 0.9rem;
-  background:
-    linear-gradient(135deg, hsl(var(--surface) / 0.92), hsl(var(--surface-muted) / 0.58));
+  background: linear-gradient(135deg, hsl(var(--surface) / 0.92), hsl(var(--surface-muted) / 0.58));
   box-shadow:
     0 1px 0 hsl(var(--surface) / 0.9) inset,
     0 8px 24px hsl(var(--ink) / 0.04);
@@ -1663,15 +1643,6 @@ pre:where(:not(.ui-code pre)) code {
   display: grid;
   min-width: 0;
   gap: 0.22rem;
-}
-
-.component-doc-pagination__copy small {
-  color: hsl(var(--ink-muted));
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .component-doc-pagination__copy strong {
@@ -1829,8 +1800,7 @@ pre:where(:not(.ui-code pre)) code {
   gap: 0.65rem;
   padding: 1.35rem 1.1rem;
   background:
-    radial-gradient(circle at 0% 0%, hsl(var(--brand) / 0.08), transparent 45%),
-    hsl(var(--surface-muted) / 0.55);
+    radial-gradient(circle at 0% 0%, hsl(var(--brand) / 0.08), transparent 45%), hsl(var(--surface-muted) / 0.55);
 }
 
 [data-icon-preview-toolbar] .ui-input-group {
@@ -2135,6 +2105,12 @@ pre:where(:not(.ui-code pre)) code {
   scroll-margin-top: 10rem;
 }
 
+.framework-page .docs-section {
+  position: relative;
+  padding-top: 2rem;
+  border-top: 1px solid hsl(var(--line) / 0.72);
+}
+
 .docs-section-heading {
   display: grid;
   min-width: 0;
@@ -2189,6 +2165,44 @@ pre:where(:not(.ui-code pre)) code {
   margin: 0;
 }
 
+.component-doc-related > div > p {
+  color: hsl(var(--ink-soft));
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.component-doc-related nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+}
+
+.component-doc-related nav a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid hsl(var(--line) / 0.8);
+  border-radius: 0.7rem;
+  background: hsl(var(--surface) / 0.78);
+  color: hsl(var(--ink));
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.component-doc-related nav a:hover {
+  border-color: hsl(var(--brand) / 0.5);
+  background: hsl(var(--brand-soft) / 0.48);
+  transform: translateY(-1px);
+}
+
+.component-doc-related nav a > span {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
 .docs-example-card,
 .docs-package-card,
 .docs-runtime-card {
@@ -2203,6 +2217,10 @@ pre:where(:not(.ui-code pre)) code {
   min-height: 100%;
 }
 
+.docs-code-compact {
+  min-width: 0;
+}
+
 .docs-example-card .docs-code-compact {
   margin-top: auto;
 }
@@ -2214,10 +2232,6 @@ pre:where(:not(.ui-code pre)) code {
 
 .docs-section > .grid > .docs-example-card .docs-code-compact {
   margin-top: 0;
-}
-
-.docs-code-compact {
-  min-width: 0;
 }
 
 .docs-code-compact pre {
@@ -2397,6 +2411,25 @@ pre:where(:not(.ui-code pre)) code {
   transform: translateY(-50%);
 }
 
+.component-doc-hero__facts dt .ui-icon {
+  color: hsl(var(--brand));
+}
+
+.docs-sidebar__group--collapsible summary .ui-icon {
+  color: hsl(var(--ink-muted));
+  transition: transform 150ms ease;
+}
+
+.docs-site-footer__nav a .ui-icon,
+.docs-site-footer__meta a .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.docs-sidebar__group--collapsible[open] summary .ui-icon {
+  transform: rotate(90deg);
+}
+
 .docs-theme-select.ui-select-field {
   width: 9rem;
 }
@@ -2449,6 +2482,11 @@ pre:where(:not(.ui-code pre)) code {
   box-shadow: var(--ui-shadow-lg);
 }
 
+/* The drawer places the picker lower on screen, so leave room for its list in short windows. */
+.docs-mobile-drawer .docs-platform-select .ui-select__list {
+  max-height: min(22rem, calc(100dvh - 15rem));
+}
+
 .docs-theme-select [data-ui-select-option] {
   min-height: 2.75rem;
   font-size: 0.875rem;
@@ -2489,50 +2527,6 @@ pre:where(:not(.ui-code pre)) code {
   }
 }
 
-@utility docs-code-tabs {
-  --docs-code-tabs: 1;
-}
-
-@utility docs-code-panel {
-  & pre {
-    font-size: 0.85rem;
-    line-height: 1.65;
-    padding: 1.1rem 1.3rem;
-  }
-}
-
-@utility docs-preview {
-  display: flow-root;
-  align-content: center;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 9rem;
-  border: 1px solid hsl(var(--line));
-  border-radius: 0.75rem;
-  background: hsl(var(--surface));
-  padding: clamp(0.75rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 2rem);
-  box-shadow: 0 1px 2px hsl(var(--ink) / 0.04);
-
-  & > * + * {
-    margin-top: 0.85rem;
-  }
-
-  & .ui-button + .ui-button,
-  & .ui-badge + .ui-badge,
-  & .ui-marker + .ui-marker,
-  & .ui-avatar + .ui-avatar,
-  & .ui-toggle + .ui-toggle {
-    margin-top: 0;
-    margin-left: 0.6rem;
-  }
-}
-
-@utility docs-example-compact {
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-}
 .migration-guide :where(h1, h2, h3) {
   font-weight: 700;
   scroll-margin-top: 10rem;
@@ -2545,6 +2539,20 @@ pre:where(:not(.ui-code pre)) code {
 
 .migration-guide h2 {
   font-size: 1.5rem;
+}
+
+.framework-page .docs-section-heading h2 {
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  letter-spacing: -0.025em;
+}
+
+.framework-page .docs-section > .grid > .ui-card {
+  border-color: hsl(var(--line) / 0.72);
+  border-radius: 1rem;
+  background: linear-gradient(150deg, hsl(var(--surface) / 0.96), hsl(var(--surface-muted) / 0.72));
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.12),
+    0 12px 28px hsl(var(--ink) / 0.035);
 }
 
 .migration-guide h3 {

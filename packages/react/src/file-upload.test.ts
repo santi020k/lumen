@@ -97,7 +97,14 @@ test('preserves selected-file feedback when reset is cancelled', async () => {
 })
 
 test('retains native disabled, accept, multiple and field associations', async () => {
-  const { input } = await mount({ disabled: true, accept: '.csv', multiple: true, name: 'reports', id: 'upload-reports', 'aria-describedby': 'upload-help' })
+  const { input } = await mount({
+    disabled: true,
+    accept: '.csv',
+    multiple: true,
+    name: 'reports',
+    id: 'upload-reports',
+    'aria-describedby': 'upload-help'
+  })
   expect(input.disabled).toBe(true)
   expect(input.accept).toBe('.csv')
   expect(input.multiple).toBe(true)
@@ -127,9 +134,13 @@ test('follows replaced external forms and ignores unrelated or canceled resets',
     await Promise.resolve()
   })
   expect(summary.textContent).toBe('report.csv')
-  current.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  current.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   await act(async () => {
     current.reset()
     await Promise.resolve()

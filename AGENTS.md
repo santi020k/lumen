@@ -87,6 +87,23 @@ swift test
 (cd packages/compose && ./gradlew test lint)
 ```
 
+### Linting and formatting
+
+[Pawl](https://pawl.santi020k.com) runs once from the repo root; packages have no `lint` scripts.
+
+- Biome lints and formats JavaScript, TypeScript, JSON and CSS. ESLint runs only the Pawl packs
+  Biome can't cover, such as typed TypeScript rules, Astro, Tailwind, YAML and Markdown.
+- Change rules in `pawl.config.ts`. `biome.json` and `.pawl/` are written by `pnpm exec pawl sync`,
+  and `eslint.config.js` is a one-line bridge; don't edit them by hand.
+- `pnpm run lint` checks the whole repo and `pnpm run lint:fix` applies safe fixes. Run `lint` after
+  `pnpm run build`, because the typed rules read built workspace declarations.
+- `pnpm run lint:affected` checks changed files with Pawl and cspell. `pnpm run check:pawl` is the
+  repository-level gate for files outside `apps/` and `packages/`; it runs before the build.
+- Generators format their output through `scripts/format-generated.mjs`, so committed output already
+  matches Biome.
+- Biome ends Astro front matter at any line starting with `---`, including one inside a template
+  literal. Keep such code samples in TypeScript modules, as in `apps/docs/src/data/snippets/`.
+
 ### Agent validation budget
 
 Checks in this repository are slow, so agents defer them to the push boundary. This section overrides
@@ -96,7 +113,8 @@ any broader instruction to validate during development, at handoff, or after loc
   Still write or update the tests the change needs, and still run the required `generate:*` scripts,
   because their output is committed source.
 - Local commits and local merges into the release branch need no extra checks. The `pre-commit`
-  hook already runs `lint-staged` on the staged files; fix what it reports instead of bypassing it.
+  hook already runs `lint-staged`, which runs `pawl fix`, `pawl check`, and cspell on the staged
+  files; fix what it reports instead of bypassing it.
 - Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision.
   The `pre-push` hook then runs `pnpm run check:affected`; with a warm Turbo cache that's quick.
 - Run a narrow check earlier only when the user asks for it, or to diagnose a failure you can't
@@ -152,23 +170,26 @@ any broader instruction to validate during development, at handoff, or after loc
 ## Imported Claude Cowork project instructions
 
 <!-- santi020k-quality-policy:start -->
-## ESLint and TypeScript quality policy
+## Lint and TypeScript quality policy
 
-- Treat every ESLint warning and TypeScript diagnostic as work to resolve, not successful output.
-- Run the repository's canonical lint and type-check commands before handoff. Use
-  `--max-warnings=0` for every direct ESLint command, including workspace scripts and
-  `lint-staged`; never use `--quiet` to hide warnings.
+- Treat every Pawl diagnostic (Biome or ESLint) and every TypeScript diagnostic as work to resolve,
+  not successful output.
+- Run the repository's canonical lint and type-check commands at the push boundary described in the
+  agent validation budget. Pawl enforces zero warnings through `maxWarnings: 0` in `pawl.config.ts`;
+  keep it there, never accept a Pawl baseline, and never use `--quiet` to hide warnings. Any direct
+  ESLint invocation still uses `--max-warnings=0`.
 - Fix the underlying implementation. Do not lower rule severity, widen ignores, or add
-  `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `any`, unsafe casts, or non-null assertions
-  merely to make a check pass.
-- A narrow suppression is acceptable only when the root cause cannot be fixed safely. Explain why,
-  scope it to the smallest surface, and leave a tracking path.
+  `biome-ignore`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `any`, unsafe casts, or
+  non-null assertions merely to make a check pass.
+- A narrow suppression is acceptable only when the root cause cannot be fixed safely. Give it a
+  one-line reason, scope it to the smallest surface, and leave a tracking path.
 - Fix all safe and feasible diagnostics you encounter, including pre-existing ones exposed by the
   work. Never finish while feasible warnings or type errors remain.
 - If an external or unrelated blocker cannot be resolved safely, report the exact command, file,
   and diagnostic instead of hiding it.
-- Do not add ESLint or TypeScript to a repository that does not use that toolchain solely for
-  uniformity; apply this policy when that toolchain exists or is introduced for project reasons.
+- Do not add Pawl, Biome, ESLint, or TypeScript to a repository that does not use that toolchain
+  solely for uniformity; apply this policy when that toolchain exists or is introduced for project
+  reasons.
 <!-- santi020k-quality-policy:end -->
 
 <!-- commitprompt:start -->

@@ -62,11 +62,23 @@ for (const [id, font] of Object.entries(catalog.fonts)) {
 
   const variable = await readVerified(id, font, font.variable)
 
-  for (const { directory, name } of Object.values(nativeDirectories)) outputs.set(`${directory}/${name(id, font)}`, variable)
+  for (const { directory, name } of Object.values(nativeDirectories))
+    outputs.set(`${directory}/${name(id, font)}`, variable)
 
   const license = (await read(`fonts/${id}/OFL.txt`)).toString('utf8').trim()
 
-  notice.push(`## ${font.family}`, '', `- Source: ${font.source}`, `- Web subsets: ${font.webSource}`, `- ${font.copyright}`, '', '```text', license, '```', '')
+  notice.push(
+    `## ${font.family}`,
+    '',
+    `- Source: ${font.source}`,
+    `- Web subsets: ${font.webSource}`,
+    `- ${font.copyright}`,
+    '',
+    '```text',
+    license,
+    '```',
+    ''
+  )
 }
 
 for (const target of noticeTargets) outputs.set(target, Buffer.from(`${notice.join('\n').trimEnd()}\n`))
@@ -94,7 +106,8 @@ if (check) {
     if (!current?.equals(bytes)) drift.push(path)
   }
 
-  if (drift.length > 0) throw new Error(`Platform fonts are stale (${drift.join(', ')}). Run pnpm run generate:platform-fonts.`)
+  if (drift.length > 0)
+    throw new Error(`Platform fonts are stale (${drift.join(', ')}). Run pnpm run generate:platform-fonts.`)
 } else {
   for (const path of stale) await rm(join(repositoryRoot, path))
 
@@ -104,5 +117,5 @@ if (check) {
     await writeFile(join(repositoryRoot, path), bytes)
   }
 
-  console.log(`lumen-platform-fonts: generated ${outputs.size} outputs`)
+  process.stdout.write(`lumen-platform-fonts: generated ${outputs.size} outputs\n`)
 }

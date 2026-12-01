@@ -35,9 +35,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  for (const root of roots.splice(0)) act(() => {
-    root.unmount()
-  })
+  for (const root of roots.splice(0))
+    act(() => {
+      root.unmount()
+    })
 
   document.body.replaceChildren()
 
@@ -45,13 +46,19 @@ afterEach(() => {
 })
 
 test('testimonial renders a figure with quote, caption identity, and a decorative mark', () => {
-  const container = render(createElement(Testimonial, {
-    author: 'Alex Rivera',
-    authorRole: 'Product lead',
-    cite: 'https://example.com/reviews/1',
-    context: 'Worked together at Example Co',
-    lang: 'es'
-  }, createElement('p', null, 'Clear, calm, and thorough.')))
+  const container = render(
+    createElement(
+      Testimonial,
+      {
+        author: 'Alex Rivera',
+        authorRole: 'Product lead',
+        cite: 'https://example.com/reviews/1',
+        context: 'Worked together at Example Co',
+        lang: 'es'
+      },
+      createElement('p', null, 'Clear, calm, and thorough.')
+    )
+  )
   const figure = required(container.querySelector('figure'))
   const blockquote = required(figure.querySelector('blockquote'))
 
@@ -72,11 +79,17 @@ test('testimonial renders a figure with quote, caption identity, and a decorativ
 })
 
 test('testimonial forwards an ARIA role as an attribute and keeps it out of the caption', () => {
-  const container = render(createElement(Testimonial, {
-    author: 'Alex Rivera',
-    authorRole: 'Product lead',
-    role: 'group'
-  }, 'Quote'))
+  const container = render(
+    createElement(
+      Testimonial,
+      {
+        author: 'Alex Rivera',
+        authorRole: 'Product lead',
+        role: 'group'
+      },
+      'Quote'
+    )
+  )
   const figure = required(container.querySelector('figure'))
 
   expect(figure.getAttribute('role')).toBe('group')
@@ -92,21 +105,29 @@ test('testimonial forwards an ARIA role as an attribute and keeps it out of the 
 })
 
 test('group items render authorRole in each caption', () => {
-  const container = render(createElement(TestimonialGroup, {
-    items: [{ author: 'Alex Rivera', authorRole: 'Product lead', quote: 'First' }]
-  }))
+  const container = render(
+    createElement(TestimonialGroup, {
+      items: [{ author: 'Alex Rivera', authorRole: 'Product lead', quote: 'First' }]
+    })
+  )
 
   expect(container.querySelector('.ui-testimonial__role')?.textContent).toBe('Product lead')
   expect(container.querySelector('figure')?.hasAttribute('role')).toBe(false)
 })
 
 test('testimonial drops unsafe citations and keeps avatars decorative', () => {
-  const container = render(createElement(
-    'div',
-    null,
-    createElement(Testimonial, { author: 'Sam Lee', cite: 'javascript:alert(1)', featured: true, initials: 'SL' }, 'Quote'),
-    createElement(Testimonial, { author: 'Jo Park', avatarSrc: '/avatars/jo.png' }, 'Quote')
-  ))
+  const container = render(
+    createElement(
+      'div',
+      null,
+      createElement(
+        Testimonial,
+        { author: 'Sam Lee', cite: 'javascript:alert(1)', featured: true, initials: 'SL' },
+        'Quote'
+      ),
+      createElement(Testimonial, { author: 'Jo Park', avatarSrc: '/avatars/jo.png' }, 'Quote')
+    )
+  )
   const initialsFigure = required(container.querySelector<HTMLElement>('figure:first-child'))
   const initialsAvatar = required(initialsFigure.querySelector('.ui-avatar'))
   const image = required(container.querySelector('figure:last-child .ui-avatar img'))
@@ -120,13 +141,15 @@ test('testimonial drops unsafe citations and keeps avatars decorative', () => {
 })
 
 test('group renders items, features the first in spotlight, and exposes count variables', () => {
-  const container = render(createElement(TestimonialGroup, {
-    items: [
-      { author: 'Alex Rivera', quote: 'First' },
-      { author: 'Sam Lee', quote: 'Second' },
-      { author: 'Jo Park', quote: 'Third' }
-    ]
-  }))
+  const container = render(
+    createElement(TestimonialGroup, {
+      items: [
+        { author: 'Alex Rivera', quote: 'First' },
+        { author: 'Sam Lee', quote: 'Second' },
+        { author: 'Jo Park', quote: 'Third' }
+      ]
+    })
+  )
   const group = required(container.querySelector<HTMLElement>('.ui-testimonial-group'))
   const figures = [...group.querySelectorAll('figure')]
 
@@ -140,9 +163,15 @@ test('group renders items, features the first in spotlight, and exposes count va
 })
 
 test('group becomes a named region only with a label and supports the grid layout', () => {
-  const container = render(createElement(TestimonialGroup, {
-    label: ' Customer stories '
-  }, createElement(Testimonial, { author: 'Alex Rivera' }, 'One')))
+  const container = render(
+    createElement(
+      TestimonialGroup,
+      {
+        label: ' Customer stories '
+      },
+      createElement(Testimonial, { author: 'Alex Rivera' }, 'One')
+    )
+  )
   const group = required(container.querySelector<HTMLElement>('.ui-testimonial-group'))
 
   expect(group.getAttribute('role')).toBe('region')

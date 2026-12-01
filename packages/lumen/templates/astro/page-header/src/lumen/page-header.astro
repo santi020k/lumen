@@ -4,19 +4,27 @@ import { Badge, Breadcrumb, Link, Stack, Typography } from '@santi020k/lumen-ast
 interface Props {
   actionsLabel?: string
   breadcrumbLabel?: string
-  breadcrumbs?: readonly { href: string, label: string }[]
+  breadcrumbs?: readonly { href: string; label: string }[]
   description?: string
   headingId: string
   status?: string
   title: string
 }
 
-declare const Astro: Readonly<{ props: Props, slots: { has: (name: string) => boolean } }>
+declare const Astro: Readonly<{ props: Props; slots: { has: (name: string) => boolean } }>
 
-const { actionsLabel = 'Page actions', breadcrumbLabel = 'Breadcrumb', breadcrumbs = [], description, headingId, status, title } = Astro.props
+const {
+  actionsLabel = 'Page actions',
+  breadcrumbLabel = 'Breadcrumb',
+  breadcrumbs = [],
+  description,
+  headingId,
+  status,
+  title
+} = Astro.props
 ---
 
-<header aria-labelledby={headingId}>
+<header>
   <Stack gap="group">
     {breadcrumbs.length > 0 && (
 <Breadcrumb aria-label={breadcrumbLabel}>

@@ -26,17 +26,17 @@ import EditorialCard from './editorial-card.astro'
 
 ## Component contracts
 
-| File | Inputs | Slots |
-| --- | --- | --- |
-| `editorial-cover-spread.astro` | Required `headingId`, `title`; optional `eyebrow`, `description`, `headingLevel` (1–4, default 1), `layout` (`wide` or `contained`). No media renders a text-only opening. | `media` and `metadata` |
-| `editorial-introduction.astro` | Required `label`, `description`; optional `category`. | None |
-| `editorial-card.astro` | Required `headingId`, `title`, `description`, `href`, `linkLabel`; optional `category`, `icon`, `headingLevel` (2–4, default 3), `newTab`. | None |
-| `editorial-replacement-notice.astro` | Required `title`, `currentLabel`, `destinationLabel`, `replacementLabel`, `href`, `linkLabel`; optional `replacementDetail`, `newTab`. | Default explanatory content |
-| `editorial-contact-panel.astro` | Required `headingId`, `label`, `title`; optional `headingLevel` (2–4, default 2), `icon` (default `mail`). | Default body and optional `note` |
-| `editorial-testimonial-spotlight.astro` | `headingId`, `title`, and ordered `items` with `quote`, `author`, and optional `detail` or `portrait`. The first quote is featured. | None |
-| `editorial-linked-timeline.astro` | `headingId`, `title`, and ordered `items` with `title`, `dateLabel`, and optional `dateTime`, `href`, `description`, `logo`, or `newTab`. | None |
-| `editorial-footer.astro` | `title`, optional `description`, and `groups` with a unique `title` and `links` (`label`, `href`, and optional `newTab`). Place outside the main landmark for a site footer. | `action`, `credits` |
-| `editorial-video-dialog.astro` | Unique `id`, `title`, `src`, optional `poster`, and localized `playLabel`, `closeLabel`, `fileLabel`, `errorLabel`, and `transcriptLabel`. | `artwork`, `transcript`, `tracks` |
+| File                                    | Inputs                                                                                                                                                                       | Slots                             |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `editorial-cover-spread.astro`          | Required `headingId`, `title`; optional `eyebrow`, `description`, `headingLevel` (1–4, default 1), `layout` (`wide` or `contained`). No media renders a text-only opening.   | `media` and `metadata`            |
+| `editorial-introduction.astro`          | Required `label`, `description`; optional `category`.                                                                                                                        | None                              |
+| `editorial-card.astro`                  | Required `headingId`, `title`, `description`, `href`, `linkLabel`; optional `category`, `icon`, `headingLevel` (2–4, default 3), `newTab`.                                   | None                              |
+| `editorial-replacement-notice.astro`    | Required `title`, `currentLabel`, `destinationLabel`, `replacementLabel`, `href`, `linkLabel`; optional `replacementDetail`, `newTab`.                                       | Default explanatory content       |
+| `editorial-contact-panel.astro`         | Required `headingId`, `label`, `title`; optional `headingLevel` (2–4, default 2), `icon` (default `mail`).                                                                   | Default body and optional `note`  |
+| `editorial-testimonial-spotlight.astro` | `headingId`, `title`, and ordered `items` with `quote`, `author`, and optional `detail` or `portrait`. The first quote is featured.                                          | None                              |
+| `editorial-linked-timeline.astro`       | `headingId`, `title`, and ordered `items` with `title`, `dateLabel`, and optional `dateTime`, `href`, `description`, `logo`, or `newTab`.                                    | None                              |
+| `editorial-footer.astro`                | `title`, optional `description`, and `groups` with a unique `title` and `links` (`label`, `href`, and optional `newTab`). Place outside the main landmark for a site footer. | `action`, `credits`               |
+| `editorial-video-dialog.astro`          | Unique `id`, `title`, `src`, optional `poster`, and localized `playLabel`, `closeLabel`, `fileLabel`, `errorLabel`, and `transcriptLabel`.                                   | `artwork`, `transcript`, `tracks` |
 
 Supply caption tracks for spoken or meaningful audio. The video loads on opening, pauses on
 closing, and retries load failures on reopen. The direct file link and transcript remain

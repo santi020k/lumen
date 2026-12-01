@@ -10,9 +10,13 @@ const native = vi.hoisted(() => ({ focus: vi.fn(), blur: vi.fn() }))
 const nativePlatform = vi.hoisted(() => ({ OS: 'ios' }))
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => {
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
 
-  return { View: host('View'),
+  return {
+    View: host('View'),
     Text: host('Text'),
     Pressable: host('Pressable'),
     ActivityIndicator: host('ActivityIndicator'),
@@ -21,24 +25,32 @@ vi.mock('react-native', () => {
 
       return createElement('TextInput', props)
     },
-    Platform: nativePlatform }
+    Platform: nativePlatform
+  }
 })
 vi.mock('react-native-svg', () => {
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
 
-  return Object.fromEntries(['Svg',
-    'Path',
-    'Rect',
-    'Circle',
-    'Line',
-    'Polyline',
-    'Polygon',
-    'G',
-    'Defs',
-    'Stop',
-    'LinearGradient',
-    'Ellipse',
-    'Text'].map(name => [name, host(name)]))
+  return Object.fromEntries(
+    [
+      'Svg',
+      'Path',
+      'Rect',
+      'Circle',
+      'Line',
+      'Polyline',
+      'Polygon',
+      'G',
+      'Defs',
+      'Stop',
+      'LinearGradient',
+      'Ellipse',
+      'Text'
+    ].map(name => [name, host(name)])
+  )
 })
 
 const prop = (node: TestInstance, name: string): unknown => (node.props as Record<string, unknown>)[name]
@@ -62,7 +74,9 @@ test('inserts only after native editing ends and revalidates latest host option/
   const render = async (): Promise<void> => {
     await act(async () => {
       await Promise.resolve()
-      root.render(<LumenMentions label="Message" value={value} options={options} onValueChange={next => emissions.push(next)} />)
+      root.render(
+        <LumenMentions label="Message" value={value} options={options} onValueChange={next => emissions.push(next)} />
+      )
     })
   }
   const find = (type: string): TestInstance => {
@@ -207,15 +221,29 @@ test('RN Web validates final native blur text because it has no end-editing even
 test('malformed decoded mention values render invalid selection before hook state derivation', async () => {
   const root = createRoot()
   const emit = vi.fn()
-  for (const raw of ['null', '1', '{}', '{"text":"@a"}', '{"text":"@a","selection":null}', '{"text":{},"selection":{"start":0,"end":0}}']) {
+  for (const raw of [
+    'null',
+    '1',
+    '{}',
+    '{"text":"@a"}',
+    '{"text":"@a","selection":null}',
+    '{"text":{},"selection":{"start":0,"end":0}}'
+  ]) {
     const decoded: unknown = JSON.parse(raw)
-    const props: LumenMentionsProps = { label: 'Message', value: { text: '', selection: { start: 0, end: 0 } }, onValueChange: emit, options: [] }
+    const props: LumenMentionsProps = {
+      label: 'Message',
+      value: { text: '', selection: { start: 0, end: 0 } },
+      onValueChange: emit,
+      options: []
+    }
     Object.defineProperty(props, 'value', { value: decoded })
     await act(async () => {
       await Promise.resolve()
       root.render(<LumenMentions {...props} />)
     })
-    expect(root.container.queryAll(node => node.type === 'Text' && prop(node, 'children') === 'Invalid text selection')).toHaveLength(1)
+    expect(
+      root.container.queryAll(node => node.type === 'Text' && prop(node, 'children') === 'Invalid text selection')
+    ).toHaveLength(1)
     const input = root.container.queryAll(node => node.type === 'TextInput')[0]
     if (!input) throw new Error('Missing text input')
     expect(prop(input, 'editable')).toBe(false)

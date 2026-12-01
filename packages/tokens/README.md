@@ -69,12 +69,12 @@ to use the generated definitions on a phone or tablet.
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                              | What you will find                                         |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [Cross-platform architecture](https://github.com/santi020k/lumen/blob/main/docs/cross-platform.md) | Shared foundations, adapter boundaries, and support tiers. |
-| [Figma token export](https://github.com/santi020k/lumen/blob/main/docs/figma.md) | Variables, token export, and Code Connect workflows. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Figma token export](https://github.com/santi020k/lumen/blob/main/docs/figma.md)                   | Variables, token export, and Code Connect workflows.       |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                       | Setup, checks, and contribution workflow.                  |
+| [Release history](https://github.com/santi020k/lumen/releases)                                     | Published releases and version notes.                      |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

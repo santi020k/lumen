@@ -20,7 +20,9 @@ test('failed stylesheet requests remove the link and can retry', async () => {
   const failure = first.catch((error: unknown) => error)
 
   owner.querySelector('link')?.dispatchEvent(new Event('error'))
-  expect(await failure).toEqual(new Error('Lumen runtime styles failed to load. Reload to request the current deployment assets.'))
+  expect(await failure).toEqual(
+    new Error('Lumen runtime styles failed to load. Reload to request the current deployment assets.')
+  )
   expect(owner.querySelector('link')).toBeNull()
   const retry = loadRuntimeStylesheet(owner, '/toast.css')
 

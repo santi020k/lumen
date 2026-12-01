@@ -16,19 +16,19 @@ export default {
     <Dialog>
       <h2>${title}</h2>
       ${showContent ? figma.code`<p>${description}</p>` : ''}
-      ${showActions
-        ? figma.code`
+      ${
+        showActions
+          ? figma.code`
           <div>
             <Button variant="outline">${cancelLabel}</Button>
             <Button>${confirmLabel}</Button>
           </div>
         `
-        : ''}
+          : ''
+      }
     </Dialog>
   `,
   id: 'lumen-astro-dialog',
-  imports: [
-    'import { Button, Dialog } from "@santi020k/lumen-astro"'
-  ],
+  imports: ['import { Button, Dialog } from "@santi020k/lumen-astro"'],
   metadata: { nestable: true }
 }

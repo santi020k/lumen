@@ -1,11 +1,29 @@
 {
   "name": "@santi020k/lumen-react",
   "version": "6.0.0",
-  "publishConfig": {
-    "access": "public"
-  },
   "description": "React primitive components for Lumen UI.",
-  "type": "module",
+  "keywords": [
+    "accessible-ui",
+    "component-library",
+    "design-system",
+    "lumen",
+    "react",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/frameworks/react",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/react"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": [
     "./layers.css",
     "./styles.css",
@@ -14,9 +32,7 @@
     "./tailwind.css",
     "./styles/**/*.css"
   ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -197,6 +213,9 @@
       "import": "./dist/collection-movement.js"
     }
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "layers.css",
@@ -208,14 +227,12 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/minify-build.mjs",
+    "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "measure:selective-imports": "node scripts/measure-selective-imports.mjs",
     "test": "vitest run --config ../../vitest.config.ts --project react",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project react --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist coverage",
-    "measure:selective-imports": "node scripts/measure-selective-imports.mjs"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
@@ -235,8 +252,8 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "react": ">=19",
-    "motion": "^14.0.0"
+    "motion": "^14.0.0",
+    "react": ">=19"
   },
   "peerDependenciesMeta": {
     "motion": {
@@ -246,26 +263,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/react"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/frameworks/react",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "accessible-ui",
-    "component-library",
-    "design-system",
-    "lumen",
-    "react",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

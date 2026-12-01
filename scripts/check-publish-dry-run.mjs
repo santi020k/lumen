@@ -25,11 +25,7 @@ for (const packageName of packages) {
 }
 
 for (const packageName of packages) {
-  const result = spawnSync(
-    'pnpm',
-    ['--filter', packageName, 'pack', '--dry-run'],
-    { encoding: 'utf8', stdio: 'pipe' }
-  )
+  const result = spawnSync('pnpm', ['--filter', packageName, 'pack', '--dry-run'], { encoding: 'utf8', stdio: 'pipe' })
 
   if (result.status !== 0) {
     process.stderr.write(result.stderr)

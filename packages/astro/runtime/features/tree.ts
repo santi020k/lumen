@@ -27,10 +27,12 @@ const bindTreeCollections = (root: HTMLElement): void => {
 
   const itemSelector = '[role="treeitem"], [role="row"]'
 
-  const items = [...root.querySelectorAll<HTMLElement>(itemSelector)]
-    .filter(item => item.closest('[role="tree"], [role="treegrid"]') === root)
+  const items = [...root.querySelectorAll<HTMLElement>(itemSelector)].filter(
+    item => item.closest('[role="tree"], [role="treegrid"]') === root
+  )
 
-  const navigableItems = (): HTMLElement[] => items.filter(item => !item.matches(':disabled') && !item.closest('[hidden], [inert]'))
+  const navigableItems = (): HTMLElement[] =>
+    items.filter(item => !item.matches(':disabled') && !item.closest('[hidden], [inert]'))
 
   if (!items.length) return
 

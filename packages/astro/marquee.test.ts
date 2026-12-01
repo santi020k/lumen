@@ -1,47 +1,51 @@
 import { readFile } from 'node:fs/promises'
 
 import { lumenComponentBehavior } from '@santi020k/lumen-core'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 const read = (): Promise<string> => readFile(new URL('./components/Marquee.astro', import.meta.url), 'utf8')
 
 describe('Marquee', () => {
-  test('ships without the Astro runtime and keeps the items band and its defaults unchanged', async () => {
+  it('ships without the Astro runtime and keeps the items band and its defaults unchanged', async () => {
     const component = await read()
 
     expect(lumenComponentBehavior.Marquee.astro).toBe('none')
     expect(component).not.toContain('<script')
     expect(component).toContain('decorative: decorativeProp,')
-    expect(component).toContain('direction = \'start\',')
-    expect(component).toContain('pauseLabel = \'Pause animation\',')
-    expect(component).toContain('separator = \'•\',')
-    expect(component).toContain('speed = \'normal\',')
+    expect(component).toContain("direction = 'start',")
+    expect(component).toContain("pauseLabel = 'Pause animation',")
+    expect(component).toContain("separator = '•',")
+    expect(component).toContain("speed = 'normal',")
     expect(component).toContain('<div aria-hidden="true" class="ui-marquee__track">')
-    expect(component).toContain('inert={copy === \'copy\'}')
+    expect(component).toContain("inert={copy === 'copy'}")
     expect(component).toContain('{!decorative && !usesList && (')
   })
 
-  test('renders authored <li> children once and again in an aria-hidden, inert clone without ids', async () => {
+  it('renders authored <li> children once and again in an aria-hidden, inert clone without ids', async () => {
     const component = await read()
-
-    expect(component).toContain('const listMarkup = visibleItems.length === 0 && Astro.slots.has(\'default\') ?')
-    expect(component).toContain('const cloneMarkup = usesList ? removeLumenHtmlIds(listMarkup) : \'\'')
-    expect(component).toContain('const decorative = decorativeProp ?? !usesList')
-    expect(component).toContain('<ul class="ui-marquee__set ui-marquee__list" role="list" set:html={listMarkup} />')
     const compact = component.replaceAll(/\s+/gu, ' ')
 
-    expect(compact).toContain('<ul aria-hidden="true" class="ui-marquee__set ui-marquee__list" data-copy inert role="list" set:html={cloneMarkup} />')
-    expect(compact).toContain('<div aria-hidden={decorative ? \'true\' : undefined} class="ui-marquee__track" inert={decorative} >')
+    expect(compact).toContain("const listMarkup = visibleItems.length === 0 && Astro.slots.has('default') ?")
+    expect(component).toContain("const cloneMarkup = usesList ? removeLumenHtmlIds(listMarkup) : ''")
+    expect(component).toContain('const decorative = decorativeProp ?? !usesList')
+    expect(component).toContain('<ul class="ui-marquee__set ui-marquee__list" role="list" set:html={listMarkup} />')
+
+    expect(compact).toContain(
+      '<ul aria-hidden="true" class="ui-marquee__set ui-marquee__list" data-copy inert role="list" set:html={cloneMarkup} />'
+    )
+    expect(compact).toContain(
+      '<div aria-hidden={decorative ? \'true\' : undefined} class="ui-marquee__track" inert={decorative} >'
+    )
   })
 
-  test('maps vertical directions, gap, fade and a clamped duration onto the root', async () => {
+  it('maps vertical directions, gap, fade and a clamped duration onto the root', async () => {
     const component = await read()
 
     expect(component).toContain('const resolvedDirection = normalizeLumenMarqueeDirection(direction)')
-    expect(component).toContain('data-fade={fade ? \'\' : undefined}')
+    expect(component).toContain("data-fade={fade ? '' : undefined}")
     expect(component).toContain('data-gap={resolvedGap}')
     expect(component).toContain('const loopDuration = resolveLumenMarqueeDuration(duration)')
-    expect(component).toContain('appendLumenAstroStyle(style, { \'--ui-marquee-duration\': loopDuration })')
+    expect(component).toContain("appendLumenAstroStyle(style, { '--ui-marquee-duration': loopDuration })")
   })
 })
 
@@ -70,7 +74,7 @@ const mediaBlocks = (css: string, query: string): string[] => {
 }
 
 describe('Marquee styles', () => {
-  test('reduced motion stops every loop, hides the clone and lets authored lists wrap', async () => {
+  it('reduced motion stops every loop, hides the clone and lets authored lists wrap', async () => {
     const css = await readFile(new URL('../core/styles/parts/marquee.css', import.meta.url), 'utf8')
     const reduced = mediaBlocks(css, '@media (prefers-reduced-motion: reduce)').join('\n')
 
@@ -81,20 +85,21 @@ describe('Marquee styles', () => {
     expect(reduced).not.toContain('mask-image')
   })
 
-  test('pauses while focus is inside the loop and fades edges only while motion is allowed', async () => {
+  it('pauses while focus is inside the loop and fades edges only while motion is allowed', async () => {
     const css = await readFile(new URL('../core/styles/parts/marquee.css', import.meta.url), 'utf8')
     const motionBlocks = mediaBlocks(css, '@media (prefers-reduced-motion: no-preference)')
     const motion = motionBlocks.join('\n')
     const staticRules = motionBlocks.reduce((rest, block) => rest.split(block).join(''), css)
 
     expect(css).toMatch(/\.ui-marquee \.ui-marquee__track:focus-within \{\s+animation-play-state: paused;/u)
-    expect(css.replaceAll(/\s+/gu, ' '))
-      .toContain('.ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set { animation-play-state: paused;')
+    expect(css.replaceAll(/\s+/gu, ' ')).toContain(
+      '.ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set { animation-play-state: paused;'
+    )
     expect(motion).toContain('.ui-marquee[data-fade]:not([data-direction="up"], [data-direction="down"]) {')
     expect(staticRules).not.toContain('mask-image')
   })
 
-  test('vertical loops use individual animation properties so every pause rule wins', async () => {
+  it('vertical loops use individual animation properties so every pause rule wins', async () => {
     const css = await readFile(new URL('../core/styles/parts/marquee.css', import.meta.url), 'utf8')
     const vertical = '.ui-marquee:is([data-direction="up"], [data-direction="down"])'
     const verticalSet = `${vertical} .ui-marquee__set {`
@@ -115,7 +120,7 @@ describe('Marquee styles', () => {
     }
   })
 
-  test('reduced motion stops vertical sets with the same selector that animates them', async () => {
+  it('reduced motion stops vertical sets with the same selector that animates them', async () => {
     const css = await readFile(new URL('../core/styles/parts/marquee.css', import.meta.url), 'utf8')
     const reduced = mediaBlocks(css, '@media (prefers-reduced-motion: reduce)').join('\n')
 

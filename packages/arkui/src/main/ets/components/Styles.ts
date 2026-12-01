@@ -1,5 +1,4 @@
-import type { LumenColorPalette } from '../tokens/Tokens.generated'
-import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
+import { type LumenColorPalette, LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 
 export enum LumenTextTone {
   Danger,
@@ -117,11 +116,8 @@ const linearColorChannel = (color: string, offset: number): number => {
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
 }
 
-const relativeLuminance = (color: string): number => (
-  0.2126 * linearColorChannel(color, 1) +
-  0.7152 * linearColorChannel(color, 3) +
-  0.0722 * linearColorChannel(color, 5)
-)
+const relativeLuminance = (color: string): number =>
+  0.2126 * linearColorChannel(color, 1) + 0.7152 * linearColorChannel(color, 3) + 0.0722 * linearColorChannel(color, 5)
 
 const readableSuccessForeground = (colors: LumenColorPalette): string => {
   if (!isOpaqueHex(colors.success)) return colors.onBrand
@@ -149,7 +145,10 @@ export const lumenColorWithAlpha = (color: string, alpha: number): string => {
   if (!isOpaqueHex(color)) return color
 
   const bounded = Number.isFinite(alpha) ? Math.min(1, Math.max(0, alpha)) : 1
-  const channel = Math.round(bounded * 255).toString(16).toUpperCase().padStart(2, '0')
+  const channel = Math.round(bounded * 255)
+    .toString(16)
+    .toUpperCase()
+    .padStart(2, '0')
 
   return `#${channel}${color.slice(1)}`
 }
@@ -252,10 +251,7 @@ export const lumenSurfaceRadius = (radius: LumenSurfaceRadius): number => {
   }
 }
 
-export const lumenButtonPalette = (
-  colors: LumenColorPalette,
-  intent: LumenButtonIntent
-): LumenButtonPalette => {
+export const lumenButtonPalette = (colors: LumenColorPalette, intent: LumenButtonIntent): LumenButtonPalette => {
   switch (intent) {
     case LumenButtonIntent.Danger:
       return { background: colors.danger, border: colors.danger, foreground: colors.onDanger }
@@ -307,10 +303,7 @@ const cardAccent = (colors: LumenColorPalette, variant: LumenCardVariant): strin
   }
 }
 
-export const lumenCardPalette = (
-  colors: LumenColorPalette,
-  variant: LumenCardVariant
-): LumenCardPalette => {
+export const lumenCardPalette = (colors: LumenColorPalette, variant: LumenCardVariant): LumenCardPalette => {
   if (variant === LumenCardVariant.Default) {
     return { background: colors.surface, border: colors.line }
   }

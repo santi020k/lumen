@@ -5,7 +5,17 @@ import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import McpGuideLayout from '../../../components/McpGuideLayout.astro'
-import { claudeConfig, claudePluginGuideUrl, claudePluginInstall, codexConfig, cursorConfig, genericConfig, httpCommand, packageName, pluginUrl } from '../../../data/mcp-guides'
+import {
+  claudeConfig,
+  claudePluginGuideUrl,
+  claudePluginInstall,
+  codexConfig,
+  cursorConfig,
+  genericConfig,
+  httpCommand,
+  packageName,
+  pluginUrl
+} from '../../../data/mcp-guides'
 
 const clientConfigurations = [
   { value: 'codex', label: 'Codex', language: 'toml', code: codexConfig },

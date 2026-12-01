@@ -5,10 +5,7 @@ import { chartTopics } from '../data/chart-topics'
 import { componentCategories, componentDocs } from '../data/docs'
 import { sharedDocumentationLinks } from '../data/docs-context-navigation'
 import { mcpGuideTopics } from '../data/mcp-guides'
-import {
-  getNativeComponentsForPlatform,
-  nativeComponentCategories
-} from '../data/native-components'
+import { getNativeComponentsForPlatform, nativeComponentCategories } from '../data/native-components'
 import type { DocsPlatformId } from '../data/platforms'
 import { getPlatformGuide, productPlatformGuides } from '../data/platforms'
 import { visualGuideHref, visualGuides } from '../data/visual-guides'
@@ -64,36 +61,39 @@ const webFoundationLinks = [
 
 const activeGuide = platform && platform !== 'web' ? getPlatformGuide(platform) : undefined
 
-const nativePlatform = platform === 'android' || platform === 'apple' || platform === 'react-native' ?
-  platform :
-  undefined
+const nativePlatform =
+  platform === 'android' || platform === 'apple' || platform === 'react-native' ? platform : undefined
 
 const nativeComponents = nativePlatform ? getNativeComponentsForPlatform(nativePlatform) : []
 
-const platformSectionLinks = activeGuide ?
-  [
-    [`${activeGuide.shortLabel} guide`, activeGuide.href],
-    ['Install and configure', nativePlatform ? `${activeGuide.href}/installation` : `${activeGuide.href}#installation`],
-    ...(nativePlatform ? [['Theme and appearance', `${activeGuide.href}/theming`] as const] : []),
-    ...(nativePlatform ? [['Run the playground', `${activeGuide.href}/playground`] as const] : []),
-    ...(nativePlatform ? [['Use with AI', `${activeGuide.href}/ai`] as const] : []),
-    ['Components', nativePlatform ? `${activeGuide.href}/components` : `${activeGuide.href}#components`],
-    ...(nativePlatform === 'react-native' ? [['Hooks', `${activeGuide.href}/hooks`] as const] : []),
-    ['Platform contract', `${activeGuide.href}#principles`]
-  ] as const :
-  []
+const platformSectionLinks = activeGuide
+  ? ([
+      [`${activeGuide.shortLabel} guide`, activeGuide.href],
+      [
+        'Install and configure',
+        nativePlatform ? `${activeGuide.href}/installation` : `${activeGuide.href}#installation`
+      ],
+      ...(nativePlatform ? [['Theme and appearance', `${activeGuide.href}/theming`] as const] : []),
+      ...(nativePlatform ? [['Run the playground', `${activeGuide.href}/playground`] as const] : []),
+      ...(nativePlatform ? [['Use with AI', `${activeGuide.href}/ai`] as const] : []),
+      ['Components', nativePlatform ? `${activeGuide.href}/components` : `${activeGuide.href}#components`],
+      ...(nativePlatform === 'react-native' ? [['Hooks', `${activeGuide.href}/hooks`] as const] : []),
+      ['Platform contract', `${activeGuide.href}#principles`]
+    ] as const)
+  : []
 
 const isCurrent = (href: string) => currentPath === href
-const nativeComponentsHref = activeGuide ? activeGuide.href + '/components' : ''
+const nativeComponentsHref = activeGuide ? `${activeGuide.href}/components` : ''
 
-const isNativeCategoryCurrent = (category: string) => nativeComponents.some(component => (
-  component.category === category && isCurrent(`${nativeComponentsHref}/${component.slug}`)
-))
+const isNativeCategoryCurrent = (category: string) =>
+  nativeComponents.some(
+    component => component.category === category && isCurrent(`${nativeComponentsHref}/${component.slug}`)
+  )
 
-const isWebCategoryCurrent = (category: string) => componentDocs.some(component => (
-  component.category === category && isCurrent(`/docs/components/${toSlug(component.name)}`)
-))
-
+const isWebCategoryCurrent = (category: string) =>
+  componentDocs.some(
+    component => component.category === category && isCurrent(`/docs/components/${toSlug(component.name)}`)
+  )
 ---
 
 <nav class="docs-sidebar__nav" data-docs-nav>

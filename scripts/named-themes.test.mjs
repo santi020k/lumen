@@ -26,8 +26,14 @@ for (const [name, theme] of Object.entries(themes)) {
       const palette = { ...theme[scheme], onSuccess: theme.onSuccess?.[scheme] ?? theme[scheme].onBrand }
 
       const pairs = [
-        ['ink', 'canvas'], ['ink', 'surface'], ['ink', 'surfaceMuted'], ['inkSoft', 'surface'],
-        ['inkMuted', 'surface'], ['onBrand', 'brandSolid'], ['onDanger', 'danger'], ['onSuccess', 'success'],
+        ['ink', 'canvas'],
+        ['ink', 'surface'],
+        ['ink', 'surfaceMuted'],
+        ['inkSoft', 'surface'],
+        ['inkMuted', 'surface'],
+        ['onBrand', 'brandSolid'],
+        ['onDanger', 'danger'],
+        ['onSuccess', 'success'],
         theme.inkActions ? ['surface', 'ink'] : ['onBrand', 'brandSolid']
       ]
 
@@ -36,7 +42,10 @@ for (const [name, theme] of Object.entries(themes)) {
         const status = luminance(foreground)
         const background = luminance(palette.surface)
 
-        assert.ok((Math.max(status, background) + 0.05) / (Math.min(status, background) + 0.05) >= 4.5, `${name}.${scheme} ${tone} text on surface`)
+        assert.ok(
+          (Math.max(status, background) + 0.05) / (Math.min(status, background) + 0.05) >= 4.5,
+          `${name}.${scheme} ${tone} text on surface`
+        )
       }
 
       assert.equal(Object.keys(theme[scheme]).length, 17)
@@ -73,7 +82,13 @@ test('requires complete, resolved colors and finite radii in a shared reading th
 })
 
 test('resolves product-theme typography, shape, elevation, border and density from the font catalog', () => {
-  assert.deepEqual(themes.luminous.typography, { font: 'manrope', family: 'Manrope', file: 'Manrope.ttf', headingWeight: 700, headingTracking: -0.03 })
+  assert.deepEqual(themes.luminous.typography, {
+    font: 'manrope',
+    family: 'Manrope',
+    file: 'Manrope.ttf',
+    headingWeight: 700,
+    headingTracking: -0.03
+  })
 
   assert.equal(themes.luminous.controlShape, 'pill')
 
@@ -85,26 +100,68 @@ test('resolves product-theme typography, shape, elevation, border and density fr
 
   assert.equal(themes.signal.borderWidth, 1.5)
 
-  assert.deepEqual(themes.kinjar.typography, { font: 'manrope', family: 'Manrope', file: 'Manrope.ttf', headingWeight: 700, headingTracking: -0.02 })
+  assert.deepEqual(themes.kinjar.typography, {
+    font: 'manrope',
+    family: 'Manrope',
+    file: 'Manrope.ttf',
+    headingWeight: 700,
+    headingTracking: -0.02
+  })
 
   assert.equal(themes.kinjar.controlShape, 'pill')
 
   assert.equal(themes.kinjar.elevation, 'soft')
 
   for (const name of ['paper', 'field', 'clay', 'santi020k']) {
-    for (const key of ['typography', 'controlShape', 'elevation', 'borderWidth', 'density']) assert.equal(Object.hasOwn(themes[name], key), false, `${name}.${key}`)
+    for (const key of ['typography', 'controlShape', 'elevation', 'borderWidth', 'density'])
+      assert.equal(Object.hasOwn(themes[name], key), false, `${name}.${key}`)
   }
 })
 
 test('rejects unknown fonts and out-of-range product-theme treatments', () => {
   const cases = [
-    [recipe => { recipe.typography.font = 'missing' }, /Unknown luminous font/u],
-    [recipe => { recipe.typography.headingWeight = 950 }, /Invalid luminous heading weight/u],
-    [recipe => { recipe.typography.headingTracking = 1 }, /Invalid luminous heading tracking/u],
-    [recipe => { recipe.controlShape = 'square' }, /Invalid luminous control shape/u],
-    [recipe => { recipe.elevation = 'glow' }, /Invalid luminous elevation/u],
-    [recipe => { recipe.borderWidth = 0 }, /Invalid luminous border width/u],
-    [recipe => { recipe.density = 'spacious' }, /Invalid luminous density/u]
+    [
+      recipe => {
+        recipe.typography.font = 'missing'
+      },
+      /Unknown luminous font/u
+    ],
+    [
+      recipe => {
+        recipe.typography.headingWeight = 950
+      },
+      /Invalid luminous heading weight/u
+    ],
+    [
+      recipe => {
+        recipe.typography.headingTracking = 1
+      },
+      /Invalid luminous heading tracking/u
+    ],
+    [
+      recipe => {
+        recipe.controlShape = 'square'
+      },
+      /Invalid luminous control shape/u
+    ],
+    [
+      recipe => {
+        recipe.elevation = 'glow'
+      },
+      /Invalid luminous elevation/u
+    ],
+    [
+      recipe => {
+        recipe.borderWidth = 0
+      },
+      /Invalid luminous border width/u
+    ],
+    [
+      recipe => {
+        recipe.density = 'spacious'
+      },
+      /Invalid luminous density/u
+    ]
   ]
 
   for (const [mutate, message] of cases) {

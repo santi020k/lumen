@@ -74,7 +74,8 @@ export interface PlatformGuide {
 
 const lumenComposeCoordinate = 'com.santi020k:lumen-compose:4.2.0'
 const lumenComposeWearCoordinate = 'com.santi020k:lumen-compose-wear:4.2.0'
-const nativeComponentNames = (platform: 'android' | 'apple' | 'react-native'): string[] => getNativeComponentsForPlatform(platform).map(component => component.name)
+const nativeComponentNames = (platform: 'android' | 'apple' | 'react-native'): string[] =>
+  getNativeComponentsForPlatform(platform).map(component => component.name)
 
 export const platformGuides: PlatformGuide[] = [
   {
@@ -98,8 +99,7 @@ export const platformGuides: PlatformGuide[] = [
         value: 'elements'
       }
     ],
-    componentNote:
-      'The complete web catalog is shared across Astro, React, and standards-based custom elements.',
+    componentNote: 'The complete web catalog is shared across Astro, React, and standards-based custom elements.',
     components: ['Astro', 'React', 'Web Components', 'Standalone CSS', 'Progressive enhancement'],
     eyebrow: 'Web platform',
     href: '/docs/web',
@@ -110,8 +110,7 @@ export const platformGuides: PlatformGuide[] = [
     packageName: '@santi020k/lumen-{astro,react,elements}',
     principles: [
       {
-        description:
-          'Astro is the reference implementation for the complete catalog and behavior contract.',
+        description: 'Astro is the reference implementation for the complete catalog and behavior contract.',
         title: 'Reference surface'
       },
       {
@@ -119,8 +118,7 @@ export const platformGuides: PlatformGuide[] = [
         title: 'Framework-native behavior'
       },
       {
-        description:
-          'Custom elements bring the same design language anywhere standards-based HTML runs.',
+        description: 'Custom elements bring the same design language anywhere standards-based HTML runs.',
         title: 'Portable elements'
       }
     ],
@@ -244,8 +242,7 @@ pnpm playground:react-native`,
         title: 'Native semantics'
       },
       {
-        description:
-          'The provider follows the system color scheme or an explicit light or dark selection.',
+        description: 'The provider follows the system color scheme or an explicit light or dark selection.',
         title: 'Theme context'
       }
     ],
@@ -438,8 +435,7 @@ swift run --package-path apps/playground-apple LumenApplePlayground`,
         title: 'Adaptive density'
       },
       {
-        description:
-          'Dynamic Type, SF Symbols, environment values, VoiceOver, and native controls remain first-class.',
+        description: 'Dynamic Type, SF Symbols, environment values, VoiceOver, and native controls remain first-class.',
         title: 'SwiftUI conventions'
       }
     ],
@@ -465,8 +461,7 @@ swift run --package-path apps/playground-apple LumenApplePlayground`,
         title: 'Link LumenUI to the target'
       },
       {
-        description:
-          'Import LumenUI, wrap the root surface in lumenTheme, select a simulator, and press Run.',
+        description: 'Import LumenUI, wrap the root surface in lumenTheme, select a simulator, and press Run.',
         title: 'Import, theme, and run'
       }
     ],
@@ -586,8 +581,7 @@ LumenTheme {
     eyebrow: 'Android platform',
     href: '/docs/android',
     id: 'android',
-    installNote:
-      `Install ${lumenComposeCoordinate} for Android apps. Add ${lumenComposeWearCoordinate} only to a Wear OS module, then wrap content in the appropriate Lumen theme.`,
+    installNote: `Install ${lumenComposeCoordinate} for Android apps. Add ${lumenComposeWearCoordinate} only to a Wear OS module, then wrap content in the appropriate Lumen theme.`,
     label: 'Android / Compose',
     packageName: 'com.santi020k:lumen-compose',
     playgroundCommands: [
@@ -616,8 +610,7 @@ pnpm playground:android:build`,
     ],
     principles: [
       {
-        description:
-          'Generated colors, dimensions, typography, motion, and elevation map into Compose-native values.',
+        description: 'Generated colors, dimensions, typography, motion, and elevation map into Compose-native values.',
         title: 'Generated foundations'
       },
       {
@@ -655,8 +648,7 @@ pnpm playground:android:build`,
         title: 'Add the theme provider'
       },
       {
-        description:
-          'Sync Gradle, then run an emulator, a connected Android device, or build a debug APK.',
+        description: 'Sync Gradle, then run an emulator, a connected Android device, or build a debug APK.',
         title: 'Sync and run'
       }
     ],
@@ -735,16 +727,7 @@ LumenTheme(darkTheme = useDarkTheme) {
     ],
     componentNote:
       'Foundations define shared roles and expectations. Each adapter remains responsible for native rendering, interaction, focus, and navigation.',
-    components: [
-      'Color',
-      'Spacing',
-      'Radius',
-      'Typography',
-      'Motion',
-      'Elevation',
-      'Light theme',
-      'Dark theme'
-    ],
+    components: ['Color', 'Spacing', 'Radius', 'Typography', 'Motion', 'Elevation', 'Light theme', 'Dark theme'],
     eyebrow: 'Shared design language',
     href: '/docs/foundations',
     id: 'foundations',
@@ -754,8 +737,7 @@ LumenTheme(darkTheme = useDarkTheme) {
     packageName: '@santi020k/lumen-tokens',
     principles: [
       {
-        description:
-          'tokens/lumen.tokens.json is the canonical platform-neutral source for every generated adapter.',
+        description: 'tokens/lumen.tokens.json is the canonical platform-neutral source for every generated adapter.',
         title: 'One token source'
       },
       {
@@ -810,6 +792,5 @@ const docsPlatformPrefixes: readonly (readonly [string, DocsPlatformId])[] = [
   ['/docs/visual-playground', 'web']
 ]
 
-export const getDocsPlatform = (pathname: string): DocsPlatformId | undefined => docsPlatformPrefixes.find(
-  ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-)?.[1]
+export const getDocsPlatform = (pathname: string): DocsPlatformId | undefined =>
+  docsPlatformPrefixes.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`))?.[1]

@@ -144,26 +144,24 @@ const exportBindings = (statement: ExportDeclaration): ModuleBinding[] => {
 
   if (!moduleSpecifier || !isStringLiteral(moduleSpecifier) || !exportClause || !isNamedExports(exportClause)) return []
 
-  const module = moduleSpecifier.text
+  const moduleName = moduleSpecifier.text
 
   return exportClause.elements.map(element => ({
     imported: (element.propertyName ?? element.name).text,
     local: element.name.text,
-    module
+    module: moduleName
   }))
 }
 
 const statementBindings = (statement: Statement): ModuleBinding[] => {
   if (isImportDeclaration(statement)) {
-    return isStringLiteral(statement.moduleSpecifier) ?
-      importBindings(statement, statement.moduleSpecifier.text) :
-      []
+    return isStringLiteral(statement.moduleSpecifier) ? importBindings(statement, statement.moduleSpecifier.text) : []
   }
 
   return isExportDeclaration(statement) ? exportBindings(statement) : []
 }
 
-const readScriptBody = (source: string, file: string): { body: string, leadingOnly: boolean } | undefined => {
+const readScriptBody = (source: string, file: string): { body: string; leadingOnly: boolean } | undefined => {
   if (/\.html?$/u.test(file)) return undefined
 
   if (!file.endsWith('.astro')) return { body: source, leadingOnly: false }
@@ -196,24 +194,30 @@ const readModuleBindings = (source: string, file: string): ModuleBinding[] => {
 
 const lumenComponentModule = /^@santi020k\/lumen-(?:astro|react)(?:\/|$)/u
 
-const normalizedSegment = (module: string): string => (module.split('/').at(-1) ?? '')
-  .replace(/\.[a-z]+$/u, '')
-  .replaceAll('-', '')
-  .toLowerCase()
+const normalizedSegment = (module: string): string =>
+  (module.split('/').at(-1) ?? '')
+    .replace(/\.[a-z]+$/u, '')
+    .replaceAll('-', '')
+    .toLowerCase()
 
-const componentLocals = (bindings: readonly ModuleBinding[], component: string): Set<string> => new Set(
-  bindings.filter(binding => lumenComponentModule.test(binding.module) && (
-    binding.imported === component ||
-    (binding.imported === 'default' && normalizedSegment(binding.module) === component.toLowerCase())
-  )).map(binding => binding.local)
-)
+const componentLocals = (bindings: readonly ModuleBinding[], component: string): Set<string> =>
+  new Set(
+    bindings
+      .filter(
+        binding =>
+          lumenComponentModule.test(binding.module) &&
+          (binding.imported === component ||
+            (binding.imported === 'default' && normalizedSegment(binding.module) === component.toLowerCase()))
+      )
+      .map(binding => binding.local)
+  )
 
 const isGlassValue = (kind: string, value: string | undefined): boolean => {
   if (value === undefined) return false
 
   if (kind === 'literal') return value === 'glass'
 
-  return value === '"glass"' || value === '\'glass\'' || value === '`glass`'
+  return value === '"glass"' || value === "'glass'" || value === '`glass`'
 }
 
 interface TagTargets {
@@ -243,9 +247,8 @@ const tagRemovals = (
   return removals
 }
 
-const isTargetTag = (tag: string, targets: TagTargets): boolean => tag.toLowerCase() === 'lumen-card' ||
-  targets.cards.has(tag) ||
-  targets.phones.has(tag)
+const isTargetTag = (tag: string, targets: TagTargets): boolean =>
+  tag.toLowerCase() === 'lumen-card' || targets.cards.has(tag) || targets.phones.has(tag)
 
 // Linear scan: every character is visited by at most one tag scan because the cursor always moves
 // past the end of an inspected tag, and attribute parsing is bounded to the tag slice.
@@ -290,13 +293,15 @@ const markupRemovals = (source: string, file: string, targets: TagTargets): Lume
 const iconRemovals = (binding: ModuleBinding): Lumen6Removal[] => {
   if (!lumen6IconModules.has(binding.module) || !isRenamedIconExport(binding.imported)) return []
 
-  return [{
-    kind: 'icon-export',
-    local: binding.local,
-    module: binding.module,
-    removed: binding.imported,
-    replacement: lumen6RenamedIconExports[binding.imported]
-  }]
+  return [
+    {
+      kind: 'icon-export',
+      local: binding.local,
+      module: binding.module,
+      removed: binding.imported,
+      replacement: lumen6RenamedIconExports[binding.imported]
+    }
+  ]
 }
 
 export const findLumen6Removals = (source: string, file: string): Lumen6Removal[] => {

@@ -8,15 +8,23 @@ import { LumenTreeGrid, type LumenTreeGridProps } from './tree-grid-components.j
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => ({
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
-  FlatList: (props: { data: readonly unknown[], renderItem: (value: { item: unknown }) => ReactElement }): ReactElement => createElement('List', props, props.data.map(item => props.renderItem({ item })))
+  FlatList: (props: {
+    data: readonly unknown[]
+    renderItem: (value: { item: unknown }) => ReactElement
+  }): ReactElement =>
+    createElement(
+      'List',
+      props,
+      props.data.map(item => props.renderItem({ item }))
+    )
 }))
 vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ spacing: { xs: 4, sm: 8, md: 16 },
-  radii: { md: 8 },
-  colors: { line: '#888' } }) }))
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({ spacing: { xs: 4, sm: 8, md: 16 }, radii: { md: 8 }, colors: { line: '#888' } })
+}))
 const roots: Root[] = []
 const records = [
   { node: { id: 'root', label: 'Packages' }, cells: { status: { text: 'Group' } } },
@@ -31,7 +39,7 @@ afterEach(() => {
   roots.length = 0
 })
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
-const render = (props: Partial<LumenTreeGridProps> = {}): { root: Root, change: ReturnType<typeof vi.fn> } => {
+const render = (props: Partial<LumenTreeGridProps> = {}): { root: Root; change: ReturnType<typeof vi.fn> } => {
   const root = createRoot()
   const change = vi.fn()
 
@@ -77,7 +85,7 @@ test('controlled disclosure preserves unknown IDs and renders labeled cells with
 })
 
 test('disabled ancestry blocks disclosure while readOnly permits browsing and informs host cells', () => {
-  const cell = vi.fn<NonNullable<LumenTreeGridProps['renderCell']>>(() => <span>Custom cell</span>)
+  const cell = vi.fn<NonNullable<LumenTreeGridProps['renderCell']>>(() => createElement('Text', null, 'Custom cell'))
   const { root, change } = render({ readOnly: true, expandedIds: new Set(['locked']), renderCell: cell })
 
   press(button(root, 'Collapse Locked'))
@@ -88,7 +96,12 @@ test('disabled ancestry blocks disclosure while readOnly permits browsing and in
 })
 
 test('loading/error/invalid data hide stale disclosure and cell controls; empty state is localized', () => {
-  for (const props of [{ loading: true }, { error: '' }, { columns: [] }, { records: [{ node: { id: 'cycle', label: 'Cycle', parentId: 'cycle' }, cells: {} }] }]) {
+  for (const props of [
+    { loading: true },
+    { error: '' },
+    { columns: [] },
+    { records: [{ node: { id: 'cycle', label: 'Cycle', parentId: 'cycle' }, cells: {} }] }
+  ]) {
     const { root, change } = render(props)
 
     expect(root.container.queryAll(item => item.type === 'Button')).toHaveLength(0)
@@ -96,7 +109,9 @@ test('loading/error/invalid data hide stale disclosure and cell controls; empty 
   }
   const { root } = render({ records: [], emptyLabel: 'No project records' })
 
-  expect(root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === 'No project records')).toHaveLength(1)
+  expect(
+    root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === 'No project records')
+  ).toHaveLength(1)
 })
 
 test('missing values use localized fallback and global disabled prevents proposals', () => {
@@ -104,7 +119,9 @@ test('missing values use localized fallback and global disabled prevents proposa
 
   press(button(root, 'Collapse Packages'))
   expect(change).not.toHaveBeenCalled()
-  expect(root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === 'Unavailable')).toHaveLength(1)
+  expect(
+    root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === 'Unavailable')
+  ).toHaveLength(1)
 })
 
 test('invalid controlled expansion state uses the existing invalid label without records', () => {
@@ -115,7 +132,9 @@ test('invalid controlled expansion state uses the existing invalid label without
     const { root, change } = render(input)
 
     expect(root.container.queryAll(item => item.type === 'Button')).toHaveLength(0)
-    expect(root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === 'Invalid expansion')).toHaveLength(1)
+    expect(
+      root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === 'Invalid expansion')
+    ).toHaveLength(1)
     expect(change).not.toHaveBeenCalled()
   }
 })

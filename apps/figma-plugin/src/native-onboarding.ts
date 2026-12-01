@@ -12,7 +12,7 @@ export interface OnboardingFlow {
   invite: Stack
 }
 
-const leaves = (node: NativeNode): NativeNode[] => node.kind === 'stack' ? node.children.flatMap(leaves) : [node]
+const leaves = (node: NativeNode): NativeNode[] => (node.kind === 'stack' ? node.children.flatMap(leaves) : [node])
 
 const actionPair = (group: NativeNode) => {
   const actions = leaves(group)
@@ -25,13 +25,27 @@ const actionPair = (group: NativeNode) => {
   return { back, next }
 }
 
-const text = (content: string, variant: 'label' | 'title' | 'body'): NativeNode => ({ kind: 'text', content, variant, tone: 'default' })
+const text = (content: string, variant: 'label' | 'title' | 'body'): NativeNode => ({
+  kind: 'text',
+  content,
+  variant,
+  tone: 'default'
+})
 // The templates package identifies Workspace (2/4), Preferences (3/4) and Invite (4/4).
 // Infer local navigation only for the complete selected form with its verified controls.
-const formParts = ['Field', 'Field', 'Onboarding choices', 'Onboarding checkbox', 'Onboarding progress', 'Onboarding actions']
+const formParts = [
+  'Field',
+  'Field',
+  'Onboarding choices',
+  'Onboarding checkbox',
+  'Onboarding progress',
+  'Onboarding actions'
+]
 
-const matchesTemplate = (selection: DesignNode) => selection.name === 'Onboarding form' &&
-  selection.children.length === formParts.length && selection.children.every((child, i) => child.name === formParts[i])
+const matchesTemplate = (selection: DesignNode) =>
+  selection.name === 'Onboarding form' &&
+  selection.children.length === formParts.length &&
+  selection.children.every((child, i) => child.name === formParts[i])
 
 const onlyControl = <K extends NativeNode['kind']>(part: NativeNode | undefined, kind: K) => {
   if (!part) return null
@@ -57,7 +71,9 @@ const preferencesControls = (root: Stack) => {
 }
 
 export const bindOnboarding = (
-  selection: DesignNode, root: NativeNode | null, allocateField: () => number
+  selection: DesignNode,
+  root: NativeNode | null,
+  allocateField: () => number
 ): OnboardingFlow | null => {
   if (!matchesTemplate(selection) || root?.kind !== 'stack' || root.children.length !== formParts.length) return null
 
@@ -111,6 +127,11 @@ export const bindOnboarding = (
   return {
     ...fields,
     preferences: page(3, 'Preferences', [preference], [back, next]),
-    invite: page(4, 'Invite', [text('Invite collaborators when you are ready.', 'body'), teammateEmail], [{ ...back, destinationStep: 3 }])
+    invite: page(
+      4,
+      'Invite',
+      [text('Invite collaborators when you are ready.', 'body'), teammateEmail],
+      [{ ...back, destinationStep: 3 }]
+    )
   }
 }

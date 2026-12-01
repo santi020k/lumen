@@ -1,11 +1,4 @@
-import {
-  mkdir,
-  readdir,
-  readFile,
-  rm,
-  unlink,
-  writeFile
-} from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 
 import { normalizeCoreSvgPathData } from './core-svg-path.mjs'
@@ -20,15 +13,9 @@ const reactNativeGraphicExportsPath = join(repositoryRoot, 'packages/react-nativ
 const legacyReactNativePath = join(repositoryRoot, 'packages/react-native/src/icons.generated.ts')
 const swiftPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Icons.generated.swift')
 
-const swiftAssetsPath = join(
-  repositoryRoot,
-  'packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets'
-)
+const swiftAssetsPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets')
 
-const composePath = join(
-  repositoryRoot,
-  'packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt'
-)
+const composePath = join(repositoryRoot, 'packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt')
 
 const composeDrawablesPath = join(repositoryRoot, 'packages/compose/src/main/res/drawable')
 
@@ -39,10 +26,7 @@ const packageNoticePaths = [
   join(repositoryRoot, 'packages/compose/src/main/resources/META-INF/THIRD_PARTY_NOTICES.md')
 ]
 
-const legacyComposeNoticePath = join(
-  repositoryRoot,
-  'packages/compose/src/main/resources/META-INF/LICENSE-lucide.txt'
-)
+const legacyComposeNoticePath = join(repositoryRoot, 'packages/compose/src/main/resources/META-INF/LICENSE-lucide.txt')
 
 const checkOnly = process.argv.includes('--check')
 
@@ -98,12 +82,10 @@ const readCatalog = async () => {
   const interfaceAliases = requiredRecord(interfacePack.aliases, 'packs.0.aliases')
   const brandAliases = requiredRecord(brandPack.aliases, 'packs.1.aliases')
 
-  const normalizeAliases = (aliases, path) => Object.fromEntries(
-    Object.entries(aliases).map(([name, target]) => [
-      name,
-      requiredString(target, `${path}.${name}`)
-    ])
-  )
+  const normalizeAliases = (aliases, path) =>
+    Object.fromEntries(
+      Object.entries(aliases).map(([name, target]) => [name, requiredString(target, `${path}.${name}`)])
+    )
 
   return {
     brandAliases: normalizeAliases(brandAliases, 'packs.1.aliases'),
@@ -111,9 +93,7 @@ const readCatalog = async () => {
   }
 }
 
-const toCamelCase = value => value.replaceAll(/[-:]([a-z0-9])/g, (_, character) => (
-  character.toUpperCase()
-))
+const toCamelCase = value => value.replaceAll(/[-:]([a-z0-9])/g, (_, character) => character.toUpperCase())
 
 const safeCamelCase = value => {
   const camelCase = toCamelCase(value)
@@ -137,19 +117,15 @@ const toPascalCase = value => {
 
 const toResourceName = value => value.replaceAll(/[-:]/g, '_')
 
-const xmlEscape = value => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
+const xmlEscape = value =>
+  value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
-const svgAttributeName = value => value.replaceAll(/[A-Z]/g, character => (
-  `-${character.toLowerCase()}`
-))
+const svgAttributeName = value => value.replaceAll(/[A-Z]/g, character => `-${character.toLowerCase()}`)
 
-const svgAttribution = source => source === 'font-awesome-free-brands' ?
-  '<!-- Font Awesome Free Brands: CC BY 4.0; converted by Lumen. -->' :
-  '<!-- Lucide Icons: ISC License; converted by Lumen. -->'
+const svgAttribution = source =>
+  source === 'font-awesome-free-brands'
+    ? '<!-- Font Awesome Free Brands: CC BY 4.0; converted by Lumen. -->'
+    : '<!-- Lucide Icons: ISC License; converted by Lumen. -->'
 
 // Xcode's CoreSVG parser rejects compact, spec-valid arc flags. The normalizer
 // preserves ordinary path data exactly, so apply it to every generated path
@@ -158,9 +134,7 @@ const renderSvgNode = ([tagName, rawAttributes]) => {
   const attributes = Object.entries(rawAttributes)
     .filter(([name]) => name !== 'key')
     .map(([name, value]) => {
-      const normalizedValue = name === 'd' ?
-        normalizeCoreSvgPathData(String(value)) :
-        String(value)
+      const normalizedValue = name === 'd' ? normalizeCoreSvgPathData(String(value)) : String(value)
 
       return `${svgAttributeName(name)}="${xmlEscape(normalizedValue)}"`
     })
@@ -195,7 +169,11 @@ ${icon.node.map(renderSvgNode).join('\n')}
 }
 
 const number = value => Number.parseFloat(value)
-const pointList = value => value.trim().split(/[\s,]+/).map(number)
+const pointList = value =>
+  value
+    .trim()
+    .split(/[\s,]+/)
+    .map(number)
 const coordinate = value => String(value)
 
 const renderOvalPath = (attributes, radiusXName, radiusYName) => {
@@ -204,9 +182,11 @@ const renderOvalPath = (attributes, radiusXName, radiusYName) => {
   const radiusX = number(attributes[radiusXName])
   const radiusY = number(attributes[radiusYName])
 
-  return `M${coordinate(centerX - radiusX)} ${coordinate(centerY)}`
-    + `a${radiusX} ${radiusY} 0 1 0 ${radiusX * 2} 0`
-    + `a${radiusX} ${radiusY} 0 1 0 ${radiusX * -2} 0`
+  return (
+    `M${coordinate(centerX - radiusX)} ${coordinate(centerY)}` +
+    `a${radiusX} ${radiusY} 0 1 0 ${radiusX * 2} 0` +
+    `a${radiusX} ${radiusY} 0 1 0 ${radiusX * -2} 0`
+  )
 }
 
 const renderPointPath = (attributes, closed) => {
@@ -239,14 +219,16 @@ const renderRectanglePath = attributes => {
     return `M${x} ${y}h${width}v${height}h${-width}Z`
   }
 
-  return `M${x + radiusX} ${y}h${width - radiusX * 2}`
-    + `a${radiusX} ${radiusY} 0 0 1 ${radiusX} ${radiusY}`
-    + `v${height - radiusY * 2}`
-    + `a${radiusX} ${radiusY} 0 0 1 ${-radiusX} ${radiusY}`
-    + `h${-(width - radiusX * 2)}`
-    + `a${radiusX} ${radiusY} 0 0 1 ${-radiusX} ${-radiusY}`
-    + `v${-(height - radiusY * 2)}`
-    + `a${radiusX} ${radiusY} 0 0 1 ${radiusX} ${-radiusY}Z`
+  return (
+    `M${x + radiusX} ${y}h${width - radiusX * 2}` +
+    `a${radiusX} ${radiusY} 0 0 1 ${radiusX} ${radiusY}` +
+    `v${height - radiusY * 2}` +
+    `a${radiusX} ${radiusY} 0 0 1 ${-radiusX} ${radiusY}` +
+    `h${-(width - radiusX * 2)}` +
+    `a${radiusX} ${radiusY} 0 0 1 ${-radiusX} ${-radiusY}` +
+    `v${-(height - radiusY * 2)}` +
+    `a${radiusX} ${radiusY} 0 0 1 ${radiusX} ${-radiusY}Z`
+  )
 }
 
 const vectorPathRenderers = {
@@ -270,9 +252,8 @@ const vectorPathData = ([tagName, attributes]) => {
 const renderVectorPath = (icon, node) => {
   const [, attributes] = node
 
-  const fillColor = icon.style === 'fill' || attributes.fill === 'currentColor' ?
-    '#FF000000' :
-    '@android:color/transparent'
+  const fillColor =
+    icon.style === 'fill' || attributes.fill === 'currentColor' ? '#FF000000' : '@android:color/transparent'
 
   if (icon.style === 'fill') {
     return `        <path
@@ -293,13 +274,14 @@ const renderVectorDrawable = icon => {
   const viewport = iconViewport(icon)
   const paths = icon.node.map(node => renderVectorPath(icon, node)).join('\n')
 
-  const preservesComplexBrandPath = icon.style === 'fill' && icon.node.some(([, attributes]) => (
-    typeof attributes.d === 'string' && attributes.d.length > 3_000
-  ))
+  const preservesComplexBrandPath =
+    icon.style === 'fill' &&
+    icon.node.some(([, attributes]) => typeof attributes.d === 'string' && attributes.d.length > 3_000)
 
-  const translatedPaths = viewport.translateX === 0 && viewport.translateY === 0 ?
-    paths :
-    `    <group
+  const translatedPaths =
+    viewport.translateX === 0 && viewport.translateY === 0
+      ? paths
+      : `    <group
         android:translateX="${viewport.translateX}"
         android:translateY="${viewport.translateY}">
 ${paths}
@@ -319,9 +301,7 @@ ${translatedPaths}
 
 const reactNativeElement = value => `${value.slice(0, 1).toUpperCase()}${value.slice(1)}`
 
-const reactNativeAttribute = value => value.replaceAll(/-([a-z])/g, (_, character) => (
-  character.toUpperCase()
-))
+const reactNativeAttribute = value => value.replaceAll(/-([a-z])/g, (_, character) => character.toUpperCase())
 
 const renderReactNativeNode = ([tagName, rawAttributes]) => {
   const attributes = Object.entries(rawAttributes)
@@ -329,9 +309,7 @@ const renderReactNativeNode = ([tagName, rawAttributes]) => {
     .map(([name, value]) => {
       const attributeName = reactNativeAttribute(name)
 
-      return value === 'currentColor' ?
-        `${attributeName}={color}` :
-        `${attributeName}=${JSON.stringify(String(value))}`
+      return value === 'currentColor' ? `${attributeName}={color}` : `${attributeName}=${JSON.stringify(String(value))}`
     })
     .join(' ')
 
@@ -388,15 +366,15 @@ export { ${componentName} }
 }
 
 const generateReactNative = icons => {
-  const elementImports = [...new Set(icons.flatMap(icon => (
-    icon.node.map(([tagName]) => reactNativeElement(tagName))
-  )))].sort().join(',\n  ')
+  const elementImports = [...new Set(icons.flatMap(icon => icon.node.map(([tagName]) => reactNativeElement(tagName))))]
+    .sort()
+    .join(',\n  ')
 
   const components = icons.map(generateReactNativeComponent).join('\n\n')
 
-  const entries = icons.map(icon => (
-    `  '${icon.publicName}': Lumen${toPascalCase(icon.publicName)}IconGraphic`
-  )).join(',\n')
+  const entries = icons
+    .map(icon => `  '${icon.publicName}': Lumen${toPascalCase(icon.publicName)}IconGraphic`)
+    .join(',\n')
 
   return `${generatedHeader}
 
@@ -424,11 +402,18 @@ export const getLumenIconGraphic = (name: LumenIconName): LumenIconGraphic => lu
 `
 }
 
-const generateNativeIconDictionary = icons => `${[...new Set(icons.flatMap(icon => [
-  `Lumen${toPascalCase(icon.publicName)}IconGraphic`,
-  graphicSlug(icon),
-  ...icon.publicName.split(':').flatMap(part => part.split('-'))
-]))].sort().join('\n')}\n`
+const generateNativeIconDictionary = icons =>
+  `${[
+    ...new Set(
+      icons.flatMap(icon => [
+        `Lumen${toPascalCase(icon.publicName)}IconGraphic`,
+        graphicSlug(icon),
+        ...icon.publicName.split(':').flatMap(part => part.split('-'))
+      ])
+    )
+  ]
+    .sort()
+    .join('\n')}\n`
 
 const generateReactNativeGraphicExports = icons => `${generatedHeader}
 
@@ -436,9 +421,7 @@ ${icons.map(icon => `export { Lumen${toPascalCase(icon.publicName)}IconGraphic }
 `
 
 const generateSwift = icons => {
-  const cases = icons.map(icon => (
-    `    case ${swiftIdentifier(icon.publicName)} = "${icon.publicName}"`
-  )).join('\n')
+  const cases = icons.map(icon => `    case ${swiftIdentifier(icon.publicName)} = "${icon.publicName}"`).join('\n')
 
   return `${generatedHeader}
 
@@ -455,7 +438,7 @@ ${cases}
 const javaStringHash = value => {
   let hash = 0
 
-  for (const character of value) hash = Math.imul(31, hash) + character.codePointAt(0) | 0
+  for (const character of value) hash = (Math.imul(31, hash) + character.codePointAt(0)) | 0
 
   return hash & 0x7fff_ffff
 }
@@ -463,25 +446,28 @@ const javaStringHash = value => {
 const composeLookupChunkCount = 16
 
 const generateCompose = icons => {
-  const entries = icons.map(icon => {
-    const propertyName = toPascalCase(icon.publicName)
+  const entries = icons
+    .map(icon => {
+      const propertyName = toPascalCase(icon.publicName)
 
-    return `        val ${propertyName}: LumenIconName get() = LumenIconName("${icon.publicName}")`
-  }).join('\n')
+      return `        val ${propertyName}: LumenIconName get() = LumenIconName("${icon.publicName}")`
+    })
+    .join('\n')
 
   const entryChunks = []
 
   for (let index = 0; index < icons.length; index += 180) {
     const chunk = icons.slice(index, index + 180)
 
-    entryChunks.push(chunk.map(icon => (
-      `            LumenIconName("${icon.publicName}")`
-    )).join(',\n'))
+    entryChunks.push(chunk.map(icon => `            LumenIconName("${icon.publicName}")`).join(',\n'))
   }
 
-  const entryFunctions = entryChunks.map((entriesChunk, index) => (
-    `        private fun entries${index}(): List<LumenIconName> = listOf(\n${entriesChunk}\n        )`
-  )).join('\n\n')
+  const entryFunctions = entryChunks
+    .map(
+      (entriesChunk, index) =>
+        `        private fun entries${index}(): List<LumenIconName> = listOf(\n${entriesChunk}\n        )`
+    )
+    .join('\n\n')
 
   const entryAssembly = entryChunks.map((_, index) => `            addAll(entries${index}())`).join('\n')
   const lookupChunks = Array.from({ length: composeLookupChunkCount }, () => [])
@@ -490,17 +476,17 @@ const generateCompose = icons => {
     lookupChunks[javaStringHash(icon.publicName) % composeLookupChunkCount].push(icon)
   }
 
-  const lookupFunctions = lookupChunks.map((chunk, index) => {
-    const branches = chunk.map(icon => (
-      `        "${icon.publicName}" -> R.drawable.lumen_icon_${toResourceName(icon.publicName)}`
-    )).join('\n')
+  const lookupFunctions = lookupChunks
+    .map((chunk, index) => {
+      const branches = chunk
+        .map(icon => `        "${icon.publicName}" -> R.drawable.lumen_icon_${toResourceName(icon.publicName)}`)
+        .join('\n')
 
-    return `private fun lumenIconResourceId${index}(name: String): Int = when (name) {\n${branches}\n    else -> error("Unknown Lumen icon: $name")\n}`
-  }).join('\n\n')
+      return `private fun lumenIconResourceId${index}(name: String): Int = when (name) {\n${branches}\n    else -> error("Unknown Lumen icon: $name")\n}`
+    })
+    .join('\n\n')
 
-  const lookupDispatch = lookupChunks.map((_, index) => (
-    `    ${index} -> lumenIconResourceId${index}(name)`
-  )).join('\n')
+  const lookupDispatch = lookupChunks.map((_, index) => `    ${index} -> lumenIconResourceId${index}(name)`).join('\n')
 
   return `${generatedHeader}
 package com.santi020k.lumen
@@ -535,30 +521,38 @@ ${lookupFunctions}
 `
 }
 
-const swiftAssetContents = iconName => `${JSON.stringify({
-  images: [
-    {
-      filename: `${iconName}.svg`,
-      idiom: 'universal'
+const swiftAssetContents = iconName => `${JSON.stringify(
+  {
+    images: [
+      {
+        filename: `${iconName}.svg`,
+        idiom: 'universal'
+      }
+    ],
+    info: {
+      author: 'xcode',
+      version: 1
+    },
+    properties: {
+      'preserves-vector-representation': true,
+      'template-rendering-intent': 'template'
     }
-  ],
-  info: {
-    author: 'xcode',
-    version: 1
   },
-  properties: {
-    'preserves-vector-representation': true,
-    'template-rendering-intent': 'template'
-  }
-}, null, 2)}
+  null,
+  2
+)}
 `
 
-const assetCatalogContents = `${JSON.stringify({
-  info: {
-    author: 'xcode',
-    version: 1
-  }
-}, null, 2)}
+const assetCatalogContents = `${JSON.stringify(
+  {
+    info: {
+      author: 'xcode',
+      version: 1
+    }
+  },
+  null,
+  2
+)}
 `
 
 const createBrandIcons = (fab, aliases) => {
@@ -704,11 +698,13 @@ const listFiles = async directory => {
     throw error
   }
 
-  const files = await Promise.all(entries.map(async entry => {
-    const path = join(directory, entry.name)
+  const files = await Promise.all(
+    entries.map(async entry => {
+      const path = join(directory, entry.name)
 
-    return entry.isDirectory() ? listFiles(path) : [path]
-  }))
+      return entry.isDirectory() ? listFiles(path) : [path]
+    })
+  )
 
   return files.flat()
 }
@@ -717,7 +713,7 @@ const readExisting = async path => {
   try {
     return await readFile(path, 'utf8')
   } catch (error) {
-    if (error?.code === 'ENOENT') return undefined
+    if (error?.code === 'ENOENT') return
 
     throw error
   }
@@ -727,11 +723,11 @@ const checkGeneratedFiles = async files => {
   const mismatches = []
 
   for (const path of [legacyReactNativePath, legacyComposeNoticePath]) {
-    if (await readExisting(path) !== undefined) mismatches.push(relative(repositoryRoot, path))
+    if ((await readExisting(path)) !== undefined) mismatches.push(relative(repositoryRoot, path))
   }
 
   for (const [path, expected] of files) {
-    if (await readExisting(path) !== expected) mismatches.push(relative(repositoryRoot, path))
+    if ((await readExisting(path)) !== expected) mismatches.push(relative(repositoryRoot, path))
   }
 
   const generatedFiles = [
@@ -745,9 +741,7 @@ const checkGeneratedFiles = async files => {
   }
 
   if (mismatches.length > 0) {
-    throw new Error(
-      `Generated platform icons are stale:\n${[...new Set(mismatches)].sort().join('\n')}`
-    )
+    throw new Error(`Generated platform icons are stale:\n${[...new Set(mismatches)].sort().join('\n')}`)
   }
 }
 

@@ -1,6 +1,6 @@
 ---
 import { Badge, Button, Card, Field, Input, Label, Link, Stack } from '@santi020k/lumen-astro'
-
+import { example } from '../data/snippets/foundation-visuals'
 import CodeBlock from './CodeBlock.astro'
 import FoundationScaleExamples from './FoundationScaleExamples.astro'
 
@@ -15,23 +15,6 @@ const roles = [
   ['warning', 'Needs attention'],
   ['danger', 'Errors and destructive actions']
 ] as const
-
-const example = `---
-import { Button, Card, Field, Input, Label, Stack } from '@santi020k/lumen-astro'
----
-
-<Card>
-  <Stack gap="group">
-    <Field>
-      <Label for="workspace">Workspace name</Label>
-      <Input id="workspace" value="Lumen Labs" />
-    </Field>
-    <Stack direction="horizontal" gap="related" wrap>
-      <Button>Save changes</Button>
-      <Button variant="outline">Cancel</Button>
-    </Stack>
-  </Stack>
-</Card>`
 ---
 
 <section class="docs-section" id="tokens-in-use" aria-labelledby="tokens-in-use-title">

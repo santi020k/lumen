@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   lumenMarqueeDurationBounds,
@@ -8,7 +8,7 @@ import {
 } from './index.js'
 
 describe('Marquee helpers', () => {
-  test('keeps start as the default direction and accepts vertical loops', () => {
+  it('keeps start as the default direction and accepts vertical loops', () => {
     expect(normalizeLumenMarqueeDirection(undefined)).toBe('start')
     expect(normalizeLumenMarqueeDirection('left')).toBe('start')
     expect(normalizeLumenMarqueeDirection('end')).toBe('end')
@@ -16,14 +16,14 @@ describe('Marquee helpers', () => {
     expect(normalizeLumenMarqueeDirection('down')).toBe('down')
   })
 
-  test('accepts only known gap presets so the responsive default stays in place', () => {
+  it('accepts only known gap presets so the responsive default stays in place', () => {
     expect(normalizeLumenMarqueeGap('sm')).toBe('sm')
     expect(normalizeLumenMarqueeGap('xl')).toBe('xl')
     expect(normalizeLumenMarqueeGap('huge')).toBeUndefined()
     expect(normalizeLumenMarqueeGap(undefined)).toBeUndefined()
   })
 
-  test('clamps explicit durations and ignores values that cannot override speed', () => {
+  it('clamps explicit durations and ignores values that cannot override speed', () => {
     expect(lumenMarqueeDurationBounds).toEqual({ max: 600, min: 2 })
     expect(resolveLumenMarqueeDuration(30)).toBe('30s')
     expect(resolveLumenMarqueeDuration('12.5')).toBe('12.5s')

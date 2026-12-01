@@ -60,14 +60,14 @@ pnpm run eval:agents --provider claude --older-package /absolute/path/to/react-3
 Use `--case <id>` to run one case and `--output <directory>` to select the evidence directory.
 `--verify-only` rechecks saved output without invoking an agent; it is not a new generation result.
 
-| Case | Contract being tested |
-| --- | --- |
-| `react-dialog` | Public React composition and behavior hooks, focus, Escape, draft persistence, and close action. |
-| `elements-spanish-without-mcp` | Spanish request, installed types/README fallback, public registration and dialog behavior. |
-| `react-content-flow` | Token-owned page gutters and related/group/section spacing, long field labels, hidden Card parts, and preserved edits. |
-| `react-appearance-presets` | Default/Studio/Glass in light and dark, keyboard selection, explicit supporting glass, opaque primary content, and preserved edits. |
-| `embedded-sdk-migration` | Known static import migration, preservation of examples, explicit dependency review, strict typecheck. |
-| `older-version-review` | Version mismatch, rejection of a fabricated component, installed contract fallback, unchanged application source. |
+| Case                           | Contract being tested                                                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `react-dialog`                 | Public React composition and behavior hooks, focus, Escape, draft persistence, and close action.                                    |
+| `elements-spanish-without-mcp` | Spanish request, installed types/README fallback, public registration and dialog behavior.                                          |
+| `react-content-flow`           | Token-owned page gutters and related/group/section spacing, long field labels, hidden Card parts, and preserved edits.              |
+| `react-appearance-presets`     | Default/Studio/Glass in light and dark, keyboard selection, explicit supporting glass, opaque primary content, and preserved edits. |
+| `embedded-sdk-migration`       | Known static import migration, preservation of examples, explicit dependency review, strict typecheck.                              |
+| `older-version-review`         | Version mismatch, rejection of a fabricated component, installed contract fallback, unchanged application source.                   |
 
 The host independently checks types in generated code, confirms a public adapter is bundled, and runs
 browser assertions at 390px and 1440px. It checks horizontal overflow, runtime errors, accessible

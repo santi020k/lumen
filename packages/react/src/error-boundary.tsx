@@ -39,9 +39,8 @@ interface ErrorBoundaryState {
 
 const emptyResetKeys: readonly unknown[] = []
 
-const haveResetKeysChanged = (previous: readonly unknown[], next: readonly unknown[]): boolean => (
+const haveResetKeysChanged = (previous: readonly unknown[], next: readonly unknown[]): boolean =>
   previous.length !== next.length || previous.some((key, index) => !Object.is(key, next[index]))
-)
 
 /**
  * React adapter utility that catches render errors in its children and shows a Lumen ErrorState.

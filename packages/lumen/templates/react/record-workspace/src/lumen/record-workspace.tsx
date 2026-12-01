@@ -1,6 +1,15 @@
+import {
+  Badge,
+  Card,
+  Descriptions,
+  type DescriptionsProps,
+  FormattedDate,
+  Grid,
+  Stack,
+  Timeline,
+  TimelineItem
+} from '@santi020k/lumen-react'
 import type { ReactNode } from 'react'
-
-import { Badge, Card, Descriptions, type DescriptionsProps, FormattedDate, Grid, Stack, Timeline, TimelineItem } from '@santi020k/lumen-react'
 
 export interface RecordWorkspaceEvent {
   id: string
@@ -29,7 +38,16 @@ export interface RecordWorkspaceRecipeProps {
 
 /** Generic record composition. Balances, event order and correction semantics remain host-owned. */
 export const RecordWorkspaceRecipe = ({
-  title, headingId, status, actions, facts, children, events, historyLabel, emptyHistoryLabel, historyFeedback
+  title,
+  headingId,
+  status,
+  actions,
+  facts,
+  children,
+  events,
+  historyLabel,
+  emptyHistoryLabel,
+  historyFeedback
 }: RecordWorkspaceRecipeProps) => (
   <section aria-labelledby={headingId}>
     <Stack gap="group">
@@ -45,9 +63,10 @@ export const RecordWorkspaceRecipe = ({
         </Card>
         <Card>
           <h3>{historyLabel}</h3>
-          {historyFeedback ?? (events.length === 0 ?
-            <p>{emptyHistoryLabel}</p> :
-            (
+          {historyFeedback ??
+            (events.length === 0 ? (
+              <p>{emptyHistoryLabel}</p>
+            ) : (
               <Timeline aria-label={historyLabel}>
                 {events.map(event => (
                   <TimelineItem key={event.id}>

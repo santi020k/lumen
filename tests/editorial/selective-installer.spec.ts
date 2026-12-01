@@ -11,7 +11,7 @@ test('installer Elements wrapper registers and styles only the selected element'
     const before = customElements.get('lumen-button')
     const script = document.querySelector<HTMLScriptElement>('script[type="module"][src]')
     if (!script) throw new Error('Missing installed consumer module')
-    await import(script.src + '?repeated=1')
+    await import(`${script.src}?repeated=1`)
     return {
       registered: typeof before === 'function',
       preserved: customElements.get('lumen-button') === before,

@@ -15,8 +15,7 @@ export const cssFamilyAliases = {
 
 export const normalizeCssFamily = name => cssFamilyAliases[cssFamily(name)] ?? cssFamily(name)
 
-const familyNames = selector => [...selector.matchAll(/\.ui-([a-z][\w-]*)/g)]
-  .map(match => normalizeCssFamily(match[1]))
+const familyNames = selector => [...selector.matchAll(/\.ui-([a-z][\w-]*)/g)].map(match => normalizeCssFamily(match[1]))
 
 /** Attribute-only selectors are public behavior hooks with corresponding style owners. */
 const attributeFamily = selector => {
@@ -37,9 +36,11 @@ const outerSelector = selector => {
   for (let index = 0; index < selector.length; index += 1) {
     const literalEnd = skipCssLiteral(selector, index)
 
-    if (literalEnd !== index) { index = literalEnd;
+    if (literalEnd !== index) {
+      index = literalEnd
 
- continue }
+      continue
+    }
 
     if (selector[index] === '(' || selector[index] === '[') {
       index = findCssGroupEnd(selector, index)
@@ -81,16 +82,15 @@ const appearanceEntry = selector => {
 
   if (selector.includes('[data-lumen-preset="glass"]') || /\.ui-[\w-]+--glass\b/u.test(selector)) return 'effects/glass'
 
-  if (selector.includes('[data-theme="santi020k-') || selector.includes('[data-code-theme="santi020k"]')) return 'themes/santi020k'
-
-  return undefined
+  if (selector.includes('[data-theme="santi020k-') || selector.includes('[data-code-theme="santi020k"]'))
+    return 'themes/santi020k'
 }
 
 // A scoped appearance owns the whole block; its lower boundary may name a different theme.
 const appearanceBlockEntry = header => {
   if (header === '@layer lumen.glass') return 'effects/glass'
 
-  if (!header.startsWith('@scope (')) return undefined
+  if (!header.startsWith('@scope (')) return
 
   const start = header.indexOf('(')
 
@@ -105,22 +105,19 @@ const presetAppearanceEntry = rule => {
   if (rule.body.includes('--_ls-')) return 'themes/studio'
 
   if (rule.body.includes('--_lg-')) return 'effects/glass'
-
-  return undefined
 }
 
 const keyframeFamily = header => {
   if (/^@keyframes ui-map-(?:enter|pulse)$/u.test(header)) return 'world-map'
 
-  if (/^@keyframes ui-animated-portrait-(?:float|pulse|reveal|spin|spin-reverse)$/u.test(header)) return 'animated-portrait'
+  if (/^@keyframes ui-animated-portrait-(?:float|pulse|reveal|spin|spin-reverse)$/u.test(header))
+    return 'animated-portrait'
 
   if (header === '@keyframes ui-particle-drift') return 'particles'
 
   if (header === '@keyframes ui-split-text-rise') return 'split-text'
 
   if (/^@keyframes ui-marquee-scroll(?:-rtl|-y)?$/u.test(header)) return 'marquee'
-
-  return undefined
 }
 
 const partitionTokens = (source, foundation, appearances, ancestors) => {
@@ -138,10 +135,13 @@ const partitionTokens = (source, foundation, appearances, ancestors) => {
     // Base and scoped default resets use the same selectors for their glass variables.
     const layer = entry ? '@layer lumen.tokens' : '@layer lumen.tokens.foundation'
     const palette = entry ? appearances[entry] : foundation
-    const declarations = readCssNodes(rule.body.trimEnd() + ';').filter(node => node.header)
+    const declarations = readCssNodes(`${rule.body.trimEnd()};`).filter(node => node.header)
 
     const groups = Map.groupBy(declarations, node =>
-      !entry && (node.header.startsWith('--glass-') || node.header.startsWith('--_ld-glass-')) ? appearances['effects/glass'] : palette)
+      !entry && (node.header.startsWith('--glass-') || node.header.startsWith('--_ld-glass-'))
+        ? appearances['effects/glass']
+        : palette
+    )
 
     for (const [target, values] of groups) {
       target.push(wrapRule(values.map(node => node.text).join('\n'), [...ancestors, layer, rule.header]))

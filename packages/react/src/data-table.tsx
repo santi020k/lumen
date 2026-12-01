@@ -1,23 +1,21 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import { useId, useMemo, useState } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core'
+import { type ComponentPropsWithoutRef, type ReactNode, useId, useMemo, useState } from 'react'
 
 import { Button, Field, Icon, Label, type LumenGlassProp, NativeSelect } from './components.js'
 
 export type DataTableCell =
-  | boolean |
-  null |
-  number |
-  string |
-  undefined |
-  {
-    label?: boolean | null | number | string
-    sortValue?: boolean | null | number | string
-    value?: boolean | null | number | string
-  }
+  | boolean
+  | null
+  | number
+  | string
+  | undefined
+  | {
+      label?: boolean | null | number | string
+      sortValue?: boolean | null | number | string
+      value?: boolean | null | number | string
+    }
 
 export interface DataTableColumn {
   header?: string
@@ -39,35 +37,37 @@ export type DataTableRow = Record<string, DataTableCell> & {
 const noColumns: DataTableColumn[] = []
 const noRows: DataTableRow[] = []
 
-const isRecord = (value: unknown): value is Record<string, unknown> => (
+const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-)
 
-const primitive = (value: unknown): value is boolean | null | number | string | undefined => (
-  value === null || value === undefined || typeof value === 'boolean' ||
-  typeof value === 'number' || typeof value === 'string'
-)
+const primitive = (value: unknown): value is boolean | null | number | string | undefined =>
+  value === null ||
+  value === undefined ||
+  typeof value === 'boolean' ||
+  typeof value === 'number' ||
+  typeof value === 'string'
 
-const isCell = (value: unknown): value is DataTableCell => (
-  primitive(value) || (isRecord(value) &&
-    [value.label, value.sortValue, value.value].every(primitive))
-)
+const isCell = (value: unknown): value is DataTableCell =>
+  primitive(value) || (isRecord(value) && [value.label, value.sortValue, value.value].every(primitive))
 
-const isRow = (value: unknown): value is DataTableRow => (
-  isRecord(value) && [value.id, value.rowValue, value.value].every(id => id === undefined || typeof id === 'number' || typeof id === 'string') &&
+const isRow = (value: unknown): value is DataTableRow =>
+  isRecord(value) &&
+  [value.id, value.rowValue, value.value].every(
+    id => id === undefined || typeof id === 'number' || typeof id === 'string'
+  ) &&
   Object.values(value).every(isCell)
-)
 
 const optionalString = (value: unknown): boolean => value === undefined || typeof value === 'string'
 const optionalBoolean = (value: unknown): boolean => value === undefined || typeof value === 'boolean'
 
-const isColumn = (value: unknown): value is DataTableColumn => (
-  isRecord(value) && typeof value.key === 'string' && value.key.length > 0 &&
+const isColumn = (value: unknown): value is DataTableColumn =>
+  isRecord(value) &&
+  typeof value.key === 'string' &&
+  value.key.length > 0 &&
   [value.header, value.label].every(optionalString) &&
   [value.sortable, value.wide].every(optionalBoolean) &&
   (value.sort === undefined || value.sort === 'number' || value.sort === 'string') &&
   (value.render === undefined || typeof value.render === 'function')
-)
 
 const validColumns = (value: unknown): DataTableColumn[] => {
   if (!Array.isArray(value)) return noColumns
@@ -79,10 +79,7 @@ const validColumns = (value: unknown): DataTableColumn[] => {
   return new Set(columns.map(column => column.key)).size === columns.length ? columns : noColumns
 }
 
-const rowValue = (
-  row: DataTableRow,
-  index: number
-): string => String(row.rowValue ?? row.id ?? row.value ?? index)
+const rowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.id ?? row.value ?? index)
 
 const isRows = (value: unknown): value is DataTableRow[] => {
   if (!Array.isArray(value) || !Array.from(value).every(isRow)) return false
@@ -92,14 +89,18 @@ const isRows = (value: unknown): value is DataTableRow[] => {
   return !ids.includes('') && new Set(ids).size === ids.length
 }
 
-const classes = (glass: LumenGlassProp, layout: DataTableProps['layout'], className?: string): string => composeClassName('ui-data-table', glass && 'ui-data-table--glass', glass === 'subtle' && 'ui-glass-subtle', glass === 'strong' && 'ui-glass-strong', layout === 'records' && 'ui-table-wrap--records', className)
+const classes = (glass: LumenGlassProp, layout: DataTableProps['layout'], className?: string): string =>
+  composeClassName(
+    'ui-data-table',
+    glass && 'ui-data-table--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong',
+    layout === 'records' && 'ui-table-wrap--records',
+    className
+  )
 
-const isObject = (
-  cell: DataTableCell
-): cell is Exclude<
-  DataTableCell,
-  boolean | null | number | string | undefined
-> => typeof cell === 'object' && cell !== null
+const isObject = (cell: DataTableCell): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> =>
+  typeof cell === 'object' && cell !== null
 
 const formatCell = (cell: DataTableCell): string => {
   const value = isObject(cell) ? (cell.label ?? cell.value) : cell
@@ -107,23 +108,15 @@ const formatCell = (cell: DataTableCell): string => {
   return String(value ?? '')
 }
 
-const sortValue = (cell: DataTableCell): string | undefined => (
-  isObject(cell) && cell.sortValue !== undefined && cell.sortValue !== null ?
-    String(cell.sortValue) :
-    undefined
-)
+const sortValue = (cell: DataTableCell): string | undefined =>
+  isObject(cell) && cell.sortValue !== undefined && cell.sortValue !== null ? String(cell.sortValue) : undefined
 
-const compare = (
-  left: DataTableCell,
-  right: DataTableCell,
-  sortType: DataTableColumn['sort']
-): number => {
+const compare = (left: DataTableCell, right: DataTableCell, sortType: DataTableColumn['sort']): number => {
   const leftValue = sortValue(left) ?? formatCell(left)
   const rightValue = sortValue(right) ?? formatCell(right)
 
   if (sortType === 'number') {
-    return Number(leftValue.replaceAll(',', '')) -
-      Number(rightValue.replaceAll(',', ''))
+    return Number(leftValue.replaceAll(',', '')) - Number(rightValue.replaceAll(',', ''))
   }
 
   return leftValue.localeCompare(rightValue, undefined, {
@@ -159,22 +152,25 @@ export interface DataTableProps extends ComponentPropsWithoutRef<'div'> {
 
 const emptyIds: readonly string[] = []
 
-const validIds = (value: unknown): readonly string[] => (
+const validIds = (value: unknown): readonly string[] =>
   Array.isArray(value) && Array.from(value).every(id => typeof id === 'string') ? value : emptyIds
-)
 
-const validSort = (value: unknown): DataTableSort | null => (
-  isRecord(value) && typeof value.key === 'string' &&
-  (value.direction === 'ascending' || value.direction === 'descending') ?
-    { key: value.key, direction: value.direction } :
-    null
-)
+const validSort = (value: unknown): DataTableSort | null =>
+  isRecord(value) &&
+  typeof value.key === 'string' &&
+  (value.direction === 'ascending' || value.direction === 'descending')
+    ? { key: value.key, direction: value.direction }
+    : null
 
 const useExpansion = ({
-  defaultExpandedRowIds, expandedRowIds, onExpandedRowIdsChange
-}: { defaultExpandedRowIds: DataTableProps['defaultExpandedRowIds']
+  defaultExpandedRowIds,
+  expandedRowIds,
+  onExpandedRowIdsChange
+}: {
+  defaultExpandedRowIds: DataTableProps['defaultExpandedRowIds']
   expandedRowIds: DataTableProps['expandedRowIds']
-  onExpandedRowIdsChange: DataTableProps['onExpandedRowIdsChange'] }) => {
+  onExpandedRowIdsChange: DataTableProps['onExpandedRowIdsChange']
+}) => {
   const [uncontrolled, setUncontrolled] = useState(() => validIds(defaultExpandedRowIds))
   const expanded = expandedRowIds === undefined ? uncontrolled : validIds(expandedRowIds)
 
@@ -205,10 +201,15 @@ interface DataTableRecordContext {
 
 const columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key
 
-const renderToggle = (ctx: DataTableRecordContext, column: DataTableColumn,
-  rowId: string, open: boolean, id: string) => {
+const renderToggle = (
+  ctx: DataTableRecordContext,
+  column: DataTableColumn,
+  rowId: string,
+  open: boolean,
+  id: string
+) => {
   const { row, toggleDetails, expandLabel, collapseLabel } = ctx
-  const label = open ? collapseLabel ?? 'Collapse record' : expandLabel ?? 'Expand record'
+  const label = open ? (collapseLabel ?? 'Collapse record') : (expandLabel ?? 'Expand record')
 
   return (
     <Button
@@ -227,8 +228,12 @@ const renderToggle = (ctx: DataTableRecordContext, column: DataTableColumn,
 }
 
 const renderCell = (
-  ctx: DataTableRecordContext, column: DataTableColumn,
-  columnIndex: number, rowId: string, open: boolean, id: string
+  ctx: DataTableRecordContext,
+  column: DataTableColumn,
+  columnIndex: number,
+  rowId: string,
+  open: boolean,
+  id: string
 ) => {
   const { row, layout, renderDetails } = ctx
   const disclosure = columnIndex === 0 && Boolean(renderDetails)
@@ -238,9 +243,14 @@ const renderCell = (
       className={column.wide ? 'ui-table__cell--wide' : undefined}
       data-sort-value={sortValue(row[column.key])}
       key={column.key}
+      // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
       role="cell"
     >
-      {layout === 'records' && <span className="ui-table__label" aria-hidden="true">{columnTitle(column)}</span>}
+      {layout === 'records' && (
+        <span className="ui-table__label" aria-hidden="true">
+          {columnTitle(column)}
+        </span>
+      )}
       <div className="ui-table__value">
         {disclosure && renderToggle(ctx, column, rowId, open, id)}
         {column.render ? column.render(row[column.key], row) : formatCell(row[column.key])}
@@ -256,6 +266,7 @@ const renderRow = (ctx: DataTableRecordContext) => {
   const id = `${detailsId}-${Array.from(rowId, character => character.codePointAt(0)?.toString(16)).join('-')}`
 
   const record = (
+    // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
     <tr data-ui-datatable-row data-value={rowId} key={`record:${rowId}`} role="row">
       {columns.map((column, columnIndex) => renderCell(ctx, column, columnIndex, rowId, open, id))}
     </tr>
@@ -264,9 +275,13 @@ const renderRow = (ctx: DataTableRecordContext) => {
   if (!open || !renderDetails) return [record]
 
   const detail = (
+    // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
     <tr key={`detail:${rowId}`} role="row" data-ui-datatable-detail>
+      {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
       <td colSpan={columns.length} role="cell" className="ui-table__cell--wide">
-        <section id={id} aria-label={`${ctx.detailsLabel ?? 'Record details'}: ${rowId}`}>{renderDetails(row)}</section>
+        <section id={id} aria-label={`${ctx.detailsLabel ?? 'Record details'}: ${rowId}`}>
+          {renderDetails(row)}
+        </section>
       </td>
     </tr>
   )
@@ -274,8 +289,12 @@ const renderRow = (ctx: DataTableRecordContext) => {
   return [record, detail]
 }
 
-const attrs = (name: string | undefined, sortMode: 'client' | 'manual',
-  selectable: boolean, glass: LumenGlassProp) => ({
+const attrs = (
+  name: string | undefined,
+  sortMode: 'client' | 'manual',
+  selectable: boolean,
+  glass: LumenGlassProp
+) => ({
   'data-ui-datatable': true,
   'data-ui-datatable-name': name,
   'data-ui-datatable-sort-mode': sortMode,
@@ -311,7 +330,9 @@ export const DataTable = ({
   const sort = validSort(controlledSort === undefined ? uncontrolledSort : controlledSort)
 
   const { expanded, toggleDetails } = useExpansion({
-    defaultExpandedRowIds, expandedRowIds, onExpandedRowIdsChange
+    defaultExpandedRowIds,
+    expandedRowIds,
+    onExpandedRowIdsChange
   })
 
   const detailsId = useId()
@@ -327,9 +348,7 @@ export const DataTable = ({
 
     const direction = sort.direction === 'ascending' ? 1 : -1
 
-    return entries.sort((left, right) => compare(
-      left.row[column.key], right.row[column.key], column.sort
-    ) * direction)
+    return entries.sort((left, right) => compare(left.row[column.key], right.row[column.key], column.sort) * direction)
   }, [columns, rows, sort, sortMode])
 
   const toggleSort = (column: DataTableColumn): void => {
@@ -344,56 +363,53 @@ export const DataTable = ({
   }
 
   return (
-    <div
-      className={classes(glass, layout, className)}
-      {...attrs(name, sortMode, selectable, glass)}
-      {...props}
-    >
-      {columns.length > 0 ?
-        (
-          <table role="table">
-            <thead role="rowgroup">
-              <tr role="row">
-                {columns.map(column => {
-                  const direction = sort?.key === column.key ?
-                    sort.direction :
-                    undefined
+    <div className={classes(glass, layout, className)} {...attrs(name, sortMode, selectable, glass)} {...props}>
+      {columns.length > 0 ? (
+        // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
+        <table role="table">
+          {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
+          <thead role="rowgroup">
+            {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
+            <tr role="row">
+              {columns.map(column => {
+                const direction = sort?.key === column.key ? sort.direction : undefined
 
-                  const label = columnTitle(column)
+                const label = columnTitle(column)
 
-                  return (
-                    <th
-                      aria-sort={direction ?? (column.sortable ? 'none' : undefined)}
-                      data-ui-datatable-sort-bound="true"
-                      data-ui-datatable-sort-type={column.sort}
-                      data-ui-datatable-sortable={
-                        column.sortable ? 'true' : undefined
-                      }
-                      key={column.key}
-                      role="columnheader"
-                      scope="col"
-                    >
-                      {column.sortable ?
-                        (
-                          <button
-                            className="ui-data-table__sort"
-                            data-ui-datatable-sort
-                            onClick={() => {
-                              toggleSort(column)
-                            }}
-                            type="button"
-                          >
-                            {label}
-                          </button>
-                        ) :
-                        label}
-                    </th>
-                  )
-                })}
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {sortedRows.flatMap(({ row, index }) => renderRow({
+                return (
+                  <th
+                    aria-sort={direction ?? (column.sortable ? 'none' : undefined)}
+                    data-ui-datatable-sort-bound="true"
+                    data-ui-datatable-sort-type={column.sort}
+                    data-ui-datatable-sortable={column.sortable ? 'true' : undefined}
+                    key={column.key}
+                    // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
+                    role="columnheader"
+                    scope="col"
+                  >
+                    {column.sortable ? (
+                      <button
+                        className="ui-data-table__sort"
+                        data-ui-datatable-sort
+                        onClick={() => {
+                          toggleSort(column)
+                        }}
+                        type="button"
+                      >
+                        {label}
+                      </button>
+                    ) : (
+                      label
+                    )}
+                  </th>
+                )
+              })}
+            </tr>
+          </thead>
+          {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
+          <tbody role="rowgroup">
+            {sortedRows.flatMap(({ row, index }) =>
+              renderRow({
                 row,
                 index,
                 columns,
@@ -405,11 +421,13 @@ export const DataTable = ({
                 expandLabel,
                 collapseLabel,
                 detailsLabel
-              }))}
-            </tbody>
-          </table>
-        ) :
-        children}
+              })
+            )}
+          </tbody>
+        </table>
+      ) : (
+        children
+      )}
     </div>
   )
 }
@@ -426,11 +444,13 @@ export interface DataTableSortControlsProps extends ComponentPropsWithoutRef<'di
   placeholder?: string
 }
 
-const sortLabels = (labels: { label: DataTableSortControlsProps['label']
+const sortLabels = (labels: {
+  label: DataTableSortControlsProps['label']
   directionLabel: DataTableSortControlsProps['directionLabel']
   ascendingLabel: DataTableSortControlsProps['ascendingLabel']
   descendingLabel: DataTableSortControlsProps['descendingLabel']
-  placeholder: DataTableSortControlsProps['placeholder'] }) => ({
+  placeholder: DataTableSortControlsProps['placeholder']
+}) => ({
   label: labels.label ?? 'Sort by',
   directionLabel: labels.directionLabel ?? 'Sort direction',
   ascendingLabel: labels.ascendingLabel ?? 'Ascending',
@@ -440,8 +460,17 @@ const sortLabels = (labels: { label: DataTableSortControlsProps['label']
 
 /** A named mobile/toolbar path to the same controlled server sort as table headers. */
 export const DataTableSortControls = ({
-  columns: rawColumns, sort, onSortChange, disabled = false, label, directionLabel,
-  ascendingLabel, descendingLabel, placeholder, className, ...props
+  columns: rawColumns,
+  sort,
+  onSortChange,
+  disabled = false,
+  label,
+  directionLabel,
+  ascendingLabel,
+  descendingLabel,
+  placeholder,
+  className,
+  ...props
 }: DataTableSortControlsProps) => {
   const columns = validColumns(rawColumns)
   const text = sortLabels({ label, directionLabel, ascendingLabel, descendingLabel, placeholder })
@@ -467,7 +496,9 @@ export const DataTableSortControls = ({
         >
           <option value="">{text.placeholder}</option>
           {sortable.map(column => (
-            <option value={column.key} key={column.key}>{columnTitle(column)}</option>
+            <option value={column.key} key={column.key}>
+              {columnTitle(column)}
+            </option>
           ))}
         </NativeSelect>
       </Field>
@@ -477,7 +508,8 @@ export const DataTableSortControls = ({
         aria-label={`${text.directionLabel}: ${directionText}`}
         aria-pressed={descending}
         onClick={() => {
-          if (selected) onSortChange({ key: selected.key, direction: sort?.direction === 'ascending' ? 'descending' : 'ascending' })
+          if (selected)
+            onSortChange({ key: selected.key, direction: sort?.direction === 'ascending' ? 'descending' : 'ascending' })
         }}
       >
         <Icon name={descending ? 'arrow-down' : 'arrow-up'} />

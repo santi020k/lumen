@@ -1,7 +1,15 @@
 import { type ReactElement, useState } from 'react'
 import { Pressable, ScrollView, View, type ViewProps } from 'react-native'
 
-import { addLumenCalendarMonths, isLumenCalendarSelectable, type LumenCalendarDay, lumenCalendarDayKey, type LumenCalendarEvent, lumenCalendarEventsForDay, lumenCalendarGrid } from './calendar-recipes.js'
+import {
+  addLumenCalendarMonths,
+  isLumenCalendarSelectable,
+  type LumenCalendarDay,
+  type LumenCalendarEvent,
+  lumenCalendarDayKey,
+  lumenCalendarEventsForDay,
+  lumenCalendarGrid
+} from './calendar-recipes.js'
 import { LumenText } from './primitives.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -43,11 +51,11 @@ const validWeekdays = (value: unknown): value is readonly string[] => {
   return true
 }
 
-const calendarLocked = (
-  disabled = false, readOnly = false, status: string | null
-): boolean => disabled || readOnly || status !== null
+const calendarLocked = (status: string | null, disabled = false, readOnly = false): boolean =>
+  disabled || readOnly || status !== null
 
-const todayName = (day: LumenCalendarDay, today?: LumenCalendarDay, label = 'Today'): string => today && lumenCalendarDayKey(day) === lumenCalendarDayKey(today) ? label : ''
+const todayName = (day: LumenCalendarDay, today?: LumenCalendarDay, label = 'Today'): string =>
+  today && lumenCalendarDayKey(day) === lumenCalendarDayKey(today) ? label : ''
 const defaultMonth = (day: LumenCalendarDay): string => lumenCalendarDayKey(day).slice(0, 7)
 
 const statusMessage = (props: LumenCalendarProps, invalid: boolean): string | null => {
@@ -73,9 +81,22 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
   }
 
   const {
-    label, visibleMonth, onVisibleMonthChange, selectedDay, onSelectedDayChange,
-    events, min, max, today, firstWeekday, disabled, readOnly,
-    formatDay, formatMonth, weekdayLabels, style
+    label,
+    visibleMonth,
+    onVisibleMonthChange,
+    selectedDay,
+    onSelectedDayChange,
+    events,
+    min,
+    max,
+    today,
+    firstWeekday,
+    disabled,
+    readOnly,
+    formatDay,
+    formatMonth,
+    weekdayLabels,
+    style
   } = resolved
 
   const [gridWidth, setGridWidth] = useState(308)
@@ -83,7 +104,7 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
   const cells = lumenCalendarGrid(visibleMonth, firstWeekday)
   const boundsValid = isLumenCalendarSelectable(min ?? max ?? visibleMonth, min, max)
   const status = statusMessage(input, cells.length === 0 || !boundsValid || !validWeekdays(weekdayLabels))
-  const locked = calendarLocked(disabled, readOnly, status)
+  const locked = calendarLocked(status, disabled, readOnly)
 
   const navigate = (amount: number): LumenCalendarDay | null => {
     const next = addLumenCalendarMonths({ ...visibleMonth, day: 1 }, amount)
@@ -113,64 +134,90 @@ export const LumenCalendar = (input: LumenCalendarProps): ReactElement => {
       }}
     >
       <LumenText>{label}</LumenText>
-      {status !== null ?
-        <LumenText accessibilityRole="text" accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              {[-1, 1].map(amount => (
-                <Pressable
-                  key={amount}
-                  accessibilityRole="button"
-                  accessibilityLabel={amount < 0 ? (input.previousMonthLabel ?? 'Previous month') : (input.nextMonthLabel ?? 'Next month')}
-                  disabled={locked || !navigate(amount)}
-                  accessibilityState={{ disabled: locked || !navigate(amount) }}
-                  onPress={() => {
-                    const next = navigate(amount)
+      {status === null ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            {[-1, 1].map(amount => (
+              <Pressable
+                key={amount}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  amount < 0 ? (input.previousMonthLabel ?? 'Previous month') : (input.nextMonthLabel ?? 'Next month')
+                }
+                disabled={locked || !navigate(amount)}
+                accessibilityState={{ disabled: locked || !navigate(amount) }}
+                onPress={() => {
+                  const next = navigate(amount)
 
-                    if (!locked && next) onVisibleMonthChange(next)
-                  }}
-                  style={{ minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
-                >
-                  <LumenText>{amount < 0 ? '‹' : '›'}</LumenText>
-                </Pressable>
-              ))}
-              <LumenText style={{ position: 'absolute', left: 44, right: 44, textAlign: 'center' }}>{formatMonth(visibleMonth)}</LumenText>
-            </View>
-            <ScrollView horizontal>
-              <View style={{ width: gridWidth }}>
-                <View style={{ flexDirection: 'row' }}>{Array.from({ length: 7 }, (_, index) => (firstWeekday + index) % 7).map(weekday => <View key={weekday} style={{ width: '14.285714%' }}><LumenText style={{ textAlign: 'center' }}>{weekdayLabels[weekday]}</LumenText></View>)}</View>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-                  {cells.map((day, index) => {
-                    if (!day) return <View key={`blank-${String(index)}`} style={{ width: '14.285714%', minHeight: 44 }} />
-
-                    const key = lumenCalendarDayKey(day)
-                    const selected = selectedDay ? lumenCalendarDayKey(selectedDay) === key : false
-                    const indicators = lumenCalendarEventsForDay(events, day)
-                    const unavailable = locked || !isLumenCalendarSelectable(day, min, max)
-
-                    return (
-                      <Pressable
-                        key={key}
-                        accessibilityRole="button"
-                        accessibilityLabel={[formatDay(day), todayName(day, today, input.todayLabel), ...indicators.map(event => event.label)].filter(Boolean).join(', ')}
-                        accessibilityState={{ selected, disabled: unavailable }}
-                        disabled={unavailable}
-                        onPress={() => {
-                          if (!unavailable) onSelectedDayChange(day)
-                        }}
-                        style={{ width: '14.285714%', minHeight: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? theme.colors.brandSoft : undefined, opacity: unavailable || day.month !== visibleMonth.month ? 0.52 : 1 }}
-                      >
-                        <LumenText>{day.day}</LumenText>
-                        {indicators.length > 0 && <LumenText accessibilityElementsHidden>•</LumenText>}
-                      </Pressable>
-                    )
-                  })}
-                </View>
+                  if (!locked && next) onVisibleMonthChange(next)
+                }}
+                style={{ minWidth: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
+              >
+                <LumenText>{amount < 0 ? '‹' : '›'}</LumenText>
+              </Pressable>
+            ))}
+            <LumenText style={{ position: 'absolute', left: 44, right: 44, textAlign: 'center' }}>
+              {formatMonth(visibleMonth)}
+            </LumenText>
+          </View>
+          <ScrollView horizontal>
+            <View style={{ width: gridWidth }}>
+              <View style={{ flexDirection: 'row' }}>
+                {Array.from({ length: 7 }, (_, index) => (firstWeekday + index) % 7).map(weekday => (
+                  <View key={weekday} style={{ width: '14.285714%' }}>
+                    <LumenText style={{ textAlign: 'center' }}>{weekdayLabels[weekday]}</LumenText>
+                  </View>
+                ))}
               </View>
-            </ScrollView>
-          </>
-        )}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                {cells.map((day, index) => {
+                  if (!day)
+                    return <View key={`blank-${String(index)}`} style={{ width: '14.285714%', minHeight: 44 }} />
+
+                  const key = lumenCalendarDayKey(day)
+                  const selected = selectedDay ? lumenCalendarDayKey(selectedDay) === key : false
+                  const indicators = lumenCalendarEventsForDay(events, day)
+                  const unavailable = locked || !isLumenCalendarSelectable(day, min, max)
+
+                  return (
+                    <Pressable
+                      key={key}
+                      accessibilityRole="button"
+                      accessibilityLabel={[
+                        formatDay(day),
+                        todayName(day, today, input.todayLabel),
+                        ...indicators.map(event => event.label)
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                      accessibilityState={{ selected, disabled: unavailable }}
+                      disabled={unavailable}
+                      onPress={() => {
+                        if (!unavailable) onSelectedDayChange(day)
+                      }}
+                      style={{
+                        width: '14.285714%',
+                        minHeight: 44,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: selected ? theme.colors.brandSoft : undefined,
+                        opacity: unavailable || day.month !== visibleMonth.month ? 0.52 : 1
+                      }}
+                    >
+                      <LumenText>{day.day}</LumenText>
+                      {indicators.length > 0 && <LumenText accessibilityElementsHidden>•</LumenText>}
+                    </Pressable>
+                  )
+                })}
+              </View>
+            </View>
+          </ScrollView>
+        </>
+      ) : (
+        <LumenText accessibilityRole="text" accessibilityLiveRegion="polite">
+          {status}
+        </LumenText>
+      )}
     </View>
   )
 }

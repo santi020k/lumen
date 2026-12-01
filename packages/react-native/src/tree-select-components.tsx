@@ -25,7 +25,8 @@ export interface LumenTreeSelectProps extends Pick<ViewProps, 'style' | 'testID'
   formatOption?: ((label: string, path: readonly string[], level: number) => string) | undefined
 }
 
-const defaultOption = (_label: string, path: readonly string[], level: number): string => `${path.join(' / ')}, level ${level}`
+const defaultOption = (_label: string, path: readonly string[], level: number): string =>
+  `${path.join(' / ')}, level ${level}`
 
 const statusLabel = (props: LumenTreeSelectProps, model: LumenTreeSelectModel): string | null => {
   if (props.loading) return props.loadingLabel ?? 'Loading'
@@ -37,7 +38,12 @@ const statusLabel = (props: LumenTreeSelectProps, model: LumenTreeSelectModel): 
   return null
 }
 
-const TreeSelectOption = ({ props, model, row, close }: {
+const TreeSelectOption = ({
+  props,
+  model,
+  row,
+  close
+}: {
   props: LumenTreeSelectProps
   model: LumenTreeSelectModel
   row: LumenTreeRow
@@ -75,7 +81,11 @@ export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
   const [open, setOpen] = useState(false)
   const model = new LumenTreeSelectModel(props.nodes)
   const status = statusLabel(props, model)
-  const selection = model.selectionLabel(props.value, props.placeholder ?? 'Select…', props.unknownSelectionLabel ?? 'Unavailable selection')
+  const selection = model.selectionLabel(
+    props.value,
+    props.placeholder ?? 'Select…',
+    props.unknownSelectionLabel ?? 'Unavailable selection'
+  )
 
   return (
     <View
@@ -86,46 +96,46 @@ export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
       style={[{ gap: theme.spacing.sm }, props.style]}
     >
       <LumenText>{props.label}</LumenText>
-      {status !== null ? <LumenText accessibilityLiveRegion="polite">{selection}</LumenText> : null}
-      {status !== null ?
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <>
-            <LumenButton
-              disabled={props.disabled}
-              accessibilityLabel={`${props.label}: ${selection}`}
-              accessibilityState={{ expanded: open }}
-              accessibilityValue={{ text: open ? props.expandedLabel ?? 'Expanded' : props.collapsedLabel ?? 'Collapsed' }}
-              onPress={() => {
-                if (!props.disabled) setOpen(current => !current)
-              }}
-            >
-              {selection}
-            </LumenButton>
-            {open ?
-              (
-                <FlatList
-                  nestedScrollEnabled
-                  style={{ maxHeight: 320 }}
-                  accessibilityLabel={props.label}
-                  data={model.rows}
-                  keyExtractor={row => row.node.id}
-                  ListEmptyComponent={<LumenText>{props.emptyLabel ?? 'No options'}</LumenText>}
-                  renderItem={({ item }) => (
-                    <TreeSelectOption
-                      props={props}
-                      model={model}
-                      row={item}
-                      close={() => {
-                        setOpen(false)
-                      }}
-                    />
-                  )}
+      {status === null ? null : <LumenText accessibilityLiveRegion="polite">{selection}</LumenText>}
+      {status === null ? (
+        <>
+          <LumenButton
+            disabled={props.disabled}
+            accessibilityLabel={`${props.label}: ${selection}`}
+            accessibilityState={{ expanded: open }}
+            accessibilityValue={{
+              text: open ? (props.expandedLabel ?? 'Expanded') : (props.collapsedLabel ?? 'Collapsed')
+            }}
+            onPress={() => {
+              if (!props.disabled) setOpen(current => !current)
+            }}
+          >
+            {selection}
+          </LumenButton>
+          {open ? (
+            <FlatList
+              nestedScrollEnabled
+              style={{ maxHeight: 320 }}
+              accessibilityLabel={props.label}
+              data={model.rows}
+              keyExtractor={row => row.node.id}
+              ListEmptyComponent={<LumenText>{props.emptyLabel ?? 'No options'}</LumenText>}
+              renderItem={({ item }) => (
+                <TreeSelectOption
+                  props={props}
+                  model={model}
+                  row={item}
+                  close={() => {
+                    setOpen(false)
+                  }}
                 />
-              ) :
-              null}
-          </>
-        )}
+              )}
+            />
+          ) : null}
+        </>
+      ) : (
+        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+      )}
     </View>
   )
 }

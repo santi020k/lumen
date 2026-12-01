@@ -1,6 +1,5 @@
-import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
-
 import { composeClassName, type LumenTextRollMode, resolveLumenTextRoll } from '@santi020k/lumen-core'
+import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 
 type TextRollStyle = CSSProperties & Record<`--ui-text-roll-${string}`, string>
 
@@ -42,7 +41,11 @@ export const TextRoll = ({ className, mode, stagger, style, text, ...props }: Te
               {token.glyphs.map(glyph => {
                 const glyphStyle: TextRollStyle = { '--ui-text-roll-index': String(glyph.index) }
 
-                return <span className="ui-text-roll__glyph" key={glyph.index} style={glyphStyle}>{glyph.character}</span>
+                return (
+                  <span className="ui-text-roll__glyph" key={glyph.index} style={glyphStyle}>
+                    {glyph.character}
+                  </span>
+                )
               })}
             </span>
           )

@@ -34,17 +34,17 @@ there is no second implementation to synchronize.
 
 ## Choose a composition
 
-| Website source | Reusable recipe | Application owns |
-| --- | --- | --- |
-| `CoverSpread` | `editorial-cover-spread.astro` | Title, heading level/ID, metadata, optimized media and alt text |
-| `ContentNotesHeader` | `editorial-introduction.astro` | Label, optional category, descriptive copy |
-| `ShippedSystemCard` | `editorial-card.astro` | Heading level/ID, category, description, destination and action label |
-| `ProjectReplacementNotice` | `editorial-replacement-notice.astro` | Earlier/current names, destination, explanation and action label |
-| `PolicyContactCard` | `editorial-contact-panel.astro` | Heading level/ID, label, body and optional note |
-| `TestimonialSpotlight` | `editorial-testimonial-spotlight.astro` | Quotes, attributions, and optional portraits |
-| `CareerTimeline` | `editorial-linked-timeline.astro` | Chronological order, dates, optional links, and logos |
-| `SiteFooter` | `editorial-footer.astro` | Closing message, grouped links, action, and credits |
-| `HomeProductFilm` | `editorial-video-dialog.astro` | Video URL, poster, artwork, captions, and transcript |
+| Website source             | Reusable recipe                         | Application owns                                                      |
+| -------------------------- | --------------------------------------- | --------------------------------------------------------------------- |
+| `CoverSpread`              | `editorial-cover-spread.astro`          | Title, heading level/ID, metadata, optimized media and alt text       |
+| `ContentNotesHeader`       | `editorial-introduction.astro`          | Label, optional category, descriptive copy                            |
+| `ShippedSystemCard`        | `editorial-card.astro`                  | Heading level/ID, category, description, destination and action label |
+| `ProjectReplacementNotice` | `editorial-replacement-notice.astro`    | Earlier/current names, destination, explanation and action label      |
+| `PolicyContactCard`        | `editorial-contact-panel.astro`         | Heading level/ID, label, body and optional note                       |
+| `TestimonialSpotlight`     | `editorial-testimonial-spotlight.astro` | Quotes, attributions, and optional portraits                          |
+| `CareerTimeline`           | `editorial-linked-timeline.astro`       | Chronological order, dates, optional links, and logos                 |
+| `SiteFooter`               | `editorial-footer.astro`                | Closing message, grouped links, action, and credits                   |
+| `HomeProductFilm`          | `editorial-video-dialog.astro`          | Video URL, poster, artwork, captions, and transcript                  |
 
 The recipes contain no collection queries, personal copy, client assets, fixed component IDs,
 website routes, or private styles. Choose unique heading IDs for every instance and meaningful

@@ -106,10 +106,7 @@ Within this repository, declare the dependency with `workspace:*`. The root entr
 catalog, slug and framework types, lookup helpers, and install-command generation:
 
 ```ts
-import {
-  getLumenTemplate,
-  getTemplateInstallCommand
-} from '@santi020k/lumen-templates'
+import { getLumenTemplate, getTemplateInstallCommand } from '@santi020k/lumen-templates'
 
 const template = getLumenTemplate('analytics-dashboard')
 const command = getTemplateInstallCommand('analytics-dashboard', 'react')
@@ -143,7 +140,7 @@ Run from the repository root with the declared pnpm version:
 ```bash
 pnpm --filter @santi020k/lumen-templates run typecheck
 pnpm --filter @santi020k/lumen-templates run test
-pnpm --filter @santi020k/lumen-templates run lint
+pnpm run lint:affected
 ```
 
 Reuse public Lumen components and semantic tokens in every template. Keep catalog metadata,
@@ -151,11 +148,11 @@ preview routes, and CLI recipes aligned when changing a family.
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [Astro setup](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md) | Stylesheet and progressive-enhancement runtime setup. |
+| Guide                                                                                                | What you will find                                       |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [Astro setup](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md)                 | Stylesheet and progressive-enhancement runtime setup.    |
 | [CLI and recipe installation](https://github.com/santi020k/lumen/blob/main/packages/lumen/README.md) | Discover components, add recipes, and audit integration. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                         | Setup, checks, and contribution workflow.                |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE).

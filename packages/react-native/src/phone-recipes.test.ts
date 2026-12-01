@@ -1,13 +1,10 @@
 import { getLumenPhoneCountry } from '@santi020k/lumen-core'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import {
-  resolveLumenPhoneControlledValue,
-  resolveLumenPhoneInputValue
-} from './phone-recipes.js'
+import { resolveLumenPhoneControlledValue, resolveLumenPhoneInputValue } from './phone-recipes.js'
 
 describe('Lumen React Native phone recipes', () => {
-  test('keeps pasted international numbers within the allowed country list', () => {
+  it('keeps pasted international numbers within the allowed country list', () => {
     const unitedStates = getLumenPhoneCountry('US')
     const unitedKingdom = getLumenPhoneCountry('GB')
 
@@ -16,18 +13,13 @@ describe('Lumen React Native phone recipes', () => {
 
     if (!unitedStates || !unitedKingdom) return
 
-    const value = resolveLumenPhoneInputValue(
-      [unitedStates],
-      unitedStates,
-      '+442071838750',
-      {}
-    )
+    const value = resolveLumenPhoneInputValue([unitedStates], unitedStates, '+442071838750', {})
 
     expect(value.country.regionCode).toBe('US')
     expect(value.country.regionCode).not.toBe(unitedKingdom.regionCode)
   })
 
-  test('constrains externally controlled values before display', () => {
+  it('constrains externally controlled values before display', () => {
     const colombia = getLumenPhoneCountry('CO')
     const unitedStates = getLumenPhoneCountry('US')
 
@@ -36,17 +28,8 @@ describe('Lumen React Native phone recipes', () => {
 
     if (!colombia || !unitedStates) return
 
-    const externalValue = resolveLumenPhoneInputValue(
-      [unitedStates],
-      unitedStates,
-      '2125550123',
-      {}
-    )
-    const constrainedValue = resolveLumenPhoneControlledValue(
-      [colombia],
-      externalValue,
-      {}
-    )
+    const externalValue = resolveLumenPhoneInputValue([unitedStates], unitedStates, '2125550123', {})
+    const constrainedValue = resolveLumenPhoneControlledValue([colombia], externalValue, {})
 
     expect(constrainedValue.country.regionCode).toBe('CO')
     expect(constrainedValue.nationalNumber).toContain('212')

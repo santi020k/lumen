@@ -4,10 +4,14 @@ import { LumenTreeSelectModel } from './tree-select-recipes.js'
 
 test('all hierarchical rows are shown and both parents and leaves can be selected', () => {
   const model = new LumenTreeSelectModel([
-    { id: 'root', label: 'Root' }, { id: 'leaf', label: 'Leaf', parentId: 'root' }
+    { id: 'root', label: 'Root' },
+    { id: 'leaf', label: 'Leaf', parentId: 'root' }
   ])
 
-  expect(model.rows.map(row => [row.node.id, row.depth])).toEqual([['root', 0], ['leaf', 1]])
+  expect(model.rows.map(row => [row.node.id, row.depth])).toEqual([
+    ['root', 0],
+    ['leaf', 1]
+  ])
   expect(model.selecting('root', 'missing')).toBe('root')
   expect(model.selecting('leaf', null)).toBe('leaf')
   expect(model.selectionLabel('missing', 'Choose', 'Unknown')).toBe('Unknown')
@@ -28,9 +32,15 @@ test('disabled ancestry, excluded nodes and unknown IDs retain the host value', 
 test('invalid graphs hide options and cannot rewrite an unknown controlled selection', () => {
   for (const nodes of [
     [{ id: ' ', label: '' }],
-    [{ id: 'a', label: '' }, { id: 'a', label: '' }],
+    [
+      { id: 'a', label: '' },
+      { id: 'a', label: '' }
+    ],
     [{ id: 'a', label: '', parentId: 'missing' }],
-    [{ id: 'a', label: '', parentId: 'b' }, { id: 'b', label: '', parentId: 'a' }]
+    [
+      { id: 'a', label: '', parentId: 'b' },
+      { id: 'b', label: '', parentId: 'a' }
+    ]
   ]) {
     const model = new LumenTreeSelectModel(nodes)
 
@@ -42,7 +52,9 @@ test('invalid graphs hide options and cannot rewrite an unknown controlled selec
 
 test('deep hierarchy traversal stays iterative', () => {
   const nodes = Array.from({ length: 10000 }, (_, index) => ({
-    id: String(index), label: String(index), parentId: index === 0 ? null : String(index - 1)
+    id: String(index),
+    label: String(index),
+    parentId: index === 0 ? null : String(index - 1)
   }))
   const model = new LumenTreeSelectModel(nodes)
 

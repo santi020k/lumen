@@ -1,6 +1,6 @@
 import { createSourceFile, type Node, ScriptKind, ScriptTarget, type SourceFile, SyntaxKind } from 'typescript'
 
-const frontmatter = (source: string): { offset: number, source: string } => {
+const frontmatter = (source: string): { offset: number; source: string } => {
   if (!source.startsWith('---')) return { offset: 0, source: '' }
 
   const end = source.indexOf('\n---', 3)

@@ -4,7 +4,6 @@ This working record tracks the local `release/v4.0.0` candidate. It is not publi
 production qualification evidence. Consumer audits inspect application source; application
 data, deployment, and migration remain owned by those projects.
 
-
 ## Removed native qualification checks — October 4
 
 The owner has removed native real-consumer completion, physical-device evidence matrices, and the
@@ -135,13 +134,13 @@ reported no new actionable findings. It covered the complete follow-up diff and 
 supplementing the first broad review. Neither review substitutes for device evidence or final owner
 approval.
 
-| Gate | Current evidence | Required next action |
-| --- | --- | --- |
-| Security | Guarded production check passes with verified Forge/Braces patches and the approved exact cache version | The temporary age exception is retired; retain the fixed cache version, patch guards and normal 24-hour release-age policy. |
-| Native stability | Zero of two iterations; seven current baseline hashes | Align the old pre-2.0-only checker with the approved v4 qualification policy, then collect two distinct iterations with immutable artifact and consumer evidence. Local checks do not count automatically. |
-| Real native consumers | All five adapter records remain incomplete | Verify the final candidate in React Native, SwiftUI, Compose, WidgetKit and Wear consumers and record exact revisions and permanent proof. |
-| Physical devices | All 22 minimum/current slots remain incomplete | Complete the documented interaction, accessibility, text-scale and state checks on the required hardware. |
-| Approval and publication | V4 contract remains draft; no remote release action | Resolve the qualification gates, review the final revision, record explicit approval, and use the GitHub release workflow. |
+| Gate                     | Current evidence                                                                                        | Required next action                                                                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Security                 | Guarded production check passes with verified Forge/Braces patches and the approved exact cache version | The temporary age exception is retired; retain the fixed cache version, patch guards and normal 24-hour release-age policy.                                                                                |
+| Native stability         | Zero of two iterations; seven current baseline hashes                                                   | Align the old pre-2.0-only checker with the approved v4 qualification policy, then collect two distinct iterations with immutable artifact and consumer evidence. Local checks do not count automatically. |
+| Real native consumers    | All five adapter records remain incomplete                                                              | Verify the final candidate in React Native, SwiftUI, Compose, WidgetKit and Wear consumers and record exact revisions and permanent proof.                                                                 |
+| Physical devices         | All 22 minimum/current slots remain incomplete                                                          | Complete the documented interaction, accessibility, text-scale and state checks on the required hardware.                                                                                                  |
+| Approval and publication | V4 contract remains draft; no remote release action                                                     | Resolve the qualification gates, review the final revision, record explicit approval, and use the GitHub release workflow.                                                                                 |
 
 The pending qualification decision is whether v4 uses published prerelease artifacts or explicitly
 approved local candidate builds for its two iterations. Published candidates retain the existing
@@ -435,19 +434,19 @@ gate remains blocked. Consolidation and branch cleanup are local; nothing was pu
 The release starts from `origin/main` at `3d8af731`. The initial checkout had one worktree,
 one local branch, 25 changed or untracked paths, and eight preserved stashes.
 
-| Source | Disposition |
-| --- | --- |
-| Uncommitted range controls and package guidance | Preserved in `475597ea`; focused React tests, typecheck, and lint passed. Spanish example vocabulary was added to the spelling dictionary. |
-| Actions branch `55eb4545` | Integrated pinned Quality setup and CodeQL updates; existing workflow inputs remain valid. |
-| Theme branch `e0b94fdb` | Integrated Theme 2.0.1. Lumen uses its unchanged typography and Shiki exports, not the changed application URL contract. |
-| Production dependency branch `83006823` | Integrated its history with a compatibility resolution: retain the SDK 57 dependency set listed below. |
-| Native stash `1bd14696` | Existing native APIs, catalogs, playgrounds, and release tooling already incorporate the intended work. |
-| Native/docs stash `568bef0a` | Native components are incorporated. Keep the enhanced documentation-owned framework example instead of adding a duplicate library component. Replace old showcase prototypes with fresh captures. |
-| Snippet/metadata stash `e701c8a2` | Recover QR code tag naming, framework snippet cleanup, and runtime metadata with regression coverage. Evaluate button sizes through current consumer audits. Existing Card/Stat and Badge composition supersede the metric/status prototypes. |
-| Icon stash `a2f7a905` | Icon dimensions and filled brand rendering are incorporated. Do not restore temporary configuration or obsolete screenshots. |
-| Package-manager stash `212d3eed` | Superseded pnpm 10 fields; the dependency refresh now aligns the workspace on pnpm 12.8.1. |
-| Scroll/miscellaneous stash `65a70d72` | Scroll cue examples and tooling changes are incorporated. |
-| Motion stashes `9b41b959`, `33c190f4` | Identical snapshots; intended motion components and options are incorporated. Preserve both originals. |
+| Source                                          | Disposition                                                                                                                                                                                                                                   |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Uncommitted range controls and package guidance | Preserved in `475597ea`; focused React tests, typecheck, and lint passed. Spanish example vocabulary was added to the spelling dictionary.                                                                                                    |
+| Actions branch `55eb4545`                       | Integrated pinned Quality setup and CodeQL updates; existing workflow inputs remain valid.                                                                                                                                                    |
+| Theme branch `e0b94fdb`                         | Integrated Theme 2.0.1. Lumen uses its unchanged typography and Shiki exports, not the changed application URL contract.                                                                                                                      |
+| Production dependency branch `83006823`         | Integrated its history with a compatibility resolution: retain the SDK 57 dependency set listed below.                                                                                                                                        |
+| Native stash `1bd14696`                         | Existing native APIs, catalogs, playgrounds, and release tooling already incorporate the intended work.                                                                                                                                       |
+| Native/docs stash `568bef0a`                    | Native components are incorporated. Keep the enhanced documentation-owned framework example instead of adding a duplicate library component. Replace old showcase prototypes with fresh captures.                                             |
+| Snippet/metadata stash `e701c8a2`               | Recover QR code tag naming, framework snippet cleanup, and runtime metadata with regression coverage. Evaluate button sizes through current consumer audits. Existing Card/Stat and Badge composition supersede the metric/status prototypes. |
+| Icon stash `a2f7a905`                           | Icon dimensions and filled brand rendering are incorporated. Do not restore temporary configuration or obsolete screenshots.                                                                                                                  |
+| Package-manager stash `212d3eed`                | Superseded pnpm 10 fields; the dependency refresh now aligns the workspace on pnpm 12.8.1.                                                                                                                                                    |
+| Scroll/miscellaneous stash `65a70d72`           | Scroll cue examples and tooling changes are incorporated.                                                                                                                                                                                     |
+| Motion stashes `9b41b959`, `33c190f4`           | Identical snapshots; intended motion components and options are incorporated. Preserve both originals.                                                                                                                                        |
 
 The production dependency branch changes every package in the pinned Expo set without updating
 Expo itself. Installed Expo 57.0.25 metadata and the
@@ -650,11 +649,11 @@ Compatible updates to `fast-uri` 3.1.8, `ip-address` 10.7.3 and `brace-expansion
 advisories. A frozen install, Expo compatibility check and 72 MCP tests passed after those updates.
 Three high-severity advisories have no published patched release as of October 3, 2026:
 
-| Dependency | Path and upstream advisory |
-| --- | --- |
-| `node-forge` 1.4.0 | Expo CLI signing and certificate tooling; [signature verification advisory](https://github.com/advisories/GHSA-86w9-cpqp-85rv). |
-| `http-cache-semantics` 4.2.0 | Astro remote-image build cache; [cache disclosure advisory](https://github.com/advisories/GHSA-ch52-4w7c-c8xp). |
-| `braces` 3.0.3 | Metro/micromatch build tooling; [nested pattern advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm). |
+| Dependency                   | Path and upstream advisory                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `node-forge` 1.4.0           | Expo CLI signing and certificate tooling; [signature verification advisory](https://github.com/advisories/GHSA-86w9-cpqp-85rv). |
+| `http-cache-semantics` 4.2.0 | Astro remote-image build cache; [cache disclosure advisory](https://github.com/advisories/GHSA-ch52-4w7c-c8xp).                 |
+| `braces` 3.0.3               | Metro/micromatch build tooling; [nested pattern advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm).                   |
 
 Current compatible parent releases still depend on these packages. Reachability observations do
 not waive the security gate. No advisory exclusions, vendored replacements or audit suppressions
@@ -843,12 +842,12 @@ Fresh locked builds compare the release snapshot above with the combined impleme
 are complete shipped entries, not an application bundle or a claim of runtime download cost.
 Gzip measurements use Node's level-9 gzip, matching the canonical checker.
 
-| Entry | Baseline raw / gzip bytes | Combined raw / gzip bytes | Added raw / gzip bytes |
-| --- | --- | --- | --- |
-| Astro UIPrimitives source | 165962 / 32993 | 166498 / 33081 | 536 / 88 |
-| Shared stylesheet | 204467 / 33219 | 206215 / 33502 | 1748 / 283 |
-| React components | 172180 / 35543 | 180640 / 36531 | 8460 / 988 |
-| Elements definition entry | 183319 / 45428 | 186555 / 46172 | 3236 / 744 |
+| Entry                     | Baseline raw / gzip bytes | Combined raw / gzip bytes | Added raw / gzip bytes |
+| ------------------------- | ------------------------- | ------------------------- | ---------------------- |
+| Astro UIPrimitives source | 165962 / 32993            | 166498 / 33081            | 536 / 88               |
+| Shared stylesheet         | 204467 / 33219            | 206215 / 33502            | 1748 / 283             |
+| React components          | 172180 / 35543            | 180640 / 36531            | 8460 / 988             |
+| Elements definition entry | 183319 / 45428            | 186555 / 46172            | 3236 / 744             |
 
 The baseline already exceeds the previous stylesheet, React, and Elements limits. The checker now
 bounds the complete intended v4 surface with small headroom and separately caps the new core

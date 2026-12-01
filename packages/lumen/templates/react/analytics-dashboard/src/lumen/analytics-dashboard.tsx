@@ -1,16 +1,6 @@
 import './lumen-template.css'
 
-import {
-  Badge,
-  BarChart,
-  Button,
-  Card,
-  LineChart,
-  Sidebar,
-  Sparkline,
-  Stat,
-  Table
-} from '@santi020k/lumen-react'
+import { Badge, BarChart, Button, Card, LineChart, Sidebar, Sparkline, Stat, Table } from '@santi020k/lumen-react'
 
 const revenue = [
   {

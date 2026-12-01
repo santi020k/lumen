@@ -54,7 +54,7 @@ const treeSelectFixture = () => {
 test('TreeSelect.astro wires aria-controls, panel id, tree aria-label, and initial aria-selected', async () => {
   const source = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'components', 'TreeSelect.astro'), 'utf8')
 
-  expect(source).toContain('const panelId = `ui-tree-select-${crypto.randomUUID()}-panel`')
+  expect(source).toContain(`const panelId = \`ui-tree-select-\${crypto.randomUUID()}-panel\``)
   expect(source).toContain('aria-controls={panelId}')
   expect(source).toContain('id={panelId}')
   expect(source).toContain('aria-label={placeholder}')
@@ -119,9 +119,13 @@ test('ignores aria-disabled and defaultPrevented tree items without selecting or
   expect(label.textContent).toBe('Select item')
   expect(changes).not.toHaveBeenCalled()
 
-  gamma.addEventListener('click', event => {
-    event.preventDefault()
-  }, { once: true })
+  gamma.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
 
   gamma.focus()
   gamma.click()

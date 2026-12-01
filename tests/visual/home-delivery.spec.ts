@@ -5,7 +5,9 @@ for (const width of [390, 1440]) {
     test(`home delivery comparison stays readable (${width}, ${theme})`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.addInitScript(value => { localStorage.setItem('lumen-theme', value); }, theme)
+      await page.addInitScript(value => {
+        localStorage.setItem('lumen-theme', value)
+      }, theme)
       await page.goto('/')
       const section = page.locator('.home-delivery')
       await section.scrollIntoViewIfNeeded()
@@ -16,7 +18,9 @@ for (const width of [390, 1440]) {
       await expect(table.getByRole('row').nth(2)).toContainText('5,448 B')
       await expect(table.getByRole('row').nth(3)).toContainText('9,638 B')
       await expect(table).toHaveAccessibleName(/Astro route asset measurements/)
-      await expect(section.getByText('Added on first interaction', { exact: true }).first()).toBeVisible({ visible: width < 768 })
+      await expect(section.getByText('Added on first interaction', { exact: true }).first()).toBeVisible({
+        visible: width < 768
+      })
       const fixture = table.getByRole('link', { name: 'Static Card and Button', exact: true })
       await fixture.focus()
       await expect(fixture).toBeFocused()

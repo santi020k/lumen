@@ -1,23 +1,44 @@
 import {
-  findBalancedEnd, findImportStatements, findMarkupTagEnd,
-  getMarkupStart, getTagNameEnd, parseMarkupAttributes, parseNamedImports
+  findBalancedEnd,
+  findImportStatements,
+  findMarkupTagEnd,
+  getMarkupStart,
+  getTagNameEnd,
+  parseMarkupAttributes,
+  parseNamedImports
 } from './source-parsing.js'
 import { scriptRegexRanges } from './source-script-ranges.js'
 import { migrateLumenV4Source } from './v4-migration.js'
-import type { LumenMigrationVersion, LumenVersionMigrationFinding, LumenVersionSourceMigration } from './version-migration.js'
+import type {
+  LumenMigrationVersion,
+  LumenVersionMigrationFinding,
+  LumenVersionSourceMigration
+} from './version-migration.js'
 
 const layoutGaps: Readonly<Record<string, string>> = { lg: 'xl', md: 'group', xl: '2xl' }
 
 const reviewComponents = new Map([
-  ['Card', 'Check the card spacing and media overflow example in migrating-v3-to-v4.md. Render edge-to-edge media and a wrapping footer at a narrow viewport.'],
+  [
+    'Card',
+    'Check the card spacing and media overflow example in migrating-v3-to-v4.md. Render edge-to-edge media and a wrapping footer at a narrow viewport.'
+  ],
   ['Container', 'Review responsive gutters; use --ui-container-gutter only when a fixed gutter is intentional.'],
   ['Prose', 'Review reading-block margins and remove verified compensating offsets.'],
   ['Typography', 'Review first/last child margins and heading spacing.'],
-  ['Button', 'Check the Button loading styling contract in migrating-v3-to-v4.md. Toggle loading and disabled states and verify custom selectors still match the content and spinner.'],
+  [
+    'Button',
+    'Check the Button loading styling contract in migrating-v3-to-v4.md. Toggle loading and disabled states and verify custom selectors still match the content and spinner.'
+  ],
   ['DatePicker', 'Associate labels with the focusable trigger; the native input ID now ends in -native.'],
   ['Combobox', 'Review focus assumptions; the editable input retains focus with aria-activedescendant.'],
-  ['Dialog', 'Check the Dialog dismissal contract in migrating-v3-to-v4.md. Test Escape and backdrop clicks while pending, then close and verify focus returns to the opener.'],
-  ['DataTable', 'Check the DataTable sorting contract in migrating-v3-to-v4.md. For server-paginated React results, set sortMode="manual" and verify sort/onSortChange requests the expected page and order.'],
+  [
+    'Dialog',
+    'Check the Dialog dismissal contract in migrating-v3-to-v4.md. Test Escape and backdrop clicks while pending, then close and verify focus returns to the opener.'
+  ],
+  [
+    'DataTable',
+    'Check the DataTable sorting contract in migrating-v3-to-v4.md. For server-paginated React results, set sortMode="manual" and verify sort/onSortChange requests the expected page and order.'
+  ],
   ['BarChart', 'Review stable unique X identities, label formatting and application-owned chart patches.'],
   ['LineChart', 'Review stable unique X identities, label formatting and application-owned chart patches.']
 ])
@@ -30,15 +51,27 @@ const elementNames = new Map([
   ['lumen-segmented', 'Segmented'],
   ['lumen-stack', 'Stack'],
   ['lumen-grid', 'Grid'],
-  ...[...reviewComponents.keys()].map(name => [
-    `lumen-${name.replaceAll(/[A-Z]/gu, (letter, offset: number) => `${offset ? '-' : ''}${letter.toLowerCase()}`)}`,
-    name
-  ] as const)
+  ...[...reviewComponents.keys()].map(
+    name =>
+      [
+        `lumen-${name.replaceAll(/[A-Z]/gu, (letter, offset: number) => `${offset ? '-' : ''}${letter.toLowerCase()}`)}`,
+        name
+      ] as const
+  )
 ])
 
-interface Tag { end: number, name: string, nameEnd: number, start: number }
+interface Tag {
+  end: number
+  name: string
+  nameEnd: number
+  start: number
+}
 
-interface Edit { end: number, replacement: string, start: number }
+interface Edit {
+  end: number
+  replacement: string
+  start: number
+}
 
 interface SourceContext extends LumenVersionSourceMigration {
   components: Map<string, string>
@@ -57,7 +90,7 @@ const lineStarts = (source: string): number[] => {
   return starts
 }
 
-const location = (starts: number[], offset: number): { column: number, line: number } => {
+const location = (starts: number[], offset: number): { column: number; line: number } => {
   let low = 0
   let high = starts.length
 
@@ -84,8 +117,15 @@ const skipQuoted = (source: string, start: number): number => {
 }
 
 const skipNonMarkup = (source: string, cursor: number, script: boolean): number => {
-  const comment = [['<!--', '-->'], ...(script ? [['/*', '*/'], ['//', '\n']] : [])]
-    .find(([opening]) => opening !== undefined && source.startsWith(opening, cursor))
+  const comment = [
+    ['<!--', '-->'],
+    ...(script
+      ? [
+          ['/*', '*/'],
+          ['//', '\n']
+        ]
+      : [])
+  ].find(([opening]) => opening !== undefined && source.startsWith(opening, cursor))
 
   const ending = comment?.[1]
 
@@ -95,7 +135,7 @@ const skipNonMarkup = (source: string, cursor: number, script: boolean): number 
     return end < 0 ? source.length : end + ending.length
   }
 
-  if (script && ['"', '\'', '`'].includes(source[cursor] ?? '')) return skipQuoted(source, cursor)
+  if (script && ['"', "'", '`'].includes(source[cursor] ?? '')) return skipQuoted(source, cursor)
 
   return cursor
 }
@@ -125,8 +165,8 @@ const collectComponents = (source: string, exclusions: ReadonlyMap<number, numbe
   const components = new Map<string, string>()
   const offsets = realImportStarts(source, exclusions)
 
-  for (const module of ['@santi020k/lumen-astro', '@santi020k/lumen-react']) {
-    for (const statement of findImportStatements(source, module)) {
+  for (const packageName of ['@santi020k/lumen-astro', '@santi020k/lumen-react']) {
+    for (const statement of findImportStatements(source, packageName)) {
       if (!offsets.has(statement.start)) continue
 
       const imports = parseNamedImports(statement.clause)
@@ -171,7 +211,13 @@ const inspectGap = (context: SourceContext, tag: Tag): void => {
   const ambiguous = gaps.length > 1 || context.source.slice(tag.nameEnd, tag.end).includes('...')
 
   if (!value || ambiguous) {
-    context.manualReview.push(context.finding(gap.start, 'layout-gap', `${tag.name}: review dynamic, duplicated or spread gap values; v3 md/lg/xl map to group/xl/2xl.`))
+    context.manualReview.push(
+      context.finding(
+        gap.start,
+        'layout-gap',
+        `${tag.name}: review dynamic, duplicated or spread gap values; v3 md/lg/xl map to group/xl/2xl.`
+      )
+    )
 
     return
   }
@@ -184,7 +230,9 @@ const inspectGap = (context: SourceContext, tag: Tag): void => {
 
   context.edits.push({ start: gap.start + offset, end: gap.start + offset + value.length, replacement })
 
-  context.changes.push(context.finding(gap.start, 'layout-gap', `${tag.name}: preserve v3 gap ${value} with ${replacement}.`))
+  context.changes.push(
+    context.finding(gap.start, 'layout-gap', `${tag.name}: preserve v3 gap ${value} with ${replacement}.`)
+  )
 }
 
 type MarkupAttribute = ReturnType<typeof parseMarkupAttributes>[number]
@@ -197,17 +245,24 @@ const isNumericSize = (attribute: MarkupAttribute): boolean => {
   return /^\d+$/u.test(value ?? '')
 }
 
-const isKnownVisualSize = (value: string | undefined, component: string): value is 'default' | 'lg' | 'md' | 'sm' => value !== undefined && (visualSizes.has(value) || (component === 'Select' && value === 'md'))
+const isKnownVisualSize = (value: string | undefined, component: string): value is 'default' | 'lg' | 'md' | 'sm' =>
+  value !== undefined && (visualSizes.has(value) || (component === 'Select' && value === 'md'))
 
 const reportVisualSizeReview = (context: SourceContext, tag: Tag, name: string, offset = tag.start): void => {
-  context.manualReview.push(context.finding(offset, 'control-size', `${tag.name}: review dynamic, duplicated or spread size props; visual sizing uses ${name}, and native Select size remains numeric.`))
+  context.manualReview.push(
+    context.finding(
+      offset,
+      'control-size',
+      `${tag.name}: review dynamic, duplicated or spread size props; visual sizing uses ${name}, and native Select size remains numeric.`
+    )
+  )
 }
 
-const isAmbiguousVisualSize = (
-  attributes: MarkupAttribute[], count: number, name: string, spread: boolean
-): boolean => spread || count !== 1 || attributes.some(attribute => attribute.name === name)
+const isAmbiguousVisualSize = (attributes: MarkupAttribute[], count: number, name: string, spread: boolean): boolean =>
+  spread || count !== 1 || attributes.some(attribute => attribute.name === name)
 
-const isNativeSelectSize = (component: string, size: MarkupAttribute, ambiguous: boolean): boolean => component === 'Select' && isNumericSize(size) && !ambiguous
+const isNativeSelectSize = (component: string, size: MarkupAttribute, ambiguous: boolean): boolean =>
+  component === 'Select' && isNumericSize(size) && !ambiguous
 
 const inspectVisualSize = (context: SourceContext, tag: Tag, component: string): void => {
   const attributes = parseMarkupAttributes(context.source, tag.nameEnd, tag.end)
@@ -241,7 +296,9 @@ const inspectVisualSize = (context: SourceContext, tag: Tag, component: string):
     context.edits.push({ start: size.start + offset, end: size.start + offset + value.length, replacement: 'default' })
   }
 
-  context.changes.push(context.finding(size.start, 'control-size', `${tag.name}: move visual size ${value} to ${visualName}.`))
+  context.changes.push(
+    context.finding(size.start, 'control-size', `${tag.name}: move visual size ${value} to ${visualName}.`)
+  )
 }
 
 const inspectTag = (context: SourceContext, tag: Tag): void => {
@@ -259,7 +316,9 @@ const inspectTag = (context: SourceContext, tag: Tag): void => {
 }
 
 const markupSkipper = (
-  source: string, exclusions: ReadonlyMap<number, number>, script: boolean
+  source: string,
+  exclusions: ReadonlyMap<number, number>,
+  script: boolean
 ): ((cursor: number) => number) => {
   if (!script) return cursor => skipNonMarkup(source, cursor, false)
 
@@ -306,18 +365,34 @@ const scanMarkup = (context: SourceContext, file: string): void => {
 }
 
 const generalFindings = (
-  source: string, file: string, version: LumenMigrationVersion
+  source: string,
+  file: string,
+  version: LumenMigrationVersion
 ): LumenVersionMigrationFinding[] => {
   if (['.swift', '.kt', '.kts'].some(extension => file.endsWith(extension)) && source.includes('Lumen')) {
-    return [{ file,
-      line: 1,
-      column: 1,
-      kind: 'native-review',
-      message: 'Update coordinated native package pins and rebuild. Review sheet/control initializer signatures and exhaustive Swift LumenIconName switches.' }]
+    return [
+      {
+        file,
+        line: 1,
+        column: 1,
+        kind: 'native-review',
+        message:
+          'Update coordinated native package pins and rebuild. Review sheet/control initializer signatures and exhaustive Swift LumenIconName switches.'
+      }
+    ]
   }
 
   if (version === 'v4' && file.endsWith('.css') && source.includes('.ui-')) {
-    return [{ file, line: 1, column: 1, kind: 'component-review', message: 'Review internal selectors, child margins, media clipping, fixed gutters and chart patches against the v4 migration guide; CSS is not rewritten automatically.' }]
+    return [
+      {
+        file,
+        line: 1,
+        column: 1,
+        kind: 'component-review',
+        message:
+          'Review internal selectors, child margins, media clipping, fixed gutters and chart patches against the v4 migration guide; CSS is not rewritten automatically.'
+      }
+    ]
   }
 
   return []
@@ -345,9 +420,16 @@ const applySdkMigration = (migration: LumenVersionSourceMigration, file: string)
 
   return {
     ...migration,
-    changes: [...migration.changes, ...sdk.changes.map(({ column, file: sourceFile, line, message }) => ({
-      column, file: sourceFile, kind: 'embedded-mcp-sdk' as const, line, message
-    }))],
+    changes: [
+      ...migration.changes,
+      ...sdk.changes.map(({ column, file: sourceFile, line, message }) => ({
+        column,
+        file: sourceFile,
+        kind: 'embedded-mcp-sdk' as const,
+        line,
+        message
+      }))
+    ],
     source: sdk.source
   }
 }
@@ -368,7 +450,13 @@ export const migrateLumenVersionSource = (
   const regexRanges = scriptRegexRanges(source, file)
 
   if (!regexRanges) {
-    manualReview.push({ file, line: 1, column: 1, kind: 'component-review', message: 'The source exceeds the syntax parser nesting limit; review this file manually.' })
+    manualReview.push({
+      file,
+      line: 1,
+      column: 1,
+      kind: 'component-review',
+      message: 'The source exceeds the syntax parser nesting limit; review this file manually.'
+    })
 
     return { changes: [], manualReview, source }
   }

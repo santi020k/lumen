@@ -3,6 +3,7 @@ import { Alert, Code, CodeTabs, CopyButton, Image, Link, Prose, Table } from '@s
 
 import ArticleReading from '../../../../../packages/lumen/templates/astro/article-reading/src/lumen/article-reading.astro'
 import { getGuide } from '../../data/guides'
+import { articleSource, layoutSource, proseSource } from '../../data/snippets/build-an-editorial-article'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 
 const guide = getGuide('/guides/build-an-editorial-article')
@@ -17,50 +18,34 @@ const chapters = [
 ]
 
 const commands = [
-  { value: 'pnpm', label: 'pnpm', language: 'shell', code: 'pnpm add @santi020k/lumen-astro\npnpm add -D @santi020k/lumen\npnpm exec lumen add article-reading --target astro' },
-  { value: 'npm', label: 'npm', language: 'shell', code: 'npm install @santi020k/lumen-astro\nnpm install -D @santi020k/lumen\nnpx lumen add article-reading --target astro' }
+  {
+    value: 'pnpm',
+    label: 'pnpm',
+    language: 'shell',
+    code: 'pnpm add @santi020k/lumen-astro\npnpm add -D @santi020k/lumen\npnpm exec lumen add article-reading --target astro'
+  },
+  {
+    value: 'npm',
+    label: 'npm',
+    language: 'shell',
+    code: 'npm install @santi020k/lumen-astro\nnpm install -D @santi020k/lumen\nnpx lumen add article-reading --target astro'
+  }
 ]
 
 const auditCommands = [
-  { value: 'pnpm', label: 'pnpm', language: 'shell', code: 'pnpm add -D @playwright/test\npnpm exec playwright install chromium\npnpm exec lumen audit-rendered http://127.0.0.1:4321/guides/build-an-editorial-article --viewport 320x844 --text-scale 200 --json' },
-  { value: 'npm', label: 'npm', language: 'shell', code: 'npm install -D @playwright/test\nnpx playwright install chromium\nnpx lumen audit-rendered http://127.0.0.1:4321/guides/build-an-editorial-article --viewport 320x844 --text-scale 200 --json' }
+  {
+    value: 'pnpm',
+    label: 'pnpm',
+    language: 'shell',
+    code: 'pnpm add -D @playwright/test\npnpm exec playwright install chromium\npnpm exec lumen audit-rendered http://127.0.0.1:4321/guides/build-an-editorial-article --viewport 320x844 --text-scale 200 --json'
+  },
+  {
+    value: 'npm',
+    label: 'npm',
+    language: 'shell',
+    code: 'npm install -D @playwright/test\nnpx playwright install chromium\nnpx lumen audit-rendered http://127.0.0.1:4321/guides/build-an-editorial-article --viewport 320x844 --text-scale 200 --json'
+  }
 ]
-
-const layoutSource = `---
-import UIPrimitives from '@santi020k/lumen-astro/runtime'
----
-<html lang="en">
-  <body>
-    <slot />
-    <UIPrimitives />
-  </body>
-</html>`
-
-const proseSource = `---
-import { Image, Prose } from '@santi020k/lumen-astro'
----
-<Prose appearance="editorial">
-  <h2 id="principle">Keep the reading path clear</h2>
-  <blockquote>
-    <p>Your quoted passage.</p>
-    <footer>From <cite>The quoted work</cite></footer>
-  </blockquote>
-  <figure>
-    <Image src="/illustration.svg" alt="Describe the image" width="960" height="600" radius="none" />
-    <figcaption>Your authored caption.</figcaption>
-  </figure>
-</Prose>`
-
-const articleSource = `---
-import ArticleReading from '../lumen/article-reading.astro'
-const chapters = [{ id: 'design', label: 'Design the reading path' }]
----
-<ArticleReading articleId="story" chapters={chapters}>
-  <section id="design">
-    <h2>Design the reading path</h2>
-    <p>Your original article goes here.</p>
-  </section>
-</ArticleReading>`
 ---
 
 <BaseLayout title={guide.title} description={guide.description} article={{ author: guide.author, publishedAt: guide.publishedAt }}>

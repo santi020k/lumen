@@ -1,7 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
 
-/* eslint-disable complexity */
-
 type DarkTheme = 'lumen-dark' | 'santi020k-dark'
 
 const darkThemes: DarkTheme[] = ['santi020k-dark', 'lumen-dark']
@@ -51,267 +49,276 @@ const openDocsPage = async (page: Page, path: string, theme: DarkTheme) => {
     await page.waitForFunction(() => {
       const preview = document.querySelector('#theme-playground-preview')
 
-      return preview?.getAnimations({ subtree: true }).every(animation => (
-        animation.effect?.getComputedTiming().iterations === Infinity ||
-        (!animation.pending && animation.playState !== 'running')
-      ))
+      return preview
+        ?.getAnimations({ subtree: true })
+        .every(
+          animation =>
+            animation.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY ||
+            (!animation.pending && animation.playState !== 'running')
+        )
     })
     await page.keyboard.press('Tab')
   }
 }
 
-const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number | null = null) => page.evaluate(index => {
-  type Rgb = [number, number, number, number]
+const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number | null = null) =>
+  page.evaluate(index => {
+    type Rgb = [number, number, number, number]
 
-  interface ContrastFailure {
-    background: string
-    contrast: number
-    foreground: string
-    selector: string
-    text: string
-    threshold: number
-  }
+    interface ContrastFailure {
+      background: string
+      contrast: number
+      foreground: string
+      selector: string
+      text: string
+      threshold: number
+    }
 
-  interface FocusFailure {
-    selector: string
-    tag: string
-  }
+    interface FocusFailure {
+      selector: string
+      tag: string
+    }
 
-  const ignoredSelectors = [
-    '[aria-hidden="true"]',
-    '[hidden]',
-    'script',
-    'style',
-    'svg',
-    '.sr-only',
-    '[data-ui-code-line-numbers]',
-    '[data-ui-swatch]',
-    '.home-hero h1 em'
-  ]
-
-  const parseRgb = (value: string): Rgb | null => {
-    const match = /rgba?\(([^)]+)\)/.exec(value)
-
-    if (!match?.[1]) return null
-
-    const parts = match[1].split(/,\s*|\s+/).filter(part => part !== '/')
-    const [red, green, blue] = parts.slice(0, 3).map(Number)
-    const alpha = parts[3] === undefined ? 1 : Number(parts[3])
-
-    if ([red, green, blue, alpha].some(part => Number.isNaN(part))) return null
-
-    return [red ?? 0, green ?? 0, blue ?? 0, alpha]
-  }
-
-  const blend = (top: Rgb, bottom: Rgb): Rgb => {
-    const alpha = top[3] + bottom[3] * (1 - top[3])
-
-    if (alpha === 0) return [0, 0, 0, 0]
-
-    return [
-      (top[0] * top[3] + bottom[0] * bottom[3] * (1 - top[3])) / alpha,
-      (top[1] * top[3] + bottom[1] * bottom[3] * (1 - top[3])) / alpha,
-      (top[2] * top[3] + bottom[2] * bottom[3] * (1 - top[3])) / alpha,
-      alpha
+    const ignoredSelectors = [
+      '[aria-hidden="true"]',
+      '[hidden]',
+      'script',
+      'style',
+      'svg',
+      '.sr-only',
+      '[data-ui-code-line-numbers]',
+      '[data-ui-swatch]',
+      '.home-hero h1 em'
     ]
-  }
 
-  const channelLuminance = (channel: number) => {
-    const value = channel / 255
+    const parseRgb = (value: string): Rgb | null => {
+      const match = /rgba?\(([^)]+)\)/.exec(value)
 
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-  }
+      if (!match?.[1]) return null
 
-  const luminance = ([red, green, blue]: Rgb) => (
-    0.2126 * channelLuminance(red) +
-    0.7152 * channelLuminance(green) +
-    0.0722 * channelLuminance(blue)
-  )
+      const parts = match[1].split(/,\s*|\s+/).filter(part => part !== '/')
+      const [red, green, blue] = parts.slice(0, 3).map(Number)
+      const alpha = parts[3] === undefined ? 1 : Number(parts[3])
 
-  const contrastRatio = (foreground: Rgb, background: Rgb) => {
-    const lighter = Math.max(luminance(foreground), luminance(background))
-    const darker = Math.min(luminance(foreground), luminance(background))
+      if ([red, green, blue, alpha].some(part => Number.isNaN(part))) return null
 
-    return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2))
-  }
-
-  const colorToString = (color: Rgb) => (
-    `rgb(${Math.round(color[0])}, ${Math.round(color[1])}, ${Math.round(color[2])})`
-  )
-
-  const isElementVisible = (element: Element) => {
-    const closedDisclosure = element.closest('details:not([open])')
-
-    // Closed native disclosures can retain layout boxes for their hidden contents.
-    if (closedDisclosure && !closedDisclosure.querySelector(':scope > summary')?.contains(element)) return false
-
-    const style = window.getComputedStyle(element)
-    const rect = element.getBoundingClientRect()
-
-    return (
-      rect.width > 0 &&
-      rect.height > 0 &&
-      style.display !== 'none' &&
-      style.visibility !== 'hidden' &&
-      Number(style.opacity) > 0.2
-    )
-  }
-
-  const getSelector = (element: Element) => {
-    if (element.id) return `#${element.id}`
-
-    const testId = element.getAttribute('data-ui-component') ?? element.getAttribute('data-ui-docs-section')
-
-    if (testId) return `[data-ui-component="${testId}"]`
-
-    const className = [...element.classList].slice(0, 2).join('.')
-    const label = element.textContent.trim().replaceAll(/\s+/g, ' ').slice(0, 32)
-
-    return `${element.tagName.toLowerCase()}${className ? `.${className}` : ''}${label ? ` "${label}"` : ''}`
-  }
-
-  const shouldSkipElement = (element: Element) => (
-    (index === null && Boolean(element.closest('.home-section'))) ||
-    ignoredSelectors.some(selector => element.closest(selector)) ||
-    Boolean(element.closest(':disabled, [aria-disabled="true"]')) ||
-    !isElementVisible(element)
-  )
-
-  const getBackground = (element: Element): Rgb => {
-    const ancestors: Element[] = []
-    let current: Element | null = element
-
-    while (current) {
-      ancestors.unshift(current)
-      current = current.parentElement
+      return [red ?? 0, green ?? 0, blue ?? 0, alpha]
     }
 
-    return ancestors.reduce<Rgb>((background, ancestor) => {
-      const color = parseRgb(window.getComputedStyle(ancestor).backgroundColor)
+    const blend = (top: Rgb, bottom: Rgb): Rgb => {
+      const alpha = top[3] + bottom[3] * (1 - top[3])
 
-      return color && color[3] > 0 ? blend(color, background) : background
-    }, [255, 255, 255, 1])
-  }
+      if (alpha === 0) return [0, 0, 0, 0]
 
-  const getTextThreshold = (element: Element) => {
-    const style = window.getComputedStyle(element)
-    const fontSize = Number.parseFloat(style.fontSize)
-    const fontWeight = Number.parseInt(style.fontWeight, 10)
-
-    return fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700) ? 3 : 4.5
-  }
-
-  const contrastFailures: ContrastFailure[] = []
-  const root = index === null ? document.body : [...document.querySelectorAll('.home-section')][index]
-
-  if (!root) throw new Error('The requested accessibility audit section is missing')
-
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-
-  while (walker.nextNode()) {
-    const node = walker.currentNode
-    const element = node.parentElement
-    const text = node.textContent?.replaceAll(/\s+/g, ' ').trim()
-
-    if (!element || !text || shouldSkipElement(element)) continue
-
-    const range = document.createRange()
-    range.selectNodeContents(node)
-    const rect = range.getBoundingClientRect()
-    if (rect.width <= 0 || rect.height <= 0) continue
-
-    const style = window.getComputedStyle(element)
-    const foreground = parseRgb(style.color)
-    const background = getBackground(element)
-
-    if (!foreground) continue
-
-    const blendedForeground = foreground[3] < 1 ? blend(foreground, background) : foreground
-    const contrast = contrastRatio(blendedForeground, background)
-    const threshold = getTextThreshold(element)
-
-    if (contrast < threshold) {
-      contrastFailures.push({
-        background: colorToString(background),
-        contrast,
-        foreground: colorToString(blendedForeground),
-        selector: getSelector(element),
-        text: text.slice(0, 80),
-        threshold
-      })
+      return [
+        (top[0] * top[3] + bottom[0] * bottom[3] * (1 - top[3])) / alpha,
+        (top[1] * top[3] + bottom[1] * bottom[3] * (1 - top[3])) / alpha,
+        (top[2] * top[3] + bottom[2] * bottom[3] * (1 - top[3])) / alpha,
+        alpha
+      ]
     }
-  }
 
-  for (const element of root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[placeholder], textarea[placeholder]')) {
-    if (shouldSkipElement(element)) continue
+    const channelLuminance = (channel: number) => {
+      const value = channel / 255
 
-    const foreground = parseRgb(window.getComputedStyle(element, '::placeholder').color)
-    const background = getBackground(element)
-
-    if (!foreground) continue
-
-    const contrast = contrastRatio(foreground[3] < 1 ? blend(foreground, background) : foreground, background)
-
-    if (contrast < 4.5) {
-      contrastFailures.push({
-        background: colorToString(background),
-        contrast,
-        foreground: colorToString(foreground),
-        selector: getSelector(element),
-        text: element.placeholder,
-        threshold: 4.5
-      })
+      return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
     }
-  }
 
-  const focusableSelectors = [
-    'header a[href]',
-    'header button',
-    'header select',
-    'main a[href]',
-    'main button:not([disabled])',
-    'main input:not([disabled])',
-    'main select:not([disabled])',
-    'main textarea:not([disabled])',
-    'main [tabindex]:not([tabindex="-1"])'
-  ]
+    const luminance = ([red, green, blue]: Rgb) =>
+      0.2126 * channelLuminance(red) + 0.7152 * channelLuminance(green) + 0.0722 * channelLuminance(blue)
 
-  const focusFailures: FocusFailure[] = []
-  const focusable = [...root.querySelectorAll<HTMLElement>(focusableSelectors.join(','))]
-    .filter(element => !shouldSkipElement(element))
-    .slice(0, 36)
+    const contrastRatio = (foreground: Rgb, background: Rgb) => {
+      const lighter = Math.max(luminance(foreground), luminance(background))
+      const darker = Math.min(luminance(foreground), luminance(background))
 
-  for (const element of focusable) {
-    element.focus()
-
-    const style = window.getComputedStyle(element)
-    const hasOutline = style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 2
-    const hasShadow = style.boxShadow !== 'none'
-
-    if (!hasOutline && !hasShadow) {
-      focusFailures.push({
-        selector: getSelector(element),
-        tag: element.tagName.toLowerCase()
-      })
+      return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2))
     }
-  }
 
-  return {
-    contrastFailures: contrastFailures.slice(0, 20),
-    focusFailures
-  }
-}, sectionIndex)
+    const colorToString = (color: Rgb) =>
+      `rgb(${Math.round(color[0])}, ${Math.round(color[1])}, ${Math.round(color[2])})`
+
+    const isElementVisible = (element: Element) => {
+      const closedDisclosure = element.closest('details:not([open])')
+
+      // Closed native disclosures can retain layout boxes for their hidden contents.
+      if (closedDisclosure && !closedDisclosure.querySelector(':scope > summary')?.contains(element)) return false
+
+      const style = window.getComputedStyle(element)
+      const rect = element.getBoundingClientRect()
+
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        Number(style.opacity) > 0.2
+      )
+    }
+
+    const getSelector = (element: Element) => {
+      if (element.id) return `#${element.id}`
+
+      const testId = element.getAttribute('data-ui-component') ?? element.getAttribute('data-ui-docs-section')
+
+      if (testId) return `[data-ui-component="${testId}"]`
+
+      const className = [...element.classList].slice(0, 2).join('.')
+      const label = element.textContent.trim().replaceAll(/\s+/g, ' ').slice(0, 32)
+
+      return `${element.tagName.toLowerCase()}${className ? `.${className}` : ''}${label ? ` "${label}"` : ''}`
+    }
+
+    const shouldSkipElement = (element: Element) =>
+      (index === null && Boolean(element.closest('.home-section'))) ||
+      ignoredSelectors.some(selector => element.closest(selector)) ||
+      Boolean(element.closest(':disabled, [aria-disabled="true"]')) ||
+      !isElementVisible(element)
+
+    const getBackground = (element: Element): Rgb => {
+      const ancestors: Element[] = []
+      let current: Element | null = element
+
+      while (current) {
+        ancestors.unshift(current)
+        current = current.parentElement
+      }
+
+      return ancestors.reduce<Rgb>(
+        (background, ancestor) => {
+          const color = parseRgb(window.getComputedStyle(ancestor).backgroundColor)
+
+          return color && color[3] > 0 ? blend(color, background) : background
+        },
+        [255, 255, 255, 1]
+      )
+    }
+
+    const getTextThreshold = (element: Element) => {
+      const style = window.getComputedStyle(element)
+      const fontSize = Number.parseFloat(style.fontSize)
+      const fontWeight = Number.parseInt(style.fontWeight, 10)
+
+      return fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700) ? 3 : 4.5
+    }
+
+    const contrastFailures: ContrastFailure[] = []
+    const root = index === null ? document.body : [...document.querySelectorAll('.home-section')][index]
+
+    if (!root) throw new Error('The requested accessibility audit section is missing')
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      const element = node.parentElement
+      const text = node.textContent?.replaceAll(/\s+/g, ' ').trim()
+
+      if (!element || !text || shouldSkipElement(element)) continue
+
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      const rect = range.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) continue
+
+      const style = window.getComputedStyle(element)
+      const foreground = parseRgb(style.color)
+      const background = getBackground(element)
+
+      if (!foreground) continue
+
+      const blendedForeground = foreground[3] < 1 ? blend(foreground, background) : foreground
+      const contrast = contrastRatio(blendedForeground, background)
+      const threshold = getTextThreshold(element)
+
+      if (contrast < threshold) {
+        contrastFailures.push({
+          background: colorToString(background),
+          contrast,
+          foreground: colorToString(blendedForeground),
+          selector: getSelector(element),
+          text: text.slice(0, 80),
+          threshold
+        })
+      }
+    }
+
+    for (const element of root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      'input[placeholder], textarea[placeholder]'
+    )) {
+      if (shouldSkipElement(element)) continue
+
+      const foreground = parseRgb(window.getComputedStyle(element, '::placeholder').color)
+      const background = getBackground(element)
+
+      if (!foreground) continue
+
+      const contrast = contrastRatio(foreground[3] < 1 ? blend(foreground, background) : foreground, background)
+
+      if (contrast < 4.5) {
+        contrastFailures.push({
+          background: colorToString(background),
+          contrast,
+          foreground: colorToString(foreground),
+          selector: getSelector(element),
+          text: element.placeholder,
+          threshold: 4.5
+        })
+      }
+    }
+
+    const focusableSelectors = [
+      'header a[href]',
+      'header button',
+      'header select',
+      'main a[href]',
+      'main button:not([disabled])',
+      'main input:not([disabled])',
+      'main select:not([disabled])',
+      'main textarea:not([disabled])',
+      'main [tabindex]:not([tabindex="-1"])'
+    ]
+
+    const focusFailures: FocusFailure[] = []
+    const focusable = [...root.querySelectorAll<HTMLElement>(focusableSelectors.join(','))]
+      .filter(element => !shouldSkipElement(element))
+      .slice(0, 36)
+
+    for (const element of focusable) {
+      element.focus()
+
+      const style = window.getComputedStyle(element)
+      const hasOutline = style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 2
+      const hasShadow = style.boxShadow !== 'none'
+
+      if (!hasOutline && !hasShadow) {
+        focusFailures.push({
+          selector: getSelector(element),
+          tag: element.tagName.toLowerCase()
+        })
+      }
+    }
+
+    return {
+      contrastFailures: contrastFailures.slice(0, 20),
+      focusFailures
+    }
+  }, sectionIndex)
 
 const renderSection = async (page: Page, index: number) => {
   const section = page.locator('.home-section').nth(index)
 
   await section.scrollIntoViewIfNeeded()
   await expect(section.getByRole('heading').first()).toBeVisible()
-  await page.evaluate(() => new Promise<void>(resolve => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => { resolve() })
-    })
-  }))
+  await page.evaluate(
+    () =>
+      new Promise<void>(resolve => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      })
+  )
 }
 
 for (const theme of darkThemes) {
@@ -325,7 +332,7 @@ for (const theme of darkThemes) {
       expect(report.focusFailures).toEqual([])
 
       // Deferred sections must be audited while the browser renders their styles.
-      for (let index = 0; index < await page.locator('.home-section').count(); index += 1) {
+      for (let index = 0; index < (await page.locator('.home-section').count()); index += 1) {
         await renderSection(page, index)
 
         const sectionReport = await getDarkThemeAccessibilityReport(page, index)

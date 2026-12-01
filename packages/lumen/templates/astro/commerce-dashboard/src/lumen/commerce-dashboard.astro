@@ -1,20 +1,31 @@
 ---
 import './lumen-template.css'
 
-import {
-  Badge,
-  BarChart,
-  Button,
-  Card,
-  PieChart,
-  Progress,
-  Sidebar,
-  Stat,
-  Table
-} from '@santi020k/lumen-astro'
+import { Badge, BarChart, Button, Card, PieChart, Progress, Sidebar, Stat, Table } from '@santi020k/lumen-astro'
 
-const sales = [{ data: [{ x: 'Mon', y: 11200 }, { x: 'Tue', y: 13800 }, { x: 'Wed', y: 12600 }, { x: 'Thu', y: 15400 }, { x: 'Fri', y: 16800 }], id: 'sales', label: 'Sales', tone: 'brand' }] as const
-const sources = { data: [{ x: 'Online', y: 812 }, { x: 'Marketplace', y: 286 }, { x: 'POS', y: 186 }], id: 'orders', label: 'Orders' } as const
+const sales = [
+  {
+    data: [
+      { x: 'Mon', y: 11200 },
+      { x: 'Tue', y: 13800 },
+      { x: 'Wed', y: 12600 },
+      { x: 'Thu', y: 15400 },
+      { x: 'Fri', y: 16800 }
+    ],
+    id: 'sales',
+    label: 'Sales',
+    tone: 'brand'
+  }
+] as const
+const sources = {
+  data: [
+    { x: 'Online', y: 812 },
+    { x: 'Marketplace', y: 286 },
+    { x: 'POS', y: 186 }
+  ],
+  id: 'orders',
+  label: 'Orders'
+} as const
 ---
 
 <div class="lumen-template lumen-template__shell">

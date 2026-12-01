@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+  <title>Landscape illustration with muted light</title>
   <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#91a7b1"/><stop offset="1" stop-color="#d8cfc0"/></linearGradient><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#768f94"/><stop offset="1" stop-color="#526f75"/></linearGradient></defs>
   <path fill="url(#sky)" d="M0 0h960v600H0z"/><circle cx="716" cy="120" r="52" fill="#e6d8b3"/>
   <path fill="#8b9797" d="m0 325 178-190 144 139 179-178 204 211 133-110 122 152v251H0Z"/>

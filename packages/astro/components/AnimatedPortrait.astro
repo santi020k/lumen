@@ -1,8 +1,7 @@
 ---
+import { Picture } from 'astro:assets'
 import type { ImageMetadata } from 'astro'
 import type { HTMLAttributes } from 'astro/types'
-
-import { Picture } from 'astro:assets'
 
 import '../styles/foundation.css'
 import '../styles/components/animated-portrait.css'
@@ -41,10 +40,12 @@ const {
   ...rest
 } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-animated-portrait',
-  'relative isolate mx-auto w-full max-w-88 animate-reveal-lcp motion-reduce:animate-none'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-animated-portrait', 'relative isolate mx-auto w-full max-w-88 animate-reveal-lcp motion-reduce:animate-none'],
+  classProp,
+  className
+)
 ---
 
 <div class:list={classList} {...passthrough}>

@@ -27,10 +27,8 @@ export const siteNavigationItems: readonly SiteNavigationItem[] = [
   }
 ]
 
-const matchesRoute = (pathname: string, prefix: string): boolean => (
+const matchesRoute = (pathname: string, prefix: string): boolean =>
   pathname === prefix || pathname.startsWith(`${prefix}/`)
-)
 
-export const getActiveSiteNavigationIndex = (pathname: string): number => (
+export const getActiveSiteNavigationIndex = (pathname: string): number =>
   siteNavigationItems.findIndex(item => item.matches.some(prefix => matchesRoute(pathname, prefix)))
-)

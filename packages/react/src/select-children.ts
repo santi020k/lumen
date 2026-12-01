@@ -18,13 +18,16 @@ const flattenNodes = (node: unknown): unknown[] => {
   return items.flatMap(item => flattenNodes(item))
 }
 
-const readText = (node: unknown): string => flattenNodes(node).map(child => {
-  if (typeof child === 'string' || typeof child === 'number') return String(child)
+const readText = (node: unknown): string =>
+  flattenNodes(node)
+    .map(child => {
+      if (typeof child === 'string' || typeof child === 'number') return String(child)
 
-  if (isValidElement(child)) return readText(readProp(child.props, 'children'))
+      if (isValidElement(child)) return readText(readProp(child.props, 'children'))
 
-  return ''
-}).join('')
+      return ''
+    })
+    .join('')
 
 // Native options collapse their text whitespace for both the label and the implicit value.
 const collapseWhitespace = (text: string): string => text.split(/\s+/u).filter(Boolean).join(' ')
@@ -41,19 +44,20 @@ const toOption = (props: unknown, groupDisabled: boolean): SelectOption => {
   }
 }
 
-const parseNodes = (node: unknown, groupDisabled: boolean): SelectOption[] => flattenNodes(node).flatMap(child => {
-  if (!isValidElement(child)) return []
+const parseNodes = (node: unknown, groupDisabled: boolean): SelectOption[] =>
+  flattenNodes(node).flatMap(child => {
+    if (!isValidElement(child)) return []
 
-  const childNodes = readProp(child.props, 'children')
+    const childNodes = readProp(child.props, 'children')
 
-  if (child.type === Fragment) return parseNodes(childNodes, groupDisabled)
+    if (child.type === Fragment) return parseNodes(childNodes, groupDisabled)
 
-  if (child.type === 'optgroup') {
-    return parseNodes(childNodes, groupDisabled || readProp(child.props, 'disabled') === true)
-  }
+    if (child.type === 'optgroup') {
+      return parseNodes(childNodes, groupDisabled || readProp(child.props, 'disabled') === true)
+    }
 
-  return child.type === 'option' ? [toOption(child.props, groupDisabled)] : []
-})
+    return child.type === 'option' ? [toOption(child.props, groupDisabled)] : []
+  })
 
 /**
  * Reads declarative `<option>` and `<optgroup>` children, including fragments, into Select options.
@@ -61,7 +65,7 @@ const parseNodes = (node: unknown, groupDisabled: boolean): SelectOption[] => fl
  */
 export const parseSelectChildren = (children: ReactNode): SelectOption[] => parseNodes(children, false)
 
-const findFirstOption = (node: unknown, direct: boolean): { direct: boolean, option: SelectOption } | undefined => {
+const findFirstOption = (node: unknown, direct: boolean): { direct: boolean; option: SelectOption } | undefined => {
   for (const child of flattenNodes(node)) {
     if (!isValidElement(child)) continue
 

@@ -3,8 +3,8 @@ import { Anchor, Collapsible, ScrollProgress, SkipLink } from '@santi020k/lumen-
 
 interface Props {
   articleId: string
-  chapters: readonly { id: string, label: string, depth?: 2 | 3 | 4 | 5 | 6 }[]
-  labels?: Partial<{ contents: string, progress: string, skip: string }>
+  chapters: readonly { id: string; label: string; depth?: 2 | 3 | 4 | 5 | 6 }[]
+  labels?: Partial<{ contents: string; progress: string; skip: string }>
   activationOffset?: number
 }
 

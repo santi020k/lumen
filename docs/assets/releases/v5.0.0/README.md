@@ -6,18 +6,18 @@ checklist live in [the release kit](../../../marketing/RELEASE_V5.md).
 
 ## Files
 
-| Material | Location | Intended use |
-| --- | --- | --- |
-| Web and Expo screenshots | `screenshots/` | Documentation, release notes, and editorial use |
-| Link-preview cover | `social/release-cover-1200x630.png` | Release link preview |
-| Three-card carousel | `social/square-*.png` | 1080 × 1080 social carousel |
-| Portrait cards | `social/portrait-*.png` | 1080 × 1920 story or video source |
-| Landscape cards | `social/landscape-*.png` | 1920 × 1080 video source |
-| iPhone and iPad captures | `apps/playground-apple/Store/Screenshots/` from the repository root | Apple store candidates |
-| Mac captures | `apps/playground-apple/Store/macOS/Screenshots/` from the repository root | Six opaque 1280 × 800 Apple store candidates |
-| Medium iPhone captures | `apple-medium/` | Additional Apple phone size class |
-| Android captures | `apps/playground-android/Store/Screenshots/` from the repository root | Google Play candidates |
-| Android feature graphic | `apps/playground-android/Store/feature-graphic.png` from the repository root | 1024 × 500 Google Play feature graphic |
+| Material                 | Location                                                                     | Intended use                                    |
+| ------------------------ | ---------------------------------------------------------------------------- | ----------------------------------------------- |
+| Web and Expo screenshots | `screenshots/`                                                               | Documentation, release notes, and editorial use |
+| Link-preview cover       | `social/release-cover-1200x630.png`                                          | Release link preview                            |
+| Three-card carousel      | `social/square-*.png`                                                        | 1080 × 1080 social carousel                     |
+| Portrait cards           | `social/portrait-*.png`                                                      | 1080 × 1920 story or video source               |
+| Landscape cards          | `social/landscape-*.png`                                                     | 1920 × 1080 video source                        |
+| iPhone and iPad captures | `apps/playground-apple/Store/Screenshots/` from the repository root          | Apple store candidates                          |
+| Mac captures             | `apps/playground-apple/Store/macOS/Screenshots/` from the repository root    | Six opaque 1280 × 800 Apple store candidates    |
+| Medium iPhone captures   | `apple-medium/`                                                              | Additional Apple phone size class               |
+| Android captures         | `apps/playground-android/Store/Screenshots/` from the repository root        | Google Play candidates                          |
+| Android feature graphic  | `apps/playground-android/Store/feature-graphic.png` from the repository root | 1024 × 500 Google Play feature graphic          |
 
 [`web-captures.json`](web-captures.json) records the web routes, appearance, viewport, capture time,
 and exact source revision. [`artwork.json`](artwork.json) supplies descriptive alt text for each

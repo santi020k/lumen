@@ -78,13 +78,17 @@ class LumenRecipeImageViewer extends HTMLElement {
 
       image.loading = 'eager'
 
-      image.addEventListener('load', () => {
-        state = 'ready'
+      image.addEventListener(
+        'load',
+        () => {
+          state = 'ready'
 
-        status.textContent = ''
+          status.textContent = ''
 
-        viewport.hidden = false
-      }, { once: true, signal: attemptSignal })
+          viewport.hidden = false
+        },
+        { once: true, signal: attemptSignal }
+      )
 
       image.addEventListener('error', fail, { once: true, signal: attemptSignal })
 
@@ -104,11 +108,15 @@ class LumenRecipeImageViewer extends HTMLElement {
 
     this.observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
 
-    retry.addEventListener('click', () => {
-      dialog.querySelector<HTMLElement>('[data-ui-dialog-close]')?.focus()
+    retry.addEventListener(
+      'click',
+      () => {
+        dialog.querySelector<HTMLElement>('[data-ui-dialog-close]')?.focus()
 
-      load()
-    }, { signal })
+        load()
+      },
+      { signal }
+    )
 
     if (dialog.open) load()
 

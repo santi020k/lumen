@@ -84,7 +84,8 @@ test('enforces metadata, the reviewed baseline, and required unique changes', ()
     'status must be draft or approved.',
     'changes must include swift-native-control-polish.',
     'changes must not contain duplicate ids.'
-  ]) assert.ok(failures.includes(expected), expected)
+  ])
+    assert.ok(failures.includes(expected), expected)
 })
 
 test('requires documented migrations, affected packages, evidence, and behavioral checks', () => {
@@ -110,7 +111,10 @@ test('requires documented migrations, affected packages, evidence, and behaviora
   const failures = validateLumen4Contract(invalid)
 
   for (const field of ['currentContract', 'replacement', 'migration', 'packages', 'evidence', 'docs', 'tests']) {
-    assert.ok(failures.some(failure => failure.startsWith(`${change.id}.${field} must`)), field)
+    assert.ok(
+      failures.some(failure => failure.startsWith(`${change.id}.${field} must`)),
+      field
+    )
   }
 
   assert.ok(failures.includes(`${change.id}.kind must be breaking.`))
@@ -136,7 +140,9 @@ test('rejects missing, duplicate, unsorted, or vague Swift breakage evidence', (
 
     assert.ok(failures.includes('swift-native-control-polish.packages must include LumenUI.'))
 
-    assert.ok(failures.includes('swift-native-control-polish.tests must include pnpm run check:swift-source-compatibility.'))
+    assert.ok(
+      failures.includes('swift-native-control-polish.tests must include pnpm run check:swift-source-compatibility.')
+    )
   }
 })
 
@@ -151,9 +157,11 @@ test('rejects unreviewed enum additions and other API changes disguised as revie
 
     invalid.changes[1].swiftApiBreakages = [diagnostic]
 
-    assert.ok(validateLumen4Contract(invalid).some(failure => failure.includes(
-      'must identify exact removed Lumen initializer or reviewed icon-case addition diagnostics'
-    )))
+    assert.ok(
+      validateLumen4Contract(invalid).some(failure =>
+        failure.includes('must identify exact removed Lumen initializer or reviewed icon-case addition diagnostics')
+      )
+    )
   }
 })
 
@@ -165,7 +173,10 @@ test('rejects approval consisting only of status and reviewedRevision', () => {
   const failures = validateLumen4Contract(invalid, { requireApproved: true })
 
   for (const field of ['approver', 'date', 'decision', 'evidence']) {
-    assert.ok(failures.some(failure => failure.startsWith(`approval.${field} must`)), field)
+    assert.ok(
+      failures.some(failure => failure.startsWith(`approval.${field} must`)),
+      field
+    )
   }
 })
 
@@ -208,9 +219,18 @@ test('requires both immutable revision evidence and a permanent Lumen decision U
     ['https://github.com/santi020k/lumen/blob/main/README.md', 'https://github.com/santi020k/lumen/pull/200'],
     [`https://github.com/santi020k/other/commit/${reviewedRevision}`, 'https://example.com/approval'],
     [`http://github.com/santi020k/lumen/commit/${reviewedRevision}`, 'https://github.com/santi020k/lumen/pull/200'],
-    [`https://user:secret@github.com/santi020k/lumen/commit/${reviewedRevision}`, 'https://github.com/santi020k/lumen/pull/200'],
-    [`https://github.com/santi020k/lumen/commit/${reviewedRevision}?query=value`, 'https://github.com/santi020k/lumen/pull/200'],
-    [`https://github.com/santi020k/lumen/commit/${reviewedRevision}#fragment`, 'https://github.com/santi020k/lumen/pull/200']
+    [
+      `https://user:secret@github.com/santi020k/lumen/commit/${reviewedRevision}`,
+      'https://github.com/santi020k/lumen/pull/200'
+    ],
+    [
+      `https://github.com/santi020k/lumen/commit/${reviewedRevision}?query=value`,
+      'https://github.com/santi020k/lumen/pull/200'
+    ],
+    [
+      `https://github.com/santi020k/lumen/commit/${reviewedRevision}#fragment`,
+      'https://github.com/santi020k/lumen/pull/200'
+    ]
   ]) {
     const invalid = createApproved()
 
@@ -229,12 +249,20 @@ test('rejects an approval record while the contract is draft', () => {
 })
 
 test('rejects absolute and escaping documentation or evidence paths', () => {
-  for (const path of ['/tmp/evidence.md', '../evidence.md', 'docs/../../evidence.md', 'https://example.com/evidence', 'docs\\evidence.md']) {
+  for (const path of [
+    '/tmp/evidence.md',
+    '../evidence.md',
+    'docs/../../evidence.md',
+    'https://example.com/evidence',
+    'docs\\evidence.md'
+  ]) {
     const invalid = createDraft()
 
     invalid.changes[0].evidence = [path]
 
-    assert.ok(validateLumen4Contract(invalid).some(failure => failure.includes('must reference files inside the repository')))
+    assert.ok(
+      validateLumen4Contract(invalid).some(failure => failure.includes('must reference files inside the repository'))
+    )
   }
 })
 
@@ -273,9 +301,15 @@ test('checks referenced files against the supplied repository and rejects missin
 })
 
 test('keeps the complete web breaking inventory available to migration tools', () => {
-  for (const id of ['web-content-flow', 'web-control-visual-size', 'web-form-value-ownership',
-    'web-combobox-focus', 'web-phone-input-identity', 'web-virtual-list-ranges',
-    'web-rich-text-command-ownership']) {
+  for (const id of [
+    'web-content-flow',
+    'web-control-visual-size',
+    'web-form-value-ownership',
+    'web-combobox-focus',
+    'web-phone-input-identity',
+    'web-virtual-list-ranges',
+    'web-rich-text-command-ownership'
+  ]) {
     const draft = createDraft()
 
     draft.changes = draft.changes.filter(change => change.id !== id)

@@ -7,19 +7,13 @@ export interface DocsBreadcrumb {
 }
 
 /** Use real navigation destinations as ancestors instead of guessing routes from URL segments. */
-export const getDocsBreadcrumbs = (
-  pathname: string,
-  title: string,
-  explicit?: DocsBreadcrumb[]
-): DocsBreadcrumb[] => {
+export const getDocsBreadcrumbs = (pathname: string, title: string, explicit?: DocsBreadcrumb[]): DocsBreadcrumb[] => {
   if (explicit !== undefined) return explicit
 
   const path = pathname.replace(/\/$/, '') || '/'
   const platform = getDocsPlatform(path)
 
-  const breadcrumbs = new Map<string, DocsBreadcrumb>([
-    ['/docs', { href: '/docs', label: 'Documentation' }]
-  ])
+  const breadcrumbs = new Map<string, DocsBreadcrumb>([['/docs', { href: '/docs', label: 'Documentation' }]])
 
   if (platform) {
     const guide = getPlatformGuide(platform)

@@ -47,7 +47,7 @@ interface NativeAdoptionSuggestion {
 }
 
 interface NativeAdoptionInventory {
-  families: { count: number, family: string }[]
+  families: { count: number; family: string }[]
   suggestions: NativeAdoptionSuggestion[]
 }
 
@@ -67,8 +67,8 @@ interface AndroidPreflightReport {
 
 interface ReleaseManifest {
   release: {
-    compose: { artifacts: string[], version: string }
-    swift: { package: string, revision: string | null, tag: string }
+    compose: { artifacts: string[]; version: string }
+    swift: { package: string; revision: string | null; tag: string }
     version: string
   }
   schemaVersion: number
@@ -86,8 +86,8 @@ interface ComposeToolchain {
 
 interface NativeRegistry {
   adapters: {
-    compose: { additionalSourceDirectories?: string[], sourceDirectory: string, toolchain: ComposeToolchain }
-    swiftUI: { additionalSourceDirectories?: string[], sourceDirectory: string }
+    compose: { additionalSourceDirectories?: string[]; sourceDirectory: string; toolchain: ComposeToolchain }
+    swiftUI: { additionalSourceDirectories?: string[]; sourceDirectory: string }
   }
   components: {
     id: string
@@ -193,8 +193,11 @@ const inspectAdoptionInventory = (
     if (
       !platform ||
       /(?:^|\/)(?:test|tests|androidTest)(?:\/|$)/iu.test(entry.file) ||
-      implementationDirectories.some(directory => repositoryPath === directory || repositoryPath.startsWith(`${directory}/`))
-    ) continue
+      implementationDirectories.some(
+        directory => repositoryPath === directory || repositoryPath.startsWith(`${directory}/`)
+      )
+    )
+      continue
 
     const lines = entry.source.split(/\r?\n/u)
 
@@ -233,7 +236,10 @@ const inspectAdoptionInventory = (
   return { families, suggestions }
 }
 
-const pathExists = async (path: string): Promise<boolean> => access(path).then(() => true).catch(() => false)
+const pathExists = async (path: string): Promise<boolean> =>
+  access(path)
+    .then(() => true)
+    .catch(() => false)
 
 const parseJavaMajor = (value: string): number | undefined => {
   const match = /(?:JAVA_VERSION=|version\s+)["']?(?:1\.)?([0-9]+)/u.exec(value)
@@ -241,7 +247,7 @@ const parseJavaMajor = (value: string): number | undefined => {
   return match?.[1] ? Number.parseInt(match[1], 10) : undefined
 }
 
-const readJavaMajor = async (environment: NodeJS.ProcessEnv): Promise<{ home?: string, major?: number }> => {
+const readJavaMajor = async (environment: NodeJS.ProcessEnv): Promise<{ home?: string; major?: number }> => {
   const javaHome = environment.JAVA_HOME
 
   if (javaHome) {
@@ -291,7 +297,7 @@ const findDeclaredNdkVersion = (sources: SourceEntry[]): string | undefined => {
 }
 
 const createJavaCheck = (
-  java: { home?: string, major?: number },
+  java: { home?: string; major?: number },
   toolchain: ComposeToolchain
 ): NativePreflightCheck => {
   if (!java.major) {
@@ -324,21 +330,23 @@ const inspectSdkChecks = async (
   toolchain: ComposeToolchain
 ): Promise<NativePreflightCheck[]> => {
   if (!sdkRoot) {
-    return [{
-      detail: 'No Android SDK directory was found through local.properties, ANDROID_SDK_ROOT, ANDROID_HOME, or platform defaults.',
-      id: 'android-sdk',
-      remediation: 'Install the Android SDK and configure sdk.dir or ANDROID_SDK_ROOT.',
-      status: 'failure'
-    }]
+    return [
+      {
+        detail:
+          'No Android SDK directory was found through local.properties, ANDROID_SDK_ROOT, ANDROID_HOME, or platform defaults.',
+        id: 'android-sdk',
+        remediation: 'Install the Android SDK and configure sdk.dir or ANDROID_SDK_ROOT.',
+        status: 'failure'
+      }
+    ]
   }
 
   const installedPlatforms = await readdir(join(sdkRoot, 'platforms')).catch(() => [])
 
-  const hasPlatform = (api: number): boolean => installedPlatforms.some(name => (
-    name === `android-${api}` || name.startsWith(`android-${api}.`)
-  ))
+  const hasPlatform = (api: number): boolean =>
+    installedPlatforms.some(name => name === `android-${api}` || name.startsWith(`android-${api}.`))
 
-  const requiredPackages: { available: boolean, id: string, path: string, status: NativePreflightStatus }[] = [
+  const requiredPackages: { available: boolean; id: string; path: string; status: NativePreflightStatus }[] = [
     {
       available: hasPlatform(toolchain.compileSdk),
       id: 'compile-sdk',
@@ -365,30 +373,25 @@ const inspectSdkChecks = async (
     }
   ]
 
-  const packageChecks = requiredPackages.map<NativePreflightCheck>(required => required.available ?
-    { detail: `${required.id} is installed.`, id: required.id, status: 'pass' } :
-    {
-      detail: `${required.id} is missing from the Android SDK.`,
-      id: required.id,
-      remediation: `Install the repository-compatible Android package at ${required.path}.`,
-      status: required.status
-    })
+  const packageChecks = requiredPackages.map<NativePreflightCheck>(required =>
+    required.available
+      ? { detail: `${required.id} is installed.`, id: required.id, status: 'pass' }
+      : {
+          detail: `${required.id} is missing from the Android SDK.`,
+          id: required.id,
+          remediation: `Install the repository-compatible Android package at ${required.path}.`,
+          status: required.status
+        }
+  )
 
-  return [
-    { detail: `Android SDK is available at ${sdkRoot}.`, id: 'android-sdk', status: 'pass' },
-    ...packageChecks
-  ]
+  return [{ detail: `Android SDK is available at ${sdkRoot}.`, id: 'android-sdk', status: 'pass' }, ...packageChecks]
 }
 
-const inspectNdkCheck = async (
-  sdkRoot: string | undefined,
-  sources: SourceEntry[]
-): Promise<NativePreflightCheck> => {
+const inspectNdkCheck = async (sdkRoot: string | undefined, sources: SourceEntry[]): Promise<NativePreflightCheck> => {
   const ndkVersion = findDeclaredNdkVersion(sources)
 
-  const needsNdk = Boolean(ndkVersion) || sources.some(source => (
-    /\b(?:externalNativeBuild|cmake)\b/u.test(source.source)
-  ))
+  const needsNdk =
+    Boolean(ndkVersion) || sources.some(source => /\b(?:externalNativeBuild|cmake)\b/u.test(source.source))
 
   if (!needsNdk) {
     return { detail: 'No NDK-backed build configuration was detected.', id: 'ndk', status: 'skipped' }
@@ -427,7 +430,7 @@ const inspectAndroidPreflight = async (
 
   const checks = [
     createJavaCheck(java, toolchain),
-    ...await inspectSdkChecks(sdkRoot, toolchain),
+    ...(await inspectSdkChecks(sdkRoot, toolchain)),
     await inspectNdkCheck(sdkRoot, sources)
   ]
 
@@ -456,19 +459,21 @@ const parseSwiftResolution = (entry: SourceEntry): NativeResolvedVersion[] => {
         location?: string
         package?: string
         repositoryURL?: string
-        state?: { revision?: string, version?: string }
+        state?: { revision?: string; version?: string }
       }
 
       const reference = pin.location ?? pin.repositoryURL ?? pin.identity ?? pin.package ?? ''
 
       if (!reference.toLowerCase().includes('lumen')) return []
 
-      return [{
-        platform: 'swift' as const,
-        reference,
-        ...(pin.state?.revision ? { revision: pin.state.revision } : {}),
-        ...(pin.state?.version ? { version: pin.state.version } : {})
-      }]
+      return [
+        {
+          platform: 'swift' as const,
+          reference,
+          ...(pin.state?.revision ? { revision: pin.state.revision } : {}),
+          ...(pin.state?.version ? { version: pin.state.version } : {})
+        }
+      ]
     })
   } catch {
     return []
@@ -490,15 +495,15 @@ const parseComposeCatalog = (entry: SourceEntry): NativeResolvedVersion[] => {
   }
 
   return lines.flatMap(line => {
-    const module = /module\s*=\s*"(com\.santi020k:lumen-compose(?:-wear)?)"/u.exec(line)?.[1]
+    const composeModule = /module\s*=\s*"(com\.santi020k:lumen-compose(?:-wear)?)"/u.exec(line)?.[1]
 
-    if (!module) return []
+    if (!composeModule) return []
 
     const directVersion = /version\s*=\s*"([^"]+)"/u.exec(line)?.[1]
     const versionReference = /version\.ref\s*=\s*"([^"]+)"/u.exec(line)?.[1]
     const version = directVersion ?? (versionReference ? versions.get(versionReference) : undefined)
 
-    return version ? [{ platform: 'compose' as const, reference: module, version }] : []
+    return version ? [{ platform: 'compose' as const, reference: composeModule, version }] : []
   })
 }
 
@@ -531,40 +536,48 @@ const addThemeFindings = (
   })
 
   if (providers.length === 0) {
-    return [{
-      file: '.',
-      message: `No ${platform === 'swift' ? '.lumenTheme(...) modifier' : 'LumenTheme(...) provider'} was found.`,
-      remediation: platform === 'swift' ?
-        'Place the product theme at each application scene and preview that renders Lumen components.' :
-        'Place LumenTheme at the application root and pass the existing Material color scheme, typography, and shapes.',
-      rule: `${platform}-theme-missing`,
-      severity: 'warning'
-    }]
+    return [
+      {
+        file: '.',
+        message: `No ${platform === 'swift' ? '.lumenTheme(...) modifier' : 'LumenTheme(...) provider'} was found.`,
+        remediation:
+          platform === 'swift'
+            ? 'Place the product theme at each application scene and preview that renders Lumen components.'
+            : 'Place LumenTheme at the application root and pass the existing Material color scheme, typography, and shapes.',
+        rule: `${platform}-theme-missing`,
+        severity: 'warning'
+      }
+    ]
   }
 
-  return providers.flatMap(provider => provider.count > 1 ?
-    [{
-      file: relative(root, provider.file),
-      message: `This file mounts ${provider.count} ${platform} theme providers.`,
-      remediation: 'Confirm the providers belong to independent scenes or previews; remove accidental nesting around the same surface.',
-      rule: `${platform}-theme-repeated`,
-      severity: 'suggestion' as const
-    }] :
-    [])
+  return providers.flatMap(provider =>
+    provider.count > 1
+      ? [
+          {
+            file: relative(root, provider.file),
+            message: `This file mounts ${provider.count} ${platform} theme providers.`,
+            remediation:
+              'Confirm the providers belong to independent scenes or previews; remove accidental nesting around the same surface.',
+            rule: `${platform}-theme-repeated`,
+            severity: 'suggestion' as const
+          }
+        ]
+      : []
+  )
 }
 
 const unique = <Value>(values: Value[], key: (value: Value) => string): Value[] => [
   ...new Map(values.map(value => [key(value), value])).values()
 ]
 
-const usesSwiftPackage = (sources: SourceEntry[], swiftSources: SourceEntry[]): boolean => (
+const usesSwiftPackage = (sources: SourceEntry[], swiftSources: SourceEntry[]): boolean =>
   sources.some(entry => entry.file.endsWith('Package.swift') && entry.source.includes('LumenUI')) ||
   swiftSources.some(entry => entry.source.includes('import LumenUI'))
-)
 
-const usesComposePackage = (sources: SourceEntry[]): boolean => sources.some(entry => (
-  entry.source.includes('com.santi020k.lumen') || entry.source.includes('com.santi020k:lumen-compose')
-))
+const usesComposePackage = (sources: SourceEntry[]): boolean =>
+  sources.some(
+    entry => entry.source.includes('com.santi020k.lumen') || entry.source.includes('com.santi020k:lumen-compose')
+  )
 
 const collectResolutionFindings = (
   manifest: ReleaseManifest,
@@ -578,7 +591,8 @@ const collectResolutionFindings = (
     findings.push({
       file: 'Package.resolved',
       message: 'LumenUI is used but no resolved Swift package pin was found.',
-      remediation: 'Resolve package dependencies and commit Package.resolved with the intended release tag and revision.',
+      remediation:
+        'Resolve package dependencies and commit Package.resolved with the intended release tag and revision.',
       rule: 'swift-resolution-missing',
       severity: 'warning'
     })
@@ -595,15 +609,15 @@ const collectResolutionFindings = (
   }
 
   for (const item of resolved) {
-    const expected = item.platform === 'compose' ?
-      manifest.release.compose.version :
-      manifest.release.swift.tag.replace(/^v/u, '')
+    const expected =
+      item.platform === 'compose' ? manifest.release.compose.version : manifest.release.swift.tag.replace(/^v/u, '')
 
     if (item.version && item.version !== expected) {
       findings.push({
         file: '.',
         message: `${item.reference} resolves ${item.version}; the release manifest expects ${expected}.`,
-        remediation: 'Align the native adapter with the cross-platform release manifest, then refresh the resolver lock file.',
+        remediation:
+          'Align the native adapter with the cross-platform release manifest, then refresh the resolver lock file.',
         rule: `${item.platform}-release-mismatch`,
         severity: 'warning'
       })
@@ -653,18 +667,13 @@ export const inspectNativeAdoption = async (
   let androidPreflight: AndroidPreflightReport | null = null
 
   if (usesCompose) {
-    androidPreflight = await inspectAndroidPreflight(
-      root,
-      sources,
-      registry.adapters.compose.toolchain,
-      environment
-    )
+    androidPreflight = await inspectAndroidPreflight(root, sources, registry.adapters.compose.toolchain, environment)
   }
 
-  const resolved = unique([
-    ...sources.flatMap(parseSwiftResolution),
-    ...composeSources.flatMap(parseComposeResolution)
-  ], value => `${value.platform}:${value.reference}:${value.version ?? ''}:${value.revision ?? ''}`)
+  const resolved = unique(
+    [...sources.flatMap(parseSwiftResolution), ...composeSources.flatMap(parseComposeResolution)],
+    value => `${value.platform}:${value.reference}:${value.version ?? ''}:${value.revision ?? ''}`
+  )
 
   const findings = [
     ...addThemeFindings(root, swiftSources, 'swift', usesSwift),
@@ -686,36 +695,40 @@ export const inspectNativeAdoption = async (
 }
 
 export const formatNativeAdoptionAudit = (report: NativeAuditReport): string => {
-  const heading = report.findings.length === 0 ?
-    'Native Lumen adoption matches the release manifest.' :
-    `Native Lumen adoption has ${report.findings.length} finding${report.findings.length === 1 ? '' : 's'}.`
+  const heading =
+    report.findings.length === 0
+      ? 'Native Lumen adoption matches the release manifest.'
+      : `Native Lumen adoption has ${report.findings.length} finding${report.findings.length === 1 ? '' : 's'}.`
 
   return [
     heading,
-    ...report.resolved.map(item => [
-      `[resolved] ${item.platform} ${item.reference}`,
-      item.version ? `version=${item.version}` : undefined,
-      item.revision ? `revision=${item.revision}` : undefined
-    ].filter(Boolean).join(' ')),
-    ...report.findings.map(item => (
-      `[${item.severity}] ${item.file} ${item.rule}: ${item.message} ${item.remediation}`
-    )),
-    ...(report.adoptionInventory.suggestions.length === 0 ?
-      ['[inventory] No likely direct native primitives with public Lumen equivalents were found.'] :
+    ...report.resolved.map(item =>
       [
-        `[inventory] ${report.adoptionInventory.suggestions.length} non-authoritative adoption suggestion${report.adoptionInventory.suggestions.length === 1 ? '' : 's'} across ${report.adoptionInventory.families.length} families.`,
-        ...report.adoptionInventory.families.map(family => `  ${family.family}: ${family.count}`),
-        ...report.adoptionInventory.suggestions.map(suggestion => (
-          `[suggestion] ${suggestion.file}:${suggestion.line} ${suggestion.nativePrimitive} may map to ${suggestion.lumenComponent}; verify product ownership and behavior before adopting.`
-        ))
-      ]),
-    ...(report.androidPreflight ?
-      [
-        `[android-preflight] ${report.androidPreflight.healthy ? 'ready' : 'blocked'} for the documented JDK ${report.androidPreflight.toolchain.jdk}, compile SDK ${report.androidPreflight.toolchain.compileSdk}, Gradle ${report.androidPreflight.toolchain.gradle}, AGP ${report.androidPreflight.toolchain.androidGradlePlugin}, and Kotlin ${report.androidPreflight.toolchain.kotlin} toolchain.`,
-        ...report.androidPreflight.checks.map(check => (
-          `[${check.status}] ${check.id}: ${check.detail}${check.remediation ? ` ${check.remediation}` : ''}`
-        ))
-      ] :
-      [])
+        `[resolved] ${item.platform} ${item.reference}`,
+        item.version ? `version=${item.version}` : undefined,
+        item.revision ? `revision=${item.revision}` : undefined
+      ]
+        .filter(Boolean)
+        .join(' ')
+    ),
+    ...report.findings.map(item => `[${item.severity}] ${item.file} ${item.rule}: ${item.message} ${item.remediation}`),
+    ...(report.adoptionInventory.suggestions.length === 0
+      ? ['[inventory] No likely direct native primitives with public Lumen equivalents were found.']
+      : [
+          `[inventory] ${report.adoptionInventory.suggestions.length} non-authoritative adoption suggestion${report.adoptionInventory.suggestions.length === 1 ? '' : 's'} across ${report.adoptionInventory.families.length} families.`,
+          ...report.adoptionInventory.families.map(family => `  ${family.family}: ${family.count}`),
+          ...report.adoptionInventory.suggestions.map(
+            suggestion =>
+              `[suggestion] ${suggestion.file}:${suggestion.line} ${suggestion.nativePrimitive} may map to ${suggestion.lumenComponent}; verify product ownership and behavior before adopting.`
+          )
+        ]),
+    ...(report.androidPreflight
+      ? [
+          `[android-preflight] ${report.androidPreflight.healthy ? 'ready' : 'blocked'} for the documented JDK ${report.androidPreflight.toolchain.jdk}, compile SDK ${report.androidPreflight.toolchain.compileSdk}, Gradle ${report.androidPreflight.toolchain.gradle}, AGP ${report.androidPreflight.toolchain.androidGradlePlugin}, and Kotlin ${report.androidPreflight.toolchain.kotlin} toolchain.`,
+          ...report.androidPreflight.checks.map(
+            check => `[${check.status}] ${check.id}: ${check.detail}${check.remediation ? ` ${check.remediation}` : ''}`
+          )
+        ]
+      : [])
   ].join('\n')
 }

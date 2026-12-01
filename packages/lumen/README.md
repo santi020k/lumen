@@ -74,7 +74,6 @@ Set direction with the `dir` attribute on `html` or a containing element. Select
 place their chevron from the nearest `dir="rtl"` or `dir="ltr"` ancestor, so nested LTR regions
 inside RTL work even when a consumer CSS pipeline compiles `:dir()` into language selectors.
 
-
 ## Lu mascot
 
 Import `@santi020k/lumen/lu` to reuse Lu's idle, thinking, and celebration animations.
@@ -455,6 +454,7 @@ its authentication service. See the [login and Auth integration reference](https
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
+
 ## Presence motion
 
 `animateLumenPresence` is available from the umbrella package or `@santi020k/lumen-core` for
@@ -476,13 +476,13 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [AI usage examples](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md) | Setup and composition contracts for coding agents. |
-| [Consumer adoption](https://github.com/santi020k/lumen/blob/main/docs/project-adoption.md) | Adoption boundaries and staged migration guidance. |
-| [MCP server](https://github.com/santi020k/lumen/blob/main/packages/mcp/README.md) | Catalog discovery, transport setup, and agent workflows. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| Guide                                                                                      | What you will find                                       |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| [AI usage examples](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md)         | Setup and composition contracts for coding agents.       |
+| [Consumer adoption](https://github.com/santi020k/lumen/blob/main/docs/project-adoption.md) | Adoption boundaries and staged migration guidance.       |
+| [MCP server](https://github.com/santi020k/lumen/blob/main/packages/mcp/README.md)          | Catalog discovery, transport setup, and agent workflows. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)               | Setup, checks, and contribution workflow.                |
+| [Release history](https://github.com/santi020k/lumen/releases)                             | Published releases and version notes.                    |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
