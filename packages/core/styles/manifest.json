@@ -798,6 +798,18 @@
     ],
     "dependencies": []
   },
+  "HeadingAnchor": {
+    "stylesheet": "styles/components/heading-anchor.css",
+    "parts": [
+      "button",
+      "textarea",
+      "copy-button",
+      "heading-anchor"
+    ],
+    "dependencies": [
+      "CopyButton"
+    ]
+  },
   "Heatmap": {
     "stylesheet": "styles/components/heatmap.css",
     "parts": [
@@ -981,6 +993,18 @@
     ],
     "dependencies": []
   },
+  "LoadMore": {
+    "stylesheet": "styles/components/load-more.css",
+    "parts": [
+      "button",
+      "spinner",
+      "load-more"
+    ],
+    "dependencies": [
+      "Button",
+      "Spinner"
+    ]
+  },
   "LollipopChart": {
     "stylesheet": "styles/components/lollipop-chart.css",
     "parts": [
@@ -1117,6 +1141,13 @@
     "dependencies": [
       "Eyebrow"
     ]
+  },
+  "PageNav": {
+    "stylesheet": "styles/components/page-nav.css",
+    "parts": [
+      "page-nav"
+    ],
+    "dependencies": []
   },
   "Pagination": {
     "stylesheet": "styles/components/pagination.css",
@@ -1327,6 +1358,13 @@
     "stylesheet": "styles/components/rich-text-editor.css",
     "parts": [
       "rich-text-editor"
+    ],
+    "dependencies": []
+  },
+  "RouteProgress": {
+    "stylesheet": "styles/components/route-progress.css",
+    "parts": [
+      "route-progress"
     ],
     "dependencies": []
   },

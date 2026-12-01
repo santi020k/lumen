@@ -268,6 +268,17 @@ export {
   resolveLumenHeroLayout
 } from './headers.js'
 export {
+  enhanceLumenHeadingAnchor,
+  formatLumenHeadingAnchorLabel,
+  lumenHeadingAnchorDefaults,
+  type LumenHeadingAnchorEnhanceOptions,
+  type LumenHeadingAnchorLevel,
+  lumenHeadingAnchorTextFromHtml,
+  normalizeLumenHeadingAnchorLevel,
+  resolveLumenHeadingAnchorHref,
+  resolveLumenHeadingAnchorUrl
+} from './heading-anchor.js'
+export {
   getLumenIcon,
   getLumenIconPack,
   getRegisteredLumenIconNames,
@@ -312,6 +323,29 @@ export {
   type LumenLocaleOption,
   normalizeLumenLocales
 } from './language.js'
+export {
+  createLumenLoadMoreController,
+  focusLumenLoadMoreItem,
+  lumenLoadMoreAddedLabelAttributes,
+  lumenLoadMoreAnnounceDelay,
+  type LumenLoadMoreAnnouncementOptions,
+  type LumenLoadMoreAttribute,
+  type LumenLoadMoreController,
+  type LumenLoadMoreControllerOptions,
+  lumenLoadMoreDefaults,
+  type LumenLoadMoreDetail,
+  type LumenLoadMoreLabels,
+  type LumenLoadMoreSentinelObserver,
+  type LumenLoadMoreSentinelOptions,
+  type LumenLoadMoreState,
+  type LumenLoadMoreStatus,
+  observeLumenLoadMoreSentinel,
+  readLumenLoadMoreAddedLabel,
+  resolveLumenLoadMoreAnnouncement,
+  resolveLumenLoadMoreButtonText,
+  resolveLumenLoadMoreErrorMessage,
+  resolveLumenLoadMoreState
+} from './load-more.js'
 export {
   type LumenLoadingSemantics,
   type LumenLoadingSemanticsInput,
@@ -372,6 +406,14 @@ export {
   parseLumenDecimalDraft,
   stepLumenDecimalDraft
 } from './native-input.js'
+export {
+  lumenPageNavDefaults,
+  type LumenPageNavLabels,
+  type LumenPageNavLink,
+  type LumenPageNavResolvedLabels,
+  resolveLumenPageNavLabels,
+  resolveLumenPageNavLink
+} from './page-nav.js'
 export * from './pagination.js'
 export {
   createEmptyLumenPhoneNumber,
@@ -426,6 +468,18 @@ export {
   type LumenRichTextToggleCommand,
   lumenRichTextToggleCommands
 } from './rich-text.js'
+export {
+  createLumenRouteProgressController,
+  type LumenRouteProgressController,
+  type LumenRouteProgressControllerOptions,
+  lumenRouteProgressDefaults,
+  lumenRouteProgressMaxValue,
+  type LumenRouteProgressStartOptions,
+  lumenRouteProgressStartValue,
+  type LumenRouteProgressState,
+  nextLumenRouteProgressValue,
+  resolveLumenRouteProgressDelay
+} from './route-progress.js'
 export {
   canPlaceScheduleEvent,
   createScheduleSlots,

@@ -18,6 +18,8 @@ import {
   type LumenHeadingLevel,
   type LumenHeroLayout,
   type LumenNumberFormatOptions,
+  type LumenPageNavLabels,
+  type LumenPageNavLink,
   type LumenSettingsRowIds,
   type LumenStepsLayout,
   resolveLumenFeatureGridColumns,
@@ -27,6 +29,8 @@ import {
   resolveLumenMeterSegments,
   resolveLumenMeterValueText,
   resolveLumenOptionalText,
+  resolveLumenPageNavLabels,
+  resolveLumenPageNavLink,
   resolveLumenSettingsRowIds,
   resolveLumenSidebarItemBadge,
   resolveLumenSidebarItemLink,
@@ -489,6 +493,72 @@ export const AppHeader = ({
       null}
   </header>
 )
+
+export interface PageNavProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
+  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */
+  labels?: LumenPageNavLabels
+  /** The following page in the series. Unsafe or untitled links are omitted. */
+  next?: LumenPageNavLink
+  /** Optional position text, such as "Part 2 of 5". */
+  position?: string
+  /** The preceding page in the series. Unsafe or untitled links are omitted. */
+  previous?: LumenPageNavLink
+}
+
+const pageNavArrowPaths = {
+  next: 'M5 12h14m-7-7 7 7-7 7',
+  previous: 'M19 12H5m7 7-7-7 7-7'
+} as const
+
+/** Previous and next links between pages of a series. Pure layout; renders on the server. */
+export const PageNav = ({
+  'aria-label': ariaLabel,
+  className,
+  labels,
+  next,
+  position,
+  previous,
+  ...props
+}: PageNavProps) => {
+  const copy = resolveLumenPageNavLabels(labels)
+  const positionText = resolveLumenOptionalText(position)
+
+  const sides = [
+    { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },
+    { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }
+  ] as const
+
+  return (
+    <nav
+      aria-label={resolveLumenOptionalText(ariaLabel) ?? copy.label}
+      className={composeClassName('ui-page-nav', className)}
+      data-slot="page-nav"
+      {...props}
+    >
+      {positionText ? <p className="ui-page-nav__position" data-slot="page-nav-position">{positionText}</p> : null}
+      {sides.map(side => side.link ?
+        (
+          <a
+            className="ui-page-nav__link"
+            data-direction={side.direction}
+            data-slot={`page-nav-${side.direction}`}
+            href={side.link.href}
+            key={side.direction}
+            rel={side.rel}
+          >
+            <span className="ui-page-nav__direction">
+              <svg aria-hidden="true" className="ui-page-nav__icon" focusable="false" viewBox="0 0 24 24">
+                <path d={pageNavArrowPaths[side.direction]} />
+              </svg>
+              <span>{side.label}</span>
+            </span>
+            <span className="ui-page-nav__title">{side.link.title}</span>
+          </a>
+        ) :
+        null)}
+    </nav>
+  )
+}
 
 export type StatusDotTone =
   'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'

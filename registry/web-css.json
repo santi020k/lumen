@@ -669,6 +669,14 @@
       ],
       "dependencies": []
     },
+    "HeadingAnchor": {
+      "parts": [
+        "heading-anchor"
+      ],
+      "dependencies": [
+        "CopyButton"
+      ]
+    },
     "Heatmap": {
       "parts": [
         "chart",
@@ -819,6 +827,15 @@
       ],
       "dependencies": []
     },
+    "LoadMore": {
+      "parts": [
+        "load-more"
+      ],
+      "dependencies": [
+        "Button",
+        "Spinner"
+      ]
+    },
     "LollipopChart": {
       "parts": [
         "bullet-chart",
@@ -932,6 +949,12 @@
       "dependencies": [
         "Eyebrow"
       ]
+    },
+    "PageNav": {
+      "parts": [
+        "page-nav"
+      ],
+      "dependencies": []
     },
     "Pagination": {
       "parts": [
@@ -1098,6 +1121,12 @@
     "RichTextEditor": {
       "parts": [
         "rich-text-editor"
+      ],
+      "dependencies": []
+    },
+    "RouteProgress": {
+      "parts": [
+        "route-progress"
       ],
       "dependencies": []
     },

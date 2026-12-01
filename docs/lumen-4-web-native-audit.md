@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 225 web entries: 98 counterparts, 82 compositions,
-43 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
+Reviewed 229 web entries: 98 counterparts, 83 compositions,
+46 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
 contracts, controlled examples and focused behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -107,6 +107,7 @@ or store update is implied by this audit.
 | `FormattedDate` | Platform / host | Locale-aware platform date formatting. |
 | `FormattedNumber` | Platform / host | Locale-aware platform number, currency and unit formatting with the full currency name in the accessibility label. |
 | `Graphic` | Counterpart | `graphic` |
+| `HeadingAnchor` | Platform / host | Web document permalinks; native screens use platform share and deep-link APIs. |
 | `Hero` | Composition | `surface` plus `text` title and description and host actions; no matching standalone export. |
 | `HoverCard` | Composition | `sheet` plus host slots/state; no matching standalone export. |
 | `Icon` | Counterpart | `icon` |
@@ -129,6 +130,7 @@ or store update is implied by this audit.
 | `Link` | Platform / host | OS navigation, URL opening and named native scroll targets. SwiftUI also exports LumenLink. |
 | `LineChart` | Counterpart | `line-chart` |
 | `ListBox` | Composition | `multi-select` plus host slots/state; no matching standalone export. |
+| `LoadMore` | Composition | `button` plus native lazy-list paging (SwiftUI `onAppear`, Compose `LazyListState`, React Native `onEndReached`) with consumer-owned fetching and announcements. |
 | `Marker` | Composition | `badge` plus host slots/state; no matching standalone export. |
 | `Menubar` | Platform / host | Platform shortcut and menu APIs; LumenMenu covers contextual actions. |
 | `Message` | Composition | `card` plus host slots/state; no matching standalone export. |
@@ -138,6 +140,7 @@ or store update is implied by this audit.
 | `AmountField` | Platform / host | Native text fields retain application-owned exact decimal or minor-unit draft contracts. The web formatter does not establish native parity. |
 | `NumberField` | Counterpart | `number-field` |
 | `PageHeader` | Composition | `section-header` plus host eyebrow, description and leading tile; native screens usually title through platform navigation. |
+| `PageNav` | Platform / host | Previous and next series links; native navigation stacks own adjacent-screen movement. |
 | `Pagination` | Platform / host | Application paging/request state with named LumenButton actions. |
 | `PasswordField` | Counterpart | `password-field` |
 | `PhoneInput` | Counterpart | `phone-input` |
@@ -151,6 +154,7 @@ or store update is implied by this audit.
 | `ReorderableList` | Composition | `list-row` plus native list move and drag APIs (SwiftUI `onMove`, Compose drag modifiers, React Native gesture handlers) with consumer-owned order and announcements. |
 | `Resizable` | Platform / host | Native split-view/pane layout; Compose includes adaptive list/detail scaffolds. |
 | `RichTextEditor` | Gap | React Native rich editing explicitly deferred; no new native editor dependency. SwiftUI/Compose inline formatting is a limited subset. |
+| `RouteProgress` | Platform / host | Native navigation stacks show their own transition progress; no standalone native export. |
 | `ScrollArea` | Platform / host | Native scrolling/lazy-list containers with stable record identities. |
 | `ScrollProgress` | Platform / host | Native pinned headers, overlays and scroll observation. |
 | `Schedule` | Counterpart | `schedule`; Timed native day columns and controlled move requests. |

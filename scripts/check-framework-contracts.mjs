@@ -31,11 +31,15 @@ const [
     'foundations',
     'dashboard',
     'headers',
+    'heading-anchor',
     'device-frame',
     'image-comparison',
     'media-viewport',
     'media-selection',
+    'load-more',
+    'page-nav',
     'reorderable-list',
+    'route-progress',
     'secret-value',
     'selection-bar',
     'selection-card',
@@ -61,7 +65,7 @@ const [
     new URL(`../packages/elements/src/components/${name}.ts`, import.meta.url),
     'utf8'
   ))).then(sources => sources.join('\n')),
-  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'character-count', 'image-comparison', 'media-viewport', 'media-selection', 'secret-value', 'site-header', 'split-text', 'timer', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll', 'install-command', 'terminal', 'reorderable-list', 'selection-bar', 'swipe-card'].map(name => readFile(
+  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'character-count', 'image-comparison', 'media-viewport', 'media-selection', 'secret-value', 'site-header', 'split-text', 'timer', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll', 'install-command', 'terminal', 'reorderable-list', 'selection-bar', 'swipe-card', 'heading-anchor', 'load-more', 'route-progress'].map(name => readFile(
     new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'
   ))).then(sources => sources.join('\n')),
   Promise.all([
@@ -129,9 +133,11 @@ const sharedBehaviorAttributes = [
   'data-ui-dropdown-menu',
   'data-ui-field',
   'data-ui-file-upload',
+  'data-ui-heading-anchor',
   'data-ui-hover-card',
   'data-ui-input-otp',
   'data-ui-list-box',
+  'data-ui-load-more',
   'data-ui-menubar',
   'data-ui-mentions',
   'data-ui-navigation-menu',
@@ -142,6 +148,7 @@ const sharedBehaviorAttributes = [
   'data-ui-reorderable-list',
   'data-ui-resizable',
   'data-ui-rich-text-editor',
+  'data-ui-route-progress',
   'data-ui-schedule',
   'data-ui-select',
   'data-ui-selection-bar',

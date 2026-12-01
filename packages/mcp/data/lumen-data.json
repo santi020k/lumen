@@ -68,6 +68,7 @@
       "FormattedDate": "7ef101634ba6ef20e83c81fdd28fbc84bc06441349f8fece8806710f59ad27b9",
       "FormattedNumber": "94ad0d95e120dca266f978b996cb69783a17397db913ea6f5ab975dde3bb0c29",
       "Graphic": "45bb73544d62279b56746ba13cda6f8883d8ccff1f91619f2080ccb3c41efcc5",
+      "HeadingAnchor": "03e9100118d33e285b2357485524033b8dc40b9476d19293b99ce24daffbcefd",
       "Hero": "ee75546cffb69149ac3789e5d1be44bd9b1e9b8d04640e965c4ea8055bdb9e65",
       "HoverCard": "521b523bdf7b578242531d63a68f983a8afaef576b8f15f406f63f681508f7fd",
       "Icon": "a994286682b15deb587ab8111ceb4374135d7f063d00ab372132ed81c64a0664",
@@ -90,6 +91,7 @@
       "Link": "347cae85eb677302cf73bc39a01618a813580ad8ff4634bb2f1160577da5b541",
       "LineChart": "8d81487bad2d54e5eb1e75b1d76ae16a370f48a968dafeae4b3cda63b0a82ba7",
       "ListBox": "e7c2fd793e9256468b5a65fdc7ca024b2ecc8068e3afbf5f04a9a5dfd2766ef5",
+      "LoadMore": "7bf09ed52e961400f4173e8a15e097e492115a6c1e375c722f899151121e42fe",
       "Marker": "654b8fc3f357ef852ac5c7317c268b62c13b3132f1f9deff7790bf452943c985",
       "Menubar": "65fc01465b700c1b38d588fb833a94c26f84b69b2e470fa0735d42efde5f364a",
       "Message": "289ba8df2c6dd65946742d828e96a17f82315496298ba705ef90623eb93c388b",
@@ -99,6 +101,7 @@
       "AmountField": "02863d29de49786478c05684691c2d750b99172af6a245a0456117195474ff62",
       "NumberField": "3ba8b060f58da0ce8d694f2f6f87e633458b102cc208d6940e5899923370dab8",
       "PageHeader": "563739b60749f991955491dce63545b8106eec003a8683acf00c32d6fa1a1940",
+      "PageNav": "122895f260b0e8f5176e5aea3e7022d45efc0b11d7a0f86ba859246cbf7a304d",
       "Pagination": "46a334816f13f896ce100025e522017a485e4ee1f7e2480ea529830373e35f58",
       "PasswordField": "30acb7feecb072f39b0399f965712c4b9adcbab21ac5b72108a2906c1a020eaf",
       "PhoneInput": "6564d3e69ea337ca9eb65fe272b07c3d793a1cb9037bba7ff744cd1b003780cd",
@@ -112,6 +115,7 @@
       "ReorderableList": "e6e13cbfccca2bb1c0f7e5705d2602705c23aa532e3a84ae80492ab696eb0fca",
       "Resizable": "ef0024d7e05d5f734d433e84f3706a0dbd58a0340cdfc7bc2dabf680684cbd4a",
       "RichTextEditor": "6a9182e04193066af282a1136a137cd2b9fdcb6673e19b82b00552d5aa76f185",
+      "RouteProgress": "be75e4bb693107b4e8a0e0b12a74e804eec52874055f8e34420fefd5abb76c64",
       "ScrollArea": "234f3d085fe300bcf24473131931f654cd03e277e7a90e8de3086cf35696e05e",
       "ScrollProgress": "84ae761b3351af09c66bd15081bcbd0b454c65d386c3905658b5709a7bd5c08f",
       "Schedule": "019f4e8d3059a9f6ea9c75498bfaf24c0cf9216b39f6ec92d25ac56dcdca9189",
@@ -16608,6 +16612,372 @@
     {
       "apiReference": [
         {
+          "attribute": "id",
+          "defaultValue": "-",
+          "description": "Heading id and the fragment the permalink points to. Elements read it from the authored heading.",
+          "values": "string"
+        },
+        {
+          "attribute": "children / default slot",
+          "defaultValue": "-",
+          "description": "Heading text. Elements wrap an authored h2–h6 instead.",
+          "values": "heading content"
+        },
+        {
+          "attribute": "level",
+          "defaultValue": "2",
+          "description": "Heading level. Invalid values fall back to 2.",
+          "values": "2 | 3 | 4 | 5 | 6"
+        },
+        {
+          "attribute": "label",
+          "defaultValue": "heading text",
+          "description": "Section name used in the link and copy accessible names.",
+          "values": "string"
+        },
+        {
+          "attribute": "linkLabel",
+          "defaultValue": "\"Link to section: {heading}\"",
+          "description": "Accessible name of the permalink. Elements use link-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "copyLabel",
+          "defaultValue": "\"Copy link to section: {heading}\"",
+          "description": "Accessible name of the copy button. Elements use copy-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "copiedLabel / errorLabel",
+          "defaultValue": "\"Link copied\" / \"Could not copy the link\"",
+          "description": "CopyButton feedback. Elements use copied-label and error-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "copy",
+          "defaultValue": "true",
+          "description": "Shows the copy button once script runs. Without script only the fragment link renders. Elements use no-copy to omit it.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/heading-anchor.css'\n\nimport {\n  formatLumenHeadingAnchorLabel,\n  lumenHeadingAnchorDefaults,\n  type LumenHeadingAnchorLevel,\n  lumenHeadingAnchorTextFromHtml,\n  normalizeLumenHeadingAnchorLevel,\n  resolveLumenAstroProps,\n  resolveLumenHeadingAnchorHref,\n  resolveLumenOptionalText\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'id'> {\n  class?: string | null\n  className?: string\n  /** Shows the copy-link button once the runtime enhances the heading. Defaults to true. */\n  copy?: boolean\n  /** Announced after a successful copy. */\n  copiedLabel?: string\n  /** Accessible name of the copy button. `{heading}` is the section name. */\n  copyLabel?: string\n  /** Announced when copying fails. */\n  errorLabel?: string\n  /** The heading id, and the fragment the permalink points to. */\n  id: string\n  /** Section name used in accessible names. Defaults to the heading's text. */\n  label?: string\n  /** Heading level. Defaults to 2. */\n  level?: LumenHeadingAnchorLevel\n  /** Accessible name of the permalink. `{heading}` is the section name. */\n  linkLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copiedLabel,\n  copy = true,\n  copyLabel,\n  errorLabel,\n  id,\n  label,\n  level,\n  linkLabel,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-heading-anchor'], classProp, className)\nconst resolvedLevel = normalizeLumenHeadingAnchorLevel(level)\nconst Heading = `h${resolvedLevel}` as const\nconst headingId = id.trim()\nconst href = resolveLumenHeadingAnchorHref(headingId)\nconst content = Astro.slots.has('default') ? await Astro.slots.render('default') : ''\nconst sectionName = resolveLumenOptionalText(label) ?? lumenHeadingAnchorTextFromHtml(content)\nconst resolvedLinkLabel = formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)\nconst resolvedCopyLabel = formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel\n---\n\n<div\n  class:list={classList}\n  data-level={String(resolvedLevel)}\n  data-slot=\"heading-anchor\"\n  data-ui-heading-anchor\n  {...passthrough}\n>\n  <Heading class=\"ui-heading-anchor__heading\" id={headingId || undefined}><Fragment set:html={content} /></Heading>\n  {href !== undefined && (\n    <span class=\"ui-heading-anchor__actions\" data-slot=\"heading-anchor-actions\">\n      <a aria-label={resolvedLinkLabel} class=\"ui-heading-anchor__link\" data-slot=\"heading-anchor-link\" href={href}>\n        <span aria-hidden=\"true\" class=\"ui-heading-anchor__hash\">#</span>\n      </a>\n      {copy && (\n        <CopyButton\n          class=\"ui-heading-anchor__copy\"\n          copiedLabel={resolvedCopiedLabel}\n          errorLabel={resolvedErrorLabel}\n          hidden\n          label={resolvedCopyLabel}\n          size=\"icon\"\n          value={href}\n          variant=\"ghost\"\n        >\n          <svg aria-hidden=\"true\" class=\"ui-heading-anchor__icon\" focusable=\"false\" viewBox=\"0 0 24 24\">\n            <rect height=\"12\" rx=\"2\" width=\"12\" x=\"9\" y=\"9\" />\n            <path d=\"M5 15V5a2 2 0 0 1 2-2h10\" />\n          </svg>\n          <svg aria-hidden=\"true\" class=\"ui-heading-anchor__icon\" focusable=\"false\" slot=\"copied\" viewBox=\"0 0 24 24\">\n            <path d=\"m5 12 5 5 9-10\" />\n          </svg>\n          <svg aria-hidden=\"true\" class=\"ui-heading-anchor__icon\" focusable=\"false\" slot=\"error\" viewBox=\"0 0 24 24\">\n            <path d=\"M6 6l12 12M18 6 6 18\" />\n          </svg>\n        </CopyButton>\n      )}\n    </span>\n  )}\n</div>\n",
+      "category": "Navigation",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Adds a permalink and copy-link control beside a section heading.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/HeadingAnchor.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<HeadingAnchor id=\"install\" level={2}>Install</HeadingAnchor>",
+          "importStatement": "import { HeadingAnchor } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copy",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "copiedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "errorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "id",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "level",
+              "optional": true,
+              "type": "LumenHeadingAnchorLevel"
+            },
+            {
+              "name": "linkLabel",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'div'>, 'id'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/heading-anchor.css'\n\nimport {\n  formatLumenHeadingAnchorLabel,\n  lumenHeadingAnchorDefaults,\n  type LumenHeadingAnchorLevel,\n  lumenHeadingAnchorTextFromHtml,\n  normalizeLumenHeadingAnchorLevel,\n  resolveLumenAstroProps,\n  resolveLumenHeadingAnchorHref,\n  resolveLumenOptionalText\n} from '@santi020k/lumen-core'\n\nimport CopyButton from './CopyButton.astro'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'id'> {\n  class?: string | null\n  className?: string\n  /** Shows the copy-link button once the runtime enhances the heading. Defaults to true. */\n  copy?: boolean\n  /** Announced after a successful copy. */\n  copiedLabel?: string\n  /** Accessible name of the copy button. `{heading}` is the section name. */\n  copyLabel?: string\n  /** Announced when copying fails. */\n  errorLabel?: string\n  /** The heading id, and the fragment the permalink points to. */\n  id: string\n  /** Section name used in accessible names. Defaults to the heading's text. */\n  label?: string\n  /** Heading level. Defaults to 2. */\n  level?: LumenHeadingAnchorLevel\n  /** Accessible name of the permalink. `{heading}` is the section name. */\n  linkLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  copiedLabel,\n  copy = true,\n  copyLabel,\n  errorLabel,\n  id,\n  label,\n  level,\n  linkLabel,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-heading-anchor'], classProp, className)\nconst resolvedLevel = normalizeLumenHeadingAnchorLevel(level)\nconst Heading = `h${resolvedLevel}` as const\nconst headingId = id.trim()\nconst href = resolveLumenHeadingAnchorHref(headingId)\nconst content = Astro.slots.has('default') ? await Astro.slots.render('default') : ''\nconst sectionName = resolveLumenOptionalText(label) ?? lumenHeadingAnchorTextFromHtml(content)\nconst resolvedLinkLabel = formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)\nconst resolvedCopyLabel = formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)\nconst resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel\nconst resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel\n---\n\n<div\n  class:list={classList}\n  data-level={String(resolvedLevel)}\n  data-slot=\"heading-anchor\"\n  data-ui-heading-anchor\n  {...passthrough}\n>\n  <Heading class=\"ui-heading-anchor__heading\" id={headingId || undefined}><Fragment set:html={content} /></Heading>\n  {href !== undefined && (\n    <span class=\"ui-heading-anchor__actions\" data-slot=\"heading-anchor-actions\">\n      <a aria-label={resolvedLinkLabel} class=\"ui-heading-anchor__link\" data-slot=\"heading-anchor-link\" href={href}>\n        <span aria-hidden=\"true\" class=\"ui-heading-anchor__hash\">#</span>\n      </a>\n      {copy && (\n        <CopyButton\n          class=\"ui-heading-anchor__copy\"\n          copiedLabel={resolvedCopiedLabel}\n          errorLabel={resolvedErrorLabel}\n          hidden\n          label={resolvedCopyLabel}\n          size=\"icon\"\n          value={href}\n          variant=\"ghost\"\n        >\n          <svg aria-hidden=\"true\" class=\"ui-heading-anchor__icon\" focusable=\"false\" viewBox=\"0 0 24 24\">\n            <rect height=\"12\" rx=\"2\" width=\"12\" x=\"9\" y=\"9\" />\n            <path d=\"M5 15V5a2 2 0 0 1 2-2h10\" />\n          </svg>\n          <svg aria-hidden=\"true\" class=\"ui-heading-anchor__icon\" focusable=\"false\" slot=\"copied\" viewBox=\"0 0 24 24\">\n            <path d=\"m5 12 5 5 9-10\" />\n          </svg>\n          <svg aria-hidden=\"true\" class=\"ui-heading-anchor__icon\" focusable=\"false\" slot=\"error\" viewBox=\"0 0 24 24\">\n            <path d=\"M6 6l12 12M18 6 6 18\" />\n          </svg>\n        </CopyButton>\n      )}\n    </span>\n  )}\n</div>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "copied-label",
+            "copy-label",
+            "data-slot",
+            "data-ui-heading-anchor",
+            "error-label",
+            "label",
+            "link-label",
+            "no-copy",
+            "id",
+            "children / default slot",
+            "level",
+            "linkLabel",
+            "copyLabel",
+            "copiedLabel / errorLabel",
+            "copy",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-heading-anchor><h2 id=\"install\">Install</h2></lumen-heading-anchor>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenHeadingAnchorElementConfig = {\n  baseClassName: 'ui-heading-anchor',\n  defaults: { 'data-slot': 'heading-anchor', 'data-ui-heading-anchor': '' },\n  observedAttributes: ['copied-label', 'copy-label', 'error-label', 'label', 'link-label', 'no-copy'],\n  tagName: 'lumen-heading-anchor'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-heading-anchor"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<HeadingAnchor id=\"install\" level={2}>Install</HeadingAnchor>",
+          "importStatement": "import { HeadingAnchor } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "children",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "copy",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "copiedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "copyLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "errorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "id",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "level",
+              "optional": true,
+              "type": "LumenHeadingAnchorLevel"
+            },
+            {
+              "name": "linkLabel",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'div'>, 'children' | 'id'>",
+          "source": "export interface HeadingAnchorProps extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'id'> {\n  /** Heading content. */\n  children?: ReactNode\n  /** Shows the copy-link button after hydration. Defaults to true. */\n  copy?: boolean\n  /** Announced after a successful copy. */\n  copiedLabel?: string\n  /** Accessible name of the copy button. `{heading}` is the section name. */\n  copyLabel?: string\n  /** Announced when copying fails. */\n  errorLabel?: string\n  /** The heading id, and the fragment the permalink points to. */\n  id: string\n  /** Section name used in accessible names. Defaults to the text of `children`. */\n  label?: string\n  /** Heading level. Defaults to 2. */\n  level?: LumenHeadingAnchorLevel\n  /** Accessible name of the permalink. `{heading}` is the section name. */\n  linkLabel?: string\n}\n\nexport const HeadingAnchor = ({\n  children,\n  className,\n  copiedLabel,\n  copy = true,\n  copyLabel,\n  errorLabel,\n  id,\n  label,\n  level,\n  linkLabel,\n  ...props\n}: HeadingAnchorProps) => {\n  const resolvedLevel = normalizeLumenHeadingAnchorLevel(level)\n  const Heading = `h${resolvedLevel}` as const\n  const headingId = id.trim()\n  const href = resolveLumenHeadingAnchorHref(headingId)\n  const sectionName = resolveLumenOptionalText(label) ?? collapse(textOf(children))\n  const location = useSyncExternalStore<string | undefined>(subscribeToLocation, readLocation, readServerLocation)\n  // pushState fires no event, so focus and hover re-render to read the location again before a copy.\n  const [, refresh] = useReducer((version: number) => version + 1, 0)\n  const url = location === undefined ? undefined : resolveLumenHeadingAnchorUrl(headingId, location)\n\n  return (\n    <div\n      className={composeClassName('ui-heading-anchor', className)}\n      data-level={String(resolvedLevel)}\n      data-slot=\"heading-anchor\"\n      data-ui-heading-anchor=\"\"\n      data-ui-owner=\"react\"\n      {...props}\n    >\n      <Heading className=\"ui-heading-anchor__heading\" id={headingId || undefined}>{children}</Heading>\n      {href !== undefined && (\n        <span className=\"ui-heading-anchor__actions\" data-slot=\"heading-anchor-actions\">\n          <a\n            aria-label={formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)}\n            className=\"ui-heading-anchor__link\"\n            data-slot=\"heading-anchor-link\"\n            href={href}\n          >\n            <span aria-hidden=\"true\" className=\"ui-heading-anchor__hash\">#</span>\n          </a>\n          {copy && (\n            <CopyButton\n              className=\"ui-heading-anchor__copy\"\n              copiedContent={<CopiedIcon />}\n              copiedLabel={resolveLumenOptionalText(copiedLabel) ?? lumenHeadingAnchorDefaults.copiedLabel}\n              errorContent={<ErrorIcon />}\n              errorLabel={resolveLumenOptionalText(errorLabel) ?? lumenHeadingAnchorDefaults.errorLabel}\n              hidden={url === undefined}\n              label={formatLumenHeadingAnchorLabel(copyLabel, sectionName, lumenHeadingAnchorDefaults.copyLabel)}\n              onFocus={refresh}\n              onPointerEnter={refresh}\n              size=\"icon\"\n              value={url ?? href}\n              variant=\"ghost\"\n            >\n              <CopyIcon />\n            </CopyButton>\n          )}\n        </span>\n      )}\n    </div>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use on h2–h6 section headings in documentation and long articles so readers can link to or copy a section URL.",
+        "distinction": "Without script it is a plain fragment link; with script a CopyButton copies the absolute URL. Use Anchor for an on-page table of contents and CopyButton for copying arbitrary values."
+      },
+      "kebab": "heading-anchor",
+      "keyboardInteractions": [
+        {
+          "action": "Reach the permalink, then the copy button; both stay visible while focused.",
+          "key": "Tab"
+        },
+        {
+          "action": "Follow the fragment link to the section.",
+          "key": "Enter on the permalink"
+        },
+        {
+          "action": "Copy the absolute section URL and announce the result.",
+          "key": "Enter, Space on copy"
+        }
+      ],
+      "keywords": [
+        "absolute",
+        "adds",
+        "anchor",
+        "and",
+        "arbitrary",
+        "articles",
+        "beside",
+        "can",
+        "contents",
+        "control",
+        "copies",
+        "copy",
+        "copybutton",
+        "copying",
+        "documentation",
+        "for",
+        "fragment",
+        "heading",
+        "headinganchor",
+        "headings",
+        "link",
+        "long",
+        "navigation",
+        "page",
+        "permalink",
+        "plain",
+        "readers",
+        "script",
+        "section",
+        "table",
+        "the",
+        "url",
+        "use",
+        "values",
+        "with",
+        "without"
+      ],
+      "name": "HeadingAnchor",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copy",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "copiedLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "copyLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "errorLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "id",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "level",
+          "optional": true,
+          "type": "LumenHeadingAnchorLevel"
+        },
+        {
+          "name": "linkLabel",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'div'>, 'id'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "title",
           "defaultValue": "required",
           "description": "Names the hero. The section is labelled by this heading.",
@@ -22342,6 +22712,560 @@
     {
       "apiReference": [
         {
+          "attribute": "onLoadMore / ui:load-more",
+          "defaultValue": "-",
+          "description": "Requests the next page. LoadMore never fetches: the consumer appends items, then updates loading, hasMore, and error. Astro and Elements set loading first and dispatch a bubbling, cancelable ui:load-more event on the root; canceling it leaves the state idle.",
+          "values": "(detail: { retry: boolean }) => void | CustomEvent"
+        },
+        {
+          "attribute": "loading",
+          "defaultValue": "false",
+          "description": "Shows the loading copy and marks the root and target aria-busy. The button stays focusable with aria-disabled instead of disabled. Astro uses data-loading at runtime.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "hasMore",
+          "defaultValue": "true",
+          "description": "Set to false when the feed ends: the button hides and the done message shows. Astro uses data-has-more=\"false\"; Elements has-more=\"false\".",
+          "values": "boolean"
+        },
+        {
+          "attribute": "error",
+          "defaultValue": "false",
+          "description": "Shows the error copy (or the string) and turns the button into a retry; the retry request reports retry: true. Automatic loading never retries.",
+          "values": "boolean | string"
+        },
+        {
+          "attribute": "target",
+          "defaultValue": "-",
+          "description": "Id of the feed container. Its children are counted to announce how many items were added and to focus the first new one.",
+          "values": "string"
+        },
+        {
+          "attribute": "auto",
+          "defaultValue": "false",
+          "description": "Infinite mode: requests when a sentinel nears the viewport through IntersectionObserver. The button remains as the fallback.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "rootMargin",
+          "defaultValue": "\"0px 0px 200px 0px\"",
+          "description": "IntersectionObserver margin for auto. Elements use root-margin.",
+          "values": "string"
+        },
+        {
+          "attribute": "focusNewItems",
+          "defaultValue": "false",
+          "description": "Moves focus to the first new item after a load. Otherwise focus stays on the button, or moves to the done message when the button hides.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "href",
+          "defaultValue": "-",
+          "description": "No-script fallback: renders the control as a link to the next page; with script the click is intercepted. Unsafe URLs fall back to a button. Astro and React only.",
+          "values": "string"
+        },
+        {
+          "attribute": "label / loadingLabel / retryLabel",
+          "defaultValue": "\"Load more\" / \"Loading…\" / \"Try again\"",
+          "description": "Button copy for idle, loading, and error.",
+          "values": "string"
+        },
+        {
+          "attribute": "errorLabel / doneLabel",
+          "defaultValue": "\"Could not load more items.\" / \"No more items\"",
+          "description": "Message copy for error and the end of the feed.",
+          "values": "string"
+        },
+        {
+          "attribute": "addedLabel",
+          "defaultValue": "{ one: \"{count} item added\", other: \"{count} items added\" }",
+          "description": "Polite announcement after a load, pluralized with Intl.PluralRules. Elements use added-label and added-label-one, and so on.",
+          "values": "string | { zero?, one?, two?, few?, many?, other? }"
+        },
+        {
+          "attribute": "loadedLabel",
+          "defaultValue": "\"More items loaded\"",
+          "description": "Announced after a load when there is no target to count.",
+          "values": "string"
+        },
+        {
+          "attribute": "locale",
+          "defaultValue": "document language",
+          "description": "Locale for plural rules and number formatting.",
+          "values": "string"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/load-more.css'\n\nimport {\n  lumenLoadMoreAddedLabelAttributes,\n  lumenLoadMoreDefaults,\n  type LumenSelectionCountLabel,\n  resolveLumenAstroProps,\n  resolveLumenLoadMoreButtonText,\n  resolveLumenLoadMoreErrorMessage,\n  resolveLumenLoadMoreState,\n  resolveLumenPaginationHref\n} from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  /** Announced after a load. Pass an object keyed by plural category, such as `{ one, other }`. */\n  addedLabel?: LumenSelectionCountLabel\n  /** Requests the next page when the end of the feed scrolls into view. The button stays as a fallback. */\n  auto?: boolean\n  class?: string | null\n  className?: string\n  /** Shown, and announced, once `hasMore` is false. */\n  doneLabel?: string\n  /** Initial error state. A string replaces the error copy. */\n  error?: boolean | string\n  /** Default error copy. */\n  errorLabel?: string\n  /** Move focus to the first new item after a load instead of keeping it on the button. */\n  focusNewItems?: boolean\n  /** Initial value; set `data-has-more=\"false\"` on the root at runtime once the feed ends. */\n  hasMore?: boolean\n  /** No-script fallback: the button renders as a link to the next page. */\n  href?: string\n  /** Button text. */\n  label?: string\n  /** Announced after a load when there is no `target` to count. */\n  loadedLabel?: string\n  /** Initial loading state. */\n  loading?: boolean\n  /** Button text while loading. */\n  loadingLabel?: string\n  /** Locale used for plural rules and number formatting. Defaults to the document language. */\n  locale?: string\n  /** Button text after an error. */\n  retryLabel?: string\n  /** IntersectionObserver margin for `auto`. */\n  rootMargin?: string\n  /** Id of the feed container whose children are counted and focused. */\n  target?: string\n}\n\nconst {\n  addedLabel,\n  auto = false,\n  class: classProp = '',\n  className = '',\n  doneLabel = lumenLoadMoreDefaults.doneLabel,\n  error = false,\n  errorLabel = lumenLoadMoreDefaults.errorLabel,\n  focusNewItems = false,\n  hasMore = true,\n  href,\n  label = lumenLoadMoreDefaults.label,\n  loadedLabel,\n  loading = false,\n  loadingLabel = lumenLoadMoreDefaults.loadingLabel,\n  locale,\n  retryLabel = lumenLoadMoreDefaults.retryLabel,\n  rootMargin,\n  target,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-load-more'], classProp, className)\nconst state = resolveLumenLoadMoreState({ error, hasMore, loading })\nconst buttonText = resolveLumenLoadMoreButtonText(state, { label, loadingLabel, retryLabel })\n\nconst messages: Record<typeof state, string> = {\n  done: doneLabel,\n  error: resolveLumenLoadMoreErrorMessage(error, errorLabel),\n  idle: '',\n  loading: ''\n}\n\nconst message = messages[state]\nconst safeHref = href === undefined ? undefined : resolveLumenPaginationHref(href)\nconst buttonClass = 'ui-button ui-button--outline ui-button--default-size ui-load-more__button'\nconst errorText = typeof error === 'string' ? error.trim() : ''\nconst errorAttribute = errorText || (error ? '' : undefined)\nconst addedAttributes = lumenLoadMoreAddedLabelAttributes(addedLabel, 'data-')\n---\n\n<div\n  data-slot=\"load-more\"\n  data-ui-load-more\n  data-state={state}\n  data-auto={auto ? '' : undefined}\n  data-target={target}\n  data-focus-new-items={focusNewItems ? '' : undefined}\n  data-loading={loading ? '' : undefined}\n  data-has-more={hasMore ? undefined : 'false'}\n  data-error={errorAttribute}\n  data-label={label}\n  data-loading-label={loadingLabel}\n  data-retry-label={retryLabel}\n  data-error-label={errorLabel}\n  data-done-label={doneLabel}\n  data-loaded-label={loadedLabel}\n  data-root-margin={rootMargin}\n  aria-busy={loading ? 'true' : undefined}\n  lang={locale}\n  class:list={classList}\n  {...addedAttributes}\n  {...passthrough}\n>\n  <span class=\"ui-load-more__sentinel\" data-slot=\"load-more-sentinel\" aria-hidden=\"true\"></span>\n  {safeHref === undefined ?\n    (\n      <button\n        class={buttonClass}\n        data-slot=\"load-more-button\"\n        type=\"button\"\n        aria-disabled={state === 'loading' ? 'true' : undefined}\n        hidden={state === 'done'}\n      >\n        <span aria-hidden=\"true\" class=\"ui-spinner\" data-slot=\"load-more-spinner\" hidden={state !== 'loading'}></span>\n        <span class=\"ui-button__content\" data-slot=\"load-more-label\">{buttonText}</span>\n      </button>\n    ) :\n    (\n      <a\n        class={buttonClass}\n        data-slot=\"load-more-button\"\n        href={safeHref}\n        aria-disabled={state === 'loading' ? 'true' : undefined}\n        hidden={state === 'done'}\n      >\n        <span aria-hidden=\"true\" class=\"ui-spinner\" data-slot=\"load-more-spinner\" hidden={state !== 'loading'}></span>\n        <span class=\"ui-button__content\" data-slot=\"load-more-label\">{buttonText}</span>\n      </a>\n    )}\n  <p class=\"ui-load-more__message\" data-slot=\"load-more-message\" data-state={state} hidden={message === ''}>{message}</p>\n  <span class=\"ui-load-more__status\" data-slot=\"load-more-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
+      "category": "Navigation",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Requests the next page of a feed with a button or infinite scroll, and announces what was added.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/LoadMore.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<ul id=\"posts\"><li>Post 1</li></ul><LoadMore target=\"posts\" href=\"?page=2\" />",
+          "importStatement": "import { LoadMore } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "addedLabel",
+              "optional": true,
+              "type": "LumenSelectionCountLabel"
+            },
+            {
+              "name": "auto",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "doneLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "error",
+              "optional": true,
+              "type": "boolean | string"
+            },
+            {
+              "name": "errorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "focusNewItems",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "hasMore",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "href",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "loadedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "loading",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "loadingLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "locale",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "retryLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "rootMargin",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "target",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'div'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/load-more.css'\n\nimport {\n  lumenLoadMoreAddedLabelAttributes,\n  lumenLoadMoreDefaults,\n  type LumenSelectionCountLabel,\n  resolveLumenAstroProps,\n  resolveLumenLoadMoreButtonText,\n  resolveLumenLoadMoreErrorMessage,\n  resolveLumenLoadMoreState,\n  resolveLumenPaginationHref\n} from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  /** Announced after a load. Pass an object keyed by plural category, such as `{ one, other }`. */\n  addedLabel?: LumenSelectionCountLabel\n  /** Requests the next page when the end of the feed scrolls into view. The button stays as a fallback. */\n  auto?: boolean\n  class?: string | null\n  className?: string\n  /** Shown, and announced, once `hasMore` is false. */\n  doneLabel?: string\n  /** Initial error state. A string replaces the error copy. */\n  error?: boolean | string\n  /** Default error copy. */\n  errorLabel?: string\n  /** Move focus to the first new item after a load instead of keeping it on the button. */\n  focusNewItems?: boolean\n  /** Initial value; set `data-has-more=\"false\"` on the root at runtime once the feed ends. */\n  hasMore?: boolean\n  /** No-script fallback: the button renders as a link to the next page. */\n  href?: string\n  /** Button text. */\n  label?: string\n  /** Announced after a load when there is no `target` to count. */\n  loadedLabel?: string\n  /** Initial loading state. */\n  loading?: boolean\n  /** Button text while loading. */\n  loadingLabel?: string\n  /** Locale used for plural rules and number formatting. Defaults to the document language. */\n  locale?: string\n  /** Button text after an error. */\n  retryLabel?: string\n  /** IntersectionObserver margin for `auto`. */\n  rootMargin?: string\n  /** Id of the feed container whose children are counted and focused. */\n  target?: string\n}\n\nconst {\n  addedLabel,\n  auto = false,\n  class: classProp = '',\n  className = '',\n  doneLabel = lumenLoadMoreDefaults.doneLabel,\n  error = false,\n  errorLabel = lumenLoadMoreDefaults.errorLabel,\n  focusNewItems = false,\n  hasMore = true,\n  href,\n  label = lumenLoadMoreDefaults.label,\n  loadedLabel,\n  loading = false,\n  loadingLabel = lumenLoadMoreDefaults.loadingLabel,\n  locale,\n  retryLabel = lumenLoadMoreDefaults.retryLabel,\n  rootMargin,\n  target,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-load-more'], classProp, className)\nconst state = resolveLumenLoadMoreState({ error, hasMore, loading })\nconst buttonText = resolveLumenLoadMoreButtonText(state, { label, loadingLabel, retryLabel })\n\nconst messages: Record<typeof state, string> = {\n  done: doneLabel,\n  error: resolveLumenLoadMoreErrorMessage(error, errorLabel),\n  idle: '',\n  loading: ''\n}\n\nconst message = messages[state]\nconst safeHref = href === undefined ? undefined : resolveLumenPaginationHref(href)\nconst buttonClass = 'ui-button ui-button--outline ui-button--default-size ui-load-more__button'\nconst errorText = typeof error === 'string' ? error.trim() : ''\nconst errorAttribute = errorText || (error ? '' : undefined)\nconst addedAttributes = lumenLoadMoreAddedLabelAttributes(addedLabel, 'data-')\n---\n\n<div\n  data-slot=\"load-more\"\n  data-ui-load-more\n  data-state={state}\n  data-auto={auto ? '' : undefined}\n  data-target={target}\n  data-focus-new-items={focusNewItems ? '' : undefined}\n  data-loading={loading ? '' : undefined}\n  data-has-more={hasMore ? undefined : 'false'}\n  data-error={errorAttribute}\n  data-label={label}\n  data-loading-label={loadingLabel}\n  data-retry-label={retryLabel}\n  data-error-label={errorLabel}\n  data-done-label={doneLabel}\n  data-loaded-label={loadedLabel}\n  data-root-margin={rootMargin}\n  aria-busy={loading ? 'true' : undefined}\n  lang={locale}\n  class:list={classList}\n  {...addedAttributes}\n  {...passthrough}\n>\n  <span class=\"ui-load-more__sentinel\" data-slot=\"load-more-sentinel\" aria-hidden=\"true\"></span>\n  {safeHref === undefined ?\n    (\n      <button\n        class={buttonClass}\n        data-slot=\"load-more-button\"\n        type=\"button\"\n        aria-disabled={state === 'loading' ? 'true' : undefined}\n        hidden={state === 'done'}\n      >\n        <span aria-hidden=\"true\" class=\"ui-spinner\" data-slot=\"load-more-spinner\" hidden={state !== 'loading'}></span>\n        <span class=\"ui-button__content\" data-slot=\"load-more-label\">{buttonText}</span>\n      </button>\n    ) :\n    (\n      <a\n        class={buttonClass}\n        data-slot=\"load-more-button\"\n        href={safeHref}\n        aria-disabled={state === 'loading' ? 'true' : undefined}\n        hidden={state === 'done'}\n      >\n        <span aria-hidden=\"true\" class=\"ui-spinner\" data-slot=\"load-more-spinner\" hidden={state !== 'loading'}></span>\n        <span class=\"ui-button__content\" data-slot=\"load-more-label\">{buttonText}</span>\n      </a>\n    )}\n  <p class=\"ui-load-more__message\" data-slot=\"load-more-message\" data-state={state} hidden={message === ''}>{message}</p>\n  <span class=\"ui-load-more__status\" data-slot=\"load-more-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</div>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "auto",
+            "data-slot",
+            "data-ui-load-more",
+            "done-label",
+            "error",
+            "error-label",
+            "focus-new-items",
+            "has-more",
+            "label",
+            "loaded-label",
+            "loading",
+            "loading-label",
+            "locale",
+            "retry-label",
+            "root-margin",
+            "target",
+            "hasMore",
+            "rootMargin",
+            "focusNewItems",
+            "href",
+            "label / loadingLabel / retryLabel",
+            "errorLabel / doneLabel",
+            "addedLabel",
+            "loadedLabel",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-load-more target=\"posts\" added-label-one=\"{count} post added\" added-label-other=\"{count} posts added\"></lumen-load-more>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenLoadMoreElementConfig = {\n  baseClassName: 'ui-load-more',\n  defaults: { 'data-slot': 'load-more', 'data-ui-load-more': '' },\n  observedAttributes: [\n    ...addedLabelAttributes,\n    'auto',\n    'done-label',\n    'error',\n    'error-label',\n    'focus-new-items',\n    'has-more',\n    'label',\n    'loaded-label',\n    'loading',\n    'loading-label',\n    'locale',\n    'retry-label',\n    'root-margin',\n    'target'\n  ],\n  tagName: 'lumen-load-more'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-load-more"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<ul id=\"posts\"><li>Post 1</li></ul><LoadMore target=\"posts\" href=\"?page=2\" />",
+          "importStatement": "import { LoadMore } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "addedLabel",
+              "optional": true,
+              "type": "LumenSelectionCountLabel"
+            },
+            {
+              "name": "announceDelay",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "auto",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "doneLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "error",
+              "optional": true,
+              "type": "boolean | string"
+            },
+            {
+              "name": "errorLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "focusNewItems",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "hasMore",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "href",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "loadedLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "loading",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "loadingLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "locale",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "onLoadMore",
+              "optional": true,
+              "type": "(detail: LumenLoadMoreDetail) => void"
+            },
+            {
+              "name": "retryLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "rootMargin",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "target",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'div'>, 'children'>",
+          "source": "export interface LoadMoreProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {\n  /** Announced after a load. Pass an object keyed by plural category, such as `{ one, other }`. */\n  addedLabel?: LumenSelectionCountLabel\n  /** Milliseconds between announcements. */\n  announceDelay?: number\n  /** Requests the next page when the end of the feed scrolls into view. The button stays as a fallback. */\n  auto?: boolean\n  /** Shown, and announced, once `hasMore` is false. */\n  doneLabel?: string\n  /** Marks the last load as failed. A string replaces the error copy. */\n  error?: boolean | string\n  /** Default error copy. */\n  errorLabel?: string\n  /** Move focus to the first new item after a load instead of keeping it on the button. */\n  focusNewItems?: boolean\n  /** Set to false once the feed has no more items. Defaults to true. */\n  hasMore?: boolean\n  /** No-script fallback: the button renders as a link to the next page until the app hydrates. */\n  href?: string\n  /** Button text. */\n  label?: string\n  /** Announced after a load when there is no `target` to count. */\n  loadedLabel?: string\n  /** True while the consumer fetches the next page. */\n  loading?: boolean\n  /** Button text while loading. */\n  loadingLabel?: string\n  /** Locale used for plural rules and number formatting. Defaults to the document language. */\n  locale?: string\n  /** Requests the next page. The consumer fetches, appends items, and updates `loading`, `hasMore`, and `error`. */\n  onLoadMore?: (detail: LumenLoadMoreDetail) => void\n  /** Button text after an error. */\n  retryLabel?: string\n  /** IntersectionObserver margin for `auto`. */\n  rootMargin?: string\n  /** Id of the feed container whose children are counted and focused. */\n  target?: string\n}\n\nexport const LoadMore = ({\n  addedLabel,\n  announceDelay,\n  auto,\n  className,\n  doneLabel,\n  error,\n  errorLabel,\n  focusNewItems,\n  hasMore,\n  href,\n  label,\n  loadedLabel,\n  loading,\n  loadingLabel,\n  locale,\n  onLoadMore,\n  retryLabel,\n  rootMargin,\n  target,\n  ...props\n}: LoadMoreProps) => {\n  const copy = resolveLumenMessageOverrides(copyDefaults, {\n    doneLabel, errorLabel, label, loadedLabel, loadingLabel, retryLabel\n  })\n\n  const state = resolveLumenLoadMoreState({ error, hasMore, loading })\n  const errorMessage = resolveLumenLoadMoreErrorMessage(error, copy.errorLabel)\n  const message = resolveMessage(state, errorMessage, copy.doneLabel)\n  const safeHref = href === undefined ? undefined : resolveLumenPaginationHref(href)\n  const isAuto = auto === true\n  const statusRef = useRef<HTMLSpanElement | null>(null)\n  const sentinelRef = useRef<HTMLSpanElement | null>(null)\n  const announcerRef = useAnnouncer(statusRef, announceDelay ?? lumenLoadMoreAnnounceDelay)\n  const buttonRef = useRef<HTMLElement | null>(null)\n  const countAtRequestRef = useRef<number | undefined>(undefined)\n  const messageRef = useRef<HTMLParagraphElement | null>(null)\n  const observerRef = useRef<LumenLoadMoreSentinelObserver | null>(null)\n  const pendingRef = useRef(false)\n  const rootRef = useRef<HTMLDivElement | null>(null)\n  const stateRef = useLatest(state)\n\n  const request = (retry: boolean): void => {\n    if (pendingRef.current || stateRef.current === 'loading' || stateRef.current === 'done') return\n\n    const feed = findTarget(rootRef.current, target)\n\n    countAtRequestRef.current = feed ? feed.children.length : undefined\n\n    pendingRef.current = true\n\n    // Release the guard even when the consumer ignores the request and never re-renders.\n    rootRef.current?.ownerDocument.defaultView?.setTimeout(() => {\n      pendingRef.current = false\n    }, 0)\n\n    onLoadMore?.({ retry })\n  }\n\n  useBusyTarget(rootRef, target, state === 'loading')\n\n  useStateTransitions({ announcerRef, buttonRef, countAtRequestRef, messageRef, observerRef, pendingRef, rootRef }, {\n    addedLabel: addedLabel ?? lumenLoadMoreDefaults.addedLabel,\n    copy,\n    errorMessage,\n    focusNewItems: focusNewItems === true,\n    locale,\n    state,\n    target\n  })\n\n  useSentinel(sentinelRef, observerRef, () => {\n    if (stateRef.current === 'idle') request(false)\n  }, { auto: isAuto, rootMargin })\n\n  const handleClick = (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>): void => {\n    // The href is a no-script fallback; once hydrated the page stays and the consumer appends items.\n    if (event.currentTarget instanceof HTMLAnchorElement) event.preventDefault()\n\n    if (state !== 'loading') request(state === 'error')\n  }\n\n  const content = (\n    <>\n      <span aria-hidden=\"true\" className=\"ui-spinner\" data-slot=\"load-more-spinner\" hidden={state !== 'loading'} />\n      <span className=\"ui-button__content\" data-slot=\"load-more-label\">\n        {resolveLumenLoadMoreButtonText(state, copy)}\n      </span>\n    </>\n  )\n\n  const controlProps = {\n    'aria-disabled': state === 'loading' ? true : undefined,\n    className: controlClassName,\n    'data-slot': 'load-more-button',\n    hidden: state === 'done',\n    onClick: handleClick,\n    ref: (node: HTMLElement | null) => {\n      buttonRef.current = node\n    }\n  } as const\n\n  return (\n    <div\n      aria-busy={state === 'loading' || undefined}\n      className={composeClassName('ui-load-more', className)}\n      data-auto={isAuto ? '' : undefined}\n      data-focus-new-items={focusNewItems === true ? '' : undefined}\n      data-slot=\"load-more\"\n      data-state={state}\n      data-target={target}\n      data-ui-load-more=\"\"\n      data-ui-owner=\"react\"\n      lang={locale}\n      ref={rootRef}\n      {...props}\n    >\n      <span aria-hidden=\"true\" className=\"ui-load-more__sentinel\" data-slot=\"load-more-sentinel\" ref={sentinelRef} />\n      {safeHref === undefined ?\n        <button type=\"button\" {...controlProps}>{content}</button> :\n        <a href={safeHref} {...controlProps}>{content}</a>}\n      <p\n        className=\"ui-load-more__message\"\n        data-slot=\"load-more-message\"\n        data-state={state}\n        hidden={message === ''}\n        ref={messageRef}\n      >\n        {message}\n      </p>\n      <span\n        aria-atomic=\"true\"\n        aria-live=\"polite\"\n        className=\"ui-load-more__status\"\n        data-slot=\"load-more-status\"\n        ref={statusRef}\n        role=\"status\"\n      />\n    </div>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use below a feed, search results, or a gallery to append the next page in place, with an optional infinite mode for casual browsing.",
+        "distinction": "Use Pagination when people need stable page URLs or to jump to a specific page. LoadMore only requests; your code fetches and appends items. Keep the button in infinite mode so keyboard and screen reader users can still reach the footer."
+      },
+      "kebab": "load-more",
+      "keyboardInteractions": [
+        {
+          "action": "Request more items, or retry after an error. Focus stays on the button while loading.",
+          "key": "Enter, Space"
+        },
+        {
+          "action": "After a load with focusNewItems, focus starts at the first new item.",
+          "key": "Tab"
+        }
+      ],
+      "keywords": [
+        "added",
+        "and",
+        "announces",
+        "append",
+        "appends",
+        "below",
+        "browsing",
+        "button",
+        "can",
+        "casual",
+        "code",
+        "feed",
+        "fetches",
+        "footer",
+        "for",
+        "gallery",
+        "infinite",
+        "items",
+        "jump",
+        "keep",
+        "keyboard",
+        "loadmore",
+        "mode",
+        "navigation",
+        "need",
+        "next",
+        "only",
+        "optional",
+        "page",
+        "pagination",
+        "people",
+        "place",
+        "reach",
+        "reader",
+        "requests",
+        "results",
+        "screen",
+        "scroll",
+        "search",
+        "specific",
+        "stable",
+        "still",
+        "the",
+        "urls",
+        "use",
+        "users",
+        "was",
+        "what",
+        "when",
+        "with",
+        "your"
+      ],
+      "name": "LoadMore",
+      "props": [
+        {
+          "name": "addedLabel",
+          "optional": true,
+          "type": "LumenSelectionCountLabel"
+        },
+        {
+          "name": "auto",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "doneLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "error",
+          "optional": true,
+          "type": "boolean | string"
+        },
+        {
+          "name": "errorLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "focusNewItems",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "hasMore",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "loadedLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "loading",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "loadingLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "retryLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "rootMargin",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "target",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'div'>",
+      "recipes": [],
+      "runtimeEvents": [
+        {
+          "name": "ui:load-more",
+          "target": "LoadMore root ([data-ui-load-more])",
+          "detail": "{ retry: boolean }",
+          "when": "The button is pressed, or the sentinel nears the viewport in auto mode. The root is already marked loading; append items, then clear data-loading and set data-has-more=\"false\" or data-error. Call preventDefault to cancel the request."
+        }
+      ]
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "variant",
           "defaultValue": "\"default\"",
           "description": "Controls the marker tone.",
@@ -24255,6 +25179,256 @@
         }
       ],
       "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "previous",
+          "defaultValue": "-",
+          "description": "Preceding page in the series. Elements use previous-href and previous-title. A side with an unsafe destination or an empty title is omitted.",
+          "values": "{ href: string, title: string }"
+        },
+        {
+          "attribute": "next",
+          "defaultValue": "-",
+          "description": "Following page in the series. Elements use next-href and next-title. Next stays aligned to the inline end when previous is missing.",
+          "values": "{ href: string, title: string }"
+        },
+        {
+          "attribute": "position",
+          "defaultValue": "-",
+          "description": "Optional position text, such as \"Part 2 of 5\", shown above the links.",
+          "values": "string"
+        },
+        {
+          "attribute": "labels",
+          "defaultValue": "{ label: \"Previous and next pages\", previous: \"Previous\", next: \"Next\" }",
+          "description": "Localizes the landmark name and the direction labels. Elements use label, previous-label, and next-label. aria-label overrides labels.label.",
+          "values": "{ label?: string, previous?: string, next?: string }"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-nav.css'\n\nimport {\n  type LumenPageNavLabels,\n  type LumenPageNavLink,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenPageNavLabels,\n  resolveLumenPageNavLink\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'nav'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */\n  labels?: LumenPageNavLabels\n  /** The following page in the series. Unsafe or untitled links are omitted. */\n  next?: LumenPageNavLink\n  /** Optional position text, such as \"Part 2 of 5\". */\n  position?: string\n  /** The preceding page in the series. Unsafe or untitled links are omitted. */\n  previous?: LumenPageNavLink\n}\n\nconst {\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  labels,\n  next,\n  position,\n  previous,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-page-nav'], classProp, className)\nconst copy = resolveLumenPageNavLabels(labels)\nconst label = resolveLumenOptionalText(ariaLabel) ?? copy.label\nconst positionText = resolveLumenOptionalText(position)\n\nconst sides = [\n  { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },\n  { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }\n] as const\n---\n\n<nav aria-label={label} class:list={classList} data-slot=\"page-nav\" {...passthrough}>\n  {positionText && <p class=\"ui-page-nav__position\" data-slot=\"page-nav-position\">{positionText}</p>}\n  {sides.map(side => side.link && (\n    <a\n      class=\"ui-page-nav__link\"\n      data-direction={side.direction}\n      data-slot={`page-nav-${side.direction}`}\n      href={side.link.href}\n      rel={side.rel}\n    >\n      <span class=\"ui-page-nav__direction\">\n        <svg aria-hidden=\"true\" class=\"ui-page-nav__icon\" focusable=\"false\" viewBox=\"0 0 24 24\">\n          <path d={side.direction === 'previous' ? 'M19 12H5m7 7-7-7 7-7' : 'M5 12h14m-7-7 7 7-7 7'} />\n        </svg>\n        <span>{side.label}</span>\n      </span>\n      <span class=\"ui-page-nav__title\">{side.link.title}</span>\n    </a>\n  ))}\n</nav>\n",
+      "category": "Navigation",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles"
+      ],
+      "description": "Links to the previous and next pages of a series, with optional position text.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/PageNav.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<PageNav previous={{ href: \"/docs/install/\", title: \"Install\" }} next={{ href: \"/docs/theming/\", title: \"Theming\" }} position=\"Part 2 of 5\" />",
+          "importStatement": "import { PageNav } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "LumenPageNavLabels"
+            },
+            {
+              "name": "next",
+              "optional": true,
+              "type": "LumenPageNavLink"
+            },
+            {
+              "name": "position",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "previous",
+              "optional": true,
+              "type": "LumenPageNavLink"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'nav'>, 'children'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-nav.css'\n\nimport {\n  type LumenPageNavLabels,\n  type LumenPageNavLink,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenPageNavLabels,\n  resolveLumenPageNavLink\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'nav'>, 'children'> {\n  class?: string | null\n  className?: string\n  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */\n  labels?: LumenPageNavLabels\n  /** The following page in the series. Unsafe or untitled links are omitted. */\n  next?: LumenPageNavLink\n  /** Optional position text, such as \"Part 2 of 5\". */\n  position?: string\n  /** The preceding page in the series. Unsafe or untitled links are omitted. */\n  previous?: LumenPageNavLink\n}\n\nconst {\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  labels,\n  next,\n  position,\n  previous,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-page-nav'], classProp, className)\nconst copy = resolveLumenPageNavLabels(labels)\nconst label = resolveLumenOptionalText(ariaLabel) ?? copy.label\nconst positionText = resolveLumenOptionalText(position)\n\nconst sides = [\n  { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },\n  { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }\n] as const\n---\n\n<nav aria-label={label} class:list={classList} data-slot=\"page-nav\" {...passthrough}>\n  {positionText && <p class=\"ui-page-nav__position\" data-slot=\"page-nav-position\">{positionText}</p>}\n  {sides.map(side => side.link && (\n    <a\n      class=\"ui-page-nav__link\"\n      data-direction={side.direction}\n      data-slot={`page-nav-${side.direction}`}\n      href={side.link.href}\n      rel={side.rel}\n    >\n      <span class=\"ui-page-nav__direction\">\n        <svg aria-hidden=\"true\" class=\"ui-page-nav__icon\" focusable=\"false\" viewBox=\"0 0 24 24\">\n          <path d={side.direction === 'previous' ? 'M19 12H5m7 7-7-7 7-7' : 'M5 12h14m-7-7 7 7-7 7'} />\n        </svg>\n        <span>{side.label}</span>\n      </span>\n      <span class=\"ui-page-nav__title\">{side.link.title}</span>\n    </a>\n  ))}\n</nav>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "label",
+            "next-href",
+            "next-label",
+            "next-title",
+            "position",
+            "previous-href",
+            "previous-label",
+            "previous-title",
+            "previous",
+            "next",
+            "labels",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-page-nav previous-href=\"/docs/install/\" previous-title=\"Install\" next-href=\"/docs/theming/\" next-title=\"Theming\" position=\"Part 2 of 5\"></lumen-page-nav>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenPageNavElementConfig = {\n  baseClassName: 'ui-page-nav',\n  defaults: { 'data-slot': 'page-nav' },\n  observedAttributes: ['label', 'next-href', 'next-label', 'next-title', 'position', 'previous-href', 'previous-label', 'previous-title'],\n  role: 'navigation',\n  tagName: 'lumen-page-nav'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-page-nav"
+        },
+        "react": {
+          "available": true,
+          "example": "<PageNav previous={{ href: \"/docs/install/\", title: \"Install\" }} next={{ href: \"/docs/theming/\", title: \"Theming\" }} position=\"Part 2 of 5\" />",
+          "importStatement": "import { PageNav } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "LumenPageNavLabels"
+            },
+            {
+              "name": "next",
+              "optional": true,
+              "type": "LumenPageNavLink"
+            },
+            {
+              "name": "position",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "previous",
+              "optional": true,
+              "type": "LumenPageNavLink"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'nav'>, 'children'>",
+          "source": "export interface PageNavProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {\n  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */\n  labels?: LumenPageNavLabels\n  /** The following page in the series. Unsafe or untitled links are omitted. */\n  next?: LumenPageNavLink\n  /** Optional position text, such as \"Part 2 of 5\". */\n  position?: string\n  /** The preceding page in the series. Unsafe or untitled links are omitted. */\n  previous?: LumenPageNavLink\n}\n\nexport const PageNav = ({\n  'aria-label': ariaLabel,\n  className,\n  labels,\n  next,\n  position,\n  previous,\n  ...props\n}: PageNavProps) => {\n  const copy = resolveLumenPageNavLabels(labels)\n  const positionText = resolveLumenOptionalText(position)\n\n  const sides = [\n    { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },\n    { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }\n  ] as const\n\n  return (\n    <nav\n      aria-label={resolveLumenOptionalText(ariaLabel) ?? copy.label}\n      className={composeClassName('ui-page-nav', className)}\n      data-slot=\"page-nav\"\n      {...props}\n    >\n      {positionText ? <p className=\"ui-page-nav__position\" data-slot=\"page-nav-position\">{positionText}</p> : null}\n      {sides.map(side => side.link ?\n        (\n          <a\n            className=\"ui-page-nav__link\"\n            data-direction={side.direction}\n            data-slot={`page-nav-${side.direction}`}\n            href={side.link.href}\n            key={side.direction}\n            rel={side.rel}\n          >\n            <span className=\"ui-page-nav__direction\">\n              <svg aria-hidden=\"true\" className=\"ui-page-nav__icon\" focusable=\"false\" viewBox=\"0 0 24 24\">\n                <path d={pageNavArrowPaths[side.direction]} />\n              </svg>\n              <span>{side.label}</span>\n            </span>\n            <span className=\"ui-page-nav__title\">{side.link.title}</span>\n          </a>\n        ) :\n        null)}\n    </nav>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use at the end of a docs page, article, or case study to move to the previous or next page of a series.",
+        "distinction": "Pure layout with no script. Use Pagination for numbered result pages and Anchor for in-page section navigation. Arrows flip in right-to-left layouts."
+      },
+      "kebab": "page-nav",
+      "keyboardInteractions": [],
+      "keywords": [
+        "anchor",
+        "and",
+        "arrows",
+        "article",
+        "case",
+        "docs",
+        "end",
+        "flip",
+        "for",
+        "layout",
+        "layouts",
+        "left",
+        "links",
+        "move",
+        "navigation",
+        "next",
+        "numbered",
+        "optional",
+        "page",
+        "pagenav",
+        "pages",
+        "pagination",
+        "position",
+        "previous",
+        "pure",
+        "result",
+        "right",
+        "script",
+        "section",
+        "series",
+        "study",
+        "text",
+        "the",
+        "use",
+        "with"
+      ],
+      "name": "PageNav",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "LumenPageNavLabels"
+        },
+        {
+          "name": "next",
+          "optional": true,
+          "type": "LumenPageNavLink"
+        },
+        {
+          "name": "position",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "previous",
+          "optional": true,
+          "type": "LumenPageNavLink"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'nav'>, 'children'>",
       "recipes": [],
       "runtimeEvents": []
     },
@@ -28065,6 +29239,284 @@
           "name": "ui:editor-change",
           "target": "RichTextEditor root ([data-ui-rich-text-editor])",
           "when": "Fires after editable content changes or an editor command runs."
+        }
+      ]
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "label",
+          "defaultValue": "\"Loading page\"",
+          "description": "Accessible name of the progressbar while it is visible. Idle, the bar is hidden from assistive technology and has no role.",
+          "values": "string"
+        },
+        {
+          "attribute": "delay",
+          "defaultValue": "150",
+          "description": "Milliseconds before the bar shows, so page loads that finish sooner never flash it.",
+          "values": "number"
+        },
+        {
+          "attribute": "astroTransitions",
+          "defaultValue": "true",
+          "description": "Astro only. Starts on astro:before-preparation and finishes on astro:page-load. Add transition:persist so the bar survives the swap.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "active",
+          "defaultValue": "-",
+          "description": "React (required) and Elements. Shows the bar while true and completes it when it turns false.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "start(options?) / done()",
+          "defaultValue": "-",
+          "description": "Elements methods. start({ immediate: true }) skips the delay; done() completes the bar, or cancels it silently before it shows.",
+          "values": "methods"
+        },
+        {
+          "attribute": "data-state",
+          "defaultValue": "\"idle\"",
+          "description": "Set by the script on the root. The value from 0 to 1 is written to --ui-route-progress-value; recolor with --ui-route-progress-color. With reduced motion the bar stays static instead of trickling.",
+          "values": "\"idle\" | \"pending\" | \"loading\" | \"complete\""
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/route-progress.css'\n\nimport {\n  lumenRouteProgressDefaults,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenRouteProgressDelay\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'role'> {\n  /** Start on `astro:before-preparation` and finish on `astro:page-load`. Defaults to true. */\n  astroTransitions?: boolean\n  class?: string | null\n  className?: string\n  /** Milliseconds before the bar shows, so fast page loads never flash it. Defaults to 150. */\n  delay?: number\n  /** Accessible name while the bar is visible. Defaults to \"Loading page\". */\n  label?: string\n}\n\nconst {\n  astroTransitions = true,\n  class: classProp = '',\n  className = '',\n  delay,\n  label,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-route-progress'], classProp, className)\n---\n\n<div\n  aria-hidden=\"true\"\n  class:list={classList}\n  data-astro-transitions={astroTransitions ? '' : undefined}\n  data-delay={String(resolveLumenRouteProgressDelay(delay))}\n  data-label={resolveLumenOptionalText(label) ?? lumenRouteProgressDefaults.label}\n  data-slot=\"route-progress\"\n  data-state=\"idle\"\n  data-ui-route-progress\n  {...passthrough}\n>\n  <div class=\"ui-route-progress__bar\" data-slot=\"route-progress-bar\"></div>\n</div>\n",
+      "category": "Feedback",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Shows a thin top loading bar during page transitions without flashing on fast page loads.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/RouteProgress.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<RouteProgress transition:persist label=\"Loading page\" />",
+          "importStatement": "import { RouteProgress } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "astroTransitions",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "delay",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'div'>, 'role'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/route-progress.css'\n\nimport {\n  lumenRouteProgressDefaults,\n  resolveLumenAstroProps,\n  resolveLumenOptionalText,\n  resolveLumenRouteProgressDelay\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'div'>, 'role'> {\n  /** Start on `astro:before-preparation` and finish on `astro:page-load`. Defaults to true. */\n  astroTransitions?: boolean\n  class?: string | null\n  className?: string\n  /** Milliseconds before the bar shows, so fast page loads never flash it. Defaults to 150. */\n  delay?: number\n  /** Accessible name while the bar is visible. Defaults to \"Loading page\". */\n  label?: string\n}\n\nconst {\n  astroTransitions = true,\n  class: classProp = '',\n  className = '',\n  delay,\n  label,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-route-progress'], classProp, className)\n---\n\n<div\n  aria-hidden=\"true\"\n  class:list={classList}\n  data-astro-transitions={astroTransitions ? '' : undefined}\n  data-delay={String(resolveLumenRouteProgressDelay(delay))}\n  data-label={resolveLumenOptionalText(label) ?? lumenRouteProgressDefaults.label}\n  data-slot=\"route-progress\"\n  data-state=\"idle\"\n  data-ui-route-progress\n  {...passthrough}\n>\n  <div class=\"ui-route-progress__bar\" data-slot=\"route-progress-bar\"></div>\n</div>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "active",
+            "data-slot",
+            "data-ui-route-progress",
+            "delay",
+            "label",
+            "astroTransitions",
+            "start(options?) / done()",
+            "data-state",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-route-progress label=\"Loading page\" delay=\"150\"></lumen-route-progress>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenRouteProgressElementConfig = {\n  baseClassName: 'ui-route-progress',\n  defaults: { 'data-slot': 'route-progress', 'data-ui-route-progress': '' },\n  observedAttributes: ['active', 'delay', 'label'],\n  tagName: 'lumen-route-progress'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-route-progress"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<RouteProgress transition:persist label=\"Loading page\" />",
+          "importStatement": "import { RouteProgress } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "active",
+              "optional": false,
+              "type": "boolean"
+            },
+            {
+              "name": "delay",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'aria-hidden' | 'children' | 'role'>",
+          "source": "export interface RouteProgressProps extends Omit<ComponentPropsWithoutRef<'div'>, 'aria-hidden' | 'children' | 'role'> {\n  /** Shows the bar while true and completes it when it turns false. */\n  active: boolean\n  /** Milliseconds before the bar shows, so fast transitions never flash it. Defaults to 150. */\n  delay?: number\n  /** Accessible name while the bar is visible. Defaults to \"Loading page\". */\n  label?: string\n}\n\nexport const RouteProgress = ({\n  active,\n  className,\n  delay,\n  label,\n  ...props\n}: RouteProgressProps) => {\n  const rootRef = useRef<HTMLDivElement | null>(null)\n  const controllerRef = useRef<LumenRouteProgressController | null>(null)\n  const activeRef = useRef(active)\n  const resolvedDelay = resolveLumenRouteProgressDelay(delay)\n  const resolvedLabel = resolveLumenOptionalText(label) ?? lumenRouteProgressDefaults.label\n\n  useEffect(() => {\n    const root = rootRef.current\n\n    if (!root) return\n\n    const controller = createLumenRouteProgressController(root, { delay: resolvedDelay, label: resolvedLabel })\n\n    controllerRef.current = controller\n\n    // A changed delay or label rebuilds the controller; resume a transition that is still running.\n    if (activeRef.current) controller.start()\n\n    return () => {\n      controller.destroy()\n\n      controllerRef.current = null\n    }\n  }, [resolvedDelay, resolvedLabel])\n\n  useEffect(() => {\n    activeRef.current = active\n\n    if (active) controllerRef.current?.start()\n    else controllerRef.current?.done()\n  }, [active])\n\n  return (\n    <div\n      aria-hidden=\"true\"\n      className={composeClassName('ui-route-progress', className)}\n      data-delay={String(resolvedDelay)}\n      data-label={resolvedLabel}\n      data-slot=\"route-progress\"\n      data-state=\"idle\"\n      data-ui-owner=\"react\"\n      data-ui-route-progress=\"\"\n      ref={rootRef}\n      {...props}\n    >\n      <div className=\"ui-route-progress__bar\" data-slot=\"route-progress-bar\" />\n    </div>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use as a thin top bar while a page transition or route change loads, such as Astro View Transitions or a client router.",
+        "distinction": "Use ScrollProgress for reading position and Progress for a measured task. RouteProgress is indeterminate: it trickles toward the end until the navigation finishes, and it stays a static bar when the user prefers reduced motion."
+      },
+      "kebab": "route-progress",
+      "keyboardInteractions": [],
+      "keywords": [
+        "and",
+        "astro",
+        "bar",
+        "change",
+        "client",
+        "during",
+        "end",
+        "fast",
+        "feedback",
+        "finishes",
+        "flashing",
+        "for",
+        "indeterminate",
+        "loading",
+        "loads",
+        "measured",
+        "motion",
+        "navigation",
+        "page",
+        "position",
+        "prefers",
+        "progress",
+        "reading",
+        "reduced",
+        "route",
+        "routeprogress",
+        "router",
+        "scrollprogress",
+        "shows",
+        "static",
+        "stays",
+        "such",
+        "task",
+        "the",
+        "thin",
+        "top",
+        "toward",
+        "transition",
+        "transitions",
+        "trickles",
+        "until",
+        "use",
+        "user",
+        "view",
+        "when",
+        "while",
+        "without"
+      ],
+      "name": "RouteProgress",
+      "props": [
+        {
+          "name": "astroTransitions",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "delay",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'div'>, 'role'>",
+      "recipes": [],
+      "runtimeEvents": [
+        {
+          "name": "ui:route-progress-start",
+          "target": "RouteProgress root ([data-ui-route-progress]) or document",
+          "detail": "none",
+          "when": "Dispatch to start the bar for loading that does not use the Astro router. On a bar it drives only that bar; on document it drives every bar."
+        },
+        {
+          "name": "ui:route-progress-done",
+          "target": "RouteProgress root ([data-ui-route-progress]) or document",
+          "detail": "none",
+          "when": "Dispatch to complete the bar, or to cancel it silently before it shows."
         }
       ]
     },
@@ -56500,8 +57952,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "21726b058baab95bd78534ed33480b760bf22adc6d4427d8fbcb1e1f4661e029",
-    "componentCount": 225,
+    "catalogHash": "9700342d82dd849c0a0c8d89e54a2bf08407a7242105dd91a576434e3f26d974",
+    "componentCount": 229,
     "nativeComponentCount": 128,
     "packages": [
       "@santi020k/lumen-astro",

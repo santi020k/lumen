@@ -184,16 +184,20 @@ import {
   LumenSectionHeaderElement as GranularLumenSectionHeaderElement,
   lumenSectionHeaderElementConfig
 } from './components/headers.js'
+import { LumenHeadingAnchorElement as GranularLumenHeadingAnchorElement, lumenHeadingAnchorElementConfig } from './components/heading-anchor.js'
 import {
   LumenImageComparisonElement as GranularLumenImageComparisonElement,
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
 import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig } from './components/input.js'
 import { LumenInstallCommandElement as GranularLumenInstallCommandElement, lumenInstallCommandElementConfig } from './components/install-command.js'
+import { LumenLoadMoreElement as GranularLumenLoadMoreElement, lumenLoadMoreElementConfig } from './components/load-more.js'
 import { LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
+import { LumenPageNavElement as GranularLumenPageNavElement, lumenPageNavElementConfig } from './components/page-nav.js'
 import { LumenReorderableListElement as GranularLumenReorderableListElement, lumenReorderableListElementConfig } from './components/reorderable-list.js'
+import { LumenRouteProgressElement as GranularLumenRouteProgressElement, lumenRouteProgressElementConfig } from './components/route-progress.js'
 import { LumenSecretValueElement as GranularLumenSecretValueElement, lumenSecretValueElementConfig } from './components/secret-value.js'
 import { LumenSelectionBarElement as GranularLumenSelectionBarElement, lumenSelectionBarElementConfig } from './components/selection-bar.js'
 import {
@@ -1100,6 +1104,10 @@ const elementConfigs = {
   SwipeCard: lumenSwipeCardElementConfig,
   Terminal: lumenTerminalElementConfig,
   InstallCommand: lumenInstallCommandElementConfig,
+  HeadingAnchor: lumenHeadingAnchorElementConfig,
+  LoadMore: lumenLoadMoreElementConfig,
+  PageNav: lumenPageNavElementConfig,
+  RouteProgress: lumenRouteProgressElementConfig,
   Switch: {
     baseClassName: 'ui-switch',
     defaults: { role: 'switch', type: 'checkbox' },
@@ -12346,6 +12354,10 @@ const granularElementClasses: Partial<
   SwipeCard: GranularLumenSwipeCardElement,
   Terminal: GranularLumenTerminalElement,
   InstallCommand: GranularLumenInstallCommandElement,
+  HeadingAnchor: GranularLumenHeadingAnchorElement,
+  LoadMore: GranularLumenLoadMoreElement,
+  PageNav: GranularLumenPageNavElement,
+  RouteProgress: GranularLumenRouteProgressElement,
   Stack: GranularLumenStackElement,
   Typography: GranularLumenTypographyElement,
   VisuallyHidden: GranularLumenVisuallyHiddenElement,
@@ -12425,6 +12437,7 @@ export const enhanceLumenElements = (scope: ParentNode = document): void => {
 
 // Components whose rendered markup contains other Lumen custom elements.
 const elementDependencies: Partial<Record<LumenComponentName, readonly LumenComponentName[]>> = {
+  HeadingAnchor: ['CopyButton'],
   InstallCommand: ['CopyButton'],
   ShareLinks: ['CopyButton'],
   Terminal: ['CopyButton'],
@@ -12725,6 +12738,10 @@ export { GranularLumenSiteFooterElement as LumenSiteFooterElement }
 export { GranularLumenSiteHeaderElement as LumenSiteHeaderElement }
 export { GranularLumenInstallCommandElement as LumenInstallCommandElement }
 export { GranularLumenTerminalElement as LumenTerminalElement }
+export { GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement }
+export { GranularLumenLoadMoreElement as LumenLoadMoreElement }
+export { GranularLumenPageNavElement as LumenPageNavElement }
+export { GranularLumenRouteProgressElement as LumenRouteProgressElement }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
 export type { LumenShareResultDetail } from './components/share-links.js'
