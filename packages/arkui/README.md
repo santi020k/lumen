@@ -30,7 +30,7 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and nine primitives that follow the same
+foundations generated from Lumen's canonical design tokens and ten primitives that follow the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Status
@@ -144,6 +144,7 @@ Token groups are exported for custom components: `LumenColors`, `LumenSpacing`, 
 | `LumenBadge` | Noninteractive status text; neutral, accent, danger, success, and warning tones |
 | `LumenDivider` | One-vp horizontal semantic separator; decorative for screen readers |
 | `LumenSkeleton` | Static text, rectangle, and circle placeholders; decorative unless labeled |
+| `LumenSpinner` | Native indeterminate activity; brand tint by default, named unless decorative |
 
 Some property names differ from the other adapters because a custom component can't redeclare
 ArkUI's universal attributes: `controlSize` instead of `size`, `inset` instead of `padding`,
@@ -161,6 +162,7 @@ LumenDivider()
 LumenSkeleton({ blockWidth: 160, blockHeight: 16 })
 LumenSkeleton({ shape: LumenSkeletonShape.Circle, blockHeight: 40 })
 LumenSkeleton({ label: 'Account details', loadingLabel: 'Loading' })
+LumenSpinner({ label: 'Loading account details', indicatorSize: 24 })
 ```
 
 Import these components and enums from the package root. Badge text follows native font scaling
@@ -169,6 +171,13 @@ fall back to 16, invalid or omitted widths fill the parent, and circles always h
 and height. `blockWidth` and `blockHeight` avoid ArkUI universal attribute name collisions.
 Skeletons are static, so they need no motion preference or timer. Nonblank `label` values expose
 one screen-reader node with the localized `loadingLabel` description; blank labels stay decorative.
+
+`LumenSpinner` wraps native `LoadingProgress`: `indicatorSize` is a positive finite vp diameter
+(default 24), `tint` accepts an ArkUI color string and defaults to the current brand color, and
+`label` supplies the loading announcement (blank values fall back to `Loading`). Set `decorative`
+only when a parent already announces loading. `LumenButton` uses a decorative spinner with its
+existing foreground tint and 16-vp size, retaining the button's single loading description.
+
 These `.ets` additions still require compilation and device verification with DevEco Studio.
 
 ## Maintainer checks

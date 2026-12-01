@@ -1,5 +1,6 @@
 export { LumenBadge } from './src/main/ets/components/LumenBadge'
 export { LumenDivider } from './src/main/ets/components/LumenDivider'
+export { LumenSpinner } from './src/main/ets/components/LumenSpinner'
 export { LumenSkeleton } from './src/main/ets/components/LumenSkeleton'
 export {
   LumenBadgePalette,
@@ -8,7 +9,10 @@ export {
   LumenSkeletonShape,
   lumenBadgePalette,
   lumenSkeletonAccessibilityLevel,
-  lumenSkeletonMetrics
+  lumenSkeletonMetrics,
+  lumenSpinnerColor,
+  lumenSpinnerLabel,
+  lumenSpinnerSize
 } from './src/main/ets/components/Foundations'
 export { LumenButton } from './src/main/ets/components/LumenButton'
 export { LumenCard } from './src/main/ets/components/LumenCard'

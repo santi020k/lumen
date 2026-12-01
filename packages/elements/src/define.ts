@@ -6763,6 +6763,100 @@ class LumenIllustrationBehaviorElement extends LumenElement {
   }
 }
 
+const popconfirmTriggerSelector = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
+
+const resolvePopconfirmParts = (root: HTMLElement): { panel: HTMLElement, trigger: HTMLElement } | undefined => {
+  const wrapper = root.querySelector<HTMLElement>('[data-ui-trigger]')
+
+  if (!wrapper) return undefined
+
+  const trigger = wrapper.matches(popconfirmTriggerSelector) ?
+    wrapper :
+    getFocusable(wrapper)[0] ?? wrapper.querySelector<HTMLElement>(popconfirmTriggerSelector)
+
+  if (!trigger) return undefined
+
+  const controlled = (trigger.hasAttribute('aria-controls') ? getControlledPanel(trigger) : null) ??
+    (wrapper.hasAttribute('aria-controls') ? getControlledPanel(wrapper) : null)
+
+  const panel = controlled ?? Array.from(root.querySelectorAll<HTMLElement>('[data-ui-panel]'))
+    .find(candidate => candidate.closest('lumen-popconfirm, [data-ui-popconfirm]') === root)
+
+  if (!panel) return undefined
+
+  if (trigger !== wrapper) {
+    if (!trigger.hasAttribute('aria-expanded') && wrapper.hasAttribute('aria-expanded')) {
+      trigger.setAttribute('aria-expanded', wrapper.getAttribute('aria-expanded') ?? 'false')
+    }
+
+    for (const attribute of ['aria-expanded', 'aria-haspopup', 'aria-controls']) wrapper.removeAttribute(attribute)
+  }
+
+  panel.id ||= createId('ui-popconfirm-panel')
+
+  trigger.setAttribute('aria-controls', panel.id)
+
+  trigger.setAttribute('aria-haspopup', 'dialog')
+
+  panel.setAttribute('role', 'dialog')
+
+  if (!panel.hasAttribute('aria-label') && !panel.hasAttribute('aria-labelledby')) {
+    const message = panel.querySelector<HTMLElement>('.ui-popconfirm__message')
+
+    if (message) {
+      message.id ||= createId('ui-popconfirm-message')
+
+      panel.setAttribute('aria-labelledby', message.id)
+    } else {
+      panel.setAttribute('aria-label', 'Confirmation')
+    }
+  }
+
+  return { panel, trigger }
+}
+
+const resolveDisclosureParts = (root: HTMLElement): { panel: HTMLElement, trigger: HTMLElement } | undefined => {
+  if (root.hasAttribute('data-ui-popconfirm')) return resolvePopconfirmParts(root)
+
+  const trigger = root.querySelector<HTMLElement>('[data-ui-trigger]')
+
+  if (!trigger) return undefined
+
+  const panel = getControlledPanel(trigger)
+
+  return panel ? { panel, trigger } : undefined
+}
+
+const bindPopconfirmActions = (
+  root: HTMLElement, trigger: HTMLElement, panel: HTMLElement, signal: AbortSignal
+): void => {
+  panel.addEventListener('click', event => {
+    const action = event.target instanceof Element ?
+      event.target.closest<HTMLElement>('[data-ui-popconfirm-cancel], [data-ui-popconfirm-confirm]') :
+      null
+
+    if (event.defaultPrevented || !action || !panel.contains(action)) return
+
+    if (action.closest('lumen-popconfirm, [data-ui-popconfirm]') !== root && root.contains(panel)) return
+
+    if (action.matches(':disabled, [aria-disabled="true"]') || action.closest('[hidden], [inert]')) {
+      event.preventDefault()
+
+      return
+    }
+
+    const eventName = action.hasAttribute('data-ui-popconfirm-confirm') ? 'ui:popconfirm-confirm' : 'ui:popconfirm-cancel'
+
+    if (!root.dispatchEvent(new CustomEvent<null>(eventName, { bubbles: true, cancelable: true, detail: null }))) return
+
+    const restoreFocus = shouldRestorePanelFocus(panel)
+
+    setDisclosureOpen(trigger, panel, false)
+
+    if (restoreFocus) trigger.focus({ preventScroll: true })
+  }, { signal })
+}
+
 class LumenDisclosureBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
 
@@ -6785,13 +6879,12 @@ class LumenDisclosureBehaviorElement extends LumenElement {
   }
 
   #setupDisclosure(signal: AbortSignal): void {
-    const trigger = this.querySelector<HTMLElement>('[data-ui-trigger]')
+    const popconfirm = this.hasAttribute('data-ui-popconfirm')
+    const parts = resolveDisclosureParts(this)
 
-    if (!trigger) return
+    if (!parts) return
 
-    const panel = getControlledPanel(trigger)
-
-    if (!panel) return
+    const { panel, trigger } = parts
 
     trigger.setAttribute(
       'aria-haspopup', trigger.getAttribute('aria-haspopup') ?? 'menu'
@@ -6923,6 +7016,8 @@ class LumenDisclosureBehaviorElement extends LumenElement {
       }, { signal }
     )
 
+    if (popconfirm) bindPopconfirmActions(this, trigger, panel, signal)
+
     const handledPointerDowns = new WeakSet<Event>()
 
     this.addEventListener(
@@ -6949,7 +7044,11 @@ class LumenDisclosureBehaviorElement extends LumenElement {
           event.composedPath().includes(panel)
         ) return
 
+        const restoreFocus = popconfirm && shouldRestorePanelFocus(panel)
+
         close()
+
+        if (restoreFocus) trigger.focus({ preventScroll: true })
       }, { signal }
     )
   }
@@ -12326,6 +12425,7 @@ const behaviorElementClasses: Partial<
   PieChart: LumenPieChartBehaviorElement,
   PhoneInput: LumenPhoneInputBehaviorElement,
   Popover: LumenDisclosureBehaviorElement,
+  Popconfirm: LumenDisclosureBehaviorElement,
   Progress: LumenProgressBehaviorElement,
   PasswordField: LumenPasswordFieldBehaviorElement,
   Rating: LumenRatingBehaviorElement,

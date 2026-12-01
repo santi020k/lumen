@@ -1094,13 +1094,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
   {
     detail: 'null',
     name: 'ui:popconfirm-confirm',
-    target: 'Astro Popconfirm root ([data-ui-popconfirm])',
+    target: 'Astro or Elements Popconfirm root ([data-ui-popconfirm])',
     when: 'Bubbles when the enabled Confirm action is activated, before the panel closes. Handle the confirmed operation in this listener; Popconfirm does not perform it. Call preventDefault() synchronously to keep the panel open.'
   },
   {
     detail: 'null',
     name: 'ui:popconfirm-cancel',
-    target: 'Astro Popconfirm root ([data-ui-popconfirm])',
+    target: 'Astro or Elements Popconfirm root ([data-ui-popconfirm])',
     when: 'Bubbles when the enabled Cancel action is activated, before the panel closes. Call preventDefault() synchronously to keep the panel open. Escape and outside dismissal do not emit this event.'
   },
   {
@@ -3054,6 +3054,15 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'confirmLabel, cancelLabel', 'string', '"Confirm", "Cancel"', 'Sets the action labels.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React state props', 'closed', 'React supports controlled or uncontrolled visibility using its native overlay hook.'
+    ),
+    apiRow(
+      'onConfirm, onCancel', 'React mouse event callbacks', '—', 'Handle the action in React. Call preventDefault() synchronously to keep the panel open. Astro and Elements emit cancelable ui:popconfirm-confirm and ui:popconfirm-cancel events instead.'
+    ),
+    apiRow(
+      'disabled', 'boolean (React)', 'false', 'Prevents the confirmation trigger from opening the panel.'
     )
   ],
   Transfer: [

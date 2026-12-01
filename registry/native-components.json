@@ -310,7 +310,8 @@
       "symbols": {
         "reactNative": "LumenSpinner",
         "swiftUI": "LumenSpinner",
-        "compose": "LumenSpinner"
+        "compose": "LumenSpinner",
+        "arkUI": "LumenSpinner"
       }
     },
     {

@@ -7,7 +7,7 @@ Lumen's React Native adapter targets HarmonyOS NEXT through
 Support is a **preview**: `@santi020k/lumen-react-native` needs React Native 0.86.2 or newer, and
 RNOH's 0.86 line is still a release candidate. The latest stable RNOH line, 0.82, is below the
 adapter's minimum peer. A native ArkTS and ArkUI adapter has started as a
-[nine-component pilot](#native-arkui-adapter-pilot).
+[ten-component pilot](#native-arkui-adapter-pilot).
 
 ## Status
 
@@ -91,7 +91,7 @@ pnpm run playground:harmony         # Metro server for debug builds
 [`packages/arkui`](../packages/arkui/README.md) is a HarmonyOS library module written in ArkTS. It
 doesn't use React Native. The pilot covers `LumenTheme`, `LumenText`, `LumenSurface`,
 `LumenButton`, `LumenTextField`, `LumenCard`, `LumenBadge`, `LumenDivider`, and
-`LumenSkeleton`, plus every foundation token group.
+`LumenSkeleton`, and `LumenSpinner`, plus every foundation token group.
 
 | Layer | State | Evidence |
 | --- | --- | --- |
@@ -107,8 +107,8 @@ graduates when:
 1. A DevEco Studio build of the module and a device or emulator run succeed.
 2. An ArkUI row with a recorded pass is added to the native device validation matrix.
 3. The package is published to ohpm through a GitHub release workflow.
-4. Coverage reaches the remaining universal primitives: Icon, IconButton, and Spinner.
-   Badge and Divider now have pilot sources; device verification remains required.
+4. Coverage reaches the remaining universal primitives: Icon and IconButton.
+   Badge, Divider, and Spinner now have pilot sources; device verification remains required.
 
 ## Graduating from preview
 

@@ -249,6 +249,28 @@ import {
 </DropdownMenu>;
 ```
 
+## Confirmation popovers
+
+`Popconfirm` accepts one trigger element (including a single-child fragment) or a text label.
+Text and noninteractive intrinsic elements are wrapped in a native button.
+Custom trigger components must forward their ref and DOM event/ARIA props to the actual control.
+It opens a named dialog, initially focuses Cancel, and restores trigger focus after dismissal
+when focus was inside the panel. Disabled triggers do not open it. Escape and outside presses
+close without invoking either action callback.
+
+```tsx
+<Popconfirm title="Delete this record?" onConfirm={() => deleteRecord()}>
+  <Button variant="destructive">Delete</Button>
+</Popconfirm>
+```
+
+Use `defaultOpen` for an initial uncontrolled state or `open` and `onOpenChange` for controlled
+state. `onConfirm` and `onCancel` receive a React button mouse event; call `event.preventDefault()`
+to keep the confirmation open (for example, while application-owned validation fails). A callback
+requesting closure does not override a controlled `open` value. Supply translated `title`,
+`confirmLabel`, and `cancelLabel` text. `onCancel` handles the Cancel action; it is no longer
+forwarded as a generic root DOM cancellation handler.
+
 ## Language selection
 
 `LanguageToggle` cycles through an ordered locale list and generates an accessible label that

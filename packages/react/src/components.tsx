@@ -8,6 +8,7 @@ import type {
   ElementType,
   HTMLAttributes,
   KeyboardEvent,
+  MouseEvent as ReactMouseEvent,
   ReactNode,
   Ref,
   RefObject
@@ -7860,61 +7861,175 @@ export const Descriptions = ({
 
 export interface PopconfirmProps extends Omit<
   ComponentPropsWithoutRef<'div'>,
-  'title'
+  'onCancel' | 'title'
 > {
   cancelLabel?: string
   confirmLabel?: string
+  defaultOpen?: boolean
+  disabled?: boolean
+  onCancel?: (event: ReactMouseEvent<HTMLButtonElement>) => void
+  onConfirm?: (event: ReactMouseEvent<HTMLButtonElement>) => void
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
   title?: ReactNode
 }
+
+const isPopconfirmTriggerDisabled = (trigger: HTMLElement): boolean => (
+  trigger.matches(':disabled, [aria-disabled="true"]')
+)
+
+const isPopconfirmChildArray = (child: ReactNode): child is readonly ReactNode[] => Array.isArray(child)
+
+const isPopconfirmVisibleChild = (child: ReactNode): boolean => (
+  child !== null && child !== undefined && typeof child !== 'boolean'
+)
+
+const popconfirmTriggerChild = (children: ReactNode): ReactNode => {
+  const items = (isPopconfirmChildArray(children) ? children : [children]).filter(isPopconfirmVisibleChild)
+
+  if (items.length !== 1) throw new TypeError('Popconfirm requires one trigger element or text child.')
+
+  const child = items[0]
+
+  if (isPopconfirmChildArray(child)) return popconfirmTriggerChild(child)
+
+  if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
+    return popconfirmTriggerChild(child.props.children)
+  }
+
+  return child
+}
+
+const restorePopconfirmFocus = (
+  panel: HTMLElement | null,
+  trigger: HTMLElement | null,
+  hadFocus: boolean
+): void => {
+  if (!panel) return
+
+  const activeElement = panel.ownerDocument.activeElement
+  const focusWasHidden = activeElement === panel.ownerDocument.body && hadFocus
+
+  if (focusWasHidden || (activeElement && panel.contains(activeElement))) trigger?.focus({ preventScroll: true })
+}
+
+const isPopconfirmSlottedTrigger = (child: ReactNode): boolean => {
+  if (!isValidElement<{ href?: string }>(child)) return false
+
+  return typeof child.type !== 'string' || child.type === 'button' ||
+    (child.type === 'a' && child.props.href !== undefined)
+}
+
 export const Popconfirm = ({
   cancelLabel = 'Cancel',
   children,
   className,
   confirmLabel = 'Confirm',
+  defaultOpen,
+  disabled = false,
+  onCancel,
+  onConfirm,
+  onOpenChange,
+  open,
   title = 'Are you sure?',
   ...props
-}: PopconfirmProps) => (
-  <div
-    className={composeClassName('ui-popover ui-popconfirm', className)}
-    data-surface="default"
-    data-ui-popconfirm
-    data-ui-popover
-    {...props}
-  >
-    <span
-      aria-expanded="false"
-      aria-haspopup="dialog"
-      className="ui-popconfirm__trigger"
-      data-ui-trigger
-    >
-      {children}
-    </span>
+}: PopconfirmProps) => {
+  const triggerChild = popconfirmTriggerChild(children)
+  const popover = usePopover({ defaultOpen, onOpenChange, open })
+  const titleId = useId()
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const panelHadFocusRef = useRef(false)
+  const wasOpenRef = useRef(false)
+  const { panelRef, triggerRef } = popover
+
+  useEffect(() => {
+    if (popover.open === wasOpenRef.current) return
+
+    wasOpenRef.current = popover.open
+
+    if (popover.open) cancelRef.current?.focus({ preventScroll: true })
+    else {
+      restorePopconfirmFocus(panelRef.current, triggerRef.current, panelHadFocusRef.current)
+
+      panelHadFocusRef.current = false
+    }
+  }, [panelRef, popover.open, triggerRef])
+
+  const complete = (handler: PopconfirmProps['onConfirm']) => (event: ReactMouseEvent<HTMLButtonElement>): void => {
+    handler?.(event)
+
+    if (!event.defaultPrevented) popover.close()
+  }
+
+  return (
     <div
-      className="ui-popover__panel ui-popconfirm__panel"
-      data-ui-panel
-      hidden
-      role="dialog"
+      {...popover.rootProps}
+      {...props}
+      className={composeClassName('ui-popover ui-popconfirm', className)}
+      data-surface="default"
+      data-ui-popconfirm
+      data-ui-popover
     >
-      <p className="ui-popconfirm__message">{title}</p>
-      <div className="ui-popconfirm__actions">
-        <button
-          className="ui-button ui-button--ghost ui-button--sm"
-          data-ui-popconfirm-cancel
-          type="button"
+      <span className="ui-popconfirm__trigger">
+        <Button
+          {...popover.triggerProps}
+          aria-haspopup="dialog"
+          asChild={isPopconfirmSlottedTrigger(triggerChild)}
+          disabled={disabled}
+          onClick={event => {
+            if (!isPopconfirmTriggerDisabled(event.currentTarget)) popover.triggerProps.onClick?.(event)
+          }}
+          onKeyDown={event => {
+            if (!isPopconfirmTriggerDisabled(event.currentTarget)) popover.triggerProps.onKeyDown?.(event)
+          }}
         >
-          {cancelLabel}
-        </button>
-        <button
-          className="ui-button ui-button--destructive ui-button--sm"
-          data-ui-popconfirm-confirm
-          type="button"
-        >
-          {confirmLabel}
-        </button>
+          {triggerChild}
+        </Button>
+      </span>
+      <div
+        {...popover.panelProps}
+        aria-labelledby={titleId}
+        className="ui-popover__panel ui-popconfirm__panel"
+        onBlurCapture={event => {
+          if (
+            event.relatedTarget instanceof HTMLElement &&
+            event.relatedTarget !== event.currentTarget.ownerDocument.body &&
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            panelHadFocusRef.current = false
+          }
+        }}
+        onFocusCapture={() => {
+          panelHadFocusRef.current = true
+        }}
+        role="dialog"
+      >
+        <p className="ui-popconfirm__message" id={titleId}>{title}</p>
+        <div className="ui-popconfirm__actions">
+          <Button
+            data-ui-popconfirm-cancel
+            onClick={complete(onCancel)}
+            ref={cancelRef}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            {cancelLabel}
+          </Button>
+          <Button
+            data-ui-popconfirm-confirm
+            onClick={complete(onConfirm)}
+            size="sm"
+            type="button"
+            variant="destructive"
+          >
+            {confirmLabel}
+          </Button>
+        </div>
       </div>
     </div>
-  </div>
-)
+  )
+}
 
 export interface TransferItem {
   key: string

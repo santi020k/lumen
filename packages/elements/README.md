@@ -1187,3 +1187,16 @@ The host accepts `variant="outline"` (default) or `variant="soft"`. An optional 
 `span data-slot="selection-card-icon" aria-hidden="true"` goes between the input and content.
 Keep label contents non-interactive. The original native input remains the form control;
 registration does not clone it or maintain a second checked state.
+
+## Popconfirm actions
+
+Register `lumen-popconfirm` through `defineLumenElements()`. Provide a native button inside
+`data-ui-trigger`, a `data-ui-panel`, and buttons marked `data-ui-popconfirm-confirm` and
+`data-ui-popconfirm-cancel`. A `.ui-popconfirm__message` supplies the dialog's accessible name;
+an explicit `aria-label` or `aria-labelledby` on the panel takes precedence.
+
+The root emits bubbling, cancelable `ui:popconfirm-confirm` and `ui:popconfirm-cancel`
+events with `null` detail. Handle the operation in the confirm listener. Calling
+`event.preventDefault()` synchronously keeps the panel open; otherwise the action closes it
+and restores focus when focus was inside the panel. Escape and outside dismissal close the
+panel without emitting an action event. Disabled triggers and actions do not activate.
