@@ -52,7 +52,7 @@ explains containment or interaction. Avoid gradients and permanent shadows on or
 
 These are the default foundations, not a docs-only preset. The same semantic palette and font
 mapping reach the web and native adapters. Paper, Field, Clay, Luminous, Voltage, Signal, Kinjar,
-and the santi020k themes retain their separate identities. The docs shell follows the selected
+Classic and the santi020k themes retain their separate identities. The docs shell follows the selected
 Lumen typography; santi020k modes retain Theme 4 typography.
 
 ## Logo

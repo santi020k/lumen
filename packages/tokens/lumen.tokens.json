@@ -347,6 +347,61 @@
           "elevation": "soft",
           "borderWidth": 1,
           "density": "comfortable"
+        },
+        "classic": {
+          "light": {
+            "canvas": "45 24% 95%",
+            "surface": "48 40% 99%",
+            "surface-muted": "42 17% 91%",
+            "surface-strong": "40 13% 85%",
+            "line": "39 11% 76%",
+            "ink": "190 22% 12%",
+            "ink-soft": "190 11% 29%",
+            "ink-muted": "189 8% 36%",
+            "brand": "193 79% 26%",
+            "brand-solid": "192 72% 24%",
+            "brand-soft": "179 28% 88%",
+            "on-brand": "0 0% 100%",
+            "accent": "160 48% 26%",
+            "success": "154 62% 27%",
+            "warning": "33 88% 35%",
+            "danger": "3 70% 44%",
+            "on-danger": "0 0% 100%"
+          },
+          "dark": {
+            "canvas": "190 14% 8%",
+            "surface": "188 11% 12%",
+            "surface-muted": "185 9% 16%",
+            "surface-strong": "182 8% 22%",
+            "line": "182 7% 32%",
+            "ink": "45 18% 94%",
+            "ink-soft": "160 8% 79%",
+            "ink-muted": "166 7% 68%",
+            "brand": "185 56% 72%",
+            "brand-solid": "189 66% 30%",
+            "brand-soft": "185 30% 17%",
+            "on-brand": "0 0% 100%",
+            "accent": "153 44% 68%",
+            "success": "152 48% 56%",
+            "warning": "38 85% 60%",
+            "danger": "4 82% 68%",
+            "on-danger": "190 14% 8%"
+          },
+          "radii": {
+            "sm": 6,
+            "md": 10,
+            "lg": 12
+          },
+          "serifHeadings": false,
+          "onSuccess": {
+            "light": "0 0% 100%",
+            "dark": "190 14% 8%"
+          },
+          "typography": {
+            "font": "montserrat",
+            "headingWeight": 700,
+            "headingTracking": 0
+          }
         }
       },
       "themePresets": {

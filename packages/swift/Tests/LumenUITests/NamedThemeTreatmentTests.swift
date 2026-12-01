@@ -10,7 +10,8 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.voltage, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.025)),
     (.signal, LumenThemeTypography(family: "Bricolage Grotesque", resource: "BricolageGrotesque",
                                    headingWeight: 800, headingTracking: -0.035)),
-    (.kinjar, LumenThemeTypography(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.02))
+    (.kinjar, LumenThemeTypography(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.02)),
+    (.classic, LumenThemeTypography(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0))
 ]
 
 @Test func existingNamedThemesKeepDefaultTreatments() {
@@ -50,6 +51,13 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenNamedTheme.kinjar.controlShape == .pill)
     #expect(LumenNamedTheme.kinjar.elevation == .soft)
     #expect(LumenNamedTheme.kinjar.density == .comfortable)
+    #expect(LumenNamedTheme.classic.radii?.md == 10)
+    #expect(LumenNamedTheme.classic.controlShape == .rounded)
+    #expect(LumenNamedTheme.classic.elevation == nil)
+    #expect(LumenNamedTheme.classic.borderWidth == nil)
+    #expect(LumenNamedTheme.classic.density == .comfortable)
+    #expect(LumenNamedTheme.classic.lightOnSuccess != nil)
+    #expect(LumenNamedTheme.classic.darkOnSuccess != nil)
 
     for scheme in [LumenColorScheme.light, .dark] {
         let luminous = LumenTheme(.luminous, scheme: scheme)

@@ -478,7 +478,7 @@ Swift, and Xcode baselines, and use the
 
 Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, `.lumenThemeScope(.clay)`,
 `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`, `.lumenThemeScope(.signal)`,
-`.lumenThemeScope(.kinjar)`, or
+`.lumenThemeScope(.kinjar)`, `.lumenThemeScope(.classic)`, or
 `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
@@ -516,7 +516,8 @@ uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Int
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
 1.5 pt outlines, and solid offset shadows on cards and outlined actions. KinJar pairs Manrope and
 pill buttons with sprout-green actions, a honey accent, and soft shadows for family and education
-apps. LumenUI registers the bundled
+apps. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
+and a 10 pt base radius with the default control shape and flat surfaces. LumenUI registers the bundled
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
 [FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).

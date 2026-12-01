@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import { classicTheme } from './themes/classic.js'
 import { clayTheme } from './themes/clay.js'
 import { fieldTheme } from './themes/field.js'
 import { kinjarTheme } from './themes/kinjar.js'
@@ -82,6 +83,22 @@ describe('optional theme definitions', () => {
     expect(createLumenTheme(scheme, { definition: clayTheme }).radii.lg).toBe(clayTheme.radii.lg)
     expect(createLumenTheme(scheme, { definition: clayTheme }).colors.brandSolid).toBe(clayTheme[scheme].brandSolid)
     expect(createLumenTheme(scheme, { definition: clayTheme }).appearance?.serifHeadings).toBe(false)
+  })
+
+  test('restores the Lumen 5 look through the Classic theme', () => {
+    const light = createLumenTheme('light', { definition: classicTheme })
+    const dark = createLumenTheme('dark', { definition: classicTheme })
+
+    expect(light.colors.brand).toBe('#0E6077')
+    expect(light.colors.brandSolid).toBe('#115869')
+    expect(light.colors.canvas).toBe('#F5F4EF')
+    expect(light.colors.brand).not.toBe(lumenColorTokens.light.brand)
+    expect(light.radii).toMatchObject(classicTheme.radii)
+    expect(light.appearance).toMatchObject({ fontFamily: 'Montserrat', headingWeight: 700, headingTracking: 0 })
+    expect(Object.keys(lumenThemeFontSources(classicTheme))).toEqual(['Montserrat'])
+    expect(lumenThemeFontSources(classicTheme).Montserrat).toBe(lumenThemeFonts.montserrat.source)
+    expect(resolveLumenButtonColors(dark.colors, 'success', dark.appearance).color).toBe(classicTheme.onSuccess.dark)
+    expect(resolveLumenButtonColors(light.colors, 'success', light.appearance).color).toBe(classicTheme.onSuccess.light)
   })
 
   test('merges an application definition before explicit color, appearance and dimension overrides', () => {

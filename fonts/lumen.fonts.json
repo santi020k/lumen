@@ -58,6 +58,24 @@
         "bricolage-grotesque-latin.woff2": "a97804dc9fbe5fc972a08018c5eda4dab7ef2346f64c57e61419d05e6de4ea1c",
         "bricolage-grotesque-latin-ext.woff2": "e808f16b56f84dc7933e498cc8a41d4a5cd853adc6eef154584baa5de1008b15"
       }
+    },
+    "montserrat": {
+      "family": "Montserrat",
+      "weights": [100, 900],
+      "license": "OFL-1.1",
+      "copyright": "Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git)",
+      "source": "https://github.com/google/fonts/tree/main/ofl/montserrat",
+      "webSource": "latin and extended-latin subsets of the same variable font, shared with the Lumen docs site (apps/docs/public/fonts)",
+      "variable": "Montserrat.ttf",
+      "web": {
+        "latin": "montserrat-latin.woff2",
+        "latin-ext": "montserrat-latin-ext.woff2"
+      },
+      "sha256": {
+        "Montserrat.ttf": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+        "montserrat-latin.woff2": "39c5662a85bc47c0187579e4cd72405baea890fd12b01e9b4ed195bca485321f",
+        "montserrat-latin-ext.woff2": "dec500c20c34b057456588e50c069da58137ffa3402e127b810e874cbe45e08c"
+      }
     }
   }
 }

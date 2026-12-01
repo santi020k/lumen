@@ -25,7 +25,7 @@ export type LumenThemeElevation = 'offset' | 'ring' | 'soft'
 export type LumenThemeDensity = 'comfortable' | 'compact'
 
 /** A font bundled with `@santi020k/lumen-react-native/fonts`. */
-export type LumenThemeFontId = 'bricolage-grotesque' | 'inter' | 'manrope'
+export type LumenThemeFontId = 'bricolage-grotesque' | 'inter' | 'manrope' | 'montserrat'
 
 /**
  * Named-theme typography. `family` is the `fontFamily` the app registers, for example with

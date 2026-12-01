@@ -339,6 +339,52 @@ object LumenNamedThemes {
         density = LumenThemeDensity.Comfortable
     )
 
+    val Classic = LumenNamedTheme(
+        light = LumenColorPalette(
+            canvas = Color(0xFFF5F4EF),
+            surface = Color(0xFFFDFDFB),
+            surfaceMuted = Color(0xFFECEAE4),
+            surfaceStrong = Color(0xFFDEDAD4),
+            line = Color(0xFFC9C4BB),
+            ink = Color(0xFF182325),
+            inkSoft = Color(0xFF424F52),
+            inkMuted = Color(0xFF546163),
+            brand = Color(0xFF0E6077),
+            brandSolid = Color(0xFF115869),
+            brandSoft = Color(0xFFD8E9E9),
+            onBrand = Color(0xFFFFFFFF),
+            accent = Color(0xFF22624D),
+            success = Color(0xFF1A704B),
+            warning = Color(0xFFA8610B),
+            danger = Color(0xFFBF2A22),
+            onDanger = Color(0xFFFFFFFF)
+        ),
+        dark = LumenColorPalette(
+            canvas = Color(0xFF121617),
+            surface = Color(0xFF1B2122),
+            surfaceMuted = Color(0xFF252C2C),
+            surfaceStrong = Color(0xFF343C3D),
+            line = Color(0xFF4C5757),
+            ink = Color(0xFFF2F1ED),
+            inkSoft = Color(0xFFC5CECB),
+            inkMuted = Color(0xFFA8B3B0),
+            brand = Color(0xFF90D9E0),
+            brandSolid = Color(0xFF1A707F),
+            brandSoft = Color(0xFF1E3638),
+            onBrand = Color(0xFFFFFFFF),
+            accent = Color(0xFF89D1B1),
+            success = Color(0xFF59C592),
+            warning = Color(0xFFF0B042),
+            danger = Color(0xFFF0736A),
+            onDanger = Color(0xFF121617)
+        ),
+        radii = LumenThemeRadii(sm = 6f, md = 10f, lg = 12f), serifHeadings = false, inkActions = false,
+        lightChartBrand = null, darkChartBrand = null,
+        lightOnSuccess = Color(0xFFFFFFFF), darkOnSuccess = Color(0xFF121617),
+        lightStatusText = null, darkStatusText = null,
+        typography = LumenThemeTypography(family = "Montserrat", fontResource = R.font.lumen_montserrat, headingWeight = 700, headingTracking = 0f)
+    )
+
     val Santi020k = LumenNamedTheme(
         light = LumenColorPalette(
             canvas = Color(0xFFFFFFFF),
