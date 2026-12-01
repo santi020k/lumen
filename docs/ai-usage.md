@@ -3,7 +3,8 @@
 Use this guide when an AI agent is building an app with Lumen or updating examples that teach
 another agent how to use the library.
 
-For Lumen 5, read the [migration guide](migrating-v4-to-v5.md) and
+For Lumen 6, read the [migration guide](migrating-v5-to-v6.md),
+[Lumen Classic](lumen-classic.md) for keeping the Lumen 5 appearance, and
 [selective installation](selective-installation.md). Use the
 [release manifest](../registry/release-manifest.json) for each package's version; companion packages
 do not all share the umbrella version. The public plugin and hosted MCP describe their deployed

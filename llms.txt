@@ -6,6 +6,8 @@ Use these files first when generating, reviewing, or migrating apps that use Lum
 
 - README.md: public overview and package strategy.
 - docs/ai-usage.md: AI-focused setup, package selection, and component selection.
+- docs/migrating-v5-to-v6.md: new default design, removed compatibility aliases, lumen doctor findings and rollback.
+- docs/lumen-classic.md: opt-in Classic theme that keeps the Lumen 5 appearance on web and native.
 - docs/migrating-v4-to-v5.md: runtime-only adapters, async Astro readiness, independently versioned dependencies and consumer recovery.
 - docs/selective-installation.md: component CSS, verified exports, editable wrappers and catalog fallbacks.
 - docs/product-workflow-recipes.md: editable video, code and sharing compositions with application-owned content.
@@ -68,7 +70,7 @@ Rules for agents:
 - Keep server-paginated DataTable rows in server order with `sortMode="manual"`, controlled `sort` and `onSortChange`. Apply sorting before pagination in the application backend. Use Dialog dismissal policies for pending workflows.
 - Chart X identities must be unique. Use `xLabel` for abbreviated axes, `formatCategory` for full details, and explicit null gaps for missing observations. Read docs/data-visualization.md.
 - Use ImageComparison for before/after media with matching dimensions, alternative text and a visible localized control label. See docs/image-comparison.md for adapter contracts.
-- Read the guide for each major crossed: docs/migrating-v3-to-v4.md and docs/migrating-v4-to-v5.md. Preserve consumer patches until equivalent behavior is verified.
+- Read the guide for each major crossed: docs/migrating-v3-to-v4.md, docs/migrating-v4-to-v5.md and docs/migrating-v5-to-v6.md. Preserve consumer patches until equivalent behavior is verified.
 - Do not require Tailwind configuration for Lumen components.
 - Give each outer edge one border and radius owner. Flush images inside rounded frames use Image radius="none"; Image defaults to radius="lg". Use one divider at shared edges, account for padding on inset curves, and check phone/desktop corners and keyboard focus in both themes. Keep artwork clipping scoped so it does not cut off focus rings or overlays. See docs/ai-usage.md for styling rules.
 - Use public tokens: canvas, surface, surface-muted, surface-strong, line, ink, ink-soft, ink-muted, brand, brand-solid, brand-soft, on-brand, accent, success, warning, danger, on-danger.
