@@ -150,6 +150,9 @@ lumen add validated-form --target react
 lumen add operational-records --target react
 ```
 
+For schema validation, forms inside dialogs, captcha widgets, and character limits, see
+[form recipes](form-recipes.md) and the `schema-form`, `form-dialog`, and `captcha-field` recipes.
+
 `ValidatedFormRecipe` combines native validity with the host's `validate` callback. Return field
 errors with `controlId` matching the visible control. Submission errors retain drafts; duplicate
 submit events are guarded while the request is pending. The host owns requests, server validation,

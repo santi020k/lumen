@@ -457,7 +457,7 @@ The shared catalog includes:
 
 `Accordion`, `Alert`, `AlertDialog`, `Agenda`, `AspectRatio`, `Attachment`, `Autocomplete`,
 `Avatar`, `Badge`, `BarChart`, `Breadcrumb`, `Bubble`, `Button`, `ButtonGroup`, `Calendar`, `Card`,
-`Carousel`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
+`Carousel`, `CharacterCount`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
 `Container`, `ColorPicker`,
 `ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
@@ -875,6 +875,20 @@ Use the optional `@santi020k/lumen-react/forms` hooks with public form primitive
 validation, unsaved edits, stable repeatable rows, step navigation, and cancellation-safe checks.
 Read [composable form workflows](powerful-forms.md) before implementation. Choose one validation
 owner; keep schemas, financial policy, requests, authorization, and draft storage in the consumer.
+
+Follow [form recipes](form-recipes.md) for four common gaps:
+
+- Put `CharacterCount` under a length-limited input or textarea instead of a hand-built
+  `aria-live` counter. It never truncates; validate the limit in the form with
+  `countLumenCharacters` and show the failure in `FieldError`. Don't add `maxlength` when an
+  over-limit state should be visible.
+- Wrap captcha widgets such as Cloudflare Turnstile with `lumen add captcha-field --target react`
+  (or the same Field, Label, status text and FieldError composition). Lumen loads no vendor script;
+  verify tokens on the server.
+- Use `lumen add schema-form --target react` for Standard Schema validation (Zod, Valibot,
+  ArkType), and `normalizeLumenSchemaIssues` to map schema issues to `LumenFormErrors` elsewhere.
+- Use `lumen add form-dialog --target react` for a form inside a Dialog with pending,
+  destructive, and Cancel/Submit footer states.
 
 For photo and media editors, install the `media-workspace` recipe and follow
 [Studio media workspaces](studio-media-workspaces.md). Reuse public media controls; keep

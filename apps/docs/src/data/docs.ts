@@ -343,6 +343,7 @@ const figmaNodeIdByComponent = {
   Carousel: '53:56',
   Cascader: '304:48',
   ChangeSummary: '610:3391',
+  CharacterCount: undefined,
   Chart: '53:53',
   ChartMotion: '610:6634',
   Checkbox: '15:6',
@@ -1603,6 +1604,15 @@ const apiReferenceByComponent = {
     apiRow(
       'children', 'phrasing or flow content', 'required', 'Provides the emphasized explanation, caveat, or instruction.'
     )
+  ],
+  CharacterCount: [
+    apiRow('max', 'number', 'required', 'Maximum user-perceived characters (grapheme clusters; code points without Intl.Segmenter). Input is never truncated: validate the limit in the form. A missing or invalid limit renders no text.'),
+    apiRow('controlId', 'string', 'enclosing Field control', 'ID of the paired input or textarea. Elements uses for. The counter adds its text to the control\'s aria-describedby and removes it on unmount.'),
+    apiRow('remainingLabel, overLabel', 'string | { one?, few?, many?, other, ... }', '"{count} characters left", "{count} characters over the limit"', 'Templates with {count}, picked by Intl.PluralRules. Elements uses remaining-label and over-label and accepts a JSON object for plural forms.'),
+    apiRow('announceAt', 'number[]', '[20, 10, 0]', 'Remaining counts that update a polite live region when typing crosses them. Going over or back within the limit also announces; other keystrokes stay silent. Elements uses announce-at="20 10 0".'),
+    apiRow('locale', 'string', 'runtime default', 'Formats the count and selects plural forms through Intl. Malformed tags fall back to the default.'),
+    apiRow('value', 'string', '""', 'Astro and React: the server-rendered or controlled value. Without it React reads the control on mount and on input.'),
+    apiRow('data-state', '"within" | "near" | "over"', '-', 'near starts at the highest announceAt value below max; over adds data-ui-character-count-over="true" to the control for styling.')
   ],
   Carousel: [
     apiRow(
@@ -3838,6 +3848,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use to mark live, healthy, pending, or failing state beside text, inside a Badge, or in a sidebar row.',
     distinction: 'Color alone never carries the status: keep visible text nearby or pass label. Use Spinner for an in-progress wait and Badge for a status that needs words.'
   },
+  CharacterCount: {
+    when: 'Use under an input or textarea with a soft length limit, such as a bio, review, or message, so people see how much room is left before they submit.',
+    distinction: 'It counts and announces only. Keep the limit in form validation and show the failure with FieldError. Avoid the native maxlength attribute when you want to show an over-limit state: it silently truncates pasted text and counts UTF-16 code units.'
+  },
   Timer: {
     when: 'Use for a live countdown to a deadline or launch, or for time elapsed since a session, call, or job started.',
     distinction: 'Use FormattedDate for a fixed date, AnimatedNumber for a one-off count-up, and Progress when the remaining work, not time, matters. Give the timer an aria-label so the running value has context.'
@@ -4220,6 +4234,12 @@ export const componentDocs: ComponentDoc[] = (
       'Layout',
       'Displays a horizontal sequence of slides.',
       '<Carousel aria-label="Featured templates"><article>Dashboard</article><article>Portfolio</article></Carousel>'
+    ],
+    [
+      'CharacterCount',
+      'Forms',
+      'Shows the characters left for an input or textarea and announces politely only at thresholds.',
+      '<Field><Label for="bio">Bio</Label><Textarea id="bio" name="bio" /><CharacterCount controlId="bio" max={160} /></Field>'
     ],
     [
       'Chart',

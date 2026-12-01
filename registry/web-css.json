@@ -273,6 +273,12 @@
       ],
       "dependencies": []
     },
+    "CharacterCount": {
+      "parts": [
+        "character-count"
+      ],
+      "dependencies": []
+    },
     "Chart": {
       "parts": [
         "chart",

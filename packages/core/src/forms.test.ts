@@ -4,7 +4,8 @@ import {
   createLumenFormFailure,
   createLumenFormSuccess,
   getLumenFieldErrors,
-  normalizeLumenFormErrors
+  normalizeLumenFormErrors,
+  normalizeLumenSchemaIssues
 } from './forms.js'
 
 describe('form contracts', () => {
@@ -111,5 +112,39 @@ test('retains populated structured errors when extra metadata is present', () =>
   const input = { fields: [{ name: 'email', message: 'Invalid' }], form: [], metadata: 'ignored' }
   expect(normalizeLumenFormErrors(input)).toEqual({
     fields: [{ name: 'email', message: 'Invalid' }], form: []
+  })
+})
+
+describe('normalizeLumenSchemaIssues', () => {
+  test('maps Standard Schema issue paths to field names and path-less issues to the form', () => {
+    const errors = normalizeLumenSchemaIssues([
+      { message: ' Enter an email. ', path: ['email'] },
+      { message: 'Add a name.', path: ['contacts', { key: 0 }, 'name'] },
+      { message: 'Dates overlap.' },
+      { message: 'Unsupported key.', path: [Symbol('meta')] },
+      { message: '   ', path: ['ignored'] }
+    ], name => (name === 'email' ? 'signup-email' : undefined))
+
+    expect(errors).toEqual({
+      fields: [
+        { controlId: 'signup-email', message: 'Enter an email.', name: 'email' },
+        { message: 'Add a name.', name: 'contacts.0.name' }
+      ],
+      form: ['Dates overlap.', 'Unsupported key.']
+    })
+  })
+
+  test('accepts missing issues and bounds adversarial input', () => {
+    expect(normalizeLumenSchemaIssues(undefined)).toEqual({ fields: [], form: [] })
+
+    const issues = Array.from({ length: 10_000 }, (_, index) => ({
+      message: 'Too long.',
+      path: Array.from({ length: 1000 }, () => `segment${index}`)
+    }))
+
+    const errors = normalizeLumenSchemaIssues(issues)
+
+    expect(errors.fields).toHaveLength(500)
+    expect(errors.fields[0]?.name.split('.')).toHaveLength(32)
   })
 })

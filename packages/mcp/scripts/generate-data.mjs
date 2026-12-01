@@ -710,6 +710,11 @@ const elementsExampleOverrides = {
   <h3>Designing for reduced motion</h3>
   <p>How to keep interfaces calm without losing feedback.</p>
 </lumen-swipe-card>`,
+  CharacterCount: `<lumen-field>
+  <lumen-label for="bio">Bio</lumen-label>
+  <lumen-textarea id="bio" name="bio"></lumen-textarea>
+  <lumen-character-count for="bio" max="160"></lumen-character-count>
+</lumen-field>`,
   Timer: '<lumen-timer to="2026-12-31T23:59:59Z" format="units" announce="complete" aria-label="Offer ends in"></lumen-timer>',
   SettingsRow: `<lumen-settings-row>
   <div data-slot="settings-row-content">
@@ -1093,6 +1098,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/split-text.ts')),
     await readIfExists(p('packages/elements/src/components/status-dot.ts')),
     await readIfExists(p('packages/elements/src/components/timer.ts')),
+    await readIfExists(p('packages/elements/src/components/character-count.ts')),
     await readIfExists(p('packages/elements/src/components/settings-row.ts')),
     await readIfExists(p('packages/elements/src/components/sidebar-item.ts')),
     await readIfExists(p('packages/elements/src/components/swipe-card.ts')),
@@ -1128,6 +1134,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/secret-value.tsx')),
     await readIfExists(p('packages/react/src/site-header.tsx')),
     await readIfExists(p('packages/react/src/timer.tsx')),
+    await readIfExists(p('packages/react/src/character-count.tsx')),
     await readIfExists(p('packages/react/src/swipe-card.tsx')),
     await readIfExists(p('packages/react/src/install-command.tsx')),
     await readIfExists(p('packages/react/src/reorderable-list.tsx')),

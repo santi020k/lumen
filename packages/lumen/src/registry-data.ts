@@ -585,6 +585,62 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'schema-form',
+      type: 'recipe',
+      components: [
+        'Form',
+        'Field',
+        'FieldError',
+        'Label',
+        'Input',
+        'Textarea',
+        'CharacterCount',
+        'Button',
+        'ErrorSummary',
+        'Alert'
+      ],
+      files: [
+        'docs/form-recipes.md'
+      ]
+    },
+    {
+      name: 'form-dialog',
+      type: 'recipe',
+      components: [
+        'Dialog',
+        'AlertDialog',
+        'DialogHeader',
+        'DialogTitle',
+        'DialogBody',
+        'DialogFooter',
+        'Form',
+        'Field',
+        'FieldError',
+        'Label',
+        'Input',
+        'Button',
+        'ErrorSummary'
+      ],
+      files: [
+        'docs/form-recipes.md'
+      ]
+    },
+    {
+      name: 'captcha-field',
+      type: 'recipe',
+      components: [
+        'Field',
+        'FieldError',
+        'Label',
+        'Spinner',
+        'Button',
+        'Form'
+      ],
+      files: [
+        'docs/form-recipes.md'
+      ]
+    },
+    {
       name: 'operational-records',
       type: 'recipe',
       components: [
@@ -1489,6 +1545,21 @@ export const lumenRegistry = {
       category: 'Layout',
       files: [
         'packages/astro/components/Carousel.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'CharacterCount',
+      type: 'component',
+      description: 'Shows the characters left for an input or textarea and announces politely only at thresholds.',
+      category: 'Forms',
+      files: [
+        'packages/astro/components/CharacterCount.astro',
         'packages/astro/styles/lumen.css',
         'packages/astro/runtime/UIPrimitives.astro'
       ],

@@ -120,6 +120,10 @@ import {
   lumenCardElementConfig
 } from './components/card.js'
 import {
+  LumenCharacterCountElement as GranularLumenCharacterCountElement,
+  lumenCharacterCountElementConfig
+} from './components/character-count.js'
+import {
   LumenComboboxElement as GranularLumenComboboxElement,
   lumenComboboxElementConfig
 } from './components/combobox.js'
@@ -512,6 +516,7 @@ const elementConfigs = {
     defaults: { 'data-ui-carousel': '' },
     tagName: 'lumen-carousel'
   },
+  CharacterCount: lumenCharacterCountElementConfig,
   Chart: {
     attributeClasses: {
       ...glassAttributeClasses('ui-chart--glass'),
@@ -12260,6 +12265,7 @@ const granularElementClasses: Partial<
   RadioCard: LumenRadioCardElement,
   Timeline: GranularLumenTimelineElement,
   Timer: GranularLumenTimerElement,
+  CharacterCount: GranularLumenCharacterCountElement,
   CardContent: GranularLumenCardContentElement,
   CardDescription: GranularLumenCardDescriptionElement,
   CardFooter: GranularLumenCardFooterElement,
@@ -12679,6 +12685,7 @@ export { GranularLumenReorderableListElement as LumenReorderableListElement }
 export { GranularLumenSelectionBarElement as LumenSelectionBarElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
 export { GranularLumenTimerElement as LumenTimerElement }
+export { GranularLumenCharacterCountElement as LumenCharacterCountElement }
 export { GranularLumenSettingsRowElement as LumenSettingsRowElement }
 export { GranularLumenSidebarItemElement as LumenSidebarItemElement }
 export { GranularLumenSwipeCardElement as LumenSwipeCardElement }
