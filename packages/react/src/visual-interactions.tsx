@@ -14,14 +14,25 @@ import { type ComponentPropsWithoutRef, type CSSProperties, useEffect, useRef } 
 export interface MotionGroupProps extends ComponentPropsWithoutRef<'div'> {
   duration?: LumenWorkflowDuration
   enterExit?: boolean
+  /** Longest delay in milliseconds an entering item waits; later items enter together. */
+  maxDelay?: number
+  /** Milliseconds between entering items, in document order; 0 enters them together. */
+  stagger?: number
 }
 
-export const MotionGroup = ({ className, duration = 'standard', enterExit = true, ...props }: MotionGroupProps) => {
+export const MotionGroup = ({
+  className,
+  duration = 'standard',
+  enterExit = true,
+  maxDelay,
+  stagger,
+  ...props
+}: MotionGroupProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (ref.current) return bindLumenMotionGroup(ref.current, { duration, enterExit })
-  }, [duration, enterExit])
+    if (ref.current) return bindLumenMotionGroup(ref.current, { duration, enterExit, maxDelay, stagger })
+  }, [duration, enterExit, maxDelay, stagger])
 
   return <div {...props} ref={ref} className={composeClassName('ui-motion-group', className)} data-ui-motion-group />
 }

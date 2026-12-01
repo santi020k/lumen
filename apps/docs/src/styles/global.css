@@ -10,6 +10,12 @@
 @source "../../../../packages/react/src";
 @source "../../../../packages/elements/src";
 
+/* A card wrapped in a link reads as body text, not as one bold link label; titles and calls to
+   action inside it set their own weight. */
+.ui-link > .ui-card {
+  font-weight: 400;
+}
+
 /* Display headings otherwise inherit the 1.5 body line-height from the reset. The base layer
    keeps Lumen component and page-level heading styles in charge. */
 @layer base {

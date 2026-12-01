@@ -26,6 +26,13 @@ DOM order and list state. Keep a key stable when an item changes; missing and du
 ambiguous animation. Use `duration="fast"`, `"standard"`, or `"slow"` and the existing
 `--ui-duration`, `--ui-duration-fast`, `--ui-duration-slow`, and `--ui-ease` tokens. Set
 `enterExit={false}` in Astro/React or `enter-exit="false"` in Elements to omit presence fades.
+`stagger` (milliseconds, up to 1000) lets entering items rise one after another in document order,
+while items already showing never replay an entrance, as a search list redrawn on every keystroke
+needs. `maxDelay` (`max-delay` in Elements, up to 2000) caps how long any entering item waits and
+defaults to eight staggers, so a long list enters together after that point instead of trailing.
+Waiting items hold their hidden first frame; focusing or pressing one shows it at once. Running
+entrances never interrupt the next update: they are committed and the update staggers its own new
+items.
 Rapid interruptions cancel the old animation and commit the newest list immediately. Exit fades skip
 custom elements and active media to avoid replaying their lifecycle or requests.
 The core `createLumenMotionGroupController` exposes `update(change)` for imperative DOM updates

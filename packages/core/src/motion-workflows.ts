@@ -6,6 +6,39 @@ export type LumenWorkflowDuration = 'fast' | 'standard' | 'slow'
 export interface LumenMotionGroupOptions {
   duration?: LumenWorkflowDuration
   enterExit?: boolean
+  /**
+   * Longest delay in milliseconds an entering item waits, up to 2000; later items enter together.
+   * Defaults to eight staggers.
+   */
+  maxDelay?: number | undefined
+  /** Milliseconds between entering items, in document order, up to 1000; 0 enters them together. */
+  stagger?: number | undefined
+}
+
+/** Waiting items are hidden, so untrusted input can never hold one back for longer than this. */
+const maxEnterDelay = 2000
+/** Without maxDelay a list staggers its first eight entering items, then the rest enter together. */
+const defaultStaggerSteps = 8
+
+const readMilliseconds = (value: unknown, maximum: number): number | undefined => {
+  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value
+
+  return typeof number === 'number' && Number.isFinite(number) && number >= 0
+    ? Math.min(maximum, Math.floor(number))
+    : undefined
+}
+
+/** Normalizes stagger and maxDelay from props or attributes into bounded milliseconds. */
+export const resolveLumenMotionGroupStagger = (
+  stagger: unknown,
+  maxDelay: unknown
+): { maxDelay: number; stagger: number } => {
+  const step = readMilliseconds(stagger, 1000) ?? 0
+
+  return {
+    maxDelay: readMilliseconds(maxDelay, maxEnterDelay) ?? Math.min(maxEnterDelay, step * defaultStaggerSteps),
+    stagger: step
+  }
 }
 
 export interface LumenMotionGroupController {
@@ -127,6 +160,8 @@ export const createLumenMotionGroupController = (
   let previous = snapshots(root)
   let destroyed = false
   const animations = new Map<Animation, (() => void) | undefined>()
+  // Entrances never shift where other items are measured, so they do not interrupt later updates.
+  const entrances = new Map<HTMLElement, Animation>()
   const preference = root.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
 
   const cancel = (): void => {
@@ -137,9 +172,29 @@ export const createLumenMotionGroupController = (
     }
 
     animations.clear()
+
+    entrances.clear()
   }
 
-  const animate = (element: HTMLElement, keyframes: Keyframe[], cleanup?: () => void): void => {
+  /** Commits running and waiting entrances at once, leaving moves and exits untouched. */
+  const settleEntrances = (): void => {
+    for (const animation of entrances.values()) {
+      animation.cancel()
+
+      animations.delete(animation)
+    }
+
+    entrances.clear()
+  }
+
+  const timing = resolveLumenMotionGroupStagger(options.stagger, options.maxDelay)
+
+  const animate = (
+    element: HTMLElement,
+    keyframes: Keyframe[],
+    cleanup?: () => void,
+    entrance?: { delay: number }
+  ): void => {
     if (typeof element.animate !== 'function') {
       cleanup?.()
 
@@ -147,11 +202,19 @@ export const createLumenMotionGroupController = (
     }
 
     try {
-      const animation = element.animate(keyframes, getLumenWorkflowTiming(root, options.duration))
+      const base = getLumenWorkflowTiming(root, options.duration)
+      const delay = entrance?.delay ?? 0
+      // A delayed entrance holds its first frame, so the item stays hidden until its turn.
+      const effectTiming: KeyframeAnimationOptions = delay > 0 ? { ...base, delay, fill: 'backwards' } : base
+      const animation = element.animate(keyframes, effectTiming)
 
       animations.set(animation, cleanup)
 
+      if (entrance) entrances.set(element, animation)
+
       const finish = (): void => {
+        if (entrances.get(element) === animation) entrances.delete(element)
+
         if (!animations.has(animation)) return
 
         animations.delete(animation)
@@ -170,7 +233,16 @@ export const createLumenMotionGroupController = (
     }
   }
 
+  /** Focusing or pressing an item that is still waiting to enter shows it at once. */
+  const revealTarget = (event: Event): void => {
+    for (const [element, animation] of entrances) {
+      if (event.target instanceof Node && element.contains(event.target)) animation.finish()
+    }
+  }
+
   const animateChildren = (current: Map<string, MotionSnapshot>): void => {
+    let entering = 0
+
     for (const [key, snapshot] of current) {
       const old = previous.get(key)
 
@@ -180,10 +252,19 @@ export const createLumenMotionGroupController = (
 
         if (x || y) animate(snapshot.element, [{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }])
       } else if (options.enterExit !== false) {
-        animate(snapshot.element, [
-          { opacity: 0, translate: '0px 8px' },
-          { opacity: 1, translate: '0px 0px' }
-        ])
+        const delay = Math.min(entering * timing.stagger, timing.maxDelay)
+
+        entering += 1
+
+        animate(
+          snapshot.element,
+          [
+            { opacity: 0, translate: '0px 8px' },
+            { opacity: 1, translate: '0px 0px' }
+          ],
+          undefined,
+          { delay }
+        )
       }
     }
   }
@@ -206,7 +287,7 @@ export const createLumenMotionGroupController = (
   const refresh = (): void => {
     if (destroyed) return
 
-    const interrupted = animations.size > 0
+    const interrupted = animations.size > entrances.size
 
     cancel()
 
@@ -228,6 +309,10 @@ export const createLumenMotionGroupController = (
 
   preference?.addEventListener('change', reduce)
 
+  root.addEventListener('focusin', revealTarget)
+
+  root.addEventListener('pointerdown', revealTarget)
+
   return {
     destroy: () => {
       destroyed = true
@@ -235,6 +320,10 @@ export const createLumenMotionGroupController = (
       cancel()
 
       preference?.removeEventListener('change', reduce)
+
+      root.removeEventListener('focusin', revealTarget)
+
+      root.removeEventListener('pointerdown', revealTarget)
 
       previous.clear()
     },
@@ -245,6 +334,9 @@ export const createLumenMotionGroupController = (
 
         return
       }
+
+      // Entering items would be measured mid-rise; commit them before taking the snapshot.
+      settleEntrances()
 
       previous = snapshots(root)
 

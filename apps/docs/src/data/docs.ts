@@ -5571,6 +5571,18 @@ const apiReferenceByComponent = {
       'Adds finite entrance and exit fades. Elements uses enter-exit="false" to disable them.'
     ),
     apiRow(
+      'stagger',
+      'number (ms, up to 1000)',
+      '0',
+      'Lets entering items rise one after another in document order; items already showing never replay an entrance. 0 enters them together. Focusing or pressing a waiting item shows it at once.'
+    ),
+    apiRow(
+      'maxDelay',
+      'number (ms, up to 2000)',
+      'eight staggers',
+      'Caps how long any entering item waits, so a long list enters together after that point instead of trailing. Elements uses max-delay.'
+    ),
+    apiRow(
       'data-ui-motion-key',
       'unique string on each direct child',
       'required for animated items',
@@ -9205,7 +9217,7 @@ export const elementsApiReference: ElementsApiDoc[] = [
     name: 'defineLumenElements',
     type: 'registration',
     description:
-      'Registers all 79 Lumen web components in the custom element registry. Call once before using any <lumen-*> tags. Optionally pass a custom registry for scoped usage.',
+      'Registers every Lumen web component (each entry in lumenElementDefinitions) in the custom element registry. Call once before using any <lumen-*> tags. Optionally pass a custom registry for scoped usage.',
     rows: [
       elementsRow(
         'registry',
