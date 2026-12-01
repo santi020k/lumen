@@ -4,17 +4,23 @@
 //! surfaces `ApprovalCard`, `PromptComposer`, `SourceCitation`, `StreamMessage`, and
 //! `ToolActivity`.
 
+mod ai;
+mod dashboard;
 mod display;
 mod reorderable_list;
 mod stat;
 mod table;
+mod timer;
 mod tree;
 mod virtual_list;
 
+pub use ai::*;
+pub use dashboard::*;
 pub use display::*;
 pub use reorderable_list::*;
 pub use stat::*;
 pub use table::*;
+pub use timer::*;
 pub use tree::*;
 pub use virtual_list::*;
 
