@@ -4869,7 +4869,7 @@ export const componentDocs: ComponentDoc[] = (
       'SpeedDial',
       'Navigation',
       'Expands a floating primary action into a compact set of related actions.',
-      '<SpeedDial actions={[{ icon: "file-plus-2", label: "New document" }, { icon: "folder-plus", label: "New folder" }]} label="Create new" />'
+      '<SpeedDial actions={[{ icon: "file-plus-corner", label: "New document" }, { icon: "folder-plus", label: "New folder" }]} label="Create new" />'
     ],
     [
       'Grid',
