@@ -21,7 +21,7 @@ export const lumenSwipeCardEventName = 'ui:swipe'
 
 export interface LumenSwipeCardController {
   destroy: () => void
-  /** Returns a swiped card to its resting state so it can be swiped again. */
+  /** Returns a swiped card to its resting state so it can be swiped again and reached with Tab. */
   reset: () => void
   readonly state: 'dragging' | 'idle' | 'swiped'
   /** Commits an action as if the user chose it. Ignored while the card is already swiped. */
@@ -61,6 +61,8 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
   let deltaX = 0
   let axis: 'horizontal' | 'vertical' | undefined
   let suppressClick = false
+  let ownsInert = false
+  const disabledButtons = new Set<HTMLButtonElement>()
 
   const isRtl = (): boolean => {
     const direction = root.closest('[dir]')?.getAttribute('dir')?.toLowerCase()
@@ -98,6 +100,37 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
     root.dataset.state = next
   }
 
+  /**
+   * A swiped card is visually gone, so it leaves the tab order and the accessibility tree, and the
+   * actions report that they no longer apply while staying focusable so focus is never dropped from
+   * a button the user just pressed. Authored `inert` and `aria-disabled` values are left alone.
+   */
+  const deactivate = (): void => {
+    if (card && !card.hasAttribute('inert')) {
+      card.setAttribute('inert', '')
+
+      ownsInert = true
+    }
+
+    for (const button of buttons) {
+      if (button.hasAttribute('aria-disabled')) continue
+
+      button.setAttribute('aria-disabled', 'true')
+
+      disabledButtons.add(button)
+    }
+  }
+
+  const reactivate = (): void => {
+    if (card && ownsInert) card.removeAttribute('inert')
+
+    ownsInert = false
+
+    for (const button of disabledButtons) button.removeAttribute('aria-disabled')
+
+    disabledButtons.clear()
+  }
+
   const labelFor = (direction: LumenSwipeCardDirection): string => {
     const button = buttons.find(candidate => candidate.dataset.uiSwipeCardAction === direction)
 
@@ -114,6 +147,8 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
     setState('swiped')
 
     root.dataset.swipeDirection = direction
+
+    deactivate()
 
     if (prefersReducedMotion()) {
       // Commit instantly: no fly-out travel, the CSS hides the card without a transition.
@@ -151,6 +186,8 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
 
       clearVisual()
 
+      reactivate()
+
       delete root.dataset.state
 
       delete root.dataset.swipeDirection
@@ -165,6 +202,8 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
       springBack()
 
       setState('idle')
+
+      reactivate()
 
       delete root.dataset.swipeDirection
 

@@ -137,7 +137,8 @@ export class LumenLoadMoreElement extends LumenElement {
   #syncLocale(): void {
     const locale = this.getAttribute('locale')?.trim()
 
-    if (locale) this.lang = locale
+    if (locale) this.dataset.locale = locale
+    else delete this.dataset.locale
   }
 
   #render(): void {

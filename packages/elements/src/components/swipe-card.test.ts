@@ -92,6 +92,34 @@ describe('lumen-swipe-card', () => {
     expect(query(element, '[data-slot="swipe-card-status"]').textContent).toBe('Bookmarked')
   })
 
+  test('keeps an authored aria-label without a label attribute and restores it after label is removed', () => {
+    const element = mount('<lumen-swipe-card aria-label="Suggested article" hint="Swipe it">Body</lumen-swipe-card>')
+
+    expect(element.getAttribute('aria-label')).toBe('Suggested article')
+
+    element.setAttribute('start-label', 'Pass')
+
+    expect(element.getAttribute('aria-label')).toBe('Suggested article')
+
+    element.setAttribute('label', 'Article')
+
+    expect(element.getAttribute('aria-label')).toBe('Article')
+
+    element.removeAttribute('label')
+
+    expect(element.getAttribute('aria-label')).toBe('Suggested article')
+  })
+
+  test('removes only the aria-label it derived from label', () => {
+    const element = mount('<lumen-swipe-card label="Article">Body</lumen-swipe-card>')
+
+    expect(element.getAttribute('aria-label')).toBe('Article')
+
+    element.removeAttribute('label')
+
+    expect(element.hasAttribute('aria-label')).toBe(false)
+  })
+
   test('dispatches ui:swipe once per commit from buttons, keys, drags, and methods', () => {
     const element = mount('<lumen-swipe-card>Body</lumen-swipe-card>')
     const details = collect(element)

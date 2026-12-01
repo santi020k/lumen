@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
 
+import { resolveLumenHeadingAnchorHref } from '@santi020k/lumen-core'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { runtimeFeatures } from './runtime/features.js'
@@ -54,6 +55,16 @@ describe('HeadingAnchor source contract', () => {
     expect(source).toMatch(/<CopyButton[\s\S]*?\bhidden\b[\s\S]*?label=\{resolvedCopyLabel\}/)
     expect(source).toContain('lumenHeadingAnchorTextFromHtml(content)')
     expect(source).not.toContain('navigator.clipboard')
+  })
+
+  test('treats the id as untrusted: a missing or blank id drops the permalink instead of throwing', async () => {
+    const source = await read('./components/HeadingAnchor.astro')
+
+    expect(source).toContain('const headingId = resolveLumenOptionalText(id) ?? \'\'')
+    expect(source).not.toContain('id.trim()')
+    expect(source).toContain('id={headingId || undefined}')
+    expect(source).toContain('{href !== undefined && (')
+    expect(resolveLumenHeadingAnchorHref('')).toBeUndefined()
   })
 
   test('is exported, styled by its own stylesheet, and registered as a runtime feature', async () => {

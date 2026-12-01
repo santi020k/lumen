@@ -190,7 +190,7 @@ export const createLumenSelectionBarController = (
     name === 'base' ? root.dataset.label : root.getAttribute(`data-label-${name}`)
   ))
 
-  const locale = (): string | undefined => root.closest<HTMLElement>('[lang]')?.lang || undefined
+  const locale = (): string | undefined => root.dataset.locale?.trim() || root.closest<HTMLElement>('[lang]')?.lang || undefined
   const clearedLabel = (): string => root.dataset.clearedLabel?.trim() || lumenSelectionBarDefaults.clearedLabel
 
   const show = (next: number): void => {
@@ -257,7 +257,7 @@ export const createLumenSelectionBarController = (
     })
 
   observer?.observe(root, {
-    attributeFilter: ['data-count', 'data-label', 'data-label-zero', 'data-label-one', 'data-label-two', 'data-label-few', 'data-label-many', 'data-label-other', 'lang'],
+    attributeFilter: ['data-count', 'data-label', 'data-label-zero', 'data-label-one', 'data-label-two', 'data-label-few', 'data-label-many', 'data-label-other', 'data-locale', 'lang'],
     attributes: true
   })
 

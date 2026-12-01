@@ -455,7 +455,7 @@ export const createLumenLoadMoreController = (
   let busyTarget: HTMLElement | undefined
   let sentinelObserver: LumenLoadMoreSentinelObserver | undefined
   let sentinelKey: string | undefined
-  const locale = (): string | undefined => root.closest<HTMLElement>('[lang]')?.lang || undefined
+  const locale = (): string | undefined => root.dataset.locale?.trim() || root.closest<HTMLElement>('[lang]')?.lang || undefined
 
   const setBusy = (loading: boolean): void => {
     const feed = findLoadMoreTarget(root, read)
@@ -594,7 +594,7 @@ export const createLumenLoadMoreController = (
     undefined :
     new MutationObserver(update)
 
-  observer?.observe(root, { attributeFilter: [...observedAttributes.map(name => `data-${name}`), 'lang'], attributes: true })
+  observer?.observe(root, { attributeFilter: [...observedAttributes.map(name => `data-${name}`), 'data-locale', 'lang'], attributes: true })
 
   return {
     destroy: () => {

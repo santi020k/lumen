@@ -310,6 +310,62 @@ describe('createLumenSwipeCardController', () => {
     expect(events).toHaveLength(2)
   })
 
+  test('a swiped card leaves the tab order and its actions report disabled until reset', () => {
+    const { card, controller, events } = mount()
+    const save = required('[data-ui-swipe-card-action="end"]')
+    const skip = required('[data-ui-swipe-card-action="start"]')
+
+    save.focus()
+
+    save.click()
+
+    expect(card.hasAttribute('inert')).toBe(true)
+    expect(save.getAttribute('aria-disabled')).toBe('true')
+    expect(skip.getAttribute('aria-disabled')).toBe('true')
+    // The pressed button keeps focus: it stays focusable and is not natively disabled.
+    expect(document.activeElement).toBe(save)
+    expect(save.hasAttribute('disabled')).toBe(false)
+
+    skip.click()
+
+    expect(events).toHaveLength(1)
+
+    controller.reset()
+
+    expect(card.hasAttribute('inert')).toBe(false)
+    expect(save.hasAttribute('aria-disabled')).toBe(false)
+    expect(skip.hasAttribute('aria-disabled')).toBe(false)
+  })
+
+  test('keeps authored inert and aria-disabled values through swipe, reset, and destroy', () => {
+    const { card, controller } = mount()
+    const skip = required('[data-ui-swipe-card-action="start"]')
+
+    skip.setAttribute('aria-disabled', 'false')
+
+    controller.swipe('end')
+    controller.reset()
+
+    expect(skip.getAttribute('aria-disabled')).toBe('false')
+
+    card.setAttribute('inert', '')
+
+    controller.swipe('end')
+    controller.destroy()
+
+    expect(card.hasAttribute('inert')).toBe(true)
+  })
+
+  test('destroy restores a swiped card', () => {
+    const { card, controller } = mount()
+
+    controller.swipe('start')
+    controller.destroy()
+
+    expect(card.hasAttribute('inert')).toBe(false)
+    expect(required('[data-ui-swipe-card-action="end"]').hasAttribute('aria-disabled')).toBe(false)
+  })
+
   test('destroy removes listeners and enhancement state', () => {
     const { card, controller, events, root } = mount()
 

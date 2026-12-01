@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
+import { type ReactElement, type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import {
   type AccessibilityActionEvent,
   AccessibilityInfo,
@@ -109,6 +109,46 @@ interface SwipeCardGestureOptions {
 /** Cards that already committed, keyed by their drag value, which lives as long as the card. */
 const committedCards = new WeakSet<Animated.Value>()
 
+interface SwipeCardGestureLatest {
+  commit: (direction: LumenSwipeCardDirection) => void
+  disabled: boolean
+  rtl: boolean
+  springBack: () => void
+  swiped: LumenSwipeCardDirection | undefined
+  width: number
+}
+
+/** The latest render's gesture inputs, keyed by the card's drag value, read by its long-lived responder. */
+const latestGestures = new WeakMap<Animated.Value, SwipeCardGestureLatest>()
+
+const createSwipeCardResponder = (translateX: Animated.Value) => PanResponder.create({
+  onMoveShouldSetPanResponder: (_event, gesture: PanResponderGestureState) => {
+    const latest = latestGestures.get(translateX)
+
+    return latest?.swiped === undefined && latest?.disabled === false &&
+      resolveLumenSwipeCardAxis(gesture.dx, gesture.dy) === 'horizontal'
+  },
+  onPanResponderMove: (_event, gesture: PanResponderGestureState) => {
+    translateX.setValue(gesture.dx)
+  },
+  onPanResponderRelease: (_event, gesture: PanResponderGestureState) => {
+    const latest = latestGestures.get(translateX)
+
+    if (!latest) return
+
+    const direction = resolveLumenSwipeCardRelease({
+      deltaX: gesture.dx, rtl: latest.rtl, velocityX: gesture.vx, width: latest.width
+    })
+
+    if (direction) latest.commit(direction)
+    else latest.springBack()
+  },
+  onPanResponderTerminate: () => {
+    latestGestures.get(translateX)?.springBack()
+  },
+  onPanResponderTerminationRequest: () => false
+})
+
 /** Owns the drag value, the single-commit guard, and the PanResponder for one card. */
 const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
   const { actions, disabled, duration, onSwipe, reducedMotion, rtl, width } = options
@@ -143,22 +183,12 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
     else Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start()
   }
 
-  const responder = PanResponder.create({
-    onMoveShouldSetPanResponder: (_event, gesture: PanResponderGestureState) => (
-      swiped === undefined && !disabled && resolveLumenSwipeCardAxis(gesture.dx, gesture.dy) === 'horizontal'
-    ),
-    onPanResponderMove: (_event, gesture: PanResponderGestureState) => {
-      translateX.setValue(gesture.dx)
-    },
-    onPanResponderRelease: (_event, gesture: PanResponderGestureState) => {
-      const direction = resolveLumenSwipeCardRelease({ deltaX: gesture.dx, rtl, velocityX: gesture.vx, width })
-
-      if (direction) commit(direction)
-      else springBack()
-    },
-    onPanResponderTerminate: springBack,
-    onPanResponderTerminationRequest: () => false
+  useLayoutEffect(() => {
+    latestGestures.set(translateX, { commit, disabled, rtl, springBack, swiped, width })
   })
+
+  // Created once per card so a gesture in progress keeps its responder while props and width change.
+  const [responder] = useState(() => createSwipeCardResponder(translateX))
 
   return { commit, responder, swiped, translateX }
 }

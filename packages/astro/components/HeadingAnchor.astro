@@ -55,7 +55,8 @@ const {
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-heading-anchor'], classProp, className)
 const resolvedLevel = normalizeLumenHeadingAnchorLevel(level)
 const Heading = `h${resolvedLevel}` as const
-const headingId = id.trim()
+// Treat the id as untrusted input: a missing or blank id renders the heading without a permalink.
+const headingId = resolveLumenOptionalText(id) ?? ''
 const href = resolveLumenHeadingAnchorHref(headingId)
 const content = Astro.slots.has('default') ? await Astro.slots.render('default') : ''
 const sectionName = resolveLumenOptionalText(label) ?? lumenHeadingAnchorTextFromHtml(content)

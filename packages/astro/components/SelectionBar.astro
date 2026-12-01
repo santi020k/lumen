@@ -70,7 +70,7 @@ const labelAttributes = Object.fromEntries(Object.entries(forms)
   data-label={typeof label === 'string' ? label : undefined}
   data-cleared-label={clearedLabel}
   data-clear-on-escape={clearOnEscape ? '' : undefined}
-  lang={locale}
+  data-locale={locale}
   class:list={classList}
   {...labelAttributes}
   {...passthrough}

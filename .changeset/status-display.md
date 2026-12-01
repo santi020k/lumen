@@ -10,7 +10,8 @@ Add segmented quotas to `Meter`, plus `FormattedNumber` and `StatGroup`.
 
 `Meter` accepts `segments` to draw one mark per slot, such as `segments={5}` for "3 of 5 seats". It
 stays a native `<meter>`: a CSS mask cuts the bar into slots, and the value reads as "3 of 5" through
-`aria-valuetext`. Use whole counts from 2 to 24; other counts render the continuous bar. `valueLabel`
+`aria-valuetext`. The default counts from `min`, so a 10 to 20 meter at 15 reads "5 of 10", matching
+the filled share. Use whole counts from 2 to 24; other counts render the continuous bar. `valueLabel`
 localizes the text with `{value}`, `{min}`, and `{max}`, and an authored `aria-valuetext` still wins.
 React now exports `Meter` from the server entry. `lumen-meter` now exposes `role="meter"`, mirrors
 `value`, `min`, and `max` to `aria-value*`, and paints a `meter-fill` part.

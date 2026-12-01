@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, type ReactNode, useState } from 'react'
+import { act, createRef, type ReactNode, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
@@ -345,5 +345,48 @@ describe('LoadMore interactions', () => {
     root = undefined
 
     expect(observer?.disconnected).toBe(true)
+  })
+})
+
+describe('LoadMore refs and attributes', () => {
+  test('a consumer ref receives the root without replacing the internal one', () => {
+    const feed = document.createElement('ul')
+
+    feed.id = 'feed'
+
+    document.body.append(feed)
+
+    const ref = createRef<HTMLDivElement>()
+
+    mount(<LoadMore loading ref={ref} target="feed" />)
+
+    expect(ref.current).toBe(host.querySelector('[data-ui-load-more]'))
+    expect(feed.getAttribute('aria-busy')).toBe('true')
+  })
+
+  test('a callback ref receives the root and is released on unmount', () => {
+    const received: (HTMLDivElement | null)[] = []
+
+    mount(
+      <LoadMore
+        ref={node => {
+          received.push(node)
+        }}
+      />
+    )
+
+    expect(received[0]).toBe(host.querySelector('[data-ui-load-more]'))
+
+    act(() => {
+      root?.unmount()
+    })
+
+    root = undefined
+
+    expect(received.at(-1)).toBeNull()
+  })
+
+  test('locale formats copy without declaring the content language', () => {
+    expect(renderToStaticMarkup(<LoadMore locale="ar" />)).not.toContain('lang=')
   })
 })

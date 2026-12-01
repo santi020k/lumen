@@ -184,7 +184,8 @@ export class LumenSelectionBarElement extends LumenElement {
 
     const locale = this.getAttribute('locale')?.trim()
 
-    if (locale) this.lang = locale
+    if (locale) this.dataset.locale = locale
+    else delete this.dataset.locale
   }
 
   #sync(): void {

@@ -177,4 +177,12 @@ describe('resolveLumenMeterValueText', () => {
     expect(resolveLumenMeterValueText({ max: 5, segmented: true, value: 9 })).toBe('5 of 5')
     expect(resolveLumenMeterValueText({ max: 5, segmented: true, value: 3, valueLabel: '   ' })).toBe('3 of 5')
   })
+
+  test('counts the segmented default from min so it matches the filled share', () => {
+    expect(resolveLumenMeterValueText({ max: 20, min: 10, segmented: true, value: 15 })).toBe('5 of 10')
+    expect(resolveLumenMeterValueText({ max: 5, min: 1, segmented: true, value: 1 })).toBe('0 of 4')
+    expect(resolveLumenMeterValueText({ max: 20, min: 10, segmented: true, value: 3 })).toBe('0 of 10')
+    // A custom label keeps the raw values for scales such as a 1 to 5 rating.
+    expect(resolveLumenMeterValueText({ max: 5, min: 1, value: 3, valueLabel: '{value} of {max} stars' })).toBe('3 of 5 stars')
+  })
 })

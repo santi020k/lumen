@@ -26,7 +26,7 @@ export interface Props extends HTMLAttributes<'meter'> {
   segments?: number
   /**
    * Accessible value text with `{value}`, `{min}`, and `{max}` placeholders. Segmented meters
-   * default to "{value} of {max}"; an explicit `aria-valuetext` wins.
+   * default to "{value} of {max}" counted from `min` (value − min of max − min); an explicit `aria-valuetext` wins.
    */
   valueLabel?: string
 }

@@ -44,6 +44,10 @@ export class LumenSwipeCardElement extends LumenElement {
   static override config: LumenElementConfig = lumenSwipeCardElementConfig
   private controller: LumenSwipeCardController | undefined
   private parseWait: AbortController | undefined
+  /** True while `aria-label` holds the `label` attribute; an authored `aria-label` is never removed. */
+  #ownsAriaLabel = false
+  /** The authored `aria-label` that a `label` attribute replaced, restored when `label` is removed. */
+  #authoredAriaLabel: string | null = null
 
   /** Commits an action as if the user chose it. */
   swipe(direction: LumenSwipeCardDirection): void {
@@ -188,16 +192,36 @@ export class LumenSwipeCardElement extends LumenElement {
   }
 
   private sync(): void {
-    const label = this.text('label')
-
-    if (label) this.setAttribute('aria-label', label)
-    else this.removeAttribute('aria-label')
+    this.syncLabel()
 
     const hint = this.findPart('swipe-card-hint')
 
     if (hint) hint.textContent = this.text('hint') ?? defaultHint
 
     for (const direction of lumenSwipeCardDirections) this.syncAction(direction)
+  }
+
+  private syncLabel(): void {
+    const label = this.text('label')
+
+    if (label) {
+      if (!this.#ownsAriaLabel) this.#authoredAriaLabel = this.getAttribute('aria-label')
+
+      this.#ownsAriaLabel = true
+
+      this.setAttribute('aria-label', label)
+
+      return
+    }
+
+    if (!this.#ownsAriaLabel) return
+
+    this.#ownsAriaLabel = false
+
+    if (this.#authoredAriaLabel === null) this.removeAttribute('aria-label')
+    else this.setAttribute('aria-label', this.#authoredAriaLabel)
+
+    this.#authoredAriaLabel = null
   }
 
   private syncAction(direction: LumenSwipeCardDirection): void {

@@ -15,3 +15,8 @@ fires `ui:swipe` (Astro and Elements) or `onSwipe` (React) once and is announced
 drags keep scrolling the page, and reduced motion commits without the fly-out. React Native adds
 `LumenSwipeCard`, built on `PanResponder` and `Animated` with accessibility actions and the same
 visible buttons. The pure decision helpers are exported from `@santi020k/lumen-core/swipe-card`.
+
+After a commit the card stays dismissed: it becomes `inert`, so it leaves the tab order and the
+accessibility tree, and the action buttons get `aria-disabled="true"` while staying focusable.
+`reset()` restores both. Move focus to the next card from the `ui:swipe` or `onSwipe` handler; in
+React, render the next item with a new `key` and focus its card from an effect.

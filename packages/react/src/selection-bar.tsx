@@ -181,6 +181,7 @@ export const SelectionBar = ({
   count,
   label = lumenSelectionBarDefaults.countLabel,
   locale,
+  onBlur,
   onClear,
   onFocus,
   onKeyDown,
@@ -218,8 +219,11 @@ export const SelectionBar = ({
       data-state={open ? 'open' : 'closed'}
       data-ui-owner="react"
       data-ui-selection-bar=""
-      lang={locale}
-      onBlur={focus.onBlur}
+      onBlur={event => {
+        onBlur?.(event)
+
+        focus.onBlur(event)
+      }}
       onFocus={event => {
         onFocus?.(event)
 

@@ -932,6 +932,7 @@ const keyboardInteractionsByComponent: Partial<
   ComboChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   Heatmap: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   RangeChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
+  DataTable: keyboardRows(['Enter, Space on a sortable header', 'Sort by that column, cycling ascending, descending, and the original order.'], ['Shift+Enter, Shift+click on a sortable header', 'With React multiSort, add the column as the next sort criterion or reverse it while keeping earlier criteria. Requires sorting or defaultSorting.'], ['Space on a row checkbox', 'Select or clear that record when the table is selectable.']),
   SwipeCard: keyboardRows(['ArrowLeft, ArrowRight on the focused card', 'Choose the action on that side. Start and end follow the writing direction, so ArrowLeft chooses the end action in RTL.'], ['Tab', 'Move to the visible action buttons below the card.'], ['Enter, Space on an action button', 'Choose that action, the same as swiping.']),
   SiteHeader: keyboardRows(['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'], ['Escape in header', 'Close the open menu and return focus to the toggle.'], ['Enter on a menu link', 'Follow the link and close the menu.']),
   HeadingAnchor: keyboardRows(['Tab', 'Reach the permalink, then the copy button; both stay visible while focused.'], ['Enter on the permalink', 'Follow the fragment link to the section.'], ['Enter, Space on copy', 'Copy the absolute section URL and announce the result.']),
@@ -1850,7 +1851,7 @@ const apiReferenceByComponent = {
     apiRow('expandLabel, collapseLabel, detailsLabel', 'string', '"Expand record", "Collapse record", "Record details"', 'Localized disclosure and detail-region names; each is followed by the record label.', ['astro', 'react']),
     apiRow('data-ui-datatable-expand, data-ui-datatable-detail', 'authored markup', '-', 'A button in a record row reveals the following full-width detail row, which moves with its record during sorting.', ['astro', 'elements']),
     apiRow('sorting, defaultSorting, onSortingChange', 'DataTableSort[]', '-', 'Ordered multi-column criteria; the first entry is primary and also reaches onSortChange.', ['react']),
-    apiRow('multiSort, sortPriorityLabel', 'boolean, (priority, direction) => string', 'false', 'Shift+click or Shift+Enter on a header adds or reverses a secondary criterion with a named priority.', ['react']),
+    apiRow('multiSort, sortPriorityLabel', 'boolean, (priority, direction) => string', 'false', 'Shift+click or Shift+Enter on a header adds or reverses a secondary criterion with a named priority. Pair it with sorting or defaultSorting: a controlled sort holds one criterion, so Shift additions collapse back to the primary column.', ['react']),
     apiRow('selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange', 'string[]', '-', 'Controlled or uncontrolled selection for the selectable checkbox column, by stable row value.', ['react']),
     apiRow('selectAllLabel, selectRowLabel, getRowLabel', 'string, string, (row) => string', '"Select all rows", "Select row", first column', 'Names the select-all, row checkbox and disclosure controls after the record.', ['react']),
     apiRow('DataTableSortControls', 'React component', '-', 'Shares controlled sort state with headers for a visible mobile sort path.', ['react']),
@@ -2834,7 +2835,7 @@ const apiReferenceByComponent = {
     apiRow('children / default slot', 'card content', '-', 'The content of the draggable card.'),
     apiRow('label', 'string', '-', 'Names the card group.'),
     apiRow('hint', 'string', 'gesture and keyboard hint', 'Visually hidden description of the swipe, arrow keys, and buttons, attached to the card.'),
-    apiRow('onSwipe / ui:swipe', '(direction: "start" | "end") => void | CustomEvent<{ direction; source }>', '-', 'Fires once per commit from a swipe, arrow key, or button. Astro and Elements dispatch a bubbling ui:swipe event; React calls onSwipe. The card then stays dismissed: render the next item with a new key, or call reset() on the element.'),
+    apiRow('onSwipe / ui:swipe', '(direction: "start" | "end") => void | CustomEvent<{ direction; source }>', '-', 'Fires once per commit from a swipe, arrow key, or button. Astro and Elements dispatch a bubbling ui:swipe event; React calls onSwipe. The card then stays dismissed: it becomes inert, leaving the tab order and the accessibility tree, and its action buttons get aria-disabled="true" while staying focusable. Move focus in the handler to the next card (or a heading or summary when none remain). In React, render the next item with a new key so it mounts fresh, then focus its card part from an effect; in Astro and Elements, replace the markup or call reset() on the element, which makes the card reachable again.'),
     apiRow('data-state', '"idle" | "dragging" | "swiped"', '-', 'Set by the script on the root. A drag commits past 35% of the card width or on a quick flick, otherwise it springs back. Reduced motion commits without the fly-out.')
   ],
   StatusDot: [
@@ -3200,7 +3201,7 @@ const apiReferenceByComponent = {
       'low, high, optimum', 'number', '-', 'Defines qualitative ranges for the native meter element.'
     ),
     apiRow('segments', 'number', '-', 'Draws one mark per slot, such as 5 for "3 of 5 seats". Use whole counts from 2 to 24, normally max - min; other values render the continuous bar.'),
-    apiRow('valueLabel', 'string', '"{value} of {max}" when segmented', 'Sets aria-valuetext with {value}, {min}, and {max} placeholders. An explicit aria-valuetext wins.'),
+    apiRow('valueLabel', 'string', '"{value} of {max}" when segmented', 'Sets aria-valuetext with raw {value}, {min}, and {max} placeholders. The segmented default counts from min (value − min of max − min), so a 10 to 20 meter at 15 reads "5 of 10". An explicit aria-valuetext wins.'),
     apiRow('locale', 'BCP 47 string', '"en"', 'Formats the numbers in the value text.')
   ],
   Rating: [

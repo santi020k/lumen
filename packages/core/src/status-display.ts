@@ -3,7 +3,11 @@ import { formatLumenMessageTemplate } from './message-template.js'
 /** Most slots a segmented Meter draws. Larger counts fall back to a continuous bar. */
 export const lumenMeterMaxSegments = 24
 
-/** Default Meter value text when it is segmented. `{value}`, `{min}`, and `{max}` are locale-formatted. */
+/**
+ * Default Meter value text when it is segmented. The default counts from `min`, so it reads
+ * `value - min` of `max - min` and matches the filled share (a 10 to 20 meter at 15 reads "5 of 10").
+ * A custom `valueLabel` receives the raw locale-formatted `{value}`, `{min}`, and `{max}` instead.
+ */
 export const lumenMeterDefaultValueLabel = '{value} of {max}'
 
 /** Text FormattedNumber shows when its value is not a finite number. */
@@ -73,7 +77,7 @@ export interface LumenMeterValueTextOptions {
   locale?: string | undefined
   max?: unknown
   min?: unknown
-  /** Applies the default `{value} of {max}` text when no `valueLabel` is given. */
+  /** Applies the default text, counted from `min`, when no `valueLabel` is given. */
   segmented?: boolean | undefined
   value?: unknown
   /** Template with `{value}`, `{min}`, and `{max}` placeholders. */
@@ -341,7 +345,14 @@ export const resolveLumenMeterValueText = (options: LumenMeterValueTextOptions):
   const range = resolveLumenMeterRange(options)
   const formatter = new Intl.NumberFormat(resolveLumenNumberLocale(options.locale))
 
-  return formatLumenMessageTemplate(label ?? lumenMeterDefaultValueLabel, {
+  if (label === undefined) {
+    return formatLumenMessageTemplate(lumenMeterDefaultValueLabel, {
+      max: formatter.format(range.max - range.min),
+      value: formatter.format(range.value - range.min)
+    })
+  }
+
+  return formatLumenMessageTemplate(label, {
     max: formatter.format(range.max),
     min: formatter.format(range.min),
     value: formatter.format(range.value)

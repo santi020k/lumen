@@ -195,6 +195,24 @@ describe('createLumenSelectionBarController', () => {
     expect(status(root)).toBe('Selection cleared')
   })
 
+  test('formats with data-locale before the ancestor language and follows its changes', async () => {
+    const root = render(1200, 'data-label="{count} selected" data-locale="de"')
+    const count = (): string => root.querySelector('[data-slot="selection-bar-count"]')?.textContent ?? ''
+
+    document.body.lang = 'en'
+
+    controller = createLumenSelectionBarController(root)
+
+    expect(count()).toBe('1.200 selected')
+
+    root.dataset.locale = 'en'
+    await flush()
+
+    expect(count()).toBe('1,200 selected')
+
+    document.body.removeAttribute('lang')
+  })
+
   test('the clear button dispatches ui:selection-clear with the count', () => {
     const root = render(2)
     const listener = vi.fn()

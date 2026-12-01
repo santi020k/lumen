@@ -15,3 +15,6 @@ Astro and Elements reorder the DOM and dispatch a cancelable `ui:reorder` event 
 selected count, your actions, and a clear button. It hides at a count of 0, announces count changes
 without flooding screen readers, respects the bottom safe-area inset, and can stick to its scroll
 container or pin to the viewport while reserving its own space so the last items stay reachable.
+
+`SelectionBar` `locale` only formats the count: the root carries `data-locale` instead of `lang`. React
+`SelectionBar` runs a consumer `onBlur` together with its own focus tracking instead of replacing it.

@@ -17,3 +17,6 @@ screen readers hear in parentheses. `current` sets `aria-current="page"`, and `d
 `href` and sets `aria-disabled`. Each item is at least 44px tall. Sidebar's own link styles no longer
 apply to `SidebarItem`. Core exports `resolveLumenSettingsRowIds`, `normalizeLumenElementId`,
 `resolveLumenSidebarItemLink`, and `resolveLumenSidebarItemBadge`.
+
+`SidebarItem` drops unsafe destinations with the same policy as `PageNav` and `Pagination`: executable
+schemes such as `javascript:`, protocol-relative URLs, and URLs with credentials render without `href`.

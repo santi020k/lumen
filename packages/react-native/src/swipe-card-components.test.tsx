@@ -16,6 +16,7 @@ interface ResponderConfig {
 
 interface NativeState {
   announcements: string[]
+  responderCreates: number
   reduceMotion: boolean
   reduceMotionListener: ((value: boolean) => void) | undefined
   responder: ResponderConfig | undefined
@@ -27,6 +28,7 @@ interface NativeState {
 
 const native = vi.hoisted((): NativeState => ({
   announcements: [] as string[],
+  responderCreates: 0,
   reduceMotion: false,
   reduceMotionListener: undefined as ((value: boolean) => void) | undefined,
   responder: undefined,
@@ -86,6 +88,8 @@ vi.mock('react-native', () => {
       create: (config: unknown) => {
         native.responder = config as ResponderConfig
 
+        native.responderCreates += 1
+
         return { panHandlers: {} }
       }
     },
@@ -113,6 +117,7 @@ const roots: Root[] = []
 
 beforeEach(() => {
   native.announcements = []
+  native.responderCreates = 0
   native.reduceMotion = false
   native.reduceMotionListener = undefined
   native.responder = undefined
@@ -308,4 +313,36 @@ test('disabled cards ignore gestures, actions, and buttons', async () => {
   expect(responder().onMoveShouldSetPanResponder(null, { dx: 30, dy: 0, vx: 0 })).toBe(false)
   expect(swipe).not.toHaveBeenCalled()
   expect(read(button(root, 'end'), 'disabled')).toBe(true)
+})
+
+test('creates the pan responder once and reads the latest width and props from it', async () => {
+  const { root, swipe } = await render()
+  const first = responder()
+  const keep = vi.fn<(direction: 'end' | 'start') => void>()
+
+  await act(async () => {
+    root.render(
+      <LumenSwipeCard
+        endAction={{ label: 'Keep' }}
+        onSwipe={keep}
+        startAction={{ label: 'Skip' }}
+        testID="swipe"
+      >
+        {createElement('Text', null, 'Card')}
+      </LumenSwipeCard>
+    )
+
+    await Promise.resolve()
+  })
+
+  expect(native.responderCreates).toBe(1)
+  expect(responder()).toBe(first)
+
+  // 35% of the measured 300px width is 105px, so 120px commits through the long-lived responder.
+  release({ dx: 120, dy: 0, vx: 0 })
+
+  expect(keep).toHaveBeenCalledWith('end')
+  expect(swipe).not.toHaveBeenCalled()
+  expect(native.announcements.at(-1)).toBe('Keep')
+  expect(responder().onMoveShouldSetPanResponder(null, { dx: 30, dy: 0, vx: 0 })).toBe(false)
 })

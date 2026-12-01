@@ -22,3 +22,8 @@ it emits `onLoadMore` or a cancelable `ui:load-more` event, and your code update
 `hasMore`, and `error`. It shows idle, loading, error-with-retry, and done states, keeps focus on
 the button or moves it to the first new item with `focusNewItems`, and politely announces how many
 items were added. With `href` it works without JavaScript as a link to the next page.
+
+`LoadMore` `locale` only formats counts: the root carries `data-locale` instead of `lang`, so it no
+longer changes the language screen readers use for the surrounding content. React `LoadMore` forwards
+a consumer `ref` to the root while keeping its own, and `HeadingAnchor` in Astro renders a plain
+heading without a permalink when `id` is missing or blank instead of throwing.

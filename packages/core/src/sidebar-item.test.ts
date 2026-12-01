@@ -29,6 +29,16 @@ describe('resolveLumenSidebarItemLink', () => {
     expect(resolveLumenSidebarItemLink({ href: '' }).href).toBeUndefined()
     expect(resolveLumenSidebarItemLink({ href: null }).href).toBeUndefined()
   })
+
+  test('drops unsafe destinations through the shared navigation href policy', () => {
+    // Unsafe destinations arrive as data, the way an untrusted CMS value would.
+    for (const href of [['javascript', 'alert(1)'].join(':'), 'data:text/html,x', '//evil.example/a', 'https://user:pass@example.com/']) {
+      expect(resolveLumenSidebarItemLink({ href }).href).toBeUndefined()
+    }
+
+    expect(resolveLumenSidebarItemLink({ href: '?tab=billing' }).href).toBe('?tab=billing')
+    expect(resolveLumenSidebarItemLink({ href: 'https://example.com/inbox' }).href).toBe('https://example.com/inbox')
+  })
 })
 
 describe('resolveLumenSidebarItemBadge', () => {

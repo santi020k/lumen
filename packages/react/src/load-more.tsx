@@ -297,6 +297,7 @@ export const LoadMore = ({
   locale,
   onLoadMore,
   retryLabel,
+  ref,
   rootMargin,
   target,
   ...props
@@ -392,8 +393,13 @@ export const LoadMore = ({
       data-target={target}
       data-ui-load-more=""
       data-ui-owner="react"
-      lang={locale}
-      ref={rootRef}
+      ref={element => {
+        rootRef.current = element
+
+        if (typeof ref === 'function') return ref(element)
+
+        if (ref) ref.current = element
+      }}
       {...props}
     >
       <span aria-hidden="true" className="ui-load-more__sentinel" data-slot="load-more-sentinel" ref={sentinelRef} />

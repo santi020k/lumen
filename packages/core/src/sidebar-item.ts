@@ -1,3 +1,5 @@
+import { resolveLumenPaginationHref } from './pagination.js'
+
 export interface LumenSidebarItemState {
   current?: boolean | null | undefined
   disabled?: boolean | null | undefined
@@ -21,7 +23,8 @@ export const resolveLumenSidebarItemLink = (
   { current, disabled, href }: LumenSidebarItemState
 ): LumenSidebarItemLinkAttributes => {
   const isDisabled = disabled === true
-  const resolvedHref = typeof href === 'string' && href.length > 0 ? href : undefined
+  // Same destination policy as PageNav and Pagination: executable schemes and credentials are dropped.
+  const resolvedHref = resolveLumenPaginationHref(href)
 
   return {
     'aria-current': current === true ? 'page' : undefined,

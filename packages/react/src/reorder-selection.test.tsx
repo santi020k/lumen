@@ -352,6 +352,41 @@ describe('SelectionBar', () => {
     expect(document.activeElement).toBe(outside)
   })
 
+  test('a consumer onBlur runs and does not stop focus tracking', () => {
+    const before = document.createElement('button')
+    const after = document.createElement('button')
+    const onBlur = vi.fn()
+
+    document.body.prepend(before)
+
+    document.body.append(after)
+
+    mount(<SelectionBar count={2} onBlur={onBlur} onClear={() => undefined} />)
+
+    act(() => {
+      before.focus()
+    })
+
+    act(() => {
+      host.querySelector<HTMLButtonElement>('[data-slot="selection-bar-clear"]')?.focus()
+    })
+
+    act(() => {
+      after.focus()
+    })
+
+    act(() => {
+      root?.render(<SelectionBar count={0} onBlur={onBlur} onClear={() => undefined} />)
+    })
+
+    expect(onBlur).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(after)
+  })
+
+  test('locale formats the count without declaring the content language', () => {
+    expect(renderToStaticMarkup(<SelectionBar count={2} locale="ar" />)).not.toContain('lang=')
+  })
+
   test('cleanup cancels a pending announcement', () => {
     vi.useFakeTimers()
 
