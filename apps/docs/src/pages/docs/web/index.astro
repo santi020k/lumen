@@ -11,6 +11,7 @@ import {
   CardTitle,
   Eyebrow,
   Field,
+  Icon,
   Input,
   Label,
   Link,
@@ -52,7 +53,7 @@ const heroStats = [
 
 const setupSteps = [
   ['1', 'Install a runtime adapter', 'Choose Astro, React, or Elements. Add the optional Lumen CLI separately as a development dependency.'],
-  ['2', 'Load component styles', 'Astro v5 imports CSS automatically. React and Elements use the shared foundation plus selected component CSS.'],
+  ['2', 'Load component styles', 'Astro components import their own CSS. React and Elements use the shared foundation plus selected component CSS.'],
   ['3', 'Use framework behavior', 'Mount the Astro runtime once, use React controllers, or register the required custom elements.']
 ] as const
 
@@ -165,35 +166,24 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
         behavior, local wrappers, and registration.
       </p>
     </div>
-    <div class="
-      grid gap-4
-      lg:grid-cols-3
-    "
-    >
+    <div class="docs-framework-guides">
       {frameworkGuides.map(guide => (
-        <Link
-          class="
-            block rounded-2xl no-underline transition-colors outline-none
-            hover:bg-surface-strong
-            focus-visible:ring-2 focus-visible:ring-brand
-            focus-visible:ring-offset-2
-          "
-          href={`/docs/frameworks/${guide.id}`}
-        >
-          <Card class="docs-example-card h-full" variant="muted">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <h3 class="text-base font-bold text-ink">{guide.title}</h3>
-                <Badge variant="outline">{guide.packageName}</Badge>
-              </div>
-              <ul class="m-0 grid gap-2 pl-4 text-sm/6 text-ink-soft">
-                {guide.body.map(item => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </Card>
-        </Link>
+        <Card as="article" class="docs-framework-guide" variant="muted">
+          <div class="docs-framework-guide__head">
+            <h3>
+              <Link class="docs-framework-guide__link" href={`/docs/frameworks/${guide.id}`} variant="inherit">{guide.title}</Link>
+            </h3>
+            <Badge variant="outline">{guide.packageName}</Badge>
+          </div>
+          <ul>
+            {guide.body.map(item => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <span class="docs-framework-guide__more" aria-hidden="true">
+            Open the {guide.title} guide <Icon decorative name="arrow-right" size="sm" />
+          </span>
+        </Card>
       ))}
     </div>
   </section>
@@ -203,7 +193,7 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
       <p>Component CSS</p>
       <h2 id="global-styles-title">Choose your style setup</h2>
       <p>
-        Astro v5 imports component styles automatically. React and Elements load the foundation
+        Astro components import their own styles. React and Elements load the foundation
         once and each used component stylesheet. Full CSS remains supported; Tailwind is optional.
       </p>
     </div>
@@ -417,6 +407,83 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
 </DocsLayout>
 
 <style>
+  .docs-framework-guides {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .docs-framework-guides { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* The title link covers the card, so the whole card is one target with one accessible name. */
+  .docs-framework-guides :global(.docs-framework-guide) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: background-color var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  .docs-framework-guides :global(.docs-framework-guide:hover) {
+    background: hsl(var(--surface-strong));
+  }
+
+  .docs-framework-guides :global(.docs-framework-guide:focus-within) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .docs-framework-guide__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .docs-framework-guide__head h3 {
+    color: hsl(var(--ink));
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .docs-framework-guides :global(.docs-framework-guide__link) {
+    text-decoration: none;
+  }
+
+  .docs-framework-guides :global(.docs-framework-guide__link:focus-visible) {
+    outline: none;
+  }
+
+  .docs-framework-guides :global(.docs-framework-guide__link)::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .docs-framework-guides ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.6;
+    list-style: disc;
+  }
+
+  .docs-framework-guide__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    color: hsl(var(--brand));
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
   .glass-comparison { display: grid; gap: 1.5rem; }
   .glass-comparison__sample { display: grid; align-content: start; gap: 1rem; min-width: 0; margin: 0; }
   .glass-comparison__sample figcaption { display: grid; gap: 0.5rem; color: hsl(var(--ink)); font-size: 0.875rem; }
@@ -432,6 +499,7 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
 
   .docs-intro-hero {
     position: relative;
+    container-type: inline-size;
     isolation: isolate;
     overflow: hidden;
     margin-bottom: 3rem;
@@ -443,10 +511,12 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
       linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
   }
 
+  /* Size from the hero, not the viewport, so the sidebar and contents rail never push the
+     headline into the preview column. */
   .docs-intro-title {
     max-width: 12ch;
     color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    font-size: clamp(2.25rem, 7cqi, 4.25rem);
     font-weight: 900;
     letter-spacing: -0.04em;
     line-height: 1.02;
@@ -457,8 +527,23 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
     backdrop-filter: blur(18px);
   }
 
+  .docs-intro-hero :global(.docs-hero__content > .ui-badge) {
+    width: fit-content;
+  }
+
+  .docs-intro-hero :global(.docs-hero__stats) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .docs-intro-hero :global(.docs-hero__surface .ui-toggle),
+  .docs-intro-hero :global(.docs-hero__showcase-head .ui-marker) {
+    white-space: nowrap;
+  }
+
   .docs-intro-hero :global(.docs-hero__stats > div) {
-    min-width: 7rem;
+    min-width: 0;
     padding: 0.75rem;
     border: 1px solid hsl(var(--line));
     border-radius: 0.8rem;

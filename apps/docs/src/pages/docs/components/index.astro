@@ -55,7 +55,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
   <div class="components-page">
     <header class="components-hero">
       <div class="components-hero__copy">
-        <Badge variant="outline">Component library</Badge>
+        <Badge class="components-hero__badge" variant="outline">Component library</Badge>
         <h1>Find the right primitive.</h1>
         <p>
           Browse accessible building blocks for Astro, React, and Web Components.
@@ -429,6 +429,10 @@ const glassCount = componentDocs.filter(component => component.glass).length
     max-width: 44rem;
   }
 
+  :global(.components-hero__badge) {
+    width: fit-content;
+  }
+
   .components-hero h1 {
     max-width: 12ch;
     margin-top: 1rem;
@@ -469,6 +473,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
     font-size: 0.65rem;
     font-weight: 800;
     letter-spacing: 0.025em;
+    line-height: 1.25;
     text-transform: uppercase;
   }
 
@@ -986,7 +991,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
 
   @media (min-width: 64rem) {
     .components-hero {
-      grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
+      grid-template-columns: minmax(0, 1.25fr) minmax(19rem, 0.75fr);
       align-items: end;
     }
 

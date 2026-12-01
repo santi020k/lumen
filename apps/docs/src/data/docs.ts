@@ -163,7 +163,7 @@ export const globalStyleSetups: GlobalStyleSetup[] = [
     code: `@import "@santi020k/lumen-astro/layers.css";
 @import "tailwindcss";
 @import "@santi020k/lumen-astro/tailwind.css";`,
-    description: 'Astro v5 components import their own CSS. Keep the layer order and optional Tailwind bridge in the shared entry.',
+    description: 'Astro components import their own CSS. Keep the layer order and optional Tailwind bridge in the shared entry.',
     label: 'Astro + Tailwind',
     lang: 'css'
   },
@@ -712,7 +712,7 @@ export const frameworkSetups: FrameworkSetup[] = [
     installCommands,
     label: 'Astro',
     lang: 'astro',
-    note: 'V5 Astro components import their own CSS. Install @santi020k/lumen separately as a development dependency for CLI commands. Mount UIPrimitives once in your root layout only if you use interactive primitives; do not add it beside every component.',
+    note: 'Astro components import their own CSS. Install @santi020k/lumen separately as a development dependency for CLI commands. Mount UIPrimitives once in your root layout only if you use interactive primitives; do not add it beside every component.',
     packageName: '@santi020k/lumen-astro',
     usage: astroUsage
   },
@@ -767,7 +767,7 @@ export const frameworkGuides = [
   {
     body: [
       'Reference implementation for markup, props, automatic component CSS, and selective progressive enhancement.',
-      'In v5, await LumenInitUiPrimitives(scope); ui:ready follows completion and ui:runtime-error reports failed enhancement.',
+      'Await LumenInitUiPrimitives(scope) for markup you add later; ui:ready follows completion and ui:runtime-error reports failed enhancement.',
       'Mount UIPrimitives once in the root layout for interactive primitives and CustomEvents.',
       'Use lumen add Component or lumen add recipe-name --target astro when you want local .astro starter files.'
     ],
