@@ -275,6 +275,10 @@ cargo test --features brand-icons   # unit, parity, documentation, and doc tests
 cargo clippy --all-targets -- -D warnings
 ```
 
+Inside the Lumen repository, point `CARGO_TARGET_DIR` outside the checkout (or run `cargo clean`
+before committing): the repository's lint hook stops at its directory scan limit when
+`packages/dioxus/target` grows large.
+
 `assets/lumen.css` and the icon modules are generated; edit the canonical sources instead. The
 parity tests in `tests/parity_*.rs` render each component with Dioxus SSR and compare it with the
 lumen-react fixture, so both adapters keep producing the markup Lumen's CSS expects. Releases

@@ -28,6 +28,8 @@ the other packages adapt or expose shared pieces.
   core data, and `pnpm run generate:dioxus-docs` after editing
   `packages/dioxus/docs/components/*.md`. New registry components need a Dioxus port
   (`pnpm run check:dioxus-coverage`). Releases follow [docs/dioxus-release.md](docs/dioxus-release.md).
+  Build the crate with `CARGO_TARGET_DIR` outside the repository, or run `cargo clean` before
+  committing: a large `packages/dioxus/target` exceeds `pawl check`'s directory scan limit.
 - `packages/lumen` is the umbrella package and public package map.
 - `apps/docs` is the Astro documentation and demo site.
 

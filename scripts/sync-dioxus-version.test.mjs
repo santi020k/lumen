@@ -44,6 +44,14 @@ test('rewrites escaped requirements inside Rust string literals', () => {
   assert.equal(syncRequirements(source, '1.0'), 'CodeTabsItem::new("toml", "lumen-dioxus = \\"1.0\\"")')
 })
 
-test('leaves unquoted mentions alone', () => {
-  assert.equal(syncRequirements('lumen-dioxus = { version = "1.0" }', '2.0'), 'lumen-dioxus = { version = "1.0" }')
+test('rewrites the version of an inline table requirement', () => {
+  assert.equal(
+    syncRequirements('lumen-dioxus = { version = "1.0", default-features = false }', '2.0'),
+    'lumen-dioxus = { version = "2.0", default-features = false }'
+  )
+
+  assert.equal(
+    syncRequirements('lumen-dioxus = { path = "../dioxus" }', '2.0'),
+    'lumen-dioxus = { path = "../dioxus" }'
+  )
 })

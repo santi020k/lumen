@@ -34,11 +34,14 @@ After the initial publication below, every release runs from GitHub:
 2. The Release workflow tags the umbrella release. Its **Create and launch Dioxus release** step
    then checks crates.io. When the crate version is new, it creates the immutable
    `dioxus-v<version>` tag on the release commit and dispatches `publish-dioxus.yml`.
-3. `publish-dioxus.yml` verifies that the tag matches `Cargo.toml` and points to `main`, checks the
-   approved release revision and release contract, then runs `cargo fmt --check`, Clippy with
-   `-D warnings`, the tests, and `cargo package`. It exchanges the job's OIDC token for a
-   30-minute crates.io token with Trusted Publishing, runs `cargo publish --locked`, and
-   smoke-tests the published crate in a fresh consumer project.
+3. `publish-dioxus.yml` runs three jobs. `verify`, without an OIDC permission, checks that the
+   tag matches `Cargo.toml` and points to `main`, checks the approved release revision and release
+   contract, then runs `cargo fmt --check`, Clippy with `-D warnings`, the tests, and
+   `cargo package`. `publish` is the only job with `id-token: write`: it fails on any crates.io
+   answer other than found or not found, exchanges its OIDC token for a 30-minute crates.io token
+   with Trusted Publishing, and runs `cargo publish --locked --no-verify`, so no dependency build
+   script runs while the token exists. `smoke` then adds the published crate to a fresh consumer
+   project and renders a component.
 
 The workflow never uses a long-lived crates.io token. A version that crates.io already serves is
 skipped, so reruns are safe.

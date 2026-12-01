@@ -27,6 +27,11 @@ The first stable release, part of Lumen 6.
 
 ### Changed
 
+- Public enums that can gain variants, such as `ButtonVariant`, `BadgeVariant`, `CardVariant`,
+  `Glass`, and `LumenPreset`, are `#[non_exhaustive]`; add a wildcard arm when matching on them.
+  Closed pairs such as `Orientation` and sort directions stay exhaustive.
+- Toast actions own their handler (`ToastActionHandler`), so an action still runs after the
+  component that created the toast unmounts.
 - `ToggleProps` is now `CheckboxProps`, with `SwitchProps` as an alias, so `ToggleProps` belongs to
   the `Toggle` component.
 - Generated ids now look like `lumen-uid-<n>`; pass `id` to control them.

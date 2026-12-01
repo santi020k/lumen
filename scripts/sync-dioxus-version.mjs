@@ -61,6 +61,16 @@ export const documentedRequirement = version => {
   return `${major}.${minor}`
 }
 
+/** Index of the quoted value of `version = "` inside an inline table on the same line, or -1. */
+const tableVersionStart = (source, tableStart) => {
+  const lineEnd = source.indexOf('\n', tableStart)
+  const tableEnd = source.indexOf('}', tableStart)
+  const limit = Math.min(lineEnd < 0 ? source.length : lineEnd, tableEnd < 0 ? source.length : tableEnd)
+  const key = source.indexOf('version = "', tableStart)
+
+  return key >= 0 && key < limit ? key + 'version = "'.length : -1
+}
+
 /** Rewrites every `lumen-dioxus = "…"` requirement with a linear scan. */
 export const syncRequirements = (source, requirement) => {
   let output = ''
@@ -75,6 +85,20 @@ export const syncRequirements = (source, requirement) => {
     // Rust string literals in docs escape the quotes: lumen-dioxus = \"1.0\".
     const escaped = source.startsWith('\\"', afterPrefix)
     const quote = escaped ? '\\"' : '"'
+    // An inline table, such as lumen-dioxus = { version = "1.0", features = [...] }, keeps the
+    // requirement in its version key on the same line.
+    const tableVersion = source.startsWith('{', afterPrefix) ? tableVersionStart(source, afterPrefix) : -1
+
+    if (tableVersion >= 0) {
+      const tableValueEnd = source.indexOf('"', tableVersion)
+
+      if (tableValueEnd < 0) break
+
+      output += `${source.slice(cursor, tableVersion)}${requirement}`
+      cursor = tableValueEnd
+
+      continue
+    }
 
     if (!source.startsWith(quote, afterPrefix)) {
       output += source.slice(cursor, afterPrefix)
