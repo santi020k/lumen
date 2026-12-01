@@ -20,6 +20,9 @@ lumen-dioxus = "1.0"
   `pnpm run check:dioxus-version` fails on drift.
 - Follow semantic versioning for the public Rust API. Upgrading Dioxus across a breaking line
   (for example 0.7 to 0.8) is a major crate release.
+- `publish-dioxus.yml` checks the approved revision only when the umbrella release is a new major,
+  such as 6.0.0. A new crate major on its own (for example `lumen-dioxus` 2.0.0 in a Lumen 6.x
+  release) needs an explicit maintainer approval of that release commit before its tag is created.
 - Record user-visible changes in `packages/dioxus/CHANGELOG.md` in the same pull request.
 - `registry/release-manifest.json` lists the crate version under `release.dioxus`.
 
