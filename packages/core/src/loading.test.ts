@@ -76,7 +76,12 @@ describe('Skeleton options', () => {
     'var(\n--x)',
     '1rem\u0000',
     'var(--x) "a"',
-    'var(--\u00e9)'
+    'var(--\u00e9)',
+    '10px /*',
+    '*/ 10px',
+    'calc(10px /*comment*/)',
+    'url(//evil.example/a.svg)',
+    'URL( /track )'
   ])('rejects unsafe or invalid size %s', value => {
     expect(resolveLumenSkeletonSize(value)).toBeUndefined()
   })

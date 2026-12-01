@@ -27,8 +27,12 @@ export interface LumenThemeBuilderOptions {
   secondaryColor?: string | null
 }
 
+const isMissingNumericInput = (value: number | string | null | undefined): boolean => (
+  value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+)
+
 const appearanceNumber = (value: number | string | null | undefined, fallback: number): number => {
-  if (value === undefined || value === null || value === '') return fallback
+  if (isMissingNumericInput(value)) return fallback
 
   const number = Number(value)
 
@@ -101,6 +105,8 @@ export const normalizeThemeBuilderHue = (
   value: number | string | null | undefined,
   fallback = 0
 ): number => {
+  if (isMissingNumericInput(value)) return fallback
+
   const parsed = Number(value)
 
   if (!Number.isFinite(parsed)) return fallback

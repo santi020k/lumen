@@ -20,14 +20,14 @@ interface MotionSnapshot {
   rect: DOMRect
 }
 
+const durationPattern = /^(\d+(?:\.\d+)?|\.\d+)(ms|s)$/i
+
 const durationMilliseconds = (value: string): number => {
-  const parsed = Number.parseFloat(value)
+  const match = durationPattern.exec(value.trim())
 
-  if (value.endsWith('ms')) return parsed
+  if (!match?.[1] || !match[2]) return Number.NaN
 
-  if (value.endsWith('s')) return parsed * 1000
-
-  return Number.NaN
+  return Number(match[1]) * (match[2].toLowerCase() === 's' ? 1000 : 1)
 }
 
 /** Resolve shared motion tokens without requiring a browser during import. */

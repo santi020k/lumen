@@ -211,17 +211,17 @@ const bashTokenPattern = new RegExp([
 ].join(''), 'g')
 
 const javascriptTokenPattern = new RegExp([
-  String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/|"|'|` + '`|',
+  String.raw`\/\/[^\n]*|\/\*|"|'|` + '`|',
   String.raw`\b\d[\d._]*\b|\b[A-Za-z_$][\w$]*\b|[=+\-*%<>!?:.,;()[\]{}|&/]+`
 ].join(''), 'g')
 
 const jsonTokenPattern = new RegExp([
-  String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/|"|`,
+  String.raw`\/\/[^\n]*|\/\*|"|`,
   String.raw`\b(?:false|null|true)\b|-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b|[{},:]|\[|\]`
 ].join(''), 'gi')
 
 const luaTokenPattern = new RegExp([
-  String.raw`--\[\[[\s\S]*?\]\]|--[^\n]*|"|'|`,
+  String.raw`--\[\[|--[^\n]*|"|'|`,
   String.raw`\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?\b|[=+\-*%<>~#.,:;()[\]{}]+`
 ].join(''), 'g')
 
@@ -231,7 +231,7 @@ const markupTokenPattern = new RegExp([
 ].join(''), 'g')
 
 const sqlTokenPattern = new RegExp([
-  String.raw`--[^\n]*|\/\*[\s\S]*?\*\/|"|'(?:''|[^'])*'|`,
+  String.raw`--[^\n]*|\/\*|"|'(?:''|[^'])*'|`,
   String.raw`\b[A-Za-z_][\w$]*\b|\b\d+(?:\.\d+)?\b|[=+\-*%<>!.,;()[\]]+`
 ].join(''), 'g')
 
@@ -355,6 +355,10 @@ const isCodeWhitespace = (code: number): boolean => (
   code === 32 || (code >= 9 && code <= 13) || unicodeWhitespaceCodes.has(code)
 )
 
+const isHorizontalWhitespace = (code: number): boolean => (
+  isCodeWhitespace(code) && !isLineTerminator(code)
+)
+
 const isFollowedByColon = (source: string, start: number): boolean => {
   let index = start
 
@@ -473,7 +477,7 @@ const matchMarkdownBlockquote = (
 ): MarkdownMatch | undefined => {
   if (source.charCodeAt(index) !== 62) return undefined
 
-  const end = isCodeWhitespace(source.charCodeAt(index + 1)) ? index + 2 : index + 1
+  const end = isHorizontalWhitespace(source.charCodeAt(index + 1)) ? index + 2 : index + 1
 
   return { end, kind: 'symbol' }
 }
@@ -495,7 +499,7 @@ const readDigitsEnd = (source: string, start: number): number => {
 const readWhitespaceEnd = (source: string, start: number): number => {
   let cursor = start
 
-  while (cursor < source.length && isCodeWhitespace(source.charCodeAt(cursor))) {
+  while (cursor < source.length && isHorizontalWhitespace(source.charCodeAt(cursor))) {
     cursor += 1
   }
 
@@ -866,12 +870,41 @@ const getLumenCodeTokenizer = (
   return undefined
 }
 
+const resolveLuaBlockComment = (
+  source: string,
+  index: number,
+  findLuaCommentEnd: MonotonicFinder,
+  findNewline: MonotonicFinder
+): string => {
+  const close = findLuaCommentEnd(index + 4)
+
+  if (close !== -1) return source.slice(index, close + 2)
+
+  const nl = findNewline(index + 4)
+
+  return source.slice(index, nl === -1 ? source.length : nl)
+}
+
 const resolveTokenizerMatch = (
   rawValue: string,
   index: number,
+  source: string,
   language: string,
+  findBlockCommentEnd: MonotonicFinder,
+  findLuaCommentEnd: MonotonicFinder,
+  findNewline: MonotonicFinder,
   matchBackslashQuote: (index: number, quoteCode: number) => string | undefined
 ): string | undefined => {
+  if (rawValue === '/*') {
+    const close = findBlockCommentEnd(index + 2)
+
+    return close === -1 ? undefined : source.slice(index, close + 2)
+  }
+
+  if (rawValue === '--[[' && luaLikeLanguages.has(language)) {
+    return resolveLuaBlockComment(source, index, findLuaCommentEnd, findNewline)
+  }
+
   if (rawValue === '"' || rawValue === '\'') {
     return matchBackslashQuote(index, rawValue.charCodeAt(0))
   }
@@ -912,6 +945,9 @@ export const tokenizeLumenCode = (
 
   if (!tokenizer) return source ? [{ start: 0, value: source }] : []
 
+  const findBlockCommentEnd = createMonotonicFinder(source, '*/')
+  const findLuaCommentEnd = createMonotonicFinder(source, ']]')
+  const findNewline = createMonotonicFinder(source, '\n')
   const matchBackslashQuote = createBackslashQuoteMatcher(source)
   const pattern = new RegExp(tokenizer.pattern.source, tokenizer.pattern.flags)
   let match = pattern.exec(source)
@@ -920,7 +956,14 @@ export const tokenizeLumenCode = (
     const index = match.index
 
     const value = resolveTokenizerMatch(
-      match[0], index, normalizedLanguage, matchBackslashQuote
+      match[0],
+      index,
+      source,
+      normalizedLanguage,
+      findBlockCommentEnd,
+      findLuaCommentEnd,
+      findNewline,
+      matchBackslashQuote
     )
 
     if (value === undefined) {

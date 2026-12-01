@@ -233,11 +233,100 @@ const getThemeDeclarationTokenName = (
   return knownThemeTokenNameSet.has(tokenName) ? tokenName : undefined
 }
 
+const skipCssComment = (css: string, index: number): number => {
+  const closeIndex = css.indexOf('*/', index + 2)
+
+  return closeIndex === -1 ? css.length : closeIndex + 2
+}
+
+const skipCssString = (css: string, index: number): number => {
+  const quoteCode = css.charCodeAt(index)
+  let cursor = index + 1
+
+  while (cursor < css.length) {
+    const code = css.charCodeAt(cursor)
+
+    if (code === quoteCode) return cursor + 1
+
+    if (code === 10 || code === 12 || code === 13) return cursor
+
+    if (code === 92) {
+      if (cursor + 1 >= css.length) return css.length
+
+      if (css.charCodeAt(cursor + 1) === 13 && css.charCodeAt(cursor + 2) === 10) {
+        cursor += 3
+      } else {
+        cursor += 2
+      }
+
+      continue
+    }
+
+    cursor += 1
+  }
+
+  return css.length
+}
+
+const findThemeDeclarationEnd = (css: string, index: number): number => {
+  let cursor = index
+
+  while (cursor < css.length) {
+    const code = css.charCodeAt(cursor)
+
+    if (code === 59) return cursor
+
+    if (code === 34 || code === 39) {
+      cursor = skipCssString(css, cursor)
+
+      continue
+    }
+
+    if (code === 47 && css.charCodeAt(cursor + 1) === 42) {
+      cursor = skipCssComment(css, cursor)
+
+      continue
+    }
+
+    if (code === 92) {
+      cursor = readCssEscapeEnd(css, cursor)
+
+      continue
+    }
+
+    cursor += 1
+  }
+
+  return -1
+}
+
+const skipCssTrivia = (css: string, index: number): number => {
+  const code = css.charCodeAt(index)
+
+  if (code === 47 && css.charCodeAt(index + 1) === 42) {
+    return skipCssComment(css, index)
+  }
+
+  if (code === 34 || code === 39) {
+    return skipCssString(css, index)
+  }
+
+  return -1
+}
+
 export const parseThemeCss = (css: string): LumenThemeTokens => {
   const tokens: LumenThemeTokens = {}
   let index = 0
 
   while (index < css.length) {
+    const triviaEnd = skipCssTrivia(css, index)
+
+    if (triviaEnd !== -1) {
+      index = triviaEnd
+
+      continue
+    }
+
     if (!isThemeIdentifierCharacter(css.charCodeAt(index))) {
       index += 1
 
@@ -256,7 +345,7 @@ export const parseThemeCss = (css: string): LumenThemeTokens => {
 
     index = identifierEnd + 1
 
-    const semicolonIndex = css.indexOf(';', index)
+    const semicolonIndex = findThemeDeclarationEnd(css, index)
 
     if (semicolonIndex === -1) break
 
@@ -541,32 +630,45 @@ export const createThemeFromHue = (
   }
 }
 
+const clampHslPercentage = (value: number): number => (
+  Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0
+)
+
+const hueToUnitRgb = (
+  hue: number,
+  chroma: number,
+  secondary: number
+): [number, number, number] => {
+  if (hue < 60) return [chroma, secondary, 0]
+
+  if (hue < 120) return [secondary, chroma, 0]
+
+  if (hue < 180) return [0, chroma, secondary]
+
+  if (hue < 240) return [0, secondary, chroma]
+
+  if (hue < 300) return [secondary, 0, chroma]
+
+  return [chroma, 0, secondary]
+}
+
 const hslToRgb = (value: string): [number, number, number] => {
-  const [hue = 0, saturation = 0, lightness = 0] = value
+  const colorPart = (value.split('/')[0] ?? '').trim()
+
+  const [rawHue = 0, rawSaturation = 0, rawLightness = 0] = colorPart
     .replaceAll('%', '')
     .split(/\s+/)
     .map(Number)
 
+  const hue = Number.isFinite(rawHue) ? ((rawHue % 360) + 360) % 360 : 0
+  const saturation = clampHslPercentage(rawSaturation)
+  const lightness = clampHslPercentage(rawLightness)
   const s = saturation / 100
   const l = lightness / 100
   const c = (1 - Math.abs(2 * l - 1)) * s
   const x = c * (1 - Math.abs(((hue / 60) % 2) - 1))
   const m = l - c / 2
-  let rgb: [number, number, number] = [c, 0, x]
-
-  if (hue < 60) {
-    rgb = [c, x, 0]
-  } else if (hue < 120) {
-    rgb = [x, c, 0]
-  } else if (hue < 180) {
-    rgb = [0, c, x]
-  } else if (hue < 240) {
-    rgb = [0, x, c]
-  } else if (hue < 300) {
-    rgb = [x, 0, c]
-  }
-
-  const [r, g, b] = rgb
+  const [r, g, b] = hueToUnitRgb(hue, c, x)
 
   return [
     Math.round((r + m) * 255),
