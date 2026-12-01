@@ -1,0 +1,163 @@
+// Parity cases for the lumen-dioxus inputs group: option lists, comboboxes, numeric fields,
+// choice groups, and form helpers. Rendered by scripts/generate-dioxus-fixtures.mjs into
+// packages/dioxus/tests/fixtures/inputs.json and checked by tests/parity_inputs.rs.
+// Components whose Dioxus markup deliberately differs from lumen-react (ARIA-button controls,
+// in-tree panels, the Native slider) are asserted in tests/inputs_*.rs instead.
+const listBoxFruit = ['Apple', { disabled: true, label: 'Banana', value: 'banana' }, 'Cherry']
+
+const listBoxReviewers = [
+  { disabled: true, label: 'Amina', value: 'amina' },
+  { label: 'Bruno', value: 'bruno' },
+  { label: 'Chen', value: 'chen' }
+]
+
+const nativeSelectStatus = [
+  'Draft',
+  { label: 'Published', value: 'published' },
+  { disabled: true, label: 'Archived', value: 'archived' }
+]
+
+const selectPlans = ['Free', 'Pro', { disabled: true, label: 'Team', value: 'team' }]
+
+export default ({ h, L }) => ({
+  'list-box-aria': h(L.ListBox, {
+    'aria-describedby': 'fruit-hint',
+    'aria-errormessage': 'fruit-error',
+    'aria-invalid': true,
+    'aria-labelledby': 'fruit-heading',
+    options: listBoxFruit,
+    required: true
+  }),
+  'list-box-controlled': h(L.ListBox, { 'aria-label': 'Fruit', options: listBoxFruit, value: 'Cherry' }),
+  'list-box-controlled-multiple': h(L.ListBox, {
+    'aria-label': 'Fruit',
+    multiple: true,
+    options: listBoxFruit,
+    value: ['Cherry', 'missing']
+  }),
+  'list-box-default': h(L.ListBox, { 'aria-label': 'Fruit', options: listBoxFruit }),
+  'list-box-disabled-selection': h(L.ListBox, {
+    'aria-label': 'Reviewer',
+    defaultValue: 'chen',
+    options: listBoxReviewers
+  }),
+  'list-box-empty': h(L.ListBox, { 'aria-label': 'Fruit', emptyMessage: 'Nothing to pick', options: [] }),
+  'list-box-empty-disabled-required': h(L.ListBox, {
+    'aria-label': 'Fruit',
+    disabled: true,
+    options: [],
+    required: true
+  }),
+  'list-box-groups': h(L.ListBox, {
+    'aria-label': 'Food',
+    id: 'food',
+    options: [
+      { label: 'Apple', section: 'Fruit', value: 'apple' },
+      { label: 'Pear', section: 'Fruit', value: 'pear' },
+      { label: 'Kale', section: 'Leafy greens', value: 'kale' },
+      { label: 'Water', value: 'water' }
+    ]
+  }),
+  'list-box-groups-unicode': h(L.ListBox, {
+    'aria-label': 'Snacks',
+    id: 'snacks',
+    options: [
+      { label: 'Latte', section: 'Café drinks', value: 'latte with milk' },
+      { label: 'Taco', section: 'Food 🌮', value: 'taco|bean wrap' }
+    ]
+  }),
+  'list-box-label-multiple': h(L.ListBox, {
+    defaultValue: ['Cherry', 'Apple'],
+    label: 'Fruit',
+    multiple: true,
+    options: listBoxFruit
+  }),
+  'list-box-loading': h(L.ListBox, { 'aria-label': 'Fruit', loading: true, options: listBoxFruit }),
+  'list-box-loading-message-class': h(L.ListBox, {
+    'aria-label': 'Fruit',
+    className: 'extra',
+    loading: true,
+    loadingMessage: 'Fetching fruit',
+    options: []
+  }),
+  'native-select-children': h(L.NativeSelect, { options: ['Beta'] }, h('option', { value: 'alpha' }, 'Alpha')),
+  'native-select-default': h(L.NativeSelect, { options: nativeSelectStatus }),
+  'native-select-default-value-lg': h(L.NativeSelect, {
+    className: 'extra',
+    defaultValue: 'published',
+    options: nativeSelectStatus,
+    visualSize: 'lg'
+  }),
+  'native-select-disabled-required': h(L.NativeSelect, {
+    disabled: true,
+    id: 'status',
+    name: 'status',
+    options: nativeSelectStatus,
+    required: true
+  }),
+  'native-select-placeholder': h(L.NativeSelect, {
+    name: 'status',
+    options: nativeSelectStatus,
+    placeholder: 'Choose a status'
+  }),
+  'native-select-placeholder-value': h(L.NativeSelect, {
+    onChange: () => {},
+    options: nativeSelectStatus,
+    placeholder: 'Choose a status',
+    value: 'Draft'
+  }),
+  'native-select-value-sm': h(L.NativeSelect, {
+    onChange: () => {},
+    options: nativeSelectStatus,
+    value: 'published',
+    visualSize: 'sm'
+  }),
+  'select-aria': h(L.Select, {
+    'aria-describedby': 'plan-hint',
+    'aria-errormessage': 'plan-error',
+    'aria-invalid': true,
+    'aria-labelledby': 'plan-label',
+    options: selectPlans
+  }),
+  'select-controlled-unmatched': h(L.Select, {
+    'aria-label': 'City',
+    options: ['Lima'],
+    placeholder: 'Pick a city',
+    required: true,
+    value: 'Paris'
+  }),
+  'select-default': h(L.Select, { 'aria-label': 'Plan', options: selectPlans }),
+  'select-default-value': h(L.Select, { 'aria-label': 'Plan', defaultValue: 'Pro', options: selectPlans }),
+  'select-disabled-option-value': h(L.Select, { 'aria-label': 'Plan', defaultValue: 'team', options: selectPlans }),
+  'select-empty': h(L.Select, { 'aria-label': 'Plan', options: [] }),
+  'select-empty-message': h(L.Select, {
+    'aria-label': 'Plan',
+    emptyMessage: 'No plans yet',
+    options: [],
+    placeholder: 'Pick a plan'
+  }),
+  'select-glass-sm-disabled': h(L.Select, {
+    'aria-label': 'Plan',
+    className: 'extra',
+    disabled: true,
+    glass: true,
+    id: 'plan',
+    options: selectPlans,
+    required: true,
+    visualSize: 'sm'
+  }),
+  'select-glass-strong-lg': h(L.Select, {
+    'aria-label': 'Plan',
+    defaultValue: 'Free',
+    glass: 'strong',
+    options: selectPlans,
+    visualSize: 'lg'
+  }),
+  'select-placeholder': h(L.Select, { 'aria-label': 'Plan', options: selectPlans, placeholder: 'Choose a plan' }),
+  'select-placeholder-choice': h(L.Select, {
+    'aria-label': 'City',
+    options: [{ label: '', value: '' }, 'Lima'],
+    placeholder: 'Pick a city'
+  }),
+  'select-placeholder-empty': h(L.Select, { 'aria-label': 'Plan', options: selectPlans, placeholder: '' })
+})

@@ -1,0 +1,321 @@
+//! Markup parity with `@santi020k/lumen-react` for the inputs group. See `tests/support/mod.rs` for
+//! the normalization rules.
+
+mod support;
+
+use dioxus::prelude::*;
+use lumen_dioxus::prelude::*;
+
+const FIXTURES: &str = include_str!("fixtures/inputs.json");
+
+#[test]
+fn dioxus_markup_matches_lumen_react() {
+    support::assert_group(FIXTURES, cases());
+}
+
+fn list_box_fruit() -> Vec<SelectOption> {
+    vec![
+        "Apple".into(),
+        SelectOption::new("banana", "Banana").disabled(true),
+        "Cherry".into(),
+    ]
+}
+
+fn list_box_reviewers() -> Vec<SelectOption> {
+    vec![
+        SelectOption::new("amina", "Amina").disabled(true),
+        SelectOption::new("bruno", "Bruno"),
+        SelectOption::new("chen", "Chen"),
+    ]
+}
+
+fn native_select_status() -> Vec<SelectOption> {
+    vec![
+        "Draft".into(),
+        SelectOption::new("published", "Published"),
+        SelectOption::new("archived", "Archived").disabled(true),
+    ]
+}
+
+fn select_plans() -> Vec<SelectOption> {
+    vec![
+        "Free".into(),
+        "Pro".into(),
+        SelectOption::new("team", "Team").disabled(true),
+    ]
+}
+
+#[allow(clippy::too_many_lines)]
+fn cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "list-box-aria",
+            rsx! {
+                ListBox {
+                    aria_describedby: "fruit-hint",
+                    aria_errormessage: "fruit-error",
+                    aria_invalid: "true",
+                    aria_labelledby: "fruit-heading",
+                    options: list_box_fruit(),
+                    required: true,
+                }
+            },
+        ),
+        (
+            "list-box-controlled",
+            rsx! { ListBox { aria_label: "Fruit", options: list_box_fruit(), value: vec!["Cherry".to_string()] } },
+        ),
+        (
+            "list-box-controlled-multiple",
+            rsx! {
+                ListBox {
+                    aria_label: "Fruit",
+                    multiple: true,
+                    options: list_box_fruit(),
+                    value: vec!["Cherry".to_string(), "missing".to_string()],
+                }
+            },
+        ),
+        (
+            "list-box-default",
+            rsx! { ListBox { aria_label: "Fruit", options: list_box_fruit() } },
+        ),
+        (
+            "list-box-disabled-selection",
+            rsx! {
+                ListBox {
+                    aria_label: "Reviewer",
+                    default_value: vec!["chen".to_string()],
+                    options: list_box_reviewers(),
+                }
+            },
+        ),
+        (
+            "list-box-empty",
+            rsx! { ListBox { aria_label: "Fruit", empty_message: "Nothing to pick" } },
+        ),
+        (
+            "list-box-empty-disabled-required",
+            rsx! { ListBox { aria_label: "Fruit", disabled: true, required: true } },
+        ),
+        (
+            "list-box-groups",
+            rsx! {
+                ListBox {
+                    aria_label: "Food",
+                    id: "food",
+                    groups: vec![
+                        ListBoxGroup::new(
+                            "Fruit",
+                            [SelectOption::new("apple", "Apple"), SelectOption::new("pear", "Pear")],
+                        ),
+                        ListBoxGroup::new("Leafy greens", [SelectOption::new("kale", "Kale")]),
+                        ListBoxGroup::ungrouped([SelectOption::new("water", "Water")]),
+                    ],
+                }
+            },
+        ),
+        (
+            "list-box-groups-unicode",
+            rsx! {
+                ListBox {
+                    aria_label: "Snacks",
+                    id: "snacks",
+                    groups: vec![
+                        ListBoxGroup::new("Café drinks", [SelectOption::new("latte with milk", "Latte")]),
+                        ListBoxGroup::new("Food 🌮", [SelectOption::new("taco|bean wrap", "Taco")]),
+                    ],
+                }
+            },
+        ),
+        (
+            "list-box-label-multiple",
+            rsx! {
+                ListBox {
+                    default_value: vec!["Cherry".to_string(), "Apple".to_string()],
+                    label: "Fruit",
+                    multiple: true,
+                    options: list_box_fruit(),
+                }
+            },
+        ),
+        (
+            "list-box-loading",
+            rsx! { ListBox { aria_label: "Fruit", loading: true, options: list_box_fruit() } },
+        ),
+        (
+            "list-box-loading-message-class",
+            rsx! {
+                ListBox {
+                    aria_label: "Fruit",
+                    class: "extra",
+                    loading: true,
+                    loading_message: "Fetching fruit",
+                }
+            },
+        ),
+        (
+            "native-select-children",
+            rsx! {
+                NativeSelect { options: vec!["Beta".into()],
+                    option { value: "alpha", "Alpha" }
+                }
+            },
+        ),
+        (
+            "native-select-default",
+            rsx! { NativeSelect { options: native_select_status() } },
+        ),
+        (
+            "native-select-default-value-lg",
+            rsx! {
+                NativeSelect {
+                    class: "extra",
+                    default_value: "published",
+                    options: native_select_status(),
+                    visual_size: ControlSize::Lg,
+                }
+            },
+        ),
+        (
+            "native-select-disabled-required",
+            rsx! {
+                NativeSelect {
+                    disabled: true,
+                    id: "status",
+                    name: "status",
+                    options: native_select_status(),
+                    required: true,
+                }
+            },
+        ),
+        (
+            "native-select-placeholder",
+            rsx! {
+                NativeSelect {
+                    name: "status",
+                    options: native_select_status(),
+                    placeholder: "Choose a status",
+                }
+            },
+        ),
+        (
+            "native-select-placeholder-value",
+            rsx! {
+                NativeSelect {
+                    options: native_select_status(),
+                    placeholder: "Choose a status",
+                    value: "Draft",
+                }
+            },
+        ),
+        (
+            "native-select-value-sm",
+            rsx! {
+                NativeSelect {
+                    options: native_select_status(),
+                    value: "published",
+                    visual_size: ControlSize::Sm,
+                }
+            },
+        ),
+        (
+            "select-aria",
+            rsx! {
+                Select {
+                    aria_describedby: "plan-hint",
+                    aria_errormessage: "plan-error",
+                    aria_invalid: "true",
+                    aria_labelledby: "plan-label",
+                    options: select_plans(),
+                }
+            },
+        ),
+        (
+            "select-controlled-unmatched",
+            rsx! {
+                Select {
+                    aria_label: "City",
+                    options: vec!["Lima".into()],
+                    placeholder: "Pick a city",
+                    required: true,
+                    value: "Paris",
+                }
+            },
+        ),
+        (
+            "select-default",
+            rsx! { Select { aria_label: "Plan", options: select_plans() } },
+        ),
+        (
+            "select-default-value",
+            rsx! { Select { aria_label: "Plan", default_value: "Pro", options: select_plans() } },
+        ),
+        (
+            "select-disabled-option-value",
+            rsx! { Select { aria_label: "Plan", default_value: "team", options: select_plans() } },
+        ),
+        ("select-empty", rsx! { Select { aria_label: "Plan" } }),
+        (
+            "select-empty-message",
+            rsx! {
+                Select {
+                    aria_label: "Plan",
+                    empty_message: "No plans yet",
+                    placeholder: "Pick a plan",
+                }
+            },
+        ),
+        (
+            "select-glass-sm-disabled",
+            rsx! {
+                Select {
+                    aria_label: "Plan",
+                    class: "extra",
+                    disabled: true,
+                    glass: true,
+                    id: "plan",
+                    options: select_plans(),
+                    required: true,
+                    visual_size: ControlSize::Sm,
+                }
+            },
+        ),
+        (
+            "select-glass-strong-lg",
+            rsx! {
+                Select {
+                    aria_label: "Plan",
+                    default_value: "Free",
+                    glass: Glass::Strong,
+                    options: select_plans(),
+                    visual_size: ControlSize::Lg,
+                }
+            },
+        ),
+        (
+            "select-placeholder",
+            rsx! {
+                Select {
+                    aria_label: "Plan",
+                    options: select_plans(),
+                    placeholder: "Choose a plan",
+                }
+            },
+        ),
+        (
+            "select-placeholder-choice",
+            rsx! {
+                Select {
+                    aria_label: "City",
+                    options: vec![SelectOption::new("", ""), "Lima".into()],
+                    placeholder: "Pick a city",
+                }
+            },
+        ),
+        (
+            "select-placeholder-empty",
+            rsx! { Select { aria_label: "Plan", options: select_plans(), placeholder: "" } },
+        ),
+    ]
+}
