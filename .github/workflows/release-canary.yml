@@ -40,8 +40,8 @@ on:
       - "playwright.motion.config.ts"
       - "registry/native-api-baseline.json"
       - "registry/compose-api-classification.json"
-      - "registry/lumen-4-contract.json"
       - "registry/lumen-5-contract.json"
+      - "registry/lumen-6-contract.json"
       - "scripts/generate-v5-migration.mjs"
       - "registry/web-api-baseline.json"
       - "registry/web-consumer-evidence.json"
@@ -59,8 +59,8 @@ on:
       - "scripts/check-wear-api-classification.mjs"
       - "scripts/check-native-api-baseline.mjs"
       - "scripts/contract-approval.mjs"
-      - "scripts/check-lumen-4-contract.mjs"
-      - "scripts/check-lumen-4-contract.test.mjs"
+      - "scripts/check-release-contract.mjs"
+      - "scripts/check-release-contract.test.mjs"
       - "scripts/check-maven-release-artifacts.mjs"
       - "scripts/check-maven-release-artifacts.test.mjs"
       - "scripts/check-maven-pom-metadata.mjs"
@@ -171,8 +171,8 @@ jobs:
         if: needs.classify.outputs.web-contracts == 'true' || needs.classify.outputs.native == 'true'
         run: >-
           pnpm run test:swift-source-compatibility &&
-          pnpm run check:lumen-4-contract &&
-          pnpm run test:lumen-4-contract
+          pnpm run check:release-contract &&
+          pnpm run test:release-contract
       - name: Enforce coordinated native release gates
         if: needs.classify.outputs.native == 'true'
         run: >-
