@@ -95,7 +95,7 @@ for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
       article.dataset.lumenPreset = 'nested-probe'
     }, theme)
     const article = page.getByRole('article')
-    await expect(article).toHaveCSS('--ui-font', '"Montserrat", "Avenir Next", "Segoe UI", sans-serif')
+    await expect(article).toHaveCSS('--ui-font', '"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif')
     await expect(article).toHaveCSS('--ui-border-width', '1px')
     const nestedShadow = await article.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-shadow-sm'))
     await page.evaluate(() => { delete document.documentElement.dataset.lumenPreset })
