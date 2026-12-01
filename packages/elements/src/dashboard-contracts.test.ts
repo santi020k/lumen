@@ -56,3 +56,94 @@ describe('dashboard adapter contracts', () => {
     expect(chart.querySelector('line')?.getAttribute('x1')).toBe('320')
   })
 })
+
+const expandableTable = (attributes = '') => `<lumen-data-table layout="records" ${attributes}><table>
+  <thead><tr><th data-ui-datatable-sortable="true">Invoice</th><th>Actions</th></tr></thead>
+  <tbody>
+    <tr data-value="1043"><td><button data-ui-datatable-expand aria-expanded="false" aria-controls="d-1043"
+      aria-label="Expand record: Invoice 1043" data-ui-datatable-expand-label="Expand record: Invoice 1043"
+      data-ui-datatable-collapse-label="Collapse record: Invoice 1043" hidden>+</button>Invoice 1043</td>
+      <td><lumen-dropdown-menu><button data-ui-trigger aria-label="Actions for Invoice 1043">Actions</button>
+        <div role="menu"><button role="menuitem">Open</button></div></lumen-dropdown-menu></td></tr>
+    <tr data-ui-datatable-detail><td colspan="2"><section id="d-1043">Late</section></td></tr>
+    <tr data-value="1042"><td><button data-ui-datatable-expand aria-expanded="false" aria-controls="d-1042" hidden>+</button>Invoice 1042</td><td></td></tr>
+    <tr data-ui-datatable-detail><td colspan="2"><section id="d-1042">Paid</section></td></tr>
+  </tbody>
+</table></lumen-data-table>`
+
+const tableRows = () => [...document.querySelectorAll<HTMLTableRowElement>('tbody > tr')]
+  .map(row => row.dataset.value ?? `detail:${row.textContent.trim()}`)
+const required = <T extends Element>(value: T | null): T => {
+  if (!value) throw new Error('Missing data table fixture element')
+
+  return value
+}
+const detailHidden = (id: string) => required(required(document.getElementById(id)).closest('tr')).hidden
+
+describe('expandable data table records', () => {
+  test('applies the records layout and enhances named disclosures', () => {
+    document.body.innerHTML = expandableTable()
+    const root = required(document.querySelector('lumen-data-table'))
+    const toggle = required(document.querySelector<HTMLButtonElement>('[data-value="1043"] [data-ui-datatable-expand]'))
+    const events: unknown[] = []
+
+    root.addEventListener('ui:data-table-expansion-change', event => {
+      if (event instanceof CustomEvent) {
+        const detail: unknown = event.detail
+
+        events.push(detail)
+      }
+    })
+    expect(root.classList.contains('ui-table-wrap--records')).toBe(true)
+    expect(toggle.hidden).toBe(false)
+    expect(detailHidden('d-1043')).toBe(true)
+    toggle.click()
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(toggle.getAttribute('aria-label')).toBe('Collapse record: Invoice 1043')
+    expect(detailHidden('d-1043')).toBe(false)
+    expect(events).toEqual([{ value: '1043', expanded: true, values: ['1043'] }])
+  })
+
+  test('sorts records with their details and keeps row actions independent', () => {
+    document.body.innerHTML = expandableTable()
+    document.querySelector<HTMLButtonElement>('th button')?.click()
+    expect(tableRows()).toEqual(['1042', 'detail:Paid', '1043', 'detail:Late'])
+
+    const trigger = document.querySelector<HTMLButtonElement>('[aria-label="Actions for Invoice 1043"]')
+
+    trigger?.click()
+    expect(document.querySelector('[data-value="1043"] [data-ui-datatable-expand]')?.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  test('widens details once for the selection column across reconnection', () => {
+    document.body.innerHTML = expandableTable('selectable')
+    const root = document.querySelector('lumen-data-table')
+
+    if (!root) throw new Error('Missing table')
+
+    root.remove()
+    document.body.append(root)
+    expect(document.querySelectorAll('[data-ui-datatable-row-select]')).toHaveLength(2)
+    expect([...document.querySelectorAll<HTMLTableRowElement>('[data-ui-datatable-detail]')].map(row => row.cells[0]?.colSpan)).toEqual([3, 3])
+    document.querySelector<HTMLButtonElement>('[data-value="1042"] [data-ui-datatable-expand]')?.click()
+    expect(detailHidden('d-1042')).toBe(false)
+    expect(document.querySelectorAll('[data-value="1042"] [data-ui-datatable-expand]')).toHaveLength(1)
+  })
+
+  test('names row checkboxes after the record and keeps selection off aria-selected', () => {
+    document.body.innerHTML = expandableTable('selectable')
+      .replace('<tr data-value="1043">', '<tr data-value="1043" data-ui-datatable-row-label="Invoice 1043" aria-selected="true">')
+    const first = required(document.querySelector<HTMLInputElement>('[data-value="1043"] [data-ui-datatable-row-select]'))
+    const second = required(document.querySelector<HTMLInputElement>('[data-value="1042"] [data-ui-datatable-row-select]'))
+    const row = required(document.querySelector<HTMLTableRowElement>('[data-value="1043"]'))
+
+    expect(first.getAttribute('aria-label')).toBe('Select row: Invoice 1043')
+    expect(second.getAttribute('aria-label')).toBe('Select row 2')
+    expect(first.checked).toBe(true)
+    expect(row.dataset.state).toBe('selected')
+    expect(document.querySelectorAll('tbody tr[aria-selected]')).toHaveLength(0)
+    second.click()
+    expect(document.querySelectorAll('tbody tr[aria-selected]')).toHaveLength(0)
+    expect(document.querySelectorAll('tbody tr[data-state="selected"]')).toHaveLength(2)
+  })
+})

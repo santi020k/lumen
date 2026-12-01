@@ -1,0 +1,14 @@
+---
+import { Timer } from '@santi020k/lumen-astro'
+
+// Example targets relative to the render time so the demo always has something to count.
+const renderedAt = Date.now()
+const launch = renderedAt + 2 * 86_400_000 + 5 * 3_600_000 + 42 * 60_000
+const callStarted = renderedAt - 754_000
+---
+
+<div style="display: grid; gap: 0.75rem; font-size: 1.5rem;">
+  <Timer to={launch} now={renderedAt} format="units" announce="complete" aria-label="Launch in" />
+  <Timer mode="elapsed" from={callStarted} now={renderedAt} aria-label="Call duration" />
+  <Timer to="not a date" aria-label="Unavailable deadline" />
+</div>

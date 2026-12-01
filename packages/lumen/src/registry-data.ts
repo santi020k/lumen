@@ -585,6 +585,62 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'schema-form',
+      type: 'recipe',
+      components: [
+        'Form',
+        'Field',
+        'FieldError',
+        'Label',
+        'Input',
+        'Textarea',
+        'CharacterCount',
+        'Button',
+        'ErrorSummary',
+        'Alert'
+      ],
+      files: [
+        'docs/form-recipes.md'
+      ]
+    },
+    {
+      name: 'form-dialog',
+      type: 'recipe',
+      components: [
+        'Dialog',
+        'AlertDialog',
+        'DialogHeader',
+        'DialogTitle',
+        'DialogBody',
+        'DialogFooter',
+        'Form',
+        'Field',
+        'FieldError',
+        'Label',
+        'Input',
+        'Button',
+        'ErrorSummary'
+      ],
+      files: [
+        'docs/form-recipes.md'
+      ]
+    },
+    {
+      name: 'captcha-field',
+      type: 'recipe',
+      components: [
+        'Field',
+        'FieldError',
+        'Label',
+        'Spinner',
+        'Button',
+        'Form'
+      ],
+      files: [
+        'docs/form-recipes.md'
+      ]
+    },
+    {
       name: 'operational-records',
       type: 'recipe',
       components: [
@@ -1167,6 +1223,19 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'AppHeader',
+      type: 'component',
+      description: 'Frames an application top bar with a sidebar trigger, title, status, and actions.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/AppHeader.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'AspectRatio',
       type: 'component',
       description: 'Keeps media and embeds in a predictable ratio.',
@@ -1476,6 +1545,21 @@ export const lumenRegistry = {
       category: 'Layout',
       files: [
         'packages/astro/components/Carousel.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'CharacterCount',
+      type: 'component',
+      description: 'Shows the characters left for an input or textarea and announces politely only at thresholds.',
+      category: 'Forms',
+      files: [
+        'packages/astro/components/CharacterCount.astro',
         'packages/astro/styles/lumen.css',
         'packages/astro/runtime/UIPrimitives.astro'
       ],
@@ -1979,6 +2063,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'FeatureGrid',
+      type: 'component',
+      description: 'Lists product features in a responsive grid with an optional icon or index, a title, a description, and a link.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/content-lists.ts',
+        'packages/astro/components/FeatureGrid.astro',
+        'packages/astro/components/FeatureGridItem.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'Field',
       type: 'component',
       description: 'Groups labels, controls, descriptions, and errors.',
@@ -2051,6 +2150,20 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'FormattedNumber',
+      type: 'component',
+      description: 'Formats a number, amount, percentage, or measurement with Intl.NumberFormat and keeps the raw value machine-readable.',
+      category: 'Data display',
+      files: [
+        'packages/core/src/status-display.ts',
+        'packages/astro/components/FormattedNumber.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'Graphic',
       type: 'component',
       description: 'Frames custom artwork in a token-aware glow, grid, or orbit graphic.',
@@ -2061,6 +2174,36 @@ export const lumenRegistry = {
         'packages/react/src/components.tsx'
       ],
       dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'HeadingAnchor',
+      type: 'component',
+      description: 'Adds a permalink and copy-link control beside a section heading.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/HeadingAnchor.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'Hero',
+      type: 'component',
+      description: 'Opens a landing page with an eyebrow, title, description, actions, footnote, and optional media.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/headers.ts',
+        'packages/astro/components/Hero.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'Eyebrow',
         'styles'
       ]
     },
@@ -2239,6 +2382,25 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'InstallCommand',
+      type: 'component',
+      description: 'Shows a one-line install or setup command with a copy action that copies the command without its prompt.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/InstallCommand.astro',
+        'packages/react/src/install-command.tsx',
+        'packages/elements/src/components/install-command.ts',
+        'packages/core/src/terminal.ts',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'CopyButton',
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Item',
       type: 'component',
       description: 'Creates a compact row for lists and search results.',
@@ -2358,6 +2520,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'LoadMore',
+      type: 'component',
+      description: 'Requests the next page of a feed with a button or infinite scroll, and announces what was added.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/LoadMore.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Marker',
       type: 'component',
       description: 'Highlights status, position, or annotations.',
@@ -2467,6 +2644,34 @@ export const lumenRegistry = {
       category: 'Forms',
       files: [
         'packages/astro/components/NumberField.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'PageHeader',
+      type: 'component',
+      description: 'Heads a page or app view with an eyebrow, title, description, actions, and optional leading tile.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/headers.ts',
+        'packages/astro/components/PageHeader.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'Eyebrow',
+        'styles'
+      ]
+    },
+    {
+      name: 'PageNav',
+      type: 'component',
+      description: 'Links to the previous and next pages of a series, with optional position text.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/PageNav.astro',
         'packages/astro/styles/lumen.css'
       ],
       dependencies: [
@@ -2629,6 +2834,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'ReorderableList',
+      type: 'component',
+      description: 'Reorders a vertical list by drag handle, keyboard, or Move up and Move down buttons, with announcements.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/ReorderableList.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Resizable',
       type: 'component',
       description: 'Frames panes that can be resized.',
@@ -2658,6 +2878,21 @@ export const lumenRegistry = {
       dependencies: [
         'Button',
         'ButtonGroup',
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'RouteProgress',
+      type: 'component',
+      description: 'Shows a thin top loading bar during page transitions without flashing on fast page loads.',
+      category: 'Feedback',
+      files: [
+        'packages/astro/components/RouteProgress.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
         'styles',
         'runtime'
       ]
@@ -2719,6 +2954,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'SectionHeader',
+      type: 'component',
+      description: 'Heads a section with a title, optional count, description, and actions.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/headers.ts',
+        'packages/astro/components/SectionHeader.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'Eyebrow',
+        'styles'
+      ]
+    },
+    {
       name: 'Select',
       type: 'component',
       description: 'Creates a custom select control.',
@@ -2734,12 +2984,41 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'SelectionBar',
+      type: 'component',
+      description: 'Floats a bulk-action bar with a pluralized selected count, actions, and a clear button over a multi-select list.',
+      category: 'Actions',
+      files: [
+        'packages/astro/components/SelectionBar.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Separator',
       type: 'component',
       description: 'Separates related content groups.',
       category: 'Layout',
       files: [
         'packages/astro/components/Separator.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'SettingsRow',
+      type: 'component',
+      description: 'Pairs a label and description with a control at the end of the row, stacking in narrow containers.',
+      category: 'Forms',
+      files: [
+        'packages/core/src/settings-row.ts',
+        'packages/astro/components/SettingsRow.astro',
         'packages/astro/styles/lumen.css'
       ],
       dependencies: [
@@ -2774,6 +3053,48 @@ export const lumenRegistry = {
       ],
       dependencies: [
         'styles'
+      ]
+    },
+    {
+      name: 'SidebarItem',
+      type: 'component',
+      description: 'Links a Sidebar destination with an icon, a two-line label, a count, and current or disabled states.',
+      category: 'Navigation',
+      files: [
+        'packages/core/src/sidebar-item.ts',
+        'packages/astro/components/SidebarItem.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'SiteFooter',
+      type: 'component',
+      description: 'Lays out a website footer with brand, navigation groups, and a legal row.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/SiteFooter.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'SiteHeader',
+      type: 'component',
+      description: 'Builds a public website header whose navigation collapses behind a menu on narrow widths.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/SiteHeader.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
       ]
     },
     {
@@ -2842,6 +3163,34 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'StatusDot',
+      type: 'component',
+      description: 'Marks live, healthy, pending, or failing status with a small colored dot.',
+      category: 'Feedback',
+      files: [
+        'packages/astro/components/StatusDot.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'SwipeCard',
+      type: 'component',
+      description: 'Lets people swipe a card toward the start or end to choose one of two actions, with matching buttons and arrow keys.',
+      category: 'Actions',
+      files: [
+        'packages/astro/components/SwipeCard.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Switch',
       type: 'component',
       description: 'Toggles a single setting on or off.',
@@ -2893,6 +3242,25 @@ export const lumenRegistry = {
         'packages/astro/runtime/UIPrimitives.astro'
       ],
       dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'Terminal',
+      type: 'component',
+      description: 'Shows commands and their output in a terminal window, with a decorative prompt and an optional copy action for the commands.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/Terminal.astro',
+        'packages/react/src/terminal.tsx',
+        'packages/elements/src/components/terminal.ts',
+        'packages/core/src/terminal.ts',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'CopyButton',
         'styles',
         'runtime'
       ]
@@ -3337,6 +3705,20 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'StatGroup',
+      type: 'component',
+      description: 'Arranges related Stats in a responsive row that wraps on narrow widths, with optional dividers.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/StatGroup.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'Stat',
+        'styles'
+      ]
+    },
+    {
       name: 'StatIcon',
       type: 'component',
       description: 'Provides an icon region for a composed statistic.',
@@ -3409,10 +3791,11 @@ export const lumenRegistry = {
       name: 'Meter',
       type: 'component',
       category: 'Data display',
-      description: 'A meter component.',
+      description: 'Displays a scalar value within a known range, optionally as one segment per slot for quotas.',
       files: [
+        'packages/core/src/status-display.ts',
         'packages/astro/components/Meter.astro',
-        'packages/react/src/components.tsx'
+        'packages/react/src/server-components.tsx'
       ]
     },
     {
@@ -3443,6 +3826,21 @@ export const lumenRegistry = {
       files: [
         'packages/astro/components/Timeline.astro',
         'packages/react/src/components.tsx'
+      ]
+    },
+    {
+      name: 'Timer',
+      type: 'component',
+      description: 'Shows a live countdown or elapsed time that ticks each second without announcing every tick.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/Timer.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
       ]
     },
     {
@@ -3503,6 +3901,21 @@ export const lumenRegistry = {
       files: [
         'packages/astro/components/Stepper.astro',
         'packages/react/src/components.tsx'
+      ]
+    },
+    {
+      name: 'Steps',
+      type: 'component',
+      description: 'Numbers documentation or quick-start steps in an ordered list, with an optional rail between markers.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/content-lists.ts',
+        'packages/astro/components/Steps.astro',
+        'packages/astro/components/StepsItem.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
       ]
     },
     {

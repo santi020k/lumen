@@ -163,6 +163,12 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
   Preserve absent observations explicitly; never turn missing data into a fabricated zero.
 - Compare two media treatments with `ImageComparison` and matching source dimensions. Supply a
   visible localized control label and useful image alternatives. See [image comparison](image-comparison.md).
+  Native apps use `LumenImageComparison` from React Native, SwiftUI, or Compose with a controlled
+  0–1 reveal fraction and optional `LumenImageComparisonMode`; do not rebuild a clip-and-drag view.
+- Use `TextRoll` for a short link or button label that rolls on hover and keyboard focus. It is
+  CSS-only in Astro, React, and Web Components, reads the label once to assistive technology, and
+  respects reduced motion. Pass `mode="chars"` for a per-grapheme stagger. It is web-only; native
+  text animation stays in the app.
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
@@ -401,6 +407,26 @@ export function SubscribeForm() {
 }
 ```
 
+Use `ErrorBoundary` from `@santi020k/lumen-react` for render errors instead of writing a class
+boundary. Its default fallback is a politely announced `ErrorState` with a retry `Button`; it never
+renders the thrown message or stack. Pass localized `title`, `description`, and `retryLabel`, report
+through `onError`, and reset with `resetKeys` or the retry action. A `fallback` node or
+`({ error, reset })` render function replaces the default and must sanitize anything it shows. Event
+handler, async, and server errors stay in the data layer or router.
+
+```tsx
+import { ErrorBoundary } from "@santi020k/lumen-react";
+
+<ErrorBoundary
+  onError={(error, info) => reportError(error, info.componentStack)}
+  resetKeys={[projectId]}
+  retryLabel="Try again"
+  title="Could not load projects"
+>
+  <ProjectList projectId={projectId} />
+</ErrorBoundary>;
+```
+
 For React Hook Form, spread `register()` directly onto native-backed controls. Install
 `@santi020k/lumen-react-hook-form` only for controlled composites such as `Select`, `DatePicker`,
 `InputOTP`, and `ListBox`. Do not combine React Hook Form and `useFormValidation` unless the
@@ -458,7 +484,7 @@ The shared catalog includes:
 
 `Accordion`, `Alert`, `AlertDialog`, `Agenda`, `AspectRatio`, `Attachment`, `Autocomplete`,
 `Avatar`, `Badge`, `BarChart`, `Breadcrumb`, `Bubble`, `Button`, `ButtonGroup`, `Calendar`, `Card`,
-`Carousel`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
+`Carousel`, `CharacterCount`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
 `Container`, `ColorPicker`,
 `ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
@@ -511,6 +537,15 @@ The shared catalog includes:
   `presentation="bare"` inside an existing Card, `categoryWidth` for long horizontal labels,
   `markers="auto"` or a numeric marker step for dense lines, and `emptyLabel` for actionable
   source-specific guidance.
+- Use `FormattedNumber` for display-only numbers, amounts, percentages, compact counts, and
+  units. Pass the raw number as `value` with `locale`, `format` (`decimal`, `currency`, `percent`,
+  or `unit`; not `style`), `currency`, `notation`, `signDisplay`, and fraction digits. It renders
+  `<data value>` without client JavaScript and reads ambiguous symbols such as `$` with the full
+  currency name. Show quotas such as "3 of 5 seats" with `Meter segments={5} max={5} value={3}`,
+  and wrap related `Stat`s in `StatGroup` (`dividers` for a joined strip). Compose a changelog
+  from `Timeline`, `Badge`, and `FormattedDate`, and a notification bell from `Popover`, a bell
+  `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
+  changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
   names and Lucide aliases work. Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register
@@ -539,7 +574,12 @@ The shared catalog includes:
   `fromColumn`, `toColumn`, optional `beforeId`, and keyboard or pointer input, but never moves DOM or
   persists application data. The host owns validation, `aria-busy`, optimistic state, rollback,
   status names, and APIs. Use compact `Empty` states inside columns, preserve every column with
-  `Skeleton` blocks while loading, and paginate large columns. See [Kanban composition and movement](kanban.md).
+  `Skeleton` blocks while loading, and paginate large columns. Left and Right Arrow on a focused handle
+  already request moves to the adjacent column, and the move detail is the server payload: persist
+  `{ itemId, toColumn, beforeId }` and roll back on failure. Show column counts from host data next to
+  the column heading, because paginated columns do not mount every card. Native `LumenKanbanColumn`
+  renders counts through `formatCount`, and native `LumenKanbanBoard` offers localized move actions
+  through `formatMove`. See [Kanban composition and movement](kanban.md).
 - React applications can compose [TanStack-powered table views](data-table-views.md) through
   `DataTableView`, preserving application-owned cells and server queries. Numeric/date ranges and
   page-scoped selection are opt-in. Use `DataTableSavedViews` for explicit host-owned preference
@@ -619,6 +659,7 @@ uses these CustomEvents:
 | Event                            | Target                                                   | Detail                                                                                                                         | Fires When                                                                                                |
 | -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `ui:data-table-selection-change` | `DataTable` root `[data-ui-datatable]`                   | `{ values: string[] }`                                                                                                         | Selectable row checkboxes, the select-all checkbox, or form reset changes selected row values.            |
+| `ui:data-table-expansion-change` | `DataTable` root `[data-ui-datatable]` | `{ value: string, expanded: boolean, values: string[] }` | A `[data-ui-datatable-expand]` button shows or hides its detail row. |
 | `ui:schedule-change`             | `Schedule` root `[data-ui-schedule]`                     | `{ eventId?: string, slot?: string }`                                                                                          | A draggable schedule event is dropped on a `[data-ui-schedule-slot]`.                                     |
 | `ui:virtual-list-range`          | `VirtualList` root `[data-ui-virtual-list]`              | `{ startIndex: number, endIndex: number }`                                                                                     | The virtual list calculates its visible range on init or scroll.                                          |
 | `ui:kanban-move-request`         | `KanbanBoard` root `[data-ui-kanban]`                    | `{ itemId: string, fromColumn: string, toColumn: string, beforeId?: string, input: 'keyboard' \| 'pointer' }`                  | A handle requests a controlled move; the event is cancellable and never moves data or DOM.                |
@@ -876,6 +917,20 @@ Use the optional `@santi020k/lumen-react/forms` hooks with public form primitive
 validation, unsaved edits, stable repeatable rows, step navigation, and cancellation-safe checks.
 Read [composable form workflows](powerful-forms.md) before implementation. Choose one validation
 owner; keep schemas, financial policy, requests, authorization, and draft storage in the consumer.
+
+Follow [form recipes](form-recipes.md) for four common gaps:
+
+- Put `CharacterCount` under a length-limited input or textarea instead of a hand-built
+  `aria-live` counter. It never truncates; validate the limit in the form with
+  `countLumenCharacters` and show the failure in `FieldError`. Don't add `maxlength` when an
+  over-limit state should be visible.
+- Wrap captcha widgets such as Cloudflare Turnstile with `lumen add captcha-field --target react`
+  (or the same Field, Label, status text and FieldError composition). Lumen loads no vendor script;
+  verify tokens on the server.
+- Use `lumen add schema-form --target react` for Standard Schema validation (Zod, Valibot,
+  ArkType), and `normalizeLumenSchemaIssues` to map schema issues to `LumenFormErrors` elsewhere.
+- Use `lumen add form-dialog --target react` for a form inside a Dialog with pending,
+  destructive, and Cancel/Submit footer states.
 
 For photo and media editors, install the `media-workspace` recipe and follow
 [Studio media workspaces](studio-media-workspaces.md). Reuse public media controls; keep

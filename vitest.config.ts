@@ -19,6 +19,7 @@ const alias = {
   '@santi020k/lumen-core/media-workspace': fileURLToPath(new URL('./packages/core/src/media-workspace.ts', import.meta.url)),
   '@santi020k/lumen-core/media-viewport': fileURLToPath(new URL('./packages/core/src/media-viewport.ts', import.meta.url)),
   '@santi020k/lumen-core/image-comparison': fileURLToPath(new URL('./packages/core/src/image-comparison.ts', import.meta.url)),
+  '@santi020k/lumen-core/swipe-card': fileURLToPath(new URL('./packages/core/src/swipe-card.ts', import.meta.url)),
   '@santi020k/lumen-core/tokens': fileURLToPath(new URL('./packages/core/src/tokens.ts', import.meta.url)),
   '@santi020k/lumen-core/virtual-list': fileURLToPath(new URL('./packages/core/src/virtual-list.ts', import.meta.url)),
   '@santi020k/lumen-core/virtual-window': fileURLToPath(new URL('./packages/core/src/virtual-window.ts', import.meta.url)),

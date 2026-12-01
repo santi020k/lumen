@@ -1191,6 +1191,14 @@ the column headers remain available. Client sorting only applies to columns mark
 Rows without an explicit `rowValue`, `value`, or `id` use their original input index as identity
 during client sorting, preserving expanded details and local edits. Supply stable IDs when replacing,
 filtering, or paginating the input rows.
+`selectable` renders a checkbox column controlled by `selectedRowIds`/`onSelectedRowIdsChange`
+or started with `defaultSelectedRowIds`. Ordered `sorting`/`onSortingChange` criteria sort by several
+columns, and `multiSort` adds criteria with Shift+click or Shift+Enter. Multi-sort needs `sorting` or
+`defaultSorting`: a controlled `sort` holds a single criterion, so Shift additions collapse back to the
+primary column. Selected rows carry `data-state="selected"`; the table has no `aria-selected` because
+it is a static table, not a grid. `getRowLabel` names the
+disclosure, selection and row-action controls after the record. Put row actions in a
+`column.render` DropdownMenu whose trigger is labelled “Actions for {record}”.
 
 Popover and DropdownMenu support anchored top-layer placement, viewport collision handling, logical
 start/end alignment, and focus handoff in their owning document, including iframes.

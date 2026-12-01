@@ -165,6 +165,8 @@ export { Dialog, DialogBody, type DialogBodyProps, DialogClose, type DialogClose
 export { Button, type ButtonProps, Collapsible, type CollapsibleProps, Empty, type EmptyProps, Kbd, type KbdProps, Link, type LinkProps, type LumenGlassProp, SearchField, type SearchFieldProps, SkipLink, type SkipLinkProps } from './editorial-controls.js'
 export { Anchor, type AnchorLink, type AnchorProps, ScrollProgress, type ScrollProgressProps } from './reading-navigation.js'
 export {
+  AppHeader,
+  type AppHeaderProps,
   Badge,
   type BadgeProps,
   Card,
@@ -183,22 +185,54 @@ export {
   type ContainerProps,
   Direction,
   type DirectionProps,
+  FeatureGrid,
+  FeatureGridItem,
+  type FeatureGridItemProps,
+  type FeatureGridProps,
+  FormattedNumber,
+  type FormattedNumberProps,
   Grid,
   type GridProps,
+  Hero,
+  type HeroProps,
   Input,
   type InputProps,
   Label,
   type LabelProps,
+  Meter,
+  type MeterProps,
+  PageHeader,
+  type PageHeaderProps,
+  PageNav,
+  type PageNavProps,
   Progress,
   type ProgressProps,
+  SectionHeader,
+  type SectionHeaderProps,
   Separator,
   type SeparatorProps,
+  SettingsRow,
+  type SettingsRowControlProps,
+  type SettingsRowProps,
+  SidebarItem,
+  type SidebarItemProps,
+  SiteFooter,
+  type SiteFooterProps,
   Skeleton,
   type SkeletonProps,
   Spinner,
   type SpinnerProps,
   Stack,
   type StackProps,
+  StatGroup,
+  type StatGroupProps,
+  StatusDot,
+  type StatusDotProps,
+  type StatusDotTone,
+  Steps,
+  StepsItem,
+  type StepsItemProps,
+  type StepsProps,
   Textarea,
   type TextareaProps,
   Typography,
@@ -7312,11 +7346,6 @@ export const StatTrend = ({
     data-tone={tone}
     {...props}
   />
-)
-
-export type MeterProps = ComponentPropsWithoutRef<'meter'>
-export const Meter = ({ className, ...props }: MeterProps) => (
-  <meter className={composeClassName('ui-meter', className)} {...props} />
 )
 
 export interface NoteProps extends ComponentPropsWithoutRef<'div'> {

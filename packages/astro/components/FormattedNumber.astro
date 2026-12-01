@@ -1,0 +1,95 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/formatted-number.css'
+
+import {
+  formatLumenNumber,
+  type LumenCurrencyDisplay,
+  type LumenCurrencyNameMode,
+  lumenFormattedNumberFallback,
+  type LumenNumberFormat,
+  type LumenNumberNotation,
+  type LumenNumberSignDisplay,
+  type LumenUnitDisplay,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'data'>, 'value'> {
+  class?: string | null
+  className?: string
+  /** ISO 4217 code such as `USD`. Required for `format="currency"`. */
+  currency?: string
+  currencyDisplay?: LumenCurrencyDisplay
+  /** When to read the full currency name to assistive technology. `auto` names ambiguous symbols such as `$`. */
+  currencyName?: LumenCurrencyNameMode
+  /** Text shown when `value` is not a finite number. */
+  fallback?: string
+  /** Number style: `decimal`, `currency`, `percent`, or `unit`. */
+  format?: LumenNumberFormat
+  /** BCP 47 locale. Defaults to `en` so server output is deterministic. */
+  locale?: string
+  maximumFractionDigits?: number
+  minimumFractionDigits?: number
+  notation?: LumenNumberNotation
+  signDisplay?: LumenNumberSignDisplay
+  /** `Intl` unit such as `kilobyte`. Required for `format="unit"`. */
+  unit?: string
+  unitDisplay?: LumenUnitDisplay
+  /** The number. Numeric strings from markup are accepted; anything else renders the fallback. */
+  value: number | string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  currency,
+  currencyDisplay,
+  currencyName,
+  fallback = lumenFormattedNumberFallback,
+  format,
+  locale,
+  maximumFractionDigits,
+  minimumFractionDigits,
+  notation,
+  signDisplay,
+  unit,
+  unitDisplay,
+  value,
+  ...rest
+} = Astro.props
+
+const formatted = formatLumenNumber(value, {
+  currency,
+  currencyDisplay,
+  currencyName,
+  format,
+  locale,
+  maximumFractionDigits,
+  minimumFractionDigits,
+  notation,
+  signDisplay,
+  unit,
+  unitDisplay
+}, fallback)
+
+// <data value> carries the machine-readable number; invalid input has none, so it renders a span.
+const Tag = formatted.valid ? 'data' : 'span'
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-formatted-number'
+], classProp, className)
+---
+
+<Tag
+  class:list={classList}
+  data-invalid={formatted.valid ? undefined : ''}
+  data-slot="formatted-number"
+  value={formatted.value}
+  {...passthrough}
+>
+  {formatted.accessibleText === undefined && formatted.text}
+  {formatted.accessibleText !== undefined && <span aria-hidden="true" data-slot="formatted-number-text">{formatted.text}</span>}
+  {formatted.accessibleText !== undefined && <span class="ui-sr-only">{formatted.accessibleText}</span>}
+</Tag>

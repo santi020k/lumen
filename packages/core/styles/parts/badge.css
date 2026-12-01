@@ -62,3 +62,9 @@
   color: hsl(var(--ink));
 }
 }
+
+@layer lumen.components {
+.ui-badge:has(> .ui-status-dot) {
+  gap: 0.375rem;
+}
+}

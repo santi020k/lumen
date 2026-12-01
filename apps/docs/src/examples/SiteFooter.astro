@@ -1,0 +1,24 @@
+---
+import { SiteFooter } from '@santi020k/lumen-astro'
+---
+
+<SiteFooter navLabel="Example footer" style="border: 1px solid hsl(var(--line)); border-radius: var(--ui-radius-lg);">
+  <a slot="brand" href="/docs">Acme</a>
+  <p slot="brand">Tools for small teams that ship every day.</p>
+  <div data-slot="site-footer-group">
+    <h2>Product</h2>
+    <ul>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/docs">Changelog</a></li>
+    </ul>
+  </div>
+  <div data-slot="site-footer-group">
+    <h2>Company</h2>
+    <ul>
+      <li><a href="/docs">About</a></li>
+      <li><a href="/docs">Contact</a></li>
+    </ul>
+  </div>
+  <p slot="legal">© 2026 Acme</p>
+  <p slot="legal">Built with <a href="https://lumen.santi020k.com">Lumen</a></p>
+</SiteFooter>
