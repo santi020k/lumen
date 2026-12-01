@@ -84,8 +84,9 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 Requires React 19 or newer in the consuming application.
@@ -94,7 +95,7 @@ Requires React 19 or newer in the consuming application.
 pnpm add @santi020k/lumen-react
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash

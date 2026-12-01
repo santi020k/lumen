@@ -15,8 +15,9 @@ types and release documentation. Verify target publication independently of work
 
 Read the migration guide and release notes for the requested source and target versions. Determine
 which preview/apply commands the target CLI actually supports; do not assume every major has the
-same automation. Read [references/v4.md](references/v4.md) for Lumen 4 or
-[references/v5.md](references/v5.md) for Lumen 5. When MCP
+same automation. Read [references/v4.md](references/v4.md) for Lumen 4,
+[references/v5.md](references/v5.md) for Lumen 5, or [references/v6.md](references/v6.md) for
+Lumen 6. When MCP
 is connected, read the migration contract without a package filter before narrowing to affected
 packages so cross-package changes are not missed. If shell execution is unavailable, inspect a
 supplied target-CLI preview and report remaining commands as unverified.

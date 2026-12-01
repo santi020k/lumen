@@ -211,14 +211,14 @@ wrappers. Both client manifests carry version 1.1.0. The local stdio configurati
 `@santi020k/lumen-mcp@6.0.0`; publish that package before distributing the plugin update.
 
 The candidate includes three skills (build, review, migration), fourteen read-only catalog tools,
-and an optional read-only Claude reviewer. It adds installed-version compatibility checks, v4 and v5
+and an optional read-only Claude reviewer. It adds installed-version compatibility checks, v5 and v6
 migration discovery, concrete nested schemas, and English/Spanish search. Request
-`lumen_get_migration` with `targetVersion: "5.0.0"` for v5 or `"4.0.0"` for v4; the default follows
-the bundled release manifest (v5 in this candidate). No hooks or new credentials
+`lumen_get_migration` with `targetVersion: "5.0.0"` for v5 or `"6.0.0"` for v6; the default is
+`"6.0.0"`. No hooks or new credentials
 are required. The published 1.0.0 record above describes the previous release.
 
 Before submission, rerun strict schema/package validation, the actual agent benchmarks in
-[lumen-4-ai.md](lumen-4-ai.md), and hosted endpoint smoke tests. Confirm all fourteen tools and
+[agent benchmarks](agent-benchmarks.md), and hosted endpoint smoke tests. Confirm all fourteen tools and
 plugin capabilities in the disclosure. Publication, deployment, and directory review remain external
 gates; local validation does not establish that the candidate is publicly available.
 

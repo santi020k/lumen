@@ -3,7 +3,7 @@
 Use this guide when an AI agent is building an app with Lumen or updating examples that teach
 another agent how to use the library.
 
-For Lumen 5, read the [migration guide](migrating-v4-to-v5.md) and
+For Lumen 6, read the [migration guide](migrating-v5-to-v6.md) and
 [selective installation](selective-installation.md). Use the
 [release manifest](../registry/release-manifest.json) for each package's version; companion packages
 do not all share the umbrella version. The public plugin and hosted MCP describe their deployed
@@ -97,7 +97,7 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 
 | App Target                 | Install                                                                | Import Components From                       | Style setup                       |
 | -------------------------- | ---------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
-| Astro                      | `@santi020k/lumen-astro`                                               | `@santi020k/lumen-astro`                     | Automatic component CSS in v5    |
+| Astro                      | `@santi020k/lumen-astro`                                               | `@santi020k/lumen-astro`                     | Automatic component CSS since v5 |
 | React                      | `@santi020k/lumen-react`                                               | `@santi020k/lumen-react`                     | Foundation + component CSS, or full `styles.css`    |
 | React Hook Form composites | `@santi020k/lumen-react-hook-form`                                     | `@santi020k/lumen-react-hook-form`           | Uses React styles                      |
 | Web Components             | `@santi020k/lumen-elements`                                            | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
@@ -110,7 +110,7 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 
 Each framework package includes the shared foundation. Install `@santi020k/lumen` separately only
 as a development dependency when you need its framework-neutral CLI or registry metadata. Web
-adapters do not install the `lumen` command in v5.
+adapters do not install the `lumen` command since v5.
 
 For React Native, mount one `LumenProvider` near the app root. For SwiftUI, attach the `LumenUI`
 Swift Package product to the application target, use an exact or compatible release-version rule,
@@ -277,7 +277,7 @@ local repository, and programmatic examples.
 
 ## Minimal Setup
 
-In v5, Astro components import their own CSS and shared foundation automatically. React and Elements
+Since v5, Astro components import their own CSS and shared foundation automatically. React and Elements
 import `styles/foundation.css` once, then `styles/components/<kebab-name>.css` with each component.
 Include styles for conditional content and application-generated markup. The full stylesheet remains
 a supported convenience option in all web adapters, as shown below. Each independent Lumen CSS entry
@@ -640,7 +640,7 @@ uses these CustomEvents:
 
 `@santi020k/lumen` exports typed component, recipe, and documentation metadata from
 `@santi020k/lumen/registry`. Install the optional `@santi020k/lumen` development dependency for its small
-`lumen` binary. Web adapters do not install CLI tooling in v5. Individual components are addressable by name, including
+`lumen` binary. Web adapters do not install CLI tooling since v5. Individual components are addressable by name, including
 kebab-case aliases such as `data-table`:
 
 ```bash
@@ -830,12 +830,16 @@ See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 The portable skills are `lumen-ui` for implementation, `lumen-review` for a read-only audit, and
 `lumen-migrate` for an explicitly requested upgrade. Their canonical sources live under `skills/`;
 `pnpm run generate:plugin-package` produces the client snapshots. Both client manifests use plugin
-1.1.0 and pin the v5 catalog. The source manifests do not establish registry availability or directory approval.
+1.1.0 and pin the v6 catalog. The source manifests do not establish registry availability or directory approval.
 
 Before applying MCP contracts, call `lumen_check_compatibility` with resolved versions from installed
 metadata or native lock files. A manifest range is not an installed version. When versions differ,
 inspect installed public types and README or use a matching MCP package. Do not silently upgrade.
 Search supports English and Spanish queries with framework and platform filters.
+
+For a v6 upgrade, request `lumen_get_migration` with `targetVersion: "6.0.0"` (the default) and
+run `lumen doctor --json`; the v6 removals and their doctor ids are listed in
+[the v6 migration guide](migrating-v5-to-v6.md).
 
 For a v5 upgrade, request `lumen_get_migration` with `targetVersion: "5.0.0"`, then run
 `lumen migrate v5 --dry-run --json` from the matching CLI. V5 performs no source rewrites;
@@ -845,16 +849,17 @@ Await `window.LumenInitUiPrimitives(scope)` before using newly enhanced Astro ma
 CSS and local patches until selective setup passes equivalent route and interaction checks.
 See [the v5 migration guide](migrating-v4-to-v5.md) for commands, failure recovery and rollback.
 
-For a v4 upgrade, read `lumen_get_migration` and preview `lumen migrate v4 --dry-run --json` locally.
-`--apply` rewrites only known static SDK import paths in JavaScript and TypeScript. It preserves
+For a v4 upgrade, read [the v4 migration guide](migrating-v3-to-v4.md) and preview
+`npx @santi020k/lumen@5 migrate v4 --dry-run --json` locally; Lumen 6 removed `lumen migrate v4`
+and the MCP `4.0.0` migration target. `--apply` rewrites only known static SDK import paths in JavaScript and TypeScript. It preserves
 comments and examples and reports UI/native review triggers. Dependency updates and application-owned
 workarounds require review; the CLI does not infer that a workaround can be removed. JSX, Astro,
 native source, dynamic imports, and dependency manifests are not automatically rewritten by the
 SDK import transform.
 
-See [v4 AI verification](lumen-4-ai.md) for actual agent benchmark coverage and release evidence.
+See [agent benchmarks](agent-benchmarks.md) for actual agent benchmark coverage.
 
-The integrated `lumen migrate v4` command also retains the release's web spacing migrations and
+The Lumen 5 CLI's `lumen migrate v4` command also retains the release's web spacing migrations and
 optional coordinated dependency workflow. SDK edits compose into that command's source transform,
 so its apply ledger fingerprints the final source and repeat runs do not rewrite spacing twice.
 SDK import edits remain limited to `.ts`, `.js`, and `.mjs`; this restriction does not disable the
