@@ -3,7 +3,8 @@ import {
   type ComponentPropsWithRef,
   createElement,
   type CSSProperties,
-  type ElementType
+  type ElementType,
+  type ReactNode
 } from 'react'
 
 import type { LumenControlVisualSize } from '@santi020k/lumen-core'
@@ -366,6 +367,94 @@ export const Skeleton = ({
     />
   )
 }
+
+/** Whether an optional slot prop renders anything. */
+const hasSlotContent = (node: ReactNode): boolean => node !== undefined && node !== null && node !== false
+
+export interface SiteFooterProps extends ComponentPropsWithRef<'footer'> {
+  /** Logo lockup and a short description shown before the navigation groups. */
+  brand?: ReactNode
+  /** Bottom row for the copyright notice and attribution links. */
+  legal?: ReactNode
+  /** Accessible name of the footer navigation landmark. */
+  navLabel?: string
+}
+
+/**
+ * Website footer. Pass navigation groups as children, each a
+ * `<div data-slot="site-footer-group">` with a heading followed by a list of links.
+ */
+export const SiteFooter = ({
+  brand,
+  children,
+  className,
+  legal,
+  navLabel = 'Footer',
+  ...props
+}: SiteFooterProps) => {
+  const hasBrand = hasSlotContent(brand)
+  const hasNavigation = hasSlotContent(children)
+
+  return (
+    <footer className={composeClassName('ui-site-footer', className)} data-slot="site-footer" {...props}>
+      <div className="ui-site-footer__inner" data-slot="site-footer-inner">
+        {hasBrand || hasNavigation ?
+          (
+            <div className="ui-site-footer__top" data-slot="site-footer-top">
+              {hasBrand ? <div className="ui-site-footer__brand" data-slot="site-footer-brand">{brand}</div> : null}
+              {hasNavigation ?
+                <nav aria-label={navLabel} className="ui-site-footer__nav" data-slot="site-footer-nav">{children}</nav> :
+                null}
+            </div>
+          ) :
+          null}
+        {hasSlotContent(legal) ?
+          <div className="ui-site-footer__legal" data-slot="site-footer-legal">{legal}</div> :
+          null}
+      </div>
+    </footer>
+  )
+}
+
+export interface AppHeaderProps extends ComponentPropsWithRef<'header'> {
+  /** Trailing controls such as search, notifications, or the account menu. */
+  actions?: ReactNode
+  /** Leading control, usually the sidebar trigger. */
+  leading?: ReactNode
+  /** Badges, StatusDot, or metadata. Wraps below the title on narrow widths. */
+  status?: ReactNode
+  /** Keep the bar pinned to the top of its scroll container. */
+  sticky?: boolean
+}
+
+/** Top bar of an application shell. Children are the title or context, such as a Breadcrumb. */
+export const AppHeader = ({
+  actions,
+  children,
+  className,
+  leading,
+  status,
+  sticky = false,
+  ...props
+}: AppHeaderProps) => (
+  <header
+    className={composeClassName('ui-app-header', sticky && 'ui-app-header--sticky', className)}
+    data-slot="app-header"
+    data-sticky={sticky ? 'true' : 'false'}
+    {...props}
+  >
+    {hasSlotContent(leading) ?
+      <div className="ui-app-header__leading" data-slot="app-header-leading">{leading}</div> :
+      null}
+    <div className="ui-app-header__title" data-slot="app-header-title">{children}</div>
+    {hasSlotContent(status) ?
+      <div className="ui-app-header__status" data-slot="app-header-status">{status}</div> :
+      null}
+    {hasSlotContent(actions) ?
+      <div className="ui-app-header__actions" data-slot="app-header-actions">{actions}</div> :
+      null}
+  </header>
+)
 
 export type StatusDotTone =
   'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'

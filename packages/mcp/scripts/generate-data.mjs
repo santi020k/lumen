@@ -706,6 +706,26 @@ const elementsExampleOverrides = {
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
   StatusDot: '<lumen-badge variant="success"><lumen-status-dot pulse></lumen-status-dot>Operational</lumen-badge>',
+  SiteHeader: `<lumen-site-header nav-label="Main" menu-label="Menu">
+  <a slot="brand" href="/">Acme</a>
+  <a href="/docs" aria-current="page">Docs</a>
+  <a href="/pricing">Pricing</a>
+  <lumen-theme-toggle slot="actions"></lumen-theme-toggle>
+</lumen-site-header>`,
+  SiteFooter: `<lumen-site-footer>
+  <a slot="brand" href="/">Acme</a>
+  <div data-slot="site-footer-group">
+    <h2>Product</h2>
+    <ul><li><a href="/docs">Docs</a></li><li><a href="/pricing">Pricing</a></li></ul>
+  </div>
+  <p slot="legal">© 2026 Acme</p>
+</lumen-site-footer>`,
+  AppHeader: `<lumen-app-header sticky>
+  <lumen-button slot="leading" variant="ghost">Sidebar</lumen-button>
+  <h1>Billing</h1>
+  <lumen-badge slot="status" variant="success">Live</lumen-badge>
+  <lumen-button slot="actions">Invite</lumen-button>
+</lumen-app-header>`,
   DeviceFrame: '<lumen-device-frame device="iphone"><iframe src="/demo" title="Mobile application demo" loading="lazy"></iframe></lumen-device-frame>',
 
   WorldMap: '<lumen-world-map label="Sample destinations" highlighted-countries=\'["CO", "JP"]\'></lumen-world-map>',
@@ -1000,6 +1020,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/selection-card.ts')),
     await readIfExists(p('packages/elements/src/components/split-text.ts')),
     await readIfExists(p('packages/elements/src/components/status-dot.ts')),
+    await readIfExists(p('packages/elements/src/components/site-chrome.ts')),
     await readIfExists(p('packages/elements/src/components/combobox.ts')),
     await readIfExists(p('packages/elements/src/components/device-frame.ts')),
     await readIfExists(p('packages/elements/src/components/image-comparison.ts')),
@@ -1023,6 +1044,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/components.tsx')),
     await readIfExists(p('packages/react/src/form-primitives.tsx')),
     await readIfExists(p('packages/react/src/secret-value.tsx')),
+    await readIfExists(p('packages/react/src/site-header.tsx')),
     await readIfExists(p('packages/react/src/selection-card.tsx')),
     await readIfExists(p('packages/react/src/split-text.tsx')),
     await readIfExists(p('packages/react/src/editorial-controls.tsx')),

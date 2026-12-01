@@ -53,6 +53,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./features/toggles.js').then(m => ({ init: scope => {
       m.initToggles(scope)
     }  })) },
+  { name: 'site-header',
+    selector: '[data-ui-site-header]',
+    load: () => import('./features/site-header.js').then(m => ({ init: scope => {
+      m.initSiteHeaders(scope)
+    },
+    cleanup: m.cleanupSiteHeaders })) },
   { name: 'theme-toggle',
     selector: '[data-ui-theme-toggle]',
     load: () => import('./features/theme-toggle.js').then(m => ({ init: scope => {

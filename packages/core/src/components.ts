@@ -6,6 +6,7 @@ export const lumenComponentNames = [
   'Alert',
   'AlertDialog',
   'Agenda',
+  'AppHeader',
   'AspectRatio',
   'Attachment',
   'AttachmentList',
@@ -113,6 +114,8 @@ export const lumenComponentNames = [
   'Separator',
   'Sheet',
   'Sidebar',
+  'SiteFooter',
+  'SiteHeader',
   'Skeleton',
   'SkipLink',
   'Slider',
@@ -221,6 +224,7 @@ export interface LumenComponentBehavior {
 
 export const lumenComponentBehavior = {
   ApprovalCard: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  AppHeader: { astro: 'none', elements: 'registered-element', react: 'component' },
   PromptComposer: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   SourceCitation: { astro: 'none', elements: 'registered-element', react: 'component' },
   StreamMessage: { astro: 'none', elements: 'registered-element', react: 'component' },
@@ -382,6 +386,8 @@ export const lumenComponentBehavior = {
   ShareLinks: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Sheet: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   Sidebar: { astro: 'none', elements: 'registered-element', react: 'component' },
+  SiteFooter: { astro: 'none', elements: 'registered-element', react: 'component' },
+  SiteHeader: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Skeleton: { astro: 'none', elements: 'registered-element', react: 'component' },
   SkipLink: { astro: 'none', elements: 'registered-element', react: 'component' },
   Slider: { astro: 'none', elements: 'registered-element', react: 'component' },

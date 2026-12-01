@@ -312,6 +312,7 @@ const figmaNodeIdByComponent = {
   AnimatedLogo: '286:33',
   AnimatedNumber: '438:72',
   AnimatedPortrait: '300:36',
+  AppHeader: undefined,
   ApprovalCard: '608:118',
   AspectRatio: '41:51',
   Attachment: '41:68',
@@ -459,6 +460,8 @@ const figmaNodeIdByComponent = {
   ShareLinks: undefined,
   Sheet: '45:45',
   Sidebar: '51:99',
+  SiteFooter: undefined,
+  SiteHeader: undefined,
   Skeleton: '69:36',
   SkipLink: '276:13',
   Slider: '42:17',
@@ -907,6 +910,7 @@ const keyboardInteractionsByComponent: Partial<
   ComboChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   Heatmap: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   RangeChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
+  SiteHeader: keyboardRows(['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'], ['Escape in header', 'Close the open menu and return focus to the toggle.'], ['Enter on a menu link', 'Follow the link and close the menu.']),
   WorldMap: keyboardRows(['Tab', 'Focus the native country chooser.'], ['Arrow keys', 'Choose a country using the native select.']),
   MediaViewport: keyboardRows(['+ / -', 'Zoom in or out while the viewport is focused.'], ['Arrow keys', 'Pan the zoomed media.'], ['Home', 'Fit the media and reset pan.']),
   MediaThumbnail: keyboardRows(['Enter / Space', 'Request selection using the named native button.']),
@@ -1317,6 +1321,13 @@ const apiReferenceByComponent = {
     )
   ],
   AlertDialog: [...dialogTriggerApiRows('alert-dialog')],
+  AppHeader: [
+    apiRow('children / default slot', 'Astro slot | ReactNode | child nodes', '-', 'Title or context, such as a heading or Breadcrumb. Long titles truncate with an ellipsis.'),
+    apiRow('leading', 'Astro slot | ReactNode | slot="leading"', '-', 'Leading control, usually the sidebar trigger.'),
+    apiRow('status', 'Astro slot | ReactNode | slot="status"', '-', 'Badges, StatusDot, or metadata. Wraps below the title when the bar is narrower than 40rem.'),
+    apiRow('actions', 'Astro slot | ReactNode | slot="actions"', '-', 'Trailing controls such as search, notifications, or the account menu.'),
+    apiRow('sticky', 'boolean', 'false', 'Pins the bar to the top of its scroll container.')
+  ],
   AspectRatio: [
     apiRow('children / default slot', 'media content', '-', 'Frames image, picture, or video content and owns its corner clipping. Keep interactive cards outside the clipped frame.'),
     apiRow(
@@ -2573,6 +2584,21 @@ const apiReferenceByComponent = {
       'variant', '"default" | "unstyled"', '"default"', 'Keeps aside semantics while removing Lumen layout and presentation.'
     )
   ],
+  SiteFooter: [
+    apiRow('brand', 'Astro slot | ReactNode | slot="brand"', '-', 'Logo lockup and a short description shown before the navigation groups.'),
+    apiRow('children / default slot', 'navigation groups', '-', 'Each group is an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'),
+    apiRow('legal', 'Astro slot | ReactNode | slot="legal"', '-', 'Bottom row for the copyright notice and attribution links.'),
+    apiRow('navLabel', 'string', '"Footer"', 'Names the footer navigation landmark. Elements use nav-label.')
+  ],
+  SiteHeader: [
+    apiRow('brand', 'Astro slot | ReactNode | slot="brand"', '-', 'Logo lockup, usually a link to the home page.'),
+    apiRow('children / default slot', 'links', '-', 'Primary navigation links, rendered inside a nav landmark. Mark the current page with aria-current="page".'),
+    apiRow('actions', 'Astro slot | ReactNode | slot="actions"', '-', 'Theme toggle, repository link, or call to action. Collapses with the navigation.'),
+    apiRow('navLabel', 'string', '"Main"', 'Names the primary navigation landmark. Elements use nav-label.'),
+    apiRow('menuLabel', 'string', '"Menu"', 'Names the menu toggle shown on narrow widths. Elements use menu-label.'),
+    apiRow('sticky', 'boolean', 'true', 'Pins the header to the top of the viewport. Once the page scrolls past 8px the root gets data-scrolled, which adds a border and shrinks the bar.'),
+    apiRow('data-state', '"open" | "closed"', '-', 'Set by the script on the root to reflect the collapsed menu. Without script the toggle stays hidden and the navigation wraps below the brand.')
+  ],
   Slider: [
     apiRow('type', 'HTML input type', '"range"', 'Sets the native input type.')
   ],
@@ -3605,10 +3631,22 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Drawer for navigation or filters that slide in, and Dialog for a centered task that demands focus.'
   },
+  SiteFooter: {
+    when: 'Use as the footer of a public website or documentation site, with link groups, a brand column, and a copyright row.',
+    distinction: 'Pure layout with no script. Use Separator and plain text for a short page footer inside an app.'
+  },
+  SiteHeader: {
+    when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle.',
+    distinction: 'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Without script the navigation stays visible and wraps; with script it collapses behind a menu toggle on narrow widths.'
+  },
   SkipLink: {
     when: 'Place it as the first focusable element in your root layout, before repeated header, menu, or sidebar navigation. It stays visually hidden until focused. The label wraps in narrow viewports and the shortcut appears immediately with reduced motion.',
     distinction:
       'This is an accessibility shortcut, not visible navigation. Point its href to the main content target; the first Tab reveals the link, and activating it moves focus past the repeated navigation.'
+  },
+  AppHeader: {
+    when: 'Use as the top bar of an application shell, beside a Sidebar, with a sidebar trigger, a title or Breadcrumb, status, and actions.',
+    distinction: 'Pure layout with no script. Use SiteHeader for a public website header with collapsible navigation.'
   },
   StatusDot: {
     when: 'Use to mark live, healthy, pending, or failing state beside text, inside a Badge, or in a sidebar row.',
@@ -3826,6 +3864,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Lists upcoming appointments, tasks, or dated events.',
       '<Agenda><header><h2>Today</h2></header><ol><li><strong>Design review</strong><span>10:00</span></li></ol></Agenda>'
+    ],
+    [
+      'AppHeader',
+      'Navigation',
+      'Frames an application top bar with a sidebar trigger, title, status, and actions.',
+      '<AppHeader sticky><Button slot="leading" variant="ghost">Sidebar</Button><h1>Billing</h1><Badge slot="status" variant="success">Live</Badge><Button slot="actions">Invite</Button></AppHeader>'
     ],
     [
       'AspectRatio',
@@ -4469,6 +4513,18 @@ export const componentDocs: ComponentDoc[] = (
       'Navigation',
       'Builds persistent app navigation.',
       '<Sidebar><a href="/dashboard">Dashboard</a><a href="/settings">Settings</a></Sidebar>'
+    ],
+    [
+      'SiteFooter',
+      'Navigation',
+      'Lays out a website footer with brand, navigation groups, and a legal row.',
+      '<SiteFooter><a slot="brand" href="/">Acme</a><div data-slot="site-footer-group"><h2>Product</h2><ul><li><a href="/docs">Docs</a></li></ul></div><p slot="legal">© 2026 Acme</p></SiteFooter>'
+    ],
+    [
+      'SiteHeader',
+      'Navigation',
+      'Builds a public website header whose navigation collapses behind a menu on narrow widths.',
+      '<SiteHeader><a slot="brand" href="/">Acme</a><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a><ThemeToggle slot="actions" /></SiteHeader>'
     ],
     [
       'Skeleton',

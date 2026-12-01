@@ -34,6 +34,7 @@ const [
     'media-selection',
     'secret-value',
     'selection-card',
+    'site-chrome',
     'split-text',
     'status-dot',
     'world-map',
@@ -48,7 +49,7 @@ const [
     new URL(`../packages/elements/src/components/${name}.ts`, import.meta.url),
     'utf8'
   ))).then(sources => sources.join('\n')),
-  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'image-comparison', 'media-viewport', 'media-selection', 'secret-value', 'split-text', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll'].map(name => readFile(
+  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'image-comparison', 'media-viewport', 'media-selection', 'secret-value', 'site-header', 'split-text', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll'].map(name => readFile(
     new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'
   ))).then(sources => sources.join('\n')),
   Promise.all([
@@ -130,6 +131,7 @@ const sharedBehaviorAttributes = [
   'data-ui-schedule',
   'data-ui-select',
   'data-ui-sheet',
+  'data-ui-site-header',
   'data-ui-speed-dial',
   'data-ui-tabs',
   'data-ui-theme-builder',

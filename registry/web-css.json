@@ -64,6 +64,12 @@
       ],
       "dependencies": []
     },
+    "AppHeader": {
+      "parts": [
+        "app-header"
+      ],
+      "dependencies": []
+    },
     "ApprovalCard": {
       "parts": [
         "approval-card"
@@ -1128,6 +1134,18 @@
     "Sidebar": {
       "parts": [
         "sidebar"
+      ],
+      "dependencies": []
+    },
+    "SiteFooter": {
+      "parts": [
+        "site-footer"
+      ],
+      "dependencies": []
+    },
+    "SiteHeader": {
+      "parts": [
+        "site-header"
       ],
       "dependencies": []
     },
