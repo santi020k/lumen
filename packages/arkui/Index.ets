@@ -1,3 +1,11 @@
+export { LumenCheckbox } from './src/main/ets/components/LumenCheckbox'
+export { LumenToggle } from './src/main/ets/components/LumenToggle'
+export {
+  LumenSelectionKind,
+  LumenSelectionMetrics,
+  lumenSelectionMetrics,
+  lumenSelectionShouldNotify
+} from './src/main/ets/components/Selection'
 export { LumenBadge } from './src/main/ets/components/LumenBadge'
 export { LumenDivider } from './src/main/ets/components/LumenDivider'
 export { LumenSpinner } from './src/main/ets/components/LumenSpinner'

@@ -119,7 +119,7 @@ import { getChartPlotLabel } from './chart-label.js'
 import { createReactChartDatumAction, formatReactChartTableValue, type ReactChartDatumAction, readReactChartDatumActivation } from './chart-recipes.js'
 import { Button, type ButtonChildProps, type ButtonProps, type LumenGlassProp } from './editorial-controls.js'
 import { useFloatingPanel } from './floating-panel.js'
-import { Field, FieldError } from './form-primitives.js'
+import { Checkbox, Field, FieldError } from './form-primitives.js'
 import {
   type DialogOptions,
   type DropdownMenuController,
@@ -3707,22 +3707,124 @@ export const Form = ({
 )
 
 export interface HoverCardProps
-  extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {}
+  extends ComponentPropsWithoutRef<'aside'>, SurfaceProps, Omit<PopoverOptions, 'id'> {}
+
+const containsHoverCardTarget = (
+  root: HTMLElement | null,
+  panel: HTMLElement | null,
+  target: EventTarget | null
+): boolean => {
+  const NodeType = root?.ownerDocument.defaultView?.Node
+
+  if (!NodeType || !(target instanceof NodeType)) return false
+
+  return root.contains(target) || (panel?.contains(target) ?? false)
+}
 
 export const HoverCard = ({
+  children,
   className,
+  collisionPadding,
+  defaultOpen,
   glass = false,
+  offset,
+  onBlur,
+  onFocus,
+  onMouseEnter,
+  onMouseLeave,
+  onOpenChange,
+  open,
+  placement,
+  positioning,
   ...props
-}: HoverCardProps) => (
-  <aside
-    className={composeClassName(
-      'ui-hover-card', glassSurfaceClass('ui-hover-card', glass), className
-    )}
-    data-surface={resolveSurface(glass)}
-    data-ui-hover-card
-    {...props}
-  />
-)
+}: HoverCardProps) => {
+  const popover = usePopover({ collisionPadding, defaultOpen, offset, onOpenChange, open, placement, positioning })
+  const { rootRef, panelRef, triggerRef } = popover
+  const latestCloseRef = useRef<(() => void) | undefined>(undefined)
+  const closeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined)
+
+  const clearCloseTimer = useCallback((): void => {
+    if (closeTimerRef.current !== undefined) globalThis.clearTimeout(closeTimerRef.current)
+
+    closeTimerRef.current = undefined
+  }, [])
+
+  useLayoutEffect(() => {
+    latestCloseRef.current = () => {
+      popover.close()
+    }
+  })
+
+  useEffect(() => clearCloseTimer, [clearCloseTimer, popover.open])
+
+  const openPreview = (): void => {
+    clearCloseTimer()
+
+    const trigger = triggerRef.current
+
+    if (!trigger || trigger.matches(':disabled, [aria-disabled="true"]')) return
+
+    popover.setOpen(true)
+  }
+
+  return (
+    <PopoverContext value={popover}>
+      <aside
+        {...props}
+        className={composeClassName(
+          'ui-hover-card', glassSurfaceClass('ui-hover-card', glass), className
+        )}
+        data-surface={resolveSurface(glass)}
+        data-ui-hover-card
+        onBlur={event => {
+          onBlur?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) return
+
+          clearCloseTimer()
+
+          popover.close()
+        }}
+        onFocus={event => {
+          onFocus?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (!containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) openPreview()
+        }}
+        onMouseEnter={event => {
+          onMouseEnter?.(event)
+
+          if (!event.defaultPrevented) openPreview()
+        }}
+        onMouseLeave={event => {
+          onMouseLeave?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) return
+
+          const owner = event.currentTarget.ownerDocument
+
+          clearCloseTimer()
+
+          closeTimerRef.current = globalThis.setTimeout(() => {
+            closeTimerRef.current = undefined
+
+            if (!containsHoverCardTarget(rootRef.current, panelRef.current, owner.activeElement)) {
+              latestCloseRef.current?.()
+            }
+          }, 150)
+        }}
+        ref={rootRef}
+      >
+        {children}
+      </aside>
+    </PopoverContext>
+  )
+}
 
 export interface IconProps extends ComponentPropsWithoutRef<'span'> {
   decorative?: boolean
@@ -8032,87 +8134,294 @@ export const Popconfirm = ({
 }
 
 export interface TransferItem {
+  disabled?: boolean
   key: string
   label: ReactNode
 }
-export interface TransferProps extends ComponentPropsWithoutRef<'div'> {
+export interface TransferProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: readonly string[]
+  disabled?: boolean
   items?: TransferItem[]
   name?: string
+  onValueChange?: (value: string[]) => void
   sourceTitle?: string
   targetItems?: TransferItem[]
   targetTitle?: string
+  value?: readonly string[]
 }
 
 const emptyTransferItems: TransferItem[] = []
 
-const renderTransferItems = (items: TransferItem[]) => items.map(item => (
-  <li className="ui-transfer__item" key={item.key}>
-    <label className="ui-transfer__option">
-      <input
-        className="ui-checkbox"
-        data-ui-transfer-item
-        type="checkbox"
-        value={item.key}
-      />
-      <span>{item.label}</span>
-    </label>
-  </li>
-))
+const uniqueTransferItems = (items: readonly TransferItem[]): TransferItem[] => {
+  const seen = new Set<string>()
 
-export const Transfer = ({
+  return items.filter(item => {
+    if (seen.has(item.key)) return false
+
+    seen.add(item.key)
+
+    return true
+  })
+}
+
+const transferTargetKeys = (keys: readonly string[], items: readonly TransferItem[]): string[] => {
+  const available = new Set(items.map(item => item.key))
+
+  return [...new Set(keys)].filter(key => available.has(key))
+}
+
+interface TransferListProps {
+  checked: ReadonlySet<string>
+  disabled: boolean
+  items: TransferItem[]
+  onToggle: (key: string, checked: boolean) => void
+  side: 'source' | 'target'
+  title: string
+  titleId: string
+}
+
+const TransferList = ({ checked, disabled, items, onToggle, side, title, titleId }: TransferListProps) => (
+  <div className="ui-transfer__panel">
+    <p className="ui-transfer__title" id={titleId}>{title}</p>
+    <ul aria-labelledby={titleId} className="ui-transfer__list" data-side={side} data-ui-transfer-list>
+      {items.map(item => (
+        <li className="ui-transfer__item" key={item.key}>
+          <label className="ui-transfer__option">
+            <Checkbox
+              checked={checked.has(item.key)}
+              data-ui-transfer-item
+              disabled={disabled || item.disabled}
+              onChange={event => {
+                onToggle(item.key, event.currentTarget.checked)
+              }}
+              value={item.key}
+            />
+            <span>{item.label}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  </div>
+)
+
+const useTransferChecked = (targetKeys: readonly string[]) => {
+  const signature = JSON.stringify(targetKeys)
+
+  const [selection, setSelection] = useState(() => ({
+    keys: new Set<string>(), signature, targetKeys
+  }))
+
+  let checked = selection.keys
+
+  if (selection.signature !== signature) {
+    const before = new Set(selection.targetKeys)
+    const after = new Set(targetKeys)
+
+    checked = new Set([...checked].filter(key => before.has(key) === after.has(key)))
+
+    setSelection({ keys: checked, signature, targetKeys })
+  }
+
+  const updateChecked = useCallback((update: (keys: ReadonlySet<string>) => Set<string>): void => {
+    setSelection(current => ({ ...current, keys: update(current.keys) }))
+  }, [])
+
+  return { checked, updateChecked }
+}
+
+const TransferState = ({
   className,
+  defaultValue,
+  disabled = false,
   items = emptyTransferItems,
   name,
+  onValueChange,
   sourceTitle = 'Available',
   targetItems = emptyTransferItems,
   targetTitle = 'Selected',
+  value,
   ...props
-}: TransferProps) => (
-  <div
-    className={composeClassName('ui-transfer', className)}
-    data-ui-transfer
-    data-ui-transfer-name={name}
+}: TransferProps) => {
+  const catalog = uniqueTransferItems([...items, ...targetItems])
+
+  const initialValues = useMemo(
+    () => defaultValue ?? targetItems.map(item => item.key), [defaultValue, targetItems]
+  )
+
+  const [uncontrolled, setUncontrolled] = useState(() => [...initialValues])
+  const selectedValues = value ?? uncontrolled
+  const targetKeys = transferTargetKeys(selectedValues, catalog)
+  const targetSet = new Set(targetKeys)
+  const { checked, updateChecked } = useTransferChecked(targetKeys)
+  const source = catalog.filter(item => !targetSet.has(item.key))
+  const itemMap = new Map(catalog.map(item => [item.key, item]))
+
+  const target = targetKeys.flatMap(key => {
+    const item = itemMap.get(key)
+
+    return item ? [item] : []
+  })
+
+  const sourceTitleId = useId()
+  const targetTitleId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  const pendingMoveRef = useRef<{
+    button: HTMLButtonElement
+    hadFocus: boolean
+    keys: string[]
+    toTarget: boolean
+  } | undefined>(undefined)
+
+  useLayoutEffect(() => {
+    const pending = pendingMoveRef.current
+
+    if (!pending?.keys.every(key => targetSet.has(key) === pending.toTarget)) return
+
+    pendingMoveRef.current = undefined
+
+    const moved = new Set(pending.keys)
+    const active = pending.button.ownerDocument.activeElement
+    const retainedFocus = active === pending.button || active === pending.button.ownerDocument.body
+
+    if (!pending.hadFocus || !retainedFocus) return
+
+    const destination = [...(rootRef.current?.querySelectorAll<HTMLInputElement>('input[data-ui-transfer-item]') ?? [])]
+      .find(input => moved.has(input.value) && !input.disabled)
+
+    destination?.focus({ preventScroll: true })
+  })
+
+  const toggle = (key: string, isChecked: boolean): void => {
+    if (disabled || itemMap.get(key)?.disabled) return
+
+    updateChecked(current => {
+      const next = new Set(current)
+
+      if (isChecked) next.add(key)
+      else next.delete(key)
+
+      return next
+    })
+  }
+
+  const selectedSource = source.filter(item => checked.has(item.key) && !item.disabled)
+  const selectedTarget = target.filter(item => checked.has(item.key) && !item.disabled)
+
+  const move = (toTarget: boolean, button: HTMLButtonElement): void => {
+    if (disabled) return
+
+    const moved = (toTarget ? selectedSource : selectedTarget).map(item => item.key)
+
+    if (!moved.length) return
+
+    const movedSet = new Set(moved)
+    const next = toTarget ? [...targetKeys, ...moved] : targetKeys.filter(key => !movedSet.has(key))
+
+    pendingMoveRef.current = {
+      button,
+      hadFocus: button.ownerDocument.activeElement === button,
+      keys: moved,
+      toTarget
+    }
+
+    if (value === undefined) setUncontrolled(next)
+
+    onValueChange?.(next)
+  }
+
+  useEffect(() => {
+    const form = rootRef.current?.closest('form')
+
+    if (!form) return
+
+    let active = true
+
+    const reset = (event: Event): void => {
+      queueMicrotask(() => {
+        if (!active || event.defaultPrevented) return
+
+        pendingMoveRef.current = undefined
+
+        if (value === undefined) setUncontrolled([...initialValues])
+
+        updateChecked(() => new Set())
+      })
+    }
+
+    form.addEventListener('reset', reset)
+
+    return () => {
+      active = false
+
+      form.removeEventListener('reset', reset)
+    }
+  }, [initialValues, updateChecked, value])
+
+  return (
+    <div
+      {...props}
+      className={composeClassName('ui-transfer', className)}
+      data-ui-transfer
+      data-ui-transfer-name={name}
+      ref={rootRef}
+    >
+      <TransferList
+        checked={checked}
+        disabled={disabled}
+        items={source}
+        onToggle={toggle}
+        side="source"
+        title={sourceTitle}
+        titleId={sourceTitleId}
+      />
+      <div className="ui-transfer__controls">
+        <Button
+          aria-label={`Move to ${targetTitle}`}
+          data-ui-transfer-move="target"
+          disabled={disabled || selectedSource.length === 0}
+          onClick={event => {
+            move(true, event.currentTarget)
+          }}
+          size="icon"
+          type="button"
+          variant="outline"
+        >
+          <Icon name="chevron-right" />
+        </Button>
+        <Button
+          aria-label={`Move to ${sourceTitle}`}
+          data-ui-transfer-move="source"
+          disabled={disabled || selectedTarget.length === 0}
+          onClick={event => {
+            move(false, event.currentTarget)
+          }}
+          size="icon"
+          type="button"
+          variant="outline"
+        >
+          <Icon name="chevron-left" />
+        </Button>
+      </div>
+      <TransferList
+        checked={checked}
+        disabled={disabled}
+        items={target}
+        onToggle={toggle}
+        side="target"
+        title={targetTitle}
+        titleId={targetTitleId}
+      />
+      {name && targetKeys.map(key => <input disabled={disabled} key={key} name={name} type="hidden" value={key} />)}
+    </div>
+  )
+}
+
+export const Transfer = (props: TransferProps) => (
+  <TransferState
+    key={JSON.stringify(props.defaultValue ?? props.targetItems?.map(item => item.key) ?? [])}
     {...props}
-  >
-    <div className="ui-transfer__panel">
-      <p className="ui-transfer__title">{sourceTitle}</p>
-      <ul
-        className="ui-transfer__list"
-        data-side="source"
-        data-ui-transfer-list
-      >
-        {renderTransferItems(items)}
-      </ul>
-    </div>
-    <div className="ui-transfer__controls">
-      <button
-        aria-label={`Move to ${targetTitle}`}
-        className="ui-button ui-button--outline ui-button--icon"
-        data-ui-transfer-move="target"
-        type="button"
-      >
-        <Icon name="chevron-right" />
-      </button>
-      <button
-        aria-label={`Move to ${sourceTitle}`}
-        className="ui-button ui-button--outline ui-button--icon"
-        data-ui-transfer-move="source"
-        type="button"
-      >
-        <Icon name="chevron-left" />
-      </button>
-    </div>
-    <div className="ui-transfer__panel">
-      <p className="ui-transfer__title">{targetTitle}</p>
-      <ul
-        className="ui-transfer__list"
-        data-side="target"
-        data-ui-transfer-list
-      >
-        {renderTransferItems(targetItems)}
-      </ul>
-    </div>
-  </div>
+  />
 )
 
 export interface CascaderOption {

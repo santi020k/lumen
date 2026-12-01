@@ -30,7 +30,7 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and ten primitives that follow the same
+foundations generated from Lumen's canonical design tokens and twelve primitives that follow the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Status
@@ -145,6 +145,8 @@ Token groups are exported for custom components: `LumenColors`, `LumenSpacing`, 
 | `LumenDivider` | One-vp horizontal semantic separator; decorative for screen readers |
 | `LumenSkeleton` | Static text, rectangle, and circle placeholders; decorative unless labeled |
 | `LumenSpinner` | Native indeterminate activity; brand tint by default, named unless decorative |
+| `LumenCheckbox` | Native Boolean selection with label, supporting description, and disabled state |
+| `LumenToggle` | Native on/off switch with label, supporting description, and disabled state |
 
 Some property names differ from the other adapters because a custom component can't redeclare
 ArkUI's universal attributes: `controlSize` instead of `size`, `inset` instead of `padding`,
@@ -179,6 +181,32 @@ only when a parent already announces loading. `LumenButton` uses a decorative sp
 existing foreground tint and 16-vp size, retaining the button's single loading description.
 
 These `.ets` additions still require compilation and device verification with DevEco Studio.
+
+### Boolean selection
+
+```ts
+LumenCheckbox({
+  checked: this.accepted,
+  label: 'Accept the terms',
+  description: 'Required to continue',
+  onCheckedChange: (checked: boolean) => { this.accepted = checked }
+})
+LumenToggle({
+  value: this.notifications,
+  label: 'Notifications',
+  onValueChange: (value: boolean) => { this.notifications = value }
+})
+```
+
+Declare the example values as Boolean `@State` fields in the consuming component. Update them
+in the callbacks to keep the native state synchronized. Both controls default to `false`, accept
+`isDisabled`, and use `controlSize: LumenControlSize.Md` by default. `Sm` and `Md` reserve a
+44-vp target; `Lg` reserves 52 vp. Only the native control is interactive; adjacent copy wraps
+and provides the native control's accessible name and description without duplicate announcements.
+Supply a meaningful `label` (default empty) and an optional `description` (default empty).
+Native controls preserve their checked state and keyboard behavior; disabled or unchanged native
+notifications do not call the consumer callback. These controls still need DevEco compilation and
+native interaction verification, including screen readers and touch-target behavior.
 
 ## Maintainer checks
 

@@ -7,7 +7,7 @@ Lumen's React Native adapter targets HarmonyOS NEXT through
 Support is a **preview**: `@santi020k/lumen-react-native` needs React Native 0.86.2 or newer, and
 RNOH's 0.86 line is still a release candidate. The latest stable RNOH line, 0.82, is below the
 adapter's minimum peer. A native ArkTS and ArkUI adapter has started as a
-[ten-component pilot](#native-arkui-adapter-pilot).
+[twelve-component pilot](#native-arkui-adapter-pilot).
 
 ## Status
 
@@ -90,14 +90,14 @@ pnpm run playground:harmony         # Metro server for debug builds
 
 [`packages/arkui`](../packages/arkui/README.md) is a HarmonyOS library module written in ArkTS. It
 doesn't use React Native. The pilot covers `LumenTheme`, `LumenText`, `LumenSurface`,
-`LumenButton`, `LumenTextField`, `LumenCard`, `LumenBadge`, `LumenDivider`, and
-`LumenSkeleton`, and `LumenSpinner`, plus every foundation token group.
+`LumenButton`, `LumenTextField`, `LumenCard`, `LumenBadge`, `LumenDivider`,
+`LumenSkeleton`, `LumenSpinner`, `LumenCheckbox`, and `LumenToggle`, plus every foundation token group.
 
 | Layer | State | Evidence |
 | --- | --- | --- |
 | Tokens | Generated and verified | `pnpm run check:platform-tokens` keeps `Tokens.generated.ts` in step with `tokens/lumen.tokens.json`. |
-| Theme values and style resolvers | Verified | `pnpm --filter @santi020k/lumen-arkui run test`, `typecheck`, and `lint`. Colors, sizes, and error state are decided in these `.ts` files. |
-| Registry and MCP catalog | Verified | `pnpm run check:native-contracts` requires each pilot symbol to be an exported struct. The MCP catalog lists the pilot as the `harmonyos` platform. |
+| Theme values and style resolvers | Automated coverage | `pnpm --filter @santi020k/lumen-arkui run test`, `typecheck`, and `lint`. Colors, sizes, and error state are decided in these `.ts` files. |
+| Registry and MCP catalog | Automated coverage | `pnpm run check:native-contracts` requires each pilot symbol to be an exported struct. The MCP catalog lists the pilot as the `harmonyos` platform. |
 | ArkUI components | Not yet verified | The `.ets` sources follow the API 12 documentation but haven't been compiled with DevEco Studio or run on a device. |
 
 The package isn't published to ohpm, and its API can change. `registry/native-components.json`
@@ -108,7 +108,7 @@ graduates when:
 2. An ArkUI row with a recorded pass is added to the native device validation matrix.
 3. The package is published to ohpm through a GitHub release workflow.
 4. Coverage reaches the remaining universal primitives: Icon and IconButton.
-   Badge, Divider, and Spinner now have pilot sources; device verification remains required.
+   Badge, Divider, Spinner, Checkbox, and Toggle now have pilot sources; device verification remains required.
 
 ## Graduating from preview
 

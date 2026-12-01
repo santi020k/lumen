@@ -1952,7 +1952,15 @@ const apiReferenceByComponent = {
       'showTable', 'boolean', 'true', 'Provides a revealable semantic table for every heatmap cell.'
     )
   ],
-  HoverCard: [disclosureTriggerApiRow],
+  HoverCard: [
+    disclosureTriggerApiRow,
+    apiRow(
+      'children (React)', 'PopoverTrigger and PopoverPanel', '—', 'Use the existing popover compound children for hover and keyboard previews. Raw children remain static.'
+    ),
+    apiRow(
+      'open, defaultOpen, onOpenChange', 'React state props', 'closed', 'Controls preview visibility. Hover and focus open the panel; Escape and outside interaction dismiss it.'
+    )
+  ],
   Icon: [
     apiRow(
       'name', 'string', '-', 'Renders any Lucide icon by name, including kebab-case names and Lucide aliases.'
@@ -3072,7 +3080,13 @@ const apiReferenceByComponent = {
     apiRow(
       'sourceTitle, targetTitle', 'string', '"Available", "Selected"', 'Labels the two collections.'
     ),
-    apiRow('name', 'string', '-', 'Sets the submitted values field name.')
+    apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
+    apiRow(
+      'value, defaultValue, onValueChange', 'React target key state', 'targetItems keys', 'React supports controlled or uncontrolled target membership. Changing initial target keys resets uncontrolled membership; equivalent arrays preserve moves.'
+    ),
+    apiRow(
+      'disabled, items[].disabled', 'boolean (React)', 'false', 'Disables all movement or individual items. Disabled transfers submit no form values.'
+    )
   ],
   Cascader: [
     apiRow(
@@ -4194,7 +4208,7 @@ export const componentDocs: ComponentDoc[] = (
       'HoverCard',
       'Overlays',
       'Shows extra context on hover and focus.',
-      '<HoverCard><a href="/team/santiago">Santiago</a><div role="tooltip">Maintainer of Lumen UI.</div></HoverCard>'
+      '<HoverCard><PopoverTrigger>About Santiago</PopoverTrigger><PopoverPanel>Maintainer of Lumen UI.</PopoverPanel></HoverCard>'
     ],
     [
       'Icon',

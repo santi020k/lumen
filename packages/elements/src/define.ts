@@ -6857,6 +6857,67 @@ const bindPopconfirmActions = (
   }, { signal })
 }
 
+const bindHoverCardInteractions = (
+  root: HTMLElement,
+  trigger: HTMLElement,
+  panel: HTMLElement,
+  signal: AbortSignal
+): void => {
+  let closeTimer: ReturnType<typeof globalThis.setTimeout> | undefined
+
+  const clearCloseTimer = (): void => {
+    globalThis.clearTimeout(closeTimer)
+
+    closeTimer = undefined
+  }
+
+  const containsTarget = (target: EventTarget | null): boolean => (
+    target instanceof Node && (root.contains(target) || panel.contains(target))
+  )
+
+  const open = (): void => {
+    clearCloseTimer()
+
+    if (trigger.matches(':disabled, [aria-disabled="true"]')) return
+
+    setDisclosureOpen(trigger, panel, true)
+  }
+
+  const close = (): void => {
+    clearCloseTimer()
+
+    setDisclosureOpen(trigger, panel, false)
+  }
+
+  signal.addEventListener('abort', clearCloseTimer, { once: true })
+
+  for (const region of root.contains(panel) ? [root] : [root, panel]) {
+    region.addEventListener('mouseenter', open, { signal })
+
+    region.addEventListener('mouseleave', event => {
+      if (containsTarget(event.relatedTarget) || containsTarget(getScopeActiveElement(root))) return
+
+      clearCloseTimer()
+
+      closeTimer = globalThis.setTimeout(() => {
+        closeTimer = undefined
+
+        if (root.isConnected && !containsTarget(getScopeActiveElement(root))) close()
+      }, 150)
+    }, { signal })
+
+    region.addEventListener('focusin', event => {
+      clearCloseTimer()
+
+      if (!containsTarget(event.relatedTarget)) open()
+    }, { signal })
+
+    region.addEventListener('focusout', event => {
+      if (!containsTarget(event.relatedTarget)) close()
+    }, { signal })
+  }
+}
+
 class LumenDisclosureBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
 
@@ -7017,6 +7078,8 @@ class LumenDisclosureBehaviorElement extends LumenElement {
     )
 
     if (popconfirm) bindPopconfirmActions(this, trigger, panel, signal)
+
+    if (this.hasAttribute('data-ui-hover-card')) bindHoverCardInteractions(this, trigger, panel, signal)
 
     const handledPointerDowns = new WeakSet<Event>()
 
@@ -12408,6 +12471,7 @@ const behaviorElementClasses: Partial<
   FunnelChart: LumenFunnelChartElement,
   BoxPlot: LumenBoxPlotElement,
   Heatmap: LumenHeatmapBehaviorElement,
+  HoverCard: LumenDisclosureBehaviorElement,
   Histogram: LumenHistogramBehaviorElement,
   WaterfallChart: LumenWaterfallChartBehaviorElement,
   Illustration: LumenIllustrationBehaviorElement,

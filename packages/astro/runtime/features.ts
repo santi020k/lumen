@@ -30,6 +30,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./features/disclosures.js').then(m => ({ init: scope => {
       m.initDisclosures(scope)
     },
+    cleanup: m.cleanupHoverCardTimers,
     outside: { selector: '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]', isOpen: m.isBoundDisclosure, close: m.closeDisclosure },
     escape: { selector: '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]',
       isOpen: m.isOpenDisclosure,
