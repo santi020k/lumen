@@ -29,7 +29,7 @@ const nativeGuideLinks = [
   ...nativeTopics.map(topic => ({
     icon: topic.icon,
     label: topicLabels[topic.id],
-    description: topic.description,
+    description: topic.summary,
     href: topic.href,
     hash: topic.legacyHash
   })),
@@ -119,7 +119,7 @@ const nativeGuideLinks = [
         <div class="platform-featured-components">
           {featuredComponents.map(component => (
             <Link class="platform-featured-component" href={`${guide.href}/components/${component.slug}`} variant="inherit">
-              <strong>{component.name}<Icon decorative name="arrow-up-right" size="sm" /></strong>
+              <strong>{component.name}<Icon decorative name="arrow-right" size="sm" /></strong>
               <span>{component.summary}</span>
             </Link>
           ))}
@@ -129,7 +129,7 @@ const nativeGuideLinks = [
             <Link href={`${guide.href}/components#category-${category.replaceAll(' ', '-').toLowerCase()}`}>{category}</Link>
           ))}
         </nav>
-        <ButtonLink href={`${guide.href}/components`} showArrow>Explore all {components.length} components</ButtonLink>
+        <ButtonLink class="platform-all-components" href={`${guide.href}/components`} showArrow>Explore all {components.length} components</ButtonLink>
       </section>
     </div>
   )}
@@ -576,6 +576,10 @@ const nativeGuideLinks = [
   .platform-featured-component span { color: hsl(var(--ink-soft)); font-size: 0.875rem; line-height: 1.6; }
   .platform-featured-components :global(.platform-featured-component:hover) { border-color: hsl(var(--brand)); background: hsl(var(--brand-soft)); }
   .platform-featured-components :global(.platform-featured-component:focus-visible) { outline: 2px solid hsl(var(--brand)); outline-offset: 2px; }
+  .platform-featured-components ~ :global(.platform-all-components) {
+    width: fit-content;
+  }
+
   .platform-category-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-block: 1.25rem; }
   .platform-category-links :global(a) { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.875rem; }
   @media (min-width: 56rem) { .platform-hero--native { min-height: 0; } }

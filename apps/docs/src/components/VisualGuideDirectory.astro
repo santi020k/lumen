@@ -7,7 +7,7 @@ import { visualGuideHref, visualGuides } from '../data/visual-guides'
   {visualGuides.map((guide, index) => (
 <Card class="visual-guide-tile">
     <Badge variant="outline">0{index + 1} / {guide.label}</Badge>
-    <h2><Link href={visualGuideHref(guide.id)}>{guide.title} <Icon name="arrow-up-right" decorative size="sm" /></Link></h2>
+    <h2><Link href={visualGuideHref(guide.id)}>{guide.title} <Icon name="arrow-right" decorative size="sm" /></Link></h2>
     <p>{guide.description}</p>
     <p>Live preview · Copyable code · Usage notes</p>
   </Card>

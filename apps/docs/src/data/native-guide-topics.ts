@@ -8,14 +8,17 @@ export interface NativeGuideTopic {
   readonly id: NativeGuideTopicId
   readonly href: string
   readonly title: string
+  /** Page and meta description, naming the platform for search results. */
   readonly description: string
+  /** Platform-neutral sentence for lists that already name the platform. */
+  readonly summary: string
   readonly icon: string
   readonly legacyHash: string
 }
 
 export const nativeGuidePlatforms: readonly NativePlatformId[] = ['react-native', 'apple', 'android']
 
-const topics: readonly Omit<NativeGuideTopic, 'platform' | 'href'>[] = [
+const topics: readonly Omit<NativeGuideTopic, 'platform' | 'href' | 'summary'>[] = [
   {
     id: 'installation',
     title: 'Installation',
@@ -47,7 +50,8 @@ export const nativeGuideTopics: readonly NativeGuideTopic[] = nativeGuidePlatfor
     platform,
     href: `${guide.href}/${topic.id}`,
     title: `${guide.shortLabel} ${topic.title}`,
-    description: `${topic.description} Learn how with Lumen for ${guide.label}.`
+    description: `${topic.description} Learn how with Lumen for ${guide.label}.`,
+    summary: topic.description
   }))
 })
 
