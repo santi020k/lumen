@@ -163,6 +163,14 @@ import {
   lumenVisuallyHiddenElementConfig
 } from './components/foundations.js'
 import {
+  LumenHeroElement as GranularLumenHeroElement,
+  lumenHeroElementConfig,
+  LumenPageHeaderElement as GranularLumenPageHeaderElement,
+  lumenPageHeaderElementConfig,
+  LumenSectionHeaderElement as GranularLumenSectionHeaderElement,
+  lumenSectionHeaderElementConfig
+} from './components/headers.js'
+import {
   LumenImageComparisonElement as GranularLumenImageComparisonElement,
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
@@ -703,6 +711,7 @@ const elementConfigs = {
     tagName: 'lumen-formatted-date'
   },
   Grid: lumenGridElementConfig,
+  Hero: lumenHeroElementConfig,
   HoverCard: {
     attributeClasses: {
       glass: {
@@ -894,6 +903,7 @@ const elementConfigs = {
     },
     tagName: 'lumen-navigation-menu'
   },
+  PageHeader: lumenPageHeaderElementConfig,
   Pagination: {
     baseClassName: 'ui-pagination',
     defaults: { 'aria-label': 'Pagination' },
@@ -993,6 +1003,7 @@ const elementConfigs = {
   },
   SearchField: lumenSearchFieldElementConfig,
   SecretValue: lumenSecretValueElementConfig,
+  SectionHeader: lumenSectionHeaderElementConfig,
   Select: {
     attributeClasses: glassAttributeClasses('ui-select-field--glass'),
     observedAttributes: ['glass', 'size', 'visual-size'],
@@ -12237,6 +12248,9 @@ const granularElementClasses: Partial<
   Container: GranularLumenContainerElement,
   Direction: GranularLumenDirectionElement,
   Grid: GranularLumenGridElement,
+  Hero: GranularLumenHeroElement,
+  PageHeader: GranularLumenPageHeaderElement,
+  SectionHeader: GranularLumenSectionHeaderElement,
   ScatterChart: LumenScatterChartRegisteredElement,
   DeviceFrame: GranularLumenDeviceFrameElement,
   SplitText: GranularLumenSplitTextElement,
@@ -12612,6 +12626,9 @@ export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
 export { GranularLumenSecretValueElement as LumenSecretValueElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
+export { GranularLumenHeroElement as LumenHeroElement }
+export { GranularLumenPageHeaderElement as LumenPageHeaderElement }
+export { GranularLumenSectionHeaderElement as LumenSectionHeaderElement }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
 export type { LumenShareResultDetail } from './components/share-links.js'

@@ -706,6 +706,32 @@ const elementsExampleOverrides = {
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
   StatusDot: '<lumen-badge variant="success"><lumen-status-dot pulse></lumen-status-dot>Operational</lumen-badge>',
+  Hero: `<lumen-hero id="home-hero" layout="split">
+  <div data-slot="hero-content">
+    <p class="ui-eyebrow" data-slot="hero-eyebrow">Open source</p>
+    <h1 data-slot="hero-title">Build interfaces that ship</h1>
+    <p data-slot="hero-lede">Accessible primitives for Astro, React, and Web Components.</p>
+    <div data-slot="hero-actions"><a class="ui-button-link ui-button ui-button--primary" href="/docs">Get started</a></div>
+    <p data-slot="hero-footnote">pnpm add @santi020k/lumen</p>
+  </div>
+  <div data-slot="hero-aside"><img src="/hero.png" alt="Dashboard built with Lumen" width="640" height="480"></div>
+</lumen-hero>`,
+  PageHeader: `<header>
+  <lumen-page-header>
+    <div data-slot="page-header-content">
+      <p class="ui-eyebrow" data-slot="page-header-eyebrow">Workspace</p>
+      <h1 data-slot="page-header-title">Projects</h1>
+      <p data-slot="page-header-description">Track every active project in one place.</p>
+    </div>
+    <div data-slot="page-header-actions"><lumen-button>New project</lumen-button></div>
+  </lumen-page-header>
+</header>`,
+  SectionHeader: `<lumen-section-header>
+  <div data-slot="section-header-content">
+    <h2 data-slot="section-header-title">Members<span data-slot="section-header-count"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span></h2>
+  </div>
+  <div data-slot="section-header-actions"><lumen-button variant="secondary" size="sm">Invite</lumen-button></div>
+</lumen-section-header>`,
   DeviceFrame: '<lumen-device-frame device="iphone"><iframe src="/demo" title="Mobile application demo" loading="lazy"></iframe></lumen-device-frame>',
 
   WorldMap: '<lumen-world-map label="Sample destinations" highlighted-countries=\'["CO", "JP"]\'></lumen-world-map>',
@@ -1000,6 +1026,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/selection-card.ts')),
     await readIfExists(p('packages/elements/src/components/split-text.ts')),
     await readIfExists(p('packages/elements/src/components/status-dot.ts')),
+    await readIfExists(p('packages/elements/src/components/headers.ts')),
     await readIfExists(p('packages/elements/src/components/combobox.ts')),
     await readIfExists(p('packages/elements/src/components/device-frame.ts')),
     await readIfExists(p('packages/elements/src/components/image-comparison.ts')),

@@ -3,10 +3,18 @@ import {
   type ComponentPropsWithRef,
   createElement,
   type CSSProperties,
-  type ElementType
+  type ElementType,
+  type ReactNode,
+  useId
 } from 'react'
 
-import type { LumenControlVisualSize } from '@santi020k/lumen-core'
+import {
+  type LumenControlVisualSize,
+  type LumenHeadingLevel,
+  type LumenHeroLayout,
+  resolveLumenHeadingLevel,
+  resolveLumenHeroLayout
+} from '@santi020k/lumen-core'
 import {
   type LumenSkeletonAnimation,
   type LumenSkeletonShape,
@@ -400,6 +408,247 @@ export const StatusDot = ({
     {...props}
   />
 )
+
+const hasHeaderContent = (value: ReactNode): boolean => value !== undefined && value !== null && value !== false && value !== ''
+
+interface HeaderLayoutProps {
+  actions?: ReactNode
+  /** Extra content under the header, such as a meta row or tabs. */
+  children?: ReactNode
+  /** Supporting sentence under the title. */
+  description?: ReactNode
+  /** Short context label above the title. */
+  eyebrow?: ReactNode
+  /** Heading element for the title. Invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Icon or avatar tile before the text. */
+  leading?: ReactNode
+  title: ReactNode
+}
+
+const headerLayoutClassNames = {
+  'page-header': {
+    actions: 'ui-page-header__actions',
+    body: 'ui-page-header__body',
+    content: 'ui-page-header__content',
+    description: 'ui-page-header__description',
+    eyebrow: 'ui-eyebrow ui-page-header__eyebrow',
+    leading: 'ui-page-header__leading',
+    title: 'ui-page-header__title'
+  },
+  'section-header': {
+    actions: 'ui-section-header__actions',
+    body: 'ui-section-header__body',
+    content: 'ui-section-header__content',
+    description: 'ui-section-header__description',
+    eyebrow: 'ui-eyebrow ui-section-header__eyebrow',
+    leading: 'ui-section-header__leading',
+    title: 'ui-section-header__title'
+  }
+} as const
+
+interface HeaderLayoutPartsProps extends HeaderLayoutProps {
+  count?: ReactNode
+  level: LumenHeadingLevel
+  part: keyof typeof headerLayoutClassNames
+}
+
+const HeaderLayoutParts = ({
+  actions,
+  children,
+  count,
+  description,
+  eyebrow,
+  leading,
+  level,
+  part,
+  title
+}: HeaderLayoutPartsProps) => {
+  const classNames = headerLayoutClassNames[part]
+
+  return (
+    <>
+      {hasHeaderContent(leading) && (
+        <div className={classNames.leading} data-slot={`${part}-leading`}>{leading}</div>
+      )}
+      <div className={classNames.content} data-slot={`${part}-content`}>
+        {hasHeaderContent(eyebrow) && (
+          <p className={classNames.eyebrow} data-slot={`${part}-eyebrow`}>{eyebrow}</p>
+        )}
+        {createElement(
+          `h${level}`,
+          { className: classNames.title, 'data-slot': `${part}-title` },
+          title,
+          count
+        )}
+        {hasHeaderContent(description) && (
+          <p className={classNames.description} data-slot={`${part}-description`}>{description}</p>
+        )}
+      </div>
+      {hasHeaderContent(actions) && (
+        <div className={classNames.actions} data-slot={`${part}-actions`}>{actions}</div>
+      )}
+      {hasHeaderContent(children) && (
+        <div className={classNames.body} data-slot={`${part}-body`}>{children}</div>
+      )}
+    </>
+  )
+}
+
+export interface PageHeaderProps
+  extends HeaderLayoutProps, Omit<ComponentPropsWithRef<'header'>, 'children' | 'title'> {}
+
+/** Top of a page or app view: eyebrow, title, description, actions, and optional leading tile. */
+export const PageHeader = ({
+  actions,
+  children,
+  className,
+  description,
+  eyebrow,
+  headingLevel,
+  leading,
+  title,
+  ...props
+}: PageHeaderProps) => (
+  <header
+    className={composeClassName('ui-page-header', className)}
+    data-slot="page-header"
+    {...props}
+  >
+    <HeaderLayoutParts
+      actions={actions}
+      description={description}
+      eyebrow={eyebrow}
+      leading={leading}
+      level={resolveLumenHeadingLevel(headingLevel, 1)}
+      part="page-header"
+      title={title}
+    >
+      {children}
+    </HeaderLayoutParts>
+  </header>
+)
+
+export interface SectionHeaderProps extends PageHeaderProps {
+  /** Neutral count after the title, read as "Title (count)" by assistive technology. */
+  count?: number | string
+}
+
+/** Heading row for a section inside a page, with an optional neutral count. */
+export const SectionHeader = ({
+  actions,
+  children,
+  className,
+  count,
+  description,
+  eyebrow,
+  headingLevel,
+  leading,
+  title,
+  ...props
+}: SectionHeaderProps) => {
+  const countText = count === undefined ? '' : String(count).trim()
+
+  return (
+    <header
+      className={composeClassName('ui-section-header', className)}
+      data-slot="section-header"
+      {...props}
+    >
+      <HeaderLayoutParts
+        actions={actions}
+        count={countText ?
+          (
+            <span className="ui-section-header__count" data-slot="section-header-count">
+              <span className="ui-sr-only"> (</span>
+              {countText}
+              <span className="ui-sr-only">)</span>
+            </span>
+          ) :
+          undefined}
+        description={description}
+        eyebrow={eyebrow}
+        leading={leading}
+        level={resolveLumenHeadingLevel(headingLevel, 2)}
+        part="section-header"
+        title={title}
+      >
+        {children}
+      </HeaderLayoutParts>
+    </header>
+  )
+}
+
+export interface HeroProps extends Omit<ComponentPropsWithRef<'section'>, 'children' | 'title'> {
+  actions?: ReactNode
+  /** Media or visual. Sits beside the copy on wide `split` containers and below it otherwise. */
+  aside?: ReactNode
+  /** Extra content under the copy. */
+  children?: ReactNode
+  /** Short context label above the title. */
+  eyebrow?: ReactNode
+  /** Small line under the actions, such as an install command. */
+  footnote?: ReactNode
+  /** Heading element for the title. Defaults to 1; invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  layout?: LumenHeroLayout
+  /** Opening paragraph under the title. */
+  lede?: ReactNode
+  title: ReactNode
+}
+
+/** Landing hero labelled by its own heading. Works without client JavaScript. */
+export const Hero = ({
+  actions,
+  aside,
+  children,
+  className,
+  eyebrow,
+  footnote,
+  headingLevel,
+  id,
+  layout,
+  lede,
+  title,
+  ...props
+}: HeroProps) => {
+  const generatedId = useId()
+  const titleId = `${id ?? generatedId}-title`
+  const resolvedLayout = resolveLumenHeroLayout(layout)
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className={composeClassName('ui-hero', `ui-hero--${resolvedLayout}`, className)}
+      data-layout={resolvedLayout}
+      data-slot="hero"
+      id={id}
+      {...props}
+    >
+      <div className="ui-hero__content" data-slot="hero-content">
+        {hasHeaderContent(eyebrow) && (
+          <p className="ui-eyebrow ui-hero__eyebrow" data-slot="hero-eyebrow">{eyebrow}</p>
+        )}
+        {createElement(
+          `h${resolveLumenHeadingLevel(headingLevel, 1)}`,
+          { className: 'ui-hero__title', 'data-slot': 'hero-title', id: titleId },
+          title
+        )}
+        {hasHeaderContent(lede) && <p className="ui-hero__lede" data-slot="hero-lede">{lede}</p>}
+        {hasHeaderContent(actions) && (
+          <div className="ui-hero__actions" data-slot="hero-actions">{actions}</div>
+        )}
+        {hasHeaderContent(footnote) && (
+          <p className="ui-hero__footnote" data-slot="hero-footnote">{footnote}</p>
+        )}
+        {hasHeaderContent(children) && (
+          <div className="ui-hero__body" data-slot="hero-body">{children}</div>
+        )}
+      </div>
+      {hasHeaderContent(aside) && <div className="ui-hero__aside" data-slot="hero-aside">{aside}</div>}
+    </section>
+  )
+}
 
 export type SpinnerProps = ComponentPropsWithoutRef<'span'>
 

@@ -769,6 +769,16 @@
       "ChartDatumActions"
     ]
   },
+  "Hero": {
+    "stylesheet": "styles/components/hero.css",
+    "parts": [
+      "eyebrow",
+      "hero"
+    ],
+    "dependencies": [
+      "Eyebrow"
+    ]
+  },
   "Histogram": {
     "stylesheet": "styles/components/histogram.css",
     "parts": [
@@ -1043,6 +1053,16 @@
     ],
     "dependencies": []
   },
+  "PageHeader": {
+    "stylesheet": "styles/components/page-header.css",
+    "parts": [
+      "eyebrow",
+      "page-header"
+    ],
+    "dependencies": [
+      "Eyebrow"
+    ]
+  },
   "Pagination": {
     "stylesheet": "styles/components/pagination.css",
     "parts": [
@@ -1311,6 +1331,16 @@
       "Button",
       "CopyButton",
       "Spinner"
+    ]
+  },
+  "SectionHeader": {
+    "stylesheet": "styles/components/section-header.css",
+    "parts": [
+      "eyebrow",
+      "section-header"
+    ],
+    "dependencies": [
+      "Eyebrow"
     ]
   },
   "Segmented": {

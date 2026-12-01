@@ -1,0 +1,23 @@
+---
+import {
+  ButtonLink,
+  Graphic,
+  Hero,
+  Icon
+} from '@santi020k/lumen-astro'
+---
+
+<Hero
+  eyebrow="Open source"
+  footnote="pnpm add @santi020k/lumen"
+  headingLevel={2}
+  id="docs-hero-example"
+  lede="Accessible primitives for Astro, React, and Web Components, with one set of semantic tokens."
+  title="Build interfaces that ship"
+>
+  <ButtonLink slot="actions" href="#get-started">Get started</ButtonLink>
+  <ButtonLink slot="actions" href="#components" variant="secondary">Browse components</ButtonLink>
+  <Graphic slot="aside" size="lg" tone="accent" variant="orbit">
+    <Icon name="sparkles" decorative size="xl" />
+  </Graphic>
+</Hero>

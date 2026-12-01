@@ -28,6 +28,7 @@ const [
     'combobox',
     'foundations',
     'dashboard',
+    'headers',
     'device-frame',
     'image-comparison',
     'media-viewport',

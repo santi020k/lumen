@@ -1,0 +1,87 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/hero.css'
+
+import {
+  type LumenHeadingLevel,
+  type LumenHeroLayout,
+  resolveLumenAstroProps,
+  resolveLumenHeadingLevel,
+  resolveLumenHeroLayout
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
+  class?: string | null
+  className?: string
+  /** Short context label above the title. The `eyebrow` slot replaces it. */
+  eyebrow?: string
+  /** Small line under the actions, such as an install command. The `footnote` slot replaces it. */
+  footnote?: string
+  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** `split` places the aside beside the copy on wide containers; `centered` stacks everything. */
+  layout?: LumenHeroLayout
+  /** Opening paragraph under the title. The `lede` slot replaces it. */
+  lede?: string
+  /** Hero title. Required unless you fill the `title` slot. */
+  title?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  eyebrow,
+  footnote,
+  headingLevel,
+  id,
+  layout,
+  lede,
+  title,
+  ...rest
+} = Astro.props
+
+const Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const
+const resolvedLayout = resolveLumenHeroLayout(layout)
+const titleId = `${id ?? `ui-hero-${crypto.randomUUID()}`}-title`
+const hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')
+const hasLede = Boolean(lede) || Astro.slots.has('lede')
+const hasFootnote = Boolean(footnote) || Astro.slots.has('footnote')
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-hero',
+  `ui-hero--${resolvedLayout}`
+], classProp, className)
+---
+
+<section
+  aria-labelledby={titleId}
+  class:list={classList}
+  data-layout={resolvedLayout}
+  data-slot="hero"
+  id={id}
+  {...passthrough}
+>
+  <div class="ui-hero__content" data-slot="hero-content">
+    {hasEyebrow && (
+      <p class="ui-eyebrow ui-hero__eyebrow" data-slot="hero-eyebrow"><slot name="eyebrow">{eyebrow}</slot></p>
+    )}
+    <Heading class="ui-hero__title" data-slot="hero-title" id={titleId}><slot name="title">{title}</slot></Heading>
+    {hasLede && (
+      <p class="ui-hero__lede" data-slot="hero-lede"><slot name="lede">{lede}</slot></p>
+    )}
+    {Astro.slots.has('actions') && (
+      <div class="ui-hero__actions" data-slot="hero-actions"><slot name="actions" /></div>
+    )}
+    {hasFootnote && (
+      <p class="ui-hero__footnote" data-slot="hero-footnote"><slot name="footnote">{footnote}</slot></p>
+    )}
+    {Astro.slots.has('default') && (
+      <div class="ui-hero__body" data-slot="hero-body"><slot /></div>
+    )}
+  </div>
+  {Astro.slots.has('aside') && (
+    <div class="ui-hero__aside" data-slot="hero-aside"><slot name="aside" /></div>
+  )}
+</section>

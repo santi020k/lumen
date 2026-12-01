@@ -1,0 +1,131 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+
+import type { LumenHeadingLevel, LumenHeroLayout } from '@santi020k/lumen-core'
+import { describe, expect, test } from 'vitest'
+
+import { Hero, PageHeader, SectionHeader } from './server.js'
+
+/** Simulates untyped JavaScript or MDX callers that bypass the TypeScript contract. */
+const invalidLevel = (value: number): LumenHeadingLevel => value as LumenHeadingLevel
+
+describe('PageHeader', () => {
+  test('renders a header with only the title part by default', () => {
+    const markup = renderToStaticMarkup(<PageHeader title="Projects" />)
+
+    expect(markup).toBe('<header class="ui-page-header" data-slot="page-header"><div class="ui-page-header__content" data-slot="page-header-content"><h1 class="ui-page-header__title" data-slot="page-header-title">Projects</h1></div></header>')
+  })
+
+  test('renders every optional part in order', () => {
+    const markup = renderToStaticMarkup(
+      <PageHeader
+        actions={<button type="button">New</button>}
+        className="extra"
+        description="Track every project."
+        eyebrow="Workspace"
+        leading={<span>AC</span>}
+        title="Projects"
+      >
+        <nav aria-label="Project views">Tabs</nav>
+      </PageHeader>
+    )
+
+    expect(markup).toContain('class="ui-page-header extra"')
+    expect(markup).toContain('<p class="ui-eyebrow ui-page-header__eyebrow" data-slot="page-header-eyebrow">Workspace</p>')
+    expect(markup).toContain('<p class="ui-page-header__description" data-slot="page-header-description">Track every project.</p>')
+
+    const order = ['page-header-leading', 'page-header-content', 'page-header-actions', 'page-header-body']
+      .map(slot => markup.indexOf(`data-slot="${slot}"`))
+
+    expect(order.every(index => index > 0)).toBe(true)
+    expect([...order].sort((first, second) => first - second)).toEqual(order)
+  })
+
+  test('selects and clamps the heading level', () => {
+    expect(renderToStaticMarkup(<PageHeader headingLevel={3} title="A" />)).toContain('<h3 ')
+    expect(renderToStaticMarkup(<PageHeader headingLevel={invalidLevel(9)} title="A" />)).toContain('<h6 ')
+    expect(renderToStaticMarkup(<PageHeader headingLevel={invalidLevel(0)} title="A" />)).toContain('<h1 ')
+    expect(renderToStaticMarkup(<PageHeader headingLevel={invalidLevel(Number.NaN)} title="A" />)).toContain('<h1 ')
+  })
+
+  test('omits empty optional parts', () => {
+    const markup = renderToStaticMarkup(<PageHeader actions={false} description="" eyebrow={null} title="A" />)
+
+    expect(markup).not.toContain('page-header-actions')
+    expect(markup).not.toContain('page-header-description')
+    expect(markup).not.toContain('page-header-eyebrow')
+    expect(markup).not.toContain('page-header-body')
+  })
+})
+
+describe('SectionHeader', () => {
+  test('defaults to an h2 and renders no count', () => {
+    const markup = renderToStaticMarkup(<SectionHeader title="Members" />)
+
+    expect(markup).toBe('<header class="ui-section-header" data-slot="section-header"><div class="ui-section-header__content" data-slot="section-header-content"><h2 class="ui-section-header__title" data-slot="section-header-title">Members</h2></div></header>')
+  })
+
+  test('reads the count as part of the heading in parentheses', () => {
+    const markup = renderToStaticMarkup(<SectionHeader count={12} headingLevel={3} title="Members" />)
+
+    expect(markup).toContain('<h3 class="ui-section-header__title" data-slot="section-header-title">Members<span class="ui-section-header__count" data-slot="section-header-count"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span></h3>')
+  })
+
+  test('keeps a zero count and skips a blank one', () => {
+    expect(renderToStaticMarkup(<SectionHeader count={0} title="Members" />)).toContain('section-header-count')
+    expect(renderToStaticMarkup(<SectionHeader count="  " title="Members" />)).not.toContain('section-header-count')
+  })
+
+  test('clamps invalid heading levels', () => {
+    expect(renderToStaticMarkup(<SectionHeader headingLevel={invalidLevel(-1)} title="A" />)).toContain('<h1 ')
+  })
+})
+
+describe('Hero', () => {
+  test('labels a section by its heading and defaults to split', () => {
+    const markup = renderToStaticMarkup(<Hero id="home" title="Ship it" />)
+
+    expect(markup).toBe('<section aria-labelledby="home-title" class="ui-hero ui-hero--split" data-layout="split" data-slot="hero" id="home"><div class="ui-hero__content" data-slot="hero-content"><h1 class="ui-hero__title" data-slot="hero-title" id="home-title">Ship it</h1></div></section>')
+    expect(markup).not.toContain('<header')
+  })
+
+  test('generates a title id when none is provided', () => {
+    const markup = renderToStaticMarkup(<Hero title="Ship it" />)
+    const labelledBy = /aria-labelledby="([^"]+)"/.exec(markup)?.[1]
+
+    expect(labelledBy).toBeTruthy()
+    expect(markup).toContain(`id="${labelledBy ?? ''}"`)
+  })
+
+  test('renders actions, footnote, body, and aside parts', () => {
+    const markup = renderToStaticMarkup(
+      <Hero
+        actions={<a href="/docs">Start</a>}
+        aside={<img alt="Preview" src="/preview.png" />}
+        eyebrow="New"
+        footnote="pnpm add @santi020k/lumen"
+        headingLevel={2}
+        layout="centered"
+        lede="Accessible primitives."
+        title="Ship it"
+      >
+        <p>Extra</p>
+      </Hero>
+    )
+
+    expect(markup).toContain('class="ui-hero ui-hero--centered"')
+    expect(markup).toContain('<h2 class="ui-hero__title"')
+
+    for (const slot of ['hero-eyebrow', 'hero-lede', 'hero-actions', 'hero-footnote', 'hero-body', 'hero-aside']) {
+      expect(markup).toContain(`data-slot="${slot}"`)
+    }
+
+    expect(markup.indexOf('hero-actions')).toBeLessThan(markup.indexOf('hero-footnote'))
+    expect(markup.indexOf('hero-content')).toBeLessThan(markup.indexOf('hero-aside'))
+  })
+
+  test('falls back to split for an unknown layout', () => {
+    const layout = 'stacked'
+
+    expect(renderToStaticMarkup(<Hero layout={layout as LumenHeroLayout} title="A" />)).toContain('ui-hero--split')
+  })
+})

@@ -647,6 +647,14 @@
         "ChartDatumActions"
       ]
     },
+    "Hero": {
+      "parts": [
+        "hero"
+      ],
+      "dependencies": [
+        "Eyebrow"
+      ]
+    },
     "Histogram": {
       "parts": [
         "bar-chart",
@@ -877,6 +885,14 @@
       ],
       "dependencies": []
     },
+    "PageHeader": {
+      "parts": [
+        "page-header"
+      ],
+      "dependencies": [
+        "Eyebrow"
+      ]
+    },
     "Pagination": {
       "parts": [
         "pagination"
@@ -1090,6 +1106,14 @@
         "Button",
         "CopyButton",
         "Spinner"
+      ]
+    },
+    "SectionHeader": {
+      "parts": [
+        "section-header"
+      ],
+      "dependencies": [
+        "Eyebrow"
       ]
     },
     "Segmented": {

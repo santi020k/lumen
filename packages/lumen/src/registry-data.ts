@@ -2065,6 +2065,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'Hero',
+      type: 'component',
+      description: 'Opens a landing page with an eyebrow, title, lede, actions, footnote, and optional media.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/headers.ts',
+        'packages/astro/components/Hero.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'Eyebrow',
+        'styles'
+      ]
+    },
+    {
       name: 'HoverCard',
       type: 'component',
       description: 'Shows extra context on hover and focus.',
@@ -2474,6 +2489,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'PageHeader',
+      type: 'component',
+      description: 'Heads a page or app view with an eyebrow, title, description, actions, and optional leading tile.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/headers.ts',
+        'packages/astro/components/PageHeader.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'Eyebrow',
+        'styles'
+      ]
+    },
+    {
       name: 'Pagination',
       type: 'component',
       description: 'Moves through paginated records or result sets.',
@@ -2715,6 +2745,21 @@ export const lumenRegistry = {
         'packages/astro/styles/lumen.css'
       ],
       dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'SectionHeader',
+      type: 'component',
+      description: 'Heads a section with a title, optional count, description, and actions.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/headers.ts',
+        'packages/astro/components/SectionHeader.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'Eyebrow',
         'styles'
       ]
     },

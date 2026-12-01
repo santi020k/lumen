@@ -64,6 +64,7 @@
       "Form": "f841deb6b6aafaf3809ae8310d4b4700bf46f249f276951a1e4553b55a686686",
       "FormattedDate": "7ef101634ba6ef20e83c81fdd28fbc84bc06441349f8fece8806710f59ad27b9",
       "Graphic": "45bb73544d62279b56746ba13cda6f8883d8ccff1f91619f2080ccb3c41efcc5",
+      "Hero": "51e16202760eb9f7dd276b4ac4a94a0040ad7a5ccc0019ab9b1d0230cb1cbab4",
       "HoverCard": "521b523bdf7b578242531d63a68f983a8afaef576b8f15f406f63f681508f7fd",
       "Icon": "69a0ba7a29cac80b25b08e811371365b206aee6917a0e63bf7f410b698d4e8aa",
       "Image": "5997fab5ca3a4fc2c288be0b9bb9c089fc1096233eed120c6b50b60d2495eca5",
@@ -92,6 +93,7 @@
       "NavigationMenu": "871f0a5ed2f184eaee05e0ee42fec71184d9dcf220d9253f55d17e2e09b7bdb3",
       "AmountField": "02863d29de49786478c05684691c2d750b99172af6a245a0456117195474ff62",
       "NumberField": "3ba8b060f58da0ce8d694f2f6f87e633458b102cc208d6940e5899923370dab8",
+      "PageHeader": "c74657a27fdfb92ebaa2d98e496a8fad598b16ef51697636ea49e1475cc81529",
       "Pagination": "46a334816f13f896ce100025e522017a485e4ee1f7e2480ea529830373e35f58",
       "PasswordField": "30acb7feecb072f39b0399f965712c4b9adcbab21ac5b72108a2906c1a020eaf",
       "PhoneInput": "ad8df72ffbd2a96b10e5309a6daea2cd0c26b1b094927ccf9e75025d71550a43",
@@ -108,6 +110,7 @@
       "ScrollProgress": "84ae761b3351af09c66bd15081bcbd0b454c65d386c3905658b5709a7bd5c08f",
       "Schedule": "019f4e8d3059a9f6ea9c75498bfaf24c0cf9216b39f6ec92d25ac56dcdca9189",
       "SearchField": "3716196751539f302668dda102d262058d6d5d1ad282fdbcdcd31e6e7f75ba74",
+      "SectionHeader": "7a531e3bdcf7acbb8c192c888fd2cdc6309434bc863717cd7b8e17f7fd48275e",
       "Select": "ab364c9ab43ce6f41b939290788cd8d5a136e72159918e4509c65688d5706b1f",
       "Separator": "f29759dd83b00c58569117b8e2538aa1fbbdcc2c444303cccb701867b2f211db",
       "Sheet": "61af36b6b0a610875e95af58b3f1a928baccc7c474ab6c0ffe82d6383413db5a",
@@ -15082,6 +15085,331 @@
     {
       "apiReference": [
         {
+          "attribute": "title",
+          "defaultValue": "required",
+          "description": "Names the hero. The section is labelled by this heading.",
+          "values": "string | ReactNode / title slot"
+        },
+        {
+          "attribute": "eyebrow",
+          "defaultValue": "-",
+          "description": "Adds a short context label above the title. It uses the Eyebrow style.",
+          "values": "string | ReactNode / eyebrow slot"
+        },
+        {
+          "attribute": "lede",
+          "defaultValue": "-",
+          "description": "Adds the opening paragraph under the title.",
+          "values": "string | ReactNode / lede slot"
+        },
+        {
+          "attribute": "layout",
+          "defaultValue": "\"split\"",
+          "description": "split puts the aside beside the copy on wide containers and below it on narrow ones. centered stacks everything in the middle.",
+          "values": "\"split\" | \"centered\""
+        },
+        {
+          "attribute": "headingLevel",
+          "defaultValue": "1",
+          "description": "Chooses the heading element. Values outside 1 to 6 are clamped.",
+          "values": "1 | 2 | 3 | 4 | 5 | 6"
+        },
+        {
+          "attribute": "actions",
+          "defaultValue": "-",
+          "description": "Places the main calls to action under the lede.",
+          "values": "ReactNode / actions slot"
+        },
+        {
+          "attribute": "footnote",
+          "defaultValue": "-",
+          "description": "Adds a small line under the actions, such as an install command.",
+          "values": "string | ReactNode / footnote slot"
+        },
+        {
+          "attribute": "aside",
+          "defaultValue": "-",
+          "description": "Adds media or a visual next to or under the copy.",
+          "values": "ReactNode / aside slot"
+        },
+        {
+          "attribute": "children",
+          "defaultValue": "-",
+          "description": "Adds extra content under the copy.",
+          "values": "default slot"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/hero.css'\n\nimport {\n  type LumenHeadingLevel,\n  type LumenHeroLayout,\n  resolveLumenAstroProps,\n  resolveLumenHeadingLevel,\n  resolveLumenHeroLayout\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'section'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Small line under the actions, such as an install command. The `footnote` slot replaces it. */\n  footnote?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** `split` places the aside beside the copy on wide containers; `centered` stacks everything. */\n  layout?: LumenHeroLayout\n  /** Opening paragraph under the title. The `lede` slot replaces it. */\n  lede?: string\n  /** Hero title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  lede,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst resolvedLayout = resolveLumenHeroLayout(layout)\nconst titleId = `${id ?? `ui-hero-${crypto.randomUUID()}`}-title`\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasLede = Boolean(lede) || Astro.slots.has('lede')\nconst hasFootnote = Boolean(footnote) || Astro.slots.has('footnote')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-hero',\n  `ui-hero--${resolvedLayout}`\n], classProp, className)\n---\n\n<section\n  aria-labelledby={titleId}\n  class:list={classList}\n  data-layout={resolvedLayout}\n  data-slot=\"hero\"\n  id={id}\n  {...passthrough}\n>\n  <div class=\"ui-hero__content\" data-slot=\"hero-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-hero__title\" data-slot=\"hero-title\" id={titleId}><slot name=\"title\">{title}</slot></Heading>\n    {hasLede && (\n      <p class=\"ui-hero__lede\" data-slot=\"hero-lede\"><slot name=\"lede\">{lede}</slot></p>\n    )}\n    {Astro.slots.has('actions') && (\n      <div class=\"ui-hero__actions\" data-slot=\"hero-actions\"><slot name=\"actions\" /></div>\n    )}\n    {hasFootnote && (\n      <p class=\"ui-hero__footnote\" data-slot=\"hero-footnote\"><slot name=\"footnote\">{footnote}</slot></p>\n    )}\n    {Astro.slots.has('default') && (\n      <div class=\"ui-hero__body\" data-slot=\"hero-body\"><slot /></div>\n    )}\n  </div>\n  {Astro.slots.has('aside') && (\n    <div class=\"ui-hero__aside\" data-slot=\"hero-aside\"><slot name=\"aside\" /></div>\n  )}\n</section>\n",
+      "category": "Layout",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "Eyebrow",
+        "styles"
+      ],
+      "description": "Opens a landing page with an eyebrow, title, lede, actions, footnote, and optional media.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/Hero.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<Hero eyebrow=\"Open source\" title=\"Build interfaces that ship\" lede=\"Accessible primitives for Astro, React, and Web Components.\" footnote=\"pnpm add @santi020k/lumen\"><ButtonLink slot=\"actions\" href=\"/docs\">Get started</ButtonLink></Hero>",
+          "importStatement": "import { Hero, ButtonLink } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "eyebrow",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "footnote",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "headingLevel",
+              "optional": true,
+              "type": "LumenHeadingLevel"
+            },
+            {
+              "name": "layout",
+              "optional": true,
+              "type": "LumenHeroLayout"
+            },
+            {
+              "name": "lede",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'section'>, 'title'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/hero.css'\n\nimport {\n  type LumenHeadingLevel,\n  type LumenHeroLayout,\n  resolveLumenAstroProps,\n  resolveLumenHeadingLevel,\n  resolveLumenHeroLayout\n} from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'section'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Small line under the actions, such as an install command. The `footnote` slot replaces it. */\n  footnote?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** `split` places the aside beside the copy on wide containers; `centered` stacks everything. */\n  layout?: LumenHeroLayout\n  /** Opening paragraph under the title. The `lede` slot replaces it. */\n  lede?: string\n  /** Hero title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  lede,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst resolvedLayout = resolveLumenHeroLayout(layout)\nconst titleId = `${id ?? `ui-hero-${crypto.randomUUID()}`}-title`\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasLede = Boolean(lede) || Astro.slots.has('lede')\nconst hasFootnote = Boolean(footnote) || Astro.slots.has('footnote')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-hero',\n  `ui-hero--${resolvedLayout}`\n], classProp, className)\n---\n\n<section\n  aria-labelledby={titleId}\n  class:list={classList}\n  data-layout={resolvedLayout}\n  data-slot=\"hero\"\n  id={id}\n  {...passthrough}\n>\n  <div class=\"ui-hero__content\" data-slot=\"hero-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-hero__title\" data-slot=\"hero-title\" id={titleId}><slot name=\"title\">{title}</slot></Heading>\n    {hasLede && (\n      <p class=\"ui-hero__lede\" data-slot=\"hero-lede\"><slot name=\"lede\">{lede}</slot></p>\n    )}\n    {Astro.slots.has('actions') && (\n      <div class=\"ui-hero__actions\" data-slot=\"hero-actions\"><slot name=\"actions\" /></div>\n    )}\n    {hasFootnote && (\n      <p class=\"ui-hero__footnote\" data-slot=\"hero-footnote\"><slot name=\"footnote\">{footnote}</slot></p>\n    )}\n    {Astro.slots.has('default') && (\n      <div class=\"ui-hero__body\" data-slot=\"hero-body\"><slot /></div>\n    )}\n  </div>\n  {Astro.slots.has('aside') && (\n    <div class=\"ui-hero__aside\" data-slot=\"hero-aside\"><slot name=\"aside\" /></div>\n  )}\n</section>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "layout",
+            "title",
+            "eyebrow",
+            "lede",
+            "headingLevel",
+            "actions",
+            "footnote",
+            "aside",
+            "children",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-hero id=\"home-hero\" layout=\"split\">\n  <div data-slot=\"hero-content\">\n    <p class=\"ui-eyebrow\" data-slot=\"hero-eyebrow\">Open source</p>\n    <h1 data-slot=\"hero-title\">Build interfaces that ship</h1>\n    <p data-slot=\"hero-lede\">Accessible primitives for Astro, React, and Web Components.</p>\n    <div data-slot=\"hero-actions\"><a class=\"ui-button-link ui-button ui-button--primary\" href=\"/docs\">Get started</a></div>\n    <p data-slot=\"hero-footnote\">pnpm add @santi020k/lumen</p>\n  </div>\n  <div data-slot=\"hero-aside\"><img src=\"/hero.png\" alt=\"Dashboard built with Lumen\" width=\"640\" height=\"480\"></div>\n</lumen-hero>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenHeroElementConfig = {\n  attributeClasses: {\n    layout: {\n      centered: 'ui-hero--centered',\n      split: 'ui-hero--split'\n    }\n  },\n  baseClassName: 'ui-hero',\n  defaults: { 'data-slot': 'hero', layout: 'split' },\n  tagName: 'lumen-hero'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-hero"
+        },
+        "react": {
+          "available": true,
+          "example": "<Hero eyebrow=\"Open source\" title=\"Build interfaces that ship\" lede=\"Accessible primitives for Astro, React, and Web Components.\" footnote=\"pnpm add @santi020k/lumen\"><ButtonLink slot=\"actions\" href=\"/docs\">Get started</ButtonLink></Hero>",
+          "importStatement": "import { Hero, ButtonLink } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "actions",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "aside",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "children",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "eyebrow",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "footnote",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "headingLevel",
+              "optional": true,
+              "type": "LumenHeadingLevel"
+            },
+            {
+              "name": "layout",
+              "optional": true,
+              "type": "LumenHeroLayout"
+            },
+            {
+              "name": "lede",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "title",
+              "optional": false,
+              "type": "ReactNode"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'section'>, 'children' | 'title'>",
+          "source": "export interface HeroProps extends Omit<ComponentPropsWithRef<'section'>, 'children' | 'title'> {\n  actions?: ReactNode\n  /** Media or visual. Sits beside the copy on wide `split` containers and below it otherwise. */\n  aside?: ReactNode\n  /** Extra content under the copy. */\n  children?: ReactNode\n  /** Short context label above the title. */\n  eyebrow?: ReactNode\n  /** Small line under the actions, such as an install command. */\n  footnote?: ReactNode\n  /** Heading element for the title. Defaults to 1; invalid values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  layout?: LumenHeroLayout\n  /** Opening paragraph under the title. */\n  lede?: ReactNode\n  title: ReactNode\n}\n\nexport const Hero = ({\n  actions,\n  aside,\n  children,\n  className,\n  eyebrow,\n  footnote,\n  headingLevel,\n  id,\n  layout,\n  lede,\n  title,\n  ...props\n}: HeroProps) => {\n  const generatedId = useId()\n  const titleId = `${id ?? generatedId}-title`\n  const resolvedLayout = resolveLumenHeroLayout(layout)\n\n  return (\n    <section\n      aria-labelledby={titleId}\n      className={composeClassName('ui-hero', `ui-hero--${resolvedLayout}`, className)}\n      data-layout={resolvedLayout}\n      data-slot=\"hero\"\n      id={id}\n      {...props}\n    >\n      <div className=\"ui-hero__content\" data-slot=\"hero-content\">\n        {hasHeaderContent(eyebrow) && (\n          <p className=\"ui-eyebrow ui-hero__eyebrow\" data-slot=\"hero-eyebrow\">{eyebrow}</p>\n        )}\n        {createElement(\n          `h${resolveLumenHeadingLevel(headingLevel, 1)}`,\n          { className: 'ui-hero__title', 'data-slot': 'hero-title', id: titleId },\n          title\n        )}\n        {hasHeaderContent(lede) && <p className=\"ui-hero__lede\" data-slot=\"hero-lede\">{lede}</p>}\n        {hasHeaderContent(actions) && (\n          <div className=\"ui-hero__actions\" data-slot=\"hero-actions\">{actions}</div>\n        )}\n        {hasHeaderContent(footnote) && (\n          <p className=\"ui-hero__footnote\" data-slot=\"hero-footnote\">{footnote}</p>\n        )}\n        {hasHeaderContent(children) && (\n          <div className=\"ui-hero__body\" data-slot=\"hero-body\">{children}</div>\n        )}\n      </div>\n      {hasHeaderContent(aside) && <div className=\"ui-hero__aside\" data-slot=\"hero-aside\">{aside}</div>}\n    </section>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use once at the top of a landing or marketing page to state the offer and its main call to action.",
+        "distinction": "Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark."
+      },
+      "kebab": "hero",
+      "keyboardInteractions": [],
+      "keywords": [
+        "action",
+        "actions",
+        "and",
+        "app",
+        "call",
+        "docs",
+        "eyebrow",
+        "footnote",
+        "for",
+        "header",
+        "hero",
+        "its",
+        "labelled",
+        "landing",
+        "landmark",
+        "layout",
+        "lede",
+        "main",
+        "marketing",
+        "media",
+        "not",
+        "offer",
+        "once",
+        "opens",
+        "optional",
+        "page",
+        "pageheader",
+        "region",
+        "state",
+        "the",
+        "title",
+        "top",
+        "use",
+        "view",
+        "with"
+      ],
+      "name": "Hero",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "eyebrow",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "footnote",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "LumenHeadingLevel"
+        },
+        {
+          "name": "layout",
+          "optional": true,
+          "type": "LumenHeroLayout"
+        },
+        {
+          "name": "lede",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'section'>, 'title'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "glass",
           "defaultValue": "false",
           "description": "Applies the tokenized liquid-glass surface treatment with backdrop-filter fallbacks; \"subtle\" and \"strong\" adjust the fill intensity.",
@@ -21829,6 +22157,247 @@
     {
       "apiReference": [
         {
+          "attribute": "title",
+          "defaultValue": "required",
+          "description": "Names the page in the heading element.",
+          "values": "string | ReactNode / title slot"
+        },
+        {
+          "attribute": "description",
+          "defaultValue": "-",
+          "description": "Adds a supporting sentence under the title.",
+          "values": "string | ReactNode / description slot"
+        },
+        {
+          "attribute": "headingLevel",
+          "defaultValue": "1",
+          "description": "Chooses the heading element. Values outside 1 to 6 are clamped.",
+          "values": "1 | 2 | 3 | 4 | 5 | 6"
+        },
+        {
+          "attribute": "eyebrow",
+          "defaultValue": "-",
+          "description": "Adds a short context label above the title. It uses the Eyebrow style.",
+          "values": "string | ReactNode / eyebrow slot"
+        },
+        {
+          "attribute": "actions",
+          "defaultValue": "-",
+          "description": "Places buttons or links at the end on wide containers and under the text on narrow ones.",
+          "values": "ReactNode / actions slot"
+        },
+        {
+          "attribute": "leading",
+          "defaultValue": "-",
+          "description": "Adds an icon or avatar tile before the text.",
+          "values": "ReactNode / leading slot"
+        },
+        {
+          "attribute": "children",
+          "defaultValue": "-",
+          "description": "Adds a full-width row under the header, such as a meta row or tabs.",
+          "values": "default slot"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Page title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-page-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"page-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-page-header__leading\" data-slot=\"page-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-page-header__content\" data-slot=\"page-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-page-header__eyebrow\" data-slot=\"page-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-page-header__title\" data-slot=\"page-header-title\"><slot name=\"title\">{title}</slot></Heading>\n    {hasDescription && (\n      <p class=\"ui-page-header__description\" data-slot=\"page-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-page-header__actions\" data-slot=\"page-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-page-header__body\" data-slot=\"page-header-body\"><slot /></div>\n  )}\n</header>\n",
+      "category": "Layout",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "Eyebrow",
+        "styles"
+      ],
+      "description": "Heads a page or app view with an eyebrow, title, description, actions, and optional leading tile.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/PageHeader.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<PageHeader eyebrow=\"Workspace\" title=\"Projects\" description=\"Track every active project in one place.\"><Button slot=\"actions\">New project</Button></PageHeader>",
+          "importStatement": "import { PageHeader, Button } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "description",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "eyebrow",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "headingLevel",
+              "optional": true,
+              "type": "LumenHeadingLevel"
+            },
+            {
+              "name": "title",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/page-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 1; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Page title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-page-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"page-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-page-header__leading\" data-slot=\"page-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-page-header__content\" data-slot=\"page-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-page-header__eyebrow\" data-slot=\"page-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-page-header__title\" data-slot=\"page-header-title\"><slot name=\"title\">{title}</slot></Heading>\n    {hasDescription && (\n      <p class=\"ui-page-header__description\" data-slot=\"page-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-page-header__actions\" data-slot=\"page-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-page-header__body\" data-slot=\"page-header-body\"><slot /></div>\n  )}\n</header>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "title",
+            "description",
+            "headingLevel",
+            "eyebrow",
+            "actions",
+            "leading",
+            "children",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<header>\n  <lumen-page-header>\n    <div data-slot=\"page-header-content\">\n      <p class=\"ui-eyebrow\" data-slot=\"page-header-eyebrow\">Workspace</p>\n      <h1 data-slot=\"page-header-title\">Projects</h1>\n      <p data-slot=\"page-header-description\">Track every active project in one place.</p>\n    </div>\n    <div data-slot=\"page-header-actions\"><lumen-button>New project</lumen-button></div>\n  </lumen-page-header>\n</header>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenPageHeaderElementConfig = {\n  baseClassName: 'ui-page-header',\n  defaults: { 'data-slot': 'page-header' },\n  tagName: 'lumen-page-header'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-page-header"
+        },
+        "react": {
+          "available": true,
+          "example": "<PageHeader eyebrow=\"Workspace\" title=\"Projects\" description=\"Track every active project in one place.\"><Button slot=\"actions\">New project</Button></PageHeader>",
+          "importStatement": "import { PageHeader, Button } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [],
+          "propsExtends": "HeaderLayoutProps, Omit<ComponentPropsWithRef<'header'>, 'children' | 'title'>",
+          "source": "export interface PageHeaderProps\n  extends HeaderLayoutProps, Omit<ComponentPropsWithRef<'header'>, 'children' | 'title'> {}\n\nexport const PageHeader = ({\n  actions,\n  children,\n  className,\n  description,\n  eyebrow,\n  headingLevel,\n  leading,\n  title,\n  ...props\n}: PageHeaderProps) => (\n  <header\n    className={composeClassName('ui-page-header', className)}\n    data-slot=\"page-header\"\n    {...props}\n  >\n    <HeaderLayoutParts\n      actions={actions}\n      description={description}\n      eyebrow={eyebrow}\n      leading={leading}\n      level={resolveLumenHeadingLevel(headingLevel, 1)}\n      part=\"page-header\"\n      title={title}\n    >\n      {children}\n    </HeaderLayoutParts>\n  </header>\n)",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use at the top of an app or docs view for the title, a short description, and page-level actions.",
+        "distinction": "Use SectionHeader inside the page and Hero for a landing page. PageHeader renders a header element with one heading."
+      },
+      "kebab": "page-header",
+      "keyboardInteractions": [],
+      "keywords": [
+        "actions",
+        "and",
+        "app",
+        "description",
+        "docs",
+        "element",
+        "eyebrow",
+        "for",
+        "header",
+        "heading",
+        "heads",
+        "hero",
+        "inside",
+        "landing",
+        "layout",
+        "leading",
+        "level",
+        "one",
+        "optional",
+        "page",
+        "pageheader",
+        "renders",
+        "sectionheader",
+        "short",
+        "the",
+        "tile",
+        "title",
+        "top",
+        "use",
+        "view",
+        "with"
+      ],
+      "name": "PageHeader",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "eyebrow",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "LumenHeadingLevel"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "aria-label",
           "defaultValue": "\"Pagination\"",
           "description": "Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.",
@@ -26153,6 +26722,274 @@
           "type": "recipe"
         }
       ],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "title",
+          "defaultValue": "required",
+          "description": "Names the section in the heading element.",
+          "values": "string | ReactNode / title slot"
+        },
+        {
+          "attribute": "count",
+          "defaultValue": "-",
+          "description": "Shows a neutral count after the title. Screen readers hear it in parentheses as part of the heading.",
+          "values": "number | string"
+        },
+        {
+          "attribute": "description",
+          "defaultValue": "-",
+          "description": "Adds a supporting sentence under the title.",
+          "values": "string | ReactNode / description slot"
+        },
+        {
+          "attribute": "headingLevel",
+          "defaultValue": "2",
+          "description": "Chooses the heading element. Values outside 1 to 6 are clamped.",
+          "values": "1 | 2 | 3 | 4 | 5 | 6"
+        },
+        {
+          "attribute": "eyebrow",
+          "defaultValue": "-",
+          "description": "Adds a short context label above the title. It uses the Eyebrow style.",
+          "values": "string | ReactNode / eyebrow slot"
+        },
+        {
+          "attribute": "actions",
+          "defaultValue": "-",
+          "description": "Places buttons or links at the end on wide containers and under the text on narrow ones.",
+          "values": "ReactNode / actions slot"
+        },
+        {
+          "attribute": "leading",
+          "defaultValue": "-",
+          "description": "Adds an icon or avatar tile before the text.",
+          "values": "ReactNode / leading slot"
+        },
+        {
+          "attribute": "children",
+          "defaultValue": "-",
+          "description": "Adds a full-width row under the header, such as a meta row or tabs.",
+          "values": "default slot"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/section-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Neutral count after the title, read as \"Title (count)\" by assistive technology. */\n  count?: number | string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Section title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  count,\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const\nconst countText = count === undefined || count === null ? '' : String(count).trim()\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-section-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"section-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-section-header__leading\" data-slot=\"section-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-section-header__content\" data-slot=\"section-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-section-header__eyebrow\" data-slot=\"section-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-section-header__title\" data-slot=\"section-header-title\">\n      <slot name=\"title\">{title}</slot>\n      {countText && (\n        <span class=\"ui-section-header__count\" data-slot=\"section-header-count\">\n          <span class=\"ui-sr-only\"> (</span>\n          {countText}\n          <span class=\"ui-sr-only\">)</span>\n        </span>\n      )}\n    </Heading>\n    {hasDescription && (\n      <p class=\"ui-section-header__description\" data-slot=\"section-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-section-header__actions\" data-slot=\"section-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-section-header__body\" data-slot=\"section-header-body\"><slot /></div>\n  )}\n</header>\n",
+      "category": "Layout",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "Eyebrow",
+        "styles"
+      ],
+      "description": "Heads a section with a title, optional count, description, and actions.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/SectionHeader.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<SectionHeader title=\"Members\" count={12}><Button slot=\"actions\" size=\"sm\" variant=\"secondary\">Invite</Button></SectionHeader>",
+          "importStatement": "import { SectionHeader, Button } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "count",
+              "optional": true,
+              "type": "number | string"
+            },
+            {
+              "name": "description",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "eyebrow",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "headingLevel",
+              "optional": true,
+              "type": "LumenHeadingLevel"
+            },
+            {
+              "name": "title",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/section-header.css'\n\nimport { type LumenHeadingLevel, resolveLumenAstroProps, resolveLumenHeadingLevel } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'header'>, 'title'> {\n  class?: string | null\n  className?: string\n  /** Neutral count after the title, read as \"Title (count)\" by assistive technology. */\n  count?: number | string\n  /** Supporting sentence under the title. The `description` slot replaces it. */\n  description?: string\n  /** Short context label above the title. The `eyebrow` slot replaces it. */\n  eyebrow?: string\n  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */\n  headingLevel?: LumenHeadingLevel\n  /** Section title. Required unless you fill the `title` slot. */\n  title?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  count,\n  description,\n  eyebrow,\n  headingLevel,\n  title,\n  ...rest\n} = Astro.props\n\nconst Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const\nconst countText = count === undefined || count === null ? '' : String(count).trim()\nconst hasEyebrow = Boolean(eyebrow) || Astro.slots.has('eyebrow')\nconst hasDescription = Boolean(description) || Astro.slots.has('description')\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-section-header'\n], classProp, className)\n---\n\n<header\n  class:list={classList}\n  data-slot=\"section-header\"\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-section-header__leading\" data-slot=\"section-header-leading\"><slot name=\"leading\" /></div>\n  )}\n  <div class=\"ui-section-header__content\" data-slot=\"section-header-content\">\n    {hasEyebrow && (\n      <p class=\"ui-eyebrow ui-section-header__eyebrow\" data-slot=\"section-header-eyebrow\"><slot name=\"eyebrow\">{eyebrow}</slot></p>\n    )}\n    <Heading class=\"ui-section-header__title\" data-slot=\"section-header-title\">\n      <slot name=\"title\">{title}</slot>\n      {countText && (\n        <span class=\"ui-section-header__count\" data-slot=\"section-header-count\">\n          <span class=\"ui-sr-only\"> (</span>\n          {countText}\n          <span class=\"ui-sr-only\">)</span>\n        </span>\n      )}\n    </Heading>\n    {hasDescription && (\n      <p class=\"ui-section-header__description\" data-slot=\"section-header-description\"><slot name=\"description\">{description}</slot></p>\n    )}\n  </div>\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-section-header__actions\" data-slot=\"section-header-actions\"><slot name=\"actions\" /></div>\n  )}\n  {Astro.slots.has('default') && (\n    <div class=\"ui-section-header__body\" data-slot=\"section-header-body\"><slot /></div>\n  )}\n</header>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "title",
+            "count",
+            "description",
+            "headingLevel",
+            "eyebrow",
+            "actions",
+            "leading",
+            "children",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-section-header>\n  <div data-slot=\"section-header-content\">\n    <h2 data-slot=\"section-header-title\">Members<span data-slot=\"section-header-count\"><span class=\"ui-sr-only\"> (</span>12<span class=\"ui-sr-only\">)</span></span></h2>\n  </div>\n  <div data-slot=\"section-header-actions\"><lumen-button variant=\"secondary\" size=\"sm\">Invite</lumen-button></div>\n</lumen-section-header>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenSectionHeaderElementConfig = {\n  baseClassName: 'ui-section-header',\n  defaults: { 'data-slot': 'section-header' },\n  tagName: 'lumen-section-header'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-section-header"
+        },
+        "react": {
+          "available": true,
+          "example": "<SectionHeader title=\"Members\" count={12}><Button slot=\"actions\" size=\"sm\" variant=\"secondary\">Invite</Button></SectionHeader>",
+          "importStatement": "import { SectionHeader, Button } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "count",
+              "optional": true,
+              "type": "number | string"
+            }
+          ],
+          "propsExtends": "PageHeaderProps",
+          "source": "export interface SectionHeaderProps extends PageHeaderProps {\n  /** Neutral count after the title, read as \"Title (count)\" by assistive technology. */\n  count?: number | string\n}\n\nexport const SectionHeader = ({\n  actions,\n  children,\n  className,\n  count,\n  description,\n  eyebrow,\n  headingLevel,\n  leading,\n  title,\n  ...props\n}: SectionHeaderProps) => {\n  const countText = count === undefined ? '' : String(count).trim()\n\n  return (\n    <header\n      className={composeClassName('ui-section-header', className)}\n      data-slot=\"section-header\"\n      {...props}\n    >\n      <HeaderLayoutParts\n        actions={actions}\n        count={countText ?\n          (\n            <span className=\"ui-section-header__count\" data-slot=\"section-header-count\">\n              <span className=\"ui-sr-only\"> (</span>\n              {countText}\n              <span className=\"ui-sr-only\">)</span>\n            </span>\n          ) :\n          undefined}\n        description={description}\n        eyebrow={eyebrow}\n        leading={leading}\n        level={resolveLumenHeadingLevel(headingLevel, 2)}\n        part=\"section-header\"\n        title={title}\n      >\n        {children}\n      </HeaderLayoutParts>\n    </header>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use above a group of content inside a page, such as a list, table, or settings group, with an optional count and actions.",
+        "distinction": "It defaults to an h2 and a smaller title than PageHeader. Use Eyebrow alone when you only need a label above your own heading."
+      },
+      "kebab": "section-header",
+      "keyboardInteractions": [],
+      "keywords": [
+        "above",
+        "actions",
+        "alone",
+        "and",
+        "content",
+        "count",
+        "defaults",
+        "description",
+        "eyebrow",
+        "group",
+        "heading",
+        "heads",
+        "inside",
+        "label",
+        "layout",
+        "list",
+        "need",
+        "only",
+        "optional",
+        "own",
+        "page",
+        "pageheader",
+        "section",
+        "sectionheader",
+        "settings",
+        "smaller",
+        "such",
+        "table",
+        "than",
+        "title",
+        "use",
+        "when",
+        "with",
+        "you",
+        "your"
+      ],
+      "name": "SectionHeader",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "optional": true,
+          "type": "number | string"
+        },
+        {
+          "name": "description",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "eyebrow",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "LumenHeadingLevel"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
+      "recipes": [],
       "runtimeEvents": []
     },
     {
@@ -50381,8 +51218,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "476a97fbd21081e8ab4d0cfb9cd24afa1b8affe0a50557ce7f655e0c81f07278",
-    "componentCount": 206,
+    "catalogHash": "1826503d85ada227d9dbbf1233a2d110d1043e05978ed27f61b5dc4be5de12ae",
+    "componentCount": 209,
     "nativeComponentCount": 125,
     "packages": [
       "@santi020k/lumen-astro",

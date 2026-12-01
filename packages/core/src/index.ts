@@ -204,6 +204,14 @@ export {
   normalizeLumenFormErrors
 } from './forms.js'
 export {
+  type LumenHeadingLevel,
+  lumenHeadingLevels,
+  type LumenHeroLayout,
+  lumenHeroLayouts,
+  resolveLumenHeadingLevel,
+  resolveLumenHeroLayout
+} from './headers.js'
+export {
   getLumenIcon,
   getLumenIconPack,
   getRegisteredLumenIconNames,

@@ -393,6 +393,7 @@ const figmaNodeIdByComponent = {
   Graphic: '610:1670',
   Grid: '513:350',
   Heatmap: '610:3764',
+  Hero: undefined,
   Histogram: '610:6338',
   HoverCard: '45:67',
   Icon: '236:21',
@@ -427,6 +428,7 @@ const figmaNodeIdByComponent = {
   NavigationMenu: '45:109',
   Note: '282:23',
   NumberField: '42:11',
+  PageHeader: undefined,
   Pagination: '67:75',
   Particles: '284:74',
   PasswordField: '513:55',
@@ -453,6 +455,7 @@ const figmaNodeIdByComponent = {
   ScrollReveal: '285:44',
   SearchField: '40:18',
   SecretValue: undefined,
+  SectionHeader: undefined,
   Segmented: '291:28',
   Select: '48:24',
   Separator: '69:15',
@@ -1940,6 +1943,17 @@ const apiReferenceByComponent = {
       'showTable', 'boolean', 'true', 'Provides a revealable semantic table for every heatmap cell.'
     )
   ],
+  Hero: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the hero. The section is labelled by this heading.'),
+    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
+    apiRow('lede', 'string | ReactNode / lede slot', '-', 'Adds the opening paragraph under the title.'),
+    apiRow('layout', '"split" | "centered"', '"split"', 'split puts the aside beside the copy on wide containers and below it on narrow ones. centered stacks everything in the middle.'),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '1', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
+    apiRow('actions', 'ReactNode / actions slot', '-', 'Places the main calls to action under the lede.'),
+    apiRow('footnote', 'string | ReactNode / footnote slot', '-', 'Adds a small line under the actions, such as an install command.'),
+    apiRow('aside', 'ReactNode / aside slot', '-', 'Adds media or a visual next to or under the copy.'),
+    apiRow('children', 'default slot', '-', 'Adds extra content under the copy.')
+  ],
   HoverCard: [disclosureTriggerApiRow],
   Icon: [
     apiRow(
@@ -2325,6 +2339,15 @@ const apiReferenceByComponent = {
       'type', 'HTML input type', '"number"', 'Sets the native input type.'
     )
   ],
+  PageHeader: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the page in the heading element.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '1', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
+    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
+    apiRow('actions', 'ReactNode / actions slot', '-', 'Places buttons or links at the end on wide containers and under the text on narrow ones.'),
+    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
+    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.')
+  ],
   Pagination: [
     apiRow(
       'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.'
@@ -2519,6 +2542,16 @@ const apiReferenceByComponent = {
     apiRow(
       'aria-label', 'string', '"Reading progress"', 'Names the live document-progress indicator for assistive technology.'
     )
+  ],
+  SectionHeader: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the section in the heading element.'),
+    apiRow('count', 'number | string', '-', 'Shows a neutral count after the title. Screen readers hear it in parentheses as part of the heading.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '2', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
+    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
+    apiRow('actions', 'ReactNode / actions slot', '-', 'Places buttons or links at the end on wide containers and under the text on narrow ones.'),
+    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
+    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.')
   ],
   Select: [
     apiRow(
@@ -3510,6 +3543,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Unlike Badge, it has notification styling and is intended for overlay placement; the parent layout controls its position.'
   },
+  Hero: {
+    when: 'Use once at the top of a landing or marketing page to state the offer and its main call to action.',
+    distinction: 'Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark.'
+  },
   HoverCard: {
     when: 'Use to preview richer information about a person, link, or object on hover and keyboard focus.',
     distinction:
@@ -3589,6 +3626,14 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use on long reading surfaces when readers benefit from knowing how far they have moved through the current document.',
     distinction:
       'Use Progress for task completion supplied by application state. ScrollProgress derives its value from the document scroll position.'
+  },
+  PageHeader: {
+    when: 'Use at the top of an app or docs view for the title, a short description, and page-level actions.',
+    distinction: 'Use SectionHeader inside the page and Hero for a landing page. PageHeader renders a header element with one heading.'
+  },
+  SectionHeader: {
+    when: 'Use above a group of content inside a page, such as a list, table, or settings group, with an optional count and actions.',
+    distinction: 'It defaults to an h2 and a smaller title than PageHeader. Use Eyebrow alone when you only need a label above your own heading.'
   },
   Segmented: {
     when: 'Use for a small set of mutually exclusive views or values that should remain visible at once.',
@@ -4182,6 +4227,12 @@ export const componentDocs: ComponentDoc[] = (
       '<Graphic size="lg" tone="accent" variant="orbit"><Icon name="sparkles" decorative size="xl" /></Graphic>'
     ],
     [
+      'Hero',
+      'Layout',
+      'Opens a landing page with an eyebrow, title, lede, actions, footnote, and optional media.',
+      '<Hero eyebrow="Open source" title="Build interfaces that ship" lede="Accessible primitives for Astro, React, and Web Components." footnote="pnpm add @santi020k/lumen"><ButtonLink slot="actions" href="/docs">Get started</ButtonLink></Hero>'
+    ],
+    [
       'HoverCard',
       'Overlays',
       'Shows extra context on hover and focus.',
@@ -4351,6 +4402,12 @@ export const componentDocs: ComponentDoc[] = (
       '<NumberField min="1" max="10" step="1" aria-label="Seats" />'
     ],
     [
+      'PageHeader',
+      'Layout',
+      'Heads a page or app view with an eyebrow, title, description, actions, and optional leading tile.',
+      '<PageHeader eyebrow="Workspace" title="Projects" description="Track every active project in one place."><Button slot="actions">New project</Button></PageHeader>'
+    ],
+    [
       'Pagination',
       'Navigation',
       'Moves through paginated records or result sets.',
@@ -4445,6 +4502,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Captures search queries with native search semantics.',
       '<SearchField name="q" placeholder="Search docs" />'
+    ],
+    [
+      'SectionHeader',
+      'Layout',
+      'Heads a section with a title, optional count, description, and actions.',
+      '<SectionHeader title="Members" count={12}><Button slot="actions" size="sm" variant="secondary">Invite</Button></SectionHeader>'
     ],
     [
       'Select',
