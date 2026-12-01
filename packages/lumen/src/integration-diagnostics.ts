@@ -383,6 +383,24 @@ const getApplicationSources = (
   return sources
 }
 
+const coreExportFinding = (
+  file: string, removal: Extract<Lumen6Removal, { kind: 'core-export' }>
+): LumenDiagnosticFinding => {
+  const renamed = removal.replacement === removal.importName
+  const aliased = removal.local !== removal.removed
+  const binding = renamed && aliased ? `${removal.importName} as ${removal.local}` : removal.importName
+  let references = ` Replace ${removal.local} with ${removal.replacement}.`
+
+  if (renamed) references = aliased ? '' : ` Update references to ${removal.removed} as well.`
+
+  return finding(
+    file,
+    'removed-core-export',
+    `The deprecated ${removal.removed} alias was removed in Lumen 6.0 and is no longer exported from ${removal.module}.`,
+    `Import ${removal.importName} instead: import { ${binding} } from '${removal.module}'.${references}`
+  )
+}
+
 const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagnosticFinding => {
   if (removal.kind === 'icon-export') {
     const binding = removal.local === removal.removed ?
@@ -395,6 +413,18 @@ const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagno
       `The ${removal.removed} icon export was renamed in Lumen 6.0 and is no longer exported from ${removal.module}.`,
       `Import ${removal.replacement} instead: import { ${binding} } from '${removal.module}'.` +
       (removal.local === removal.removed ? ` Update references to ${removal.removed} as well.` : '')
+    )
+  }
+
+  if (removal.kind === 'core-export') return coreExportFinding(file, removal)
+
+  if (removal.kind === 'icon-name') {
+    return finding(
+      file,
+      'removed-icon-name',
+      `<${removal.tag} ${removal.attribute}="${removal.removed}"> uses an icon alias that Lumen 6.0 no longer resolves, so no icon renders.`,
+      `Use the canonical icon name instead: ${removal.attribute}="${removal.replacement}".`,
+      'advisory'
     )
   }
 
