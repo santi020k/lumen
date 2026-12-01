@@ -346,5 +346,105 @@
   "ToggleGroup": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ToggleGroup { aria_label: \"Alignment\", role: \"group\",\n            Toggle { default_pressed: true, \"Left\" }\n            Toggle { \"Center\" }\n            Toggle { \"Right\" }\n        }\n    }\n}",
     "group": "navigation"
+  },
+  "Callout": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Callout {\n            strong { \"Heads up. \" }\n            \"Billing moves to the new plan on the first of next month.\"\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "Empty": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Empty {\n            h3 { \"No projects yet\" }\n            p { \"Create a project to start tracking releases.\" }\n            Button { \"New project\" }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "ErrorState": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ErrorState {\n            title: \"We couldn't load your projects\",\n            description: \"Check your connection and try again.\",\n            reference: \"REQ-2048\",\n            announce: ErrorStateAnnounce::Polite,\n            actions: rsx! {\n                Button { \"Try again\" }\n                Button { variant: ButtonVariant::Ghost, \"Contact support\" }\n            },\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "StatusDot": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        span { style: \"display: inline-flex; align-items: center; gap: 8px;\",\n            StatusDot { tone: StatusDotTone::Success, pulse: true }\n            \"API online\"\n        }\n        StatusDot { tone: StatusDotTone::Danger, label: \"Payments offline\" }\n    }\n}",
+    "group": "overlays"
+  },
+  "Skeleton": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        div { style: \"display: flex; align-items: center; gap: 12px;\",\n            Skeleton {\n                shape: SkeletonShape::Circle,\n                width: 40,\n                height: 40,\n            }\n            div { style: \"display: flex; flex: 1; flex-direction: column; gap: 8px;\",\n                Skeleton { shape: SkeletonShape::Text, width: \"60%\" }\n                Skeleton {\n                    shape: SkeletonShape::Text,\n                    width: \"40%\",\n                    animation: SkeletonAnimation::Pulse,\n                }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "RouteProgress": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut loading = use_signal(|| false);\n\n    rsx! {\n        RouteProgress { active: loading() }\n        Button {\n            onclick: move |_| loading.set(!loading()),\n            if loading() { \"Finish loading\" } else { \"Start loading\" }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "ScrollProgress": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ScrollProgress { target_id: \"release-notes\", tone: ScrollProgressTone::Accent }\n        article { id: \"release-notes\",\n            h1 { \"Release notes\" }\n            p { \"Lumen 6 adds Dioxus components for every renderer.\" }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "Toast": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ToastViewport {\n            Toast { variant: ToastVariant::Success,\n                strong { \"Changes saved\" }\n                p { \"Your profile is up to date.\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "ToastViewport": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ToastViewport { placement: ToastPlacement::TopCenter,\n            Toast { variant: ToastVariant::Warning,\n                strong { \"Storage almost full\" }\n                p { \"You have used 92% of your plan.\" }\n            }\n            Toast {\n                strong { \"New comment\" }\n                p { \"Jordan replied to your release notes.\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "Dialog": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let dialog = use_dialog();\n\n    rsx! {\n        DialogTrigger { dialog, \"Edit profile\" }\n        Dialog { dialog, aria_labelledby: \"profile-title\",\n            DialogHeader {\n                DialogTitle { id: \"profile-title\", \"Edit profile\" }\n                p { \"Changes appear on your public page.\" }\n            }\n            DialogBody { \"Update your display name and avatar.\" }\n            DialogFooter {\n                DialogClose { variant: ButtonVariant::Secondary, \"Cancel\" }\n                DialogClose { \"Save\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "DialogHeader": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let dialog = use_dialog();\n\n    rsx! {\n        DialogTrigger { dialog, \"Invite teammates\" }\n        Dialog { dialog, aria_labelledby: \"invite-title\",\n            DialogHeader {\n                DialogTitle { id: \"invite-title\", \"Invite teammates\" }\n                p { \"They get access to every project in this workspace.\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "DialogTitle": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let dialog = use_dialog();\n\n    rsx! {\n        DialogTrigger { dialog, variant: ButtonVariant::Outline, \"Rename\" }\n        Dialog { dialog, aria_labelledby: \"rename-title\",\n            DialogHeader {\n                DialogTitle { id: \"rename-title\", level: DialogTitleLevel::H3, \"Rename project\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "DialogBody": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let dialog = use_dialog();\n    let mut notify = use_signal(|| true);\n\n    rsx! {\n        DialogTrigger { dialog, \"Notification settings\" }\n        Dialog { dialog, aria_label: \"Notification settings\",\n            DialogBody {\n                label {\n                    Switch { checked: notify(), onchange: move |next| notify.set(next) }\n                    \" Email me when a release ships\"\n                }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "DialogFooter": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let dialog = use_dialog();\n\n    rsx! {\n        DialogTrigger { dialog, \"Publish\" }\n        Dialog { dialog, aria_label: \"Publish release\",\n            DialogBody { \"Publish version 6.0 to every workspace?\" }\n            DialogFooter {\n                DialogClose { variant: ButtonVariant::Secondary, \"Cancel\" }\n                DialogClose { \"Publish\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "DialogClose": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let dialog = use_dialog();\n    let mut accepted = use_signal(|| false);\n\n    rsx! {\n        DialogTrigger { dialog, \"Review terms\" }\n        Dialog { dialog, aria_label: \"Terms of service\",\n            DialogBody {\n                label {\n                    Checkbox { checked: accepted(), onchange: move |next| accepted.set(next) }\n                    \" I accept the terms\"\n                }\n            }\n            DialogFooter {\n                DialogClose {\n                    onclick: move |event: MouseEvent| {\n                        if !accepted() {\n                            event.prevent_default();\n                        }\n                    },\n                    \"Continue\"\n                }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "AlertDialog": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let dialog = use_dialog();\n    let mut deleted = use_signal(|| false);\n\n    rsx! {\n        DialogTrigger { dialog, variant: ButtonVariant::Destructive, \"Delete project\" }\n        AlertDialog { dialog, aria_labelledby: \"delete-title\", aria_describedby: \"delete-body\",\n            DialogHeader {\n                DialogTitle { id: \"delete-title\", \"Delete project?\" }\n            }\n            DialogBody { id: \"delete-body\", \"This removes every release and cannot be undone.\" }\n            DialogFooter {\n                DialogClose { variant: ButtonVariant::Secondary, \"Cancel\" }\n                DialogClose {\n                    variant: ButtonVariant::Destructive,\n                    onclick: move |_| deleted.set(true),\n                    \"Delete\"\n                }\n            }\n        }\n        if deleted() {\n            p { \"Project deleted.\" }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "Sheet": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let sheet = use_dialog();\n\n    rsx! {\n        DialogTrigger { dialog: sheet, variant: ButtonVariant::Outline, \"Project details\" }\n        Sheet { dialog: sheet, aria_labelledby: \"details-title\",\n            DialogHeader {\n                DialogTitle { id: \"details-title\", \"Project details\" }\n            }\n            DialogBody {\n                p { \"Owner: Platform team\" }\n                p { \"Created: March 2026\" }\n            }\n            DialogFooter {\n                DialogClose { variant: ButtonVariant::Secondary, \"Close\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "Drawer": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let drawer = use_dialog();\n    let mut filter = use_signal(|| \"All\");\n\n    rsx! {\n        DialogTrigger { dialog: drawer, variant: ButtonVariant::Outline, \"Filter: {filter}\" }\n        Drawer { dialog: drawer, aria_label: \"Filter releases\",\n            DialogBody {\n                for option in [\"All\", \"Published\", \"Drafts\"] {\n                    DialogClose {\n                        key: \"{option}\",\n                        variant: ButtonVariant::Ghost,\n                        onclick: move |_| filter.set(option),\n                        \"{option}\"\n                    }\n                }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "DropdownMenu": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut last = use_signal(|| \"Nothing yet\".to_string());\n\n    rsx! {\n        DropdownMenu {\n            DropdownMenuTrigger { class: \"ui-button ui-button--outline\", \"Project actions\" }\n            DropdownMenuContent { aria_label: \"Project actions\",\n                DropdownMenuItem { status: \"⌘D\", onclick: move |_| last.set(\"Duplicated\".to_string()), \"Duplicate\" }\n                DropdownMenuItem { onclick: move |_| last.set(\"Renamed\".to_string()), \"Rename\" }\n                DropdownMenuSeparator {}\n                DropdownMenuItem { disabled: true, \"Archive\" }\n            }\n        }\n        p { \"Last action: {last}\" }\n    }\n}",
+    "group": "overlays"
+  },
+  "ContextMenu": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let menu = use_context_menu();\n    let mut action = use_signal(|| \"Right-click the button\".to_string());\n\n    rsx! {\n        ContextMenuTrigger { menu, variant: ButtonVariant::Outline, \"Release v6.0\" }\n        ContextMenu { menu, aria_label: \"Release actions\",\n            ContextMenuItem { onclick: move |_| action.set(\"Copied link\".to_string()), \"Copy link\" }\n            ContextMenuItem { onclick: move |_| action.set(\"Pinned\".to_string()), \"Pin\" }\n            DropdownMenuSeparator {}\n            ContextMenuItem { disabled: true, \"Delete\" }\n        }\n        p { \"{action}\" }\n    }\n}",
+    "group": "overlays"
+  },
+  "Popover": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Popover {\n            PopoverTrigger { variant: ButtonVariant::Outline, \"Share\" }\n            PopoverPanel { aria_label: \"Share project\",\n                p { \"Anyone with the link can view this project.\" }\n                Button { size: ButtonSize::Sm, \"Copy link\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "HoverCard": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        HoverCard {\n            PopoverTrigger { variant: ButtonVariant::Link, \"@lumen-ui\" }\n            PopoverPanel {\n                strong { \"Lumen UI\" }\n                p { \"Primitive components for Astro, React, and Dioxus.\" }\n            }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "Tooltip": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Tooltip {\n            Button { variant: ButtonVariant::Outline, \"Publish\" }\n            TooltipContent { \"Publishes to every workspace\" }\n        }\n    }\n}",
+    "group": "overlays"
+  },
+  "Popconfirm": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut removed = use_signal(|| 0_u32);\n\n    rsx! {\n        Popconfirm {\n            title: \"Remove this member?\",\n            confirm_label: \"Remove\",\n            on_confirm: move |_| removed += 1,\n            \"Remove member\"\n        }\n        p { \"Members removed: {removed}\" }\n    }\n}",
+    "group": "overlays"
+  },
+  "Tour": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut open = use_signal(|| false);\n\n    rsx! {\n        div { style: \"display: flex; gap: 8px;\",\n            Input { id: \"tour-search\", aria_label: \"Search projects\" }\n            Button { id: \"tour-create\", \"New project\" }\n        }\n        Button { variant: ButtonVariant::Ghost, onclick: move |_| open.set(true), \"Take the tour\" }\n        Tour {\n            open: open(),\n            on_open_change: move |next| open.set(next),\n            steps: vec![\n                TourStep::new(\"#tour-search\", \"Find any project by name or owner.\").with_title(\"Search\"),\n                TourStep::new(\"#tour-create\", \"Start a new project from a template.\").with_title(\"Create\"),\n            ],\n        }\n    }\n}",
+    "group": "overlays"
   }
 }

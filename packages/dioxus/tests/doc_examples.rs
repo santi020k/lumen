@@ -1997,4 +1997,713 @@ mod examples {
             assert!(!html.trim().is_empty(), "the ToggleGroup example rendered nothing");
         }
     }
+
+    mod overlays_callout {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Callout {
+                    strong { "Heads up. " }
+                    "Billing moves to the new plan on the first of next month."
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Callout example rendered nothing");
+        }
+    }
+
+    mod overlays_empty {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Empty {
+                    h3 { "No projects yet" }
+                    p { "Create a project to start tracking releases." }
+                    Button { "New project" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Empty example rendered nothing");
+        }
+    }
+
+    mod overlays_error_state {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ErrorState {
+                    title: "We couldn't load your projects",
+                    description: "Check your connection and try again.",
+                    reference: "REQ-2048",
+                    announce: ErrorStateAnnounce::Polite,
+                    actions: rsx! {
+                        Button { "Try again" }
+                        Button { variant: ButtonVariant::Ghost, "Contact support" }
+                    },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ErrorState example rendered nothing");
+        }
+    }
+
+    mod overlays_status_dot {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                span { style: "display: inline-flex; align-items: center; gap: 8px;",
+                    StatusDot { tone: StatusDotTone::Success, pulse: true }
+                    "API online"
+                }
+                StatusDot { tone: StatusDotTone::Danger, label: "Payments offline" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the StatusDot example rendered nothing");
+        }
+    }
+
+    mod overlays_skeleton {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                div { style: "display: flex; align-items: center; gap: 12px;",
+                    Skeleton {
+                        shape: SkeletonShape::Circle,
+                        width: 40,
+                        height: 40,
+                    }
+                    div { style: "display: flex; flex: 1; flex-direction: column; gap: 8px;",
+                        Skeleton { shape: SkeletonShape::Text, width: "60%" }
+                        Skeleton {
+                            shape: SkeletonShape::Text,
+                            width: "40%",
+                            animation: SkeletonAnimation::Pulse,
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Skeleton example rendered nothing");
+        }
+    }
+
+    mod overlays_route_progress {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut loading = use_signal(|| false);
+
+            rsx! {
+                RouteProgress { active: loading() }
+                Button {
+                    onclick: move |_| loading.set(!loading()),
+                    if loading() { "Finish loading" } else { "Start loading" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the RouteProgress example rendered nothing");
+        }
+    }
+
+    mod overlays_scroll_progress {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ScrollProgress { target_id: "release-notes", tone: ScrollProgressTone::Accent }
+                article { id: "release-notes",
+                    h1 { "Release notes" }
+                    p { "Lumen 6 adds Dioxus components for every renderer." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ScrollProgress example rendered nothing");
+        }
+    }
+
+    mod overlays_toast {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ToastViewport {
+                    Toast { variant: ToastVariant::Success,
+                        strong { "Changes saved" }
+                        p { "Your profile is up to date." }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Toast example rendered nothing");
+        }
+    }
+
+    mod overlays_toast_viewport {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ToastViewport { placement: ToastPlacement::TopCenter,
+                    Toast { variant: ToastVariant::Warning,
+                        strong { "Storage almost full" }
+                        p { "You have used 92% of your plan." }
+                    }
+                    Toast {
+                        strong { "New comment" }
+                        p { "Jordan replied to your release notes." }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ToastViewport example rendered nothing");
+        }
+    }
+
+    mod overlays_dialog {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+
+            rsx! {
+                DialogTrigger { dialog, "Edit profile" }
+                Dialog { dialog, aria_labelledby: "profile-title",
+                    DialogHeader {
+                        DialogTitle { id: "profile-title", "Edit profile" }
+                        p { "Changes appear on your public page." }
+                    }
+                    DialogBody { "Update your display name and avatar." }
+                    DialogFooter {
+                        DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                        DialogClose { "Save" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Dialog example rendered nothing");
+        }
+    }
+
+    mod overlays_dialog_header {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+
+            rsx! {
+                DialogTrigger { dialog, "Invite teammates" }
+                Dialog { dialog, aria_labelledby: "invite-title",
+                    DialogHeader {
+                        DialogTitle { id: "invite-title", "Invite teammates" }
+                        p { "They get access to every project in this workspace." }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DialogHeader example rendered nothing");
+        }
+    }
+
+    mod overlays_dialog_title {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+
+            rsx! {
+                DialogTrigger { dialog, variant: ButtonVariant::Outline, "Rename" }
+                Dialog { dialog, aria_labelledby: "rename-title",
+                    DialogHeader {
+                        DialogTitle { id: "rename-title", level: DialogTitleLevel::H3, "Rename project" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DialogTitle example rendered nothing");
+        }
+    }
+
+    mod overlays_dialog_body {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+            let mut notify = use_signal(|| true);
+
+            rsx! {
+                DialogTrigger { dialog, "Notification settings" }
+                Dialog { dialog, aria_label: "Notification settings",
+                    DialogBody {
+                        label {
+                            Switch { checked: notify(), onchange: move |next| notify.set(next) }
+                            " Email me when a release ships"
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DialogBody example rendered nothing");
+        }
+    }
+
+    mod overlays_dialog_footer {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+
+            rsx! {
+                DialogTrigger { dialog, "Publish" }
+                Dialog { dialog, aria_label: "Publish release",
+                    DialogBody { "Publish version 6.0 to every workspace?" }
+                    DialogFooter {
+                        DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                        DialogClose { "Publish" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DialogFooter example rendered nothing");
+        }
+    }
+
+    mod overlays_dialog_close {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+            let mut accepted = use_signal(|| false);
+
+            rsx! {
+                DialogTrigger { dialog, "Review terms" }
+                Dialog { dialog, aria_label: "Terms of service",
+                    DialogBody {
+                        label {
+                            Checkbox { checked: accepted(), onchange: move |next| accepted.set(next) }
+                            " I accept the terms"
+                        }
+                    }
+                    DialogFooter {
+                        DialogClose {
+                            onclick: move |event: MouseEvent| {
+                                if !accepted() {
+                                    event.prevent_default();
+                                }
+                            },
+                            "Continue"
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DialogClose example rendered nothing");
+        }
+    }
+
+    mod overlays_alert_dialog {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+            let mut deleted = use_signal(|| false);
+
+            rsx! {
+                DialogTrigger { dialog, variant: ButtonVariant::Destructive, "Delete project" }
+                AlertDialog { dialog, aria_labelledby: "delete-title", aria_describedby: "delete-body",
+                    DialogHeader {
+                        DialogTitle { id: "delete-title", "Delete project?" }
+                    }
+                    DialogBody { id: "delete-body", "This removes every release and cannot be undone." }
+                    DialogFooter {
+                        DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                        DialogClose {
+                            variant: ButtonVariant::Destructive,
+                            onclick: move |_| deleted.set(true),
+                            "Delete"
+                        }
+                    }
+                }
+                if deleted() {
+                    p { "Project deleted." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AlertDialog example rendered nothing");
+        }
+    }
+
+    mod overlays_sheet {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let sheet = use_dialog();
+
+            rsx! {
+                DialogTrigger { dialog: sheet, variant: ButtonVariant::Outline, "Project details" }
+                Sheet { dialog: sheet, aria_labelledby: "details-title",
+                    DialogHeader {
+                        DialogTitle { id: "details-title", "Project details" }
+                    }
+                    DialogBody {
+                        p { "Owner: Platform team" }
+                        p { "Created: March 2026" }
+                    }
+                    DialogFooter {
+                        DialogClose { variant: ButtonVariant::Secondary, "Close" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Sheet example rendered nothing");
+        }
+    }
+
+    mod overlays_drawer {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let drawer = use_dialog();
+            let mut filter = use_signal(|| "All");
+
+            rsx! {
+                DialogTrigger { dialog: drawer, variant: ButtonVariant::Outline, "Filter: {filter}" }
+                Drawer { dialog: drawer, aria_label: "Filter releases",
+                    DialogBody {
+                        for option in ["All", "Published", "Drafts"] {
+                            DialogClose {
+                                key: "{option}",
+                                variant: ButtonVariant::Ghost,
+                                onclick: move |_| filter.set(option),
+                                "{option}"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Drawer example rendered nothing");
+        }
+    }
+
+    mod overlays_dropdown_menu {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut last = use_signal(|| "Nothing yet".to_string());
+
+            rsx! {
+                DropdownMenu {
+                    DropdownMenuTrigger { class: "ui-button ui-button--outline", "Project actions" }
+                    DropdownMenuContent { aria_label: "Project actions",
+                        DropdownMenuItem { status: "⌘D", onclick: move |_| last.set("Duplicated".to_string()), "Duplicate" }
+                        DropdownMenuItem { onclick: move |_| last.set("Renamed".to_string()), "Rename" }
+                        DropdownMenuSeparator {}
+                        DropdownMenuItem { disabled: true, "Archive" }
+                    }
+                }
+                p { "Last action: {last}" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DropdownMenu example rendered nothing");
+        }
+    }
+
+    mod overlays_context_menu {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let menu = use_context_menu();
+            let mut action = use_signal(|| "Right-click the button".to_string());
+
+            rsx! {
+                ContextMenuTrigger { menu, variant: ButtonVariant::Outline, "Release v6.0" }
+                ContextMenu { menu, aria_label: "Release actions",
+                    ContextMenuItem { onclick: move |_| action.set("Copied link".to_string()), "Copy link" }
+                    ContextMenuItem { onclick: move |_| action.set("Pinned".to_string()), "Pin" }
+                    DropdownMenuSeparator {}
+                    ContextMenuItem { disabled: true, "Delete" }
+                }
+                p { "{action}" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ContextMenu example rendered nothing");
+        }
+    }
+
+    mod overlays_popover {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Popover {
+                    PopoverTrigger { variant: ButtonVariant::Outline, "Share" }
+                    PopoverPanel { aria_label: "Share project",
+                        p { "Anyone with the link can view this project." }
+                        Button { size: ButtonSize::Sm, "Copy link" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Popover example rendered nothing");
+        }
+    }
+
+    mod overlays_hover_card {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                HoverCard {
+                    PopoverTrigger { variant: ButtonVariant::Link, "@lumen-ui" }
+                    PopoverPanel {
+                        strong { "Lumen UI" }
+                        p { "Primitive components for Astro, React, and Dioxus." }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the HoverCard example rendered nothing");
+        }
+    }
+
+    mod overlays_tooltip {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Tooltip {
+                    Button { variant: ButtonVariant::Outline, "Publish" }
+                    TooltipContent { "Publishes to every workspace" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Tooltip example rendered nothing");
+        }
+    }
+
+    mod overlays_popconfirm {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut removed = use_signal(|| 0_u32);
+
+            rsx! {
+                Popconfirm {
+                    title: "Remove this member?",
+                    confirm_label: "Remove",
+                    on_confirm: move |_| removed += 1,
+                    "Remove member"
+                }
+                p { "Members removed: {removed}" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Popconfirm example rendered nothing");
+        }
+    }
+
+    mod overlays_tour {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut open = use_signal(|| false);
+
+            rsx! {
+                div { style: "display: flex; gap: 8px;",
+                    Input { id: "tour-search", aria_label: "Search projects" }
+                    Button { id: "tour-create", "New project" }
+                }
+                Button { variant: ButtonVariant::Ghost, onclick: move |_| open.set(true), "Take the tour" }
+                Tour {
+                    open: open(),
+                    on_open_change: move |next| open.set(next),
+                    steps: vec![
+                        TourStep::new("#tour-search", "Find any project by name or owner.").with_title("Search"),
+                        TourStep::new("#tour-create", "Start a new project from a template.").with_title("Create"),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Tour example rendered nothing");
+        }
+    }
 }

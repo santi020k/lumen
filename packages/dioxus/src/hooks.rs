@@ -37,7 +37,7 @@ pub fn use_id_or(id: Option<&str>) -> String {
 /// only while uncontrolled and always calls the change handler.
 pub struct Controllable<T: 'static> {
     internal: Signal<T>,
-    controlled: CopyValue<Option<T>>,
+    controlled: Memo<Option<T>>,
     on_change: CopyValue<Option<EventHandler<T>>>,
 }
 
@@ -50,9 +50,10 @@ impl<T: 'static> Clone for Controllable<T> {
 impl<T: 'static> Copy for Controllable<T> {}
 
 impl<T: Clone + PartialEq + 'static> Controllable<T> {
-    /// The current value. Reading it subscribes the component to internal changes.
+    /// The current value. Reading it subscribes the reader to both controlled and internal
+    /// changes, so compound parts that read it through context re-render when the prop changes.
     pub fn get(&self) -> T {
-        if let Some(value) = self.controlled.peek().clone() {
+        if let Some(value) = self.controlled.read().clone() {
             return value;
         }
 
@@ -93,23 +94,24 @@ impl<T: Clone + PartialEq + 'static> Controllable<T> {
 
 /// Keeps a value that a prop may control.
 ///
-/// Call it on every render with the current `controlled` prop and change handler; `default` seeds
-/// the internal value once.
+/// Call it on every render with the current `controlled` prop (`Some(value)` or `None`) and change
+/// handler; `default` seeds the internal value once.
 pub fn use_controllable<T: Clone + PartialEq + 'static>(
-    controlled: Option<T>,
+    controlled: impl Into<Option<T>>,
     default: impl FnOnce() -> T,
     on_change: Option<EventHandler<T>>,
 ) -> Controllable<T> {
+    let controlled: Option<T> = controlled.into();
     let internal = use_signal(default);
-    let mut controlled_store = use_hook(|| CopyValue::new(None::<T>));
+    // A memo keyed on the prop, so readers subscribe to controlled changes too.
+    let controlled = use_memo(use_reactive((&controlled,), |(value,)| value));
     let mut change_store = use_hook(|| CopyValue::new(None::<EventHandler<T>>));
 
-    controlled_store.set(controlled);
     change_store.set(on_change);
 
     Controllable {
         internal,
-        controlled: controlled_store,
+        controlled,
         on_change: change_store,
     }
 }
