@@ -427,6 +427,14 @@ const recipeItems: DocsSearchItem[] = [
     type: 'Recipe'
   },
   {
+    category: 'Migrations',
+    description: 'Replace removed v6 compatibility aliases, renamed icons, and legacy migration commands found by lumen doctor.',
+    href: '/docs/migrations/v5-to-v6',
+    keywords: normalizeKeywords('migration upgrade v5 v6 version 5 version 6 removed aliases icons doctor popconfirm phone card glass rollback'),
+    title: 'Migrating from Lumen 5 to Lumen 6',
+    type: 'Recipe'
+  },
+  {
     category: 'Releases',
     description:
       'Follow new Lumen components, improvements, and fixes across every framework package.',
