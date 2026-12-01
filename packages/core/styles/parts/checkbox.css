@@ -26,6 +26,13 @@
 }
 
 @layer lumen.components {
+  .ui-label > .ui-checkbox:first-child {
+    flex: none;
+    margin-block-start: calc((1lh - 1rem) / 2);
+  }
+}
+
+@layer lumen.components {
   .ui-checkbox:checked::before {
     position: absolute;
     inset: 0;

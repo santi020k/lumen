@@ -1816,6 +1816,17 @@
     background-image: none;
   }
 
+  .ui-label:has(> .ui-checkbox:first-child) {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .ui-label > .ui-checkbox:first-child {
+    flex: none;
+    margin-block-start: calc((1lh - 1rem) / 2);
+  }
+
   .ui-checkbox:checked::before {
     position: absolute;
     inset: 0;
@@ -3165,8 +3176,7 @@
   }
 
   .ui-input-otp-field[data-invalid="true"] .ui-input-otp__segment {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow: 0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 
   .ui-chart__actions .ui-button {
@@ -3559,8 +3569,11 @@
   .ui-textarea[readonly],
   .ui-input-otp[readonly] {
     background-color: hsl(var(--surface-muted));
-    border-style: dashed;
     box-shadow: none;
+  }
+
+  .ui-textarea:is([readonly], :disabled) {
+    resize: none;
   }
 
   .ui-input:disabled,
@@ -3575,27 +3588,23 @@
   .ui-textarea:is([aria-invalid="true"], :user-invalid),
   .ui-select:is([aria-invalid="true"], :user-invalid),
   .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow:
-      inset 0 1px 2px hsl(222 47% 11% / 0.04),
-      0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 
   .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible,
   .ui-textarea:is([aria-invalid="true"], :user-invalid):focus-visible,
   .ui-select:is([aria-invalid="true"], :user-invalid):focus-visible,
   .ui-input-otp:is([aria-invalid="true"], :user-invalid):focus-visible {
+    border-color: hsl(var(--danger));
     outline-color: hsl(var(--danger));
   }
 
   .ui-input-group:has(> [readonly]) {
     background-color: hsl(var(--surface-muted));
-    border-style: dashed;
   }
 
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow: 0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 
   .ui-input-group:has(> :focus-visible) {

@@ -33,14 +33,12 @@
 @layer lumen.components {
   .ui-input-group:has(> [readonly]) {
     background-color: hsl(var(--surface-muted));
-    border-style: dashed;
   }
 }
 
 @layer lumen.components {
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow: 0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 }
 

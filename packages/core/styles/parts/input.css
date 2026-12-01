@@ -472,8 +472,7 @@
 
 @layer lumen.components {
   .ui-input-otp-field[data-invalid="true"] .ui-input-otp__segment {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow: 0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 }
 
@@ -505,7 +504,6 @@
 @layer lumen.components {
   .ui-input[readonly] {
     background-color: hsl(var(--surface-muted));
-    border-style: dashed;
     box-shadow: none;
   }
 }
@@ -513,7 +511,6 @@
 @layer lumen.components {
   .ui-textarea[readonly] {
     background-color: hsl(var(--surface-muted));
-    border-style: dashed;
     box-shadow: none;
   }
 }
@@ -521,8 +518,13 @@
 @layer lumen.components {
   .ui-input-otp[readonly] {
     background-color: hsl(var(--surface-muted));
-    border-style: dashed;
     box-shadow: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-textarea:is([readonly], :disabled) {
+    resize: none;
   }
 }
 
@@ -556,60 +558,52 @@
 
 @layer lumen.components {
   .ui-input:is([aria-invalid="true"], :user-invalid) {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow:
-      inset 0 1px 2px hsl(222 47% 11% / 0.04),
-      0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 }
 
 @layer lumen.components {
   .ui-textarea:is([aria-invalid="true"], :user-invalid) {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow:
-      inset 0 1px 2px hsl(222 47% 11% / 0.04),
-      0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 }
 
 @layer lumen.components {
   .ui-select:is([aria-invalid="true"], :user-invalid) {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow:
-      inset 0 1px 2px hsl(222 47% 11% / 0.04),
-      0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 }
 
 @layer lumen.components {
   .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
-    border-color: hsl(var(--danger) / 0.6);
-    box-shadow:
-      inset 0 1px 2px hsl(222 47% 11% / 0.04),
-      0 0 0 3px hsl(var(--danger) / 0.14);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 }
 
 @layer lumen.components {
   .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible {
+    border-color: hsl(var(--danger));
     outline-color: hsl(var(--danger));
   }
 }
 
 @layer lumen.components {
   .ui-textarea:is([aria-invalid="true"], :user-invalid):focus-visible {
+    border-color: hsl(var(--danger));
     outline-color: hsl(var(--danger));
   }
 }
 
 @layer lumen.components {
   .ui-select:is([aria-invalid="true"], :user-invalid):focus-visible {
+    border-color: hsl(var(--danger));
     outline-color: hsl(var(--danger));
   }
 }
 
 @layer lumen.components {
   .ui-input-otp:is([aria-invalid="true"], :user-invalid):focus-visible {
+    border-color: hsl(var(--danger));
     outline-color: hsl(var(--danger));
   }
 }

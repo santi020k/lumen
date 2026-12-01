@@ -2,12 +2,33 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-color-picker {
-    width: 2.75rem;
+    width: 2.5rem;
     height: 2.5rem;
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--surface));
-    padding: 0.2rem;
+    padding: 0.1875rem;
     cursor: pointer;
+    vertical-align: middle;
+  }
+}
+
+@layer lumen.components {
+  .ui-color-picker::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-color-picker::-webkit-color-swatch {
+    border: 0;
+    border-radius: calc(var(--ui-radius-sm) - 0.1875rem);
+  }
+}
+
+@layer lumen.components {
+  .ui-color-picker::-moz-color-swatch {
+    border: 0;
+    border-radius: calc(var(--ui-radius-sm) - 0.1875rem);
   }
 }
