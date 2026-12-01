@@ -17,7 +17,6 @@ const reactNativePath = join(repositoryRoot, 'packages/react-native/src/icons.ge
 const nativeIconDictionaryPath = join(repositoryRoot, 'icons/native-icon-words.generated.txt')
 const reactNativeGraphicsPath = join(repositoryRoot, 'packages/react-native/src/static-icons')
 const reactNativeGraphicExportsPath = join(repositoryRoot, 'packages/react-native/src/static-icon-exports.generated.ts')
-const legacyReactNativePath = join(repositoryRoot, 'packages/react-native/src/icons.generated.ts')
 const swiftPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Icons.generated.swift')
 
 const swiftAssetsPath = join(
@@ -38,11 +37,6 @@ const packageNoticePaths = [
   join(repositoryRoot, 'packages/compose/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/compose/src/main/resources/META-INF/THIRD_PARTY_NOTICES.md')
 ]
-
-const legacyComposeNoticePath = join(
-  repositoryRoot,
-  'packages/compose/src/main/resources/META-INF/LICENSE-lucide.txt'
-)
 
 const checkOnly = process.argv.includes('--check')
 
@@ -95,19 +89,8 @@ const readCatalog = async () => {
 
   validateBrandPack(brandPack)
 
-  const interfaceAliases = requiredRecord(interfacePack.aliases, 'packs.0.aliases')
-  const brandAliases = requiredRecord(brandPack.aliases, 'packs.1.aliases')
-
-  const normalizeAliases = (aliases, path) => Object.fromEntries(
-    Object.entries(aliases).map(([name, target]) => [
-      name,
-      requiredString(target, `${path}.${name}`)
-    ])
-  )
-
-  return {
-    brandAliases: normalizeAliases(brandAliases, 'packs.1.aliases'),
-    interfaceAliases: normalizeAliases(interfaceAliases, 'packs.0.aliases')
+  if ('aliases' in interfacePack || 'aliases' in brandPack) {
+    throw new Error('Icon catalog aliases were removed in Lumen 6; use canonical icon names.')
   }
 }
 
@@ -561,19 +544,11 @@ const assetCatalogContents = `${JSON.stringify({
 }, null, 2)}
 `
 
-const createBrandIcons = (fab, aliases) => {
+const createBrandIcons = fab => {
   const brands = new Map()
 
   for (const icon of Object.values(fab)) {
     if (!brands.has(icon.iconName)) brands.set(icon.iconName, icon)
-  }
-
-  for (const [alias, target] of Object.entries(aliases)) {
-    const targetIcon = brands.get(target)
-
-    if (!targetIcon) throw new Error(`Unknown Font Awesome brand alias target: ${target}.`)
-
-    brands.set(alias, targetIcon)
   }
 
   return [...brands].map(([name, icon]) => ({
@@ -586,20 +561,8 @@ const createBrandIcons = (fab, aliases) => {
   }))
 }
 
-const createInterfaceIcons = (lucideIcons, aliases) => {
+const createInterfaceIcons = lucideIcons => {
   const interfaceIcons = new Map(Object.values(lucideIcons).map(icon => [icon.name, icon]))
-
-  for (const [alias, target] of Object.entries(aliases)) {
-    if (interfaceIcons.has(alias)) {
-      throw new Error(`Lucide interface alias conflicts with a canonical icon: ${alias}.`)
-    }
-
-    const targetIcon = interfaceIcons.get(target)
-
-    if (!targetIcon) throw new Error(`Unknown Lucide interface alias target: ${target}.`)
-
-    interfaceIcons.set(alias, targetIcon)
-  }
 
   return [...interfaceIcons].map(([name, icon]) => ({
     height: 'size' in icon ? icon.size : icon.height,
@@ -645,15 +608,15 @@ const validateIcons = icons => {
   }
 }
 
-const loadIcons = async catalog => {
+const loadIcons = async () => {
   const [{ icons: lucideIcons }, { fab }] = await Promise.all([
     import('@lucide/icons'),
     import('@fortawesome/free-brands-svg-icons')
   ])
 
-  const icons = createInterfaceIcons(lucideIcons, catalog.interfaceAliases)
+  const icons = createInterfaceIcons(lucideIcons)
 
-  icons.push(...createBrandIcons(fab, catalog.brandAliases))
+  icons.push(...createBrandIcons(fab))
 
   icons.sort((a, b) => a.publicName.localeCompare(b.publicName))
 
@@ -662,8 +625,8 @@ const loadIcons = async catalog => {
   return icons
 }
 
-const expectedFiles = async (catalog, notices) => {
-  const icons = await loadIcons(catalog)
+const expectedFiles = async notices => {
+  const icons = await loadIcons()
 
   const files = new Map([
     [reactNativePath, generateReactNative(icons)],
@@ -726,10 +689,6 @@ const readExisting = async path => {
 const checkGeneratedFiles = async files => {
   const mismatches = []
 
-  for (const path of [legacyReactNativePath, legacyComposeNoticePath]) {
-    if (await readExisting(path) !== undefined) mismatches.push(relative(repositoryRoot, path))
-  }
-
   for (const [path, expected] of files) {
     if (await readExisting(path) !== expected) mismatches.push(relative(repositoryRoot, path))
   }
@@ -752,10 +711,6 @@ const checkGeneratedFiles = async files => {
 }
 
 const writeGeneratedFiles = async files => {
-  await rm(legacyReactNativePath, { force: true })
-
-  await rm(legacyComposeNoticePath, { force: true })
-
   await rm(reactNativeGraphicsPath, { force: true, recursive: true })
 
   await rm(swiftAssetsPath, { force: true, recursive: true })
@@ -771,9 +726,10 @@ const writeGeneratedFiles = async files => {
   }
 }
 
-const catalog = await readCatalog()
+await readCatalog()
+
 const notices = await readFile(noticesPath, 'utf8')
-const { files, icons } = await expectedFiles(catalog, notices)
+const { files, icons } = await expectedFiles(notices)
 const interfaceCount = icons.filter(icon => icon.source === 'lucide').length
 const brandCount = icons.length - interfaceCount
 

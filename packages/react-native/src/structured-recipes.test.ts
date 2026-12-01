@@ -50,7 +50,7 @@ describe('Lumen React Native structured component recipes', () => {
     ['danger', 'octagon-x'],
     ['neutral', 'circle'],
     ['success', 'circle-check'],
-    ['warning', 'triangle-alert']
+    ['warning', 'triangle-exclamation-point']
   ])('maps the %s tone to a visible semantic icon', (tone, expected) => {
     expect(resolveLumenStatusBarIconName(tone)).toBe(expected)
   })

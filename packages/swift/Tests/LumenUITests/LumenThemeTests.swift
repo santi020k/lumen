@@ -285,15 +285,16 @@ import Testing
 @Test func sharedIconCatalogHasStableUniqueNames() {
     let icons = LumenIconName.allCases
 
-    #expect(icons.count == 2_772)
+    #expect(icons.count == 2_723)
     #expect(icons.contains(.bangladeshiTaka))
     #expect(icons.contains(.layoutGridCircles))
     #expect(icons.contains(.letters))
     #expect(icons.contains(.printer3d))
-    #expect(icons.contains(.album))
-    #expect(icons.contains(.trash2))
+    #expect(icons.contains(.squareBookmark))
+    #expect(icons.contains(.trash))
+    #expect(["album", "trash-2", "triangle-alert", "brand:x"].allSatisfy { LumenIconName(rawValue: $0) == nil })
     #expect(Set(icons.map(\.rawValue)).count == icons.count)
-    #expect(icons.filter { $0.rawValue.hasPrefix("brand:") }.count == 573)
+    #expect(icons.filter { $0.rawValue.hasPrefix("brand:") }.count == 572)
     #expect(icons.contains(.search))
     #expect(icons.contains(.settings))
     #expect(icons.contains(.brandGithub))

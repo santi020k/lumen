@@ -200,8 +200,8 @@ describe('lumen icon helpers', () => {
   test('resolve supported icon names and render Lucide SVGs', () => {
     expect(lumenIconNames).toContain('search')
     expect(lumenIconNames).toContain('wand-sparkles')
-    expect(resolveLumenIconName('Home')).toBe('home')
-    expect(resolveLumenIconName('alert-circle')).toBe('alert-circle')
+    expect(resolveLumenIconName('House')).toBe('house')
+    expect(resolveLumenIconName('circle-exclamation-point')).toBe('circle-exclamation-point')
     expect(resolveLumenIconName('ChevronLeft')).toBe('chevron-left')
     expect(resolveLumenIconName('WandSparkles')).toBe('wand-sparkles')
     expect(renderLumenIconSvg('search')).toContain('lucide-search')
@@ -210,28 +210,24 @@ describe('lumen icon helpers', () => {
   })
 
   test.each([
-    'circle-arrow-out-down-left',
-    'circle-arrow-out-down-right',
-    'circle-arrow-out-up-left',
-    'circle-arrow-out-up-right',
-    'fold-horizontal',
-    'fold-vertical',
-    'square-arrow-out-down-left',
-    'square-arrow-out-down-right',
-    'square-arrow-out-up-left',
-    'square-arrow-out-up-right',
-    'square-centerline-dashed-horizontal',
-    'square-centerline-dashed-vertical',
-    'triangles-centerline-dashed-horizontal',
-    'triangles-centerline-dashed-vertical',
-    'unfold-horizontal',
-    'unfold-vertical',
-    'flip-horizontal-2',
-    'flip-vertical-2'
-  ])('preserves the public %s icon after upstream renames', name => {
-    expect(getLumenIcon(name)).toBeDefined()
+    ['alert-circle', 'circle-exclamation-point'],
+    ['alert-triangle', 'triangle-exclamation-point'],
+    ['circle-arrow-out-down-left', 'circle-arrow-down-left-exit'],
+    ['flip-horizontal-2', 'carets-to-axis-dashed-horizontal'],
+    ['fold-vertical', 'arrows-to-axis-dashed-horizontal'],
+    ['home', 'house'],
+    ['square-arrow-out-up-right', 'square-arrow-up-right-exit'],
+    ['trash-2', 'trash'],
+    ['triangle-alert', 'triangle-exclamation-point'],
+    ['unfold-horizontal', 'arrows-from-axis-dashed-vertical']
+  ])('no longer registers the legacy %s alias; %s remains available', (legacyName, canonicalName) => {
+    expect(lumenIconNames).not.toContain(legacyName)
+    expect(resolveLumenIconName(legacyName)).toBeUndefined()
+    expect(getLumenIcon(legacyName)).toBeUndefined()
+    expect(renderLumenIconSvg(legacyName)).toBe('')
 
-    expect(renderLumenIconSvg(name)).toContain('<svg')
+    expect(lumenIconNames).toContain(canonicalName)
+    expect(renderLumenIconSvg(canonicalName)).toContain('<svg')
   })
 
   test('registers namespaced filled icon packs without changing Lucide names', () => {
