@@ -26,7 +26,9 @@ afterEach(() => {
   })
   roots.length = 0
 })
-const render = (props: Partial<LumenKanbanColumnProps> = {}): {
+const render = (
+  props: Partial<LumenKanbanColumnProps> = {}
+): {
   root: Root
   change: ReturnType<typeof vi.fn<LumenKanbanColumnProps['onColumnChange']>>
   add: ReturnType<typeof vi.fn>
@@ -41,12 +43,15 @@ const render = (props: Partial<LumenKanbanColumnProps> = {}): {
   act(() => {
     root.render(
       <LumenKanbanColumn
-        column={{ id: 'todo',
+        column={{
+          id: 'todo',
           label: 'Todo',
           cards: [
-            { id: 'a', label: 'A' }, { id: 'b', label: 'B' }
+            { id: 'a', label: 'A' },
+            { id: 'b', label: 'B' }
           ],
-          capacity: 3 }}
+          capacity: 3
+        }}
         onColumnChange={change}
         onAdd={add}
         onCardPress={open}
@@ -59,7 +64,9 @@ const render = (props: Partial<LumenKanbanColumnProps> = {}): {
 }
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
 const button = (root: Root, label: string): TestInstance => {
-  const match = root.container.queryAll(instance => instance.type === 'Button' && read(instance, 'children') === label)[0]
+  const match = root.container.queryAll(
+    instance => instance.type === 'Button' && read(instance, 'children') === label
+  )[0]
 
   if (!match) throw new Error(`Missing button: ${label}`)
 
@@ -82,13 +89,18 @@ test('standalone column proposes reorder with stable identity and leaves host co
   })
 
   press(button(root, 'A/2'))
-  expect(change).toHaveBeenCalledWith({ id: 'todo',
+  expect(change).toHaveBeenCalledWith({
+    id: 'todo',
     label: 'Todo',
     cards: [
-      { id: 'b', label: 'B' }, { id: 'a', label: 'A' }
+      { id: 'b', label: 'B' },
+      { id: 'a', label: 'A' }
     ],
-    capacity: 3 })
-  expect(root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === '2:3')).toHaveLength(1)
+    capacity: 3
+  })
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === '2:3')
+  ).toHaveLength(1)
   press(button(root, 'Create'))
   press(button(root, 'Open A'))
   expect(add).toHaveBeenCalledOnce()
@@ -114,12 +126,17 @@ test('read-only blocks mutation while allowing host details; disabled blocks all
 })
 
 test('capacity blocks add without blocking internal reorder; disabled cards reject moves', () => {
-  const { root, add, change, open } = render({ column: { id: 'todo',
-    label: 'Todo',
-    cards: [
-      { id: 'a', label: 'A', disabled: true }, { id: 'b', label: 'B' }
-    ],
-    capacity: 2 } })
+  const { root, add, change, open } = render({
+    column: {
+      id: 'todo',
+      label: 'Todo',
+      cards: [
+        { id: 'a', label: 'A', disabled: true },
+        { id: 'b', label: 'B' }
+      ],
+      capacity: 2
+    }
+  })
 
   expect(read(button(root, 'Add card'), 'disabled')).toBe(true)
   press(button(root, 'Add card'))
@@ -140,27 +157,56 @@ test('status states hide stale controls, empty columns retain host add', () => {
   }
   const { root, add } = render({ column: { id: 'empty', label: 'Empty', cards: [] }, emptyLabel: 'Nothing here' })
 
-  expect(root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Nothing here')).toHaveLength(1)
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Nothing here')
+  ).toHaveLength(1)
   press(button(root, 'Add card'))
   expect(add).toHaveBeenCalledOnce()
 })
 
 test('reorder alternatives expose only reachable neighboring positions, including after host changes', () => {
-  const { root, change } = render({ column: { id: 'todo',
-    label: 'Todo',
-    cards: [
-      { id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }
-    ] } })
-  const moves = (): unknown[] => root.container.queryAll(instance => instance.type === 'Button' &&
-    typeof read(instance, 'children') === 'string' && String(read(instance, 'children')).startsWith('Move '))
-    .map(instance => read(instance, 'children'))
+  const { root, change } = render({
+    column: {
+      id: 'todo',
+      label: 'Todo',
+      cards: [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B' },
+        { id: 'c', label: 'C' }
+      ]
+    }
+  })
+  const moves = (): unknown[] =>
+    root.container
+      .queryAll(
+        instance =>
+          instance.type === 'Button' &&
+          typeof read(instance, 'children') === 'string' &&
+          String(read(instance, 'children')).startsWith('Move ')
+      )
+      .map(instance => read(instance, 'children'))
 
-  expect(moves()).toEqual(['Move A to position 2', 'Move B to position 1', 'Move B to position 3', 'Move C to position 2'])
+  expect(moves()).toEqual([
+    'Move A to position 2',
+    'Move B to position 1',
+    'Move B to position 3',
+    'Move C to position 2'
+  ])
   press(button(root, 'Move B to position 3'))
   expect(change).toHaveBeenCalledOnce()
-  expect(moves()).toEqual(['Move A to position 2', 'Move B to position 1', 'Move B to position 3', 'Move C to position 2'])
+  expect(moves()).toEqual([
+    'Move A to position 2',
+    'Move B to position 1',
+    'Move B to position 3',
+    'Move C to position 2'
+  ])
   act(() => {
-    root.render(<LumenKanbanColumn column={{ id: 'todo', label: 'Todo', cards: [{ id: 'b', label: 'B' }] }} onColumnChange={change} />)
+    root.render(
+      <LumenKanbanColumn
+        column={{ id: 'todo', label: 'Todo', cards: [{ id: 'b', label: 'B' }] }}
+        onColumnChange={change}
+      />
+    )
   })
   expect(moves()).toEqual([])
 })
@@ -171,14 +217,19 @@ test('renders invalid status for decoded columns before reading their fields', (
 
     roots.push(root)
     act(() => {
-      const element: unknown = Reflect.apply(createElement, undefined, [LumenKanbanColumn,
-        { column, invalidLabel: 'Decoded column is invalid', onColumnChange: vi.fn() }])
+      const element: unknown = Reflect.apply(createElement, undefined, [
+        LumenKanbanColumn,
+        { column, invalidLabel: 'Decoded column is invalid', onColumnChange: vi.fn() }
+      ])
 
       if (!isValidElement(element)) throw new Error('Unexpected element')
 
       root.render(element)
     })
-    expect(root.container.queryAll(instance => instance.type === 'Text' &&
-      read(instance, 'children') === 'Decoded column is invalid')).toHaveLength(1)
+    expect(
+      root.container.queryAll(
+        instance => instance.type === 'Text' && read(instance, 'children') === 'Decoded column is invalid'
+      )
+    ).toHaveLength(1)
   }
 })

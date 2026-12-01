@@ -32,7 +32,7 @@ test('rejects incomplete presets, invalid appearance values and unknown color ro
 
   assert.throws(() => readThemePresets(missing), /define default, studio and glass/u)
 
-  for (const value of [-1, Infinity, '1']) {
+  for (const value of [-1, Number.POSITIVE_INFINITY, '1']) {
     const changed = structuredClone(source)
 
     changed.$extensions['com.santi020k.lumen'].themePresets.studio.radiusScale = value
@@ -42,7 +42,10 @@ test('rejects incomplete presets, invalid appearance values and unknown color ro
 
   const invalid = structuredClone(source)
 
-  invalid.$extensions['com.santi020k.lumen'].themePresets.studio.colors.light.missing = { hex: '#000000', css: '0 0% 0%' }
+  invalid.$extensions['com.santi020k.lumen'].themePresets.studio.colors.light.missing = {
+    hex: '#000000',
+    css: '0 0% 0%'
+  }
 
   assert.throws(() => readThemePresets(invalid), /Invalid studio.light.missing/u)
 })
@@ -62,6 +65,8 @@ test('private color mappings survive a different dark palette property order', (
 
     assert.ok(variable)
 
-    assert.ok(dark.body.includes(`${variable}: ${changed.color.dark[role].$extensions['com.santi020k.lumen'].cssValue};`))
+    assert.ok(
+      dark.body.includes(`${variable}: ${changed.color.dark[role].$extensions['com.santi020k.lumen'].cssValue};`)
+    )
   }
 })

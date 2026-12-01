@@ -1,21 +1,37 @@
 export type LumenTableSortValue = boolean | number | string | null
-export interface LumenTableCell { text: string, sortValue?: LumenTableSortValue }
-export interface LumenTableColumn { key: string, label: string, sortable?: boolean }
+export interface LumenTableCell {
+  text: string
+  sortValue?: LumenTableSortValue
+}
+export interface LumenTableColumn {
+  key: string
+  label: string
+  sortable?: boolean
+}
 export interface LumenTableRow {
   id: string
   label: string
   cells: Readonly<Record<string, LumenTableCell>>
   disabled?: boolean
 }
-export interface LumenTableSort { key: string, direction: 'ascending' | 'descending' }
+export interface LumenTableSort {
+  key: string
+  direction: 'ascending' | 'descending'
+}
 export type LumenTableSortMode = 'client' | 'manual'
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const validSortValue = (value: unknown): boolean => value === undefined || value === null ||
-  typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+const validSortValue = (value: unknown): boolean =>
+  value === undefined ||
+  value === null ||
+  typeof value === 'string' ||
+  typeof value === 'number' ||
+  typeof value === 'boolean'
 
-const validCell = (value: unknown): value is LumenTableCell => isRecord(value) && typeof value.text === 'string' && validSortValue(value.sortValue)
+const validCell = (value: unknown): value is LumenTableCell =>
+  isRecord(value) && typeof value.text === 'string' && validSortValue(value.sortValue)
 
 const validColumn = (value: unknown): value is LumenTableColumn => {
   if (!isRecord(value) || typeof value.key !== 'string' || typeof value.label !== 'string') return false
@@ -26,7 +42,8 @@ const validColumn = (value: unknown): value is LumenTableColumn => {
 const optionalBoolean = (value: unknown): boolean => value === undefined || typeof value === 'boolean'
 
 const validRow = (value: unknown): value is LumenTableRow => {
-  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.label !== 'string' || !isRecord(value.cells)) return false
+  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.label !== 'string' || !isRecord(value.cells))
+    return false
 
   if (!optionalBoolean(value.disabled)) return false
 
@@ -84,8 +101,11 @@ const valueRank = (value: Exclude<LumenTableSortValue, null>): number => {
   return typeof value === 'boolean' ? 1 : 2
 }
 
-const compareValues = (a: Exclude<LumenTableSortValue, null>, b: Exclude<LumenTableSortValue, null>,
-  collator: Intl.Collator): number => {
+const compareValues = (
+  a: Exclude<LumenTableSortValue, null>,
+  b: Exclude<LumenTableSortValue, null>,
+  collator: Intl.Collator
+): number => {
   const rank = valueRank(a) - valueRank(b)
 
   if (rank !== 0) return rank
@@ -111,26 +131,34 @@ const tableCollator = (locale?: string): Intl.Collator => {
   }
 }
 
-export const sortLumenTableRows = (rows: readonly LumenTableRow[], columns: readonly LumenTableColumn[],
-  sort: LumenTableSort | null, mode: LumenTableSortMode, locale?: string): readonly LumenTableRow[] => {
+export const sortLumenTableRows = (
+  rows: readonly LumenTableRow[],
+  columns: readonly LumenTableColumn[],
+  sort: LumenTableSort | null,
+  mode: LumenTableSortMode,
+  locale?: string
+): readonly LumenTableRow[] => {
   if (mode === 'manual' || !sort || !columns.some(column => column.key === sort.key && column.sortable)) return rows
 
   const collator = tableCollator(locale)
 
-  return rows.map((row, index) => ({ row, index })).sort((left, right) => {
-    const a = sortValue(left.row, sort.key)
-    const b = sortValue(right.row, sort.key)
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((left, right) => {
+      const a = sortValue(left.row, sort.key)
+      const b = sortValue(right.row, sort.key)
 
-    if (a === null) return b === null ? left.index - right.index : 1
+      if (a === null) return b === null ? left.index - right.index : 1
 
-    if (b === null) return -1
+      if (b === null) return -1
 
-    const compared = compareValues(a, b, collator)
+      const compared = compareValues(a, b, collator)
 
-    if (compared === 0) return left.index - right.index
+      if (compared === 0) return left.index - right.index
 
-    return sort.direction === 'ascending' ? compared : -compared
-  }).map(({ row }) => row)
+      return sort.direction === 'ascending' ? compared : -compared
+    })
+    .map(({ row }) => row)
 }
 
 export const toggleLumenTableRow = (selection: ReadonlySet<string>, row: LumenTableRow): Set<string> => {
@@ -144,8 +172,10 @@ export const toggleLumenTableRow = (selection: ReadonlySet<string>, row: LumenTa
   return next
 }
 
-export const toggleLumenTableVisibleRows = (selection: ReadonlySet<string>,
-  rows: readonly LumenTableRow[]): Set<string> => {
+export const toggleLumenTableVisibleRows = (
+  selection: ReadonlySet<string>,
+  rows: readonly LumenTableRow[]
+): Set<string> => {
   const next = new Set(selection)
   const available = rows.filter(row => !row.disabled)
   const allSelected = available.every(row => selection.has(row.id))

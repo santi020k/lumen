@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
-
-import { runtimeFeatures } from './runtime/features.js'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 import { cleanupReorderableLists, initReorderableLists } from './runtime/features/reorderable-list.js'
 import { cleanupSelectionBars, initSelectionBars } from './runtime/features/selection-bar.js'
+import { runtimeFeatures } from './runtime/features.js'
 
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
 
@@ -13,7 +12,9 @@ const read = (path: string): Promise<string> => readFile(new URL(path, import.me
 const renderedList = (attributes = ''): string => `
 <div class="ui-reorderable-list" data-slot="reorderable-list" data-ui-reorderable-list ${attributes}>
   <ol class="ui-reorderable-list__items" data-slot="reorderable-list-items" aria-label="Photos">
-    ${['One', 'Two', 'Three'].map((label, index) => `
+    ${['One', 'Two', 'Three']
+      .map(
+        (label, index) => `
     <li class="ui-reorderable-list__item" data-slot="reorderable-list-item" data-value="p${String(index + 1)}" data-label="Photo ${label}">
       <button type="button" class="ui-reorderable-list__handle" data-slot="reorderable-list-handle" aria-label="Reorder Photo ${label}" aria-describedby="i" aria-pressed="false" hidden></button>
       <div class="ui-reorderable-list__content" data-slot="reorderable-list-content">Photo ${label}</div>
@@ -21,7 +22,9 @@ const renderedList = (attributes = ''): string => `
         <button type="button" class="ui-reorderable-list__move" data-slot="reorderable-list-move-up" aria-disabled="false"></button>
         <button type="button" class="ui-reorderable-list__move" data-slot="reorderable-list-move-down" aria-disabled="false"></button>
       </div>
-    </li>`).join('')}
+    </li>`
+      )
+      .join('')}
   </ol>
   <p class="ui-reorderable-list__instructions" id="i" data-slot="reorderable-list-instructions">Instructions</p>
   <span class="ui-reorderable-list__status" data-slot="reorderable-list-status" role="status" aria-live="polite" aria-atomic="true"></span>
@@ -36,8 +39,10 @@ const renderedBar = (count: number): string => `
   <span class="ui-selection-bar__status" data-slot="selection-bar-status" role="status" aria-live="polite" aria-atomic="true"></span>
 </div>`
 
-const order = (): string[] => Array.from(document.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]'))
-  .map(item => item.dataset.value ?? '')
+const order = (): string[] =>
+  Array.from(document.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]')).map(
+    item => item.dataset.value ?? ''
+  )
 
 afterEach(() => {
   cleanupReorderableLists()
@@ -48,7 +53,7 @@ afterEach(() => {
 })
 
 describe('ReorderableList', () => {
-  test('renders labelled no-script markup with hidden controls and a live region', async () => {
+  it('renders labelled no-script markup with hidden controls and a live region', async () => {
     const source = await read('./components/ReorderableList.astro')
 
     expect(source).toContain('data-ui-reorderable-list\n')
@@ -60,12 +65,14 @@ describe('ReorderableList', () => {
     expect(source).toContain('<slot />')
   })
 
-  test('registers lazily loaded runtime features for both behavior hooks', () => {
-    expect(runtimeFeatures.find(feature => feature.name === 'reorderable-list')?.selector).toBe('[data-ui-reorderable-list]')
+  it('registers lazily loaded runtime features for both behavior hooks', () => {
+    expect(runtimeFeatures.find(feature => feature.name === 'reorderable-list')?.selector).toBe(
+      '[data-ui-reorderable-list]'
+    )
     expect(runtimeFeatures.find(feature => feature.name === 'selection-bar')?.selector).toBe('[data-ui-selection-bar]')
   })
 
-  test('enhances rendered markup: reveals handles and reorders by keyboard', () => {
+  it('enhances rendered markup: reveals handles and reorders by keyboard', () => {
     document.body.innerHTML = renderedList('data-move-buttons')
 
     initReorderableLists(document)
@@ -86,10 +93,12 @@ describe('ReorderableList', () => {
 
     expect(order()).toEqual(['p2', 'p1', 'p3'])
     expect(listener).toHaveBeenCalledOnce()
-    expect(document.querySelector('[data-slot="reorderable-list-status"]')?.textContent).toBe('Dropped Photo One at position 2 of 3.')
+    expect(document.querySelector('[data-slot="reorderable-list-status"]')?.textContent).toBe(
+      'Dropped Photo One at position 2 of 3.'
+    )
   })
 
-  test('binds once, skips adapter-owned markup, and cleanup restores no-script controls', () => {
+  it('binds once, skips adapter-owned markup, and cleanup restores no-script controls', () => {
     document.body.innerHTML = `${renderedList()}${renderedList('data-ui-owner="react"')}`
 
     initReorderableLists(document)
@@ -108,18 +117,18 @@ describe('ReorderableList', () => {
 })
 
 describe('SelectionBar', () => {
-  test('renders the panel hidden at 0 with a separate live region and the shared Button', async () => {
+  it('renders the panel hidden at 0 with a separate live region and the shared Button', async () => {
     const source = await read('./components/SelectionBar.astro')
 
     expect(source).toContain('hidden={value === 0}')
     expect(source).toContain('role="group" aria-label={regionLabel}')
     expect(source).toContain('data-slot="selection-bar-status" role="status" aria-live="polite"')
-    expect(source).toContain('import Button from \'./Button.astro\'')
+    expect(source).toContain("import Button from './Button.astro'")
     expect(source).toContain('formatLumenSelectionCount(value, label, locale)')
-    expect(source).toContain('placement = \'container\'')
+    expect(source).toContain("placement = 'container'")
   })
 
-  test('follows data-count changes and dispatches ui:selection-clear', async () => {
+  it('follows data-count changes and dispatches ui:selection-clear', async () => {
     document.body.innerHTML = renderedBar(0)
 
     initSelectionBars(document)

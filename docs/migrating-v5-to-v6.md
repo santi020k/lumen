@@ -12,17 +12,17 @@ change is either a direct replacement that `lumen doctor` reports or an appearan
 
 ## At a glance
 
-| Area | What changes | Action |
-| --- | --- | --- |
-| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 8/12/16px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic) |
-| Card | `variant="glass"` alias removed | Use `glass`, `glass="subtle"` or `glass="strong"` |
-| PhoneInput | `countries` removed | Pass `countryOptions` |
-| React Popconfirm | Interactive, with a stricter single-trigger contract | Review [React Popconfirm](#react-popconfirm) |
-| Core exports | Color, date-locale and Figma aliases removed | Use the [replacements](#core-exports) |
-| Web icons | 48 renamed Lucide static exports and every old Lucide alias name removed | Use the [current names](#icons) |
-| Native icons | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native | Use the [current names](#icon-names) |
-| Compose | Hidden 4.1 `LumenNamedTheme` binary overloads removed | Recompile; source is unchanged |
-| CLI and MCP | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling) |
+| Area               | What changes                                                                                         | Action                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 8/12/16px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)             |
+| Card               | `variant="glass"` alias removed                                                                      | Use `glass`, `glass="subtle"` or `glass="strong"`                                               |
+| PhoneInput         | `countries` removed                                                                                  | Pass `countryOptions`                                                                           |
+| React Popconfirm   | Interactive, with a stricter single-trigger contract                                                 | Review [React Popconfirm](#react-popconfirm)                                                    |
+| Core exports       | Color, date-locale and Figma aliases removed                                                         | Use the [replacements](#core-exports)                                                           |
+| Web icons          | 48 renamed Lucide static exports and every old Lucide alias name removed                             | Use the [current names](#icons)                                                                 |
+| Native icons       | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native                    | Use the [current names](#icon-names)                                                            |
+| Compose            | Hidden 4.1 `LumenNamedTheme` binary overloads removed                                                | Recompile; source is unchanged                                                                  |
+| CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed                         | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling) |
 
 ## 1. Update packages together
 
@@ -48,13 +48,13 @@ pnpm exec lumen doctor
 
 The doctor reports each removed surface that your source still uses:
 
-| Finding | Severity | What it finds | Fix |
-| --- | --- | --- | --- |
-| `removed-icon-export` | Error | Static icon imports that no longer exist; the finding names the replacement | [Static icon exports](#static-icon-exports) |
-| `removed-icon-name` | Advisory | String icon names that no longer resolve, including `brand:x` | [Icon names](#icon-names) |
-| `removed-core-export` | Error | Imports of removed core aliases | [Core exports](#core-exports) |
-| `removed-card-glass-variant` | Advisory | A Lumen Card that still passes `variant="glass"` | [Card glass](#card-glass) |
-| `removed-phone-countries` | Advisory | A Lumen PhoneInput that still passes `countries` | [PhoneInput countries](#phoneinput-countries) |
+| Finding                      | Severity | What it finds                                                               | Fix                                           |
+| ---------------------------- | -------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| `removed-icon-export`        | Error    | Static icon imports that no longer exist; the finding names the replacement | [Static icon exports](#static-icon-exports)   |
+| `removed-icon-name`          | Advisory | String icon names that no longer resolve, including `brand:x`               | [Icon names](#icon-names)                     |
+| `removed-core-export`        | Error    | Imports of removed core aliases                                             | [Core exports](#core-exports)                 |
+| `removed-card-glass-variant` | Advisory | A Lumen Card that still passes `variant="glass"`                            | [Card glass](#card-glass)                     |
+| `removed-phone-countries`    | Advisory | A Lumen PhoneInput that still passes `countries`                            | [PhoneInput countries](#phoneinput-countries) |
 
 The doctor reads source text. It can't follow dynamic values, spreads or names built at runtime, so
 review those by hand. The Lumen 1.x and 2.x checks `deprecated-surface-glass`,
@@ -106,15 +106,15 @@ uncontrolled visibility. Existing static children keep working.
 These aliases are removed from `@santi020k/lumen-core`. Each replacement has the same value, except
 `exportThemeFigmaVariables`, whose replacement has a different signature (see its row).
 
-| Removed | Replacement |
-| --- | --- |
-| `lumenColors` | `lumenCssColorTokens.light` |
-| `lumenDarkColors` | `lumenCssColorTokens.dark` |
-| `lumenChart` | `lumenChartCssColorTokens.light` |
-| `lumenDarkChart` | `lumenChartCssColorTokens.dark` |
-| `lumenDateLocales` | `lumenLocales` |
-| `LumenDateLocale` | `LumenLocale` |
-| `resolveLumenDateLocale` | `resolveLumenLocale` |
+| Removed                     | Replacement                                                                                                                                                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lumenColors`               | `lumenCssColorTokens.light`                                                                                                                                                                                                  |
+| `lumenDarkColors`           | `lumenCssColorTokens.dark`                                                                                                                                                                                                   |
+| `lumenChart`                | `lumenChartCssColorTokens.light`                                                                                                                                                                                             |
+| `lumenDarkChart`            | `lumenChartCssColorTokens.dark`                                                                                                                                                                                              |
+| `lumenDateLocales`          | `lumenLocales`                                                                                                                                                                                                               |
+| `LumenDateLocale`           | `LumenLocale`                                                                                                                                                                                                                |
+| `resolveLumenDateLocale`    | `resolveLumenLocale`                                                                                                                                                                                                         |
 | `exportThemeFigmaVariables` | `exportLumenThemePackFigma(pack)` from `@santi020k/lumen-core`, which takes a `LumenThemePack` and returns light and dark modes; for single-mode theme builder output use `exportThemeBuilderValue(tokens, scheme, 'figma')` |
 
 ### Icons
@@ -130,56 +130,56 @@ These static exports are removed from `@santi020k/lumen-core/icon-data` and
 <details>
 <summary>Static icon export renames</summary>
 
-| Removed export | Current export |
-| --- | --- |
-| `Album` | `SquareBookmark` |
-| `ArchiveRestore` | `ArchiveArrowUp` |
-| `BadgeAlert` | `BadgeExclamationPoint` |
-| `BatteryWarning` | `BatteryExclamationPoint` |
-| `Bold` | `LetterB` |
-| `BookAlert` | `BookExclamationPoint` |
-| `BookMarked` | `BookBookmark` |
-| `Building2` | `BuildingComplex` |
-| `CircleAlert` | `CircleExclamationPoint` |
-| `CircleArrowOutDownLeft` | `CircleArrowDownLeftExit` |
-| `CircleArrowOutDownRight` | `CircleArrowDownRightExit` |
-| `CircleArrowOutUpLeft` | `CircleArrowUpLeftExit` |
-| `CircleArrowOutUpRight` | `CircleArrowUpRightExit` |
-| `CircleParking` | `CircleLetterP` |
-| `CircleParkingOff` | `CircleLetterPOff` |
-| `ClockAlert` | `ClockExclamationPoint` |
-| `CloudAlert` | `CloudExclamationPoint` |
-| `Copyright` | `CircleLetterC` |
-| `FlipHorizontal2` | `CaretsToAxisDashedHorizontal` |
-| `FlipVertical2` | `CaretsToAxisDashedVertical` |
-| `FoldHorizontal` | `ArrowsToAxisDashedVertical` |
-| `FoldVertical` | `ArrowsToAxisDashedHorizontal` |
-| `Heading` | `LetterH` |
-| `MailWarning` | `MailExclamationPoint` |
-| `MessageCircleWarning` | `MessageCircleExclamationPoint` |
-| `MessageSquareWarning` | `MessageSquareExclamationPoint` |
-| `Music` | `EighthNotes` |
-| `Music2` | `EighthNote` |
-| `Music3` | `HalfNote` |
-| `Music4` | `SixteenthNotes` |
-| `OctagonAlert` | `OctagonExclamationPoint` |
-| `SearchAlert` | `SearchExclamationPoint` |
-| `ShieldAlert` | `ShieldExclamationPoint` |
-| `SquareArrowOutDownLeft` | `SquareArrowDownLeftExit` |
-| `SquareArrowOutDownRight` | `SquareArrowDownRightExit` |
-| `SquareArrowOutUpLeft` | `SquareArrowUpLeftExit` |
-| `SquareArrowOutUpRight` | `SquareArrowUpRightExit` |
-| `SquareCenterlineDashedHorizontal` | `SquareAxisDashedVertical` |
-| `SquareCenterlineDashedVertical` | `SquareAxisDashedHorizontal` |
-| `SquareM` | `SquareLetterM` |
-| `SquareParking` | `SquareLetterP` |
-| `SquareParkingOff` | `SquareLetterPOff` |
-| `Trash2` | `Trash` |
-| `TriangleAlert` | `TriangleExclamationPoint` |
-| `TrianglesCenterlineDashedHorizontal` | `CaretsToAxisDashedHorizontal` |
-| `TrianglesCenterlineDashedVertical` | `CaretsToAxisDashedVertical` |
-| `UnfoldHorizontal` | `ArrowsFromAxisDashedVertical` |
-| `UnfoldVertical` | `ArrowsFromAxisDashedHorizontal` |
+| Removed export                        | Current export                   |
+| ------------------------------------- | -------------------------------- |
+| `Album`                               | `SquareBookmark`                 |
+| `ArchiveRestore`                      | `ArchiveArrowUp`                 |
+| `BadgeAlert`                          | `BadgeExclamationPoint`          |
+| `BatteryWarning`                      | `BatteryExclamationPoint`        |
+| `Bold`                                | `LetterB`                        |
+| `BookAlert`                           | `BookExclamationPoint`           |
+| `BookMarked`                          | `BookBookmark`                   |
+| `Building2`                           | `BuildingComplex`                |
+| `CircleAlert`                         | `CircleExclamationPoint`         |
+| `CircleArrowOutDownLeft`              | `CircleArrowDownLeftExit`        |
+| `CircleArrowOutDownRight`             | `CircleArrowDownRightExit`       |
+| `CircleArrowOutUpLeft`                | `CircleArrowUpLeftExit`          |
+| `CircleArrowOutUpRight`               | `CircleArrowUpRightExit`         |
+| `CircleParking`                       | `CircleLetterP`                  |
+| `CircleParkingOff`                    | `CircleLetterPOff`               |
+| `ClockAlert`                          | `ClockExclamationPoint`          |
+| `CloudAlert`                          | `CloudExclamationPoint`          |
+| `Copyright`                           | `CircleLetterC`                  |
+| `FlipHorizontal2`                     | `CaretsToAxisDashedHorizontal`   |
+| `FlipVertical2`                       | `CaretsToAxisDashedVertical`     |
+| `FoldHorizontal`                      | `ArrowsToAxisDashedVertical`     |
+| `FoldVertical`                        | `ArrowsToAxisDashedHorizontal`   |
+| `Heading`                             | `LetterH`                        |
+| `MailWarning`                         | `MailExclamationPoint`           |
+| `MessageCircleWarning`                | `MessageCircleExclamationPoint`  |
+| `MessageSquareWarning`                | `MessageSquareExclamationPoint`  |
+| `Music`                               | `EighthNotes`                    |
+| `Music2`                              | `EighthNote`                     |
+| `Music3`                              | `HalfNote`                       |
+| `Music4`                              | `SixteenthNotes`                 |
+| `OctagonAlert`                        | `OctagonExclamationPoint`        |
+| `SearchAlert`                         | `SearchExclamationPoint`         |
+| `ShieldAlert`                         | `ShieldExclamationPoint`         |
+| `SquareArrowOutDownLeft`              | `SquareArrowDownLeftExit`        |
+| `SquareArrowOutDownRight`             | `SquareArrowDownRightExit`       |
+| `SquareArrowOutUpLeft`                | `SquareArrowUpLeftExit`          |
+| `SquareArrowOutUpRight`               | `SquareArrowUpRightExit`         |
+| `SquareCenterlineDashedHorizontal`    | `SquareAxisDashedVertical`       |
+| `SquareCenterlineDashedVertical`      | `SquareAxisDashedHorizontal`     |
+| `SquareM`                             | `SquareLetterM`                  |
+| `SquareParking`                       | `SquareLetterP`                  |
+| `SquareParkingOff`                    | `SquareLetterPOff`               |
+| `Trash2`                              | `Trash`                          |
+| `TriangleAlert`                       | `TriangleExclamationPoint`       |
+| `TrianglesCenterlineDashedHorizontal` | `CaretsToAxisDashedHorizontal`   |
+| `TrianglesCenterlineDashedVertical`   | `CaretsToAxisDashedVertical`     |
+| `UnfoldHorizontal`                    | `ArrowsFromAxisDashedVertical`   |
+| `UnfoldVertical`                      | `ArrowsFromAxisDashedHorizontal` |
 
 </details>
 
@@ -199,57 +199,57 @@ Swift `switch` statements over `LumenIconName`.
 <details>
 <summary>Native icon name renames</summary>
 
-| Removed name | Current name | Swift `LumenIconName` | Compose `LumenIconName` |
-| --- | --- | --- | --- |
-| `album` | `square-bookmark` | `.album` → `.squareBookmark` | `Album` → `SquareBookmark` |
-| `archive-restore` | `archive-arrow-up` | `.archiveRestore` → `.archiveArrowUp` | `ArchiveRestore` → `ArchiveArrowUp` |
-| `badge-alert` | `badge-exclamation-point` | `.badgeAlert` → `.badgeExclamationPoint` | `BadgeAlert` → `BadgeExclamationPoint` |
-| `battery-warning` | `battery-exclamation-point` | `.batteryWarning` → `.batteryExclamationPoint` | `BatteryWarning` → `BatteryExclamationPoint` |
-| `bold` | `letter-b` | `.bold` → `.letterB` | `Bold` → `LetterB` |
-| `book-alert` | `book-exclamation-point` | `.bookAlert` → `.bookExclamationPoint` | `BookAlert` → `BookExclamationPoint` |
-| `book-marked` | `book-bookmark` | `.bookMarked` → `.bookBookmark` | `BookMarked` → `BookBookmark` |
-| `building-2` | `building-complex` | `.building2` → `.buildingComplex` | `Building2` → `BuildingComplex` |
-| `circle-alert` | `circle-exclamation-point` | `.circleAlert` → `.circleExclamationPoint` | `CircleAlert` → `CircleExclamationPoint` |
-| `circle-arrow-out-down-left` | `circle-arrow-down-left-exit` | `.circleArrowOutDownLeft` → `.circleArrowDownLeftExit` | `CircleArrowOutDownLeft` → `CircleArrowDownLeftExit` |
-| `circle-arrow-out-down-right` | `circle-arrow-down-right-exit` | `.circleArrowOutDownRight` → `.circleArrowDownRightExit` | `CircleArrowOutDownRight` → `CircleArrowDownRightExit` |
-| `circle-arrow-out-up-left` | `circle-arrow-up-left-exit` | `.circleArrowOutUpLeft` → `.circleArrowUpLeftExit` | `CircleArrowOutUpLeft` → `CircleArrowUpLeftExit` |
-| `circle-arrow-out-up-right` | `circle-arrow-up-right-exit` | `.circleArrowOutUpRight` → `.circleArrowUpRightExit` | `CircleArrowOutUpRight` → `CircleArrowUpRightExit` |
-| `circle-parking` | `circle-letter-p` | `.circleParking` → `.circleLetterP` | `CircleParking` → `CircleLetterP` |
-| `circle-parking-off` | `circle-letter-p-off` | `.circleParkingOff` → `.circleLetterPOff` | `CircleParkingOff` → `CircleLetterPOff` |
-| `clock-alert` | `clock-exclamation-point` | `.clockAlert` → `.clockExclamationPoint` | `ClockAlert` → `ClockExclamationPoint` |
-| `cloud-alert` | `cloud-exclamation-point` | `.cloudAlert` → `.cloudExclamationPoint` | `CloudAlert` → `CloudExclamationPoint` |
-| `copyright` | `circle-letter-c` | `.copyright` → `.circleLetterC` | `Copyright` → `CircleLetterC` |
-| `flip-horizontal-2` | `carets-to-axis-dashed-horizontal` | `.flipHorizontal2` → `.caretsToAxisDashedHorizontal` | `FlipHorizontal2` → `CaretsToAxisDashedHorizontal` |
-| `flip-vertical-2` | `carets-to-axis-dashed-vertical` | `.flipVertical2` → `.caretsToAxisDashedVertical` | `FlipVertical2` → `CaretsToAxisDashedVertical` |
-| `fold-horizontal` | `arrows-to-axis-dashed-vertical` | `.foldHorizontal` → `.arrowsToAxisDashedVertical` | `FoldHorizontal` → `ArrowsToAxisDashedVertical` |
-| `fold-vertical` | `arrows-to-axis-dashed-horizontal` | `.foldVertical` → `.arrowsToAxisDashedHorizontal` | `FoldVertical` → `ArrowsToAxisDashedHorizontal` |
-| `heading` | `letter-h` | `.heading` → `.letterH` | `Heading` → `LetterH` |
-| `mail-warning` | `mail-exclamation-point` | `.mailWarning` → `.mailExclamationPoint` | `MailWarning` → `MailExclamationPoint` |
-| `message-circle-warning` | `message-circle-exclamation-point` | `.messageCircleWarning` → `.messageCircleExclamationPoint` | `MessageCircleWarning` → `MessageCircleExclamationPoint` |
-| `message-square-warning` | `message-square-exclamation-point` | `.messageSquareWarning` → `.messageSquareExclamationPoint` | `MessageSquareWarning` → `MessageSquareExclamationPoint` |
-| `music` | `eighth-notes` | `.music` → `.eighthNotes` | `Music` → `EighthNotes` |
-| `music-2` | `eighth-note` | `.music2` → `.eighthNote` | `Music2` → `EighthNote` |
-| `music-3` | `half-note` | `.music3` → `.halfNote` | `Music3` → `HalfNote` |
-| `music-4` | `sixteenth-notes` | `.music4` → `.sixteenthNotes` | `Music4` → `SixteenthNotes` |
-| `octagon-alert` | `octagon-exclamation-point` | `.octagonAlert` → `.octagonExclamationPoint` | `OctagonAlert` → `OctagonExclamationPoint` |
-| `search-alert` | `search-exclamation-point` | `.searchAlert` → `.searchExclamationPoint` | `SearchAlert` → `SearchExclamationPoint` |
-| `shield-alert` | `shield-exclamation-point` | `.shieldAlert` → `.shieldExclamationPoint` | `ShieldAlert` → `ShieldExclamationPoint` |
-| `square-arrow-out-down-left` | `square-arrow-down-left-exit` | `.squareArrowOutDownLeft` → `.squareArrowDownLeftExit` | `SquareArrowOutDownLeft` → `SquareArrowDownLeftExit` |
-| `square-arrow-out-down-right` | `square-arrow-down-right-exit` | `.squareArrowOutDownRight` → `.squareArrowDownRightExit` | `SquareArrowOutDownRight` → `SquareArrowDownRightExit` |
-| `square-arrow-out-up-left` | `square-arrow-up-left-exit` | `.squareArrowOutUpLeft` → `.squareArrowUpLeftExit` | `SquareArrowOutUpLeft` → `SquareArrowUpLeftExit` |
-| `square-arrow-out-up-right` | `square-arrow-up-right-exit` | `.squareArrowOutUpRight` → `.squareArrowUpRightExit` | `SquareArrowOutUpRight` → `SquareArrowUpRightExit` |
-| `square-centerline-dashed-horizontal` | `square-axis-dashed-vertical` | `.squareCenterlineDashedHorizontal` → `.squareAxisDashedVertical` | `SquareCenterlineDashedHorizontal` → `SquareAxisDashedVertical` |
-| `square-centerline-dashed-vertical` | `square-axis-dashed-horizontal` | `.squareCenterlineDashedVertical` → `.squareAxisDashedHorizontal` | `SquareCenterlineDashedVertical` → `SquareAxisDashedHorizontal` |
-| `square-m` | `square-letter-m` | `.squareM` → `.squareLetterM` | `SquareM` → `SquareLetterM` |
-| `square-parking` | `square-letter-p` | `.squareParking` → `.squareLetterP` | `SquareParking` → `SquareLetterP` |
-| `square-parking-off` | `square-letter-p-off` | `.squareParkingOff` → `.squareLetterPOff` | `SquareParkingOff` → `SquareLetterPOff` |
-| `trash-2` | `trash` | `.trash2` → `.trash` | `Trash2` → `Trash` |
-| `triangle-alert` | `triangle-exclamation-point` | `.triangleAlert` → `.triangleExclamationPoint` | `TriangleAlert` → `TriangleExclamationPoint` |
-| `triangles-centerline-dashed-horizontal` | `carets-to-axis-dashed-horizontal` | `.trianglesCenterlineDashedHorizontal` → `.caretsToAxisDashedHorizontal` | `TrianglesCenterlineDashedHorizontal` → `CaretsToAxisDashedHorizontal` |
-| `triangles-centerline-dashed-vertical` | `carets-to-axis-dashed-vertical` | `.trianglesCenterlineDashedVertical` → `.caretsToAxisDashedVertical` | `TrianglesCenterlineDashedVertical` → `CaretsToAxisDashedVertical` |
-| `unfold-horizontal` | `arrows-from-axis-dashed-vertical` | `.unfoldHorizontal` → `.arrowsFromAxisDashedVertical` | `UnfoldHorizontal` → `ArrowsFromAxisDashedVertical` |
-| `unfold-vertical` | `arrows-from-axis-dashed-horizontal` | `.unfoldVertical` → `.arrowsFromAxisDashedHorizontal` | `UnfoldVertical` → `ArrowsFromAxisDashedHorizontal` |
-| `brand:x` | `brand:x-twitter` | `.brandX` → `.brandXTwitter` | `BrandX` → `BrandXTwitter` |
+| Removed name                             | Current name                         | Swift `LumenIconName`                                                    | Compose `LumenIconName`                                                |
+| ---------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `album`                                  | `square-bookmark`                    | `.album` → `.squareBookmark`                                             | `Album` → `SquareBookmark`                                             |
+| `archive-restore`                        | `archive-arrow-up`                   | `.archiveRestore` → `.archiveArrowUp`                                    | `ArchiveRestore` → `ArchiveArrowUp`                                    |
+| `badge-alert`                            | `badge-exclamation-point`            | `.badgeAlert` → `.badgeExclamationPoint`                                 | `BadgeAlert` → `BadgeExclamationPoint`                                 |
+| `battery-warning`                        | `battery-exclamation-point`          | `.batteryWarning` → `.batteryExclamationPoint`                           | `BatteryWarning` → `BatteryExclamationPoint`                           |
+| `bold`                                   | `letter-b`                           | `.bold` → `.letterB`                                                     | `Bold` → `LetterB`                                                     |
+| `book-alert`                             | `book-exclamation-point`             | `.bookAlert` → `.bookExclamationPoint`                                   | `BookAlert` → `BookExclamationPoint`                                   |
+| `book-marked`                            | `book-bookmark`                      | `.bookMarked` → `.bookBookmark`                                          | `BookMarked` → `BookBookmark`                                          |
+| `building-2`                             | `building-complex`                   | `.building2` → `.buildingComplex`                                        | `Building2` → `BuildingComplex`                                        |
+| `circle-alert`                           | `circle-exclamation-point`           | `.circleAlert` → `.circleExclamationPoint`                               | `CircleAlert` → `CircleExclamationPoint`                               |
+| `circle-arrow-out-down-left`             | `circle-arrow-down-left-exit`        | `.circleArrowOutDownLeft` → `.circleArrowDownLeftExit`                   | `CircleArrowOutDownLeft` → `CircleArrowDownLeftExit`                   |
+| `circle-arrow-out-down-right`            | `circle-arrow-down-right-exit`       | `.circleArrowOutDownRight` → `.circleArrowDownRightExit`                 | `CircleArrowOutDownRight` → `CircleArrowDownRightExit`                 |
+| `circle-arrow-out-up-left`               | `circle-arrow-up-left-exit`          | `.circleArrowOutUpLeft` → `.circleArrowUpLeftExit`                       | `CircleArrowOutUpLeft` → `CircleArrowUpLeftExit`                       |
+| `circle-arrow-out-up-right`              | `circle-arrow-up-right-exit`         | `.circleArrowOutUpRight` → `.circleArrowUpRightExit`                     | `CircleArrowOutUpRight` → `CircleArrowUpRightExit`                     |
+| `circle-parking`                         | `circle-letter-p`                    | `.circleParking` → `.circleLetterP`                                      | `CircleParking` → `CircleLetterP`                                      |
+| `circle-parking-off`                     | `circle-letter-p-off`                | `.circleParkingOff` → `.circleLetterPOff`                                | `CircleParkingOff` → `CircleLetterPOff`                                |
+| `clock-alert`                            | `clock-exclamation-point`            | `.clockAlert` → `.clockExclamationPoint`                                 | `ClockAlert` → `ClockExclamationPoint`                                 |
+| `cloud-alert`                            | `cloud-exclamation-point`            | `.cloudAlert` → `.cloudExclamationPoint`                                 | `CloudAlert` → `CloudExclamationPoint`                                 |
+| `copyright`                              | `circle-letter-c`                    | `.copyright` → `.circleLetterC`                                          | `Copyright` → `CircleLetterC`                                          |
+| `flip-horizontal-2`                      | `carets-to-axis-dashed-horizontal`   | `.flipHorizontal2` → `.caretsToAxisDashedHorizontal`                     | `FlipHorizontal2` → `CaretsToAxisDashedHorizontal`                     |
+| `flip-vertical-2`                        | `carets-to-axis-dashed-vertical`     | `.flipVertical2` → `.caretsToAxisDashedVertical`                         | `FlipVertical2` → `CaretsToAxisDashedVertical`                         |
+| `fold-horizontal`                        | `arrows-to-axis-dashed-vertical`     | `.foldHorizontal` → `.arrowsToAxisDashedVertical`                        | `FoldHorizontal` → `ArrowsToAxisDashedVertical`                        |
+| `fold-vertical`                          | `arrows-to-axis-dashed-horizontal`   | `.foldVertical` → `.arrowsToAxisDashedHorizontal`                        | `FoldVertical` → `ArrowsToAxisDashedHorizontal`                        |
+| `heading`                                | `letter-h`                           | `.heading` → `.letterH`                                                  | `Heading` → `LetterH`                                                  |
+| `mail-warning`                           | `mail-exclamation-point`             | `.mailWarning` → `.mailExclamationPoint`                                 | `MailWarning` → `MailExclamationPoint`                                 |
+| `message-circle-warning`                 | `message-circle-exclamation-point`   | `.messageCircleWarning` → `.messageCircleExclamationPoint`               | `MessageCircleWarning` → `MessageCircleExclamationPoint`               |
+| `message-square-warning`                 | `message-square-exclamation-point`   | `.messageSquareWarning` → `.messageSquareExclamationPoint`               | `MessageSquareWarning` → `MessageSquareExclamationPoint`               |
+| `music`                                  | `eighth-notes`                       | `.music` → `.eighthNotes`                                                | `Music` → `EighthNotes`                                                |
+| `music-2`                                | `eighth-note`                        | `.music2` → `.eighthNote`                                                | `Music2` → `EighthNote`                                                |
+| `music-3`                                | `half-note`                          | `.music3` → `.halfNote`                                                  | `Music3` → `HalfNote`                                                  |
+| `music-4`                                | `sixteenth-notes`                    | `.music4` → `.sixteenthNotes`                                            | `Music4` → `SixteenthNotes`                                            |
+| `octagon-alert`                          | `octagon-exclamation-point`          | `.octagonAlert` → `.octagonExclamationPoint`                             | `OctagonAlert` → `OctagonExclamationPoint`                             |
+| `search-alert`                           | `search-exclamation-point`           | `.searchAlert` → `.searchExclamationPoint`                               | `SearchAlert` → `SearchExclamationPoint`                               |
+| `shield-alert`                           | `shield-exclamation-point`           | `.shieldAlert` → `.shieldExclamationPoint`                               | `ShieldAlert` → `ShieldExclamationPoint`                               |
+| `square-arrow-out-down-left`             | `square-arrow-down-left-exit`        | `.squareArrowOutDownLeft` → `.squareArrowDownLeftExit`                   | `SquareArrowOutDownLeft` → `SquareArrowDownLeftExit`                   |
+| `square-arrow-out-down-right`            | `square-arrow-down-right-exit`       | `.squareArrowOutDownRight` → `.squareArrowDownRightExit`                 | `SquareArrowOutDownRight` → `SquareArrowDownRightExit`                 |
+| `square-arrow-out-up-left`               | `square-arrow-up-left-exit`          | `.squareArrowOutUpLeft` → `.squareArrowUpLeftExit`                       | `SquareArrowOutUpLeft` → `SquareArrowUpLeftExit`                       |
+| `square-arrow-out-up-right`              | `square-arrow-up-right-exit`         | `.squareArrowOutUpRight` → `.squareArrowUpRightExit`                     | `SquareArrowOutUpRight` → `SquareArrowUpRightExit`                     |
+| `square-centerline-dashed-horizontal`    | `square-axis-dashed-vertical`        | `.squareCenterlineDashedHorizontal` → `.squareAxisDashedVertical`        | `SquareCenterlineDashedHorizontal` → `SquareAxisDashedVertical`        |
+| `square-centerline-dashed-vertical`      | `square-axis-dashed-horizontal`      | `.squareCenterlineDashedVertical` → `.squareAxisDashedHorizontal`        | `SquareCenterlineDashedVertical` → `SquareAxisDashedHorizontal`        |
+| `square-m`                               | `square-letter-m`                    | `.squareM` → `.squareLetterM`                                            | `SquareM` → `SquareLetterM`                                            |
+| `square-parking`                         | `square-letter-p`                    | `.squareParking` → `.squareLetterP`                                      | `SquareParking` → `SquareLetterP`                                      |
+| `square-parking-off`                     | `square-letter-p-off`                | `.squareParkingOff` → `.squareLetterPOff`                                | `SquareParkingOff` → `SquareLetterPOff`                                |
+| `trash-2`                                | `trash`                              | `.trash2` → `.trash`                                                     | `Trash2` → `Trash`                                                     |
+| `triangle-alert`                         | `triangle-exclamation-point`         | `.triangleAlert` → `.triangleExclamationPoint`                           | `TriangleAlert` → `TriangleExclamationPoint`                           |
+| `triangles-centerline-dashed-horizontal` | `carets-to-axis-dashed-horizontal`   | `.trianglesCenterlineDashedHorizontal` → `.caretsToAxisDashedHorizontal` | `TrianglesCenterlineDashedHorizontal` → `CaretsToAxisDashedHorizontal` |
+| `triangles-centerline-dashed-vertical`   | `carets-to-axis-dashed-vertical`     | `.trianglesCenterlineDashedVertical` → `.caretsToAxisDashedVertical`     | `TrianglesCenterlineDashedVertical` → `CaretsToAxisDashedVertical`     |
+| `unfold-horizontal`                      | `arrows-from-axis-dashed-vertical`   | `.unfoldHorizontal` → `.arrowsFromAxisDashedVertical`                    | `UnfoldHorizontal` → `ArrowsFromAxisDashedVertical`                    |
+| `unfold-vertical`                        | `arrows-from-axis-dashed-horizontal` | `.unfoldVertical` → `.arrowsFromAxisDashedHorizontal`                    | `UnfoldVertical` → `ArrowsFromAxisDashedHorizontal`                    |
+| `brand:x`                                | `brand:x-twitter`                    | `.brandX` → `.brandXTwitter`                                             | `BrandX` → `BrandXTwitter`                                             |
 
 </details>
 
@@ -263,12 +263,12 @@ source change.
 
 ### Retired tooling
 
-| Removed | Replacement |
-| --- | --- |
-| `lumen migrate v4`, its programmatic v4 exports and the `.lumen/migrations-v4.json` ledger | Run `npx @santi020k/lumen@5 migrate v4` before upgrading a Lumen 3.x project. `lumen migrate v5` stays |
-| `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*` and `LumenV2*` exports | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, before upgrading Lumen 1.x or 2.x projects |
+| Removed                                                                                                                                           | Replacement                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `lumen migrate v4`, its programmatic v4 exports and the `.lumen/migrations-v4.json` ledger                                                        | Run `npx @santi020k/lumen@5 migrate v4` before upgrading a Lumen 3.x project. `lumen migrate v5` stays |
+| `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*` and `LumenV2*` exports                                                                  | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, before upgrading Lumen 1.x or 2.x projects         |
 | Doctor ids `deprecated-surface-glass`, `deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and `removed-root-export` | None. These Lumen 1.x and 2.x checks are gone; remove them from doctor configuration and CI allowlists |
-| MCP `lumen_get_migration` with `targetVersion: "4.0.0"` | Request `"5.0.0"` or `"6.0.0"`. The default is `"6.0.0"` |
+| MCP `lumen_get_migration` with `targetVersion: "4.0.0"`                                                                                           | Request `"5.0.0"` or `"6.0.0"`. The default is `"6.0.0"`                                               |
 
 The Lumen 6 CLI doesn't read `.lumen/migrations-v4.json`. Keep the file while you still run the
 Lumen 5 CLI's v4 migration for that project.
@@ -309,12 +309,12 @@ import '@santi020k/lumen-astro/styles/themes/classic.css'
 <html data-theme="lumen-light" data-lumen-preset="classic">
 ```
 
-| Platform | Use Classic |
-| --- | --- |
-| Astro, React, Elements | Import `styles/themes/classic.css` from your adapter and set `data-lumen-preset="classic"` on the root or a section |
-| React Native | `import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'`, then `<LumenProvider definition={classicTheme}>` |
-| SwiftUI | `.lumenThemeScope(.classic)` |
-| Compose | `LumenThemeScope(theme = LumenNamedThemes.Classic)` |
+| Platform               | Use Classic                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Astro, React, Elements | Import `styles/themes/classic.css` from your adapter and set `data-lumen-preset="classic"` on the root or a section             |
+| React Native           | `import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'`, then `<LumenProvider definition={classicTheme}>` |
+| SwiftUI                | `.lumenThemeScope(.classic)`                                                                                                    |
+| Compose                | `LumenThemeScope(theme = LumenNamedThemes.Classic)`                                                                             |
 
 The full `styles.css` already includes Classic, so only the preset attribute is needed there.
 

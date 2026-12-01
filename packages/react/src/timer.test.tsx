@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { Timer } from './index.js'
 
@@ -71,7 +71,7 @@ afterEach(() => {
 })
 
 describe('Timer', () => {
-  test('server-renders timer semantics and the value at render time', () => {
+  it('server-renders timer semantics and the value at render time', () => {
     const html = renderToStaticMarkup(<Timer aria-label="Offer ends in" now={start} to={start + 3_723_000} />)
 
     expect(html).toContain('role="timer"')
@@ -83,7 +83,7 @@ describe('Timer', () => {
     expect(html).toContain('aria-live="polite"')
   })
 
-  test('renders the placeholder for invalid input', () => {
+  it('renders the placeholder for invalid input', () => {
     const html = renderToStaticMarkup(<Timer to="2026-01-01T12:00:00" />)
 
     expect(html).toContain('data-state="invalid"')
@@ -91,7 +91,7 @@ describe('Timer', () => {
     expect(html).not.toContain('dateTime=')
   })
 
-  test('ticks and calls onComplete exactly once', () => {
+  it('ticks and calls onComplete exactly once', () => {
     const onComplete = vi.fn()
 
     render(<Timer format="units" onComplete={onComplete} to={start + 2500} units={['minutes', 'seconds']} />)
@@ -114,7 +114,7 @@ describe('Timer', () => {
     expect(onComplete).toHaveBeenCalledTimes(1)
   })
 
-  test('keeps counting elapsed time, pauses while hidden, and resyncs', () => {
+  it('keeps counting elapsed time, pauses while hidden, and resyncs', () => {
     render(<Timer from={new Date(start)} mode="elapsed" />)
 
     advance(3000)
@@ -133,7 +133,7 @@ describe('Timer', () => {
     expect(query('time').textContent).toBe('00:01:03')
   })
 
-  test('throttles announcements to once per minute', () => {
+  it('throttles announcements to once per minute', () => {
     render(<Timer announce="minute" to={start + 125_000} />)
 
     const announcer = query('[data-slot="timer-announcer"]')
@@ -161,7 +161,7 @@ describe('Timer', () => {
     expect(announcer.textContent).toBe('Timer complete')
   })
 
-  test('stops ticking on unmount', () => {
+  it('stops ticking on unmount', () => {
     render(<Timer mode="elapsed" from={start} />)
 
     expect(vi.getTimerCount()).toBe(1)
@@ -175,7 +175,7 @@ describe('Timer', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  test('hydrates without mismatch warnings and then shows the live client value', () => {
+  it('hydrates without mismatch warnings and then shows the live client value', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     container.innerHTML = renderToString(<Timer mode="elapsed" from={start - 5000} />)

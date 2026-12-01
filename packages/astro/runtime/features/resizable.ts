@@ -39,9 +39,12 @@ const getResizeAxes = (root: HTMLElement) => {
 const bindResizableGroups = (root: HTMLElement): void => {
   if (root.dataset.uiBound === 'true') return
 
-  const panes = [...root.children].filter((child): child is HTMLElement => child instanceof HTMLElement &&
-    !child.hasAttribute('data-ui-resizable-handle') &&
-    !child.hasAttribute('data-ui-resizable-handle-template'))
+  const panes = [...root.children].filter(
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement &&
+      !child.hasAttribute('data-ui-resizable-handle') &&
+      !child.hasAttribute('data-ui-resizable-handle-template')
+  )
 
   if (panes.length < 2) return
 
@@ -54,7 +57,8 @@ const bindResizableGroups = (root: HTMLElement): void => {
   const maxSizes = parseNumberList(root.dataset.uiResizableMaxSize, panes.length, 88)
 
   const initialSizes = normalizeSizes(
-    parseNumberList(root.dataset.uiResizableDefaultSizes, panes.length, 100 / panes.length), panes.length
+    parseNumberList(root.dataset.uiResizableDefaultSizes, panes.length, 100 / panes.length),
+    panes.length
   )
 
   const handleTemplate = root.querySelector<HTMLTemplateElement>(':scope > [data-ui-resizable-handle-template]')
@@ -106,9 +110,8 @@ const bindResizableGroups = (root: HTMLElement): void => {
       .querySelector<HTMLButtonElement>('[data-ui-resizable-handle]')
       ?.cloneNode(true)
 
-    const handle = handleFromTemplate instanceof HTMLButtonElement ?
-      handleFromTemplate :
-      document.createElement('button')
+    const handle =
+      handleFromTemplate instanceof HTMLButtonElement ? handleFromTemplate : document.createElement('button')
 
     handle.type = 'button'
 
@@ -154,7 +157,8 @@ const bindResizableGroups = (root: HTMLElement): void => {
       if (handle.dataset.active !== 'true') return
 
       const delta = ((event[axis] - startPosition) / containerSize) * 100
-      const multiplier = direction === 'horizontal' && getLumenDirectionalKey(handle, 'ArrowRight') === 'ArrowLeft' ? -1 : 1
+      const multiplier =
+        direction === 'horizontal' && getLumenDirectionalKey(handle, 'ArrowRight') === 'ArrowLeft' ? -1 : 1
 
       resizePair(index, startSize + delta * multiplier)
     })
@@ -186,9 +190,8 @@ const bindResizableGroups = (root: HTMLElement): void => {
     handle.addEventListener('keydown', event => {
       const step = event.shiftKey ? 10 : 2
 
-      const keyDeltas: Record<string, number> = direction === 'horizontal' ?
-        { ArrowLeft: -step, ArrowRight: step } :
-        { ArrowDown: step, ArrowUp: -step }
+      const keyDeltas: Record<string, number> =
+        direction === 'horizontal' ? { ArrowLeft: -step, ArrowRight: step } : { ArrowDown: step, ArrowUp: -step }
 
       if (event.key === 'Home') {
         event.preventDefault()

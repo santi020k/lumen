@@ -1,6 +1,3 @@
-import type { ReactNode, SyntheticEvent } from 'react'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-
 import { type LumenFormErrorInput, type LumenFormErrors, normalizeLumenFormErrors } from '@santi020k/lumen-core'
 import {
   AlertDialog,
@@ -13,10 +10,12 @@ import {
   ErrorSummary,
   Form
 } from '@santi020k/lumen-react'
+import type { ReactNode, SyntheticEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 export interface FormDialogRecipeProps {
   cancelLabel: string
-  children: (state: { errors: LumenFormErrors, pending: boolean }) => ReactNode
+  children: (state: { errors: LumenFormErrors; pending: boolean }) => ReactNode
   description?: ReactNode
   /** Shown when `submit` throws. The dialog stays open and keeps every entered value. */
   failureMessage: string
@@ -36,11 +35,12 @@ const emptyErrors: LumenFormErrors = { fields: [], form: [] }
 
 type NativeControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
-const isInvalidControl = (element: Element): element is NativeControl => (
-  (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ||
+const isInvalidControl = (element: Element): element is NativeControl =>
+  (element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement ||
     element instanceof HTMLSelectElement) &&
-    element.willValidate && !element.validity.valid
-)
+  element.willValidate &&
+  !element.validity.valid
 
 /**
  * A form inside a modal dialog. While a request is pending the dialog cannot be dismissed and its
@@ -48,8 +48,18 @@ const isInvalidControl = (element: Element): element is NativeControl => (
  * `submit`.
  */
 export const FormDialogRecipe = ({
-  cancelLabel, children, description, failureMessage, open, submit, submitLabel, summaryHeading, title,
-  variant = 'default', onOpenChange, onSuccess
+  cancelLabel,
+  children,
+  description,
+  failureMessage,
+  open,
+  submit,
+  submitLabel,
+  summaryHeading,
+  title,
+  variant = 'default',
+  onOpenChange,
+  onSuccess
 }: FormDialogRecipeProps) => {
   const id = useId()
   const titleId = `${id}-title`
@@ -85,11 +95,13 @@ export const FormDialogRecipe = ({
     const form = event.currentTarget
 
     if (!form.checkValidity()) {
-      const fields = Array.from(form.elements).filter(isInvalidControl).map(element => ({
-        controlId: element.id,
-        message: element.validationMessage,
-        name: element.name || element.id
-      }))
+      const fields = Array.from(form.elements)
+        .filter(isInvalidControl)
+        .map(element => ({
+          controlId: element.id,
+          message: element.validationMessage,
+          name: element.name || element.id
+        }))
 
       const next = normalizeLumenFormErrors(fields)
 
@@ -153,7 +165,7 @@ export const FormDialogRecipe = ({
         noValidate
         status={pending ? 'submitting' : 'idle'}
         onSubmit={event => {
-          void handleSubmit(event)
+          handleSubmit(event).catch(reportError)
         }}
       >
         <DialogHeader>

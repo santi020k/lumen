@@ -2,8 +2,13 @@ import { McpServer, ResourceTemplate } from '@modelcontextprotocol/server'
 import * as z from 'zod'
 
 import { checkCompatibility } from './compatibility.js'
-import { compatibilityOutputSchema, componentOutputSchema, nativeComponentOutputSchema, recipeOutputSchema } from './contracts.js'
-import { loadLumenData, type LumenNativePlatform, lumenNativePlatforms } from './data.js'
+import {
+  compatibilityOutputSchema,
+  componentOutputSchema,
+  nativeComponentOutputSchema,
+  recipeOutputSchema
+} from './contracts.js'
+import { type LumenNativePlatform, loadLumenData, lumenNativePlatforms } from './data.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
 import {
@@ -16,9 +21,9 @@ import {
   getRecipe,
   getRules,
   getTokens,
+  type LumenToolResult,
   listComponents,
   listNativeComponents,
-  type LumenToolResult,
   resolveNativeComponent,
   search
 } from './tools.js'
@@ -90,12 +95,27 @@ const tokensOutputSchema = z.strictObject({
       schemeAttribute: z.string().trim(),
       materialPolicy: z.literal('explicit-surfaces')
     }),
-    chart: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.string().trim()),
-    colors: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.string().trim()),
-    glass: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.string().trim()),
+    chart: z.record(
+      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+      z.string().trim()
+    ),
+    colors: z.record(
+      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+      z.string().trim()
+    ),
+    glass: z.record(
+      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+      z.string().trim()
+    ),
     semantic: z.array(z.string().trim()),
-    spacing: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.number().nonnegative()),
-    spacingRoles: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.string().trim()),
+    spacing: z.record(
+      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+      z.number().nonnegative()
+    ),
+    spacingRoles: z.record(
+      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+      z.string().trim()
+    ),
     themeAttribute: z.string().trim()
   })
 })
@@ -106,11 +126,17 @@ const rulesOutputSchema = z.strictObject({
 
 const metaOutputSchema = z.strictObject({
   meta: z.strictObject({
-    catalogHash: z.string().trim().regex(/^[a-f0-9]{64}$/),
+    catalogHash: z
+      .string()
+      .trim()
+      .regex(/^[a-f0-9]{64}$/),
     componentCount: z.int().min(0),
     nativeComponentCount: z.int().min(0),
     packages: z.array(z.string().trim()),
-    packageVersions: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.string().trim()),
+    packageVersions: z.record(
+      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+      z.string().trim()
+    ),
     registryName: z.string().trim(),
     registryVersion: z.int().min(1),
     schemaVersion: z.int().min(1),
@@ -119,10 +145,29 @@ const metaOutputSchema = z.strictObject({
 })
 
 const catalogManifestSchema = z.strictObject({
-  components: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.string().trim().regex(/^[a-f0-9]{64}$/)),
-  nativeComponents: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.string().trim().regex(/^[a-f0-9]{64}$/))
+  components: z.record(
+    z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+    z
+      .string()
+      .trim()
+      .regex(/^[a-f0-9]{64}$/)
+  ),
+  nativeComponents: z
+    .record(
+      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+      z
+        .string()
+        .trim()
+        .regex(/^[a-f0-9]{64}$/)
+    )
     .optional(),
-  recipes: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'), z.string().trim().regex(/^[a-f0-9]{64}$/))
+  recipes: z.record(
+    z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+    z
+      .string()
+      .trim()
+      .regex(/^[a-f0-9]{64}$/)
+  )
 })
 
 const catalogChangesSchema = z.strictObject({
@@ -133,25 +178,33 @@ const catalogChangesSchema = z.strictObject({
 })
 
 const catalogManifestOutputSchema = z.strictObject({
-  catalogHash: z.string().trim().regex(/^[a-f0-9]{64}$/),
+  catalogHash: z
+    .string()
+    .trim()
+    .regex(/^[a-f0-9]{64}$/),
   manifest: catalogManifestSchema,
   schemaVersion: z.int().min(1)
 })
 
 const catalogDiffOutputSchema = z.strictObject({
   components: catalogChangesSchema,
-  currentCatalogHash: z.string().trim().regex(/^[a-f0-9]{64}$/),
+  currentCatalogHash: z
+    .string()
+    .trim()
+    .regex(/^[a-f0-9]{64}$/),
   nativeComponents: catalogChangesSchema,
   recipes: catalogChangesSchema,
   unchanged: z.boolean()
 })
 
 const diagnosticsOutputSchema = z.strictObject({
-  checks: z.array(z.strictObject({
-    message: z.string().trim(),
-    name: z.string().trim(),
-    status: z.enum(['fail', 'pass'])
-  })),
+  checks: z.array(
+    z.strictObject({
+      message: z.string().trim(),
+      name: z.string().trim(),
+      status: z.enum(['fail', 'pass'])
+    })
+  ),
   frameworkCoverage: z.strictObject({
     astro: z.int().min(0),
     elements: z.int().min(0),
@@ -170,15 +223,17 @@ const validationOutputSchema = z.strictObject({
   catalogVersion: z.string().trim(),
   componentsChecked: z.array(z.string().trim()),
   framework: z.enum(['astro', 'elements', 'react']),
-  issues: z.array(z.strictObject({
-    column: z.int().min(1),
-    component: z.string().trim().optional(),
-    line: z.int().min(1),
-    message: z.string().trim(),
-    ruleId: z.string().trim(),
-    severity: z.enum(['error', 'info', 'warning']),
-    suggestion: z.string().trim()
-  })),
+  issues: z.array(
+    z.strictObject({
+      column: z.int().min(1),
+      component: z.string().trim().optional(),
+      line: z.int().min(1),
+      message: z.string().trim(),
+      ruleId: z.string().trim(),
+      severity: z.enum(['error', 'info', 'warning']),
+      suggestion: z.string().trim()
+    })
+  ),
   summary: z.strictObject({
     errors: z.int().min(0),
     infos: z.int().min(0),
@@ -188,9 +243,8 @@ const validationOutputSchema = z.strictObject({
   valid: z.boolean()
 })
 
-const structuredData = (data: unknown): Record<string, unknown> => typeof data === 'object' && data !== null ?
-  data as Record<string, unknown> :
-  { value: data }
+const structuredData = (data: unknown): Record<string, unknown> =>
+  typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : { value: data }
 
 const toMcpResult = (result: LumenToolResult) => ({
   content: [{ text: result.text, type: 'text' as const }],
@@ -198,20 +252,18 @@ const toMcpResult = (result: LumenToolResult) => ({
   structuredContent: structuredData(result.data)
 })
 
-const jsonResource = (
-  uri: URL,
-  data: unknown,
-  mimeType = 'application/json'
-) => ({
-  contents: [{
-    mimeType,
-    text: JSON.stringify(data, null, 2),
-    uri: uri.href
-  }]
+const jsonResource = (uri: URL, data: unknown, mimeType = 'application/json') => ({
+  contents: [
+    {
+      mimeType,
+      text: JSON.stringify(data, null, 2),
+      uri: uri.href
+    }
+  ]
 })
 
 const decodeResourceVariable = (value: string | string[] | undefined): string => {
-  const raw = Array.isArray(value) ? value[0] ?? '' : value ?? ''
+  const raw = Array.isArray(value) ? (value[0] ?? '') : (value ?? '')
 
   try {
     return decodeURIComponent(raw)
@@ -235,8 +287,7 @@ const resolveNativeResourcePlatform = (
     if (
       platform &&
       implementation &&
-      (normalize(implementation.symbol) === target ||
-        normalize(implementation.exportName) === target)
+      (normalize(implementation.symbol) === target || normalize(implementation.exportName) === target)
     ) {
       return platform
     }
@@ -255,7 +306,8 @@ export const createLumenServer = (): McpServer => {
   const data = loadLumenData()
 
   const server = new McpServer(
-    { name: '@santi020k/lumen-mcp', version: data.meta.serverVersion }, {
+    { name: '@santi020k/lumen-mcp', version: data.meta.serverVersion },
+    {
       instructions:
         'Compare resolved installed versions with lumen_check_compatibility. On mismatch use installed public types or a matching catalog. Read lumen://meta, lumen://diagnostics, and lumen://rules before generating Lumen code. Search or list the catalog, ' +
         'then inspect the selected web or native component for the target framework or platform at usage detail before requesting source. ' +
@@ -264,217 +316,282 @@ export const createLumenServer = (): McpServer => {
   )
 
   server.registerTool(
-    'lumen_list_components', {
+    'lumen_list_components',
+    {
       annotations: { ...readOnlyAnnotations, title: 'List Lumen web components' },
       description:
         'List Lumen components with descriptions, categories, framework availability, collections, ' +
         'and recipes. Filter by framework, recipe, or a natural-language query.',
       inputSchema: z.strictObject({
-        framework: z.enum(['astro', 'react', 'elements'])
+        framework: z
+          .enum(['astro', 'react', 'elements'])
           .optional()
           .meta({ description: 'Only list components available for this framework.' }),
-        query: z.string().trim().min(1)
+        query: z
+          .string()
+          .trim()
+          .min(1)
           .optional()
           .meta({ description: 'Natural-language component or use-case query.' }),
-        recipe: z.string().trim().min(1)
+        recipe: z
+          .string()
+          .trim()
+          .min(1)
           .optional()
           .meta({ description: 'Only list components that belong to this recipe.' })
       }),
       outputSchema: listComponentsOutputSchema
-    }, args => toMcpResult(listComponents(args))
+    },
+    args => toMcpResult(listComponents(args))
   )
 
   server.registerTool(
-    'lumen_get_component', {
+    'lumen_get_component',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Read a Lumen web component' },
       description:
         'Get framework-specific Lumen component usage: description, imports, styles, typed props or ' +
         'attributes, examples, guidance, accessibility, events, and optional reference source.',
       inputSchema: z.strictObject({
-        detail: z.enum(['summary', 'usage', 'source'])
-          .default('usage')
-          .meta({
-            description: 'summary is compact; usage adds contracts and examples; source adds implementation.'
-          }),
-        framework: z.enum(['astro', 'react', 'elements'])
+        detail: z.enum(['summary', 'usage', 'source']).default('usage').meta({
+          description: 'summary is compact; usage adds contracts and examples; source adds implementation.'
+        }),
+        framework: z
+          .enum(['astro', 'react', 'elements'])
           .default('astro')
           .meta({ description: 'Framework contract to return.' }),
-        name: z.string().trim().min(1)
-          .meta({ description: 'Component name, for example "Button" or "data-table".' })
+        name: z.string().trim().min(1).meta({ description: 'Component name, for example "Button" or "data-table".' })
       }),
       outputSchema: componentOutputSchema
-    }, args => toMcpResult(getComponent(args))
+    },
+    args => toMcpResult(getComponent(args))
   )
 
   server.registerTool(
-    'lumen_list_native_components', {
+    'lumen_list_native_components',
+    {
       annotations: { ...readOnlyAnnotations, title: 'List Lumen native components' },
       description:
         'List native Lumen components with platform availability, accessibility, category, and shared contract tier.',
       inputSchema: z.strictObject({
-        platform: nativePlatformSchema.optional()
-          .meta({ description: 'Only list components available for this native platform. harmonyos is the ArkUI pilot and covers part of the catalog.' }),
-        query: z.string().trim().min(1).optional()
+        platform: nativePlatformSchema.optional().meta({
+          description:
+            'Only list components available for this native platform. harmonyos is the ArkUI pilot and covers part of the catalog.'
+        }),
+        query: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
           .meta({ description: 'Natural-language component or native use-case query.' })
       }),
       outputSchema: listNativeComponentsOutputSchema
-    }, args => toMcpResult(listNativeComponents(args))
+    },
+    args => toMcpResult(listNativeComponents(args))
   )
 
   server.registerTool(
-    'lumen_get_native_component', {
+    'lumen_get_native_component',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Read a Lumen native component' },
       description:
         'Get install steps, imports, setup, API, accessible usage example, and optional reference source for React Native, SwiftUI, Compose, or ArkUI (pilot; the harmonyos platform covers part of the catalog).',
       inputSchema: z.strictObject({
         detail: z.enum(['summary', 'usage', 'source']).default('usage'),
-        name: z.string().trim().min(1)
-          .meta({ description: 'Native component name, id, export, or symbol.' }),
-        platform: nativePlatformSchema
-          .meta({ description: 'Native implementation contract to return.' })
+        name: z.string().trim().min(1).meta({ description: 'Native component name, id, export, or symbol.' }),
+        platform: nativePlatformSchema.meta({ description: 'Native implementation contract to return.' })
       }),
       outputSchema: nativeComponentOutputSchema
-    }, args => toMcpResult(getNativeComponent(args))
+    },
+    args => toMcpResult(getNativeComponent(args))
   )
 
   server.registerTool(
-    'lumen_get_recipe', {
+    'lumen_get_recipe',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Read a Lumen recipe' },
       description:
         'Get a Lumen recipe or component set with its purpose, categories, components, files, and ' +
         'framework-specific install command.',
       inputSchema: z.strictObject({
-        framework: z.enum(['astro', 'react', 'elements'])
+        framework: z
+          .enum(['astro', 'react', 'elements'])
           .default('astro')
           .meta({ description: 'Framework used for the install command.' }),
-        name: z.string().trim().min(1)
+        name: z
+          .string()
+          .trim()
+          .min(1)
           .meta({ description: 'Recipe name, for example "scheduler" or "advanced-fields".' })
       }),
       outputSchema: recipeOutputSchema
-    }, args => toMcpResult(getRecipe(args))
+    },
+    args => toMcpResult(getRecipe(args))
   )
 
   server.registerTool(
-    'lumen_search', {
+    'lumen_search',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Search the Lumen catalog' },
       description:
         'Rank natural-language matches across descriptions, categories, curated collections, ' +
         'framework contracts, props, attributes, recipes, tokens, and agent rules.',
       inputSchema: z.strictObject({
-        framework: z.enum(['astro', 'react', 'elements'])
+        framework: z
+          .enum(['astro', 'react', 'elements'])
           .optional()
           .meta({ description: 'Only search framework-specific component contracts for this target.' }),
-        kind: z.enum(['component', 'native-component', 'recipe', 'rule', 'token']).optional()
+        kind: z
+          .enum(['component', 'native-component', 'recipe', 'rule', 'token'])
+          .optional()
           .meta({ description: 'Return only this kind of match; combine with limit for focused discovery.' }),
-        limit: z.int().min(1).max(100)
+        limit: z
+          .int()
+          .min(1)
+          .max(100)
           .optional()
           .meta({ description: 'Maximum results to return (1-100, default 20).' }),
-        platform: nativePlatformSchema.optional()
+        platform: nativePlatformSchema
+          .optional()
           .meta({ description: 'Only search native component contracts for this platform.' }),
-        query: z.string().trim().min(1)
-          .meta({ description: 'Keyword or natural-language use-case to search for.' })
+        query: z.string().trim().min(1).meta({ description: 'Keyword or natural-language use-case to search for.' })
       }),
       outputSchema: searchOutputSchema
-    }, args => toMcpResult(search(args))
+    },
+    args => toMcpResult(search(args))
   )
 
   server.registerTool(
-    'lumen_check_compatibility', {
+    'lumen_check_compatibility',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Check Lumen package compatibility' },
-      description: 'Compare resolved installed Lumen package versions with this snapshot before generating or migrating code. Does not read repositories or change dependencies.',
+      description:
+        'Compare resolved installed Lumen package versions with this snapshot before generating or migrating code. Does not read repositories or change dependencies.',
       inputSchema: z.strictObject({
-        packageVersions: z.record(z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace').min(1).max(160), z.string().trim().min(1).max(100))
-          .meta({ description: 'Resolved versions from installed package metadata or native lock files, not manifest ranges. Include only Lumen packages.' })
+        packageVersions: z
+          .record(
+            z
+              .string()
+              .refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace')
+              .min(1)
+              .max(160),
+            z.string().trim().min(1).max(100)
+          )
+          .meta({
+            description:
+              'Resolved versions from installed package metadata or native lock files, not manifest ranges. Include only Lumen packages.'
+          })
       }),
       outputSchema: compatibilityOutputSchema
-    }, args => toMcpResult(checkCompatibility(args))
+    },
+    args => toMcpResult(checkCompatibility(args))
   )
 
   server.registerTool(
-    'lumen_get_migration', {
+    'lumen_get_migration',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Read Lumen migration guidance' },
-      description: 'Read the v5 or v6 target contract (default: the latest, 6.0.0), affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
+      description:
+        'Read the v5 or v6 target contract (default: the latest, 6.0.0), affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
       inputSchema: z.strictObject({
         packageName: z.string().trim().min(1).max(160).optional(),
         targetVersion: z.enum(lumenMigrationTargets).optional()
       }),
       outputSchema: z.strictObject({
-        changes: z.array(z.strictObject({
-          classification: z.enum(['compatibility-review', 'adoption-opportunity']),
-          currentContract: z.string().trim(),
-          docs: z.array(z.string().trim()),
-          id: z.string().trim(),
-          migration: z.string().trim(),
-          packages: z.array(z.string().trim()),
-          replacement: z.string().trim()
-        })),
+        changes: z.array(
+          z.strictObject({
+            classification: z.enum(['compatibility-review', 'adoption-opportunity']),
+            currentContract: z.string().trim(),
+            docs: z.array(z.string().trim()),
+            id: z.string().trim(),
+            migration: z.string().trim(),
+            packages: z.array(z.string().trim()),
+            replacement: z.string().trim()
+          })
+        ),
         contractSource: z.string().trim(),
         publication: z.string().trim().optional(),
         status: z.string().trim(),
         targetVersion: z.string().trim()
       })
-    }, args => toMcpResult(getMigration(args))
+    },
+    args => toMcpResult(getMigration(args))
   )
 
   server.registerTool(
-    'lumen_get_meta', {
+    'lumen_get_meta',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Read Lumen catalog metadata' },
       description:
         'Return snapshot provenance: server and package versions, schema version, component count, ' +
         'and a deterministic catalog hash for freshness checks.',
       inputSchema: z.strictObject({}),
       outputSchema: metaOutputSchema
-    }, () => toMcpResult(getMeta())
+    },
+    () => toMcpResult(getMeta())
   )
 
   server.registerTool(
-    'lumen_get_catalog_manifest', {
+    'lumen_get_catalog_manifest',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Read the Lumen catalog manifest' },
       description:
         'Return stable per-component and per-recipe fingerprints that a client can retain for later change detection.',
       inputSchema: z.strictObject({}),
       outputSchema: catalogManifestOutputSchema
-    }, () => toMcpResult(getCatalogManifest())
+    },
+    () => toMcpResult(getCatalogManifest())
   )
 
   server.registerTool(
-    'lumen_diff_catalog', {
+    'lumen_diff_catalog',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Compare Lumen catalog versions' },
       description:
         'Compare a previously retained Lumen catalog manifest with the current snapshot and report added, changed, removed, and unchanged entries.',
       inputSchema: z.strictObject({
-        baseline: catalogManifestSchema
-          .meta({ description: 'Manifest previously returned by lumen_get_catalog_manifest.' }),
-        baselineCatalogHash: z.string().trim().regex(/^[a-f0-9]{64}$/)
+        baseline: catalogManifestSchema.meta({
+          description: 'Manifest previously returned by lumen_get_catalog_manifest.'
+        }),
+        baselineCatalogHash: z
+          .string()
+          .trim()
+          .regex(/^[a-f0-9]{64}$/)
           .optional()
           .meta({ description: 'Optional previous catalog hash for a fast unchanged check.' })
       }),
       outputSchema: catalogDiffOutputSchema
-    }, args => toMcpResult(diffCatalog(args))
+    },
+    args => toMcpResult(diffCatalog(args))
   )
 
   server.registerTool(
-    'lumen_diagnose', {
+    'lumen_diagnose',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Check Lumen catalog integrity' },
       description:
         'Run deterministic snapshot integrity checks and report web framework and native platform coverage. Useful when testing a new MCP connection.',
       inputSchema: z.strictObject({}),
       outputSchema: diagnosticsOutputSchema
-    }, () => toMcpResult(diagnose())
+    },
+    () => toMcpResult(diagnose())
   )
 
   server.registerTool(
-    'lumen_get_tokens', {
+    'lumen_get_tokens',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Read Lumen design tokens' },
       description:
         'Return Lumen spacing dimensions and content roles, semantic colors, glass tokens, and theme attribute.',
       inputSchema: z.strictObject({}),
       outputSchema: tokensOutputSchema
-    }, () => toMcpResult(getTokens())
+    },
+    () => toMcpResult(getTokens())
   )
 
   server.registerTool(
-    'lumen_validate', {
+    'lumen_validate',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Validate Lumen code' },
       description:
         'Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts: ' +
@@ -482,94 +599,128 @@ export const createLumenServer = (): McpServer => {
         'raw colors, wrong-framework imports and missing runtime setup. Run it on generated code before handing it off. ' +
         'Does not read files, render markup, or prove installed-version compatibility.',
       inputSchema: z.strictObject({
-        code: z.string().trim().min(1).max(maxValidationCodeLength)
+        code: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxValidationCodeLength)
           .meta({ description: 'The component, page or snippet source to check.' }),
-        framework: z.enum(['astro', 'react', 'elements'])
-          .meta({ description: 'Target framework of the snippet.' })
+        framework: z.enum(['astro', 'react', 'elements']).meta({ description: 'Target framework of the snippet.' })
       }),
       outputSchema: validationOutputSchema
-    }, args => toMcpResult(validateCode(args))
+    },
+    args => toMcpResult(validateCode(args))
   )
 
   server.registerTool(
-    'lumen_get_rules', {
+    'lumen_get_rules',
+    {
       annotations: { ...readOnlyAnnotations, title: 'Read Lumen workflow rules' },
-      description:
-        'Return the Lumen agent rules for generating, reviewing, or migrating apps that use Lumen.',
+      description: 'Return the Lumen agent rules for generating, reviewing, or migrating apps that use Lumen.',
       inputSchema: z.strictObject({}),
       outputSchema: rulesOutputSchema
-    }, () => toMcpResult(getRules())
+    },
+    () => toMcpResult(getRules())
   )
 
   server.registerResource(
-    'lumen-meta', 'lumen://meta', {
+    'lumen-meta',
+    'lumen://meta',
+    {
       description: 'Lumen MCP snapshot provenance and package versions.',
       mimeType: 'application/json'
-    }, uri => jsonResource(uri, getMeta().data)
+    },
+    uri => jsonResource(uri, getMeta().data)
   )
 
   server.registerResource(
-    'lumen-catalog-manifest', 'lumen://catalog-manifest', {
+    'lumen-catalog-manifest',
+    'lumen://catalog-manifest',
+    {
       description: 'Stable component and recipe fingerprints for catalog change detection.',
       mimeType: 'application/json'
-    }, uri => jsonResource(uri, getCatalogManifest().data)
+    },
+    uri => jsonResource(uri, getCatalogManifest().data)
   )
 
   server.registerResource(
-    'lumen-release-manifest', 'lumen://release-manifest', {
-      description: 'Cross-platform npm, Swift Package Manager, and Maven release coordinates and migration requirements.',
+    'lumen-release-manifest',
+    'lumen://release-manifest',
+    {
+      description:
+        'Cross-platform npm, Swift Package Manager, and Maven release coordinates and migration requirements.',
       mimeType: 'application/json'
-    }, uri => jsonResource(uri, data.releaseManifest)
+    },
+    uri => jsonResource(uri, data.releaseManifest)
   )
 
   server.registerResource(
-    'lumen-diagnostics', 'lumen://diagnostics', {
+    'lumen-diagnostics',
+    'lumen://diagnostics',
+    {
       description: 'Lumen MCP snapshot integrity checks and framework coverage.',
       mimeType: 'application/json'
-    }, uri => jsonResource(uri, diagnose().data)
+    },
+    uri => jsonResource(uri, diagnose().data)
   )
 
   server.registerResource(
-    'lumen-rules', 'lumen://rules', {
+    'lumen-rules',
+    'lumen://rules',
+    {
       description: 'Lumen agent rules (llms.txt).',
       mimeType: 'text/markdown'
-    }, uri => ({
-      contents: [{
-        mimeType: 'text/markdown',
-        text: getRules().text,
-        uri: uri.href
-      }]
+    },
+    uri => ({
+      contents: [
+        {
+          mimeType: 'text/markdown',
+          text: getRules().text,
+          uri: uri.href
+        }
+      ]
     })
   )
 
   server.registerResource(
-    'lumen-tokens', 'lumen://tokens', {
+    'lumen-tokens',
+    'lumen://tokens',
+    {
       description: 'Structured Lumen design tokens.',
       mimeType: 'application/json'
-    }, uri => jsonResource(uri, getTokens().data)
+    },
+    uri => jsonResource(uri, getTokens().data)
   )
 
   server.registerResource(
-    'lumen-components', 'lumen://components', {
+    'lumen-components',
+    'lumen://components',
+    {
       description: 'Compact structured component catalog.',
       mimeType: 'application/json'
-    }, uri => jsonResource(uri, listComponents().data)
+    },
+    uri => jsonResource(uri, listComponents().data)
   )
 
   server.registerResource(
-    'lumen-native-components', 'lumen://native-components', {
+    'lumen-native-components',
+    'lumen://native-components',
+    {
       description: 'Compact structured native component catalog.',
       mimeType: 'application/json'
-    }, uri => jsonResource(uri, listNativeComponents().data)
+    },
+    uri => jsonResource(uri, listNativeComponents().data)
   )
 
   server.registerResource(
-    'lumen-component', new ResourceTemplate('lumen://components/{name}', {
+    'lumen-component',
+    new ResourceTemplate('lumen://components/{name}', {
       complete: {
-        name: value => data.components
-          .map(component => component.name)
-          .filter(name => name.toLowerCase().includes(value.toLowerCase()))
-          .slice(0, 30)
+        name: value =>
+          data.components
+            .map(component => component.name)
+            .filter(name => name.toLowerCase().includes(value.toLowerCase()))
+            .slice(0, 30)
       },
       list: () => ({
         resources: data.components.map(component => ({
@@ -579,10 +730,12 @@ export const createLumenServer = (): McpServer => {
           uri: `lumen://components/${component.kebab}`
         }))
       })
-    }), {
+    }),
+    {
       description: 'Framework-neutral component metadata and default Astro usage.',
       mimeType: 'application/json'
-    }, (uri, variables) => {
+    },
+    (uri, variables) => {
       const name = decodeResourceVariable(variables.name)
       const result = getComponent({ detail: 'usage', framework: 'astro', name })
 
@@ -591,12 +744,14 @@ export const createLumenServer = (): McpServer => {
   )
 
   server.registerResource(
-    'lumen-native-component', new ResourceTemplate('lumen://native-components/{name}', {
+    'lumen-native-component',
+    new ResourceTemplate('lumen://native-components/{name}', {
       complete: {
-        name: value => data.nativeComponents
-          .map(component => component.name)
-          .filter(name => name.toLowerCase().includes(value.toLowerCase()))
-          .slice(0, 30)
+        name: value =>
+          data.nativeComponents
+            .map(component => component.name)
+            .filter(name => name.toLowerCase().includes(value.toLowerCase()))
+            .slice(0, 30)
       },
       list: () => ({
         resources: data.nativeComponents.map(component => ({
@@ -606,10 +761,12 @@ export const createLumenServer = (): McpServer => {
           uri: `lumen://native-components/${component.id}`
         }))
       })
-    }), {
+    }),
+    {
       description: 'Native component metadata and platform usage.',
       mimeType: 'application/json'
-    }, (uri, variables) => {
+    },
+    (uri, variables) => {
       const name = decodeResourceVariable(variables.name)
       const component = resolveNativeComponent(name, data)
       const platform = resolveNativeResourcePlatform(name, component)
@@ -620,11 +777,10 @@ export const createLumenServer = (): McpServer => {
   )
 
   server.registerResource(
-    'lumen-recipe', new ResourceTemplate('lumen://recipes/{name}', {
+    'lumen-recipe',
+    new ResourceTemplate('lumen://recipes/{name}', {
       complete: {
-        name: value => data.recipes
-          .map(recipe => recipe.name)
-          .filter(name => name.includes(value.toLowerCase()))
+        name: value => data.recipes.map(recipe => recipe.name).filter(name => name.includes(value.toLowerCase()))
       },
       list: () => ({
         resources: data.recipes.map(recipe => ({
@@ -634,10 +790,12 @@ export const createLumenServer = (): McpServer => {
           uri: `lumen://recipes/${recipe.name}`
         }))
       })
-    }), {
+    }),
+    {
       description: 'Lumen recipe metadata and install commands.',
       mimeType: 'application/json'
-    }, (uri, variables) => {
+    },
+    (uri, variables) => {
       const result = getRecipe({ name: decodeResourceVariable(variables.name) })
 
       return jsonResource(uri, result.data)

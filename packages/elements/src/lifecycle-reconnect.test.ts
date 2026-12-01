@@ -28,7 +28,8 @@ test('Rating and BackToTop do not duplicate click callbacks across 1/2/3 reconne
   expect(scrollTo).toHaveBeenCalledTimes(1)
 
   const rating = document.createElement('lumen-rating')
-  rating.innerHTML = '<button type="button" class="ui-rating__star">1</button><button type="button" class="ui-rating__star">2</button>'
+  rating.innerHTML =
+    '<button type="button" class="ui-rating__star">1</button><button type="button" class="ui-rating__star">2</button>'
   let changes = 0
   rating.addEventListener('change', () => {
     changes += 1
@@ -69,9 +70,13 @@ test('Select and DataTable ignore stale reset timers after disconnect, reconnect
     tableSelectionEvents += 1
   })
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   form.reset()
   vi.runAllTimers()
   expect(triggerText.textContent).toBe('B')
@@ -160,38 +165,41 @@ test('ThemeToggle cleans up pending circular reveal on disconnect without affect
   expect(document.body.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(1)
 })
 
-test.each(['open', 'closed'] as const)('Popover resolves aria-controls panel within %s shadow root, keeps inside clicks open, and dismisses outside', mode => {
-  const outsidePanel = document.createElement('div')
-  outsidePanel.id = 'popover-panel'
-  outsidePanel.hidden = true
-  document.body.append(outsidePanel)
+test.each(['open', 'closed'] as const)(
+  'Popover resolves aria-controls panel within %s shadow root, keeps inside clicks open, and dismisses outside',
+  mode => {
+    const outsidePanel = document.createElement('div')
+    outsidePanel.id = 'popover-panel'
+    outsidePanel.hidden = true
+    document.body.append(outsidePanel)
 
-  const host = document.createElement('div')
-  const shadow = host.attachShadow({ mode })
-  shadow.innerHTML = `<lumen-popover>
+    const host = document.createElement('div')
+    const shadow = host.attachShadow({ mode })
+    shadow.innerHTML = `<lumen-popover>
     <button type="button" data-ui-trigger aria-controls="popover-panel" aria-expanded="false">Open popover</button>
     <div id="popover-panel" hidden><button type="button" id="inside-item">Item</button></div>
   </lumen-popover>`
-  document.body.append(host)
+    document.body.append(host)
 
-  const trigger = shadow.querySelector<HTMLButtonElement>('[data-ui-trigger]')
-  const shadowPanel = shadow.querySelector<HTMLElement>('#popover-panel')
-  const insideItem = shadow.querySelector<HTMLButtonElement>('#inside-item')
-  if (!trigger || !shadowPanel || !insideItem) throw new Error('Missing shadow popover fixture')
+    const trigger = shadow.querySelector<HTMLButtonElement>('[data-ui-trigger]')
+    const shadowPanel = shadow.querySelector<HTMLElement>('#popover-panel')
+    const insideItem = shadow.querySelector<HTMLButtonElement>('#inside-item')
+    if (!trigger || !shadowPanel || !insideItem) throw new Error('Missing shadow popover fixture')
 
-  trigger.click()
-  expect(trigger.getAttribute('aria-expanded')).toBe('true')
-  expect(shadowPanel.hidden).toBe(false)
-  expect(outsidePanel.hidden).toBe(true)
+    trigger.click()
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(shadowPanel.hidden).toBe(false)
+    expect(outsidePanel.hidden).toBe(true)
 
-  insideItem.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-  expect(trigger.getAttribute('aria-expanded')).toBe('true')
-  expect(shadowPanel.hidden).toBe(false)
+    insideItem.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(shadowPanel.hidden).toBe(false)
 
-  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-  expect(trigger.getAttribute('aria-expanded')).toBe('false')
-  expect(shadowPanel.hidden).toBe(true)
-})
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(shadowPanel.hidden).toBe(true)
+  }
+)
 
 test('ThemeToggle and LanguageToggle support keyboard activation, safe reconnection, and resilient storage', () => {
   vi.stubGlobal('matchMedia', () => ({

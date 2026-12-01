@@ -1,13 +1,22 @@
 import { expect, test } from 'vitest'
 
-import { isLumenCommandGroupsValid, type LumenCommandGroup, lumenCommandGroups, moveLumenCommandActive, resolveLumenCommandActive } from './command-recipes.js'
+import {
+  isLumenCommandGroupsValid,
+  type LumenCommandGroup,
+  lumenCommandGroups,
+  moveLumenCommandActive,
+  resolveLumenCommandActive
+} from './command-recipes.js'
+
 const groups: readonly LumenCommandGroup[] = [
-  { id: 'navigation',
+  {
+    id: 'navigation',
     label: 'Navigation',
     items: [
       { id: 'docs', label: 'Documentation', detail: 'Read guides', keywords: ['manual'], shortcut: 'Ctrl+D' },
       { id: 'blocked', label: 'Disabled', disabled: true }
-    ] },
+    ]
+  },
   { id: 'actions', label: 'Actions', items: [{ id: 'theme', label: 'Toggle theme' }] }
 ]
 test('case-insensitive substring filtering retains groups/order and matches host synonyms', () => {
@@ -31,7 +40,14 @@ test('navigation wraps enabled commands, boundaries work, stale/disabled IDs can
   expect(moveLumenCommandActive(groups, 'Disabled', null, 'next')).toBeNull()
 })
 test('identity is validated before filtering and handles large literal queries without regex', () => {
-  for (const input of [[...groups, groups[0] ?? { id: 'navigation', label: '', items: [] }], [{ id: ' ', label: 'Blank', items: [] }], [{ id: 'a', label: 'A', items: [{ id: 'x', label: 'X' }] }, { id: 'b', label: 'B', items: [{ id: 'x', label: 'Duplicate' }] }]]) {
+  for (const input of [
+    [...groups, groups[0] ?? { id: 'navigation', label: '', items: [] }],
+    [{ id: ' ', label: 'Blank', items: [] }],
+    [
+      { id: 'a', label: 'A', items: [{ id: 'x', label: 'X' }] },
+      { id: 'b', label: 'B', items: [{ id: 'x', label: 'Duplicate' }] }
+    ]
+  ]) {
     expect(isLumenCommandGroupsValid(input)).toBe(false)
     expect(lumenCommandGroups(input, 'missing')).toBeNull()
   }
@@ -40,14 +56,16 @@ test('identity is validated before filtering and handles large literal queries w
 })
 
 test('rejects decoded groups, nested items and searchable fields without throwing', () => {
-  const malformed: unknown[] = [null,
+  const malformed: unknown[] = [
+    null,
     42,
     [],
     {},
     { id: null, label: '', items: [] },
     { id: 'g', label: null, items: [] },
     { id: 'g', label: '', items: null },
-    ...[null,
+    ...[
+      null,
       42,
       {},
       { id: null, label: '' },
@@ -56,8 +74,9 @@ test('rejects decoded groups, nested items and searchable fields without throwin
       { id: 'a', label: '', shortcut: {} },
       { id: 'a', label: '', keywords: 'word' },
       { id: 'a', label: '', keywords: [null] },
-      { id: 'a', label: '', keywords: new Array<unknown>(1) }]
-      .map(item => ({ id: 'g', label: '', items: [item] }))]
+      { id: 'a', label: '', keywords: new Array<unknown>(1) }
+    ].map(item => ({ id: 'g', label: '', items: [item] }))
+  ]
 
   for (const input of [...malformed.map(group => [group]), null, {}, 'groups', new Array<unknown>(1)]) {
     expect(Reflect.apply(isLumenCommandGroupsValid, undefined, [input])).toBe(false)

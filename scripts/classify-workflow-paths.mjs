@@ -3,8 +3,10 @@ import { execFileSync } from 'node:child_process'
 import { appendFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
-const sharedConfiguration = /^(package\.json|pnpm-workspace\.yaml|turbo\.json|scripts\/(?:classify-workflow-paths|release-scope)(?:\.test)?\.mjs|scripts\/(?:publish-packages|version-packages|workflow-scope\.test)\.mjs)$/u
-const dependencyFiles = /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|apps\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/u
+const sharedConfiguration =
+  /^(package\.json|pnpm-workspace\.yaml|turbo\.json|scripts\/(?:classify-workflow-paths|release-scope)(?:\.test)?\.mjs|scripts\/(?:publish-packages|version-packages|workflow-scope\.test)\.mjs)$/u
+const dependencyFiles =
+  /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|apps\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/u
 const astroStarter = /^examples\/astro-starter\//u
 
 const publicPackageNames = new Map([
@@ -27,19 +29,40 @@ const webAppleChecks = ['visual', 'framework-visual']
 // Keep the first rollout conservative: shared tooling, dependency changes and
 // unknown paths qualify every Apple surface. Only explicitly owned paths narrow it.
 const appleScopeRules = [
-  { pattern: /^(?:package\.json|pnpm-(?:lock|workspace)\.yaml|turbo\.json|quality\.yml|tsconfig[^/]*\.json|eslint\.config\.js|vitest\.config\.ts|\.changeset\/config\.json)$/u, checks: appleChecks },
+  {
+    pattern:
+      /^(?:package\.json|pnpm-(?:lock|workspace)\.yaml|turbo\.json|quality\.yml|tsconfig[^/]*\.json|eslint\.config\.js|pawl\.config\.ts|biome\.json|vitest\.config\.ts|\.changeset\/config\.json)$/u,
+    checks: appleChecks
+  },
   { pattern: /^(?:\.github|scripts|registry|tokens|icons|flags|maps)\//u, checks: appleChecks },
   { pattern: /^packages\/(?:core|tokens)\//u, checks: appleChecks },
-  { pattern: /^(?:Package\.(?:swift|resolved)|packages\/(?:swift|swift-widget)\/|apps\/playground-apple\/)/u, checks: ['swift', 'captures'] },
+  {
+    pattern: /^(?:Package\.(?:swift|resolved)|packages\/(?:swift|swift-widget)\/|apps\/playground-apple\/)/u,
+    checks: ['swift', 'captures']
+  },
   { pattern: /^(?:packages\/react-native\/|apps\/playground-react-native\/)/u, checks: ['react-native', 'visual'] },
   { pattern: /^(?:apps\/playground-harmony|packages\/arkui)\//u, checks: [] },
-  { pattern: /^packages\/(?:astro|elements|icons-brand|lumen|react|react-hook-form|templates)\//u, checks: webAppleChecks },
-  { pattern: /^apps\/docs\/(?:public\/native-components\/|scripts\/sync-native-component-captures\.mjs$|src\/data\/native-component-captures\.json$)/u, checks: ['captures', 'visual'] },
+  {
+    pattern: /^packages\/(?:astro|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
+    checks: webAppleChecks
+  },
+  {
+    pattern:
+      /^apps\/docs\/(?:public\/native-components\/|scripts\/sync-native-component-captures\.mjs$|src\/data\/native-component-captures\.json$)/u,
+    checks: ['captures', 'visual']
+  },
   { pattern: /^(?:apps\/docs\/|docs\/|[A-Z][A-Z_]*\.md$)/u, checks: ['visual'] },
   { pattern: /^apps\/next-smoke\//u, checks: ['framework-visual'] },
-  { pattern: /^(?:apps\/(?:figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u, checks: webAppleChecks },
+  {
+    pattern:
+      /^(?:apps\/(?:figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u,
+    checks: webAppleChecks
+  },
   { pattern: /^(?:packages\/compose\/|apps\/playground-android\/)/u, checks: ['visual'] },
-  { pattern: /^(?:packages\/mcp\/|skills\/|plugins\/|\.claude-plugin\/|\.changeset\/[^/]+\.md$|llms\.txt$|LICENSE$)/u, checks: [] }
+  {
+    pattern: /^(?:packages\/mcp\/|skills\/|plugins\/|\.claude-plugin\/|\.changeset\/[^/]+\.md$|llms\.txt$|LICENSE$)/u,
+    checks: []
+  }
 ]
 
 /** @param {readonly string[]} paths @param {{ full?: boolean }} options */
@@ -114,7 +137,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^registry\//u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
     /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|smoke-consumer-packages|react-hook-form-legacy-consumer|sync-registry|validate-registry)\.mjs$/u,
-    /^eslint\.config\.js$/u,
+    /^(?:eslint\.config\.js|pawl\.config\.ts|biome\.json)$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,
     sharedConfiguration,
@@ -358,7 +381,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
   }
 }
 
-const parseArguments = (arguments_) => {
+const parseArguments = arguments_ => {
   const [workflow, ...rest] = arguments_
   const values = new Map()
 
@@ -392,12 +415,14 @@ const runCli = async () => {
   let classification
 
   if (workflow === 'apple') {
-    classification = classifyApplePaths(paths, { full: requiresFullAppleChecks({
-      eventName: process.env.GITHUB_EVENT_NAME,
-      headRef: process.env.HEAD_REF,
-      headRepository: process.env.HEAD_REPOSITORY,
-      repository: process.env.GITHUB_REPOSITORY
-    }) })
+    classification = classifyApplePaths(paths, {
+      full: requiresFullAppleChecks({
+        eventName: process.env.GITHUB_EVENT_NAME,
+        headRef: process.env.HEAD_REF,
+        headRepository: process.env.HEAD_REPOSITORY,
+        repository: process.env.GITHUB_REPOSITORY
+      })
+    })
   } else if (workflow === 'ci') {
     classification = classifyCiPaths(paths, { releasePullRequest: process.env.IS_RELEASE_PR === 'true' })
   } else {
@@ -409,7 +434,9 @@ const runCli = async () => {
 
   await appendFile(
     output,
-    `${Object.entries(classification).map(([name, value]) => `${name}=${value}`).join('\n')}\n`
+    `${Object.entries(classification)
+      .map(([name, value]) => `${name}=${value}`)
+      .join('\n')}\n`
   )
 }
 

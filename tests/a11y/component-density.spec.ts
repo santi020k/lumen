@@ -1,13 +1,14 @@
 import { readFile } from 'node:fs/promises'
-
-import type { Page } from '@playwright/test'
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 // Deliberate CSS contract fixtures: no runtime or docs-app styles can mask the library rules.
 const canonicalCss = readFile(new URL('../../packages/lumen/styles.css', import.meta.url), 'utf8')
 
 const mount = async (page: Page, markup: string) => {
-  const css = (await canonicalCss).split('\n').filter(line => !line.startsWith('@import ')).join('\n')
+  const css = (await canonicalCss)
+    .split('\n')
+    .filter(line => !line.startsWith('@import '))
+    .join('\n')
   await page.setContent(`<html lang="en"><head><style>${css}</style></head><body>${markup}</body></html>`)
 }
 
@@ -22,7 +23,13 @@ const controls = (id: string, density?: string) => `
 
 test('density coordinates controls, fields, cards, tables and menus without changing the default', async ({ page }) => {
   await page.setViewportSize({ height: 1000, width: 1280 })
-  await mount(page, controls('default') + controls('compact', 'compact') + controls('comfortable', 'comfortable') + controls('spacious', 'spacious'))
+  await mount(
+    page,
+    controls('default') +
+      controls('compact', 'compact') +
+      controls('comfortable', 'comfortable') +
+      controls('spacious', 'spacious')
+  )
 
   await expect(page.locator('#default .ui-input')).toHaveCSS('height', '44px')
   await expect(page.locator('#default .ui-button')).toHaveCSS('min-height', '40px')
@@ -45,14 +52,17 @@ test('density coordinates controls, fields, cards, tables and menus without chan
 
 test('nested density resets and explicit component sizes retain their priority', async ({ page }) => {
   await page.setViewportSize({ height: 900, width: 1280 })
-  await mount(page, `<section data-ui-density="compact">
+  await mount(
+    page,
+    `<section data-ui-density="compact">
     <div data-ui-density="spacious">
       <input class="ui-input" aria-label="Spacious">
       <input class="ui-input ui-input--sm" aria-label="Small">
       <div class="ui-card ui-card--compact">Compact card</div>
       <div data-ui-density="comfortable"><input class="ui-input" aria-label="Comfortable"></div>
     </div>
-  </section>`)
+  </section>`
+  )
   await expect(page.getByRole('textbox', { name: 'Spacious', exact: true })).toHaveCSS('height', '52px')
   await expect(page.getByRole('textbox', { name: 'Small', exact: true })).toHaveCSS('height', '36px')
   await expect(page.getByRole('textbox', { name: 'Comfortable', exact: true })).toHaveCSS('height', '44px')
@@ -67,13 +77,16 @@ for (const context of ['narrow', 'touch'] as const) {
     })
     const page = await browserContext.newPage()
     try {
-      await mount(page, `<section data-ui-density="compact">
+      await mount(
+        page,
+        `<section data-ui-density="compact">
         <input class="ui-input ui-input--sm" aria-label="Name">
         <button class="ui-button ui-button--sm">Save</button>
         <button class="ui-button ui-button--icon" aria-label="More">+</button>
         <ul class="ui-menu"><li><button>Rename</button></li></ul>
         <div class="ui-select__list"><button role="option" aria-selected="false">Option</button></div>
-      </section>`)
+      </section>`
+      )
       for (const selector of ['.ui-input', '.ui-button', '.ui-menu button', '[role="option"]']) {
         for (const control of await page.locator(selector).all()) {
           expect(await control.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
@@ -89,14 +102,17 @@ for (const context of ['narrow', 'touch'] as const) {
 
 for (const theme of ['light', 'dark']) {
   test(`readonly, invalid and keyboard focus stay distinct in ${theme}`, async ({ page }) => {
-    await mount(page, `<section data-theme="${theme}">
+    await mount(
+      page,
+      `<section data-theme="${theme}">
       <input class="ui-input" aria-label="Editable" value="Editable">
       <input class="ui-input" aria-label="Readonly" readonly value="Copy this reference">
       <input class="ui-input" aria-label="Disabled" disabled value="Unavailable">
       <div class="ui-input-group"><span>https://</span><input class="ui-input" aria-label="Invalid" aria-invalid="true" value="bad address"></div>
       <ul class="ui-menu"><li><button>Rename</button></li></ul>
       <div class="ui-select__list"><button role="option" aria-selected="true">Selected</button><button role="option" aria-selected="false">Another option</button></div>
-    </section>`)
+    </section>`
+    )
     const readonly = page.getByRole('textbox', { name: 'Readonly', exact: true })
     await expect(readonly).toHaveCSS('border-top-style', 'dashed')
     await readonly.focus()
@@ -128,7 +144,10 @@ for (const theme of ['light', 'dark']) {
 }
 
 test('native constraint feedback appears after validation, with visible focus in forced colors', async ({ page }) => {
-  await mount(page, '<form><input class="ui-input" aria-label="Required name" required><button class="ui-button">Submit</button></form>')
+  await mount(
+    page,
+    '<form><input class="ui-input" aria-label="Required name" required><button class="ui-button">Submit</button></form>'
+  )
   const input = page.getByRole('textbox', { name: 'Required name' })
   const initialBorder = await input.evaluate(element => getComputedStyle(element).borderColor)
   await page.getByRole('button', { name: 'Submit' }).click()

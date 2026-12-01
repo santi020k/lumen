@@ -12,14 +12,16 @@ const submit = vi.fn<(proposal: { amount: string }) => Promise<LumenReviewResult
 
 const Harness = () => {
   const [revision, setRevision] = useState(0)
-  const workflow = useLumenReviewWorkflow({ revision: String(revision), submit, uncertainMessage: 'Check the result before retrying.' })
+  const workflow = useLumenReviewWorkflow({
+    revision: String(revision),
+    submit,
+    uncertainMessage: 'Check the result before retrying.'
+  })
 
   return (
     <>
       <output>
-        {workflow.status}
-        :
-        {workflow.message}
+        {workflow.status}:{workflow.message}
       </output>
       <button
         type="button"
@@ -32,7 +34,10 @@ const Harness = () => {
       <button
         type="button"
         onClick={() => {
-          void workflow.confirm()
+          // Rethrow so an unexpected rejection still fails the test as an unhandled rejection.
+          workflow.confirm().catch((error: unknown) => {
+            throw error
+          })
         }}
       >
         Confirm
@@ -73,14 +78,15 @@ const Harness = () => {
   )
 }
 
-const click = async (...names: string[]) => act(async () => {
-  for (const name of names) {
-    const button = [...container.querySelectorAll('button')].find(item => item.textContent === name)
-    if (!button) throw new Error(`Missing ${name}`)
-    button.click()
-  }
-  await Promise.resolve()
-})
+const click = async (...names: string[]) =>
+  act(async () => {
+    for (const name of names) {
+      const button = [...container.querySelectorAll('button')].find(item => item.textContent === name)
+      if (!button) throw new Error(`Missing ${name}`)
+      button.click()
+    }
+    await Promise.resolve()
+  })
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -119,9 +125,12 @@ test('requires review and invalidates a proposal when its source revision change
 
 test('blocks duplicate confirmation and editing while the command is pending', async () => {
   let finish: ((result: LumenReviewResult) => void) | undefined
-  submit.mockImplementation(() => new Promise(resolve => {
-    finish = resolve
-  }))
+  submit.mockImplementation(
+    () =>
+      new Promise(resolve => {
+        finish = resolve
+      })
+  )
   await click('Review')
   await click('Confirm', 'Confirm', 'Edit', 'Review')
   expect(submit).toHaveBeenCalledTimes(1)

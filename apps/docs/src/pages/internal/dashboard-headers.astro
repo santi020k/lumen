@@ -16,12 +16,72 @@ import { PageHeaderRecipe } from '../../../../../packages/lumen/templates/react/
 import { SectionHeaderRecipe } from '../../../../../packages/lumen/templates/react/section-header/src/lumen/section-header'
 
 const examples = [
-  { locale: 'en', title: 'Portfolio operations and collection follow-up', description: 'Review activity across the selected period without losing context.', workspace: 'Workspace', breadcrumb: 'Breadcrumb', pageActions: 'Page actions', export: 'Export detailed report', create: 'Create a new record', status: 'Active', section: 'Recently updated operational records', count: '0 records', sectionActions: 'Section actions', view: 'View all activity' },
-  { locale: 'es', title: 'Operaciones de cartera y seguimiento de cobros pendientes', description: 'Revisa la actividad del periodo seleccionado sin perder el contexto.', workspace: 'Espacio de trabajo', breadcrumb: 'Ruta de navegación', pageActions: 'Acciones de la página', export: 'Exportar informe detallado', create: 'Crear un nuevo registro', status: 'Activo', section: 'Registros operativos actualizados recientemente', count: '0 registros', sectionActions: 'Acciones de la sección', view: 'Ver toda la actividad' }
+  {
+    locale: 'en',
+    title: 'Portfolio operations and collection follow-up',
+    description: 'Review activity across the selected period without losing context.',
+    workspace: 'Workspace',
+    breadcrumb: 'Breadcrumb',
+    pageActions: 'Page actions',
+    export: 'Export detailed report',
+    create: 'Create a new record',
+    status: 'Active',
+    section: 'Recently updated operational records',
+    count: '0 records',
+    sectionActions: 'Section actions',
+    view: 'View all activity'
+  },
+  {
+    locale: 'es',
+    title: 'Operaciones de cartera y seguimiento de cobros pendientes',
+    description: 'Revisa la actividad del periodo seleccionado sin perder el contexto.',
+    workspace: 'Espacio de trabajo',
+    breadcrumb: 'Ruta de navegación',
+    pageActions: 'Acciones de la página',
+    export: 'Exportar informe detallado',
+    create: 'Crear un nuevo registro',
+    status: 'Activo',
+    section: 'Registros operativos actualizados recientemente',
+    count: '0 registros',
+    sectionActions: 'Acciones de la sección',
+    view: 'Ver toda la actividad'
+  }
 ] as const
 
-const reactMarkup = examples.map(copy => renderToStaticMarkup(createElement('section', { lang: copy.locale, 'aria-label': `React ${copy.locale}` }, createElement(ReactStack, { gap: 'section' }, createElement(PageHeaderRecipe, { title: copy.title, headingId: `react-page-${copy.locale}`, description: copy.description, breadcrumbs: [{ label: copy.workspace, href: '#' }], breadcrumbLabel: copy.breadcrumb, status: copy.status, actionsLabel: copy.pageActions, actions: createElement(ReactButton, { type: 'button' }, copy.export) }), createElement(SectionHeaderRecipe, { title: copy.section, headingId: `react-section-${copy.locale}`, count: copy.count, actionsLabel: copy.sectionActions, actions: createElement(ReactButton, { type: 'button' }, copy.view) }))))).join('')
-const elementsMarkup = [elementsPage, elementsSection].map(source => source.slice(source.indexOf('</script>') + '</script>'.length)).join('')
+const reactMarkup = examples
+  .map(copy =>
+    renderToStaticMarkup(
+      createElement(
+        'section',
+        { lang: copy.locale, 'aria-label': `React ${copy.locale}` },
+        createElement(
+          ReactStack,
+          { gap: 'section' },
+          createElement(PageHeaderRecipe, {
+            title: copy.title,
+            headingId: `react-page-${copy.locale}`,
+            description: copy.description,
+            breadcrumbs: [{ label: copy.workspace, href: '#' }],
+            breadcrumbLabel: copy.breadcrumb,
+            status: copy.status,
+            actionsLabel: copy.pageActions,
+            actions: createElement(ReactButton, { type: 'button' }, copy.export)
+          }),
+          createElement(SectionHeaderRecipe, {
+            title: copy.section,
+            headingId: `react-section-${copy.locale}`,
+            count: copy.count,
+            actionsLabel: copy.sectionActions,
+            actions: createElement(ReactButton, { type: 'button' }, copy.view)
+          })
+        )
+      )
+    )
+  )
+  .join('')
+const elementsMarkup = [elementsPage, elementsSection]
+  .map(source => source.slice(source.indexOf('</script>') + '</script>'.length))
+  .join('')
 ---
 
 <!doctype html>

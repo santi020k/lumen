@@ -2,7 +2,11 @@
 
 import { afterEach, expect, test } from 'vitest'
 
-import { bindLumenCalendarPointerFocus, handleLumenCalendarPointerFocus, hasLumenCalendarLostFocus } from './calendar-focus.js'
+import {
+  bindLumenCalendarPointerFocus,
+  handleLumenCalendarPointerFocus,
+  hasLumenCalendarLostFocus
+} from './calendar-focus.js'
 
 afterEach(() => {
   document.body.replaceChildren()

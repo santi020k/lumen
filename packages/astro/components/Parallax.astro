@@ -41,10 +41,12 @@ const {
 
 const motionStyle = appendLumenAstroStyle(style, lumenParallaxStyleProperties(resolveLumenParallax({ from, to, zoom })))
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-parallax',
-  clip && 'ui-parallax--clip'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-parallax', clip && 'ui-parallax--clip'],
+  classProp,
+  className
+)
 ---
 
 <Tag class:list={classList} style={motionStyle} {...passthrough}>

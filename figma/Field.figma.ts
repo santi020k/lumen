@@ -8,11 +8,7 @@ const label = instance.getString('Label')
 const helperText = instance.getString('Helper text')
 const showHelper = instance.getBoolean('Show helper')
 const control = instance.getInstanceSwap('Control')
-let controlCode
-
-if (control?.type === 'INSTANCE') {
-  controlCode = control.executeTemplate().example
-}
+const controlCode = control?.type === 'INSTANCE' ? control.executeTemplate().example : undefined
 
 export default {
   example: figma.code`
@@ -23,8 +19,6 @@ export default {
     </Field>
   `,
   id: 'lumen-astro-field',
-  imports: [
-    'import { Field, Label } from "@santi020k/lumen-astro"'
-  ],
+  imports: ['import { Field, Label } from "@santi020k/lumen-astro"'],
   metadata: { nestable: true }
 }

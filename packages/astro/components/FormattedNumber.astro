@@ -8,11 +8,11 @@ import {
   formatLumenNumber,
   type LumenCurrencyDisplay,
   type LumenCurrencyNameMode,
-  lumenFormattedNumberFallback,
   type LumenNumberFormat,
   type LumenNumberNotation,
   type LumenNumberSignDisplay,
   type LumenUnitDisplay,
+  lumenFormattedNumberFallback,
   resolveLumenAstroProps
 } from '@santi020k/lumen-core'
 
@@ -60,26 +60,28 @@ const {
   ...rest
 } = Astro.props
 
-const formatted = formatLumenNumber(value, {
-  currency,
-  currencyDisplay,
-  currencyName,
-  format,
-  locale,
-  maximumFractionDigits,
-  minimumFractionDigits,
-  notation,
-  signDisplay,
-  unit,
-  unitDisplay
-}, fallback)
+const formatted = formatLumenNumber(
+  value,
+  {
+    currency,
+    currencyDisplay,
+    currencyName,
+    format,
+    locale,
+    maximumFractionDigits,
+    minimumFractionDigits,
+    notation,
+    signDisplay,
+    unit,
+    unitDisplay
+  },
+  fallback
+)
 
 // <data value> carries the machine-readable number; invalid input has none, so it renders a span.
 const Tag = formatted.valid ? 'data' : 'span'
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-formatted-number'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-formatted-number'], classProp, className)
 ---
 
 <Tag

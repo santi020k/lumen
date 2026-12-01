@@ -1,7 +1,5 @@
 'use client'
 
-import { type ComponentPropsWithoutRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-
 import {
   createLumenSecretValueMask,
   getLumenSecretValueCopyLabel,
@@ -11,9 +9,11 @@ import {
   resolveLumenSecretValueLabels
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithoutRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { CopyButton } from './components.js'
 import { Button } from './editorial-controls.js'
+import { reportLumenError } from './report-error.js'
 import { Spinner } from './server-components.js'
 
 interface SecretValueBaseProps extends Omit<ComponentPropsWithoutRef<'div'>, 'aria-labelledby' | 'children' | 'role'> {
@@ -93,22 +93,26 @@ export const SecretValue = ({
     onStateChangeRef.current?.(state)
   }, [state])
 
-  const hide = useCallback((automatic = false) => {
-    operationRef.current += 1
+  const hide = useCallback(
+    (automatic = false) => {
+      operationRef.current += 1
 
-    // Keep focus on a persistent control when the copy action disappears.
-    const copyAction = copyRef.current
+      // Keep focus on a persistent control when the copy action disappears.
+      const copyAction = copyRef.current
 
-    if (copyAction?.contains(copyAction.ownerDocument.activeElement)) toggleRef.current?.focus({ preventScroll: true })
+      if (copyAction?.contains(copyAction.ownerDocument.activeElement))
+        toggleRef.current?.focus({ preventScroll: true })
 
-    if (!cacheOnHide) cacheRef.current = undefined
+      if (!cacheOnHide) cacheRef.current = undefined
 
-    setLoaded(undefined)
+      setLoaded(undefined)
 
-    setStatus(automatic ? labels.hidden : '')
+      setStatus(automatic ? labels.hidden : '')
 
-    setState('hidden')
-  }, [cacheOnHide, labels.hidden])
+      setState('hidden')
+    },
+    [cacheOnHide, labels.hidden]
+  )
 
   const reveal = useCallback(async () => {
     const current = ++operationRef.current
@@ -159,7 +163,7 @@ export const SecretValue = ({
   }, [cacheOnHide, labels.loading, loadValue, onLoadError, value])
 
   useEffect(() => {
-    if (state !== 'revealed' || autoHide === undefined) return undefined
+    if (state !== 'revealed' || autoHide === undefined) return
 
     const timer = globalThis.setTimeout(() => {
       hide(true)
@@ -170,18 +174,22 @@ export const SecretValue = ({
     }
   }, [autoHide, hide, state])
 
-  useEffect(() => () => {
-    // Invalidate in-flight loads and drop the cache on unmount.
-    operationRef.current += 1
+  useEffect(
+    () => () => {
+      // Invalidate in-flight loads and drop the cache on unmount.
+      operationRef.current += 1
 
-    cacheRef.current = undefined
-  }, [])
+      cacheRef.current = undefined
+    },
+    []
+  )
 
   const revealed = state === 'revealed'
-  const secret = revealed ? value ?? loaded : undefined
+  const secret = revealed ? (value ?? loaded) : undefined
   const expanded = state !== 'hidden'
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a labelled group of a value and its buttons, not a form fieldset.
     <div
       {...props}
       aria-busy={state === 'loading' ? true : undefined}
@@ -193,14 +201,20 @@ export const SecretValue = ({
       data-ui-secret-value=""
       role="group"
     >
-      <span className="ui-secret-value__label" data-slot="secret-value-label" id={labelId}>{label}</span>
+      <span className="ui-secret-value__label" data-slot="secret-value-label" id={labelId}>
+        {label}
+      </span>
       <span className="ui-secret-value__display" data-slot="secret-value-display" id={displayId}>
         <span aria-hidden="true" className="ui-secret-value__mask" data-slot="secret-value-mask" hidden={revealed}>
           {createLumenSecretValueMask({ mask, maskLength })}
         </span>
-        <span className="ui-sr-only" data-slot="secret-value-hidden-text" hidden={revealed}>{labels.hidden}</span>
+        <span className="ui-sr-only" data-slot="secret-value-hidden-text" hidden={revealed}>
+          {labels.hidden}
+        </span>
         <Spinner data-slot="secret-value-spinner" hidden={state !== 'loading'} />
-        <span className="ui-secret-value__text" data-slot="secret-value-text" hidden={!revealed}>{secret}</span>
+        <span className="ui-secret-value__text" data-slot="secret-value-text" hidden={!revealed}>
+          {secret}
+        </span>
       </span>
       <span className="ui-secret-value__actions" data-slot="secret-value-actions">
         <Button
@@ -208,15 +222,26 @@ export const SecretValue = ({
           aria-expanded={expanded}
           aria-labelledby={`${toggleLabelId} ${labelId}`}
           data-ui-secret-value-toggle=""
-          onClick={() => {
-            if (state === 'hidden') void reveal()
-            else hide()
+          onClick={event => {
+            if (state !== 'hidden') {
+              hide()
+
+              return
+            }
+
+            const { ownerDocument } = event.currentTarget
+
+            reveal().catch((error: unknown) => {
+              reportLumenError(error, ownerDocument)
+            })
           }}
           ref={toggleRef}
           size="sm"
           variant="outline"
         >
-          <span data-slot="secret-value-toggle-label" id={toggleLabelId}>{expanded ? labels.hide : labels.show}</span>
+          <span data-slot="secret-value-toggle-label" id={toggleLabelId}>
+            {expanded ? labels.hide : labels.show}
+          </span>
         </Button>
         {copy && secret !== undefined && (
           <span data-slot="secret-value-copy" ref={copyRef}>
@@ -233,17 +258,23 @@ export const SecretValue = ({
           </span>
         )}
       </span>
-      <span aria-atomic="true" aria-live="polite" className="ui-sr-only" data-slot="secret-value-status" role="status">{status}</span>
+      <span aria-atomic="true" aria-live="polite" className="ui-sr-only" data-slot="secret-value-status" role="status">
+        {status}
+      </span>
       <div className="ui-secret-value__error" data-slot="secret-value-error" hidden={state !== 'error'} role="alert">
         {state === 'error' && (
           <>
             <span data-slot="secret-value-error-message">{labels.error}</span>
             <Button
               data-ui-secret-value-retry=""
-              onClick={() => {
+              onClick={event => {
+                const { ownerDocument } = event.currentTarget
+
                 toggleRef.current?.focus({ preventScroll: true })
 
-                void reveal()
+                reveal().catch((error: unknown) => {
+                  reportLumenError(error, ownerDocument)
+                })
               }}
               size="sm"
               variant="outline"

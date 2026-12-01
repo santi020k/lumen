@@ -1,8 +1,19 @@
+import {
+  formatLumenMediaZoom,
+  type LumenMediaViewportLabels,
+  lumenMediaViewportActions,
+  lumenMediaViewportLabels
+} from '@santi020k/lumen-core/media-viewport'
+import {
+  applyLumenMediaViewportAction,
+  formatLumenMediaThumbnailState,
+  type LumenMediaViewportValue,
+  normalizeLumenMediaViewport,
+  panLumenMediaViewport,
+  resolveLumenMediaOrder
+} from '@santi020k/lumen-core/media-workspace'
 import { type ReactNode, useRef, useState } from 'react'
 import { type GestureResponderEvent, ScrollView, View, type ViewProps } from 'react-native'
-
-import { formatLumenMediaZoom, lumenMediaViewportActions, type LumenMediaViewportLabels, lumenMediaViewportLabels } from '@santi020k/lumen-core/media-viewport'
-import { applyLumenMediaViewportAction, formatLumenMediaThumbnailState, type LumenMediaViewportValue, normalizeLumenMediaViewport, panLumenMediaViewport, resolveLumenMediaOrder } from '@santi020k/lumen-core/media-workspace'
 
 import { LumenButton, LumenText } from './foundation-primitives.js'
 import { useLumenTheme } from './theme-context.js'
@@ -19,7 +30,15 @@ export interface LumenMediaThumbnailProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenMediaThumbnail = ({
-  children, disabled, label, onSelectionChange, order, selected, state = 'ready', stateLabel, style,
+  children,
+  disabled,
+  label,
+  onSelectionChange,
+  order,
+  selected,
+  state = 'ready',
+  stateLabel,
+  style,
   ...props
 }: LumenMediaThumbnailProps) => {
   const theme = useLumenTheme()
@@ -39,7 +58,13 @@ export const LumenMediaThumbnail = ({
         style={{ borderColor: selected ? theme.colors.brand : theme.colors.line, borderWidth: selected ? 2 : 1 }}
       >
         <View style={{ gap: theme.spacing.xs, minWidth: 0 }}>
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ aspectRatio: 1, overflow: 'hidden' }}>{children}</View>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ aspectRatio: 1, overflow: 'hidden' }}
+          >
+            {children}
+          </View>
           <LumenText>{`${selected ? '✓ ' : ''}${label}`}</LumenText>
           {position !== undefined && <LumenText>{position}</LumenText>}
           {state !== 'ready' && <LumenText>{formatLumenMediaThumbnailState(state, stateLabel)}</LumenText>}
@@ -54,9 +79,7 @@ export interface LumenMediaFilmstripProps extends ViewProps {
   selectionLabel: string
 }
 
-export const LumenMediaFilmstrip = ({
-  children, label, selectionLabel, style, ...props
-}: LumenMediaFilmstripProps) => {
+export const LumenMediaFilmstrip = ({ children, label, selectionLabel, style, ...props }: LumenMediaFilmstripProps) => {
   const theme = useLumenTheme()
 
   return (
@@ -92,26 +115,41 @@ const touchDistance = (event: GestureResponderEvent): number | undefined => {
 }
 
 export const LumenMediaViewport = ({
-  children, disabled = false, label, labels, locale, maxZoom = 4, onValueChange, ratio = 16 / 9,
-  style, value, ...props
+  children,
+  disabled = false,
+  label,
+  labels,
+  locale,
+  maxZoom = 4,
+  onValueChange,
+  ratio = 16 / 9,
+  style,
+  value,
+  ...props
 }: LumenMediaViewportProps) => {
   const theme = useLumenTheme()
   const current = normalizeLumenMediaViewport(value, maxZoom)
   const copy = { ...lumenMediaViewportLabels, ...labels }
   const [size, setSize] = useState({ width: 0, height: 0 })
 
-  const gestureRef = useRef<{
-    value: LumenMediaViewportValue
-    x: number
-    y: number
-    distance: number | undefined
-  } | undefined>(undefined)
+  const gestureRef = useRef<
+    | {
+        value: LumenMediaViewportValue
+        x: number
+        y: number
+        distance: number | undefined
+      }
+    | undefined
+  >(undefined)
 
   const safeRatio = Number.isFinite(ratio) && ratio >= 0.1 && ratio <= 10 ? ratio : 16 / 9
 
   const startGesture = (event: GestureResponderEvent) => {
     gestureRef.current = {
-      value: current, x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, distance: touchDistance(event)
+      value: current,
+      x: event.nativeEvent.pageX,
+      y: event.nativeEvent.pageY,
+      distance: touchDistance(event)
     }
   }
 
@@ -131,9 +169,15 @@ export const LumenMediaViewport = ({
         return
       }
 
-      onValueChange(normalizeLumenMediaViewport({
-        ...start.value, zoom: start.value.zoom * distance / start.distance
-      }, maxZoom))
+      onValueChange(
+        normalizeLumenMediaViewport(
+          {
+            ...start.value,
+            zoom: (start.value.zoom * distance) / start.distance
+          },
+          maxZoom
+        )
+      )
 
       return
     }
@@ -144,14 +188,16 @@ export const LumenMediaViewport = ({
       return
     }
 
-    onValueChange(panLumenMediaViewport(
-      start.value,
-      event.nativeEvent.pageX - start.x,
-      event.nativeEvent.pageY - start.y,
-      size.width,
-      size.height,
-      maxZoom
-    ))
+    onValueChange(
+      panLumenMediaViewport(
+        start.value,
+        event.nativeEvent.pageX - start.x,
+        event.nativeEvent.pageY - start.y,
+        size.width,
+        size.height,
+        maxZoom
+      )
+    )
   }
 
   return (
@@ -161,9 +207,7 @@ export const LumenMediaViewport = ({
         onLayout={event => {
           setSize(event.nativeEvent.layout)
         }}
-        onMoveShouldSetResponder={event => (
-          !disabled && (current.zoom > 1 || event.nativeEvent.touches.length > 1)
-        )}
+        onMoveShouldSetResponder={event => !disabled && (current.zoom > 1 || event.nativeEvent.touches.length > 1)}
         onResponderGrant={startGesture}
         onResponderMove={moveGesture}
         onResponderRelease={() => {
@@ -173,15 +217,24 @@ export const LumenMediaViewport = ({
           gestureRef.current = undefined
         }}
         onResponderTerminationRequest={() => true}
-        style={{ width: '100%', aspectRatio: safeRatio, overflow: 'hidden', backgroundColor: theme.colors.surfaceMuted, borderRadius: theme.radii.lg }}
+        style={{
+          width: '100%',
+          aspectRatio: safeRatio,
+          overflow: 'hidden',
+          backgroundColor: theme.colors.surfaceMuted,
+          borderRadius: theme.radii.lg
+        }}
       >
-        <View style={{ width: '100%',
-          height: '100%',
-          transform: [
-            { translateX: current.x * (current.zoom - 1) * size.width / 2 },
-            { translateY: current.y * (current.zoom - 1) * size.height / 2 },
-            { scale: current.zoom }
-          ] }}
+        <View
+          style={{
+            width: '100%',
+            height: '100%',
+            transform: [
+              { translateX: (current.x * (current.zoom - 1) * size.width) / 2 },
+              { translateY: (current.y * (current.zoom - 1) * size.height) / 2 },
+              { scale: current.zoom }
+            ]
+          }}
         >
           {children}
         </View>

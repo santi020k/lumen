@@ -8,13 +8,17 @@ export const bindComparisonReset = (node: Node, syncs: WeakMap<HTMLInputElement,
 
   roots.add(scope)
 
-  scope.addEventListener('reset', event => {
-    setTimeout(() => {
-      if (event.defaultPrevented) return
+  scope.addEventListener(
+    'reset',
+    event => {
+      setTimeout(() => {
+        if (event.defaultPrevented) return
 
-      for (const input of scope.querySelectorAll<HTMLInputElement>('[data-ui-image-comparison-input]')) {
-        if (input.isConnected && input.form === event.target) syncs.get(input)?.()
-      }
-    })
-  }, true)
+        for (const input of scope.querySelectorAll<HTMLInputElement>('[data-ui-image-comparison-input]')) {
+          if (input.isConnected && input.form === event.target) syncs.get(input)?.()
+        }
+      })
+    },
+    true
+  )
 }

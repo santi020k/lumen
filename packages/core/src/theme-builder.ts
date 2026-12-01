@@ -5,7 +5,8 @@ import {
   createThemePreset,
   exportThemeCss,
   type LumenThemePreset,
-  type LumenThemeTokens } from './theme.js'
+  type LumenThemeTokens
+} from './theme.js'
 
 export type LumenThemeBuilderExportFormat = 'css' | 'figma' | 'tokens'
 
@@ -28,9 +29,8 @@ export interface LumenThemeBuilderOptions {
   secondaryColor?: string | null
 }
 
-const isMissingNumericInput = (value: number | string | null | undefined): boolean => (
+const isMissingNumericInput = (value: number | string | null | undefined): boolean =>
   value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
-)
 
 const appearanceNumber = (value: number | string | null | undefined, fallback: number): number => {
   if (isMissingNumericInput(value)) return fallback
@@ -41,7 +41,9 @@ const appearanceNumber = (value: number | string | null | undefined, fallback: n
 }
 
 const scaleAppearanceDimensions = (
-  tokens: LumenThemeTokens, names: readonly string[], requested: number | string | null | undefined
+  tokens: LumenThemeTokens,
+  names: readonly string[],
+  requested: number | string | null | undefined
 ): void => {
   const scale = appearanceNumber(requested, 1)
   const dimensions = names.map(name => ({ name, value: Number.parseFloat(tokens[name] ?? '0') }))
@@ -55,7 +57,11 @@ const scaleAppearanceDimensions = (
 const customizeAppearance = (tokens: LumenThemeTokens, options: LumenThemeBuilderOptions): void => {
   scaleAppearanceDimensions(tokens, ['ui-radius-sm', 'ui-radius', 'ui-radius-lg'], options.radiusScale)
 
-  scaleAppearanceDimensions(tokens, ['zero', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'].map(name => `ui-space-${name}`), options.spacingScale)
+  scaleAppearanceDimensions(
+    tokens,
+    ['zero', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'].map(name => `ui-space-${name}`),
+    options.spacingScale
+  )
 
   tokens['ui-border-width'] = `${appearanceNumber(options.borderWidth, 1)}px`
 
@@ -84,28 +90,22 @@ export interface LumenThemeBuilderResult {
   tokens: LumenThemeTokens
 }
 
-export const coerceThemePreset = (value?: string | null): LumenThemePreset => value === 'studio' || value === 'glass' ? value : 'default'
+export const coerceThemePreset = (value?: string | null): LumenThemePreset =>
+  value === 'studio' || value === 'glass' ? value : 'default'
 
-export const coerceThemeBuilderExportFormat = (
-  value?: string | null
-): LumenThemeBuilderExportFormat => {
+export const coerceThemeBuilderExportFormat = (value?: string | null): LumenThemeBuilderExportFormat => {
   if (value === 'figma' || value === 'tokens') return value
 
   return 'css'
 }
 
-export const coerceThemeBuilderMode = (
-  value?: string | null
-): LumenThemeBuilderMode => (value === 'manual' ? 'manual' : 'generated')
+export const coerceThemeBuilderMode = (value?: string | null): LumenThemeBuilderMode =>
+  value === 'manual' ? 'manual' : 'generated'
 
-export const coerceThemeBuilderScheme = (
-  value?: string | null
-): LumenThemeBuilderScheme => (value === 'dark' ? 'dark' : 'light')
+export const coerceThemeBuilderScheme = (value?: string | null): LumenThemeBuilderScheme =>
+  value === 'dark' ? 'dark' : 'light'
 
-export const normalizeThemeBuilderHue = (
-  value: number | string | null | undefined,
-  fallback = 0
-): number => {
+export const normalizeThemeBuilderHue = (value: number | string | null | undefined, fallback = 0): number => {
   if (isMissingNumericInput(value)) return fallback
 
   const parsed = Number(value)
@@ -119,11 +119,7 @@ export const normalizeThemeBuilderHex = (value: string): string | null => {
   const hex = value.trim().replace(/^#/, '')
 
   if (/^[\da-f]{3}$/i.test(hex)) {
-    const expanded = [
-      hex.charAt(0),
-      hex.charAt(1),
-      hex.charAt(2)
-    ].map(character => character.repeat(2)).join('')
+    const expanded = [hex.charAt(0), hex.charAt(1), hex.charAt(2)].map(character => character.repeat(2)).join('')
 
     return `#${expanded}`.toLowerCase()
   }
@@ -131,9 +127,7 @@ export const normalizeThemeBuilderHex = (value: string): string | null => {
   return /^[\da-f]{6}$/i.test(hex) ? `#${hex.toLowerCase()}` : null
 }
 
-export const themeBuilderHexToHsl = (
-  value: string
-): { hue: number, value: string } | null => {
+export const themeBuilderHexToHsl = (value: string): { hue: number; value: string } | null => {
   const normalized = normalizeThemeBuilderHex(value)
 
   if (!normalized) return null
@@ -186,14 +180,10 @@ const applyManualColors = (
   if (secondary) tokens.accent = secondary.value
 }
 
-export const createThemeBuilderTokens = (
-  options: LumenThemeBuilderOptions = {}
-): LumenThemeBuilderResult => {
+export const createThemeBuilderTokens = (options: LumenThemeBuilderOptions = {}): LumenThemeBuilderResult => {
   const hue = normalizeThemeBuilderHue(options.hue)
 
-  const accentHue = normalizeThemeBuilderHue(
-    options.accentHue, normalizeThemeBuilderHue(hue + 150)
-  )
+  const accentHue = normalizeThemeBuilderHue(options.accentHue, normalizeThemeBuilderHue(hue + 150))
 
   const mode = coerceThemeBuilderMode(options.mode)
   const scheme = coerceThemeBuilderScheme(options.scheme)
@@ -201,12 +191,12 @@ export const createThemeBuilderTokens = (
   const baseHue = colors.primary?.hue ?? hue
   const baseAccentHue = colors.secondary?.hue ?? accentHue
 
-  const tokens = options.preset ?
-    createThemePreset(coerceThemePreset(options.preset), { scheme }) :
-    createThemeFromHue(baseHue, {
-      accentHue: baseAccentHue,
-      scheme
-    })
+  const tokens = options.preset
+    ? createThemePreset(coerceThemePreset(options.preset), { scheme })
+    : createThemeFromHue(baseHue, {
+        accentHue: baseAccentHue,
+        scheme
+      })
 
   applyManualColors(tokens, colors)
 
@@ -222,10 +212,7 @@ export const createThemeBuilderTokens = (
   }
 }
 
-export const exportThemeBuilderCss = (
-  tokens: LumenThemeTokens,
-  scheme: LumenThemeBuilderScheme
-): string => {
+export const exportThemeBuilderCss = (tokens: LumenThemeTokens, scheme: LumenThemeBuilderScheme): string => {
   const css = exportThemeCss(tokens)
   const firstLineEnd = css.indexOf('\n')
 
@@ -244,7 +231,9 @@ export const exportThemeBuilderValue = (
       createFigmaColorCollection(tokens, {
         collectionName: 'Lumen',
         modeName: scheme === 'dark' ? 'Dark' : 'Light'
-      }), null, 2
+      }),
+      null,
+      2
     )
   }
 

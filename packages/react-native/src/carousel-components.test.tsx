@@ -13,9 +13,16 @@ const scrollFixture = vi.hoisted(() => ({ scrollTo: vi.fn() }))
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 vi.mock('react-native', () => {
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
-  return { View: host('View'),
-    ScrollView: ({ ref, ...props }: Record<string, unknown> & {
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
+  return {
+    View: host('View'),
+    ScrollView: ({
+      ref,
+      ...props
+    }: Record<string, unknown> & {
       ref?: Ref<{ scrollTo: (options: unknown) => void }>
     }): ReactElement => {
       useImperativeHandle(ref, () => ({ scrollTo: scrollFixture.scrollTo }))
@@ -25,11 +32,31 @@ vi.mock('react-native', () => {
     Pressable: host('Pressable'),
     TextInput: host('TextInput'),
     ActivityIndicator: host('ActivityIndicator'),
-    Platform: { OS: 'ios' } }
+    Platform: { OS: 'ios' }
+  }
 })
 vi.mock('react-native-svg', () => {
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
-  return Object.fromEntries(['Svg', 'Path', 'Rect', 'Circle', 'Line', 'Polyline', 'Polygon', 'G', 'Defs', 'Stop', 'LinearGradient', 'Ellipse', 'Text'].map(name => [name, host(name)]))
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
+  return Object.fromEntries(
+    [
+      'Svg',
+      'Path',
+      'Rect',
+      'Circle',
+      'Line',
+      'Polyline',
+      'Polygon',
+      'G',
+      'Defs',
+      'Stop',
+      'LinearGradient',
+      'Ellipse',
+      'Text'
+    ].map(name => [name, host(name)])
+  )
 })
 
 const readProp = (instance: TestInstance, name: string): unknown => {
@@ -39,7 +66,11 @@ const readProp = (instance: TestInstance, name: string): unknown => {
 
 test('controls navigation, reconciles swipes and guards disabled and status states', async () => {
   const root = createRoot({ publicTextComponentTypes: ['Text'], textComponentTypes: ['Text'] })
-  const slides = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }]
+  const slides = [
+    { id: 'a', label: 'A' },
+    { id: 'b', label: 'B' },
+    { id: 'c', label: 'C' }
+  ]
   const emissions: number[] = []
   let index = 0
   let disabled = false
@@ -75,20 +106,43 @@ test('controls navigation, reconciles swipes and guards disabled and status stat
       callback(input)
     })
   }
-  const radio = (name: string): TestInstance => find(node => node.type === 'Pressable' &&
-    readProp(node, 'accessibilityRole') === 'radio' && readProp(node, 'accessibilityLabel') === name)
+  const radio = (name: string): TestInstance =>
+    find(
+      node =>
+        node.type === 'Pressable' &&
+        readProp(node, 'accessibilityRole') === 'radio' &&
+        readProp(node, 'accessibilityLabel') === name
+    )
   const viewport = (): TestInstance => find(node => node.type === 'ScrollView')
   await render()
-  expect(readProp(find(node => node.type === 'View' && readProp(node, 'accessibilityLabel') === 'B, slide 2 of 3'), 'aria-hidden')).toBe(true)
-  expect(readProp(find(node => node.type === 'View' && readProp(node, 'accessibilityLabel') === 'A, slide 1 of 3'), 'aria-hidden')).toBe(false)
+  expect(
+    readProp(
+      find(node => node.type === 'View' && readProp(node, 'accessibilityLabel') === 'B, slide 2 of 3'),
+      'aria-hidden'
+    )
+  ).toBe(true)
+  expect(
+    readProp(
+      find(node => node.type === 'View' && readProp(node, 'accessibilityLabel') === 'A, slide 1 of 3'),
+      'aria-hidden'
+    )
+  ).toBe(false)
   await invoke(radio('B, slide 2 of 3'), 'onPress')
   expect(emissions).toEqual([1])
   expect(readProp(radio('A, slide 1 of 3'), 'aria-checked')).toBe(true)
   expect(readProp(radio('B, slide 2 of 3'), 'aria-checked')).toBe(false)
-  expect(readProp(radio('A, slide 1 of 3'), 'accessibilityState')).toEqual({ checked: true, selected: true, disabled: false })
+  expect(readProp(radio('A, slide 1 of 3'), 'accessibilityState')).toEqual({
+    checked: true,
+    selected: true,
+    disabled: false
+  })
   index = 1
   await render()
-  expect(readProp(radio('B, slide 2 of 3'), 'accessibilityState')).toEqual({ checked: true, selected: true, disabled: false })
+  expect(readProp(radio('B, slide 2 of 3'), 'accessibilityState')).toEqual({
+    checked: true,
+    selected: true,
+    disabled: false
+  })
   await invoke(viewport(), 'onLayout', { nativeEvent: { layout: { width: 350 } } })
   await invoke(viewport(), 'onMomentumScrollEnd', { nativeEvent: { contentOffset: { x: 700 } } })
   expect(emissions).toEqual([1, 2])
@@ -102,11 +156,15 @@ test('controls navigation, reconciles swipes and guards disabled and status stat
   status = 'loading'
   await render()
   expect(root.container.queryAll(node => node.type === 'ScrollView')).toHaveLength(0)
-  expect(root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Loading fixture')).toHaveLength(1)
+  expect(
+    root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Loading fixture')
+  ).toHaveLength(1)
   status = 'ready'
   index = 99
   await render()
-  expect(root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Invalid fixture')).toHaveLength(1)
+  expect(
+    root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Invalid fixture')
+  ).toHaveLength(1)
   await act(async () => {
     await Promise.resolve()
     root.unmount()
@@ -124,7 +182,11 @@ test('malformed decoded carousel slides render invalid status without slide call
       await Promise.resolve()
       root.render(<LumenCarousel {...props} />)
     })
-    expect(root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Invalid carousel selection')).toHaveLength(1)
+    expect(
+      root.container.queryAll(
+        node => node.type === 'Text' && readProp(node, 'children') === 'Invalid carousel selection'
+      )
+    ).toHaveLength(1)
   }
   expect(renderSlide).not.toHaveBeenCalled()
   await act(async () => {
@@ -143,9 +205,21 @@ test('decoded QR values and stepper rows reach their visible error states', asyn
       await Promise.resolve()
       root.render(<LumenQRCode {...props} />)
     })
-    expect(root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Unable to generate QR code')).toHaveLength(1)
+    expect(
+      root.container.queryAll(
+        node => node.type === 'Text' && readProp(node, 'children') === 'Unable to generate QR code'
+      )
+    ).toHaveLength(1)
   }
-  for (const raw of ['null', '{}', '[null]', '[1]', '[{"id":5}]', '[{"id":"a","title":{}}]', '[{"id":"a","title":"A","description":{}}]']) {
+  for (const raw of [
+    'null',
+    '{}',
+    '[null]',
+    '[1]',
+    '[{"id":5}]',
+    '[{"id":"a","title":{}}]',
+    '[{"id":"a","title":"A","description":{}}]'
+  ]) {
     const decoded: unknown = JSON.parse(raw)
     const props: LumenStepperProps = { label: 'Steps', steps: [], currentStep: 0 }
     Object.defineProperty(props, 'steps', { value: decoded })
@@ -153,7 +227,9 @@ test('decoded QR values and stepper rows reach their visible error states', asyn
       await Promise.resolve()
       root.render(<LumenStepper {...props} />)
     })
-    expect(root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Steps unavailable')).toHaveLength(1)
+    expect(
+      root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Steps unavailable')
+    ).toHaveLength(1)
   }
   await act(async () => {
     await Promise.resolve()

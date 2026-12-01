@@ -1,15 +1,15 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { filterWorkspaceRecords, updateWorkspaceRecord, workspaceRecords } from './workspace-model'
 
 describe('workspace workflow', () => {
-  test('searches the complete collection and preserves source order', () => {
+  it('searches the complete collection and preserves source order', () => {
     expect(filterWorkspaceRecords(workspaceRecords, ' lumen 200 ')).toEqual([workspaceRecords[199]])
     expect(filterWorkspaceRecords(workspaceRecords, 'missing')).toEqual([])
     expect(filterWorkspaceRecords(workspaceRecords, '')).toHaveLength(200)
   })
 
-  test('saves only the selected record without modifying the original collection', () => {
+  it('saves only the selected record without modifying the original collection', () => {
     const updated = { id: '1', name: 'Updated', note: 'Saved note' }
     const result = updateWorkspaceRecord(workspaceRecords, updated)
 

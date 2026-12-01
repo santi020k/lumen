@@ -36,28 +36,18 @@ export const resolveLumenMenuPosition = ({
 }: LumenMenuPositionInput): LumenMenuPosition => {
   const minimumLeft = leftInset + margin
 
-  const maximumLeft = Math.max(
-    minimumLeft,
-    windowWidth - rightInset - menuWidth - margin
-  )
+  const maximumLeft = Math.max(minimumLeft, windowWidth - rightInset - menuWidth - margin)
 
-  const left = Math.max(
-    minimumLeft,
-    Math.min(anchorX + anchorWidth - menuWidth, maximumLeft)
-  )
+  const left = Math.max(minimumLeft, Math.min(anchorX + anchorWidth - menuWidth, maximumLeft))
 
   const estimatedHeight = Math.max(1, itemCount) * 48 + margin * 2
   const below = anchorY + anchorHeight + 4
   const minimumTop = topInset + margin
 
-  const maximumTop = Math.max(
-    minimumTop,
-    windowHeight - bottomInset - estimatedHeight - margin
-  )
+  const maximumTop = Math.max(minimumTop, windowHeight - bottomInset - estimatedHeight - margin)
 
-  const preferredTop = below + estimatedHeight <= windowHeight - bottomInset - margin ?
-    below :
-    anchorY - estimatedHeight
+  const preferredTop =
+    below + estimatedHeight <= windowHeight - bottomInset - margin ? below : anchorY - estimatedHeight
 
   const top = Math.max(minimumTop, Math.min(preferredTop, maximumTop))
 

@@ -7,7 +7,7 @@ import { afterEach, expect, test } from 'vitest'
 
 import { Select } from './index.js'
 
-const mounted: { container: HTMLElement, root: Root }[] = []
+const mounted: { container: HTMLElement; root: Root }[] = []
 
 const requireElement = <T extends Element>(element: T | null | undefined): T => {
   if (!element) throw new Error('Expected select fixture element')
@@ -21,7 +21,9 @@ const press = (element: Element, key: string): void => {
   })
 }
 
-const renderSelect = (options: string[]): {
+const renderSelect = (
+  options: string[]
+): {
   changes: string[]
   container: HTMLElement
   listbox: HTMLElement
@@ -35,13 +37,18 @@ const renderSelect = (options: string[]): {
   mounted.push({ container, root })
 
   act(() => {
-    root.render(createElement(
-      'div', null, createElement(Select, {
-        'aria-label': 'City',
-        onValueChange: (value: string) => changes.push(value),
-        options
-      }), createElement('button', { id: 'after', type: 'button' }, 'After')
-    ))
+    root.render(
+      createElement(
+        'div',
+        null,
+        createElement(Select, {
+          'aria-label': 'City',
+          onValueChange: (value: string) => changes.push(value),
+          options
+        }),
+        createElement('button', { id: 'after', type: 'button' }, 'After')
+      )
+    )
   })
 
   return {
@@ -52,9 +59,10 @@ const renderSelect = (options: string[]): {
   }
 }
 
-const getOption = (container: HTMLElement, value: string): HTMLElement => requireElement(
-  [...container.querySelectorAll<HTMLElement>('[data-ui-select-option]')].find(item => item.dataset.value === value)
-)
+const getOption = (container: HTMLElement, value: string): HTMLElement =>
+  requireElement(
+    [...container.querySelectorAll<HTMLElement>('[data-ui-select-option]')].find(item => item.dataset.value === value)
+  )
 
 afterEach(() => {
   for (const { container, root } of mounted.splice(0)) {
@@ -77,7 +85,14 @@ test('an iframe select keeps internal keyboard focus and closes when focus leave
 
   mounted.push({ container: frame, root })
   act(() => {
-    root.render(createElement('div', null, createElement(Select, { 'aria-label': 'Plan', options: ['Free', 'Pro'] }), createElement('button', { id: 'after', type: 'button' }, 'After')))
+    root.render(
+      createElement(
+        'div',
+        null,
+        createElement(Select, { 'aria-label': 'Plan', options: ['Free', 'Pro'] }),
+        createElement('button', { id: 'after', type: 'button' }, 'After')
+      )
+    )
   })
 
   const trigger = requireElement(owner.querySelector<HTMLButtonElement>('[data-ui-select-trigger]'))
@@ -145,10 +160,12 @@ test('moving focus outside the select closes its listbox', () => {
   expect(listbox.hidden).toBe(false)
 
   act(() => {
-    getOption(container, 'Free').dispatchEvent(new FocusEvent('focusout', {
-      bubbles: true,
-      relatedTarget: getOption(container, 'Pro')
-    }))
+    getOption(container, 'Free').dispatchEvent(
+      new FocusEvent('focusout', {
+        bubbles: true,
+        relatedTarget: getOption(container, 'Pro')
+      })
+    )
   })
   expect(listbox.hidden).toBe(false)
 
@@ -186,7 +203,9 @@ for (const { expected, key } of openingKeys) {
     mounted.push({ container, root })
 
     act(() => {
-      root.render(createElement(Select, { 'aria-label': 'Plan', defaultValue: 'Pro', options: ['Free', 'Pro', 'Team'] }))
+      root.render(
+        createElement(Select, { 'aria-label': 'Plan', defaultValue: 'Pro', options: ['Free', 'Pro', 'Team'] })
+      )
     })
 
     const listbox = requireElement(container.querySelector<HTMLElement>('[data-ui-select-list]'))

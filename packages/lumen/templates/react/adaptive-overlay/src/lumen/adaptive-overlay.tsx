@@ -30,31 +30,36 @@ const server = () => false
 
 /** Presentation changes with CSS; content stays mounted and the dialog owns focus. */
 export const AdaptiveOverlay = ({
-  id, title, triggerLabel, closeLabel, fallbackHref, children
+  id,
+  title,
+  triggerLabel,
+  closeLabel,
+  fallbackHref,
+  children
 }: AdaptiveOverlayProps) => {
   const ready = useSyncExternalStore(subscribe, hydrated, server)
   const [open, setOpen] = useState(false)
 
   return (
     <div>
-      {ready ?
-        (
-          <Button
-            aria-haspopup="dialog"
-            aria-controls={id}
-            onClick={event => {
-              event.currentTarget.focus({ preventScroll: true })
+      {ready ? (
+        <Button
+          aria-haspopup="dialog"
+          aria-controls={id}
+          onClick={event => {
+            event.currentTarget.focus({ preventScroll: true })
 
-              setOpen(true)
-            }}
-          >
-            {triggerLabel}
-          </Button>
-        ) :
-        <Link href={fallbackHref}>{triggerLabel}</Link>}
-      <Dialog className="adaptive-overlay" id={id} open={open} onOpenChange={setOpen} aria-labelledby={id + '-title'}>
+            setOpen(true)
+          }}
+        >
+          {triggerLabel}
+        </Button>
+      ) : (
+        <Link href={fallbackHref}>{triggerLabel}</Link>
+      )}
+      <Dialog className="adaptive-overlay" id={id} open={open} onOpenChange={setOpen} aria-labelledby={`${id}-title`}>
         <DialogHeader className="adaptive-overlay__heading">
-          <DialogTitle id={id + '-title'}>{title}</DialogTitle>
+          <DialogTitle id={`${id}-title`}>{title}</DialogTitle>
           <DialogClose variant="outline">{closeLabel}</DialogClose>
         </DialogHeader>
         <DialogBody className="adaptive-overlay__body">{children}</DialogBody>

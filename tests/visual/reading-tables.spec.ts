@@ -5,7 +5,9 @@ for (const direction of ['ltr', 'rtl']) {
     test(`${adapter} preserves row identifiers while scrolling ${direction}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 1000 })
       await page.goto('/internal/reading-tables')
-      await page.evaluate(value => { document.documentElement.dir = value }, direction)
+      await page.evaluate(value => {
+        document.documentElement.dir = value
+      }, direction)
       const viewport = page.locator(`#${adapter}-table`)
       await expect(viewport).toHaveClass(/ui-table-wrap--sticky-column/)
       const label = viewport.locator('tbody th').first()
@@ -42,7 +44,9 @@ test('reference tables expose a named scroll hint only when needed', async ({ pa
 test('sticky row identifiers release at enlarged text sizes and in record layouts', async ({ page }) => {
   await page.setViewportSize({ width: 240, height: 1000 })
   await page.goto('/internal/reading-tables')
-  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
   for (const adapter of ['astro', 'react', 'elements']) {
     await expect(page.locator(`#${adapter}-table tbody th`).first()).toHaveCSS('position', 'static')
   }
@@ -53,11 +57,17 @@ test('Elements updates its sticky column attribute without replacing table conte
   await page.goto('/internal/reading-tables')
   const table = page.locator('#elements-table')
   await expect(table).toHaveClass(/ui-table-wrap--sticky-column/)
-  await table.evaluate(element => { element.setAttribute('sticky-first-column', 'false') })
+  await table.evaluate(element => {
+    element.setAttribute('sticky-first-column', 'false')
+  })
   await expect(table).not.toHaveClass(/ui-table-wrap--sticky-column/)
   await expect(table.locator('tbody tr')).toHaveCount(3)
-  await table.evaluate(element => { element.setAttribute('sticky-first-column', 'true') })
+  await table.evaluate(element => {
+    element.setAttribute('sticky-first-column', 'true')
+  })
   await expect(table).toHaveClass(/ui-table-wrap--sticky-column/)
-  await table.evaluate(element => { element.setAttribute('sticky-first-column', '') })
+  await table.evaluate(element => {
+    element.setAttribute('sticky-first-column', '')
+  })
   await expect(table).toHaveClass(/ui-table-wrap--sticky-column/)
 })

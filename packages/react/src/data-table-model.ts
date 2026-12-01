@@ -3,16 +3,15 @@ export interface DataTableSort {
   key: string
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => (
+const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-)
 
-export const validDataTableSort = (value: unknown): DataTableSort | null => (
-  isRecord(value) && typeof value.key === 'string' &&
-  (value.direction === 'ascending' || value.direction === 'descending') ?
-    { key: value.key, direction: value.direction } :
-    null
-)
+export const validDataTableSort = (value: unknown): DataTableSort | null =>
+  isRecord(value) &&
+  typeof value.key === 'string' &&
+  (value.direction === 'ascending' || value.direction === 'descending')
+    ? { key: value.key, direction: value.direction }
+    : null
 
 /** Valid, unique criteria in priority order; malformed entries are dropped. */
 export const validDataTableSorting = (value: unknown): DataTableSort[] => {
@@ -40,7 +39,8 @@ export const nextDataTableSorting = (
   additive: boolean
 ): DataTableSort[] => {
   const reverse = (sort: DataTableSort): DataTableSort => ({
-    key: sort.key, direction: sort.direction === 'ascending' ? 'descending' : 'ascending'
+    key: sort.key,
+    direction: sort.direction === 'ascending' ? 'descending' : 'ascending'
   })
 
   if (!additive) {
@@ -49,18 +49,16 @@ export const nextDataTableSorting = (
     return [primary?.key === key ? reverse(primary) : { key, direction: 'ascending' }]
   }
 
-  return current.some(sort => sort.key === key) ?
-    current.map(sort => sort.key === key ? reverse(sort) : sort) :
-    [...current, { key, direction: 'ascending' }]
+  return current.some(sort => sort.key === key)
+    ? current.map(sort => (sort.key === key ? reverse(sort) : sort))
+    : [...current, { key, direction: 'ascending' }]
 }
 
-export const sameDataTableSort = (left: DataTableSort | undefined, right: DataTableSort | undefined): boolean => (
+export const sameDataTableSort = (left: DataTableSort | undefined, right: DataTableSort | undefined): boolean =>
   left?.key === right?.key && left?.direction === right?.direction
-)
 
-export const toggleDataTableId = (ids: readonly string[], id: string): string[] => (
+export const toggleDataTableId = (ids: readonly string[], id: string): string[] =>
   ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id]
-)
 
 /**
  * Toggle every rendered row. IDs outside the rendered rows, such as other server pages, are kept.
@@ -68,7 +66,5 @@ export const toggleDataTableId = (ids: readonly string[], id: string): string[] 
 export const toggleDataTableIds = (ids: readonly string[], rendered: readonly string[]): string[] => {
   const all = rendered.length > 0 && rendered.every(id => ids.includes(id))
 
-  return all ?
-    ids.filter(id => !rendered.includes(id)) :
-    [...ids, ...rendered.filter(id => !ids.includes(id))]
+  return all ? ids.filter(id => !rendered.includes(id)) : [...ids, ...rendered.filter(id => !ids.includes(id))]
 }

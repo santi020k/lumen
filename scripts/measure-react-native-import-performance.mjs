@@ -46,14 +46,21 @@ await mkdir(benchmarkRoot, { recursive: true })
 const fixtureRoot = await mkdtemp(join(benchmarkRoot, 'native-import-benchmark-'))
 const manifest = JSON.parse(await readFile(join(playgroundRoot, 'package.json'), 'utf8'))
 
-const iconSource = (await Promise.all(['house', 'search', 'chart-no-axes-combined', 'settings'].map(name => (
-  readFile(join(repositoryRoot, `packages/react-native/src/static-icons/${name}.generated.tsx`), 'utf8')
-)))).join('\n')
+const iconSource = (
+  await Promise.all(
+    ['house', 'search', 'chart-no-axes-combined', 'settings'].map(name =>
+      readFile(join(repositoryRoot, `packages/react-native/src/static-icons/${name}.generated.tsx`), 'utf8')
+    )
+  )
+).join('\n')
 
 const search = extractNativeGraphics(iconSource, ['LumenSearchIconGraphic'])
 
 const navigation = extractNativeGraphics(iconSource, [
-  'LumenHouseIconGraphic', 'LumenSearchIconGraphic', 'LumenChartNoAxesCombinedIconGraphic', 'LumenSettingsIconGraphic'
+  'LumenHouseIconGraphic',
+  'LumenSearchIconGraphic',
+  'LumenChartNoAxesCombinedIconGraphic',
+  'LumenSettingsIconGraphic'
 ])
 
 const scenarios = {
@@ -129,11 +136,20 @@ const exportFixture = async (scenario, iteration) => {
 
   await mkdir(directory)
 
-  await writeFile(join(directory, 'package.json'), `${JSON.stringify({ ...manifest, name: 'lumen-native-import-benchmark', main: 'index.js' })}\n`)
+  await writeFile(
+    join(directory, 'package.json'),
+    `${JSON.stringify({ ...manifest, name: 'lumen-native-import-benchmark', main: 'index.js' })}\n`
+  )
 
-  await writeFile(join(directory, 'app.json'), JSON.stringify({ expo: { name: 'Lumen benchmark', slug: 'lumen-benchmark' } }))
+  await writeFile(
+    join(directory, 'app.json'),
+    JSON.stringify({ expo: { name: 'Lumen benchmark', slug: 'lumen-benchmark' } })
+  )
 
-  await writeFile(join(directory, 'index.js'), "import { registerRootComponent } from 'expo'\nimport App from './App'\nregisterRootComponent(App)\n")
+  await writeFile(
+    join(directory, 'index.js'),
+    "import { registerRootComponent } from 'expo'\nimport App from './App'\nregisterRootComponent(App)\n"
+  )
 
   await writeFile(join(directory, 'App.tsx'), scenarios[scenario])
 
@@ -187,23 +203,42 @@ try {
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
 
   if (process.argv.includes('--check')) {
-    const budgets = JSON.parse(await readFile(join(repositoryRoot, 'registry', 'react-native-import-budgets.json'), 'utf8'))
+    const budgets = JSON.parse(
+      await readFile(join(repositoryRoot, 'registry', 'react-native-import-budgets.json'), 'utf8')
+    )
     const baseline = report.scenarios.baseline.bundleBytes
     const foundations = report.scenarios.foundations.bundleBytes
 
-    assert.ok(foundations - baseline <= budgets.foundationOverheadBytes, 'Foundation import exceeds its Hermes overhead budget')
+    assert.ok(
+      foundations - baseline <= budgets.foundationOverheadBytes,
+      'Foundation import exceeds its Hermes overhead budget'
+    )
 
-    assert.ok(report.scenarios.graphics.bundleBytes - baseline <= budgets.graphicsOverheadBytes, 'Static graphics import exceeds its Hermes overhead budget')
+    assert.ok(
+      report.scenarios.graphics.bundleBytes - baseline <= budgets.graphicsOverheadBytes,
+      'Static graphics import exceeds its Hermes overhead budget'
+    )
 
-    assert.ok(report.scenarios['graphics-navigation'].bundleBytes - baseline <= budgets.graphicsOverheadBytes, 'Static navigation graphics exceed their Hermes overhead budget')
+    assert.ok(
+      report.scenarios['graphics-navigation'].bundleBytes - baseline <= budgets.graphicsOverheadBytes,
+      'Static navigation graphics exceed their Hermes overhead budget'
+    )
 
-    assert.ok(report.scenarios['catalog-navigation'].bundleBytes - baseline <= budgets.graphicsOverheadBytes, 'Canonical navigation graphics exceed their Hermes overhead budget')
+    assert.ok(
+      report.scenarios['catalog-navigation'].bundleBytes - baseline <= budgets.graphicsOverheadBytes,
+      'Canonical navigation graphics exceed their Hermes overhead budget'
+    )
 
-    assert.ok(report.scenarios['root-navigation'].bundleBytes <= budgets.rootBundleBytes, 'Root navigation exceeds its Hermes bundle budget')
+    assert.ok(
+      report.scenarios['root-navigation'].bundleBytes <= budgets.rootBundleBytes,
+      'Root navigation exceeds its Hermes bundle budget'
+    )
 
-    assert.ok(report.scenarios['root-icon'].bundleBytes <= budgets.rootBundleBytes, 'Root import exceeds its Hermes bundle budget')
+    assert.ok(
+      report.scenarios['root-icon'].bundleBytes <= budgets.rootBundleBytes,
+      'Root import exceeds its Hermes bundle budget'
+    )
   }
-
 } finally {
   await rm(fixtureRoot, { force: true, recursive: true })
 }

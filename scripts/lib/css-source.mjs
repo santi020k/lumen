@@ -166,13 +166,17 @@ export const splitCssSelectors = selector => {
   for (let index = 0; index < selector.length; index += 1) {
     const literalEnd = skipCssLiteral(selector, index)
 
-    if (literalEnd !== index) { index = literalEnd;
+    if (literalEnd !== index) {
+      index = literalEnd
 
- continue }
+      continue
+    }
 
-    if (selector[index] === '(' || selector[index] === '[') { index = findCssGroupEnd(selector, index);
+    if (selector[index] === '(' || selector[index] === '[') {
+      index = findCssGroupEnd(selector, index)
 
- continue }
+      continue
+    }
 
     if (selector[index] === ',') {
       selectors.push(selector.slice(start, index).trim())

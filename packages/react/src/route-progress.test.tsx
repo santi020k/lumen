@@ -3,7 +3,7 @@ import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { RouteProgress } from './route-progress.js'
 
@@ -57,7 +57,7 @@ const advance = (ms: number): void => {
 const value = (): number => Number(bar().style.getPropertyValue('--ui-route-progress-value'))
 
 describe('RouteProgress', () => {
-  test('server-renders an idle bar hidden from assistive technology', () => {
+  it('server-renders an idle bar hidden from assistive technology', () => {
     const html = renderToStaticMarkup(<RouteProgress active={false} />)
 
     expect(html).toContain('class="ui-route-progress"')
@@ -67,7 +67,7 @@ describe('RouteProgress', () => {
     expect(html).not.toContain('role=')
   })
 
-  test('shows a named progressbar after the delay and completes when active turns false', () => {
+  it('shows a named progressbar after the delay and completes when active turns false', () => {
     render(<RouteProgress active label="Loading article" />)
 
     expect(bar().dataset.state).toBe('pending')
@@ -94,7 +94,7 @@ describe('RouteProgress', () => {
     expect(bar().hasAttribute('role')).toBe(false)
   })
 
-  test('never flashes when the transition ends inside the delay', () => {
+  it('never flashes when the transition ends inside the delay', () => {
     render(<RouteProgress active delay={300} />)
 
     advance(200)
@@ -107,7 +107,7 @@ describe('RouteProgress', () => {
     expect(bar().hasAttribute('role')).toBe(false)
   })
 
-  test('stays static without trickling when motion is reduced', () => {
+  it('stays static without trickling when motion is reduced', () => {
     const view = document.defaultView
 
     if (!view) throw new Error('Expected a window')
@@ -125,7 +125,7 @@ describe('RouteProgress', () => {
     Reflect.deleteProperty(view, 'matchMedia')
   })
 
-  test('clears its timers on unmount', () => {
+  it('clears its timers on unmount', () => {
     render(<RouteProgress active />)
 
     advance(150)

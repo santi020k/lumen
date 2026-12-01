@@ -7,8 +7,8 @@ import '../styles/components/terminal.css'
 import {
   getLumenTerminalCopyValue,
   getLumenTerminalLineClassName,
-  lumenTerminalDefaultPrompt,
   type LumenTerminalLine,
+  lumenTerminalDefaultPrompt,
   resolveLumenAstroProps,
   resolveLumenOptionalText,
   resolveLumenTerminalLineKind
@@ -60,7 +60,8 @@ const resolvedTitle = resolveLumenOptionalText(title)
 const bodyLabel = resolveLumenOptionalText(label) ?? resolvedTitle ?? 'Terminal'
 const resolvedCopyLabel = resolveLumenOptionalText(copyLabel) ?? 'Copy commands'
 const resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? 'Commands copied to clipboard'
-const resolvedErrorLabel = resolveLumenOptionalText(errorLabel) ?? 'Could not copy commands. Select and copy them manually.'
+const resolvedErrorLabel =
+  resolveLumenOptionalText(errorLabel) ?? 'Could not copy commands. Select and copy them manually.'
 ---
 
 <figure class:list={classList} data-slot="terminal" {...passthrough}>

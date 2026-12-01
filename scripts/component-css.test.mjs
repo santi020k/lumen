@@ -22,7 +22,8 @@ test('CSS scanning preserves nested and quoted delimiters', () => {
   assert.equal(nodes[1].header, '.ui-card')
 
   assert.deepEqual(splitCssSelectors('.ui-button:is(:hover, :focus), [data-label="x,y"] .ui-card'), [
-    '.ui-button:is(:hover, :focus)', '[data-label="x,y"] .ui-card'
+    '.ui-button:is(:hover, :focus)',
+    '[data-label="x,y"] .ui-card'
   ])
 
   assert.throws(() => readCssNodes('.ui-button { content: "unterminated'), /Unterminated CSS string/)
@@ -144,11 +145,37 @@ test('all web packages resolve the public appearance styles', async () => {
     const { name } = JSON.parse(await readFile(manifest, 'utf8'))
     const resolve = createRequire(manifest).resolve
 
-    for (const entry of ['themes/studio', 'effects/glass', 'themes/santi020k', 'themes/paper', 'themes/field', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/kinjar', 'themes/classic']) {
+    for (const entry of [
+      'themes/studio',
+      'effects/glass',
+      'themes/santi020k',
+      'themes/paper',
+      'themes/field',
+      'themes/clay',
+      'themes/luminous',
+      'themes/voltage',
+      'themes/signal',
+      'themes/kinjar',
+      'themes/classic'
+    ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
 
-      if (adapter === 'core' || (adapter === 'lumen' && ['themes/field', 'themes/paper', 'themes/clay', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/kinjar', 'themes/classic'].includes(entry))) assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
+      if (
+        adapter === 'core' ||
+        (adapter === 'lumen' &&
+          [
+            'themes/field',
+            'themes/paper',
+            'themes/clay',
+            'themes/luminous',
+            'themes/voltage',
+            'themes/signal',
+            'themes/kinjar',
+            'themes/classic'
+          ].includes(entry))
+      )
+        assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
       else assert(css.includes(`@import "@santi020k/lumen-core/styles/${entry}.css"`))
     }
   }
@@ -185,15 +212,23 @@ test('generated SVGs include icon defaults without overriding component state ac
 test('every independent CSS chunk establishes the complete public order before Tailwind can create base', async () => {
   const canonical = readCssNodes(await read('packages/lumen/layers.css'))[0].header
 
-  assert.equal(canonical, '@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities')
+  assert.equal(
+    canonical,
+    '@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities'
+  )
 
   const roots = [
-    'packages/core/styles', 'packages/astro/styles/parts', 'packages/astro/styles/runtime',
+    'packages/core/styles',
+    'packages/astro/styles/parts',
+    'packages/astro/styles/runtime',
     ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/components`)
   ]
 
   for (const root of roots) {
-    for (const entry of await readdir(new URL(`../${root}`, import.meta.url), { recursive: true, withFileTypes: true })) {
+    for (const entry of await readdir(new URL(`../${root}`, import.meta.url), {
+      recursive: true,
+      withFileTypes: true
+    })) {
       if (!entry.isFile() || !entry.name.endsWith('.css')) continue
 
       const path = pathToFileURL(`${entry.parentPath}/${entry.name}`)
@@ -203,14 +238,21 @@ test('every independent CSS chunk establishes the complete public order before T
     }
   }
 
-  for (const path of ['packages/lumen/styles.css', 'packages/lumen/styles/world-map.css', 'packages/lumen/styles/motion.css',
-    ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/foundation.css`)]) {
+  for (const path of [
+    'packages/lumen/styles.css',
+    'packages/lumen/styles/world-map.css',
+    'packages/lumen/styles/motion.css',
+    'packages/lumen/styles/route-motion.css',
+    ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/foundation.css`)
+  ]) {
     assert.equal(readCssNodes(await read(path))[0]?.header, canonical, path)
   }
 })
 
 test('map animation keyframes travel with the map instead of the foundation', () => {
-  const result = partitionComponentCss(['.ui-world-map { animation: ui-map-enter 1s; } @keyframes ui-map-enter { from { opacity: 0; } }'])
+  const result = partitionComponentCss([
+    '.ui-world-map { animation: ui-map-enter 1s; } @keyframes ui-map-enter { from { opacity: 0; } }'
+  ])
 
   assert.doesNotMatch(result.foundation, /ui-map-enter/u)
 
@@ -228,20 +270,28 @@ test('portrait animation keyframes travel with the portrait instead of static co
 
   assert.doesNotMatch(result.foundation + result.parts.get('button'), /ui-animated-portrait/u)
 
-  for (const name of names) assert(result.parts.get('animated-portrait').includes(`@keyframes ui-animated-portrait-${name}`))
+  for (const name of names)
+    assert(result.parts.get('animated-portrait').includes(`@keyframes ui-animated-portrait-${name}`))
 })
 
 test('reveal and duration modifiers ship with the components that render them', async () => {
   for (const [modifier, family] of [
-    ['scroll-reveal-slide-up', 'scroll-reveal'], ['scroll-reveal-curtain', 'scroll-reveal'],
-    ['reveal-group-scale', 'reveal-group'], ['reveal-group-rule', 'reveal-group'],
-    ['motion-duration-slow', 'motion-duration'], ['motion-duration-scene', 'motion-duration'],
+    ['scroll-reveal-slide-up', 'scroll-reveal'],
+    ['scroll-reveal-curtain', 'scroll-reveal'],
+    ['reveal-group-scale', 'reveal-group'],
+    ['reveal-group-rule', 'reveal-group'],
+    ['motion-duration-slow', 'motion-duration'],
+    ['motion-duration-scene', 'motion-duration'],
     ['reveal-distance-lg', 'reveal-motion']
-  ]) assert.equal(normalizeCssFamily(modifier), family, modifier)
+  ])
+    assert.equal(normalizeCssFamily(modifier), family, modifier)
 
-  const parts = new Set((await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name => name.slice(0, -4)))
+  const parts = new Set(
+    (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name => name.slice(0, -4))
+  )
 
-  for (const orphan of ['scroll-reveal-slide-up', 'reveal-group-fade', 'motion-duration-fast']) assert(!parts.has(orphan), orphan)
+  for (const orphan of ['scroll-reveal-slide-up', 'reveal-group-fade', 'motion-duration-fast'])
+    assert(!parts.has(orphan), orphan)
 
   for (const [component, expected] of [
     ['scroll-reveal', ['scroll-reveal', 'motion-duration', 'reveal-motion']],
@@ -251,12 +301,14 @@ test('reveal and duration modifiers ship with the components that render them', 
   ]) {
     const css = await read(`packages/core/styles/components/${component}.css`)
 
-    for (const part of expected) assert.match(css, new RegExp(`@import "\\.\\./parts/${part}\\.css";`, 'u'), `${component} loads ${part}`)
+    for (const part of expected)
+      assert.match(css, new RegExp(`@import "\\.\\./parts/${part}\\.css";`, 'u'), `${component} loads ${part}`)
   }
 
   const reveal = await read('packages/core/styles/parts/scroll-reveal.css')
 
-  for (const variant of ['fade', 'slide-up', 'scale', 'curtain', 'rule']) assert(reveal.includes(`.ui-scroll-reveal-${variant}`), variant)
+  for (const variant of ['fade', 'slide-up', 'scale', 'curtain', 'rule'])
+    assert(reveal.includes(`.ui-scroll-reveal-${variant}`), variant)
 
   assert.match(await read('packages/core/styles/parts/motion-duration.css'), /\.ui-motion-duration-entrance/u)
 
@@ -268,13 +320,15 @@ test('reveal and duration modifiers ship with the components that render them', 
 })
 
 test('scroll-linked keyframes and the progress registration travel with their components', async () => {
-  const result = partitionComponentCss([`@layer lumen.components {
+  const result = partitionComponentCss([
+    `@layer lumen.components {
     .ui-parallax > * { animation: ui-parallax linear both; }
     @keyframes ui-parallax { to { translate: 0 6%; } }
     @property --ui-view-progress { syntax: "<number>"; inherits: false; initial-value: 1; }
     @keyframes ui-view-progress { to { --ui-view-progress: 1; } }
     .ui-view-progress { animation: ui-view-progress linear both; }
-  }`])
+  }`
+  ])
 
   assert.doesNotMatch(result.foundation, /ui-parallax|ui-view-progress/u)
 
@@ -290,30 +344,60 @@ test('scroll-linked keyframes and the progress registration travel with their co
 })
 
 test('prose table cells keep whole words when columns size themselves', async () => {
-  const selector = '.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { overflow-wrap: break-word; }'
+  const selector =
+    '.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { overflow-wrap: break-word; }'
+
+  // Biome indents nested rules and may wrap long selectors, so compare whitespace-collapsed text.
+  const collapse = css => css.replaceAll(/\s+/gu, ' ').replaceAll(/\( | \)/gu, match => match.trim())
 
   for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/prose.css']) {
-    assert((await read(path)).includes(selector), `${path} keeps prose table words intact`)
+    assert(collapse(await read(path)).includes(selector), `${path} keeps prose table words intact`)
+  }
+})
+
+test('error summary titles keep their weight under CSS resets', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/error-summary.css']) {
+    assert.match(
+      await read(path),
+      /\.ui-error-summary > :where\(h2, h3\) \{[^}]*font-weight: var\(--ui-heading-weight, 700\);/u,
+      path
+    )
+  }
+})
+
+test('the world map plot never transitions its zoomed width', async () => {
+  for (const path of ['packages/lumen/styles/world-map.css', 'packages/core/styles/parts/world-map.css']) {
+    assert.match(await read(path), /\.ui-world-map__plot \{[^}]*transition-property: none;/u, path)
   }
 })
 
 test('every generated part is loaded by a component stylesheet', async () => {
-  const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name => name.slice(0, -4))
+  const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name =>
+    name.slice(0, -4)
+  )
   const components = await readdir(new URL('../packages/core/styles/components/', import.meta.url))
   const imported = new Set()
 
   for (const file of components) {
-    for (const match of (await read(`packages/core/styles/components/${file}`)).matchAll(/@import "\.\.\/parts\/([\w-]+)\.css";/gu)) imported.add(match[1])
+    for (const match of (await read(`packages/core/styles/components/${file}`)).matchAll(
+      /@import "\.\.\/parts\/([\w-]+)\.css";/gu
+    ))
+      imported.add(match[1])
   }
 
   // Known gaps that predate this check; remove an entry when its component loads the part.
   const knownUnloaded = new Set(['chart-motion', 'range-calendar', 'range-input', 'table-scroll'])
 
-  assert.deepEqual(parts.filter(part => !imported.has(part) && !knownUnloaded.has(part)), [])
+  assert.deepEqual(
+    parts.filter(part => !imported.has(part) && !knownUnloaded.has(part)),
+    []
+  )
 })
 
 test('particle animation keyframes travel with particles instead of the foundation', () => {
-  const result = partitionComponentCss(['.ui-particles__particle { animation: ui-particle-drift 1s; } @keyframes ui-particle-drift { to { opacity: 0; } }'])
+  const result = partitionComponentCss([
+    '.ui-particles__particle { animation: ui-particle-drift 1s; } @keyframes ui-particle-drift { to { opacity: 0; } }'
+  ])
 
   assert.doesNotMatch(result.foundation, /ui-particle-drift/u)
 
@@ -341,7 +425,6 @@ test('theme font faces point at packaged woff2 files in the umbrella and Core pa
     }
   }
 })
-
 
 test('standalone foundation ships the default font with resolvable package URLs', async () => {
   for (const path of ['packages/core/styles/foundation.css', 'packages/core/styles/lumen.css']) {

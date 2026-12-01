@@ -16,16 +16,28 @@ for (const direction of ['ltr', 'rtl']) {
     const summary = page.locator('[data-docs-page-navigation] summary')
     const browse = page.getByRole('button', { name: 'Browse all documentation' })
 
-    for (const text of [heading, hero.getByText('Lumen documentation', { exact: true }), summary, page.locator('#foundations-title')]) {
-      expect(await text.evaluate(element => {
-        const bounds = element.getBoundingClientRect()
-        const range = document.createRange()
+    for (const text of [
+      heading,
+      hero.getByText('Lumen documentation', { exact: true }),
+      summary,
+      page.locator('#foundations-title')
+    ]) {
+      expect(
+        await text.evaluate(element => {
+          const bounds = element.getBoundingClientRect()
+          const range = document.createRange()
 
-        range.selectNodeContents(element)
+          range.selectNodeContents(element)
 
-        return bounds.left >= 0 && bounds.right <= innerWidth &&
-          Array.from(range.getClientRects()).every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1)
-      })).toBe(true)
+          return (
+            bounds.left >= 0 &&
+            bounds.right <= innerWidth &&
+            Array.from(range.getClientRects()).every(
+              rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
+            )
+          )
+        })
+      ).toBe(true)
     }
 
     const summaryBounds = await summary.boundingBox()
@@ -127,18 +139,24 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
         window.scrollTo(0, 600)
       })
 
-      await expect.poll(async () => page.evaluate(() => {
-        const header = document.querySelector('.docs-site-header')
-        const navigation = document.querySelector(
-          window.innerWidth < 1024 ? '.docs-mobile-navigation-bar' : '.docs-sidebar'
+      await expect
+        .poll(
+          async () =>
+            page.evaluate(() => {
+              const header = document.querySelector('.docs-site-header')
+              const navigation = document.querySelector(
+                window.innerWidth < 1024 ? '.docs-mobile-navigation-bar' : '.docs-sidebar'
+              )
+
+              if (!header || !navigation) throw new Error('Missing docs navigation')
+
+              const gap = navigation.getBoundingClientRect().top - header.getBoundingClientRect().bottom
+
+              return Math.abs(gap - (window.innerWidth < 1024 ? 0 : 16))
+            }),
+          `Sticky navigation spacing at ${width}px`
         )
-
-        if (!header || !navigation) throw new Error('Missing docs navigation')
-
-        const gap = navigation.getBoundingClientRect().top - header.getBoundingClientRect().bottom
-
-        return Math.abs(gap - (window.innerWidth < 1024 ? 0 : 16))
-      }), `Sticky navigation spacing at ${width}px`).toBeLessThanOrEqual(1)
+        .toBeLessThanOrEqual(1)
 
       const pageBar = page.locator('.docs-mobile-navigation-bar')
 
@@ -190,10 +208,18 @@ test('docs spacing survives client navigation and the browse drawer remains keyb
   await page.goto('/docs/foundations')
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Guides', exact: true }).click()
   await expect(page).toHaveURL(/\/guides$/u)
-  await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--docs-sticky-header-height'))).toBe('')
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--docs-sticky-header-height')))
+    .toBe('')
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Docs', exact: true }).click()
   await expect(page).toHaveURL(/\/docs$/u)
-  await expect.poll(() => page.evaluate(() => Number.parseFloat(document.documentElement.style.getPropertyValue('--docs-sticky-header-height')))).toBeGreaterThan(0)
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Number.parseFloat(document.documentElement.style.getPropertyValue('--docs-sticky-header-height'))
+      )
+    )
+    .toBeGreaterThan(0)
 
   const trigger = page.getByRole('button', { name: 'Browse all documentation' })
 
@@ -214,18 +240,23 @@ test('narrow docs headers stay compact and never overflow', async ({ page }) => 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
     // The primary navigation never slides under the header actions.
-    expect(await page.evaluate(() => {
-      const links = Array.from(document.querySelectorAll('.docs-nav-link'))
-      const actions = Array.from(document.querySelectorAll('.docs-header-actions > *'))
-        .filter(element => element.getBoundingClientRect().width > 0)
+    expect(
+      await page.evaluate(() => {
+        const links = Array.from(document.querySelectorAll('.docs-nav-link'))
+        const actions = Array.from(document.querySelectorAll('.docs-header-actions > *')).filter(
+          element => element.getBoundingClientRect().width > 0
+        )
 
-      return links.every(link => actions.every(action => {
-        const a = link.getBoundingClientRect()
-        const b = action.getBoundingClientRect()
+        return links.every(link =>
+          actions.every(action => {
+            const a = link.getBoundingClientRect()
+            const b = action.getBoundingClientRect()
 
-        return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom
-      }))
-    })).toBe(true)
+            return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom
+          })
+        )
+      })
+    ).toBe(true)
 
     if (width === 320) {
       const header = await page.locator('.docs-site-header').boundingBox()
@@ -244,18 +275,22 @@ for (const width of [320, 390, 900, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/docs/foundations#principles')
 
-    await expect.poll(() => page.evaluate(() => {
-      const section = document.querySelector('#principles')
-      const header = document.querySelector('.docs-site-header')
-      const navigation = document.querySelector('.docs-mobile-navigation-bar')
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const section = document.querySelector('#principles')
+          const header = document.querySelector('.docs-site-header')
+          const navigation = document.querySelector('.docs-mobile-navigation-bar')
 
-      if (!section || !header || !navigation) throw new Error('Missing anchor or navigation')
+          if (!section || !header || !navigation) throw new Error('Missing anchor or navigation')
 
-      return section.getBoundingClientRect().top - Math.max(
-        header.getBoundingClientRect().bottom,
-        navigation.getBoundingClientRect().bottom
+          return (
+            section.getBoundingClientRect().top -
+            Math.max(header.getBoundingClientRect().bottom, navigation.getBoundingClientRect().bottom)
+          )
+        })
       )
-    })).toBeGreaterThanOrEqual(8)
+      .toBeGreaterThanOrEqual(8)
   })
 }
 

@@ -11,14 +11,16 @@ afterEach(() => {
 })
 
 test('a consumer loading region exposes one status while its placeholders remain decorative', () => {
-  document.body.innerHTML = renderToStaticMarkup(createElement(
-    'section',
-    { 'aria-busy': true, 'aria-label': 'Loading dashboard', role: 'status' },
-    createElement(VisuallyHidden, null, 'Loading dashboard'),
-    createElement(Skeleton, { style: { width: 40, height: 40, borderRadius: '50%' } }),
-    createElement(Skeleton, { style: { width: '80%', height: 8 } }),
-    createElement(Spinner)
-  ))
+  document.body.innerHTML = renderToStaticMarkup(
+    createElement(
+      'section',
+      { 'aria-busy': true, 'aria-label': 'Loading dashboard', role: 'status' },
+      createElement(VisuallyHidden, null, 'Loading dashboard'),
+      createElement(Skeleton, { style: { width: 40, height: 40, borderRadius: '50%' } }),
+      createElement(Skeleton, { style: { width: '80%', height: 8 } }),
+      createElement(Spinner)
+    )
+  )
 
   expect(document.querySelectorAll('[role="status"]')).toHaveLength(1)
 
@@ -28,10 +30,12 @@ test('a consumer loading region exposes one status while its placeholders remain
 })
 
 test('a named standalone Skeleton has status semantics in server-rendered React output', () => {
-  document.body.innerHTML = renderToStaticMarkup(createElement(Skeleton, {
-    'aria-label': 'Loading article',
-    style: { height: 96 }
-  }))
+  document.body.innerHTML = renderToStaticMarkup(
+    createElement(Skeleton, {
+      'aria-label': 'Loading article',
+      style: { height: 96 }
+    })
+  )
 
   const status = document.querySelector('[role="status"]')
   expect(status?.getAttribute('aria-label')).toBe('Loading article')
@@ -43,10 +47,12 @@ test.each([
   { max: Number.POSITIVE_INFINITY, value: 20 },
   { max: Number.POSITIVE_INFINITY, value: Number.POSITIVE_INFINITY }
 ])('Progress keeps invalid numeric input out of rendered ARIA and styles: %j', props => {
-  const html = renderToStaticMarkup(createElement(Progress, {
-    ...props,
-    'aria-label': 'Import progress'
-  }))
+  const html = renderToStaticMarkup(
+    createElement(Progress, {
+      ...props,
+      'aria-label': 'Import progress'
+    })
+  )
   document.body.innerHTML = html
 
   const progress = document.querySelector('[role="progressbar"]')

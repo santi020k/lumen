@@ -119,13 +119,13 @@ criticism about package boundaries and accessibility contracts instead of asking
 Use `one-screen-three-web-targets.mp4` for long-form posts and
 `one-screen-three-web-targets-vertical.mp4` for short-form feeds.
 
-| Audience | Destination | Conversation starter |
-| --- | --- | --- |
-| Astro | `/docs/frameworks/astro` | Where should progressive enhancement stop and app state begin? |
-| React | `/docs/frameworks/react` | Which behavior hooks are most valuable to keep separate from presentation? |
-| Web Components | `/docs/frameworks/elements` | Which form-associated controls need the deepest interoperability testing? |
-| Design systems | `/docs/figma` | Which semantic roles are hardest to preserve across design and native platforms? |
-| AI tooling | `/docs/mcp` | What component metadata most reliably prevents invented APIs? |
+| Audience       | Destination                 | Conversation starter                                                             |
+| -------------- | --------------------------- | -------------------------------------------------------------------------------- |
+| Astro          | `/docs/frameworks/astro`    | Where should progressive enhancement stop and app state begin?                   |
+| React          | `/docs/frameworks/react`    | Which behavior hooks are most valuable to keep separate from presentation?       |
+| Web Components | `/docs/frameworks/elements` | Which form-associated controls need the deepest interoperability testing?        |
+| Design systems | `/docs/figma`               | Which semantic roles are hardest to preserve across design and native platforms? |
+| AI tooling     | `/docs/mcp`                 | What component metadata most reliably prevents invented APIs?                    |
 
 Append these campaign parameters to the destination:
 
@@ -135,14 +135,14 @@ Append these campaign parameters to the destination:
 
 ## Video assets and alt text
 
-| Asset | Format | Alt text |
-| --- | --- | --- |
-| `one-screen-three-web-targets.mp4` | 1280 × 720 | Three caption cards introduce one accessible product surface across Astro, React, and Web Components, ending with Lumen's free MIT license. |
-| `one-screen-three-web-targets-vertical.mp4` | 1080 × 1920 | Vertical caption cards introduce Lumen's shared web component system across Astro, React, and Web Components. |
-| `prompt-to-verified-ui.mp4` | 1280 × 720 | Caption cards move from product intent through real component contracts to verified accessible UI. |
-| `prompt-to-verified-ui-vertical.mp4` | 1080 × 1920 | Vertical caption cards describe Lumen's Agent Skill and MCP-assisted implementation workflow. |
-| `figma-to-native-foundations.mp4` | 1280 × 720 | Caption cards connect Figma variables and semantic product roles to native platform behavior. |
-| `figma-to-native-foundations-vertical.mp4` | 1080 × 1920 | Vertical caption cards connect the public Figma library with web and native foundations. |
+| Asset                                       | Format      | Alt text                                                                                                                                    |
+| ------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `one-screen-three-web-targets.mp4`          | 1280 × 720  | Three caption cards introduce one accessible product surface across Astro, React, and Web Components, ending with Lumen's free MIT license. |
+| `one-screen-three-web-targets-vertical.mp4` | 1080 × 1920 | Vertical caption cards introduce Lumen's shared web component system across Astro, React, and Web Components.                               |
+| `prompt-to-verified-ui.mp4`                 | 1280 × 720  | Caption cards move from product intent through real component contracts to verified accessible UI.                                          |
+| `prompt-to-verified-ui-vertical.mp4`        | 1080 × 1920 | Vertical caption cards describe Lumen's Agent Skill and MCP-assisted implementation workflow.                                               |
+| `figma-to-native-foundations.mp4`           | 1280 × 720  | Caption cards connect Figma variables and semantic product roles to native platform behavior.                                               |
+| `figma-to-native-foundations-vertical.mp4`  | 1080 × 1920 | Vertical caption cards connect the public Figma library with web and native foundations.                                                    |
 
 ## Preflight
 

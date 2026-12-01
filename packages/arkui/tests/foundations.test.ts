@@ -1,17 +1,17 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
-  lumenBadgePalette,
   LumenBadgeTone,
+  LumenSkeletonShape,
+  lumenBadgePalette,
   lumenSkeletonAccessibilityLevel,
-  lumenSkeletonMetrics,
-  LumenSkeletonShape
+  lumenSkeletonMetrics
 } from '../src/main/ets/components/Foundations'
 import { lumenColorWithAlpha } from '../src/main/ets/components/Styles'
 import { LumenColors, LumenRadius } from '../src/main/ets/tokens/Tokens.generated'
 
 describe('badge palettes', () => {
-  test.each([LumenColors.light, LumenColors.dark])('uses the active semantic palette', colors => {
+  it.each([LumenColors.light, LumenColors.dark])('uses the active semantic palette', colors => {
     expect(lumenBadgePalette(colors, LumenBadgeTone.Neutral)).toEqual({
       background: colors.surfaceMuted,
       foreground: colors.inkSoft
@@ -32,7 +32,7 @@ describe('badge palettes', () => {
     }
   })
 
-  test('uses consumer colors without substituting a built-in palette', () => {
+  it('uses consumer colors without substituting a built-in palette', () => {
     const colors = { ...LumenColors.light, accent: '#123456', ink: '#112233' }
 
     expect(lumenBadgePalette(colors, LumenBadgeTone.Accent)).toEqual({
@@ -43,48 +43,61 @@ describe('badge palettes', () => {
 })
 
 describe('skeleton dimensions', () => {
-  test('uses semantic radii for text and rectangular placeholders', () => {
+  it('uses semantic radii for text and rectangular placeholders', () => {
     expect(lumenSkeletonMetrics(120, 24, LumenSkeletonShape.Text)).toEqual({
-      height: 24, radius: LumenRadius.sm, width: 120
+      height: 24,
+      radius: LumenRadius.sm,
+      width: 120
     })
     expect(lumenSkeletonMetrics(0, 80, LumenSkeletonShape.Rectangle)).toEqual({
-      height: 80, radius: LumenRadius.md, width: '100%'
+      height: 80,
+      radius: LumenRadius.md,
+      width: '100%'
     })
   })
 
-  test.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
-    'normalizes invalid dimensions %s', value => {
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+    'normalizes invalid dimensions %s',
+    value => {
       expect(lumenSkeletonMetrics(value, value, LumenSkeletonShape.Text)).toEqual({
-        height: 16, radius: LumenRadius.sm, width: '100%'
+        height: 16,
+        radius: LumenRadius.sm,
+        width: '100%'
       })
     }
   )
 
-  test('keeps circles square even with explicit or invalid widths', () => {
+  it('keeps circles square even with explicit or invalid widths', () => {
     for (const width of [0, 160, Number.NaN]) {
       expect(lumenSkeletonMetrics(width, 40, LumenSkeletonShape.Circle)).toEqual({
-        height: 40, radius: 20, width: 40
+        height: 40,
+        radius: 20,
+        width: 40
       })
     }
 
     expect(lumenSkeletonMetrics(100, -1, LumenSkeletonShape.Circle)).toEqual({
-      height: 16, radius: 8, width: 16
+      height: 16,
+      radius: 8,
+      width: 16
     })
   })
 
-  test('accepts positive fractional dimensions', () => {
+  it('accepts positive fractional dimensions', () => {
     expect(lumenSkeletonMetrics(12.5, 8.5, LumenSkeletonShape.Rectangle)).toEqual({
-      height: 8.5, radius: LumenRadius.md, width: 12.5
+      height: 8.5,
+      radius: LumenRadius.md,
+      width: 12.5
     })
   })
 })
 
 describe('skeleton accessibility', () => {
-  test.each(['', ' ', '\n\t'])('hides blank labels %j', label => {
+  it.each(['', ' ', '\n\t'])('hides blank labels %j', label => {
     expect(lumenSkeletonAccessibilityLevel(label)).toBe('no')
   })
 
-  test.each(['Account details', ' Profile '])('exposes labeled placeholders %s', label => {
+  it.each(['Account details', ' Profile '])('exposes labeled placeholders %s', label => {
     expect(lumenSkeletonAccessibilityLevel(label)).toBe('yes')
   })
 })

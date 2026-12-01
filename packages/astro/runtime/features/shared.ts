@@ -27,8 +27,7 @@ export const getLoopedIndex = (
   return (currentIndex - 1 + itemCount) % itemCount
 }
 
-export const shouldIgnoreKeydown = (event: KeyboardEvent): boolean => (
+export const shouldIgnoreKeydown = (event: KeyboardEvent): boolean =>
   event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey
-)
 
 export const isOwnedByAnotherAdapter = (root: Element): boolean => root.hasAttribute('data-ui-owner')

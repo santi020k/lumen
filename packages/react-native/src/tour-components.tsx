@@ -1,9 +1,38 @@
-import { type ComponentRef, type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, type HostInstance, Modal, Platform, Pressable, ScrollView, StyleSheet, type Text, useWindowDimensions, View, type ViewProps } from 'react-native'
+import {
+  type ComponentRef,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState
+} from 'react'
+import {
+  AccessibilityInfo,
+  type HostInstance,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  type Text,
+  useWindowDimensions,
+  View,
+  type ViewProps
+} from 'react-native'
 
 import { LumenButton, LumenText } from './primitives.js'
 import { useLumenTheme } from './theme-context.js'
-import { isLumenTourStepsValid, type LumenTourLayout, type LumenTourRect, type LumenTourStep, moveLumenTourStep, resolveLumenTourLayout, resolveLumenTourStep } from './tour-recipes.js'
+import {
+  isLumenTourStepsValid,
+  type LumenTourLayout,
+  type LumenTourRect,
+  type LumenTourStep,
+  moveLumenTourStep,
+  resolveLumenTourLayout,
+  resolveLumenTourStep
+} from './tour-recipes.js'
 
 export interface LumenTourProps extends Pick<ViewProps, 'style' | 'testID'> {
   label: string
@@ -73,11 +102,13 @@ const tourStatus = (props: LumenTourProps, step: LumenTourStep | null): string |
   return stepStatus(props, step)
 }
 
-interface TourOrigin { x: number, y: number }
+interface TourOrigin {
+  x: number
+  y: number
+}
 
-const isAnchorCollection = (value: unknown): value is Readonly<Record<string, LumenTourRect>> => (
+const isAnchorCollection = (value: unknown): value is Readonly<Record<string, LumenTourRect>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-)
 
 const tourAnchor = (props: LumenTourProps, step: LumenTourStep | null): LumenTourRect | null => {
   if (!step || !isAnchorCollection(props.anchors) || !Object.hasOwn(props.anchors, step.targetId)) return null
@@ -86,7 +117,9 @@ const tourAnchor = (props: LumenTourProps, step: LumenTourStep | null): LumenTou
 }
 
 const translateAnchor = (
-  anchor: LumenTourRect | null, origin: TourOrigin | null, modal: TourOrigin | null
+  anchor: LumenTourRect | null,
+  origin: TourOrigin | null,
+  modal: TourOrigin | null
 ): LumenTourRect | null => {
   if (!anchor || !origin || !modal) return null
 
@@ -99,14 +132,20 @@ const isTourLocked = (props: LumenTourProps, status: string | null): boolean => 
   return !props.open || interaction || status !== null
 }
 
-const scrimRects = (viewport: LumenTourRect, target: LumenTourRect | null): readonly LumenTourRect[] => target ?
-  [
-    { x: 0, y: 0, width: viewport.width, height: target.y },
-    { x: 0, y: target.y, width: target.x, height: target.height },
-    { x: target.x + target.width, y: target.y, width: viewport.width - target.x - target.width, height: target.height },
-    { x: 0, y: target.y + target.height, width: viewport.width, height: viewport.height - target.y - target.height }
-  ] :
-  [viewport]
+const scrimRects = (viewport: LumenTourRect, target: LumenTourRect | null): readonly LumenTourRect[] =>
+  target
+    ? [
+        { x: 0, y: 0, width: viewport.width, height: target.y },
+        { x: 0, y: target.y, width: target.x, height: target.height },
+        {
+          x: target.x + target.width,
+          y: target.y,
+          width: viewport.width - target.x - target.width,
+          height: target.height
+        },
+        { x: 0, y: target.y + target.height, width: viewport.width, height: viewport.height - target.y - target.height }
+      ]
+    : [viewport]
 
 interface TourPanelProps {
   props: LumenTourProps
@@ -123,7 +162,17 @@ interface TourPanelProps {
 }
 
 const TourPanel = ({
-  props, step, status, target, headingRef, locked, previous, next, close, navigate, advance
+  props,
+  step,
+  status,
+  target,
+  headingRef,
+  locked,
+  previous,
+  next,
+  close,
+  navigate,
+  advance
 }: TourPanelProps): ReactElement => {
   const copy = { ...labels, ...props }
   const theme = useLumenTheme()
@@ -160,20 +209,56 @@ const TourPanel = ({
           </View>
         </>
       )}
-      <LumenButton intent="quiet" onPress={close}><LumenText>{copy.closeLabel}</LumenText></LumenButton>
+      <LumenButton intent="quiet" onPress={close}>
+        <LumenText>{copy.closeLabel}</LumenText>
+      </LumenButton>
     </ScrollView>
   )
 }
 
-interface TourScrimProps { viewport: LumenTourRect, target: LumenTourRect | null, close: () => void }
+interface TourScrimProps {
+  viewport: LumenTourRect
+  target: LumenTourRect | null
+  close: () => void
+}
 
 const TourScrim = ({ viewport, target, close }: TourScrimProps): ReactElement => {
   const theme = useLumenTheme()
 
   return (
     <Pressable style={StyleSheet.absoluteFill} accessible={false} onPress={close}>
-      {scrimRects(viewport, target).map(rect => <View key={`${rect.x}:${rect.y}:${rect.width}:${rect.height}`} pointerEvents="none" style={{ position: 'absolute', left: rect.x, top: rect.y, width: rect.width, height: rect.height, backgroundColor: theme.colors.ink, opacity: 0.45 }} />)}
-      {target && <View testID="tour-highlight" pointerEvents="none" accessible={false} style={{ position: 'absolute', left: target.x, top: target.y, width: target.width, height: target.height, borderColor: theme.colors.brand, borderWidth: 3, borderRadius: theme.radii.sm }} />}
+      {scrimRects(viewport, target).map(rect => (
+        <View
+          key={`${rect.x}:${rect.y}:${rect.width}:${rect.height}`}
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: rect.x,
+            top: rect.y,
+            width: rect.width,
+            height: rect.height,
+            backgroundColor: theme.colors.ink,
+            opacity: 0.45
+          }}
+        />
+      ))}
+      {target && (
+        <View
+          testID="tour-highlight"
+          pointerEvents="none"
+          accessible={false}
+          style={{
+            position: 'absolute',
+            left: target.x,
+            top: target.y,
+            width: target.width,
+            height: target.height,
+            borderColor: theme.colors.brand,
+            borderWidth: 3,
+            borderRadius: theme.radii.sm
+          }}
+        />
+      )}
     </Pressable>
   )
 }
@@ -187,8 +272,22 @@ interface TourOverlayProps extends TourPanelProps {
 }
 
 const TourOverlay = ({
-  layout, viewport, modalRef, headingRef, close, onViewport, onOrigin,
-  props, step, status, target, locked, previous, next, navigate, advance
+  layout,
+  viewport,
+  modalRef,
+  headingRef,
+  close,
+  onViewport,
+  onOrigin,
+  props,
+  step,
+  status,
+  target,
+  locked,
+  previous,
+  next,
+  navigate,
+  advance
 }: TourOverlayProps): ReactElement => {
   const theme = useLumenTheme()
   const panel = layout?.panel ?? viewport
@@ -219,7 +318,19 @@ const TourOverlay = ({
         }}
       >
         <TourScrim viewport={viewport} target={target} close={close} />
-        <View accessibilityLabel={props.label} style={{ position: 'absolute', left: panel.x, top: panel.y, width: panel.width, maxHeight: panel.height, backgroundColor: theme.colors.surface, borderRadius: theme.radii.md, padding: theme.spacing.sm }}>
+        <View
+          accessibilityLabel={props.label}
+          style={{
+            position: 'absolute',
+            left: panel.x,
+            top: panel.y,
+            width: panel.width,
+            maxHeight: panel.height,
+            backgroundColor: theme.colors.surface,
+            borderRadius: theme.radii.md,
+            padding: theme.spacing.sm
+          }}
+        >
           <TourPanel
             props={props}
             step={step}
@@ -256,16 +367,18 @@ export const LumenTour = (props: LumenTourProps): ReactElement => {
   const previous = moveLumenTourStep(props.steps, props.index, 'previous')
   const next = moveLumenTourStep(props.steps, props.index, 'next')
 
-  const measureRoot = (): void => {
+  const measureRoot = useCallback((): void => {
     rootRef.current?.measureInWindow((x, y) => {
       setOrigin({ x, y })
     })
-  }
+  }, [])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a window resize or rotation moves the root, so measure it again.
   useEffect(() => {
     if (props.open) measureRoot()
-  }, [props.open, window.width, window.height])
+  }, [measureRoot, props.open, window.width, window.height])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new step or status replaces the heading, so focus it again.
   useEffect(() => {
     if (props.open) focusControl(headingRef.current)
     else if (wasOpenRef.current) focusControl(props.returnFocusRef?.current)
@@ -284,13 +397,19 @@ export const LumenTour = (props: LumenTourProps): ReactElement => {
   const advance = (): void => {
     if (locked || !step) return
 
-    if (next !== null) props.onIndexChange(next)
-    else props.onFinish(step)
+    if (next === null) props.onFinish(step)
+    else props.onIndexChange(next)
   }
 
   return (
     <View ref={rootRef} style={props.style} testID={props.testID} onLayout={measureRoot}>
-      <View pointerEvents={props.open ? 'none' : 'auto'} accessibilityElementsHidden={props.open} importantForAccessibility={props.open ? 'no-hide-descendants' : 'auto'}>{props.children}</View>
+      <View
+        pointerEvents={props.open ? 'none' : 'auto'}
+        accessibilityElementsHidden={props.open}
+        importantForAccessibility={props.open ? 'no-hide-descendants' : 'auto'}
+      >
+        {props.children}
+      </View>
       {props.open && (
         <TourOverlay
           props={props}
@@ -310,7 +429,7 @@ export const LumenTour = (props: LumenTourProps): ReactElement => {
           onViewport={setViewport}
           onOrigin={setModalOrigin}
         />
-      ) }
+      )}
     </View>
   )
 }

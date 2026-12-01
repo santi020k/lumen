@@ -72,7 +72,10 @@ test('packages only runtime files and verifiable source metadata, with repeatabl
     assert.equal(createHash('sha256').update(extracted).digest('hex'), hash)
   }
 
-  assert.equal(await readFile(`${archive}.sha256`, 'utf8'), `${createHash('sha256').update(contents).digest('hex')}  ${first.archiveName}\n`)
+  assert.equal(
+    await readFile(`${archive}.sha256`, 'utf8'),
+    `${createHash('sha256').update(contents).digest('hex')}  ${first.archiveName}\n`
+  )
 
   await packagePlugin(root, source)
 
@@ -91,7 +94,10 @@ test('preserves the registered ID and distinguishes dirty local candidates', asy
 
   await packagePlugin(root, source)
 
-  assert.equal((await readdir(result.output)).some(name => name.includes('-dirty')), false)
+  assert.equal(
+    (await readdir(result.output)).some(name => name.includes('-dirty')),
+    false
+  )
 })
 
 test('rejects stale manifests, missing output, unsafe names, and invalid source identities', async t => {
@@ -119,7 +125,11 @@ test('rejects stale manifests, missing output, unsafe names, and invalid source 
 })
 
 test('rejects unexpected entrypoints, invalid IDs, and network access in the offline plugin', async t => {
-  for (const override of [{ main: '../code.js' }, { id: 'placeholder' }, { networkAccess: { allowedDomains: ['*'] } }]) {
+  for (const override of [
+    { main: '../code.js' },
+    { id: 'placeholder' },
+    { networkAccess: { allowedDomains: ['*'] } }
+  ]) {
     const root = await fixture(t, override)
 
     await assert.rejects(packagePlugin(root, source), /plugin package|plugin ID/u)

@@ -32,14 +32,17 @@ const query = <Target extends Element>(selector: string, type: new () => Target)
 }
 
 test('PasswordField renders eye and eye-off icons instead of a visible text label', async () => {
-  const source = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'components', 'PasswordField.astro'), 'utf8')
+  const source = await readFile(
+    join(dirname(fileURLToPath(import.meta.url)), 'components', 'PasswordField.astro'),
+    'utf8'
+  )
 
   expect(source).toContain('aria-pressed="false"')
   expect(source).toContain('data-ui-password-icon="show"')
   expect(source).toContain('data-ui-password-icon="hide"')
   expect(source).toContain('class="ui-password-field__icon"')
-  expect(source).toContain('renderLumenIconSvg(\'eye\')')
-  expect(source).toContain('renderLumenIconSvg(\'eye-off\')')
+  expect(source).toContain("renderLumenIconSvg('eye')")
+  expect(source).toContain("renderLumenIconSvg('eye-off')")
   expect(source).toContain('data-show-label={showLabel}')
   expect(source).toContain('data-hide-label={hideLabel}')
   expect(source).not.toContain('data-ui-password-toggle-label')

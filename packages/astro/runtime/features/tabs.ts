@@ -42,9 +42,9 @@ const associatePanels = ({ root, tabs, panels }: TabsContext): void => {
   root.id ||= `ui-tabs-${++uiTabsCount}`
 
   for (const [index, tab] of tabs.entries()) {
-    const matchingPanel = panels.find(candidate => (
-      candidate.dataset.value && candidate.dataset.value === tab.dataset.value
-    ))
+    const matchingPanel = panels.find(
+      candidate => candidate.dataset.value && candidate.dataset.value === tab.dataset.value
+    )
 
     const panel = matchingPanel ?? panels[index]
     const value = tab.dataset.value ?? panel?.dataset.value ?? String(index)
@@ -66,11 +66,13 @@ const associatePanels = ({ root, tabs, panels }: TabsContext): void => {
 }
 
 const readContext = (root: HTMLElement): TabsContext => {
-  const tabs = [...root.querySelectorAll<HTMLElement>('[role="tab"]')]
-    .filter(tab => tab.closest('[data-ui-tabs]') === root)
+  const tabs = [...root.querySelectorAll<HTMLElement>('[role="tab"]')].filter(
+    tab => tab.closest('[data-ui-tabs]') === root
+  )
 
-  const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')]
-    .filter(panel => panel.closest('[data-ui-tabs]') === root)
+  const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')].filter(
+    panel => panel.closest('[data-ui-tabs]') === root
+  )
 
   const tabList = tabs[0]?.closest<HTMLElement>('[role="tablist"]')
   const orientation = tabList?.getAttribute('aria-orientation') === 'vertical' ? 'vertical' : 'horizontal'
@@ -99,13 +101,17 @@ const fitsClippingAncestors = (bounds: DOMRect, tabList: HTMLElement): boolean =
     const left = box.left + ancestor.clientLeft
     const top = box.top + ancestor.clientTop
 
-    if (['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX)) {
-      if (bounds.left < left || bounds.right > left + ancestor.clientWidth) return false
-    }
+    if (
+      ['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX) &&
+      (bounds.left < left || bounds.right > left + ancestor.clientWidth)
+    )
+      return false
 
-    if (['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowY)) {
-      if (bounds.top < top || bounds.bottom > top + ancestor.clientHeight) return false
-    }
+    if (
+      ['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowY) &&
+      (bounds.top < top || bounds.bottom > top + ancestor.clientHeight)
+    )
+      return false
   }
 
   return true
@@ -121,7 +127,8 @@ const isFullyVisible = (tab: HTMLElement, context: TabsContext): boolean => {
   const viewport = root.ownerDocument.documentElement
   const topInset = Number.parseFloat(getComputedStyle(viewport).scrollPaddingTop) || 0
 
-  const fitsList = bounds.top >= Math.max(topInset, listBounds.top) &&
+  const fitsList =
+    bounds.top >= Math.max(topInset, listBounds.top) &&
     bounds.bottom <= Math.min(viewport.clientHeight, listBounds.bottom) &&
     bounds.left >= Math.max(0, listBounds.left) &&
     bounds.right <= Math.min(viewport.clientWidth, listBounds.right)
@@ -157,34 +164,38 @@ const storedSelection = (root: HTMLElement): string | null => {
   }
 }
 
-const createActivation = (context: TabsContext) => (tab: HTMLElement, source: TabSource = 'local'): void => {
-  if (!isEnabledTab(tab)) return
+const createActivation =
+  (context: TabsContext) =>
+  (tab: HTMLElement, source: TabSource = 'local'): void => {
+    if (!isEnabledTab(tab)) return
 
-  const { root } = context
-  const value = tab.dataset.value ?? ''
-  const wasSelected = tab.getAttribute('aria-selected') === 'true'
+    const { root } = context
+    const value = tab.dataset.value ?? ''
+    const wasSelected = tab.getAttribute('aria-selected') === 'true'
 
-  if (source === 'local' && !wasSelected) settleTabLayout(root)
+    if (source === 'local' && !wasSelected) settleTabLayout(root)
 
-  selectPanels(context, tab)
+    selectPanels(context, tab)
 
-  root.dataset.value = value
+    root.dataset.value = value
 
-  refreshScrollCues(root)
+    refreshScrollCues(root)
 
-  if (source === 'initial' || wasSelected) return
+    if (source === 'initial' || wasSelected) return
 
-  if (source === 'local') {
-    syncSelection(root, value)
+    if (source === 'local') {
+      syncSelection(root, value)
 
-    if (!isFullyVisible(tab, context)) scrollLumenTabIntoView(tab)
+      if (!isFullyVisible(tab, context)) scrollLumenTabIntoView(tab)
+    }
+
+    root.dispatchEvent(
+      new CustomEvent<LumenTabsChangeDetail>('ui:tabs-change', {
+        bubbles: true,
+        detail: { storageKey: root.dataset.storageKey, value }
+      })
+    )
   }
-
-  root.dispatchEvent(new CustomEvent<LumenTabsChangeDetail>('ui:tabs-change', {
-    bubbles: true,
-    detail: { storageKey: root.dataset.storageKey, value }
-  }))
-}
 
 const bindKeyboard = (context: TabsContext, activate: ReturnType<typeof createActivation>): void => {
   for (const tab of context.tabs) {
@@ -201,7 +212,15 @@ const bindKeyboard = (context: TabsContext, activate: ReturnType<typeof createAc
       event.preventDefault()
 
       const enabled = context.tabs.filter(isEnabledTab)
-      const nextTab = enabled[getLoopedIndex(event.key, Math.max(0, enabled.indexOf(tab)), enabled.length, vertical ? ['ArrowDown'] : [getLumenDirectionalKey(tab, 'ArrowRight')])]
+      const nextTab =
+        enabled[
+          getLoopedIndex(
+            event.key,
+            Math.max(0, enabled.indexOf(tab)),
+            enabled.length,
+            vertical ? ['ArrowDown'] : [getLumenDirectionalKey(tab, 'ArrowRight')]
+          )
+        ]
 
       if (!nextTab) return
 
@@ -234,9 +253,11 @@ const bindTabs = (root: HTMLElement): void => {
   const storedValue = storedSelection(root)
   const enabled = context.tabs.filter(isEnabledTab)
 
-  const selected = enabled.find(tab => tab.dataset.value === storedValue) ??
+  const selected =
+    enabled.find(tab => tab.dataset.value === storedValue) ??
     enabled.find(tab => tab.dataset.value === root.dataset.initialValue) ??
-    enabled.find(tab => tab.getAttribute('aria-selected') === 'true') ?? enabled[0]
+    enabled.find(tab => tab.getAttribute('aria-selected') === 'true') ??
+    enabled[0]
 
   if (selected) activate(selected, 'initial')
 

@@ -40,8 +40,9 @@ test('renders a data-driven list with current page, ellipses, and step relations
   expect(current?.tagName).toBe('A')
   expect(current?.getAttribute('href')).toBe('/blog/5/')
   expect(current?.getAttribute('aria-label')).toBe('Page 5')
-  expect([...nav.querySelectorAll('a.ui-pagination__link:not(.ui-pagination__step)')].map(link => link.textContent))
-    .toEqual(['1', '4', '5', '6', '10'])
+  expect(
+    [...nav.querySelectorAll('a.ui-pagination__link:not(.ui-pagination__step)')].map(link => link.textContent)
+  ).toEqual(['1', '4', '5', '6', '10'])
   expect(nav.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(2)
   expect(nav.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe('/blog/4/')
   expect(nav.querySelector('a[rel="next"]')?.getAttribute('href')).toBe('/blog/6/')
@@ -54,23 +55,40 @@ test('renders disabled non-link steps at both ends', () => {
 
   const steps = [...first.querySelectorAll('span.ui-pagination__step')]
 
-  expect(steps.map(step => [step.getAttribute('aria-disabled'), step.textContent])).toEqual([['true', 'Previous'], ['true', 'Next']])
+  expect(steps.map(step => [step.getAttribute('aria-disabled'), step.textContent])).toEqual([
+    ['true', 'Previous'],
+    ['true', 'Next']
+  ])
 })
 
 test('localizes labels and lets an explicit aria-label win', () => {
-  const nav = render(createElement(Pagination, {
-    current: 2,
-    href: (page: number) => `?p=${page}`,
-    labels: { navigation: 'Results navigation', next: 'Forward', page: (page: number) => `Go to page ${page}`, previous: 'Back' },
-    total: 3
-  }))
+  const nav = render(
+    createElement(Pagination, {
+      current: 2,
+      href: (page: number) => `?p=${page}`,
+      labels: {
+        navigation: 'Results navigation',
+        next: 'Forward',
+        page: (page: number) => `Go to page ${page}`,
+        previous: 'Back'
+      },
+      total: 3
+    })
+  )
 
   expect(nav.getAttribute('aria-label')).toBe('Results navigation')
   expect(nav.querySelector('[rel="prev"]')?.textContent).toBe('Back')
   expect(nav.querySelector('[rel="next"]')?.textContent).toBe('Forward')
   expect(nav.querySelector('[aria-current="page"]')?.getAttribute('aria-label')).toBe('Go to page 2')
 
-  const labelled = render(createElement(Pagination, { 'aria-label': 'Results pages', current: 1, href: (page: number) => `?p=${page}`, total: 2 }))
+  const labelled = render(
+    createElement(Pagination, {
+      'aria-label': 'Results pages',
+      current: 1,
+      href: (page: number) => `?p=${page}`,
+      total: 2
+    })
+  )
 
   expect(labelled.getAttribute('aria-label')).toBe('Results pages')
 })

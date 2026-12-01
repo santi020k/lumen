@@ -89,10 +89,14 @@ const rangeDestination = (day: LumenCalendarDay, amount: number, count: number):
   return next && addLumenCalendarDays(next, count - 1) ? next : null
 }
 
-interface FocusedEvent { id: string, day: LumenCalendarDay }
+interface FocusedEvent {
+  id: string
+  day: LumenCalendarDay
+}
 
 const focusedEvent = (
-  days: readonly LumenScheduleDay[], focused: FocusedEvent | null
+  days: readonly LumenScheduleDay[],
+  focused: FocusedEvent | null
 ): LumenAgendaEvent | undefined => {
   if (!focused) return undefined
 
@@ -100,8 +104,9 @@ const focusedEvent = (
 
   if (!day) return undefined
 
-  return [...day.allDay, ...day.placements.map(item => item.segment)]
-    .find(segment => segment.event.event.id === focused.id)?.event
+  return [...day.allDay, ...day.placements.map(item => item.segment)].find(
+    segment => segment.event.event.id === focused.id
+  )?.event
 }
 
 export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
@@ -144,115 +149,168 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
       time = `${props.formatTime(segment.startMinute)} – ${props.formatTime(segment.endMinute ?? 1440)}`
     }
 
-    return [props.formatDay(day), time, segment.event.event.label, segment.event.event.detail].filter(Boolean).join(', ')
+    return [props.formatDay(day), time, segment.event.event.label, segment.event.event.detail]
+      .filter(Boolean)
+      .join(', ')
   }
 
   const allDayHeight = days.reduce((count, day) => Math.max(count, day.allDay.length), 1) * 48
 
-  const hours = status === null ?
-    Array.from({ length: props.endHour - props.startHour + 1 }, (_, index) => props.startHour + index) :
-    []
+  const hours =
+    status === null
+      ? Array.from({ length: props.endHour - props.startHour + 1 }, (_, index) => props.startHour + index)
+      : []
 
   const navigation = [
-    { id: 'previous', label: props.previousLabel, day: rangeDestination(props.selectedDay, -props.dayCount, props.dayCount) },
+    {
+      id: 'previous',
+      label: props.previousLabel,
+      day: rangeDestination(props.selectedDay, -props.dayCount, props.dayCount)
+    },
     { id: 'next', label: props.nextLabel, day: rangeDestination(props.selectedDay, props.dayCount, props.dayCount) }
   ]
 
   return (
     <View style={props.style} testID={props.testID} accessibilityLabel={props.label}>
       <LumenText accessibilityRole="header">{props.label}</LumenText>
-      {status !== null ?
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              {navigation.map(action => (
-                <Pressable
-                  key={action.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={action.label}
-                  disabled={locked || !action.day}
-                  accessibilityState={{ disabled: locked || !action.day }}
-                  style={{ minWidth: 44, minHeight: 44, flexShrink: 1, justifyContent: 'center' }}
-                  onPress={() => {
-                    if (!locked && action.day) props.onSelectedDayChange(action.day)
-                  }}
-                >
-                  <LumenText>{action.label}</LumenText>
-                </Pressable>
-              ))}
-            </View>
-            {days.every(day => day.placements.length === 0 && day.allDay.length === 0) && (
-              <LumenText>{props.emptyLabel}</LumenText>
-            )}
-            <ScrollView horizontal>
-              <ScrollView style={{ maxHeight: 480 }} nestedScrollEnabled>
-                <View style={{ flexDirection: 'row' }}>
-                  <View style={{ width: 64 }}>
-                    <View style={{ height: 44 + allDayHeight }}><LumenText>{props.allDayLabel}</LumenText></View>
-                    <View style={{ height: (props.endHour - props.startHour) * 60 }}>
-                      {hours.map(hour => <View key={hour} style={{ position: 'absolute', top: Math.min((hour - props.startHour) * 60, (props.endHour - props.startHour) * 60 - 20) }}><LumenText>{props.formatTime(hour * 60)}</LumenText></View>)}
-                    </View>
+      {status === null ? (
+        <>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {navigation.map(action => (
+              <Pressable
+                key={action.id}
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+                disabled={locked || !action.day}
+                accessibilityState={{ disabled: locked || !action.day }}
+                style={{ minWidth: 44, minHeight: 44, flexShrink: 1, justifyContent: 'center' }}
+                onPress={() => {
+                  if (!locked && action.day) props.onSelectedDayChange(action.day)
+                }}
+              >
+                <LumenText>{action.label}</LumenText>
+              </Pressable>
+            ))}
+          </View>
+          {days.every(day => day.placements.length === 0 && day.allDay.length === 0) && (
+            <LumenText>{props.emptyLabel}</LumenText>
+          )}
+          <ScrollView horizontal>
+            <ScrollView style={{ maxHeight: 480 }} nestedScrollEnabled>
+              <View style={{ flexDirection: 'row' }}>
+                <View style={{ width: 64 }}>
+                  <View style={{ height: 44 + allDayHeight }}>
+                    <LumenText>{props.allDayLabel}</LumenText>
                   </View>
-                  {days.map(day => {
-                    const width = columnWidth(day)
-
-                    return (
+                  <View style={{ height: (props.endHour - props.startHour) * 60 }}>
+                    {hours.map(hour => (
                       <View
-                        key={lumenCalendarDayKey(day.day)}
-                        style={{ width, borderLeftWidth: 1, borderColor: theme.colors.line }}
+                        key={hour}
+                        style={{
+                          position: 'absolute',
+                          top: Math.min((hour - props.startHour) * 60, (props.endHour - props.startHour) * 60 - 20)
+                        }}
                       >
-                        <View style={{ height: 44, justifyContent: 'center', padding: theme.spacing.xs }}><LumenText accessibilityRole="header">{props.formatDay(day.day)}</LumenText></View>
-                        <View style={{ height: allDayHeight }}>
-                          {day.allDay.map(segment => (
-                            <View key={segment.event.event.id} style={{ height: 48 }}>
-                              <ScheduleEvent
-                                segment={segment}
-                                day={day.day}
-                                name={name(segment, day.day)}
-                                disabled={locked || segment.event.event.disabled === true || noActions}
-                                onPress={focus}
-                              />
-                            </View>
-                          ))}
-                        </View>
-                        <View style={{ height: (props.endHour - props.startHour) * 60 }}>
-                          {hours.slice(0, -1).map(hour => <View key={hour} style={{ position: 'absolute', top: (hour - props.startHour) * 60, left: 0, right: 0, borderTopWidth: 1, borderColor: theme.colors.line }} />)}
-                          {day.placements.map(item => <View key={item.segment.event.event.id} style={{ position: 'absolute', top: item.top, height: item.height, left: item.lane * width / item.laneCount, width: width / item.laneCount, paddingHorizontal: 2 }}><ScheduleEvent segment={item.segment} day={day.day} name={name(item.segment, day.day)} disabled={locked || item.segment.event.event.disabled === true || noActions} onPress={focus} /></View>)}
-                        </View>
+                        <LumenText>{props.formatTime(hour * 60)}</LumenText>
                       </View>
-                    )
-                  })}
+                    ))}
+                  </View>
                 </View>
-              </ScrollView>
-            </ScrollView>
-            {move && active && focused && (
-              <View>
-                <LumenText>{active.event.label}</LumenText>
-                {[-1, 1].map(direction => {
-                  const target = addLumenCalendarDays(focused.day, direction)
-                  const unavailable = locked || active.event.disabled === true || !target
+                {days.map(day => {
+                  const width = columnWidth(day)
 
                   return (
-                    <Pressable
-                      key={direction}
-                      accessibilityRole="button"
-                      accessibilityLabel={direction < 0 ? props.previousDayLabel : props.nextDayLabel}
-                      disabled={unavailable}
-                      accessibilityState={{ disabled: unavailable }}
-                      style={{ minHeight: 44, minWidth: 44 }}
-                      onPress={() => {
-                        if (!unavailable) move(active, target)
-                      }}
+                    <View
+                      key={lumenCalendarDayKey(day.day)}
+                      style={{ width, borderLeftWidth: 1, borderColor: theme.colors.line }}
                     >
-                      <LumenText>{direction < 0 ? props.previousDayLabel : props.nextDayLabel}</LumenText>
-                    </Pressable>
+                      <View style={{ height: 44, justifyContent: 'center', padding: theme.spacing.xs }}>
+                        <LumenText accessibilityRole="header">{props.formatDay(day.day)}</LumenText>
+                      </View>
+                      <View style={{ height: allDayHeight }}>
+                        {day.allDay.map(segment => (
+                          <View key={segment.event.event.id} style={{ height: 48 }}>
+                            <ScheduleEvent
+                              segment={segment}
+                              day={day.day}
+                              name={name(segment, day.day)}
+                              disabled={locked || segment.event.event.disabled === true || noActions}
+                              onPress={focus}
+                            />
+                          </View>
+                        ))}
+                      </View>
+                      <View style={{ height: (props.endHour - props.startHour) * 60 }}>
+                        {hours.slice(0, -1).map(hour => (
+                          <View
+                            key={hour}
+                            style={{
+                              position: 'absolute',
+                              top: (hour - props.startHour) * 60,
+                              left: 0,
+                              right: 0,
+                              borderTopWidth: 1,
+                              borderColor: theme.colors.line
+                            }}
+                          />
+                        ))}
+                        {day.placements.map(item => (
+                          <View
+                            key={item.segment.event.event.id}
+                            style={{
+                              position: 'absolute',
+                              top: item.top,
+                              height: item.height,
+                              left: (item.lane * width) / item.laneCount,
+                              width: width / item.laneCount,
+                              paddingHorizontal: 2
+                            }}
+                          >
+                            <ScheduleEvent
+                              segment={item.segment}
+                              day={day.day}
+                              name={name(item.segment, day.day)}
+                              disabled={locked || item.segment.event.event.disabled === true || noActions}
+                              onPress={focus}
+                            />
+                          </View>
+                        ))}
+                      </View>
+                    </View>
                   )
                 })}
               </View>
-            )}
-          </>
-        )}
+            </ScrollView>
+          </ScrollView>
+          {move && active && focused && (
+            <View>
+              <LumenText>{active.event.label}</LumenText>
+              {[-1, 1].map(direction => {
+                const target = addLumenCalendarDays(focused.day, direction)
+                const unavailable = locked || active.event.disabled === true || !target
+
+                return (
+                  <Pressable
+                    key={direction}
+                    accessibilityRole="button"
+                    accessibilityLabel={direction < 0 ? props.previousDayLabel : props.nextDayLabel}
+                    disabled={unavailable}
+                    accessibilityState={{ disabled: unavailable }}
+                    style={{ minHeight: 44, minWidth: 44 }}
+                    onPress={() => {
+                      if (!unavailable) move(active, target)
+                    }}
+                  >
+                    <LumenText>{direction < 0 ? props.previousDayLabel : props.nextDayLabel}</LumenText>
+                  </Pressable>
+                )
+              })}
+            </View>
+          )}
+        </>
+      ) : (
+        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+      )}
     </View>
   )
 }

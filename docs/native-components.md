@@ -22,10 +22,10 @@ pnpm add @santi020k/lumen-react-native react-native-svg
 ```
 
 ```tsx
-import { LumenProvider } from "@santi020k/lumen-react-native";
+import { LumenProvider } from '@santi020k/lumen-react-native'
 
 export function App() {
-  return <LumenProvider scheme="system">{/* application */}</LumenProvider>;
+  return <LumenProvider scheme="system">{/* application */}</LumenProvider>
 }
 ```
 
@@ -37,10 +37,7 @@ pnpm add @react-native-community/datetimepicker
 ```
 
 ```tsx
-import {
-  LumenDateField,
-  LumenDateRangeField
-} from '@santi020k/lumen-react-native/datetime'
+import { LumenDateField, LumenDateRangeField } from '@santi020k/lumen-react-native/datetime'
 ```
 
 Shared icons use `name="search"`; applications can instead pass graphic components with `color`,
@@ -224,69 +221,69 @@ Native, SwiftUI, and Compose adapters; [HarmonyOS NEXT (preview)](harmonyos.md) 
 
 ## Supported surface
 
-| Contract          | React Native            | SwiftUI                  | Compose                 | Shared behavior                                                               |
-| ----------------- | ----------------------- | ------------------------ | ----------------------- | ----------------------------------------------------------------------------- |
-| Theme             | `LumenProvider`         | `.lumenTheme`            | `LumenTheme`            | Light, dark, and semantic tokens                                              |
-| Text              | `LumenText`             | `LumenText`              | `LumenText`             | Body, caption, label, and title roles                                         |
-| Icon              | `LumenIcon`             | `LumenIcon`              | `LumenIcon`             | Shared names, native escape hatches, 16/20/24 sizes; decorative by default    |
-| Icon button       | `LumenIconButton`       | `LumenIconButton`        | `LumenIconButton`       | Required label and shared intents; React Native and SwiftUI support loading   |
-| Surface           | `LumenSurface`          | `LumenSurface`           | `LumenSurface`          | Semantic surface, padding, and radius roles                                   |
-| Button            | `LumenButton`           | `LumenButton`            | `LumenButton`           | Semantic intents, loading, disabled; SwiftUI keeps platform role independent  |
-| Button group      | `LumenButtonGroup`      | `LumenButtonGroup`       | `LumenButtonGroup`      | Horizontal or vertical layout for related actions                             |
-| Text field        | `LumenTextField`        | `LumenTextField`         | `LumenTextField`        | Error and disabled states with native input behavior                          |
-| Textarea          | `LumenTextarea`         | `LumenTextarea`          | `LumenTextarea`         | Multiline native editing with supporting and error states                     |
-| Field group       | `LumenFieldGroup`       | `LumenFieldGroup`        | `LumenFieldGroup`       | Shared label, guidance, required state, and validation message                |
-| Toggle            | `LumenToggle`           | `LumenToggle`            | `LumenToggle`           | Full-row switch with visible label, supporting guidance, and disabled state   |
-| Settings row      | `LumenSettingsRow`      | `LumenSettingsRow`       | `LumenSettingsRow`      | Supporting copy and trailing control in a minimum 56-unit row                 |
-| Search field      | `LumenSearchField`      | `LumenSearchField`       | `LumenSearchField`      | Native search entry with a labeled, density-aware clear action                |
-| Date field        | `LumenDateField`        | `LumenDateField`         | `LumenDateField`        | Native date selection with bounds and validation context                      |
-| Date range field  | `LumenDateRangeField`   | `LumenDateRangeField`    | `LumenDateRangeField`   | Inclusive native range selection with coordinated start and end values        |
-| Checkbox          | `LumenCheckbox`         | `LumenCheckbox`          | `LumenCheckbox`         | Controlled Boolean selection with a density-aware full-row target             |
-| Radio group       | `LumenRadioGroup`       | `LumenRadioGroup`        | `LumenRadioGroup`       | Named single selection with density-aware rows and disabled options           |
-| Segmented control | `LumenSegmentedControl` | `LumenSegmentedControl`  | `LumenSegmentedControl` | Compact single selection from a small peer set                                |
-| Tabs              | `LumenTabs`             | `LumenTabs`              | `LumenTabs`             | Named tab list with controlled selection and an active content panel          |
-| Navigation bar    | `LumenNavigationBar`    | `LumenNavigationBar`     | `LumenNavigationBar`    | Controlled destinations, re-selection, badges, and disabled states            |
-| Chip              | `LumenChip`             | `LumenChip`              | `LumenChip`             | Compact selection with a labeled removal action and 24-unit minimum target    |
-| Badge             | `LumenBadge`            | `LumenBadge`             | `LumenBadge`            | Neutral, accent, success, warning, and danger tones                           |
+| Contract          | React Native            | SwiftUI                  | Compose                 | Shared behavior                                                                          |
+| ----------------- | ----------------------- | ------------------------ | ----------------------- | ---------------------------------------------------------------------------------------- |
+| Theme             | `LumenProvider`         | `.lumenTheme`            | `LumenTheme`            | Light, dark, and semantic tokens                                                         |
+| Text              | `LumenText`             | `LumenText`              | `LumenText`             | Body, caption, label, and title roles                                                    |
+| Icon              | `LumenIcon`             | `LumenIcon`              | `LumenIcon`             | Shared names, native escape hatches, 16/20/24 sizes; decorative by default               |
+| Icon button       | `LumenIconButton`       | `LumenIconButton`        | `LumenIconButton`       | Required label and shared intents; React Native and SwiftUI support loading              |
+| Surface           | `LumenSurface`          | `LumenSurface`           | `LumenSurface`          | Semantic surface, padding, and radius roles                                              |
+| Button            | `LumenButton`           | `LumenButton`            | `LumenButton`           | Semantic intents, loading, disabled; SwiftUI keeps platform role independent             |
+| Button group      | `LumenButtonGroup`      | `LumenButtonGroup`       | `LumenButtonGroup`      | Horizontal or vertical layout for related actions                                        |
+| Text field        | `LumenTextField`        | `LumenTextField`         | `LumenTextField`        | Error and disabled states with native input behavior                                     |
+| Textarea          | `LumenTextarea`         | `LumenTextarea`          | `LumenTextarea`         | Multiline native editing with supporting and error states                                |
+| Field group       | `LumenFieldGroup`       | `LumenFieldGroup`        | `LumenFieldGroup`       | Shared label, guidance, required state, and validation message                           |
+| Toggle            | `LumenToggle`           | `LumenToggle`            | `LumenToggle`           | Full-row switch with visible label, supporting guidance, and disabled state              |
+| Settings row      | `LumenSettingsRow`      | `LumenSettingsRow`       | `LumenSettingsRow`      | Supporting copy and trailing control in a minimum 56-unit row                            |
+| Search field      | `LumenSearchField`      | `LumenSearchField`       | `LumenSearchField`      | Native search entry with a labeled, density-aware clear action                           |
+| Date field        | `LumenDateField`        | `LumenDateField`         | `LumenDateField`        | Native date selection with bounds and validation context                                 |
+| Date range field  | `LumenDateRangeField`   | `LumenDateRangeField`    | `LumenDateRangeField`   | Inclusive native range selection with coordinated start and end values                   |
+| Checkbox          | `LumenCheckbox`         | `LumenCheckbox`          | `LumenCheckbox`         | Controlled Boolean selection with a density-aware full-row target                        |
+| Radio group       | `LumenRadioGroup`       | `LumenRadioGroup`        | `LumenRadioGroup`       | Named single selection with density-aware rows and disabled options                      |
+| Segmented control | `LumenSegmentedControl` | `LumenSegmentedControl`  | `LumenSegmentedControl` | Compact single selection from a small peer set                                           |
+| Tabs              | `LumenTabs`             | `LumenTabs`              | `LumenTabs`             | Named tab list with controlled selection and an active content panel                     |
+| Navigation bar    | `LumenNavigationBar`    | `LumenNavigationBar`     | `LumenNavigationBar`    | Controlled destinations, re-selection, badges, and disabled states                       |
+| Chip              | `LumenChip`             | `LumenChip`              | `LumenChip`             | Compact selection with a labeled removal action and 24-unit minimum target               |
+| Badge             | `LumenBadge`            | `LumenBadge`             | `LumenBadge`            | Neutral, accent, success, warning, and danger tones                                      |
 | Divider           | `LumenDivider`          | `LumenDivider`           | `LumenDivider`          | Semantic line color and decorative semantics; React Native supports vertical orientation |
-| Spinner           | `LumenSpinner`          | `LumenSpinner`           | `LumenSpinner`          | Brand default, optional semantic tint, and accessible loading label           |
-| Card              | `LumenCard`             | `LumenCard`              | `LumenCard`             | Neutral and semantic surfaces; optional native action                         |
-| Alert             | `LumenAlert`            | `LumenAlert`             | `LumenAlert`            | Default, destructive, success, and warning variants                           |
-| Alert dialog      | `LumenAlertDialog`      | `lumenAlertDialog`       | `LumenAlertDialog`      | Controlled confirmation with destructive, disabled, and loading states        |
-| Toast             | `LumenToast`            | `LumenToast`             | `LumenToast`            | App-controlled transient feedback with optional action and dismissal          |
-| Progress          | `LumenProgress`         | `LumenProgress`          | `LumenProgress`         | Determinate, clamped value and valid maximum                                  |
-| Skeleton          | `LumenSkeleton`         | `LumenSkeleton`          | `LumenSkeleton`         | Text, rectangle, or circle loading placeholder; decorative unless labeled     |
-| Graphic           | `LumenGraphic`          | `LumenGraphic`           | `LumenGraphic`          | Token-aware glow, grid, or orbit around app-provided artwork                  |
-| Backdrop          | `LumenBackdrop`         | `LumenBackdrop`          | `LumenBackdrop`         | Ambient aurora, dots, grid, or rays behind native content                     |
-| Illustration      | `LumenIllustration`     | `LumenIllustration`      | `LumenIllustration`     | Built-in empty, success, error, and offline semantic scenes                   |
-| Image             | `LumenImage`            | `LumenImage`             | `LumenImage`            | Native source/content, contain or cover fit, aspect ratio, radius, and label  |
-| Sparkline         | `LumenSparkline`        | `LumenSparkline`         | `LumenSparkline`        | Compact labeled trend line with optional area fill                            |
-| Line chart        | `LumenLineChart`        | `LumenLineChart`         | `LumenLineChart`        | Multi-series line or area plot with summary and fallback data                 |
-| Bar chart         | `LumenBarChart`         | `LumenBarChart`          | `LumenBarChart`         | Grouped or stacked categorical magnitude comparison                           |
-| Pie chart         | `LumenPieChart`         | `LumenPieChart`          | `LumenPieChart`         | Small positive part-to-whole pie or donut                                     |
-| Scatter chart     | `LumenScatterChart`     | `LumenScatterChart`      | `LumenScatterChart`     | Numeric scatter or bubble relationship                                        |
-| Heatmap           | `LumenHeatmap`          | `LumenHeatmap`           | `LumenHeatmap`          | Matrix encoded with the canonical sequential scale                            |
-| Range chart       | `LumenRangeChart`       | `LumenRangeChart`        | `LumenRangeChart`       | Ordered low-to-high interval band                                             |
-| Combo chart       | `LumenComboChart`       | `LumenComboChart`        | `LumenComboChart`       | Bar, line, and area series on one shared domain                               |
-| Disclosure        | `LumenDisclosure`       | `LumenDisclosure`        | `LumenDisclosure`       | Controlled expanded state with native trigger and content semantics           |
-| Avatar            | `LumenAvatar`           | `LumenAvatar`            | `LumenAvatar`           | Native image source, fallback, label, and shared sizes                        |
-| Empty state       | `LumenEmptyState`       | `LumenEmptyState`        | `LumenEmptyState`       | Title, supporting copy, optional graphic, and recovery actions                |
-| Error state       | `LumenErrorState`       | `LumenErrorState`        | `LumenErrorState`       | Error/offline context, safe reference, layouts, and recovery actions           |
-| List row          | `LumenListRow`          | `LumenListRow`           | `LumenListRow`          | Leading identity, flexible content, and trailing actions                      |
-| Banner            | `LumenBanner`           | `LumenBanner`            | `LumenBanner`           | Semantic notice with optional actions and dismissal                           |
-| Stat              | `LumenStat`             | `LumenStat`              | `LumenStat`             | Compact semantic metric with label, value, and detail                         |
-| Section header    | `LumenSectionHeader`    | `LumenSectionHeader`     | `LumenSectionHeader`    | Section identity, optional count, and trailing actions                        |
-| Status bar        | `LumenStatusBar`        | `LumenStatusBar`         | `LumenStatusBar`        | Wrapping status message with ordered trailing content at its intrinsic size     |
-| Picker            | `LumenPicker`           | `LumenPicker`            | `LumenPicker`           | Controlled single-value selection with native or accessible menu presentation |
-| Range slider | `LumenRangeSlider` | `LumenRangeSlider` | `LumenRangeSlider` | Controlled interval with independently named adjustable endpoints |
-| Slider            | `LumenSlider`           | `LumenSlider`            | `LumenSlider`           | Native or dependency-free continuous and stepped range input                  |
-| Gauge             | `LumenGauge`            | `LumenGauge`             | `LumenGauge`            | Clamped circular metric with a formatted accessible value                     |
-| Sheet             | `LumenSheet`            | `lumenSheet`             | `LumenSheet`            | Safe-area-aware supplemental surface with reachable actions                   |
-| Menu              | `LumenMenu`             | `LumenMenu`              | `LumenMenu`             | Anchored actions with disabled and destructive item states                    |
-| Share button      | `LumenShareButton`      | `LumenShareButton`       | `LumenShareButton`      | Token-aware action backed by the operating system share surface               |
-| Wearable action   | —                       | `LumenWatchActionButton` | `LumenWearActionButton` | Round essential action with semantic intent and wearable-safe bounds          |
-| Wearable progress | —                       | `LumenWatchProgressRing` | `LumenWearProgressRing` | Clamped circular progress around application-owned center content             |
-| Wearable status   | —                       | `LumenWatchStatus`       | `LumenWearStatus`       | Compact text-first semantic status                                            |
+| Spinner           | `LumenSpinner`          | `LumenSpinner`           | `LumenSpinner`          | Brand default, optional semantic tint, and accessible loading label                      |
+| Card              | `LumenCard`             | `LumenCard`              | `LumenCard`             | Neutral and semantic surfaces; optional native action                                    |
+| Alert             | `LumenAlert`            | `LumenAlert`             | `LumenAlert`            | Default, destructive, success, and warning variants                                      |
+| Alert dialog      | `LumenAlertDialog`      | `lumenAlertDialog`       | `LumenAlertDialog`      | Controlled confirmation with destructive, disabled, and loading states                   |
+| Toast             | `LumenToast`            | `LumenToast`             | `LumenToast`            | App-controlled transient feedback with optional action and dismissal                     |
+| Progress          | `LumenProgress`         | `LumenProgress`          | `LumenProgress`         | Determinate, clamped value and valid maximum                                             |
+| Skeleton          | `LumenSkeleton`         | `LumenSkeleton`          | `LumenSkeleton`         | Text, rectangle, or circle loading placeholder; decorative unless labeled                |
+| Graphic           | `LumenGraphic`          | `LumenGraphic`           | `LumenGraphic`          | Token-aware glow, grid, or orbit around app-provided artwork                             |
+| Backdrop          | `LumenBackdrop`         | `LumenBackdrop`          | `LumenBackdrop`         | Ambient aurora, dots, grid, or rays behind native content                                |
+| Illustration      | `LumenIllustration`     | `LumenIllustration`      | `LumenIllustration`     | Built-in empty, success, error, and offline semantic scenes                              |
+| Image             | `LumenImage`            | `LumenImage`             | `LumenImage`            | Native source/content, contain or cover fit, aspect ratio, radius, and label             |
+| Sparkline         | `LumenSparkline`        | `LumenSparkline`         | `LumenSparkline`        | Compact labeled trend line with optional area fill                                       |
+| Line chart        | `LumenLineChart`        | `LumenLineChart`         | `LumenLineChart`        | Multi-series line or area plot with summary and fallback data                            |
+| Bar chart         | `LumenBarChart`         | `LumenBarChart`          | `LumenBarChart`         | Grouped or stacked categorical magnitude comparison                                      |
+| Pie chart         | `LumenPieChart`         | `LumenPieChart`          | `LumenPieChart`         | Small positive part-to-whole pie or donut                                                |
+| Scatter chart     | `LumenScatterChart`     | `LumenScatterChart`      | `LumenScatterChart`     | Numeric scatter or bubble relationship                                                   |
+| Heatmap           | `LumenHeatmap`          | `LumenHeatmap`           | `LumenHeatmap`          | Matrix encoded with the canonical sequential scale                                       |
+| Range chart       | `LumenRangeChart`       | `LumenRangeChart`        | `LumenRangeChart`       | Ordered low-to-high interval band                                                        |
+| Combo chart       | `LumenComboChart`       | `LumenComboChart`        | `LumenComboChart`       | Bar, line, and area series on one shared domain                                          |
+| Disclosure        | `LumenDisclosure`       | `LumenDisclosure`        | `LumenDisclosure`       | Controlled expanded state with native trigger and content semantics                      |
+| Avatar            | `LumenAvatar`           | `LumenAvatar`            | `LumenAvatar`           | Native image source, fallback, label, and shared sizes                                   |
+| Empty state       | `LumenEmptyState`       | `LumenEmptyState`        | `LumenEmptyState`       | Title, supporting copy, optional graphic, and recovery actions                           |
+| Error state       | `LumenErrorState`       | `LumenErrorState`        | `LumenErrorState`       | Error/offline context, safe reference, layouts, and recovery actions                     |
+| List row          | `LumenListRow`          | `LumenListRow`           | `LumenListRow`          | Leading identity, flexible content, and trailing actions                                 |
+| Banner            | `LumenBanner`           | `LumenBanner`            | `LumenBanner`           | Semantic notice with optional actions and dismissal                                      |
+| Stat              | `LumenStat`             | `LumenStat`              | `LumenStat`             | Compact semantic metric with label, value, and detail                                    |
+| Section header    | `LumenSectionHeader`    | `LumenSectionHeader`     | `LumenSectionHeader`    | Section identity, optional count, and trailing actions                                   |
+| Status bar        | `LumenStatusBar`        | `LumenStatusBar`         | `LumenStatusBar`        | Wrapping status message with ordered trailing content at its intrinsic size              |
+| Picker            | `LumenPicker`           | `LumenPicker`            | `LumenPicker`           | Controlled single-value selection with native or accessible menu presentation            |
+| Range slider      | `LumenRangeSlider`      | `LumenRangeSlider`       | `LumenRangeSlider`      | Controlled interval with independently named adjustable endpoints                        |
+| Slider            | `LumenSlider`           | `LumenSlider`            | `LumenSlider`           | Native or dependency-free continuous and stepped range input                             |
+| Gauge             | `LumenGauge`            | `LumenGauge`             | `LumenGauge`            | Clamped circular metric with a formatted accessible value                                |
+| Sheet             | `LumenSheet`            | `lumenSheet`             | `LumenSheet`            | Safe-area-aware supplemental surface with reachable actions                              |
+| Menu              | `LumenMenu`             | `LumenMenu`              | `LumenMenu`             | Anchored actions with disabled and destructive item states                               |
+| Share button      | `LumenShareButton`      | `LumenShareButton`       | `LumenShareButton`      | Token-aware action backed by the operating system share surface                          |
+| Wearable action   | —                       | `LumenWatchActionButton` | `LumenWearActionButton` | Round essential action with semantic intent and wearable-safe bounds                     |
+| Wearable progress | —                       | `LumenWatchProgressRing` | `LumenWearProgressRing` | Clamped circular progress around application-owned center content                        |
+| Wearable status   | —                       | `LumenWatchStatus`       | `LumenWearStatus`       | Compact text-first semantic status                                                       |
 
 The web-only Card variants `glass` and `unstyled` are deliberately not shared. Blur, material, and
 unstyled layout behavior do not have a stable cross-platform meaning. Native Card interaction is
@@ -308,27 +305,27 @@ documentation, and migration policy as the rest of the supported native catalog.
 Each native adapter also provides a small set of controls grounded in its own interaction model.
 They use Lumen tokens and accessibility rules without promising artificial API parity.
 
-| Component                         | Adapter      | Platforms    | Contract                                                               |
-| --------------------------------- | ------------ | ------------ | ---------------------------------------------------------------------- |
-| `LumenRefreshControl`             | React Native | iOS, Android | Pull-to-refresh state with semantic native indicator colors            |
-| `LumenCollapsibleNavigationBar`   | React Native | iOS, Android | Threshold-based animated navigation visibility for scroll containers   |
-| `LumenNavigationAccessory`        | React Native | iOS, Android | Compact status or actions above bottom navigation                      |
-| `LumenScreen`                     | React Native | iOS, Android | Safe-area, keyboard-aware screen with readable width and pinned slots  |
-| `LumenAdaptiveModal`              | React Native | iOS, Android | Bottom sheet on compact windows and centered dialog from 768 points    |
-| `LumenEntrance`                   | React Native | iOS, Android | Fade and rise entrance with staggering that honors reduced motion      |
-| `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening          |
-| `lumenTabBarMinimizeBehavior`     | SwiftUI      | iOS          | Native iPhone tab minimization with an iOS 16-compatible fallback      |
-| `LumenTabAccessory`               | SwiftUI      | iOS          | Expanded and compact content for native tab-bar accessory placement    |
-| `LumenShortcutRecorder`           | SwiftUI      | macOS        | Keyboard capture with cancel, clear, and application validation states |
-| `LumenSymbolPicker`               | SwiftUI      | macOS        | Searchable categorized SF Symbols selection                            |
-| `LumenWidgetText`                 | WidgetKit    | iOS, macOS, watchOS | Semantic localized or verbatim widget text with Dynamic Type     |
-| `LumenWidgetIcon`                 | WidgetKit    | iOS, macOS, watchOS | Rendering-mode-aware SF Symbol treatment                         |
-| `LumenWidgetBadge`                | WidgetKit    | iOS, macOS, watchOS | Compact semantic status badge with increased-contrast treatment  |
-| `LumenWidgetCompactStat`          | WidgetKit    | iOS, macOS, watchOS | Compact label and metric composition                             |
-| `LumenFloatingActionButton`       | Compose      | Android      | Material floating action with semantic intent and native sizing        |
-| `LumenNavigationBarScrollState`   | Compose      | Android      | Nested-scroll visibility behavior for a Material navigation bar        |
-| `LumenNavigationBarAccessory`     | Compose      | Android      | Compact content coordinated with Material bottom navigation            |
-| `LumenAdaptiveNavigationScaffold` | Compose      | Android      | Window- and posture-adaptive Material navigation bar or rail           |
+| Component                         | Adapter      | Platforms            | Contract                                                               |
+| --------------------------------- | ------------ | -------------------- | ---------------------------------------------------------------------- |
+| `LumenRefreshControl`             | React Native | iOS, Android         | Pull-to-refresh state with semantic native indicator colors            |
+| `LumenCollapsibleNavigationBar`   | React Native | iOS, Android         | Threshold-based animated navigation visibility for scroll containers   |
+| `LumenNavigationAccessory`        | React Native | iOS, Android         | Compact status or actions above bottom navigation                      |
+| `LumenScreen`                     | React Native | iOS, Android         | Safe-area, keyboard-aware screen with readable width and pinned slots  |
+| `LumenAdaptiveModal`              | React Native | iOS, Android         | Bottom sheet on compact windows and centered dialog from 768 points    |
+| `LumenEntrance`                   | React Native | iOS, Android         | Fade and rise entrance with staggering that honors reduced motion      |
+| `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening               |
+| `lumenTabBarMinimizeBehavior`     | SwiftUI      | iOS                  | Native iPhone tab minimization with an iOS 16-compatible fallback      |
+| `LumenTabAccessory`               | SwiftUI      | iOS                  | Expanded and compact content for native tab-bar accessory placement    |
+| `LumenShortcutRecorder`           | SwiftUI      | macOS                | Keyboard capture with cancel, clear, and application validation states |
+| `LumenSymbolPicker`               | SwiftUI      | macOS                | Searchable categorized SF Symbols selection                            |
+| `LumenWidgetText`                 | WidgetKit    | iOS, macOS, watchOS  | Semantic localized or verbatim widget text with Dynamic Type           |
+| `LumenWidgetIcon`                 | WidgetKit    | iOS, macOS, watchOS  | Rendering-mode-aware SF Symbol treatment                               |
+| `LumenWidgetBadge`                | WidgetKit    | iOS, macOS, watchOS  | Compact semantic status badge with increased-contrast treatment        |
+| `LumenWidgetCompactStat`          | WidgetKit    | iOS, macOS, watchOS  | Compact label and metric composition                                   |
+| `LumenFloatingActionButton`       | Compose      | Android              | Material floating action with semantic intent and native sizing        |
+| `LumenNavigationBarScrollState`   | Compose      | Android              | Nested-scroll visibility behavior for a Material navigation bar        |
+| `LumenNavigationBarAccessory`     | Compose      | Android              | Compact content coordinated with Material bottom navigation            |
+| `LumenAdaptiveNavigationScaffold` | Compose      | Android              | Window- and posture-adaptive Material navigation bar or rail           |
 
 The WidgetKit-specific contracts ship in the separate `LumenWidgetUI` product so widget extensions
 do not link the complete `LumenUI` catalog. See [WidgetKit foundations](widgetkit-foundations.md).
@@ -430,7 +427,7 @@ labels short, supply a meaningful label for the group, and let the application r
 screen through its existing router or navigation stack.
 
 ```tsx
-<LumenNavigationBar
+;<LumenNavigationBar
   accessibilityLabel="Primary navigation"
   items={destinations}
   value={destination}
@@ -493,7 +490,7 @@ LumenSheet(
 ```
 
 ```tsx
-<LumenAlertDialog
+;<LumenAlertDialog
   visible={showConfirmation}
   title="Delete report?"
   confirmLabel="Delete"
@@ -515,7 +512,7 @@ keyboard by default, moves focus to its heading, and reuses the alert dialog's `
 Escape requests call `onDismiss` unless the confirm action is loading or `dismissible` is false:
 
 ```tsx
-<LumenAdaptiveModal
+;<LumenAdaptiveModal
   confirmLabel="Rename"
   confirmLoading={saving}
   onConfirm={renameProject}
@@ -536,7 +533,7 @@ footer stay outside the scroll region; the footer sits above the home indicator.
 uses `LumenRefreshControl` when `onRefresh` is supplied, and `scroll={false}` renders a static body:
 
 ```tsx
-<LumenScreen
+;<LumenScreen
   footer={<LumenButton onPress={save}>Save</LumenButton>}
   header={<LumenText variant="title">Projects</LumenText>}
   refreshAccessibilityLabel="Refresh projects"
@@ -562,13 +559,9 @@ React Native scroll containers retain ownership of scrolling while Lumen supplie
 indicator. The application owns refreshing state and completion:
 
 ```tsx
-<ScrollView
+;<ScrollView
   refreshControl={
-    <LumenRefreshControl
-      accessibilityLabel="Refresh projects"
-      refreshing={refreshing}
-      onRefresh={refreshProjects}
-    />
+    <LumenRefreshControl accessibilityLabel="Refresh projects" refreshing={refreshing} onRefresh={refreshProjects} />
   }
 >
   {content}
@@ -584,7 +577,7 @@ Reduce Motion commits without the fly-out animation. `start` and `end` follow th
 `onSwipe` fires once per commit; give the next item a new `key` to show a fresh card:
 
 ```tsx
-<LumenSwipeCard
+;<LumenSwipeCard
   key={item.id}
   startAction={{ label: 'Skip' }}
   endAction={{ label: 'Save', announcement: 'Saved to your list' }}
@@ -987,13 +980,11 @@ React Native exposes explicit Alert text roles because text color does not inher
 View:
 
 ```tsx
-<LumenCard variant="muted" padding="lg" radius="2xl">
+;<LumenCard variant="muted" padding="lg" radius="2xl">
   <LumenAvatar fallback="SM" label="Santiago Molina" />
   <LumenAlert variant="success">
     <LumenAlertTitle>Profile synced</LumenAlertTitle>
-    <LumenAlertDescription>
-      Your changes are available offline.
-    </LumenAlertDescription>
+    <LumenAlertDescription>Your changes are available offline.</LumenAlertDescription>
   </LumenAlert>
   <LumenProgress value={72} label="Profile completion" />
 </LumenCard>
@@ -1064,7 +1055,7 @@ For component changes, run:
 pnpm --filter @santi020k/lumen-react-native run build
 pnpm --filter @santi020k/lumen-react-native run typecheck
 pnpm --filter @santi020k/lumen-react-native run test
-pnpm --filter @santi020k/lumen-react-native run lint
+pnpm run lint:affected
 swift test
 (cd packages/compose && ./gradlew test lint)
 (cd packages/compose && ./gradlew assembleDebugAndroidTest)
@@ -1173,6 +1164,7 @@ and `LumenAdaptiveListDetailScaffold`.
 See the [Compose examples](../packages/compose/README.md#v4-product-controls). These components do
 not expand the Wear artifact or imply equivalent APIs on other adapters. Emulator interactions and
 rendering are separate from physical-device TalkBack and foldable qualification.
+
 - `LumenPasswordField` starts masked, hides on blur or when editing is disabled, and uses native
   password/autofill hints. The application owns authentication, validation and submission. React
   Native retains native input props and refs; SwiftUI uses a String binding. New-password hints
@@ -1212,7 +1204,6 @@ and supplies a visible expandable exact data list plus an accessible alternative
 See [data visualization](data-visualization.md#calendars-funnels-and-box-plots) for contracts,
 formatters, domain validation, and the boundary between application statistics and presentation.
 
-
 ## Native range filters
 
 `LumenRangeSlider` is available in all three native adapters. React Native and SwiftUI compose two
@@ -1235,9 +1226,17 @@ of ten, use `step={10}`, `step: 10`, or `steps = 9`, respectively. A step must b
 and representable in its domain. Keep exact monetary arithmetic in the application.
 
 ```tsx
-<LumenRangeSlider label="Capacidad" value={capacity} onValueChange={setCapacity}
-  min={0} max={100} step={10} startLabel="Mínimo" endLabel="Máximo"
-  formatValue={value => `${value} %`} />
+;<LumenRangeSlider
+  label="Capacidad"
+  value={capacity}
+  onValueChange={setCapacity}
+  min={0}
+  max={100}
+  step={10}
+  startLabel="Mínimo"
+  endLabel="Máximo"
+  formatValue={value => `${value} %`}
+/>
 ```
 
 ```swift
@@ -1348,11 +1347,18 @@ function RecordsExample() {
   const [sort, setSort] = useState<LumenTableSort | null>(null)
   const [selectedIds, setSelectedIds] = useState(new Set<string>())
 
-  return <LumenDataTable label="Records"
-    columns={[{ key: 'quantity', label: 'Quantity', sortable: true }]}
-    rows={[{ id: 'one', label: 'First record', cells: { quantity: { text: '2', sortValue: 2 } } }]}
-    sort={sort} onSortChange={setSort} sortMode="client"
-    selectedIds={selectedIds} onSelectionChange={setSelectedIds} />
+  return (
+    <LumenDataTable
+      label="Records"
+      columns={[{ key: 'quantity', label: 'Quantity', sortable: true }]}
+      rows={[{ id: 'one', label: 'First record', cells: { quantity: { text: '2', sortValue: 2 } } }]}
+      sort={sort}
+      onSortChange={setSort}
+      sortMode="client"
+      selectedIds={selectedIds}
+      onSelectionChange={setSelectedIds}
+    />
+  )
 }
 ```
 
@@ -1405,7 +1411,6 @@ SwiftUI additionally exposes `LumenQRCodeMatrix` and `LumenQRCodeError`.
 `LumenCascader` uses `LumenCascaderModel` to browse branches and select controlled
 leaf paths while retaining invalid or hidden host state. React Native exports
 `LumenCascaderProps`. See the [Cascader guide](native-parity/cascader.md).
-
 
 ## Calendar
 
@@ -1474,7 +1479,6 @@ dismissible guidance; close remains usable during disabled/read-only/status stat
 suggestion insertion. iOS/visionOS and Android preserve native composition. React Native
 hosts provide `isComposing` when available and insertion validates final native editing
 state. ASCII mention values and token boundaries are explicit native constraints.
-
 
 ## Catalog parity completion guides
 

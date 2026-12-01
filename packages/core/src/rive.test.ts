@@ -17,21 +17,23 @@ const fixture = () => {
     play: vi.fn(),
     resizeDrawingSurfaceToCanvas: vi.fn(),
     viewModelInstance: {
-      number: path => path === 'progress' ? number : null,
-      boolean: path => path === 'enabled' ? boolean : null,
-      string: path => path === 'label' ? string : null,
-      trigger: path => path === 'confirm' ? trigger : null
+      number: path => (path === 'progress' ? number : null),
+      boolean: path => (path === 'enabled' ? boolean : null),
+      string: path => (path === 'label' ? string : null),
+      trigger: path => (path === 'confirm' ? trigger : null)
     }
   }
   let parameters: RiveParameters | undefined
-  const controller = createLumenRiveController({ canvas,
+  const controller = createLumenRiveController({
+    canvas,
     src: '/owned.riv',
     stateMachine: 'Main',
     autoplay: true,
     createRuntime: value => {
       parameters = value
       return runtime
-    } })
+    }
+  })
   return { canvas, controller, runtime, number, boolean, string, trigger, parameters }
 }
 
@@ -83,13 +85,15 @@ test('late loads and failed construction cannot start a disposed animation', asy
   await Promise.resolve()
   expect(runtime.play).not.toHaveBeenCalled()
   const status = vi.fn()
-  const failed = createLumenRiveController({ canvas: document.createElement('canvas'),
+  const failed = createLumenRiveController({
+    canvas: document.createElement('canvas'),
     src: '/missing.riv',
     stateMachine: 'Main',
     onStatus: status,
     createRuntime: () => {
       throw new Error('Unavailable')
-    } })
+    }
+  })
   expect(status).toHaveBeenLastCalledWith('error')
   expect(failed.play()).toBe(false)
   failed.destroy()

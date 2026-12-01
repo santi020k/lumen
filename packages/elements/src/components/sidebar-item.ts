@@ -41,11 +41,7 @@ export class LumenSidebarItemElement extends LumenElement {
     this.#sync()
   }
 
-  override attributeChangedCallback(
-    name?: string,
-    previousValue?: string | null,
-    value?: string | null
-  ) {
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
     super.attributeChangedCallback(name, previousValue, value)
 
     if (this.isConnected) this.#sync()

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   bindLumenMarqueeVelocity,
@@ -10,14 +10,14 @@ import {
 } from './marquee.js'
 
 describe('velocity helpers', () => {
-  test('accepts boost and follow and turns anything else off', () => {
+  it('accepts boost and follow and turns anything else off', () => {
     expect(normalizeLumenMarqueeVelocity('boost')).toBe('boost')
     expect(normalizeLumenMarqueeVelocity('follow')).toBe('follow')
     expect(normalizeLumenMarqueeVelocity('fast')).toBe('none')
     expect(normalizeLumenMarqueeVelocity(undefined)).toBe('none')
   })
 
-  test('adds one loop speed per 220 px/s of scroll in either direction, capped', () => {
+  it('adds one loop speed per 220 px/s of scroll in either direction, capped', () => {
     expect(resolveLumenMarqueeBoost(0)).toBe(1)
     expect(resolveLumenMarqueeBoost(220)).toBe(2)
     expect(resolveLumenMarqueeBoost(-440)).toBe(3)
@@ -26,7 +26,7 @@ describe('velocity helpers', () => {
     expect(resolveLumenMarqueeBoost(Number.POSITIVE_INFINITY)).toBe(1)
   })
 
-  test('speeds up faster than it settles back', () => {
+  it('speeds up faster than it settles back', () => {
     const rising = easeLumenMarqueeRate(1, 7, 100) - 1
     const falling = 7 - easeLumenMarqueeRate(7, 1, 100)
 
@@ -92,7 +92,7 @@ const loop = (animationName = 'ui-marquee-scroll'): FakeAnimation => ({
 })
 
 /** A band whose track reports `animations` for a subtree query, as browsers do for vertical sets. */
-const mountBand = (animations: FakeAnimation[] = [loop()]): { animation: FakeAnimation, root: HTMLElement } => {
+const mountBand = (animations: FakeAnimation[] = [loop()]): { animation: FakeAnimation; root: HTMLElement } => {
   const root = document.createElement('div')
   const track = document.createElement('div')
 
@@ -102,7 +102,7 @@ const mountBand = (animations: FakeAnimation[] = [loop()]): { animation: FakeAni
 
   Object.defineProperty(track, 'getAnimations', {
     configurable: true,
-    value: (options?: { subtree?: boolean }) => options?.subtree === true ? animations : []
+    value: (options?: { subtree?: boolean }) => (options?.subtree === true ? animations : [])
   })
 
   root.append(track)
@@ -143,7 +143,7 @@ afterEach(() => {
 })
 
 describe('bindLumenMarqueeVelocity', () => {
-  test('boost speeds the loop up with scroll speed and settles back to normal', () => {
+  it('boost speeds the loop up with scroll speed and settles back to normal', () => {
     stubFrames()
 
     const { animation, root } = mountBand()
@@ -162,7 +162,7 @@ describe('bindLumenMarqueeVelocity', () => {
     expect(frames.size).toBe(0)
   })
 
-  test('boost keeps the loop direction when the page scrolls up', () => {
+  it('boost keeps the loop direction when the page scrolls up', () => {
     stubFrames()
 
     const { animation, root } = mountBand()
@@ -178,7 +178,7 @@ describe('bindLumenMarqueeVelocity', () => {
     expect(animation.playbackRate).toBeGreaterThan(1)
   })
 
-  test('follow reverses while scrolling up and keeps whole-loop headroom so reversal never stops', () => {
+  it('follow reverses while scrolling up and keeps whole-loop headroom so reversal never stops', () => {
     stubFrames()
 
     const { animation, root } = mountBand()
@@ -201,7 +201,7 @@ describe('bindLumenMarqueeVelocity', () => {
     expect(animation.playbackRate).toBe(1)
   })
 
-  test('speeds up only the marquee loops in the track subtree, as vertical bands animate their sets', () => {
+  it('speeds up only the marquee loops in the track subtree, as vertical bands animate their sets', () => {
     stubFrames()
 
     const vertical = loop('ui-marquee-scroll-y')
@@ -218,7 +218,7 @@ describe('bindLumenMarqueeVelocity', () => {
     expect(unrelated.playbackRate).toBe(1)
   })
 
-  test('cleanup stops listening and restores normal speed', () => {
+  it('cleanup stops listening and restores normal speed', () => {
     stubFrames()
 
     const { animation, root } = mountBand()
@@ -240,7 +240,7 @@ describe('bindLumenMarqueeVelocity', () => {
     expect(frames.size).toBe(0)
   })
 
-  test('does nothing under a local reduced-motion preference', () => {
+  it('does nothing under a local reduced-motion preference', () => {
     stubFrames()
 
     const { animation, root } = mountBand()
@@ -257,7 +257,7 @@ describe('bindLumenMarqueeVelocity', () => {
     delete document.body.dataset.uiMotion
   })
 
-  test('none and a missing track are harmless', () => {
+  it('none and a missing track are harmless', () => {
     stubFrames()
 
     const root = document.createElement('div')

@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, test } from 'vitest'
 
-import {
-  defineLumenFoundations,
-  LumenSkeletonElement,
-  LumenSpinnerElement
-} from './components/foundations.js'
+import { defineLumenFoundations, LumenSkeletonElement, LumenSpinnerElement } from './components/foundations.js'
 import {
   LumenSkeletonElement as CatalogSkeletonElement,
   LumenSpinnerElement as CatalogSpinnerElement
@@ -172,7 +168,9 @@ for (const tagName of ['lumen-skeleton', 'lumen-spinner'] as const) {
     expect(semantics(clone)).toEqual({ hidden: 'true', role: 'status' })
     // Only values Lumen generated after the override stay recorded; the overridden attributes never return.
     expect([decorative, named, clone].map(element => element.getAttribute('data-ui-loading-managed'))).toEqual([
-      'role', 'aria-hidden', 'role'
+      'role',
+      'aria-hidden',
+      'role'
     ])
   })
 
@@ -254,7 +252,10 @@ test('lumen-skeleton preserves a consumer style that replaces an applied dimensi
   expect(skeleton.style.getPropertyValue('--ui-skeleton-height')).toBe('2px')
 })
 
-for (const [method, copy] of [['clone', copyByClone], ['HTML', copyByHtml]] as const) {
+for (const [method, copy] of [
+  ['clone', copyByClone],
+  ['HTML', copyByHtml]
+] as const) {
   test(`Skeleton ${method} copies update and release generated dimensions`, () => {
     const original = create('lumen-skeleton', { height: '24px', width: '100px' })
     const copied = copy(original)

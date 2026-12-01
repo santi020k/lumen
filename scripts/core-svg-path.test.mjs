@@ -5,16 +5,11 @@ import { normalizeCoreSvgPathData } from './core-svg-path.mjs'
 
 test('separates compact SVG arc flags for CoreSVG', () => {
   assert.equal(
-    normalizeCoreSvgPathData(
-      'M16.997 21a2 2 0 001.68-.92 15.25 15.25 0 000-16.16 2 2 0 00-1.68-.92z'
-    ),
+    normalizeCoreSvgPathData('M16.997 21a2 2 0 001.68-.92 15.25 15.25 0 000-16.16 2 2 0 00-1.68-.92z'),
     'M16.997 21a2 2 0 0 0 1.68-.92 15.25 15.25 0 0 0 0-16.16 2 2 0 0 0 -1.68-.92z'
   )
 
-  assert.equal(
-    normalizeCoreSvgPathData('M10 13a3 3 0 01-2.121-5.121'),
-    'M10 13a3 3 0 0 1 -2.121-5.121'
-  )
+  assert.equal(normalizeCoreSvgPathData('M10 13a3 3 0 01-2.121-5.121'), 'M10 13a3 3 0 0 1 -2.121-5.121')
 })
 
 test('preserves ordinary path formatting', () => {
@@ -30,8 +25,5 @@ test('supports exponent notation without confusing it for a command', () => {
 })
 
 test('rejects malformed arc flags', () => {
-  assert.throws(
-    () => normalizeCoreSvgPathData('M0 0A1 1 0 2 0 3 3'),
-    /Invalid SVG arc flag/
-  )
+  assert.throws(() => normalizeCoreSvgPathData('M0 0A1 1 0 2 0 3 3'), /Invalid SVG arc flag/)
 })

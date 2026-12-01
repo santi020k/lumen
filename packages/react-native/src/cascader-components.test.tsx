@@ -6,7 +6,9 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { LumenCascader, type LumenCascaderProps } from './cascader-components.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-vi.mock('react-native', () => ({ View: (props: Record<string, unknown>): ReactElement => createElement('View', props) }))
+vi.mock('react-native', () => ({
+  View: (props: Record<string, unknown>): ReactElement => createElement('View', props)
+}))
 vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
@@ -36,7 +38,9 @@ const read = (instance: TestInstance, key: string): unknown => {
   return props[key]
 }
 const button = (root: Root, name: string): TestInstance => {
-  const match = root.container.queryAll(instance => instance.type === 'Button' && read(instance, 'accessibilityLabel') === name)[0]
+  const match = root.container.queryAll(
+    instance => instance.type === 'Button' && read(instance, 'accessibilityLabel') === name
+  )[0]
 
   if (!match) throw new Error(`Missing button ${name}`)
 
@@ -51,11 +55,23 @@ const press = (instance: TestInstance): void => {
     Reflect.apply(action, undefined, [])
   })
 }
-const nodes = [{ id: 'r', label: 'Root' }, { id: 'c', label: 'Child', parentId: 'r' }]
+const nodes = [
+  { id: 'r', label: 'Root' },
+  { id: 'c', label: 'Child', parentId: 'r' }
+]
 
 test('drills into branches without committing; emits canonical leaf path and supports back', () => {
   const selection = vi.fn()
-  const root = render(<LumenCascader label="Place" nodes={nodes} selectedPath={['unknown']} onSelectionChange={selection} backLabel="Volver" formatDisclosure={name => `Abrir ${name}`} />)
+  const root = render(
+    <LumenCascader
+      label="Place"
+      nodes={nodes}
+      selectedPath={['unknown']}
+      onSelectionChange={selection}
+      backLabel="Volver"
+      formatDisclosure={name => `Abrir ${name}`}
+    />
+  )
 
   press(button(root, 'Abrir Root'))
   expect(selection).not.toHaveBeenCalled()
@@ -66,7 +82,9 @@ test('drills into branches without committing; emits canonical leaf path and sup
 })
 test('read-only allows browsing but blocks leaf writes, including manually invoked handlers', () => {
   const selection = vi.fn()
-  const root = render(<LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} readOnly />)
+  const root = render(
+    <LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} readOnly />
+  )
 
   press(button(root, 'Open Root'))
   expect(read(button(root, 'Child'), 'disabled')).toBe(true)
@@ -75,13 +93,17 @@ test('read-only allows browsing but blocks leaf writes, including manually invok
 })
 test('disabled and status surfaces hide or block controls', () => {
   const selection = vi.fn()
-  const root = render(<LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} disabled />)
+  const root = render(
+    <LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} disabled />
+  )
 
   press(button(root, 'Open Root'))
   expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(1)
   for (const state of [{ loading: true }, { error: 'Offline' }]) {
     act(() => {
-      root.render(<LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} {...state} />)
+      root.render(
+        <LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={selection} {...state} />
+      )
     })
     expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(0)
   }
@@ -92,10 +114,18 @@ test('disabled and status surfaces hide or block controls', () => {
 test('treats malformed decoded controlled paths as unavailable in every content state', () => {
   for (const value of [null, {}, [null], [7], Array(1)]) {
     for (const extra of [{}, { loading: true }, { nodes: [{ id: 'bad', label: 'Bad', parentId: 'missing' }] }]) {
-      const props: LumenCascaderProps = { label: 'Category', nodes, selectedPath: [], onSelectionChange: vi.fn(), ...extra }
+      const props: LumenCascaderProps = {
+        label: 'Category',
+        nodes,
+        selectedPath: [],
+        onSelectionChange: vi.fn(),
+        ...extra
+      }
       Object.defineProperty(props, 'selectedPath', { value, enumerable: true })
       const root = render(<LumenCascader {...props} />)
-      expect(root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Unavailable selection')).toHaveLength(1)
+      expect(
+        root.container.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Unavailable selection')
+      ).toHaveLength(1)
     }
   }
 })

@@ -9,7 +9,7 @@ export const lumenRichTextToggleCommands = Object.freeze([
   'insertUnorderedList'
 ] as const)
 
-export type LumenRichTextToggleCommand = typeof lumenRichTextToggleCommands[number]
+export type LumenRichTextToggleCommand = (typeof lumenRichTextToggleCommands)[number]
 
 export interface LumenRichTextCommandDetail {
   command: string
@@ -33,11 +33,14 @@ export const executeLumenRichTextCommand = (
 ): boolean => {
   const detail: LumenRichTextCommandDetail = { ...request, executed: false }
 
-  const event = typeof CustomEvent === 'undefined' ?
-    undefined :
-    new CustomEvent<LumenRichTextCommandDetail>(
-      'ui:editor-command-request', { bubbles: true, cancelable: true, detail }
-    )
+  const event =
+    typeof CustomEvent === 'undefined'
+      ? undefined
+      : new CustomEvent<LumenRichTextCommandDetail>('ui:editor-command-request', {
+          bubbles: true,
+          cancelable: true,
+          detail
+        })
 
   if (event && root) {
     root.dispatchEvent(event)
@@ -84,13 +87,10 @@ const shiftedCodeShortcuts: Readonly<Record<string, string>> = {
   Digit8: 'insertUnorderedList'
 }
 
-export const isLumenRichTextToggleCommand = (
-  command: string
-): command is LumenRichTextToggleCommand => toggleCommands.has(command)
+export const isLumenRichTextToggleCommand = (command: string): command is LumenRichTextToggleCommand =>
+  toggleCommands.has(command)
 
-export const getLumenRichTextShortcut = (
-  event: LumenRichTextShortcutEvent
-): string | undefined => {
+export const getLumenRichTextShortcut = (event: LumenRichTextShortcutEvent): string | undefined => {
   if ((!event.ctrlKey && !event.metaKey) || event.altKey) return undefined
 
   const key = event.key.toLowerCase()

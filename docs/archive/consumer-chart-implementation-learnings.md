@@ -38,10 +38,10 @@ Consider adding an optional category formatter or a separate display label:
 
 ```ts
 interface LumenChartDatum {
-  x: number | string;
-  xLabel?: string;
-  y: number | null;
-  label?: string;
+  x: number | string
+  xLabel?: string
+  y: number | null
+  label?: string
 }
 ```
 

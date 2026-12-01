@@ -1,1 +1,16 @@
-export { defineLumenDialog, defineLumenDialogParts, LumenDialogBodyElement, lumenDialogBodyElementConfig, LumenDialogCloseElement, lumenDialogCloseElementConfig, LumenDialogElement, lumenDialogElementConfig, LumenDialogFooterElement, lumenDialogFooterElementConfig, LumenDialogHeaderElement, lumenDialogHeaderElementConfig, LumenDialogTitleElement, lumenDialogTitleElementConfig } from '../editorial-behaviors.js'
+export {
+  defineLumenDialog,
+  defineLumenDialogParts,
+  LumenDialogBodyElement,
+  LumenDialogCloseElement,
+  LumenDialogElement,
+  LumenDialogFooterElement,
+  LumenDialogHeaderElement,
+  LumenDialogTitleElement,
+  lumenDialogBodyElementConfig,
+  lumenDialogCloseElementConfig,
+  lumenDialogElementConfig,
+  lumenDialogFooterElementConfig,
+  lumenDialogHeaderElementConfig,
+  lumenDialogTitleElementConfig
+} from '../editorial-behaviors.js'

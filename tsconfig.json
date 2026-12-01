@@ -8,6 +8,8 @@
   "include": [
     "*.js",
     "*.mjs",
+    "*.ts",
+    "*.mts",
     "apps/**/*.ts",
     "apps/**/*.astro",
     "packages/**/*.ts",

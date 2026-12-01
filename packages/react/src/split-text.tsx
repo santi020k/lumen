@@ -1,19 +1,18 @@
 'use client'
 
-import { createElement, type CSSProperties, type HTMLAttributes, useEffect, useState } from 'react'
-
 import {
   bindLumenSplitTextLines,
   composeClassName,
   type LumenMotionDuration,
   type LumenSplitTextBy,
-  lumenSplitTextStyleProperties,
   type LumenSplitTextTrigger,
+  lumenSplitTextStyleProperties,
   normalizeLumenSplitTextBy,
   normalizeLumenSplitTextTrigger,
   splitLumenText
 } from '@santi020k/lumen-core'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
+import { type CSSProperties, createElement, type HTMLAttributes, useEffect, useState } from 'react'
 
 export type SplitTextElement = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span'
 
@@ -65,6 +64,7 @@ export const SplitText = ({
   }, [root, safeTrigger])
 
   // Regroup when the text changes: the words are new elements with word indices again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: label and offset re-render the words, so lines are grouped again.
   useEffect(() => {
     if (!root || safeBy !== 'line') return
 
@@ -92,21 +92,21 @@ export const SplitText = ({
       'span',
       // Keyed by mode so switching away from line mode renders fresh items with word indices.
       { 'aria-hidden': true, className: 'ui-split-text__visual', key: safeBy },
-      parts.map(part => part.kind === 'space' ?
-        part.value :
-        createElement(
-          'span',
-          { className: 'ui-split-text__word', key: part.items[0]?.index },
-          part.items.map(item => createElement(
-            'span',
-            { className: 'ui-split-text__mask', key: item.index },
-            createElement(
+      parts.map(part =>
+        part.kind === 'space'
+          ? part.value
+          : createElement(
               'span',
-              { className: 'ui-split-text__item', style: indexStyle(item.index) },
-              item.value
+              { className: 'ui-split-text__word', key: part.items[0]?.index },
+              part.items.map(item =>
+                createElement(
+                  'span',
+                  { className: 'ui-split-text__mask', key: item.index },
+                  createElement('span', { className: 'ui-split-text__item', style: indexStyle(item.index) }, item.value)
+                )
+              )
             )
-          ))
-        ))
+      )
     )
   )
 }

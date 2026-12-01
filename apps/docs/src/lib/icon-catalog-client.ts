@@ -53,17 +53,19 @@ export const setupIconCatalogs = (): void => {
     let revision = 0
 
     const load = (): Promise<IconEntry[]> => {
-      pending ??= fetch(source).then(async response => {
-        if (!response.ok) throw new Error(`Icon catalog request failed: ${response.status}`)
+      pending ??= fetch(source)
+        .then(async response => {
+          if (!response.ok) throw new Error(`Icon catalog request failed: ${response.status}`)
 
-        const payload: unknown = await response.json()
+          const payload: unknown = await response.json()
 
-        return parseIconEntries(payload)
-      }).catch((error: unknown) => {
-        pending = undefined
+          return parseIconEntries(payload)
+        })
+        .catch((error: unknown) => {
+          pending = undefined
 
-        throw error
-      })
+          throw error
+        })
 
       return pending
     }
@@ -114,7 +116,7 @@ export const setupIconCatalogs = (): void => {
     search.addEventListener('input', () => {
       more.textContent = 'Show more icons'
 
-      void update(false)
+      update(false).catch(reportError)
     })
 
     more.addEventListener('click', () => {
@@ -122,7 +124,7 @@ export const setupIconCatalogs = (): void => {
 
       more.textContent = 'Show more icons'
 
-      void update(!retry)
+      update(!retry).catch(reportError)
     })
 
     const copyIcon = async (event: Event): Promise<void> => {
@@ -148,7 +150,7 @@ export const setupIconCatalogs = (): void => {
     }
 
     grid.addEventListener('click', event => {
-      void copyIcon(event)
+      copyIcon(event).catch(reportError)
     })
   }
 }

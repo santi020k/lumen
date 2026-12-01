@@ -62,7 +62,11 @@ test('updates an uncontrolled reveal without replacing either media node', () =>
   setRange('75')
   expect(range().value).toBe('75')
   expect(onValueChange).toHaveBeenCalledWith(75)
-  expect(container.querySelector<HTMLElement>('.ui-image-comparison__frame')?.style.getPropertyValue('--ui-image-comparison-position')).toBe('75%')
+  expect(
+    container
+      .querySelector<HTMLElement>('.ui-image-comparison__frame')
+      ?.style.getPropertyValue('--ui-image-comparison-position')
+  ).toBe('75%')
   expect(Array.from(container.querySelectorAll('img'))).toEqual(images)
 })
 
@@ -87,31 +91,51 @@ test('normalizes invalid values and keeps disabled input inert', () => {
   const onValueChange = vi.fn()
 
   act(() => {
-    root.render(createElement(ImageComparison, {
-      ...media, disabled: true, onValueChange, ratio: 0, value: 200
-    }))
+    root.render(
+      createElement(ImageComparison, {
+        ...media,
+        disabled: true,
+        onValueChange,
+        ratio: 0,
+        value: 200
+      })
+    )
   })
   expect(range().disabled).toBe(true)
   expect(range().value).toBe('100')
   setRange('10')
   expect(onValueChange).not.toHaveBeenCalled()
-  expect(container.querySelector<HTMLElement>('.ui-image-comparison__frame')?.style.getPropertyValue('--ui-image-comparison-ratio')).toBe(String(16 / 9))
+  expect(
+    container
+      .querySelector<HTMLElement>('.ui-image-comparison__frame')
+      ?.style.getPropertyValue('--ui-image-comparison-ratio')
+  ).toBe(String(16 / 9))
 })
 
 test('form reset restores the uncontrolled default and respects cancellation', async () => {
   const onValueChange = vi.fn()
 
   act(() => {
-    root.render(createElement('form', null, createElement(ImageComparison, { ...media, defaultValue: 25, name: 'reveal', onValueChange })))
+    root.render(
+      createElement(
+        'form',
+        null,
+        createElement(ImageComparison, { ...media, defaultValue: 25, name: 'reveal', onValueChange })
+      )
+    )
   })
   const form = container.querySelector('form')
 
   if (!form) throw new Error('Expected comparison form')
 
   setRange('75')
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   await act(async () => {
     form.reset()
 
@@ -125,7 +149,11 @@ test('form reset restores the uncontrolled default and respects cancellation', a
   })
   expect(range().value).toBe('25')
   expect(new FormData(form).get('reveal')).toBe('25')
-  expect(container.querySelector<HTMLElement>('.ui-image-comparison__frame')?.style.getPropertyValue('--ui-image-comparison-position')).toBe('25%')
+  expect(
+    container
+      .querySelector<HTMLElement>('.ui-image-comparison__frame')
+      ?.style.getPropertyValue('--ui-image-comparison-position')
+  ).toBe('25%')
   expect(onValueChange).toHaveBeenCalledOnce()
 })
 
@@ -143,10 +171,18 @@ test('form reset preserves the controlled comparison value', async () => {
     await new Promise(resolve => window.setTimeout(resolve))
   })
   expect(range().value).toBe('70')
-  expect(container.querySelector<HTMLElement>('.ui-image-comparison__frame')?.style.getPropertyValue('--ui-image-comparison-position')).toBe('70%')
+  expect(
+    container
+      .querySelector<HTMLElement>('.ui-image-comparison__frame')
+      ?.style.getPropertyValue('--ui-image-comparison-position')
+  ).toBe('70%')
 })
 
-for (const cancellations of [[false, true], [true, false], [true, true]]) {
+for (const cancellations of [
+  [false, true],
+  [true, false],
+  [true, true]
+]) {
   test(`batched resets preserve uncanceled events with cancellation order ${cancellations.join(', ')}`, async () => {
     act(() => {
       root.render(createElement('form', null, createElement(ImageComparison, { ...media, defaultValue: 25 })))
@@ -172,7 +208,11 @@ for (const cancellations of [[false, true], [true, false], [true, true]]) {
     const expected = cancellations.every(Boolean) ? '75' : '25'
 
     expect(range().value).toBe(expected)
-    expect(container.querySelector<HTMLElement>('.ui-image-comparison__frame')?.style.getPropertyValue('--ui-image-comparison-position')).toBe(`${expected}%`)
+    expect(
+      container
+        .querySelector<HTMLElement>('.ui-image-comparison__frame')
+        ?.style.getPropertyValue('--ui-image-comparison-position')
+    ).toBe(`${expected}%`)
   })
 }
 
@@ -224,7 +264,13 @@ test('alternate views exclude the reveal from form submission and ignore synthet
   const onValueChange = vi.fn()
 
   act(() => {
-    root.render(createElement('form', {}, createElement(ImageComparison, { ...media, mode: 'before', name: 'reveal', onValueChange })))
+    root.render(
+      createElement(
+        'form',
+        {},
+        createElement(ImageComparison, { ...media, mode: 'before', name: 'reveal', onValueChange })
+      )
+    )
   })
   setRange('90')
   const form = container.querySelector('form')

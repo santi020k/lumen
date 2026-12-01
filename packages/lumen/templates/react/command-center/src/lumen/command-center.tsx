@@ -1,12 +1,11 @@
 'use client'
 
-import { useRef, useState } from 'react'
-
 import { Command, Input, Typography } from '@santi020k/lumen-react'
+import { useRef, useState } from 'react'
 
 export type WorkspaceCommand = 'search' | 'create' | 'review'
 
-const commands: readonly { id: WorkspaceCommand, label: string }[] = [
+const commands: readonly { id: WorkspaceCommand; label: string }[] = [
   { id: 'search', label: 'Search project documentation' },
   { id: 'create', label: 'Create a task draft' },
   { id: 'review', label: 'Review pending proposals' }
@@ -77,7 +76,11 @@ export const CommandCenterRecipe = ({ onCommand }: { onCommand?: (command: Works
             {command.label}
           </button>
         ))}
-        {matches.length === 0 && <Typography><p role="status">No matching commands. Try another search.</p></Typography>}
+        {matches.length === 0 && (
+          <Typography>
+            <p role="status">No matching commands. Try another search.</p>
+          </Typography>
+        )}
       </Command>
       <p role="status">{selected ? `Selected: ${selected}` : 'Choose a command.'}</p>
     </section>

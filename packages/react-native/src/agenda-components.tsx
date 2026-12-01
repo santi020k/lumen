@@ -67,7 +67,12 @@ const AgendaRow = ({ input, day, time, dayLabel, locked, onEventPress }: AgendaR
 
   const style = { minHeight: 44, paddingVertical: theme.spacing.sm }
 
-  if (!onEventPress) return <View accessible accessibilityLabel={name} style={style}>{content}</View>
+  if (!onEventPress)
+    return (
+      <View accessible accessibilityLabel={name} style={style}>
+        {content}
+      </View>
+    )
 
   return (
     <Pressable
@@ -111,51 +116,59 @@ export const LumenAgenda = (input: LumenAgendaProps): ReactElement => {
   return (
     <View style={props.style} testID={props.testID} onLayout={props.onLayout} accessibilityLabel={label}>
       <LumenText accessibilityRole="header">{label}</LumenText>
-      {status !== null ?
-        <LumenText accessibilityLiveRegion="polite">{status}</LumenText> :
-        (
-          <>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              {actions.map(action => (
-                <Pressable
-                  key={action.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={action.label}
-                  accessibilityState={{ disabled: locked || !action.day }}
-                  disabled={locked || !action.day}
-                  onPress={() => {
-                    if (!locked && action.day) onSelectedDayChange(action.day)
-                  }}
-                  style={{ minWidth: 44, minHeight: 44, padding: theme.spacing.sm, justifyContent: 'center', flexShrink: 1 }}
-                >
-                  <LumenText>{action.label}</LumenText>
-                </Pressable>
+      {status === null ? (
+        <>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {actions.map(action => (
+              <Pressable
+                key={action.id}
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+                accessibilityState={{ disabled: locked || !action.day }}
+                disabled={locked || !action.day}
+                onPress={() => {
+                  if (!locked && action.day) onSelectedDayChange(action.day)
+                }}
+                style={{
+                  minWidth: 44,
+                  minHeight: 44,
+                  padding: theme.spacing.sm,
+                  justifyContent: 'center',
+                  flexShrink: 1
+                }}
+              >
+                <LumenText>{action.label}</LumenText>
+              </Pressable>
+            ))}
+          </View>
+          {groups.map(group => (
+            <View
+              key={lumenCalendarDayKey(group.day)}
+              style={{ padding: theme.spacing.sm, borderBottomWidth: 1, borderColor: theme.colors.line }}
+            >
+              <LumenText accessibilityRole="header">{formatDay(group.day)}</LumenText>
+              {group.segments.length === 0 && <LumenText>{props.emptyLabel}</LumenText>}
+              {group.segments.map(segment => (
+                <AgendaRow
+                  key={segment.event.event.id}
+                  input={segment.event}
+                  day={group.day}
+                  dayLabel={formatDay(group.day)}
+                  locked={locked}
+                  onEventPress={props.onEventPress}
+                  time={
+                    segment.startMinute === null
+                      ? props.allDayLabel
+                      : `${formatTime(segment.startMinute)} – ${formatTime(segment.endMinute ?? 1440)}`
+                  }
+                />
               ))}
             </View>
-            {groups.map(group => (
-              <View
-                key={lumenCalendarDayKey(group.day)}
-                style={{ padding: theme.spacing.sm, borderBottomWidth: 1, borderColor: theme.colors.line }}
-              >
-                <LumenText accessibilityRole="header">{formatDay(group.day)}</LumenText>
-                {group.segments.length === 0 && <LumenText>{props.emptyLabel}</LumenText>}
-                {group.segments.map(segment => (
-                  <AgendaRow
-                    key={segment.event.event.id}
-                    input={segment.event}
-                    day={group.day}
-                    dayLabel={formatDay(group.day)}
-                    locked={locked}
-                    onEventPress={props.onEventPress}
-                    time={segment.startMinute === null ?
-                      props.allDayLabel :
-                      `${formatTime(segment.startMinute)} – ${formatTime(segment.endMinute ?? 1440)}`}
-                  />
-                ))}
-              </View>
-            ))}
-          </>
-        )}
+          ))}
+        </>
+      ) : (
+        <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
+      )}
     </View>
   )
 }

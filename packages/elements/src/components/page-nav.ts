@@ -11,7 +11,16 @@ import { readLumenTextAttribute } from '../parse-ready.js'
 export const lumenPageNavElementConfig = {
   baseClassName: 'ui-page-nav',
   defaults: { 'data-slot': 'page-nav' },
-  observedAttributes: ['label', 'next-href', 'next-label', 'next-title', 'position', 'previous-href', 'previous-label', 'previous-title'],
+  observedAttributes: [
+    'label',
+    'next-href',
+    'next-label',
+    'next-title',
+    'position',
+    'previous-href',
+    'previous-label',
+    'previous-title'
+  ],
   role: 'navigation',
   tagName: 'lumen-page-nav'
 } as const satisfies LumenElementConfig
@@ -136,7 +145,10 @@ export class LumenPageNavElement extends LumenElement {
       nodes.push(paragraph)
     }
 
-    for (const [direction, label] of [['previous', copy.previous], ['next', copy.next]] as const) {
+    for (const [direction, label] of [
+      ['previous', copy.previous],
+      ['next', copy.next]
+    ] as const) {
       const link = this.#link(direction, label)
 
       if (link) nodes.push(link)

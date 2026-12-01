@@ -1,60 +1,92 @@
 ---
 import '@santi020k/lumen/styles.css'
 
-import { BarChart, Button, ComboChart, Container, Heatmap, LineChart, PieChart, RangeChart, ScatterChart, Stack, Typography } from '@santi020k/lumen-astro'
+import {
+  BarChart,
+  Button,
+  ComboChart,
+  Container,
+  Heatmap,
+  LineChart,
+  PieChart,
+  RangeChart,
+  ScatterChart,
+  Stack,
+  Typography
+} from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 import type { LumenChartLabels, LumenChartSeries } from '@santi020k/lumen-core'
 
-const series: readonly LumenChartSeries[] = [{
-  id: 'received',
-label: 'Payments',
-data: [
-    { id: 'zero', x: '2026-10-01', xLabel: 'Oct 1', y: 0 },
-    { id: 'positive', x: '2026-10-02', xLabel: 'Oct 2', y: 20 },
-    { id: 'missing', x: '2026-10-03', y: null }
-  ]
-}]
+const series: readonly LumenChartSeries[] = [
+  {
+    id: 'received',
+    label: 'Payments',
+    data: [
+      { id: 'zero', x: '2026-10-01', xLabel: 'Oct 1', y: 0 },
+      { id: 'positive', x: '2026-10-02', xLabel: 'Oct 2', y: 20 },
+      { id: 'missing', x: '2026-10-03', y: null }
+    ]
+  }
+]
 
-const scatter = [{ ...series[0],
-id: 'received',
-label: 'Payments',
-data: [
-  { id: 'zero', x: 1, y: 0 }, { id: 'positive', x: 2, y: 20 }, { id: 'missing', x: 3, y: null }
-] }]
+const scatter = [
+  {
+    ...series[0],
+    id: 'received',
+    label: 'Payments',
+    data: [
+      { id: 'zero', x: 1, y: 0 },
+      { id: 'positive', x: 2, y: 20 },
+      { id: 'missing', x: 3, y: null }
+    ]
+  }
+]
 
-const combo = [{ ...series[0], id: 'received', label: 'Payments', data: series[0]?.data ?? [], mark: 'bar' as const }, {
-  id: 'forecast',
-label: 'Forecast',
-mark: 'line' as const,
-data: [
-    { id: 'forecast-zero', x: '2026-10-01', y: 0 }, { id: 'forecast-positive', x: '2026-10-02', y: 10 }
-  ]
-}]
+const combo = [
+  { ...series[0], id: 'received', label: 'Payments', data: series[0]?.data ?? [], mark: 'bar' as const },
+  {
+    id: 'forecast',
+    label: 'Forecast',
+    mark: 'line' as const,
+    data: [
+      { id: 'forecast-zero', x: '2026-10-01', y: 0 },
+      { id: 'forecast-positive', x: '2026-10-02', y: 10 }
+    ]
+  }
+]
 
-const heatmap = [{ id: 'zero', value: 0, x: 'October', y: 'Monday' }, { id: 'positive', value: 20, x: 'October', y: 'Tuesday' }, { id: 'missing', value: null, x: 'October', y: 'Wednesday' }]
-const ranges = [{ id: 'zero', low: 0, high: 0, x: '2026-10-01' }, { id: 'positive', low: 10, high: 20, x: '2026-10-02' }, { id: 'missing', low: null, high: null, x: '2026-10-03' }]
+const heatmap = [
+  { id: 'zero', value: 0, x: 'October', y: 'Monday' },
+  { id: 'positive', value: 20, x: 'October', y: 'Tuesday' },
+  { id: 'missing', value: null, x: 'October', y: 'Wednesday' }
+]
+const ranges = [
+  { id: 'zero', low: 0, high: 0, x: '2026-10-01' },
+  { id: 'positive', low: 10, high: 20, x: '2026-10-02' },
+  { id: 'missing', low: null, high: null, x: '2026-10-03' }
+]
 const pie = series[0]
 
 const labels: Partial<LumenChartLabels> = {
   category: 'Categoría',
-chartData: 'Datos del gráfico',
-chartLegend: 'Leyenda',
-column: 'Columna',
+  chartData: 'Datos del gráfico',
+  chartLegend: 'Leyenda',
+  column: 'Columna',
   empty: 'No hay datos disponibles.',
-exploreData: 'Explorar datos del gráfico',
+  exploreData: 'Explorar datos del gráfico',
   formatDatumAction: context => `Abrir detalles: ${context}`,
   formatHeatmapSummary: count => `${count} celdas disponibles.`,
   formatRangeSummary: count => `${count} intervalos disponibles.`,
   formatSummary: summary => `${summary.availablePointCount} observaciones disponibles.`,
   high: 'Máximo',
-low: 'Mínimo',
-notAvailable: 'No disponible',
-row: 'Fila',
-series: 'Serie',
-size: 'Tamaño',
+  low: 'Mínimo',
+  notAvailable: 'No disponible',
+  row: 'Fila',
+  series: 'Serie',
+  size: 'Tamaño',
   value: 'Valor',
-viewData: 'Ver datos del gráfico',
-x: 'X'
+  viewData: 'Ver datos del gráfico',
+  x: 'X'
 }
 ---
 

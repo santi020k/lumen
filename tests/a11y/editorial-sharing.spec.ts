@@ -4,7 +4,9 @@ import { expect, test } from '@playwright/test'
 
 import { openPreview } from './open-preview.js'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 const previews = [
   { root: '.ui-marquee', slug: 'marquee' },
@@ -18,24 +20,38 @@ const previews = [
 const readViolations = async (evaluate: () => Promise<unknown>): Promise<string[]> => {
   const results = await evaluate()
 
-  if (typeof results !== 'object' || results === null || !('violations' in results) || !Array.isArray(results.violations)) {
+  if (
+    typeof results !== 'object' ||
+    results === null ||
+    !('violations' in results) ||
+    !Array.isArray(results.violations)
+  ) {
     throw new Error('axe returned an unexpected result')
   }
 
   // Report each rule with the offending selectors so a failure names the element to fix.
-  return results.violations.map((violation: unknown) => JSON.stringify(violation, ['id', 'nodes', 'target', 'failureSummary']))
+  return results.violations.map((violation: unknown) =>
+    JSON.stringify(violation, ['id', 'nodes', 'target', 'failureSummary'])
+  )
 }
 
 for (const theme of ['light', 'dark'] as const) {
   for (const { root, slug } of previews) {
     test(`${slug} preview has no axe violations in ${theme}`, async ({ page }) => {
       await openPreview(page, slug)
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       await expect(page.locator(`.component-doc-preview ${root}`).first()).toBeVisible()
       // Theme colors transition; sample contrast only after finite transitions settle.
-      await page.evaluate(() => Promise.all(document.getAnimations()
-        .filter(animation => animation instanceof CSSTransition)
-        .map(animation => animation.finished)))
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter(animation => animation instanceof CSSTransition)
+            .map(animation => animation.finished)
+        )
+      )
       await page.addScriptTag({ path: axePath })
 
       const violations = await readViolations(() => page.evaluate('axe.run(".component-doc-preview")'))

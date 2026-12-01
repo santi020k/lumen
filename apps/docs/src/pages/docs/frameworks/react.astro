@@ -1,10 +1,12 @@
 ---
-import { Breadcrumb, CodeTabs, Link, Note } from '@santi020k/lumen-astro'
+import { Breadcrumb, Link, Note } from '@santi020k/lumen-astro'
 
+import releaseManifest from '../../../../../../registry/release-manifest.json'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import FrameworkLiveExample from '../../../components/FrameworkLiveExample.astro'
+import InstallCommandList from '../../../components/InstallCommandList.astro'
 import { frameworkGuides, frameworkSetups } from '../../../data/docs'
 import { reactHookGuides } from '../../../data/react-hooks'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
@@ -61,9 +63,9 @@ if (!guide || !setup) {
       description="React components that preserve Lumen’s shared visual contract, paired with focused hooks for dialogs, menus, selects, and other interactive patterns."
       eyebrow="Framework guide"
       stats={[
-        { label: 'Surface', value: 'Adapter' },
-        { label: 'Behavior', value: 'Hooks' },
-        { label: 'Package', value: 'React' }
+        { label: 'Version', value: `v${releaseManifest.release.npm.packages['@santi020k/lumen-react'].version}` },
+        { label: 'React', value: '19+' },
+        { label: 'Hooks', value: reactHookGuides.length }
       ]}
       title={guide.title}
     >
@@ -84,15 +86,7 @@ if (!guide || !setup) {
         <h2 id="install-title" class="text-xl font-bold text-ink">Installation</h2>
         <p class="text-sm/6 text-ink-soft">{setup.note}</p>
       </div>
-      <CodeTabs
-        ariaLabel="React package manager"
-        items={setup.installCommands.map(install => ({
-          code: install.command,
-          label: install.label,
-          language: 'bash',
-          value: install.label.toLowerCase()
-        }))}
-      />
+      <InstallCommandList commands={setup.installCommands} subject="Lumen React" />
       <div class="mt-4">
         <h3 class="mb-2 text-sm font-bold text-ink">Usage Example</h3>
         <CodeBlock code={setup.usage} lang={setup.lang} />

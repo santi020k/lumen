@@ -1,7 +1,6 @@
 ---
-import type { InferGetStaticPropsType } from 'astro'
-
 import { Badge, Breadcrumb, Link, Note, Pagination } from '@santi020k/lumen-astro'
+import type { InferGetStaticPropsType } from 'astro'
 
 import CodeBlock from '../../../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../../../components/DocsActionLink.astro'
@@ -11,10 +10,11 @@ import { reactHookGuides } from '../../../../../data/react-hooks'
 import DocsLayout from '../../../../../layouts/DocsLayout.astro'
 import { getExample } from '../../../../../lib/examples'
 
-export const getStaticPaths = () => reactHookGuides.map(hook => ({
-  params: { slug: hook.slug },
-  props: { hook }
-}))
+export const getStaticPaths = () =>
+  reactHookGuides.map(hook => ({
+    params: { slug: hook.slug },
+    props: { hook }
+  }))
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 

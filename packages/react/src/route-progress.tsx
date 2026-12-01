@@ -1,7 +1,5 @@
 'use client'
 
-import { type ComponentPropsWithoutRef, useEffect, useRef } from 'react'
-
 import {
   createLumenRouteProgressController,
   type LumenRouteProgressController,
@@ -10,6 +8,7 @@ import {
   resolveLumenRouteProgressDelay
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithoutRef, useEffect, useRef } from 'react'
 
 export interface RouteProgressProps extends Omit<ComponentPropsWithoutRef<'div'>, 'aria-hidden' | 'children' | 'role'> {
   /** Shows the bar while true and completes it when it turns false. */
@@ -25,13 +24,7 @@ export interface RouteProgressProps extends Omit<ComponentPropsWithoutRef<'div'>
  * `delay`, trickles toward the end, and completes when `active` turns false. It is a named
  * progressbar only while visible, and it stays static when the user prefers reduced motion.
  */
-export const RouteProgress = ({
-  active,
-  className,
-  delay,
-  label,
-  ...props
-}: RouteProgressProps) => {
+export const RouteProgress = ({ active, className, delay, label, ...props }: RouteProgressProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const controllerRef = useRef<LumenRouteProgressController | null>(null)
   const activeRef = useRef(active)

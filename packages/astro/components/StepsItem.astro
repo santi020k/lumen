@@ -39,9 +39,7 @@ const hasMarker = Boolean(marker) || Astro.slots.has('marker')
 const markerHidden = isLumenStepsMarkerHidden({ announceMarker, hasMarker })
 const hasTitle = Boolean(title) || Astro.slots.has('title')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-steps__item'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-steps__item'], classProp, className)
 ---
 
 <li

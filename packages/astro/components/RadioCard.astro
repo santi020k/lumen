@@ -35,11 +35,12 @@ const labelId = `${controlId}-label`
 const descriptionId = description ? `${controlId}-description` : undefined
 const describedBy = [ariaDescribedby, descriptionId].filter(Boolean).join(' ') || undefined
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-selection-card',
-  'ui-radio-card',
-  `ui-selection-card--${variant}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-selection-card', 'ui-radio-card', `ui-selection-card--${variant}`],
+  classProp,
+  className
+)
 ---
 
 <span class:list={classList} data-slot="radio-card">

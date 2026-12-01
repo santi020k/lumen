@@ -57,7 +57,11 @@ test('Apple check gates reject failed classification and missing or malformed se
         env: { ...process.env, CLASSIFICATION_RESULT: classification, SELECTED: selected, SCOPE_REASON: 'owned-inputs' }
       })
 
-      assert.equal(result.status === 0, classification === 'success' && ['true', 'false'].includes(selected), `${classification}/${selected}`)
+      assert.equal(
+        result.status === 0,
+        classification === 'success' && ['true', 'false'].includes(selected),
+        `${classification}/${selected}`
+      )
     }
   }
 })
@@ -71,11 +75,18 @@ test('Apple capture gate requires complete selected shards or a verified unaffec
         for (const classification of ['success', 'failure']) {
           const result = spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
             encoding: 'utf8',
-            env: { ...process.env, CLASSIFICATION_RESULT: classification, SELECTED: selected, BUILD_RESULT: buildResult, CAPTURE_RESULT: captureResult }
+            env: {
+              ...process.env,
+              CLASSIFICATION_RESULT: classification,
+              SELECTED: selected,
+              BUILD_RESULT: buildResult,
+              CAPTURE_RESULT: captureResult
+            }
           })
 
           const expectedStatus = { true: 'success', false: 'skipped' }[selected]
-          const expected = classification === 'success' && [buildResult, captureResult].every(status => status === expectedStatus)
+          const expected =
+            classification === 'success' && [buildResult, captureResult].every(status => status === expectedStatus)
 
           assert.equal(result.status === 0, expected, `${classification}/${selected}/${buildResult}/${captureResult}`)
         }
@@ -88,14 +99,21 @@ test('signing eligibility requires executed Apple surfaces and successful aggreg
   const script = appleGateScript('Require every Apple surface before signing eligibility')
 
   const valid = {
-    CLASSIFICATION_RESULT: 'success', CHECKS_RESULT: 'success', CAPTURES_RESULT: 'success',
-    SWIFT_SELECTED: 'true', REACT_NATIVE_SELECTED: 'true', CAPTURES_SELECTED: 'true',
-    VISUAL_SELECTED: 'true', FRAMEWORK_VISUAL_SELECTED: 'true'
+    CLASSIFICATION_RESULT: 'success',
+    CHECKS_RESULT: 'success',
+    CAPTURES_RESULT: 'success',
+    SWIFT_SELECTED: 'true',
+    REACT_NATIVE_SELECTED: 'true',
+    CAPTURES_SELECTED: 'true',
+    VISUAL_SELECTED: 'true',
+    FRAMEWORK_VISUAL_SELECTED: 'true'
   }
 
-  const run = environment => spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
-    encoding: 'utf8', env: { ...process.env, ...environment }
-  })
+  const run = environment =>
+    spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
+      encoding: 'utf8',
+      env: { ...process.env, ...environment }
+    })
 
   assert.equal(run(valid).status, 0)
 
@@ -125,19 +143,30 @@ test('Apple CLI keeps manual and release qualification full with no changed file
     ]) {
       const outputPath = join(directory, crypto.randomUUID())
 
-      const result = spawnSync(process.execPath, [script, 'apple', '--base', context.base, '--head', context.base, '--output', outputPath], {
-        cwd: repositoryRoot,
-        encoding: 'utf8',
-        env: {
-          ...process.env,
-          GITHUB_EVENT_NAME: context.event, HEAD_REF: context.branch,
-          GITHUB_REPOSITORY: 'santi020k/lumen', HEAD_REPOSITORY: 'santi020k/lumen'
+      const result = spawnSync(
+        process.execPath,
+        [script, 'apple', '--base', context.base, '--head', context.base, '--output', outputPath],
+        {
+          cwd: repositoryRoot,
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            GITHUB_EVENT_NAME: context.event,
+            HEAD_REF: context.branch,
+            GITHUB_REPOSITORY: 'santi020k/lumen',
+            HEAD_REPOSITORY: 'santi020k/lumen'
+          }
         }
-      })
+      )
 
       assert.equal(result.status, 0, result.stderr)
 
-      const outputs = Object.fromEntries((await readFile(outputPath, 'utf8')).trim().split('\n').map(line => line.split('=')))
+      const outputs = Object.fromEntries(
+        (await readFile(outputPath, 'utf8'))
+          .trim()
+          .split('\n')
+          .map(line => line.split('='))
+      )
 
       for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual', 'full']) {
         assert.equal(outputs[check], String(context.full), `${context.branch}/${check}`)
@@ -149,10 +178,18 @@ test('Apple CLI keeps manual and release qualification full with no changed file
 })
 
 test('motion browser tests wait for their preview build and inherit the browser cache path', () => {
-  const result = spawnSync(process.execPath, [
-    resolve(repositoryRoot, 'node_modules/turbo/bin/turbo'),
-    'run', 'test', '--filter=@santi020k/lumen-motion', '--dry=json', '--no-daemon'
-  ], { cwd: repositoryRoot, encoding: 'utf8', timeout: 30_000 })
+  const result = spawnSync(
+    process.execPath,
+    [
+      resolve(repositoryRoot, 'node_modules/turbo/bin/turbo'),
+      'run',
+      'test',
+      '--filter=@santi020k/lumen-motion',
+      '--dry=json',
+      '--no-daemon'
+    ],
+    { cwd: repositoryRoot, encoding: 'utf8', timeout: 30_000 }
+  )
 
   assert.equal(result.status, 0, result.stderr)
 
@@ -175,12 +212,16 @@ test('docs build hashes change when imported repository Markdown changes', async
 
     await mkdir(join(directory, 'docs'))
 
-    await writeFile(join(directory, 'package.json'), JSON.stringify({
-      name: 'docs-cache-fixture', private: true,
-      packageManager: JSON.parse(await readRepositoryFile('package.json')).packageManager
-    }))
+    await writeFile(
+      join(directory, 'package.json'),
+      JSON.stringify({
+        name: 'docs-cache-fixture',
+        private: true,
+        packageManager: JSON.parse(await readRepositoryFile('package.json')).packageManager
+      })
+    )
 
-    await writeFile(join(directory, 'pnpm-workspace.yaml'), "packages:\n  - apps/*\n")
+    await writeFile(join(directory, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\n')
 
     await writeFile(join(directory, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\nimporters:\n  .: {}\n  apps/docs: {}\n")
 
@@ -188,19 +229,32 @@ test('docs build hashes change when imported repository Markdown changes', async
 
     await writeFile(join(directory, 'apps/docs/turbo.json'), await readRepositoryFile('apps/docs/turbo.json'))
 
-    await writeFile(join(directory, 'apps/docs/package.json'), JSON.stringify({
-      name: '@santi020k/lumen-docs', version: '0.0.0', scripts: { build: 'node -e ""' }
-    }))
+    await writeFile(
+      join(directory, 'apps/docs/package.json'),
+      JSON.stringify({
+        name: '@santi020k/lumen-docs',
+        version: '0.0.0',
+        scripts: { build: 'node -e ""' }
+      })
+    )
 
     const markdown = join(directory, 'docs/release.md')
 
     await writeFile(markdown, '# Release\nBefore\n')
 
     const buildHash = () => {
-      const result = spawnSync(process.execPath, [
-        resolve(repositoryRoot, 'node_modules/turbo/bin/turbo'),
-        'run', 'build', '--filter=@santi020k/lumen-docs', '--dry=json', '--no-daemon'
-      ], { cwd: directory, encoding: 'utf8', timeout: 30_000 })
+      const result = spawnSync(
+        process.execPath,
+        [
+          resolve(repositoryRoot, 'node_modules/turbo/bin/turbo'),
+          'run',
+          'build',
+          '--filter=@santi020k/lumen-docs',
+          '--dry=json',
+          '--no-daemon'
+        ],
+        { cwd: directory, encoding: 'utf8', timeout: 30_000 }
+      )
 
       assert.equal(result.status, 0, result.stderr)
 
@@ -236,11 +290,17 @@ test('primitive motion has browser coverage for ordinary and release pull reques
 
   assert.match(ciBrowser, /run: pnpm run test:motion/u)
 
-  assert.match(ciBrowser, /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| 'chromium firefox webkit' \}\}/u)
+  assert.match(
+    ciBrowser,
+    /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| 'chromium firefox webkit' \}\}/u
+  )
 
   assert.match(releaseBrowser, /browsers: chromium webkit/u)
 
-  assert.match(releaseBrowser, /if: matrix\.shard == 1 && needs\.classify\.outputs\.ci-browser != 'true'\n\s+run: pnpm run test:motion/u)
+  assert.match(
+    releaseBrowser,
+    /if: matrix\.shard == 1 && needs\.classify\.outputs\.ci-browser != 'true'\n\s+run: pnpm run test:motion/u
+  )
 
   assert.match(trigger, /- "tests\/motion\/\*\*"/u)
 
@@ -252,7 +312,9 @@ test('prepared package versions trigger publication without pending Changesets',
 
   assert.match(pushConfiguration, /branches: \[main\]/u)
 
-  const patterns = pushConfiguration.split('\n').filter(line => line.trimStart().startsWith('- '))
+  const patterns = pushConfiguration
+    .split('\n')
+    .filter(line => line.trimStart().startsWith('- '))
     .map(line => JSON.parse(line.trim().slice(2)))
 
   const manifest = JSON.parse(await readRepositoryFile('registry/release-manifest.json'))
@@ -262,11 +324,21 @@ test('prepared package versions trigger publication without pending Changesets',
     const directory = name === '@santi020k/lumen' ? 'lumen' : name.replace('@santi020k/lumen-', '')
     const path = `packages/${directory}/package.json`
 
-    assert.ok(patterns.some(pattern => matchesGlob(path, pattern)), `${path} must trigger publication`)
+    assert.ok(
+      patterns.some(pattern => matchesGlob(path, pattern)),
+      `${path} must trigger publication`
+    )
   }
 
-  for (const path of ['.changeset/release-note.md', 'registry/release-manifest.json', '.github/workflows/release.yml']) {
-    assert.ok(patterns.some(pattern => matchesGlob(path, pattern)), `${path} must trigger publication`)
+  for (const path of [
+    '.changeset/release-note.md',
+    'registry/release-manifest.json',
+    '.github/workflows/release.yml'
+  ]) {
+    assert.ok(
+      patterns.some(pattern => matchesGlob(path, pattern)),
+      `${path} must trigger publication`
+    )
   }
 
   assert.ok(!patterns.some(pattern => matchesGlob('apps/docs/src/pages/index.astro', pattern)))
@@ -290,10 +362,7 @@ test('CI delegates path decisions and keeps package-family gates independent', (
     /bundle-size[\s\S]*?consumer-packages[\s\S]*?pnpm run build:release-scope[\s\S]*?pnpm run check:bundle-size/u
   )
 
-  assert.match(
-    ci,
-    /consumer-packages[\s\S]*?pnpm run check:consumer-packages/u
-  )
+  assert.match(ci, /consumer-packages[\s\S]*?pnpm run check:consumer-packages/u)
 
   assert.doesNotMatch(
     ci,
@@ -310,7 +379,8 @@ test('CI delegates path decisions and keeps package-family gates independent', (
 })
 
 test('release pull request detection trusts only same-repository release branches', async () => {
-  const match = /- name: Detect release pull request[\s\S]*?\n\s+run: \|\n([\s\S]*?)\n\n\s+- uses: actions\/checkout/u.exec(ci)
+  const match =
+    /- name: Detect release pull request[\s\S]*?\n\s+run: \|\n([\s\S]*?)\n\n\s+- uses: actions\/checkout/u.exec(ci)
 
   assert.ok(match, 'CI must define executable release pull request detection')
 
@@ -335,7 +405,10 @@ test('release pull request detection trusts only same-repository release branche
     assert.equal(result.status, 0, result.stderr)
 
     return Object.fromEntries(
-      (await readFile(outputPath, 'utf8')).trim().split('\n').map(line => line.split('='))
+      (await readFile(outputPath, 'utf8'))
+        .trim()
+        .split('\n')
+        .map(line => line.split('='))
     )
   }
 
@@ -409,7 +482,11 @@ test('manual release canaries classify every surface without a pull request base
 
   try {
     const outputPath = join(directory, 'outputs')
-    const script = classifyStep[1].trim().split('\n').map(line => line.trim()).join(' ')
+    const script = classifyStep[1]
+      .trim()
+      .split('\n')
+      .map(line => line.trim())
+      .join(' ')
 
     const result = spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
       cwd: repositoryRoot,
@@ -426,10 +503,22 @@ test('manual release canaries classify every surface without a pull request base
     assert.equal(result.status, 0, result.stderr)
 
     const outputs = Object.fromEntries(
-      (await readFile(outputPath, 'utf8')).trim().split('\n').map(line => line.split('='))
+      (await readFile(outputPath, 'utf8'))
+        .trim()
+        .split('\n')
+        .map(line => line.split('='))
     )
 
-    for (const surface of ['browser', 'compose', 'consumer-packages', 'native', 'react-native', 'swift', 'web', 'web-contracts']) {
+    for (const surface of [
+      'browser',
+      'compose',
+      'consumer-packages',
+      'native',
+      'react-native',
+      'swift',
+      'web',
+      'web-contracts'
+    ]) {
       assert.equal(outputs[surface], 'true', `${surface} must run for a manual canary`)
     }
 
@@ -488,8 +577,12 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
 
   assert.match(deployment, /environment: production/u)
 
-  const script = publication.split('        run: |\n')[1]?.trimEnd().split('\n')
-    .map(line => line.slice(10)).join('\n')
+  const script = publication
+    .split('        run: |\n')[1]
+    ?.trimEnd()
+    .split('\n')
+    .map(line => line.slice(10))
+    .join('\n')
 
   assert.ok(script)
 
@@ -498,9 +591,14 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
 
     try {
       const git = args => {
-        const result = spawnSync('git', ['-c', 'user.name=Release test', '-c', 'user.email=release@example.com', ...args], {
-          cwd: directory, encoding: 'utf8'
-        })
+        const result = spawnSync(
+          'git',
+          ['-c', 'user.name=Release test', '-c', 'user.email=release@example.com', ...args],
+          {
+            cwd: directory,
+            encoding: 'utf8'
+          }
+        )
 
         assert.equal(result.status, 0, result.stderr)
       }
@@ -522,7 +620,9 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
       const output = join(directory, 'outputs')
 
       const result = spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
-        cwd: directory, encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: output }
+        cwd: directory,
+        encoding: 'utf8',
+        env: { ...process.env, GITHUB_OUTPUT: output }
       })
 
       assert.equal(result.status, 0, result.stderr)
@@ -533,7 +633,6 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
     }
   }
 })
-
 
 test('the HarmonyOS bundle check runs on the built workspace packages in the React Native job', () => {
   const job = ci.split('  react-native-captures:\n')[1]?.split(/\n {2}[a-z][a-z-]*:\n/u)[0]
@@ -557,7 +656,10 @@ test('early failures block every expensive CI and release canary lane', () => {
     canary: ['web', 'compose', 'react-native-android', 'browser']
   }
 
-  for (const [name, source] of [['ci', ci], ['canary', canary]]) {
+  for (const [name, source] of [
+    ['ci', ci],
+    ['canary', canary]
+  ]) {
     for (const job of expensiveJobs[name]) {
       const section = source.split(`  ${job}:\n`)[1]?.split(/\n {2}[a-z][a-z-]*:\n/u)[0]
 
@@ -622,13 +724,14 @@ test('browser cache hits retain operating-system prerequisites', async () => {
   }
 })
 
-
 test('the required build context fails instead of skipping after failed preflight', () => {
   const build = ci.split('  build:\n')[1]
 
   assert.match(build, /if: always\(\)/u)
 
-  const assertion = build.split('        run: |\n')[1]?.split('\n\n')[0]
+  const assertion = build
+    .split('        run: |\n')[1]
+    ?.split('\n\n')[0]
     .replace(/^ {10}/gmu, '')
 
   assert.ok(assertion)
@@ -657,11 +760,15 @@ test('browser setup bounds Linux mirror waits and propagates configuration failu
   try {
     await mkdir(bin)
 
-    await writeFile(join(bin, 'sudo'), `#!/bin/bash
+    await writeFile(
+      join(bin, 'sudo'),
+      `#!/bin/bash
 printf '%s\\n' "$@" > "$MOCK_APT_LOG"
 if [[ "$MOCK_APT_FAILURE" == true ]]; then exit 1; fi
 if [[ "$1" == cp ]]; then cp "$2" "$3"; else cat > "$MOCK_APT_CONFIG"; fi
-`, { mode: 0o755 })
+`,
+      { mode: 0o755 }
+    )
 
     const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, MOCK_APT_CONFIG: config, MOCK_APT_LOG: log }
     const skipped = spawnSync('bash', [script], { encoding: 'utf8', env: { ...env, RUNNER_OS: 'macOS' } })
@@ -672,17 +779,26 @@ if [[ "$1" == cp ]]; then cp "$2" "$3"; else cat > "$MOCK_APT_CONFIG"; fi
 
     const mirrors = join(root, 'apt-mirrors.txt')
 
-    await writeFile(mirrors, 'http://azure.archive.ubuntu.com/ubuntu/ priority:1\nhttps://archive.ubuntu.com/ubuntu/ priority:2\nhttps://security.ubuntu.com/ubuntu/ priority:3\n')
+    await writeFile(
+      mirrors,
+      'http://azure.archive.ubuntu.com/ubuntu/ priority:1\nhttps://archive.ubuntu.com/ubuntu/ priority:2\nhttps://security.ubuntu.com/ubuntu/ priority:3\n'
+    )
 
     const installed = spawnSync('bash', [script, mirrors], { encoding: 'utf8', env: { ...env, RUNNER_OS: 'Linux' } })
 
     assert.equal(installed.status, 0, installed.stderr)
 
-    assert.equal(await readFile(mirrors, 'utf8'), 'https://archive.ubuntu.com/ubuntu/ priority:2\nhttps://security.ubuntu.com/ubuntu/ priority:3\n')
+    assert.equal(
+      await readFile(mirrors, 'utf8'),
+      'https://archive.ubuntu.com/ubuntu/ priority:2\nhttps://security.ubuntu.com/ubuntu/ priority:3\n'
+    )
 
     assert.equal(await readFile(log, 'utf8'), 'tee\n/etc/apt/apt.conf.d/99-lumen-network\n')
 
-    assert.equal(await readFile(config, 'utf8'), 'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "2";\n')
+    assert.equal(
+      await readFile(config, 'utf8'),
+      'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "2";\n'
+    )
 
     const unchangedMirrors = await readFile(mirrors, 'utf8')
     const repeated = spawnSync('bash', [script, mirrors], { encoding: 'utf8', env: { ...env, RUNNER_OS: 'Linux' } })
@@ -691,11 +807,18 @@ if [[ "$1" == cp ]]; then cp "$2" "$3"; else cat > "$MOCK_APT_CONFIG"; fi
 
     assert.equal(await readFile(mirrors, 'utf8'), unchangedMirrors)
 
-    const secureMirrors = 'https://archive.ubuntu.com/ubuntu priority:2\nhttps://us-east-2.ec2.archive.ubuntu.com/ubuntu/ priority:3\nhttps://security.ubuntu.com/ubuntu/ priority:4\nhttp://mirror.example.com/ubuntu/ priority:5\nhttp://azure.archive.ubuntu.com.example.com/ubuntu/ priority:6\nhttp://azureXarchiveXubuntuXcom/ubuntu priority:7\nhttp://us-east-2Xec2XarchiveXubuntuXcom/ubuntu/ priority:8\nhttp://us-east-2.ec2.archive.ubuntu.com.example.com/ubuntu/ priority:9\n'
+    const secureMirrors =
+      'https://archive.ubuntu.com/ubuntu priority:2\nhttps://us-east-2.ec2.archive.ubuntu.com/ubuntu/ priority:3\nhttps://security.ubuntu.com/ubuntu/ priority:4\nhttp://mirror.example.com/ubuntu/ priority:5\nhttp://azure.archive.ubuntu.com.example.com/ubuntu/ priority:6\nhttp://azureXarchiveXubuntuXcom/ubuntu priority:7\nhttp://us-east-2Xec2XarchiveXubuntuXcom/ubuntu/ priority:8\nhttp://us-east-2.ec2.archive.ubuntu.com.example.com/ubuntu/ priority:9\n'
 
-    await writeFile(mirrors, `http://us-east-2.ec2.archive.ubuntu.com/ubuntu/ priority:1\nhttp://eu-west-1.ec2.archive.ubuntu.com/ubuntu priority:1\n${secureMirrors}`)
+    await writeFile(
+      mirrors,
+      `http://us-east-2.ec2.archive.ubuntu.com/ubuntu/ priority:1\nhttp://eu-west-1.ec2.archive.ubuntu.com/ubuntu priority:1\n${secureMirrors}`
+    )
 
-    const cloudFallback = spawnSync('bash', [script, mirrors], { encoding: 'utf8', env: { ...env, RUNNER_OS: 'Linux' } })
+    const cloudFallback = spawnSync('bash', [script, mirrors], {
+      encoding: 'utf8',
+      env: { ...env, RUNNER_OS: 'Linux' }
+    })
 
     assert.equal(cloudFallback.status, 0, cloudFallback.stderr)
 
@@ -711,21 +834,31 @@ if [[ "$1" == cp ]]; then cp "$2" "$3"; else cat > "$MOCK_APT_CONFIG"; fi
 
     await writeFile(mirrors, 'http://us-east-2.ec2.archive.ubuntu.com/ubuntu/ priority:1\n')
 
-    const noCloudFallback = spawnSync('bash', [script, mirrors], { encoding: 'utf8', env: { ...env, RUNNER_OS: 'Linux' } })
+    const noCloudFallback = spawnSync('bash', [script, mirrors], {
+      encoding: 'utf8',
+      env: { ...env, RUNNER_OS: 'Linux' }
+    })
 
     assert.equal(noCloudFallback.status, 0, noCloudFallback.stderr)
 
     assert.equal(await readFile(mirrors, 'utf8'), 'http://us-east-2.ec2.archive.ubuntu.com/ubuntu/ priority:1\n')
 
-    const failed = spawnSync('bash', [script, mirrors], { encoding: 'utf8', env: { ...env, RUNNER_OS: 'Linux', MOCK_APT_FAILURE: 'true' } })
+    const failed = spawnSync('bash', [script, mirrors], {
+      encoding: 'utf8',
+      env: { ...env, RUNNER_OS: 'Linux', MOCK_APT_FAILURE: 'true' }
+    })
 
     assert.notEqual(failed.status, 0)
 
-    const withFallback = 'http://azure.archive.ubuntu.com/ubuntu/ priority:1\nhttps://archive.ubuntu.com/ubuntu/ priority:2\n'
+    const withFallback =
+      'http://azure.archive.ubuntu.com/ubuntu/ priority:1\nhttps://archive.ubuntu.com/ubuntu/ priority:2\n'
 
     await writeFile(mirrors, withFallback)
 
-    const failedRewrite = spawnSync('bash', [script, mirrors], { encoding: 'utf8', env: { ...env, RUNNER_OS: 'Linux', MOCK_APT_FAILURE: 'true' } })
+    const failedRewrite = spawnSync('bash', [script, mirrors], {
+      encoding: 'utf8',
+      env: { ...env, RUNNER_OS: 'Linux', MOCK_APT_FAILURE: 'true' }
+    })
 
     assert.notEqual(failedRewrite.status, 0)
 
@@ -846,8 +979,9 @@ test('parallel browser suites share an environment-driven worker count', async (
     assert.throws(() => resolvePlaywrightWorkers({ LUMEN_PLAYWRIGHT_WORKERS: invalid }, 8), /positive integer/u)
   }
 
-  const configurations = (await readdir(repositoryRoot))
-    .filter(name => /^playwright(?:\.[^.]+)?\.config\.ts$/u.test(name) && name !== 'playwright.shared.config.ts')
+  const configurations = (await readdir(repositoryRoot)).filter(
+    name => /^playwright(?:\.[^.]+)?\.config\.ts$/u.test(name) && name !== 'playwright.shared.config.ts'
+  )
 
   // The Figma and rendered-audit suites stay serial by design.
   const serial = new Set(['playwright.figma.config.ts', 'playwright.rendered-audit.config.ts'])
@@ -856,7 +990,8 @@ test('parallel browser suites share an environment-driven worker count', async (
     const source = await readRepositoryFile(name)
 
     if (serial.has(name)) assert.match(source, /workers: 1\b/u, name)
-    else if (name === 'playwright.motion.config.ts') assert.match(source, /workers: process\.env\.CI \? 1 : playwrightWorkers/u, name)
+    else if (name === 'playwright.motion.config.ts')
+      assert.match(source, /workers: process\.env\.CI \? 1 : playwrightWorkers/u, name)
     else assert.match(source, /workers: playwrightWorkers\b/u, name)
   }
 
@@ -876,16 +1011,25 @@ test('release canaries skip only the gates CI runs for the same revision', () =>
 
   assert.match(canary, /BASE_REF: \$\{\{ github\.base_ref \}\}/u)
 
-  assert.match(section('preflight'), /if: needs\.classify\.outputs\.ci-preflight != 'true'\n\s+run: pnpm run ci:preflight/u)
+  assert.match(
+    section('preflight'),
+    /if: needs\.classify\.outputs\.ci-preflight != 'true'\n\s+run: pnpm run ci:preflight/u
+  )
 
   assert.match(ci, /command: pnpm run ci:preflight/u)
 
-  assert.match(section('compose'), /if: needs\.classify\.outputs\.compose == 'true' && needs\.classify\.outputs\.ci-compose != 'true'/u)
+  assert.match(
+    section('compose'),
+    /if: needs\.classify\.outputs\.compose == 'true' && needs\.classify\.outputs\.ci-compose != 'true'/u
+  )
 
   // Every command of a skipped canary gate must still run in the CI job that replaces it.
-  for (const command of section('compose').matchAll(/(?:run: (?:>-\n\s+)?|^\s+)((?:\.\/gradlew|\.\/packages\/compose\/gradlew|pnpm run check:compose|node scripts\/check-wear)[^\n]*)/gmu)) {
+  for (const command of section('compose').matchAll(
+    /(?:run: (?:>-\n\s+)?|^\s+)((?:\.\/gradlew|\.\/packages\/compose\/gradlew|pnpm run check:compose|node scripts\/check-wear)[^\n]*)/gmu
+  )) {
     if (command[1].startsWith('./gradlew ')) {
-      for (const task of command[1].split(' ').slice(1)) assert.match(ciCompose, new RegExp(`gradlew [^\\n]*\\b${task}\\b`, 'u'), task)
+      for (const task of command[1].split(' ').slice(1))
+        assert.match(ciCompose, new RegExp(`gradlew [^\\n]*\\b${task}\\b`, 'u'), task)
     } else {
       assert.ok(ciCompose.includes(command[1]), command[1])
     }
@@ -893,11 +1037,17 @@ test('release canaries skip only the gates CI runs for the same revision', () =>
 
   assert.match(ciCompose, /assembleDebug :app:verifyLumenArtifactIsolation/u)
 
-  const skipped = [...section('browser').matchAll(/if: matrix\.shard == 1 && needs\.classify\.outputs\.ci-browser != 'true'\n(?:\s+env:\n\s+[^\n]+\n)?\s+run: ([^\n]+)/gu)]
-    .flatMap(match => match[1].split(' && '))
+  const skipped = [
+    ...section('browser').matchAll(
+      /if: matrix\.shard == 1 && needs\.classify\.outputs\.ci-browser != 'true'\n(?:\s+env:\n\s+[^\n]+\n)?\s+run: ([^\n]+)/gu
+    )
+  ].flatMap(match => match[1].split(' && '))
 
   assert.deepEqual(skipped, [
-    'pnpm run test:framework-conformance', 'pnpm run test:motion', 'pnpm run check:route-delivery', 'pnpm run measure:subscribe-form'
+    'pnpm run test:framework-conformance',
+    'pnpm run test:motion',
+    'pnpm run check:route-delivery',
+    'pnpm run measure:subscribe-form'
   ])
 
   for (const command of skipped) assert.ok(ciBrowser.includes(command), command)
@@ -913,10 +1063,18 @@ test('path classification uses a partial checkout that still contains its only i
     assert.match(specifier, /^node:/u, specifier)
   }
 
-  for (const [name, source] of [['ci', ci], ['canary', canary], ['apple', appleWorkflow]]) {
+  for (const [name, source] of [
+    ['ci', ci],
+    ['canary', canary],
+    ['apple', appleWorkflow]
+  ]) {
     const checkout = source.split('  classify:\n')[1].split(`node scripts/classify-workflow-paths.mjs ${name}`)[0]
 
-    assert.match(checkout, /fetch-depth: 0\n(?:\s+#[^\n]*\n)*\s+filter: blob:none\n\s+sparse-checkout: scripts\n/u, name)
+    assert.match(
+      checkout,
+      /fetch-depth: 0\n(?:\s+#[^\n]*\n)*\s+filter: blob:none\n\s+sparse-checkout: scripts\n/u,
+      name
+    )
   }
 
   // Full-tree jobs that compare against the merge base keep every commit but skip old file contents.
@@ -930,7 +1088,9 @@ test('path classification uses a partial checkout that still contains its only i
 })
 
 test('docs performance reuses cached builds while deployments always build fresh', async () => {
-  const deployBuild = (await readRepositoryFile('.github/workflows/deploy-docs.yml')).split('  build:\n')[1].split('  build-and-deploy:\n')[0]
+  const deployBuild = (await readRepositoryFile('.github/workflows/deploy-docs.yml'))
+    .split('  build:\n')[1]
+    .split('  build-and-deploy:\n')[0]
   const performance = await readRepositoryFile('.github/workflows/docs-performance.yml')
 
   assert.doesNotMatch(deployBuild, /TURBO_TOKEN|TURBO_TEAM/u)
@@ -941,7 +1101,10 @@ test('docs performance reuses cached builds while deployments always build fresh
 
   assert.match(deployBuild, /pnpm --filter @santi020k\/lumen-docs run build/u)
 
-  assert.match(performance, /TURBO_TOKEN: \$\{\{ secrets\.TURBO_TOKEN \}\}\n\s+TURBO_TEAM: \$\{\{ secrets\.TURBO_TEAM \}\}/u)
+  assert.match(
+    performance,
+    /TURBO_TOKEN: \$\{\{ secrets\.TURBO_TOKEN \}\}\n\s+TURBO_TEAM: \$\{\{ secrets\.TURBO_TEAM \}\}/u
+  )
 
   assert.ok(performance.indexOf('QUALITY_TASK_RUNTIME=$(node --version)') > 0)
 
@@ -956,7 +1119,10 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
 
   assert.match(job, /fail-fast: false/u)
 
-  assert.match(job, /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| 'chromium firefox webkit' \}\}/u)
+  assert.match(
+    job,
+    /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| 'chromium firefox webkit' \}\}/u
+  )
 
   const motionConfig = await readRepositoryFile('playwright.motion.config.ts')
 
@@ -966,13 +1132,17 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
 
   assert.match(motionConfig, /Desktop Safari/u)
 
-  const steps = job.split('    steps:\n')[1].split(/\n\n(?= {6}- )/u).filter(step => step.includes('        run: pnpm'))
+  const steps = job
+    .split('    steps:\n')[1]
+    .split(/\n\n(?= {6}- )/u)
+    .filter(step => step.includes('        run: pnpm'))
   const lanes = Object.fromEntries(steps.map(step => [/run: ([^\n]+)/u.exec(step)[1], /if: ([^\n]+)/u.exec(step)?.[1]]))
 
   assert.deepEqual(lanes, {
     'pnpm run test:interactions --shard="$SHARD"': "startsWith(matrix.lane, 'interactions-')",
     'pnpm run test:framework-conformance && pnpm run test:figma-plugin': "matrix.lane == 'frameworks'",
-    'pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test': "matrix.lane == 'motion'",
+    'pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test':
+      "matrix.lane == 'motion'",
     'pnpm run test:motion && pnpm run check:route-delivery': "matrix.lane == 'motion'",
     'pnpm run measure:subscribe-form': "matrix.lane == 'motion'",
     'pnpm run test:web-coverage': "matrix.lane == 'motion'"
@@ -995,7 +1165,10 @@ test('motion uses a fresh production preview and browser failures retain their d
   const config = await readRepositoryFile('playwright.motion.config.ts')
   const job = ci.slice(ci.indexOf('\n  browser-contracts:\n'), ci.indexOf('\n  react-native-captures:\n'))
 
-  assert.match(config, /prepare:docs-browser && LUMEN_DOCS_OUT_DIR=\.astro\/motion-dist-\$\{port\} pnpm --filter @santi020k\/lumen-docs exec astro build && LUMEN_DOCS_OUT_DIR=\.astro\/motion-dist-\$\{port\} node apps\/docs\/node_modules\/astro\/bin\/astro\.mjs preview/u)
+  assert.match(
+    config,
+    /prepare:docs-browser && LUMEN_DOCS_OUT_DIR=\.astro\/motion-dist-\$\{port\} pnpm --filter @santi020k\/lumen-docs exec astro build && LUMEN_DOCS_OUT_DIR=\.astro\/motion-dist-\$\{port\} node apps\/docs\/node_modules\/astro\/bin\/astro\.mjs preview/u
+  )
 
   assert.match(config, /reuseExistingServer: false/u)
 
@@ -1011,7 +1184,12 @@ test('motion uses a fresh production preview and browser failures retain their d
 
   assert.match(diagnostics, /name: browser-contracts-\$\{\{ matrix\.lane \}\}-diagnostics/u)
 
-  for (const path of ['test-results/', 'playwright-report/', 'packages/motion/test-results/', 'packages/motion/playwright-report/']) {
+  for (const path of [
+    'test-results/',
+    'playwright-report/',
+    'packages/motion/test-results/',
+    'packages/motion/playwright-report/'
+  ]) {
     assert.ok(diagnostics.split('\n').some(line => line.trim() === path))
   }
 })
@@ -1024,10 +1202,16 @@ test('the isolated CI motion lane builds core exports before its preview', () =>
 
   assert.ok(command.startsWith('pnpm exec turbo '), 'Workspace build dependencies must be scheduled')
 
-  const result = spawnSync(process.execPath, [
-    resolve(repositoryRoot, 'node_modules/turbo/bin/turbo'),
-    ...command.slice('pnpm exec turbo '.length).split(' '), '--dry=json', '--no-daemon'
-  ], { cwd: repositoryRoot, encoding: 'utf8', timeout: 30_000 })
+  const result = spawnSync(
+    process.execPath,
+    [
+      resolve(repositoryRoot, 'node_modules/turbo/bin/turbo'),
+      ...command.slice('pnpm exec turbo '.length).split(' '),
+      '--dry=json',
+      '--no-daemon'
+    ],
+    { cwd: repositoryRoot, encoding: 'utf8', timeout: 30_000 }
+  )
 
   assert.equal(result.status, 0, result.stderr)
 
@@ -1039,7 +1223,10 @@ test('the isolated CI motion lane builds core exports before its preview', () =>
   for (const dependency of ['@santi020k/lumen-core#build', '@santi020k/lumen-astro#build']) {
     assert.ok(preview.dependencies.includes(dependency), `Preview must wait for ${dependency}`)
 
-    assert.ok(tasks.some(task => task.taskId === dependency), `${dependency} must be scheduled`)
+    assert.ok(
+      tasks.some(task => task.taskId === dependency),
+      `${dependency} must be scheduled`
+    )
   }
 })
 
@@ -1050,7 +1237,10 @@ test('Compose library gates and device checks run as independent jobs', async ()
 
   assert.match(library, /run: \.\/gradlew test lint apiCheck verifyMavenPublication\n/u)
 
-  assert.match(library, /-PlumenComposeRepository=\.\.\/\.\.\/packages\/compose\/build\/central-staging\n\s+assembleDebug :app:verifyLumenArtifactIsolation/u)
+  assert.match(
+    library,
+    /-PlumenComposeRepository=\.\.\/\.\.\/packages\/compose\/build\/central-staging\n\s+assembleDebug :app:verifyLumenArtifactIsolation/u
+  )
 
   assert.doesNotMatch(library, /emulator|connectedDebugAndroidTest/u)
 
@@ -1058,7 +1248,10 @@ test('Compose library gates and device checks run as independent jobs', async ()
   // playground consumes the library as an included source build.
   assert.doesNotMatch(device, /lumenComposeRepository|central-staging/u)
 
-  assert.match(settings, /if \(!lumenComposeRepository\.isPresent\) \{\n\s+includeBuild\("\.\.\/\.\.\/packages\/compose"\)/u)
+  assert.match(
+    settings,
+    /if \(!lumenComposeRepository\.isPresent\) \{\n\s+includeBuild\("\.\.\/\.\.\/packages\/compose"\)/u
+  )
 
   for (const command of [
     '"system-images;android-35;google_apis;x86_64"',
@@ -1091,7 +1284,10 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
   }
 
   // Pull requests restore Swift builds and never write them.
-  const appleSwift = appleWorkflow.slice(appleWorkflow.indexOf('- name: Restore Swift build cache'), appleWorkflow.indexOf('- name: Set up cached browsers'))
+  const appleSwift = appleWorkflow.slice(
+    appleWorkflow.indexOf('- name: Restore Swift build cache'),
+    appleWorkflow.indexOf('- name: Set up cached browsers')
+  )
 
   assert.equal(appleSwift.match(/uses: actions\/cache\/restore@[a-f0-9]{40}/gu).length, 2)
 

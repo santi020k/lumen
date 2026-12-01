@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenFormattedNumber, defineLumenMeter, defineLumenStatGroup } from './status-display.js'
 
@@ -36,7 +36,7 @@ afterEach(() => {
 })
 
 describe('lumen-meter', () => {
-  test('exposes meter semantics and paints the fill', () => {
+  it('exposes meter semantics and paints the fill', () => {
     const meter = mount('<lumen-meter aria-label="Storage used" value="64"></lumen-meter>')
 
     expect(meter.getAttribute('role')).toBe('meter')
@@ -49,7 +49,7 @@ describe('lumen-meter', () => {
     expect(fill(meter).getAttribute('aria-hidden')).toBe('true')
   })
 
-  test('segments a quota and reads "value of max"', () => {
+  it('segments a quota and reads "value of max"', () => {
     const meter = mount('<lumen-meter aria-label="Seats used" value="3" max="5" segments="5"></lumen-meter>')
 
     expect(meter.classList.contains('ui-meter--segmented')).toBe(true)
@@ -58,7 +58,7 @@ describe('lumen-meter', () => {
     expect(fill(meter).style.width).toBe('60%')
   })
 
-  test('updates when attributes change and drops segments it cannot draw', () => {
+  it('updates when attributes change and drops segments it cannot draw', () => {
     const meter = mount('<lumen-meter value="3" max="5" segments="5"></lumen-meter>')
 
     meter.setAttribute('value', '9')
@@ -74,14 +74,22 @@ describe('lumen-meter', () => {
     expect(meter.querySelectorAll('[data-slot="meter-fill"]')).toHaveLength(1)
   })
 
-  test('localizes the value text and keeps an authored aria-valuetext', () => {
-    expect(mount('<lumen-meter value="3" max="5" value-label="{value} de {max}"></lumen-meter>').getAttribute('aria-valuetext')).toBe('3 de 5')
-    expect(mount('<lumen-meter value="3" max="5" segments="5" aria-valuetext="Three seats"></lumen-meter>').getAttribute('aria-valuetext')).toBe('Three seats')
+  it('localizes the value text and keeps an authored aria-valuetext', () => {
+    expect(
+      mount('<lumen-meter value="3" max="5" value-label="{value} de {max}"></lumen-meter>').getAttribute(
+        'aria-valuetext'
+      )
+    ).toBe('3 de 5')
+    expect(
+      mount('<lumen-meter value="3" max="5" segments="5" aria-valuetext="Three seats"></lumen-meter>').getAttribute(
+        'aria-valuetext'
+      )
+    ).toBe('Three seats')
   })
 })
 
 describe('lumen-formatted-number', () => {
-  test('formats the value attribute for the locale', () => {
+  it('formats the value attribute for the locale', () => {
     const number = mount('<lumen-formatted-number value="1234.5" locale="de-DE"></lumen-formatted-number>')
 
     expect(number.classList.contains('ui-formatted-number')).toBe(true)
@@ -90,16 +98,20 @@ describe('lumen-formatted-number', () => {
     expect(number.hasAttribute('data-invalid')).toBe(false)
   })
 
-  test('adds the full currency name for screen readers when the symbol is ambiguous', () => {
-    const number = mount('<lumen-formatted-number value="1234.5" format="currency" currency="USD" locale="en-US"></lumen-formatted-number>')
+  it('adds the full currency name for screen readers when the symbol is ambiguous', () => {
+    const number = mount(
+      '<lumen-formatted-number value="1234.5" format="currency" currency="USD" locale="en-US"></lumen-formatted-number>'
+    )
 
     expect(number.querySelector('[data-slot="formatted-number-text"]')?.textContent).toBe('$1,234.50')
     expect(number.querySelector('[data-slot="formatted-number-text"]')?.getAttribute('aria-hidden')).toBe('true')
     expect(number.querySelector('.ui-sr-only')?.textContent).toBe('1,234.50 US dollars')
   })
 
-  test('reads numeric attributes such as fraction digits', () => {
-    const number = mount('<lumen-formatted-number value="0.256" format="percent" maximum-fraction-digits="1" locale="en-US"></lumen-formatted-number>')
+  it('reads numeric attributes such as fraction digits', () => {
+    const number = mount(
+      '<lumen-formatted-number value="0.256" format="percent" maximum-fraction-digits="1" locale="en-US"></lumen-formatted-number>'
+    )
 
     expect(number.textContent).toBe('25.6%')
 
@@ -108,7 +120,7 @@ describe('lumen-formatted-number', () => {
     expect(number.textContent).toBe('+25.6%')
   })
 
-  test('renders the fallback for invalid values', () => {
+  it('renders the fallback for invalid values', () => {
     const number = mount('<lumen-formatted-number value="12abc" fallback="Unavailable"></lumen-formatted-number>')
 
     expect(number.textContent).toBe('Unavailable')
@@ -122,7 +134,7 @@ describe('lumen-formatted-number', () => {
 })
 
 describe('lumen-stat-group', () => {
-  test('is a group with an optional dividers modifier', () => {
+  it('is a group with an optional dividers modifier', () => {
     const group = mount('<lumen-stat-group aria-label="Usage"><lumen-stat></lumen-stat></lumen-stat-group>')
 
     expect(group.getAttribute('role')).toBe('group')

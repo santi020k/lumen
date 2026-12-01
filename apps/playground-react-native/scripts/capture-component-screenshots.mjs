@@ -9,19 +9,58 @@ import { nativeComponentDocs } from '../../docs/src/data/native-components.ts'
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = resolve(scriptDirectory, '../../..')
 
-const outputDirectory = resolve(
-  process.argv[2] ?? join(repositoryRoot, 'test-results/react-native-components')
-)
+const outputDirectory = resolve(process.argv[2] ?? join(repositoryRoot, 'test-results/react-native-components'))
 
-const focusedCaptureSlugs = ['range-slider', 'histogram', 'waterfall-chart', 'time-field', 'autocomplete', 'number-field', 'password-field', 'input-otp', 'image-comparison', 'media-viewport', 'media-thumbnail', 'media-filmstrip']
+const focusedCaptureSlugs = [
+  'range-slider',
+  'histogram',
+  'waterfall-chart',
+  'time-field',
+  'autocomplete',
+  'number-field',
+  'password-field',
+  'input-otp',
+  'image-comparison',
+  'media-viewport',
+  'media-thumbnail',
+  'media-filmstrip'
+]
 // Keep parity examples in a reproducible phone layout instead of mixing manual crops
 // and desktop catalog captures in the documentation baseline.
-const phoneExampleSlugs = ['timeline', 'table', 'stepper', 'breadcrumb', 'mentions', 'rating', 'tour', 'data-table', 'tree-grid', 'command', 'tooltip', 'carousel', 'tree-select', 'transfer', 'color-picker', 'schedule', 'calendar', 'agenda', 'kanban-board', 'kanban-column', 'cascader', 'tree', 'qr-code']
+const phoneExampleSlugs = [
+  'timeline',
+  'table',
+  'stepper',
+  'breadcrumb',
+  'mentions',
+  'rating',
+  'tour',
+  'data-table',
+  'tree-grid',
+  'command',
+  'tooltip',
+  'carousel',
+  'tree-select',
+  'transfer',
+  'color-picker',
+  'schedule',
+  'calendar',
+  'agenda',
+  'kanban-board',
+  'kanban-column',
+  'cascader',
+  'tree',
+  'qr-code'
+]
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
-const requested = process.argv.find(argument => argument.startsWith('--components='))?.slice('--components='.length).split(',')
+const requested = process.argv
+  .find(argument => argument.startsWith('--components='))
+  ?.slice('--components='.length)
+  .split(',')
 const available = nativeComponentDocs.filter(component => component.implementations['react-native'])
 
-if (requested?.some(slug => !available.some(component => component.slug === slug))) throw new Error('Unknown component capture slug')
+if (requested?.some(slug => !available.some(component => component.slug === slug)))
+  throw new Error('Unknown component capture slug')
 
 const components = available.filter(component => !requested || requested.includes(component.slug))
 
@@ -56,7 +95,10 @@ try {
 
     const focusedExample = page.getByTestId(`component-${component.slug}`)
 
-    if (phoneExample || ['bullet-chart', 'dumbbell-chart', 'lollipop-chart', ...focusedCaptureSlugs].includes(component.slug)) {
+    if (
+      phoneExample ||
+      ['bullet-chart', 'dumbbell-chart', 'lollipop-chart', ...focusedCaptureSlugs].includes(component.slug)
+    ) {
       await focusedExample.waitFor({ state: 'visible' })
     }
 
@@ -71,7 +113,7 @@ try {
       await page.setViewportSize({ height: Math.max(900, Math.ceil(bounds.height) + 200), width: 390 })
     }
 
-    if (await focusedExample.count() === 1) {
+    if ((await focusedExample.count()) === 1) {
       await focusedExample.scrollIntoViewIfNeeded()
 
       if (component.slug === 'tooltip') {
@@ -108,4 +150,4 @@ try {
   await browser.close()
 }
 
-console.log(`Captured ${components.length} React Native component screenshots in ${outputDirectory}`)
+process.stdout.write(`Captured ${components.length} React Native component screenshots in ${outputDirectory}\n`)

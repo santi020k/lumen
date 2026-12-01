@@ -39,6 +39,5 @@ export const resolveLumenPageNavLink = (value: unknown): LumenPageNavLink | unde
 }
 
 /** Keeps nonempty label overrides; anything else falls back to the English defaults. */
-export const resolveLumenPageNavLabels = (labels: unknown): LumenPageNavResolvedLabels => (
+export const resolveLumenPageNavLabels = (labels: unknown): LumenPageNavResolvedLabels =>
   resolveLumenMessageOverrides<LumenPageNavResolvedLabels>(lumenPageNavDefaults, labels)
-)

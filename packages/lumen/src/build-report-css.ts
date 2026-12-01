@@ -1,6 +1,7 @@
 import { isAbsolute } from 'node:path'
 
-const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
 const isUnknownArray = (value: unknown): value is unknown[] => Array.isArray(value)
 
 export const cssModuleKey = (id: string): string => id.replaceAll('\\', '/')
@@ -9,8 +10,14 @@ const importDependencies = (messages: unknown): string[] => {
   if (!isUnknownArray(messages)) return []
 
   return messages.flatMap(message => {
-    if (!isRecord(message) || message.type !== 'dependency' || message.plugin !== 'postcss-import' ||
-      typeof message.file !== 'string' || !isAbsolute(message.file)) return []
+    if (
+      !isRecord(message) ||
+      message.type !== 'dependency' ||
+      message.plugin !== 'postcss-import' ||
+      typeof message.file !== 'string' ||
+      !isAbsolute(message.file)
+    )
+      return []
 
     return [cssModuleKey(message.file)]
   })

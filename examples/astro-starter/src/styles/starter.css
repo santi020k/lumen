@@ -12,6 +12,7 @@
   box-sizing: border-box;
 }
 .starter-body [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: the hidden attribute must win over component display rules */
   display: none !important;
 }
 .starter-body h1,
@@ -38,7 +39,7 @@
   letter-spacing: -0.025em;
 }
 .starter-body em {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
 }
 .starter-body :focus-visible {
@@ -140,7 +141,10 @@
   letter-spacing: 0.12em;
   font-size: 0.65rem;
   font-weight: 650;
-  margin-bottom: 1rem !important;
+}
+/* Outranks the `.starter-body p` margin reset without !important. */
+.starter-body .starter-eyebrow {
+  margin-bottom: 1rem;
 }
 .starter-lead {
   font-size: clamp(1rem, 1.45vw, 1.17rem);
@@ -546,6 +550,11 @@
   display: grid;
   gap: 0.25rem;
 }
+.starter-portfolio-wordmark span {
+  color: hsl(var(--ink-muted));
+  font-weight: 400;
+  font-size: 0.7rem;
+}
 .starter-cart-items li span {
   color: hsl(var(--ink-soft));
   font-size: 0.75rem;
@@ -657,7 +666,7 @@
 }
 .starter-chart .starter-eyebrow,
 .starter-orders .starter-eyebrow {
-  margin-bottom: 0.5rem !important;
+  margin-bottom: 0.5rem;
 }
 .starter-chart > .starter-between {
   margin-bottom: 1.5rem;
@@ -690,11 +699,6 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
-.starter-portfolio-wordmark span {
-  color: hsl(var(--ink-muted));
-  font-weight: 400;
-  font-size: 0.7rem;
-}
 .starter-portfolio-intro h1 {
   padding-block: 5rem 2rem;
   font-size: clamp(3.5rem, 8.8vw, 8rem);
@@ -719,7 +723,7 @@
 .starter-filters button {
   font-size: 0.75rem;
 }
-.starter-filters button[aria-pressed='true'] {
+.starter-filters button[aria-pressed="true"] {
   background: hsl(var(--brand-soft));
   color: hsl(var(--brand));
 }
@@ -797,7 +801,7 @@
   padding-top: 1.5rem;
 }
 .starter-project-copy .starter-eyebrow {
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
 }
 .starter-project-copy p:last-child {
   font-size: 0.85rem;
@@ -815,18 +819,10 @@
   color: hsl(var(--ink-soft));
   font-size: 0.95rem;
 }
-[data-lumen-preset='glass'] .starter-body {
+[data-lumen-preset="glass"] .starter-body {
   background-image:
-    radial-gradient(
-      ellipse at 20% 20%,
-      hsl(var(--brand) / 0.09),
-      transparent 50%
-    ),
-    radial-gradient(
-      ellipse at 80% 60%,
-      hsl(var(--accent) / 0.08),
-      transparent 45%
-    );
+    radial-gradient(ellipse at 20% 20%, hsl(var(--brand) / 0.09), transparent 50%),
+    radial-gradient(ellipse at 80% 60%, hsl(var(--accent) / 0.08), transparent 45%);
 }
 @media (max-width: 1000px) {
   .starter-toolbar-inner {
@@ -1037,6 +1033,7 @@
   .starter-body *,
   .starter-body *::before,
   .starter-body *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override smooth scrolling everywhere */
     scroll-behavior: auto !important;
   }
 }
@@ -1049,6 +1046,6 @@
 .starter-order-filter label {
   font-size: 0.65rem;
 }
-[data-order-status-message] {
-  margin-top: 1rem !important;
+.starter-body [data-order-status-message] {
+  margin-top: 1rem;
 }

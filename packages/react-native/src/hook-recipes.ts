@@ -17,18 +17,13 @@ export interface LumenHookToastRecord extends LumenHookToastDetail {
 
 export const normalizeLumenHookSelectionOptions = <Value extends number | string>(
   options: readonly (LumenHookSelectionOption<Value> | Value)[]
-): readonly LumenHookSelectionOption<Value>[] => options.map(option => (
-  typeof option === 'object' ? option : { label: String(option), value: option }
-))
+): readonly LumenHookSelectionOption<Value>[] =>
+  options.map(option => (typeof option === 'object' ? option : { label: String(option), value: option }))
 
-export const getNextLumenThemeScheme = (scheme: 'dark' | 'light'): 'dark' | 'light' => (
+export const getNextLumenThemeScheme = (scheme: 'dark' | 'light'): 'dark' | 'light' =>
   scheme === 'dark' ? 'light' : 'dark'
-)
 
-export const createLumenHookToast = (
-  id: string,
-  detail: LumenHookToastDetail
-): LumenHookToastRecord => ({
+export const createLumenHookToast = (id: string, detail: LumenHookToastDetail): LumenHookToastRecord => ({
   ...detail,
   id,
   variant: detail.variant ?? 'default'

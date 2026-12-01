@@ -11,16 +11,17 @@ afterEach(() => {
 
 const mount = () => {
   const root = document.createElement('lumen-editable-ticket')
-  root.innerHTML = '<h2 data-name>Type</h2><p data-venue>North</p><button data-edit="name">Name</button><button data-edit="venue">Venue</button><form data-editor hidden><div data-field="name"><input name="name" required maxlength="120"></div><div data-field="venue"><input name="venue" required maxlength="120"></div><button data-cancel type="button">Cancel</button></form><h3 data-name>Type</h3><span data-venue>North</span><button data-undo>Undo</button><p data-status></p>'
+  root.innerHTML =
+    '<h2 data-name>Type</h2><p data-venue>North</p><button data-edit="name">Name</button><button data-edit="venue">Venue</button><form data-editor hidden><div data-field="name"><input name="name" required maxlength="120"></div><div data-field="venue"><input name="venue" required maxlength="120"></div><button data-cancel type="button">Cancel</button></form><h3 data-name>Type</h3><span data-venue>North</span><button data-undo>Undo</button><p data-status></p>'
   document.body.append(root)
-  const get = <T extends Element>(selector: string, type: new() => T): T => {
+  const get = <T extends Element>(selector: string, type: new () => T): T => {
     const node = root.querySelector<T>(selector)
-    if (!(node instanceof type)) throw new Error('Missing fixture ' + selector)
+    if (!(node instanceof type)) throw new Error(`Missing fixture ${selector}`)
     return node
   }
   const edit = (field: 'name' | 'venue', text: string) => {
-    get('[data-edit="' + field + '"]', HTMLButtonElement).click()
-    const input = get('input[name="' + field + '"]', HTMLInputElement)
+    get(`[data-edit="${field}"]`, HTMLButtonElement).click()
+    const input = get(`input[name="${field}"]`, HTMLInputElement)
     input.value = text
     input.dispatchEvent(new Event('input', { bubbles: true }))
     return input
@@ -43,11 +44,15 @@ test('drafts synchronize both views, save trims and undo restores the complete e
   expect(document.activeElement).toBe(get('[data-edit="venue"]', HTMLElement))
   get('[data-undo]', HTMLButtonElement).click()
   expect(get('[data-venue]', HTMLElement).textContent).toBe('North')
-  expect(events).toEqual([{ value: { name: 'Type', venue: 'South' }, reason: 'save' }, { value: { name: 'Type', venue: 'North' }, reason: 'undo' }])
+  expect(events).toEqual([
+    { value: { name: 'Type', venue: 'South' }, reason: 'save' },
+    { value: { name: 'Type', venue: 'North' }, reason: 'undo' }
+  ])
 })
 
 test('Escape cancels, unchanged saves retain undo, and instances stay isolated', () => {
-  const first = mount(), second = mount()
+  const first = mount(),
+    second = mount()
   first.edit('name', 'Changed')
   first.save()
   first.edit('name', 'Discard').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))

@@ -185,9 +185,13 @@ test('honors defaultPrevented on trigger and action clicks and isolates nested s
     throw new Error('Expected nested speed dial fixture')
   }
 
-  outerTrigger.addEventListener('click', event => {
-    event.preventDefault()
-  }, { capture: true, once: true })
+  outerTrigger.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true, once: true }
+  )
   outerTrigger.click()
   expect(outer.dataset.state).toBe('closed')
 
@@ -198,9 +202,13 @@ test('honors defaultPrevented on trigger and action clicks and isolates nested s
   expect(inner.dataset.state).toBe('open')
   expect(outer.dataset.state).toBe('open')
 
-  innerItem.addEventListener('click', event => {
-    event.preventDefault()
-  }, { capture: true, once: true })
+  innerItem.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true, once: true }
+  )
   innerItem.click()
   expect(inner.dataset.state).toBe('open')
 

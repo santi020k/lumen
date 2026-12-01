@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   getNativeGuideLegacyDestination,
@@ -11,7 +11,7 @@ import {
 import { getPlatformGuide } from './platforms'
 
 describe('native guide routes', () => {
-  test('publish one focused installation, theming, and AI route for each native platform', () => {
+  it('publish one focused installation, theming, and AI route for each native platform', () => {
     expect(nativeGuideTopics).toHaveLength(9)
     expect(new Set(nativeGuideTopics.map(topic => topic.href)).size).toBe(9)
     expect(new Set(nativeGuideTopics.map(topic => topic.title)).size).toBe(9)
@@ -35,7 +35,7 @@ describe('native guide routes', () => {
     }
   })
 
-  test('map moved native section links without redirecting sections that still live on the overview', () => {
+  it('map moved native section links without redirecting sections that still live on the overview', () => {
     for (const platform of nativeGuidePlatforms) {
       expect(getNativeGuideLegacyDestination(platform, '#installation')).toBe(`/docs/${platform}/installation`)
       expect(getNativeGuideLegacyDestination(platform, '#theme')).toBe(`/docs/${platform}/theming`)

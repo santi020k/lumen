@@ -16,7 +16,8 @@ afterEach(() => {
 })
 
 const fixture = () => {
-  document.body.innerHTML = '<form><div data-ui-file-upload data-ui-selected-files-label="{count} archivos seleccionados"><input type="file" data-ui-file-upload-input><span data-ui-file-upload-files></span></div></form>'
+  document.body.innerHTML =
+    '<form><div data-ui-file-upload data-ui-selected-files-label="{count} archivos seleccionados"><input type="file" data-ui-file-upload-input><span data-ui-file-upload-files></span></div></form>'
   const root = document.querySelector<HTMLElement>('[data-ui-file-upload]')
   const input = document.querySelector('input')
   const files = document.querySelector('[data-ui-file-upload-files]')
@@ -35,7 +36,10 @@ test('preserves file selection, localization and idempotent binding after lazy i
   input.dispatchEvent(new Event('change'))
   expect(files.textContent).toBe('one.txt')
   expect(root.dataset.state).toBe('selected')
-  Object.defineProperty(input, 'files', { configurable: true, value: [new File(['a'], 'one.txt'), new File(['b'], 'two.txt')] })
+  Object.defineProperty(input, 'files', {
+    configurable: true,
+    value: [new File(['a'], 'one.txt'), new File(['b'], 'two.txt')]
+  })
   input.dispatchEvent(new Event('change'))
   expect(files.textContent).toBe('2 archivos seleccionados')
 })
@@ -83,10 +87,12 @@ test.each([false, true])('upload honors effective disabled state and first legen
   if (legend) firstLegend.append(root)
   else fieldset.append(root)
   let selected: File[] = []
-  Object.defineProperty(input, 'files', { get: () => selected,
+  Object.defineProperty(input, 'files', {
+    get: () => selected,
     set: (files: File[]) => {
       selected = files
-    } })
+    }
+  })
   initFileUploadControllers(document)
   const drag = new Event('dragover', { cancelable: true })
   const drop = new Event('drop', { cancelable: true })
@@ -134,7 +140,8 @@ test('upload transitions reuse one reset delegate without retaining removed cont
   if (!owner) throw new Error('Missing upload transition document')
   const listeners = vi.spyOn(owner, 'addEventListener')
   const load = () => {
-    owner.body.innerHTML = '<form><div data-ui-file-upload><input type="file" data-ui-file-upload-input><span data-ui-file-upload-files></span></div></form>'
+    owner.body.innerHTML =
+      '<form><div data-ui-file-upload><input type="file" data-ui-file-upload-input><span data-ui-file-upload-files></span></div></form>'
     initFileUploadControllers(owner)
     const input = owner.querySelector('input')
     const root = owner.querySelector<HTMLElement>('[data-ui-file-upload]')
@@ -191,7 +198,11 @@ test('adopted uploads rebind reset delegation without duplicating change listene
 test('dropping text preserves selected files and restores the selection state', () => {
   const { files: summary, input, root: upload } = fixture()
   initFileUploadControllers(document)
-  Object.defineProperty(input, 'files', { configurable: true, writable: true, value: [new File(['test'], 'selected.txt')] })
+  Object.defineProperty(input, 'files', {
+    configurable: true,
+    writable: true,
+    value: [new File(['test'], 'selected.txt')]
+  })
   input.dispatchEvent(new Event('change'))
   let changes = 0
   input.addEventListener('change', () => {
@@ -209,9 +220,10 @@ test('dropping text preserves selected files and restores the selection state', 
 })
 
 test('single-file drop retains only the first file while multiple preserves all files and order', () => {
-  const createFileList = (list: File[]): FileList => Object.assign([...list], {
-    item: (index: number) => list[index] ?? null
-  })
+  const createFileList = (list: File[]): FileList =>
+    Object.assign([...list], {
+      item: (index: number) => list[index] ?? null
+    })
 
   class MockDataTransfer {
     private list: File[] = []
@@ -287,9 +299,10 @@ test('single-file drop retains only the first file while multiple preserves all 
 })
 
 test('single-file multi-drop preserves existing selection with no change event when DataTransfer is unavailable', () => {
-  const createFileList = (list: File[]): FileList => Object.assign([...list], {
-    item: (index: number) => list[index] ?? null
-  })
+  const createFileList = (list: File[]): FileList =>
+    Object.assign([...list], {
+      item: (index: number) => list[index] ?? null
+    })
 
   vi.stubGlobal('DataTransfer', undefined)
 

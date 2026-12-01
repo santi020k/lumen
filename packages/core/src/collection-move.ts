@@ -10,14 +10,17 @@ export interface LumenCollectionMove {
 }
 
 export type LumenCollectionMoveResult<T> =
-  { accepted: true, items: T[] } |
-  { accepted: false, reason: 'missing' | 'cycle' | 'invalid' }
+  | { accepted: true; items: T[] }
+  | { accepted: false; reason: 'missing' | 'cycle' | 'invalid' }
 
-const isNode = (value: unknown): value is LumenCollectionNode => (
-  typeof value === 'object' && value !== null && 'id' in value &&
-  typeof value.id === 'string' && value.id.trim().length > 0 && 'parentId' in value &&
+const isNode = (value: unknown): value is LumenCollectionNode =>
+  typeof value === 'object' &&
+  value !== null &&
+  'id' in value &&
+  typeof value.id === 'string' &&
+  value.id.trim().length > 0 &&
+  'parentId' in value &&
   (value.parentId === null || typeof value.parentId === 'string')
-)
 
 const indexCollection = <T extends LumenCollectionNode>(items: readonly T[]): Map<string | null, T[]> => {
   const nodes = new Map<string, T>()
@@ -37,8 +40,7 @@ const indexCollection = <T extends LumenCollectionNode>(items: readonly T[]): Ma
   }
 
   for (const node of items) {
-    if (node.parentId !== null && !nodes.has(node.parentId))
-      throw new TypeError('Collection parent does not exist.')
+    if (node.parentId !== null && !nodes.has(node.parentId)) throw new TypeError('Collection parent does not exist.')
   }
 
   return children
@@ -83,7 +85,8 @@ const subtreeIds = (items: readonly LumenCollectionNode[], root: string): Set<st
 
 /** Return a new ordered forest; never mutate source records or persist a move. */
 export const moveLumenCollectionItem = <T extends LumenCollectionNode>(
-  items: readonly T[], move: LumenCollectionMove
+  items: readonly T[],
+  move: LumenCollectionMove
 ): LumenCollectionMoveResult<T> => {
   const ordered = orderLumenCollection(items)
 
@@ -101,8 +104,9 @@ export const moveLumenCollectionItem = <T extends LumenCollectionNode>(
   const parentId = move.position === 'inside' ? target.id : target.parentId
   const remainder = ordered.filter(node => !moving.has(node.id))
 
-  const block = ordered.filter(node => moving.has(node.id))
-    .map(node => node.id === item.id ? { ...node, parentId } : node)
+  const block = ordered
+    .filter(node => moving.has(node.id))
+    .map(node => (node.id === item.id ? { ...node, parentId } : node))
 
   const targetTree = subtreeIds(remainder, target.id)
   const targetIndex = remainder.findIndex(node => node.id === target.id)

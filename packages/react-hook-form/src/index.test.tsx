@@ -1,10 +1,8 @@
-import { renderToStaticMarkup } from 'react-dom/server'
-import type { ResolverOptions } from 'react-hook-form'
-import { useForm } from 'react-hook-form'
-
 import { yupResolver } from '@hookform/resolvers/yup'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { describe, expect, test } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { type ResolverOptions, useForm } from 'react-hook-form'
+import { describe, expect, test as it } from 'vitest'
 import * as yup from 'yup'
 import * as z from 'zod'
 
@@ -17,11 +15,17 @@ import {
 import { getLumenManagedFieldState } from './state.js'
 
 describe('getLumenManagedFieldState', () => {
-  test('connects invalid controls to their error and existing help text', () => {
-    expect(getLumenManagedFieldState({
-      error: { message: 'Choose a team' },
-      invalid: true
-    }, 'team', 'team-hint')).toEqual({
+  it('connects invalid controls to their error and existing help text', () => {
+    expect(
+      getLumenManagedFieldState(
+        {
+          error: { message: 'Choose a team' },
+          invalid: true
+        },
+        'team',
+        'team-hint'
+      )
+    ).toEqual({
       'aria-describedby': 'team-hint team-error',
       'aria-invalid': true,
       controlId: 'team',
@@ -31,10 +35,15 @@ describe('getLumenManagedFieldState', () => {
     })
   })
 
-  test('does not announce an inactive error', () => {
-    expect(getLumenManagedFieldState({
-      invalid: false
-    }, 'email')).toEqual({
+  it('does not announce an inactive error', () => {
+    expect(
+      getLumenManagedFieldState(
+        {
+          invalid: false
+        },
+        'email'
+      )
+    ).toEqual({
       'aria-describedby': undefined,
       'aria-invalid': false,
       controlId: 'email',
@@ -88,7 +97,7 @@ const AdapterFixture = () => {
 }
 
 describe('React Hook Form adapters', () => {
-  test('renders controlled composite values into submitted native controls', () => {
+  it('renders controlled composite values into submitted native controls', () => {
     const markup = renderToStaticMarkup(<AdapterFixture />)
 
     expect(markup).toContain('name="role"')
@@ -101,7 +110,7 @@ describe('React Hook Form adapters', () => {
     expect(markup).toContain('value="123456"')
   })
 
-  test('maps Zod resolver errors into Lumen field state', async () => {
+  it('maps Zod resolver errors into Lumen field state', async () => {
     const schema = z.object({
       role: z.string().trim().min(1, 'Choose a role')
     })
@@ -110,21 +119,20 @@ describe('React Hook Form adapters', () => {
       names: ['role'],
       shouldUseNativeValidation: false
     }
-    const result = await zodResolver(schema)(
-      { role: '' },
-      undefined,
-      options
+    const result = await zodResolver(schema)({ role: '' }, undefined, options)
+    const state = getLumenManagedFieldState(
+      {
+        error: result.errors.role,
+        invalid: Boolean(result.errors.role)
+      },
+      'role'
     )
-    const state = getLumenManagedFieldState({
-      error: result.errors.role,
-      invalid: Boolean(result.errors.role)
-    }, 'role')
 
     expect(state.errorMessage).toBe('Choose a role')
     expect(state['aria-invalid']).toBe(true)
   })
 
-  test('maps Yup resolver errors into Lumen field state', async () => {
+  it('maps Yup resolver errors into Lumen field state', async () => {
     const schema = yup.object({
       role: yup.string().required('Choose a role')
     })
@@ -133,15 +141,14 @@ describe('React Hook Form adapters', () => {
       names: ['role'],
       shouldUseNativeValidation: false
     }
-    const result = await yupResolver(schema)(
-      { role: '' },
-      undefined,
-      options
+    const result = await yupResolver(schema)({ role: '' }, undefined, options)
+    const state = getLumenManagedFieldState(
+      {
+        error: result.errors.role,
+        invalid: Boolean(result.errors.role)
+      },
+      'role'
     )
-    const state = getLumenManagedFieldState({
-      error: result.errors.role,
-      invalid: Boolean(result.errors.role)
-    }, 'role')
 
     expect(state.errorMessage).toBe('Choose a role')
     expect(state['aria-invalid']).toBe(true)

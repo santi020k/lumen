@@ -19,23 +19,13 @@ interface Props extends Omit<HTMLAttributes<'header'>, 'title'> {
   title?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  description,
-  eyebrow,
-  headingLevel,
-  title,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', description, eyebrow, headingLevel, title, ...rest } = Astro.props
 
 const Heading = `h${resolveLumenHeadingLevel(headingLevel, 1)}` as const
 const hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')
 const hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-page-header'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-page-header'], classProp, className)
 ---
 
 <header

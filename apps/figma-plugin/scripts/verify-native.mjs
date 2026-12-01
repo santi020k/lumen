@@ -18,7 +18,9 @@ const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'i
 
 // Only copy tracked app sources. Keep builds, signing configuration and user edits outside the fixture.
 const copyApp = async name => {
-  const paths = execFileSync('git', ['ls-files', '-z', '--', 'apps/' + name], { cwd: repo, encoding: 'utf8' }).split('\0').filter(Boolean)
+  const paths = execFileSync('git', ['ls-files', '-z', '--', `apps/${name}`], { cwd: repo, encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean)
 
   assert.ok(paths.length)
 
@@ -39,7 +41,11 @@ try {
   const generator = join(temp, 'generator.mjs')
 
   await build({
-    stdin: { contents: 'export { analyzeSelection } from \'./src/convert\'; export { defaultFor } from \'./src/targets\'; export { nativeFixture, designNode } from \'./src/fixtures\'', resolveDir: plugin },
+    stdin: {
+      contents:
+        "export { analyzeSelection } from './src/convert'; export { defaultFor } from './src/targets'; export { nativeFixture, designNode } from './src/fixtures'",
+      resolveDir: plugin
+    },
     bundle: true,
     platform: 'node',
     format: 'esm',
@@ -49,11 +55,13 @@ try {
   const { analyzeSelection, defaultFor, nativeFixture, designNode } = await import(pathToFileURL(generator).href)
 
   const code = target => {
-    const selection = target === 'compose' ?
-      {
-        ...nativeFixture, children: [...nativeFixture.children, designNode({ type: 'TEXT', text: '界'.repeat(24_000) })]
-      } :
-      nativeFixture
+    const selection =
+      target === 'compose'
+        ? {
+            ...nativeFixture,
+            children: [...nativeFixture.children, designNode({ type: 'TEXT', text: '界'.repeat(24_000) })]
+          }
+        : nativeFixture
 
     const result = analyzeSelection(selection, defaultFor(target))
 
@@ -69,16 +77,37 @@ try {
     try {
       await writeFile(join(fixture, 'LumenSelection.tsx'), code('react-native'))
 
-      await writeFile(join(fixture, 'entry.tsx'), `import { registerRootComponent } from 'expo'
+      await writeFile(
+        join(fixture, 'entry.tsx'),
+        `import { registerRootComponent } from 'expo'
 import { LumenProvider } from '@santi020k/lumen-react-native/foundations'
 import { LumenSelection } from './LumenSelection'
 registerRootComponent(() => <LumenProvider><LumenSelection /></LumenProvider>)
-`)
+`
+      )
 
       run('pnpm', ['run', 'typecheck'], app)
 
       for (const os of ['ios', 'android']) {
-        run('pnpm', ['exec', 'expo', 'export:embed', '--platform', os, '--entry-file', join(fixture, 'entry.tsx'), '--dev', 'false', '--max-workers', '2', '--bundle-output', join(temp, os + '.bundle')], app)
+        run(
+          'pnpm',
+          [
+            'exec',
+            'expo',
+            'export:embed',
+            '--platform',
+            os,
+            '--entry-file',
+            join(fixture, 'entry.tsx'),
+            '--dev',
+            'false',
+            '--max-workers',
+            '2',
+            '--bundle-output',
+            join(temp, `${os}.bundle`)
+          ],
+          app
+        )
       }
     } finally {
       await rm(fixture, { recursive: true, force: true })
@@ -90,7 +119,10 @@ registerRootComponent(() => <LumenProvider><LumenSelection /></LumenProvider>)
 
     await writeFile(join(path, 'LumenSelection.kt'), packageLine + code('compose'))
 
-    await writeFile(join(path, 'FigmaExportActivity.kt'), packageLine + `import android.os.Bundle
+    await writeFile(
+      join(path, 'FigmaExportActivity.kt'),
+      packageLine +
+        `import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.santi020k.lumen.LumenTheme
@@ -101,7 +133,8 @@ class FigmaExportActivity : ComponentActivity() {
         setContent { LumenTheme { LumenSelection() } }
     }
 }
-`)
+`
+    )
 
     const manifest = join(app, 'app/src/main/AndroidManifest.xml')
     const parts = (await readFile(manifest, 'utf8')).split('android:name=".MainActivity"')
@@ -128,13 +161,28 @@ class FigmaExportActivity : ComponentActivity() {
       ['swiftui-ios', 'LumenApplePlayground', 'generic/platform=iOS Simulator'],
       ['swiftui-macos', 'LumenMacPlayground', 'platform=macOS']
     ]) {
-      await writeFile(source, appSource + '\n' + code(target))
+      await writeFile(source, `${appSource}\n${code(target)}`)
 
-      run('xcodebuild', ['-project', 'LumenApplePlayground.xcodeproj', '-scheme', scheme, '-destination', destination, '-derivedDataPath', join(temp, 'DerivedData'), 'CODE_SIGNING_ALLOWED=NO', 'build'], app)
+      run(
+        'xcodebuild',
+        [
+          '-project',
+          'LumenApplePlayground.xcodeproj',
+          '-scheme',
+          scheme,
+          '-destination',
+          destination,
+          '-derivedDataPath',
+          join(temp, 'DerivedData'),
+          'CODE_SIGNING_ALLOWED=NO',
+          'build'
+        ],
+        app
+      )
     }
   }
 
-  console.log('Generated native selection passed in the ' + mode + ' playground.')
+  process.stdout.write(`Generated native selection passed in the ${mode} playground.\n`)
 } finally {
   await rm(temp, { recursive: true, force: true })
 }

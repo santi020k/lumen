@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { createLumenComboboxController } from './combobox.js'
 
@@ -38,7 +38,8 @@ const type = (input: HTMLInputElement, value: string) => {
   input.value = value
   input.dispatchEvent(new InputEvent('input', { bubbles: true }))
 }
-const activeText = (input: HTMLInputElement) => document.getElementById(input.getAttribute('aria-activedescendant') ?? '')?.textContent
+const activeText = (input: HTMLInputElement) =>
+  document.getElementById(input.getAttribute('aria-activedescendant') ?? '')?.textContent
 
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup()
@@ -47,7 +48,7 @@ afterEach(() => {
 })
 
 describe('Combobox DOM controller', () => {
-  test('accepted reset closes stale options and filters using the restored default without changes', () => {
+  it('accepted reset closes stale options and filters using the restored default without changes', () => {
     vi.useFakeTimers()
     const form = document.createElement('form')
     const { input, list } = fixture(form)
@@ -69,7 +70,7 @@ describe('Combobox DOM controller', () => {
     expect(activeText(input)).toBe('Astro')
   })
 
-  test('cancelled reset preserves the open list and active option', () => {
+  it('cancelled reset preserves the open list and active option', () => {
     vi.useFakeTimers()
     const form = document.createElement('form')
     const { input, list } = fixture(form)
@@ -85,7 +86,7 @@ describe('Combobox DOM controller', () => {
     expect(activeText(input)).toBe('React')
   })
 
-  test('destroy cancels pending reset work and removes the reset listener', () => {
+  it('destroy cancels pending reset work and removes the reset listener', () => {
     vi.useFakeTimers()
     const form = document.createElement('form')
     const { controller } = fixture(form)
@@ -97,7 +98,7 @@ describe('Combobox DOM controller', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  test('keeps editing focus, skips disabled choices, commits the active option once', () => {
+  it('keeps editing focus, skips disabled choices, commits the active option once', () => {
     const { input, list } = fixture()
     const changes: string[] = []
 
@@ -117,7 +118,7 @@ describe('Combobox DOM controller', () => {
     expect(press(input, 'Enter').defaultPrevented).toBe(false)
   })
 
-  test('leaves text editing keys alone and clears the active option after typing', () => {
+  it('leaves text editing keys alone and clears the active option after typing', () => {
     const { input } = fixture()
 
     input.focus()
@@ -132,7 +133,7 @@ describe('Combobox DOM controller', () => {
     expect(activeText(input)).toBe('React')
   })
 
-  test('ignores composing and canceled shortcuts', () => {
+  it('ignores composing and canceled shortcuts', () => {
     const { input, list } = fixture()
 
     input.focus()
@@ -150,7 +151,7 @@ describe('Combobox DOM controller', () => {
     expect(input.value).toBe('')
   })
 
-  test('discovers new options, filters labels, and clears removed or disabled active options', async () => {
+  it('discovers new options, filters labels, and clears removed or disabled active options', async () => {
     const { input, list } = fixture()
 
     input.focus()
@@ -176,7 +177,7 @@ describe('Combobox DOM controller', () => {
     expect(input.hasAttribute('aria-activedescendant')).toBe(false)
   })
 
-  test('delegates pointer selection to new options and refuses disabled choices', () => {
+  it('delegates pointer selection to new options and refuses disabled choices', () => {
     const { input, list } = fixture()
 
     input.focus()
@@ -195,7 +196,7 @@ describe('Combobox DOM controller', () => {
     expect(list.hidden).toBe(true)
   })
 
-  test('handles only the first Escape and closes when focus leaves', () => {
+  it('handles only the first Escape and closes when focus leaves', () => {
     const { root, input, list } = fixture()
     const outside = document.createElement('button')
 
@@ -209,31 +210,34 @@ describe('Combobox DOM controller', () => {
     root.remove()
   })
 
-  test.each(['disabled', 'readOnly'] as const)('settles observer deliveries when an open input becomes %s', async state => {
-    const { input, list, controller } = fixture()
-    input.focus()
-    press(input, 'ArrowDown')
-    const hiddenWrites = vi.spyOn(list, 'hidden', 'set')
-    try {
-      input[state] = true
-      // Drain several observer deliveries without using a timer that a mutation loop could starve.
-      for (let delivery = 0; delivery < 5; delivery += 1) await Promise.resolve()
-      expect(list.hidden).toBe(true)
-      expect(input.getAttribute('aria-expanded')).toBe('false')
-      expect(input.hasAttribute('aria-activedescendant')).toBe(false)
-      expect(hiddenWrites).toHaveBeenCalledOnce()
-      input[state] = false
-      await Promise.resolve()
+  it.each(['disabled', 'readOnly'] as const)(
+    'settles observer deliveries when an open input becomes %s',
+    async state => {
+      const { input, list, controller } = fixture()
+      input.focus()
       press(input, 'ArrowDown')
-      expect(list.hidden).toBe(false)
-      expect(activeText(input)).toBe('Astro')
-    } finally {
-      controller.destroy()
-      hiddenWrites.mockRestore()
+      const hiddenWrites = vi.spyOn(list, 'hidden', 'set')
+      try {
+        input[state] = true
+        // Drain several observer deliveries without using a timer that a mutation loop could starve.
+        for (let delivery = 0; delivery < 5; delivery += 1) await Promise.resolve()
+        expect(list.hidden).toBe(true)
+        expect(input.getAttribute('aria-expanded')).toBe('false')
+        expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+        expect(hiddenWrites).toHaveBeenCalledOnce()
+        input[state] = false
+        await Promise.resolve()
+        press(input, 'ArrowDown')
+        expect(list.hidden).toBe(false)
+        expect(activeText(input)).toBe('Astro')
+      } finally {
+        controller.destroy()
+        hiddenWrites.mockRestore()
+      }
     }
-  })
+  )
 
-  test('respects readonly and disabled inputs and releases listeners on destroy', () => {
+  it('respects readonly and disabled inputs and releases listeners on destroy', () => {
     const { input, list, controller } = fixture()
 
     input.readOnly = true
@@ -367,7 +371,8 @@ test('handles resets and disabled fieldset ancestors inside a shadow root', asyn
   const fieldset = document.createElement('fieldset')
   const root = document.createElement('div')
 
-  root.innerHTML = '<input role="combobox"><div role="listbox"><button type="button" role="option" data-value="react">React</button></div>'
+  root.innerHTML =
+    '<input role="combobox"><div role="listbox"><button type="button" role="option" data-value="react">React</button></div>'
   fieldset.append(root)
   form.append(fieldset)
   shadow.append(form)
@@ -416,7 +421,8 @@ test('combobox uses its iframe realm for selection, focus and outside presses', 
 
   const root = owner.createElement('div')
 
-  root.innerHTML = '<input role="combobox"><div role="listbox"><button role="option" data-value="astro">Astro</button><button role="option" data-value="react">React</button></div>'
+  root.innerHTML =
+    '<input role="combobox"><div role="listbox"><button role="option" data-value="astro">Astro</button><button role="option" data-value="react">React</button></div>'
 
   owner.body.append(root)
 
@@ -477,7 +483,8 @@ test('combobox handles parent-created controls adopted into an iframe', async ()
 
   const root = document.createElement('div')
 
-  root.innerHTML = '<input role="combobox"><div role="listbox"><button role="option" data-value="astro">Astro</button><button role="option" data-value="react">React</button></div>'
+  root.innerHTML =
+    '<input role="combobox"><div role="listbox"><button role="option" data-value="astro">Astro</button><button role="option" data-value="react">React</button></div>'
 
   owner.body.append(root)
 

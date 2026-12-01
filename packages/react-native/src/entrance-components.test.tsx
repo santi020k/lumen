@@ -1,5 +1,6 @@
 import { act, createElement, type ReactElement } from 'react'
 
+import { Text } from 'react-native'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -20,7 +21,7 @@ const motion = vi.hoisted(() => ({
   start: vi.fn(),
   stop: vi.fn(),
   timing: vi.fn(),
-  values: [] as { setValue: ReturnType<typeof vi.fn>, value: number }[]
+  values: [] as { setValue: ReturnType<typeof vi.fn>; value: number }[]
 }))
 
 vi.mock('react-native', () => {
@@ -61,7 +62,8 @@ vi.mock('react-native', () => {
       View: (props: Record<string, unknown>): ReactElement => createElement('AnimatedView', props)
     },
     Easing: { bezier: () => (value: number) => value },
-    Platform: { OS: 'ios' }
+    Platform: { OS: 'ios' },
+    Text: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
   }
 })
 
@@ -96,7 +98,11 @@ const render = async (props: LumenEntranceProps = {}): Promise<Root> => {
   roots.push(root)
 
   await act(async () => {
-    root.render(<LumenEntrance {...props}>Content</LumenEntrance>)
+    root.render(
+      <LumenEntrance {...props}>
+        <Text>Content</Text>
+      </LumenEntrance>
+    )
 
     await Promise.resolve()
   })
@@ -147,7 +153,11 @@ test('starts later entrances at their final state once reduced motion is known',
   roots.push(root)
 
   act(() => {
-    root.render(<LumenEntrance>Second</LumenEntrance>)
+    root.render(
+      <LumenEntrance>
+        <Text>Second</Text>
+      </LumenEntrance>
+    )
   })
 
   expect(motion.values[1]?.value).toBe(1)

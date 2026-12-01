@@ -9,7 +9,11 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/view-progress.css'
 
-import { type LumenViewProgressRange, normalizeLumenViewProgressRange, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenViewProgressRange,
+  normalizeLumenViewProgressRange,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   as?: 'article' | 'div' | 'section'
@@ -19,20 +23,16 @@ interface Props extends HTMLAttributes<'div'> {
   range?: LumenViewProgressRange
 }
 
-const {
-  as: Tag = 'div',
-  class: classProp = '',
-  className = '',
-  range,
-  ...rest
-} = Astro.props
+const { as: Tag = 'div', class: classProp = '', className = '', range, ...rest } = Astro.props
 
 const safeRange = normalizeLumenViewProgressRange(range)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-view-progress',
-  `ui-view-progress--${safeRange}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-view-progress', `ui-view-progress--${safeRange}`],
+  classProp,
+  className
+)
 ---
 
 <Tag class:list={classList} {...passthrough}>

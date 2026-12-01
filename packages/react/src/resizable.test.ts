@@ -43,7 +43,14 @@ test('preserves dragged sizes across parent re-renders with inline defaultSizes'
   const renderResizable = async (label: string) => {
     await act(async () => {
       await Promise.resolve()
-      root.render(createElement(Resizable, { 'aria-label': label, defaultSizes: [30, 70] }, createElement('div', {}, 'First'), createElement('div', {}, 'Second')))
+      root.render(
+        createElement(
+          Resizable,
+          { 'aria-label': label, defaultSizes: [30, 70] },
+          createElement('div', {}, 'First'),
+          createElement('div', {}, 'Second')
+        )
+      )
     })
   }
 
@@ -72,24 +79,24 @@ test('preserves dragged sizes across parent re-renders with inline defaultSizes'
   expect(panels[1]?.style.getPropertyValue('--ui-resizable-size')).toBe('50%')
 })
 
+const Harness = ({ onSizesChange }: { onSizesChange: (sizes: number[]) => void }) => {
+  const resizable = useResizable({ defaultSizes: [30, 70], onSizesChange, panelCount: 2 })
+
+  return createElement(
+    'div',
+    resizable.rootProps,
+    createElement('div', resizable.getPanelProps(0), 'First'),
+    createElement('button', { ...resizable.getHandleProps(0), type: 'button' }),
+    createElement('div', resizable.getPanelProps(1), 'Second')
+  )
+}
+
 test('invokes onSizesChange once per update outside state updaters and clears drag state on cancel and lost capture', async () => {
   const onSizesChange = vi.fn()
 
-  const Harness = () => {
-    const resizable = useResizable({ defaultSizes: [30, 70], onSizesChange, panelCount: 2 })
-
-    return createElement(
-      'div',
-      resizable.rootProps,
-      createElement('div', resizable.getPanelProps(0), 'First'),
-      createElement('button', resizable.getHandleProps(0)),
-      createElement('div', resizable.getPanelProps(1), 'Second')
-    )
-  }
-
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(StrictMode, {}, createElement(Harness)))
+    root.render(createElement(StrictMode, {}, createElement(Harness, { onSizesChange })))
   })
 
   const { handle, resizable } = getResizableParts()

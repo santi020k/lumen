@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 // cspell:words Reordenar Tomado
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   createLumenReorderableListController,
   createLumenReorderDetail,
   formatLumenReorderMessage,
   type LumenReorderableListController,
-  lumenReorderableListLabels,
   type LumenReorderDetail,
+  lumenReorderableListLabels,
   moveLumenReorderableItem,
   resolveLumenReorderableListLabels,
   resolveLumenReorderKey,
@@ -16,32 +16,45 @@ import {
   resolveLumenReorderPointerIndex
 } from './reorderable-list.js'
 
-const isReorderDetail = (value: unknown): value is LumenReorderDetail => (
+const isReorderDetail = (value: unknown): value is LumenReorderDetail =>
   typeof value === 'object' && value !== null && 'id' in value && 'order' in value && Array.isArray(value.order)
-)
 
 describe('reorder helpers', () => {
   const items = [{ id: 'a' }, { id: 'b' }, { id: 'c', disabled: true }, { id: 'd' }]
 
-  test('moves by index without mutating, reusing the media move rules', () => {
+  it('moves by index without mutating, reusing the media move rules', () => {
     expect(moveLumenReorderableItem(items, 0, 3).map(item => item.id)).toEqual(['b', 'c', 'd', 'a'])
     expect(items.map(item => item.id)).toEqual(['a', 'b', 'c', 'd'])
     expect(moveLumenReorderableItem(items, 2, 0).map(item => item.id)).toEqual(['a', 'b', 'c', 'd'])
   })
 
-  test.each([[-1, 0], [9, 0], [0, -1], [0, 4], [0.5, 1], [0, Number.NaN]])('ignores the out-of-range move %s -> %s', (from, to) => {
+  it.each([
+    [-1, 0],
+    [9, 0],
+    [0, -1],
+    [0, 4],
+    [0.5, 1],
+    [0, Number.NaN]
+  ])('ignores the out-of-range move %s -> %s', (from, to) => {
     expect(moveLumenReorderableItem(items, from, to).map(item => item.id)).toEqual(['a', 'b', 'c', 'd'])
   })
 
-  test('creates a detail only when the order changed', () => {
+  it('creates a detail only when the order changed', () => {
     expect(createLumenReorderDetail(['b', 'a'], 'a', 0)).toEqual({ from: 0, id: 'a', order: ['b', 'a'], to: 1 })
     expect(createLumenReorderDetail(['a', 'b'], 'a', 0)).toBeNull()
     expect(createLumenReorderDetail(['a', 'b'], 'missing', 0)).toBeNull()
   })
 
-  test('maps keys and clamps keyboard targets at both ends', () => {
-    expect(['ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape', 'Enter', ' '].map(resolveLumenReorderKey))
-      .toEqual(['previous', 'next', 'first', 'last', 'cancel', undefined, undefined])
+  it('maps keys and clamps keyboard targets at both ends', () => {
+    expect(['ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape', 'Enter', ' '].map(resolveLumenReorderKey)).toEqual([
+      'previous',
+      'next',
+      'first',
+      'last',
+      'cancel',
+      undefined,
+      undefined
+    ])
     expect(resolveLumenReorderKeyTarget('previous', 0, 5)).toBe(0)
     expect(resolveLumenReorderKeyTarget('next', 4, 5)).toBe(4)
     expect(resolveLumenReorderKeyTarget('next', 1, 5)).toBe(2)
@@ -50,7 +63,7 @@ describe('reorder helpers', () => {
     expect(resolveLumenReorderKeyTarget('last', 0, 0)).toBe(0)
   })
 
-  test('resolves a pointer position against the midpoints of the other items', () => {
+  it('resolves a pointer position against the midpoints of the other items', () => {
     expect(resolveLumenReorderPointerIndex([20, 60, 100], 0, 1)).toBe(0)
     expect(resolveLumenReorderPointerIndex([20, 60, 100], 70, 0)).toBe(2)
     expect(resolveLumenReorderPointerIndex([20, 60, 100], 500, 0)).toBe(3)
@@ -58,12 +71,14 @@ describe('reorder helpers', () => {
     expect(resolveLumenReorderPointerIndex([20, 60], Number.NaN, 1)).toBe(1)
   })
 
-  test('formats localized announcements with one-based positions', () => {
+  it('formats localized announcements with one-based positions', () => {
     const labels = resolveLumenReorderableListLabels({ moved: '{item} → {position}/{count}', dropped: '' })
 
     expect(formatLumenReorderMessage(labels, 'moved', 'Photo 3', 1, 5)).toBe('Photo 3 → 2/5')
     expect(formatLumenReorderMessage(labels, 'dropped', 'Photo 3', 1, 5)).toBe('Dropped Photo 3 at position 2 of 5.')
-    expect(formatLumenReorderMessage(lumenReorderableListLabels, 'moved', 'Photo 3', 1, 5)).toBe('Moved Photo 3 to position 2 of 5.')
+    expect(formatLumenReorderMessage(lumenReorderableListLabels, 'moved', 'Photo 3', 1, 5)).toBe(
+      'Moved Photo 3 to position 2 of 5.'
+    )
   })
 })
 
@@ -86,8 +101,10 @@ const render = (attributes = ''): HTMLElement => {
   return root
 }
 
-const order = (root: HTMLElement): string[] => Array.from(root.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]'))
-  .map(item => item.dataset.value ?? '')
+const order = (root: HTMLElement): string[] =>
+  Array.from(root.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]')).map(
+    item => item.dataset.value ?? ''
+  )
 
 const control = (root: HTMLElement, value: string, slot: string): HTMLButtonElement => {
   const element = root.querySelector(`[data-value="${value}"] [data-slot="${slot}"]`)
@@ -101,12 +118,19 @@ const key = (target: Element, name: string): void => {
   target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: name }))
 }
 
-const status = (root: HTMLElement): string => root.querySelector('[data-slot="reorderable-list-status"]')?.textContent ?? ''
+const status = (root: HTMLElement): string =>
+  root.querySelector('[data-slot="reorderable-list-status"]')?.textContent ?? ''
 
 const pointer = (target: Element, type: string, clientY: number, pointerId = 1): void => {
-  target.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
-    button: 0, clientX: 0, clientY, pointerId, pointerType: 'mouse'
-  }))
+  target.dispatchEvent(
+    Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+      button: 0,
+      clientX: 0,
+      clientY,
+      pointerId,
+      pointerType: 'mouse'
+    })
+  )
 }
 
 // jsdom has no layout: give each item a 40px row from its current DOM position.
@@ -131,7 +155,7 @@ afterEach(() => {
 })
 
 describe('createLumenReorderableListController', () => {
-  test('adds labelled handles, hidden move buttons, instructions, and a polite status region', () => {
+  it('adds labelled handles, hidden move buttons, instructions, and a polite status region', () => {
     const root = render()
 
     controller = createLumenReorderableListController(root)
@@ -149,7 +173,7 @@ describe('createLumenReorderableListController', () => {
     expect(root.dataset.enhanced).toBe('true')
   })
 
-  test('grabs, moves, and drops by keyboard, announcing each step and emitting one event', () => {
+  it('grabs, moves, and drops by keyboard, announcing each step and emitting one event', () => {
     const root = render()
     const events: LumenReorderDetail[] = []
 
@@ -185,7 +209,7 @@ describe('createLumenReorderableListController', () => {
     expect(root.dataset.state).toBeUndefined()
   })
 
-  test('stops at the top and bottom boundaries and supports Home and End', () => {
+  it('stops at the top and bottom boundaries and supports Home and End', () => {
     const root = render()
 
     controller = createLumenReorderableListController(root)
@@ -212,7 +236,7 @@ describe('createLumenReorderableListController', () => {
     expect(order(root)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5'])
   })
 
-  test('Escape cancels and restores the original order without an event', () => {
+  it('Escape cancels and restores the original order without an event', () => {
     const root = render()
     const listener = vi.fn()
 
@@ -234,7 +258,7 @@ describe('createLumenReorderableListController', () => {
     expect(handle.getAttribute('aria-pressed')).toBe('false')
   })
 
-  test('a canceled ui:reorder event puts the previous order back', () => {
+  it('a canceled ui:reorder event puts the previous order back', () => {
     const root = render()
 
     root.addEventListener('ui:reorder', event => {
@@ -253,7 +277,7 @@ describe('createLumenReorderableListController', () => {
     expect(order(root)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5'])
   })
 
-  test('drags with a pointer, reordering live and committing on release', () => {
+  it('drags with a pointer, reordering live and committing on release', () => {
     const root = render()
     const events: LumenReorderDetail[] = []
 
@@ -288,7 +312,7 @@ describe('createLumenReorderableListController', () => {
     expect(status(root)).toBe('Dropped Photo 1 at position 3 of 5.')
   })
 
-  test('pointer cancel restores the order', () => {
+  it('pointer cancel restores the order', () => {
     const root = render()
     const listener = vi.fn()
 
@@ -311,7 +335,7 @@ describe('createLumenReorderableListController', () => {
     expect(listener).not.toHaveBeenCalled()
   })
 
-  test('move buttons move one step, commit immediately, and disable at the ends', () => {
+  it('move buttons move one step, commit immediately, and disable at the ends', () => {
     const root = render('data-move-buttons')
     const events: LumenReorderDetail[] = []
 
@@ -343,7 +367,7 @@ describe('createLumenReorderableListController', () => {
     expect(events).toHaveLength(1)
   })
 
-  test('disabled items cannot be grabbed or moved', () => {
+  it('disabled items cannot be grabbed or moved', () => {
     const root = render()
 
     root.querySelector('[data-value="p2"]')?.setAttribute('data-disabled', '')
@@ -359,8 +383,10 @@ describe('createLumenReorderableListController', () => {
     expect(root.dataset.state).toBeUndefined()
   })
 
-  test('reads localized copy from data-label attributes', () => {
-    const root = render('data-label-handle="Reordenar {item}" data-label-grabbed="Tomado {item}, {position} de {count}."')
+  it('reads localized copy from data-label attributes', () => {
+    const root = render(
+      'data-label-handle="Reordenar {item}" data-label-grabbed="Tomado {item}, {position} de {count}."'
+    )
 
     controller = createLumenReorderableListController(root)
 
@@ -374,8 +400,9 @@ describe('createLumenReorderableListController', () => {
     expect(status(root)).toBe('Tomado Photo 1, 1 de 5.')
   })
 
-  test('wraps plain items, assigns missing values, and enhances items added later', async () => {
-    document.body.innerHTML = '<div data-ui-reorderable-list><ul data-slot="reorderable-list-items"><li data-slot="reorderable-list-item">Alpha</li></ul></div>'
+  it('wraps plain items, assigns missing values, and enhances items added later', async () => {
+    document.body.innerHTML =
+      '<div data-ui-reorderable-list><ul data-slot="reorderable-list-items"><li data-slot="reorderable-list-item">Alpha</li></ul></div>'
 
     const root = document.querySelector<HTMLElement>('[data-ui-reorderable-list]')
 
@@ -387,7 +414,9 @@ describe('createLumenReorderableListController', () => {
 
     expect(item?.dataset.value).toMatch(/^ui-reorderable-item-/u)
     expect(item?.querySelector('[data-slot="reorderable-list-content"]')?.textContent).toBe('Alpha')
-    expect(item?.querySelector('[data-slot="reorderable-list-handle"]')?.getAttribute('aria-label')).toBe('Reorder Alpha')
+    expect(item?.querySelector('[data-slot="reorderable-list-handle"]')?.getAttribute('aria-label')).toBe(
+      'Reorder Alpha'
+    )
 
     const added = document.createElement('li')
 
@@ -401,10 +430,12 @@ describe('createLumenReorderableListController', () => {
 
     await Promise.resolve()
 
-    expect(added.querySelector('[data-slot="reorderable-list-handle"]')?.getAttribute('aria-label')).toBe('Reorder Beta')
+    expect(added.querySelector('[data-slot="reorderable-list-handle"]')?.getAttribute('aria-label')).toBe(
+      'Reorder Beta'
+    )
   })
 
-  test('blurring a grabbed handle cancels the move', () => {
+  it('blurring a grabbed handle cancels the move', () => {
     const root = render()
     const outside = document.createElement('button')
 
@@ -423,7 +454,7 @@ describe('createLumenReorderableListController', () => {
     expect(root.dataset.state).toBeUndefined()
   })
 
-  test('destroy removes generated parts and listeners', () => {
+  it('destroy removes generated parts and listeners', () => {
     const root = render()
     const listener = vi.fn()
 

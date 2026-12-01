@@ -1,8 +1,4 @@
-import {
-  type ReactElement,
-  type ReactNode,
-  useState
-} from 'react'
+import { type ReactElement, type ReactNode, useState } from 'react'
 import {
   type AccessibilityActionEvent,
   type ColorValue,
@@ -23,10 +19,7 @@ import type { LumenViewRef } from './native-ref-types.js'
 import { LumenIcon } from './primitives.js'
 import { resolveLumenAriaInvalid, resolveLumenValidationHint } from './recipes.js'
 import { resolveLumenProgressValue } from './shared-recipes.js'
-import {
-  type LumenMetricTone,
-  resolveLumenMetricColor
-} from './structured-recipes.js'
+import { type LumenMetricTone, resolveLumenMetricColor } from './structured-recipes.js'
 import { useLumenTheme } from './theme-context.js'
 import {
   resolveLumenRangeValue,
@@ -58,7 +51,7 @@ const resolveControlOpacity = (enabled: boolean, pressed: boolean): number => {
 
 const resolvePickerFieldValidation = (
   field: LumenFieldContextValue | null
-): { hint: string | undefined, invalid: true | undefined } => ({
+): { hint: string | undefined; invalid: true | undefined } => ({
   hint: resolveLumenValidationHint(field?.errorMessage, field?.description),
   invalid: resolveLumenAriaInvalid(field?.errorMessage)
 })
@@ -66,14 +59,14 @@ const resolvePickerFieldValidation = (
 const resolvePickerBorderColor = (
   open: boolean,
   invalid: boolean,
-  colors: { brand: ColorValue, danger: ColorValue, line: ColorValue }
+  colors: { brand: ColorValue; danger: ColorValue; line: ColorValue }
 ): ColorValue => {
   if (open) return colors.brand
 
   return invalid ? colors.danger : colors.line
 }
 
-const LumenPickerControl = <Value extends number | string,>({
+const LumenPickerControl = <Value extends number | string>({
   enabled = true,
   label,
   onValueChange,
@@ -136,63 +129,54 @@ const LumenPickerControl = <Value extends number | string,>({
           size="sm"
         />
       </Pressable>
-      {menuVisible ?
-        (
-          <View
-            accessibilityLabel={`${label} options`}
-            accessibilityRole="menu"
-            style={{
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.line,
-              borderRadius: theme.radii.md,
-              borderWidth: 1,
-              overflow: 'hidden'
-            }}
-          >
-            {options.map(option => {
-              const optionDisabled = option.disabled ?? false
-              const optionSelected = option.value === value
+      {menuVisible ? (
+        <View
+          accessibilityLabel={`${label} options`}
+          accessibilityRole="menu"
+          style={{
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.colors.line,
+            borderRadius: theme.radii.md,
+            borderWidth: 1,
+            overflow: 'hidden'
+          }}
+        >
+          {options.map(option => {
+            const optionDisabled = option.disabled ?? false
+            const optionSelected = option.value === value
 
-              return (
-                <Pressable
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
-                  disabled={optionDisabled}
-                  key={`${typeof option.value}:${String(option.value)}`}
-                  onPress={() => {
-                    onValueChange(option.value)
+            return (
+              <Pressable
+                accessibilityRole="menuitem"
+                accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
+                disabled={optionDisabled}
+                key={`${typeof option.value}:${String(option.value)}`}
+                onPress={() => {
+                  onValueChange(option.value)
 
-                    setExpanded(false)
-                  }}
-                  style={({ pressed }) => ({
-                    backgroundColor: optionSelected ? theme.colors.brandSoft : theme.colors.surface,
-                    justifyContent: 'center',
-                    minHeight: 44,
-                    opacity: resolveControlOpacity(!optionDisabled, pressed),
-                    paddingHorizontal: theme.spacing.md,
-                    paddingVertical: theme.spacing.sm
-                  })}
-                >
-                  <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>
-                    {option.label}
-                  </Text>
-                </Pressable>
-              )
-            })}
-          </View>
-        ) :
-        null}
+                  setExpanded(false)
+                }}
+                style={({ pressed }) => ({
+                  backgroundColor: optionSelected ? theme.colors.brandSoft : theme.colors.surface,
+                  justifyContent: 'center',
+                  minHeight: 44,
+                  opacity: resolveControlOpacity(!optionDisabled, pressed),
+                  paddingHorizontal: theme.spacing.md,
+                  paddingVertical: theme.spacing.sm
+                })}
+              >
+                <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{option.label}</Text>
+              </Pressable>
+            )
+          })}
+        </View>
+      ) : null}
     </View>
   )
 }
 
-export const LumenPicker = <Value extends number | string,>(
-  props: LumenPickerProps<Value>
-): ReactElement => (
-  <LumenPickerControl
-    key={String((props.enabled ?? true) && props.options.length > 0)}
-    {...props}
-  />
+export const LumenPicker = <Value extends number | string>(props: LumenPickerProps<Value>): ReactElement => (
+  <LumenPickerControl key={String((props.enabled ?? true) && props.options.length > 0)} {...props} />
 )
 
 export interface LumenSliderProps extends Omit<ViewProps, 'children'> {
@@ -259,9 +243,7 @@ export const LumenSlider = ({
         >
           {label}
         </Text>
-        <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>
-          {formattedValue}
-        </Text>
+        <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{formattedValue}</Text>
       </View>
       <View
         accessible
@@ -369,14 +351,7 @@ export const LumenGauge = ({
         style={{ alignItems: 'center', height: 108, justifyContent: 'center', width: 108 }}
       >
         <Svg height={108} style={{ position: 'absolute' }} viewBox="0 0 108 108" width={108}>
-          <Circle
-            cx={54}
-            cy={54}
-            fill="none"
-            r={44}
-            stroke={theme.colors.surfaceStrong}
-            strokeWidth={10}
-          />
+          <Circle cx={54} cy={54} fill="none" r={44} stroke={theme.colors.surfaceStrong} strokeWidth={10} />
           <Circle
             cx={54}
             cy={54}

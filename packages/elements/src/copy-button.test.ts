@@ -63,9 +63,14 @@ test.each(['value', 'target', 'recovery-label'])('changing %s clears stale recov
 
 test('a clipboard rejection after disconnect cannot restore recovery', async () => {
   let rejectCopy: ((error: Error) => void) | undefined
-  vi.stubGlobal('navigator', { clipboard: { writeText: () => new Promise<void>((_resolve, reject) => {
-    rejectCopy = reject
-  }) } })
+  vi.stubGlobal('navigator', {
+    clipboard: {
+      writeText: () =>
+        new Promise<void>((_resolve, reject) => {
+          rejectCopy = reject
+        })
+    }
+  })
   const copy = fixture()
   copy.click()
   copy.remove()
@@ -85,9 +90,14 @@ test.each(['#missing', '['])('unresolved target %s does not create recovery', as
 
 test('changed inputs invalidate a pending clipboard result', async () => {
   let rejectCopy: ((error: Error) => void) | undefined
-  vi.stubGlobal('navigator', { clipboard: { writeText: () => new Promise<void>((_resolve, reject) => {
-    rejectCopy = reject
-  }) } })
+  vi.stubGlobal('navigator', {
+    clipboard: {
+      writeText: () =>
+        new Promise<void>((_resolve, reject) => {
+          rejectCopy = reject
+        })
+    }
+  })
   const copy = fixture()
   copy.click()
   copy.setAttribute('value', 'New link')

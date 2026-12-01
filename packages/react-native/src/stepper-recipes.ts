@@ -14,8 +14,11 @@ const isStepItem = (input: unknown): input is { readonly id: string } => {
 
   if (!Object.hasOwn(input, 'title') || typeof Reflect.get(input, 'title') !== 'string') return false
 
-  return 'id' in input && typeof input.id === 'string' &&
+  return (
+    'id' in input &&
+    typeof input.id === 'string' &&
     (!('description' in input) || input.description === undefined || typeof input.description === 'string')
+  )
 }
 
 /** Stable IDs must be nonempty and unique within the displayed progression. */

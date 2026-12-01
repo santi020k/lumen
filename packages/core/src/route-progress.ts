@@ -54,9 +54,8 @@ export interface LumenRouteProgressController {
 
 const valueProperty = '--ui-route-progress-value'
 
-const normalizeDelay = (value: unknown, fallback: number): number => (
+const normalizeDelay = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback
-)
 
 /** Parses a delay attribute; anything that is not a finite, nonnegative number falls back to the default. */
 export const resolveLumenRouteProgressDelay = (value: unknown): number => {
@@ -68,8 +67,11 @@ export const resolveLumenRouteProgressDelay = (value: unknown): number => {
 const prefersReducedMotion = (root: HTMLElement): boolean => {
   const view = root.ownerDocument.defaultView
 
-  return view !== null && typeof view.matchMedia === 'function' &&
+  return (
+    view !== null &&
+    typeof view.matchMedia === 'function' &&
     view.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 }
 
 /**

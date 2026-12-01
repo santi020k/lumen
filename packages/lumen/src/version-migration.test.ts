@@ -2,15 +2,19 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { bundledV5ReleaseVersions } from './consumer-release-versions.js'
 import { formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
 
 describe('v5 version migration', () => {
-  test('inventories bundled v5 dependencies without mutating the project', async () => {
+  it('inventories bundled v5 dependencies without mutating the project', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-dependencies-'))
-    const manifest = JSON.stringify({ name: 'migration-fixture', packageManager: 'pnpm@12.8.1', dependencies: { '@santi020k/lumen-react': '^4.0.0' } })
+    const manifest = JSON.stringify({
+      name: 'migration-fixture',
+      packageManager: 'pnpm@12.8.1',
+      dependencies: { '@santi020k/lumen-react': '^4.0.0' }
+    })
 
     try {
       await writeFile(join(root, 'package.json'), manifest)
@@ -18,14 +22,16 @@ describe('v5 version migration', () => {
 
       expect(report.dependencies?.mode).toBe('inventory')
       expect(report.dependencies?.targetVersion).toBe((await bundledV5ReleaseVersions())['@santi020k/lumen'])
-      expect(report.dependencies?.repositories[0]?.references).toContainEqual(expect.objectContaining({ packageName: '@santi020k/lumen-react' }))
+      expect(report.dependencies?.repositories[0]?.references).toContainEqual(
+        expect.objectContaining({ packageName: '@santi020k/lumen-react' })
+      )
       expect(await readFile(join(root, 'package.json'), 'utf8')).toBe(manifest)
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('scans sources without rewriting them and ignores the retired v4 ledger', async () => {
+  it('scans sources without rewriting them and ignores the retired v4 ledger', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-scan-'))
     const source = '<lumen-stack gap="md"><lumen-select size="sm"></lumen-select></lumen-stack>'
 
@@ -50,7 +56,7 @@ describe('v5 version migration', () => {
     }
   })
 
-  test('does not follow source symlinks outside the consumer directory', async () => {
+  it('does not follow source symlinks outside the consumer directory', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-symlink-'))
     const external = await mkdtemp(join(tmpdir(), 'lumen-version-external-'))
     const source = '<lumen-stack gap="md"></lumen-stack>'
@@ -66,12 +72,14 @@ describe('v5 version migration', () => {
     }
   })
 
-  test('rejects a --cwd that is not a directory', async () => {
+  it('rejects a --cwd that is not a directory', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-file-'))
 
     try {
       await writeFile(join(root, 'file.txt'), 'x')
-      await expect(migrateLumenVersion({ cwd: join(root, 'file.txt'), version: 'v5' })).rejects.toThrow('project directory')
+      await expect(migrateLumenVersion({ cwd: join(root, 'file.txt'), version: 'v5' })).rejects.toThrow(
+        'project directory'
+      )
     } finally {
       await rm(root, { force: true, recursive: true })
     }

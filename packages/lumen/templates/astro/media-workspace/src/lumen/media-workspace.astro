@@ -25,9 +25,20 @@ interface Props {
   moveLaterLabel: string
 }
 
-declare const Astro: Readonly<{ props: Props, slots: { has: (name: string) => boolean } }>
+declare const Astro: Readonly<{ props: Props; slots: { has: (name: string) => boolean } }>
 
-const { title, items, selectedIds = [], collectionLabel, selectionLabel, toolsLabel, previewLabel, inspectorLabel, moveEarlierLabel, moveLaterLabel } = Astro.props
+const {
+  title,
+  items,
+  selectedIds = [],
+  collectionLabel,
+  selectionLabel,
+  toolsLabel,
+  previewLabel,
+  inspectorLabel,
+  moveEarlierLabel,
+  moveLaterLabel
+} = Astro.props
 const selection = resolveLumenMediaSelection(items, selectedIds)
 ---
 

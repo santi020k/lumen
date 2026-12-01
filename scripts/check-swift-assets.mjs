@@ -20,31 +20,33 @@ export const checkSwiftAssets = async ({ platform = process.platform } = {}) => 
   try {
     await mkdir(outputDirectory)
 
-    const catalogPath = resolve(
-      'packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets'
-    )
+    const catalogPath = resolve('packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets')
 
-    const { stderr, stdout } = await execFileAsync('xcrun', [
-      'actool',
-      catalogPath,
-      '--compile',
-      outputDirectory,
-      '--platform',
-      'iphonesimulator',
-      '--minimum-deployment-target',
-      '16.0',
-      '--target-device',
-      'iphone',
-      '--target-device',
-      'ipad',
-      '--output-format',
-      'human-readable-text',
-      '--warnings',
-      '--errors'
-    ], {
-      env: { ...process.env, CORESVG_VERBOSE: '1' },
-      maxBuffer: 10 * 1_024 * 1_024
-    })
+    const { stderr, stdout } = await execFileAsync(
+      'xcrun',
+      [
+        'actool',
+        catalogPath,
+        '--compile',
+        outputDirectory,
+        '--platform',
+        'iphonesimulator',
+        '--minimum-deployment-target',
+        '16.0',
+        '--target-device',
+        'iphone',
+        '--target-device',
+        'ipad',
+        '--output-format',
+        'human-readable-text',
+        '--warnings',
+        '--errors'
+      ],
+      {
+        env: { ...process.env, CORESVG_VERBOSE: '1' },
+        maxBuffer: 10 * 1_024 * 1_024
+      }
+    )
 
     const diagnostics = `${stdout}\n${stderr}`
 

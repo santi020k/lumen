@@ -20,8 +20,7 @@ export const createLumenKanbanMoveDetail = ({
   const normalizedToColumn = toColumn.trim()
   const normalizedBeforeId = beforeId?.trim()
 
-  if (!normalizedItemId || !normalizedFromColumn || !normalizedToColumn)
-    return null
+  if (!normalizedItemId || !normalizedFromColumn || !normalizedToColumn) return null
 
   return {
     ...(normalizedBeforeId ? { beforeId: normalizedBeforeId } : {}),

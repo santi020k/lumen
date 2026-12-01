@@ -17,16 +17,16 @@ this package needs. It does not add, enable, or configure any analytics or email
 
 ## Metrics (reused from the exposure playbook)
 
-| Stage | Metric | Source | Initial target |
-| --- | --- | --- | --- |
-| Reach | Unique documentation visitors | Cloudflare Web Analytics | Positive three-month trend |
-| Interest | Template, guide, Figma, AI skill, and MCP route visits | Cloudflare route analytics | Identify the top two entry paths |
-| Trial | npm weekly downloads by public package | npm | Four-week moving average grows |
-| Retention proxy | Returning documentation visitors | Privacy-preserving web analytics | Improve after each guide series |
-| Community | Showcase submissions and external contributors | GitHub | One qualified submission per month |
-| Product learning | Adoption-feedback issues | GitHub | Three actionable responses per quarter |
-| Design adoption | Figma Community usage | Figma Community analytics | Positive monthly trend |
-| Repository health | Stars, watchers, issues, PRs, contributors | GitHub Insights | Contributors and watchers grow, not stars alone |
+| Stage             | Metric                                                 | Source                           | Initial target                                  |
+| ----------------- | ------------------------------------------------------ | -------------------------------- | ----------------------------------------------- |
+| Reach             | Unique documentation visitors                          | Cloudflare Web Analytics         | Positive three-month trend                      |
+| Interest          | Template, guide, Figma, AI skill, and MCP route visits | Cloudflare route analytics       | Identify the top two entry paths                |
+| Trial             | npm weekly downloads by public package                 | npm                              | Four-week moving average grows                  |
+| Retention proxy   | Returning documentation visitors                       | Privacy-preserving web analytics | Improve after each guide series                 |
+| Community         | Showcase submissions and external contributors         | GitHub                           | One qualified submission per month              |
+| Product learning  | Adoption-feedback issues                               | GitHub                           | Three actionable responses per quarter          |
+| Design adoption   | Figma Community usage                                  | Figma Community analytics        | Positive monthly trend                          |
+| Repository health | Stars, watchers, issues, PRs, contributors             | GitHub Insights                  | Contributors and watchers grow, not stars alone |
 
 Review these once a month, per the playbook: weekly fluctuations are too noisy for a project this
 size to act on.
@@ -60,13 +60,13 @@ October 12 through November 8, inclusive. The interval includes the Lumen 5 rele
 downloads can include CI and transitive installs. Use each adapter’s trend as a trial signal and
 keep the package rows separate.
 
-| Package | 28-day downloads |
-| --- | ---: |
-| [`@santi020k/lumen-astro`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-astro) | 1,779 |
-| [`@santi020k/lumen-react`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-react) | 3,004 |
-| [`@santi020k/lumen-elements`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-elements) | 1,195 |
-| [`@santi020k/lumen-react-native`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-react-native) | 1,023 |
-| [`@santi020k/lumen-mcp`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-mcp) | 1,128 |
+| Package                                                                                                                      | 28-day downloads |
+| ---------------------------------------------------------------------------------------------------------------------------- | ---------------: |
+| [`@santi020k/lumen-astro`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-astro)               |            1,779 |
+| [`@santi020k/lumen-react`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-react)               |            3,004 |
+| [`@santi020k/lumen-elements`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-elements)         |            1,195 |
+| [`@santi020k/lumen-react-native`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-react-native) |            1,023 |
+| [`@santi020k/lumen-mcp`](https://api.npmjs.org/downloads/point/2026-10-12:2026-11-08/@santi020k/lumen-mcp)                   |            1,128 |
 
 Use Astro downloads as the primary campaign metric. Compare the baseline with the first 28 complete
 days after the verified launch, and record the deployment, directory listing, and post dates
@@ -103,9 +103,9 @@ search performance for icons, AI skill, and framework guides. New AI guides are 
 were absent from production during this review. Do not interpret local audits as indexing or deployment
 evidence, remove intended noindex exclusions, or request validation before the fix is deployed.
 
-| Month | Reviewer | Key numbers | Decision |
-| --- | --- | --- | --- |
-| _(none yet — no cycle has been approved or published)_ | — | — | — |
+| Month                                                  | Reviewer | Key numbers | Decision |
+| ------------------------------------------------------ | -------- | ----------- | -------- |
+| _(none yet — no cycle has been approved or published)_ | —        | —           | —        |
 
 Do not backfill this table with estimated or assumed numbers. Leave a month blank if no review
 happened, rather than inferring a value.

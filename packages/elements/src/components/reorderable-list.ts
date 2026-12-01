@@ -30,9 +30,8 @@ export const lumenReorderableListElementConfig = {
   tagName: 'lumen-reorderable-list'
 } as const satisfies LumenElementConfig
 
-const isItem = (node: Node): node is HTMLElement => (
+const isItem = (node: Node): node is HTMLElement =>
   node instanceof HTMLElement && (node.dataset.slot === 'reorderable-list-item' || node.localName === 'li')
-)
 
 /**
  * A vertical list whose items reorder by dragging a handle, by keyboard, or with optional Move up
@@ -50,7 +49,9 @@ export class LumenReorderableListElement extends LumenElement {
   /** Item IDs in their current order. */
   get order(): string[] {
     return Array.from(this.#list?.children ?? [])
-      .filter((child): child is HTMLElement => child instanceof HTMLElement && child.dataset.slot === 'reorderable-list-item')
+      .filter(
+        (child): child is HTMLElement => child instanceof HTMLElement && child.dataset.slot === 'reorderable-list-item'
+      )
       .map(item => item.dataset.value ?? '')
   }
 
@@ -101,11 +102,15 @@ export class LumenReorderableListElement extends LumenElement {
 
     this.#parseWait = wait
 
-    this.ownerDocument.addEventListener('DOMContentLoaded', () => {
-      this.#parseWait = undefined
+    this.ownerDocument.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        this.#parseWait = undefined
 
-      if (this.isConnected) this.#render()
-    }, { once: true, signal: wait.signal })
+        if (this.isConnected) this.#render()
+      },
+      { once: true, signal: wait.signal }
+    )
   }
 
   #adopt(list: HTMLElement, nodes: readonly Node[]): void {
@@ -122,18 +127,22 @@ export class LumenReorderableListElement extends LumenElement {
 
   #render(): void {
     if (!this.#list) {
-      const authored = Array.from(this.children).find(child => child instanceof HTMLElement && child.dataset.slot === 'reorderable-list-items')
+      const authored = Array.from(this.children).find(
+        child => child instanceof HTMLElement && child.dataset.slot === 'reorderable-list-items'
+      )
       const list = authored instanceof HTMLElement ? authored : this.ownerDocument.createElement('ol')
 
       list.classList.add('ui-reorderable-list__items')
 
       list.dataset.slot = 'reorderable-list-items'
 
-      if (list !== authored) {
+      if (list === authored) {
+        this.#adopt(list, Array.from(list.childNodes))
+      } else {
         this.#adopt(list, Array.from(this.childNodes))
 
         this.prepend(list)
-      } else this.#adopt(list, Array.from(list.childNodes))
+      }
 
       this.#list = list
     }

@@ -6,13 +6,17 @@ test('RTL tabs follow visual arrows and live inherited direction changes', async
   const first = preview.getByRole('tab', { name: 'Astro', exact: true })
   const second = preview.getByRole('tab', { name: 'React', exact: true })
 
-  await preview.evaluate(element => { element.setAttribute('dir', 'rtl'); })
+  await preview.evaluate(element => {
+    element.setAttribute('dir', 'rtl')
+  })
   await first.focus()
   await first.press('ArrowLeft')
   await expect(second).toBeFocused()
   await second.press('ArrowRight')
   await expect(first).toBeFocused()
-  await preview.evaluate(element => { element.setAttribute('dir', 'ltr'); })
+  await preview.evaluate(element => {
+    element.setAttribute('dir', 'ltr')
+  })
   await first.press('ArrowRight')
   await expect(second).toBeFocused()
 })
@@ -21,7 +25,9 @@ test('RTL calendar day navigation follows visual columns', async ({ page }) => {
   await page.goto('/docs/components/calendar')
   const calendar = page.locator('.component-doc-preview [data-ui-calendar]').first()
 
-  await calendar.evaluate(element => { element.setAttribute('dir', 'rtl'); })
+  await calendar.evaluate(element => {
+    element.setAttribute('dir', 'rtl')
+  })
   const fifteenth = calendar.locator('[data-ui-calendar-day]:not([aria-disabled="true"])').filter({ hasText: /^15$/ })
 
   await fifteenth.focus()
@@ -36,7 +42,9 @@ test('RTL pane resizing mirrors horizontal deltas', async ({ page }) => {
   const root = page.locator('.component-doc-preview [data-ui-resizable]')
   const handle = root.locator('[data-ui-resizable-handle]').first()
 
-  await root.evaluate(element => { element.setAttribute('dir', 'rtl'); })
+  await root.evaluate(element => {
+    element.setAttribute('dir', 'rtl')
+  })
   const initial = Number(await handle.getAttribute('aria-valuenow'))
 
   await handle.focus()
@@ -59,7 +67,9 @@ test('native RTL sliders retain browser-owned keyboard behavior', async ({ page 
   await page.goto('/docs/components/slider')
   const slider = page.locator('.component-doc-preview input[type="range"]').first()
 
-  await slider.evaluate(element => { element.setAttribute('dir', 'rtl'); })
+  await slider.evaluate(element => {
+    element.setAttribute('dir', 'rtl')
+  })
   const initial = Number(await slider.inputValue())
 
   await slider.focus()

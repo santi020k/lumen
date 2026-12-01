@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, StrictMode, useState } from 'react'
-import type { Root } from 'react-dom/client'
-import { createRoot } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -10,7 +9,10 @@ import { ListBox } from './components.js'
 let container: HTMLDivElement
 let root: Root
 
-const options = [{ label: 'Amina', value: 'amina' }, { label: 'Bruno', value: 'bruno' }]
+const options = [
+  { label: 'Amina', value: 'amina' },
+  { label: 'Bruno', value: 'bruno' }
+]
 
 const run = async (action: () => void) => {
   await act(async () => {
@@ -36,46 +38,49 @@ afterEach(async () => {
 
 const lists = (): HTMLElement[] => [...container.querySelectorAll<HTMLElement>('[data-ui-list-box-list]')]
 
-test.each(['list', 'ref'] as const)('ListBox focus and blur reach the consumer form callbacks once (%s)', async entry => {
-  const focused: string[] = []
-  const blurred: string[] = []
-  const selectRef: { current: HTMLSelectElement | null } = { current: null }
-  await run(() => {
-    root.render(
-      <form>
-        <ListBox
-          aria-label="Reviewer"
-          name="reviewer"
-          onBlur={event => {
-            blurred.push(event.currentTarget.name)
-          }}
-          onFocus={event => {
-            focused.push(event.currentTarget.name)
-          }}
-          options={options}
-          ref={selectRef}
-        />
-        <button type="button">Next</button>
-      </form>
-    )
-  })
-  await run(() => {
-    if (entry === 'ref') selectRef.current?.focus()
-    else lists()[0]?.focus()
-  })
-  expect(document.activeElement).toBe(lists()[0])
-  expect(focused).toEqual(['reviewer'])
-  expect(blurred).toEqual([])
-  await run(() => {
-    container.querySelector<HTMLElement>('[data-value="bruno"]')?.click()
-  })
-  expect(focused).toEqual(['reviewer'])
-  await run(() => {
-    container.querySelector('button')?.focus()
-  })
-  expect(focused).toEqual(['reviewer'])
-  expect(blurred).toEqual(['reviewer'])
-})
+test.each(['list', 'ref'] as const)(
+  'ListBox focus and blur reach the consumer form callbacks once (%s)',
+  async entry => {
+    const focused: string[] = []
+    const blurred: string[] = []
+    const selectRef: { current: HTMLSelectElement | null } = { current: null }
+    await run(() => {
+      root.render(
+        <form>
+          <ListBox
+            aria-label="Reviewer"
+            name="reviewer"
+            onBlur={event => {
+              blurred.push(event.currentTarget.name)
+            }}
+            onFocus={event => {
+              focused.push(event.currentTarget.name)
+            }}
+            options={options}
+            ref={selectRef}
+          />
+          <button type="button">Next</button>
+        </form>
+      )
+    })
+    await run(() => {
+      if (entry === 'ref') selectRef.current?.focus()
+      else lists()[0]?.focus()
+    })
+    expect(document.activeElement).toBe(lists()[0])
+    expect(focused).toEqual(['reviewer'])
+    expect(blurred).toEqual([])
+    await run(() => {
+      container.querySelector<HTMLElement>('[data-value="bruno"]')?.click()
+    })
+    expect(focused).toEqual(['reviewer'])
+    await run(() => {
+      container.querySelector('button')?.focus()
+    })
+    expect(focused).toEqual(['reviewer'])
+    expect(blurred).toEqual(['reviewer'])
+  }
+)
 
 test('an explicit aria-label retains precedence over the visible label', async () => {
   await run(() => {
@@ -175,7 +180,11 @@ const activeText = (list: HTMLElement | undefined): string | null | undefined =>
 }
 
 test('the active option starts on the selected option and never rests on disabled ones', async () => {
-  const withDisabled = [{ disabled: true, label: 'Amina', value: 'amina' }, { label: 'Bruno', value: 'bruno' }, { label: 'Chen', value: 'chen' }]
+  const withDisabled = [
+    { disabled: true, label: 'Amina', value: 'amina' },
+    { label: 'Bruno', value: 'bruno' },
+    { label: 'Chen', value: 'chen' }
+  ]
 
   await run(() => {
     root.render(<ListBox aria-label="Reviewer" defaultValue="chen" options={withDisabled} />)
@@ -192,7 +201,13 @@ test('the active option starts on the selected option and never rests on disable
   expect(container.querySelector('[data-value="amina"]')?.getAttribute('aria-selected')).toBe('false')
 
   await run(() => {
-    root.render(<ListBox aria-label="Reviewer" defaultValue="chen" options={withDisabled.map(option => ({ ...option, disabled: true }))} />)
+    root.render(
+      <ListBox
+        aria-label="Reviewer"
+        defaultValue="chen"
+        options={withDisabled.map(option => ({ ...option, disabled: true }))}
+      />
+    )
   })
   expect(list?.hasAttribute('aria-activedescendant')).toBe(false)
 
@@ -257,7 +272,11 @@ test.each([
   { multiple: true, value: ['amina', 'bruno'] }
 ])('an accepted native reset retains controlled ListBox form values ($multiple)', async ({ multiple, value }) => {
   await run(() => {
-    root.render(<form><ListBox aria-label="Reviewer" multiple={multiple} name="reviewer" options={options} value={value} /></form>)
+    root.render(
+      <form>
+        <ListBox aria-label="Reviewer" multiple={multiple} name="reviewer" options={options} value={value} />
+      </form>
+    )
   })
   const form = container.querySelector('form')
   if (!form) throw new Error('Expected form')
@@ -268,20 +287,22 @@ test.each([
   expect(container.querySelector('[data-value="bruno"]')?.getAttribute('aria-selected')).toBe('true')
 })
 
-test('reset uses the latest controlled selection supplied by the consumer reset handler', async () => {
-  const Fixture = () => {
-    const [value, setValue] = useState('bruno')
-    return (
-      <form onReset={() => {
+const ResetFixture = () => {
+  const [value, setValue] = useState('bruno')
+  return (
+    <form
+      onReset={() => {
         setValue('amina')
       }}
-      >
-        <ListBox aria-label="Reviewer" name="reviewer" options={options} value={value} />
-      </form>
-    )
-  }
+    >
+      <ListBox aria-label="Reviewer" name="reviewer" options={options} value={value} />
+    </form>
+  )
+}
+
+test('reset uses the latest controlled selection supplied by the consumer reset handler', async () => {
   await run(() => {
-    root.render(<Fixture />)
+    root.render(<ResetFixture />)
   })
   const form = container.querySelector('form')
   if (!form) throw new Error('Expected form')
@@ -296,7 +317,9 @@ test('an external label names the visible list and its click focuses the list', 
   await run(() => {
     root.render(
       <>
-        <label htmlFor="regions" id="regions-label">Regions</label>
+        <label htmlFor="regions" id="regions-label">
+          Regions
+        </label>
         <ListBox id="regions" name="regions" options={options} />
       </>
     )
@@ -337,6 +360,7 @@ test('explicit names and the label prop keep precedence over an external label',
 test('a wrapping label names the visible list', async () => {
   await run(() => {
     root.render(
+      // biome-ignore lint/a11y/noLabelWithoutControl: the test covers naming a ListBox from a wrapping label.
       <label>
         Wrapped regions
         <ListBox name="wrapped" options={options} />
@@ -512,7 +536,16 @@ test('ListBox ignores keyboard and pointer updates when disabled, loading, insid
   const onValueChange = vi.fn()
 
   await run(() => {
-    root.render(<ListBox aria-label="Reviewer" defaultValue="amina" disabled onValueChange={onValueChange} options={options} selectionFollowsFocus />)
+    root.render(
+      <ListBox
+        aria-label="Reviewer"
+        defaultValue="amina"
+        disabled
+        onValueChange={onValueChange}
+        options={options}
+        selectionFollowsFocus
+      />
+    )
   })
 
   const [disabledList] = lists()
@@ -528,7 +561,16 @@ test('ListBox ignores keyboard and pointer updates when disabled, loading, insid
   expect(onValueChange).not.toHaveBeenCalled()
 
   await run(() => {
-    root.render(<ListBox aria-label="Reviewer" defaultValue="amina" loading onValueChange={onValueChange} options={options} selectionFollowsFocus />)
+    root.render(
+      <ListBox
+        aria-label="Reviewer"
+        defaultValue="amina"
+        loading
+        onValueChange={onValueChange}
+        options={options}
+        selectionFollowsFocus
+      />
+    )
   })
 
   const [loadingList] = lists()
@@ -547,9 +589,21 @@ test('ListBox ignores keyboard and pointer updates when disabled, loading, insid
     root.render(
       <fieldset disabled>
         <legend>
-          <ListBox aria-label="Legend list" defaultValue="amina" onValueChange={onValueChange} options={options} selectionFollowsFocus />
+          <ListBox
+            aria-label="Legend list"
+            defaultValue="amina"
+            onValueChange={onValueChange}
+            options={options}
+            selectionFollowsFocus
+          />
         </legend>
-        <ListBox aria-label="Body list" defaultValue="amina" onValueChange={onValueChange} options={options} selectionFollowsFocus />
+        <ListBox
+          aria-label="Body list"
+          defaultValue="amina"
+          onValueChange={onValueChange}
+          options={options}
+          selectionFollowsFocus
+        />
       </fieldset>
     )
   })
@@ -574,7 +628,15 @@ test('ListBox ignores keyboard and pointer updates when disabled, loading, insid
   onValueChange.mockClear()
 
   await run(() => {
-    root.render(<ListBox aria-label="Reviewer" defaultValue="amina" onValueChange={onValueChange} options={options} selectionFollowsFocus />)
+    root.render(
+      <ListBox
+        aria-label="Reviewer"
+        defaultValue="amina"
+        onValueChange={onValueChange}
+        options={options}
+        selectionFollowsFocus
+      />
+    )
   })
 
   const [enabledList] = lists()

@@ -28,7 +28,10 @@ test('header theme gallery supports keyboard selection, dismissal, persistence a
   await trigger.focus()
   await page.keyboard.press('Enter')
   await expect(gallery).toBeVisible()
-  await expect(gallery.getByRole('button', { name: 'Santi020k theme', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(gallery.getByRole('button', { name: 'Santi020k theme', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
   await page.keyboard.press('Escape')
   await expect(gallery).toBeHidden()
   await expect(trigger).toBeFocused()
@@ -49,7 +52,10 @@ test('header theme gallery supports keyboard selection, dismissal, persistence a
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-light')
 
   await chooseTheme(page, 'Santi020k')
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Guides', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Primary', exact: true })
+    .getByRole('link', { name: 'Guides', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/guides$/)
   await expectCurrentTheme(page, 'Santi020k')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'santi020k-light')
@@ -97,7 +103,9 @@ for (const { label, light, dark } of palettes) {
 }
 
 test('a stored preset applies before enhancement and survives client navigation', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem('lumen-theme', 'field-dark') })
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-theme', 'field-dark')
+  })
   await page.route('**/*.js', route => route.abort())
   await page.goto('/community')
   const root = page.locator('html')
@@ -106,7 +114,10 @@ test('a stored preset applies before enhancement and survives client navigation'
 
   await page.unroute('**/*.js')
   await page.reload()
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Guides', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Primary', exact: true })
+    .getByRole('link', { name: 'Guides', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/guides$/)
   await expectCurrentTheme(page, 'Field')
   await expect(root).toHaveCSS('--canvas', '152 18% 9%')
@@ -114,10 +125,14 @@ test('a stored preset applies before enhancement and survives client navigation'
 
 for (const themeName of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi020k-dark']) {
   for (const width of [320, 390, 1440]) {
-    test(`header theme gallery remains visible and usable at ${width}px in ${themeName}`, async ({ page }, testInfo) => {
+    test(`header theme gallery remains visible and usable at ${width}px in ${themeName}`, async ({
+      page
+    }, testInfo) => {
       await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.addInitScript(theme => { localStorage.setItem('lumen-theme', theme) }, themeName)
+      await page.addInitScript(theme => {
+        localStorage.setItem('lumen-theme', theme)
+      }, themeName)
       await page.goto('/community')
       await themeTrigger(page).click()
       const gallery = themeGallery(page)
@@ -145,7 +160,9 @@ test('theme controls remain usable when preference storage is denied', async ({ 
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
-      get: () => { throw new DOMException('Storage blocked', 'SecurityError') }
+      get: () => {
+        throw new DOMException('Storage blocked', 'SecurityError')
+      }
     })
   })
   await page.goto('/community')
@@ -162,7 +179,9 @@ test('a failed preference write does not restore a stale family during toggles o
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     localStorage.setItem('lumen-theme', 'santi020k-dark')
-    Storage.prototype.setItem = () => { throw new DOMException('Storage full', 'QuotaExceededError') }
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Storage full', 'QuotaExceededError')
+    }
   })
   await page.goto('/community')
   await expectCurrentTheme(page, 'Santi020k')
@@ -172,7 +191,10 @@ test('a failed preference write does not restore a stale family during toggles o
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-light')
   await page.locator('.docs-theme-toggle').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-dark')
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Guides', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'Primary', exact: true })
+    .getByRole('link', { name: 'Guides', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/guides$/)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-dark')
   await expectCurrentTheme(page, 'Lumen')

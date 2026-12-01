@@ -6,7 +6,7 @@ import {
   type LumenFigmaVariableExportOptions
 } from './figma.js'
 import { lumenTokenDescriptions } from './figma-token-descriptions.js'
-import { lumenColorTokenNames, type LumenThemeTokens } from './theme.js'
+import { type LumenThemeTokens, lumenColorTokenNames } from './theme.js'
 
 /**
  * Internal single-mode color collection used by the theme builder and theme pack exporters.

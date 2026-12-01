@@ -99,7 +99,7 @@ export class LumenHeadingAnchorElement extends LumenElement {
     return heading instanceof HTMLHeadingElement ? heading : undefined
   }
 
-  #ensureActions(): { actions: HTMLSpanElement, link: HTMLAnchorElement } {
+  #ensureActions(): { actions: HTMLSpanElement; link: HTMLAnchorElement } {
     if (this.#actions?.parentElement === this && this.#link) return { actions: this.#actions, link: this.#link }
 
     const actions = this.ownerDocument.createElement('span')
@@ -163,9 +163,14 @@ export class LumenHeadingAnchorElement extends LumenElement {
 
     link.setAttribute('href', href)
 
-    link.setAttribute('aria-label', formatLumenHeadingAnchorLabel(
-      readLumenTextAttribute(this, 'link-label'), section, lumenHeadingAnchorDefaults.linkLabel
-    ))
+    link.setAttribute(
+      'aria-label',
+      formatLumenHeadingAnchorLabel(
+        readLumenTextAttribute(this, 'link-label'),
+        section,
+        lumenHeadingAnchorDefaults.linkLabel
+      )
+    )
 
     this.#syncCopy(actions, href, section)
 
@@ -183,7 +188,9 @@ export class LumenHeadingAnchorElement extends LumenElement {
     }
 
     const copyLabel = formatLumenHeadingAnchorLabel(
-      readLumenTextAttribute(this, 'copy-label'), section, lumenHeadingAnchorDefaults.copyLabel
+      readLumenTextAttribute(this, 'copy-label'),
+      section,
+      lumenHeadingAnchorDefaults.copyLabel
     )
 
     const copiedLabel = readLumenTextAttribute(this, 'copied-label') ?? lumenHeadingAnchorDefaults.copiedLabel
@@ -222,7 +229,10 @@ export class LumenHeadingAnchorElement extends LumenElement {
   /** Feedback labels remain the button's accessible name while the visible feedback is an icon. */
   #syncCopyIcons(copy: Element): void {
     // CopyButton generates text feedback; an icon-sized button shows icons instead.
-    for (const [slot, paths] of [['copy-copied', icons.copied], ['copy-error', icons.error]] as const) {
+    for (const [slot, paths] of [
+      ['copy-copied', icons.copied],
+      ['copy-error', icons.error]
+    ] as const) {
       const part = copy.querySelector(`[data-slot="${slot}"]`)
 
       if (part) part.replaceChildren(createIcon(this.ownerDocument, paths))

@@ -12,7 +12,9 @@ for (const width of [390, 1440]) {
 
     await list.screenshot({ path: test.info().outputPath('data-list.png') })
 
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await list.evaluate(element => {
+      element.scrollTop = element.scrollHeight
+    })
     await expect(list.locator('[data-ui-virtual-list-index="9999"]')).toHaveText('Deployment #10000')
     expect(await list.evaluate(element => element.scrollHeight)).toBe(height)
     expect(await list.locator('[data-ui-virtual-list-index]').count()).toBeLessThan(20)
@@ -35,7 +37,9 @@ for (const width of [390, 1440]) {
     await list.evaluate(element => {
       element.scrollTop = element.scrollHeight
     })
-    await expect(list.locator(':scope > :not([data-ui-virtual-list-spacer]):not([hidden])').last()).toHaveText('Deployment #1')
+    await expect(list.locator(':scope > :not([data-ui-virtual-list-spacer]):not([hidden])').last()).toHaveText(
+      'Deployment #1'
+    )
     expect(await list.evaluate(element => element.scrollHeight)).toBe(initialHeight)
     await expect(list).toHaveAttribute('data-ui-range-end', '199')
     expect(await list.evaluate(element => element.scrollHeight)).toBe(initialHeight)
@@ -76,7 +80,7 @@ test('external editor handles a toolbar request once and suppresses browser form
   await root.evaluate(element => {
     element.setAttribute('data-ui-editor-native-state', 'false')
     element.addEventListener('ui:editor-command-request', event => {
-      const request = event as CustomEvent<{ command: string, executed: boolean }>
+      const request = event as CustomEvent<{ command: string; executed: boolean }>
 
       request.preventDefault()
       request.detail.executed = true
@@ -114,7 +118,8 @@ test('adopted mounted virtual list retains focused destination controls after in
     if (!destination) throw new Error('Missing destination document')
 
     destination.body.append(destination.adoptNode(element))
-    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void> }).LumenInitUiPrimitives
+    const initialize = (window as Window & { LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void> })
+      .LumenInitUiPrimitives
 
     if (!initialize) throw new Error('Missing initializer')
 
@@ -133,8 +138,11 @@ test('adopted mounted virtual list retains focused destination controls after in
     element.dispatchEvent(new Event('scroll'))
     await new Promise(resolve => setTimeout(resolve, 0))
 
-    return { focused: destination.activeElement === button, hidden: row.hidden,
-      spacers: element.querySelectorAll('[data-ui-virtual-list-spacer]').length }
+    return {
+      focused: destination.activeElement === button,
+      hidden: row.hidden,
+      spacers: element.querySelectorAll('[data-ui-virtual-list-spacer]').length
+    }
   })
 
   expect(result).toEqual({ focused: true, hidden: false, spacers: 2 })

@@ -6,9 +6,9 @@ import '../styles/components/reorderable-list.css'
 
 import {
   formatLumenMessageTemplate,
+  type LumenReorderableListLabels,
   lumenReorderableListIcons,
   lumenReorderableListLabelAttributes,
-  type LumenReorderableListLabels,
   resolveLumenAstroProps,
   resolveLumenReorderableListLabels
 } from '@santi020k/lumen-core'
@@ -33,26 +33,19 @@ interface Props extends HTMLAttributes<'div'> {
   moveButtons?: boolean
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  items = [],
-  label,
-  labels,
-  moveButtons = false,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', items = [], label, labels, moveButtons = false, ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-reorderable-list'], classProp, className)
 const copy = resolveLumenReorderableListLabels(labels)
 const instructionsId = `ui-reorderable-list-${crypto.randomUUID()}-instructions`
 
-const labelAttributes = Object.fromEntries(Object.entries(lumenReorderableListLabelAttributes)
-  .flatMap(([key, attribute]) => {
+const labelAttributes = Object.fromEntries(
+  Object.entries(lumenReorderableListLabelAttributes).flatMap(([key, attribute]) => {
     const value: unknown = labels === undefined ? undefined : Reflect.get(labels, key)
 
     return typeof value === 'string' && value.trim() ? [[attribute, value]] : []
-  }))
+  })
+)
 ---
 
 <div

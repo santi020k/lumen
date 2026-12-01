@@ -14,10 +14,10 @@ const namedFrame = (node: DesignNode | undefined, name: string): node is DesignN
   return isLayoutLayer(node) && !isComponentBoundary(node)
 }
 
-const namedCopy = (node: DesignNode | undefined, name: string) => namedFrame(node, name) ? labelText(node) : null
+const namedCopy = (node: DesignNode | undefined, name: string) => (namedFrame(node, name) ? labelText(node) : null)
 
-const artworkOnly = (node: DesignNode): boolean => !isComponentBoundary(node) &&
-  (node.type === 'VECTOR' || (isLayoutLayer(node) && node.children.every(artworkOnly)))
+const artworkOnly = (node: DesignNode): boolean =>
+  !isComponentBoundary(node) && (node.type === 'VECTOR' || (isLayoutLayer(node) && node.children.every(artworkOnly)))
 
 const selectedAppearance = (span: DesignNode) => {
   if (span.unboundPaints) return null

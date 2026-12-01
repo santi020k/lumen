@@ -8,7 +8,8 @@ interface MapBounds extends WorldMapZoomAnchor {
   height: number
 }
 
-const isRtlMap = (viewport: HTMLElement): boolean => viewport.ownerDocument.defaultView?.getComputedStyle(viewport).direction === 'rtl'
+const isRtlMap = (viewport: HTMLElement): boolean =>
+  viewport.ownerDocument.defaultView?.getComputedStyle(viewport).direction === 'rtl'
 
 /** Map geometry uses a left origin; RTL browser scroll offsets use the right edge. */
 export const readMapScrollLeft = (viewport: HTMLElement): number => {
@@ -51,9 +52,7 @@ export const getHighlightedMapBounds = (root: HTMLElement): MapBounds | undefine
   return bounds
 }
 
-export const fitHighlightedMap = (
-  root: HTMLElement, viewport: HTMLElement, update: (zoom: number) => void
-): void => {
+export const fitHighlightedMap = (root: HTMLElement, viewport: HTMLElement, update: (zoom: number) => void): void => {
   const bounds = getHighlightedMapBounds(root)
 
   if (!bounds) return
@@ -63,7 +62,7 @@ export const fitHighlightedMap = (
 
   update(zoom)
 
-  const scale = viewport.clientWidth * zoom / 1000
+  const scale = (viewport.clientWidth * zoom) / 1000
 
   writeMapScrollLeft(viewport, (bounds.x + bounds.width / 2) * scale - viewport.clientWidth / 2)
 
@@ -71,18 +70,24 @@ export const fitHighlightedMap = (
 }
 
 export const initMapWheelZoom = (
-  viewport: HTMLElement, getZoom: () => number,
-  update: (value: number, anchor: WorldMapZoomAnchor) => void, signal: AbortSignal
+  viewport: HTMLElement,
+  getZoom: () => number,
+  update: (value: number, anchor: WorldMapZoomAnchor) => void,
+  signal: AbortSignal
 ): void => {
-  viewport.addEventListener('wheel', event => {
-    if (!event.ctrlKey && !event.metaKey) return
+  viewport.addEventListener(
+    'wheel',
+    event => {
+      if (!event.ctrlKey && !event.metaKey) return
 
-    event.preventDefault()
+      event.preventDefault()
 
-    const rect = viewport.getBoundingClientRect()
-    const unit = [1, 16, viewport.clientHeight][event.deltaMode] ?? 1
-    const delta = Math.max(-1000, Math.min(1000, event.deltaY * unit))
+      const rect = viewport.getBoundingClientRect()
+      const unit = [1, 16, viewport.clientHeight][event.deltaMode] ?? 1
+      const delta = Math.max(-1000, Math.min(1000, event.deltaY * unit))
 
-    update(getZoom() * Math.exp(-delta * 0.002), { x: event.clientX - rect.left, y: event.clientY - rect.top })
-  }, { passive: false, signal })
+      update(getZoom() * Math.exp(-delta * 0.002), { x: event.clientX - rect.left, y: event.clientY - rect.top })
+    },
+    { passive: false, signal }
+  )
 }

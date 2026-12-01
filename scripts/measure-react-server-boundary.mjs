@@ -6,14 +6,9 @@ import { fileURLToPath } from 'node:url'
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-const fixtureRoot = await mkdtemp(
-  join(repositoryRoot, 'apps', 'next-smoke', '.lumen-server-benchmark-')
-)
+const fixtureRoot = await mkdtemp(join(repositoryRoot, 'apps', 'next-smoke', '.lumen-server-benchmark-'))
 
-const iterations = Math.max(
-  1,
-  Number(process.env.LUMEN_BENCHMARK_ITERATIONS ?? 3)
-)
+const iterations = Math.max(1, Number(process.env.LUMEN_BENCHMARK_ITERATIONS ?? 3))
 
 const pages = {
   'client-root': `import { Badge, Progress, Skeleton } from '@santi020k/lumen-react'
@@ -60,26 +55,19 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
 
   await writeFile(join(root, 'app', 'page.tsx'), pages[name])
 
-  await writeFile(
-    join(root, 'package.json'),
-    `${JSON.stringify({ private: true, type: 'module' })}\n`
-  )
+  await writeFile(join(root, 'package.json'), `${JSON.stringify({ private: true, type: 'module' })}\n`)
 
   const start = performance.now()
 
-  const child = spawn(
-    'pnpm',
-    ['--filter', '@santi020k/lumen-next-smoke', 'exec', 'next', 'build', root],
-    {
-      cwd: repositoryRoot,
-      env: {
-        ...process.env,
-        NEXT_TELEMETRY_DISABLED: '1',
-        NO_COLOR: '1'
-      },
-      stdio: ['ignore', 'pipe', 'pipe']
-    }
-  )
+  const child = spawn('pnpm', ['--filter', '@santi020k/lumen-next-smoke', 'exec', 'next', 'build', root], {
+    cwd: repositoryRoot,
+    env: {
+      ...process.env,
+      NEXT_TELEMETRY_DISABLED: '1',
+      NO_COLOR: '1'
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  })
 
   let output = ''
 
@@ -99,10 +87,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
   }
 }
 
-const median = values =>
-  [...values].sort((left, right) => left - right)[
-    Math.floor(values.length / 2)
-  ] ?? 0
+const median = values => [...values].sort((left, right) => left - right)[Math.floor(values.length / 2)] ?? 0
 
 const report = {
   generatedAt: new Date().toISOString(),
@@ -119,9 +104,7 @@ try {
     }
 
     report.scenarios[name] = {
-      clientOutputBytes: median(
-        samples.map(sample => sample.clientOutputBytes)
-      ),
+      clientOutputBytes: median(samples.map(sample => sample.clientOutputBytes)),
       durationMs: median(samples.map(sample => sample.durationMs)),
       samples
     }

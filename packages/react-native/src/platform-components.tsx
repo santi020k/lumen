@@ -1,11 +1,4 @@
-import {
-  type ComponentRef,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useState
-} from 'react'
+import { type ComponentRef, type ReactElement, type ReactNode, type Ref, useEffect, useState } from 'react'
 import {
   Animated,
   Easing,
@@ -69,47 +62,39 @@ const LumenNavigationItemIcon = ({
 
   return (
     <View style={{ minHeight: 24, minWidth: 24 }}>
-      {Graphic ?
-        (
-          <LumenIcon color={color} decorative icon={Graphic} size="md" />
-        ) :
-        null}
-      {badge ?
-        (
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              alignItems: 'center',
-              backgroundColor: theme.colors.danger,
-              borderRadius: 999,
-              justifyContent: 'center',
-              minHeight: badge.displayValue ? 16 : 8,
-              minWidth: badge.displayValue ? 16 : 8,
-              maxWidth: badge.displayValue ? 40 : 8,
-              paddingHorizontal: badge.displayValue ? 4 : 0,
-              position: 'absolute',
-              right: -8,
-              top: -5
-            }}
-          >
-            {badge.displayValue ?
-              (
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    color: theme.colors.onDanger,
-                    fontSize: 10,
-                    fontWeight: '700'
-                  }}
-                >
-                  {badge.displayValue}
-                </Text>
-              ) :
-              null}
-          </View>
-        ) :
-        null}
+      {Graphic ? <LumenIcon color={color} decorative icon={Graphic} size="md" /> : null}
+      {badge ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            alignItems: 'center',
+            backgroundColor: theme.colors.danger,
+            borderRadius: 999,
+            justifyContent: 'center',
+            minHeight: badge.displayValue ? 16 : 8,
+            minWidth: badge.displayValue ? 16 : 8,
+            maxWidth: badge.displayValue ? 40 : 8,
+            paddingHorizontal: badge.displayValue ? 4 : 0,
+            position: 'absolute',
+            right: -8,
+            top: -5
+          }}
+        >
+          {badge.displayValue ? (
+            <Text
+              numberOfLines={1}
+              style={{
+                color: theme.colors.onDanger,
+                fontSize: 10,
+                fontWeight: '700'
+              }}
+            >
+              {badge.displayValue}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   )
 }
@@ -130,13 +115,7 @@ const LumenNavigationDestination = ({
   const theme = useLumenTheme()
   const { fontScale } = useWindowDimensions()
 
-  const itemState = resolveLumenNavigationItemState(
-    theme.colors,
-    item.value,
-    value,
-    Boolean(item.disabled),
-    false
-  )
+  const itemState = resolveLumenNavigationItemState(theme.colors, item.value, value, Boolean(item.disabled), false)
 
   const selected = itemState.selected
   const badge = resolveLumenNavigationBadge(item.badge)
@@ -152,13 +131,7 @@ const LumenNavigationDestination = ({
       accessibilityValue={badge ? { text: badge.accessibilityLabel } : undefined}
       disabled={item.disabled}
       onPress={() => {
-        if (
-          resolveLumenNavigationAction(
-            item.value,
-            value,
-            Boolean(onReselect)
-          ) === 'reselect'
-        )
+        if (resolveLumenNavigationAction(item.value, value, Boolean(onReselect)) === 'reselect')
           onReselect?.(item.value)
         else onValueChange(item.value)
       }}
@@ -168,22 +141,13 @@ const LumenNavigationDestination = ({
         gap: theme.spacing.xs,
         justifyContent: 'center',
         minHeight: 64,
-        opacity: resolveLumenNavigationItemState(
-          theme.colors,
-          item.value,
-          value,
-          Boolean(item.disabled),
-          pressed
-        ).opacity,
+        opacity: resolveLumenNavigationItemState(theme.colors, item.value, value, Boolean(item.disabled), pressed)
+          .opacity,
         paddingHorizontal: theme.spacing.xs,
         paddingVertical: theme.spacing.sm
       })}
     >
-      <LumenNavigationItemIcon
-        badge={badge}
-        color={itemState.color}
-        graphic={graphic}
-      />
+      <LumenNavigationItemIcon badge={badge} color={itemState.color} graphic={graphic} />
       <Text
         numberOfLines={fontScale >= 2 ? undefined : 1}
         style={{
@@ -332,23 +296,17 @@ export const LumenCollapsibleNavigationBar = ({
         }
       ]}
     >
-      {accessory ?
-        <LumenNavigationAccessory>{accessory}</LumenNavigationAccessory> :
-        null}
+      {accessory ? <LumenNavigationAccessory>{accessory}</LumenNavigationAccessory> : null}
       <LumenNavigationBar {...props} />
     </Animated.View>
   )
 }
 
-export interface LumenRefreshControlProps extends Omit<
-  RefreshControlProps,
-  | 'accessibilityLabel' |
-  'colors' |
-  'onRefresh' |
-  'progressBackgroundColor' |
-  'tintColor' |
-  'titleColor'
-> {
+export interface LumenRefreshControlProps
+  extends Omit<
+    RefreshControlProps,
+    'accessibilityLabel' | 'colors' | 'onRefresh' | 'progressBackgroundColor' | 'tintColor' | 'titleColor'
+  > {
   accessibilityLabel: string
   indicatorTone?: LumenRefreshIndicatorTone
   onRefresh: NonNullable<RefreshControlProps['onRefresh']>

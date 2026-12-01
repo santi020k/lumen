@@ -35,7 +35,7 @@ export interface ImportBinding {
 export interface ImportScan {
   bindings: Map<string, ImportBinding>
   namespaces: Map<string, string>
-  sources: { source: string, start: number }[]
+  sources: { source: string; start: number }[]
 }
 
 interface TagState {
@@ -60,7 +60,7 @@ export const isLetter = (char: string | undefined): boolean => letterPattern.tes
 
 export const isWhitespace = (char: string | undefined): boolean => whitespacePattern.test(char ?? '')
 
-export const isQuote = (char: string | undefined): boolean => char === '"' || char === '\'' || char === '`'
+export const isQuote = (char: string | undefined): boolean => char === '"' || char === "'" || char === '`'
 
 const skipWhitespace = (code: string, start: number): number => {
   let index = start
@@ -124,8 +124,8 @@ const stringLiteralValue = (expression: string): string | null => {
   return inner.includes(quote) || inner.includes('${') ? null : inner
 }
 
-const innerText = (code: string, start: number, end: number): string => code
-  .slice(start + 1, Math.max(start + 1, end - 1))
+const innerText = (code: string, start: number, end: number): string =>
+  code.slice(start + 1, Math.max(start + 1, end - 1))
 
 interface AttributeValue {
   end: number
@@ -137,7 +137,7 @@ interface AttributeValue {
 const readAttributeValue = (code: string, start: number): AttributeValue => {
   const char = code[start]
 
-  if (char === '"' || char === '\'') {
+  if (char === '"' || char === "'") {
     const end = skipString(code, start)
     const raw = innerText(code, start, end)
 
@@ -160,8 +160,8 @@ const readAttributeValue = (code: string, start: number): AttributeValue => {
   return { end, expression: false, raw, value: raw }
 }
 
-const isAttributeNameEnd = (code: string, index: number): boolean => attributeTerminatorPattern.test(code[index] ?? '') ||
-  (code[index] === '/' && code[index + 1] === '>')
+const isAttributeNameEnd = (code: string, index: number): boolean =>
+  attributeTerminatorPattern.test(code[index] ?? '') || (code[index] === '/' && code[index + 1] === '>')
 
 const readAttribute = (code: string, state: TagState): void => {
   const nameStart = state.index
@@ -197,8 +197,13 @@ const readAttribute = (code: string, state: TagState): void => {
 const readSpread = (code: string, state: TagState): void => {
   const end = skipExpression(code, state.index)
 
-  if (code.slice(state.index + 1, end).trimStart()
-    .startsWith('...')) state.spread = true
+  if (
+    code
+      .slice(state.index + 1, end)
+      .trimStart()
+      .startsWith('...')
+  )
+    state.spread = true
 
   state.index = end
 }
@@ -249,8 +254,8 @@ const scanTag = (code: string, start: number): ScannedTag | 'eof' | null => {
 }
 
 /** `value<Type>` and `a<b` are TypeScript, not markup. */
-const isTagStart = (code: string, index: number): boolean => isLetter(code[index + 1]) &&
-  !tagBlockingPreviousPattern.test(code[index - 1] ?? '')
+const isTagStart = (code: string, index: number): boolean =>
+  isLetter(code[index + 1]) && !tagBlockingPreviousPattern.test(code[index - 1] ?? '')
 
 /** Skip `<script>` and `<style>` bodies, collecting style text for color checks. */
 const skipRawText = (code: string, tag: ScannedTag, styleBlocks: StyleBlock[]): number => {
@@ -313,7 +318,8 @@ const parseDefaultOrNamespace = (text: string, source: string, scan: ImportScan)
     const [first = '', keyword, alias] = part.trim().split(/\s+/u)
 
     if (first === '*' && keyword === 'as' && alias) scan.namespaces.set(alias, source)
-    else if (keyword === undefined && isIdentifierChar(first.slice(0, 1))) scan.bindings.set(first, { imported: 'default', source })
+    else if (keyword === undefined && isIdentifierChar(first.slice(0, 1)))
+      scan.bindings.set(first, { imported: 'default', source })
   }
 }
 
@@ -336,14 +342,14 @@ const parseImportClause = (clause: string, source: string, scan: ImportScan): vo
   parseDefaultOrNamespace(text, source, scan)
 }
 
-const isImportKeyword = (code: string, index: number): boolean => (index === 0 || importPreviousPattern.test(code[index - 1] ?? '')) &&
-  importNextPattern.test(code[index + 6] ?? '')
+const isImportKeyword = (code: string, index: number): boolean =>
+  (index === 0 || importPreviousPattern.test(code[index - 1] ?? '')) && importNextPattern.test(code[index + 6] ?? '')
 
 const findModuleQuote = (code: string, start: number): number => {
   const limit = Math.min(code.length, start + maxImportClauseLength)
 
   for (let index = start; index < limit; index++) {
-    if (code[index] === '"' || code[index] === '\'') return index
+    if (code[index] === '"' || code[index] === "'") return index
   }
 
   return -1
@@ -387,7 +393,7 @@ export const lineStarts = (code: string): number[] => {
   return starts
 }
 
-export const positionOf = (starts: readonly number[], offset: number): { column: number, line: number } => {
+export const positionOf = (starts: readonly number[], offset: number): { column: number; line: number } => {
   let low = 0
   let high = starts.length - 1
 

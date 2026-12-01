@@ -48,9 +48,8 @@ export interface LumenLoadMoreStatus {
   loading?: boolean | undefined
 }
 
-const hasError = (error: LumenLoadMoreStatus['error']): boolean => (
+const hasError = (error: LumenLoadMoreStatus['error']): boolean =>
   error === true || (typeof error === 'string' && error.trim() !== '')
-)
 
 /** Resolves the visible state. Precedence: loading, then error, then done, then idle. */
 export const resolveLumenLoadMoreState = ({
@@ -69,9 +68,7 @@ export const resolveLumenLoadMoreState = ({
 export const resolveLumenLoadMoreErrorMessage = (
   error: LumenLoadMoreStatus['error'],
   errorLabel: string = lumenLoadMoreDefaults.errorLabel
-): string => (
-  typeof error === 'string' && error.trim() ? error.trim() : errorLabel
-)
+): string => (typeof error === 'string' && error.trim() ? error.trim() : errorLabel)
 
 /** Text for the load button in each state. `done` hides the button, so it keeps the idle copy. */
 export const resolveLumenLoadMoreButtonText = (
@@ -118,8 +115,10 @@ export const resolveLumenLoadMoreAnnouncement = (options: LumenLoadMoreAnnouncem
 
   if (state === 'error') return options.errorMessage ?? lumenLoadMoreDefaults.errorLabel
 
-  const parts = [addedText(options), state === 'done' ? options.doneLabel ?? lumenLoadMoreDefaults.doneLabel : undefined]
-    .filter(part => part !== undefined)
+  const parts = [
+    addedText(options),
+    state === 'done' ? (options.doneLabel ?? lumenLoadMoreDefaults.doneLabel) : undefined
+  ].filter(part => part !== undefined)
 
   return parts.length ? parts.join(' ') : undefined
 }
@@ -148,16 +147,21 @@ export const readLumenLoadMoreAddedLabel = (
 }
 
 /** Turns a plural count label into `added-label` / `added-label-{category}` attribute pairs. */
-export const lumenLoadMoreAddedLabelAttributes = (label: LumenSelectionCountLabel | undefined, prefix = ''): Record<string, string> => {
+export const lumenLoadMoreAddedLabelAttributes = (
+  label: LumenSelectionCountLabel | undefined,
+  prefix = ''
+): Record<string, string> => {
   if (label === undefined) return {}
 
   if (typeof label === 'string') return label.trim() ? { [`${prefix}added-label`]: label } : {}
 
-  return Object.fromEntries(pluralCategories.flatMap(category => {
-    const form = label[category]
+  return Object.fromEntries(
+    pluralCategories.flatMap(category => {
+      const form = label[category]
 
-    return typeof form === 'string' && form.trim() ? [[`${prefix}added-label-${category}`, form]] : []
-  }))
+      return typeof form === 'string' && form.trim() ? [[`${prefix}added-label-${category}`, form]] : []
+    })
+  )
 }
 
 /** Focuses an element, adding a temporary `tabindex="-1"` that is removed again on blur. */
@@ -218,7 +222,8 @@ export const observeLumenLoadMoreSentinel = (
   onVisible: () => void,
   options: LumenLoadMoreSentinelOptions = {}
 ): LumenLoadMoreSentinelObserver | undefined => {
-  const Observer = sentinel.ownerDocument.defaultView?.IntersectionObserver ??
+  const Observer =
+    sentinel.ownerDocument.defaultView?.IntersectionObserver ??
     (typeof IntersectionObserver === 'undefined' ? undefined : IntersectionObserver)
 
   if (!Observer) return undefined
@@ -227,14 +232,20 @@ export const observeLumenLoadMoreSentinel = (
   let observer: IntersectionObserver
 
   try {
-    observer = new Observer(entries => {
-      if (entries.some(entry => entry.isIntersecting)) onVisible()
-    }, { rootMargin })
+    observer = new Observer(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) onVisible()
+      },
+      { rootMargin }
+    )
   } catch {
     // An invalid author margin falls back to the default instead of disabling infinite loading.
-    observer = new Observer(entries => {
-      if (entries.some(entry => entry.isIntersecting)) onVisible()
-    }, { rootMargin: lumenLoadMoreDefaults.rootMargin })
+    observer = new Observer(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) onVisible()
+      },
+      { rootMargin: lumenLoadMoreDefaults.rootMargin }
+    )
   }
 
   observer.observe(sentinel)
@@ -253,9 +264,21 @@ export const observeLumenLoadMoreSentinel = (
 
 /** Attribute names the controller reads, without the `data-` prefix Astro markup uses. */
 export type LumenLoadMoreAttribute =
-  'added-label' | `added-label-${LumenPluralCategory}` | 'auto' | 'done-label' | 'error' | 'error-label' |
-  'focus-new-items' | 'has-more' | 'label' | 'loaded-label' | 'loading' | 'loading-label' | 'retry-label' |
-  'root-margin' | 'target'
+  | 'added-label'
+  | `added-label-${LumenPluralCategory}`
+  | 'auto'
+  | 'done-label'
+  | 'error'
+  | 'error-label'
+  | 'focus-new-items'
+  | 'has-more'
+  | 'label'
+  | 'loaded-label'
+  | 'loading'
+  | 'loading-label'
+  | 'retry-label'
+  | 'root-margin'
+  | 'target'
 
 const observedAttributes: readonly LumenLoadMoreAttribute[] = [
   'added-label',
@@ -313,10 +336,12 @@ interface LoadMoreCopy extends LumenLoadMoreLabels {
 }
 
 const findLoadMoreParts = (root: HTMLElement): LoadMoreParts => {
-  const owned = Array.from(root.querySelectorAll<HTMLElement>('[data-slot^="load-more-"]'))
-    .filter(element => element.closest('[data-ui-load-more]') === root)
+  const owned = Array.from(root.querySelectorAll<HTMLElement>('[data-slot^="load-more-"]')).filter(
+    element => element.closest('[data-ui-load-more]') === root
+  )
 
-  const part = (slot: string): HTMLElement | undefined => owned.find(element => element.dataset.slot === `load-more-${slot}`)
+  const part = (slot: string): HTMLElement | undefined =>
+    owned.find(element => element.dataset.slot === `load-more-${slot}`)
 
   return {
     button: part('button'),
@@ -328,13 +353,11 @@ const findLoadMoreParts = (root: HTMLElement): LoadMoreParts => {
   }
 }
 
-const readText = (read: LoadMoreRead, name: LumenLoadMoreAttribute, fallback: string): string => (
+const readText = (read: LoadMoreRead, name: LumenLoadMoreAttribute, fallback: string): string =>
   read(name)?.trim() || fallback
-)
 
-const readErrorValue = (value: string | null): boolean | string | undefined => (
-  value === 'true' ? true : value ?? undefined
-)
+const readErrorValue = (value: string | null): boolean | string | undefined =>
+  value === 'true' ? true : (value ?? undefined)
 
 const readLoadMoreCopy = (read: LoadMoreRead): LoadMoreCopy => {
   const errorLabel = readText(read, 'error-label', lumenLoadMoreDefaults.errorLabel)
@@ -351,11 +374,12 @@ const readLoadMoreCopy = (read: LoadMoreRead): LoadMoreCopy => {
   }
 }
 
-const readLoadMoreState = (read: LoadMoreRead): LumenLoadMoreState => resolveLumenLoadMoreState({
-  error: isEnabled(read('error')),
-  hasMore: read('has-more') !== 'false',
-  loading: isEnabled(read('loading'))
-})
+const readLoadMoreState = (read: LoadMoreRead): LumenLoadMoreState =>
+  resolveLumenLoadMoreState({
+    error: isEnabled(read('error')),
+    hasMore: read('has-more') !== 'false',
+    loading: isEnabled(read('loading'))
+  })
 
 /** Visible message copy: the error, the end of the feed, or nothing. */
 const resolveMessageCopy = (state: LumenLoadMoreState, copy: LoadMoreCopy): string => {
@@ -412,13 +436,11 @@ const findLoadMoreTarget = (root: HTMLElement, read: LoadMoreRead): HTMLElement 
   return id ? root.ownerDocument.getElementById(id) : null
 }
 
-const countAdded = (feed: HTMLElement | null, before: number | undefined): number | undefined => (
+const countAdded = (feed: HTMLElement | null, before: number | undefined): number | undefined =>
   feed && before !== undefined ? Math.max(0, feed.children.length - before) : undefined
-)
 
-const isFocused = (element: HTMLElement | undefined): boolean => (
+const isFocused = (element: HTMLElement | undefined): boolean =>
   element ? element.ownerDocument.activeElement === element : false
-)
 
 const isOwnedControl = (root: HTMLElement, target: EventTarget | null): Element | undefined => {
   const control = target instanceof Element ? target.closest('[data-slot="load-more-button"]') : null
@@ -426,11 +448,16 @@ const isOwnedControl = (root: HTMLElement, target: EventTarget | null): Element 
   return control?.closest('[data-ui-load-more]') === root ? control : undefined
 }
 
-const defaultRead = (root: HTMLElement): LoadMoreRead => name => root.getAttribute(`data-${name}`)
+const defaultRead =
+  (root: HTMLElement): LoadMoreRead =>
+  name =>
+    root.getAttribute(`data-${name}`)
 
-const defaultWrite = (root: HTMLElement) => (_name: 'loading', value: boolean): void => {
-  root.toggleAttribute('data-loading', value)
-}
+const defaultWrite =
+  (root: HTMLElement) =>
+  (_name: 'loading', value: boolean): void => {
+    root.toggleAttribute('data-loading', value)
+  }
 
 /**
  * Enhances rendered LoadMore markup. Activating the button, or the sentinel scrolling into view in
@@ -455,7 +482,8 @@ export const createLumenLoadMoreController = (
   let busyTarget: HTMLElement | undefined
   let sentinelObserver: LumenLoadMoreSentinelObserver | undefined
   let sentinelKey: string | undefined
-  const locale = (): string | undefined => root.dataset.locale?.trim() || root.closest<HTMLElement>('[lang]')?.lang || undefined
+  const locale = (): string | undefined =>
+    root.dataset.locale?.trim() || root.closest<HTMLElement>('[lang]')?.lang || undefined
 
   const setBusy = (loading: boolean): void => {
     const feed = findLoadMoreTarget(root, read)
@@ -474,9 +502,8 @@ export const createLumenLoadMoreController = (
     if (parts.message) focusTemporarily(parts.message)
   }
 
-  const canFocusNewItems = (next: LumenLoadMoreState, added: number | undefined): boolean => (
+  const canFocusNewItems = (next: LumenLoadMoreState, added: number | undefined): boolean =>
     next !== 'error' && added !== undefined && added > 0 && isEnabled(read('focus-new-items'))
-  )
 
   const finish = (next: LumenLoadMoreState, copy: LoadMoreCopy, buttonFocused: boolean): void => {
     const feed = findLoadMoreTarget(root, read)
@@ -548,14 +575,18 @@ export const createLumenLoadMoreController = (
 
     render()
 
-    const event = new CustomEvent<LumenLoadMoreDetail>('ui:load-more', { bubbles: true, cancelable: true, detail: { retry } })
+    const event = new CustomEvent<LumenLoadMoreDetail>('ui:load-more', {
+      bubbles: true,
+      cancelable: true,
+      detail: { retry }
+    })
 
     if (!root.dispatchEvent(event)) cancel()
   }
 
   const syncSentinel = (): void => {
     const sentinel = isEnabled(read('auto')) ? parts.sentinel : undefined
-    const key = sentinel ? read('root-margin')?.trim() ?? '' : undefined
+    const key = sentinel ? (read('root-margin')?.trim() ?? '') : undefined
 
     if (key === sentinelKey) return
 
@@ -564,11 +595,15 @@ export const createLumenLoadMoreController = (
     sentinelKey = key
 
     // Automatic loading never retries a failure or continues past the end.
-    sentinelObserver = sentinel ?
-      observeLumenLoadMoreSentinel(sentinel, () => {
-        if (state === 'idle') request(false)
-      }, { rootMargin: key }) :
-      undefined
+    sentinelObserver = sentinel
+      ? observeLumenLoadMoreSentinel(
+          sentinel,
+          () => {
+            if (state === 'idle') request(false)
+          },
+          { rootMargin: key }
+        )
+      : undefined
   }
 
   const update = (): void => {
@@ -577,24 +612,30 @@ export const createLumenLoadMoreController = (
     syncSentinel()
   }
 
-  root.addEventListener('click', event => {
-    const control = isOwnedControl(root, event.target)
+  root.addEventListener(
+    'click',
+    event => {
+      const control = isOwnedControl(root, event.target)
 
-    if (!control) return
+      if (!control) return
 
-    // The href is a no-script fallback; with script the page stays and the consumer appends items.
-    if (control instanceof HTMLAnchorElement) event.preventDefault()
+      // The href is a no-script fallback; with script the page stays and the consumer appends items.
+      if (control instanceof HTMLAnchorElement) event.preventDefault()
 
-    if (control.getAttribute('aria-disabled') !== 'true') request(state === 'error')
-  }, { signal: abort.signal })
+      if (control.getAttribute('aria-disabled') !== 'true') request(state === 'error')
+    },
+    { signal: abort.signal }
+  )
 
   update()
 
-  const observer = options.observe === false || typeof MutationObserver === 'undefined' ?
-    undefined :
-    new MutationObserver(update)
+  const observer =
+    options.observe === false || typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(update)
 
-  observer?.observe(root, { attributeFilter: [...observedAttributes.map(name => `data-${name}`), 'data-locale', 'lang'], attributes: true })
+  observer?.observe(root, {
+    attributeFilter: [...observedAttributes.map(name => `data-${name}`), 'data-locale', 'lang'],
+    attributes: true
+  })
 
   return {
     destroy: () => {

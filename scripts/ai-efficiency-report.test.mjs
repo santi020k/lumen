@@ -7,15 +7,32 @@ const fixture = () => {
   const usage = { inputTokens: 100, cachedInputTokens: 50, outputTokens: 20, totalTokens: 120, toolCalls: 1 }
 
   return {
-    schemaVersion: 1, model: 'test-model', effort: 'high', cli: 'test-cli', revision: 'a'.repeat(40),
-    createdAt: '2026-10-04T00:00:00Z', repetitions: 3, maxAttempts: 2,
-    hashes: Object.fromEntries(['harness', 'verifier', 'metrics', 'stylesheet', 'react', 'catalog', 'skill'].map(key => [key, 'b'.repeat(64)])),
+    schemaVersion: 1,
+    model: 'test-model',
+    effort: 'high',
+    cli: 'test-cli',
+    revision: 'a'.repeat(40),
+    createdAt: '2026-10-04T00:00:00Z',
+    repetitions: 3,
+    maxAttempts: 2,
+    hashes: Object.fromEntries(
+      ['harness', 'verifier', 'metrics', 'stylesheet', 'react', 'catalog', 'skill'].map(key => [key, 'b'.repeat(64)])
+    ),
     scenarios: ['profile-dialog', 'notification-settings'].map(id => ({ id, prompt: 'A synthetic test prompt.' })),
     summary: [{ totalTokens: 0 }],
-    runs: ['profile-dialog', 'notification-settings'].flatMap(scenario => ['scratch', 'docs', 'skill-mcp'].flatMap(mode => [1, 2, 3].map(repetition => ({
-      case: scenario, mode, repetition, status: 'failed', durationMs: 1000, usage,
-      attempts: [{ attempt: 1, usage, diagnostic: 'Private local diagnostic path.' }]
-    }))))
+    runs: ['profile-dialog', 'notification-settings'].flatMap(scenario =>
+      ['scratch', 'docs', 'skill-mcp'].flatMap(mode =>
+        [1, 2, 3].map(repetition => ({
+          case: scenario,
+          mode,
+          repetition,
+          status: 'failed',
+          durationMs: 1000,
+          usage,
+          attempts: [{ attempt: 1, usage, diagnostic: 'Private local diagnostic path.' }]
+        }))
+      )
+    )
   }
 }
 
@@ -62,9 +79,17 @@ test('exports the complete expanded matrix without pooling it with the original 
 
   report.hashes.elements = 'd'.repeat(64)
 
-  report.scenarios = cases.map(id => ({ id, framework: id.startsWith('elements-') ? 'elements' : 'react', prompt: 'A synthetic test prompt.' }))
+  report.scenarios = cases.map(id => ({
+    id,
+    framework: id.startsWith('elements-') ? 'elements' : 'react',
+    prompt: 'A synthetic test prompt.'
+  }))
 
-  report.runs = cases.flatMap(id => fixture().runs.filter(run => run.case === 'profile-dialog').map(run => ({ ...run, case: id })))
+  report.runs = cases.flatMap(id =>
+    fixture()
+      .runs.filter(run => run.case === 'profile-dialog')
+      .map(run => ({ ...run, case: id }))
+  )
 
   const result = createPublicEfficiencyReport(report)
 

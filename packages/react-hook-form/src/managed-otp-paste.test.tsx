@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, useEffect } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { useForm, type UseFormReturn } from 'react-hook-form'
+import { type UseFormReturn, useForm } from 'react-hook-form'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -52,9 +52,10 @@ beforeEach(async () => {
   root = createRoot(container)
   await run(() => {
     root.render(
-      <Fixture onReady={methods => {
-        form = methods
-      }}
+      <Fixture
+        onReady={methods => {
+          form = methods
+        }}
       />
     )
   })

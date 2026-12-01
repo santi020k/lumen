@@ -109,9 +109,9 @@ Import the shared foundation once and component CSS where the component is used.
 conditional and runtime-inserted content as well as the initial render.
 
 ```tsx
-import "@santi020k/lumen-react/styles/foundation.css";
-import "@santi020k/lumen-react/styles/components/button.css";
-import "@santi020k/lumen-react/styles/components/dialog.css";
+import '@santi020k/lumen-react/styles/foundation.css'
+import '@santi020k/lumen-react/styles/components/button.css'
+import '@santi020k/lumen-react/styles/components/dialog.css'
 ```
 
 The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
@@ -119,7 +119,7 @@ The selective foundation ships Lumen light and dark. Add only the appearances yo
 The full stylesheet remains available as a convenient alternative:
 
 ```tsx
-import "@santi020k/lumen-react/styles.css";
+import '@santi020k/lumen-react/styles.css'
 ```
 
 For an essential application shell using forms, feedback, tabs, dialogs, calendar, and DataTable,
@@ -165,7 +165,7 @@ Use a scoped `data-lumen-preset="studio"` container, or select a preset with `us
 ## Usage
 
 ```tsx
-import { Button, Card, Input, Label } from "@santi020k/lumen-react";
+import { Button, Card, Input, Label } from '@santi020k/lumen-react'
 
 export function SubscribeForm() {
   return (
@@ -174,7 +174,7 @@ export function SubscribeForm() {
       <Input id="email" type="email" placeholder="you@example.com" />
       <Button>Subscribe</Button>
     </Card>
-  );
+  )
 }
 ```
 
@@ -235,10 +235,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@santi020k/lumen-react";
+  DropdownMenuTrigger
+} from '@santi020k/lumen-react'
 
-<DropdownMenu>
+;<DropdownMenu>
   <DropdownMenuTrigger>Download</DropdownMenuTrigger>
   <DropdownMenuContent>
     <DropdownMenuItem>macOS</DropdownMenuItem>
@@ -248,7 +248,7 @@ import {
       Android
     </DropdownMenuItem>
   </DropdownMenuContent>
-</DropdownMenu>;
+</DropdownMenu>
 ```
 
 ## Confirmation popovers
@@ -261,7 +261,7 @@ when focus was inside the panel. Disabled triggers do not open it. Escape and ou
 close without invoking either action callback.
 
 ```tsx
-<Popconfirm title="Delete this record?" onConfirm={() => deleteRecord()}>
+;<Popconfirm title="Delete this record?" onConfirm={() => deleteRecord()}>
   <Button variant="destructive">Delete</Button>
 </Popconfirm>
 ```
@@ -281,8 +281,11 @@ arrays. If duplicate keys are supplied, the first item wins. Missing target keys
 Set an item's `disabled` flag to prevent moving it, or disable the whole transfer with `disabled`.
 
 ```tsx
-<Transfer
-  items={[{ key: 'read', label: 'Read' }, { key: 'write', label: 'Write' }]}
+;<Transfer
+  items={[
+    { key: 'read', label: 'Read' },
+    { key: 'write', label: 'Write' }
+  ]}
   name="permissions"
   onValueChange={setSelectedPermissions}
   value={selectedPermissions}
@@ -310,13 +313,13 @@ a `label` and optional `children`. Parents and leaves are selectable. Setting `d
 node disables its descendants. The control's `disabled` prop also excludes it from form submission.
 
 ```tsx
-<TreeSelect
+;<TreeSelect
   defaultValue="drafts"
   name="destination"
   placeholder="Choose destination"
   treeData={[
-    { value: "projects", label: "Projects", children: [{ value: "drafts", label: "Drafts" }] },
-    { value: "archive", label: "Archive" },
+    { value: 'projects', label: 'Projects', children: [{ value: 'drafts', label: 'Drafts' }] },
+    { value: 'archive', label: 'Archive' }
   ]}
 />
 ```
@@ -407,7 +410,7 @@ be rendered by an application or router error boundary, but Lumen does not catch
 diagnostics, or decide whether retrying is safe.
 
 ```tsx
-<ErrorState
+;<ErrorState
   actions={<Button onClick={reload}>Try again</Button>}
   description="Check your connection and try again."
   title="Could not load projects"
@@ -425,7 +428,7 @@ render errors in its children and, by default, shows a politely announced `Error
 ```tsx
 import { ErrorBoundary } from '@santi020k/lumen-react'
 
-<ErrorBoundary
+;<ErrorBoundary
   onError={(error, info) => reportError(error, info.componentStack)}
   onReset={() => queryClient.resetQueries({ queryKey: ['projects'] })}
   resetKeys={[projectId]}
@@ -475,7 +478,7 @@ Use `CopyButton` for clipboard actions on generated names, descriptions, message
 either a `value` or a `target` selector; `toast` opts into Lumen Toast feedback.
 
 ```tsx
-<CopyButton
+;<CopyButton
   copiedContent="Link copied"
   recoveryLabel="Select and copy the link"
   size="sm"
@@ -551,7 +554,7 @@ the server runtime.
 
 ```tsx
 // app/page.tsx — this file remains a Server Component.
-import { Badge, Card } from "@santi020k/lumen-react";
+import { Badge, Card } from '@santi020k/lumen-react'
 
 export default function Page() {
   return (
@@ -559,7 +562,7 @@ export default function Page() {
       <Badge>Ready</Badge>
       Server-rendered page content
     </Card>
-  );
+  )
 }
 ```
 
@@ -570,7 +573,7 @@ For stateless primitives that should execute directly in a React Server Componen
 server-safe entrypoint:
 
 ```tsx
-import { Badge, Progress, Skeleton } from "@santi020k/lumen-react/server";
+import { Badge, Progress, Skeleton } from '@santi020k/lumen-react/server'
 
 export default function Status() {
   return (
@@ -579,7 +582,7 @@ export default function Status() {
       <Progress aria-label="Migration progress" value={72} />
       <Skeleton aria-label="Loading activity" />
     </section>
-  );
+  )
 }
 ```
 
@@ -635,7 +638,9 @@ the last item, renders with `aria-current="page"` and no link; ancestors without
 text. Labels accept React nodes. Children keep working when `items` is omitted.
 
 ```tsx
-<Breadcrumb items={[{ label: "Docs", href: "/docs" }, { label: "Components", href: "/docs/components" }, { label: "Breadcrumb" }]} />
+;<Breadcrumb
+  items={[{ label: 'Docs', href: '/docs' }, { label: 'Components', href: '/docs/components' }, { label: 'Breadcrumb' }]}
+/>
 ```
 
 ## Context navigation
@@ -645,13 +650,9 @@ product, or workspace. Pass the stable selector or identity through `context` an
 related links with one independently named `NavigationMenu`. Long link sets scroll horizontally.
 
 ```tsx
-import {
-  ContextNavigation,
-  NativeSelect,
-  NavigationMenu,
-} from "@santi020k/lumen-react";
+import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lumen-react'
 
-<ContextNavigation
+;<ContextNavigation
   context={
     <NativeSelect aria-label="Documentation platform" visualSize="sm">
       <option>Web</option>
@@ -667,13 +668,13 @@ import {
     <a href="/docs/components">Components</a>
     <a href="/docs/web/playground">Playground</a>
   </NavigationMenu>
-</ContextNavigation>;
+</ContextNavigation>
 ```
 
 Use `Icon` for Lucide icons by name across framework adapters.
 
 ```tsx
-import { Button, Icon } from "@santi020k/lumen-react";
+import { Button, Icon } from '@santi020k/lumen-react'
 
 export function SettingsButton() {
   return (
@@ -681,7 +682,7 @@ export function SettingsButton() {
       <Icon name="wand-sparkles" decorative />
       Generate
     </Button>
-  );
+  )
 }
 ```
 
@@ -693,7 +694,7 @@ the item opens. `variant="hairline"` draws top and bottom rules only, without ca
 bleed, and hides the indicator circle unless `--ui-disclosure-indicator-display: block` brings it back.
 
 ```tsx
-<Accordion icon="plus" variant="hairline">
+;<Accordion icon="plus" variant="hairline">
   <Collapsible>
     <summary>Can I change my plan later?</summary>
     <p>Yes. Upgrades apply immediately.</p>
@@ -718,17 +719,17 @@ Next keeps control of image sizing, format negotiation, caching, placeholders, a
 Lumen supplies its presentation class.
 
 ```tsx
-import NextImage from "next/image";
-import { Image as LumenImage } from "@santi020k/lumen-react";
+import NextImage from 'next/image'
+import { Image as LumenImage } from '@santi020k/lumen-react'
 
-<LumenImage
+;<LumenImage
   alt="Team collaborating around a table"
   as={NextImage}
   height={800}
   sizes="(max-width: 768px) 100vw, 50vw"
   src="/team.jpg"
   width={1200}
-/>;
+/>
 ```
 
 Keep the default lazy loading for images below the fold. For the single likely LCP image, follow
@@ -739,13 +740,13 @@ artwork authored for light surfaces; leave it off for photos and colorful illust
 name on the SVG itself.
 
 ```tsx
-import { AnimatedLogo } from "@santi020k/lumen-react";
+import { AnimatedLogo } from '@santi020k/lumen-react'
 
-<AnimatedLogo style={{ height: "3rem" }}>
+;<AnimatedLogo style={{ height: '3rem' }}>
   <svg aria-label="Acme" role="img" viewBox="0 0 120 32">
     {/* Your logo artwork */}
   </svg>
-</AnimatedLogo>;
+</AnimatedLogo>
 ```
 
 For a choreographed logo, set `animation="sequence"` and mark individual SVG layers with
@@ -817,7 +818,7 @@ delay in milliseconds, and `by="line"` staggers each rendered line as one step a
 regrouping after resizes.
 
 ```tsx
-<SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
+;<SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
 ```
 
 `Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations; they
@@ -867,7 +868,7 @@ Load `@santi020k/lumen-react/styles.css` once in your app, then use the shared g
 form a standalone item, or `as="section"` when it is a labeled region in a larger view.
 
 ```tsx
-<Stat as="article" label="Active workspaces" value="1,234" variant="accent">
+;<Stat as="article" label="Active workspaces" value="1,234" variant="accent">
   <p>Across all production organizations.</p>
 </Stat>
 ```
@@ -891,7 +892,7 @@ For icons known at build time, use the static entrypoint to avoid loading the ru
 ```tsx
 import { Icon, Search } from '@santi020k/lumen-react/icons'
 
-<Icon icon={Search} label="Search" />
+;<Icon icon={Search} label="Search" />
 ```
 
 The existing root `Icon name="search"` remains supported for runtime-selected names and icon packs.
@@ -980,7 +981,7 @@ export function ReportPeriod() {
       labels={{ start: 'From', end: 'To', presets: 'Quick ranges', apply: 'Apply', cancel: 'Cancel' }}
       presets={[{ label: 'September', value: { start: '2026-09-01', end: '2026-09-30' } }]}
       name={{ start: 'from', end: 'to' }}
-      validate={draft => draft.start < '2026-01-01' ? 'Choose dates in 2026 or later.' : undefined}
+      validate={draft => (draft.start < '2026-01-01' ? 'Choose dates in 2026 or later.' : undefined)}
       renderSummary={draft => `${draft.start} through ${draft.end}`}
     />
   )
@@ -1148,12 +1149,20 @@ closure through the enclosing Dialog controller, including controlled dialogs.
 The four static structural parts are also exported from `@santi020k/lumen-react/server`.
 
 ```tsx
-<Dialog open={open} onOpenChange={setOpen} aria-labelledby="record-title">
-  <DialogHeader><DialogTitle id="record-title">Edit record</DialogTitle></DialogHeader>
-  <DialogBody><Form id="record-form"><Input name="name" aria-label="Name" /></Form></DialogBody>
+;<Dialog open={open} onOpenChange={setOpen} aria-labelledby="record-title">
+  <DialogHeader>
+    <DialogTitle id="record-title">Edit record</DialogTitle>
+  </DialogHeader>
+  <DialogBody>
+    <Form id="record-form">
+      <Input name="name" aria-label="Name" />
+    </Form>
+  </DialogBody>
   <DialogFooter>
     <DialogClose variant="outline">Cancel</DialogClose>
-    <Button type="submit" form="record-form">Save</Button>
+    <Button type="submit" form="record-form">
+      Save
+    </Button>
   </DialogFooter>
 </Dialog>
 ```
@@ -1171,10 +1180,12 @@ rich values, alongside the existing `items` array when needed. The three static
 parts are also available from `@santi020k/lumen-react/server` for use inside a native `dl`.
 
 ```tsx
-<Descriptions>
+;<Descriptions>
   <DescriptionItem>
     <DescriptionTerm>Status</DescriptionTerm>
-    <DescriptionDetail><Badge variant="success">Active</Badge></DescriptionDetail>
+    <DescriptionDetail>
+      <Badge variant="success">Active</Badge>
+    </DescriptionDetail>
   </DescriptionItem>
 </Descriptions>
 ```
@@ -1316,6 +1327,7 @@ before table processing. Import it from
 
 Existing `Table` and `DataTable` APIs remain available. This integration is React-specific and does
 not change the Astro or Elements runtime.
+
 ## Advanced form workflows
 
 Use the optional `@santi020k/lumen-react/forms` entry point for validation, dependent fields,
@@ -1370,12 +1382,13 @@ viewports, not physical display specifications.
 ```tsx
 import { DeviceFrame } from '@santi020k/lumen-react/components/device-frame'
 
-<DeviceFrame device="laptop" screenWidth={1440} screenHeight={900}>
+;<DeviceFrame device="laptop" screenWidth={1440} screenHeight={900}>
   <iframe src="/demo" title="Application demo" loading="lazy" />
 </DeviceFrame>
 ```
 
 This component uses a client effect to maintain the scaled iframe viewport.
+
 ## Visual interactions
 
 `MotionGroup`, `ChartMotion`, `VisualEffect`, `PromptComposer`, `StreamMessage`, `SourceCitation`,
@@ -1404,8 +1417,12 @@ speed, and `velocity="follow"` also reverses it while scrolling up; only then do
 small client binder, so a band without `velocity` still renders on the server.
 
 ```tsx
-<Marquee fade gap="sm" label="Partner organizations">
-  {partners.map(partner => <li key={partner.href}><a href={partner.href}>{partner.name}</a></li>)}
+;<Marquee fade gap="sm" label="Partner organizations">
+  {partners.map(partner => (
+    <li key={partner.href}>
+      <a href={partner.href}>{partner.name}</a>
+    </li>
+  ))}
 </Marquee>
 ```
 
@@ -1457,12 +1474,7 @@ const loadKey = async (): Promise<string> => {
   return response.text()
 }
 
-<SecretValue
-  autoHideAfter={30000}
-  label="API key"
-  loadValue={loadKey}
-  onLoadError={reportToMonitoring}
-/>
+;<SecretValue autoHideAfter={30000} label="API key" loadValue={loadKey} onLoadError={reportToMonitoring} />
 ```
 
 Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight loads are ignored
@@ -1477,13 +1489,13 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [Consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md) | Complete product compositions and application-owned behavior. |
-| [React Hook Form adapters](https://github.com/santi020k/lumen/blob/main/packages/react-hook-form/README.md) | Managed fields, composite controls, and schema validation. |
-| [Import and icon performance](https://github.com/santi020k/lumen/blob/main/docs/import-and-icon-performance.md) | Selective imports and reproducible bundle measurements. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| Guide                                                                                                           | What you will find                                            |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [Consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md)                 | Complete product compositions and application-owned behavior. |
+| [React Hook Form adapters](https://github.com/santi020k/lumen/blob/main/packages/react-hook-form/README.md)     | Managed fields, composite controls, and schema validation.    |
+| [Import and icon performance](https://github.com/santi020k/lumen/blob/main/docs/import-and-icon-performance.md) | Selective imports and reproducible bundle measurements.       |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                                    | Setup, checks, and contribution workflow.                     |
+| [Release history](https://github.com/santi020k/lumen/releases)                                                  | Published releases and version notes.                         |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -1586,7 +1598,7 @@ import '@santi020k/lumen-react/styles/foundation.css'
 import '@santi020k/lumen-react/styles/components/radio-card.css'
 import '@santi020k/lumen-react/styles/components/radio-group.css'
 
-<RadioGroup>
+;<RadioGroup>
   <legend>Workspace</legend>
   <RadioCard name="workspace" value="personal" label="Personal" description="For your own projects." defaultChecked>
     One member
@@ -1624,7 +1636,6 @@ variant; named themes can retain a filled treatment. Explicit tone takes precede
 variant’s semantic color. The API is unchanged; replace
 `variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
 
-
 ## Hover card previews
 
 Use `HoverCard` with the existing `PopoverTrigger` and `PopoverPanel` components to enable
@@ -1632,7 +1643,7 @@ pointer and keyboard previews. Raw children remain supported as static content; 
 cloned or automatically bound as triggers.
 
 ```tsx
-<HoverCard>
+;<HoverCard>
   <PopoverTrigger>Preview profile</PopoverTrigger>
   <PopoverPanel>
     <a href="/profile">View profile</a>

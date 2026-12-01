@@ -111,8 +111,12 @@ test('documentation scope typeahead supports option names containing spaces', as
 
 test('documentation scope still navigates when browser storage is unavailable', async ({ page }) => {
   await page.addInitScript(() => {
-    Storage.prototype.setItem = () => { throw new DOMException('Storage unavailable', 'SecurityError') }
-    Storage.prototype.removeItem = () => { throw new DOMException('Storage unavailable', 'SecurityError') }
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Storage unavailable', 'SecurityError')
+    }
+    Storage.prototype.removeItem = () => {
+      throw new DOMException('Storage unavailable', 'SecurityError')
+    }
   })
   await openEnhancedPage(page, '/docs/web')
   await expect(page.getByRole('combobox', { name: 'Browse documentation' })).toHaveText('Web')
@@ -125,7 +129,10 @@ test('documentation scope still navigates when browser storage is unavailable', 
   await expect(page).toHaveURL(/\/docs$/u)
 })
 
-test('documentation scope keeps its native fallback and direct links without JavaScript', async ({ browser, baseURL }) => {
+test('documentation scope keeps its native fallback and direct links without JavaScript', async ({
+  browser,
+  baseURL
+}) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false })
 
   try {
@@ -150,7 +157,9 @@ for (const width of [320, 390, 896, 1440]) {
   for (const theme of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi020k-dark']) {
     test(`documentation scope menu fits ${width}px in ${theme}`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript(value => { localStorage.setItem('lumen-theme', value) }, theme)
+      await page.addInitScript(value => {
+        localStorage.setItem('lumen-theme', value)
+      }, theme)
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await openEnhancedPage(page, '/docs/foundations')
 
@@ -203,7 +212,6 @@ for (const width of [320, 390, 896, 1440]) {
   }
 }
 
-
 test('context navigation example demonstrates the styled Select menu', async ({ page }) => {
   await openPreview(page, 'context-navigation')
 
@@ -219,7 +227,6 @@ test('context navigation example demonstrates the styled Select menu', async ({ 
   await expect(trigger).toHaveText('Android')
   await expect(preview.locator('#context-navigation-example')).toHaveValue('Android')
 })
-
 
 test('documentation scope scrolls within short windows and keeps keyboard options reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 430 })

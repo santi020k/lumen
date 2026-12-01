@@ -1,16 +1,38 @@
-import type { ComponentName } from './contracts.js'
-import { identifyComponent, isComponentBoundary, isLayoutLayer, namedLayoutNote, withPresentationContent } from './contracts.js'
+import {
+  type ComponentName,
+  identifyComponent,
+  isComponentBoundary,
+  isLayoutLayer,
+  namedLayoutNote,
+  withPresentationContent
+} from './contracts.js'
 import type { DesignNode } from './model.js'
-import type { NativeChoice } from './native-choices.js'
-import { drawnChoiceGroup } from './native-choices.js'
-import type { NativeControl } from './native-controls.js'
-import { drawnProgress, emailAlert, labelText, matchesControl, percentValue } from './native-controls.js'
+import { drawnChoiceGroup, type NativeChoice } from './native-choices.js'
+import {
+  drawnProgress,
+  emailAlert,
+  labelText,
+  matchesControl,
+  type NativeControl,
+  percentValue
+} from './native-controls.js'
 import type { createReview } from './review.js'
 import type { NativePlatform } from './targets.js'
 
 // Only these observed library identities have native translations.
-type NativeComponent = 'Button' | 'Card' | 'Badge' | 'Input' | 'Field' | 'Stack' |
-  'CardTitle' | 'CardDescription' | 'Eyebrow' | 'Label' | 'Checkbox' | 'Progress'
+type NativeComponent =
+  | 'Button'
+  | 'Card'
+  | 'Badge'
+  | 'Input'
+  | 'Field'
+  | 'Stack'
+  | 'CardTitle'
+  | 'CardDescription'
+  | 'Eyebrow'
+  | 'Label'
+  | 'Checkbox'
+  | 'Progress'
 
 type Size = 'sm' | 'md' | 'lg'
 
@@ -18,24 +40,71 @@ type Gap = 'zero' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
 
 const sides = ['top', 'end', 'bottom', 'start'] as const
 
-type Side = typeof sides[number]
+type Side = (typeof sides)[number]
 
-const gaps = new Map<number, Gap>([[0, 'zero'], [4, 'xs'], [8, 'sm'], [12, 'md'], [16, 'lg'], [24, 'xl'], [32, '2xl'], [48, '3xl']])
-const tones = { 'color/ink': 'default', 'color/ink-muted': 'muted', 'color/ink-soft': 'soft', 'color/success': 'success', 'color/danger': 'danger', 'color/warning': 'warning' } as const
+const gaps = new Map<number, Gap>([
+  [0, 'zero'],
+  [4, 'xs'],
+  [8, 'sm'],
+  [12, 'md'],
+  [16, 'lg'],
+  [24, 'xl'],
+  [32, '2xl'],
+  [48, '3xl']
+])
+const tones = {
+  'color/ink': 'default',
+  'color/ink-muted': 'muted',
+  'color/ink-soft': 'soft',
+  'color/success': 'success',
+  'color/danger': 'danger',
+  'color/warning': 'warning'
+} as const
 const intents = { default: 'primary', destructive: 'danger', ghost: 'quiet', secondary: 'secondary' } as const
-const badges = { default: 'accent', destructive: 'danger', secondary: 'neutral', warning: 'warning', success: 'success' } as const
+const badges = {
+  default: 'accent',
+  destructive: 'danger',
+  secondary: 'neutral',
+  warning: 'warning',
+  success: 'success'
+} as const
 const hasKey = <T extends string>(record: Record<T, unknown>, key: string): key is T => Object.hasOwn(record, key)
 
 export type NativeNode =
-  | { kind: 'stack', row: boolean, wrap: boolean, gap: Gap, padding: { side: Side, gap: Gap }[], children: NativeNode[] } |
-  { kind: 'card', variant: 'muted' | 'default', title: string, body: string } |
-  { kind: 'button', label: string, intent: typeof intents[keyof typeof intents], size: Size, disabled: boolean, loading: boolean, destinationStep?: 2 | 3 | 4, requiresWorkspace?: boolean } |
-  { kind: 'badge', label: string, tone: typeof badges[keyof typeof badges] } |
-  { kind: 'text', content: string, variant: 'title' | 'body' | 'label', tone: typeof tones[keyof typeof tones] } |
-  { kind: 'radioGroup', index: number, label: string, options: NativeChoice[] } |
-  { kind: 'checkbox', index: number, label: string } |
-  { kind: 'progress', label: string, value: number } |
-  { kind: 'input', index: number, size: Size, label: string, placeholder: string, helper: string, visibleLabel: boolean, emailError: string | undefined }
+  | {
+      kind: 'stack'
+      row: boolean
+      wrap: boolean
+      gap: Gap
+      padding: { side: Side; gap: Gap }[]
+      children: NativeNode[]
+    }
+  | { kind: 'card'; variant: 'muted' | 'default'; title: string; body: string }
+  | {
+      kind: 'button'
+      label: string
+      intent: (typeof intents)[keyof typeof intents]
+      size: Size
+      disabled: boolean
+      loading: boolean
+      destinationStep?: 2 | 3 | 4
+      requiresWorkspace?: boolean
+    }
+  | { kind: 'badge'; label: string; tone: (typeof badges)[keyof typeof badges] }
+  | { kind: 'text'; content: string; variant: 'title' | 'body' | 'label'; tone: (typeof tones)[keyof typeof tones] }
+  | { kind: 'radioGroup'; index: number; label: string; options: NativeChoice[] }
+  | { kind: 'checkbox'; index: number; label: string }
+  | { kind: 'progress'; label: string; value: number }
+  | {
+      kind: 'input'
+      index: number
+      size: Size
+      label: string
+      placeholder: string
+      helper: string
+      visibleLabel: boolean
+      emailError: string | undefined
+    }
 
 const inputChildren = (node: DesignNode): DesignNode[] => {
   if (identifyComponent(node) === 'Input') return [node]
@@ -45,12 +114,25 @@ const inputChildren = (node: DesignNode): DesignNode[] => {
   return node.children.flatMap(inputChildren)
 }
 
-const badgeLabels = (node: DesignNode): string[] => node.type === 'TEXT' && node.name === 'Badge' && node.text !== null ? [node.text] : node.children.flatMap(badgeLabels)
+const badgeLabels = (node: DesignNode): string[] =>
+  node.type === 'TEXT' && node.name === 'Badge' && node.text !== null ? [node.text] : node.children.flatMap(badgeLabels)
 
 type Review = ReturnType<typeof createReview>
 
-const stackGaps = { none: 'zero', xs: 'xs', sm: 'sm', md: 'md', lg: 'lg', xl: 'xl', '2xl': '2xl', '3xl': '3xl', related: 'sm', group: 'lg', section: '2xl' } as const satisfies Record<string, Gap>
-const stackGap = (name: string): Gap => hasKey(stackGaps, name) ? stackGaps[name] : 'md'
+const stackGaps = {
+  none: 'zero',
+  xs: 'xs',
+  sm: 'sm',
+  md: 'md',
+  lg: 'lg',
+  xl: 'xl',
+  '2xl': '2xl',
+  '3xl': '3xl',
+  related: 'sm',
+  group: 'lg',
+  section: '2xl'
+} as const satisfies Record<string, Gap>
+const stackGap = (name: string): Gap => (hasKey(stackGaps, name) ? stackGaps[name] : 'md')
 
 type Reader = (node: DesignNode) => NativeNode | null
 
@@ -68,7 +150,8 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
   const verified = (node: DesignNode, name: string) => {
     issue(node, `${name} matches the canonical Lumen library.`, 'verified')
 
-    if (node.type === 'COMPONENT_SET') issue(node, 'Exported the default variant; select an instance to export its configuration.')
+    if (node.type === 'COMPONENT_SET')
+      issue(node, 'Exported the default variant; select an instance to export its configuration.')
   }
 
   const input = (node: DesignNode, fieldLabel?: string, helper = '', emailError?: string): NativeNode => {
@@ -79,11 +162,29 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
 
     if (!fieldLabel) issue(node, 'Supply a visible, descriptive field label in the application.')
 
-    if (platform === 'compose' && placeholder && label !== placeholder) issue(node, 'The Compose control accepts a label but no separate placeholder. The placeholder remains in the handoff.')
+    if (platform === 'compose' && placeholder && label !== placeholder)
+      issue(
+        node,
+        'The Compose control accepts a label but no separate placeholder. The placeholder remains in the handoff.'
+      )
 
-    issue(node, emailError ? 'Connect local editing state to the form.' : 'Connect local editing state to the form and supply validation.')
+    issue(
+      node,
+      emailError
+        ? 'Connect local editing state to the form.'
+        : 'Connect local editing state to the form and supply validation.'
+    )
 
-    return { kind: 'input', index: ++fields, size: sizeFor(node), label, placeholder, visibleLabel: Boolean(fieldLabel), helper, emailError }
+    return {
+      kind: 'input',
+      index: ++fields,
+      size: sizeFor(node),
+      label,
+      placeholder,
+      visibleLabel: Boolean(fieldLabel),
+      helper,
+      emailError
+    }
   }
 
   const field = (node: DesignNode): NativeNode | null => {
@@ -98,19 +199,32 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
 
     verified(node, 'Field')
 
-    return input(control, text(node, 'Label', 'Field label'), node.properties['Show helper'] === true ? text(node, 'Helper text', '') : '')
+    return input(
+      control,
+      text(node, 'Label', 'Field label'),
+      node.properties['Show helper'] === true ? text(node, 'Helper text', '') : ''
+    )
   }
 
   const button = (node: DesignNode): NativeNode => {
     const variant = String(node.properties.Variant ?? '').toLowerCase()
 
-    if (!hasKey(intents, variant)) issue(node, 'This Figma button variant has no verified native intent; using secondary.')
+    if (!hasKey(intents, variant))
+      issue(node, 'This Figma button variant has no verified native intent; using secondary.')
 
-    if (node.properties.Icon || String(node.properties.Size).toLowerCase() === 'icon') issue(node, 'Icon swaps and icon-only sizes need a native icon and accessible name. The starter uses the label.')
+    if (node.properties.Icon || String(node.properties.Size).toLowerCase() === 'icon')
+      issue(node, 'Icon swaps and icon-only sizes need a native icon and accessible name. The starter uses the label.')
 
     issue(node, 'Review the button action in the receiving application.')
 
-    return { kind: 'button', intent: hasKey(intents, variant) ? intents[variant] : 'secondary', label: text(node, 'Label', 'Action'), size: sizeFor(node), loading: node.properties.Loading === true, disabled: node.properties.Disabled === true }
+    return {
+      kind: 'button',
+      intent: hasKey(intents, variant) ? intents[variant] : 'secondary',
+      label: text(node, 'Label', 'Action'),
+      size: sizeFor(node),
+      loading: node.properties.Loading === true,
+      disabled: node.properties.Disabled === true
+    }
   }
 
   const badge = (node: DesignNode): NativeNode => {
@@ -126,11 +240,17 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
 
   const nativeText = (node: DesignNode, variant: 'label' | 'body' | 'title'): NativeNode => {
     const fills = node.tokens.filter(token => token.field === 'fills')
-    const color = fills.length === 1 ? fills[0]?.name ?? '' : ''
+    const color = fills.length === 1 ? (fills[0]?.name ?? '') : ''
 
-    if (fills.length && !hasKey(tones, color)) issue(node, 'This text fill has no single native text tone; review it in the app.')
+    if (fills.length && !hasKey(tones, color))
+      issue(node, 'This text fill has no single native text tone; review it in the app.')
 
-    return { kind: 'text', content: node.type !== 'TEXT' ? text(node, 'Text', '') : node.text ?? '', variant: variant, tone: hasKey(tones, color) ? tones[color] : 'default' }
+    return {
+      kind: 'text',
+      content: node.type === 'TEXT' ? (node.text ?? '') : text(node, 'Text', ''),
+      variant: variant,
+      tone: hasKey(tones, color) ? tones[color] : 'default'
+    }
   }
 
   const checkbox = (node: DesignNode, label?: string): NativeNode | null => {
@@ -182,7 +302,12 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
     const progress = drawnProgress(node)
     const email = emailAlert(node)
 
-    if (email) issue(email.alert, 'Inferred live email format validation from the field alert and its invalid email outline.', 'inferred')
+    if (email)
+      issue(
+        email.alert,
+        'Inferred live email format validation from the field alert and its invalid email outline.',
+        'inferred'
+      )
 
     const content = email ? node.children.filter(n => n !== email.alert && n !== email.outline) : node.children
     const siblings = content.entries()
@@ -210,12 +335,16 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
 
   const stack = (node: DesignNode, keyed: boolean, read: Reader): NativeNode | null => {
     const layout = node.layout ?? { direction: 'NONE', wrap: false, gap: 0, padding: [] }
-    const row = keyed ? choice(node, 'Direction', ['horizontal', 'vertical'], 'vertical') === 'horizontal' : layout.direction === 'HORIZONTAL'
+    const row = keyed
+      ? choice(node, 'Direction', ['horizontal', 'vertical'], 'vertical') === 'horizontal'
+      : layout.direction === 'HORIZONTAL'
     const wrap = layout.wrap
 
-    if (wrap && platform !== 'react-native') issue(node, 'Wrapping needs a custom native layout. This starter uses one stack.')
+    if (wrap && platform !== 'react-native')
+      issue(node, 'Wrapping needs a custom native layout. This starter uses one stack.')
 
-    if (!keyed && !['HORIZONTAL', 'VERTICAL'].includes(layout.direction)) issue(node, 'No linear auto layout: review the inferred vertical reading order.')
+    if (!keyed && !['HORIZONTAL', 'VERTICAL'].includes(layout.direction))
+      issue(node, 'No linear auto layout: review the inferred vertical reading order.')
 
     const spacing = (value: number, fallback: Gap): Gap => {
       const token = gaps.get(value)
@@ -234,7 +363,9 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
       return null
     }
 
-    const padding = sides.map((side, i) => ({ side, gap: spacing(layout.padding[i] ?? 0, 'zero') })).filter(edge => edge.gap !== 'zero')
+    const padding = sides
+      .map((side, i) => ({ side, gap: spacing(layout.padding[i] ?? 0, 'zero') }))
+      .filter(edge => edge.gap !== 'zero')
 
     return { kind: 'stack', row, wrap, gap, padding, children }
   }
@@ -243,11 +374,17 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
     const variant = String(node.properties.Variant ?? 'default').toLowerCase()
     const density = String(node.properties.Density ?? 'default').toLowerCase()
 
-    if (!['default', 'muted'].includes(variant)) issue(node, 'This Card presentation has no verified native mapping; the starter uses the default surface.')
+    if (!['default', 'muted'].includes(variant))
+      issue(node, 'This Card presentation has no verified native mapping; the starter uses the default surface.')
 
     if (density !== 'default') issue(node, 'Review the Card density; the starter uses the native default padding.')
 
-    return { kind: 'card', variant: variant === 'muted' ? 'muted' : 'default', title: text(node, 'Title', 'Card title'), body: text(node, 'Body', '') }
+    return {
+      kind: 'card',
+      variant: variant === 'muted' ? 'muted' : 'default',
+      title: text(node, 'Title', 'Card title'),
+      body: text(node, 'Body', '')
+    }
   }
 
   const known = (node: DesignNode, component: ComponentName, recurse: Reader): NativeNode | null => {
@@ -266,7 +403,11 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
     } satisfies Record<Exclude<NativeComponent, 'Field' | 'Input' | NativeControl>, Reader>
 
     if (!hasKey(renderers, component)) {
-      issue(node, `${component} is a known Lumen component, but this target has no verified export for it.`, 'unsupported')
+      issue(
+        node,
+        `${component} is a known Lumen component, but this target has no verified export for it.`,
+        'unsupported'
+      )
 
       return null
     }
@@ -280,7 +421,11 @@ export const nativeDesign = (selection: DesignNode, platform: NativePlatform, { 
     const group = drawnChoiceGroup(node)
 
     if (group) {
-      issue(node, 'Inferred a radio group from its legend and highlighted option. Native radio indicators replace the artwork.', 'inferred')
+      issue(
+        node,
+        'Inferred a radio group from its legend and highlighted option. Native radio indicators replace the artwork.',
+        'inferred'
+      )
 
       return { kind: 'radioGroup', index: choices.push(group.initial), label: group.label, options: group.options }
     }

@@ -153,7 +153,8 @@ abstract class LumenHeaderLayoutElement extends LumenElement {
     const tag = part === 'title' ? `h${this.headingLevel()}` : 'p'
     const element = this.ownerDocument.createElement(tag)
 
-    element.className = part === 'eyebrow' ? `ui-eyebrow ui-${this.partPrefix}__eyebrow` : `ui-${this.partPrefix}__${part}`
+    element.className =
+      part === 'eyebrow' ? `ui-eyebrow ui-${this.partPrefix}__eyebrow` : `ui-${this.partPrefix}__${part}`
 
     element.dataset.slot = `${this.partPrefix}-${part}`
 
@@ -335,11 +336,7 @@ export class LumenHeroElement extends LumenHeaderLayoutElement {
     this.#syncLayout()
   }
 
-  override attributeChangedCallback(
-    name?: string,
-    previousValue?: string | null,
-    value?: string | null
-  ) {
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
     super.attributeChangedCallback(name, previousValue, value)
 
     this.#syncLayout()

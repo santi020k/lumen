@@ -1,10 +1,9 @@
-import type { LumenData, LumenMigrationContract } from './data.js'
-import { loadLumenData } from './data.js'
+import { type LumenData, type LumenMigrationContract, loadLumenData } from './data.js'
 import type { LumenToolResult } from './tools.js'
 
 export const lumenMigrationTargets = ['5.0.0', '6.0.0'] as const
 
-export type LumenMigrationTarget = typeof lumenMigrationTargets[number]
+export type LumenMigrationTarget = (typeof lumenMigrationTargets)[number]
 
 const latestMigrationTarget: LumenMigrationTarget = '6.0.0'
 
@@ -35,22 +34,26 @@ const migrationSource = (targetVersion: LumenMigrationTarget, data: LumenData): 
     return {
       contract: data.migrationV5,
       contractSource: 'registry/lumen-5-contract.json',
-      guidance: 'Preview lumen migrate v5 --dry-run --json in the consumer. Review application-specific behavior and dependency versions before applying changes.'
+      guidance:
+        'Preview lumen migrate v5 --dry-run --json in the consumer. Review application-specific behavior and dependency versions before applying changes.'
     }
   }
 
   return {
     contract: data.migrationV6,
     contractSource: 'registry/lumen-6-contract.json',
-    guidance: 'Upgrade from Lumen 5 first, then run lumen doctor in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 run npx @santi020k/lumen@5 migrate before upgrading. Review application-specific behavior and dependency versions before applying changes.'
+    guidance:
+      'Upgrade from Lumen 5 first, then run lumen doctor in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 run npx @santi020k/lumen@5 migrate before upgrading. Review application-specific behavior and dependency versions before applying changes.'
   }
 }
 
 export const getMigration = (
-  args: { packageName?: string | undefined, targetVersion?: LumenMigrationTarget | undefined } = {},
+  args: { packageName?: string | undefined; targetVersion?: LumenMigrationTarget | undefined } = {},
   data: LumenData = loadLumenData()
 ): LumenToolResult<{
-  changes: (LumenMigrationContract['changes'][number] & { classification: 'compatibility-review' | 'adoption-opportunity' })[]
+  changes: (LumenMigrationContract['changes'][number] & {
+    classification: 'compatibility-review' | 'adoption-opportunity'
+  })[]
   contractSource: string
   publication?: string
   status: string
@@ -62,7 +65,7 @@ export const getMigration = (
   const changes = contract.changes
     .filter(change => !args.packageName || change.packages.includes(args.packageName))
     .map(({ currentContract, docs, id, kind, migration, packages, replacement }) => ({
-      classification: kind === 'adoption' ? 'adoption-opportunity' as const : 'compatibility-review' as const,
+      classification: kind === 'adoption' ? ('adoption-opportunity' as const) : ('compatibility-review' as const),
       currentContract,
       docs,
       id,
@@ -72,16 +75,25 @@ export const getMigration = (
     }))
 
   return {
-    data: { changes,
+    data: {
+      changes,
       contractSource,
       status: contract.status,
       targetVersion: contract.targetVersion,
-      ...(contract.publication ? { publication: contract.publication } : {}) },
+      ...(contract.publication ? { publication: contract.publication } : {})
+    },
     text: [
       `Lumen ${contract.targetVersion} migration (${contract.status}).`,
       guidance,
-      ...(contract.publication ? [`Publication: ${contract.publication}. Bundled contract evidence does not establish registry availability or consumer compatibility.`] : []),
-      ...changes.map(change => `## ${change.id} (${change.classification})\n${change.currentContract}\nReplacement: ${change.replacement}\nMigration: ${change.migration}\nReferences: ${change.docs.join(', ')}`)
+      ...(contract.publication
+        ? [
+            `Publication: ${contract.publication}. Bundled contract evidence does not establish registry availability or consumer compatibility.`
+          ]
+        : []),
+      ...changes.map(
+        change =>
+          `## ${change.id} (${change.classification})\n${change.currentContract}\nReplacement: ${change.replacement}\nMigration: ${change.migration}\nReferences: ${change.docs.join(', ')}`
+      )
     ].join('\n\n')
   }
 }

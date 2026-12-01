@@ -1,8 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { ToastApi, ToastDetail, ToastPlacement, ToastProviderProps, ToastRecord } from './hooks.js'
 import { ToastContext, useToast } from './toast-context.js'
@@ -15,24 +14,18 @@ const limitToastPlacement = (toasts: ToastRecord[], placement: ToastPlacement, m
   const open = toasts.filter(toast => toast.open && toast.placement === placement)
   const staleIds = new Set(open.slice(0, Math.max(0, open.length - max)).map(toast => toast.id))
 
-  return toasts.map(toast => staleIds.has(toast.id) ? { ...toast, open: false } : toast)
+  return toasts.map(toast => (staleIds.has(toast.id) ? { ...toast, open: false } : toast))
 }
 
 const createToastId = (): string => {
-  if (
-    typeof crypto !== 'undefined' &&
-    typeof crypto.randomUUID === 'function'
-  ) {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return `ui-toast-${crypto.randomUUID()}`
   }
 
   return `ui-toast-${Math.random().toString(36).slice(2)}`
 }
 
-const createToastRecord = (
-  detail: ToastDetail,
-  placement: ToastPlacement
-): ToastRecord => ({
+const createToastRecord = (detail: ToastDetail, placement: ToastPlacement): ToastRecord => ({
   ...detail,
   id: detail.id ?? createToastId(),
   open: true,
@@ -74,25 +67,29 @@ const ToastItem = ({ onDismiss, toast }: ToastItemProps) => {
     }, remaining)
   }, [clearTimer, dismiss, toast.id])
 
-  const pauseTimer = useCallback((reason: 'focus' | 'hover') => {
-    pauseReasonsRef.current.add(reason)
+  const pauseTimer = useCallback(
+    (reason: 'focus' | 'hover') => {
+      pauseReasonsRef.current.add(reason)
 
-    if (timerRef.current === undefined) return
+      if (timerRef.current === undefined) return
 
-    remainingRef.current = Math.max(
-      0, remainingRef.current - (Date.now() - startedAtRef.current)
-    )
+      remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - startedAtRef.current))
 
-    clearTimer()
-  }, [clearTimer])
+      clearTimer()
+    },
+    [clearTimer]
+  )
 
-  const resumeTimer = useCallback((reason: 'focus' | 'hover') => {
-    const wasPaused = pauseReasonsRef.current.delete(reason)
+  const resumeTimer = useCallback(
+    (reason: 'focus' | 'hover') => {
+      const wasPaused = pauseReasonsRef.current.delete(reason)
 
-    if (wasPaused && pauseReasonsRef.current.size === 0 && remainingRef.current > 0) {
-      startTimer()
-    }
-  }, [startTimer])
+      if (wasPaused && pauseReasonsRef.current.size === 0 && remainingRef.current > 0) {
+        startTimer()
+      }
+    },
+    [startTimer]
+  )
 
   useEffect(() => {
     remainingRef.current = toast.duration ?? defaultToastDuration
@@ -119,6 +116,7 @@ const ToastItem = ({ onDismiss, toast }: ToastItemProps) => {
   const variantClass = ['success', 'warning', 'destructive'].includes(toast.variant) && `ui-toast--${toast.variant}`
 
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the toast handles focus, hover and Escape for the buttons inside it.
     <aside
       aria-live={toast.variant === 'destructive' ? 'assertive' : 'polite'}
       className={composeClassName('ui-toast', variantClass)}
@@ -199,12 +197,8 @@ interface ToastViewportProps {
   toasts: ToastRecord[]
 }
 
-const ToastViewport = ({
-  maxCount,
-  placement,
-  removeToast,
-  toasts
-}: ToastViewportProps) => (
+const ToastViewport = ({ maxCount, placement, removeToast, toasts }: ToastViewportProps) => (
+  // biome-ignore lint/a11y/useSemanticElements: a named live region; the div keeps the HTMLDivElement contract of the public viewport.
   <div
     aria-atomic="false"
     aria-label="Notifications"
@@ -213,13 +207,10 @@ const ToastViewport = ({
     data-placement={placement}
     data-ui-toast-viewport
     data-ui-toast-max={maxCount}
+    role="region"
   >
     {toasts.map(toast => (
-      <ToastItem
-        key={toast.id}
-        onDismiss={removeToast}
-        toast={toast}
-      />
+      <ToastItem key={toast.id} onDismiss={removeToast} toast={toast} />
     ))}
   </div>
 )
@@ -239,7 +230,7 @@ export const ToastProvider = ({
     setToasts(current => {
       const targetId = id ?? current.filter(toast => toast.open).pop()?.id
 
-      return current.map(toast => toast.id === targetId ? { ...toast, open: false } : toast)
+      return current.map(toast => (toast.id === targetId ? { ...toast, open: false } : toast))
     })
   }, [])
 
@@ -255,32 +246,37 @@ export const ToastProvider = ({
       })
 
       return record.id
-    }, [maxCount, placement]
+    },
+    [maxCount, placement]
   )
 
-  const update = useCallback((id: string, detail: ToastDetail) => {
-    setToasts(current => {
-      const toast = current.find(item => item.id === id)
+  const update = useCallback(
+    (id: string, detail: ToastDetail) => {
+      setToasts(current => {
+        const toast = current.find(item => item.id === id)
 
-      if (!toast) return current
+        if (!toast) return current
 
-      const record: ToastRecord = {
-        ...toast,
-        ...detail,
-        id,
-        open: true,
-        placement: detail.placement ?? toast.placement,
-        title: detail.title ?? toast.title,
-        variant: detail.variant ?? toast.variant
-      }
+        const record: ToastRecord = {
+          ...toast,
+          ...detail,
+          id,
+          open: true,
+          placement: detail.placement ?? toast.placement,
+          title: detail.title ?? toast.title,
+          variant: detail.variant ?? toast.variant
+        }
 
-      const next = !toast.open || record.placement !== toast.placement ?
-        [...current.filter(item => item.id !== id), record] :
-        current.map(item => item.id === id ? record : item)
+        const next =
+          !toast.open || record.placement !== toast.placement
+            ? [...current.filter(item => item.id !== id), record]
+            : current.map(item => (item.id === id ? record : item))
 
-      return limitToastPlacement(next, record.placement, record.max ?? maxCount)
-    })
-  }, [maxCount])
+        return limitToastPlacement(next, record.placement, record.max ?? maxCount)
+      })
+    },
+    [maxCount]
+  )
 
   const api = useMemo<ToastApi>(
     () => ({
@@ -288,12 +284,11 @@ export const ToastProvider = ({
       dismiss,
       toasts,
       update
-    }), [create, dismiss, toasts, update]
+    }),
+    [create, dismiss, toasts, update]
   )
 
-  const placements = [
-    ...new Set([placement, ...toasts.map(toast => toast.placement)])
-  ]
+  const placements = [...new Set([placement, ...toasts.map(toast => toast.placement)])]
 
   return (
     <ToastContext value={api}>

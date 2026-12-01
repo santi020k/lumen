@@ -16,7 +16,7 @@ export const initDeviceGallery = (gallery: HTMLElement): (() => void) => {
 
   const update = (): void => {
     const edge = viewport.getBoundingClientRect().left
-    let nearest = Infinity
+    let nearest = Number.POSITIVE_INFINITY
 
     slides.forEach((slide, index) => {
       const distance = Math.abs(slide.getBoundingClientRect().left - edge)
@@ -44,7 +44,8 @@ export const initDeviceGallery = (gallery: HTMLElement): (() => void) => {
 
     if (next) next.disabled = active === slides.length - 1
 
-    if (position) position.textContent = `${slides[active]?.dataset.deviceName ?? 'Device'} · ${active + 1} of ${slides.length}`
+    if (position)
+      position.textContent = `${slides[active]?.dataset.deviceName ?? 'Device'} · ${active + 1} of ${slides.length}`
   }
 
   const move = (index: number): void => {
@@ -59,39 +60,55 @@ export const initDeviceGallery = (gallery: HTMLElement): (() => void) => {
   }
 
   selectors.forEach((button, index) => {
-    button.addEventListener('click', () => {
-      move(index)
-    }, { signal })
+    button.addEventListener(
+      'click',
+      () => {
+        move(index)
+      },
+      { signal }
+    )
   })
 
-  previous?.addEventListener('click', () => {
-    move(active - 1)
-  }, { signal })
+  previous?.addEventListener(
+    'click',
+    () => {
+      move(active - 1)
+    },
+    { signal }
+  )
 
-  next?.addEventListener('click', () => {
-    move(active + 1)
-  }, { signal })
+  next?.addEventListener(
+    'click',
+    () => {
+      move(active + 1)
+    },
+    { signal }
+  )
 
   viewport.addEventListener('scroll', update, { passive: true, signal })
 
-  viewport.addEventListener('keydown', event => {
-    if (event.target !== viewport) return
+  viewport.addEventListener(
+    'keydown',
+    event => {
+      if (event.target !== viewport) return
 
-    const positions: Partial<Record<string, number>> = {
-      ArrowRight: active + 1,
-      ArrowLeft: active - 1,
-      Home: 0,
-      End: slides.length - 1
-    }
+      const positions: Partial<Record<string, number>> = {
+        ArrowRight: active + 1,
+        ArrowLeft: active - 1,
+        Home: 0,
+        End: slides.length - 1
+      }
 
-    const index = positions[event.key]
+      const index = positions[event.key]
 
-    if (index !== undefined) {
-      event.preventDefault()
+      if (index !== undefined) {
+        event.preventDefault()
 
-      move(index)
-    }
-  }, { signal })
+        move(index)
+      }
+    },
+    { signal }
+  )
 
   const finish = (value: string): void => {
     const color = value === 'custom' ? input?.value : value
@@ -105,13 +122,22 @@ export const initDeviceGallery = (gallery: HTMLElement): (() => void) => {
     for (const button of finishes) button.setAttribute('aria-pressed', String(button.dataset.deviceFinish === value))
   }
 
-  for (const button of finishes) button.addEventListener('click', () => {
-    finish(button.dataset.deviceFinish ?? 'white')
-  }, { signal })
+  for (const button of finishes)
+    button.addEventListener(
+      'click',
+      () => {
+        finish(button.dataset.deviceFinish ?? 'white')
+      },
+      { signal }
+    )
 
-  input?.addEventListener('input', () => {
-    finish('custom')
-  }, { signal })
+  input?.addEventListener(
+    'input',
+    () => {
+      finish('custom')
+    },
+    { signal }
+  )
 
   const observer = new ResizeObserver(update)
 

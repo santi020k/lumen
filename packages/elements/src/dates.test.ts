@@ -37,7 +37,8 @@ const picker = (attributes = ''): void => {
 }
 
 test('calendar localizes labels, preserves early years and blocks unsupported year navigation', () => {
-  document.body.innerHTML = '<lumen-calendar locale="es" month="0001-01" value="0001-01-03" data-next-month-label="Forward"></lumen-calendar>'
+  document.body.innerHTML =
+    '<lumen-calendar locale="es" month="0001-01" value="0001-01-03" data-next-month-label="Forward"></lumen-calendar>'
   enhanceLumenCalendars(document)
   expect(node('[data-ui-calendar-label]').textContent).toContain('enero')
   expect(node('[data-ui-calendar-prev]').getAttribute('aria-label')).toBe('Mes anterior')
@@ -66,7 +67,8 @@ test('calendar readonly prevents changes and dynamic disabled/bounds remove sele
 })
 
 test('calendar keyboard crosses months and form reset restores its initial submitted value', async () => {
-  document.body.innerHTML = '<form><lumen-calendar month="2026-07" value="2026-07-31" name="date"></lumen-calendar></form>'
+  document.body.innerHTML =
+    '<form><lumen-calendar month="2026-07" value="2026-07-31" name="date"></lumen-calendar></form>'
   enhanceLumenCalendars(document)
   const day = node('[data-date="2026-07-31"]')
 
@@ -79,9 +81,13 @@ test('calendar keyboard crosses months and form reset restores its initial submi
 
   if (!(form instanceof HTMLFormElement)) throw new Error('Expected form')
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   form.reset()
   await tick()
   expect(input('[data-ui-calendar-input]').value).toBe('2026-08-01')
@@ -105,7 +111,8 @@ test('picker links labels to the visible control and localizes date, calendar an
 })
 
 test.each(['2026-07-12', '', 'invalid'])('calendar resets to its latest configured value: %s', async value => {
-  document.body.innerHTML = '<form><lumen-calendar month="2026-07" value="2026-07-03" name="date"></lumen-calendar></form>'
+  document.body.innerHTML =
+    '<form><lumen-calendar month="2026-07" value="2026-07-03" name="date"></lumen-calendar></form>'
   enhanceLumenCalendars(document)
   node('lumen-calendar').setAttribute('value', value)
   await tick()
@@ -117,7 +124,9 @@ test.each(['2026-07-12', '', 'invalid'])('calendar resets to its latest configur
   await tick()
   const expected = value === 'invalid' ? '' : value
   expect(new FormData(form).get('date')).toBe(expected)
-  expect(document.querySelector('[data-ui-calendar-day][aria-selected="true"]')?.getAttribute('data-date') ?? '').toBe(expected)
+  expect(document.querySelector('[data-ui-calendar-day][aria-selected="true"]')?.getAttribute('data-date') ?? '').toBe(
+    expected
+  )
 })
 
 test('picker cannot open or mutate readonly values and closes after becoming disabled', async () => {
@@ -170,9 +179,13 @@ test('picker applies valid bounded selections, dispatches both native events, an
 
   if (!(form instanceof HTMLFormElement)) throw new Error('Expected form')
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   form.reset()
   await tick()
   expect(native.value).toBe('2026-07-24')
@@ -201,17 +214,15 @@ test('picker aborts the previous outside-click AbortSignal on repeated open and 
   const clickSignals: AbortSignal[] = []
   const originalAddEventListener = document.addEventListener.bind(document)
 
-  vi.spyOn(document, 'addEventListener').mockImplementation((
-    type: string,
-    listener: EventListenerOrEventListenerObject,
-    options?: boolean | AddEventListenerOptions
-  ) => {
-    if (type === 'click' && options && typeof options === 'object' && options.signal) {
-      clickSignals.push(options.signal)
-    }
+  vi.spyOn(document, 'addEventListener').mockImplementation(
+    (type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => {
+      if (type === 'click' && options && typeof options === 'object' && options.signal) {
+        clickSignals.push(options.signal)
+      }
 
-    originalAddEventListener(type, listener, options)
-  })
+      originalAddEventListener(type, listener, options)
+    }
+  )
 
   picker()
   const trigger = node('#date')
@@ -233,27 +244,25 @@ test('picker aborts the previous outside-click AbortSignal on repeated open and 
   expect(clickSignals[1]?.aborted).toBe(true)
 })
 
-test.each([
-  { altKey: true },
-  { ctrlKey: true },
-  { metaKey: true },
-  { isComposing: true }
-])('calendar ignores modified or composing keydown %o', options => {
-  document.body.innerHTML = '<lumen-calendar month="2026-07" value="2026-07-10"></lumen-calendar>'
-  enhanceLumenCalendars(document)
-  const day = node('[data-date="2026-07-10"]')
-  day.focus()
+test.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { isComposing: true }])(
+  'calendar ignores modified or composing keydown %o',
+  options => {
+    document.body.innerHTML = '<lumen-calendar month="2026-07" value="2026-07-10"></lumen-calendar>'
+    enhanceLumenCalendars(document)
+    const day = node('[data-date="2026-07-10"]')
+    day.focus()
 
-  const arrow = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight', ...options })
-  day.dispatchEvent(arrow)
-  expect(arrow.defaultPrevented).toBe(false)
-  expect(document.activeElement).toBe(day)
+    const arrow = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight', ...options })
+    day.dispatchEvent(arrow)
+    expect(arrow.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(day)
 
-  const enter = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter', ...options })
-  node('[data-date="2026-07-11"]').dispatchEvent(enter)
-  expect(enter.defaultPrevented).toBe(false)
-  expect(input('[data-ui-calendar-input]').value).toBe('2026-07-10')
-})
+    const enter = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter', ...options })
+    node('[data-date="2026-07-11"]').dispatchEvent(enter)
+    expect(enter.defaultPrevented).toBe(false)
+    expect(input('[data-ui-calendar-input]').value).toBe('2026-07-10')
+  }
+)
 
 test('calendar ignores canceled keydown events', () => {
   document.body.innerHTML = '<lumen-calendar month="2026-07" value="2026-07-10"></lumen-calendar>'
@@ -262,9 +271,13 @@ test('calendar ignores canceled keydown events', () => {
   const day = node('[data-date="2026-07-10"]')
   day.focus()
 
-  root.addEventListener('keydown', event => {
-    event.preventDefault()
-  }, { capture: true })
+  root.addEventListener(
+    'keydown',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true }
+  )
 
   day.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight' }))
   expect(document.activeElement).toBe(day)

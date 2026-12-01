@@ -16,13 +16,8 @@ export const readProgressChangeDetail = (detail: unknown): ProgressChangeDetail 
   return { max, value }
 }
 
-const updateProgress = (
-  root: HTMLElement,
-  { max, value }: ProgressChangeDetail
-): void => {
-  const current = normalizeLumenProgress(
-    root.getAttribute('aria-valuemax'), root.getAttribute('aria-valuenow')
-  )
+const updateProgress = (root: HTMLElement, { max, value }: ProgressChangeDetail): void => {
+  const current = normalizeLumenProgress(root.getAttribute('aria-valuemax'), root.getAttribute('aria-valuenow'))
 
   // Omitted or invalid fields keep the current state instead of resetting it.
   const next = normalizeLumenProgress(
@@ -30,9 +25,7 @@ const updateProgress = (
     value !== undefined && Number.isFinite(value) ? value : current.value
   )
 
-  const indicator = root.querySelector<HTMLElement>(
-    '[data-slot="progress-indicator"]'
-  )
+  const indicator = root.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
 
   root.setAttribute('aria-valuemax', String(next.max))
 

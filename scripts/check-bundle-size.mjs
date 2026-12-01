@@ -7,18 +7,44 @@ const measurements = [
   { file: 'packages/core/dist/world-map-pan.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-navigation.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-zoom.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
-  { file: 'packages/core/dist/world-map-data.generated.js', gzip: 85_000, packageName: '@santi020k/lumen-core', raw: 225_000 },
-  { file: 'packages/elements/dist/components/world-map.js', gzip: 3_500, packageName: '@santi020k/lumen-elements', raw: 14_000 },
+  {
+    file: 'packages/core/dist/world-map-data.generated.js',
+    gzip: 85_000,
+    packageName: '@santi020k/lumen-core',
+    raw: 225_000
+  },
+  {
+    file: 'packages/elements/dist/components/world-map.js',
+    gzip: 3_500,
+    packageName: '@santi020k/lumen-elements',
+    raw: 14_000
+  },
   { file: 'packages/core/dist/motion.js', gzip: 1_500, packageName: '@santi020k/lumen-core', raw: 4_500 },
   { file: 'packages/lumen/styles/motion.css', gzip: 1_000, packageName: '@santi020k/lumen', raw: 3_800 },
-  { file: 'packages/elements/dist/consumer-behaviors.js', gzip: 1_100, packageName: '@santi020k/lumen-elements', raw: 3_000 },
+  { file: 'packages/lumen/styles/route-motion.css', gzip: 1_600, packageName: '@santi020k/lumen', raw: 7_500 },
+  {
+    file: 'packages/elements/dist/consumer-behaviors.js',
+    gzip: 1_100,
+    packageName: '@santi020k/lumen-elements',
+    raw: 3_000
+  },
   { file: 'packages/core/dist/chart-activation.js', gzip: 1_300, packageName: '@santi020k/lumen-core', raw: 4_500 },
   { file: 'packages/react/dist/chart-recipes.js', gzip: 700, packageName: '@santi020k/lumen-react', raw: 1_800 },
-  { file: 'packages/elements/dist/chart-activation.js', gzip: 1_500, packageName: '@santi020k/lumen-elements', raw: 5_000 },
+  {
+    file: 'packages/elements/dist/chart-activation.js',
+    gzip: 1_500,
+    packageName: '@santi020k/lumen-elements',
+    raw: 5_000
+  },
   { file: 'packages/core/dist/virtual-window.js', gzip: 2_200, packageName: '@santi020k/lumen-core', raw: 7_000 },
   { file: 'packages/core/dist/virtual-collection.js', gzip: 2_500, packageName: '@santi020k/lumen-core', raw: 9_000 },
   { file: 'packages/react/dist/virtual-list-data.js', gzip: 2_000, packageName: '@santi020k/lumen-react', raw: 6_000 },
-  { file: 'packages/core/dist/phone-flags.generated.js', gzip: 205_000, packageName: '@santi020k/lumen-core', raw: 305_000 },
+  {
+    file: 'packages/core/dist/phone-flags.generated.js',
+    gzip: 205_000,
+    packageName: '@santi020k/lumen-core',
+    raw: 305_000
+  },
 
   { file: 'packages/react/dist/combobox.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
   { file: 'packages/core/dist/combobox.js', gzip: 2_400, packageName: '@santi020k/lumen-core', raw: 9_000 },
@@ -30,25 +56,84 @@ const measurements = [
   { file: 'packages/react/dist/dashboard.js', gzip: 800, packageName: '@santi020k/lumen-react', raw: 2_000 },
   { file: 'packages/react/dist/change-summary.js', gzip: 550, packageName: '@santi020k/lumen-react', raw: 1_500 },
   { file: 'packages/elements/dist/chart-html.js', gzip: 4_300, packageName: '@santi020k/lumen-elements', raw: 20_000 },
-  { file: 'packages/astro/runtime/controllers/data-table.ts', gzip: 1_450, packageName: '@santi020k/lumen-astro', raw: 4_500 },
+  {
+    file: 'packages/astro/runtime/controllers/data-table.ts',
+    gzip: 1_450,
+    packageName: '@santi020k/lumen-astro',
+    raw: 4_500
+  },
   { file: 'packages/astro/runtime/UIPrimitives.astro', kind: 'catalog', packageName: '@santi020k/lumen-astro' },
-  { file: 'packages/astro/runtime/controllers/back-to-top.ts', gzip: 1_400, packageName: '@santi020k/lumen-astro', raw: 4_000 },
-  { file: 'packages/astro/runtime/controllers/marquee.ts', gzip: 700, packageName: '@santi020k/lumen-astro', raw: 1_800 },
-  { file: 'packages/astro/runtime/controllers/motion.ts', gzip: 1_900, packageName: '@santi020k/lumen-astro', raw: 6_200 },
-  { file: 'packages/astro/runtime/controllers/share-links.ts', gzip: 900, packageName: '@santi020k/lumen-astro', raw: 2_400 },
-  { file: 'packages/astro/runtime/controllers/dialogs.ts', gzip: 2_000, packageName: '@santi020k/lumen-astro', raw: 6_000 },
-  { file: 'packages/astro/runtime/controllers/document-navigation.ts', gzip: 1_500, packageName: '@santi020k/lumen-astro', raw: 5_000 },
-  { file: 'packages/astro/runtime/controllers/file-upload.ts', gzip: 1_100, packageName: '@santi020k/lumen-astro', raw: 3_000 },
-  { file: 'packages/astro/runtime/controllers/optional-media.ts', gzip: 500, packageName: '@santi020k/lumen-astro', raw: 1_000 },
-  { file: 'packages/astro/runtime/controllers/comparison-reset.ts', gzip: 400, packageName: '@santi020k/lumen-astro', raw: 800 },
-  { file: 'packages/astro/runtime/controllers/image-comparison.ts', gzip: 900, packageName: '@santi020k/lumen-astro', raw: 2_000 },
+  {
+    file: 'packages/astro/runtime/controllers/back-to-top.ts',
+    gzip: 1_400,
+    packageName: '@santi020k/lumen-astro',
+    raw: 4_000
+  },
+  {
+    file: 'packages/astro/runtime/controllers/marquee.ts',
+    gzip: 700,
+    packageName: '@santi020k/lumen-astro',
+    raw: 1_800
+  },
+  {
+    file: 'packages/astro/runtime/controllers/motion.ts',
+    gzip: 1_900,
+    packageName: '@santi020k/lumen-astro',
+    raw: 6_200
+  },
+  {
+    file: 'packages/astro/runtime/controllers/share-links.ts',
+    gzip: 900,
+    packageName: '@santi020k/lumen-astro',
+    raw: 2_400
+  },
+  {
+    file: 'packages/astro/runtime/controllers/dialogs.ts',
+    gzip: 2_000,
+    packageName: '@santi020k/lumen-astro',
+    raw: 6_000
+  },
+  {
+    file: 'packages/astro/runtime/controllers/document-navigation.ts',
+    gzip: 1_500,
+    packageName: '@santi020k/lumen-astro',
+    raw: 5_000
+  },
+  {
+    file: 'packages/astro/runtime/controllers/file-upload.ts',
+    gzip: 1_100,
+    packageName: '@santi020k/lumen-astro',
+    raw: 3_000
+  },
+  {
+    file: 'packages/astro/runtime/controllers/optional-media.ts',
+    gzip: 500,
+    packageName: '@santi020k/lumen-astro',
+    raw: 1_000
+  },
+  {
+    file: 'packages/astro/runtime/controllers/comparison-reset.ts',
+    gzip: 400,
+    packageName: '@santi020k/lumen-astro',
+    raw: 800
+  },
+  {
+    file: 'packages/astro/runtime/controllers/image-comparison.ts',
+    gzip: 900,
+    packageName: '@santi020k/lumen-astro',
+    raw: 2_000
+  },
   { file: 'packages/lumen/styles.css', kind: 'catalog', packageName: '@santi020k/lumen' },
   { file: 'packages/react/dist/components.js', kind: 'catalog', packageName: '@santi020k/lumen-react' },
   {
     file: 'packages/react/dist/hooks.js',
     kind: 'catalog',
     packageName: '@santi020k/lumen-react',
-    relatedFiles: ['packages/react/dist/toast-context.js', 'packages/react/dist/toast-provider.js', 'packages/react/dist/select-form.js']
+    relatedFiles: [
+      'packages/react/dist/toast-context.js',
+      'packages/react/dist/toast-provider.js',
+      'packages/react/dist/select-form.js'
+    ]
   },
   { file: 'packages/elements/dist/define.js', kind: 'catalog', packageName: '@santi020k/lumen-elements' },
   {
@@ -61,7 +146,8 @@ const measurements = [
   },
   {
     label: 'Elements VirtualList consumer',
-    contents: "import { defineLumenVirtualList } from '@santi020k/lumen-elements/components/virtual-list'; defineLumenVirtualList()",
+    contents:
+      "import { defineLumenVirtualList } from '@santi020k/lumen-elements/components/virtual-list'; defineLumenVirtualList()",
     resolveDirectory: 'packages/elements',
     packageName: '@santi020k/lumen-elements',
     raw: 9_000,

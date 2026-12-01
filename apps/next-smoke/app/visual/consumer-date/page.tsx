@@ -1,8 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
-
 import { Button, DatePicker, Field, FieldError, Label, Stack, Typography } from '@santi020k/lumen-react'
+import { useRef, useState } from 'react'
 
 export default function ConsumerDatePage() {
   const [appointment, setAppointment] = useState('2026-09-10')
@@ -12,14 +11,17 @@ export default function ConsumerDatePage() {
 
   return (
     <Stack as="main" className="visual-host" gap="section">
-      <Typography><h1>Consumer date feedback</h1></Typography>
+      <Typography>
+        <h1>Consumer date feedback</h1>
+      </Typography>
       <Field>
         <Label htmlFor="saved-appointment">Saved appointment</Label>
         <DatePicker id="saved-appointment" locale="en" value={appointment} onValueChange={setAppointment} />
       </Field>
-      <Button onClick={() => {
-        setAppointment('2024-03-12')
-      }}
+      <Button
+        onClick={() => {
+          setAppointment('2024-03-12')
+        }}
       >
         Load saved appointment
       </Button>
@@ -36,31 +38,39 @@ export default function ConsumerDatePage() {
           aria-describedby="date-feedback"
           aria-errormessage="date-error"
         />
-        <Typography><p id="date-feedback">Application validation belongs to the consumer.</p></Typography>
-        <FieldError id="date-error" hidden={!applicationError}>Check the saved date.</FieldError>
+        <Typography>
+          <p id="date-feedback">Application validation belongs to the consumer.</p>
+        </Typography>
+        <FieldError id="date-error" hidden={!applicationError}>
+          Check the saved date.
+        </FieldError>
       </Field>
       <Stack direction="horizontal" gap="related" wrap>
-        <Button onClick={() => {
-          inputRef.current?.checkValidity()
-        }}
+        <Button
+          onClick={() => {
+            inputRef.current?.checkValidity()
+          }}
         >
           Check required date
         </Button>
-        <Button onClick={() => {
-          setRequiredDate('2026-09-10')
-        }}
+        <Button
+          onClick={() => {
+            setRequiredDate('2026-09-10')
+          }}
         >
           Fill valid date
         </Button>
-        <Button onClick={() => {
-          setApplicationError('grammar')
-        }}
+        <Button
+          onClick={() => {
+            setApplicationError('grammar')
+          }}
         >
           Set application error
         </Button>
-        <Button onClick={() => {
-          setApplicationError(undefined)
-        }}
+        <Button
+          onClick={() => {
+            setApplicationError(undefined)
+          }}
         >
           Clear application error
         </Button>

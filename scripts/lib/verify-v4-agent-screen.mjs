@@ -6,18 +6,27 @@ import { expect } from '@playwright/test'
 const verifyContentFlow = async page => {
   await expect(page.getByRole('heading', { name: 'Notification settings', level: 1 })).toBeVisible()
 
-  for (const [name, gap] of [['Settings sections', '32px'], ['Preference groups', '16px'], ['Preference actions', '8px']]) {
+  for (const [name, gap] of [
+    ['Settings sections', '32px'],
+    ['Preference groups', '16px'],
+    ['Preference actions', '8px']
+  ]) {
     const group = page.getByRole('group', { name, exact: true })
 
     await expect(group).toHaveCSS('gap', gap)
 
-    const margins = await group.evaluate(element => [...element.children].map(child => {
-      const style = getComputedStyle(child)
+    const margins = await group.evaluate(element =>
+      [...element.children].map(child => {
+        const style = getComputedStyle(child)
 
-      return [style.marginTop, style.marginBottom]
-    }))
+        return [style.marginTop, style.marginBottom]
+      })
+    )
 
-    assert.ok(margins.every(values => values.every(value => value === '0px')), `${name} duplicates gap with child margins.`)
+    assert.ok(
+      margins.every(values => values.every(value => value === '0px')),
+      `${name} duplicates gap with child margins.`
+    )
   }
 
   const container = page.locator('[data-ui-container]')
@@ -27,10 +36,17 @@ const verifyContentFlow = async page => {
   const gutter = await container.evaluate(element => {
     const bounds = element.getBoundingClientRect()
 
-    return { left: bounds.left, right: innerWidth - bounds.right, padding: getComputedStyle(element).paddingInlineStart }
+    return {
+      left: bounds.left,
+      right: innerWidth - bounds.right,
+      padding: getComputedStyle(element).paddingInlineStart
+    }
   })
 
-  assert.ok(gutter.left >= 16 && Math.abs(gutter.left - gutter.right) < 1, 'Page gutters must be symmetric and token-owned.')
+  assert.ok(
+    gutter.left >= 16 && Math.abs(gutter.left - gutter.right) < 1,
+    'Page gutters must be symmetric and token-owned.'
+  )
 
   assert.equal(gutter.padding, '0px', 'Container duplicates its page gutters with padding.')
 
@@ -94,7 +110,11 @@ const verifyPresets = async (page, capture) => {
 
     await expect(preview).toHaveAttribute('data-lumen-scheme', dark ? 'dark' : 'light')
 
-    for (const [name, radius] of [['Studio', '0.375rem'], ['Glass', '0.875rem'], ['Default', '0.625rem']]) {
+    for (const [name, radius] of [
+      ['Studio', '0.375rem'],
+      ['Glass', '0.875rem'],
+      ['Default', '0.625rem']
+    ]) {
       const button = page.getByRole('button', { name, exact: true })
 
       await button.focus()
@@ -107,11 +127,15 @@ const verifyPresets = async (page, capture) => {
 
       await expect(preview).toHaveAttribute('data-lumen-preset', name.toLowerCase())
 
-      assert.equal(await preview.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-radius').trim()), radius)
+      assert.equal(
+        await preview.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-radius').trim()),
+        radius
+      )
 
       await expect(primary).toHaveCSS('backdrop-filter', 'none')
 
-      if (name === 'Glass') assert.notEqual(await supporting.evaluate(element => getComputedStyle(element).backdropFilter), 'none')
+      if (name === 'Glass')
+        assert.notEqual(await supporting.evaluate(element => getComputedStyle(element).backdropFilter), 'none')
       else await expect(supporting).toHaveCSS('backdrop-filter', 'none')
 
       await expect(field).toHaveValue('Orion')
@@ -131,11 +155,23 @@ export const verifyV4AgentScreen = async (page, kind, directory, root, width) =>
       await Promise.allSettled(transitions.map(animation => animation.finished))
     })
 
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Horizontal overflow at ${width}px`)
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+      `Horizontal overflow at ${width}px`
+    )
 
-    const violations = await page.evaluate(async () => (await window.axe.run(document, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }
-    })).violations.map(value => ({ id: value.id, impact: value.impact, nodes: value.nodes.map(node => ({ target: node.target, summary: node.failureSummary })) })))
+    const violations = await page.evaluate(async () =>
+      (
+        await window.axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }
+        })
+      ).violations.map(value => ({
+        id: value.id,
+        impact: value.impact,
+        nodes: value.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
+      }))
+    )
 
     await page.screenshot({ path: join(directory, `${width}-${suffix}.png`), fullPage: true })
 

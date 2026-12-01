@@ -1,16 +1,11 @@
 import { readFile } from 'node:fs/promises'
 
-const componentSource = await readFile(
-  new URL('../packages/core/src/components.ts', import.meta.url),
-  'utf8'
-)
+const componentSource = await readFile(new URL('../packages/core/src/components.ts', import.meta.url), 'utf8')
 
-const componentCatalogSource = componentSource.match(
-  /export const lumenComponentNames = \[([\s\S]*?)\] as const/
-)?.[1] ?? ''
+const componentCatalogSource =
+  componentSource.match(/export const lumenComponentNames = \[([\s\S]*?)\] as const/)?.[1] ?? ''
 
-const componentNames = [...componentCatalogSource.matchAll(/^ {2}'([^']+)',?$/gm)]
-  .map(match => match[1])
+const componentNames = [...componentCatalogSource.matchAll(/^ {2}'([^']+)',?$/gm)].map(match => match[1])
 
 const [
   elementsDefineSource,
@@ -19,60 +14,106 @@ const [
   reactHooksSource,
   reactServerComponentsSource
 ] = await Promise.all([
-  Promise.all(['define', 'consumer-behaviors', 'editorial-behaviors'].map(name => readFile(new URL(`../packages/elements/src/${name}.ts`, import.meta.url), 'utf8'))).then(sources => sources.join('\n')),
+  Promise.all(
+    ['define', 'consumer-behaviors', 'editorial-behaviors'].map(name =>
+      readFile(new URL(`../packages/elements/src/${name}.ts`, import.meta.url), 'utf8')
+    )
+  ).then(sources => sources.join('\n')),
+  Promise.all(
+    [
+      'ai-surfaces',
+      'badge',
+      'button',
+      'card',
+      'character-count',
+      'combobox',
+      'content-lists',
+      'foundations',
+      'dashboard',
+      'headers',
+      'heading-anchor',
+      'device-frame',
+      'image-comparison',
+      'media-viewport',
+      'media-selection',
+      'load-more',
+      'page-nav',
+      'reorderable-list',
+      'route-progress',
+      'secret-value',
+      'selection-bar',
+      'selection-card',
+      'settings-row',
+      'sidebar-item',
+      'site-chrome',
+      'split-text',
+      'status-display',
+      'status-dot',
+      'timer',
+      'swipe-card',
+      'install-command',
+      'terminal',
+      'world-map',
+      'timeline',
+      'virtual-list',
+      'visual-interactions',
+      'marquee',
+      'share-links',
+      'testimonial',
+      'text-roll',
+      'scroll-motion'
+    ].map(name => readFile(new URL(`../packages/elements/src/components/${name}.ts`, import.meta.url), 'utf8'))
+  ).then(sources => sources.join('\n')),
+  Promise.all(
+    [
+      'selection-card',
+      'editorial-controls',
+      'dialog',
+      'reading-navigation',
+      'label',
+      'ai-surfaces',
+      'device-frame',
+      'amount-field',
+      'attachments',
+      'bullet-chart',
+      'comparison-chart',
+      'combobox',
+      'components',
+      'data-table',
+      'expanded-charts',
+      'dashboard',
+      'change-summary',
+      'character-count',
+      'image-comparison',
+      'media-viewport',
+      'media-selection',
+      'secret-value',
+      'site-header',
+      'split-text',
+      'timer',
+      'world-map',
+      'interval-charts',
+      'virtual-list',
+      'visual-interactions',
+      'marquee',
+      'share-links',
+      'testimonial',
+      'text-roll',
+      'install-command',
+      'terminal',
+      'reorderable-list',
+      'selection-bar',
+      'swipe-card',
+      'heading-anchor',
+      'load-more',
+      'route-progress',
+      'scroll-motion'
+    ].map(name => readFile(new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'))
+  ).then(sources => sources.join('\n')),
   Promise.all([
-    'ai-surfaces',
-    'badge',
-    'button',
-    'card',
-    'character-count',
-    'combobox',
-    'content-lists',
-    'foundations',
-    'dashboard',
-    'headers',
-    'heading-anchor',
-    'device-frame',
-    'image-comparison',
-    'media-viewport',
-    'media-selection',
-    'load-more',
-    'page-nav',
-    'reorderable-list',
-    'route-progress',
-    'secret-value',
-    'selection-bar',
-    'selection-card',
-    'settings-row',
-    'sidebar-item',
-    'site-chrome',
-    'split-text',
-    'status-display',
-    'status-dot',
-    'timer',
-    'swipe-card',
-    'install-command',
-    'terminal',
-    'world-map',
-    'timeline',
-    'virtual-list',
-    'visual-interactions',
-    'marquee',
-    'share-links',
-    'testimonial',
-    'text-roll',
-    'scroll-motion'
-  ].map(name => readFile(
-    new URL(`../packages/elements/src/components/${name}.ts`, import.meta.url),
-    'utf8'
-  ))).then(sources => sources.join('\n')),
-  Promise.all(['selection-card', 'editorial-controls', 'dialog', 'reading-navigation', 'label', 'ai-surfaces', 'device-frame', 'amount-field', 'attachments', 'bullet-chart', 'comparison-chart', 'combobox', 'components', 'data-table', 'expanded-charts', 'dashboard', 'change-summary', 'character-count', 'image-comparison', 'media-viewport', 'media-selection', 'secret-value', 'site-header', 'split-text', 'timer', 'world-map', 'interval-charts', 'virtual-list', 'visual-interactions', 'marquee', 'share-links', 'testimonial', 'text-roll', 'install-command', 'terminal', 'reorderable-list', 'selection-bar', 'swipe-card', 'heading-anchor', 'load-more', 'route-progress', 'scroll-motion'].map(name => readFile(
-    new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'
-  ))).then(sources => sources.join('\n')),
-  Promise.all([
-    ...['hooks', 'rich-text-editor'].map(name => readFile(
-      new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8'
-    )),
+    ...['hooks', 'rich-text-editor'].map(name =>
+      readFile(new URL(`../packages/react/src/${name}.tsx`, import.meta.url), 'utf8')
+    ),
     readFile(new URL('../packages/react/src/dialog-controller.ts', import.meta.url), 'utf8')
   ]).then(sources => sources.join('\n')),
   readFile(new URL('../packages/react/src/server-components.tsx', import.meta.url), 'utf8')
@@ -90,7 +131,7 @@ const exceptions = {
   NativeSelect: 'ui-select'
 }
 
-const slug = (name) =>
+const slug = name =>
   name
     .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
     .toLowerCase()
@@ -99,10 +140,7 @@ const slug = (name) =>
 const failures = []
 
 for (const name of componentNames) {
-  const astroSource = await readFile(
-    new URL(`../packages/astro/components/${name}.astro`, import.meta.url),
-    'utf8'
-  )
+  const astroSource = await readFile(new URL(`../packages/astro/components/${name}.astro`, import.meta.url), 'utf8')
 
   const rootClass = exceptions[name] ?? `ui-${slug(name)}`
 
@@ -172,9 +210,9 @@ const sharedBehaviorAttributes = [
 ]
 
 const allAstroSource = (
-  await Promise.all(componentNames.map(name =>
-    readFile(new URL(`../packages/astro/components/${name}.astro`, import.meta.url), 'utf8')
-  ))
+  await Promise.all(
+    componentNames.map(name => readFile(new URL(`../packages/astro/components/${name}.astro`, import.meta.url), 'utf8'))
+  )
 ).join('\n')
 
 for (const attribute of sharedBehaviorAttributes) {

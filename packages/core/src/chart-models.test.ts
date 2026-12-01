@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import {
   createLumenHeatmapModel,
@@ -29,25 +29,44 @@ test.each([
 })
 
 test('line series preserve non-finite numeric gaps alongside usable data', () => {
-  const model = createLumenLineChartModel([{ id: 'a', label: 'A', data: [{ x: 'A', y: 1 }, { x: 'B', y: Infinity }] }])
+  const model = createLumenLineChartModel([
+    {
+      id: 'a',
+      label: 'A',
+      data: [
+        { x: 'A', y: 1 },
+        { x: 'B', y: Number.POSITIVE_INFINITY }
+      ]
+    }
+  ])
 
   expect(model.categories).toEqual(['A', 'B'])
   expect(model.series).toHaveLength(1)
 })
 
-test.each([null,
+test.each([
+  null,
   1,
   'annotation',
   [],
   {},
   { id: 'a', label: 'A', value: 1, axis: 'z' },
   { id: 'a', label: null, value: 1 },
-  { id: 'a', label: 'A', value: Infinity },
+  { id: 'a', label: 'A', value: Number.POSITIVE_INFINITY },
   { id: 'a', label: 'A', value: 1, tone: 'invalid' }
 ])('line charts ignore malformed decoded annotations: %j', annotation => {
   const valid = { id: 'target', label: 'Target', value: 5 }
   const model: unknown = Reflect.apply(createLumenLineChartModel, undefined, [
-    [{ id: 'a', label: 'A', data: [{ x: 'A', y: 0 }, { x: 'B', y: 10 }] }],
+    [
+      {
+        id: 'a',
+        label: 'A',
+        data: [
+          { x: 'A', y: 0 },
+          { x: 'B', y: 10 }
+        ]
+      }
+    ],
     { annotations: [annotation, valid] }
   ])
   expect(model).toMatchObject({ annotationMarks: [{ ...valid, axis: 'y' }] })
@@ -58,14 +77,15 @@ test.each([null, 1, {}])('line charts ignore malformed annotation containers: %j
   expect(model).toMatchObject({ annotationMarks: [] })
 })
 
-test.each([null,
+test.each([
+  null,
   undefined,
   1,
   'cell',
   [],
   {},
   { x: null, y: 'Y', value: 1 },
-  { x: 'X', y: Infinity, value: 1 },
+  { x: 'X', y: Number.POSITIVE_INFINITY, value: 1 },
   { x: 'X', y: 'Y', value: '1' },
   { x: 'X', y: 'Y', value: 1, label: null },
   { x: 'X', y: 'Y', value: 1, id: 1 },
@@ -82,10 +102,20 @@ test.each([null,
 describe('continuous line chart model', () => {
   for (const width of [240, 320]) {
     for (const xScale of ['categorical', 'linear'] as const) {
-      test(`keeps a positive ${xScale} plot at ${width}px with verbose value labels`, () => {
-        const model = createLumenLineChartModel([
-          { id: 'amount', label: 'Amount', data: [{ x: 0, y: 10 }, { x: 10, y: 20 }] }
-        ], { width, xScale, formatValue: value => `$${value.toFixed(2)} Colombian pesos` })
+      it(`keeps a positive ${xScale} plot at ${width}px with verbose value labels`, () => {
+        const model = createLumenLineChartModel(
+          [
+            {
+              id: 'amount',
+              label: 'Amount',
+              data: [
+                { x: 0, y: 10 },
+                { x: 10, y: 20 }
+              ]
+            }
+          ],
+          { width, xScale, formatValue: value => `$${value.toFixed(2)} Colombian pesos` }
+        )
 
         expect(model.width - model.padding - model.paddingLeft).toBeGreaterThanOrEqual(40)
         expect(model.positions[1]).toBeGreaterThan(model.positions[0] ?? 0)
@@ -95,11 +125,21 @@ describe('continuous line chart model', () => {
     }
   }
 
-  test('shares the actual elapsed-time domain across sparse series and sorts coordinates', () => {
-    const model = createLumenLineChartModel([
-      { id: 'a', label: 'A', data: [{ x: 100, y: 8 }, { x: 0, y: 2 }] },
-      { id: 'b', label: 'B', data: [{ x: 10, y: 4 }] }
-    ], { xScale: 'linear' })
+  it('shares the actual elapsed-time domain across sparse series and sorts coordinates', () => {
+    const model = createLumenLineChartModel(
+      [
+        {
+          id: 'a',
+          label: 'A',
+          data: [
+            { x: 100, y: 8 },
+            { x: 0, y: 2 }
+          ]
+        },
+        { id: 'b', label: 'B', data: [{ x: 10, y: 4 }] }
+      ],
+      { xScale: 'linear' }
+    )
     expect(model.categories).toEqual([0, 10, 100])
     const [start = 0, middle = 0, end = 0] = model.positions
     expect((middle - start) / (end - start)).toBeCloseTo(0.1)
@@ -107,48 +147,84 @@ describe('continuous line chart model', () => {
     expect(model.series[0]?.data[1]?.y).toBeNull()
   })
 
-  test('preserves missing observations and rejects invalid time coordinates', () => {
-    const model = createLumenLineChartModel([{ id: 'a',
-      label: 'A',
-      data: [
-        { x: '2026-10-01T00:00:00Z', y: 3 },
-        { x: '2026-10-02T00:00:00Z', y: null },
-        { x: '2026-10-04T00:00:00Z', y: 6 },
-        { x: 'invalid', y: 99 }
-      ] }], { xScale: 'time' })
+  it('preserves missing observations and rejects invalid time coordinates', () => {
+    const model = createLumenLineChartModel(
+      [
+        {
+          id: 'a',
+          label: 'A',
+          data: [
+            { x: '2026-10-01T00:00:00Z', y: 3 },
+            { x: '2026-10-02T00:00:00Z', y: null },
+            { x: '2026-10-04T00:00:00Z', y: 6 },
+            { x: 'invalid', y: 99 }
+          ]
+        }
+      ],
+      { xScale: 'time' }
+    )
     expect(model.categories).toHaveLength(3)
     expect(model.geometries[0]?.path.match(/M/gu)).toHaveLength(2)
     expect(model.domain.max).toBeLessThan(99)
   })
 
-  test('positions annotations in data space and omits out-of-domain annotations', () => {
-    const model = createLumenLineChartModel([{ id: 'a', label: 'A', data: [{ x: 0, y: 1 }, { x: 10, y: 9 }] }], {
-      annotations: [
-        { axis: 'x', id: 'event', label: 'Launch', value: 5 },
-        { id: 'target', label: 'Goal', value: 6 },
-        { id: 'outside', label: 'Outside', value: 50 }
+  it('positions annotations in data space and omits out-of-domain annotations', () => {
+    const model = createLumenLineChartModel(
+      [
+        {
+          id: 'a',
+          label: 'A',
+          data: [
+            { x: 0, y: 1 },
+            { x: 10, y: 9 }
+          ]
+        }
       ],
-      xScale: 'linear'
-    })
+      {
+        annotations: [
+          { axis: 'x', id: 'event', label: 'Launch', value: 5 },
+          { id: 'target', label: 'Goal', value: 6 },
+          { id: 'outside', label: 'Outside', value: 50 }
+        ],
+        xScale: 'linear'
+      }
+    )
     expect(model.annotationMarks.map(mark => mark.id)).toEqual(['event', 'target'])
     expect(model.annotationMarks[0]?.coordinate).toBe((model.paddingLeft + model.width - model.padding) / 2)
   })
 
-  test('keeps source observations while limiting ticks to an explicit viewport', () => {
-    const model = createLumenLineChartModel([{ id: 'a',
-      label: 'A',
-      data: [{ x: 0, y: 0 }, { x: 50, y: 50 }, { x: 100, y: 100 }] }], {
-      xScale: 'linear', xDomain: { min: 25, max: 75 }, domain: { min: 25, max: 75 }
-    })
+  it('keeps source observations while limiting ticks to an explicit viewport', () => {
+    const model = createLumenLineChartModel(
+      [
+        {
+          id: 'a',
+          label: 'A',
+          data: [
+            { x: 0, y: 0 },
+            { x: 50, y: 50 },
+            { x: 100, y: 100 }
+          ]
+        }
+      ],
+      {
+        xScale: 'linear',
+        xDomain: { min: 25, max: 75 },
+        domain: { min: 25, max: 75 }
+      }
+    )
     expect(model.categories).toEqual([0, 50, 100])
-    expect(model.categoryTicks.every(tick => tick.position >= model.paddingLeft &&
-      tick.position <= model.width - model.padding)).toBe(true)
+    expect(
+      model.categoryTicks.every(
+        tick => tick.position >= model.paddingLeft && tick.position <= model.width - model.padding
+      )
+    ).toBe(true)
     expect(model.domain).toEqual({ min: 25, max: 75 })
   })
 })
 
 describe('waterfall geometry', () => {
-  test.each([null,
+  it.each([
+    null,
     undefined,
     1,
     'row',
@@ -164,18 +240,24 @@ describe('waterfall geometry', () => {
     expect(model).toMatchObject({ marks: [], connectors: [], categoryTicks: [], valid: false })
   })
 
-  test('reserves axis space using the renderer font size and keeps a positive plotting width', () => {
+  it('reserves axis space using the renderer font size and keeps a positive plotting width', () => {
     const data = [{ id: 'value', label: 'Value', value: 120 }]
     const native = createLumenWaterfallGeometry(data, { width: 266, axisFontSize: 12 })
     const web = createLumenWaterfallGeometry(data, { width: 266 })
     expect(native.left).toBe(web.left / 2)
-    const large = createLumenWaterfallGeometry(data, { width: 266, axisFontSize: 48, formatValue: value => `${value} very long units` })
+    const large = createLumenWaterfallGeometry(data, {
+      width: 266,
+      axisFontSize: 48,
+      formatValue: value => `${value} very long units`
+    })
     expect(large.marks[0]?.width).toBeGreaterThan(0)
     expect(large.right - large.left).toBeGreaterThanOrEqual(40)
-    expect(createLumenWaterfallGeometry(data, { axisFontSize: NaN }).left).toBe(createLumenWaterfallGeometry(data).left)
+    expect(createLumenWaterfallGeometry(data, { axisFontSize: Number.NaN }).left).toBe(
+      createLumenWaterfallGeometry(data).left
+    )
   })
 
-  test('uses signed changes and explicit totals without mutating input', () => {
+  it('uses signed changes and explicit totals without mutating input', () => {
     const data = [
       { id: 'opening', label: 'Opening', kind: 'total' as const, value: 100 },
       { id: 'income', label: 'Income', value: 40 },
@@ -183,17 +265,28 @@ describe('waterfall geometry', () => {
       { id: 'closing', label: 'Closing', kind: 'total' as const, value: -40 }
     ]
     const model = createLumenWaterfallGeometry(data)
-    expect(model.marks.map(({ start, end }) => [start, end])).toEqual([[0, 100], [100, 140], [140, -40], [0, -40]])
+    expect(model.marks.map(({ start, end }) => [start, end])).toEqual([
+      [0, 100],
+      [100, 140],
+      [140, -40],
+      [0, -40]
+    ])
     expect(model.marks.every(mark => mark.height >= 0 && Number.isFinite(mark.y))).toBe(true)
     expect(model.connectors).toHaveLength(3)
     expect(data[1]).not.toHaveProperty('start')
   })
 
-  test('fails closed for non-finite changes, overflowing totals and duplicate identities', () => {
+  it('fails closed for non-finite changes, overflowing totals and duplicate identities', () => {
     for (const data of [
-      [{ id: 'a', label: 'A', value: NaN }],
-      [{ id: 'a', label: 'A', value: Number.MAX_VALUE }, { id: 'b', label: 'B', value: Number.MAX_VALUE }],
-      [{ id: 'a', label: 'A', value: 1 }, { id: 'a', label: 'B', value: 2 }]
+      [{ id: 'a', label: 'A', value: Number.NaN }],
+      [
+        { id: 'a', label: 'A', value: Number.MAX_VALUE },
+        { id: 'b', label: 'B', value: Number.MAX_VALUE }
+      ],
+      [
+        { id: 'a', label: 'A', value: 1 },
+        { id: 'a', label: 'B', value: 2 }
+      ]
     ]) {
       expect(createLumenWaterfallGeometry(data)).toMatchObject({ marks: [], valid: false })
     }
@@ -201,7 +294,8 @@ describe('waterfall geometry', () => {
 })
 
 describe('histogram geometry', () => {
-  test.each([null,
+  it.each([
+    null,
     undefined,
     1,
     'bin',
@@ -216,8 +310,11 @@ describe('histogram geometry', () => {
     expect(model).toMatchObject({ bins: [], marks: [], categoryTicks: [], valid: false, xDomain: { min: 0, max: 1 } })
   })
 
-  test('keeps gaps and zero bins, and sorts without mutating the input', () => {
-    const bins = [{ start: 20, end: 30, count: 0 }, { start: 0, end: 10, count: 4 }]
+  it('keeps gaps and zero bins, and sorts without mutating the input', () => {
+    const bins = [
+      { start: 20, end: 30, count: 0 },
+      { start: 0, end: 10, count: 4 }
+    ]
     const model = createLumenHistogramGeometry(bins)
     expect(model.marks.map(mark => mark.start)).toEqual([0, 20])
     expect(model.marks[1]?.height).toBe(0)
@@ -225,31 +322,41 @@ describe('histogram geometry', () => {
     expect(model.valid).toBe(true)
   })
 
-  test('requires density for unequal-width bins and preserves area proportional to frequency', () => {
-    const bins = [{ start: 0, end: 10, count: 20 }, { start: 10, end: 30, count: 20 }]
+  it('requires density for unequal-width bins and preserves area proportional to frequency', () => {
+    const bins = [
+      { start: 0, end: 10, count: 20 },
+      { start: 10, end: 30, count: 20 }
+    ]
     expect(createLumenHistogramGeometry(bins).valid).toBe(false)
     const model = createLumenHistogramGeometry(bins, { frequency: 'density' })
     expect(model.marks.map(mark => mark.value)).toEqual([2, 1])
     expect(model.marks[1]?.width).toBeCloseTo(2 * ((model.marks[0]?.width ?? 0) + 1) - 1)
   })
 
-  test('rejects overlapping, reversed, negative and non-finite bins', () => {
+  it('rejects overlapping, reversed, negative and non-finite bins', () => {
     for (const bins of [
-      [{ start: 0, end: 10, count: 1 }, { start: 5, end: 15, count: 2 }],
+      [
+        { start: 0, end: 10, count: 1 },
+        { start: 5, end: 15, count: 2 }
+      ],
       [{ start: 10, end: 0, count: 1 }],
       [{ start: 0, end: 10, count: -1 }],
-      [{ start: 0, end: Infinity, count: 1 }]
-    ]) expect(createLumenHistogramGeometry(bins)).toMatchObject({ marks: [], valid: false })
+      [{ start: 0, end: Number.POSITIVE_INFINITY, count: 1 }]
+    ])
+      expect(createLumenHistogramGeometry(bins)).toMatchObject({ marks: [], valid: false })
   })
 })
 
 test('heatmaps keep missing cells distinct from zero and use the same first cell for each coordinate', () => {
-  const model = createLumenHeatmapModel([
-    { x: 'A', y: 'Day', value: null },
-    { x: 'B', y: 'Day', value: 0 },
-    { x: 'B', y: 'Day', value: 100 },
-    { x: 'C', y: 'Day', value: -2 }
-  ], { colorScale: 'diverging' })
+  const model = createLumenHeatmapModel(
+    [
+      { x: 'A', y: 'Day', value: null },
+      { x: 'B', y: 'Day', value: 0 },
+      { x: 'B', y: 'Day', value: 100 },
+      { x: 'C', y: 'Day', value: -2 }
+    ],
+    { colorScale: 'diverging' }
+  )
   expect(model.cells.map(cell => cell.value)).toEqual([null, 0, -2])
   expect(model.xTicks.length).toBeGreaterThan(0)
   expect(model.yTicks[0]?.label).toBe('Day')
@@ -258,7 +365,10 @@ test('heatmaps keep missing cells distinct from zero and use the same first cell
 })
 
 test('diverging color domains and legends agree at their neutral midpoint', () => {
-  const data = [{ x: 'A', y: 'Day', value: -2 }, { x: 'B', y: 'Day', value: 6 }]
+  const data = [
+    { x: 'A', y: 'Day', value: -2 },
+    { x: 'B', y: 'Day', value: 6 }
+  ]
   const automatic = createLumenHeatmapModel(data, { colorScale: 'diverging' })
   expect(automatic.domain.min).toBe(-automatic.domain.max)
   expect(automatic.midpointPercent).toBe(50)
@@ -271,8 +381,12 @@ test('diverging color domains and legends agree at their neutral midpoint', () =
 test('native and web heatmap weights preserve zero, signs, clamping, and extreme domains', () => {
   const domain = { min: -10, max: 20 }
   expect(getLumenHeatmapColorMix(null, domain)).toBeNull()
-  expect(getLumenHeatmapColorMix(NaN, domain)).toBeNull()
-  expect(getLumenHeatmapColorMix(0, domain, 'diverging')).toEqual({ base: 'divergingMid', overlay: 'divergingPositive', ratio: 0 })
+  expect(getLumenHeatmapColorMix(Number.NaN, domain)).toBeNull()
+  expect(getLumenHeatmapColorMix(0, domain, 'diverging')).toEqual({
+    base: 'divergingMid',
+    overlay: 'divergingPositive',
+    ratio: 0
+  })
   expect(getLumenHeatmapColorMix(-5, domain, 'diverging')).toMatchObject({ overlay: 'divergingNegative', ratio: 0.5 })
   expect(getLumenHeatmapColorMix(10, domain, 'diverging')).toMatchObject({ overlay: 'divergingPositive', ratio: 0.5 })
   expect(getLumenHeatmapColorMix(30, domain, 'diverging')?.ratio).toBe(1)
@@ -283,13 +397,28 @@ test('native and web heatmap weights preserve zero, signs, clamping, and extreme
 })
 
 test('line charts keep the first valid annotation for each ID across updates', () => {
-  const series = [{ id: 'a', label: 'A', data: [{ x: 'A', y: 0 }, { x: 'B', y: 10 }] }]
+  const series = [
+    {
+      id: 'a',
+      label: 'A',
+      data: [
+        { x: 'A', y: 0 },
+        { x: 'B', y: 10 }
+      ]
+    }
+  ]
   const first = { id: 'target', label: 'First', value: 2 }
   const duplicate = { id: 'target', label: 'Duplicate', value: 8 }
   const other = { id: 'other', label: 'Other', value: 5 }
   for (const [annotations, labels] of [
-    [[first, duplicate, other], ['First', 'Other']],
-    [[other, duplicate, first], ['Other', 'Duplicate']],
+    [
+      [first, duplicate, other],
+      ['First', 'Other']
+    ],
+    [
+      [other, duplicate, first],
+      ['Other', 'Duplicate']
+    ],
     [[first], ['First']]
   ] as const) {
     const model = createLumenLineChartModel(series, { annotations })
@@ -299,13 +428,30 @@ test('line charts keep the first valid annotation for each ID across updates', (
 })
 
 test('heatmaps retain finite sibling cells when measurements are unavailable', () => {
-  const data = [NaN, Infinity, -Infinity, null, 0, 2].map((value, x) => ({ x, y: 'Row', value }))
+  const data = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, null, 0, 2].map((value, x) => ({
+    x,
+    y: 'Row',
+    value
+  }))
   expect(normalizeLumenHeatmapData(data)).toEqual(data)
   for (const model of [createLumenHeatmapGeometry(data), createLumenHeatmapModel(data)]) {
-    expect(model.cells.map(cell => cell.value)).toEqual([NaN, Infinity, -Infinity, null, 0, 2])
+    expect(model.cells.map(cell => cell.value)).toEqual([
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      null,
+      0,
+      2
+    ])
     expect(model.domain).toEqual({ min: 0, max: 2 })
-    expect(model.cells.map(cell => getLumenHeatmapColorMix(cell.value, model.domain)))
-      .toEqual([null, null, null, null, { base: 'sequentialLow', overlay: 'sequentialHigh', ratio: 0 }, { base: 'sequentialLow', overlay: 'sequentialHigh', ratio: 1 }])
+    expect(model.cells.map(cell => getLumenHeatmapColorMix(cell.value, model.domain))).toEqual([
+      null,
+      null,
+      null,
+      null,
+      { base: 'sequentialLow', overlay: 'sequentialHigh', ratio: 0 },
+      { base: 'sequentialLow', overlay: 'sequentialHigh', ratio: 1 }
+    ])
   }
 })
 

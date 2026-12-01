@@ -1,9 +1,8 @@
 /** Display modes preserve the reveal value when switching views. */
 export type LumenImageComparisonMode = 'reveal' | 'side-by-side' | 'before' | 'after'
 
-export const normalizeLumenImageComparisonMode = (value: unknown): LumenImageComparisonMode => (
+export const normalizeLumenImageComparisonMode = (value: unknown): LumenImageComparisonMode =>
   value === 'side-by-side' || value === 'before' || value === 'after' ? value : 'reveal'
-)
 
 /** Synchronizes authored media without replacing application-owned nodes. */
 export const syncLumenImageComparisonMode = (root: HTMLElement, mode: LumenImageComparisonMode): void => {
@@ -39,7 +38,7 @@ const comparisonNumber = (value: unknown): number => {
 
   if (typeof value === 'string' && value.trim() !== '') return Number(value)
 
-  return NaN
+  return Number.NaN
 }
 
 /** Percentage of the after image revealed, rounded to the native control's step. */
@@ -55,11 +54,7 @@ export const normalizeLumenImageComparisonRatio = (ratio: unknown): number => {
   return Number.isFinite(number) && number > 0 ? number : 16 / 9
 }
 
-export const formatLumenImageComparisonValue = (
-  value: number,
-  afterLabel: string,
-  locale?: string
-): string => {
+export const formatLumenImageComparisonValue = (value: number, afterLabel: string, locale?: string): string => {
   let formatter: Intl.NumberFormat
 
   try {

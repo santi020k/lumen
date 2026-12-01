@@ -62,14 +62,7 @@ const mountNative = (kind: 'drawer' | 'sheet', autofocus = true) => {
   const field = document.querySelector<HTMLInputElement>('#field')
   const saveButton = document.querySelector<HTMLButtonElement>('#save-btn')
 
-  if (
-    !(host instanceof HTMLElement) ||
-    !dialog ||
-    !trigger ||
-    !closeButton ||
-    !field ||
-    !saveButton
-  ) {
+  if (!(host instanceof HTMLElement) || !dialog || !trigger || !closeButton || !field || !saveButton) {
     throw new Error(`Missing native ${kind} fixture`)
   }
 
@@ -156,13 +149,16 @@ test.each(['drawer', 'sheet'] as const)(
   kind => {
     const { dialog, trigger } = mountNative(kind)
 
-    const point = (type: string, inside: boolean, detail = 1) => dialog.dispatchEvent(new MouseEvent(type, {
-      bubbles: true,
-      cancelable: true,
-      clientX: inside ? 150 : 50,
-      clientY: inside ? 150 : 50,
-      detail
-    }))
+    const point = (type: string, inside: boolean, detail = 1) =>
+      dialog.dispatchEvent(
+        new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          clientX: inside ? 150 : 50,
+          clientY: inside ? 150 : 50,
+          detail
+        })
+      )
 
     trigger.click()
 
@@ -196,9 +192,13 @@ test.each(['drawer', 'sheet'] as const)(
     const { dialog, trigger } = mountNative(kind)
     const showModal = vi.spyOn(dialog, 'showModal')
 
-    trigger.addEventListener('click', event => {
-      event.preventDefault()
-    }, { once: true })
+    trigger.addEventListener(
+      'click',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
     trigger.click()
     expect(dialog.open).toBe(false)
 
@@ -269,9 +269,13 @@ test.each(['drawer', 'sheet'] as const)('%s respects disabled, aria-disabled, an
 
   trigger.click()
 
-  closeButton.addEventListener('click', event => {
-    event.preventDefault()
-  }, { once: true })
+  closeButton.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   closeButton.click()
   expect(dialog.open).toBe(true)
 

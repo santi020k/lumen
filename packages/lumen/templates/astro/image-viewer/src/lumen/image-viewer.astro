@@ -1,5 +1,16 @@
 ---
-import { Button, ButtonLink, Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle, Link, type LumenMediaViewportLabels, MediaViewport } from '@santi020k/lumen-astro'
+import {
+  Button,
+  ButtonLink,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogHeader,
+  DialogTitle,
+  Link,
+  type LumenMediaViewportLabels,
+  MediaViewport
+} from '@santi020k/lumen-astro'
 
 interface Props {
   id: string
@@ -8,7 +19,7 @@ interface Props {
   ratio?: number
   locale?: string
   viewportLabels?: Partial<LumenMediaViewportLabels>
-  labels?: Partial<{ close: string, failure: string, loading: string, open: string, original: string, retry: string }>
+  labels?: Partial<{ close: string; failure: string; loading: string; open: string; original: string; retry: string }>
 }
 
 const { id, href, title, ratio, locale, labels, viewportLabels } = Astro.props

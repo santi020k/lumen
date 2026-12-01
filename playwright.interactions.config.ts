@@ -1,20 +1,19 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { playwrightWorkers } from './playwright.shared.config'
+import { playwrightWorkers } from './playwright.shared.config.js'
 
 const port = process.env.LUMEN_INTERACTIONS_PORT ?? '4324'
 const baseURL = `http://127.0.0.1:${port}`
 
-const requestedBrowsers = process.env.LUMEN_INTERACTION_BROWSERS
-  ?.split(',')
+const requestedBrowsers = process.env.LUMEN_INTERACTION_BROWSERS?.split(',')
   .map(browser => browser.trim())
   .filter(Boolean)
 
-const browserNames = requestedBrowsers ?? (
-  process.platform === 'darwin' && !process.env.CI
+const browserNames =
+  requestedBrowsers ??
+  (process.platform === 'darwin' && !process.env.CI
     ? ['chromium', 'webkit', 'mobile-chromium', 'mobile-webkit']
-    : ['chromium', 'firefox', 'webkit', 'mobile-chromium', 'mobile-webkit']
-)
+    : ['chromium', 'firefox', 'webkit', 'mobile-chromium', 'mobile-webkit'])
 
 const browserDevices = {
   chromium: devices['Desktop Chrome'],

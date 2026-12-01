@@ -16,14 +16,14 @@ For a new product, start with the Lumen 6 default or one of the product themes i
 
 ## What Classic looks like
 
-| Role | Lumen 6 default | Lumen Classic |
-| --- | --- | --- |
-| Surfaces | Cool near-white, graphite in dark mode | Warm paper, charcoal in dark mode |
-| Primary action | Flat ink fill | Deep teal fill |
-| Emphasis | Violet links, focus and selection | Teal links and focus, green accent |
-| Typography | Inter | Montserrat |
-| Corners | 8px controls, 12px and 16px surfaces | 6px, 10px and 12px |
-| Charts | Violet-led series | Teal-led series |
+| Role           | Lumen 6 default                        | Lumen Classic                      |
+| -------------- | -------------------------------------- | ---------------------------------- |
+| Surfaces       | Cool near-white, graphite in dark mode | Warm paper, charcoal in dark mode  |
+| Primary action | Flat ink fill                          | Deep teal fill                     |
+| Emphasis       | Violet links, focus and selection      | Teal links and focus, green accent |
+| Typography     | Inter                                  | Montserrat                         |
+| Corners        | 8px controls, 12px and 16px surfaces   | 6px, 10px and 12px                 |
+| Charts         | Violet-led series                      | Teal-led series                    |
 
 Classic keeps the Lumen 5 surfaces, brand, accent, shadows and chart colors, including teal chart
 emphasis on React Native, SwiftUI and Compose. Success, warning and danger use the Lumen 6
@@ -51,11 +51,11 @@ import '@santi020k/lumen-astro/styles/themes/classic.css'
 </html>
 ```
 
-| Adapter | Stylesheet |
-| --- | --- |
-| Astro | `@santi020k/lumen-astro/styles/themes/classic.css` |
-| React | `@santi020k/lumen-react/styles/themes/classic.css` |
-| Elements | `@santi020k/lumen-elements/styles/themes/classic.css` |
+| Adapter          | Stylesheet                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| Astro            | `@santi020k/lumen-astro/styles/themes/classic.css`                                                |
+| React            | `@santi020k/lumen-react/styles/themes/classic.css`                                                |
+| Elements         | `@santi020k/lumen-elements/styles/themes/classic.css`                                             |
 | Core or umbrella | `@santi020k/lumen-core/styles/themes/classic.css` or `@santi020k/lumen/styles/themes/classic.css` |
 
 The full `styles.css` includes Classic, so only `data-lumen-preset="classic"` is needed there. To

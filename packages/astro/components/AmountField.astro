@@ -4,7 +4,12 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/amount-field.css'
 
-import { formatLumenAmountDraft, getLumenAmountValue, type LumenAmountOptions, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  formatLumenAmountDraft,
+  getLumenAmountValue,
+  type LumenAmountOptions,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
 
 import { assertLumenAmountFieldBounds } from '../internal/amount-field'
 
@@ -23,7 +28,25 @@ interface Props extends Omit<HTMLAttributes<'input'>, 'value' | 'type' | 'min' |
   className?: string
 }
 
-const { value, defaultValue, locale = 'en-US', fractionDigits = 2, allowNegative = false, min, max, invalidMessage, rangeUnderflowMessage, rangeOverflowMessage, name, form, disabled, required, class: classProp = '', className = '', ...rest } = Astro.props
+const {
+  value,
+  defaultValue,
+  locale = 'en-US',
+  fractionDigits = 2,
+  allowNegative = false,
+  min,
+  max,
+  invalidMessage,
+  rangeUnderflowMessage,
+  rangeOverflowMessage,
+  name,
+  form,
+  disabled,
+  required,
+  class: classProp = '',
+  className = '',
+  ...rest
+} = Astro.props
 
 assertLumenAmountFieldBounds({ min, max })
 

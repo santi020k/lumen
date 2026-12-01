@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // cspell:words Reordenar
+
+import type { LumenReorderDetail } from '@santi020k/lumen-core'
 import { act, type ReactNode, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-
-import type { LumenReorderDetail } from '@santi020k/lumen-core'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { ReorderableList, type ReorderableListItem, SelectionBar } from './index.js'
 
@@ -18,6 +18,22 @@ const photos: ReorderableListItem[] = [
   { id: 'p4', label: 'Photo 4' },
   { id: 'p5', label: 'Photo 5' }
 ]
+
+/** A parent that accepts every reorder into its own state. */
+const Controlled = () => {
+  const [items, setItems] = useState(photos)
+
+  return (
+    <ReorderableList
+      items={items}
+      label="Photos"
+      moveButtons
+      onReorder={(_detail, next) => {
+        setItems(next)
+      }}
+    />
+  )
+}
 
 let root: Root | undefined
 let host: HTMLElement
@@ -48,8 +64,10 @@ const mount = (node: ReactNode): void => {
   })
 }
 
-const order = (): string[] => Array.from(host.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]'))
-  .map(item => item.dataset.value ?? '')
+const order = (): string[] =>
+  Array.from(host.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-item"]')).map(
+    item => item.dataset.value ?? ''
+  )
 
 const control = (id: string, slot: string): HTMLButtonElement => {
   const element = host.querySelector(`[data-value="${id}"] [data-slot="${slot}"]`)
@@ -75,14 +93,20 @@ const click = (target: HTMLElement): void => {
 
 const pointer = (target: Element, type: string, clientY: number): void => {
   act(() => {
-    target.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
-      button: 0, clientX: 0, clientY, pointerId: 1, pointerType: 'touch'
-    }))
+    target.dispatchEvent(
+      Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+        button: 0,
+        clientX: 0,
+        clientY,
+        pointerId: 1,
+        pointerType: 'touch'
+      })
+    )
   })
 }
 
 describe('ReorderableList', () => {
-  test('server render keeps controls hidden and names the list and handles', () => {
+  it('server render keeps controls hidden and names the list and handles', () => {
     const markup = renderToStaticMarkup(<ReorderableList defaultItems={photos} label="Photos" />)
     const container = document.createElement('div')
 
@@ -97,7 +121,7 @@ describe('ReorderableList', () => {
     expect(container.querySelector('.ui-reorderable-list')?.getAttribute('data-ui-owner')).toBe('react')
   })
 
-  test('uncontrolled keyboard grab, move, and drop reports one reorder', () => {
+  it('uncontrolled keyboard grab, move, and drop reports one reorder', () => {
     const onReorder = vi.fn<(detail: LumenReorderDetail, items: ReorderableListItem[]) => void>()
 
     mount(<ReorderableList defaultItems={photos} label="Photos" onReorder={onReorder} />)
@@ -131,7 +155,7 @@ describe('ReorderableList', () => {
     expect(status()).toBe('Dropped Photo 3 at position 2 of 5.')
   })
 
-  test('boundaries clamp and Escape cancels back to the original order', () => {
+  it('boundaries clamp and Escape cancels back to the original order', () => {
     const onReorder = vi.fn()
 
     mount(<ReorderableList defaultItems={photos} label="Photos" onReorder={onReorder} />)
@@ -159,7 +183,7 @@ describe('ReorderableList', () => {
     expect(onReorder).not.toHaveBeenCalled()
   })
 
-  test('controlled items only change when the parent accepts the reorder', () => {
+  it('controlled items only change when the parent accepts the reorder', () => {
     const onReorder = vi.fn()
 
     mount(<ReorderableList items={photos} label="Photos" onReorder={onReorder} />)
@@ -177,21 +201,6 @@ describe('ReorderableList', () => {
     expect(onReorder).toHaveBeenCalledOnce()
     expect(order()).toEqual(['p1', 'p2', 'p3', 'p4', 'p5'])
 
-    const Controlled = () => {
-      const [items, setItems] = useState(photos)
-
-      return (
-        <ReorderableList
-          items={items}
-          label="Photos"
-          moveButtons
-          onReorder={(_detail, next) => {
-            setItems(next)
-          }}
-        />
-      )
-    }
-
     act(() => {
       root?.render(<Controlled />)
     })
@@ -203,7 +212,7 @@ describe('ReorderableList', () => {
     expect(status()).toBe('Moved Photo 2 to position 1 of 5.')
   })
 
-  test('pointer drag reorders live and commits on release; cancel restores', () => {
+  it('pointer drag reorders live and commits on release; cancel restores', () => {
     const onReorder = vi.fn()
 
     mount(<ReorderableList defaultItems={photos} label="Photos" onReorder={onReorder} />)
@@ -242,8 +251,17 @@ describe('ReorderableList', () => {
     expect(onReorder).toHaveBeenCalledOnce()
   })
 
-  test('disabled items cannot be grabbed and localized labels apply', () => {
-    mount(<ReorderableList defaultItems={[{ disabled: true, id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta' }]} label="Lista" labels={{ handle: 'Reordenar {item}' }} />)
+  it('disabled items cannot be grabbed and localized labels apply', () => {
+    mount(
+      <ReorderableList
+        defaultItems={[
+          { disabled: true, id: 'a', label: 'Alpha' },
+          { id: 'b', label: 'Beta' }
+        ]}
+        label="Lista"
+        labels={{ handle: 'Reordenar {item}' }}
+      />
+    )
 
     const handle = control('a', 'reorderable-list-handle')
 
@@ -253,10 +271,14 @@ describe('ReorderableList', () => {
 })
 
 describe('SelectionBar', () => {
-  test('is hidden at 0 and removed from the accessibility tree', () => {
+  it('is hidden at 0 and removed from the accessibility tree', () => {
     const container = document.createElement('div')
 
-    container.innerHTML = renderToStaticMarkup(<SelectionBar count={0} onClear={() => undefined}><button type="button">Delete</button></SelectionBar>)
+    container.innerHTML = renderToStaticMarkup(
+      <SelectionBar count={0} onClear={() => undefined}>
+        <button type="button">Delete</button>
+      </SelectionBar>
+    )
 
     const panel = container.querySelector<HTMLElement>('[data-slot="selection-bar-panel"]')
 
@@ -265,23 +287,31 @@ describe('SelectionBar', () => {
     expect(container.querySelector('[data-slot="selection-bar-status"]')?.closest('[hidden]')).toBeNull()
   })
 
-  test('pluralizes the count and renders actions and the clear button', () => {
+  it('pluralizes the count and renders actions and the clear button', () => {
     const container = document.createElement('div')
 
     container.innerHTML = renderToStaticMarkup(
-      <SelectionBar count={1} label={{ one: '{count} photo selected', other: '{count} photos selected' }} locale="en" onClear={() => undefined} placement="viewport">
+      <SelectionBar
+        count={1}
+        label={{ one: '{count} photo selected', other: '{count} photos selected' }}
+        locale="en"
+        onClear={() => undefined}
+        placement="viewport"
+      >
         <button type="button">Delete</button>
       </SelectionBar>
     )
 
     expect(container.querySelector('[data-slot="selection-bar-count"]')?.textContent).toBe('1 photo selected')
-    expect(container.querySelector('[data-slot="selection-bar-panel"]')?.getAttribute('aria-label')).toBe('Selection actions')
+    expect(container.querySelector('[data-slot="selection-bar-panel"]')?.getAttribute('aria-label')).toBe(
+      'Selection actions'
+    )
     expect(container.querySelector('[data-slot="selection-bar-actions"] button')?.textContent).toBe('Delete')
     expect(container.querySelector('[data-slot="selection-bar-clear"]')?.textContent).toBe('Clear selection')
     expect(container.querySelector('.ui-selection-bar')?.getAttribute('data-placement')).toBe('viewport')
   })
 
-  test('announces throttled count changes and clears by button and Escape', () => {
+  it('announces throttled count changes and clears by button and Escape', () => {
     vi.useFakeTimers()
 
     const onClear = vi.fn()
@@ -330,7 +360,7 @@ describe('SelectionBar', () => {
     expect(host.querySelector<HTMLElement>('[data-slot="selection-bar-panel"]')?.hidden).toBe(true)
   })
 
-  test('returns focus to the previous control when it hides around the focus', () => {
+  it('returns focus to the previous control when it hides around the focus', () => {
     const outside = document.createElement('button')
 
     document.body.prepend(outside)
@@ -352,7 +382,7 @@ describe('SelectionBar', () => {
     expect(document.activeElement).toBe(outside)
   })
 
-  test('a consumer onBlur runs and does not stop focus tracking', () => {
+  it('a consumer onBlur runs and does not stop focus tracking', () => {
     const before = document.createElement('button')
     const after = document.createElement('button')
     const onBlur = vi.fn()
@@ -383,11 +413,11 @@ describe('SelectionBar', () => {
     expect(document.activeElement).toBe(after)
   })
 
-  test('locale formats the count without declaring the content language', () => {
+  it('locale formats the count without declaring the content language', () => {
     expect(renderToStaticMarkup(<SelectionBar count={2} locale="ar" />)).not.toContain('lang=')
   })
 
-  test('cleanup cancels a pending announcement', () => {
+  it('cleanup cancels a pending announcement', () => {
     vi.useFakeTimers()
 
     mount(<SelectionBar announceDelay={200} count={1} />)

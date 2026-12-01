@@ -5,16 +5,16 @@ Publish only after the target packages and documentation are live and verified, 
 
 ## Listing fields
 
-| Field | Prepared value |
-| --- | --- |
-| Name | Lumen for Figma |
-| Tagline | Export Lumen designs to web and native code. |
-| Category | Software development |
-| Support | <https://lumen.santi020k.com/support> |
-| Documentation | <https://lumen.santi020k.com/docs/figma> |
-| Privacy | <https://lumen.santi020k.com/privacy#figma-plugin> |
-| Publish as | Santi020k Individual creator · [@santi020k](https://www.figma.com/@santi020k) |
-| Author | [santi020k](https://santi020k.com) |
+| Field         | Prepared value                                                                |
+| ------------- | ----------------------------------------------------------------------------- |
+| Name          | Lumen for Figma                                                               |
+| Tagline       | Export Lumen designs to web and native code.                                  |
+| Category      | Software development                                                          |
+| Support       | <https://lumen.santi020k.com/support>                                         |
+| Documentation | <https://lumen.santi020k.com/docs/figma>                                      |
+| Privacy       | <https://lumen.santi020k.com/privacy#figma-plugin>                            |
+| Publish as    | Santi020k Individual creator · [@santi020k](https://www.figma.com/@santi020k) |
+| Author        | [santi020k](https://santi020k.com)                                            |
 
 ## Description to paste
 
@@ -39,9 +39,9 @@ The plugin runs offline. It does not call an AI model or send your design to Lum
 
 ## Images
 
-| Asset | Dimensions | Suggested alt text |
-| --- | --- | --- |
-| [Icon](assets/icon.png) | 128 × 128 PNG | Lumen UI monogram with a warm point of light. |
+| Asset                         | Dimensions      | Suggested alt text                                                                         |
+| ----------------------------- | --------------- | ------------------------------------------------------------------------------------------ |
+| [Icon](assets/icon.png)       | 128 × 128 PNG   | Lumen UI monogram with a warm point of light.                                              |
 | [Cover](assets/thumbnail.png) | 1920 × 1080 PNG | Lumen for Figma: inspect canonical components and export web or native code or AI handoff. |
 
 The cover is a feature illustration, not a screenshot or evidence of Figma host verification. Both
@@ -63,15 +63,15 @@ The source artwork and font license live in `apps/docs/public/`; the composition
 Use these factual statements when completing Figma's current disclosure form; verify each question
 at submission time rather than treating this as a completed or approved disclosure.
 
-| Topic | Plugin behavior |
-| --- | --- |
-| Design access | Reads the selected visible structure, text, component identities/properties, layout values, and paint-variable names. |
-| Design changes | Does not alter the selection. Adds document-level relaunch metadata only when registered with Figma. |
-| Network | Manifest declares no network access. No design data is sent to a server by the plugin. |
-| AI processing | No model runs inside the plugin. The user chooses an external coding agent and what to share. |
-| Storage | No Lumen server storage or telemetry. Copied or downloaded exports are managed by the user. |
-| Credentials | No model API key or separate plugin sign-in is required. Figma handles its own account access. |
-| User exports | Can contain sensitive text if it exists in the selection. Review exports before sharing them. |
+| Topic          | Plugin behavior                                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Design access  | Reads the selected visible structure, text, component identities/properties, layout values, and paint-variable names. |
+| Design changes | Does not alter the selection. Adds document-level relaunch metadata only when registered with Figma.                  |
+| Network        | Manifest declares no network access. No design data is sent to a server by the plugin.                                |
+| AI processing  | No model runs inside the plugin. The user chooses an external coding agent and what to share.                         |
+| Storage        | No Lumen server storage or telemetry. Copied or downloaded exports are managed by the user.                           |
+| Credentials    | No model API key or separate plugin sign-in is required. Figma handles its own account access.                        |
+| User exports   | Can contain sensitive text if it exists in the selection. Review exports before sharing them.                         |
 
 ## Remaining publication steps
 

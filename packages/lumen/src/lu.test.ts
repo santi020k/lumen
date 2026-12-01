@@ -28,7 +28,10 @@ beforeEach(() => {
   motion = new MotionPreference()
   vi.stubGlobal('matchMedia', () => motion)
   vi.stubGlobal('IntersectionObserver', undefined)
-  vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (this: HTMLImageElement, value: string) {
+  vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (
+    this: HTMLImageElement,
+    value: string
+  ) {
     images.push(this)
     sources.push(value)
   })
@@ -69,7 +72,8 @@ const create = (options: Parameters<typeof mountLu>[1] = { atlas: '/lu.webp' }) 
 
 test('recognizes only the three supported states, including untrusted values', () => {
   for (const state of ['idle', 'thinking', 'celebration']) expect(isLuState(state)).toBe(true)
-  for (const value of [null, undefined, 4, {}, [], 'constructor', '__proto__', 'running']) expect(isLuState(value)).toBe(false)
+  for (const value of [null, undefined, 4, {}, [], 'constructor', '__proto__', 'running'])
+    expect(isLuState(value)).toBe(false)
 })
 
 test('preserves the still while loading, defaults to paused, and changes state without autoplay', () => {
@@ -131,16 +135,21 @@ test('honors initial and changing reduced motion while keeping state selection a
 test('defers atlas loading until visible and suspends offscreen or in a hidden tab', () => {
   let changeVisibility: ((visible: boolean) => void) | undefined
   const disconnect = vi.fn()
-  vi.stubGlobal('IntersectionObserver', class {
-    disconnect = disconnect
-    constructor(callback: (entries: { target: Element, isIntersecting: boolean }[]) => void) {
-      changeVisibility = visible => {
-        callback([{ target: element, isIntersecting: visible }])
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      disconnect = disconnect
+      constructor(callback: (entries: { target: Element; isIntersecting: boolean }[]) => void) {
+        changeVisibility = visible => {
+          callback([{ target: element, isIntersecting: visible }])
+        }
+      }
+
+      observe() {
+        /* Visibility is controlled explicitly by the test. */
       }
     }
-
-    observe() { /* Visibility is controlled explicitly by the test. */ }
-  })
+  )
   create({ atlas: '/lu.webp', autoplay: true })
   expect(sources).toEqual([])
   changeVisibility?.(true)

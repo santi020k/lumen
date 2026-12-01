@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" fill="none" role="img">
+  <title>A wrapped parcel with a shipping label and a delivery mark</title>
   <rect width="720" height="480" fill="#E8E2D6"/>
   <path d="M0 360 720 120M0 420 720 180M0 480 720 240" stroke="#D4CCBB"/>
   <ellipse cx="366" cy="364" rx="210" ry="44" fill="#D4CCBB"/>

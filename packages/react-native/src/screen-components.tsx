@@ -58,7 +58,7 @@ interface LumenScreenStaticProps {
 
 export type LumenScreenProps = LumenScreenBaseProps & (LumenScreenScrollProps | LumenScreenStaticProps)
 
-const inset = (value: number | undefined): number => Number.isFinite(value) ? Math.max(0, value ?? 0) : 0
+const inset = (value: number | undefined): number => (Number.isFinite(value) ? Math.max(0, value ?? 0) : 0)
 
 const readableWidth = (maxContentWidth: number | null): ViewStyle => {
   if (maxContentWidth === null || !Number.isFinite(maxContentWidth) || maxContentWidth <= 0) {
@@ -119,16 +119,14 @@ const ScreenBody = ({
 
   if (!scroll) return <View style={[{ flex: 1 }, insets]}>{children}</View>
 
-  const refreshControl = onRefresh ?
-    (
-      <LumenRefreshControl
-        accessibilityLabel={refreshAccessibilityLabel}
-        {...(refreshIndicatorTone ? { indicatorTone: refreshIndicatorTone } : {})}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-      />
-    ) :
-    undefined
+  const refreshControl = onRefresh ? (
+    <LumenRefreshControl
+      accessibilityLabel={refreshAccessibilityLabel}
+      {...(refreshIndicatorTone ? { indicatorTone: refreshIndicatorTone } : {})}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+    />
+  ) : undefined
 
   return (
     <ScrollView
@@ -143,14 +141,12 @@ const ScreenBody = ({
   )
 }
 
-type ScreenFrameProps = Pick<
-  LumenScreenBaseProps,
-  'avoidKeyboard' | 'keyboardVerticalOffset'
-> & Omit<ViewProps, 'children'> & {
-  children: ReactNode
-  ref?: LumenViewRef
-  safeAreaInsets: LumenSafeAreaInsets
-}
+type ScreenFrameProps = Pick<LumenScreenBaseProps, 'avoidKeyboard' | 'keyboardVerticalOffset'> &
+  Omit<ViewProps, 'children'> & {
+    children: ReactNode
+    ref?: LumenViewRef
+    safeAreaInsets: LumenSafeAreaInsets
+  }
 
 /** Paints the themed canvas, applies horizontal safe areas, and avoids the software keyboard. */
 const ScreenFrame = ({
@@ -219,7 +215,11 @@ export const LumenScreen = ({
 
   return (
     <ScreenFrame {...frameProps} safeAreaInsets={safeAreaInsets}>
-      {hasHeader ? <ScreenSlot edge="top" inset={topInset} padding={slotPadding} width={width}>{header}</ScreenSlot> : null}
+      {hasHeader ? (
+        <ScreenSlot edge="top" inset={topInset} padding={slotPadding} width={width}>
+          {header}
+        </ScreenSlot>
+      ) : null}
       <ScreenBody
         bottomInset={bottomInset}
         hasFooter={hasFooter}
@@ -235,7 +235,11 @@ export const LumenScreen = ({
           {children}
         </View>
       </ScreenBody>
-      {hasFooter ? <ScreenSlot edge="bottom" inset={bottomInset} padding={slotPadding} width={width}>{footer}</ScreenSlot> : null}
+      {hasFooter ? (
+        <ScreenSlot edge="bottom" inset={bottomInset} padding={slotPadding} width={width}>
+          {footer}
+        </ScreenSlot>
+      ) : null}
     </ScreenFrame>
   )
 }

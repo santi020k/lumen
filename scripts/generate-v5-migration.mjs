@@ -5,13 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 import { validateContractApproval } from './contract-approval.mjs'
 
-const isRepositoryReferencePath = path => (
-  !path.startsWith('/') &&
-  !path.includes('..') &&
-  !path.includes('\\') &&
-  !path.includes('\0') &&
-  !isAbsolute(path)
-)
+const isRepositoryReferencePath = path =>
+  !path.startsWith('/') && !path.includes('..') && !path.includes('\\') && !path.includes('\0') && !isAbsolute(path)
 
 const validateChange = async (change, validateReference) => {
   assert.ok(['adoption', 'breaking'].includes(change.kind))
@@ -72,8 +67,12 @@ export const validateLumen5Contract = async (contract, root, { validateReference
 
   assert.deepEqual(validateContractApproval(contract), [], 'Lumen 5 approval validation failed')
 
-  assert.ok(contract.npmPublicationVersions && typeof contract.npmPublicationVersions === 'object' &&
-    !Array.isArray(contract.npmPublicationVersions), 'The v5 publication set is required')
+  assert.ok(
+    contract.npmPublicationVersions &&
+      typeof contract.npmPublicationVersions === 'object' &&
+      !Array.isArray(contract.npmPublicationVersions),
+    'The v5 publication set is required'
+  )
 
   assert.equal(contract.npmPublicationVersions['@santi020k/lumen'], '5.0.0')
 
@@ -87,7 +86,7 @@ export const validateLumen5Contract = async (contract, root, { validateReference
 
   assert.equal(new Set(contract.changes.map(change => change.id)).size, contract.changes.length)
 
-  const checkReference = validateReference ?? await createFilesystemReferenceValidator(root)
+  const checkReference = validateReference ?? (await createFilesystemReferenceValidator(root))
 
   for (const change of contract.changes) await validateChange(change, checkReference)
 }

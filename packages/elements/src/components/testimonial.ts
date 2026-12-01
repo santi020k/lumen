@@ -1,8 +1,17 @@
 import { resolveLumenCitationHref } from '@santi020k/lumen-core'
 
-import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
+import {
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from '../element-base.js'
 
-const node = <K extends keyof HTMLElementTagNameMap>(root: HTMLElement, tag: K, className = ''): HTMLElementTagNameMap[K] => {
+const node = <K extends keyof HTMLElementTagNameMap>(
+  root: HTMLElement,
+  tag: K,
+  className = ''
+): HTMLElementTagNameMap[K] => {
   const element = root.ownerDocument.createElement(tag)
 
   if (className) element.className = className
@@ -10,7 +19,8 @@ const node = <K extends keyof HTMLElementTagNameMap>(root: HTMLElement, tag: K, 
   return element
 }
 
-const booleanAttribute = (root: HTMLElement, name: string): boolean => root.hasAttribute(name) && root.getAttribute(name) !== 'false'
+const booleanAttribute = (root: HTMLElement, name: string): boolean =>
+  root.hasAttribute(name) && root.getAttribute(name) !== 'false'
 const textAttribute = (root: HTMLElement, name: string): string => root.getAttribute(name)?.trim() ?? ''
 let captionSequence = 0
 
@@ -22,7 +32,17 @@ interface TestimonialParts {
 
 export const lumenTestimonialElementConfig = {
   baseClassName: 'ui-testimonial',
-  observedAttributes: ['author', 'author-role', 'avatar-src', 'cite', 'context', 'featured', 'initials', 'quote', 'quote-lang'],
+  observedAttributes: [
+    'author',
+    'author-role',
+    'avatar-src',
+    'cite',
+    'context',
+    'featured',
+    'initials',
+    'quote',
+    'quote-lang'
+  ],
   role: 'figure',
   tagName: 'lumen-testimonial'
 } as const satisfies LumenElementConfig
@@ -75,15 +95,19 @@ export class LumenTestimonialElement extends LumenElement {
 
     this.parseWait = wait
 
-    this.ownerDocument.addEventListener('DOMContentLoaded', () => {
-      this.parseWait = undefined
+    this.ownerDocument.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        this.parseWait = undefined
 
-      if (!this.isConnected) return
+        if (!this.isConnected) return
 
-      this.render()
+        this.render()
 
-      this.observe()
-    }, { once: true, signal: wait.signal })
+        this.observe()
+      },
+      { once: true, signal: wait.signal }
+    )
   }
 
   /** Moves children appended after the upgrade into the quote, keeping the generated structure intact. */
@@ -145,8 +169,8 @@ export class LumenTestimonialElement extends LumenElement {
     const { blockquote, caption } = this.parts
     const quote = this.getAttribute('quote')
 
-    if (quote !== null) blockquote.textContent = quote
-    else blockquote.replaceChildren(...this.quoteNodes)
+    if (quote === null) blockquote.replaceChildren(...this.quoteNodes)
+    else blockquote.textContent = quote
 
     const cite = resolveLumenCitationHref(this.getAttribute('cite') ?? '')
 

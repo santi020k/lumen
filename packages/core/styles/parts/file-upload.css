@@ -13,9 +13,7 @@
   text-align: center;
   border: 2px dashed hsl(var(--line));
   border-radius: 1rem;
-  background:
-    radial-gradient(circle at 50% 0%, hsl(var(--brand-soft) / 0.45), transparent 55%),
-    hsl(var(--surface));
+  background: radial-gradient(circle at 50% 0%, hsl(var(--brand-soft) / 0.45), transparent 55%), hsl(var(--surface));
   color: hsl(var(--ink-muted));
   cursor: pointer;
   transition:
@@ -81,7 +79,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.75;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .ui-file-upload:hover .ui-file-upload__icon {
@@ -125,13 +125,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-.ui-file-upload {
+  .ui-file-upload {
     transition: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-.ui-file-upload__icon {
+  .ui-file-upload__icon {
     transition: none;
   }
 }

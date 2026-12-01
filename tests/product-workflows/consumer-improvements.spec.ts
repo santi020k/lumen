@@ -2,7 +2,9 @@ import { createRequire } from 'node:module'
 
 import { expect, test } from '@playwright/test'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 for (const width of [390, 1280]) {
   test(`feedback and navigation work at ${width}px`, async ({ page }, testInfo) => {
@@ -38,7 +40,9 @@ for (const width of [390, 1280]) {
     }
     await expect(page.locator('body')).toHaveJSProperty('scrollWidth', width)
     await page.addScriptTag({ path: axePath })
-    const violations: unknown = await page.evaluate('axe.run("#feedback", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)')
+    const violations: unknown = await page.evaluate(
+      'axe.run("#feedback", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
+    )
     expect(violations).toEqual([])
     await page.screenshot({ path: testInfo.outputPath(`consumer-${width}.png`), fullPage: true })
   })
@@ -46,12 +50,14 @@ for (const width of [390, 1280]) {
 
 test('new sort results survive a late response and navigation remounts listeners', async ({ page }) => {
   let releaseOlder: (() => void) | undefined
-  const older = new Promise<void>(resolve => { releaseOlder = resolve })
+  const older = new Promise<void>(resolve => {
+    releaseOlder = resolve
+  })
   let count = 0
   await page.route('**/ideas?*', async route => {
     count += 1
     if (count === 1) await older
-    await route.fulfill({ status: 200, body: '{}' }).catch(() => {})
+    await route.fulfill({ status: 200, body: '{}' }).catch(() => undefined)
   })
   await page.goto('/')
   const sort = page.locator('#feedback-sort')
@@ -70,9 +76,10 @@ test('new sort results survive a late response and navigation remounts listeners
   await page.goBack()
   await expect.poll(() => count).toBeGreaterThan(previousLoads)
   const restoredSort = await sort.inputValue()
-  await expect(page.getByRole('heading', { name: restoredSort === 'popular' ? 'Popular idea' : 'Newest idea' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: restoredSort === 'popular' ? 'Popular idea' : 'Newest idea' })
+  ).toBeVisible()
 })
-
 
 test('mobile navigation retains its server links without scripts', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })

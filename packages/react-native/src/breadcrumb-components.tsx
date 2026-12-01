@@ -3,7 +3,11 @@ import { Pressable, ScrollView, Text, View, type ViewProps } from 'react-native'
 
 import { useLumenTheme } from './theme-context.js'
 
-export interface LumenBreadcrumbItem { id: string, label: string, disabled?: boolean }
+export interface LumenBreadcrumbItem {
+  id: string
+  label: string
+  disabled?: boolean
+}
 export interface LumenBreadcrumbProps extends Omit<ViewProps, 'children'> {
   label: string
   items: readonly LumenBreadcrumbItem[]
@@ -12,9 +16,8 @@ export interface LumenBreadcrumbProps extends Omit<ViewProps, 'children'> {
   disabled?: boolean
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => (
+const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-)
 
 const validBreadcrumbItem = (item: unknown): item is LumenBreadcrumbItem => {
   if (!isRecord(item) || typeof item.id !== 'string' || !item.id.trim() || typeof item.label !== 'string') return false
@@ -36,8 +39,15 @@ const validBreadcrumbItems = (value: unknown): value is readonly LumenBreadcrumb
   return true
 }
 
-export const LumenBreadcrumb = ({ label, items, onNavigate, currentLabel = 'Current',
-  disabled = false, style, ...props }: LumenBreadcrumbProps): ReactElement => {
+export const LumenBreadcrumb = ({
+  label,
+  items,
+  onNavigate,
+  currentLabel = 'Current',
+  disabled = false,
+  style,
+  ...props
+}: LumenBreadcrumbProps): ReactElement => {
   const theme = useLumenTheme()
   const valid = validBreadcrumbItems(items)
 
@@ -51,48 +61,46 @@ export const LumenBreadcrumb = ({ label, items, onNavigate, currentLabel = 'Curr
 
             return (
               <View key={item.id} style={{ alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs }}>
-                {index > 0 ?
-                  (
-                    <Text
-                      aria-hidden
-                      accessibilityElementsHidden
-                      importantForAccessibility="no-hide-descendants"
-                      style={{ color: theme.colors.inkMuted }}
-                    >
-                      /
-                    </Text>
-                  ) :
-                  null}
-                {current ?
-                  (
-                    <Text
-                      accessible
-                      accessibilityLabel={`${item.label}, ${currentLabel}`}
-                      aria-current="page"
-                      accessibilityState={{ selected: true }}
-                      style={{ color: theme.colors.ink }}
-                    >
-                      {item.label}
-                    </Text>
-                  ) :
-                  (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={item.label}
-                      accessibilityState={{ disabled: locked }}
-                      disabled={locked}
-                      onPress={() => {
-                        if (!locked) onNavigate(item.id)
-                      }}
-                      style={{ justifyContent: 'center',
-                        minHeight: 44,
-                        minWidth: 44,
-                        paddingHorizontal: theme.spacing.sm,
-                        opacity: locked ? 0.52 : 1 }}
-                    >
-                      <Text style={{ color: theme.colors.brand }}>{item.label}</Text>
-                    </Pressable>
-                  )}
+                {index > 0 ? (
+                  <Text
+                    aria-hidden
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    style={{ color: theme.colors.inkMuted }}
+                  >
+                    /
+                  </Text>
+                ) : null}
+                {current ? (
+                  <Text
+                    accessible
+                    accessibilityLabel={`${item.label}, ${currentLabel}`}
+                    aria-current="page"
+                    accessibilityState={{ selected: true }}
+                    style={{ color: theme.colors.ink }}
+                  >
+                    {item.label}
+                  </Text>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={item.label}
+                    accessibilityState={{ disabled: locked }}
+                    disabled={locked}
+                    onPress={() => {
+                      if (!locked) onNavigate(item.id)
+                    }}
+                    style={{
+                      justifyContent: 'center',
+                      minHeight: 44,
+                      minWidth: 44,
+                      paddingHorizontal: theme.spacing.sm,
+                      opacity: locked ? 0.52 : 1
+                    }}
+                  >
+                    <Text style={{ color: theme.colors.brand }}>{item.label}</Text>
+                  </Pressable>
+                )}
               </View>
             )
           })}

@@ -1,14 +1,24 @@
 // @vitest-environment jsdom
 
-import { act, createElement as h, Fragment, type ReactElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-
 import { Button, Input } from '@santi020k/lumen-react'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { act, Fragment, createElement as h, type ReactElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
-import { type CaptchaCallbacks, CaptchaFieldRecipe, type CaptchaFieldRecipeProps } from '../../../../packages/lumen/templates/react/captcha-field/src/lumen/captcha-field'
-import { FormDialogRecipe, type FormDialogRecipeProps } from '../../../../packages/lumen/templates/react/form-dialog/src/lumen/form-dialog'
-import { SchemaFormRecipe, type SchemaFormRecipeProps, type SchemaFormSchema } from '../../../../packages/lumen/templates/react/schema-form/src/lumen/schema-form'
+import {
+  type CaptchaCallbacks,
+  CaptchaFieldRecipe,
+  type CaptchaFieldRecipeProps
+} from '../../../../packages/lumen/templates/react/captcha-field/src/lumen/captcha-field'
+import {
+  FormDialogRecipe,
+  type FormDialogRecipeProps
+} from '../../../../packages/lumen/templates/react/form-dialog/src/lumen/form-dialog'
+import {
+  SchemaFormRecipe,
+  type SchemaFormRecipeProps,
+  type SchemaFormSchema
+} from '../../../../packages/lumen/templates/react/schema-form/src/lumen/schema-form'
 
 interface ServerIssue {
   controlId: string
@@ -57,9 +67,8 @@ const requiredOf = <Element extends HTMLElement>(selector: string, type: new () 
   return element
 }
 
-const buttonNamed = (name: string): HTMLButtonElement | undefined => (
+const buttonNamed = (name: string): HTMLButtonElement | undefined =>
   [...container.querySelectorAll('button')].find(button => button.textContent === name)
-)
 
 const captchaLabels: CaptchaFieldRecipeProps['labels'] = {
   expired: 'Expired.',
@@ -117,22 +126,22 @@ describe('SchemaFormRecipe', () => {
 
         const email: unknown = typeof input === 'object' && input !== null ? Reflect.get(input, 'email') : undefined
 
-        return typeof email === 'string' && email.includes('@') ?
-          { value: { email } } :
-          { issues: [{ message: 'Enter an email.', path: ['email'] }] }
+        return typeof email === 'string' && email.includes('@')
+          ? { value: { email } }
+          : { issues: [{ message: 'Enter an email.', path: ['email'] }] }
       }
     }
   }
 
   const baseProps = {
-    failureMessage: 'We couldn\'t save.',
+    failureMessage: "We couldn't save.",
     label: 'Schema',
     schema,
     successMessage: 'Saved.',
     summaryHeading: 'Check these fields'
   }
 
-  test('maps async schema issues to linked errors, then submits typed values', async () => {
+  it('maps async schema issues to linked errors, then submits typed values', async () => {
     const received: string[] = []
 
     const props: SchemaFormRecipeProps<{ email: string }> = {
@@ -142,10 +151,15 @@ describe('SchemaFormRecipe', () => {
         received.push(values.email)
 
         await Promise.resolve()
-
-        return undefined
       },
-      children: ({ fieldError, pending }) => h(Fragment, {}, h(Input, { id: 'schema-email', name: 'email', 'aria-label': 'Email', disabled: pending }), h('p', { 'data-error': '' }, fieldError('email')), h(Button, { type: 'submit' }, 'Save'))
+      children: ({ fieldError, pending }) =>
+        h(
+          Fragment,
+          {},
+          h(Input, { id: 'schema-email', name: 'email', 'aria-label': 'Email', disabled: pending }),
+          h('p', { 'data-error': '' }, fieldError('email')),
+          h(Button, { type: 'submit' }, 'Save')
+        )
     }
 
     await render(h(SchemaFormRecipe<{ email: string }>, props))
@@ -168,23 +182,24 @@ describe('SchemaFormRecipe', () => {
     expect(container.textContent).toContain('Saved.')
   })
 
-  test('keeps values and shows the failure message when submit throws', async () => {
+  it('keeps values and shows the failure message when submit throws', async () => {
     const props: SchemaFormRecipeProps<{ email: string }> = {
       ...baseProps,
       id: 'schema-fail',
       submit: () => Promise.reject(new Error('offline')),
-      children: () => h(Input, { id: 'schema-fail-email', name: 'email', 'aria-label': 'Email', defaultValue: 'ada@example.com' })
+      children: () =>
+        h(Input, { id: 'schema-fail-email', name: 'email', 'aria-label': 'Email', defaultValue: 'ada@example.com' })
     }
 
     await render(h(SchemaFormRecipe<{ email: string }>, props))
 
     await submit(requiredOf('form', HTMLFormElement))
 
-    expect(container.textContent).toContain('We couldn\'t save.')
+    expect(container.textContent).toContain("We couldn't save.")
     expect(requiredOf('#schema-fail-email', HTMLInputElement).value).toBe('ada@example.com')
   })
 
-  test('surfaces a rejected revalidation as a form-level error instead of an unhandled rejection', async () => {
+  it('surfaces a rejected revalidation as a form-level error instead of an unhandled rejection', async () => {
     let calls = 0
     const onFailure = vi.fn()
     const unhandled = vi.fn()
@@ -241,7 +256,7 @@ describe('SchemaFormRecipe', () => {
 
       expect(calls).toBe(2)
       expect(onFailure).toHaveBeenCalledWith(expect.objectContaining({ message: 'validator offline' }))
-      expect(required('[data-ui-error-summary]').textContent).toContain('We couldn\'t save.')
+      expect(required('[data-ui-error-summary]').textContent).toContain("We couldn't save.")
       expect(container.textContent).not.toContain('Enter an email.')
       expect(unhandled).not.toHaveBeenCalled()
     } finally {
@@ -260,17 +275,26 @@ describe('FormDialogRecipe', () => {
     title: 'Rename project'
   }
 
-  test('blocks dismissal while pending, keeps the dialog open on errors, and closes on success', async () => {
+  it('blocks dismissal while pending, keeps the dialog open on errors, and closes on success', async () => {
     let finish: ((value: ServerIssue[] | undefined) => void) | undefined
     const onOpenChange = vi.fn()
 
     const props: FormDialogRecipeProps = {
       ...baseProps,
       onOpenChange,
-      submit: () => new Promise<ServerIssue[] | undefined>(resolve => {
-        finish = resolve
-      }),
-      children: ({ pending }) => h(Input, { id: 'dialog-name', name: 'name', 'aria-label': 'Name', required: true, defaultValue: 'Docs', disabled: pending })
+      submit: () =>
+        new Promise<ServerIssue[] | undefined>(resolve => {
+          finish = resolve
+        }),
+      children: ({ pending }) =>
+        h(Input, {
+          id: 'dialog-name',
+          name: 'name',
+          'aria-label': 'Name',
+          required: true,
+          defaultValue: 'Docs',
+          disabled: pending
+        })
     }
 
     await render(h(FormDialogRecipe, props))
@@ -311,11 +335,11 @@ describe('FormDialogRecipe', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  test('renders the destructive variant as an alert dialog with a destructive action', async () => {
+  it('renders the destructive variant as an alert dialog with a destructive action', async () => {
     const props: FormDialogRecipeProps = {
       ...baseProps,
       cancelLabel: 'Keep project',
-      description: 'This can\'t be undone.',
+      description: "This can't be undone.",
       onOpenChange: () => undefined,
       submit: () => Promise.resolve(undefined),
       submitLabel: 'Delete project',
@@ -333,7 +357,7 @@ describe('FormDialogRecipe', () => {
 })
 
 describe('CaptchaFieldRecipe', () => {
-  test('reserves space, reports loading, verified, failed and retry states, and carries the token', async () => {
+  it('reserves space, reports loading, verified, failed and retry states, and carries the token', async () => {
     let callbacks: CaptchaCallbacks | undefined
     let mounts = 0
     const cleanup = vi.fn()
@@ -359,7 +383,7 @@ describe('CaptchaFieldRecipe', () => {
 
     await render(h(CaptchaFieldRecipe, props))
 
-    const group = required('[role="group"]')
+    const group = required('fieldset')
 
     expect(group.style.minBlockSize).toBe('140px')
     expect(group.getAttribute('aria-labelledby')).toBe('captcha-label')
@@ -395,7 +419,7 @@ describe('CaptchaFieldRecipe', () => {
     expect(tokens).toEqual(['token-1', undefined, undefined])
   })
 
-  test('keeps the widget mounted when the parent re-renders with a new inline mount function', async () => {
+  it('keeps the widget mounted when the parent re-renders with a new inline mount function', async () => {
     let mounts = 0
     const cleanup = vi.fn()
 
@@ -418,7 +442,7 @@ describe('CaptchaFieldRecipe', () => {
     expect(cleanup).not.toHaveBeenCalled()
   })
 
-  test('shows the failed state when mounting rejects', async () => {
+  it('shows the failed state when mounting rejects', async () => {
     const props: CaptchaFieldRecipeProps = {
       id: 'captcha-reject',
       label: 'Security check',

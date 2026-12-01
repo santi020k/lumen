@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import { type LumenTerminalLine, Terminal } from './index.js'
 
@@ -33,7 +33,7 @@ afterEach(() => {
 })
 
 describe('Terminal', () => {
-  test('renders a figure with a decorative chrome, caption, and labelled body region', () => {
+  it('renders a figure with a decorative chrome, caption, and labelled body region', () => {
     const root = parse(renderToStaticMarkup(<Terminal lines={lines} title="Setup" />))
 
     expect(root.tagName).toBe('FIGURE')
@@ -49,8 +49,10 @@ describe('Terminal', () => {
     expect(body?.getAttribute('tabindex')).toBe('0')
   })
 
-  test('treats empty or whitespace title and labels as missing', () => {
-    const root = parse(renderToStaticMarkup(<Terminal copy copiedLabel=" " copyLabel="" label="  " lines={lines} title=" " />))
+  it('treats empty or whitespace title and labels as missing', () => {
+    const root = parse(
+      renderToStaticMarkup(<Terminal copy copiedLabel=" " copyLabel="" label="  " lines={lines} title=" " />)
+    )
 
     expect(root.querySelector('figcaption')).toBeNull()
     expect(root.querySelector('pre.ui-terminal__body')?.getAttribute('aria-label')).toBe('Terminal')
@@ -58,7 +60,7 @@ describe('Terminal', () => {
     expect(root.querySelector('[data-slot="copy-copied"]')?.textContent).toBe('Commands copied to clipboard')
   })
 
-  test('maps line kinds and tones to shared classes and prompts only command lines', () => {
+  it('maps line kinds and tones to shared classes and prompts only command lines', () => {
     const root = parse(renderToStaticMarkup(<Terminal lines={lines} prompt=">" />))
     const rendered = [...root.querySelectorAll('.ui-terminal__line')]
 
@@ -72,32 +74,38 @@ describe('Terminal', () => {
     const prompts = [...root.querySelectorAll('.ui-terminal__prompt')]
 
     expect(prompts).toHaveLength(2)
-    expect(prompts.every(prompt => prompt.getAttribute('aria-hidden') === 'true' && prompt.textContent === '>')).toBe(true)
+    expect(prompts.every(prompt => prompt.getAttribute('aria-hidden') === 'true' && prompt.textContent === '>')).toBe(
+      true
+    )
   })
 
-  test('omits the copy button unless copy is set and there is something to copy', () => {
+  it('omits the copy button unless copy is set and there is something to copy', () => {
     expect(renderToStaticMarkup(<Terminal lines={lines} />)).not.toContain('ui-copy-button')
-    expect(renderToStaticMarkup(<Terminal copy lines={[{ kind: 'output', text: 'only output' }]} />)).not.toContain('ui-copy-button')
+    expect(renderToStaticMarkup(<Terminal copy lines={[{ kind: 'output', text: 'only output' }]} />)).not.toContain(
+      'ui-copy-button'
+    )
     expect(renderToStaticMarkup(<Terminal copy />)).not.toContain('ui-copy-button')
   })
 
-  test('handles empty lines and renders children in custom content mode', () => {
+  it('handles empty lines and renders children in custom content mode', () => {
     const empty = parse(renderToStaticMarkup(<Terminal lines={[]} />))
 
     expect(empty.querySelector('.ui-terminal__body')?.childNodes).toHaveLength(0)
     expect(empty.querySelector('figcaption')).toBeNull()
 
-    const custom = parse(renderToStaticMarkup(
-      <Terminal copy copyValue="make build">
-        <span className="custom">make build</span>
-      </Terminal>
-    ))
+    const custom = parse(
+      renderToStaticMarkup(
+        <Terminal copy copyValue="make build">
+          <span className="custom">make build</span>
+        </Terminal>
+      )
+    )
 
     expect(custom.querySelector('.ui-terminal__body .custom')?.textContent).toBe('make build')
     expect(custom.querySelector('.ui-terminal__copy')).not.toBeNull()
   })
 
-  test('copies only the command lines, without prompts', async () => {
+  it('copies only the command lines, without prompts', async () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 
     const writeText = vi.fn(() => Promise.resolve())

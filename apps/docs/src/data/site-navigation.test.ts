@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { getActiveSiteNavigationIndex, siteNavigationItems } from './site-navigation'
 
@@ -9,7 +9,7 @@ const getActiveLabel = (pathname: string): string | undefined => {
 }
 
 describe('site navigation', () => {
-  test.each([
+  it.each([
     ['/docs', 'Docs'],
     ['/docs/components/button', 'Docs'],
     ['/changelog', 'Docs'],
@@ -22,7 +22,7 @@ describe('site navigation', () => {
     expect(getActiveLabel(pathname)).toBe(label)
   })
 
-  test('does not claim an unrelated route', () => {
+  it('does not claim an unrelated route', () => {
     expect(getActiveSiteNavigationIndex('/')).toBe(-1)
     expect(getActiveSiteNavigationIndex('/documentation')).toBe(-1)
   })

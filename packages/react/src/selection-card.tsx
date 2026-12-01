@@ -1,9 +1,7 @@
 'use client'
 
-import type { ComponentPropsWithRef, ReactNode } from 'react'
-import { useId } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithRef, type ReactNode, useId } from 'react'
 
 interface SelectionCardProps extends Omit<ComponentPropsWithRef<'input'>, 'children' | 'type'> {
   /** Non-interactive metadata displayed below the description. */
@@ -23,7 +21,9 @@ const selectionCardClasses = { checkbox: 'ui-checkbox-card', radio: 'ui-radio-ca
 const hasContent = (content: ReactNode): boolean => content !== undefined && content !== null
 
 const resolveLabelledBy = (
-  labelId: string, labelledBy: string | undefined, label: string | undefined
+  labelId: string,
+  labelledBy: string | undefined,
+  label: string | undefined
 ): string | undefined => labelledBy ?? (label ? undefined : labelId)
 
 const SelectionCard = ({
@@ -52,7 +52,12 @@ const SelectionCard = ({
 
   return (
     <span
-      className={composeClassName('ui-selection-card', selectionCardClasses[type], `ui-selection-card--${variant}`, className)}
+      className={composeClassName(
+        'ui-selection-card',
+        selectionCardClasses[type],
+        `ui-selection-card--${variant}`,
+        className
+      )}
       data-slot={`${type}-card`}
     >
       <label>
@@ -67,11 +72,19 @@ const SelectionCard = ({
           type={type}
         />
         {hasContent(icon) && (
-          <span aria-hidden="true" data-slot="selection-card-icon">{icon}</span>
+          <span aria-hidden="true" data-slot="selection-card-icon">
+            {icon}
+          </span>
         )}
         <span data-slot="selection-card-content">
-          <span data-slot="selection-card-label" id={labelId}>{label}</span>
-          {hasDescription && <span data-slot="selection-card-description" id={descriptionId}>{description}</span>}
+          <span data-slot="selection-card-label" id={labelId}>
+            {label}
+          </span>
+          {hasDescription && (
+            <span data-slot="selection-card-description" id={descriptionId}>
+              {description}
+            </span>
+          )}
           {hasContent(children) && <span data-slot="selection-card-addon">{children}</span>}
         </span>
       </label>

@@ -125,9 +125,13 @@ test('ignores stale reset microtasks after disconnect or canceled reset', async 
     changes += 1
   })
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   form.reset()
   await Promise.resolve()
   expect(changes).toBe(0)

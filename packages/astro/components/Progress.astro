@@ -16,9 +16,7 @@ interface Props extends HTMLAttributes<'div'> {
 const { class: classProp = '', className = '', max = 100, value = 0, ...rest } = Astro.props
 const { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-progress'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-progress'], classProp, className)
 ---
 
 <div

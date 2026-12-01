@@ -20,7 +20,17 @@ interface Props extends HTMLAttributes<'div'> {
   statusLabel: string
 }
 
-const { approveLabel = 'Approve', class: className, disabled = false, label, rejectLabel = 'Reject', requestId, status = 'pending', statusLabel, ...rest } = Astro.props
+const {
+  approveLabel = 'Approve',
+  class: className,
+  disabled = false,
+  label,
+  rejectLabel = 'Reject',
+  requestId,
+  status = 'pending',
+  statusLabel,
+  ...rest
+} = Astro.props
 ---
 
 <Card {...rest} aria-label={label} class:list={['ui-approval-card', className]} data-disabled={String(disabled)} data-ui-approval-card data-request-id={requestId} data-status={status}>

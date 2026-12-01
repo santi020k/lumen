@@ -22,7 +22,10 @@ const fixture = () => {
   const button = document.createElement('button')
   button.type = 'button'
   button.textContent = 'Open details: Payments, January, 0'
-  button.setAttribute('data-ui-chart-datum', JSON.stringify({ datumId: 'payment-1', kind: 'series', seriesId: 'payments', x: 'January', y: 0 }))
+  button.setAttribute(
+    'data-ui-chart-datum',
+    JSON.stringify({ datumId: 'payment-1', kind: 'series', seriesId: 'payments', x: 'January', y: 0 })
+  )
   root.append(button)
   document.body.append(root)
   const events: unknown[] = []
@@ -35,36 +38,72 @@ const fixture = () => {
 }
 
 test('preserves raw identities, typed axes, zero and negative observations', () => {
-  expect(createLumenChartDatumActivation('payments', { id: 'p1', x: '2026-10-03', y: 0 })).toEqual({ datumId: 'p1', kind: 'series', seriesId: 'payments', x: '2026-10-03', y: 0 })
-  expect(createLumenChartDatumActivation('refunds', { x: 42, y: -10 })).toEqual({ kind: 'series', seriesId: 'refunds', x: 42, y: -10 })
-  expect(createLumenHeatmapDatumActivation({ id: 'cell', value: 0, x: 1, y: 'Monday' })).toEqual({ datumId: 'cell', kind: 'heatmap', value: 0, x: 1, y: 'Monday' })
-  expect(createLumenRangeDatumActivation({ high: -2, id: 'range', low: -2, x: 'October' })).toEqual({ datumId: 'range', high: -2, kind: 'range', low: -2, x: 'October' })
+  expect(createLumenChartDatumActivation('payments', { id: 'p1', x: '2026-10-03', y: 0 })).toEqual({
+    datumId: 'p1',
+    kind: 'series',
+    seriesId: 'payments',
+    x: '2026-10-03',
+    y: 0
+  })
+  expect(createLumenChartDatumActivation('refunds', { x: 42, y: -10 })).toEqual({
+    kind: 'series',
+    seriesId: 'refunds',
+    x: 42,
+    y: -10
+  })
+  expect(createLumenHeatmapDatumActivation({ id: 'cell', value: 0, x: 1, y: 'Monday' })).toEqual({
+    datumId: 'cell',
+    kind: 'heatmap',
+    value: 0,
+    x: 1,
+    y: 'Monday'
+  })
+  expect(createLumenRangeDatumActivation({ high: -2, id: 'range', low: -2, x: 'October' })).toEqual({
+    datumId: 'range',
+    high: -2,
+    kind: 'range',
+    low: -2,
+    x: 'October'
+  })
 })
 
 test('rejects missing observations and invalid ranges without fabricating zero values', () => {
-  for (const y of [null, NaN, Infinity, -Infinity]) expect(createLumenChartDatumActivation('s', { x: 1, y })).toBeNull()
+  for (const y of [null, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])
+    expect(createLumenChartDatumActivation('s', { x: 1, y })).toBeNull()
   expect(createLumenHeatmapDatumActivation({ value: null, x: 1, y: 2 })).toBeNull()
   expect(createLumenRangeDatumActivation({ high: 1, low: 2, x: 1 })).toBeNull()
   expect(createLumenRangeDatumActivation({ high: null, low: 1, x: 1 })).toBeNull()
   expect(createLumenRangeDatumActivation({ high: 2, low: null, x: 1 })).toBeNull()
-  expect(createLumenRangeDatumActivation({ high: Infinity, low: 1, x: 1 })).toBeNull()
+  expect(createLumenRangeDatumActivation({ high: Number.POSITIVE_INFINITY, low: 1, x: 1 })).toBeNull()
 })
 
 test('validates untrusted payloads and removes unrelated application data', () => {
-  const invalid: unknown[] = [null,
+  const invalid: unknown[] = [
+    null,
     [],
     1,
     'text',
     {},
     { kind: 'series', seriesId: 's', x: 1, y: '2' },
     { kind: 'series', seriesId: 1, x: 1, y: 2 },
-    { kind: 'series', seriesId: 's', x: Infinity, y: 2 },
+    { kind: 'series', seriesId: 's', x: Number.POSITIVE_INFINITY, y: 2 },
     { kind: 'heatmap', value: 1, x: 1, y: null },
     { kind: 'range', low: 1, high: 2, x: {}, datumId: 'id' },
     { kind: 'series', seriesId: 's', x: 1, y: 2, datumId: 1 },
-    { kind: 'other', x: 1, y: 2 }]
+    { kind: 'other', x: 1, y: 2 }
+  ]
   for (const value of invalid) expect(parseLumenChartDatumActivation(value)).toBeNull()
-  expect(parseLumenChartDatumActivation({ kind: 'series', seriesId: 's', x: 1, y: 2, href: '/private', label: 'Display only', xCoordinate: 100 })).toEqual({ kind: 'series', seriesId: 's', x: 1, y: 2 })
+  expect(
+    parseLumenChartDatumActivation({
+      kind: 'series',
+      seriesId: 's',
+      x: 1,
+      y: 2,
+      href: '/private',
+      label: 'Display only',
+      xCoordinate: 100
+    })
+  ).toEqual({ kind: 'series', seriesId: 's', x: 1, y: 2 })
 })
 
 test('native button and SVG activation emit the same bubbling detail exactly once', () => {

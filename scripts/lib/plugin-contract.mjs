@@ -21,14 +21,22 @@ export const validatePluginContracts = ({ portable, portableMcp, openai, claude,
     assert.equal(fallback.version, portable.version, 'Plugin versions differ.')
   }
 
-  assert.deepEqual(portableMcp.mcpServers, {
-    lumen: { args: ['-y', `@santi020k/lumen-mcp@${mcpVersion}`], command: 'npx', type: 'stdio' }
-  }, 'The portable plugin must pin the tested MCP version.')
+  assert.deepEqual(
+    portableMcp.mcpServers,
+    {
+      lumen: { args: ['-y', `@santi020k/lumen-mcp@${mcpVersion}`], command: 'npx', type: 'stdio' }
+    },
+    'The portable plugin must pin the tested MCP version.'
+  )
 
-  assert.deepEqual(legacyMcp.mcpServers.lumen, {
-    args: portableMcp.mcpServers.lumen.args,
-    command: portableMcp.mcpServers.lumen.command
-  }, 'MCP configurations differ.')
+  assert.deepEqual(
+    legacyMcp.mcpServers.lumen,
+    {
+      args: portableMcp.mcpServers.lumen.args,
+      command: portableMcp.mcpServers.lumen.command
+    },
+    'MCP configurations differ.'
+  )
 
   assert.deepEqual(openai.interface, portable.extensions['com.openai'].interface)
 

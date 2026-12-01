@@ -47,10 +47,7 @@ export const ProjectWorkspaceTemplate = () => (
           <span>Next milestone · July 8</span>
         </div>
       </Card>
-      <section
-        className="lumen-template__metrics"
-        aria-label="Delivery metrics"
-      >
+      <section className="lumen-template__metrics" aria-label="Delivery metrics">
         <Card variant="unstyled" className="lumen-template__metric">
           <Stat variant="bare" label="Open tasks" value="42" />
           <Badge variant="warning">6 due soon</Badge>

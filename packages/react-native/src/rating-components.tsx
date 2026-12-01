@@ -1,10 +1,9 @@
 import type { ReactElement } from 'react'
 import { Pressable, View, type ViewProps } from 'react-native'
-
-import { LumenStarIconGraphic } from './static-icons/star.generated.js'
 import { LumenText } from './primitives.js'
 import { useLumenRadioKeyboard } from './radio-keyboard.js'
 import { resolveLumenRating } from './rating-recipes.js'
+import { LumenStarIconGraphic } from './static-icons/star.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenRatingProps extends Omit<ViewProps, 'children'> {
@@ -33,9 +32,12 @@ export const LumenRating = ({
   const theme = useLumenTheme()
   const rating = resolveLumenRating(value, max)
 
-  const keyboard = useLumenRadioKeyboard(Array.from({ length: rating.max }, () => disabled || readOnly), index => {
-    if (!disabled && !readOnly) onValueChange(index + 1)
-  })
+  const keyboard = useLumenRadioKeyboard(
+    Array.from({ length: rating.max }, () => disabled || readOnly),
+    index => {
+      if (!disabled && !readOnly) onValueChange(index + 1)
+    }
+  )
 
   return (
     <View {...props} style={style}>
@@ -55,9 +57,11 @@ export const LumenRating = ({
             accessibilityLabel={formatOption(option, rating.max)}
             aria-checked={rating.value === option}
             aria-disabled={disabled || readOnly}
-            accessibilityState={{ checked: rating.value === option,
+            accessibilityState={{
+              checked: rating.value === option,
               disabled: disabled || readOnly,
-              selected: rating.value === option }}
+              selected: rating.value === option
+            }}
             disabled={disabled || readOnly}
             onKeyDown={event => {
               keyboard.onKeyDown(option - 1, event)
@@ -65,11 +69,13 @@ export const LumenRating = ({
             onPress={() => {
               if (!disabled && !readOnly) onValueChange(option)
             }}
-            style={{ alignItems: 'center',
+            style={{
+              alignItems: 'center',
               justifyContent: 'center',
               minHeight: 44,
               minWidth: 44,
-              opacity: disabled ? 0.52 : 1 }}
+              opacity: disabled ? 0.52 : 1
+            }}
           >
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <LumenStarIconGraphic color={option <= rating.value ? theme.colors.brandSolid : theme.colors.inkMuted} />

@@ -16,10 +16,7 @@ const listing = await sharp(path.join(outputDirectory, 'directory-listing.jpg'))
 
 const listingUrl = `data:image/png;base64,${listing.toString('base64')}`
 
-const escapeText = value => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
+const escapeText = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 const text = (value, x, y, size, weight = 800, fill = '#110c1d') => `
   <text x="${x}" y="${y}" font-family="Montserrat, Arial, sans-serif"
@@ -52,7 +49,9 @@ const card = (index, contents) => `
 `
 
 const slides = [
-  card(1, `
+  card(
+    1,
+    `
     ${text('Now in', 90, 345, 98, 900)}
     ${text('ChatGPT.', 90, 475, 122, 900)}
     ${text('And Codex.', 90, 587, 76, 850, '#6d28d9')}
@@ -61,14 +60,20 @@ const slides = [
     ${text('with a real component catalog.', 90, 797, 36, 500)}
     <rect x="90" y="870" width="445" height="68" rx="34" fill="#110c1d" />
     ${text('PUBLISHED · VERSION 1.0.0', 117, 913, 24, 800, '#ffffff')}
-  `),
-  card(2, `
+  `
+  ),
+  card(
+    2,
+    `
     ${text('A real catalog. Ready to use.', 90, 268, 52, 900)}
     ${text('Components · recipes · tokens · usage', 90, 319, 29, 550, '#6d28d9')}
     <image href="${listingUrl}" x="90" y="350" width="900" height="635"
       preserveAspectRatio="xMidYMid meet" clip-path="url(#listing-clip)" />
-  `),
-  card(3, `
+  `
+  ),
+  card(
+    3,
+    `
     ${text('Start with Lumen.', 90, 295, 72, 900)}
     ${text('01', 90, 410, 32, 900, '#6d28d9')}
     ${text('Open Plugins in ChatGPT or Codex.', 162, 410, 32, 650)}
@@ -82,14 +87,16 @@ const slides = [
     ${text('for an accessible React settings screen.', 126, 784, 34, 650, '#ffffff')}
     ${text('No separate Lumen account or API key.', 90, 922, 29, 600, '#6d28d9')}
     ${text('No local MCP setup.', 90, 965, 29, 600, '#6d28d9')}
-  `)
+  `
+  )
 ]
 
 await fs.mkdir(outputDirectory, { recursive: true })
 
 for (const [index, svg] of slides.entries()) {
-  await sharp(Buffer.from(svg.trim())).png({ compressionLevel: 9 })
+  await sharp(Buffer.from(svg.trim()))
+    .png({ compressionLevel: 9 })
     .toFile(path.join(outputDirectory, `lumen-plugin-launch-${index + 1}.png`))
 }
 
-console.log(`Rendered ${slides.length} plugin-launch cards to ${outputDirectory}`)
+process.stdout.write(`Rendered ${slides.length} plugin-launch cards to ${outputDirectory}\n`)

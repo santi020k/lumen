@@ -2,9 +2,17 @@
 import { AnimatedNumber, Badge, Card, Skeleton, Sparkline, Stat } from '@santi020k/lumen-astro'
 
 export type MetricSnapshot =
-  | { state: 'loading' } |
-  { state: 'error', message: string } |
-  { state: 'ready' | 'stale', value: number, values: readonly number[], change: string, comparison: string, trend: 'positive' | 'negative' | 'neutral', updatedAt: string }
+  | { state: 'loading' }
+  | { state: 'error'; message: string }
+  | {
+      state: 'ready' | 'stale'
+      value: number
+      values: readonly number[]
+      change: string
+      comparison: string
+      trend: 'positive' | 'negative' | 'neutral'
+      updatedAt: string
+    }
 
 export interface MetricCardOptions {
   label: string
@@ -21,7 +29,17 @@ export interface MetricCardOptions {
 
 type Props = MetricCardOptions
 
-const { label, snapshot, locale, prefix, suffix, decimals, loadingLabel = 'Loading metric', staleLabel = 'Out of date', trendLabel = `${label} trend` } = Astro.props
+const {
+  label,
+  snapshot,
+  locale,
+  prefix,
+  suffix,
+  decimals,
+  loadingLabel = 'Loading metric',
+  staleLabel = 'Out of date',
+  trendLabel = `${label} trend`
+} = Astro.props
 const variants = { positive: 'success', negative: 'destructive', neutral: 'outline' } as const
 
 const statusText = (): string => {

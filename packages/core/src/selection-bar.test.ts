@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // cspell:words pliki plików plik pliku
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   createLumenSelectionBarController,
@@ -13,7 +13,7 @@ import {
 } from './selection-bar.js'
 
 describe('selection count helpers', () => {
-  test.each([
+  it.each([
     [3, 3],
     ['4', 4],
     [2.7, 2],
@@ -28,7 +28,7 @@ describe('selection count helpers', () => {
     expect(normalizeLumenSelectionCount(input)).toBe(expected)
   })
 
-  test('pluralizes with Intl.PluralRules and formats the count for the locale', () => {
+  it('pluralizes with Intl.PluralRules and formats the count for the locale', () => {
     const label = { one: '{count} photo selected', other: '{count} photos selected' }
 
     expect(formatLumenSelectionCount(1, label, 'en')).toBe('1 photo selected')
@@ -38,30 +38,35 @@ describe('selection count helpers', () => {
     expect(formatLumenSelectionCount(3, undefined, 'en')).toBe('3 selected')
   })
 
-  test('uses locale categories such as few and many, falling back to other', () => {
+  it('uses locale categories such as few and many, falling back to other', () => {
     const label = { few: '{count} pliki', many: '{count} plików', one: '{count} plik', other: '{count} pliku' }
 
     expect(formatLumenSelectionCount(1, label, 'pl')).toBe('1 plik')
     expect(formatLumenSelectionCount(3, label, 'pl')).toBe('3 pliki')
     expect(formatLumenSelectionCount(5, label, 'pl')).toBe('5 plików')
     expect(formatLumenSelectionCount(2, { one: 'one', other: '{count} items' }, 'en')).toBe('2 items')
-    expect(formatLumenSelectionCount(0, { other: '{count} items', zero: 'Nothing selected' }, 'en')).toBe('Nothing selected')
+    expect(formatLumenSelectionCount(0, { other: '{count} items', zero: 'Nothing selected' }, 'en')).toBe(
+      'Nothing selected'
+    )
     expect(formatLumenSelectionCount(2, { one: 'one' }, 'en')).toBe('2 selected')
   })
 
-  test('falls back to English for an invalid locale', () => {
+  it('falls back to English for an invalid locale', () => {
     expect(formatLumenSelectionCount(2, '{count} selected', 'not a locale!')).toBe('2 selected')
   })
 
-  test('reads attribute forms and a base label', () => {
+  it('reads attribute forms and a base label', () => {
     const attributes: Record<string, string> = { base: 'Selected: {count}', one: '{count} file' }
 
-    expect(readLumenSelectionCountLabel(name => attributes[name])).toEqual({ one: '{count} file', other: 'Selected: {count}' })
+    expect(readLumenSelectionCountLabel(name => attributes[name])).toEqual({
+      one: '{count} file',
+      other: 'Selected: {count}'
+    })
     expect(readLumenSelectionCountLabel(() => null)).toBe('{count} selected')
-    expect(readLumenSelectionCountLabel(name => name === 'base' ? 'X {count}' : undefined)).toBe('X {count}')
+    expect(readLumenSelectionCountLabel(name => (name === 'base' ? 'X {count}' : undefined))).toBe('X {count}')
   })
 
-  test('announces changes, the cleared message at 0, and nothing for no change', () => {
+  it('announces changes, the cleared message at 0, and nothing for no change', () => {
     expect(resolveLumenSelectionAnnouncement(1, 2, '2 selected', 'Cleared')).toBe('2 selected')
     expect(resolveLumenSelectionAnnouncement(2, 0, '0 selected', 'Cleared')).toBe('Cleared')
     expect(resolveLumenSelectionAnnouncement(2, 2, '2 selected', 'Cleared')).toBeUndefined()
@@ -77,7 +82,7 @@ describe('createLumenThrottledAnnouncer', () => {
     vi.useRealTimers()
   })
 
-  test('writes at most one message per delay, and the latest wins', () => {
+  it('writes at most one message per delay, and the latest wins', () => {
     const region = document.createElement('span')
     const announcer = createLumenThrottledAnnouncer(region, 500)
 
@@ -101,7 +106,7 @@ describe('createLumenThrottledAnnouncer', () => {
     expect(region.textContent).toBe('4 selected')
   })
 
-  test('destroy drops a queued message and clears the region', () => {
+  it('destroy drops a queued message and clears the region', () => {
     const region = document.createElement('span')
     const announcer = createLumenThrottledAnnouncer(region, Number.NaN)
 
@@ -161,9 +166,10 @@ describe('createLumenSelectionBarController', () => {
     return element
   }
 
-  const status = (root: HTMLElement): string => root.querySelector('[data-slot="selection-bar-status"]')?.textContent ?? ''
+  const status = (root: HTMLElement): string =>
+    root.querySelector('[data-slot="selection-bar-status"]')?.textContent ?? ''
 
-  test('hides the panel at 0 and shows the pluralized count otherwise, without an initial announcement', async () => {
+  it('hides the panel at 0 and shows the pluralized count otherwise, without an initial announcement', async () => {
     const root = render(0, 'data-label-one="{count} photo selected" data-label-other="{count} photos selected"')
 
     controller = createLumenSelectionBarController(root, { announceDelay: 100 })
@@ -195,7 +201,7 @@ describe('createLumenSelectionBarController', () => {
     expect(status(root)).toBe('Selection cleared')
   })
 
-  test('formats with data-locale before the ancestor language and follows its changes', async () => {
+  it('formats with data-locale before the ancestor language and follows its changes', async () => {
     const root = render(1200, 'data-label="{count} selected" data-locale="de"')
     const count = (): string => root.querySelector('[data-slot="selection-bar-count"]')?.textContent ?? ''
 
@@ -213,7 +219,7 @@ describe('createLumenSelectionBarController', () => {
     document.body.removeAttribute('lang')
   })
 
-  test('the clear button dispatches ui:selection-clear with the count', () => {
+  it('the clear button dispatches ui:selection-clear with the count', () => {
     const root = render(2)
     const listener = vi.fn()
 
@@ -227,7 +233,7 @@ describe('createLumenSelectionBarController', () => {
     expect(listener.mock.calls[0]?.[0]).toMatchObject({ detail: { count: 2 } })
   })
 
-  test('Escape clears only when clear-on-escape is set and focus is inside the panel', () => {
+  it('Escape clears only when clear-on-escape is set and focus is inside the panel', () => {
     const listener = vi.fn()
     const plain = render(2)
 
@@ -235,7 +241,9 @@ describe('createLumenSelectionBarController', () => {
 
     controller = createLumenSelectionBarController(plain)
 
-    document.getElementById('action')?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' }))
+    document
+      .getElementById('action')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' }))
 
     expect(listener).not.toHaveBeenCalled()
 
@@ -255,7 +263,7 @@ describe('createLumenSelectionBarController', () => {
     expect(event.defaultPrevented).toBe(true)
   })
 
-  test('returns focus to where it came from when the bar hides around it', async () => {
+  it('returns focus to where it came from when the bar hides around it', async () => {
     const root = render(2)
 
     controller = createLumenSelectionBarController(root)
@@ -272,7 +280,7 @@ describe('createLumenSelectionBarController', () => {
     expect(document.activeElement).toBe(before)
   })
 
-  test('destroy stops observing and drops queued announcements', async () => {
+  it('destroy stops observing and drops queued announcements', async () => {
     const root = render(1)
 
     controller = createLumenSelectionBarController(root, { announceDelay: 100 })

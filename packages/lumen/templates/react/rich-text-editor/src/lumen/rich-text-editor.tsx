@@ -1,11 +1,4 @@
-import {
-  Button,
-  ButtonGroup,
-  RichTextEditor,
-  Textarea,
-  ToggleGroup,
-  useRichTextEditor
-} from '@santi020k/lumen-react'
+import { Button, ButtonGroup, RichTextEditor, Textarea, ToggleGroup, useRichTextEditor } from '@santi020k/lumen-react'
 
 export const RichTextEditorRecipe = () => {
   const editor = useRichTextEditor()
@@ -18,10 +11,7 @@ export const RichTextEditorRecipe = () => {
           <Button {...editor.getCommandProps('italic')}>Italic</Button>
         </ButtonGroup>
         <ToggleGroup>
-          <button
-            {...editor.getCommandProps('insertUnorderedList')}
-            type="button"
-          >
+          <button {...editor.getCommandProps('insertUnorderedList')} type="button">
             List
           </button>
         </ToggleGroup>

@@ -1,4 +1,9 @@
-import { formatLumenImageComparisonValue, normalizeLumenImageComparisonMode, normalizeLumenImageComparisonValue, syncLumenImageComparisonMode } from '@santi020k/lumen-core'
+import {
+  formatLumenImageComparisonValue,
+  normalizeLumenImageComparisonMode,
+  normalizeLumenImageComparisonValue,
+  syncLumenImageComparisonMode
+} from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
@@ -26,7 +31,11 @@ export const initImageComparisonControllers = (scope: ParentNode): void => {
 
       input.value = `${value}`
 
-      input.ariaValueText = formatLumenImageComparisonValue(value, root.dataset.afterLabel ?? 'After', root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined)
+      input.ariaValueText = formatLumenImageComparisonValue(
+        value,
+        root.dataset.afterLabel ?? 'After',
+        root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined
+      )
 
       frame.style.setProperty('--ui-image-comparison-position', `${value}%`)
 
@@ -36,10 +45,12 @@ export const initImageComparisonControllers = (scope: ParentNode): void => {
     input.addEventListener('input', () => {
       if (input.disabled) return
 
-      root.dispatchEvent(new CustomEvent('ui:image-comparison-change', {
-        bubbles: true,
-        detail: { value: update() }
-      }))
+      root.dispatchEvent(
+        new CustomEvent('ui:image-comparison-change', {
+          bubbles: true,
+          detail: { value: update() }
+        })
+      )
     })
 
     input.addEventListener('change', update)

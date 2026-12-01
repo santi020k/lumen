@@ -1,7 +1,6 @@
-import { type ComponentType, createElement, type ReactElement } from 'react'
-
 import type { DateTimePickerChangeEvent } from '@react-native-community/datetimepicker'
 import * as NativeDateTimePickerModule from '@react-native-community/datetimepicker'
+import { type ComponentType, createElement, type ReactElement } from 'react'
 
 export interface NativeDatePickerProps {
   accentColor: string
@@ -16,9 +15,8 @@ export interface NativeDatePickerProps {
   value: Date
 }
 
-const isNativeDatePickerComponent = (value: unknown): value is ComponentType<NativeDatePickerProps> => (
+const isNativeDatePickerComponent = (value: unknown): value is ComponentType<NativeDatePickerProps> =>
   typeof value === 'function' || (typeof value === 'object' && value !== null && '$$typeof' in value)
-)
 
 const nativeDatePickerCandidate: unknown = NativeDateTimePickerModule.default
 
@@ -28,6 +26,5 @@ if (!isNativeDatePickerComponent(nativeDatePickerCandidate)) {
 
 const ResolvedNativeDatePicker = nativeDatePickerCandidate
 
-export const NativeDatePicker = (props: NativeDatePickerProps): ReactElement => (
+export const NativeDatePicker = (props: NativeDatePickerProps): ReactElement =>
   createElement(ResolvedNativeDatePicker, props)
-)

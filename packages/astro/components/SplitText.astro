@@ -7,8 +7,8 @@ import '../styles/components/split-text.css'
 import {
   type LumenMotionDuration,
   type LumenSplitTextBy,
-  lumenSplitTextStyleProperties,
   type LumenSplitTextTrigger,
+  lumenSplitTextStyleProperties,
   normalizeLumenSplitTextBy,
   normalizeLumenSplitTextTrigger,
   resolveLumenAstroProps,
@@ -55,10 +55,12 @@ const { count, parts } = splitLumenText(label, { by: safeBy, offset })
 const indexStyle = (index: number): string => `--ui-split-index:${index}`
 const motionStyle = appendLumenAstroStyle(style, lumenSplitTextStyleProperties({ count, maxDelay, offset, stagger }))
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-split-text',
-  `ui-motion-duration-${duration}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-split-text', `ui-motion-duration-${duration}`],
+  classProp,
+  className
+)
 ---
 
 <Tag

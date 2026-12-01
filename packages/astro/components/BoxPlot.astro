@@ -4,7 +4,15 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/box-plot.css'
 
-import { createLumenBoxPlotGeometry, getLumenChartToneClassName, type LumenBoxPlotDatum, type LumenBoxPlotOptions, type LumenBoxPlotStatisticLabels, type LumenChartLabels, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenBoxPlotGeometry,
+  getLumenChartToneClassName,
+  type LumenBoxPlotDatum,
+  type LumenBoxPlotOptions,
+  type LumenBoxPlotStatisticLabels,
+  type LumenChartLabels,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import Chart from './Chart.astro'
 
@@ -22,20 +30,42 @@ interface Props extends HTMLAttributes<'figure'>, LumenBoxPlotOptions {
   showTable?: boolean
 }
 
-const { data, domain, formatValue = String, labels, statisticLabels, showTable = true, summary, class: classProp, className, ...props } = Astro.props
+const {
+  data,
+  domain,
+  formatValue = String,
+  labels,
+  statisticLabels,
+  showTable = true,
+  summary,
+  class: classProp,
+  className,
+  ...props
+} = Astro.props
 const text = resolveLumenChartLabels(labels)
-const stats = { min: 'Lower whisker', q1: 'First quartile', median: 'Median', q3: 'Third quartile', max: 'Upper whisker', outliers: 'Outliers', ...statisticLabels }
+const stats = {
+  min: 'Lower whisker',
+  q1: 'First quartile',
+  median: 'Median',
+  q3: 'Third quartile',
+  max: 'Upper whisker',
+  outliers: 'Outliers',
+  ...statisticLabels
+}
 const columns = ['min', 'q1', 'median', 'q3', 'max'] as const
 const model = createLumenBoxPlotGeometry(data, { domain })
-const format = (value: number | null) => value === null ? text.notAvailable : formatValue(value)
+const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
 const fallback = model.valid ? text.empty : text.invalidData
 
-const factual = !model.valid || model.rows.length === 0 ?
-fallback :
-model.rows.map(row => (
-  `${row.label}. ${columns.map(column => `${stats[column]}: ${format(row[column])}`).join('. ')}. ${stats.outliers}: ${(row.outliers ?? []).map(formatValue).join(', ') || '—'}.`
-)).join(' ')
-
+const factual =
+  !model.valid || model.rows.length === 0
+    ? fallback
+    : model.rows
+        .map(
+          row =>
+            `${row.label}. ${columns.map(column => `${stats[column]}: ${format(row[column])}`).join('. ')}. ${stats.outliers}: ${(row.outliers ?? []).map(formatValue).join(', ') || '—'}.`
+        )
+        .join(' ')
 ---
 <Chart {...props} class:list={['ui-box-plot', classProp, className]} summary={summary ?? factual}>
   {!model.valid || model.rows.length === 0 ?

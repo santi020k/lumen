@@ -39,7 +39,8 @@ export const createReview = () => {
   }
 
   const auditTokens = (node: DesignNode) => {
-    if (node.unboundPaints > 0) issue(node, `${node.unboundPaints} visible paints have no variable binding. Review semantic colors.`)
+    if (node.unboundPaints > 0)
+      issue(node, `${node.unboundPaints} visible paints have no variable binding. Review semantic colors.`)
 
     for (const token of node.tokens) {
       if (!Object.hasOwn(designMap.tokenMap, token.name) && !Object.hasOwn(designMap.componentPaints, token.name)) {

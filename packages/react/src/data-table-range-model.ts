@@ -4,10 +4,15 @@ export interface DataTableViewRange {
   to: string
 }
 
-export const isDataTableRange = (value: unknown): value is DataTableViewRange => (
-  typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string' &&
-  'from' in value && typeof value.from === 'string' && 'to' in value && typeof value.to === 'string'
-)
+export const isDataTableRange = (value: unknown): value is DataTableViewRange =>
+  typeof value === 'object' &&
+  value !== null &&
+  'id' in value &&
+  typeof value.id === 'string' &&
+  'from' in value &&
+  typeof value.from === 'string' &&
+  'to' in value &&
+  typeof value.to === 'string'
 
 const comparable = (value: unknown, kind: 'number' | 'date'): number | undefined => {
   if (typeof value !== 'string' && typeof value !== 'number') return undefined
@@ -42,6 +47,9 @@ export const matchesDataTableRange = (value: unknown, range: unknown, kind: 'num
 
   const current = comparable(value, kind)
 
-  return current !== undefined && matchesBound(current, range.from, kind, true) &&
+  return (
+    current !== undefined &&
+    matchesBound(current, range.from, kind, true) &&
     matchesBound(current, range.to, kind, false)
+  )
 }

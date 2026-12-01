@@ -25,9 +25,13 @@ const { framework } = Astro.params
 let markup = ''
 
 if (framework === 'react') {
-  markup = [ContentFlowHeaderRecipe, ContentFlowSettingsRecipe, ContentFlowListRecipe, ContentFlowActionsRecipe].map(component => renderToStaticMarkup(createElement(component))).join('')
+  markup = [ContentFlowHeaderRecipe, ContentFlowSettingsRecipe, ContentFlowListRecipe, ContentFlowActionsRecipe]
+    .map(component => renderToStaticMarkup(createElement(component)))
+    .join('')
 } else if (framework === 'elements') {
-  markup = [elementsHeader, elementsSettings, elementsList, elementsActions].map(source => source.slice(source.indexOf('</script>') + '</script>'.length)).join('')
+  markup = [elementsHeader, elementsSettings, elementsList, elementsActions]
+    .map(source => source.slice(source.indexOf('</script>') + '</script>'.length))
+    .join('')
 }
 ---
 

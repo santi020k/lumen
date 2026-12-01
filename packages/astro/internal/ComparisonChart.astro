@@ -1,7 +1,13 @@
 ---
+import {
+  createLumenComparisonGeometry,
+  getLumenChartToneClassName,
+  type LumenChartLabels,
+  type LumenComparisonDatum,
+  type LumenComparisonOptions,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 import type { HTMLAttributes } from 'astro/types'
-
-import { createLumenComparisonGeometry, getLumenChartToneClassName, type LumenChartLabels, type LumenComparisonDatum, type LumenComparisonOptions, resolveLumenChartLabels } from '@santi020k/lumen-core'
 
 import Chart from '../components/Chart.astro'
 
@@ -20,11 +26,23 @@ interface Props extends HTMLAttributes<'figure'>, LumenComparisonOptions {
   showTable?: boolean
 }
 
-const { data, domain, paired = false, formatValue = String, labels, referenceLabel = 'Before', valueLabel, showTable = true, class: classProp, className, ...props } = Astro.props
+const {
+  data,
+  domain,
+  paired = false,
+  formatValue = String,
+  labels,
+  referenceLabel = 'Before',
+  valueLabel,
+  showTable = true,
+  class: classProp,
+  className,
+  ...props
+} = Astro.props
 const text = resolveLumenChartLabels(labels)
 const title = valueLabel ?? text.value
 const model = createLumenComparisonGeometry(data, { domain, paired })
-const format = (value: number | null) => value === null ? text.notAvailable : formatValue(value)
+const format = (value: number | null) => (value === null ? text.notAvailable : formatValue(value))
 ---
 <Chart
 {...props}

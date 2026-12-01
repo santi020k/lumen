@@ -2,8 +2,13 @@ import { type ReactElement, useState } from 'react'
 import { Pressable, View, type ViewProps } from 'react-native'
 
 import {
-  formatLumenColor, type LumenColorSwatch, type LumenHSVA,   lumenHSVAToRGBA, type LumenRGBA,
-  lumenRGBAToHSVA, parseLumenColor
+  formatLumenColor,
+  type LumenColorSwatch,
+  type LumenHSVA,
+  type LumenRGBA,
+  lumenHSVAToRGBA,
+  lumenRGBAToHSVA,
+  parseLumenColor
 } from './color-picker-recipes.js'
 import { LumenText, LumenTextField } from './primitives.js'
 import { useLumenRadioKeyboard } from './radio-keyboard.js'
@@ -42,7 +47,11 @@ const defaultLabels: LumenColorPickerLabels = {
   preview: 'Selected color'
 }
 
-interface ColorSelection { source: string | null, color: LumenRGBA | null, hsva: LumenHSVA | null }
+interface ColorSelection {
+  source: string | null
+  color: LumenRGBA | null
+  hsva: LumenHSVA | null
+}
 
 const describeColor = (value: string, allowAlpha: boolean): ColorSelection => {
   const parsed = parseLumenColor(value)
@@ -109,16 +118,24 @@ const useColorPicker = (value: string, allowAlpha: boolean, enabled: boolean, em
     select(source, true)
   }
 
-  return { draft,
+  return {
+    draft,
     invalid: describeColor(draft, allowAlpha).source === null,
     color: actual.color,
     hsva,
     select,
     edit,
-    change }
+    change
+  }
 }
 
-const ColorChannels = ({ hsva, enabled, labels, allowAlpha, change }: {
+const ColorChannels = ({
+  hsva,
+  enabled,
+  labels,
+  allowAlpha,
+  change
+}: {
   hsva: LumenHSVA | null
   enabled: boolean
   labels: LumenColorPickerLabels
@@ -179,7 +196,7 @@ const ColorChannels = ({ hsva, enabled, labels, allowAlpha, change }: {
   )
 }
 
-const ColorPreview = ({ color, value, label }: { color: LumenRGBA | null, value: string, label: string }) => {
+const ColorPreview = ({ color, value, label }: { color: LumenRGBA | null; value: string; label: string }) => {
   const theme = useLumenTheme()
 
   if (!color) return null
@@ -190,28 +207,41 @@ const ColorPreview = ({ color, value, label }: { color: LumenRGBA | null, value:
       accessible
       accessibilityLabel={label}
       accessibilityValue={{ text: value }}
-      style={{ width: 64,
+      style={{
+        width: 64,
         height: 44,
         borderWidth: 1,
         borderColor: theme.colors.line,
         borderRadius: theme.radii.sm,
-        backgroundColor: `rgba(${color.red},${color.green},${color.blue},${color.alpha})` }}
+        backgroundColor: `rgba(${color.red},${color.green},${color.blue},${color.alpha})`
+      }}
     />
   )
 }
 
-const isSwatchRecord = (value: unknown): value is Record<string, unknown> => (
+const isSwatchRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-)
 
 const isColorSwatch = (value: unknown): value is LumenColorSwatch => {
-  if (!isSwatchRecord(value) || typeof value.id !== 'string' ||
-    typeof value.label !== 'string' || typeof value.value !== 'string') return false
+  if (
+    !isSwatchRecord(value) ||
+    typeof value.id !== 'string' ||
+    typeof value.label !== 'string' ||
+    typeof value.value !== 'string'
+  )
+    return false
 
   return value.disabled === undefined || typeof value.disabled === 'boolean'
 }
 
-const ColorPalette = ({ options, value, enabled, allowAlpha, label, select }: {
+const ColorPalette = ({
+  options,
+  value,
+  enabled,
+  allowAlpha,
+  label,
+  select
+}: {
   options: readonly LumenColorSwatch[]
   value: string | null
   enabled: boolean
@@ -229,8 +259,8 @@ const ColorPalette = ({ options, value, enabled, allowAlpha, label, select }: {
 
     const canonical = describeColor(option.value, allowAlpha).source
 
-    if (!canonical || !option.id.trim() || !option.label.trim() ||
-      usedIds.has(option.id) || usedColors.has(canonical)) return []
+    if (!canonical || !option.id.trim() || !option.label.trim() || usedIds.has(option.id) || usedColors.has(canonical))
+      return []
 
     usedIds.add(option.id)
 
@@ -239,11 +269,14 @@ const ColorPalette = ({ options, value, enabled, allowAlpha, label, select }: {
     return [{ ...option, canonical }]
   })
 
-  const radioKeys = useLumenRadioKeyboard(swatches.map(option => !enabled || option.disabled === true), index => {
-    const option = swatches[index]
+  const radioKeys = useLumenRadioKeyboard(
+    swatches.map(option => !enabled || option.disabled === true),
+    index => {
+      const option = swatches[index]
 
-    if (option && enabled && !option.disabled) select(option.canonical)
-  })
+      if (option && enabled && !option.disabled) select(option.canonical)
+    }
+  )
 
   if (!swatches.length) return null
 
@@ -268,19 +301,23 @@ const ColorPalette = ({ options, value, enabled, allowAlpha, label, select }: {
           aria-checked={value === option.canonical}
           aria-selected={value === option.canonical}
           aria-disabled={!enabled || option.disabled}
-          accessibilityState={{ disabled: !enabled || option.disabled,
+          accessibilityState={{
+            disabled: !enabled || option.disabled,
             checked: value === option.canonical,
-            selected: value === option.canonical }}
+            selected: value === option.canonical
+          }}
           onPress={() => {
             if (!option.disabled) select(option.canonical)
           }}
-          style={{ opacity: !enabled || option.disabled ? 0.5 : 1,
+          style={{
+            opacity: !enabled || option.disabled ? 0.5 : 1,
             minWidth: 44,
             minHeight: 44,
             borderWidth: value === option.canonical ? 3 : 1,
             borderColor: theme.colors.ink,
             borderRadius: theme.radii.sm,
-            backgroundColor: option.canonical }}
+            backgroundColor: option.canonical
+          }}
         />
       ))}
     </View>
@@ -288,8 +325,16 @@ const ColorPalette = ({ options, value, enabled, allowAlpha, label, select }: {
 }
 
 export const LumenColorPicker = ({
-  label, value, onValueChange, allowAlpha = false, disabled = false, readOnly = false,
-  palette = emptyPalette, labels, style, ...props
+  label,
+  value,
+  onValueChange,
+  allowAlpha = false,
+  disabled = false,
+  readOnly = false,
+  palette = emptyPalette,
+  labels,
+  style,
+  ...props
 }: LumenColorPickerProps): ReactElement => {
   const theme = useLumenTheme()
   const text = { ...defaultLabels, ...labels }
@@ -310,7 +355,11 @@ export const LumenColorPicker = ({
         autoCorrect={false}
         error={state.invalid}
       />
-      {state.invalid && <LumenText accessibilityRole="alert" tone="danger">{text.invalid}</LumenText>}
+      {state.invalid && (
+        <LumenText accessibilityRole="alert" tone="danger">
+          {text.invalid}
+        </LumenText>
+      )}
       <ColorChannels hsva={state.hsva} enabled={enabled} labels={text} allowAlpha={allowAlpha} change={state.change} />
       <ColorPalette
         options={palette}

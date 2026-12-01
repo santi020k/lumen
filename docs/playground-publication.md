@@ -291,7 +291,6 @@ The supported Lumen 2 contract and remaining release-evidence gates must stay vi
 and release notes. The store application itself should be described as a reference catalog,
 trial, certification, or guarantee of application suitability.
 
-
 ## V4 mobile preparation — October 5, 2026
 
 App Store Connect records iOS 1.0.2 (53) and public macOS 1.0, with macOS 1.0.1 already uploaded.

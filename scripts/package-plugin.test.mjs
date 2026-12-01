@@ -28,13 +28,23 @@ test('builds a hosted Codex upload and a version-pinned Claude package with the 
       mcpServers: { lumen: { type: 'streamable-http', url: 'https://mcp.lumen.santi020k.com/mcp' } }
     })
 
-    assert.deepEqual(await readArchive(claude, '.mcp.json'), JSON.parse(await readFile(join(source, '.mcp.json'), 'utf8')))
+    assert.deepEqual(
+      await readArchive(claude, '.mcp.json'),
+      JSON.parse(await readFile(join(source, '.mcp.json'), 'utf8'))
+    )
 
     assert.equal((await readArchive(claude, '.claude-plugin/plugin.json')).version, manifest.version)
 
     const paths = (await execute('unzip', ['-Z', '-1', codex])).stdout.split('\n').filter(Boolean)
 
-    assert.ok(paths.every(path => ['plugin.json', 'mcp.json', 'README.md'].includes(path) || path.startsWith('skills/') || path.startsWith('assets/')))
+    assert.ok(
+      paths.every(
+        path =>
+          ['plugin.json', 'mcp.json', 'README.md'].includes(path) ||
+          path.startsWith('skills/') ||
+          path.startsWith('assets/')
+      )
+    )
 
     for (const skill of ['lumen-ui', 'lumen-review', 'lumen-migrate']) {
       const path = `skills/${skill}/SKILL.md`
@@ -58,7 +68,10 @@ test('never replaces an existing distribution archive', async () => {
 
     await writeFile(archive, 'existing release evidence')
 
-    await assert.rejects(execute(process.execPath, [join(root, 'scripts/package-plugin.mjs'), '--output', directory]), /Archive already exists/u)
+    await assert.rejects(
+      execute(process.execPath, [join(root, 'scripts/package-plugin.mjs'), '--output', directory]),
+      /Archive already exists/u
+    )
 
     assert.equal(await readFile(archive, 'utf8'), 'existing release evidence')
   } finally {

@@ -48,36 +48,36 @@ inventory lives in `packages/core/src/components.ts` (`lumenComponentNames`).
 
 Common Figma pattern → Lumen component mappings:
 
-| Figma pattern | Lumen component |
-| --- | --- |
-| Clickable filled/outlined rectangle with label | `Button` |
-| Row of related buttons | `ButtonGroup` or `ToggleGroup` |
-| Bordered/elevated content container | `Card` |
-| Text input with placeholder | `Input` (with `Label`, or use `Field`) |
-| Input with leading/trailing icon or addon | `InputGroup` |
-| Multi-line text input | `Textarea` |
-| Dropdown with options | `Select` (`NativeSelect` only for an explicit native picker requirement) |
-| Dropdown with free text filtering | `Combobox` or `Autocomplete` |
-| Small status pill | `Badge` |
-| User photo or initials circle | `Avatar` |
-| Horizontal/vertical divider line | `Separator` |
-| Overlay panel centered on screen | `Dialog` (destructive confirm: `AlertDialog`) |
-| Overlay panel from screen edge | `Sheet` or `Drawer` |
-| Small floating panel anchored to a trigger | `Popover` (hover-only: `HoverCard`, text-only: `Tooltip`) |
-| Row of section switchers | `Tabs` |
-| Expandable sections | `Accordion` (single: `Collapsible`) |
-| On/off toggle | `Switch` or `Toggle` |
-| Checkbox / radio rows | `Checkbox` / `RadioGroup` |
-| Data grid | `Table` or `DataTable` |
-| Page navigation numbers | `Pagination` |
-| Left navigation column | `Sidebar` |
-| Progress bar | `Progress` |
-| Loading placeholder blocks | `Skeleton` |
-| Inline notification banner | `Alert` |
-| Transient corner notification | `Toast` |
-| Date picking UI | `DatePicker`, `DateRangePicker`, or `Calendar` |
-| Keyboard shortcut hint | `Kbd` |
-| Empty-state illustration block | `Empty` |
+| Figma pattern                                  | Lumen component                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------ |
+| Clickable filled/outlined rectangle with label | `Button`                                                                 |
+| Row of related buttons                         | `ButtonGroup` or `ToggleGroup`                                           |
+| Bordered/elevated content container            | `Card`                                                                   |
+| Text input with placeholder                    | `Input` (with `Label`, or use `Field`)                                   |
+| Input with leading/trailing icon or addon      | `InputGroup`                                                             |
+| Multi-line text input                          | `Textarea`                                                               |
+| Dropdown with options                          | `Select` (`NativeSelect` only for an explicit native picker requirement) |
+| Dropdown with free text filtering              | `Combobox` or `Autocomplete`                                             |
+| Small status pill                              | `Badge`                                                                  |
+| User photo or initials circle                  | `Avatar`                                                                 |
+| Horizontal/vertical divider line               | `Separator`                                                              |
+| Overlay panel centered on screen               | `Dialog` (destructive confirm: `AlertDialog`)                            |
+| Overlay panel from screen edge                 | `Sheet` or `Drawer`                                                      |
+| Small floating panel anchored to a trigger     | `Popover` (hover-only: `HoverCard`, text-only: `Tooltip`)                |
+| Row of section switchers                       | `Tabs`                                                                   |
+| Expandable sections                            | `Accordion` (single: `Collapsible`)                                      |
+| On/off toggle                                  | `Switch` or `Toggle`                                                     |
+| Checkbox / radio rows                          | `Checkbox` / `RadioGroup`                                                |
+| Data grid                                      | `Table` or `DataTable`                                                   |
+| Page navigation numbers                        | `Pagination`                                                             |
+| Left navigation column                         | `Sidebar`                                                                |
+| Progress bar                                   | `Progress`                                                               |
+| Loading placeholder blocks                     | `Skeleton`                                                               |
+| Inline notification banner                     | `Alert`                                                                  |
+| Transient corner notification                  | `Toast`                                                                  |
+| Date picking UI                                | `DatePicker`, `DateRangePicker`, or `Calendar`                           |
+| Keyboard shortcut hint                         | `Kbd`                                                                    |
+| Empty-state illustration block                 | `Empty`                                                                  |
 
 ### Colors: variables to semantic tokens
 
@@ -85,17 +85,17 @@ Never copy raw hex values from Figma output. Map every color to a Lumen semantic
 via `hsl(var(--token))` in CSS or the matching utility class. If the Figma file uses Lumen-named
 variables (`color/brand`, `color/surface`, ...), the mapping is direct. Otherwise map by role:
 
-| Figma color role | Lumen token |
-| --- | --- |
-| Page background | `canvas` |
-| Component background | `surface` (subtle: `surface-muted`, raised: `surface-strong`) |
-| Primary text | `ink` (secondary: `ink-muted`, tertiary: `ink-soft`) |
-| Borders and dividers | `line` |
-| Primary/accent brand color | `brand` (fills: `brand-solid`, tints: `brand-soft`) |
-| Secondary emphasis | `accent` |
-| Error/destructive | `danger` |
-| Positive/complete | `success` |
-| Caution | `warning` |
+| Figma color role           | Lumen token                                                   |
+| -------------------------- | ------------------------------------------------------------- |
+| Page background            | `canvas`                                                      |
+| Component background       | `surface` (subtle: `surface-muted`, raised: `surface-strong`) |
+| Primary text               | `ink` (secondary: `ink-muted`, tertiary: `ink-soft`)          |
+| Borders and dividers       | `line`                                                        |
+| Primary/accent brand color | `brand` (fills: `brand-solid`, tints: `brand-soft`)           |
+| Secondary emphasis         | `accent`                                                      |
+| Error/destructive          | `danger`                                                      |
+| Positive/complete          | `success`                                                     |
+| Caution                    | `warning`                                                     |
 
 A color in the design that maps to none of these is a signal to talk to the design owner, not to
 hard-code a hex value.

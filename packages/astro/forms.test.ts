@@ -94,9 +94,13 @@ test('defers reset cleanup until after dispatch, clears runtime validation, and 
 
   email.disabled = true
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   form.dispatchEvent(new Event('reset', { bubbles: true, cancelable: true }))
   await new Promise(resolve => setTimeout(resolve, 0))
 

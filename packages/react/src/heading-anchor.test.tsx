@@ -3,7 +3,7 @@ import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import { HeadingAnchor } from './heading-anchor.js'
 
@@ -60,13 +60,15 @@ afterEach(() => {
 })
 
 describe('HeadingAnchor', () => {
-  test('server markup is a heading with a plain fragment link and a hidden copy button', () => {
-    const root = parse(renderToStaticMarkup(
-      <HeadingAnchor id="get started" level={3}>
-        {'Get '}
-        <code>started</code>
-      </HeadingAnchor>
-    ))
+  it('server markup is a heading with a plain fragment link and a hidden copy button', () => {
+    const root = parse(
+      renderToStaticMarkup(
+        <HeadingAnchor id="get started" level={3}>
+          {'Get '}
+          <code>started</code>
+        </HeadingAnchor>
+      )
+    )
     const heading = required(root.querySelector('h3.ui-heading-anchor__heading'))
     const link = required(root.querySelector('a.ui-heading-anchor__link'))
     const copy = required(root.querySelector<HTMLButtonElement>('button.ui-heading-anchor__copy'))
@@ -82,26 +84,28 @@ describe('HeadingAnchor', () => {
     expect(copy.getAttribute('aria-label')).toBe('Copy link to section: Get started')
   })
 
-  test('localizes labels, honors an explicit section name, and can omit copy', () => {
-    const root = parse(renderToStaticMarkup(
-      <HeadingAnchor copy={false} id="api" label="API" linkLabel="Enlace a {heading}">
-        <span>Reference</span>
-      </HeadingAnchor>
-    ))
+  it('localizes labels, honors an explicit section name, and can omit copy', () => {
+    const root = parse(
+      renderToStaticMarkup(
+        <HeadingAnchor copy={false} id="api" label="API" linkLabel="Enlace a {heading}">
+          <span>Reference</span>
+        </HeadingAnchor>
+      )
+    )
 
     expect(root.querySelector('h2')).not.toBeNull()
     expect(root.querySelector('a')?.getAttribute('aria-label')).toBe('Enlace a API')
     expect(root.querySelector('.ui-heading-anchor__copy')).toBeNull()
   })
 
-  test('renders no permalink for an empty id', () => {
+  it('renders no permalink for an empty id', () => {
     const root = parse(renderToStaticMarkup(<HeadingAnchor id="  ">Untitled</HeadingAnchor>))
 
     expect(root.querySelector('[data-slot="heading-anchor-actions"]')).toBeNull()
     expect(root.querySelector('h2')?.hasAttribute('id')).toBe(false)
   })
 
-  test('after hydration the CopyButton copies the absolute section URL and shows feedback', async () => {
+  it('after hydration the CopyButton copies the absolute section URL and shows feedback', async () => {
     const writeText = vi.fn(() => Promise.resolve())
 
     window.history.replaceState(null, '', '/docs/intro?lang=en#top')
@@ -125,7 +129,7 @@ describe('HeadingAnchor', () => {
     expect(copy.getAttribute('aria-label')).toBe('Link copied')
   })
 
-  test('reads the location again on focus so a moved page copies the new URL', async () => {
+  it('reads the location again on focus so a moved page copies the new URL', async () => {
     const writeText = vi.fn(() => Promise.resolve())
     const container = mount(<HeadingAnchor id="install">Install</HeadingAnchor>)
 

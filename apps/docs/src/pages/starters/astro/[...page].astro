@@ -7,11 +7,11 @@ interface Props {
 }
 
 export const getStaticPaths = () => [
-    { params: { page: undefined }, props: { page: 'landing' as const } },
-    { params: { page: 'ecommerce' }, props: { page: 'ecommerce' as const } },
-    { params: { page: 'dashboard' }, props: { page: 'dashboard' as const } },
-    { params: { page: 'portfolio' }, props: { page: 'portfolio' as const } }
-  ]
+  { params: { page: undefined }, props: { page: 'landing' as const } },
+  { params: { page: 'ecommerce' }, props: { page: 'ecommerce' as const } },
+  { params: { page: 'dashboard' }, props: { page: 'dashboard' as const } },
+  { params: { page: 'portfolio' }, props: { page: 'portfolio' as const } }
+]
 
 const { page } = Astro.props
 ---

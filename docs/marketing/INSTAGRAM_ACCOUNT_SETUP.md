@@ -8,41 +8,41 @@ records credentials or other private account data.
 
 ## Account data
 
-| Field | Value to enter |
-| --- | --- |
-| Selected username | `@lumenui.dev` |
-| Profile URL | `https://www.instagram.com/lumenui.dev/` |
-| Rejected as unavailable | `@lumenui`, `@lumen.ui` |
-| Display name | `Lumen UI` |
-| Account type | Professional — Business |
-| Category | `Software` or the closest available software/developer-tools category |
-| Public category label | Show it only if the selected label accurately describes Lumen |
-| Website | `https://lumen.santi020k.com` |
-| Public contact buttons | Off initially |
-| Profile visibility | Public |
-| Primary language | English |
-| Secondary-language story | Mention the verified English/Spanish `LanguageToggle` example only when localization is the topic |
-| Profile image | `apps/docs/public/icon-512.png` |
-| Profile image alt/reference | Lumen's lowercase `lu` monogram with one warm point of light on a dark rounded square |
+| Field                       | Value to enter                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------- |
+| Selected username           | `@lumenui.dev`                                                                                    |
+| Profile URL                 | `https://www.instagram.com/lumenui.dev/`                                                          |
+| Rejected as unavailable     | `@lumenui`, `@lumen.ui`                                                                           |
+| Display name                | `Lumen UI`                                                                                        |
+| Account type                | Professional — Business                                                                           |
+| Category                    | `Software` or the closest available software/developer-tools category                             |
+| Public category label       | Show it only if the selected label accurately describes Lumen                                     |
+| Website                     | `https://lumen.santi020k.com`                                                                     |
+| Public contact buttons      | Off initially                                                                                     |
+| Profile visibility          | Public                                                                                            |
+| Primary language            | English                                                                                           |
+| Secondary-language story    | Mention the verified English/Spanish `LanguageToggle` example only when localization is the topic |
+| Profile image               | `apps/docs/public/icon-512.png`                                                                   |
+| Profile image alt/reference | Lumen's lowercase `lu` monogram with one warm point of light on a dark rounded square             |
 
 Santiago selected `@lumenui.dev` after Meta reported `@lumenui` and `@lumen.ui` as unavailable. The
 public profile now resolves; verify the displayed bio, image, and website after configuration.
 
 ## Verified live state
 
-| Setting | State verified on 2026-09-03 |
-| --- | --- |
-| Display name, bio, and profile image | Configured |
-| Visibility | Public |
-| Professional account | Business |
-| Category | Software, visible |
-| Public contact information | Not used |
-| Tags and mentions | Limited to accounts Lumen follows |
-| Tagged-post review | Manual approval enabled |
-| Comment filtering | Standard and advanced filtering enabled |
-| First post | Published with a full caption and custom alternative text |
-| Clickable website | Pending; Instagram exposes this edit only in the mobile app |
-| Authentication-app two-factor authentication | Owner action pending; status not inspected or recorded |
+| Setting                                      | State verified on 2026-09-03                                |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| Display name, bio, and profile image         | Configured                                                  |
+| Visibility                                   | Public                                                      |
+| Professional account                         | Business                                                    |
+| Category                                     | Software, visible                                           |
+| Public contact information                   | Not used                                                    |
+| Tags and mentions                            | Limited to accounts Lumen follows                           |
+| Tagged-post review                           | Manual approval enabled                                     |
+| Comment filtering                            | Standard and advanced filtering enabled                     |
+| First post                                   | Published with a full caption and custom alternative text   |
+| Clickable website                            | Pending; Instagram exposes this edit only in the mobile app |
+| Authentication-app two-factor authentication | Owner action pending; status not inspected or recorded      |
 
 ## Bio
 

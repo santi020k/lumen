@@ -3,7 +3,9 @@ import { createRequire } from 'node:module'
 import { expect, test } from '@playwright/test'
 
 const route = '/docs/motion-playground'
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 test('presets animate real components and lists retain focus and state', async ({ page }) => {
   await page.goto(route)
@@ -89,7 +91,11 @@ test('system and local reduced motion skip presence and disclosure animation', a
   await page.getByRole('button', { name: 'Replay entrance' }).click()
   expect(await page.locator('[data-motion-sample]').evaluate(element => element.getAnimations().length)).toBe(0)
   await page.locator('[data-motion-playground] [data-ui-collapsible] > summary').click()
-  expect(await page.locator('[data-motion-playground] [data-ui-collapsible]').evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0)
+  expect(
+    await page
+      .locator('[data-motion-playground] [data-ui-collapsible]')
+      .evaluate(element => element.getAnimations({ subtree: true }).length)
+  ).toBe(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.getByLabel('Motion preference').selectOption('reduce')
   await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
@@ -102,16 +108,20 @@ test('overlay panels and backdrops respect system and local reduced motion', asy
   await page.goto(route)
   const root = page.locator('[data-motion-playground]')
   // Isolate the base stylesheet's system preference from the optional local reduction scope.
-  await root.evaluate(element => { element.removeAttribute('data-ui-motion'); })
+  await root.evaluate(element => {
+    element.removeAttribute('data-ui-motion')
+  })
   for (const kind of ['dialog', 'drawer', 'sheet']) {
     const trigger = page.getByRole('button', { name: `Open ${kind}`, exact: true })
     const panel = page.locator(`#motion-${kind}`)
     await trigger.click()
     await expect(panel).toBeVisible()
-    const durations = await panel.evaluate(element => [
-      getComputedStyle(element).transitionDuration,
-      getComputedStyle(element, '::backdrop').transitionDuration
-    ].flatMap(value => value.split(',').map(duration => Number.parseFloat(duration))))
+    const durations = await panel.evaluate(element =>
+      [
+        getComputedStyle(element).transitionDuration,
+        getComputedStyle(element, '::backdrop').transitionDuration
+      ].flatMap(value => value.split(',').map(duration => Number.parseFloat(duration)))
+    )
     expect(Math.max(...durations)).toBeLessThanOrEqual(0.001)
     await page.keyboard.press('Escape')
     await expect(panel).not.toBeVisible()
@@ -120,10 +130,12 @@ test('overlay panels and backdrops respect system and local reduced motion', asy
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.getByLabel('Motion preference').selectOption('reduce')
   await page.getByRole('button', { name: 'Open drawer', exact: true }).click()
-  const local = await page.locator('#motion-drawer').evaluate(element => [
-    getComputedStyle(element).transitionDuration,
-    getComputedStyle(element, '::backdrop').transitionDuration
-  ])
+  const local = await page
+    .locator('#motion-drawer')
+    .evaluate(element => [
+      getComputedStyle(element).transitionDuration,
+      getComputedStyle(element, '::backdrop').transitionDuration
+    ])
   expect(local).toEqual(['0s', '0s'])
 })
 
@@ -181,7 +193,6 @@ test('native disclosure content remains usable without JavaScript', async ({ bro
   await context.close()
 })
 
-
 test('running presence effects stop when the system preference changes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(route)
@@ -195,21 +206,29 @@ test('running presence effects stop when the system preference changes', async (
   expect(await page.locator('[data-motion-sample]').evaluate(element => element.getAnimations().length)).toBe(0)
 })
 
-
 test('the playground has no accessibility violations or horizontal overflow', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(route)
   await page.addScriptTag({ path: axePath })
-  const violations: unknown = await page.evaluate('axe.run("[data-motion-playground]", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)')
+  const violations: unknown = await page.evaluate(
+    'axe.run("[data-motion-playground]", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
+  )
   expect(violations).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
   // Optional motion CSS must not place component styles below Tailwind's reset layer.
-  expect(await page.locator('[data-motion-sample]').evaluate(element => Number.parseFloat(getComputedStyle(element).paddingTop))).toBeGreaterThan(0)
-  expect(await page.locator('[data-motion-replay]').evaluate(element => Number.parseFloat(getComputedStyle(element).paddingTop))).toBeGreaterThan(0)
+  expect(
+    await page
+      .locator('[data-motion-sample]')
+      .evaluate(element => Number.parseFloat(getComputedStyle(element).paddingTop))
+  ).toBeGreaterThan(0)
+  expect(
+    await page
+      .locator('[data-motion-replay]')
+      .evaluate(element => Number.parseFloat(getComputedStyle(element).paddingTop))
+  ).toBeGreaterThan(0)
   expect(errors).toEqual([])
 })
-
 
 test('local reduction also works on the motion component itself', async ({ page }) => {
   await page.goto('/docs/components/scroll-reveal')
@@ -232,25 +251,35 @@ test('supporting browsers interpolate disclosure height in both directions', asy
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(route)
   const disclosure = page.locator('[data-motion-playground] [data-ui-collapsible]')
-  const supported = await page.evaluate(() =>
-    CSS.supports('interpolate-size', 'allow-keywords') && CSS.supports('selector(details::details-content)')
+  const supported = await page.evaluate(
+    () => CSS.supports('interpolate-size', 'allow-keywords') && CSS.supports('selector(details::details-content)')
   )
-  test.skip(!supported, 'The browser retains the native immediate disclosure fallback.')
+  test.info().skip(!supported, 'The browser retains the native immediate disclosure fallback.')
   await disclosure.evaluate(element => {
     if (element instanceof HTMLElement) element.style.setProperty('--ui-duration', '1s')
   })
   await disclosure.locator('summary').click()
   const opening = await disclosure.evaluate(async element => {
     // Force a frame so native pseudo-element transitions have started.
-    await new Promise<void>(resolve => requestAnimationFrame(() => { resolve(); }))
+    await new Promise<void>(resolve =>
+      requestAnimationFrame(() => {
+        resolve()
+      })
+    )
     return getComputedStyle(element, '::details-content').blockSize
   })
-  await expect.poll(() => disclosure.evaluate(element => getComputedStyle(element, '::details-content').blockSize))
+  await expect
+    .poll(() => disclosure.evaluate(element => getComputedStyle(element, '::details-content').blockSize))
     .not.toBe(opening)
-  await expect.poll(() => disclosure.evaluate(element => getComputedStyle(element, '::details-content').opacity)).toBe('1')
+  await expect
+    .poll(() => disclosure.evaluate(element => getComputedStyle(element, '::details-content').opacity))
+    .toBe('1')
   const expanded = await disclosure.evaluate(element => getComputedStyle(element, '::details-content').blockSize)
   await disclosure.locator('summary').click()
-  await expect.poll(() => disclosure.evaluate(element => getComputedStyle(element, '::details-content').blockSize))
+  await expect
+    .poll(() => disclosure.evaluate(element => getComputedStyle(element, '::details-content').blockSize))
     .not.toBe(expanded)
-  await expect.poll(() => disclosure.evaluate(element => getComputedStyle(element, '::details-content').blockSize)).toBe('0px')
+  await expect
+    .poll(() => disclosure.evaluate(element => getComputedStyle(element, '::details-content').blockSize))
+    .toBe('0px')
 })

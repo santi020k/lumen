@@ -4,7 +4,13 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/histogram.css'
 
-import { createLumenHistogramGeometry, type LumenChartLabels, type LumenChartTone, type LumenHistogramBin, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenHistogramGeometry,
+  type LumenChartLabels,
+  type LumenChartTone,
+  type LumenHistogramBin,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import IntervalChart from '../internal/IntervalChart.astro'
 
@@ -26,7 +32,18 @@ interface Props extends HTMLAttributes<'figure'> {
   valueLabel?: string
 }
 
-const { bins, class: classProp, className, formatBoundary = String, formatValue = String, frequency = 'count', labels, tone = 'series-1', valueLabel = resolveLumenChartLabels(labels)[frequency === 'density' ? 'density' : 'count'], ...rest } = Astro.props
+const {
+  bins,
+  class: classProp,
+  className,
+  formatBoundary = String,
+  formatValue = String,
+  frequency = 'count',
+  labels,
+  tone = 'series-1',
+  valueLabel = resolveLumenChartLabels(labels)[frequency === 'density' ? 'density' : 'count'],
+  ...rest
+} = Astro.props
 const model = createLumenHistogramGeometry(bins, { formatBoundary, formatValue, frequency, tone })
 ---
 

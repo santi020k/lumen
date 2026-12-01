@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   createLumenNavigationVisibilityState,
@@ -11,50 +11,30 @@ import {
 import { lumenDarkTheme, lumenLightTheme } from './theme.js'
 
 describe('React Native platform recipes', () => {
-  test('maps refresh indicators to semantic theme colors', () => {
+  it('maps refresh indicators to semantic theme colors', () => {
     expect(resolveLumenRefreshColors(lumenLightTheme.colors, 'brand')).toEqual({
       indicator: lumenLightTheme.colors.brand,
       surface: lumenLightTheme.colors.surface,
       title: lumenLightTheme.colors.inkMuted
     })
-    expect(
-      resolveLumenRefreshColors(lumenDarkTheme.colors, 'accent').indicator
-    ).toBe(lumenDarkTheme.colors.accent)
-    expect(
-      resolveLumenRefreshColors(lumenDarkTheme.colors, 'neutral').indicator
-    ).toBe(lumenDarkTheme.colors.inkSoft)
+    expect(resolveLumenRefreshColors(lumenDarkTheme.colors, 'accent').indicator).toBe(lumenDarkTheme.colors.accent)
+    expect(resolveLumenRefreshColors(lumenDarkTheme.colors, 'neutral').indicator).toBe(lumenDarkTheme.colors.inkSoft)
   })
 
-  test('resolves selected and disabled destination states', () => {
-    expect(
-      resolveLumenNavigationItemState(
-        lumenLightTheme.colors,
-        'home',
-        'home',
-        false,
-        false
-      )
-    ).toEqual({
+  it('resolves selected and disabled destination states', () => {
+    expect(resolveLumenNavigationItemState(lumenLightTheme.colors, 'home', 'home', false, false)).toEqual({
       color: lumenLightTheme.colors.brand,
       opacity: 1,
       selected: true
     })
-    expect(
-      resolveLumenNavigationItemState(
-        lumenDarkTheme.colors,
-        'search',
-        'home',
-        true,
-        true
-      )
-    ).toEqual({
+    expect(resolveLumenNavigationItemState(lumenDarkTheme.colors, 'search', 'home', true, true)).toEqual({
       color: lumenDarkTheme.colors.inkMuted,
       opacity: 0.52,
       selected: false
     })
   })
 
-  test('resolves dot, text, and capped count navigation badges', () => {
+  it('resolves dot, text, and capped count navigation badges', () => {
     expect(resolveLumenNavigationBadge(true)).toEqual({
       accessibilityLabel: 'New activity'
     })
@@ -69,13 +49,13 @@ describe('React Native platform recipes', () => {
     expect(resolveLumenNavigationBadge(Number.NaN)).toBeUndefined()
   })
 
-  test('distinguishes destination selection from re-selection', () => {
+  it('distinguishes destination selection from re-selection', () => {
     expect(resolveLumenNavigationAction('home', 'search', true)).toBe('select')
     expect(resolveLumenNavigationAction('home', 'home', false)).toBe('select')
     expect(resolveLumenNavigationAction('home', 'home', true)).toBe('reselect')
   })
 
-  test('hides and reveals navigation after deliberate directional travel', () => {
+  it('hides and reveals navigation after deliberate directional travel', () => {
     let state = createLumenNavigationVisibilityState()
 
     state = resolveLumenNavigationVisibility(state, 8)
@@ -89,7 +69,7 @@ describe('React Native platform recipes', () => {
     expect(state.visible).toBe(true)
   })
 
-  test('reveals navigation at the top and ignores invalid offsets', () => {
+  it('reveals navigation at the top and ignores invalid offsets', () => {
     const hidden = createLumenNavigationVisibilityState(false)
     const invalid = resolveLumenNavigationVisibility(hidden, Number.NaN)
 

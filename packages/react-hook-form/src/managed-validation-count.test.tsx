@@ -26,6 +26,25 @@ const parts = {
   role: '[data-ui-select-trigger]'
 } as const
 
+const Fixture = ({ name, validate }: { name: keyof Values; validate: () => boolean }) => {
+  const { control, formState } = useForm<Values>({
+    defaultValues: { date: '2026-10-12', member: 'amina', role: 'designer' },
+    mode: 'onBlur'
+  })
+
+  return (
+    <>
+      <LumenDatePickerController control={control} name="date" rules={{ validate }} />
+      <LumenListBoxController control={control} name="member" options={['amina']} rules={{ validate }} />
+      <LumenSelectController control={control} name="role" options={['designer']} rules={{ validate }} />
+      <output>{String(Boolean(formState.touchedFields[name]))}</output>
+      <button id="validation-outside" type="button">
+        Outside
+      </button>
+    </>
+  )
+}
+
 test.each(['date', 'member', 'role'] as const)('a single %s focus exit runs validation once', async name => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 
@@ -35,32 +54,16 @@ test.each(['date', 'member', 'role'] as const)('a single %s focus exit runs vali
 
   document.body.append(container)
 
-  const Fixture = () => {
-    const { control, formState } = useForm<Values>({
-      defaultValues: { date: '2026-10-12', member: 'amina', role: 'designer' },
-      mode: 'onBlur'
-    })
-
-    return (
-      <>
-        <LumenDatePickerController control={control} name="date" rules={{ validate }} />
-        <LumenListBoxController control={control} name="member" options={['amina']} rules={{ validate }} />
-        <LumenSelectController control={control} name="role" options={['designer']} rules={{ validate }} />
-        <output>{String(Boolean(formState.touchedFields[name]))}</output>
-        <button id="validation-outside" type="button">Outside</button>
-      </>
-    )
-  }
-
   try {
     await run(() => {
-      root.render(<Fixture />)
+      root.render(<Fixture name={name} validate={validate} />)
     })
 
     const trigger = container.querySelector(parts[name])
     const outside = container.querySelector('#validation-outside')
 
-    if (!(trigger instanceof HTMLElement) || !(outside instanceof HTMLButtonElement)) throw new Error('Missing managed control')
+    if (!(trigger instanceof HTMLElement) || !(outside instanceof HTMLButtonElement))
+      throw new Error('Missing managed control')
 
     await run(() => {
       trigger.focus()

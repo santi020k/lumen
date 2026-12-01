@@ -1,6 +1,6 @@
 # Create and share a Lumen web theme
 
-A Lumen web theme can be one CSS file. Give it an ID, import it once, and put the ID on the page or section you want to style. The examples use the Lumen 5 web adapters for Astro, React, and Web Components. You can keep the file private or give a versioned copy to another project.
+A Lumen web theme can be one CSS file. Give it an ID, import it once, and put the ID on the page or section you want to style. The examples use the Lumen 6 web adapters for Astro, React, and Web Components. You can keep the file private or give a versioned copy to another project.
 
 ## Choose a built-in theme
 
@@ -69,7 +69,7 @@ Use the same attributes in JSX around a Lumen React `Card`, or on an HTML sectio
 
 Copy Harbor, replace `example-harbor` throughout with an owner-prefixed ID such as `river-press`, and rename the file. The private variables at the top hold the light and dark palettes. The last rule maps them to Lumen roles only within your preset. For instance, changing `--river-press-action` recolors primary buttons and links together. Colors are HSL channels such as `181 78% 23%`, which components wrap in `hsl()`.
 
-Set colors in pairs. Try `ink` on `canvas` and `surface`, `on-brand` on `brand-solid`, and `on-danger` on `danger`. Check muted text on its actual background. Set the font and radius on the same boundary. Add spacing, shadows, glass or chart colors when the theme owns those decisions. Roles you omit can inherit from an outer theme. Use the documented component variables when a change belongs to one component. [Styling contract](styling-contract.md)
+Set colors in pairs. Try `ink` on `canvas` and `surface`, `on-brand` on `brand-solid`, and `on-danger` on `danger`. Check muted text on its actual background. Set the font and radius on the same boundary. Add spacing, shadows, glass or chart colors when the theme owns those decisions. Roles you omit can inherit from an outer theme. When a change belongs to one component, use its documented variables from the [styling contract](styling-contract.md).
 
 Prefer to choose your colors visually? In the [theme playground](https://lumen.santi020k.com/docs/theme-playground), pick a preset or choose **Manual**, preview real controls, then export **CSS** once in Light and once in Dark. For sections with a fixed scheme, keep each exported block intact and change only its opening selector:
 
@@ -89,12 +89,12 @@ With this two-block version, set both attributes on each theme boundary. For a t
 
 ## Use several themes and switch between them
 
-| What the visitor needs | What the application sets |
-| --- | --- |
-| One theme throughout the site | Put the preset ID and the current `data-theme="light"` or `"dark"` on `<html>`. |
-| A route or section with its own identity | Put its preset ID on the route layout or section. Harbor resolves the nearest light or dark scheme when it enters that boundary. |
-| A light preview inside a dark page | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance. |
-| A visitor-selectable theme | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
+| What the visitor needs                   | What the application sets                                                                                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One theme throughout the site            | Put the preset ID and the current `data-theme="light"` or `"dark"` on `<html>`.                                                                                         |
+| A route or section with its own identity | Put its preset ID on the route layout or section. Harbor resolves the nearest light or dark scheme when it enters that boundary.                                        |
+| A light preview inside a dark page       | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance.                                   |
+| A visitor-selectable theme               | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
 
 For example, a picker offering Harbor and Studio can call this handler with its selected value:
 

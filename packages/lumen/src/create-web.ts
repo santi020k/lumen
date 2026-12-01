@@ -10,19 +10,22 @@ const templateExports = {
   'auth-onboarding': 'AuthOnboardingTemplate'
 } as const
 
-const json = (value: unknown): string => JSON.stringify(value, null, 2) + '\n'
+const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 
-const starterAppearance = ({ theme, scheme }: LumenCreateConfig): string => (
+const starterAppearance = ({ theme, scheme }: LumenCreateConfig): string =>
   `data-theme="${theme === 'santi020k' ? 'santi020k' : 'lumen'}-${scheme}" data-lumen-scheme="${scheme}"` +
-  (theme === 'paper' || theme === 'field' || theme === 'studio' || theme === 'glass' ? ` data-lumen-preset="${theme}"` : '')
-)
+  (theme === 'paper' || theme === 'field' || theme === 'studio' || theme === 'glass'
+    ? ` data-lumen-preset="${theme}"`
+    : '')
 
 const themeCss = (config: LumenCreateConfig): string => {
-  const theme = config.theme === 'custom' ?
-    exportThemeBuilderCss(
-      createThemeFromHue(config.hue, { accentHue: config.accentHue, scheme: config.scheme }), config.scheme
-    ) :
-    ''
+  const theme =
+    config.theme === 'custom'
+      ? exportThemeBuilderCss(
+          createThemeFromHue(config.hue, { accentHue: config.accentHue, scheme: config.scheme }),
+          config.scheme
+        )
+      : ''
 
   return `${theme}
 * { box-sizing: border-box; }
@@ -37,10 +40,27 @@ const astroStarter = (config: LumenCreateConfig, release: LumenStarterRelease): 
   const blank = config.template === 'blank'
 
   return [
-    { path: 'package.json', source: json({ name: 'my-lumen-app', version: '0.0.0', private: true, type: 'module', scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' }, dependencies: { '@santi020k/lumen-astro': release.npm['@santi020k/lumen-astro'], astro: lumenStarterToolchains.astro } }) },
-    { path: 'astro.config.mjs', source: 'import { defineConfig } from \'astro/config\'\nexport default defineConfig({})\n' },
+    {
+      path: 'package.json',
+      source: json({
+        name: 'my-lumen-app',
+        version: '0.0.0',
+        private: true,
+        type: 'module',
+        scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
+        dependencies: {
+          '@santi020k/lumen-astro': release.npm['@santi020k/lumen-astro'],
+          astro: lumenStarterToolchains.astro
+        }
+      })
+    },
+    {
+      path: 'astro.config.mjs',
+      source: "import { defineConfig } from 'astro/config'\nexport default defineConfig({})\n"
+    },
     { path: 'tsconfig.json', source: json({ extends: 'astro/tsconfigs/strict' }) },
-    { path: 'src/pages/index.astro',
+    {
+      path: 'src/pages/index.astro',
       source: `---
 import { ButtonLink, Card, Link } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
@@ -57,7 +77,8 @@ ${blank ? '' : `import Starter from '../lumen/${config.template}.astro'`}
     <UIPrimitives />
   </body>
 </html>
-` }
+`
+    }
   ]
 }
 
@@ -71,12 +92,19 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
     scripts: { dev: 'vite', build: 'tsc --noEmit && vite build', preview: 'vite preview' },
     dependencies: {
       [`@santi020k/lumen-${config.framework}`]: release.npm[`@santi020k/lumen-${config.framework}`],
-      ...(config.framework === 'react' ? { react: lumenStarterToolchains.react, 'react-dom': lumenStarterToolchains.react } : {})
+      ...(config.framework === 'react'
+        ? { react: lumenStarterToolchains.react, 'react-dom': lumenStarterToolchains.react }
+        : {})
     },
     devDependencies: {
       vite: lumenStarterToolchains.vite,
       typescript: lumenStarterToolchains.typescript,
-      ...(config.framework === 'react' ? { '@types/react': lumenStarterToolchains.reactTypes, '@types/react-dom': lumenStarterToolchains.reactDomTypes } : {})
+      ...(config.framework === 'react'
+        ? {
+            '@types/react': lumenStarterToolchains.reactTypes,
+            '@types/react-dom': lumenStarterToolchains.reactDomTypes
+          }
+        : {})
     }
   })
 })
@@ -101,34 +129,61 @@ createRoot(root).render(<StrictMode>
 `
 }
 
-const elementsEntry = (config: LumenCreateConfig): string => `${config.template === 'blank' ? 'import { defineLumenElements } from \'@santi020k/lumen-elements\'\n' : ''}import '@santi020k/lumen-elements/styles.css'
+const elementsEntry = (
+  config: LumenCreateConfig
+): string => `${config.template === 'blank' ? "import { defineLumenElements } from '@santi020k/lumen-elements'\n" : ''}import '@santi020k/lumen-elements/styles.css'
 import './theme.css'
 
 ${config.template === 'blank' ? 'defineLumenElements()' : '// The bundled HTML recipe registers Elements and initializes its data in a Vite module script.'}
 `
 
 const viteStarter = (
-  config: LumenCreateConfig, release: LumenStarterRelease, templateMarkup: string
+  config: LumenCreateConfig,
+  release: LumenStarterRelease,
+  templateMarkup: string
 ): LumenRegistryFile[] => {
   const isReact = config.framework === 'react'
-  const blank = !isReact && config.template === 'blank' ? '<main class="starter"><lumen-card><h1>Your next idea starts here.</h1><p>Accessible primitives. Your own application.</p><lumen-link><a href="https://lumen.santi020k.com/docs">Start building</a></lumen-link></lumen-card></main>' : ''
+  const blank =
+    !isReact && config.template === 'blank'
+      ? '<main class="starter"><lumen-card><h1>Your next idea starts here.</h1><p>Accessible primitives. Your own application.</p><lumen-link><a href="https://lumen.santi020k.com/docs">Start building</a></lumen-link></lumen-card></main>'
+      : ''
 
   return [
     viteManifest(config, release),
-    { path: 'tsconfig.json', source: json({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, noEmit: true, skipLibCheck: true, types: ['vite/client'], lib: ['ES2022', 'DOM', 'DOM.Iterable'] }, include: ['src'] }) },
-    { path: 'index.html',
+    {
+      path: 'tsconfig.json',
+      source: json({
+        compilerOptions: {
+          target: 'ES2022',
+          module: 'ESNext',
+          moduleResolution: 'Bundler',
+          jsx: 'react-jsx',
+          strict: true,
+          noEmit: true,
+          skipLibCheck: true,
+          types: ['vite/client'],
+          lib: ['ES2022', 'DOM', 'DOM.Iterable']
+        },
+        include: ['src']
+      })
+    },
+    {
+      path: 'index.html',
       source: `<!doctype html>
 <html lang="en" ${starterAppearance(config)}>
   <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>My Lumen app</title><meta name="description" content="A new application built with Lumen UI."></head>
   <body><div id="root">${blank}${templateMarkup}</div>${isReact ? '' : '<footer><lumen-link><a href="https://santi020k.com">Santiago Molina</a></lumen-link></footer>'}<script type="module" src="/src/main.${isReact ? 'tsx' : 'ts'}"></script></body>
 </html>
-` },
+`
+    },
     { path: `src/main.${isReact ? 'tsx' : 'ts'}`, source: isReact ? reactEntry(config) : elementsEntry(config) }
   ]
 }
 
 export const createWebStarterFiles = (
-  config: LumenCreateConfig, release: LumenStarterRelease, templateMarkup = ''
+  config: LumenCreateConfig,
+  release: LumenStarterRelease,
+  templateMarkup = ''
 ): LumenRegistryFile[] => [
   ...(config.framework === 'astro' ? astroStarter(config, release) : viteStarter(config, release, templateMarkup)),
   { path: 'src/theme.css', source: themeCss(config) }

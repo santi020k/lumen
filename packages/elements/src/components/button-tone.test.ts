@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenButton } from './button.js'
 
@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 describe('Button semantic tone', () => {
-  test('updates and removes color independently of prominence', () => {
+  it('updates and removes color independently of prominence', () => {
     const button = document.createElement('lumen-button')
 
     button.setAttribute('variant', 'ghost')
@@ -29,7 +29,7 @@ describe('Button semantic tone', () => {
     expect(button.classList.contains('ui-button--ghost')).toBe(true)
   })
 
-  test('retains disabled and pending semantics with tone', () => {
+  it('retains disabled and pending semantics with tone', () => {
     const button = document.createElement('lumen-button')
 
     button.setAttribute('tone', 'danger')

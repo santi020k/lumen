@@ -1,7 +1,5 @@
 'use client'
 
-import { type ComponentPropsWithoutRef, useEffect, useId, useRef } from 'react'
-
 import {
   createLumenSwipeCardController,
   isLumenSwipeCardDirection,
@@ -11,6 +9,7 @@ import {
   resolveLumenSwipeCardTone
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithoutRef, useEffect, useId, useRef } from 'react'
 
 export interface SwipeCardProps extends Omit<ComponentPropsWithoutRef<'div'>, 'role'> {
   /** Action chosen by swiping toward the inline end (right in LTR). Defaults to `{ label: 'Save' }`. */
@@ -88,6 +87,7 @@ export const SwipeCard = ({
   ] as const satisfies readonly (readonly [LumenSwipeCardDirection, LumenSwipeCardAction])[]
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: the labelled group holds card content and its actions, not form controls, matching the Astro SwipeCard markup.
     <div
       aria-label={label}
       className={composeClassName('ui-swipe-card', className)}
@@ -99,7 +99,9 @@ export const SwipeCard = ({
       {...props}
     >
       <div aria-describedby={hintId} className="ui-swipe-card__card" data-slot="swipe-card-card">
-        <div className="ui-swipe-card__content" data-slot="swipe-card-content">{children}</div>
+        <div className="ui-swipe-card__content" data-slot="swipe-card-content">
+          {children}
+        </div>
         {actions.map(([direction, action]) => (
           <span
             aria-hidden="true"
@@ -128,7 +130,9 @@ export const SwipeCard = ({
           </button>
         ))}
       </div>
-      <span className="ui-sr-only" data-slot="swipe-card-hint" id={hintId}>{hint}</span>
+      <span className="ui-sr-only" data-slot="swipe-card-hint" id={hintId}>
+        {hint}
+      </span>
       <span aria-atomic="true" aria-live="polite" className="ui-sr-only" data-slot="swipe-card-status" role="status" />
     </div>
   )

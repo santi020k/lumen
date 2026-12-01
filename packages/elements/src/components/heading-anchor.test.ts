@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenElements } from '../define.js'
 
@@ -40,10 +40,12 @@ afterEach(() => {
 })
 
 describe('lumen-heading-anchor', () => {
-  test('adds a fragment link and a revealed copy button after the authored heading', () => {
+  it('adds a fragment link and a revealed copy button after the authored heading', () => {
     const element = mount('<h3 id="get started">Get <code>started</code></h3>')
     const heading = required(element.querySelector('h3'))
-    const link = required(element.querySelector<HTMLAnchorElement>('.ui-heading-anchor__actions > a.ui-heading-anchor__link'))
+    const link = required(
+      element.querySelector<HTMLAnchorElement>('.ui-heading-anchor__actions > a.ui-heading-anchor__link')
+    )
     const copy = required(element.querySelector<HTMLElement>('.ui-heading-anchor__actions > lumen-copy-button'))
 
     expect(element.classList.contains('ui-heading-anchor')).toBe(true)
@@ -58,7 +60,7 @@ describe('lumen-heading-anchor', () => {
     expect(copy.querySelector('[data-slot="copy-copied"] svg')).not.toBeNull()
   })
 
-  test('maps localized labels and updates in place', () => {
+  it('maps localized labels and updates in place', () => {
     const element = mount('<h2 id="api">Reference</h2>', { 'link-label': 'Enlace a {heading}' })
     const copy = required(element.querySelector('lumen-copy-button'))
 
@@ -74,7 +76,7 @@ describe('lumen-heading-anchor', () => {
     expect(copy.getAttribute('label')).toBe('Share link to API')
   })
 
-  test('no-copy keeps only the permalink, and a heading without an id gets no controls', () => {
+  it('no-copy keeps only the permalink, and a heading without an id gets no controls', () => {
     const plain = mount('<h2 id="faq">FAQ</h2>', { 'no-copy': '' })
 
     expect(plain.querySelector('a.ui-heading-anchor__link')).not.toBeNull()
@@ -85,7 +87,7 @@ describe('lumen-heading-anchor', () => {
     expect(bare.querySelector('.ui-heading-anchor__actions')).toBeNull()
   })
 
-  test('copies the absolute URL of the current location through CopyButton', async () => {
+  it('copies the absolute URL of the current location through CopyButton', async () => {
     const writeText = vi.fn(() => Promise.resolve())
 
     vi.stubGlobal('navigator', { clipboard: { writeText } })
@@ -101,7 +103,7 @@ describe('lumen-heading-anchor', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(`${window.location.origin}/docs/guide?v=1#install`)
   })
 
-  test('hides the copy button again when disconnected', () => {
+  it('hides the copy button again when disconnected', () => {
     const element = mount('<h2 id="install">Install</h2>')
     const copy = required(element.querySelector<HTMLElement>('lumen-copy-button'))
 

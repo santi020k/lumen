@@ -5,11 +5,11 @@ import { defineLumenElements } from './index.js'
 
 const requireElement = <ElementType extends Element>(
   selector: string,
-  constructor: new () => ElementType
+  elementClass: new () => ElementType
 ): ElementType => {
   const element = document.querySelector(selector)
 
-  if (!(element instanceof constructor)) throw new Error(`Missing fixture element: ${selector}`)
+  if (!(element instanceof elementClass)) throw new Error(`Missing fixture element: ${selector}`)
 
   return element
 }
@@ -83,16 +83,20 @@ test('tour honors prevented Escape and removes document handlers when disconnect
 
   root.remove()
 
-  const escape = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })
+  const escapeEvent = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })
 
-  document.dispatchEvent(escape)
-  expect(escape.defaultPrevented).toBe(false)
+  document.dispatchEvent(escapeEvent)
+  expect(escapeEvent.defaultPrevented).toBe(false)
   expect(root.hidden).toBe(false)
 
   document.body.append(root)
   opener.click()
   next.click()
-  expect(requireElement('[data-ui-tour-step]:not([hidden])', HTMLElement).contains(requireElement('[data-ui-tour-close]', HTMLButtonElement))).toBe(true)
+  expect(
+    requireElement('[data-ui-tour-step]:not([hidden])', HTMLElement).contains(
+      requireElement('[data-ui-tour-close]', HTMLButtonElement)
+    )
+  ).toBe(true)
   requireElement('[data-ui-tour-close]', HTMLButtonElement).click()
   expect(root.hidden).toBe(true)
 })
@@ -123,9 +127,13 @@ test.each(['disabled', 'aria-disabled', 'hidden', 'inert', 'prevented'])('tree s
   trigger.click()
 
   if (state === 'prevented') {
-    option.addEventListener('click', event => {
-      event.preventDefault()
-    }, { capture: true })
+    option.addEventListener(
+      'click',
+      event => {
+        event.preventDefault()
+      },
+      { capture: true }
+    )
   } else {
     option.setAttribute(state, state === 'aria-disabled' ? 'true' : '')
   }

@@ -10,17 +10,38 @@ import widgetBaseline from '../registry/swift-widget-api-baseline.json' with { t
 import { collectTypeScriptExports, validateIconMembers } from './lib/native-api-exports.mjs'
 
 test('classifies explicit named, aliased and type exports', () => {
-  assert.deepEqual(collectTypeScriptExports('entry.ts', "export { Foo as Bar }; export type { Shape }; export { Baz } from './baz.js'"), ['Bar', 'Baz', 'Shape'])
+  assert.deepEqual(
+    collectTypeScriptExports(
+      'entry.ts',
+      "export { Foo as Bar }; export type { Shape }; export { Baz } from './baz.js'"
+    ),
+    ['Bar', 'Baz', 'Shape']
+  )
 })
 
 test('rejects unclassified declaration forms, wildcard and default exports', () => {
-  for (const source of ["export * from './other.js'", 'export default Foo', 'export const Foo = 1', 'export function Foo() {}', 'export interface Foo {}', 'export type Foo = string', 'export class Foo {}', 'export { Foo }; export { Foo }']) {
+  for (const source of [
+    "export * from './other.js'",
+    'export default Foo',
+    'export const Foo = 1',
+    'export function Foo() {}',
+    'export interface Foo {}',
+    'export type Foo = string',
+    'export class Foo {}',
+    'export { Foo }; export { Foo }'
+  ]) {
     assert.throws(() => collectTypeScriptExports('entry.ts', source))
   }
 })
 
 test('ignores apparent exports in comments and strings', () => {
-  assert.deepEqual(collectTypeScriptExports('entry.ts', '// export const Hidden = 1\nconst text = "export default Hidden"; export { text }'), ['text'])
+  assert.deepEqual(
+    collectTypeScriptExports(
+      'entry.ts',
+      '// export const Hidden = 1\nconst text = "export default Hidden"; export { text }'
+    ),
+    ['text']
+  )
 })
 
 test('checks every icon member against the reviewed index and package targets', async () => {
@@ -54,7 +75,10 @@ test('checks every icon member against the reviewed index and package targets', 
 
     await validateIconMembers(root, contract, source, ['SearchGraphic'])
 
-    await assert.rejects(validateIconMembers(root, contract, source.replace('search.generated', 'wrong.generated'), ['SearchGraphic']), /mismatch/u)
+    await assert.rejects(
+      validateIconMembers(root, contract, source.replace('search.generated', 'wrong.generated'), ['SearchGraphic']),
+      /mismatch/u
+    )
 
     await assert.rejects(validateIconMembers(root, contract, source, []), /unclassified/u)
 
@@ -78,7 +102,6 @@ test('checks every icon member against the reviewed index and package targets', 
   }
 })
 
-
 test('Swift classifications preserve canonical precise-identifier ordering before native builds', () => {
   for (const baseline of [swiftBaseline, widgetBaseline]) {
     for (const [platform, classifications] of Object.entries(baseline.platforms)) {
@@ -90,8 +113,11 @@ test('Swift classifications preserve canonical precise-identifier ordering befor
       })) {
         const identifiers = symbols.map(symbol => symbol.precise)
 
-        assert.deepEqual(identifiers, [...identifiers].sort((left, right) => left.localeCompare(right)),
-          `${baseline.module}.${platform}.${classification} must retain canonical identifier ordering`)
+        assert.deepEqual(
+          identifiers,
+          [...identifiers].sort((left, right) => left.localeCompare(right)),
+          `${baseline.module}.${platform}.${classification} must retain canonical identifier ordering`
+        )
       }
     }
   }

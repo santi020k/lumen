@@ -22,7 +22,9 @@ test('Android default captures cover the generated catalog and focused arguments
     // Avoid spawning a new shell for each simulated device delay across the full catalog.
     await writeFile(shellSetup, 'sleep() { :; }\n')
 
-    await writeFile(join(sdk, 'platform-tools/adb'), `#!/bin/sh
+    await writeFile(
+      join(sdk, 'platform-tools/adb'),
+      `#!/bin/sh
 if [ "$1" = "devices" ]; then
     printf 'List of devices attached\\nfixture-device\\tdevice\\n'
 elif [ "$1 $2 $3 $4" = "shell pm list features" ]; then
@@ -35,7 +37,9 @@ elif [ "$1 $2 $3" = "shell am start" ]; then
 elif [ "$1" = "exec-out" ]; then
     printf 'fixture image'
 fi
-`, { mode: 0o755 })
+`,
+      { mode: 0o755 }
+    )
 
     const capture = async components => {
       await writeFile(log, '')
@@ -48,20 +52,32 @@ fi
 
       assert.equal(result.status, 0, result.stderr || result.error?.message)
 
-      return (await readFile(log, 'utf8')).trim().split('\n').map(line => {
-        const component = JSON.parse(line)
+      return (await readFile(log, 'utf8'))
+        .trim()
+        .split('\n')
+        .map(line => {
+          const component = JSON.parse(line)
 
-        assert.equal(typeof component, 'string')
+          assert.equal(typeof component, 'string')
 
-        return component
-      })
+          return component
+        })
     }
 
     const catalog = (await readFile(catalogPath, 'utf8')).trim().split('\n')
 
     assert.deepEqual(await capture([]), catalog)
 
-    for (const addition of ['Mentions', 'Tour', 'Data table', 'Timeline', 'Command', 'Calendar', 'Kanban board', 'QR code']) {
+    for (const addition of [
+      'Mentions',
+      'Tour',
+      'Data table',
+      'Timeline',
+      'Command',
+      'Calendar',
+      'Kanban board',
+      'QR code'
+    ]) {
       assert.ok(catalog.includes(addition), `Missing v4 component ${addition}`)
     }
 
@@ -85,7 +101,9 @@ test('Android captures disable transient animations and restore settings even af
 
     await writeFile(join(bin, 'sleep'), '#!/usr/bin/env bash\nexit 0\n', { mode: 0o755 })
 
-    await writeFile(join(sdk, 'platform-tools/adb'), `#!/usr/bin/env bash
+    await writeFile(
+      join(sdk, 'platform-tools/adb'),
+      `#!/usr/bin/env bash
 if [[ "$1" == devices ]]; then
   printf 'List of devices attached\\nfixture-device\\tdevice\\n'
 elif [[ "$1 $2 $3" == 'shell settings get' ]]; then
@@ -103,15 +121,22 @@ elif [[ "$1" == exec-out ]]; then
   if [[ "$LUMEN_CAPTURE_FAIL_SCREENSHOT" == true ]]; then exit 13; fi
   printf 'fixture image'
 fi
-`, { mode: 0o755 })
+`,
+      { mode: 0o755 }
+    )
 
     for (const fail of [false, true]) {
       for (const [index, key] of keys.entries()) await writeFile(join(directory, key), values[index])
 
       const result = spawnSync('bash', [scriptPath, join(directory, 'screenshots'), 'Sheet'], {
         encoding: 'utf8',
-        env: { ...process.env, ANDROID_SDK_ROOT: sdk, PATH: `${bin}:${process.env.PATH}`,
-          LUMEN_CAPTURE_MOTION_STATE: directory, LUMEN_CAPTURE_FAIL_SCREENSHOT: String(fail) },
+        env: {
+          ...process.env,
+          ANDROID_SDK_ROOT: sdk,
+          PATH: `${bin}:${process.env.PATH}`,
+          LUMEN_CAPTURE_MOTION_STATE: directory,
+          LUMEN_CAPTURE_FAIL_SCREENSHOT: String(fail)
+        },
         timeout: 30_000
       })
 

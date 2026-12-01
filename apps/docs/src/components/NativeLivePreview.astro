@@ -13,8 +13,7 @@ interface Props {
 const { component, embedded = true, guide } = Astro.props
 const reactNativeImplementation = component?.implementations['react-native']
 
-const canRender = guide.id === 'react-native' &&
-  (component === undefined || reactNativeImplementation !== undefined)
+const canRender = guide.id === 'react-native' && (component === undefined || reactNativeImplementation !== undefined)
 
 const search = new URLSearchParams({ embed: String(embedded), scheme: 'light', theme: 'lumen' })
 

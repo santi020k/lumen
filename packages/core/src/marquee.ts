@@ -7,13 +7,11 @@ export type LumenMarqueeGap = 'sm' | 'md' | 'lg' | 'xl'
 /** Explicit durations are clamped so a loop is neither a flash nor effectively frozen. */
 export const lumenMarqueeDurationBounds = { max: 600, min: 2 } as const
 
-export const normalizeLumenMarqueeDirection = (value: unknown): LumenMarqueeDirection => (
+export const normalizeLumenMarqueeDirection = (value: unknown): LumenMarqueeDirection =>
   value === 'end' || value === 'up' || value === 'down' ? value : 'start'
-)
 
-export const normalizeLumenMarqueeGap = (value: unknown): LumenMarqueeGap | undefined => (
+export const normalizeLumenMarqueeGap = (value: unknown): LumenMarqueeGap | undefined =>
   value === 'sm' || value === 'md' || value === 'lg' || value === 'xl' ? value : undefined
-)
 
 const durationNumber = (value: unknown): number => {
   if (typeof value === 'number') return value
@@ -49,16 +47,14 @@ export const lumenMarqueeVelocityScale = 220
 /** The boost adds at most this many extra loop speeds. */
 export const lumenMarqueeVelocityMaxBoost = 6
 
-export const normalizeLumenMarqueeVelocity = (value: unknown): LumenMarqueeVelocity => (
+export const normalizeLumenMarqueeVelocity = (value: unknown): LumenMarqueeVelocity =>
   value === 'boost' || value === 'follow' ? value : 'none'
-)
 
 /** Loop speed multiplier for a scroll velocity in pixels per second, before direction. */
-export const resolveLumenMarqueeBoost = (velocity: number): number => (
-  Number.isFinite(velocity) ?
-    1 + Math.min(Math.abs(velocity) / lumenMarqueeVelocityScale, lumenMarqueeVelocityMaxBoost) :
-    1
-)
+export const resolveLumenMarqueeBoost = (velocity: number): number =>
+  Number.isFinite(velocity)
+    ? 1 + Math.min(Math.abs(velocity) / lumenMarqueeVelocityScale, lumenMarqueeVelocityMaxBoost)
+    : 1
 
 /**
  * Moves the playback rate toward its target over `elapsed` milliseconds: a speed-up arrives in about
@@ -87,11 +83,10 @@ const keepReverseLooping = (animation: Animation): void => {
 }
 
 /** The loop itself: inline bands animate the track and vertical bands animate each item set. */
-const isLumenMarqueeLoop = (animation: Animation): boolean => (
+const isLumenMarqueeLoop = (animation: Animation): boolean =>
   'animationName' in animation &&
   typeof animation.animationName === 'string' &&
   animation.animationName.startsWith('ui-marquee-scroll')
-)
 
 const marqueeLoops = (root: HTMLElement): Animation[] => {
   const track = root.querySelector<HTMLElement>('.ui-marquee__track')
@@ -102,10 +97,9 @@ const marqueeLoops = (root: HTMLElement): Animation[] => {
 }
 
 /** System or local reduced motion; guarded because some runtimes have no matchMedia. */
-const isLumenMarqueeMotionReduced = (root: HTMLElement, view: Window): boolean => (
+const isLumenMarqueeMotionReduced = (root: HTMLElement, view: Window): boolean =>
   root.closest('[data-ui-motion="reduce"]') !== null ||
   (typeof view.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: reduce)').matches)
-)
 
 const applyLumenMarqueeRate = (root: HTMLElement, rate: number): void => {
   for (const animation of marqueeLoops(root)) {
@@ -182,7 +176,7 @@ export const bindLumenMarqueeVelocity = (root: HTMLElement, mode: LumenMarqueeVe
 
     const now = view.performance.now()
     const y = view.scrollY
-    const velocity = (y - state.lastY) / Math.max(1, now - state.lastTime) * 1000
+    const velocity = ((y - state.lastY) / Math.max(1, now - state.lastTime)) * 1000
 
     if (mode === 'follow' && y !== state.lastY) state.direction = y > state.lastY ? 1 : -1
 
@@ -199,18 +193,19 @@ export const bindLumenMarqueeVelocity = (root: HTMLElement, mode: LumenMarqueeVe
     schedule()
   }
 
-  const observer = typeof view.IntersectionObserver === 'function' ?
-    new view.IntersectionObserver(entries => {
-      const entry = entries.at(-1)
+  const observer =
+    typeof view.IntersectionObserver === 'function'
+      ? new view.IntersectionObserver(entries => {
+          const entry = entries.at(-1)
 
-      if (!entry) return
+          if (!entry) return
 
-      state.visible = entry.isIntersecting
+          state.visible = entry.isIntersecting
 
-      // A band that arrives after the last scroll event still takes the current direction.
-      if (state.visible && !isLumenMarqueeMotionReduced(root, view)) schedule()
-    }) :
-    undefined
+          // A band that arrives after the last scroll event still takes the current direction.
+          if (state.visible && !isLumenMarqueeMotionReduced(root, view)) schedule()
+        })
+      : undefined
 
   observer?.observe(root)
 

@@ -126,7 +126,6 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-
 The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available for legacy setup or application-generated markup:
@@ -151,7 +150,7 @@ With Tailwind CSS v4, keep the Lumen imports in the same shared CSS entry. The o
 ```css
 @import "@santi020k/lumen-astro/layers.css";
 @import "tailwindcss";
-@import "@santi020k/lumen-astro/styles.css";
+@import "@santi020k/lumen-astro/styles/foundation.css";
 @import "@santi020k/lumen-astro/tailwind.css";
 ```
 
@@ -725,6 +724,34 @@ motion, so make 1 the intended static appearance.
 }
 ```
 
+## Route motion
+
+Page changes through `ClientRouter` can read as one connected map. Import the opt-in presets and
+bind the router hook once, and mark the navigation's section links in order:
+
+```astro
+---
+import '@santi020k/lumen/styles/route-motion.css'
+---
+
+<nav>
+  <a data-ui-route-section href="/">Home</a>
+  <a data-ui-route-section href="/work/">Work</a>
+  <a data-ui-route-section href="/blog/">Blog</a>
+</nav>
+
+<script>
+  import { bindLumenRouteMotion } from '@santi020k/lumen-astro/route-motion'
+
+  bindLumenRouteMotion()
+</script>
+```
+
+Choosing a section pans the way the navigation reads, opening a page rises over the one it left, returning settles back, and a history step back
+replays the move in reverse. Pass `normalizePath` to strip a locale prefix so translated pages only
+fade, and `archivePages: true` to pan through numbered archive pages such as `/blog/2/`. The hook sets `data-ui-route-motion` (and `data-ui-route-glide` when the section changes) on
+the incoming root and clears both once the transition settles; reduced motion keeps pages still.
+
 ## Marquee
 
 `Marquee` drifts a band of short items with CSS only and does not need `UIPrimitives`. Pass text
@@ -863,7 +890,6 @@ sibling `[data-scroll-cue-message][data-slot="scroll-cue"]` with `hidden`. The r
 also finds Code's `pre` automatically, assigns a unique message ID if omitted, and
 adds only its own description token while the message is visible. Keep the viewport
 named and focusable in server HTML, and provide a decorative icon and localized text.
-
 
 `NavigationMenu` contains ordinary site links, so every enabled link remains in
 native Tab order. Use `Menubar` or `Toolbar` for their documented composite-widget
@@ -1155,12 +1181,12 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                     | What you will find                                        |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | [Styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md) | Stable styling parts, component variables, and overrides. |
-| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md) | Field feedback, summaries, alerts, and recovery surfaces. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md)     | Field feedback, summaries, alerts, and recovery surfaces. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)              | Setup, checks, and contribution workflow.                 |
+| [Release history](https://github.com/santi020k/lumen/releases)                            | Published releases and version notes.                     |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

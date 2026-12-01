@@ -51,12 +51,14 @@ const parityExamples = [
   { Component: QRCodeParityExample, name: 'QR code', slug: 'qr-code' }
 ] as const
 
-export const CatalogParityExamples = ({ isVisible }: {
-  isVisible: (name: string) => boolean
-}): ReactElement => (
+export const CatalogParityExamples = ({ isVisible }: { isVisible: (name: string) => boolean }): ReactElement => (
   <>
-    {parityExamples.filter(example => isVisible(example.name)).map(({ Component, slug }) => (
-      <View key={slug} testID={`component-${slug}`}><Component /></View>
-    ))}
+    {parityExamples
+      .filter(example => isVisible(example.name))
+      .map(({ Component, slug }) => (
+        <View key={slug} testID={`component-${slug}`}>
+          <Component />
+        </View>
+      ))}
   </>
 )

@@ -95,11 +95,15 @@ export class LumenSwipeCardElement extends LumenElement {
 
     this.parseWait = wait
 
-    this.ownerDocument.addEventListener('DOMContentLoaded', () => {
-      this.parseWait = undefined
+    this.ownerDocument.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        this.parseWait = undefined
 
-      if (this.isConnected) this.enhance()
-    }, { once: true, signal: wait.signal })
+        if (this.isConnected) this.enhance()
+      },
+      { once: true, signal: wait.signal }
+    )
   }
 
   private enhance(): void {
@@ -111,12 +115,12 @@ export class LumenSwipeCardElement extends LumenElement {
   }
 
   private findPart(slot: string, direction?: LumenSwipeCardDirection): HTMLElement | undefined {
-    const selector = direction === undefined ?
-      `[data-slot="${slot}"]` :
-      `[data-slot="${slot}"][data-direction="${direction}"]`
+    const selector =
+      direction === undefined ? `[data-slot="${slot}"]` : `[data-slot="${slot}"][data-direction="${direction}"]`
 
-    return Array.from(this.querySelectorAll<HTMLElement>(selector))
-      .find(element => element.closest('lumen-swipe-card') === this)
+    return Array.from(this.querySelectorAll<HTMLElement>(selector)).find(
+      element => element.closest('lumen-swipe-card') === this
+    )
   }
 
   private create<K extends keyof HTMLElementTagNameMap>(

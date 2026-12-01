@@ -4,16 +4,84 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import '../../styles/global.css'
 
-import { AspectRatio, AttachmentPreview, Avatar, ButtonLink, Card, Chart, CodeTabs, Container, CountryFlag, CoverImage, DeviceFrame, Image, ImageComparison, Input, InputGroup, Link, MediaThumbnail, MediaViewport, Prose, QRCode, Stack, Table, Tabs, TabsList, TabsPanel, TabsTrigger, WorldMap } from '@santi020k/lumen-astro'
+import {
+  AspectRatio,
+  AttachmentPreview,
+  Avatar,
+  ButtonLink,
+  Card,
+  Chart,
+  CodeTabs,
+  Container,
+  CountryFlag,
+  CoverImage,
+  DeviceFrame,
+  Image,
+  ImageComparison,
+  Input,
+  InputGroup,
+  Link,
+  MediaThumbnail,
+  MediaViewport,
+  Prose,
+  QRCode,
+  Stack,
+  Table,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTrigger,
+  WorldMap
+} from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
-import { AspectRatio as ReactAspectRatio, CoverImage as ReactCoverImage, DeviceFrame as ReactDeviceFrame, Image as ReactImage, ImageComparison as ReactImageComparison, MediaThumbnail as ReactMediaThumbnail, MediaViewport as ReactMediaViewport } from '@santi020k/lumen-react'
+import {
+  AspectRatio as ReactAspectRatio,
+  CoverImage as ReactCoverImage,
+  DeviceFrame as ReactDeviceFrame,
+  Image as ReactImage,
+  ImageComparison as ReactImageComparison,
+  MediaThumbnail as ReactMediaThumbnail,
+  MediaViewport as ReactMediaViewport
+} from '@santi020k/lumen-react'
 
 import cover from '../../assets/cover-dummy.jpg'
 
 const contexts = ['standalone', 'default', 'editorial'] as const
-const image = (id: string) => h(ReactImage, { id, alt: 'Illustrated landscape', src: '/comparison-before.svg', width: 960, height: 600, radius: 'full' })
-const reactFrames = renderToStaticMarkup(h('div', { id: 'react-frames' }, h(ReactAspectRatio, { id: 'react-aspect' }, image('react-aspect-image')), h(ReactCoverImage, { id: 'react-cover', style: { borderRadius: 'var(--ui-radius)' }, showBottomGradient: true }, image('react-cover-image')), h(ReactDeviceFrame, { id: 'react-device', device: 'iphone' }, image('react-device-image')), h(ReactImageComparison, { id: 'react-comparison', label: 'Compare landscapes', before: image('react-before'), after: image('react-after') }), h(ReactMediaThumbnail, { id: 'react-thumbnail', label: 'Landscape', mediaId: 'landscape' }, image('react-thumbnail-image')), h(ReactMediaViewport, { id: 'react-viewport', label: 'Inspect landscape' }, image('react-viewport-image'))))
+const image = (id: string) =>
+  h(ReactImage, {
+    id,
+    alt: 'Illustrated landscape',
+    src: '/comparison-before.svg',
+    width: 960,
+    height: 600,
+    radius: 'full'
+  })
+const reactFrames = renderToStaticMarkup(
+  h(
+    'div',
+    { id: 'react-frames' },
+    h(ReactAspectRatio, { id: 'react-aspect' }, image('react-aspect-image')),
+    h(
+      ReactCoverImage,
+      { id: 'react-cover', style: { borderRadius: 'var(--ui-radius)' }, showBottomGradient: true },
+      image('react-cover-image')
+    ),
+    h(ReactDeviceFrame, { id: 'react-device', device: 'iphone' }, image('react-device-image')),
+    h(ReactImageComparison, {
+      id: 'react-comparison',
+      label: 'Compare landscapes',
+      before: image('react-before'),
+      after: image('react-after')
+    }),
+    h(
+      ReactMediaThumbnail,
+      { id: 'react-thumbnail', label: 'Landscape', mediaId: 'landscape' },
+      image('react-thumbnail-image')
+    ),
+    h(ReactMediaViewport, { id: 'react-viewport', label: 'Inspect landscape' }, image('react-viewport-image'))
+  )
+)
 ---
 
 <!doctype html>

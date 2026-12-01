@@ -1,19 +1,18 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import {
-  createLumenKanbanMoveDetail,
-  getAdjacentKanbanColumn
-} from './kanban.js'
+import { createLumenKanbanMoveDetail, getAdjacentKanbanColumn } from './kanban.js'
 
 describe('kanban contracts', () => {
-  test('normalizes a controlled move request', () => {
-    expect(createLumenKanbanMoveDetail({
-      beforeId: ' next ',
-      fromColumn: ' inbox ',
-      input: 'keyboard',
-      itemId: ' item-1 ',
-      toColumn: ' planned '
-    })).toEqual({
+  it('normalizes a controlled move request', () => {
+    expect(
+      createLumenKanbanMoveDetail({
+        beforeId: ' next ',
+        fromColumn: ' inbox ',
+        input: 'keyboard',
+        itemId: ' item-1 ',
+        toColumn: ' planned '
+      })
+    ).toEqual({
       beforeId: 'next',
       fromColumn: 'inbox',
       input: 'keyboard',
@@ -22,16 +21,18 @@ describe('kanban contracts', () => {
     })
   })
 
-  test('rejects incomplete move requests', () => {
-    expect(createLumenKanbanMoveDetail({
-      fromColumn: 'inbox',
-      input: 'pointer',
-      itemId: '',
-      toColumn: 'planned'
-    })).toBeNull()
+  it('rejects incomplete move requests', () => {
+    expect(
+      createLumenKanbanMoveDetail({
+        fromColumn: 'inbox',
+        input: 'pointer',
+        itemId: '',
+        toColumn: 'planned'
+      })
+    ).toBeNull()
   })
 
-  test('resolves adjacent columns in both writing directions', () => {
+  it('resolves adjacent columns in both writing directions', () => {
     const columns = ['inbox', 'planned', 'released']
 
     expect(getAdjacentKanbanColumn(columns, 'planned', 1)).toBe('released')

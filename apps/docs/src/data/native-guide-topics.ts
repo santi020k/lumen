@@ -51,9 +51,8 @@ export const nativeGuideTopics: readonly NativeGuideTopic[] = nativeGuidePlatfor
   }))
 })
 
-export const getNativeGuideTopics = (platform: NativePlatformId): readonly NativeGuideTopic[] => (
+export const getNativeGuideTopics = (platform: NativePlatformId): readonly NativeGuideTopic[] =>
   nativeGuideTopics.filter(topic => topic.platform === platform)
-)
 
 export const getNativeGuideTopic = (platform: NativePlatformId, id: NativeGuideTopicId): NativeGuideTopic => {
   const topic = nativeGuideTopics.find(candidate => candidate.platform === platform && candidate.id === id)

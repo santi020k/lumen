@@ -29,13 +29,21 @@ const parseCoordinate = (value: string | undefined): number | string | null => {
 
 const chartPoints = (root: HTMLElement, svg: SVGSVGElement | null | undefined) => {
   const viewport = svg?.querySelector('svg[overflow="hidden"]')
-  const minX = Number(viewport?.getAttribute('x') ?? -Infinity)
-  const maxX = minX + Number(viewport?.getAttribute('width') ?? Infinity)
+  const minX = Number(viewport?.getAttribute('x') ?? Number.NEGATIVE_INFINITY)
+  const maxX = minX + Number(viewport?.getAttribute('width') ?? Number.POSITIVE_INFINITY)
 
-  return [...root.querySelectorAll<HTMLElement>('[data-ui-chart-point]')].map(element => ({
-    element, position: Number(element.dataset.uiChartPosition), x: parseCoordinate(element.dataset.uiChartPoint)
-  })).filter(point => point.x !== null && Number.isFinite(point.position) &&
-    (!viewport || (point.position >= minX && point.position <= maxX)))
+  return [...root.querySelectorAll<HTMLElement>('[data-ui-chart-point]')]
+    .map(element => ({
+      element,
+      position: Number(element.dataset.uiChartPosition),
+      x: parseCoordinate(element.dataset.uiChartPoint)
+    }))
+    .filter(
+      point =>
+        point.x !== null &&
+        Number.isFinite(point.position) &&
+        (!viewport || (point.position >= minX && point.position <= maxX))
+    )
 }
 
 const revealCoordinate = (plot: HTMLElement | null, svg: SVGSVGElement | null | undefined, position: number): void => {
@@ -45,13 +53,15 @@ const revealCoordinate = (plot: HTMLElement | null, svg: SVGSVGElement | null | 
 
   if (width <= 0) return
 
-  const x = position / width * svg.getBoundingClientRect().width
+  const x = (position / width) * svg.getBoundingClientRect().width
 
   plot.scrollLeft = Math.max(0, Math.min(plot.scrollWidth - plot.clientWidth, x - plot.clientWidth / 2))
 }
 
 const positionInspection = (
-  panel: HTMLElement | null, svg: SVGSVGElement | null | undefined, position: number
+  panel: HTMLElement | null,
+  svg: SVGSVGElement | null | undefined,
+  position: number
 ): void => {
   if (!panel || !svg?.viewBox || svg.viewBox.baseVal.width <= 0) return
 
@@ -60,7 +70,7 @@ const positionInspection = (
   if (!frame) return
 
   const bounds = svg.getBoundingClientRect()
-  const x = bounds.left - frame.left + position / svg.viewBox.baseVal.width * bounds.width
+  const x = bounds.left - frame.left + (position / svg.viewBox.baseVal.width) * bounds.width
   const width = panel.getBoundingClientRect().width
   const left = x + width + 24 > frame.width ? x - width - 16 : x + 16
 
@@ -130,7 +140,8 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
 
   chartPeers.set(root.ownerDocument, peers)
 
-  const peer: ChartPeer = { group: root.dataset.uiChartSync ?? '',
+  const peer: ChartPeer = {
+    group: root.dataset.uiChartSync ?? '',
     select: x => {
       if (controlledCursor !== undefined) return
 
@@ -141,7 +152,8 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
       dismissed = false
 
       select(x, true)
-    } }
+    }
+  }
 
   peers.add(peer)
 
@@ -150,10 +162,12 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
 
     const point = points.find(item => item.x === x)
 
-    announcement.textContent = point ?
-      [...point.element.children]
-        .filter(child => !child.hasAttribute('hidden')).map(child => child.textContent).join('. ') :
-      ''
+    announcement.textContent = point
+      ? [...point.element.children]
+          .filter(child => !child.hasAttribute('hidden'))
+          .map(child => child.textContent)
+          .join('. ')
+      : ''
   }
 
   const synchronize = (x: number | string | null): void => {
@@ -173,9 +187,13 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
 
     const EventClass = root.ownerDocument.defaultView?.CustomEvent
 
-    if (EventClass) root.dispatchEvent(new EventClass<LumenChartCursorChangeDetail>('ui:chart-cursor-change', {
-      bubbles: true, detail: { x }
-    }))
+    if (EventClass)
+      root.dispatchEvent(
+        new EventClass<LumenChartCursorChangeDetail>('ui:chart-cursor-change', {
+          bubbles: true,
+          detail: { x }
+        })
+      )
   }
 
   const closest = (event: PointerEvent): number | string | null => {
@@ -192,7 +210,7 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
     point.y = event.clientY
 
     const position = point.matrixTransform(matrix.inverse()).x
-    let distance = Infinity
+    let distance = Number.POSITIVE_INFINITY
     let result: number | string | null = null
 
     for (const candidate of points) {

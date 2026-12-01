@@ -1,21 +1,9 @@
-import { beforeAll, describe, expect, test, vi } from 'vitest'
+import { beforeAll, describe, expect, test as it, test, vi } from 'vitest'
 
-import {
-  defineLumenBadge,
-  LumenBadgeElement
-} from './components/badge.js'
-import {
-  defineLumenButton,
-  LumenButtonElement
-} from './components/button.js'
-import {
-  defineLumenCard,
-  LumenCardElement
-} from './components/card.js'
-import {
-  defineLumenCombobox,
-  LumenComboboxElement
-} from './components/combobox.js'
+import { defineLumenBadge, LumenBadgeElement } from './components/badge.js'
+import { defineLumenButton, LumenButtonElement } from './components/button.js'
+import { defineLumenCard, LumenCardElement } from './components/card.js'
+import { defineLumenCombobox, LumenComboboxElement } from './components/combobox.js'
 import {
   defineLumenFoundations,
   LumenCardContentElement,
@@ -31,10 +19,10 @@ import {
   LumenCardElement as CatalogCardElement,
   LumenComboboxElement as CatalogComboboxElement,
   LumenContainerElement as CatalogContainerElement,
-  LumenElement,
   LumenGridElement as CatalogGridElement,
   LumenStackElement as CatalogStackElement,
-  LumenVisuallyHiddenElement as CatalogVisuallyHiddenElement
+  LumenVisuallyHiddenElement as CatalogVisuallyHiddenElement,
+  LumenElement
 } from './define.js'
 
 beforeAll(() => {
@@ -46,7 +34,7 @@ beforeAll(() => {
 })
 
 describe('granular element entrypoints', () => {
-  test('reuse the exact constructors exposed by the complete catalog', () => {
+  it('reuse the exact constructors exposed by the complete catalog', () => {
     expect(LumenBadgeElement).toBe(CatalogBadgeElement)
     expect(LumenButtonElement).toBe(CatalogButtonElement)
     expect(LumenCardElement).toBe(CatalogCardElement)
@@ -58,11 +46,11 @@ describe('granular element entrypoints', () => {
     expect(LumenVisuallyHiddenElement).toBe(CatalogVisuallyHiddenElement)
   })
 
-  test('register independently and remain idempotent', () => {
+  it('register independently and remain idempotent', () => {
     const constructors = new Map<string, CustomElementConstructor>()
     const registry = {
-      define: vi.fn((name: string, constructor: CustomElementConstructor) => {
-        constructors.set(name, constructor)
+      define: vi.fn((name: string, elementConstructor: CustomElementConstructor) => {
+        constructors.set(name, elementConstructor)
       }),
       get: vi.fn((name: string) => constructors.get(name))
     }
@@ -98,7 +86,7 @@ describe('granular element entrypoints', () => {
     expect(registry.define).toHaveBeenCalledTimes(19)
   })
 
-  test('applies defaults and responds to styling attributes', () => {
+  it('applies defaults and responds to styling attributes', () => {
     const badge = document.createElement('lumen-badge')
     const button = document.createElement('lumen-button')
     const card = document.createElement('lumen-card')

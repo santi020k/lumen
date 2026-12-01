@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // cspell:words contentinfo
-import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenAppHeader, defineLumenSiteFooter, defineLumenSiteHeader } from './site-chrome.js'
 
@@ -61,7 +61,7 @@ afterEach(() => {
 })
 
 describe('lumen-site-header', () => {
-  test('adopts data-slot children as parts into the shared part structure', () => {
+  it('adopts data-slot children as parts into the shared part structure', () => {
     const header = mount(headerMarkup)
 
     expect(header.className).toBe('ui-site-header ui-site-header--sticky')
@@ -75,7 +75,7 @@ describe('lumen-site-header', () => {
     expect(query(header, '.ui-site-header__toggle-label').textContent).toBe('Menu')
   })
 
-  test('wires the toggle and opens and closes on click', () => {
+  it('wires the toggle and opens and closes on click', () => {
     const header = mount(headerMarkup)
     const toggle = queryButton(header, '[data-ui-site-header-toggle]')
     const panel = query(header, '[data-slot="site-header-panel"]')
@@ -95,7 +95,7 @@ describe('lumen-site-header', () => {
     expect(header.dataset.state).toBe('closed')
   })
 
-  test('closes on Escape, returning focus, and when a link is activated', () => {
+  it('closes on Escape, returning focus, and when a link is activated', () => {
     const header = mount(headerMarkup)
     const toggle = queryButton(header, '[data-ui-site-header-toggle]')
     const link = query(header, 'nav a')
@@ -117,10 +117,12 @@ describe('lumen-site-header', () => {
     expect(header.dataset.state).toBe('closed')
   })
 
-  test('reflects labels, sticky, and scroll state', () => {
+  it('reflects labels, sticky, and scroll state', () => {
     setScroll(30)
 
-    const header = mount('<lumen-site-header sticky="false" nav-label="Primary" menu-label="Navigation"><a href="/">Home</a></lumen-site-header>')
+    const header = mount(
+      '<lumen-site-header sticky="false" nav-label="Primary" menu-label="Navigation"><a href="/">Home</a></lumen-site-header>'
+    )
 
     expect(header.classList.contains('ui-site-header--sticky')).toBe(false)
     expect(header.dataset.sticky).toBe('false')
@@ -135,7 +137,7 @@ describe('lumen-site-header', () => {
     expect(query(header, 'nav').getAttribute('aria-label')).toBe('Site')
   })
 
-  test('adopts children appended after upgrade', async () => {
+  it('adopts children appended after upgrade', async () => {
     const header = mount('<lumen-site-header><a href="/a">A</a></lumen-site-header>')
     const action = document.createElement('button')
 
@@ -153,7 +155,7 @@ describe('lumen-site-header', () => {
     expect(action.hidden).toBe(false)
   })
 
-  test('restores the no-script toggle state when removed and rebinds on reconnect', () => {
+  it('restores the no-script toggle state when removed and rebinds on reconnect', () => {
     const header = mount(headerMarkup)
     const toggle = queryButton(header, '[data-ui-site-header-toggle]')
 
@@ -173,7 +175,7 @@ describe('lumen-site-header', () => {
 })
 
 describe('lumen-site-footer', () => {
-  test('lays out brand, navigation groups, and legal parts', () => {
+  it('lays out brand, navigation groups, and legal parts', () => {
     const footer = mount(`
 <lumen-site-footer>
   <a data-slot="site-footer-brand" href="/">Acme</a>
@@ -189,8 +191,10 @@ describe('lumen-site-footer', () => {
     expect(query(footer, 'p.ui-site-footer__legal').textContent).toBe('© Acme')
   })
 
-  test('hides empty parts', () => {
-    const footer = mount('<lumen-site-footer nav-label="Links"><p data-slot="site-footer-legal">© Acme</p></lumen-site-footer>')
+  it('hides empty parts', () => {
+    const footer = mount(
+      '<lumen-site-footer nav-label="Links"><p data-slot="site-footer-legal">© Acme</p></lumen-site-footer>'
+    )
 
     expect(query(footer, '[data-slot="site-footer-top"]').hidden).toBe(true)
     expect(query(footer, '[data-slot="site-footer-legal"]').hidden).toBe(false)
@@ -199,7 +203,7 @@ describe('lumen-site-footer', () => {
 })
 
 describe('lumen-app-header', () => {
-  test('places leading, title, status, and actions parts', () => {
+  it('places leading, title, status, and actions parts', () => {
     const header = mount(`
 <lumen-app-header sticky>
   <button data-slot="app-header-leading" type="button">Sidebar</button>
@@ -220,7 +224,7 @@ describe('lumen-app-header', () => {
     expect(query(header, '.ui-app-header__status').textContent).toBe('Live')
   })
 
-  test('defaults to non-sticky and hides empty optional parts', () => {
+  it('defaults to non-sticky and hides empty optional parts', () => {
     const header = mount('<lumen-app-header>Billing</lumen-app-header>')
 
     expect(header.className).toBe('ui-app-header')
@@ -233,14 +237,14 @@ describe('lumen-app-header', () => {
 })
 
 describe('page chrome child contract and landmarks', () => {
-  test('ignores the light-DOM slot attribute and sends those children to the default part', () => {
+  it('ignores the light-DOM slot attribute and sends those children to the default part', () => {
     const header = mount('<lumen-site-header><a slot="brand" href="/">Acme</a></lumen-site-header>')
 
     expect(query(header, 'nav a').textContent).toBe('Acme')
     expect(query(header, '[data-slot="site-header-brand"]').hidden).toBe(true)
   })
 
-  test('nests a second authored element for an already adopted part', () => {
+  it('nests a second authored element for an already adopted part', () => {
     const footer = mount(`
 <lumen-site-footer>
   <div data-slot="site-footer-legal">© Acme</div>
@@ -253,7 +257,7 @@ describe('page chrome child contract and landmarks', () => {
     expect(footer.querySelectorAll('.ui-site-footer__legal')).toHaveLength(1)
   })
 
-  test('adopts app header parts in place and keeps the part order', async () => {
+  it('adopts app header parts in place and keeps the part order', async () => {
     const header = mount('<lumen-app-header><h1>Billing</h1></lumen-app-header>')
     const status = document.createElement('span')
 
@@ -276,7 +280,7 @@ describe('page chrome child contract and landmarks', () => {
     expect(status.hidden).toBe(false)
   })
 
-  test('exposes banner and contentinfo only when scoped to the page body', () => {
+  it('exposes banner and contentinfo only when scoped to the page body', () => {
     document.body.innerHTML = `
 <lumen-site-header><a href="/">Home</a></lumen-site-header>
 <lumen-app-header>Billing</lumen-app-header>
@@ -298,7 +302,7 @@ describe('page chrome child contract and landmarks', () => {
     }
   })
 
-  test('removes only the landmark role it applied and keeps an author role', () => {
+  it('removes only the landmark role it applied and keeps an author role', () => {
     const header = mount('<lumen-site-header><a href="/">Home</a></lumen-site-header>')
 
     expect(header.getAttribute('role')).toBe('banner')
@@ -324,7 +328,7 @@ describe('page chrome child contract and landmarks', () => {
     expect(authored.getAttribute('role')).toBe('toolbar')
   })
 
-  test('waits for parsed children when defined before the document finishes loading', () => {
+  it('waits for parsed children when defined before the document finishes loading', () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
 
     const footer = document.createElement('lumen-site-footer')

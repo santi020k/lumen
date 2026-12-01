@@ -1,17 +1,13 @@
-import {
-  lumenDurations,
-  lumenEasings,
-  lumenFontFamilies,
-  lumenRadii
-} from './foundations.generated.js'
+import { lumenDurations, lumenEasings, lumenFontFamilies, lumenRadii } from './foundations.generated.js'
 
 export {
   type LumenChartColor,
+  type LumenColorScheme,
+  type LumenSemanticColor,
   lumenChartColorTokens,
   lumenChartCssColorTokens,
   lumenChartOpacities,
   lumenChartStrokeWidths,
-  type LumenColorScheme,
   lumenColorTokens,
   lumenCssColorTokens,
   lumenDurations,
@@ -25,8 +21,8 @@ export {
   lumenGraphicStrokeWidths,
   lumenIllustrationSizes,
   lumenRadii,
-  type LumenSemanticColor,
-  lumenSpacing } from './foundations.generated.js'
+  lumenSpacing
+} from './foundations.generated.js'
 
 export const lumenThemeAttribute = 'data-theme'
 export const lumenDarkTheme = 'dark'
@@ -61,7 +57,7 @@ export const lumenShadow = {
 } as const
 
 export const lumenFont = lumenFontFamilies.sans
-  .map(family => ['ui-sans-serif', 'system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`)
+  .map(family => (['ui-sans-serif', 'system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`))
   .join(', ')
 
 export const lumenMotion = {
@@ -76,4 +72,5 @@ export const lumenMotion = {
   easeAccelerate: `cubic-bezier(${lumenEasings.accelerate.join(', ')})`
 } as const
 
-export const composeClassName = (...classes: (boolean | null | string | undefined)[]) => classes.filter(Boolean).join(' ')
+export const composeClassName = (...classes: (boolean | null | string | undefined)[]) =>
+  classes.filter(Boolean).join(' ')

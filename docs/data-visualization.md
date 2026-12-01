@@ -27,24 +27,24 @@ functions in a client component rather than passing functions across the server/
 
 ## Choose the lightest chart that answers the question
 
-| Question | Component | Notes |
-| --- | --- | --- |
-| Which days have the most activity? | `CalendarHeatmap` | Use strict date-only identities and preserve missing days. |
-| How do stages compare for a cohort? | `FunnelChart` | Supply nonnegative counts in stage order; the application owns conversion rates. |
-| How do distributions compare? | `BoxPlot` | Supply precomputed quartiles, whisker bounds, and outliers using one consistent policy. |
-| What direction is one compact metric moving? | `Sparkline` | Supply a concise accessible label; omit axes and legends. |
-| How do categories compare? | `BarChart` | Group related series; stack only when the combined total matters. |
-| How does a value change in order or time? | `LineChart` | Use area fill sparingly and preserve `null` values as honest gaps. |
-| How is a small positive total divided? | `PieChart` | Prefer a bar chart for precise comparison or more than about seven slices. |
-| Are two numeric measures related? | `ScatterChart` | Add `size` for a bubble encoding only when the third measure is meaningful. |
-| Where are values concentrated in a matrix? | `Heatmap` | Use labels and the sequential palette; do not rely on color alone. |
-| How does uncertainty or an interval change? | `RangeChart` | Supply low and high values in the same unit and domain. |
-| How do magnitudes and trends compare together? | `ComboChart` | Mix bars, lines, and areas only when they share a meaningful value domain. |
-| Which changes explain a final balance? | `WaterfallChart` | Use signed deltas and explicit totals on web and native. |
-| Which categories rank highest? | `LollipopChart` | Shows a value dot and a zero-based stem on a common scale. |
-| How did each category change? | `DumbbellChart` | Connects an outlined reference dot with a filled current dot. |
-| How does the actual value compare with a target? | `BulletChart` | Use a zero-inclusive domain and optional labeled ranges on web and native. |
-| How are observations distributed? | `Histogram` | Supply explicit bins and counts on web and native. |
+| Question                                         | Component         | Notes                                                                                   |
+| ------------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------- |
+| Which days have the most activity?               | `CalendarHeatmap` | Use strict date-only identities and preserve missing days.                              |
+| How do stages compare for a cohort?              | `FunnelChart`     | Supply nonnegative counts in stage order; the application owns conversion rates.        |
+| How do distributions compare?                    | `BoxPlot`         | Supply precomputed quartiles, whisker bounds, and outliers using one consistent policy. |
+| What direction is one compact metric moving?     | `Sparkline`       | Supply a concise accessible label; omit axes and legends.                               |
+| How do categories compare?                       | `BarChart`        | Group related series; stack only when the combined total matters.                       |
+| How does a value change in order or time?        | `LineChart`       | Use area fill sparingly and preserve `null` values as honest gaps.                      |
+| How is a small positive total divided?           | `PieChart`        | Prefer a bar chart for precise comparison or more than about seven slices.              |
+| Are two numeric measures related?                | `ScatterChart`    | Add `size` for a bubble encoding only when the third measure is meaningful.             |
+| Where are values concentrated in a matrix?       | `Heatmap`         | Use labels and the sequential palette; do not rely on color alone.                      |
+| How does uncertainty or an interval change?      | `RangeChart`      | Supply low and high values in the same unit and domain.                                 |
+| How do magnitudes and trends compare together?   | `ComboChart`      | Mix bars, lines, and areas only when they share a meaningful value domain.              |
+| Which changes explain a final balance?           | `WaterfallChart`  | Use signed deltas and explicit totals on web and native.                                |
+| Which categories rank highest?                   | `LollipopChart`   | Shows a value dot and a zero-based stem on a common scale.                              |
+| How did each category change?                    | `DumbbellChart`   | Connects an outlined reference dot with a filled current dot.                           |
+| How does the actual value compare with a target? | `BulletChart`     | Use a zero-inclusive domain and optional labeled ranges on web and native.              |
+| How are observations distributed?                | `Histogram`       | Supply explicit bins and counts on web and native.                                      |
 
 Sparkline stretches its trend to fit the container while keeping the endpoint marker circular at a fixed size. Set `showEndpoint` to `false` (or `show-endpoint="false"` in Elements) to omit the marker.
 
@@ -155,10 +155,7 @@ compact legends; pie charts use clearer slice separation and a smaller default f
 Custom charts can share a typed activation payload using the core builders:
 
 ```ts
-import {
-  createLumenChartDatumActivation,
-  parseLumenChartDatumActivation
-} from '@santi020k/lumen-core/charts'
+import { createLumenChartDatumActivation, parseLumenChartDatumActivation } from '@santi020k/lumen-core/charts'
 
 const detail = createLumenChartDatumActivation('received', {
   id: 'october-received',
@@ -228,7 +225,7 @@ const openDetails = (detail: LumenChartDatumActivationDetail) => {
   }
 }
 
-<BarChart
+;<BarChart
   aria-label="Collections by month"
   series={collectionSeries}
   showTable={false}
@@ -342,7 +339,6 @@ every value even when the axis selects fewer labels.
 React Native line, bar, scatter, range, and combo charts recompute their geometry when the container
 resizes. This keeps the complete plot visible with fixed-size axis text and a compact phone height.
 
-
 ## Copyable comparison recipes
 
 These examples assume the shared stylesheet is already loaded. For Astro, use the same component
@@ -418,10 +414,7 @@ export function DeliveryTarget() {
 For Elements, register the element before assigning its typed data and formatter properties:
 
 ```ts
-import {
-  defineLumenElements,
-  LumenDumbbellChartElement
-} from '@santi020k/lumen-elements'
+import { defineLumenElements, LumenDumbbellChartElement } from '@santi020k/lumen-elements'
 
 defineLumenElements(['DumbbellChart'])
 

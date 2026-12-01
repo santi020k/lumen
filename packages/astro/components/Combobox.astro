@@ -22,22 +22,14 @@ interface Option {
 
 type ComboboxOption = Option | string
 
-const {
-  class: classProp = '',
-  className = '',
-  id,
-  label,
-  list,
-  options = [],
-  type = 'text',
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', id, label, list, options = [], type = 'text', ...rest } = Astro.props
 
 const inputId = id ?? `${list}-input`
-const normalizedOptions = options.map(option => typeof option === 'string' ? { label: option, value: option } : option)
+const normalizedOptions = options.map(option =>
+  typeof option === 'string' ? { label: option, value: option } : option
+)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'], classProp, className)
 ---
 
 <div class:list={classList} data-ui-combobox>

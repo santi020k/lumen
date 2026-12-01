@@ -1,7 +1,5 @@
 'use client'
 
-import { type ComponentPropsWithRef, useEffect, useId, useMemo, useRef, useState } from 'react'
-
 import {
   addLumenDescribedBy,
   getLumenCharacterCountAnnouncement,
@@ -15,6 +13,7 @@ import {
   resolveLumenCharacterCountControl
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithRef, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 export interface CharacterCountProps extends Omit<ComponentPropsWithRef<'p'>, 'children'> {
   /** Remaining counts that announce politely while typing. Defaults to `[20, 10, 0]`. */
@@ -61,13 +60,17 @@ export const CharacterCount = ({
   const remainingKey = typeof remainingLabel === 'object' ? JSON.stringify(remainingLabel) : remainingLabel
   const overKey = typeof overLabel === 'object' ? JSON.stringify(overLabel) : overLabel
 
-  const config = useMemo(() => resolveLumenCharacterCountConfig({
-    announceAt: thresholdKey,
-    locale,
-    max,
-    overLabel: overKey,
-    remainingLabel: remainingKey
-  }), [locale, max, overKey, remainingKey, thresholdKey])
+  const config = useMemo(
+    () =>
+      resolveLumenCharacterCountConfig({
+        announceAt: thresholdKey,
+        locale,
+        max,
+        overLabel: overKey,
+        remainingLabel: remainingKey
+      }),
+    [locale, max, overKey, remainingKey, thresholdKey]
+  )
 
   const snapshot = getLumenCharacterCountSnapshot(config, valueProp ?? domValue)
 
@@ -143,6 +146,7 @@ export const CharacterCount = ({
   }, [controlId, valueId])
 
   // Re-link after every count change: a React-owned control can rewrite its own aria-describedby.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: control, value and count changes re-render the control, which can drop the link.
   useEffect(() => {
     const control = controlRef.current
 
@@ -154,6 +158,7 @@ export const CharacterCount = ({
     else delete control.dataset.uiCharacterCountOver
   }, [controlId, domValue, snapshot.state, snapshot.count, valueId])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: composition is a trigger; the count is announced again once composition ends.
   useEffect(() => {
     if (composingRef.current) return
 

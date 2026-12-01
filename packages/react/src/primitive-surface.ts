@@ -1,15 +1,13 @@
-import type { Ref } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import type { Ref } from 'react'
 
 export type LumenGlassProp = boolean | 'subtle' | 'strong'
 
-const glassIntensityClass = (glass?: LumenGlassProp) => glass === 'subtle' ?
-  'ui-glass-subtle' :
-  glass === 'strong' && 'ui-glass-strong'
+const glassIntensityClass = (glass?: LumenGlassProp) =>
+  glass === 'subtle' ? 'ui-glass-subtle' : glass === 'strong' && 'ui-glass-strong'
 
-export const glassClass = (base: string, glass?: LumenGlassProp) => Boolean(glass) &&
-  composeClassName(`${base}--glass`, glassIntensityClass(glass))
+export const glassClass = (base: string, glass?: LumenGlassProp) =>
+  Boolean(glass) && composeClassName(`${base}--glass`, glassIntensityClass(glass))
 
 export type SurfaceVariant = 'default' | 'glass'
 
@@ -20,30 +18,21 @@ export interface SurfaceProps {
   glass?: LumenGlassProp
 }
 
-export const resolveSurface = (glass?: LumenGlassProp): SurfaceVariant => glass ? 'glass' : 'default'
+export const resolveSurface = (glass?: LumenGlassProp): SurfaceVariant => (glass ? 'glass' : 'default')
 
-export const glassSurfaceClass = (
-  base: string,
-  glass?: LumenGlassProp
-) => resolveSurface(glass) === 'glass' &&
-  composeClassName(`${base}--glass`, glassIntensityClass(glass))
+export const glassSurfaceClass = (base: string, glass?: LumenGlassProp) =>
+  resolveSurface(glass) === 'glass' && composeClassName(`${base}--glass`, glassIntensityClass(glass))
 
 export const composeHandlers =
-  <Event>(
-    userHandler: EventHandler<Event> | undefined,
-    lumenHandler: EventHandler<Event> | undefined
-  ) => (event: Event) => {
+  <Event>(userHandler: EventHandler<Event> | undefined, lumenHandler: EventHandler<Event> | undefined) =>
+  (event: Event) => {
     userHandler?.(event)
 
     lumenHandler?.(event)
   }
 
-export const composeRefs = <T>(
-  ...refs: (Ref<T> | undefined)[]
-): Ref<T> | undefined => {
-  const activeRefs = refs.filter(
-    (ref): ref is NonNullable<Ref<T>> => ref !== null && ref !== undefined
-  )
+export const composeRefs = <T>(...refs: (Ref<T> | undefined)[]): Ref<T> | undefined => {
+  const activeRefs = refs.filter((ref): ref is NonNullable<Ref<T>> => ref !== null && ref !== undefined)
 
   if (activeRefs.length === 0) return undefined
 
@@ -80,7 +69,5 @@ export const composeRefs = <T>(
         for (const cleanup of cleanups) cleanup()
       }
     }
-
-    return undefined
   }
 }

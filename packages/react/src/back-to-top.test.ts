@@ -55,9 +55,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  for (const root of roots.splice(0)) act(() => {
-    root.unmount()
-  })
+  for (const root of roots.splice(0))
+    act(() => {
+      root.unmount()
+    })
   document.body.replaceChildren()
   vi.unstubAllGlobals()
 })
@@ -119,10 +120,12 @@ test('scrolls instantly under reduced motion and moves focus to the target', () 
 })
 
 test('respects a prevented click and ignores invalid selectors', () => {
-  const button = mount({ focusTarget: '[[invalid',
+  const button = mount({
+    focusTarget: '[[invalid',
     onClick: event => {
       event.preventDefault()
-    } })
+    }
+  })
 
   button.click()
 

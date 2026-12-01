@@ -11,11 +11,12 @@ export const applyLumenVersionMigrationDependencies = (
   root: string,
   targetVersion: string,
   options: LumenMigrationDependencyOptions
-) => runConsumerRollout({
-  allowDirty: options.allowDirty === true,
-  apply: options.apply === true,
-  repositories: [root],
-  targetVersion,
-  // Verify after source migration, through the consumer's normal completion gate.
-  verify: false
-})
+) =>
+  runConsumerRollout({
+    allowDirty: options.allowDirty === true,
+    apply: options.apply === true,
+    repositories: [root],
+    targetVersion,
+    // Verify after source migration, through the consumer's normal completion gate.
+    verify: false
+  })

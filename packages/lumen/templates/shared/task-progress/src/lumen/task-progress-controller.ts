@@ -7,17 +7,30 @@ export interface TaskSnapshot {
   detail: string
 }
 
-const taskStatusLabels: Record<TaskStatus, string> = { queued: 'Queued', running: 'In progress', complete: 'Complete', failed: 'Failed', canceled: 'Canceled' }
-const isFiniteNonnegative = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0
+const taskStatusLabels: Record<TaskStatus, string> = {
+  queued: 'Queued',
+  running: 'In progress',
+  complete: 'Complete',
+  failed: 'Failed',
+  canceled: 'Canceled'
+}
+const isFiniteNonnegative = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0
 
 export const isTaskSnapshot = (value: unknown): value is TaskSnapshot => {
   if (!value || typeof value !== 'object') return false
 
   const candidate = value as Record<string, unknown>
 
-  return typeof candidate.status === 'string' && Object.hasOwn(taskStatusLabels, candidate.status) &&
-    isFiniteNonnegative(candidate.completed) && isFiniteNonnegative(candidate.total) && candidate.total > 0 &&
-    candidate.completed <= candidate.total && typeof candidate.detail === 'string'
+  return (
+    typeof candidate.status === 'string' &&
+    Object.hasOwn(taskStatusLabels, candidate.status) &&
+    isFiniteNonnegative(candidate.completed) &&
+    isFiniteNonnegative(candidate.total) &&
+    candidate.total > 0 &&
+    candidate.completed <= candidate.total &&
+    typeof candidate.detail === 'string'
+  )
 }
 
 const allowedAction = (action: string | undefined, status: string | undefined): boolean => {
@@ -47,7 +60,7 @@ const updateProgress = (root: HTMLElement, snapshot: TaskSnapshot): void => {
 
   const bar = progress.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
 
-  if (bar) bar.style.width = `${snapshot.completed / snapshot.total * 100}%`
+  if (bar) bar.style.width = `${(snapshot.completed / snapshot.total) * 100}%`
 }
 
 const renderSnapshot = (root: HTMLElement, snapshot: TaskSnapshot): void => {
@@ -57,7 +70,8 @@ const renderSnapshot = (root: HTMLElement, snapshot: TaskSnapshot): void => {
 
   if (detail) detail.textContent = snapshot.detail
 
-  for (const label of root.querySelectorAll<HTMLElement>('[data-task-status-label]')) label.hidden = label.dataset.taskStatusLabel !== snapshot.status
+  for (const label of root.querySelectorAll<HTMLElement>('[data-task-status-label]'))
+    label.hidden = label.dataset.taskStatusLabel !== snapshot.status
 
   updateProgress(root, snapshot)
 

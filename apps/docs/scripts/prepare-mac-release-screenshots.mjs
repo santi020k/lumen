@@ -74,10 +74,11 @@ for (const [index, [name, destination, appearance]] of scenes.entries()) {
 
 delete manifest.sourceRevision
 
-manifest.notes = 'Local Debug captures; source revisions and build hashes are recorded per image. Mac captures use the corrected app bundle, crop native window chrome and outer margins, and export opaque 16:10 PNGs. Apple simulator sizes reuse one universal simulator application. Apple hashes identify the executable; Android hashes identify the APK. Compare with the final signed binary before submission.'
+manifest.notes =
+  'Local Debug captures; source revisions and build hashes are recorded per image. Mac captures use the corrected app bundle, crop native window chrome and outer margins, and export opaque 16:10 PNGs. Apple simulator sizes reuse one universal simulator application. Apple hashes identify the executable; Android hashes identify the APK. Compare with the final signed binary before submission.'
 
 manifest.captures = [...manifest.captures.filter(capture => !capture.file.startsWith(`${storePath}/`)), ...captures]
 
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
 
-console.log(`Prepared ${captures.length} Mac screenshots from ${sourceRevision}.`)
+process.stdout.write(`Prepared ${captures.length} Mac screenshots from ${sourceRevision}.\n`)

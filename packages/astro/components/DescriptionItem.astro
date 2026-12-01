@@ -14,7 +14,10 @@ interface Props extends HTMLAttributes<'div'> {
 const { class: classProp = '', className = '', ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(
-  rest, ['ui-description-item', 'ui-descriptions__item'], classProp, className
+  rest,
+  ['ui-description-item', 'ui-descriptions__item'],
+  classProp,
+  className
 )
 ---
 

@@ -1,14 +1,19 @@
 // @vitest-environment jsdom
-import type { SyntheticEvent } from 'react'
-import { act, createElement, StrictMode } from 'react'
+import { act, createElement, StrictMode, type SyntheticEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 
 import { afterEach, expect, test, vi } from 'vitest'
-
-import type { LumenFormWorkflow } from './form-workflow.js'
-import { isLumenFormControl, useLumenAsyncCheck, useLumenBeforeUnload, useLumenFieldArray, useLumenFormSteps, useLumenFormWorkflow } from './form-workflow.js'
+import {
+  isLumenFormControl,
+  type LumenFormWorkflow,
+  useLumenAsyncCheck,
+  useLumenBeforeUnload,
+  useLumenFieldArray,
+  useLumenFormSteps,
+  useLumenFormWorkflow
+} from './form-workflow.js'
 import { useFormValidation } from './hooks.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -29,11 +34,12 @@ const mount = async (fixture: () => ReturnType<typeof createElement>) => {
 }
 
 afterEach(async () => {
-  for (const root of roots.splice(0)) await act(async () => {
-    await Promise.resolve()
+  for (const root of roots.splice(0))
+    await act(async () => {
+      await Promise.resolve()
 
-    root.unmount()
-  })
+      root.unmount()
+    })
   for (const container of containers.splice(0)) container.remove()
   vi.restoreAllMocks()
 })
@@ -57,7 +63,11 @@ test('validates an unnamed required control on its first blur', async () => {
   const { container } = await mount(() => {
     current = useLumenFormWorkflow()
 
-    return createElement('form', current.formProps, createElement('input', { required: true, 'aria-label': 'Unnamed field' }))
+    return createElement(
+      'form',
+      current.formProps,
+      createElement('input', { required: true, 'aria-label': 'Unnamed field' })
+    )
   })
   const field = control(container, 'input')
 
@@ -74,7 +84,9 @@ test('validates an unnamed required control on its first blur', async () => {
   if (!current) throw new Error('Missing workflow')
 
   expect(field.id).toMatch(/^lumen-field-/u)
-  expect(current.errors).toEqual([expect.objectContaining({ name: field.id, controlId: field.id, label: 'Unnamed field' })])
+  expect(current.errors).toEqual([
+    expect.objectContaining({ name: field.id, controlId: field.id, label: 'Unnamed field' })
+  ])
 
   await input(field, 'valid')
   expect(current.errors).toEqual([])
@@ -88,12 +100,18 @@ test('tracks saved values, revalidates dependent fields and drops removed or dis
       validateValues: form => {
         const first = form.elements.namedItem('first')
         const second = form.elements.namedItem('second')
-        return first instanceof HTMLInputElement && second instanceof HTMLInputElement && first.value !== second.value ?
-          [{ name: 'second', controlId: 'second', message: 'Values must match' }] :
-          []
+        return first instanceof HTMLInputElement && second instanceof HTMLInputElement && first.value !== second.value
+          ? [{ name: 'second', controlId: 'second', message: 'Values must match' }]
+          : []
       }
     })
-    return createElement('form', current.formProps, createElement('input', { id: 'first', name: 'first', defaultValue: 'start', required: true }), createElement('input', { id: 'second', name: 'second', defaultValue: 'start', required: true }), createElement('fieldset', { disabled: true }, createElement('input', { id: 'disabled', required: true })))
+    return createElement(
+      'form',
+      current.formProps,
+      createElement('input', { id: 'first', name: 'first', defaultValue: 'start', required: true }),
+      createElement('input', { id: 'second', name: 'second', defaultValue: 'start', required: true }),
+      createElement('fieldset', { disabled: true }, createElement('input', { id: 'disabled', required: true }))
+    )
   })
   const get = () => {
     if (!current) throw new Error('Missing workflow')
@@ -144,11 +162,17 @@ test('respects canceled resets and compares accepted resets against the last sav
   let cancel = true
   const { container } = await mount(() => {
     current = useLumenFormWorkflow()
-    return createElement('form', { ...current.formProps,
-      onReset: (event: SyntheticEvent<HTMLFormElement>) => {
-        if (cancel) event.preventDefault()
-        current?.formProps.onReset(event)
-      } }, createElement('input', { id: 'reset-value', name: 'value', defaultValue: 'default' }))
+    return createElement(
+      'form',
+      {
+        ...current.formProps,
+        onReset: (event: SyntheticEvent<HTMLFormElement>) => {
+          if (cancel) event.preventDefault()
+          current?.formProps.onReset(event)
+        }
+      },
+      createElement('input', { id: 'reset-value', name: 'value', defaultValue: 'default' })
+    )
   })
   const get = () => {
     if (!current) throw new Error('Missing workflow')
@@ -183,7 +207,12 @@ test('includes externally associated controls and keeps server field feedback ty
   let current: LumenFormWorkflow | undefined
   const { container } = await mount(() => {
     current = useLumenFormWorkflow()
-    return createElement('div', {}, createElement('form', { ...current.formProps, id: 'owner' }), createElement('input', { id: 'external', form: 'owner', name: 'external', required: true }))
+    return createElement(
+      'div',
+      {},
+      createElement('form', { ...current.formProps, id: 'owner' }),
+      createElement('input', { id: 'external', form: 'owner', name: 'external', required: true })
+    )
   })
   const get = () => {
     if (!current) throw new Error('Missing workflow')
@@ -236,23 +265,26 @@ test('repeatable rows retain identity and compose batched updates', async () => 
 })
 
 test('async checks ignore superseded success, canceled errors and completion after unmount', async () => {
-  const requests: { signal: AbortSignal, resolve: (value: string) => void, reject: (cause: Error) => void }[] = []
+  const requests: { signal: AbortSignal; resolve: (value: string) => void; reject: (cause: Error) => void }[] = []
   let current: ReturnType<typeof useLumenAsyncCheck<string, string>> | undefined
   const { root } = await mount(() => {
-    current = useLumenAsyncCheck((_value: string, signal: AbortSignal) => new Promise<string>((resolve, reject) => {
-      requests.push({ signal, resolve, reject })
-    }))
+    current = useLumenAsyncCheck(
+      (_value: string, signal: AbortSignal) =>
+        new Promise<string>((resolve, reject) => {
+          requests.push({ signal, resolve, reject })
+        })
+    )
     return createElement('div')
   })
   const get = () => {
     if (!current) throw new Error('Missing check')
     return current
   }
+  const runs: Promise<string | undefined>[] = []
   await act(async () => {
     await Promise.resolve()
 
-    void get().run('old')
-    void get().run('new')
+    runs.push(get().run('old'), get().run('new'))
   })
   expect(requests[0]?.signal.aborted).toBe(true)
   await act(async () => {
@@ -262,20 +294,21 @@ test('async checks ignore superseded success, canceled errors and completion aft
   })
   expect(get().state).toEqual({ status: 'success', result: 'latest' })
   await act(async () => {
-    void get().run('cancel')
+    runs.push(get().run('cancel'))
     get().cancel()
     requests[2]?.reject(new Error('obsolete'))
     await Promise.resolve()
   })
   expect(get().state).toEqual({ status: 'idle' })
   await act(async () => {
-    void get().run('unmount')
+    runs.push(get().run('unmount'))
     root.unmount()
     requests[3]?.resolve('ignored')
     await Promise.resolve()
   })
   roots.splice(roots.indexOf(root), 1)
   expect(requests[3]?.signal.aborted).toBe(true)
+  await expect(Promise.all(runs)).resolves.toEqual([undefined, 'latest', undefined, undefined])
 })
 
 test('step navigation validates all skipped steps and allows going back', async () => {
@@ -283,7 +316,14 @@ test('step navigation validates all skipped steps and allows going back', async 
   const validate = vi.fn<(names: readonly string[]) => boolean>(() => valid)
   let current: ReturnType<typeof useLumenFormSteps> | undefined
   await mount(() => {
-    current = useLumenFormSteps([{ id: 'details', fields: ['name'] }, { id: 'terms', fields: ['amount'] }, { id: 'review', fields: [] }], validate)
+    current = useLumenFormSteps(
+      [
+        { id: 'details', fields: ['name'] },
+        { id: 'terms', fields: ['amount'] },
+        { id: 'review', fields: [] }
+      ],
+      validate
+    )
     return createElement('div')
   })
   const get = () => {
@@ -336,15 +376,27 @@ test('reload protection only runs while edits are dirty and cleans up', async ()
   expect(next.defaultPrevented).toBe(false)
 })
 
-test('field row labels retain their server-rendered identities during hydration', async () => {
-  const Fixture = () => {
-    const first = useLumenFieldArray(['First', 'Second'])
-    const second = useLumenFieldArray(['Third'])
+const FieldRowsFixture = () => {
+  const first = useLumenFieldArray(['First', 'Second'])
+  const second = useLumenFieldArray(['Third'])
 
-    return createElement('div', {}, [...first.items, ...second.items].map(item => createElement('div', { key: item.id }, createElement('label', { htmlFor: item.id }, item.value), createElement('input', { id: item.id, defaultValue: item.value }))))
-  }
+  return createElement(
+    'div',
+    {},
+    [...first.items, ...second.items].map(item =>
+      createElement(
+        'div',
+        { key: item.id },
+        createElement('label', { htmlFor: item.id }, item.value),
+        createElement('input', { id: item.id, defaultValue: item.value })
+      )
+    )
+  )
+}
+
+test('field row labels retain their server-rendered identities during hydration', async () => {
   const container = document.createElement('div')
-  container.innerHTML = renderToString(createElement(Fixture))
+  container.innerHTML = renderToString(createElement(FieldRowsFixture))
   document.body.append(container)
   containers.push(container)
   const markup = container.innerHTML
@@ -354,7 +406,7 @@ test('field row labels retain their server-rendered identities during hydration'
   await act(async () => {
     await Promise.resolve()
 
-    roots.push(hydrateRoot(container, createElement(Fixture), { onRecoverableError: recover }))
+    roots.push(hydrateRoot(container, createElement(FieldRowsFixture), { onRecoverableError: recover }))
   })
 
   expect(container.innerHTML).toBe(markup)
@@ -362,6 +414,27 @@ test('field row labels retain their server-rendered identities during hydration'
   expect(recover).not.toHaveBeenCalled()
   expect(errors).not.toHaveBeenCalled()
 })
+
+interface WorkflowFixtureProps {
+  onWorkflow: (workflow: LumenFormWorkflow) => void
+}
+
+const IframeControlsFixture = ({ onWorkflow }: WorkflowFixtureProps) => {
+  const workflow = useLumenFormWorkflow()
+  onWorkflow(workflow)
+  return createElement(
+    'form',
+    workflow.formProps,
+    createElement('input', { id: 'required', name: 'required', required: true }),
+    createElement('input', { id: 'check', name: 'check', type: 'checkbox', defaultChecked: false }),
+    createElement(
+      'select',
+      { id: 'select', name: 'select', multiple: true, defaultValue: ['one'] },
+      createElement('option', { value: 'one' }, 'One'),
+      createElement('option', { value: 'two' }, 'Two')
+    )
+  )
+}
 
 test('validates and tracks iframe controls using their own realm', async () => {
   const frame = document.createElement('iframe')
@@ -375,12 +448,14 @@ test('validates and tracks iframe controls using their own realm', async () => {
   const root = createRoot(container)
   roots.push(root)
   let current: LumenFormWorkflow | undefined
-  const Fixture = () => {
-    current = useLumenFormWorkflow()
-    return createElement('form', current.formProps, createElement('input', { id: 'required', name: 'required', required: true }), createElement('input', { id: 'check', name: 'check', type: 'checkbox', defaultChecked: false }), createElement('select', { id: 'select', name: 'select', multiple: true, defaultValue: ['one'] }, createElement('option', { value: 'one' }, 'One'), createElement('option', { value: 'two' }, 'Two')))
-  }
   await act(async () => {
-    root.render(createElement(Fixture))
+    root.render(
+      createElement(IframeControlsFixture, {
+        onWorkflow: workflow => {
+          current = workflow
+        }
+      })
+    )
     await Promise.resolve()
   })
   const get = () => {
@@ -390,7 +465,12 @@ test('validates and tracks iframe controls using their own realm', async () => {
   const required = doc.getElementById('required')
   const checkbox = doc.getElementById('check')
   const select = doc.getElementById('select')
-  if (!(required instanceof view.HTMLInputElement) || !(checkbox instanceof view.HTMLInputElement) || !(select instanceof view.HTMLSelectElement)) throw new Error('Missing iframe controls')
+  if (
+    !(required instanceof view.HTMLInputElement) ||
+    !(checkbox instanceof view.HTMLInputElement) ||
+    !(select instanceof view.HTMLSelectElement)
+  )
+    throw new Error('Missing iframe controls')
   expect(isLumenFormControl(required)).toBe(true)
   expect(isLumenFormControl(new EventTarget())).toBe(false)
   expect(isLumenFormControl(document.implementation.createHTMLDocument('Detached').createElement('input'))).toBe(true)
@@ -433,11 +513,23 @@ test('validates and tracks iframe controls using their own realm', async () => {
 
 test('external edits, dependency errors and blur follow form ownership without duplicate listeners', async () => {
   let current: LumenFormWorkflow | undefined
-  const validateControl = vi.fn((field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => field.value ? '' : 'Required')
+  const validateControl = vi.fn((field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) =>
+    field.value ? '' : 'Required'
+  )
   const { container, root } = await mount(() => {
     current = useLumenFormWorkflow({ validateControl, dependencies: { external: ['dependent'] } })
 
-    return createElement('div', {}, createElement('form', { ...current.formProps, id: 'external-owner' }, createElement('input', { name: 'dependent', required: true })), createElement('input', { id: 'owned-external', form: 'external-owner', name: 'external', required: true }), createElement('input', { id: 'unowned-external', name: 'unowned' }))
+    return createElement(
+      'div',
+      {},
+      createElement(
+        'form',
+        { ...current.formProps, id: 'external-owner' },
+        createElement('input', { name: 'dependent', required: true })
+      ),
+      createElement('input', { id: 'owned-external', form: 'external-owner', name: 'external', required: true }),
+      createElement('input', { id: 'unowned-external', name: 'unowned' })
+    )
   })
   const get = () => {
     if (!current) throw new Error('Missing external workflow')
@@ -519,7 +611,11 @@ test('portaled associated controls validate once per native event', async () => 
   await mount(() => {
     const workflow = useLumenFormWorkflow({ validateControl })
 
-    return createElement('form', { ...workflow.formProps, id: 'portal-owner' }, createPortal(createElement('input', { form: 'portal-owner', name: 'portaled' }), portal))
+    return createElement(
+      'form',
+      { ...workflow.formProps, id: 'portal-owner' },
+      createPortal(createElement('input', { form: 'portal-owner', name: 'portaled' }), portal)
+    )
   })
 
   const field = control(portal, 'input')
@@ -549,7 +645,11 @@ test.each([false, true])('a real text edit validates once with portal=%s', async
     const workflow = useLumenFormWorkflow({ validateControl })
     const field = createElement('input', { name: 'edited', form: 'real-edit-owner' })
 
-    return createElement('form', { ...workflow.formProps, id: 'real-edit-owner' }, portalMode ? createPortal(field, portal) : field)
+    return createElement(
+      'form',
+      { ...workflow.formProps, id: 'real-edit-owner' },
+      portalMode ? createPortal(field, portal) : field
+    )
   })
   const field = control(portalMode ? portal : container, 'input')
   const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
@@ -581,7 +681,17 @@ test('portaled edits belonging to another form do not expose dependency errors',
   const { container } = await mount(() => {
     current = useLumenFormWorkflow({ validateControl, dependencies: { changed: ['dependent'] } })
 
-    return createElement('div', {}, createElement('form', { id: 'other-owner' }), createElement('form', { ...current.formProps, id: 'logical-owner' }, createElement('input', { name: 'dependent', required: true }), createPortal(createElement('input', { name: 'changed', form: 'other-owner' }), portal)))
+    return createElement(
+      'div',
+      {},
+      createElement('form', { id: 'other-owner' }),
+      createElement(
+        'form',
+        { ...current.formProps, id: 'logical-owner' },
+        createElement('input', { name: 'dependent', required: true }),
+        createPortal(createElement('input', { name: 'changed', form: 'other-owner' }), portal)
+      )
+    )
   })
 
   for (const type of ['input', 'change']) {
@@ -608,7 +718,17 @@ test('legacy validation includes owned external required fields before submittin
   const { container } = await mount(() => {
     current = useFormValidation()
 
-    return createElement('div', {}, createElement('form', { ...current.formProps, id: 'validation-owner' }), createElement('input', { name: 'required', required: true, form: 'validation-owner' }), createElement('fieldset', { disabled: true }, createElement('input', { name: 'disabled', required: true, form: 'validation-owner' })))
+    return createElement(
+      'div',
+      {},
+      createElement('form', { ...current.formProps, id: 'validation-owner' }),
+      createElement('input', { name: 'required', required: true, form: 'validation-owner' }),
+      createElement(
+        'fieldset',
+        { disabled: true },
+        createElement('input', { name: 'disabled', required: true, form: 'validation-owner' })
+      )
+    )
   })
   const form = container.querySelector('form')
 
@@ -657,6 +777,12 @@ test('form control guards accept adopted nodes and reject non-DOM lookalikes', (
   }
 })
 
+const AdoptedOwnerFixture = ({ onWorkflow }: WorkflowFixtureProps) => {
+  const workflow = useLumenFormWorkflow()
+  onWorkflow(workflow)
+  return createElement('form', { ...workflow.formProps, id: 'adopted-owner' })
+}
+
 test('dirty state preserves adopted checkbox, multiple select and file details', async () => {
   const frame = document.createElement('iframe')
   document.body.append(frame)
@@ -668,12 +794,14 @@ test('dirty state preserves adopted checkbox, multiple select and file details',
   const root = createRoot(container)
   roots.push(root)
   let current: LumenFormWorkflow | undefined
-  const Fixture = () => {
-    current = useLumenFormWorkflow()
-    return createElement('form', { ...current.formProps, id: 'adopted-owner' })
-  }
   await act(async () => {
-    root.render(createElement(Fixture))
+    root.render(
+      createElement(AdoptedOwnerFixture, {
+        onWorkflow: workflow => {
+          current = workflow
+        }
+      })
+    )
     await Promise.resolve()
   })
   const get = () => {
@@ -741,7 +869,11 @@ test('late native reset cancellation preserves draft validation and attempted st
   let current: LumenFormWorkflow | undefined
   const { container } = await mount(() => {
     current = useLumenFormWorkflow()
-    return createElement('form', current.formProps, createElement('input', { id: 'late-reset', name: 'value', defaultValue: 'Saved', required: true }))
+    return createElement(
+      'form',
+      current.formProps,
+      createElement('input', { id: 'late-reset', name: 'value', defaultValue: 'Saved', required: true })
+    )
   })
   const get = () => {
     if (!current) throw new Error('Missing workflow')
@@ -756,9 +888,13 @@ test('late native reset cancellation preserves draft validation and attempted st
   expect(get().attempted).toBe(true)
   const errors = get().errors
   expect(errors).toHaveLength(1)
-  document.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  document.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   await act(async () => {
     field.form?.reset()
     await new Promise<void>(resolve => {

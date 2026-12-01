@@ -13,8 +13,7 @@ interface Props extends HTMLAttributes<'textarea'> {
 
 const { class: classProp = '', className = '', rows = 4, ...rest } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-textarea'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-textarea'], classProp, className)
 ---
 
 {/* Slot must stay inline: whitespace inside <textarea> becomes its value and hides the placeholder. */}

@@ -2,10 +2,7 @@
   "schemaVersion": 1,
   "release": {
     "compose": {
-      "artifacts": [
-        "com.santi020k:lumen-compose",
-        "com.santi020k:lumen-compose-wear"
-      ],
+      "artifacts": ["com.santi020k:lumen-compose", "com.santi020k:lumen-compose-wear"],
       "version": "5.0.0"
     },
     "npm": {
@@ -43,8 +40,8 @@
         },
         "@santi020k/lumen-react": {
           "peerDependencies": {
-            "react": ">=19",
-            "motion": "^14.0.0"
+            "motion": "^14.0.0",
+            "react": ">=19"
           },
           "version": "6.0.0"
         },

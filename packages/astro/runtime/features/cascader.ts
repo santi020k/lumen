@@ -4,11 +4,11 @@ import { queryScope } from '../scope.js'
 
 import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
 
-const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean => !option.matches(':disabled') && !option.closest('[hidden], [inert]')
+const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean =>
+  !option.matches(':disabled') && !option.closest('[hidden], [inert]')
 
-const getCascaderOptions = (column: HTMLElement): HTMLButtonElement[] => [
-  ...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')
-].filter(isCascaderOptionAvailable)
+const getCascaderOptions = (column: HTMLElement): HTMLButtonElement[] =>
+  [...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')].filter(isCascaderOptionAvailable)
 
 const closeCascaderPanel = (trigger: HTMLElement | undefined, panel: HTMLElement | null): void => {
   if (!trigger || !panel) return
@@ -103,20 +103,24 @@ const listenForCascaderResets = (root: HTMLElement): void => {
 
   resetScopes.add(scope)
 
-  scope.addEventListener('reset', event => {
-    const form = event.target
+  scope.addEventListener(
+    'reset',
+    event => {
+      const form = event.target
 
-    if (!(form instanceof HTMLFormElement)) return
+      if (!(form instanceof HTMLFormElement)) return
 
-    for (const picker of queryScope(scope, '[data-ui-cascader]')) {
-      cascaderResets.get(picker)?.(form, event)
-    }
-  }, true)
+      for (const picker of queryScope(scope, '[data-ui-cascader]')) {
+        cascaderResets.get(picker)?.(form, event)
+      }
+    },
+    true
+  )
 }
 
 const bindCascaderReset = (root: HTMLElement, parts: CascaderParts): void => {
   const { columns, input, options, panel, trigger, valueLabel } = parts
-  const ownerForm = (): HTMLFormElement | null => input ? input.form : root.closest('form')
+  const ownerForm = (): HTMLFormElement | null => (input ? input.form : root.closest('form'))
   const initialValue = input?.value ?? ''
   const labelNodes = [...(valueLabel?.childNodes ?? [])]
   const initialColumns = columns.map(column => ({ column, hidden: column.hidden }))
@@ -191,7 +195,12 @@ const bindCascaders = (root: HTMLElement): void => {
 
   for (const option of options) {
     option.addEventListener('click', event => {
-      if (event.defaultPrevented || option.matches(':disabled, [aria-disabled="true"]') || option.closest('[hidden], [inert]')) return
+      if (
+        event.defaultPrevented ||
+        option.matches(':disabled, [aria-disabled="true"]') ||
+        option.closest('[hidden], [inert]')
+      )
+        return
 
       const column = option.closest<HTMLElement>('.ui-cascader__column')
 

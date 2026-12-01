@@ -9,7 +9,13 @@ export interface TaskSnapshot {
   detail: string
 }
 export type TaskAction = 'cancel' | 'retry'
-export const taskStatusLabels: Record<TaskStatus, string> = { queued: 'Queued', running: 'In progress', complete: 'Complete', failed: 'Failed', canceled: 'Canceled' }
+const taskStatusLabels: Record<TaskStatus, string> = {
+  queued: 'Queued',
+  running: 'In progress',
+  complete: 'Complete',
+  failed: 'Failed',
+  canceled: 'Canceled'
+}
 
 interface Props {
   id: string
@@ -22,9 +28,24 @@ interface Props {
   actions?: boolean
 }
 
-const { id, title, snapshot, labels = taskStatusLabels, progressLabel = 'Completed steps', retryLabel = 'Retry', cancelLabel = 'Cancel task', actions = false } = Astro.props
+const {
+  id,
+  title,
+  snapshot,
+  labels = taskStatusLabels,
+  progressLabel = 'Completed steps',
+  retryLabel = 'Retry',
+  cancelLabel = 'Cancel task',
+  actions = false
+} = Astro.props
 const statuses = ['queued', 'running', 'complete', 'failed', 'canceled'] as const
-const variants = { queued: 'outline', running: 'outline', complete: 'success', failed: 'destructive', canceled: 'outline' } as const
+const variants = {
+  queued: 'outline',
+  running: 'outline',
+  complete: 'success',
+  failed: 'destructive',
+  canceled: 'outline'
+} as const
 ---
 
 <Card id={id} class="lumen-task-progress" data-task-recipe data-task-status={snapshot.status}>

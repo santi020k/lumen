@@ -1,9 +1,9 @@
 import {
   createLumenRouteProgressController,
   type LumenRouteProgressController,
-  lumenRouteProgressDefaults,
   type LumenRouteProgressStartOptions,
   type LumenRouteProgressState,
+  lumenRouteProgressDefaults,
   resolveLumenRouteProgressDelay
 } from '@santi020k/lumen-core'
 

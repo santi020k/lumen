@@ -2,14 +2,20 @@ import { createRequire } from 'node:module'
 
 import { expect, test } from '@playwright/test'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 for (const width of [390, 1440]) {
   for (const theme of ['lumen-light', 'lumen-dark']) {
-    test(`Tailwind guide preserves component customization and nested colors at ${width}px in ${theme}`, async ({ page }) => {
+    test(`Tailwind guide preserves component customization and nested colors at ${width}px in ${theme}`, async ({
+      page
+    }) => {
       await page.setViewportSize({ width, height: 1000 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.addInitScript(value => { localStorage.setItem('lumen-theme', value) }, theme)
+      await page.addInitScript(value => {
+        localStorage.setItem('lumen-theme', value)
+      }, theme)
       await page.goto('/docs/web/tailwind')
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
 
@@ -71,11 +77,15 @@ for (const width of [390, 1440]) {
       await page.keyboard.press('Enter')
       const setup = page.locator('[data-slot="code-tabs"]').filter({ has: tabs })
 
-      await expect(setup.getByRole('tabpanel', { name: 'React', exact: true })).toContainText('@santi020k/lumen-react/tailwind.css')
+      await expect(setup.getByRole('tabpanel', { name: 'React', exact: true })).toContainText(
+        '@santi020k/lumen-react/tailwind.css'
+      )
       await expect(setup.getByRole('tabpanel', { name: 'Astro', exact: true, includeHidden: true })).not.toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
       await page.addScriptTag({ path: axePath })
-      const violations: unknown = await page.evaluate('axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)')
+      const violations: unknown = await page.evaluate(
+        'axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
+      )
 
       expect(violations).toEqual([])
     })

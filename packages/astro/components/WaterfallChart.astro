@@ -4,7 +4,12 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/waterfall-chart.css'
 
-import { createLumenWaterfallGeometry, type LumenChartLabels, type LumenWaterfallDatum, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import {
+  createLumenWaterfallGeometry,
+  type LumenChartLabels,
+  type LumenWaterfallDatum,
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import IntervalChart from '../internal/IntervalChart.astro'
 
@@ -23,7 +28,15 @@ interface Props extends HTMLAttributes<'figure'> {
   valueLabel?: string
 }
 
-const { data, class: classProp, className, formatValue = String, labels, valueLabel = resolveLumenChartLabels(labels).value, ...rest } = Astro.props
+const {
+  data,
+  class: classProp,
+  className,
+  formatValue = String,
+  labels,
+  valueLabel = resolveLumenChartLabels(labels).value,
+  ...rest
+} = Astro.props
 const model = createLumenWaterfallGeometry(data, { formatValue })
 ---
 

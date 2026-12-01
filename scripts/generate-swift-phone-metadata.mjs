@@ -3,18 +3,15 @@ import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { formatGenerated } from './format-generated.mjs'
+
 const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
-const outputPath = resolve(
-  repositoryRoot,
-  'packages/swift/Sources/LumenUI/Resources/LumenPhoneMetadata.json'
-)
+const outputPath = resolve(repositoryRoot, 'packages/swift/Sources/LumenUI/Resources/LumenPhoneMetadata.json')
 
 const check = process.argv.includes('--check')
 
-const requireFromCore = createRequire(
-  resolve(repositoryRoot, 'packages/core/package.json')
-)
+const requireFromCore = createRequire(resolve(repositoryRoot, 'packages/core/package.json'))
 
 const metadataPath = requireFromCore.resolve('libphonenumber-js/metadata.max.json')
 const metadataPackagePath = requireFromCore.resolve('libphonenumber-js/package.json')
@@ -22,10 +19,7 @@ const metadata = JSON.parse(await readFile(metadataPath, 'utf8'))
 const metadataPackage = JSON.parse(await readFile(metadataPackagePath, 'utf8'))
 
 const defaultCountryForCallingCode = Object.fromEntries(
-  Object.entries(metadata.country_calling_codes).map(([callingCode, regions]) => [
-    callingCode,
-    regions[0]
-  ])
+  Object.entries(metadata.country_calling_codes).map(([callingCode, regions]) => [callingCode, regions[0]])
 )
 
 const inheritedValue = (countryData, callingCode, index) => {
@@ -56,18 +50,19 @@ const countries = Object.entries(metadata.countries).map(([regionCode, countryDa
     nationalPrefixTransformRule: countryData[8] || null,
     possibleLengths: countryData[3],
     regionCode,
-    typePatterns: types
-      .filter(type => Array.isArray(type) && type[0])
-      .map(type => type[0])
+    typePatterns: types.filter(type => Array.isArray(type) && type[0]).map(type => type[0])
   }
 })
 
-const document = `${JSON.stringify({
-  callingCodeRegions: metadata.country_calling_codes,
-  countries,
-  metadataVersion: metadata.version,
-  sourceVersion: metadataPackage.version
-})}\n`
+const document = formatGenerated(
+  outputPath,
+  `${JSON.stringify({
+    callingCodeRegions: metadata.country_calling_codes,
+    countries,
+    metadataVersion: metadata.version,
+    sourceVersion: metadataPackage.version
+  })}\n`
+)
 
 if (check) {
   const current = await readFile(outputPath, 'utf8').catch(() => '')

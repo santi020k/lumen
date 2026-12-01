@@ -21,25 +21,14 @@ interface Props extends Omit<HTMLAttributes<'li'>, 'title'> {
   title?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  description,
-  headingLevel,
-  href,
-  index,
-  title,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', description, headingLevel, href, index, title, ...rest } = Astro.props
 
 const Heading = `h${resolveLumenHeadingLevel(headingLevel, 3)}` as const
 const hasIcon = Astro.slots.has('icon')
 const hasIndex = !hasIcon && Boolean(index)
 const hasDescription = Boolean(description) || Astro.slots.has('description')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-feature-grid__item'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-feature-grid__item'], classProp, className)
 ---
 
 <li

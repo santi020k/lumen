@@ -43,9 +43,10 @@ const renderSelect = (): {
   }
 }
 
-const getOption = (value: string): HTMLElement => requireElement(
-  [...document.querySelectorAll<HTMLElement>('[data-ui-select-option]')].find(item => item.dataset.value === value)
-)
+const getOption = (value: string): HTMLElement =>
+  requireElement(
+    [...document.querySelectorAll<HTMLElement>('[data-ui-select-option]')].find(item => item.dataset.value === value)
+  )
 
 beforeAll(() => {
   defineLumenElements()
@@ -141,8 +142,11 @@ test('dynamic native options re-render the listbox and stay selectable', async (
   requireElement(select.querySelector<HTMLOptionElement>('option[value="team"]')).disabled = true
   await flushMutations()
 
-  expect([...root.querySelectorAll<HTMLElement>('[data-ui-select-option]')].map(item => item.dataset.value))
-    .toEqual(['pro', 'team', 'enterprise'])
+  expect([...root.querySelectorAll<HTMLElement>('[data-ui-select-option]')].map(item => item.dataset.value)).toEqual([
+    'pro',
+    'team',
+    'enterprise'
+  ])
   expect(getOption('team').getAttribute('aria-disabled')).toBe('true')
 
   getOption('enterprise').click()

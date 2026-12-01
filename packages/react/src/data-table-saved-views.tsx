@@ -60,7 +60,16 @@ const assertSavedViews = (views: readonly DataTableSavedView[]): void => {
 
 /** Persistence and account scoping are explicit host callbacks. No browser storage is accessed. */
 export const DataTableSavedViews = ({
-  views, state, activeId, resetState, onApply, onSave, onUpdate, onRemove, disabled = false, labels: overrides
+  views,
+  state,
+  activeId,
+  resetState,
+  onApply,
+  onSave,
+  onUpdate,
+  onRemove,
+  disabled = false,
+  labels: overrides
 }: DataTableSavedViewsProps) => {
   const id = useId()
   const [name, setName] = useState('')
@@ -84,8 +93,14 @@ export const DataTableSavedViews = ({
             if (view) onApply(savedState(view.state), view.id)
           }}
         >
-          <option value="" disabled>{text.custom}</option>
-          {views.map(view => <option key={view.id} value={view.id}>{view.label}</option>)}
+          <option value="" disabled>
+            {text.custom}
+          </option>
+          {views.map(view => (
+            <option key={view.id} value={view.id}>
+              {view.label}
+            </option>
+          ))}
         </NativeSelect>
       </Field>
       <Field controlId={`${id}-name`}>

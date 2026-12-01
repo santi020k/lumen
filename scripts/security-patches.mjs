@@ -12,7 +12,10 @@ const severityLevels = ['info', 'low', 'moderate', 'high', 'critical']
 const sha256 = contents => createHash('sha256').update(contents).digest('hex')
 
 const assertDependency = child => {
-  assert.ok(isRecord(child) && typeof child.path === 'string' && typeof child.version === 'string', 'Invalid dependency inventory entry')
+  assert.ok(
+    isRecord(child) && typeof child.path === 'string' && typeof child.version === 'string',
+    'Invalid dependency inventory entry'
+  )
 }
 
 export const verifyPatchFiles = async (root, policies, configuration) => {
@@ -21,7 +24,11 @@ export const verifyPatchFiles = async (root, policies, configuration) => {
   for (const policy of policies) {
     const patchPath = resolve(root, policy.patch)
 
-    assert.equal(configuration[`${policy.name}@${policy.version}`], patchPath, `Missing exact-version patch: ${policy.name}`)
+    assert.equal(
+      configuration[`${policy.name}@${policy.version}`],
+      patchPath,
+      `Missing exact-version patch: ${policy.name}`
+    )
 
     assert.equal(sha256(await readFile(patchPath)), policy.sha256, `Patch integrity failed: ${policy.name}`)
   }
@@ -60,7 +67,10 @@ export const collectPatchedInstances = async (root, projects, policies) => {
     const parentPath = await realpath(parent.path)
     const relativePath = relative(rootPath, parentPath)
 
-    assert.ok(relativePath !== '..' && !relativePath.startsWith(`..${sep}`) && !isAbsolute(relativePath), 'Dependency escaped the workspace')
+    assert.ok(
+      relativePath !== '..' && !relativePath.startsWith(`..${sep}`) && !isAbsolute(relativePath),
+      'Dependency escaped the workspace'
+    )
 
     for (const group of dependencyGroups) {
       if (parent[group] === undefined) continue
@@ -73,7 +83,11 @@ export const collectPatchedInstances = async (root, projects, policies) => {
         const childPath = await realpath(child.path)
 
         // Check actual resolution as well as pnpm's lockfile-derived inventory.
-        assert.equal(await resolveDependency(parentPath, name), childPath, `Installed resolution differs from lockfile: ${name}`)
+        assert.equal(
+          await resolveDependency(parentPath, name),
+          childPath,
+          `Installed resolution differs from lockfile: ${name}`
+        )
 
         // Other versions remain subject to the audit; only this exact version can receive a patch exception.
         if (child.version === patchedVersions.get(name)) instances.get(name).set(childPath, child.version)
@@ -96,7 +110,11 @@ export const verifyInstalledPatch = async (policy, directory, version) => {
   assert.equal(manifest.version, policy.version, 'Installed package version mismatch')
 
   for (const [file, hash] of Object.entries(policy.files)) {
-    assert.equal(sha256(await readFile(resolve(directory, file))), hash, `Installed patch integrity failed: ${policy.name}/${file}`)
+    assert.equal(
+      sha256(await readFile(resolve(directory, file))),
+      hash,
+      `Installed patch integrity failed: ${policy.name}/${file}`
+    )
   }
 }
 
@@ -156,18 +174,21 @@ export const verifyForgeBehavior = forge => {
 }
 
 export const verifyBracesBehavior = braces => {
-  for (const [open, close] of [['{', '}'], ['(', ')']]) {
+  for (const [open, close] of [
+    ['{', '}'],
+    ['(', ')']
+  ]) {
     for (const operation of ['parse', 'compile', 'expand', 'stringify']) {
-      assert.doesNotThrow(() => braces[operation](open.repeat(100) + 'a' + close.repeat(100)))
+      assert.doesNotThrow(() => braces[operation](`${open.repeat(100)}a${close.repeat(100)}`))
 
-      assert.throws(() => braces[operation](open.repeat(101) + 'a' + close.repeat(101)), /exceeds max depth/u)
+      assert.throws(() => braces[operation](`${open.repeat(101)}a${close.repeat(101)}`), /exceeds max depth/u)
 
-      assert.throws(() => braces[operation](open.repeat(4500) + 'a' + close.repeat(4500)), /exceeds max depth/u)
+      assert.throws(() => braces[operation](`${open.repeat(4500)}a${close.repeat(4500)}`), /exceeds max depth/u)
     }
   }
 
-  for (const maxDepth of [Infinity, 1_000_000, 1.5]) {
-    assert.throws(() => braces.parse('{'.repeat(101) + 'a' + '}'.repeat(101), { maxDepth }), /exceeds max depth/u)
+  for (const maxDepth of [Number.POSITIVE_INFINITY, 1_000_000, 1.5]) {
+    assert.throws(() => braces.parse(`${'{'.repeat(101)}a${'}'.repeat(101)}`, { maxDepth }), /exceeds max depth/u)
   }
 
   assert.throws(() => braces.parse('{{a,b},c}', { maxDepth: 1.5 }), /exceeds max depth/u)
@@ -208,14 +229,21 @@ const verifyZodCoreBehavior = async core => {
   const cases = [
     [new core.$ZodArray({ type: 'array', element: string, checks: [maxLength] }), entries, ['a', 'b']],
     [new core.$ZodSet({ type: 'set', valueType: string, checks: [maxSize] }), new Set(entries), new Set(['a', 'b'])],
-    [new core.$ZodMap({ type: 'map', keyType: string, valueType: string, checks: [maxSize] }), new Map(entries), new Map([['a', 'b']])]
+    [
+      new core.$ZodMap({ type: 'map', keyType: string, valueType: string, checks: [maxSize] }),
+      new Map(entries),
+      new Map([['a', 'b']])
+    ]
   ]
 
   for (const [schema, oversized, valid] of cases) {
     for (const result of [core.safeParse(schema, oversized), await core.safeParseAsync(schema, oversized)]) {
       assert.equal(result.success, false)
 
-      assert.deepEqual(result.error.issues.map(issue => issue.code), ['too_big'])
+      assert.deepEqual(
+        result.error.issues.map(issue => issue.code),
+        ['too_big']
+      )
     }
 
     assert.equal(core.safeParse(schema, valid).success, true)
@@ -246,17 +274,23 @@ export const verifyZodBehavior = async zod => {
 
   const oversized = Array.from({ length: 10_000 }, (_, index) => index)
 
-  const bounded = zod.array(element).max(2, 'too many').refine(() => {
-    refined++
+  const bounded = zod
+    .array(element)
+    .max(2, 'too many')
+    .refine(() => {
+      refined++
 
-    return true
-  })
+      return true
+    })
 
   const result = bounded.safeParse(oversized)
 
   assert.equal(result.success, false)
 
-  assert.deepEqual(result.error.issues.map(issue => [issue.code, issue.message]), [['too_big', 'too many']])
+  assert.deepEqual(
+    result.error.issues.map(issue => [issue.code, issue.message]),
+    [['too_big', 'too many']]
+  )
 
   assert.equal((await bounded.safeParseAsync(oversized)).success, false)
 
@@ -278,7 +312,10 @@ export const verifyZodBehavior = async zod => {
 
   const nested = zod.object({ items: zod.array(zod.string()).max(2) }).safeParse({ items: oversized })
 
-  assert.deepEqual(nested.error.issues.map(issue => issue.path), [['items']])
+  assert.deepEqual(
+    nested.error.issues.map(issue => issue.path),
+    [['items']]
+  )
 
   assert.equal(zod.array(zod.string()).max(2).safeParse({ length: 10_000 }).error.issues[0].code, 'invalid_type')
 
@@ -304,21 +341,35 @@ export const verifyZodBehavior = async zod => {
   const array = zod.array(zod.number())
 
   if (typeof array.overwrite === 'function') {
-    assert.deepEqual(array.overwrite(value => value.slice(0, 2)).max(2).parse(oversized), [0, 1])
+    assert.deepEqual(
+      array
+        .overwrite(value => value.slice(0, 2))
+        .max(2)
+        .parse(oversized),
+      [0, 1]
+    )
   }
 }
 
 const validateAdvisory = advisory => {
   assert.ok(isRecord(advisory) && severityLevels.includes(advisory.severity), 'Invalid audit advisory severity')
 
-  assert.ok(typeof advisory.module_name === 'string' && typeof advisory.url === 'string', 'Invalid audit advisory identity')
+  assert.ok(
+    typeof advisory.module_name === 'string' && typeof advisory.url === 'string',
+    'Invalid audit advisory identity'
+  )
 
   assert.ok(Array.isArray(advisory.findings) && advisory.findings.length > 0, 'Missing audit findings')
 
   for (const finding of advisory.findings) {
     assert.ok(isRecord(finding) && typeof finding.version === 'string', 'Invalid audit finding version')
 
-    assert.ok(Array.isArray(finding.paths) && finding.paths.length > 0 && finding.paths.every(path => typeof path === 'string' && path.length > 0), 'Invalid audit finding paths')
+    assert.ok(
+      Array.isArray(finding.paths) &&
+        finding.paths.length > 0 &&
+        finding.paths.every(path => typeof path === 'string' && path.length > 0),
+      'Invalid audit finding paths'
+    )
   }
 }
 
@@ -340,7 +391,9 @@ export const evaluateAudit = (report, status, verifiedPolicies) => {
 
     counts[advisory.severity]++
 
-    const policy = verifiedPolicies.find(candidate => candidate.advisory === advisory.url && candidate.name === advisory.module_name)
+    const policy = verifiedPolicies.find(
+      candidate => candidate.advisory === advisory.url && candidate.name === advisory.module_name
+    )
     const patched = policy && advisory.findings.every(finding => finding.version === policy.version)
 
     if (patched) mitigated.push(advisory)

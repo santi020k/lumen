@@ -51,7 +51,7 @@
 }
 
 @media (forced-colors: active) {
-.ui-note::before {
+  .ui-note::before {
     background: CanvasText;
   }
 }

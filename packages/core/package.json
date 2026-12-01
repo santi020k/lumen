@@ -1,17 +1,33 @@
 {
   "name": "@santi020k/lumen-core",
   "version": "6.0.0",
-  "publishConfig": {
-    "access": "public"
-  },
   "description": "Shared tokens, metadata, and behavior helpers for Lumen UI packages.",
-  "type": "module",
+  "keywords": [
+    "accessible-ui",
+    "component-metadata",
+    "design-system",
+    "design-tokens",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/foundations",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/core"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": [
     "./styles/**/*.css"
   ],
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -127,6 +143,7 @@
     "./styles/manifest.json": "./styles/manifest.json",
     "./styles/critical.css": "./styles/critical.css",
     "./styles/motion.css": "./styles/motion.css",
+    "./styles/route-motion.css": "./styles/route-motion.css",
     "./styles/world-map.css": "./styles/world-map.css",
     "./layers.css": "./styles/layers.css",
     "./tailwind.css": "./styles/tailwind.css",
@@ -155,6 +172,9 @@
       "import": "./dist/component-delivery.js"
     }
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "README.md",
@@ -167,13 +187,11 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project core",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project core --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist coverage"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@lucide/icons": "catalog:",
@@ -197,26 +215,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/core"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/foundations",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "accessible-ui",
-    "component-metadata",
-    "design-system",
-    "design-tokens",
-    "lumen",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

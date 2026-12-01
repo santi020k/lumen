@@ -1,9 +1,10 @@
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
 export const lumenVisualEffectVariants = ['mesh', 'aurora', 'spotlight', 'grain', 'border', 'draw', 'depth'] as const
-export type LumenVisualEffectVariant = typeof lumenVisualEffectVariants[number]
+export type LumenVisualEffectVariant = (typeof lumenVisualEffectVariants)[number]
 
-export const normalizeLumenEffectIntensity = (value: unknown): number => typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0.5
+export const normalizeLumenEffectIntensity = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0.5
 
 /** Pointer tracking is optional decoration; content remains operable without this controller. */
 export const createLumenSpotlightController = (root: HTMLElement): (() => void) => {

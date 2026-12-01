@@ -76,23 +76,21 @@ export const LumenTooltip = (props: LumenTooltipProps): ReactElement => {
       >
         {props.children ?? props.label}
       </LumenButton>
-      {visible ?
-        (
-          <View
-            pointerEvents="none"
-            style={{
-              backgroundColor: theme.colors.ink,
-              borderRadius: theme.radii.sm,
-              padding: theme.spacing.sm,
-              maxWidth: '100%'
-            }}
-          >
-            <LumenText accessibilityLiveRegion="polite" style={{ color: theme.colors.canvas }}>
-              {props.text}
-            </LumenText>
-          </View>
-        ) :
-        null}
+      {visible ? (
+        <View
+          pointerEvents="none"
+          style={{
+            backgroundColor: theme.colors.ink,
+            borderRadius: theme.radii.sm,
+            padding: theme.spacing.sm,
+            maxWidth: '100%'
+          }}
+        >
+          <LumenText accessibilityLiveRegion="polite" style={{ color: theme.colors.canvas }}>
+            {props.text}
+          </LumenText>
+        </View>
+      ) : null}
     </View>
   )
 }

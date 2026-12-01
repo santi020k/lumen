@@ -1,12 +1,23 @@
+import {
+  LumenButton,
+  LumenCheckbox,
+  LumenText,
+  LumenTour,
+  type LumenTourRect,
+  type LumenTourStep
+} from '@santi020k/lumen-react-native'
 import { type ComponentRef, type ReactElement, useRef, useState } from 'react'
 import { View } from 'react-native'
-
-import { LumenButton, LumenCheckbox, LumenText, LumenTour, type LumenTourRect, type LumenTourStep } from '@santi020k/lumen-react-native'
 
 const steps: readonly LumenTourStep[] = [
   { id: 'preview-step', targetId: 'preview', title: 'Preview', content: 'This control toggles the local preview.' },
   { id: 'save-step', targetId: 'save', title: 'Save', content: 'This control records a local example action.' },
-  { id: 'missing-step', targetId: 'missing', title: 'Optional control', content: 'This target is intentionally absent. Guidance remains dismissible.' }
+  {
+    id: 'missing-step',
+    targetId: 'missing',
+    title: 'Optional control',
+    content: 'This target is intentionally absent. Guidance remains dismissible.'
+  }
 ]
 
 export const TourParityExample = (): ReactElement => {
@@ -54,28 +65,32 @@ export const TourParityExample = (): ReactElement => {
         >
           <LumenText>Start tour</LumenText>
         </LumenButton>
-        <View onLayout={event => {
-          const { x, y, width, height } = event.nativeEvent.layout
+        <View
+          onLayout={event => {
+            const { x, y, width, height } = event.nativeEvent.layout
 
-          setAnchors(current => ({ ...current, preview: { x, y, width, height } }))
-        }}
-        >
-          <LumenButton onPress={() => {
-            setPreview(current => !current)
+            setAnchors(current => ({ ...current, preview: { x, y, width, height } }))
           }}
+        >
+          <LumenButton
+            onPress={() => {
+              setPreview(current => !current)
+            }}
           >
             <LumenText>{preview ? 'Preview enabled' : 'Preview disabled'}</LumenText>
           </LumenButton>
         </View>
-        <View onLayout={event => {
-          const { x, y, width, height } = event.nativeEvent.layout
+        <View
+          onLayout={event => {
+            const { x, y, width, height } = event.nativeEvent.layout
 
-          setAnchors(current => ({ ...current, save: { x, y, width, height } }))
-        }}
-        >
-          <LumenButton onPress={() => {
-            setMessage('Local example saved')
+            setAnchors(current => ({ ...current, save: { x, y, width, height } }))
           }}
+        >
+          <LumenButton
+            onPress={() => {
+              setMessage('Local example saved')
+            }}
           >
             <LumenText>Save example</LumenText>
           </LumenButton>

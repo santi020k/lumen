@@ -26,6 +26,13 @@ DOM order and list state. Keep a key stable when an item changes; missing and du
 ambiguous animation. Use `duration="fast"`, `"standard"`, or `"slow"` and the existing
 `--ui-duration`, `--ui-duration-fast`, `--ui-duration-slow`, and `--ui-ease` tokens. Set
 `enterExit={false}` in Astro/React or `enter-exit="false"` in Elements to omit presence fades.
+`stagger` (milliseconds, up to 1000) lets entering items rise one after another in document order,
+while items already showing never replay an entrance, as a search list redrawn on every keystroke
+needs. `maxDelay` (`max-delay` in Elements, up to 2000) caps how long any entering item waits and
+defaults to eight staggers, so a long list enters together after that point instead of trailing.
+Waiting items hold their hidden first frame; focusing or pressing one shows it at once. Running
+entrances never interrupt the next update: they are committed and the update staggers its own new
+items.
 Rapid interruptions cancel the old animation and commit the newest list immediately. Exit fades skip
 custom elements and active media to avoid replaying their lifecycle or requests.
 The core `createLumenMotionGroupController` exposes `update(change)` for imperative DOM updates
@@ -35,6 +42,23 @@ that need to preserve focus during reordering. Destroy manual controllers before
 View Transition API when available. Give the corresponding old and new surface the same unique CSS
 `view-transition-name`. Await the application's render inside `update` if it commits asynchronously.
 Do not reuse one name on multiple simultaneous surfaces. Application exceptions remain observable.
+
+Page transitions can read as one connected map with the opt-in
+`@santi020k/lumen/styles/route-motion.css` (also `@santi020k/lumen-core/styles/route-motion.css`).
+It acts only while the root carries `data-ui-route-motion`: `next` and `prev` pan along sections in
+navigation order or, with `archivePages: true`, through numbered archive pages such as `/blog/2/`
+(mirrored on right-to-left pages), `deeper` rises into a page opened from another, `up` settles back
+to an enclosing page, and `fade` swaps the same page under another prefix such as a locale. Only the
+root snapshots move; reduced motion, system or `data-ui-motion="reduce"`, keeps them still. Tune the
+travel with `--ui-route-pan` and `--ui-route-rise`. `resolveLumenRouteMove({ from, to, direction,
+sections, normalizePath, archivePages })` decides the move, replaying it in reverse for a history
+step back, and `runLumenViewTransition(document, update, { routeMove })` marks the root for one
+transition and clears it when the transition settles; it also sets `data-ui-route-glide` when the
+current section changes, for a shared section marker the application styles. In Astro, call
+`bindLumenRouteMotion()` from `@santi020k/lumen-astro/route-motion` once with the `ClientRouter`,
+and mark section links with `data-ui-route-section`. The presets live in the `lumen.components`
+layer, so an application's unlayered `::view-transition-old(root)` or `::view-transition-new(root)`
+rules override them; remove those rules when adopting the presets.
 
 Set `indicator` on `Tabs` to add a moving decorative selection underline while retaining the existing
 keyboard and focus behavior. Manual integrations can use `bindLumenTabIndicator` and its cleanup.
@@ -138,8 +162,10 @@ values directly rather than introducing a second state model.
 ```tsx
 import { LumenMotionConfig, MotionButton } from '@santi020k/lumen-react/motion'
 
-<LumenMotionConfig transition={{ type: 'spring', stiffness: 360, damping: 30 }}>
-  <MotionButton whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>Save</MotionButton>
+;<LumenMotionConfig transition={{ type: 'spring', stiffness: 360, damping: 30 }}>
+  <MotionButton whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+    Save
+  </MotionButton>
 </LumenMotionConfig>
 ```
 
@@ -160,8 +186,12 @@ return false. Playback is opt-in and pauses for hidden documents and reduced mot
 import { createLumenRiveController } from '@santi020k/lumen-core/rive'
 
 const controller = createLumenRiveController({
-  canvas, src: '/illustrations/workspace.riv', stateMachine: 'Workspace',
-  onStatus: status => { fallback.hidden = status === 'ready' }
+  canvas,
+  src: '/illustrations/workspace.riv',
+  stateMachine: 'Workspace',
+  onStatus: status => {
+    fallback.hidden = status === 'ready'
+  }
 })
 // After ready, update a data-bound property and explicitly start playback.
 controller.setValue('progress', 0.5)

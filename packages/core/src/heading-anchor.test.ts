@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test as it } from 'vitest'
 
 import {
   enhanceLumenHeadingAnchor,
@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 describe('heading anchor helpers', () => {
-  test.each([
+  it.each([
     [2, 2],
     [3, 3],
     ['4', 4],
@@ -33,36 +33,42 @@ describe('heading anchor helpers', () => {
     expect(normalizeLumenHeadingAnchorLevel(input)).toBe(expected)
   })
 
-  test('builds encoded fragments and rejects empty ids', () => {
+  it('builds encoded fragments and rejects empty ids', () => {
     expect(resolveLumenHeadingAnchorHref('install')).toBe('#install')
     expect(resolveLumenHeadingAnchorHref(' getting started ')).toBe('#getting%20started')
     expect(resolveLumenHeadingAnchorHref('café#1')).toBe('#caf%C3%A9%231')
     expect(resolveLumenHeadingAnchorHref('   ')).toBeUndefined()
   })
 
-  test('resolves an absolute URL that replaces the current fragment', () => {
-    expect(resolveLumenHeadingAnchorUrl('install', 'https://example.com/docs/?tab=a#old')).toBe('https://example.com/docs/?tab=a#install')
+  it('resolves an absolute URL that replaces the current fragment', () => {
+    expect(resolveLumenHeadingAnchorUrl('install', 'https://example.com/docs/?tab=a#old')).toBe(
+      'https://example.com/docs/?tab=a#install'
+    )
     expect(resolveLumenHeadingAnchorUrl('a b', 'https://example.com/')).toBe('https://example.com/#a%20b')
     expect(resolveLumenHeadingAnchorUrl('install', 'not a url')).toBeUndefined()
     expect(resolveLumenHeadingAnchorUrl('', 'https://example.com/')).toBeUndefined()
   })
 
-  test('formats localizable labels and falls back for empty templates', () => {
+  it('formats localizable labels and falls back for empty templates', () => {
     expect(formatLumenHeadingAnchorLabel(undefined, ' Install ')).toBe('Link to section: Install')
-    expect(formatLumenHeadingAnchorLabel('  ', 'Install', lumenHeadingAnchorDefaults.copyLabel)).toBe('Copy link to section: Install')
+    expect(formatLumenHeadingAnchorLabel('  ', 'Install', lumenHeadingAnchorDefaults.copyLabel)).toBe(
+      'Copy link to section: Install'
+    )
     expect(formatLumenHeadingAnchorLabel('Enlace a {heading}', 'Setup')).toBe('Enlace a Setup')
     expect(formatLumenHeadingAnchorLabel('{heading} {unknown}', '$&')).toBe('$& {unknown}')
   })
 
-  test('extracts plain text from rendered heading HTML', () => {
+  it('extracts plain text from rendered heading HTML', () => {
     expect(lumenHeadingAnchorTextFromHtml('Install <code>lumen</code>')).toBe('Install lumen')
     expect(lumenHeadingAnchorTextFromHtml('  Fish &amp; chips\n  <em>&lt;fast&gt;</em> ')).toBe('Fish & chips <fast>')
-    expect(lumenHeadingAnchorTextFromHtml('<!-- note -->Q&amp;A &#39;now&#39; &quot;here&quot;&nbsp;x')).toBe('Q&A \'now\' "here" x')
+    expect(lumenHeadingAnchorTextFromHtml('<!-- note -->Q&amp;A &#39;now&#39; &quot;here&quot;&nbsp;x')).toBe(
+      'Q&A \'now\' "here" x'
+    )
     expect(lumenHeadingAnchorTextFromHtml('1 < 2 & 3')).toBe('1 < 2 & 3')
     expect(lumenHeadingAnchorTextFromHtml('Start <span unterminated')).toBe('Start')
   })
 
-  test('stays linear for adversarial input', () => {
+  it('stays linear for adversarial input', () => {
     const inputs = [
       '<'.repeat(100_000),
       '<a'.repeat(100_000),
@@ -107,7 +113,7 @@ const copyButton = (): HTMLButtonElement => {
 }
 
 describe('enhanceLumenHeadingAnchor', () => {
-  test('reveals the copy control with the absolute section URL', () => {
+  it('reveals the copy control with the absolute section URL', () => {
     window.history.replaceState(null, '', '/docs/guide?x=1#top')
 
     const root = renderAnchor('get started')
@@ -122,7 +128,7 @@ describe('enhanceLumenHeadingAnchor', () => {
     expect(button.hidden).toBe(true)
   })
 
-  test('refreshes the URL before the copy handler reads it', () => {
+  it('refreshes the URL before the copy handler reads it', () => {
     const root = renderAnchor()
 
     enhanceLumenHeadingAnchor(root)
@@ -141,7 +147,7 @@ describe('enhanceLumenHeadingAnchor', () => {
     expect(seen).toEqual([`${window.location.origin}/moved/#install`])
   })
 
-  test('can write the value attribute that Elements CopyButton reads', () => {
+  it('can write the value attribute that Elements CopyButton reads', () => {
     const root = renderAnchor()
 
     enhanceLumenHeadingAnchor(root, { valueAttribute: 'value' })
@@ -149,7 +155,7 @@ describe('enhanceLumenHeadingAnchor', () => {
     expect(copyButton().getAttribute('value')).toBe(`${window.location.origin}/#install`)
   })
 
-  test('ignores markup without its own link and copy control', () => {
+  it('ignores markup without its own link and copy control', () => {
     document.body.innerHTML = '<div data-ui-heading-anchor><h2 id="x">X</h2></div>'
 
     const root = document.querySelector<HTMLElement>('[data-ui-heading-anchor]')

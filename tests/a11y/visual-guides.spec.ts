@@ -22,14 +22,14 @@ for (const [topic, preview] of topics) {
     const setup = page.locator('.ui-code-tabs').filter({ has: framework })
 
     await framework.getByRole('tab', { name: 'React', exact: true }).click()
-    await expect(setup.getByRole('tabpanel', { name: 'React', exact: true }))
-      .toContainText('@santi020k/lumen-react/styles.css')
+    await expect(setup.getByRole('tabpanel', { name: 'React', exact: true })).toContainText(
+      '@santi020k/lumen-react/styles.css'
+    )
     await setup.getByRole('button', { name: 'Copy code to clipboard', exact: true }).click()
     await expect(setup.getByRole('button', { name: 'Code copied to clipboard', exact: true })).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('@santi020k/lumen-react/styles.css')
     await framework.getByRole('tab', { name: 'Elements', exact: true }).press('Enter')
-    await expect(setup.getByRole('tabpanel', { name: 'Elements', exact: true }))
-      .toContainText('defineLumenElements')
+    await expect(setup.getByRole('tabpanel', { name: 'Elements', exact: true })).toContainText('defineLumenElements')
     await expect(page.getByRole('heading', { name: 'Before you ship', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Component reference', exact: true })).toBeVisible()
     const links = page.locator('#component-reference').locator('..').getByRole('link')
@@ -43,7 +43,10 @@ test('guide navigation replaces the demo and retains working controls on mobile'
   await page.goto('/docs/visual-playground')
   const navigation = page.getByRole('navigation', { name: 'Visual guides', exact: true })
 
-  await page.getByRole('region', { name: 'Choose a visual guide', exact: true }).getByRole('link', { name: 'Keep changes easy to follow.' }).click()
+  await page
+    .getByRole('region', { name: 'Choose a visual guide', exact: true })
+    .getByRole('link', { name: 'Keep changes easy to follow.' })
+    .click()
   await expect(page).toHaveURL(/\/visual-playground\/motion\/?$/)
   await page.getByRole('button', { name: 'Reverse order', exact: true }).click()
   await expect(page.locator('.visual-motion-list').first().getByRole('listitem').first()).toHaveText('Review')
@@ -51,10 +54,13 @@ test('guide navigation replaces the demo and retains working controls on mobile'
   await page.getByRole('button', { name: 'Enable animation', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Pause animation', exact: true })).toBeVisible()
   await expect(page.locator('.visual-workbench > section')).toHaveCount(1)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
-    .toBeLessThanOrEqual(1)
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  ).toBeLessThanOrEqual(1)
   await navigation.getByRole('link', { name: 'Overview', exact: true }).click()
-  await expect(page.getByRole('region', { name: 'Choose a visual guide', exact: true }).getByRole('link')).toHaveCount(5)
+  await expect(page.getByRole('region', { name: 'Choose a visual guide', exact: true }).getByRole('link')).toHaveCount(
+    5
+  )
   await expect(page.locator('[data-visual-interactions-demo]')).toHaveCount(0)
   await expect(navigation).toHaveCount(0)
 })
@@ -84,14 +90,18 @@ for (const width of [390, 1280]) {
     await expect(navigation.getByRole('link', { name: 'Effects', exact: true })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/visual-playground\/effects\/?$/)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
-      .toBeLessThanOrEqual(1)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    ).toBeLessThanOrEqual(1)
   })
 }
 
 for (const [anchor, topic] of [
-  ['motion-workbench', 'motion'], ['effects-workbench', 'effects'], ['chart-workbench', 'charts'],
-  ['ai-workbench', 'ai'], ['product-blocks-workbench', 'recipes']
+  ['motion-workbench', 'motion'],
+  ['effects-workbench', 'effects'],
+  ['chart-workbench', 'charts'],
+  ['ai-workbench', 'ai'],
+  ['product-blocks-workbench', 'recipes']
 ] as const) {
   test(`old ${anchor} links open the focused guide`, async ({ page }) => {
     await page.goto(`/docs/visual-playground#${anchor}`)

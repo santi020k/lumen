@@ -6,19 +6,14 @@ import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import { loadLumenData } from '../dist/data.js'
 import { createLumenServer } from '../dist/server.js'
 
-const searchCases = JSON.parse(
-  await readFile(new URL('../evaluations/search-cases.json', import.meta.url), 'utf8')
-)
+const searchCases = JSON.parse(await readFile(new URL('../evaluations/search-cases.json', import.meta.url), 'utf8'))
 
 const searchOnly = process.argv.includes('--search-only')
 const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
 const client = new Client({ name: 'lumen-mcp-evaluation', version: '1.0.0' })
 const server = createLumenServer()
 
-await Promise.all([
-  server.connect(serverTransport),
-  client.connect(clientTransport)
-])
+await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 
 let evaluatedContracts = 0
 let evaluatedNativeContracts = 0
@@ -43,7 +38,8 @@ try {
 
     for (const expected of searchCase.expectedInTop) {
       assert.ok(
-        names.includes(expected), `"${searchCase.query}" expected ${expected} in top ${searchCase.top}; received ${names.join(', ')}`
+        names.includes(expected),
+        `"${searchCase.query}" expected ${expected} in top ${searchCase.top}; received ${names.join(', ')}`
       )
     }
   }
@@ -60,16 +56,14 @@ try {
           name: 'lumen_get_component'
         })
 
-        assert.equal(
-          result.isError, false, `${component.name} returned an MCP error for ${framework}`
-        )
+        assert.equal(result.isError, false, `${component.name} returned an MCP error for ${framework}`)
 
-        assert.equal(
-          result.structuredContent?.found, true, `${component.name} was not found for ${framework}`
-        )
+        assert.equal(result.structuredContent?.found, true, `${component.name} was not found for ${framework}`)
 
         assert.match(
-          String(result.content[0]?.text), /## Example/, `${component.name} omitted its ${framework} example`
+          String(result.content[0]?.text),
+          /## Example/,
+          `${component.name} omitted its ${framework} example`
         )
 
         evaluatedContracts += 1
@@ -87,49 +81,52 @@ try {
           name: 'lumen_get_native_component'
         })
 
-        assert.equal(
-          result.isError,
-          false,
-          `${component.name} returned an MCP error for ${platform}`
-        )
+        assert.equal(result.isError, false, `${component.name} returned an MCP error for ${platform}`)
 
-        assert.equal(
-          result.structuredContent?.found,
-          true,
-          `${component.name} was not found for ${platform}`
-        )
+        assert.equal(result.structuredContent?.found, true, `${component.name} was not found for ${platform}`)
 
-        assert.match(
-          String(result.content[0]?.text),
-          /## Example/,
-          `${component.name} omitted its ${platform} example`
-        )
+        assert.match(String(result.content[0]?.text), /## Example/, `${component.name} omitted its ${platform} example`)
 
         evaluatedNativeContracts += 1
       }
     }
 
-    const matching = await client.callTool({ arguments: { packageVersions: data.meta.packageVersions }, name: 'lumen_check_compatibility' })
+    const matching = await client.callTool({
+      arguments: { packageVersions: data.meta.packageVersions },
+      name: 'lumen_check_compatibility'
+    })
 
     assert.equal(matching.structuredContent?.compatible, true)
 
-    const mismatched = await client.callTool({ arguments: { packageVersions: { '@santi020k/lumen-react': '3.0.1' } }, name: 'lumen_check_compatibility' })
+    const mismatched = await client.callTool({
+      arguments: { packageVersions: { '@santi020k/lumen-react': '3.0.1' } },
+      name: 'lumen_check_compatibility'
+    })
 
     assert.equal(mismatched.structuredContent?.compatible, false)
 
-    const migration = await client.callTool({ arguments: { packageName: '@santi020k/lumen-mcp' }, name: 'lumen_get_migration' })
+    const migration = await client.callTool({
+      arguments: { packageName: '@santi020k/lumen-mcp' },
+      name: 'lumen_get_migration'
+    })
 
     assert.equal(migration.structuredContent?.targetVersion, data.migrationV6.targetVersion)
 
     assert.equal(migration.structuredContent?.contractSource, 'registry/lumen-6-contract.json')
 
-    const previousMigration = await client.callTool({ arguments: { targetVersion: '5.0.0' }, name: 'lumen_get_migration' })
+    const previousMigration = await client.callTool({
+      arguments: { targetVersion: '5.0.0' },
+      name: 'lumen_get_migration'
+    })
 
     assert.equal(previousMigration.structuredContent?.targetVersion, '5.0.0')
 
     assert.equal(previousMigration.structuredContent?.contractSource, 'registry/lumen-5-contract.json')
 
-    const retiredMigration = await client.callTool({ arguments: { targetVersion: '4.0.0' }, name: 'lumen_get_migration' })
+    const retiredMigration = await client.callTool({
+      arguments: { targetVersion: '4.0.0' },
+      name: 'lumen_get_migration'
+    })
 
     assert.equal(retiredMigration.isError, true)
 
@@ -168,14 +165,12 @@ try {
     }
   }
 
-  const evaluationSummary = searchOnly ?
-    '\n' :
-    `; ${evaluatedContracts} web framework contracts and ` +
-    `${evaluatedNativeContracts} native platform contracts passed end-to-end\n`
+  const evaluationSummary = searchOnly
+    ? '\n'
+    : `; ${evaluatedContracts} web framework contracts and ` +
+      `${evaluatedNativeContracts} native platform contracts passed end-to-end\n`
 
-  process.stdout.write(
-    `lumen-mcp: ${searchCases.length} search cases passed${evaluationSummary}`
-  )
+  process.stdout.write(`lumen-mcp: ${searchCases.length} search cases passed${evaluationSummary}`)
 } finally {
   await client.close()
 

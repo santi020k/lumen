@@ -1,4 +1,9 @@
-import { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress } from '@santi020k/lumen-core'
+import {
+  activateLumenAnchor,
+  decodeLumenAnchorFragment,
+  getLumenActiveAnchorIndex,
+  getLumenScrollProgress
+} from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
@@ -22,7 +27,7 @@ const updateProgress = (roots: Iterable<HTMLElement> = bars()): void => {
   }
 }
 
-const refreshers = new Map<Document, { cleanup: () => void, refresh: () => void }>()
+const refreshers = new Map<Document, { cleanup: () => void; refresh: () => void }>()
 
 const bindRefresh = (doc: Document): (() => void) => {
   const existing = refreshers.get(doc)
@@ -98,11 +103,12 @@ const initAnchors = (scope: ParentNode): void => {
       if (active) setActive(active)
     }
 
-    for (const { link } of targets) link.addEventListener('click', event => {
-      setTimeout(() => {
-        if (activateLumenAnchor(link, event)) setActive(link)
+    for (const { link } of targets)
+      link.addEventListener('click', event => {
+        setTimeout(() => {
+          if (activateLumenAnchor(link, event)) setActive(link)
+        })
       })
-    })
 
     anchors.set(root, update)
 

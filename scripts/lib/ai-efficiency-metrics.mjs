@@ -3,14 +3,27 @@ import assert from 'node:assert/strict'
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const tokenCount = value => Number.isSafeInteger(value) && value >= 0
 
-export const hasComponentLookup = transcript => transcript.split('\n').filter(line => line.trim()).map(line => JSON.parse(line))
-  .some(event => record(event) && event.type === 'item.completed' && record(event.item)
-    && event.item.type === 'mcp_tool_call' && event.item.tool === 'lumen_get_component'
-    && event.item.status === 'completed')
+export const hasComponentLookup = transcript =>
+  transcript
+    .split('\n')
+    .filter(line => line.trim())
+    .map(line => JSON.parse(line))
+    .some(
+      event =>
+        record(event) &&
+        event.type === 'item.completed' &&
+        record(event.item) &&
+        event.item.type === 'mcp_tool_call' &&
+        event.item.tool === 'lumen_get_component' &&
+        event.item.status === 'completed'
+    )
 
 /** Read the CLI's completed-turn usage, including tool context and cached input. */
 export const readCodexUsage = transcript => {
-  const events = transcript.split('\n').filter(line => line.trim()).map(line => JSON.parse(line))
+  const events = transcript
+    .split('\n')
+    .filter(line => line.trim())
+    .map(line => JSON.parse(line))
   const turns = events.filter(event => record(event) && event.type === 'turn.completed')
 
   assert.ok(turns.length > 0, 'No completed turn with token usage; missing usage is not zero.')
@@ -33,8 +46,13 @@ export const readCodexUsage = transcript => {
     usage.outputTokens += output
   }
 
-  usage.toolCalls = events.filter(event => record(event) && event.type === 'item.completed'
-    && record(event.item) && ['command_execution', 'mcp_tool_call', 'file_change'].includes(event.item.type)).length
+  usage.toolCalls = events.filter(
+    event =>
+      record(event) &&
+      event.type === 'item.completed' &&
+      record(event.item) &&
+      ['command_execution', 'mcp_tool_call', 'file_change'].includes(event.item.type)
+  ).length
 
   return { ...usage, totalTokens: usage.inputTokens + usage.outputTokens }
 }
@@ -66,12 +84,18 @@ export const summarizeEfficiency = runs => {
     const measured = entries.filter(entry => entry.usage !== null)
 
     return {
-      case: scenario, mode, runs: entries.length,
+      case: scenario,
+      mode,
+      runs: entries.length,
       passed: entries.filter(entry => entry.status === 'passed').length,
       measured: measured.length,
-      medianTotalTokens: measured.length === entries.length ? median(measured.map(entry => entry.usage.totalTokens)) : null,
+      medianTotalTokens:
+        measured.length === entries.length ? median(measured.map(entry => entry.usage.totalTokens)) : null,
       medianDurationMs: median(entries.map(entry => entry.durationMs)),
-      totalTokens: measured.length === entries.length ? measured.reduce((total, entry) => total + entry.usage.totalTokens, 0) : null
+      totalTokens:
+        measured.length === entries.length
+          ? measured.reduce((total, entry) => total + entry.usage.totalTokens, 0)
+          : null
     }
   })
 }

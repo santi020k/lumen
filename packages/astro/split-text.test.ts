@@ -10,19 +10,22 @@ const stubBrowser = (reduced: boolean): void => {
 
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: reduced }))
 
-  vi.stubGlobal('IntersectionObserver', class implements IntersectionObserver {
-    root = null
-    rootMargin = '0px'
-    scrollMargin = '0px'
-    thresholds = [0]
-    disconnect = vi.fn<() => void>()
-    observe = (element: Element): void => {
-      observed.push(element)
-    }
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class implements IntersectionObserver {
+      root = null
+      rootMargin = '0px'
+      scrollMargin = '0px'
+      thresholds = [0]
+      disconnect = vi.fn<() => void>()
+      observe = (element: Element): void => {
+        observed.push(element)
+      }
 
-    unobserve = vi.fn<(element: Element) => void>()
-    takeRecords = (): IntersectionObserverEntry[] => []
-  })
+      unobserve = vi.fn<(element: Element) => void>()
+      takeRecords = (): IntersectionObserverEntry[] => []
+    }
+  )
 }
 
 const fixture = (trigger: string): HTMLElement => {
