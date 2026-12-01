@@ -55,7 +55,12 @@ const versionFindings = (
     const expectedVersion = consumerPackageVersion(reference.packageName, targetVersion, packageVersions)
 
     if (!satisfies(expectedVersion, reference.version)) {
-      const migration = major(targetVersion) === 5 ? 'lumen migrate v5 --dependencies' : 'the package-manager upgrade'
+      const migrations: Readonly<Partial<Record<number, string>>> = {
+        4: 'npx @santi020k/lumen@5 migrate v4 --dependencies',
+        5: 'lumen migrate v5 --dependencies'
+      }
+
+      const migration = migrations[major(targetVersion)] ?? 'the package-manager upgrade'
 
       findings.push(review(reference.file, 'consumer-package-version', `${reference.packageName} ${reference.version} does not include target ${expectedVersion}.`, `Preview ${migration}, align the adapter and companion packages, then validate the consumer.`, 'compatibility-failure'))
     }
@@ -116,8 +121,8 @@ const migrationHistoryFindings = (
 
   const fromMajor = Math.min(...installedMajors)
 
-  // Lumen 6 retired the v2 and v3 tooling, so history reviews start at the v3 to v4 guide.
-  for (const nextMajor of [4, 5, 6]) {
+  // The v1 to v2 and v2 to v3 guides remain; their automated migrations need the Lumen 5 CLI.
+  for (const nextMajor of [2, 3, 4, 5, 6]) {
     if (fromMajor >= nextMajor || nextMajor > major(targetVersion)) continue
 
     reviews.push(review('pnpm-lock.yaml', 'migration-history-review', `Review the v${nextMajor - 1} to v${nextMajor} contract when upgrading this consumer.`, `https://github.com/santi020k/lumen/blob/main/docs/migrating-v${nextMajor - 1}-to-v${nextMajor}.md`, 'compatibility-review'))

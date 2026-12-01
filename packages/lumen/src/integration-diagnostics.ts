@@ -388,16 +388,19 @@ const coreExportFinding = (
 ): LumenDiagnosticFinding => {
   const renamed = removal.replacement === removal.importName
   const aliased = removal.local !== removal.removed
-  const binding = renamed && aliased ? `${removal.importName} as ${removal.local}` : removal.importName
+  const name = renamed && aliased ? `${removal.importName} as ${removal.local}` : removal.importName
+  const binding = removal.typeOnly ? `type ${name}` : name
   let references = ` Replace ${removal.local} with ${removal.replacement}.`
 
   if (renamed) references = aliased ? '' : ` Update references to ${removal.removed} as well.`
+
+  const note = removal.note === undefined ? '' : ` ${removal.note}`
 
   return finding(
     file,
     'removed-core-export',
     `The deprecated ${removal.removed} alias was removed in Lumen 6.0 and is no longer exported from ${removal.module}.`,
-    `Import ${removal.importName} instead: import { ${binding} } from '${removal.module}'.${references}`
+    `Import ${removal.importName} instead: import { ${binding} } from '${removal.replacementModule}'.${references}${note}`
   )
 }
 

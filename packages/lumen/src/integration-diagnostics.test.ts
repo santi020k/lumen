@@ -861,8 +861,8 @@ describe('Lumen 6 removed surfaces', () => {
   test.each([
     ['tokens.ts', 'import { lumenColors } from \'@santi020k/lumen-core\'\n', 'lumenColors', 'import { lumenCssColorTokens } from \'@santi020k/lumen-core\'. Replace lumenColors with lumenCssColorTokens.light.'],
     ['chart.ts', 'import { lumenDarkChart as dark } from "@santi020k/lumen-core/tokens"\n', 'lumenDarkChart', 'import { lumenChartCssColorTokens } from \'@santi020k/lumen-core/tokens\'. Replace dark with lumenChartCssColorTokens.dark.'],
-    ['dates.ts', 'import { resolveLumenDateLocale, type LumenDateLocale } from \'@santi020k/lumen\'\n', 'resolveLumenDateLocale', 'import { resolveLumenLocale } from \'@santi020k/lumen\'. Update references to resolveLumenDateLocale as well.'],
-    ['figma.ts', 'export { exportThemeFigmaVariables as toFigma } from \'@santi020k/lumen-core/figma\'\n', 'exportThemeFigmaVariables', 'import { exportLumenThemePackFigma as toFigma } from \'@santi020k/lumen-core/figma\'.'],
+    ['dates.ts', 'import { resolveLumenDateLocale, type LumenDateLocale } from \'@santi020k/lumen\'\n', 'resolveLumenDateLocale', 'import { resolveLumenLocale } from \'@santi020k/lumen-core\'. Update references to resolveLumenDateLocale as well.'],
+    ['figma.ts', 'export { exportThemeFigmaVariables as toFigma } from \'@santi020k/lumen-core/figma\'\n', 'exportThemeFigmaVariables', 'import { exportLumenThemePackFigma as toFigma } from \'@santi020k/lumen-core\'. exportLumenThemePackFigma takes a LumenThemePack'],
     ['page.astro', '---\nimport { lumenDateLocales } from \'@santi020k/lumen-core\'\n---\n<p>Dates</p>\n', 'lumenDateLocales', 'import { lumenLocales }']
   ])('flags removed core aliases in %s', async (name, source, removed, remediation) => {
     const findings = (await inspectFile(name, source)).filter(item => item.rule === 'removed-core-export')
@@ -877,7 +877,7 @@ describe('Lumen 6 removed surfaces', () => {
     const findings = (await inspectFile('all.ts', source)).filter(item => item.rule === 'removed-core-export')
 
     expect(findings).toHaveLength(8)
-    expect(findings.find(item => item.message.includes('deprecated LumenDateLocale '))?.remediation).toContain('import { LumenLocale }')
+    expect(findings.find(item => item.message.includes('deprecated LumenDateLocale '))?.remediation).toContain('import { type LumenLocale } from \'@santi020k/lumen-core\'')
   })
 
   test('does not flag current core exports, unrelated modules or plain identifiers', async () => {

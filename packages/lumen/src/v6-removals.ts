@@ -78,20 +78,38 @@ export const lumen6IconModules: ReadonlySet<string> = new Set([
   '@santi020k/lumen-react/icons'
 ])
 
-/**
- * Deprecated core aliases removed in Lumen 6. `importName` is the binding to import instead and
- * `replacement` is the expression or type that replaces each use.
- */
+/** Modules that export the Lumen 6 color token replacements. */
+const lumen6ColorTokenModules = ['@santi020k/lumen', '@santi020k/lumen-core', '@santi020k/lumen-core/tokens'] as const
+
+interface Lumen6CoreReplacement {
+  /** Binding to import instead. */
+  importName: string
+  /** Modules that export `importName`; other imports point to the core root entry. */
+  modules: readonly string[]
+  /** Extra guidance when the replacement is not a drop-in rename. */
+  note?: string
+  /** Expression or type that replaces each use. */
+  replacement: string
+  /** Whether the replacement must be imported with `type`. */
+  typeOnly?: boolean
+}
+
+/** Deprecated core aliases removed in Lumen 6 and their replacements. */
 export const lumen6RemovedCoreExports = {
-  exportThemeFigmaVariables: { importName: 'exportLumenThemePackFigma', replacement: 'exportLumenThemePackFigma' },
-  LumenDateLocale: { importName: 'LumenLocale', replacement: 'LumenLocale' },
-  lumenChart: { importName: 'lumenChartCssColorTokens', replacement: 'lumenChartCssColorTokens.light' },
-  lumenColors: { importName: 'lumenCssColorTokens', replacement: 'lumenCssColorTokens.light' },
-  lumenDarkChart: { importName: 'lumenChartCssColorTokens', replacement: 'lumenChartCssColorTokens.dark' },
-  lumenDarkColors: { importName: 'lumenCssColorTokens', replacement: 'lumenCssColorTokens.dark' },
-  lumenDateLocales: { importName: 'lumenLocales', replacement: 'lumenLocales' },
-  resolveLumenDateLocale: { importName: 'resolveLumenLocale', replacement: 'resolveLumenLocale' }
-} as const satisfies Readonly<Record<string, { importName: string, replacement: string }>>
+  exportThemeFigmaVariables: {
+    importName: 'exportLumenThemePackFigma',
+    modules: ['@santi020k/lumen-core'],
+    note: 'exportLumenThemePackFigma takes a LumenThemePack and returns light and dark modes; for single-mode theme builder output use exportThemeBuilderValue(tokens, scheme, \'figma\').',
+    replacement: 'exportLumenThemePackFigma'
+  },
+  LumenDateLocale: { importName: 'LumenLocale', modules: ['@santi020k/lumen-core'], replacement: 'LumenLocale', typeOnly: true },
+  lumenChart: { importName: 'lumenChartCssColorTokens', modules: lumen6ColorTokenModules, replacement: 'lumenChartCssColorTokens.light' },
+  lumenColors: { importName: 'lumenCssColorTokens', modules: lumen6ColorTokenModules, replacement: 'lumenCssColorTokens.light' },
+  lumenDarkChart: { importName: 'lumenChartCssColorTokens', modules: lumen6ColorTokenModules, replacement: 'lumenChartCssColorTokens.dark' },
+  lumenDarkColors: { importName: 'lumenCssColorTokens', modules: lumen6ColorTokenModules, replacement: 'lumenCssColorTokens.dark' },
+  lumenDateLocales: { importName: 'lumenLocales', modules: ['@santi020k/lumen-core'], replacement: 'lumenLocales' },
+  resolveLumenDateLocale: { importName: 'resolveLumenLocale', modules: ['@santi020k/lumen-core'], replacement: 'resolveLumenLocale' }
+} as const satisfies Readonly<Record<string, Lumen6CoreReplacement>>
 
 export type Lumen6RemovedCoreExport = keyof typeof lumen6RemovedCoreExports
 
@@ -128,8 +146,12 @@ interface Lumen6CoreRemoval {
   kind: 'core-export'
   local: string
   module: string
+  note?: string
   removed: Lumen6RemovedCoreExport
   replacement: string
+  /** Module to import the replacement from. */
+  replacementModule: string
+  typeOnly: boolean
 }
 
 interface Lumen6MarkupRemoval {
@@ -422,12 +444,18 @@ const bindingRemovals = (binding: ModuleBinding): Lumen6Removal[] => {
   }
 
   if (lumen6CoreModules.has(binding.module) && isRemovedCoreExport(binding.imported)) {
+    const replacement: Lumen6CoreReplacement = lumen6RemovedCoreExports[binding.imported]
+
     return [{
+      importName: replacement.importName,
       kind: 'core-export',
       local: binding.local,
       module: binding.module,
+      ...(replacement.note === undefined ? {} : { note: replacement.note }),
       removed: binding.imported,
-      ...lumen6RemovedCoreExports[binding.imported]
+      replacement: replacement.replacement,
+      replacementModule: replacement.modules.includes(binding.module) ? binding.module : '@santi020k/lumen-core',
+      typeOnly: replacement.typeOnly === true
     }]
   }
 
