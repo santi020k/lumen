@@ -20,6 +20,7 @@ export const generatedChecks = [
   ['critical web CSS', 'scripts/generate-critical-web-css.mjs'],
   ['component CSS', 'scripts/generate-component-css.mjs'],
   ['Dioxus CSS', 'scripts/generate-dioxus-css.mjs'],
+  ['Dioxus icons', 'scripts/generate-dioxus-icons.mjs'],
   ['native playground catalogs', 'scripts/generate-native-playground-catalogs.mjs'],
   ['native CLI registry', 'scripts/sync-native-cli-registry.mjs'],
   ['registry', 'scripts/sync-registry.mjs'],

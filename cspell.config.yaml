@@ -825,6 +825,10 @@ ignorePaths:
   - packages/swift/Sources/LumenUI/Icons.generated.swift
   - packages/swift/Sources/LumenUI/Resources/**
   - packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt
+  - packages/dioxus/src/icons/brand.rs
+  - packages/dioxus/src/icons/lucide.rs
+  - packages/dioxus/assets/lumen.css
+  - packages/dioxus/target/**
   - packages/compose/src/main/res/drawable/lumen_icon_*.xml
   - packages/compose/api/**
   - packages/compose/wear/api/**

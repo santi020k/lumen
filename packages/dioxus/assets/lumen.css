@@ -15352,3 +15352,16 @@ button.ui-switch {
   font: inherit;
   flex-shrink: 0;
 }
+
+/* Dioxus Native has no document listeners or top layer. An open panel renders this layer behind
+   itself so a click outside closes it; panels keep Lumen's absolute-positioning fallback. */
+.ui-dioxus-dismiss-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: transparent;
+}
+
+.ui-dioxus-dismiss-layer--modal {
+  background: hsl(var(--ink) / 0.45);
+}

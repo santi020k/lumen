@@ -39,6 +39,20 @@ mod form;
 mod surface;
 mod tabs;
 
+pub mod hooks;
+pub mod icons;
+pub mod overlay;
+
+mod charts;
+mod content;
+mod data;
+mod inputs;
+mod layout;
+mod motion;
+mod navigation;
+mod overlays;
+mod pickers;
+
 use dioxus::prelude::*;
 
 pub use button::{Button, ButtonProps, ButtonSize, ButtonTone, ButtonVariant};
@@ -61,6 +75,18 @@ pub use tabs::{
     TabsTriggerProps,
 };
 
+pub use icons::{Icon, IconData, IconProps, IconSize};
+
+pub use charts::*;
+pub use content::*;
+pub use data::*;
+pub use inputs::*;
+pub use layout::*;
+pub use motion::*;
+pub use navigation::*;
+pub use overlays::*;
+pub use pickers::*;
+
 /// Lumen's complete stylesheet, generated from `@santi020k/lumen-core`.
 ///
 /// Use it when you load styles yourself; otherwise render [`LumenStyles`].
@@ -74,12 +100,24 @@ pub fn LumenStyles() -> Element {
     }
 }
 
-/// Everything needed to build a Lumen interface: components, their option enums, and [`LumenStyles`].
+/// Everything needed to build a Lumen interface: components, their props and option enums,
+/// icons, and [`LumenStyles`].
 pub mod prelude {
+    pub use crate::icons::{self, Icon, IconData, IconSize};
     pub use crate::{
         Alert, AlertVariant, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonTone, ButtonVariant,
         Card, CardContent, CardDensity, CardDescription, CardFooter, CardHeader, CardTitle, CardVariant,
         Checkbox, ControlSize, Field, FieldError, Glass, Input, Label, LumenStyles, Orientation,
         Progress, Separator, Spinner, Switch, Tabs, TabsList, TabsPanel, TabsTrigger, Textarea,
     };
+
+    pub use crate::charts::*;
+    pub use crate::content::*;
+    pub use crate::data::*;
+    pub use crate::inputs::*;
+    pub use crate::layout::*;
+    pub use crate::motion::*;
+    pub use crate::navigation::*;
+    pub use crate::overlays::*;
+    pub use crate::pickers::*;
 }
