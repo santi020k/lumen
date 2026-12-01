@@ -53,6 +53,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   }
 
   .docs-page-hero.docs-page-hero--compact h1 {
+    max-width: 18ch;
     font-size: clamp(2rem, 4.5cqi, 3rem);
   }
 
@@ -124,6 +125,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     font-weight: 900;
     letter-spacing: -0.04em;
     line-height: 1.02;
+    text-wrap: balance;
   }
 
   .docs-page-hero__copy > p {

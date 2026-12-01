@@ -36,7 +36,7 @@ object LumenColors {
         line = Color(0xFFCDCDD5),
         ink = Color(0xFF1A1A23),
         inkSoft = Color(0xFF4B4B58),
-        inkMuted = Color(0xFF656572),
+        inkMuted = Color(0xFF636370),
         brand = Color(0xFF4A2CDD),
         brandSolid = Color(0xFF1A1A23),
         brandSoft = Color(0xFFEFEDFD),
@@ -95,7 +95,7 @@ data class LumenChartColorPalette(
 
 object LumenChartColors {
     val Light = LumenChartColorPalette(
-        axis = Color(0xFF656572),
+        axis = Color(0xFF636370),
         grid = Color(0xFFCDCDD5),
         reference = Color(0xFF4B4B58),
         selection = Color(0xFF4A2CDD),

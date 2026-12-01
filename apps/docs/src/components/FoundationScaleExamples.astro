@@ -7,7 +7,15 @@ const fontSizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
 const spacing = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const
 const radii = ['sm', 'default', 'lg'] as const
 const elevations = ['sm', 'md', 'lg'] as const
-const timings = ['fast', 'default', 'slow'] as const
+const durations = tokens.motion.duration
+
+const timings = [
+  { label: 'fast', value: durations.fast.$value.value, variable: '--ui-duration-fast' },
+  { label: 'default', value: durations.standard.$value.value, variable: '--ui-duration' },
+  { label: 'slow', value: durations.slow.$value.value, variable: '--ui-duration-slow' },
+  { label: 'entrance', value: durations.entrance.$value.value, variable: '--ui-duration-entrance' },
+  { label: 'scene', value: durations.scene.$value.value, variable: '--ui-duration-scene' }
+] as const
 ---
 <section class="docs-section" id="foundation-scales" aria-labelledby="foundation-scales-title">
   <div class="docs-section-heading">
@@ -34,7 +42,7 @@ const timings = ['fast', 'default', 'slow'] as const
         <p>A clear heading introduces the idea. Body text gives it enough context to act.</p>
         <p><small>Supporting text adds a detail without competing with the heading.</small></p>
       </Typography>
-      <Badge variant="outline">Typography owns the reading rhythm</Badge>
+      <Badge class="foundation-type-note" variant="outline">Typography owns the reading rhythm</Badge>
     </Card>
     <Card>
       <h3>Corner radius</h3>
@@ -56,13 +64,19 @@ const timings = ['fast', 'default', 'slow'] as const
   <div class="docs-section-heading">
     <p>Motion with a purpose</p>
     <h2 id="foundation-motion-title">Compare transition timing</h2>
-    <p>Replay a single transition using the fast, default, and slow duration tokens. Reduced motion keeps the markers still.</p>
+    <p>
+      Replay one transition across every duration token. Controls use fast, default, and slow; Lumen 6 adds
+      entrance and scene for reveals, split text, and page-level changes. Reduced motion keeps the markers still.
+    </p>
   </div>
   <Card>
     <Stack gap="group">
-      {timings.map(speed => (
-<div class="motion-row"><code>{speed}</code><div class="motion-track"><span data-motion-marker style={`--example-duration: var(--ui-duration${speed === 'default' ? '' : `-${speed}`});`} aria-hidden="true"></span></div></div>
-))}
+      {timings.map(timing => (
+        <div class="motion-row">
+          <span class="motion-label"><code>{timing.label}</code><small>{timing.value}ms</small></span>
+          <div class="motion-track"><span data-motion-marker style={`--example-duration: var(${timing.variable});`} aria-hidden="true"></span></div>
+        </div>
+      ))}
       <Button data-replay-motion inert>Replay motion</Button>
       <p role="status" data-motion-status>Enable JavaScript to replay the timing comparison.</p>
     </Stack>
@@ -89,15 +103,16 @@ const timings = ['fast', 'default', 'slow'] as const
         const style = getComputedStyle(marker)
         const duration = style.getPropertyValue('--example-duration').trim()
         const milliseconds = Number.parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000)
+      const travel = Math.max(0, (marker.parentElement?.clientWidth ?? 0) - marker.offsetWidth)
 
-        marker.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(5rem)' }], {
+        marker.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${travel}px)` }], {
           duration: milliseconds,
           easing: style.getPropertyValue('--ui-ease').trim(),
           fill: 'forwards'
         })
       }
 
-      status.textContent = reduced ? 'Reduced motion is enabled. Markers stay still.' : 'Timing comparison replayed: fast, default, and slow.'
+      status.textContent = reduced ? 'Reduced motion is enabled. Markers stay still.' : 'Timing comparison replayed: fast, default, slow, entrance, and scene.'
     })
   }
 </script>
@@ -108,6 +123,10 @@ const timings = ['fast', 'default', 'slow'] as const
   figure { margin: 0; display: grid; gap: var(--ui-space-related); min-width: 0; }
   figcaption { font-size: 0.875rem; color: hsl(var(--ink-soft)); }
   .spacing-row, .motion-row { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; gap: var(--ui-space-related); }
+  .motion-row { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .motion-label { display: grid; justify-items: start; gap: 0.125rem; }
+  .motion-label small { color: hsl(var(--ink-muted)); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  :global(.foundation-type-note) { width: fit-content; }
   .spacing-row span { height: var(--ui-space-related); border-radius: var(--ui-radius-sm); background: hsl(var(--brand-solid)); max-width: 100%; }
   .surface-samples { display: flex; flex-wrap: wrap; gap: var(--ui-space-xl); padding-block: var(--ui-space-related); }
   .radius-sample, .elevation-sample { display: block; width: 3.5rem; height: 3.5rem; background: hsl(var(--surface-muted)); border: 1px solid hsl(var(--line)); }
