@@ -432,5 +432,122 @@ fn cases() -> Vec<(&'static str, Element)> {
             rsx! { Mentions { options: vec!["alice".into(), "bob".into(), "carol".into()] } },
         ),
         ("mentions-no-options", rsx! { Mentions {} }),
+        (
+            "amount-field-default",
+            rsx! { AmountField { aria_label: "Amount", default_value: "1234.5", name: "amount" } },
+        ),
+        (
+            "amount-field-disabled-readonly",
+            rsx! {
+                AmountField {
+                    aria_label: "Units",
+                    default_value: "1234567",
+                    disabled: true,
+                    form: "order",
+                    fraction_digits: 0,
+                    name: "units",
+                    readonly: true,
+                }
+            },
+        ),
+        ("amount-field-empty", rsx! { AmountField {} }),
+        (
+            "amount-field-es-co-controlled",
+            rsx! {
+                AmountField {
+                    aria_label: "Monto",
+                    allow_negative: true,
+                    class: "extra",
+                    invalid_message: "Revise el monto.",
+                    locale: "es-CO",
+                    max: "5000",
+                    min: "-5000",
+                    range_overflow_message: "Máximo {{max}}.",
+                    range_underflow_message: "Mínimo {{min}}.",
+                    required: true,
+                    value: "-1234.50",
+                }
+            },
+        ),
+        (
+            "input-otp-default",
+            rsx! { InputOTP { aria_label: "Verification code" } },
+        ),
+        (
+            "input-otp-four-digits",
+            rsx! { InputOTP { aria_label: "Code", default_value: "12a3", length: 4, name: "otp" } },
+        ),
+        (
+            "input-otp-invalid-disabled",
+            rsx! {
+                InputOTP {
+                    aria_invalid: true,
+                    aria_label: "Code",
+                    class: "extra",
+                    default_value: "123456",
+                    disabled: true,
+                    input_class: "code-input",
+                }
+            },
+        ),
+        (
+            "input-otp-text-mode",
+            rsx! {
+                InputOTP {
+                    aria_label: "Recovery code",
+                    autocomplete: "off",
+                    default_value: "AB 12 cd",
+                    input_mode: InputOTPInputMode::Text,
+                    length: 8,
+                    max_length: 10,
+                    pattern: "[A-Za-z0-9]*",
+                }
+            },
+        ),
+        (
+            "number-field-bounds",
+            rsx! { NumberField { default_value: "3", max: "10", min: "0", name: "qty", step: "0.5" } },
+        ),
+        ("number-field-default", rsx! { NumberField {} }),
+        (
+            "number-field-readonly-class",
+            rsx! {
+                NumberField {
+                    aria_label: "Seats",
+                    class: "extra",
+                    id: "seats",
+                    readonly: true,
+                    value: "7",
+                }
+            },
+        ),
+        (
+            "slider-bounds",
+            rsx! {
+                Slider {
+                    aria_label: "Volume",
+                    default_value: 40.0,
+                    max: 100.0,
+                    min: 0.0,
+                    name: "volume",
+                    step: 5.0,
+                }
+            },
+        ),
+        ("slider-default", rsx! { Slider {} }),
+        (
+            "slider-disabled-class",
+            rsx! {
+                Slider {
+                    aria_label: "Opacity",
+                    class: "extra",
+                    default_value: 0.5,
+                    disabled: true,
+                    max: 1.0,
+                    min: 0.0,
+                    step: 0.1,
+                }
+            },
+        ),
     ]
 }

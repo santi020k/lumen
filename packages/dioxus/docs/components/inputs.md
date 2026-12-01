@@ -17,6 +17,71 @@ Renderer notes that apply to the whole group:
 - Form `reset` events cannot be observed from a control, so components keep their state on reset
   unless a section says otherwise.
 
+## AmountField
+
+A localized money amount: the visible input shows grouped, localized text (`1.234,50` in `es-CO`),
+and a hidden input submits the exact ASCII decimal (`1234.50`) under `name`.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `value` | `Option<String>` | `None` | Controlled ASCII draft, such as `"1234.50"`. |
+| `default_value` | `String` | `""` | Initial ASCII draft when uncontrolled. |
+| `locale` | `String` | `"en-US"` | Separators, minus sign, and digits. |
+| `fraction_digits` | `u8` | `2` | 0 to 20. |
+| `allow_negative` | `bool` | `false` | Accepts negative amounts. |
+| `min`, `max` | `Option<String>` | `None` | Inclusive bounds as complete ASCII decimals. |
+| `invalid_message` | `Option<String>` | `None` | Message for incomplete or invalid amounts. |
+| `range_underflow_message` | `Option<String>` | `None` | `{min}` is replaced with the formatted bound. |
+| `range_overflow_message` | `Option<String>` | `None` | `{max}` is replaced with the formatted bound. |
+| `on_value_change` | `Option<EventHandler<AmountFieldChange>>` | `None` | `draft` and complete `value` after accepted edits. |
+| `name`, `form` | `Option<String>` | `None` | `name` goes on the hidden input only. |
+| `disabled` | `bool` | `false` | A disabled amount is not submitted. |
+| `class` | `Option<String>` | `None` | Classes for the visible input. |
+| `attributes` | `<input>` attributes | | For the visible input; `required` is mirrored on the hidden input. |
+
+```rust
+let mut amount = use_signal(|| None::<String>);
+
+rsx! {
+    Label { r#for: "amount", "Monto" }
+    AmountField {
+        id: "amount",
+        name: "amount",
+        locale: "es-CO",
+        default_value: "1234.50",
+        min: "1000",
+        on_value_change: move |change: AmountFieldChange| amount.set(change.value),
+    }
+}
+```
+
+Edits follow lumen-core's amount controller: text that does not parse is reverted, deleting a
+group separator removes the adjacent digit, a repeated decimal separator moves the caret past the
+existing one, pasted text must use exact grouping, and values are never rounded or converted to
+floating point. `AmountFieldOptions::format_draft`, `AmountFieldOptions::parse_draft`,
+`amount_field_value`, and `amount_field_range_state` expose the same rules.
+
+Renderer notes:
+
+- Rust has no `Intl.NumberFormat`. Separators come from a built-in table that matches ICU for
+  about 60 common locales (English, Spanish, Portuguese, French, German, Italian, Dutch, Nordic,
+  Slavic, Baltic, Turkish, Greek, Hungarian, Romanian, Japanese, Chinese, Korean, Thai, Malay,
+  Indonesian, Vietnamese, Hebrew, Urdu, Hindi and Bengali with Indian grouping, Arabic with
+  Arabic-Indic digits in Egypt, Saudi Arabia, and Iraq, and Persian digits). Unknown regions use
+  their language's entry, and unknown or malformed tags use `en-US`, as lumen-core does for
+  malformed tags. Unicode extensions such as `-u-nu-` are ignored.
+- Dioxus form events carry no `inputType`, so Backspace and Delete come from `keydown` and pastes
+  from `paste` events. Dioxus Native has no paste event; there, an edit that inserts several
+  characters at once is treated as a paste.
+- Web and desktop place the caret after each correction and set the custom validity message
+  (range and incomplete-amount errors) on the focused input through `document::eval`. Dioxus Native
+  runs no JavaScript and has no constraint validation, so the caret goes where Blitz puts it and
+  apps should validate with `amount_field_range_state`.
+- Form resets are not observed; reset through the controlled `value` prop.
+- Deviations from lumen-react: `fraction_digits` above 20 counts as 20 and drafts that cannot be
+  formatted render as typed (lumen-react throws), and invalid bounds are ignored by validation
+  (lumen-react reports them and leaves the field unformatted).
+
 ## Autocomplete
 
 A search input with `role="combobox"` that suggests values from a `<datalist>`.
@@ -118,6 +183,54 @@ Renderer notes and deviations:
   the caret can land inside the new value; press End to continue typing.
 - A form reset does not restore `default_value`, because Dioxus has no form reset event on the
   input.
+
+## InputOTP
+
+A one-time code field: one real `<input autocomplete="one-time-code">` holds the code, and segment
+buttons show its characters.
+
+<!-- cspell:words usize -->
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `length` | `usize` | `6` | Segments and code length; 0 also means 6. |
+| `max_length` | `Option<usize>` | `length` | The real input's `maxlength`. |
+| `value` | `Option<String>` | `None` | Controlled code. |
+| `default_value` | `Option<String>` | `None` | Initial code when uncontrolled. |
+| `on_value_change` | `Option<EventHandler<String>>` | `None` | The sanitized code after every edit or paste. |
+| `disabled` | `bool` | `false` | Disables the input and segments. |
+| `input_mode` | `InputOTPInputMode` | `Numeric` | Numeric codes keep ASCII digits only. |
+| `pattern` | `String` | `"[0-9]*"` | The default pattern also keeps digits only. |
+| `input_class` | `Option<String>` | `None` | Classes for the real input. |
+| `class` | `Option<String>` | `None` | Classes for the root element. |
+| `attributes` | `<input>` attributes | | For the real input: `name`, `aria_label`, `aria_invalid: "true"`, and others. |
+
+```rust
+let mut code = use_signal(String::new);
+
+rsx! {
+    Label { r#for: "otp", "Verification code" }
+    InputOTP { id: "otp", name: "otp", on_value_change: move |next: String| code.set(next) }
+}
+```
+
+Typing, Backspace, the arrow keys, Home, and End work in the real input, the active segment
+follows the caret, clicking a segment moves the caret there, and the form submits the real input.
+`input_otp_sanitize` is the sanitizer, and `input_otp_normalize_numeric` ports lumen-core's strict
+`normalizeLumenNumericOTP` for apps that validate codes themselves.
+
+Renderer notes:
+
+- The root keeps lumen-react's `data-ui-owner="react"` marker for markup parity; the Lumen web
+  runtime only checks that the attribute exists, so it leaves the field alone.
+- Dioxus clipboard events carry no text. On web and desktop a small script, installed once
+  through `document::eval`, replaces the whole code with the sanitized clipboard text and
+  dispatches an `input` event, like lumen-react, so `maxlength` cannot cut a formatted code such as
+  `123 456` short. The caret position is read and placed through `document::eval` as well.
+- Dioxus Native runs no JavaScript and cannot move focus or the caret from Rust, so it renders
+  Lumen's no-JavaScript fallback: the real input stays visible and the segments are hidden. Typing
+  and Blitz's own paste are sanitized the same way.
+- Form resets are not observed; reset through the controlled `value` prop.
 
 ## ListBox
 
@@ -279,6 +392,50 @@ Renderer notes and deviations from lumen-react:
 - Dioxus Native (Blitz 0.2) has no `<select>` widget: it draws every option's text inline, cannot
   open a picker or change the value, and does not submit the value in forms. Use `Select` there.
 
+## NumberField
+
+A number input, `<input type="number" class="ui-input ui-number-field">`, like lumen-react.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `value` | `Option<String>` | `None` | Controlled value. |
+| `default_value` | `Option<String>` | `None` | Initial value when uncontrolled. |
+| `min`, `max` | `Option<String>` | `None` | Inclusive bounds as ASCII decimals such as `"0.5"`. |
+| `step` | `Option<String>` | `None` (1) | Arrow-key step size. |
+| `r#type` | `String` | `"number"` | The native input type. |
+| `on_value_change` | `Option<EventHandler<String>>` | `None` | The input's text after every edit or step. |
+| `oninput`, `onchange` | `Option<EventHandler<FormEvent>>` | `None` | Raw form events. |
+| `class` | `Option<String>` | `None` | Appended after the Lumen classes. |
+| `attributes` | `<input>` attributes | | `id`, `name`, `aria_label`, `readonly`, `disabled`, and others. |
+
+```rust
+let mut guests = use_signal(|| "2".to_string());
+
+rsx! {
+    Label { r#for: "guests", "Guests" }
+    NumberField {
+        id: "guests",
+        default_value: "2",
+        min: "1",
+        max: "12",
+        on_value_change: move |value: String| guests.set(value),
+    }
+}
+```
+
+Renderer notes:
+
+- Web and desktop use the browser's number input, including its stepping and character filtering.
+- Dioxus Native draws `type="number"` as a plain text field, so there the component adds both in
+  Rust: `ArrowUp` and `ArrowDown` add or subtract `step` with exact decimal arithmetic (no floating
+  point) and clamp to `min` and `max`, and keys that cannot appear in a number are ignored. Steps
+  follow lumen-core's `stepLumenDecimalDraft`: an empty field starts from `min`, a negative `max`,
+  or zero, and results are not snapped to a step grid the way browsers snap them.
+- Invalid `min`, `max`, or `step` values (such as `step="any"`) turn off the Rust stepping.
+- The decimal helpers are public: `number_field_parse_draft`, `number_field_step_draft`, and
+  `number_field_in_bounds` port lumen-core's `native-input` contracts, with the same 128-character
+  limit and errors (`NumberFieldError`) where lumen-core throws a `RangeError`.
+
 ## Select
 
 Lumen's default option list: a `combobox` trigger that opens a `listbox` of options, with a hidden
@@ -346,3 +503,45 @@ Renderer notes and deviations from lumen-react:
   there act on the active option, and the active option shows through `data-active`. Leaving with
   Tab closes the list on every renderer; on the web and desktop, focus leaving the select by other
   means closes it too.
+
+## Slider
+
+A range slider, `<input type="range" class="ui-slider">`, like lumen-react.
+
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `value` | `Option<f64>` | `None` | Controlled value. |
+| `default_value` | `Option<f64>` | `None` | Initial value; the browser default is the midpoint. |
+| `min`, `max`, `step` | `Option<f64>` | `None` (0, 100, 1) | Rendered only when set. |
+| `disabled` | `bool` | `false` | Disables the slider. |
+| `name` | `Option<String>` | `None` | Form field name. |
+| `on_value_change` | `Option<EventHandler<f64>>` | `None` | Called while the user drags or presses keys. |
+| `class` | `Option<String>` | `None` | Appended after the Lumen class. |
+| `attributes` | `<input>` attributes | | `id`, `aria_label`, `aria_valuetext`, and others. |
+
+```rust
+let mut volume = use_signal(|| 40.0);
+
+rsx! {
+    Slider {
+        aria_label: "Volume",
+        value: volume(),
+        step: 5.0,
+        on_value_change: move |next: f64| volume.set(next),
+    }
+}
+```
+
+Renderer notes:
+
+- Server rendering, web, and desktop render lumen-react's markup, and the browser draws and drives
+  the range input.
+- Dioxus Native (Blitz) cannot draw `<input type="range">`. Once the component detects that the
+  renderer runs no JavaScript, it renders a `div` with `role="slider"`, `tabindex="0"`,
+  `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-orientation`, the classes
+  `ui-slider ui-dioxus-slider`, a track, a filled range, a thumb, and up to 101 invisible hit zones.
+  Clicking or dragging across the track sets the value without measuring layout, which Dioxus
+  Native cannot do; the arrow keys, `PageUp`, `PageDown`, `Home`, and `End` move it after the
+  slider receives focus with Tab. A hidden input submits the value under `name`. Values snap to
+  `step` from `min` and clamp like a range input.
+- The Native slider needs the `ui-dioxus-slider` rules of the bundled stylesheet to be visible.

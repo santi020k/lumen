@@ -8,18 +8,26 @@ use lumen_dioxus::prelude::*;
 pub fn InputsSection() -> Element {
     rsx! {
         section { style: "display: flex; flex-direction: column; gap: 16px;",
+            h3 { class: "ui-label", "AmountField" }
+            AmountFieldDemo {}
             h3 { class: "ui-label", "Autocomplete" }
             AutocompleteDemo {}
             h3 { class: "ui-label", "Combobox" }
             ComboboxDemo {}
+            h3 { class: "ui-label", "InputOTP" }
+            InputOTPDemo {}
             h3 { class: "ui-label", "ListBox" }
             ListBoxDemo {}
             h3 { class: "ui-label", "Mentions" }
             MentionsDemo {}
             h3 { class: "ui-label", "NativeSelect" }
             NativeSelectDemo {}
+            h3 { class: "ui-label", "NumberField" }
+            NumberFieldDemo {}
             h3 { class: "ui-label", "Select" }
             SelectDemo {}
+            h3 { class: "ui-label", "Slider" }
+            SliderDemo {}
         }
     }
 }
@@ -227,5 +235,93 @@ fn MentionsDemo() -> Element {
             }
             p { style: NOTE_STYLE, "Mentions in this comment: {mentions}" }
         }
+    }
+}
+
+#[component]
+fn NumberFieldDemo() -> Element {
+    let mut guests = use_signal(|| "2".to_string());
+
+    rsx! {
+        Field { control_id: "gallery-guests",
+            Label { r#for: "gallery-guests", "Guests" }
+            NumberField {
+                default_value: "2",
+                id: "gallery-guests",
+                max: "12",
+                min: "1",
+                name: "guests",
+                on_value_change: move |value: String| guests.set(value),
+                step: "1",
+            }
+        }
+        p { style: "margin: 0;", "Guests: {guests}" }
+    }
+}
+
+#[component]
+fn AmountFieldDemo() -> Element {
+    let mut amount = use_signal(|| AmountFieldChange::new("1234.50"));
+    let change = amount.read().clone();
+    let submitted = change.value.unwrap_or_else(|| "incomplete".to_string());
+
+    rsx! {
+        Field { control_id: "gallery-amount",
+            Label { r#for: "gallery-amount", "Monto (es-CO)" }
+            AmountField {
+                default_value: "1234.50",
+                id: "gallery-amount",
+                locale: "es-CO",
+                max: "5000000",
+                min: "1000",
+                name: "amount",
+                on_value_change: move |next: AmountFieldChange| amount.set(next),
+                range_underflow_message: "Mínimo {{min}}.",
+            }
+        }
+        p { style: "margin: 0;", "Draft {change.draft}, submitted {submitted}" }
+    }
+}
+
+#[component]
+fn SliderDemo() -> Element {
+    let mut volume = use_signal(|| 40.0);
+
+    rsx! {
+        Label { r#for: "gallery-volume", "Volume" }
+        Slider {
+            id: "gallery-volume",
+            max: 100.0,
+            min: 0.0,
+            name: "volume",
+            on_value_change: move |next: f64| volume.set(next),
+            step: 5.0,
+            value: volume(),
+        }
+        p { style: "margin: 0;", "Volume: {volume}%" }
+        Slider { aria_label: "Disabled slider", default_value: 0.3, disabled: true, max: 1.0, min: 0.0, step: 0.1 }
+    }
+}
+
+#[component]
+fn InputOTPDemo() -> Element {
+    let mut code = use_signal(String::new);
+    let complete = code.read().len() == 6;
+
+    rsx! {
+        Label { r#for: "gallery-otp", "Verification code" }
+        InputOTP {
+            id: "gallery-otp",
+            name: "otp",
+            on_value_change: move |next: String| code.set(next),
+        }
+        p { style: "margin: 0;",
+            if complete {
+                "Code {code} is ready to submit."
+            } else {
+                "Enter the 6-digit code; paste works too."
+            }
+        }
+        InputOTP { aria_invalid: "true", aria_label: "Expired code", default_value: "4821", length: 4 }
     }
 }

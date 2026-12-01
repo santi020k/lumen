@@ -22,6 +22,30 @@ const comboboxFrameworks = ['Astro', 'React', 'Web Components']
 const mentionsPeople = ['alice', 'bob', 'carol']
 
 export default ({ h, L }) => ({
+  'amount-field-default': h(L.AmountField, { 'aria-label': 'Amount', defaultValue: '1234.5', name: 'amount' }),
+  'amount-field-disabled-readonly': h(L.AmountField, {
+    'aria-label': 'Units',
+    defaultValue: '1234567',
+    disabled: true,
+    form: 'order',
+    fractionDigits: 0,
+    name: 'units',
+    readOnly: true
+  }),
+  'amount-field-empty': h(L.AmountField, null),
+  'amount-field-es-co-controlled': h(L.AmountField, {
+    'aria-label': 'Monto',
+    allowNegative: true,
+    className: 'extra',
+    invalidMessage: 'Revise el monto.',
+    locale: 'es-CO',
+    max: '5000',
+    min: '-5000',
+    rangeOverflowMessage: 'Máximo {max}.',
+    rangeUnderflowMessage: 'Mínimo {min}.',
+    required: true,
+    value: '-1234.50'
+  }),
   'autocomplete-default': h(L.Autocomplete, { list: 'fruit-list' }),
   'autocomplete-placeholder-class': h(L.Autocomplete, {
     className: 'extra',
@@ -71,6 +95,25 @@ export default ({ h, L }) => ({
     readOnly: true,
     type: 'search',
     value: 'web'
+  }),
+  'input-otp-default': h(L.InputOTP, { 'aria-label': 'Verification code' }),
+  'input-otp-four-digits': h(L.InputOTP, { 'aria-label': 'Code', defaultValue: '12a3', length: 4, name: 'otp' }),
+  'input-otp-invalid-disabled': h(L.InputOTP, {
+    'aria-invalid': true,
+    'aria-label': 'Code',
+    className: 'extra',
+    defaultValue: '123456',
+    disabled: true,
+    inputClassName: 'code-input'
+  }),
+  'input-otp-text-mode': h(L.InputOTP, {
+    'aria-label': 'Recovery code',
+    autoComplete: 'off',
+    defaultValue: 'AB 12 cd',
+    inputMode: 'text',
+    length: 8,
+    maxLength: 10,
+    pattern: '[A-Za-z0-9]*'
   }),
   'list-box-aria': h(L.ListBox, {
     'aria-describedby': 'fruit-hint',
@@ -175,6 +218,15 @@ export default ({ h, L }) => ({
     value: 'published',
     visualSize: 'sm'
   }),
+  'number-field-bounds': h(L.NumberField, { defaultValue: '3', max: 10, min: 0, name: 'qty', step: 0.5 }),
+  'number-field-default': h(L.NumberField, null),
+  'number-field-readonly-class': h(L.NumberField, {
+    'aria-label': 'Seats',
+    className: 'extra',
+    id: 'seats',
+    readOnly: true,
+    value: '7'
+  }),
   'select-aria': h(L.Select, {
     'aria-describedby': 'plan-hint',
     'aria-errormessage': 'plan-error',
@@ -222,5 +274,16 @@ export default ({ h, L }) => ({
     options: [{ label: '', value: '' }, 'Lima'],
     placeholder: 'Pick a city'
   }),
-  'select-placeholder-empty': h(L.Select, { 'aria-label': 'Plan', options: selectPlans, placeholder: '' })
+  'select-placeholder-empty': h(L.Select, { 'aria-label': 'Plan', options: selectPlans, placeholder: '' }),
+  'slider-bounds': h(L.Slider, { 'aria-label': 'Volume', defaultValue: 40, max: 100, min: 0, name: 'volume', step: 5 }),
+  'slider-default': h(L.Slider, null),
+  'slider-disabled-class': h(L.Slider, {
+    'aria-label': 'Opacity',
+    className: 'extra',
+    defaultValue: 0.5,
+    disabled: true,
+    max: 1,
+    min: 0,
+    step: 0.1
+  })
 })
