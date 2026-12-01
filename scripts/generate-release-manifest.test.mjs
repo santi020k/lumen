@@ -12,6 +12,11 @@ const generatorSource = await readFile(
   'utf8'
 )
 
+const dioxusVersionSource = await readFile(
+  resolve(repositoryRoot, 'scripts', 'sync-dioxus-version.mjs'),
+  'utf8'
+)
+
 const writeJson = (path, value) => writeFile(path, `${JSON.stringify(value, null, 2)}\n`)
 
 test('generates the default migration metadata without a codemod for a current package family', async () => {
@@ -21,6 +26,7 @@ test('generates the default migration metadata without a codemod for a current p
     await Promise.all([
       mkdir(resolve(temporaryRoot, 'packages', 'astro'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'compose'), { recursive: true }),
+      mkdir(resolve(temporaryRoot, 'packages', 'dioxus'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'lumen'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'registry'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'scripts'), { recursive: true })
@@ -36,6 +42,10 @@ test('generates the default migration metadata without a codemod for a current p
         resolve(temporaryRoot, 'packages', 'compose', 'gradle.properties'),
         'lumenComposeVersion=6.0.0\n'
       ),
+      writeFile(
+        resolve(temporaryRoot, 'packages', 'dioxus', 'Cargo.toml'),
+        '[package]\nname = "lumen-dioxus"\nversion = "1.2.0"\n\n[dependencies]\nversion = "9.9.9"\n'
+      ),
       writeJson(resolve(temporaryRoot, 'packages', 'lumen', 'package.json'), {
         name: '@santi020k/lumen',
         version: '6.0.0'
@@ -43,7 +53,8 @@ test('generates the default migration metadata without a codemod for a current p
       writeJson(resolve(temporaryRoot, 'registry', 'lumen-6-contract.json'), {
         removedExports: ['@santi020k/lumen-core#lumenDarkColors', '@santi020k/lumen-core#lumenColors', 7]
       }),
-      writeFile(resolve(temporaryRoot, 'scripts', 'generate-release-manifest.mjs'), generatorSource)
+      writeFile(resolve(temporaryRoot, 'scripts', 'generate-release-manifest.mjs'), generatorSource),
+      writeFile(resolve(temporaryRoot, 'scripts', 'sync-dioxus-version.mjs'), dioxusVersionSource)
     ])
 
     const result = spawnSync(
@@ -64,6 +75,8 @@ test('generates the default migration metadata without a codemod for a current p
     assert.equal(packageManifest, registryManifest)
 
     assert.equal(generated.release.version, '6.0.0')
+
+    assert.deepEqual(generated.release.dioxus, { crate: 'lumen-dioxus', version: '1.2.0' })
 
     assert.equal(generated.migration.codemod, null)
 

@@ -2,6 +2,8 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { readCrateVersion } from './sync-dioxus-version.mjs'
+
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const outputPaths = [
@@ -67,6 +69,8 @@ const composeVersion = /^lumenComposeVersion=(.+)$/m.exec(gradleProperties)?.[1]
 
 if (!composeVersion) throw new Error('Unable to resolve lumenComposeVersion from Gradle properties.')
 
+const dioxusVersion = readCrateVersion(await readFile(join(repositoryRoot, 'packages', 'dioxus', 'Cargo.toml'), 'utf8'))
+
 const manifest = {
   schemaVersion: 1,
   release: {
@@ -76,6 +80,10 @@ const manifest = {
         'com.santi020k:lumen-compose-wear'
       ],
       version: composeVersion
+    },
+    dioxus: {
+      crate: 'lumen-dioxus',
+      version: dioxusVersion
     },
     npm: {
       packages

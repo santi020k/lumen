@@ -4,7 +4,8 @@
 // @fortawesome/free-brands-svg-icons (CC BY 4.0) and sit behind the crate's `brand-icons` feature,
 // mirroring the separate @santi020k/lumen-icons-brand npm package.
 //
-// Outputs packages/dioxus/src/icons/lucide.rs and packages/dioxus/src/icons/brand.rs.
+// Outputs packages/dioxus/src/icons/lucide.rs, packages/dioxus/src/icons/brand.rs, and a verbatim copy
+// of icons/THIRD_PARTY_NOTICES.md as packages/dioxus/THIRD_PARTY_NOTICES.md.
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -148,9 +149,13 @@ for (const [name, icon] of [...brands.entries()].sort(([a], [b]) => a.localeComp
 
 brandSource += `\n${renderIndex('INDEX', brandIndex)}`
 
+// The crate ships the canonical icon notices verbatim beside its generated icon data.
+const notices = await readFile(join(root, 'icons/THIRD_PARTY_NOTICES.md'), 'utf8')
+
 const outputs = [
   [join(root, 'packages/dioxus/src/icons/lucide.rs'), lucideSource],
-  [join(root, 'packages/dioxus/src/icons/brand.rs'), brandSource]
+  [join(root, 'packages/dioxus/src/icons/brand.rs'), brandSource],
+  [join(root, 'packages/dioxus/THIRD_PARTY_NOTICES.md'), notices]
 ]
 
 let stale = false

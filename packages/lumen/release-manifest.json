@@ -8,6 +8,10 @@
       ],
       "version": "5.0.0"
     },
+    "dioxus": {
+      "crate": "lumen-dioxus",
+      "version": "1.0.0"
+    },
     "npm": {
       "packages": {
         "@santi020k/lumen-astro": {
