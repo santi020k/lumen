@@ -591,8 +591,10 @@ pub fn Calendar(props: CalendarProps) -> Element {
                                         }
                                     },
                                     onkeydown: {
-                                        let date = cell.date;
-                                        let disabled = cell.disabled;
+                                        // Keys act on the roving day: Dioxus Native cannot move
+                                        // DOM focus, so the focused cell may lag behind it.
+                                        let date = if bounds.is_unavailable(focus) { cell.date } else { focus };
+                                        let disabled = cell.disabled && date == cell.date;
                                         move |event: KeyboardEvent| {
                                             if disabled {
                                                 return;
