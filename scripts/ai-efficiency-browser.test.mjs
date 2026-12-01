@@ -11,15 +11,24 @@ test('verifies public React UI with a CSS import, responsive states, keyboard pa
 
   try {
     const example = await readFile(new URL('../apps/docs/src/components/AiSettingsReact.tsx', import.meta.url), 'utf8')
-    const component = example.replace('export default function NotificationPreferences()', 'function NotificationPreferences()')
+    const component = example.replace(
+      'export default function NotificationPreferences()',
+      'function NotificationPreferences()'
+    )
 
     await writeFile(join(directory, 'package.json'), '{"type":"module"}')
 
-    await writeFile(join(directory, 'fixture-env.d.ts'), "declare module '*.css' { const stylesheet: string; export default stylesheet }\n")
+    await writeFile(
+      join(directory, 'fixture-env.d.ts'),
+      "declare module '*.css' { const stylesheet: string; export default stylesheet }\n"
+    )
 
     await writeFile(join(directory, 'Screen.css'), 'main { max-width:48rem; margin:auto; padding:1rem; }')
 
-    await writeFile(join(directory, 'Screen.tsx'), `import './Screen.css'\n${component}\nexport default function Screen() { return <main><h1>Notification settings</h1><NotificationPreferences /></main> }`)
+    await writeFile(
+      join(directory, 'Screen.tsx'),
+      `import './Screen.css'\n${component}\nexport default function Screen() { return <main><h1>Notification settings</h1><NotificationPreferences /></main> }`
+    )
 
     const scenario = { id: 'notification-settings', heading: 'Notification settings' }
 
@@ -36,7 +45,10 @@ test('verifies workspace filters without losing preference edits and rejects bro
 
   try {
     const example = await readFile(new URL('../apps/docs/src/components/AiSettingsReact.tsx', import.meta.url), 'utf8')
-    const component = example.replace('export default function NotificationPreferences()', 'function NotificationPreferences()')
+    const component = example.replace(
+      'export default function NotificationPreferences()',
+      'function NotificationPreferences()'
+    )
 
     const source = `${component}
       import { NativeSelect } from '@santi020k/lumen-react'
@@ -52,7 +64,10 @@ test('verifies workspace filters without losing preference edits and rejects bro
 
     await writeFile(join(directory, 'package.json'), '{"type":"module"}')
 
-    await writeFile(join(directory, 'fixture-env.d.ts'), "declare module '*.css' { const stylesheet: string; export default stylesheet }\n")
+    await writeFile(
+      join(directory, 'fixture-env.d.ts'),
+      "declare module '*.css' { const stylesheet: string; export default stylesheet }\n"
+    )
 
     await writeFile(join(directory, 'Screen.css'), 'main { max-width:48rem; margin:auto; padding:1rem; }')
 
@@ -62,11 +77,12 @@ test('verifies workspace filters without losing preference edits and rejects bro
 
     await verifyEfficiencyScreen(directory, scenario, 'docs')
 
-    await writeFile(join(directory, 'Screen.tsx'), source.replace("role === 'All' || member.role === role", "true"))
+    await writeFile(join(directory, 'Screen.tsx'), source.replace("role === 'All' || member.role === role", 'true'))
 
     await assert.rejects(verifyEfficiencyScreen(directory, scenario, 'docs'), /count|Count|expect/)
-
-  } finally { await rm(directory, { recursive: true, force: true }) }
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
 })
 
 test('verifies actual Elements controls in the React host and rejects native-only substitutions', async () => {
@@ -84,7 +100,10 @@ test('verifies actual Elements controls in the React host and rejects native-onl
 
     await writeFile(join(directory, 'package.json'), '{"type":"module"}')
 
-    await writeFile(join(directory, 'fixture-env.d.ts'), "declare module '*.css' { const stylesheet: string; export default stylesheet }\n")
+    await writeFile(
+      join(directory, 'fixture-env.d.ts'),
+      "declare module '*.css' { const stylesheet: string; export default stylesheet }\n"
+    )
 
     await writeFile(join(directory, 'Screen.css'), 'main { max-width:48rem; margin:auto; padding:1rem; }')
 
@@ -94,15 +113,25 @@ test('verifies actual Elements controls in the React host and rejects native-onl
 
     await verifyEfficiencyScreen(directory, scenario, 'docs')
 
-    await writeFile(join(directory, 'Screen.tsx'), source.replaceAll("'lumen-input'", "'input'").replaceAll("'lumen-button'", "'button'"))
+    await writeFile(
+      join(directory, 'Screen.tsx'),
+      source.replaceAll("'lumen-input'", "'input'").replaceAll("'lumen-button'", "'button'")
+    )
 
     await assert.rejects(verifyEfficiencyScreen(directory, scenario, 'docs'), /count|Count|expect/)
 
-    const nativeWithDecoys = source.replaceAll("'lumen-input'", "'input'").replaceAll("'lumen-button'", "'button'")
-      .replace('<main>', `<main><div hidden>{createElement('lumen-input')}{createElement('lumen-button', null, 'Unused one')}{createElement('lumen-button', null, 'Unused two')}</div>`)
+    const nativeWithDecoys = source
+      .replaceAll("'lumen-input'", "'input'")
+      .replaceAll("'lumen-button'", "'button'")
+      .replace(
+        '<main>',
+        `<main><div hidden>{createElement('lumen-input')}{createElement('lumen-button', null, 'Unused one')}{createElement('lumen-button', null, 'Unused two')}</div>`
+      )
 
     await writeFile(join(directory, 'Screen.tsx'), nativeWithDecoys)
 
     await assert.rejects(verifyEfficiencyScreen(directory, scenario, 'docs'), /must use a visible lumen-input control/u)
-  } finally { await rm(directory, { recursive: true, force: true }) }
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
 })

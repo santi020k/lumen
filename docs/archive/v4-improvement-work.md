@@ -5,13 +5,13 @@ The task branch starts from `release/v4.0.0`; unrelated work remains in its orig
 
 ## Scope and completion evidence
 
-| Improvement | Required result | Evidence before completion |
-| --- | --- | --- |
-| Native coverage | Reuse already-integrated Rating, Stepper and Timeline APIs; expose controlled recipes for all three adapters and verify current contracts | Verify public examples and current native contracts; run affected parity tests; keep existing compiler/rendered evidence separate from fresh checks |
-| AI workflow | Focused discovery and contract retrieval; expanded efficiency evaluation for larger screens and another adapter | Search/contract regressions; benchmark harness and independent verifier tests; preserve old reports; report only newly measured results |
-| Migration | Concrete before/after spacing, Card overflow, controlled-form, chart and native initializer examples | Verify snippets against current public contracts and rendered migration page |
-| Runtime | Selector-gated extraction of independent Astro behavior with unchanged UIPrimitives setup | Behavioral and browser regressions; build output/request and size evidence |
-| Release documentation | Current instructions agree with current policy; historical evidence remains intact | Inspect roadmap, readiness and linked release guidance; lint and documentation build |
+| Improvement           | Required result                                                                                                                           | Evidence before completion                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Native coverage       | Reuse already-integrated Rating, Stepper and Timeline APIs; expose controlled recipes for all three adapters and verify current contracts | Verify public examples and current native contracts; run affected parity tests; keep existing compiler/rendered evidence separate from fresh checks |
+| AI workflow           | Focused discovery and contract retrieval; expanded efficiency evaluation for larger screens and another adapter                           | Search/contract regressions; benchmark harness and independent verifier tests; preserve old reports; report only newly measured results             |
+| Migration             | Concrete before/after spacing, Card overflow, controlled-form, chart and native initializer examples                                      | Verify snippets against current public contracts and rendered migration page                                                                        |
+| Runtime               | Selector-gated extraction of independent Astro behavior with unchanged UIPrimitives setup                                                 | Behavioral and browser regressions; build output/request and size evidence                                                                          |
+| Release documentation | Current instructions agree with current policy; historical evidence remains intact                                                        | Inspect roadmap, readiness and linked release guidance; lint and documentation build                                                                |
 
 ## Verification record
 

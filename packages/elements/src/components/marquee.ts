@@ -7,7 +7,12 @@ import {
   resolveLumenMarqueeDuration
 } from '@santi020k/lumen-core'
 
-import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
+import {
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from '../element-base.js'
 
 export type { LumenMarqueeDirection } from '@santi020k/lumen-core'
 export type LumenMarqueeSpeed = 'slow' | 'normal' | 'fast'
@@ -68,7 +73,8 @@ const booleanAttribute = (root: HTMLElement, name: string, fallback: boolean): b
   return root.getAttribute(name) !== 'false'
 }
 
-const resolveSpeed = (value: string | null): LumenMarqueeSpeed => value === 'slow' || value === 'fast' ? value : 'normal'
+const resolveSpeed = (value: string | null): LumenMarqueeSpeed =>
+  value === 'slow' || value === 'fast' ? value : 'normal'
 
 /** Keeps authored `<li>` children and wraps any other element or non-blank text in one. */
 const toListItem = (document: Document, node: ChildNode): HTMLLIElement | undefined => {
@@ -393,7 +399,10 @@ export class LumenMarqueeElement extends LumenElement {
   }
 
   private createSet(
-    items: readonly string[], outline: LumenMarqueeOutline, separator: string, duplicate: boolean
+    items: readonly string[],
+    outline: LumenMarqueeOutline,
+    separator: string,
+    duplicate: boolean
   ): HTMLDivElement {
     const document = this.ownerDocument
     const set = document.createElement('div')

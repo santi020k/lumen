@@ -97,12 +97,14 @@ if (check) {
   const current = await readFile(outputPath, 'utf8').catch(() => '')
 
   if (current !== json) {
-    console.error('packages/dioxus/tests/fixtures/react-markup.json is stale. Run `pnpm run generate:dioxus-fixtures`.')
+    process.stderr.write(
+      'packages/dioxus/tests/fixtures/react-markup.json is stale. Run `pnpm run generate:dioxus-fixtures`.\n'
+    )
 
     process.exitCode = 1
   }
 } else {
   await writeFile(outputPath, json)
 
-  console.log(`Wrote ${Object.keys(markup).length} lumen-react markup fixtures.`)
+  process.stdout.write(`Wrote ${Object.keys(markup).length} lumen-react markup fixtures.\n`)
 }

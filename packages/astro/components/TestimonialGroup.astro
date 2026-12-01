@@ -44,9 +44,10 @@ const resolvedLayout = layout === 'grid' ? 'grid' : 'spotlight'
 const resolvedLabel = label?.trim() ? label.trim() : undefined
 const count = items?.length
 
-const countVariables = count === undefined ?
-  undefined :
-  { '--ui-testimonial-count': String(count), '--ui-testimonial-rows': String(Math.max(1, count - 1)) }
+const countVariables =
+  count === undefined
+    ? undefined
+    : { '--ui-testimonial-count': String(count), '--ui-testimonial-rows': String(Math.max(1, count - 1)) }
 
 const mergeCountStyle = (variables: Record<string, string>): typeof userStyle => {
   if (typeof userStyle !== 'string') return { ...variables, ...userStyle }
@@ -59,9 +60,7 @@ const mergeCountStyle = (variables: Record<string, string>): typeof userStyle =>
 // Keep the computed row variables when callers pass their own inline style.
 const style = countVariables === undefined ? userStyle : mergeCountStyle(countVariables)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-testimonial-group'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-testimonial-group'], classProp, className)
 ---
 
 <div

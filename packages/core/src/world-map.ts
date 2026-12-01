@@ -57,10 +57,7 @@ export const LUMEN_WORLD_MAP_LATITUDE_BOUNDS = Object.freeze({ max: 84, min: -60
  * (`generate:world-map-data`) and to place markers at render time; keep both in sync with
  * scripts/lib/world-map-geometry.mjs if either changes.
  */
-export const projectLumenWorldMapCoordinate = (
-  longitude: number,
-  latitude: number
-): LumenWorldMapPoint => {
+export const projectLumenWorldMapCoordinate = (longitude: number, latitude: number): LumenWorldMapPoint => {
   if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
     throw new RangeError(`Expected a finite [longitude, latitude] pair, received [${longitude}, ${latitude}].`)
   }
@@ -79,7 +76,8 @@ export const projectLumenWorldMapCoordinate = (
 }
 
 const isPlainString = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 const finiteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 
 const parseCountry = (value: unknown): LumenWorldMapCountryGeometry | undefined => {
@@ -158,9 +156,7 @@ const isValidLatitude = (latitude: number): boolean => {
 const isValidLongitude = (longitude: number): boolean => longitude >= -180 && longitude <= 180
 
 /** Parses one candidate marker, or returns undefined if it fails any validation rule. */
-const parseLumenWorldMapMarker = (
-  marker: unknown
-): LumenWorldMapMarker | undefined => {
+const parseLumenWorldMapMarker = (marker: unknown): LumenWorldMapMarker | undefined => {
   if (!isRecord(marker) || !isPlainString(marker.id) || !isPlainString(marker.label)) return undefined
 
   const { latitude, longitude } = marker
@@ -178,9 +174,7 @@ const parseLumenWorldMapMarker = (
  * Validates consumer-supplied markers: requires a non-blank id/label, finite latitude/longitude
  * within the visible latitude band, and drops duplicate ids. Invalid markers are dropped rather than throwing.
  */
-export const normalizeLumenWorldMapMarkers = (
-  markers: unknown
-): LumenWorldMapMarker[] => {
+export const normalizeLumenWorldMapMarkers = (markers: unknown): LumenWorldMapMarker[] => {
   if (!Array.isArray(markers)) return []
 
   const candidates: readonly unknown[] = markers

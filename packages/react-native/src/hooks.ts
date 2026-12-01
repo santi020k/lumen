@@ -1,18 +1,6 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState
-} from 'react'
+import { getLumenLocalePair, type LumenLocaleOption, normalizeLumenLocales } from '@santi020k/lumen-core/language'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, Platform } from 'react-native'
-
-import {
-  getLumenLocalePair,
-  type LumenLocaleOption,
-  normalizeLumenLocales
-} from '@santi020k/lumen-core/language'
 
 import {
   createLumenHookToast,
@@ -40,11 +28,14 @@ const useLumenControllableValue = <Value>({
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue)
   const currentValue = value ?? uncontrolledValue
 
-  const setValue = useCallback((nextValue: Value) => {
-    if (value === undefined) setUncontrolledValue(nextValue)
+  const setValue = useCallback(
+    (nextValue: Value) => {
+      if (value === undefined) setUncontrolledValue(nextValue)
 
-    onChange?.(nextValue)
-  }, [onChange, value])
+      onChange?.(nextValue)
+    },
+    [onChange, value]
+  )
 
   return [currentValue, setValue]
 }
@@ -92,21 +83,22 @@ export const useDisclosure = ({
     setOpen(!open)
   }, [open, setOpen])
 
-  return useMemo(() => ({
-    close,
-    dialogProps: { onDismiss: close, visible: open },
-    open,
-    setOpen,
-    show,
-    toggle,
-    visible: open
-  }), [close, open, setOpen, show, toggle])
+  return useMemo(
+    () => ({
+      close,
+      dialogProps: { onDismiss: close, visible: open },
+      open,
+      setOpen,
+      show,
+      toggle,
+      visible: open
+    }),
+    [close, open, setOpen, show, toggle]
+  )
 }
 
 /** React Native adaptation of the web useDialog state contract. */
-export const useDialog = (options: LumenDisclosureOptions = {}): LumenDisclosureController => (
-  useDisclosure(options)
-)
+export const useDialog = (options: LumenDisclosureOptions = {}): LumenDisclosureController => useDisclosure(options)
 
 export interface LumenTabsHookOptions {
   defaultValue?: string
@@ -140,14 +132,17 @@ export const useTabs = ({
 
   const isSelected = useCallback((candidate: string) => candidate === value, [value])
 
-  return useMemo(() => ({
-    isSelected,
-    onValueChange: setValue,
-    select: setValue,
-    setValue,
-    tabsProps: { onValueChange: setValue, value },
-    value
-  }), [isSelected, setValue, value])
+  return useMemo(
+    () => ({
+      isSelected,
+      onValueChange: setValue,
+      select: setValue,
+      setValue,
+      tabsProps: { onValueChange: setValue, value },
+      value
+    }),
+    [isSelected, setValue, value]
+  )
 }
 
 export type LumenSelectOption<Value extends number | string = string> = LumenHookSelectionOption<Value>
@@ -180,10 +175,7 @@ export const useSelect = <Value extends number | string = string>({
   options = [],
   value: controlledValue
 }: LumenSelectHookOptions<Value>): LumenSelectHookController<Value> => {
-  const normalizedOptions = useMemo(
-    () => normalizeLumenHookSelectionOptions(options),
-    [options]
-  )
+  const normalizedOptions = useMemo(() => normalizeLumenHookSelectionOptions(options), [options])
 
   const [value, setValue] = useLumenControllableValue({
     defaultValue,
@@ -193,15 +185,18 @@ export const useSelect = <Value extends number | string = string>({
 
   const selectedOption = normalizedOptions.find(option => option.value === value)
 
-  return useMemo(() => ({
-    onValueChange: setValue,
-    options: normalizedOptions,
-    pickerProps: { onValueChange: setValue, options: normalizedOptions, value },
-    selectOption: setValue,
-    selectedOption,
-    setValue,
-    value
-  }), [normalizedOptions, selectedOption, setValue, value])
+  return useMemo(
+    () => ({
+      onValueChange: setValue,
+      options: normalizedOptions,
+      pickerProps: { onValueChange: setValue, options: normalizedOptions, value },
+      selectOption: setValue,
+      selectedOption,
+      setValue,
+      value
+    }),
+    [normalizedOptions, selectedOption, setValue, value]
+  )
 }
 
 export interface LumenLanguageToggleOptions {
@@ -279,12 +274,15 @@ export const useThemeToggle = ({
     setScheme(getNextLumenThemeScheme(scheme))
   }, [scheme, setScheme])
 
-  return useMemo(() => ({
-    providerProps: { scheme },
-    scheme,
-    setScheme,
-    toggleTheme
-  }), [scheme, setScheme, toggleTheme])
+  return useMemo(
+    () => ({
+      providerProps: { scheme },
+      scheme,
+      setScheme,
+      toggleTheme
+    }),
+    [scheme, setScheme, toggleTheme]
+  )
 }
 
 export type LumenToastDetail = LumenHookToastDetail
@@ -330,64 +328,80 @@ export const useToast = ({
     timeoutRequestsRef.current.delete(id)
   }, [])
 
-  const dismiss = useCallback((id: string) => {
-    clearTimer(id)
+  const dismiss = useCallback(
+    (id: string) => {
+      clearTimer(id)
 
-    setToasts(current => current.filter(toast => toast.id !== id))
-  }, [clearTimer])
+      setToasts(current => current.filter(toast => toast.id !== id))
+    },
+    [clearTimer]
+  )
 
-  const scheduleDismiss = useCallback((id: string, duration: number | undefined) => {
-    const resolvedDuration = duration ?? defaultDuration
+  const scheduleDismiss = useCallback(
+    (id: string, duration: number | undefined) => {
+      const resolvedDuration = duration ?? defaultDuration
 
-    clearTimer(id)
+      clearTimer(id)
 
-    if (!Number.isFinite(resolvedDuration) || resolvedDuration <= 0) return
+      if (!Number.isFinite(resolvedDuration) || resolvedDuration <= 0) return
 
-    const request = Symbol(id)
+      const request = Symbol(id)
 
-    timeoutRequestsRef.current.set(id, request)
+      timeoutRequestsRef.current.set(id, request)
 
-    const startTimer = (recommendedDuration: number) => {
-      if (timeoutRequestsRef.current.get(id) !== request) return
+      const startTimer = (recommendedDuration: number) => {
+        if (timeoutRequestsRef.current.get(id) !== request) return
 
-      const accessibleDuration = Number.isSafeInteger(recommendedDuration) && recommendedDuration <= 2_147_483_647 ?
-        Math.max(resolvedDuration, recommendedDuration) :
-        resolvedDuration
+        const accessibleDuration =
+          Number.isSafeInteger(recommendedDuration) && recommendedDuration <= 2_147_483_647
+            ? Math.max(resolvedDuration, recommendedDuration)
+            : resolvedDuration
 
-      timersRef.current.set(id, setTimeout(() => {
-        dismiss(id)
-      }, accessibleDuration))
-    }
+        timersRef.current.set(
+          id,
+          setTimeout(() => {
+            dismiss(id)
+          }, accessibleDuration)
+        )
+      }
 
-    if (Platform.OS === 'android') {
-      void AccessibilityInfo.getRecommendedTimeoutMillis(resolvedDuration).then(startTimer, () => {
+      if (Platform.OS === 'android') {
+        AccessibilityInfo.getRecommendedTimeoutMillis(resolvedDuration)
+          .then(startTimer)
+          .catch(() => {
+            startTimer(resolvedDuration)
+          })
+      } else {
         startTimer(resolvedDuration)
-      })
-    } else {
-      startTimer(resolvedDuration)
-    }
-  }, [clearTimer, defaultDuration, dismiss])
+      }
+    },
+    [clearTimer, defaultDuration, dismiss]
+  )
 
-  const create = useCallback((detail: LumenToastDetail): string => {
-    nextIdRef.current += 1
+  const create = useCallback(
+    (detail: LumenToastDetail): string => {
+      nextIdRef.current += 1
 
-    const id = `lumen-native-toast-${instanceId}-${nextIdRef.current}`
-    const toast = createLumenHookToast(id, detail)
+      const id = `lumen-native-toast-${instanceId}-${nextIdRef.current}`
+      const toast = createLumenHookToast(id, detail)
 
-    setToasts(current => [...current, toast].slice(-Math.max(1, maxCount)))
+      setToasts(current => [...current, toast].slice(-Math.max(1, maxCount)))
 
-    scheduleDismiss(id, detail.duration)
+      scheduleDismiss(id, detail.duration)
 
-    return id
-  }, [instanceId, maxCount, scheduleDismiss])
+      return id
+    },
+    [instanceId, maxCount, scheduleDismiss]
+  )
 
-  const update = useCallback((id: string, detail: Partial<LumenToastDetail>) => {
-    setToasts(current => current.map(toast => (
-      toast.id === id ? updateLumenHookToast(toast, detail) : toast
-    )))
+  const update = useCallback(
+    (id: string, detail: Partial<LumenToastDetail>) => {
+      setToasts(current => current.map(toast => (toast.id === id ? updateLumenHookToast(toast, detail) : toast)))
 
-    if (detail.duration !== undefined) scheduleDismiss(id, detail.duration)
-  }, [scheduleDismiss])
+      if (detail.duration !== undefined) scheduleDismiss(id, detail.duration)
+    },
+    [scheduleDismiss]
+  )
 
   const clear = useCallback(() => {
     for (const id of timeoutRequestsRef.current.keys()) clearTimer(id)
@@ -395,13 +409,16 @@ export const useToast = ({
     setToasts([])
   }, [clearTimer])
 
-  useEffect(() => () => {
-    for (const timer of timersRef.current.values()) clearTimeout(timer)
+  useEffect(
+    () => () => {
+      for (const timer of timersRef.current.values()) clearTimeout(timer)
 
-    timersRef.current.clear()
+      timersRef.current.clear()
 
-    timeoutRequestsRef.current.clear()
-  }, [])
+      timeoutRequestsRef.current.clear()
+    },
+    []
+  )
 
   useEffect(() => {
     const activeIds = new Set(toasts.map(toast => toast.id))
@@ -411,21 +428,27 @@ export const useToast = ({
     }
   }, [clearTimer, toasts])
 
-  const getToastProps = useCallback((toast: LumenToastRecord) => ({
-    ...(toast.description === undefined ? {} : { description: toast.description }),
-    onDismiss: () => {
-      dismiss(toast.id)
-    },
-    title: toast.title,
-    variant: toast.variant ?? 'default'
-  }), [dismiss])
+  const getToastProps = useCallback(
+    (toast: LumenToastRecord) => ({
+      ...(toast.description === undefined ? {} : { description: toast.description }),
+      onDismiss: () => {
+        dismiss(toast.id)
+      },
+      title: toast.title,
+      variant: toast.variant ?? 'default'
+    }),
+    [dismiss]
+  )
 
-  return useMemo(() => ({
-    clear,
-    create,
-    dismiss,
-    getToastProps,
-    toasts,
-    update
-  }), [clear, create, dismiss, getToastProps, toasts, update])
+  return useMemo(
+    () => ({
+      clear,
+      create,
+      dismiss,
+      getToastProps,
+      toasts,
+      update
+    }),
+    [clear, create, dismiss, getToastProps, toasts, update]
+  )
 }

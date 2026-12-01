@@ -4,7 +4,7 @@ import { act, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { CharacterCount, Field, Textarea } from './index.js'
 
@@ -64,7 +64,7 @@ afterEach(() => {
 })
 
 describe('CharacterCount', () => {
-  test('server-renders the remaining count from a controlled value', () => {
+  it('server-renders the remaining count from a controlled value', () => {
     const markup = renderToStaticMarkup(<CharacterCount controlId="bio" max={10} value="hello" />)
 
     expect(markup).toContain('class="ui-character-count"')
@@ -73,7 +73,7 @@ describe('CharacterCount', () => {
     expect(markup).toContain('aria-live="polite"')
   })
 
-  test('counts grapheme clusters, links its description, and never truncates', () => {
+  it('counts grapheme clusters, links its description, and never truncates', () => {
     render(
       <Field>
         <Textarea id="bio" aria-describedby="bio-hint" />
@@ -99,7 +99,7 @@ describe('CharacterCount', () => {
     expect(control.dataset.uiCharacterCountOver).toBe('true')
   })
 
-  test('announces at thresholds and when crossing the limit, not on every keystroke', () => {
+  it('announces at thresholds and when crossing the limit, not on every keystroke', () => {
     render(
       <>
         <textarea id="note" />
@@ -127,7 +127,7 @@ describe('CharacterCount', () => {
     expect(announcer.textContent).toBe('1 character over the limit')
   })
 
-  test('localizes numbers and plural templates', () => {
+  it('localizes numbers and plural templates', () => {
     const markup = renderToStaticMarkup(
       <CharacterCount
         max={2000}
@@ -140,7 +140,7 @@ describe('CharacterCount', () => {
     expect(markup).toContain('Quedan 1999 caracteres')
   })
 
-  test('unlinks the control on unmount', () => {
+  it('unlinks the control on unmount', () => {
     render(
       <>
         <input id="title" />

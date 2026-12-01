@@ -22,18 +22,29 @@ for (const framework of ['astro', 'react', 'elements']) {
     await threshold.evaluate(async element => {
       window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - window.innerHeight + 100)
       await new Promise<void>(resolve => {
-        const observer = new IntersectionObserver(entries => {
-          if (!entries.some(entry => entry.intersectionRatio > 0.2 && entry.intersectionRatio < 0.5)) return
-          observer.disconnect()
-          requestAnimationFrame(() => requestAnimationFrame(() => { resolve() }))
-        }, { threshold: [0, 0.2, 0.5] })
+        const observer = new IntersectionObserver(
+          entries => {
+            if (!entries.some(entry => entry.intersectionRatio > 0.2 && entry.intersectionRatio < 0.5)) return
+            observer.disconnect()
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => {
+                resolve()
+              })
+            )
+          },
+          { threshold: [0, 0.2, 0.5] }
+        )
         observer.observe(element)
       })
     })
     await expect(threshold).not.toHaveClass(/is-revealed/)
-    await threshold.evaluate(element => { element.scrollIntoView({ block: 'center' }) })
+    await threshold.evaluate(element => {
+      element.scrollIntoView({ block: 'center' })
+    })
     await expect(threshold).toHaveClass(/is-revealed/)
-    await page.evaluate(() => { window.scrollTo(0, 0) })
+    await page.evaluate(() => {
+      window.scrollTo(0, 0)
+    })
     await expect(threshold).not.toHaveClass(/is-revealed/)
     await threshold.getByRole('button').focus()
     await visibleContent(threshold)
@@ -44,7 +55,9 @@ for (const framework of ['astro', 'react', 'elements']) {
       if (element instanceof HTMLElement) element.style.minHeight = '1000em'
     })
     await visibleContent(resized)
-    await page.evaluate(() => { window.scrollTo(0, 0) })
+    await page.evaluate(() => {
+      window.scrollTo(0, 0)
+    })
     await page.screenshot({ path: testInfo.outputPath('tall-group.png') })
   })
 

@@ -3,10 +3,7 @@ export interface LumenSearchFieldState {
   showClearAction: boolean
 }
 
-export const resolveLumenSearchFieldState = (
-  value: string,
-  editable: boolean
-): LumenSearchFieldState => ({
+export const resolveLumenSearchFieldState = (value: string, editable: boolean): LumenSearchFieldState => ({
   opacity: editable ? 1 : 0.52,
   showClearAction: editable && value.length > 0
 })
@@ -16,19 +13,17 @@ export interface LumenDateRangeValue {
   start: Date | null
 }
 
-export const isValidLumenDate = (value: Date | null | undefined): value is Date => (
+export const isValidLumenDate = (value: Date | null | undefined): value is Date =>
   value !== null && value !== undefined && Number.isFinite(value.getTime())
-)
 
-const normalizeLumenDate = (value: Date): Date => (
+const normalizeLumenDate = (value: Date): Date =>
   isValidLumenDate(value) ? new Date(value.getFullYear(), value.getMonth(), value.getDate()) : new Date(0)
-)
 
 export const formatLumenDateDisplayValue = (
   value: Date | null,
   placeholder: string,
   formatter: (date: Date) => string
-): string => isValidLumenDate(value) ? formatter(value) : placeholder
+): string => (isValidLumenDate(value) ? formatter(value) : placeholder)
 
 const padLumenDatePart = (value: number): string => String(value).padStart(2, '0')
 
@@ -58,10 +53,7 @@ export interface LumenDateBounds {
   minimumDate?: Date
 }
 
-export const resolveLumenDateBounds = (
-  minimumDate?: Date,
-  maximumDate?: Date
-): LumenDateBounds => {
+export const resolveLumenDateBounds = (minimumDate?: Date, maximumDate?: Date): LumenDateBounds => {
   const bounds: LumenDateBounds = {}
 
   if (isValidLumenDate(minimumDate)) bounds.minimumDate = normalizeLumenDate(minimumDate)
@@ -75,11 +67,7 @@ export const resolveLumenDateBounds = (
   return bounds
 }
 
-export const clampLumenDate = (
-  value: Date,
-  minimumDate?: Date,
-  maximumDate?: Date
-): Date => {
+export const clampLumenDate = (value: Date, minimumDate?: Date, maximumDate?: Date): Date => {
   const normalizedValue = normalizeLumenDate(value)
 
   const { maximumDate: normalizedMaximum, minimumDate: normalizedMinimum } = resolveLumenDateBounds(
@@ -101,10 +89,7 @@ export const resolveLumenDatePickerValue = (
   fallback = new Date()
 ): Date => clampLumenDate(isValidLumenDate(value) ? value : fallback, minimumDate, maximumDate)
 
-export const resolveLumenDateRangeEndMinimum = (
-  start: Date | null,
-  minimumDate?: Date
-): Date | undefined => {
+export const resolveLumenDateRangeEndMinimum = (start: Date | null, minimumDate?: Date): Date | undefined => {
   if (!start) return minimumDate
 
   if (!minimumDate || start > minimumDate) return start

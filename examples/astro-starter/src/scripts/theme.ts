@@ -1,20 +1,10 @@
 const themeSelect = document.querySelector<HTMLSelectElement>('#starter-theme')
 
-const modeToggle = document.querySelector<HTMLButtonElement>(
-  '[data-starter-mode]'
-)
+const modeToggle = document.querySelector<HTMLButtonElement>('[data-starter-mode]')
 
 const root = document.documentElement
 
-const families = [
-  'lumen',
-  'santi020k',
-  'studio',
-  'paper',
-  'field',
-  'glass',
-  'harbor'
-]
+const families = ['lumen', 'santi020k', 'studio', 'paper', 'field', 'glass', 'harbor']
 
 const syncModeToggle = () => {
   if (!modeToggle) return
@@ -48,10 +38,8 @@ const applyTheme = (family: string, mode: string) => {
 
   root.dataset.theme = `${family === 'santi020k' ? family : 'lumen'}-${mode}`
 
-  if (family === 'lumen' || family === 'santi020k')
-    delete root.dataset.lumenPreset
-  else
-    root.dataset.lumenPreset = family === 'harbor' ? 'example-harbor' : family
+  if (family === 'lumen' || family === 'santi020k') delete root.dataset.lumenPreset
+  else root.dataset.lumenPreset = family === 'harbor' ? 'example-harbor' : family
 
   root.classList.toggle('dark', mode === 'dark')
 
@@ -69,13 +57,9 @@ const applyTheme = (family: string, mode: string) => {
 syncControls()
 
 themeSelect?.addEventListener('change', () => {
-  if (families.includes(themeSelect.value))
-    applyTheme(themeSelect.value, root.dataset.lumenScheme ?? 'light')
+  if (families.includes(themeSelect.value)) applyTheme(themeSelect.value, root.dataset.lumenScheme ?? 'light')
 })
 
 modeToggle?.addEventListener('click', () => {
-  applyTheme(
-    root.dataset.starterFamily ?? 'lumen',
-    root.dataset.lumenScheme === 'dark' ? 'light' : 'dark'
-  )
+  applyTheme(root.dataset.starterFamily ?? 'lumen', root.dataset.lumenScheme === 'dark' ? 'light' : 'dark')
 })

@@ -205,9 +205,13 @@ test('an uncanceled reset of the input owner restores the configured value and c
   wrapper.reset()
   await Promise.resolve()
   expect(element('[data-ui-cascader-value]').textContent).toBe('New city')
-  owner.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  owner.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   owner.reset()
   await Promise.resolve()
   expect(new FormData(owner).get('place')).toBe('new')

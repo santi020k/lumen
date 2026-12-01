@@ -4,15 +4,7 @@ import { extname, resolve } from 'node:path'
 // Shared source scanning helpers for the Lumen CLI diagnostics and migrations.
 // cspell:words swiftpm
 
-const SOURCE_EXTENSIONS = new Set([
-  '.astro',
-  '.htm',
-  '.html',
-  '.js',
-  '.jsx',
-  '.ts',
-  '.tsx'
-])
+const SOURCE_EXTENSIONS = new Set(['.astro', '.htm', '.html', '.js', '.jsx', '.ts', '.tsx'])
 
 const IGNORED_DIRECTORIES = new Set([
   '.astro',
@@ -50,16 +42,11 @@ interface ParsedMarkupAttribute {
   cursor: number
 }
 
-const isQuote = (value: string | undefined): value is '\'' | '"' | '`' => value === '\'' || value === '"' || value === '`'
+const isQuote = (value: string | undefined): value is "'" | '"' | '`' => value === "'" || value === '"' || value === '`'
 
-const findBalancedEnd = (
-  source: string,
-  start: number,
-  opening: string,
-  closing: string
-): number => {
+const findBalancedEnd = (source: string, start: number, opening: string, closing: string): number => {
   let depth = 0
-  let quote: '\'' | '"' | '`' | undefined
+  let quote: "'" | '"' | '`' | undefined
 
   for (let index = start; index < source.length; index += 1) {
     const character = source[index]
@@ -96,16 +83,10 @@ const skipWhitespace = (source: string, start: number, end: number): number => {
   return cursor
 }
 
-const findQuotedEnd = (
-  source: string,
-  start: number,
-  end: number,
-  quote: '\'' | '"'
-): number => {
+const findQuotedEnd = (source: string, start: number, end: number, quote: "'" | '"'): number => {
   let cursor = start
 
-  while (cursor < end && source[cursor] !== quote)
-    cursor += source[cursor] === '\\' ? 2 : 1
+  while (cursor < end && source[cursor] !== quote) cursor += source[cursor] === '\\' ? 2 : 1
 
   return cursor
 }
@@ -137,7 +118,7 @@ const parseMarkupAttributeValue = (
 ): ParsedMarkupAttribute => {
   const character = source[valueStart]
 
-  if (character === '\'' || character === '"') {
+  if (character === "'" || character === '"') {
     const contentStart = valueStart + 1
     const contentEnd = findQuotedEnd(source, contentStart, end, character)
     const cursor = Math.min(contentEnd + 1, end)
@@ -176,40 +157,22 @@ const parseMarkupAttributeValue = (
   while (cursor < end && /[^\s>]/u.test(source[cursor] ?? '')) cursor += 1
 
   return {
-    attribute: createAttribute(
-      attributeStart,
-      nameEnd,
-      name,
-      cursor,
-      source.slice(valueStart, cursor),
-      'literal'
-    ),
+    attribute: createAttribute(attributeStart, nameEnd, name, cursor, source.slice(valueStart, cursor), 'literal'),
     cursor
   }
 }
 
-const parseMarkupAttribute = (
-  source: string,
-  start: number,
-  end: number
-): ParsedMarkupAttribute => {
+const parseMarkupAttribute = (source: string, start: number, end: number): ParsedMarkupAttribute => {
   if (source[start] === '{') {
     const cursor = findBalancedEnd(source, start, '{', '}')
     const expression = source.slice(start + 1, cursor - 1).trim()
 
-    return expression === 'size' ?
-      {
-        attribute: createAttribute(
-          start,
-          start + 1,
-          'size',
-          cursor,
-          expression,
-          'expression'
-        ),
-        cursor
-      } :
-      { cursor }
+    return expression === 'size'
+      ? {
+          attribute: createAttribute(start, start + 1, 'size', cursor, expression, 'expression'),
+          cursor
+        }
+      : { cursor }
   }
 
   let nameEnd = start
@@ -221,43 +184,24 @@ const parseMarkupAttribute = (
 
   if (source[equalsStart] !== '=') {
     return {
-      attribute: createAttribute(
-        start,
-        nameEnd,
-        name,
-        equalsStart,
-        undefined,
-        'boolean'
-      ),
+      attribute: createAttribute(start, nameEnd, name, equalsStart, undefined, 'boolean'),
       cursor: equalsStart
     }
   }
 
   const valueStart = skipWhitespace(source, equalsStart + 1, end)
 
-  return parseMarkupAttributeValue(
-    source,
-    start,
-    nameEnd,
-    name,
-    valueStart,
-    end
-  )
+  return parseMarkupAttributeValue(source, start, nameEnd, name, valueStart, end)
 }
 
-export const parseMarkupAttributes = (
-  source: string,
-  start: number,
-  end: number
-): MarkupAttribute[] => {
+export const parseMarkupAttributes = (source: string, start: number, end: number): MarkupAttribute[] => {
   const attributes: MarkupAttribute[] = []
   let cursor = start
 
   while (cursor < end) {
     cursor = skipWhitespace(source, cursor, end)
 
-    if (cursor >= end || source[cursor] === '/' || source[cursor] === '>')
-      break
+    if (cursor >= end || source[cursor] === '/' || source[cursor] === '>') break
 
     const parsed = parseMarkupAttribute(source, cursor, end)
 
@@ -269,15 +213,13 @@ export const parseMarkupAttributes = (
   return attributes
 }
 
-const isMarkupQuoteStart = (
-  character: string | undefined,
-  braceDepth: number
-): character is '\'' | '"' | '`' => isQuote(character) && (character !== '`' || braceDepth > 0)
+const isMarkupQuoteStart = (character: string | undefined, braceDepth: number): character is "'" | '"' | '`' =>
+  isQuote(character) && (character !== '`' || braceDepth > 0)
 
 const advanceQuotedSource = (
   character: string | undefined,
-  quote: '\'' | '"' | '`'
-): { close: boolean, skip: boolean } => ({
+  quote: "'" | '"' | '`'
+): { close: boolean; skip: boolean } => ({
   close: character === quote,
   skip: character === '\\'
 })
@@ -297,7 +239,7 @@ const getMarkupBoundary = (
 
 export const findMarkupTagEnd = (source: string, start: number, rejectNestedTags = false): number => {
   let braceDepth = 0
-  let quote: '\'' | '"' | '`' | undefined
+  let quote: "'" | '"' | '`' | undefined
 
   for (let index = start; index < source.length; index += 1) {
     const character = source[index]
@@ -346,22 +288,20 @@ export const getMarkupStart = (source: string, file: string): number => {
 }
 
 export const discoverSourceFiles = async (
-  path: string, extensions: ReadonlySet<string> = SOURCE_EXTENSIONS
+  path: string,
+  extensions: ReadonlySet<string> = SOURCE_EXTENSIONS
 ): Promise<string[]> => {
   const details = await lstat(path)
 
   if (details.isSymbolicLink()) return []
 
-  if (details.isFile())
-    return extensions.has(extname(path)) ? [path] : []
+  if (details.isFile()) return extensions.has(extname(path)) ? [path] : []
 
   const entries = await readdir(path, { withFileTypes: true })
 
   const nested = await Promise.all(
     entries
-      .filter(
-        entry => !entry.isDirectory() || !IGNORED_DIRECTORIES.has(entry.name)
-      )
+      .filter(entry => !entry.isDirectory() || !IGNORED_DIRECTORIES.has(entry.name))
       .map(entry => discoverSourceFiles(resolve(path, entry.name), extensions))
   )
 

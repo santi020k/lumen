@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
-import { ESLint } from 'eslint'
+import { formatGenerated } from './format-generated.mjs'
 
 const manifestUrl = new URL('../registry/lumen.registry.json', import.meta.url)
 const outputUrl = new URL('../packages/lumen/src/registry-data.ts', import.meta.url)
@@ -10,28 +10,24 @@ const manifest = JSON.parse(await readFile(manifestUrl, 'utf8'))
 
 delete manifest.$schema
 
-const unformatted = [
-  '// Generated from registry/lumen.registry.json by `pnpm run sync:registry`. Do not edit directly.',
-  "import type { LumenRegistry } from './registry-types.js'",
-  '',
-  `export const lumenRegistry = ${JSON.stringify(manifest, null, 2)} as const satisfies LumenRegistry`,
-  ''
-].join('\n')
+const generated = formatGenerated(
+  fileURLToPath(outputUrl),
+  [
+    '// Generated from registry/lumen.registry.json by `pnpm run sync:registry`. Do not edit directly.',
+    "import type { LumenRegistry } from './registry-types.js'",
+    '',
+    `export const lumenRegistry = ${JSON.stringify(manifest, null, 2)} as const satisfies LumenRegistry`,
+    ''
+  ].join('\n')
+)
 
-const eslint = new ESLint({ fix: true })
-
-const [{ output: fixed }] = await eslint.lintText(unformatted, {
-  filePath: fileURLToPath(outputUrl)
-})
-
-const generated = fixed ?? unformatted
-const current = await readFile(outputUrl, 'utf8').catch(() => {})
+const current = await readFile(outputUrl, 'utf8').catch(() => undefined)
 
 if (checkOnly) {
   if (current !== generated) {
     throw new Error(
       `${fileURLToPath(outputUrl)} is out of sync with registry/lumen.registry.json.\n` +
-      'Run `pnpm run sync:registry` and commit the result.\n'
+        'Run `pnpm run sync:registry` and commit the result.\n'
     )
   }
 

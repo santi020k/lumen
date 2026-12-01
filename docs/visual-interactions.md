@@ -145,8 +145,10 @@ values directly rather than introducing a second state model.
 ```tsx
 import { LumenMotionConfig, MotionButton } from '@santi020k/lumen-react/motion'
 
-<LumenMotionConfig transition={{ type: 'spring', stiffness: 360, damping: 30 }}>
-  <MotionButton whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>Save</MotionButton>
+;<LumenMotionConfig transition={{ type: 'spring', stiffness: 360, damping: 30 }}>
+  <MotionButton whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+    Save
+  </MotionButton>
 </LumenMotionConfig>
 ```
 
@@ -167,8 +169,12 @@ return false. Playback is opt-in and pauses for hidden documents and reduced mot
 import { createLumenRiveController } from '@santi020k/lumen-core/rive'
 
 const controller = createLumenRiveController({
-  canvas, src: '/illustrations/workspace.riv', stateMachine: 'Workspace',
-  onStatus: status => { fallback.hidden = status === 'ready' }
+  canvas,
+  src: '/illustrations/workspace.riv',
+  stateMachine: 'Workspace',
+  onStatus: status => {
+    fallback.hidden = status === 'ready'
+  }
 })
 // After ready, update a data-bound property and explicitly start playback.
 controller.setValue('progress', 0.5)

@@ -5,7 +5,10 @@ import ChartGuideNavigation from '../components/ChartGuideNavigation.astro'
 
 import DocsLayout from './DocsLayout.astro'
 
-interface Props { title: string, description: string }
+interface Props {
+  title: string
+  description: string
+}
 
 const { title, description } = Astro.props
 ---

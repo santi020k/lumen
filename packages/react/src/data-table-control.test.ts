@@ -10,7 +10,10 @@ let container: HTMLDivElement
 let root: Root
 
 const columns = [{ header: 'Name', key: 'name', sortable: true }]
-const rows = [{ id: 'b', name: 'Beta' }, { id: 'a', name: 'Alpha' }]
+const rows = [
+  { id: 'b', name: 'Beta' },
+  { id: 'a', name: 'Alpha' }
+]
 const ascending: DataTableSort = { direction: 'ascending', key: 'name' }
 
 const run = async (action: () => void) => {
@@ -19,15 +22,17 @@ const run = async (action: () => void) => {
     action()
   })
 }
-const render = (props: DataTableProps = {}) => run(() => {
-  root.render(createElement(DataTable, { columns, rows, ...props }))
-})
+const render = (props: DataTableProps = {}) =>
+  run(() => {
+    root.render(createElement(DataTable, { columns, rows, ...props }))
+  })
 const names = () => [...container.querySelectorAll('tbody tr')].map(row => row.textContent)
-const clickSort = () => run(() => {
-  const button = container.querySelector('thead button')
-  if (!(button instanceof HTMLButtonElement)) throw new Error('Expected sort button')
-  button.click()
-})
+const clickSort = () =>
+  run(() => {
+    const button = container.querySelector('thead button')
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected sort button')
+    button.click()
+  })
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -53,7 +58,15 @@ test('manual server sorting requests a new direction without reordering the supp
   expect(onSortChange).toHaveBeenCalledExactlyOnceWith({ direction: 'descending', key: 'name' })
   expect(names()).toEqual(['Beta', 'Alpha'])
   expect(container.querySelector('th')?.getAttribute('aria-sort')).toBe('ascending')
-  await render({ sort: { ...ascending, direction: 'descending' }, sortMode: 'manual', onSortChange, rows: [{ id: 'c', name: 'Charlie' }, { id: 'z', name: 'Zulu' }] })
+  await render({
+    sort: { ...ascending, direction: 'descending' },
+    sortMode: 'manual',
+    onSortChange,
+    rows: [
+      { id: 'c', name: 'Charlie' },
+      { id: 'z', name: 'Zulu' }
+    ]
+  })
   expect(names()).toEqual(['Charlie', 'Zulu'])
   expect(container.querySelector('th')?.getAttribute('aria-sort')).toBe('descending')
   expect(onSortChange).toHaveBeenCalledTimes(1)
@@ -64,7 +77,13 @@ test('uncontrolled manual sorting changes only its accessible header state', asy
   await clickSort()
   expect(names()).toEqual(['Beta', 'Alpha'])
   expect(container.querySelector('th')?.getAttribute('aria-sort')).toBe('ascending')
-  await render({ sortMode: 'manual', rows: [{ id: 'd', name: 'Delta' }, { id: 'c', name: 'Charlie' }] })
+  await render({
+    sortMode: 'manual',
+    rows: [
+      { id: 'd', name: 'Delta' },
+      { id: 'c', name: 'Charlie' }
+    ]
+  })
   expect(names()).toEqual(['Delta', 'Charlie'])
   expect(container.querySelector('th')?.getAttribute('aria-sort')).toBe('ascending')
 })
@@ -73,7 +92,14 @@ test('controlled client sorting supports explicit unsorted state and refreshed r
   const onSortChange = vi.fn()
   await render({ sort: ascending, onSortChange })
   expect(names()).toEqual(['Alpha', 'Beta'])
-  await render({ sort: ascending, onSortChange, rows: [{ id: 'z', name: 'Zulu' }, { id: 'c', name: 'Charlie' }] })
+  await render({
+    sort: ascending,
+    onSortChange,
+    rows: [
+      { id: 'z', name: 'Zulu' },
+      { id: 'c', name: 'Charlie' }
+    ]
+  })
   expect(names()).toEqual(['Charlie', 'Zulu'])
   await render({ sort: null, defaultSort: ascending, onSortChange })
   expect(names()).toEqual(['Beta', 'Alpha'])

@@ -28,10 +28,12 @@ const shareFrom = async (button: HTMLButtonElement, signal: AbortSignal): Promis
 
   if (signal.aborted) return
 
-  button.dispatchEvent(new CustomEvent<{ result: LumenNativeShareResult }>('ui:share-result', {
-    bubbles: true,
-    detail: { result }
-  }))
+  button.dispatchEvent(
+    new CustomEvent<{ result: LumenNativeShareResult }>('ui:share-result', {
+      bubbles: true,
+      detail: { result }
+    })
+  )
 }
 
 /** Reveals native share buttons only where navigator.share exists; they stay hidden otherwise. */
@@ -47,9 +49,13 @@ export const initShareLinks = (scope: ParentNode): void => {
 
     reveal(button)
 
-    button.addEventListener('click', () => {
-      shareFrom(button, controller.signal).catch(() => undefined)
-    }, { signal: controller.signal })
+    button.addEventListener(
+      'click',
+      () => {
+        shareFrom(button, controller.signal).catch(() => undefined)
+      },
+      { signal: controller.signal }
+    )
   }
 }
 

@@ -6,12 +6,13 @@ import {
 
 import { LumenElement } from './element-base.js'
 
-const escapeAttribute = (value: string): string => value.replaceAll('&', '&amp;')
-  .replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const escapeAttribute = (value: string): string =>
+  value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
-const datumKey = (detail: LumenChartDatumActivationDetail): string => detail.kind === 'series' ?
-  JSON.stringify([detail.kind, detail.seriesId, detail.x, detail.datumId]) :
-  JSON.stringify([detail.kind, detail.x, detail.kind === 'heatmap' ? detail.y : null, detail.datumId])
+const datumKey = (detail: LumenChartDatumActivationDetail): string =>
+  detail.kind === 'series'
+    ? JSON.stringify([detail.kind, detail.seriesId, detail.x, detail.datumId])
+    : JSON.stringify([detail.kind, detail.x, detail.kind === 'heatmap' ? detail.y : null, detail.datumId])
 
 const parseAttribute = (element: Element): LumenChartDatumActivationDetail | null => {
   try {
@@ -34,7 +35,10 @@ export abstract class LumenDatumChartElement extends LumenElement {
   #datumActionFormatter: ((context: string) => string) | undefined
 
   get datumActionFormatter(): (context: string) => string {
-    return this.#datumActionFormatter ?? (context => `${this.getAttribute('datum-action-prefix') ?? 'Open details: '}${context}`)
+    return (
+      this.#datumActionFormatter ??
+      (context => `${this.getAttribute('datum-action-prefix') ?? 'Open details: '}${context}`)
+    )
   }
 
   set datumActionFormatter(value: (context: string) => string) {
@@ -86,12 +90,16 @@ export abstract class LumenDatumChartElement extends LumenElement {
   }
 
   #appendActions(wasOpen: boolean, focusedKey: string | null): void {
-    const actions = new Map<string, { detail: LumenChartDatumActivationDetail, label: string }>()
+    const actions = new Map<string, { detail: LumenChartDatumActivationDetail; label: string }>()
 
     for (const mark of this.querySelectorAll('[data-ui-chart-datum]')) {
       const detail = parseAttribute(mark)
 
-      if (detail) actions.set(datumKey(detail), { detail, label: mark.getAttribute('data-ui-chart-datum-label') ?? this.datumActionFormatter(JSON.stringify(detail)) })
+      if (detail)
+        actions.set(datumKey(detail), {
+          detail,
+          label: mark.getAttribute('data-ui-chart-datum-label') ?? this.datumActionFormatter(JSON.stringify(detail))
+        })
     }
 
     if (actions.size === 0) return

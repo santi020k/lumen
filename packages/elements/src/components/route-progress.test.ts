@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenRouteProgress, LumenRouteProgressElement } from './route-progress.js'
 
@@ -30,7 +30,7 @@ afterEach(() => {
 })
 
 describe('lumen-route-progress', () => {
-  test('renders an idle bar hidden from assistive technology', () => {
+  it('renders an idle bar hidden from assistive technology', () => {
     const element = mount('<lumen-route-progress></lumen-route-progress>')
 
     expect(element.classList.contains('ui-route-progress')).toBe(true)
@@ -41,7 +41,7 @@ describe('lumen-route-progress', () => {
     expect(element.state).toBe('idle')
   })
 
-  test('start() shows a named progressbar after the delay and done() completes it', () => {
+  it('start() shows a named progressbar after the delay and done() completes it', () => {
     const element = mount('<lumen-route-progress label="Loading docs" delay="200"></lumen-route-progress>')
 
     element.start()
@@ -66,7 +66,7 @@ describe('lumen-route-progress', () => {
     expect(element.hasAttribute('role')).toBe(false)
   })
 
-  test('the active attribute drives the bar and a label change renames it', () => {
+  it('the active attribute drives the bar and a label change renames it', () => {
     const element = mount('<lumen-route-progress></lumen-route-progress>')
 
     element.setAttribute('active', '')
@@ -84,7 +84,7 @@ describe('lumen-route-progress', () => {
     expect(element.state).toBe('complete')
   })
 
-  test('a navigation that ends inside the delay never shows', () => {
+  it('a navigation that ends inside the delay never shows', () => {
     const element = mount('<lumen-route-progress active></lumen-route-progress>')
 
     vi.advanceTimersByTime(100)
@@ -97,7 +97,7 @@ describe('lumen-route-progress', () => {
     expect(element.hasAttribute('role')).toBe(false)
   })
 
-  test('does not trickle when the user prefers reduced motion', () => {
+  it('does not trickle when the user prefers reduced motion', () => {
     const view = document.defaultView
 
     if (!view) throw new Error('Expected a window')
@@ -117,7 +117,7 @@ describe('lumen-route-progress', () => {
     Reflect.deleteProperty(view, 'matchMedia')
   })
 
-  test('disconnecting clears timers and resets the bar', () => {
+  it('disconnecting clears timers and resets the bar', () => {
     const element = mount('<lumen-route-progress active delay="0"></lumen-route-progress>')
 
     expect(element.state).toBe('loading')

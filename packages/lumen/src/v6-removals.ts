@@ -99,16 +99,41 @@ export const lumen6RemovedCoreExports = {
   exportThemeFigmaVariables: {
     importName: 'exportLumenThemePackFigma',
     modules: ['@santi020k/lumen-core'],
-    note: 'exportLumenThemePackFigma takes a LumenThemePack and returns light and dark modes; for single-mode theme builder output use exportThemeBuilderValue(tokens, scheme, \'figma\').',
+    note: "exportLumenThemePackFigma takes a LumenThemePack and returns light and dark modes; for single-mode theme builder output use exportThemeBuilderValue(tokens, scheme, 'figma').",
     replacement: 'exportLumenThemePackFigma'
   },
-  LumenDateLocale: { importName: 'LumenLocale', modules: ['@santi020k/lumen-core'], replacement: 'LumenLocale', typeOnly: true },
-  lumenChart: { importName: 'lumenChartCssColorTokens', modules: lumen6ColorTokenModules, replacement: 'lumenChartCssColorTokens.light' },
-  lumenColors: { importName: 'lumenCssColorTokens', modules: lumen6ColorTokenModules, replacement: 'lumenCssColorTokens.light' },
-  lumenDarkChart: { importName: 'lumenChartCssColorTokens', modules: lumen6ColorTokenModules, replacement: 'lumenChartCssColorTokens.dark' },
-  lumenDarkColors: { importName: 'lumenCssColorTokens', modules: lumen6ColorTokenModules, replacement: 'lumenCssColorTokens.dark' },
+  LumenDateLocale: {
+    importName: 'LumenLocale',
+    modules: ['@santi020k/lumen-core'],
+    replacement: 'LumenLocale',
+    typeOnly: true
+  },
+  lumenChart: {
+    importName: 'lumenChartCssColorTokens',
+    modules: lumen6ColorTokenModules,
+    replacement: 'lumenChartCssColorTokens.light'
+  },
+  lumenColors: {
+    importName: 'lumenCssColorTokens',
+    modules: lumen6ColorTokenModules,
+    replacement: 'lumenCssColorTokens.light'
+  },
+  lumenDarkChart: {
+    importName: 'lumenChartCssColorTokens',
+    modules: lumen6ColorTokenModules,
+    replacement: 'lumenChartCssColorTokens.dark'
+  },
+  lumenDarkColors: {
+    importName: 'lumenCssColorTokens',
+    modules: lumen6ColorTokenModules,
+    replacement: 'lumenCssColorTokens.dark'
+  },
   lumenDateLocales: { importName: 'lumenLocales', modules: ['@santi020k/lumen-core'], replacement: 'lumenLocales' },
-  resolveLumenDateLocale: { importName: 'resolveLumenLocale', modules: ['@santi020k/lumen-core'], replacement: 'resolveLumenLocale' }
+  resolveLumenDateLocale: {
+    importName: 'resolveLumenLocale',
+    modules: ['@santi020k/lumen-core'],
+    replacement: 'resolveLumenLocale'
+  }
 } as const satisfies Readonly<Record<string, Lumen6CoreReplacement>>
 
 export type Lumen6RemovedCoreExport = keyof typeof lumen6RemovedCoreExports
@@ -215,26 +240,24 @@ const exportBindings = (statement: ExportDeclaration): ModuleBinding[] => {
 
   if (!moduleSpecifier || !isStringLiteral(moduleSpecifier) || !exportClause || !isNamedExports(exportClause)) return []
 
-  const module = moduleSpecifier.text
+  const moduleName = moduleSpecifier.text
 
   return exportClause.elements.map(element => ({
     imported: (element.propertyName ?? element.name).text,
     local: element.name.text,
-    module
+    module: moduleName
   }))
 }
 
 const statementBindings = (statement: Statement): ModuleBinding[] => {
   if (isImportDeclaration(statement)) {
-    return isStringLiteral(statement.moduleSpecifier) ?
-      importBindings(statement, statement.moduleSpecifier.text) :
-      []
+    return isStringLiteral(statement.moduleSpecifier) ? importBindings(statement, statement.moduleSpecifier.text) : []
   }
 
   return isExportDeclaration(statement) ? exportBindings(statement) : []
 }
 
-const readScriptBody = (source: string, file: string): { body: string, leadingOnly: boolean } | undefined => {
+const readScriptBody = (source: string, file: string): { body: string; leadingOnly: boolean } | undefined => {
   if (/\.html?$/u.test(file)) return undefined
 
   if (!file.endsWith('.astro')) return { body: source, leadingOnly: false }
@@ -267,28 +290,33 @@ const readModuleBindings = (source: string, file: string): ModuleBinding[] => {
 
 const lumenComponentModule = /^@santi020k\/lumen-(?:astro|react)(?:\/|$)/u
 
-const normalizedSegment = (module: string): string => (module.split('/').at(-1) ?? '')
-  .replace(/\.[a-z]+$/u, '')
-  .replaceAll('-', '')
-  .toLowerCase()
+const normalizedSegment = (module: string): string =>
+  (module.split('/').at(-1) ?? '')
+    .replace(/\.[a-z]+$/u, '')
+    .replaceAll('-', '')
+    .toLowerCase()
 
-const componentLocals = (bindings: readonly ModuleBinding[], component: string): Set<string> => new Set(
-  bindings.filter(binding => lumenComponentModule.test(binding.module) && (
-    binding.imported === component ||
-    (binding.imported === 'default' && normalizedSegment(binding.module) === component.toLowerCase())
-  )).map(binding => binding.local)
-)
+const componentLocals = (bindings: readonly ModuleBinding[], component: string): Set<string> =>
+  new Set(
+    bindings
+      .filter(
+        binding =>
+          lumenComponentModule.test(binding.module) &&
+          (binding.imported === component ||
+            (binding.imported === 'default' && normalizedSegment(binding.module) === component.toLowerCase()))
+      )
+      .map(binding => binding.local)
+  )
 
-const lumenComponentLocals = (bindings: readonly ModuleBinding[]): Set<string> => new Set(
-  bindings.filter(binding => lumenComponentModule.test(binding.module)).map(binding => binding.local)
-)
+const lumenComponentLocals = (bindings: readonly ModuleBinding[]): Set<string> =>
+  new Set(bindings.filter(binding => lumenComponentModule.test(binding.module)).map(binding => binding.local))
 
 const isGlassValue = (kind: string, value: string | undefined): boolean => {
   if (value === undefined) return false
 
   if (kind === 'literal') return value === 'glass'
 
-  return value === '"glass"' || value === '\'glass\'' || value === '`glass`'
+  return value === '"glass"' || value === "'glass'" || value === '`glass`'
 }
 
 interface TagTargets {
@@ -301,13 +329,15 @@ interface TagTargets {
 type MarkupAttribute = ReturnType<typeof parseMarkupAttributes>[number]
 
 // Mirrors the core icon registry normalization; both patterns match in linear time.
-const toIconKey = (value: string): string => value
-  .trim()
-  .replaceAll(/([a-z0-9])([A-Z])/gu, '$1-$2')
-  .replaceAll(/[\s_]+/gu, '-')
-  .toLowerCase()
+const toIconKey = (value: string): string =>
+  value
+    .trim()
+    .replaceAll(/([a-z0-9])([A-Z])/gu, '$1-$2')
+    .replaceAll(/[\s_]+/gu, '-')
+    .toLowerCase()
 
-const isStringQuote = (value: string | undefined): value is '"' | '\'' | '`' => value === '"' || value === '\'' || value === '`'
+const isStringQuote = (value: string | undefined): value is '"' | "'" | '`' =>
+  value === '"' || value === "'" || value === '`'
 
 /** Returns a static string attribute value, including a quoted JSX or Astro expression such as {'x'}. */
 const staticStringValue = ({ value, valueKind }: MarkupAttribute): string | undefined => {
@@ -325,7 +355,9 @@ const staticStringValue = ({ value, valueKind }: MarkupAttribute): string | unde
   return inner.includes(quote) || inner.includes('\\') || inner.includes('${') ? undefined : inner
 }
 
-const removedIconName = (attribute: MarkupAttribute): Pick<Lumen6IconNameRemoval, 'removed' | 'replacement'> | undefined => {
+const removedIconName = (
+  attribute: MarkupAttribute
+): Pick<Lumen6IconNameRemoval, 'removed' | 'replacement'> | undefined => {
   const value = staticStringValue(attribute)
 
   if (value === undefined) return undefined
@@ -368,11 +400,7 @@ const iconNameRemovals = (
   })
 }
 
-const tagRemovals = (
-  tag: string,
-  attributes: MarkupAttribute[],
-  targets: TagTargets
-): Lumen6Removal[] => {
+const tagRemovals = (tag: string, attributes: MarkupAttribute[], targets: TagTargets): Lumen6Removal[] => {
   const isElementCard = tag.toLowerCase() === 'lumen-card'
   const removals: Lumen6Removal[] = [...iconNameRemovals(tag, attributes, targets)]
 
@@ -390,8 +418,8 @@ const tagRemovals = (
   return removals
 }
 
-const isTargetTag = (tag: string, targets: TagTargets): boolean => tag.toLowerCase().startsWith('lumen-') ||
-  targets.components.has(tag)
+const isTargetTag = (tag: string, targets: TagTargets): boolean =>
+  tag.toLowerCase().startsWith('lumen-') || targets.components.has(tag)
 
 // Linear scan: every character is visited by at most one tag scan because the cursor always moves
 // past the end of an inspected tag, and attribute parsing is bounded to the tag slice.
@@ -434,29 +462,33 @@ const markupRemovals = (source: string, file: string, targets: TagTargets): Lume
 
 const bindingRemovals = (binding: ModuleBinding): Lumen6Removal[] => {
   if (lumen6IconModules.has(binding.module) && isRenamedIconExport(binding.imported)) {
-    return [{
-      kind: 'icon-export',
-      local: binding.local,
-      module: binding.module,
-      removed: binding.imported,
-      replacement: lumen6RenamedIconExports[binding.imported]
-    }]
+    return [
+      {
+        kind: 'icon-export',
+        local: binding.local,
+        module: binding.module,
+        removed: binding.imported,
+        replacement: lumen6RenamedIconExports[binding.imported]
+      }
+    ]
   }
 
   if (lumen6CoreModules.has(binding.module) && isRemovedCoreExport(binding.imported)) {
     const replacement: Lumen6CoreReplacement = lumen6RemovedCoreExports[binding.imported]
 
-    return [{
-      importName: replacement.importName,
-      kind: 'core-export',
-      local: binding.local,
-      module: binding.module,
-      ...(replacement.note === undefined ? {} : { note: replacement.note }),
-      removed: binding.imported,
-      replacement: replacement.replacement,
-      replacementModule: replacement.modules.includes(binding.module) ? binding.module : '@santi020k/lumen-core',
-      typeOnly: replacement.typeOnly === true
-    }]
+    return [
+      {
+        importName: replacement.importName,
+        kind: 'core-export',
+        local: binding.local,
+        module: binding.module,
+        ...(replacement.note === undefined ? {} : { note: replacement.note }),
+        removed: binding.imported,
+        replacement: replacement.replacement,
+        replacementModule: replacement.modules.includes(binding.module) ? binding.module : '@santi020k/lumen-core',
+        typeOnly: replacement.typeOnly === true
+      }
+    ]
   }
 
   return []

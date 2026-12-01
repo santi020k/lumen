@@ -65,10 +65,6 @@ export class LumenComboboxElement extends LumenElement {
   }
 }
 
-export const defineLumenCombobox = (
-  registry?: LumenCustomElementRegistry
-): void => {
-  defineLumenElement(
-    lumenComboboxElementConfig, LumenComboboxElement, registry
-  )
+export const defineLumenCombobox = (registry?: LumenCustomElementRegistry): void => {
+  defineLumenElement(lumenComboboxElementConfig, LumenComboboxElement, registry)
 }

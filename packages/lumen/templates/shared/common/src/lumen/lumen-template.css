@@ -129,9 +129,7 @@
   min-height: 100vh;
   place-items: center;
   padding: 1rem;
-  background:
-    radial-gradient(circle at 15% 15%, hsl(var(--brand) / 0.2), transparent 28rem),
-    hsl(var(--canvas));
+  background: radial-gradient(circle at 15% 15%, hsl(var(--brand) / 0.2), transparent 28rem), hsl(var(--canvas));
 }
 
 .lumen-template__form {
@@ -247,6 +245,50 @@
 }
 
 /* Product recipes: one focal surface, followed by open groups and quiet summaries. */
+.lumen-template__focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(12rem, 0.7fr);
+  gap: var(--ui-space-3xl);
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 0;
+  border-radius: var(--ui-radius-lg);
+  background: hsl(var(--surface-muted));
+}
+
+.lumen-template__focus h2 {
+  max-width: 20ch;
+  margin-block: var(--ui-space-lg);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lumen-template__focus p:not(.lumen-template__eyebrow) {
+  max-width: 48ch;
+  margin: 0;
+  color: hsl(var(--ink-soft));
+  line-height: 1.65;
+}
+
+.lumen-template__focus-progress {
+  display: grid;
+  gap: var(--ui-space-md);
+  color: hsl(var(--ink-soft));
+  font-size: 0.8125rem;
+}
+
+.lumen-template__focus-progress > strong {
+  color: hsl(var(--ink));
+  font-size: clamp(3rem, 5vw, 4.5rem);
+  font-weight: 550;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
 .lumen-template--product .lumen-template__main {
   gap: var(--ui-space-section);
 }
@@ -329,50 +371,6 @@
   border-block-start: 1px solid hsl(var(--line));
   border-radius: 0;
   background: transparent;
-}
-
-.lumen-template__focus {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(12rem, 0.7fr);
-  gap: var(--ui-space-3xl);
-  align-items: center;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  border: 0;
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface-muted));
-}
-
-.lumen-template__focus h2 {
-  max-width: 20ch;
-  margin-block: var(--ui-space-lg);
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
-.lumen-template__focus p:not(.lumen-template__eyebrow) {
-  max-width: 48ch;
-  margin: 0;
-  color: hsl(var(--ink-soft));
-  line-height: 1.65;
-}
-
-.lumen-template__focus-progress {
-  display: grid;
-  gap: var(--ui-space-md);
-  color: hsl(var(--ink-soft));
-  font-size: 0.8125rem;
-}
-
-.lumen-template__focus-progress > strong {
-  color: hsl(var(--ink));
-  font-size: clamp(3rem, 5vw, 4.5rem);
-  font-weight: 550;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 48rem) {

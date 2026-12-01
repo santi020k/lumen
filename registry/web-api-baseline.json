@@ -2728,9 +2728,7 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": [
-        "lumenChartCssColorTokens"
-      ]
+      "unclassified": ["lumenChartCssColorTokens"]
     },
     "elements": {
       "entrypoint": "packages/elements/src/index.ts",
@@ -3936,9 +3934,7 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": [
-        "lumenChartCssColorTokens"
-      ]
+      "unclassified": ["lumenChartCssColorTokens"]
     },
     "mcp": {
       "entrypoint": "packages/mcp/src/index.ts",

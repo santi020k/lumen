@@ -20,9 +20,13 @@ test('Elements submit buttons preserve native validation, overrides and external
 
     if (!form) throw new Error('Missing form fixture')
 
-    form.addEventListener('invalid', () => {
-      form.dataset.invalid = String(Number(form.dataset.invalid) + 1)
-    }, true)
+    form.addEventListener(
+      'invalid',
+      () => {
+        form.dataset.invalid = String(Number(form.dataset.invalid) + 1)
+      },
+      true
+    )
     form.addEventListener('submit', event => {
       event.preventDefault()
 
@@ -86,12 +90,12 @@ test('Elements native dialogs preserve interior clicks and dismiss only backdrop
     const owner = document.createElement('lumen-dialog')
 
     owner.id = 'padding-review-owner'
-    owner.innerHTML = '<dialog id="padding-review-dialog" style="width:320px;height:180px;padding:30px"><input aria-label="Editing review" value="Unsaved work"></dialog>'
+    owner.innerHTML =
+      '<dialog id="padding-review-dialog" style="width:320px;height:180px;padding:30px"><input aria-label="Editing review" value="Unsaved work"></dialog>'
     document.body.prepend(owner)
 
-    const hasShowAction = (element: HTMLElement): element is HTMLElement & { show: () => void } => (
+    const hasShowAction = (element: HTMLElement): element is HTMLElement & { show: () => void } =>
       'show' in element && typeof element.show === 'function'
-    )
 
     if (!hasShowAction(owner)) throw new Error('Missing dialog show action')
 

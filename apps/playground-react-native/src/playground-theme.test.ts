@@ -1,5 +1,5 @@
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, vi } from 'vitest'
 
 import { createPlaygroundTheme, isThemePreset, themePresetOptions } from './playground-theme'
 
@@ -11,14 +11,21 @@ vi.mock('@santi020k/lumen-react-native', async () => {
 })
 
 describe('playground appearance', () => {
-  test('offers all shared appearances and preserves the brand theme', () => {
-    expect(themePresetOptions.map(option => option.label)).toEqual(['Normal', 'Studio', 'Glass', 'santi020k', 'Paper', 'Field'])
+  it('offers all shared appearances and preserves the brand theme', () => {
+    expect(themePresetOptions.map(option => option.label)).toEqual([
+      'Normal',
+      'Studio',
+      'Glass',
+      'santi020k',
+      'Paper',
+      'Field'
+    ])
     for (const option of themePresetOptions) expect(isThemePreset(option.value)).toBe(true)
     expect(isThemePreset('unknown')).toBe(false)
     expect(isThemePreset(undefined)).toBe(false)
   })
 
-  test.each(['light', 'dark'] as const)('applies Studio and Glass dimensions in %s', scheme => {
+  it.each(['light', 'dark'] as const)('applies Studio and Glass dimensions in %s', scheme => {
     const normal = createPlaygroundTheme('lumen', scheme)
     const studio = createPlaygroundTheme('studio', scheme)
     const glass = createPlaygroundTheme('glass', scheme)

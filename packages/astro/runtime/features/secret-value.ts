@@ -26,8 +26,9 @@ export const initSecretValues = (scope: ParentNode): void => {
     const controller = createLumenSecretValueController(root)
 
     // Rendered markup hides the actions until enhancement, because they do nothing without script.
-    const actions = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="secret-value-actions"]'))
-      .find(element => element.closest('[data-ui-secret-value]') === root)
+    const actions = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="secret-value-actions"]')).find(
+      element => element.closest('[data-ui-secret-value]') === root
+    )
 
     if (actions) actions.hidden = false
 

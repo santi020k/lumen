@@ -3,9 +3,9 @@ export const lumenCreateFrameworks = ['astro', 'react', 'elements', 'react-nativ
 export const lumenCreateThemes = ['default', 'studio', 'glass', 'paper', 'field', 'santi020k', 'custom'] as const
 export const lumenCreateTemplates = ['blank', 'analytics-dashboard', 'saas-admin', 'auth-onboarding'] as const
 
-export type LumenCreateFramework = typeof lumenCreateFrameworks[number]
-export type LumenCreateTheme = typeof lumenCreateThemes[number]
-export type LumenCreateTemplate = typeof lumenCreateTemplates[number]
+export type LumenCreateFramework = (typeof lumenCreateFrameworks)[number]
+export type LumenCreateTheme = (typeof lumenCreateThemes)[number]
+export type LumenCreateTemplate = (typeof lumenCreateTemplates)[number]
 
 export interface LumenCreateConfig {
   framework: LumenCreateFramework
@@ -16,9 +16,8 @@ export interface LumenCreateConfig {
   accentHue: number
 }
 
-export const isLumenCreateWeb = (framework: LumenCreateFramework): framework is 'astro' | 'react' | 'elements' => (
+export const isLumenCreateWeb = (framework: LumenCreateFramework): framework is 'astro' | 'react' | 'elements' =>
   framework === 'astro' || framework === 'react' || framework === 'elements'
-)
 
 const choice = <T extends string>(value: unknown, choices: readonly T[], fallback: T, label: string): T => {
   if (value === undefined || value === null || value === '') return fallback
@@ -59,7 +58,9 @@ export const createLumenConfig = (
   }
 
   if (!isLumenCreateWeb(config.framework) && config.theme === 'custom') {
-    throw new Error('Custom hue export currently targets web. Choose a named native theme and customize its typed palette.')
+    throw new Error(
+      'Custom hue export currently targets web. Choose a named native theme and customize its typed palette.'
+    )
   }
 
   return config
@@ -69,7 +70,10 @@ export const lumenCreateQuery = (input: LumenCreateConfig): string => {
   const config = createLumenConfig(input)
 
   const params = new URLSearchParams({
-    framework: config.framework, theme: config.theme, template: config.template, scheme: config.scheme
+    framework: config.framework,
+    theme: config.theme,
+    template: config.template,
+    scheme: config.scheme
   })
 
   if (config.theme === 'custom') {
@@ -83,7 +87,12 @@ export const lumenCreateQuery = (input: LumenCreateConfig): string => {
 
 export const lumenCreateCommand = (input: LumenCreateConfig, dryRun = true): string => {
   const config = createLumenConfig(input)
-  const options = [`--framework ${config.framework}`, `--theme ${config.theme}`, `--template ${config.template}`, `--scheme ${config.scheme}`]
+  const options = [
+    `--framework ${config.framework}`,
+    `--theme ${config.theme}`,
+    `--template ${config.template}`,
+    `--scheme ${config.scheme}`
+  ]
 
   if (config.theme === 'custom') options.push(`--hue ${config.hue}`, `--accent-hue ${config.accentHue}`)
 

@@ -20,17 +20,32 @@ export interface LumenStepperProps extends Omit<ViewProps, 'children'> {
   formatState?: (state: LumenStepState) => string
 }
 
-const formatStepState = (state: LumenStepState): string => ({
-  complete: 'Complete', current: 'Current', upcoming: 'Upcoming'
-})[state]
+const formatStepState = (state: LumenStepState): string =>
+  ({
+    complete: 'Complete',
+    current: 'Current',
+    upcoming: 'Upcoming'
+  })[state]
 
-export const LumenStepper = ({ label, steps, currentStep, orientation = 'vertical',
-  formatState = formatStepState, invalidText = 'Steps unavailable', style, ...props }: LumenStepperProps): ReactElement => {
+export const LumenStepper = ({
+  label,
+  steps,
+  currentStep,
+  orientation = 'vertical',
+  formatState = formatStepState,
+  invalidText = 'Steps unavailable',
+  style,
+  ...props
+}: LumenStepperProps): ReactElement => {
   const theme = useLumenTheme()
   const horizontal = orientation === 'horizontal'
 
   if (!isLumenStepItemsValid(steps)) {
-    return <View {...props} accessibilityLabel={label} style={style}><LumenText accessibilityRole="alert">{invalidText}</LumenText></View>
+    return (
+      <View {...props} accessibilityLabel={label} style={style}>
+        <LumenText accessibilityRole="alert">{invalidText}</LumenText>
+      </View>
+    )
   }
 
   const content = (
@@ -47,22 +62,34 @@ export const LumenStepper = ({ label, steps, currentStep, orientation = 'vertica
             accessibilityValue={{ text: formatState(state) }}
             aria-current={state === 'current' ? 'step' : undefined}
             accessibilityState={{ selected: state === 'current' }}
-            style={{ alignItems: 'flex-start', flexDirection: 'row', gap: theme.spacing.sm, width: horizontal ? 220 : undefined }}
+            style={{
+              alignItems: 'flex-start',
+              flexDirection: 'row',
+              gap: theme.spacing.sm,
+              width: horizontal ? 220 : undefined
+            }}
           >
             <View
               aria-hidden
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
-              style={{ alignItems: 'center',
+              style={{
+                alignItems: 'center',
                 justifyContent: 'center',
                 minWidth: 32,
                 minHeight: 32,
                 borderRadius: theme.radii.full,
-                backgroundColor: state === 'upcoming' ? theme.colors.surfaceMuted : theme.colors.brandSolid }}
+                backgroundColor: state === 'upcoming' ? theme.colors.surfaceMuted : theme.colors.brandSolid
+              }}
             >
               <Text style={{ color: state === 'upcoming' ? theme.colors.ink : theme.colors.onBrand }}>{index + 1}</Text>
             </View>
-            <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flex: 1 }}>
+            <View
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{ flex: 1 }}
+            >
               <LumenText>{step.title}</LumenText>
               {step.description ? <LumenText>{step.description}</LumenText> : null}
               <LumenText>{formatState(state)}</LumenText>

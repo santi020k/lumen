@@ -69,7 +69,9 @@ test('reveals native disclosure buttons and hides only collapsed details', () =>
   expect(toggle.type).toBe('button')
   expect(detailOf('1042').hidden).toBe(true)
   expect(detailOf('1043').hidden).toBe(false)
-  expect(element('[data-value="1043"] button', HTMLButtonElement).getAttribute('aria-label')).toBe('Collapse record: Invoice 1043')
+  expect(element('[data-value="1043"] button', HTMLButtonElement).getAttribute('aria-label')).toBe(
+    'Collapse record: Invoice 1043'
+  )
   expect(controller.expanded).toEqual(['1043'])
   expect(getLumenDataTableRecordRows(table).map(row => row.dataset.value)).toEqual(['1042', '1043'])
 })
@@ -107,7 +109,8 @@ test('toggles aria-expanded, the accessible name and the detail row, then report
 })
 
 test('links an unlabelled authored detail row and supports programmatic state without events', () => {
-  const { root, table } = fixture(`<tr data-value="a"><td><button data-ui-datatable-expand aria-expanded="false">+</button>A</td><td>1</td></tr>
+  const { root, table } =
+    fixture(`<tr data-value="a"><td><button data-ui-datatable-expand aria-expanded="false">+</button>A</td><td>1</td></tr>
     <tr data-ui-datatable-detail><td colspan="2">Notes</td></tr>`)
   let events = 0
 
@@ -143,7 +146,12 @@ test('moves each detail row with its record when records are reordered', () => {
 
   appendLumenDataTableRecords(body, getLumenDataTableRecordRows(table).reverse())
   expect([...body.rows].map(row => row.dataset.value ?? row.textContent.trim())).toEqual([
-    '3', 'Notes for Three', '2', 'Notes for Two', '1', 'Notes for One'
+    '3',
+    'Notes for Three',
+    '2',
+    'Notes for Two',
+    '1',
+    'Notes for One'
   ])
 })
 

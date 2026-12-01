@@ -504,6 +504,7 @@ words:
   - SAMEORIGIN
   - SLSA
   - RSASSA
+  - swiftpm
   - swiftui
   - aaronmgz
   - activedescendant
@@ -813,7 +814,6 @@ words:
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
 ignorePaths:
-  - .eslint-config-snapshot.json
   - node_modules
   - dist
   - coverage

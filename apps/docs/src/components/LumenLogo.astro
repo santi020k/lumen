@@ -5,11 +5,7 @@ interface Props {
   showText?: boolean
 }
 
-const {
-  class: className = '',
-  markClass = 'size-8',
-  showText = true
-} = Astro.props
+const { class: className = '', markClass = 'size-8', showText = true } = Astro.props
 ---
 
 <span class:list={['lumen-logo', className]}>

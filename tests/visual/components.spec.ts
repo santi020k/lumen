@@ -1,10 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { themeStorageKey } from '../../apps/docs/src/data/site-themes.js'
-import {
-  componentNameToSlug,
-  componentPageNames
-} from '../a11y/component-coverage.js'
+import { componentNameToSlug, componentPageNames } from '../a11y/component-coverage.js'
 
 /* cspell:ignore valuenow */
 
@@ -36,9 +33,12 @@ const templateSlugs = [
 
 const preparePage = async (page: Page, path: string, theme: Theme): Promise<void> => {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
-  await page.addInitScript(({ key, preference }) => {
-    localStorage.setItem(key, preference)
-  }, { key: themeStorageKey, preference: `lumen-${theme}` })
+  await page.addInitScript(
+    ({ key, preference }) => {
+      localStorage.setItem(key, preference)
+    },
+    { key: themeStorageKey, preference: `lumen-${theme}` }
+  )
 
   await page.goto(path)
 
@@ -203,20 +203,24 @@ const interactiveScenarios: VisualScenario[] = [
       await expect(page.locator('[data-selected-count]')).toHaveText('1')
     }
   },
-  ...([
-    ['dialog', 'ex-dialog'],
-    ['alert-dialog', 'ex-alert-dialog'],
-    ['sheet', 'ex-sheet'],
-    ['drawer', 'ex-drawer']
-  ] as const).map(([component, id]): VisualScenario => ({
-    name: `${component}-open`,
-    path: `/docs/components/${component}`,
-    fullPage: false,
-    prepare: async page => {
-      await page.locator(`[data-ui-${component}-trigger="${id}"]`).first().click()
-      await expect(page.locator(`#${id}`)).toBeVisible()
-    }
-  })),
+  ...(
+    [
+      ['dialog', 'ex-dialog'],
+      ['alert-dialog', 'ex-alert-dialog'],
+      ['sheet', 'ex-sheet'],
+      ['drawer', 'ex-drawer']
+    ] as const
+  ).map(
+    ([component, id]): VisualScenario => ({
+      name: `${component}-open`,
+      path: `/docs/components/${component}`,
+      fullPage: false,
+      prepare: async page => {
+        await page.locator(`[data-ui-${component}-trigger="${id}"]`).first().click()
+        await expect(page.locator(`#${id}`)).toBeVisible()
+      }
+    })
+  ),
   {
     name: 'toast-visible',
     path: '/docs/components/toast',
@@ -249,7 +253,9 @@ const interactiveScenarios: VisualScenario[] = [
 
       // Keep the sticky docs chrome at the top of the full-page capture after editing.
       await brandHue.blur()
-      await page.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); })
+      await page.evaluate(() => {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      })
     }
   },
   {
@@ -283,7 +289,9 @@ for (const theme of themes) {
         })
       }
     }
-    await page.evaluate(() => { window.scrollTo(0, 0); })
+    await page.evaluate(() => {
+      window.scrollTo(0, 0)
+    })
 
     await expect(page).toHaveScreenshot(`template-gallery-${theme}.png`, {
       fullPage: true

@@ -8,7 +8,9 @@ for (const width of [390, 1440]) {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       const visit = async (route: string) => {
         await page.goto(route)
-        await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+        await page.evaluate(value => {
+          document.documentElement.dataset.theme = value
+        }, theme)
       }
       const checkOverflow = async () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false)
@@ -74,12 +76,16 @@ for (const width of [390, 1440]) {
       await expect(page.getByRole('heading', { name: 'Space, type, and surface' })).toBeVisible()
       await page.getByRole('button', { name: 'Replay motion' }).click()
       await expect(page.locator('[data-motion-status]')).toContainText('Reduced motion is enabled')
-      const markerTransforms = await page.locator('[data-motion-marker]').evaluateAll(markers => markers.map(marker => getComputedStyle(marker).transform))
+      const markerTransforms = await page
+        .locator('[data-motion-marker]')
+        .evaluateAll(markers => markers.map(marker => getComputedStyle(marker).transform))
       expect(markerTransforms).toEqual(['none', 'none', 'none'])
       await checkOverflow()
 
       await visit('/docs/migrations/v3-to-v4')
-      const gaps = await page.locator('[data-spacing-sample]').evaluateAll(samples => samples.map(sample => getComputedStyle(sample).gap))
+      const gaps = await page
+        .locator('[data-spacing-sample]')
+        .evaluateAll(samples => samples.map(sample => getComputedStyle(sample).gap))
       expect(gaps).toEqual(['24px', '16px', '24px'])
       await page.getByRole('tab', { name: 'After · v4', exact: true }).click()
       await expect(page.getByRole('tabpanel', { name: 'After · v4', exact: true })).toContainText('gap="xl"')
@@ -92,7 +98,9 @@ test('motion replay follows the live timing tokens', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/docs/foundations')
   await page.getByRole('button', { name: 'Replay motion' }).click()
-  const durations = await page.locator('[data-motion-marker]').evaluateAll(markers => markers.map(marker => marker.getAnimations()[0]?.effect?.getTiming().duration))
+  const durations = await page
+    .locator('[data-motion-marker]')
+    .evaluateAll(markers => markers.map(marker => marker.getAnimations()[0]?.effect?.getTiming().duration))
   expect(durations).toEqual([120, 160, 300])
   await page.locator('[data-motion-marker]').evaluateAll(markers => {
     for (const marker of markers) {
@@ -100,7 +108,9 @@ test('motion replay follows the live timing tokens', async ({ page }) => {
     }
   })
   await page.getByRole('button', { name: 'Replay motion' }).click()
-  const customDurations = await page.locator('[data-motion-marker]').evaluateAll(markers => markers.map(marker => marker.getAnimations()[0]?.effect?.getTiming().duration))
+  const customDurations = await page
+    .locator('[data-motion-marker]')
+    .evaluateAll(markers => markers.map(marker => marker.getAnimations()[0]?.effect?.getTiming().duration))
   expect(customDurations).toEqual([240, 240, 240])
 })
 

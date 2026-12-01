@@ -9,21 +9,25 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const back = vi.hoisted(() => ({ handlers: [] as (() => boolean)[], remove: vi.fn() }))
 vi.mock('react-native', () => ({
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
-  BackHandler: { addEventListener: (_name: string, handler: () => boolean) => {
-    back.handlers.push(handler)
+  BackHandler: {
+    addEventListener: (_name: string, handler: () => boolean) => {
+      back.handlers.push(handler)
 
-    return { remove: back.remove }
-  } }
+      return { remove: back.remove }
+    }
+  }
 }))
 vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({
-  spacing: { xs: 4, sm: 8 },
-  radii: { sm: 4 },
-  colors: { ink: '#111111', canvas: '#ffffff' }
-}) }))
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({
+    spacing: { xs: 4, sm: 8 },
+    radii: { sm: 4 },
+    colors: { ink: '#111111', canvas: '#ffffff' }
+  })
+}))
 const roots: Root[] = []
 
 afterEach(() => {
@@ -34,13 +38,15 @@ afterEach(() => {
   back.handlers.length = 0
   back.remove.mockClear()
 })
-const render = (props: Partial<LumenTooltipProps> = {}): { root: Root, change: ReturnType<typeof vi.fn> } => {
+const render = (props: Partial<LumenTooltipProps> = {}): { root: Root; change: ReturnType<typeof vi.fn> } => {
   const root = createRoot()
   const change = vi.fn()
 
   roots.push(root)
   act(() => {
-    root.render(<LumenTooltip label="Project help" text="Synthetic detail" visible={false} onVisibleChange={change} {...props} />)
+    root.render(
+      <LumenTooltip label="Project help" text="Synthetic detail" visible={false} onVisibleChange={change} {...props} />
+    )
   })
 
   return { root, change }
@@ -79,7 +85,9 @@ test('visible contextual text retains focus and all dismissal paths propose clos
   const anchor = button(root)
 
   expect(read(anchor, 'accessibilityActions')).toEqual([{ name: 'dismiss', label: 'Close explanation' }])
-  expect(root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Synthetic detail')).toHaveLength(1)
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Synthetic detail')
+  ).toHaveLength(1)
   for (const event of ['onBlur', 'onHoverOut', 'onAccessibilityEscape', 'onPress']) invoke(anchor, event)
   invoke(anchor, 'onAccessibilityAction', [{ nativeEvent: { actionName: 'dismiss' } }])
   const handler = back.handlers[0]
@@ -100,7 +108,8 @@ test('disabled or missing help hides stale content and blocks every trigger', ()
 
     expect(read(anchor, 'disabled')).toBe(true)
     expect(root.container.queryAll(instance => instance.type === 'Text')).toHaveLength(0)
-    for (const event of ['onFocus', 'onHoverIn', 'onLongPress', 'onPress', 'onBlur', 'onAccessibilityEscape']) invoke(anchor, event)
+    for (const event of ['onFocus', 'onHoverIn', 'onLongPress', 'onPress', 'onBlur', 'onAccessibilityEscape'])
+      invoke(anchor, event)
     expect(change).not.toHaveBeenCalled()
   }
   expect(back.handlers).toHaveLength(0)

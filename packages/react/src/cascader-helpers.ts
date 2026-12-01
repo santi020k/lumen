@@ -30,19 +30,11 @@ export interface CascaderLeafMatch {
   value: string
 }
 
-export const buildCascaderColumns = (
-  options: CascaderOption[],
-  idPrefix: string
-): CascaderColumn[] => {
+export const buildCascaderColumns = (options: CascaderOption[], idPrefix: string): CascaderColumn[] => {
   const columns: CascaderColumn[] = []
   let count = 0
 
-  const build = (
-    items: CascaderOption[],
-    depth: number,
-    parentPath: string[],
-    parentDisabled: boolean
-  ): string => {
+  const build = (items: CascaderOption[], depth: number, parentPath: string[], parentDisabled: boolean): string => {
     count += 1
 
     const id = `${idPrefix}-column-${count}`
@@ -60,12 +52,7 @@ export const buildCascaderColumns = (
       const renderedOption = rendered[index]
 
       if (item.children?.length && renderedOption) {
-        renderedOption.nextId = build(
-          item.children,
-          depth + 1,
-          renderedOption.path,
-          renderedOption.disabled
-        )
+        renderedOption.nextId = build(item.children, depth + 1, renderedOption.path, renderedOption.disabled)
       }
     }
 
@@ -113,32 +100,26 @@ export const isCascaderColumnVisible = (
   return column.parentPath.every((value, index) => openPath[index] === value)
 }
 
-export const getCascaderDataLabel = (label: ReactNode): string | undefined => (
+export const getCascaderDataLabel = (label: ReactNode): string | undefined =>
   typeof label === 'string' || typeof label === 'number' ? String(label) : undefined
-)
 
-export const ignoreCascaderKey = (event: KeyboardEvent): boolean => (
-  event.defaultPrevented || event.nativeEvent.isComposing ||
-  event.altKey || event.ctrlKey || event.metaKey
-)
+export const ignoreCascaderKey = (event: KeyboardEvent): boolean =>
+  event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey
 
-export const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean => (
+export const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean =>
   !option.matches(':disabled') && !option.closest('[hidden], [inert]')
-)
 
-const isCascaderOptionEnabled = (option: HTMLButtonElement): boolean => (
+const isCascaderOptionEnabled = (option: HTMLButtonElement): boolean =>
   !option.matches(':disabled, [aria-disabled="true"]') && !option.closest('[hidden], [inert]')
-)
 
-export const getCascaderColumnOptions = (column: HTMLElement): HTMLButtonElement[] => [
-  ...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')
-].filter(isCascaderOptionAvailable)
+export const getCascaderColumnOptions = (column: HTMLElement): HTMLButtonElement[] =>
+  [...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')].filter(isCascaderOptionAvailable)
 
 export const resolveCascaderOptionTarget = (
   target: EventTarget | null,
   currentTarget: HTMLElement,
   root: HTMLElement | null
-): { columnElement: HTMLElement, optionButton: HTMLButtonElement } | null => {
+): { columnElement: HTMLElement; optionButton: HTMLButtonElement } | null => {
   const htmlElement = currentTarget.ownerDocument.defaultView?.HTMLElement
 
   if (!htmlElement || !(target instanceof htmlElement)) return null
@@ -151,11 +132,7 @@ export const resolveCascaderOptionTarget = (
   return isCascaderOptionAvailable(optionButton) ? { columnElement, optionButton } : null
 }
 
-export const getLoopedCascaderIndex = (
-  key: string,
-  currentIndex: number,
-  itemCount: number
-): number => {
+export const getLoopedCascaderIndex = (key: string, currentIndex: number, itemCount: number): number => {
   if (key === 'Home') return 0
 
   if (key === 'End') return itemCount - 1
@@ -165,19 +142,17 @@ export const getLoopedCascaderIndex = (
   return (currentIndex - 1 + itemCount) % itemCount
 }
 
-export const focusCascaderOptionInColumn = (
-  column: HTMLElement | null,
-  mode: 'active' | 'first-enabled'
-): void => {
+export const focusCascaderOptionInColumn = (column: HTMLElement | null, mode: 'active' | 'first-enabled'): void => {
   if (!column || column.hidden) return
 
   const options = getCascaderColumnOptions(column)
 
   if (!options.length) return
 
-  const target = mode === 'active' ?
-    options.find(option => option.dataset.active === 'true') ?? options[0] :
-    options.find(isCascaderOptionEnabled) ?? options[0]
+  const target =
+    mode === 'active'
+      ? (options.find(option => option.dataset.active === 'true') ?? options[0])
+      : (options.find(isCascaderOptionEnabled) ?? options[0])
 
   target?.focus({ preventScroll: true })
 }
@@ -185,8 +160,9 @@ export const focusCascaderOptionInColumn = (
 export const focusCascaderInitialOption = (panel: HTMLElement | null): void => {
   if (!panel) return
 
-  const visibleColumns = [...panel.querySelectorAll<HTMLElement>('.ui-cascader__column')]
-    .filter(column => !column.hidden)
+  const visibleColumns = [...panel.querySelectorAll<HTMLElement>('.ui-cascader__column')].filter(
+    column => !column.hidden
+  )
 
   const activeTarget = [...visibleColumns]
     .reverse()
@@ -202,14 +178,10 @@ export const focusCascaderInitialOption = (panel: HTMLElement | null): void => {
   focusCascaderOptionInColumn(visibleColumns[0] ?? null, 'first-enabled')
 }
 
-export const findCascaderColumnById = (
-  panel: HTMLElement | null,
-  columnId: string
-): HTMLElement | null => {
+export const findCascaderColumnById = (panel: HTMLElement | null, columnId: string): HTMLElement | null => {
   if (!panel) return null
 
-  return [...panel.querySelectorAll<HTMLElement>('.ui-cascader__column')]
-    .find(column => column.id === columnId) ?? null
+  return [...panel.querySelectorAll<HTMLElement>('.ui-cascader__column')].find(column => column.id === columnId) ?? null
 }
 
 const getCascaderActiveElement = (panel: HTMLElement): Element | null => {
@@ -259,9 +231,7 @@ export const useCascaderReset = (
     const formConstructor = root.ownerDocument.defaultView?.HTMLFormElement
     let mounted = true
 
-    const ownerForm = (): HTMLFormElement | null => (
-      inputRef.current ? inputRef.current.form : root.closest('form')
-    )
+    const ownerForm = (): HTMLFormElement | null => (inputRef.current ? inputRef.current.form : root.closest('form'))
 
     const onReset = (event: Event): void => {
       const form = event.target

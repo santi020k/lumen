@@ -93,7 +93,7 @@ const run = async () => {
     )
   }
 
-  console.log(`Swift installation documentation uses ${swiftTag}.`)
+  process.stdout.write(`Swift installation documentation uses ${swiftTag}.\n`)
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) await run()

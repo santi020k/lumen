@@ -1,11 +1,13 @@
-import { expect, test } from '@playwright/test'
+import { expect, test as it, test } from '@playwright/test'
 
 for (const width of [390, 1440]) {
   for (const theme of ['light', 'dark']) {
     test(`Lu controls work at ${width}px in ${theme}`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 1000 })
       await page.goto('/')
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       const demo = page.locator('[data-lu-demo]')
       const mascot = demo.locator('[data-lu-mascot]')
       await demo.scrollIntoViewIfNeeded()
@@ -23,7 +25,9 @@ for (const width of [390, 1440]) {
       await expect(mascot).toHaveAttribute('data-lu-state', 'idle')
       await expect(demo.getByRole('button', { name: 'Idle', exact: true })).toHaveAttribute('aria-pressed', 'true')
       await demo.getByRole('button', { name: 'Pause Lu animation' }).click()
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+        .toBeLessThanOrEqual(1)
       await page.locator('.home-lu').screenshot({ path: testInfo.outputPath('lu-section.png') })
       await page.screenshot({ path: testInfo.outputPath('home-after.png'), fullPage: true })
 
@@ -39,7 +43,9 @@ for (const width of [390, 1440]) {
   }
 }
 
-test('Lu keeps reduced-motion poses selectable and updates an existing player when the preference changes', async ({ page }) => {
+test('Lu keeps reduced-motion poses selectable and updates an existing player when the preference changes', async ({
+  page
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/docs/lu')
   const demo = page.locator('[data-lu-demo]')
@@ -67,8 +73,8 @@ test('Lu retains its accessible still when the atlas cannot load', async ({ page
 })
 
 test.describe('Lu without JavaScript', () => {
-  test.use({ javaScriptEnabled: false })
-  test('preserves the mascot, description and integration link', async ({ page }) => {
+  it.use({ javaScriptEnabled: false })
+  it('preserves the mascot, description and integration link', async ({ page }) => {
     await page.goto('/')
     const section = page.locator('.home-lu')
     await section.scrollIntoViewIfNeeded()

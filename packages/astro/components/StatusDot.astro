@@ -17,22 +17,16 @@ interface Props extends HTMLAttributes<'span'> {
   tone?: 'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  label,
-  pulse = false,
-  tone = 'current',
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', label, pulse = false, tone = 'current', ...rest } = Astro.props
 
 const resolvedLabel = resolveLumenOptionalText(label)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-status-dot',
-  tone !== 'current' && `ui-status-dot--${tone}`,
-  pulse && 'ui-status-dot--pulse'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-status-dot', tone !== 'current' && `ui-status-dot--${tone}`, pulse && 'ui-status-dot--pulse'],
+  classProp,
+  className
+)
 ---
 
 <span

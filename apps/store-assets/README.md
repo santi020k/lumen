@@ -25,9 +25,9 @@ contains design assets, not a runnable app or a published package.
   <img src="lumen-playground-mark.svg" alt="Lumen Playground transparent mark" width="160" height="160">
 </p>
 
-| Source | Purpose |
-| --- | --- |
-| `lumen-playground-icon.svg` | Opaque app-icon composition |
+| Source                      | Purpose                                                 |
+| --------------------------- | ------------------------------------------------------- |
+| `lumen-playground-icon.svg` | Opaque app-icon composition                             |
 | `lumen-playground-mark.svg` | Transparent mark for adaptive icons and splash surfaces |
 
 Preserve the canonical monogram geometry and warm point of light. Follow the

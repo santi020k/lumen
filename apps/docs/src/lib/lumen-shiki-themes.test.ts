@@ -23,7 +23,12 @@ test.each([
   ...Object.entries(cachedSanti020kThemes).map(([name, theme]) => [`Santi020k ${name}`, theme] as const)
 ])('%s syntax colors meet AA on their theme background', (_, theme) => {
   const background = luminance(theme.colors['editor.background'])
-  const colors = [theme.colors['editor.foreground'], ...theme.tokenColors.flatMap(token => typeof token.settings.foreground === 'string' ? [token.settings.foreground] : [])]
+  const colors = [
+    theme.colors['editor.foreground'],
+    ...theme.tokenColors.flatMap(token =>
+      typeof token.settings.foreground === 'string' ? [token.settings.foreground] : []
+    )
+  ]
 
   for (const color of colors) {
     const foreground = luminance(color)

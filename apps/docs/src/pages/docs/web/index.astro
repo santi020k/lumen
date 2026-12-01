@@ -52,9 +52,21 @@ const heroStats = [
 ] as const
 
 const setupSteps = [
-  ['1', 'Install a runtime adapter', 'Choose Astro, React, or Elements. Add the optional Lumen CLI separately as a development dependency.'],
-  ['2', 'Load component styles', 'Astro components import their own CSS. React and Elements use the shared foundation plus selected component CSS.'],
-  ['3', 'Use framework behavior', 'Mount the Astro runtime once, use React controllers, or register the required custom elements.']
+  [
+    '1',
+    'Install a runtime adapter',
+    'Choose Astro, React, or Elements. Add the optional Lumen CLI separately as a development dependency.'
+  ],
+  [
+    '2',
+    'Load component styles',
+    'Astro components import their own CSS. React and Elements use the shared foundation plus selected component CSS.'
+  ],
+  [
+    '3',
+    'Use framework behavior',
+    'Mount the Astro runtime once, use React controllers, or register the required custom elements.'
+  ]
 ] as const
 
 const basicThemeSetups = themeSetups.slice(0, 2)

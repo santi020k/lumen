@@ -20,14 +20,16 @@ test('does not initialize absent media components', async () => {
 })
 
 test.each(['comparison', 'upload'] as const)('initializes only the present %s controller', async kind => {
-  document.body.innerHTML = kind === 'comparison' ? '<figure data-ui-image-comparison></figure>' : '<div data-ui-file-upload></div>'
+  document.body.innerHTML =
+    kind === 'comparison' ? '<figure data-ui-image-comparison></figure>' : '<div data-ui-file-upload></div>'
   await initOptionalMediaControllers(document)
   expect(calls[kind]).toHaveBeenCalledExactlyOnceWith(document)
   expect(calls[kind === 'comparison' ? 'upload' : 'comparison']).not.toHaveBeenCalled()
 })
 
 test('limits initialization to the supplied navigation scope', async () => {
-  document.body.innerHTML = '<figure data-ui-image-comparison></figure><section><div data-ui-file-upload></div></section>'
+  document.body.innerHTML =
+    '<figure data-ui-image-comparison></figure><section><div data-ui-file-upload></div></section>'
   const scope = document.querySelector('section')
   if (!scope) throw new Error('Expected scope')
   await initOptionalMediaControllers(scope)

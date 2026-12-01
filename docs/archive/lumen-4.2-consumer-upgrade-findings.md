@@ -172,29 +172,29 @@ Backup, archive, and checkout directories are outside the consumer set.
 Existing dirty checkouts are preserved; isolated checkouts hold upgrades when a release is occupied.
 Local validation and integration outcomes are recorded below. Publication is a separate operation.
 
-| Consumer | Release target | Validation and integration |
-| --- | --- | --- |
-| aaronmgz | `release/v2.2.0` | pnpm run verify:full, including browser suites passed; local commit `68a4d229`. |
-| astro-doctor | `release/v1.5.0` | pnpm run pre-push passed; local commit `eb786885`. |
-| auth | `release/v0.5.1` | pnpm run check; production audit clean passed; local commit `3ddaea4b`. |
-| commitprompt | `release/v1.2.0` | pnpm run validate; repeated after integration passed; local commit `c4269bbc`. |
-| ContracTrack | `release/v1.1.1` | Repository lint; website check/tests/build; iOS, macOS, watchOS builds passed; local commit `152c4ff7`. |
-| coolstead | `release/v1.2.0` | pnpm run check passed; local commit `0bbef7b8`. |
-| cult | `release/v0.3.0` | pnpm run verify; repeated after integration passed; local commit `8254569d`. |
-| dep-beacon | `release/v1.3.0` | pnpm run validate passed; local commit `5fe2cce0`. |
-| eslint-config-basic | `release/v3.6.2` | pnpm run pre-push; pnpm run docs:build passed; local commit `911c3940`. |
-| fenix | `release/v1.2.0` | pnpm run verify after integration passed: 827 application unit and 503 browser tests; upgrade `59281ef8`, validated release `5317369a`. |
-| kinjar | `release/v0.1.1` | pnpm run check passed; local commit `c53b6a8b`. |
-| memudo.ai | `release/v0.0.1` | pnpm run check passed; local commit `6dd1d848`. |
-| observatory | `release/v0.6.0` | pnpm run verify; repeated after integration passed; local commit `125f2410`. |
-| postlens | `release/v2.0.0` | pnpm run check; 6 Planner browser tests; desktop/phone regression captures passed; local commit `7c96fee5`. |
-| quality | `release/v1.4.0` | pnpm run validate passed; local commit `e6e1923f`. |
-| roadscore | `release/v1.4.0` | pnpm run check; pnpm run test passed; local commit `fd60ec21`. |
-| santi020k-og | `release/v1.2.2` | pnpm run validate passed; local commit `c9e5d920`. |
-| santi020k-theme | `release/v3.0.0` | pnpm run validate passed; local commit `c1c99335`. |
-| santi020k-way | `release/v1.0.0` | pnpm run verify; repeated after integration passed; local commit `d45e9e7c`. |
-| website | `release/v4.1.0` | pnpm run verify:fast on Node 24.21.0; 453 unit tests passed; local commit `2f979c76`. |
-| workspace-organizer | `release/v0.3.0` | pnpm run check passed; local commit `1bb63398`. |
+| Consumer            | Release target   | Validation and integration                                                                                                              |
+| ------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| aaronmgz            | `release/v2.2.0` | pnpm run verify:full, including browser suites passed; local commit `68a4d229`.                                                         |
+| astro-doctor        | `release/v1.5.0` | pnpm run pre-push passed; local commit `eb786885`.                                                                                      |
+| auth                | `release/v0.5.1` | pnpm run check; production audit clean passed; local commit `3ddaea4b`.                                                                 |
+| commitprompt        | `release/v1.2.0` | pnpm run validate; repeated after integration passed; local commit `c4269bbc`.                                                          |
+| ContracTrack        | `release/v1.1.1` | Repository lint; website check/tests/build; iOS, macOS, watchOS builds passed; local commit `152c4ff7`.                                 |
+| coolstead           | `release/v1.2.0` | pnpm run check passed; local commit `0bbef7b8`.                                                                                         |
+| cult                | `release/v0.3.0` | pnpm run verify; repeated after integration passed; local commit `8254569d`.                                                            |
+| dep-beacon          | `release/v1.3.0` | pnpm run validate passed; local commit `5fe2cce0`.                                                                                      |
+| eslint-config-basic | `release/v3.6.2` | pnpm run pre-push; pnpm run docs:build passed; local commit `911c3940`.                                                                 |
+| fenix               | `release/v1.2.0` | pnpm run verify after integration passed: 827 application unit and 503 browser tests; upgrade `59281ef8`, validated release `5317369a`. |
+| kinjar              | `release/v0.1.1` | pnpm run check passed; local commit `c53b6a8b`.                                                                                         |
+| memudo.ai           | `release/v0.0.1` | pnpm run check passed; local commit `6dd1d848`.                                                                                         |
+| observatory         | `release/v0.6.0` | pnpm run verify; repeated after integration passed; local commit `125f2410`.                                                            |
+| postlens            | `release/v2.0.0` | pnpm run check; 6 Planner browser tests; desktop/phone regression captures passed; local commit `7c96fee5`.                             |
+| quality             | `release/v1.4.0` | pnpm run validate passed; local commit `e6e1923f`.                                                                                      |
+| roadscore           | `release/v1.4.0` | pnpm run check; pnpm run test passed; local commit `fd60ec21`.                                                                          |
+| santi020k-og        | `release/v1.2.2` | pnpm run validate passed; local commit `c9e5d920`.                                                                                      |
+| santi020k-theme     | `release/v3.0.0` | pnpm run validate passed; local commit `c1c99335`.                                                                                      |
+| santi020k-way       | `release/v1.0.0` | pnpm run verify; repeated after integration passed; local commit `d45e9e7c`.                                                            |
+| website             | `release/v4.1.0` | pnpm run verify:fast on Node 24.21.0; 453 unit tests passed; local commit `2f979c76`.                                                   |
+| workspace-organizer | `release/v0.3.0` | pnpm run check passed; local commit `1bb63398`.                                                                                         |
 
 Additional consumer improvements:
 

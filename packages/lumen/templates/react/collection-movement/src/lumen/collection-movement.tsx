@@ -1,9 +1,11 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-
 import type { LumenCollectionMove, LumenCollectionNode } from '@santi020k/lumen-core'
 import { Button, Card, Field, Label, Select, Stack, useCollectionMovement } from '@santi020k/lumen-react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
-export interface CollectionRecord extends LumenCollectionNode { label: string, container?: boolean }
+export interface CollectionRecord extends LumenCollectionNode {
+  label: string
+  container?: boolean
+}
 export interface CollectionMovementRecipeProps {
   items: readonly CollectionRecord[]
   onMove: (move: LumenCollectionMove, items: readonly CollectionRecord[]) => void
@@ -12,7 +14,10 @@ export interface CollectionMovementRecipeProps {
 }
 
 export const CollectionMovementRecipe = ({
-  items, onMove, disabled = false, status
+  items,
+  onMove,
+  disabled = false,
+  status
 }: CollectionMovementRecipeProps) => {
   const id = useId()
   const handlesRef = useRef(new Map<string, HTMLButtonElement>())
@@ -38,14 +43,18 @@ export const CollectionMovementRecipe = ({
     },
     disabled,
     canMove: move => move.position !== 'inside' || items.some(item => item.id === move.targetId && item.container),
-    labels: { handle: item => `Move ${item.label}`, invalid: 'That destination is unavailable.', requested: (item, target, placement) => `Move requested: ${item.label} ${placement} ${target.label}.` }
+    labels: {
+      handle: item => `Move ${item.label}`,
+      invalid: 'That destination is unavailable.',
+      requested: (item, target, placement) => `Move requested: ${item.label} ${placement} ${target.label}.`
+    }
   })
 
   const selected = items.find(item => item.id === movement.selectedId)
 
-  const targets = items.filter(item => (
-    selected && movement.canMove({ itemId: selected.id, targetId: item.id, position })
-  ))
+  const targets = items.filter(
+    item => selected && movement.canMove({ itemId: selected.id, targetId: item.id, position })
+  )
 
   const depths = new Map<string, number>()
 
@@ -60,7 +69,15 @@ export const CollectionMovementRecipe = ({
             depths.set(item.id, depth)
 
             return (
-              <Stack key={item.id} role="listitem" direction="horizontal" wrap gap="related" style={{ marginInlineStart: `${Math.min(depth, 6)}rem` }} {...movement.getDropProps(item.id)}>
+              <Stack
+                key={item.id}
+                role="listitem"
+                direction="horizontal"
+                wrap
+                gap="related"
+                style={{ marginInlineStart: `${Math.min(depth, 6)}rem` }}
+                {...movement.getDropProps(item.id)}
+              >
                 <span>
                   {item.label}
                   {item.container ? ' (folder)' : ''}
@@ -86,7 +103,11 @@ export const CollectionMovementRecipe = ({
               <Select
                 id={`${id}-position`}
                 value={position}
-                options={[{ value: 'before', label: 'Before' }, { value: 'after', label: 'After' }, { value: 'inside', label: 'Inside folder' }]}
+                options={[
+                  { value: 'before', label: 'Before' },
+                  { value: 'after', label: 'After' },
+                  { value: 'inside', label: 'Inside folder' }
+                ]}
                 onValueChange={value => {
                   if (value === 'before' || value === 'after' || value === 'inside') setPosition(value)
                 }}
@@ -94,7 +115,13 @@ export const CollectionMovementRecipe = ({
             </Field>
             <Field controlId={`${id}-target`}>
               <Label htmlFor={`${id}-target`}>Destination</Label>
-              <Select id={`${id}-target`} value={targets.some(item => item.id === targetId) ? targetId : ''} placeholder="Choose destination" options={targets.map(item => ({ value: item.id, label: item.label }))} onValueChange={setTargetId} />
+              <Select
+                id={`${id}-target`}
+                value={targets.some(item => item.id === targetId) ? targetId : ''}
+                placeholder="Choose destination"
+                options={targets.map(item => ({ value: item.id, label: item.label }))}
+                onValueChange={setTargetId}
+              />
             </Field>
             <Stack direction="horizontal" gap="related" wrap>
               <Button
@@ -106,7 +133,9 @@ export const CollectionMovementRecipe = ({
               >
                 Move item
               </Button>
-              <Button type="button" variant="outline" onClick={movement.cancel}>Cancel move</Button>
+              <Button type="button" variant="outline" onClick={movement.cancel}>
+                Cancel move
+              </Button>
             </Stack>
           </Stack>
         )}

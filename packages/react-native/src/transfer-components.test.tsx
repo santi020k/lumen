@@ -44,11 +44,22 @@ const invoke = (instance: TestInstance, key: string, args: readonly unknown[] = 
   })
 }
 const find = (root: Root, label: string): TestInstance => {
-  const match = root.container.queryAll(instance => (instance.type === 'Button' || instance.type === 'Checkbox') && read(instance, 'accessibilityLabel') === label)[0]
+  const match = root.container.queryAll(
+    instance =>
+      (instance.type === 'Button' || instance.type === 'Checkbox') && read(instance, 'accessibilityLabel') === label
+  )[0]
   if (!match) throw new Error(`Missing ${label}`)
   return match
 }
-const props = (): LumenTransferProps => ({ label: 'Transfer', items: [{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta', disabled: true }], value: { selectedIds: ['missing'], checkedIds: ['a', 'b', 'unknown'] }, onValueChange: vi.fn() })
+const props = (): LumenTransferProps => ({
+  label: 'Transfer',
+  items: [
+    { id: 'a', label: 'Alpha' },
+    { id: 'b', label: 'Beta', disabled: true }
+  ],
+  value: { selectedIds: ['missing'], checkedIds: ['a', 'b', 'unknown'] },
+  onValueChange: vi.fn()
+})
 test('controlled checkbox and move callbacks preserve host input and hidden IDs', () => {
   const input = props()
   const root = render(input)
@@ -72,9 +83,16 @@ test('read-only disabled and per-item disabled guard direct handlers', () => {
   expect(input.onValueChange).not.toHaveBeenCalled()
 })
 test('invalid loading and error hide stale controls; valid empty items retain disabled moves', () => {
-  for (const state of [{ loading: true }, { error: 'Unavailable' }, { items: [...props().items, ...props().items] }, { value: { selectedIds: ['a', 'a'], checkedIds: [] } }]) {
+  for (const state of [
+    { loading: true },
+    { error: 'Unavailable' },
+    { items: [...props().items, ...props().items] },
+    { value: { selectedIds: ['a', 'a'], checkedIds: [] } }
+  ]) {
     const root = render({ ...props(), ...state })
-    expect(root.container.queryAll(instance => instance.type === 'Checkbox' || instance.type === 'Button')).toHaveLength(0)
+    expect(
+      root.container.queryAll(instance => instance.type === 'Checkbox' || instance.type === 'Button')
+    ).toHaveLength(0)
   }
   const root = render({ ...props(), items: [] })
   expect(read(find(root, 'Move to selected'), 'disabled')).toBe(true)

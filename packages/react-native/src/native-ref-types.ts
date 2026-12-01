@@ -1,12 +1,5 @@
 import type { ComponentRef, Ref } from 'react'
-import type {
-  ActivityIndicator,
-  Image,
-  Switch,
-  Text,
-  TextInput,
-  View
-} from 'react-native'
+import type { ActivityIndicator, Image, Switch, Text, TextInput, View } from 'react-native'
 
 export type LumenActivityIndicatorRef = Ref<ComponentRef<typeof ActivityIndicator>>
 export type LumenImageRef = Ref<ComponentRef<typeof Image>>

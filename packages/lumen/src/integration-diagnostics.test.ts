@@ -2,21 +2,18 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
-import {
-  createLumenSetup,
-  inspectLumenIntegration,
-  type LumenDiagnosticFinding
-} from './integration-diagnostics.js'
+import { createLumenSetup, inspectLumenIntegration, type LumenDiagnosticFinding } from './integration-diagnostics.js'
 
 describe('Lumen integration diagnostics', () => {
-  test('follows a critical stylesheet through relative imports and flags uncovered components', async () => {
+  it('follows a critical stylesheet through relative imports and flags uncovered components', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-critical-style-'))
 
     try {
       const page = join(root, 'index.astro')
-      const content = (name: string): string => `---\nimport { ${name} } from '@santi020k/lumen-astro'\nimport './global.css'\n---\n<${name} />\n`
+      const content = (name: string): string =>
+        `---\nimport { ${name} } from '@santi020k/lumen-astro'\nimport './global.css'\n---\n<${name} />\n`
 
       await writeFile(page, content('Card'))
       await writeFile(join(root, 'global.css'), '@import url("./library.css");\n')
@@ -43,22 +40,19 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('distinguishes static Astro use from missing interactive runtime setup', async () => {
+  it('distinguishes static Astro use from missing interactive runtime setup', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-'))
 
     try {
       await mkdir(join(root, 'src'), { recursive: true })
-      await writeFile(
-        join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n'
-      )
-      await writeFile(
-        join(root, 'src', 'page.astro'), 'import { Card } from \'@santi020k/lumen-astro\'\n<Card />\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
+      await writeFile(join(root, 'src', 'page.astro'), "import { Card } from '@santi020k/lumen-astro'\n<Card />\n")
 
       expect((await inspectLumenIntegration(root)).healthy).toBe(true)
 
       await writeFile(
-        join(root, 'src', 'page.astro'), 'import { Card, Dialog } from \'@santi020k/lumen-astro\'\n<Card /><Dialog />\n'
+        join(root, 'src', 'page.astro'),
+        "import { Card, Dialog } from '@santi020k/lumen-astro'\n<Card /><Dialog />\n"
       )
 
       const report = await inspectLumenIntegration(root)
@@ -71,7 +65,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test.each([
+  it.each([
     ['import Runtime from', 'Runtime'],
     ['import { default as Runtime } from', 'Runtime'],
     ['import $Runtime from', '$Runtime']
@@ -97,37 +91,50 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('does not count type-only runtime bindings or similarly prefixed tags', async () => {
+  it('does not count type-only runtime bindings or similarly prefixed tags', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-alias-boundary-'))
 
     try {
       await mkdir(join(root, 'src'), { recursive: true })
       await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
       const file = join(root, 'src', 'page.astro')
-      const componentImport = 'import { Dialog } from \'@santi020k/lumen-astro\'\n'
+      const componentImport = "import { Dialog } from '@santi020k/lumen-astro'\n"
 
       for (const local of ['Runtime', 'UIPrimitives']) {
-        await writeFile(file, `---\n${componentImport}import type ${local} from '@santi020k/lumen-astro/runtime'\n---\n<Dialog /><${local} />`)
-        expect((await inspectLumenIntegration(root)).findings).toContainEqual(expect.objectContaining({ rule: 'astro-runtime-missing' }))
+        await writeFile(
+          file,
+          `---\n${componentImport}import type ${local} from '@santi020k/lumen-astro/runtime'\n---\n<Dialog /><${local} />`
+        )
+        expect((await inspectLumenIntegration(root)).findings).toContainEqual(
+          expect.objectContaining({ rule: 'astro-runtime-missing' })
+        )
       }
-      await writeFile(file, `---\n${componentImport}import Runtime from '@santi020k/lumen-astro/runtime'\n---\n<Dialog />${'<RuntimeExtra />'.repeat(20_000)}`)
-      expect((await inspectLumenIntegration(root)).findings).toContainEqual(expect.objectContaining({ rule: 'astro-runtime-missing' }))
+      await writeFile(
+        file,
+        `---\n${componentImport}import Runtime from '@santi020k/lumen-astro/runtime'\n---\n<Dialog />${'<RuntimeExtra />'.repeat(20_000)}`
+      )
+      expect((await inspectLumenIntegration(root)).findings).toContainEqual(
+        expect.objectContaining({ rule: 'astro-runtime-missing' })
+      )
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('does not treat Astro frontmatter strings, comments, or attribute examples as runtime mounts', async () => {
+  it('does not treat Astro frontmatter strings, comments, or attribute examples as runtime mounts', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-alias-comments-'))
 
     try {
       await mkdir(join(root, 'src'), { recursive: true })
       await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
       const file = join(root, 'src', 'page.astro')
-      const source = '---\nimport { Dialog } from \'@santi020k/lumen-astro\'\nimport Runtime from \'@santi020k/lumen-astro/runtime\'\nconst example = \'<Runtime />\'\n---\n<Dialog /><!-- <Runtime /> --><pre data-example="<Runtime />" />'
+      const source =
+        "---\nimport { Dialog } from '@santi020k/lumen-astro'\nimport Runtime from '@santi020k/lumen-astro/runtime'\nconst example = '<Runtime />'\n---\n<Dialog /><!-- <Runtime /> --><pre data-example=\"<Runtime />\" />"
 
       await writeFile(file, source)
-      expect((await inspectLumenIntegration(root)).findings).toContainEqual(expect.objectContaining({ rule: 'astro-runtime-missing' }))
+      expect((await inspectLumenIntegration(root)).findings).toContainEqual(
+        expect.objectContaining({ rule: 'astro-runtime-missing' })
+      )
       await writeFile(file, `${source}<Runtime />`)
       await expect(inspectLumenIntegration(root)).resolves.toMatchObject({ healthy: true })
     } finally {
@@ -135,7 +142,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test.each([
+  it.each([
     '<script>const example = "<Runtime />";</script>',
     '<style>.example::after { content: "<Runtime />"; }</style>',
     '{"<Runtime />"}',
@@ -143,7 +150,7 @@ describe('Lumen integration diagnostics', () => {
     '{(() => { for (const item of /<Runtime>/.source) {} })()}',
     '{(() => { for (const item of /* iterable */ /<Runtime>/.source) {} })()}',
     '{(async () => { for await (const item of /<Runtime>/.source) {} })()}',
-    '{\'<Runtime />\'}',
+    "{'<Runtime />'}",
     '{`<Runtime />`}',
     '{/* <Runtime /> */ null}',
     '{// <Runtime />\n null}',
@@ -161,10 +168,13 @@ describe('Lumen integration diagnostics', () => {
       await mkdir(join(root, 'src'), { recursive: true })
       await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
       const file = join(root, 'src', 'page.astro')
-      const header = '---\nimport { Dialog } from \'@santi020k/lumen-astro\'\nimport Runtime from \'@santi020k/lumen-astro/runtime\'\n---\n'
+      const header =
+        "---\nimport { Dialog } from '@santi020k/lumen-astro'\nimport Runtime from '@santi020k/lumen-astro/runtime'\n---\n"
 
       await writeFile(file, `${header}<Dialog />${example}`)
-      expect((await inspectLumenIntegration(root)).findings).toContainEqual(expect.objectContaining({ rule: 'astro-runtime-missing' }))
+      expect((await inspectLumenIntegration(root)).findings).toContainEqual(
+        expect.objectContaining({ rule: 'astro-runtime-missing' })
+      )
       await writeFile(file, `${header}<Dialog />${example}{true && <Runtime />}`)
       await expect(inspectLumenIntegration(root)).resolves.toMatchObject({ healthy: true })
     } finally {
@@ -172,7 +182,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test.each([
+  it.each([
     ['Runtime', `<script>const text = "${'\u0130'.repeat(20)}";</script><Runtime />`, true],
     ['Runtime', '{1 < 2 && <Runtime />}', true],
     ['Runtime', '{a<b && <Runtime />}', true],
@@ -190,7 +200,10 @@ describe('Lumen integration diagnostics', () => {
     try {
       await mkdir(join(root, 'src'), { recursive: true })
       await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
-      await writeFile(join(root, 'src', 'page.astro'), `---\nimport { Dialog } from '@santi020k/lumen-astro'\nimport ${local} from '@santi020k/lumen-astro/runtime'\n---\n<Dialog />${markup}`)
+      await writeFile(
+        join(root, 'src', 'page.astro'),
+        `---\nimport { Dialog } from '@santi020k/lumen-astro'\nimport ${local} from '@santi020k/lumen-astro/runtime'\n---\n<Dialog />${markup}`
+      )
       const report = await inspectLumenIntegration(root)
 
       expect(report.healthy).toBe(healthy)
@@ -202,25 +215,33 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('detects aliased runtime mounts shared between a layout and a route', async () => {
+  it('detects aliased runtime mounts shared between a layout and a route', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-alias-layout-'))
 
     try {
       await mkdir(join(root, 'src', 'layouts'), { recursive: true })
       await mkdir(join(root, 'src', 'pages'), { recursive: true })
       await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
-      await writeFile(join(root, 'src', 'layouts', 'Base.astro'), '---\nimport Runtime from \'@santi020k/lumen-astro/runtime\'\n---\n<Runtime /><slot />')
-      await writeFile(join(root, 'src', 'pages', 'index.astro'), '---\nimport { Dialog } from \'@santi020k/lumen-astro\'\nimport AppRuntime from \'@santi020k/lumen-astro/runtime\'\n---\n<Dialog /><AppRuntime />')
+      await writeFile(
+        join(root, 'src', 'layouts', 'Base.astro'),
+        "---\nimport Runtime from '@santi020k/lumen-astro/runtime'\n---\n<Runtime /><slot />"
+      )
+      await writeFile(
+        join(root, 'src', 'pages', 'index.astro'),
+        "---\nimport { Dialog } from '@santi020k/lumen-astro'\nimport AppRuntime from '@santi020k/lumen-astro/runtime'\n---\n<Dialog /><AppRuntime />"
+      )
       const report = await inspectLumenIntegration(root)
 
-      expect(report.findings).toContainEqual(expect.objectContaining({ file: 'src/pages/index.astro', rule: 'astro-runtime-duplicate' }))
+      expect(report.findings).toContainEqual(
+        expect.objectContaining({ file: 'src/pages/index.astro', rule: 'astro-runtime-duplicate' })
+      )
       expect(report.findings).not.toContainEqual(expect.objectContaining({ rule: 'astro-runtime-missing' }))
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('scopes styles and runtime mounts to workspace application boundaries', async () => {
+  it('scopes styles and runtime mounts to workspace application boundaries', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-workspace-'))
 
     try {
@@ -231,44 +252,43 @@ describe('Lumen integration diagnostics', () => {
 
         await mkdir(join(applicationRoot, 'src', 'pages'), { recursive: true })
         await writeFile(join(applicationRoot, 'package.json'), `{"name":"${application}"}\n`)
-        await writeFile(
-          join(applicationRoot, 'src', 'global.css'),
-          '@import "@santi020k/lumen-astro/styles.css";\n'
-        )
+        await writeFile(join(applicationRoot, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
         await writeFile(
           join(applicationRoot, 'src', 'pages', 'index.astro'),
-          'import { Dialog } from \'@santi020k/lumen-astro\'\nimport UIPrimitives from \'@santi020k/lumen-astro/runtime\'\n<Dialog /><UIPrimitives />\n'
+          "import { Dialog } from '@santi020k/lumen-astro'\nimport UIPrimitives from '@santi020k/lumen-astro/runtime'\n<Dialog /><UIPrimitives />\n"
         )
       }
 
       const report = await inspectLumenIntegration(root)
 
       expect(report.healthy).toBe(true)
-      expect(report.findings).not.toContainEqual(expect.objectContaining({
-        rule: 'astro-runtime-duplicate'
-      }))
-      expect(report.findings).not.toContainEqual(expect.objectContaining({
-        rule: 'framework-style-duplicate'
-      }))
+      expect(report.findings).not.toContainEqual(
+        expect.objectContaining({
+          rule: 'astro-runtime-duplicate'
+        })
+      )
+      expect(report.findings).not.toContainEqual(
+        expect.objectContaining({
+          rule: 'framework-style-duplicate'
+        })
+      )
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('allows one page-local runtime mount per mutually exclusive Astro route', async () => {
+  it('allows one page-local runtime mount per mutually exclusive Astro route', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-routes-'))
 
     try {
       await mkdir(join(root, 'src', 'pages'), { recursive: true })
       await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
 
       for (const page of ['index', 'gallery']) {
         await writeFile(
           join(root, 'src', 'pages', `${page}.astro`),
-          'import { Dialog } from \'@santi020k/lumen-astro\'\nimport UIPrimitives from \'@santi020k/lumen-astro/runtime\'\n<Dialog /><UIPrimitives />\n'
+          "import { Dialog } from '@santi020k/lumen-astro'\nimport UIPrimitives from '@santi020k/lumen-astro/runtime'\n<Dialog /><UIPrimitives />\n"
         )
       }
 
@@ -280,38 +300,38 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('reports a route runtime mount when the application layout already mounts it', async () => {
+  it('reports a route runtime mount when the application layout already mounts it', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-layout-'))
 
     try {
       await mkdir(join(root, 'src', 'layouts'), { recursive: true })
       await mkdir(join(root, 'src', 'pages'), { recursive: true })
       await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
       await writeFile(
         join(root, 'src', 'layouts', 'Base.astro'),
-        'import UIPrimitives from \'@santi020k/lumen-astro/runtime\'\n<UIPrimitives />\n'
+        "import UIPrimitives from '@santi020k/lumen-astro/runtime'\n<UIPrimitives />\n"
       )
       await writeFile(
         join(root, 'src', 'pages', 'index.astro'),
-        'import { Dialog } from \'@santi020k/lumen-astro\'\nimport UIPrimitives from \'@santi020k/lumen-astro/runtime\'\n<Dialog /><UIPrimitives />\n'
+        "import { Dialog } from '@santi020k/lumen-astro'\nimport UIPrimitives from '@santi020k/lumen-astro/runtime'\n<Dialog /><UIPrimitives />\n"
       )
 
       const report = await inspectLumenIntegration(root)
 
       expect(report.healthy).toBe(false)
-      expect(report.findings).toContainEqual(expect.objectContaining({
-        file: 'src/pages/index.astro',
-        rule: 'astro-runtime-duplicate'
-      }))
+      expect(report.findings).toContainEqual(
+        expect.objectContaining({
+          file: 'src/pages/index.astro',
+          rule: 'astro-runtime-duplicate'
+        })
+      )
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('reports duplicate adapter styles across an application boundary', async () => {
+  it('reports duplicate adapter styles across an application boundary', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-style-layout-'))
 
     try {
@@ -330,16 +350,18 @@ describe('Lumen integration diagnostics', () => {
       const report = await inspectLumenIntegration(root)
 
       expect(report.healthy).toBe(false)
-      expect(report.findings).toContainEqual(expect.objectContaining({
-        file: 'src/pages/index.astro',
-        rule: 'framework-style-duplicate'
-      }))
+      expect(report.findings).toContainEqual(
+        expect.objectContaining({
+          file: 'src/pages/index.astro',
+          rule: 'framework-style-duplicate'
+        })
+      )
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('propagates shared package requirements to Astro and React application boundaries', async () => {
+  it('propagates shared package requirements to Astro and React application boundaries', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-shared-ui-'))
 
     try {
@@ -364,11 +386,11 @@ describe('Lumen integration diagnostics', () => {
       )
       await writeFile(
         join(astroLibrary, 'src', 'Dialog.astro'),
-        'import { Dialog } from \'@santi020k/lumen-astro\'\n<Dialog />\n'
+        "import { Dialog } from '@santi020k/lumen-astro'\n<Dialog />\n"
       )
       await writeFile(
         join(reactLibrary, 'src', 'Card.tsx'),
-        'import { Card } from \'@santi020k/lumen-react\'\nexport const SharedCard = () => <Card />\n'
+        "import { Card } from '@santi020k/lumen-react'\nexport const SharedCard = () => <Card />\n"
       )
       await writeFile(
         join(astroApplication, 'package.json'),
@@ -380,39 +402,40 @@ describe('Lumen integration diagnostics', () => {
       )
       await writeFile(
         join(astroApplication, 'src', 'layouts', 'Base.astro'),
-        'import UIPrimitives from \'@santi020k/lumen-astro/runtime\'\nimport \'@santi020k/lumen-astro/styles.css\'\n<UIPrimitives /><slot />\n'
+        "import UIPrimitives from '@santi020k/lumen-astro/runtime'\nimport '@santi020k/lumen-astro/styles.css'\n<UIPrimitives /><slot />\n"
       )
       await writeFile(
         join(reactApplication, 'src', 'app', 'layout.tsx'),
-        'import \'@santi020k/lumen-react/styles.css\'\nexport default function Layout({ children }: { children: React.ReactNode }) { return children }\n'
+        "import '@santi020k/lumen-react/styles.css'\nexport default function Layout({ children }: { children: React.ReactNode }) { return children }\n"
       )
 
       const report = await inspectLumenIntegration(root)
 
       expect(report.healthy).toBe(true)
       expect(report.frameworks).toEqual(expect.arrayContaining(['astro', 'react']))
-      expect(report.findings).not.toContainEqual(expect.objectContaining({
-        rule: 'framework-style-missing'
-      }))
-
-      await writeFile(
-        join(reactLibrary, 'src', 'styles.css'),
-        '@import "@santi020k/lumen-react/styles.css";\n'
+      expect(report.findings).not.toContainEqual(
+        expect.objectContaining({
+          rule: 'framework-style-missing'
+        })
       )
+
+      await writeFile(join(reactLibrary, 'src', 'styles.css'), '@import "@santi020k/lumen-react/styles.css";\n')
 
       const styleReport = await inspectLumenIntegration(root)
 
       expect(styleReport.healthy).toBe(true)
-      expect(styleReport.findings).toContainEqual(expect.objectContaining({
-        rule: 'shared-library-adapter-style',
-        severity: 'advisory'
-      }))
+      expect(styleReport.findings).toContainEqual(
+        expect.objectContaining({
+          rule: 'shared-library-adapter-style',
+          severity: 'advisory'
+        })
+      )
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('supports an explicit library boundary for private wrapper packages', async () => {
+  it('supports an explicit library boundary for private wrapper packages', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-private-library-'))
 
     try {
@@ -421,10 +444,7 @@ describe('Lumen integration diagnostics', () => {
         join(root, 'package.json'),
         '{"name":"@example/private-ui","private":true,"lumen":{"integrationBoundary":"library"}}\n'
       )
-      await writeFile(
-        join(root, 'src', 'index.tsx'),
-        'export { Card } from "@santi020k/lumen-react"\n'
-      )
+      await writeFile(join(root, 'src', 'index.tsx'), 'export { Card } from "@santi020k/lumen-react"\n')
 
       const report = await inspectLumenIntegration(root)
 
@@ -435,7 +455,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('ignores generated output and package-name strings that are not imports', async () => {
+  it('ignores generated output and package-name strings that are not imports', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-generated-'))
 
     try {
@@ -444,15 +464,10 @@ describe('Lumen integration diagnostics', () => {
       await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
       await writeFile(
         join(root, 'src', 'catalog.ts'),
-        'export const packages = [\'@santi020k/lumen-elements\', \'@santi020k/lumen-react\']\n'
+        "export const packages = ['@santi020k/lumen-elements', '@santi020k/lumen-react']\n"
       )
-      await writeFile(
-        join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n'
-      )
-      await writeFile(
-        join(root, 'src', 'page.astro'),
-        'import { Card } from \'@santi020k/lumen-astro\'\n<Card />\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
+      await writeFile(join(root, 'src', 'page.astro'), "import { Card } from '@santi020k/lumen-astro'\n<Card />\n")
       await writeFile(
         join(root, '.open-next', 'assets', 'compiled.css'),
         '.ui-internal { color: red; }\n/* @santi020k/lumen-react */\n'
@@ -468,7 +483,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('validates Tailwind order only in a Lumen stylesheet entry', async () => {
+  it('validates Tailwind order only in a Lumen stylesheet entry', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-tailwind-'))
 
     try {
@@ -479,15 +494,9 @@ describe('Lumen integration diagnostics', () => {
         join(root, 'src', 'global.css'),
         '@import "@santi020k/lumen-astro/layers.css";\n@import "tailwindcss";\n@import "@santi020k/lumen-astro/styles.css";\n'
       )
-      await writeFile(
-        join(root, 'src', 'prose.css'),
-        '/* This builds on @tailwindcss/typography. */\n'
-      )
+      await writeFile(join(root, 'src', 'prose.css'), '/* This builds on @tailwindcss/typography. */\n')
       await writeFile(join(root, 'fixtures', 'tailwind.css'), '@import "tailwindcss";\n')
-      await writeFile(
-        join(root, 'src', 'page.astro'),
-        'import { Card } from \'@santi020k/lumen-astro\'\n<Card />\n'
-      )
+      await writeFile(join(root, 'src', 'page.astro'), "import { Card } from '@santi020k/lumen-astro'\n<Card />\n")
 
       await expect(inspectLumenIntegration(root)).resolves.toMatchObject({
         findings: [],
@@ -507,46 +516,43 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('reports adapter styles that do not match component imports', async () => {
+  it('reports adapter styles that do not match component imports', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-adapter-'))
 
     try {
       await mkdir(join(root, 'src'), { recursive: true })
       await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'global.css'), '@import "@santi020k/lumen-react/styles.css";\n'
-      )
-      await writeFile(
-        join(root, 'src', 'page.astro'),
-        'import { Card } from \'@santi020k/lumen-astro\'\n<Card />\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-react/styles.css";\n')
+      await writeFile(join(root, 'src', 'page.astro'), "import { Card } from '@santi020k/lumen-astro'\n<Card />\n")
 
       const report = await inspectLumenIntegration(root)
 
       expect(report.frameworks).toEqual(['astro'])
-      expect(report.findings).toContainEqual(expect.objectContaining({
-        rule: 'adapter-style-mismatch'
-      }))
-      expect(report.findings).toContainEqual(expect.objectContaining({
-        rule: 'framework-style-missing'
-      }))
+      expect(report.findings).toContainEqual(
+        expect.objectContaining({
+          rule: 'adapter-style-mismatch'
+        })
+      )
+      expect(report.findings).toContainEqual(
+        expect.objectContaining({
+          rule: 'framework-style-missing'
+        })
+      )
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('does not require UIPrimitives for application-controlled toggles', async () => {
+  it('does not require UIPrimitives for application-controlled toggles', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-controlled-'))
 
     try {
       await mkdir(join(root, 'src'), { recursive: true })
       await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
       await writeFile(
         join(root, 'src', 'page.astro'),
-        'import { Toggle } from \'@santi020k/lumen-astro\'\n<Toggle controlled pressed>Preview</Toggle>\n'
+        "import { Toggle } from '@santi020k/lumen-astro'\n<Toggle controlled pressed>Preview</Toggle>\n"
       )
 
       const controlledReport = await inspectLumenIntegration(root)
@@ -556,31 +562,30 @@ describe('Lumen integration diagnostics', () => {
 
       await writeFile(
         join(root, 'src', 'page.astro'),
-        'import { Toggle } from \'@santi020k/lumen-astro\'\n<Toggle pressed>Preview</Toggle>\n'
+        "import { Toggle } from '@santi020k/lumen-astro'\n<Toggle pressed>Preview</Toggle>\n"
       )
 
       const uncontrolledReport = await inspectLumenIntegration(root)
 
       expect(uncontrolledReport.healthy).toBe(false)
-      expect(uncontrolledReport.findings).toContainEqual(expect.objectContaining({
-        file: 'src/page.astro',
-        rule: 'astro-runtime-missing'
-      }))
+      expect(uncontrolledReport.findings).toContainEqual(
+        expect.objectContaining({
+          file: 'src/page.astro',
+          rule: 'astro-runtime-missing'
+        })
+      )
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('deduplicates repeated internal selector advisories', async () => {
+  it('deduplicates repeated internal selector advisories', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-selectors-'))
 
     try {
       await mkdir(join(root, 'src'), { recursive: true })
       await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
-      await writeFile(
-        join(root, 'src', 'global.css'),
-        '.ui-private {}\n.wrapper .ui-private {}\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '.ui-private {}\n.wrapper .ui-private {}\n')
 
       const report = await inspectLumenIntegration(root)
 
@@ -590,7 +595,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('provides component-aware internal selector remediation for Astro', async () => {
+  it('provides component-aware internal selector remediation for Astro', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-astro-selectors-'))
 
     try {
@@ -598,15 +603,14 @@ describe('Lumen integration diagnostics', () => {
       await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
       await writeFile(
         join(root, 'src', 'page.astro'),
-        'import { Badge, Card } from \'@santi020k/lumen-astro\'\n<Badge /><Card />\n'
+        "import { Badge, Card } from '@santi020k/lumen-astro'\n<Badge /><Card />\n"
       )
       await writeFile(
         join(root, 'src', 'global.css'),
         '.ui-badge {}\n.ui-card--glass {}\n.ui-card__header {}\n.ui-private {}\n.ui-timeline-item__dot {}\n.ui-theme-toggle__sun {}\n.ui-world-map__zoom-controls {}\n'
       )
 
-      const findings = (await inspectLumenIntegration(root)).findings
-        .filter(item => item.rule === 'internal-selector')
+      const findings = (await inspectLumenIntegration(root)).findings.filter(item => item.rule === 'internal-selector')
       const badge = findings.find(item => item.message.includes('.ui-badge'))
       const cardModifier = findings.find(item => item.message.includes('.ui-card--glass'))
       const cardPart = findings.find(item => item.message.includes('.ui-card__header'))
@@ -631,7 +635,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test.each([
+  it.each([
     {
       expected: 'public className prop in React',
       packageName: '@santi020k/lumen-react',
@@ -654,9 +658,7 @@ describe('Lumen integration diagnostics', () => {
       )
       await writeFile(join(root, 'src', 'global.css'), '.ui-icon {}\n')
 
-      const icon = (await inspectLumenIntegration(root)).findings.find(
-        item => item.rule === 'internal-selector'
-      )
+      const icon = (await inspectLumenIntegration(root)).findings.find(item => item.rule === 'internal-selector')
 
       expect(icon?.message).toContain('Icon component')
       expect(icon?.remediation).toContain(fixture.expected)
@@ -666,7 +668,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('suggests Lumen primitives for common hand-built behavior without blocking the audit', async () => {
+  it('suggests Lumen primitives for common hand-built behavior without blocking the audit', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-duplication-'))
 
     try {
@@ -690,27 +692,27 @@ describe('Lumen integration diagnostics', () => {
           </>
         `
       )
-      await writeFile(
-        join(root, 'src', 'global.css'), '@import "@santi020k/lumen-react/styles.css";\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-react/styles.css";\n')
 
       const report = await inspectLumenIntegration(root)
       const rules = report.findings.map(item => item.rule)
 
       expect(report.healthy).toBe(true)
-      expect(rules).toEqual(expect.arrayContaining([
-        'hand-built-dialog-focus',
-        'hand-built-dropdown',
-        'hand-built-menu-keyboard',
-        'hand-built-theme-persistence'
-      ]))
+      expect(rules).toEqual(
+        expect.arrayContaining([
+          'hand-built-dialog-focus',
+          'hand-built-dropdown',
+          'hand-built-menu-keyboard',
+          'hand-built-theme-persistence'
+        ])
+      )
       expect(report.findings.every(item => item.severity === 'advisory')).toBe(true)
     } finally {
       await rm(root, { force: true, recursive: true })
     }
   })
 
-  test('does not suggest replacements when the matching Lumen primitives are imported', async () => {
+  it('does not suggest replacements when the matching Lumen primitives are imported', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-primitives-'))
 
     try {
@@ -725,9 +727,7 @@ describe('Lumen integration diagnostics', () => {
           export const Page = () => <><details className="dropdown" /><div role="dialog" aria-modal="true" onKeyDown={event => event.key === 'Tab' && event.currentTarget.focus()} /><div role="menu" onKeyDown={event => event.key === 'ArrowDown'} /><Dialog /><DropdownMenu /><ThemeToggle /></>
         `
       )
-      await writeFile(
-        join(root, 'src', 'global.css'), '@import "@santi020k/lumen-react/styles.css";\n'
-      )
+      await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-react/styles.css";\n')
 
       const report = await inspectLumenIntegration(root)
 
@@ -737,7 +737,7 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
-  test('prints deterministic framework and Tailwind setup', () => {
+  it('prints deterministic framework and Tailwind setup', () => {
     expect(createLumenSetup('react', true)).toContain('@import "tailwindcss";')
     expect(createLumenSetup('astro')).toContain('<UIPrimitives />')
     expect(createLumenSetup('elements')).toContain('/styles/foundation.css')
@@ -746,30 +746,109 @@ describe('Lumen integration diagnostics', () => {
 })
 
 test.each([
-  ['core', 'import { Button } from \'@santi020k/lumen-react/components/button\'\nimport \'@santi020k/lumen-core/styles/foundation.css\'\nimport \'@santi020k/lumen-core/styles/components/button.css\'', true],
-  ['comment', '// import \'@santi020k/lumen-react/styles.css\'\nimport { Button } from \'@santi020k/lumen-react/components/button\'', false],
-  ['helper', 'import { defineLumenButton } from \'@santi020k/lumen-elements/components/button\'\nimport \'@santi020k/lumen-elements/styles/foundation.css\'\ndefineLumenButton()', false],
-  ['appearance-comments', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\n// glass surfaces can be optional\nconst glass = false; const View = () => <Card title="glass surfaces" glass={false} />', true],
-  ['appearance', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nconst View = () => <section data-lumen-preset="studio"><Card glass>Preview</Card></section>', false],
-  ['clay-missing', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nconst View = () => <section data-lumen-preset="clay"><Card>Preview</Card></section>', false],
-  ['clay-imported', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nimport \'@santi020k/lumen-react/styles/themes/clay.css\'\nconst View = () => <section data-lumen-preset="clay"><Card>Preview</Card></section>', true],
-  ['luminous-missing', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nconst View = () => <section data-lumen-preset="luminous"><Card>Preview</Card></section>', false],
-  ['luminous-imported', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nimport \'@santi020k/lumen-react/styles/themes/luminous.css\'\nconst View = () => <section data-lumen-preset="luminous"><Card>Preview</Card></section>', true],
-  ['voltage-missing', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nconst View = () => <section data-lumen-preset="voltage"><Card>Preview</Card></section>', false],
-  ['voltage-imported', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nimport \'@santi020k/lumen-react/styles/themes/voltage.css\'\nconst View = () => <section data-lumen-preset="voltage"><Card>Preview</Card></section>', true],
-  ['signal-missing', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nconst View = () => <section data-lumen-preset="signal"><Card>Preview</Card></section>', false],
-  ['signal-imported', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nimport \'@santi020k/lumen-react/styles/themes/signal.css\'\nconst View = () => <section data-lumen-preset="signal"><Card>Preview</Card></section>', true],
-  ['kinjar-missing', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nconst View = () => <section data-lumen-preset="kinjar"><Card>Preview</Card></section>', false],
-  ['kinjar-imported', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nimport \'@santi020k/lumen-react/styles/themes/kinjar.css\'\nconst View = () => <section data-lumen-preset="kinjar"><Card>Preview</Card></section>', true],
-  ['classic-missing', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nconst View = () => <section data-lumen-preset="classic"><Card>Preview</Card></section>', false],
-  ['classic-imported', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nimport \'@santi020k/lumen-react/styles/foundation.css\'\nimport \'@santi020k/lumen-react/styles/components/card.css\'\nimport \'@santi020k/lumen-react/styles/themes/classic.css\'\nconst View = () => <section data-lumen-preset="classic"><Card>Preview</Card></section>', true],
-  ['html-comments', '<script type="module">\nimport {defineLumenCard} from "@santi020k/lumen-elements/components/card"\nimport "@santi020k/lumen-elements/styles/foundation.css"\nimport "@santi020k/lumen-elements/styles/components/card.css"\n</script><!-- <lumen-card glass>Example only</lumen-card> --><lumen-card>Continue</lumen-card>', true],
-  ['html', '<script type="module">\nimport {defineLumenButton} from "@santi020k/lumen-elements/components/button"\n</script><lumen-button>Continue</lumen-button>', false]
+  [
+    'core',
+    "import { Button } from '@santi020k/lumen-react/components/button'\nimport '@santi020k/lumen-core/styles/foundation.css'\nimport '@santi020k/lumen-core/styles/components/button.css'",
+    true
+  ],
+  [
+    'comment',
+    "// import '@santi020k/lumen-react/styles.css'\nimport { Button } from '@santi020k/lumen-react/components/button'",
+    false
+  ],
+  [
+    'helper',
+    "import { defineLumenButton } from '@santi020k/lumen-elements/components/button'\nimport '@santi020k/lumen-elements/styles/foundation.css'\ndefineLumenButton()",
+    false
+  ],
+  [
+    'appearance-comments',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\n// glass surfaces can be optional\nconst glass = false; const View = () => <Card title=\"glass surfaces\" glass={false} />",
+    true
+  ],
+  [
+    'appearance',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"studio\"><Card glass>Preview</Card></section>",
+    false
+  ],
+  [
+    'clay-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"clay\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'clay-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/clay.css'\nconst View = () => <section data-lumen-preset=\"clay\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
+    'luminous-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"luminous\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'luminous-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/luminous.css'\nconst View = () => <section data-lumen-preset=\"luminous\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
+    'voltage-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"voltage\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'voltage-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/voltage.css'\nconst View = () => <section data-lumen-preset=\"voltage\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
+    'signal-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"signal\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'signal-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/signal.css'\nconst View = () => <section data-lumen-preset=\"signal\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
+    'kinjar-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"kinjar\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'kinjar-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/kinjar.css'\nconst View = () => <section data-lumen-preset=\"kinjar\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
+    'classic-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"classic\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'classic-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/classic.css'\nconst View = () => <section data-lumen-preset=\"classic\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
+    'html-comments',
+    '<script type="module">\nimport {defineLumenCard} from "@santi020k/lumen-elements/components/card"\nimport "@santi020k/lumen-elements/styles/foundation.css"\nimport "@santi020k/lumen-elements/styles/components/card.css"\n</script><!-- <lumen-card glass>Example only</lumen-card> --><lumen-card>Continue</lumen-card>',
+    true
+  ],
+  [
+    'html',
+    '<script type="module">\nimport {defineLumenButton} from "@santi020k/lumen-elements/components/button"\n</script><lumen-button>Continue</lumen-button>',
+    false
+  ]
 ])('selective diagnostics validate %s consumer setup', async (kind, source, healthy) => {
   const root = await mkdtemp(join(tmpdir(), 'lumen-style-review-'))
 
   try {
-    await writeFile(join(root, 'package.json'), JSON.stringify({ dependencies: { '@santi020k/lumen-react': '5.0.0', '@santi020k/lumen-elements': '5.0.0' } }))
+    await writeFile(
+      join(root, 'package.json'),
+      JSON.stringify({ dependencies: { '@santi020k/lumen-react': '5.0.0', '@santi020k/lumen-elements': '5.0.0' } })
+    )
     await writeFile(join(root, kind.startsWith('html') ? 'index.html' : 'view.tsx'), source)
     expect((await inspectLumenIntegration(root)).healthy).toBe(healthy)
   } finally {
@@ -797,11 +876,20 @@ describe('Lumen 6 removed surfaces', () => {
     return findings.map(item => item.rule)
   }
 
-  test.each([
+  it.each([
     ['page.astro', '---\nimport { Card } from \'@santi020k/lumen-astro\'\n---\n<Card variant="glass">Hi</Card>\n'],
-    ['page.astro', '---\nimport Panel from \'@santi020k/lumen-astro/components/Card.astro\'\n---\n<Panel title="x" variant=\'glass\' />\n'],
-    ['view.tsx', 'import { Card as Panel } from \'@santi020k/lumen-react\'\nexport const View = () => <Panel {...props} variant={"glass"}>Hi</Panel>\n'],
-    ['view.tsx', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nexport const View = () => <Card onClick={() => a > b} variant="glass" />\n'],
+    [
+      'page.astro',
+      "---\nimport Panel from '@santi020k/lumen-astro/components/Card.astro'\n---\n<Panel title=\"x\" variant='glass' />\n"
+    ],
+    [
+      'view.tsx',
+      'import { Card as Panel } from \'@santi020k/lumen-react\'\nexport const View = () => <Panel {...props} variant={"glass"}>Hi</Panel>\n'
+    ],
+    [
+      'view.tsx',
+      'import { Card } from \'@santi020k/lumen-react/components/card\'\nexport const View = () => <Card onClick={() => a > b} variant="glass" />\n'
+    ],
     ['index.html', '<lumen-card variant="glass">Hi</lumen-card>\n'],
     ['index.html', '<LUMEN-CARD variant=glass>Hi</LUMEN-CARD>\n']
   ])('flags Card variant="glass" in %s', async (name, source) => {
@@ -812,19 +900,37 @@ describe('Lumen 6 removed surfaces', () => {
     expect(removed?.remediation).toContain('glass="subtle"')
   })
 
-  test.each([
-    ['page.astro', '---\nimport { Card, Stat } from \'@santi020k/lumen-astro\'\n---\n<Stat variant="glass" /><Card variant="outline" /><Card glass>Hi</Card>\n'],
-    ['view.tsx', 'import { Stat, Card } from \'@santi020k/lumen-react\'\nexport const View = () => <><Stat variant="glass" /><Card variant="elevated" /><Card.Header variant="glass" /></>\n'],
+  it.each([
+    [
+      'page.astro',
+      '---\nimport { Card, Stat } from \'@santi020k/lumen-astro\'\n---\n<Stat variant="glass" /><Card variant="outline" /><Card glass>Hi</Card>\n'
+    ],
+    [
+      'view.tsx',
+      'import { Stat, Card } from \'@santi020k/lumen-react\'\nexport const View = () => <><Stat variant="glass" /><Card variant="elevated" /><Card.Header variant="glass" /></>\n'
+    ],
     ['view.tsx', 'import { Card } from \'./local-card\'\nexport const View = () => <Card variant="glass" />\n'],
-    ['index.html', '<lumen-stat variant="glass"></lumen-stat><lumen-card variant="outline"></lumen-card><!-- <lumen-card variant="glass"> -->\n']
+    [
+      'index.html',
+      '<lumen-stat variant="glass"></lumen-stat><lumen-card variant="outline"></lumen-card><!-- <lumen-card variant="glass"> -->\n'
+    ]
   ])('does not flag Stat, other Card variants, comments, or non-Lumen Cards in %s', async (name, source) => {
     expect(await rules(name, source)).not.toContain('removed-card-glass-variant')
   })
 
-  test.each([
-    ['page.astro', '---\nimport { PhoneInput } from \'@santi020k/lumen-astro\'\n---\n<PhoneInput name="phone" countries={["US", "CO"]} />\n'],
-    ['page.astro', '---\nimport Phone from \'@santi020k/lumen-astro/components/PhoneInput.astro\'\n---\n<Phone countries={codes} />\n'],
-    ['view.tsx', 'import { PhoneInput as Phone } from \'@santi020k/lumen-react\'\nexport const View = () => <Phone countries={codes} />\n']
+  it.each([
+    [
+      'page.astro',
+      '---\nimport { PhoneInput } from \'@santi020k/lumen-astro\'\n---\n<PhoneInput name="phone" countries={["US", "CO"]} />\n'
+    ],
+    [
+      'page.astro',
+      "---\nimport Phone from '@santi020k/lumen-astro/components/PhoneInput.astro'\n---\n<Phone countries={codes} />\n"
+    ],
+    [
+      'view.tsx',
+      "import { PhoneInput as Phone } from '@santi020k/lumen-react'\nexport const View = () => <Phone countries={codes} />\n"
+    ]
   ])('flags the PhoneInput countries prop in %s', async (name, source) => {
     const removed = (await inspectFile(name, source)).find(item => item.rule === 'removed-phone-countries')
 
@@ -833,17 +939,42 @@ describe('Lumen 6 removed surfaces', () => {
     expect(removed?.remediation).toContain('LumenPhoneCountry[]')
   })
 
-  test('does not flag countryOptions or unrelated countries props', async () => {
-    const source = 'import { PhoneInput } from \'@santi020k/lumen-react\'\nimport { Map } from \'./map\'\nexport const View = () => <><PhoneInput countryOptions={options} /><Map countries={codes} /></>\n'
+  it('does not flag countryOptions or unrelated countries props', async () => {
+    const source =
+      "import { PhoneInput } from '@santi020k/lumen-react'\nimport { Map } from './map'\nexport const View = () => <><PhoneInput countryOptions={options} /><Map countries={codes} /></>\n"
 
     expect(await rules('view.tsx', source)).not.toContain('removed-phone-countries')
   })
 
-  test.each([
-    ['view.tsx', 'import { Trash2, Trash } from \'@santi020k/lumen-react/icons\'\n', 'Trash2', 'Trash', 'import { Trash }'],
-    ['icons.ts', 'import { CircleAlert as Warn } from "@santi020k/lumen-core/icon-data"\n', 'CircleAlert', 'CircleExclamationPoint', 'import { CircleExclamationPoint as Warn }'],
-    ['page.astro', '---\nimport { TriangleAlert } from \'@santi020k/lumen-core/icon-data\'\n---\n<p>Alert</p>\n', 'TriangleAlert', 'TriangleExclamationPoint', 'import { TriangleExclamationPoint }'],
-    ['index.ts', 'export { Music2 } from \'@santi020k/lumen-react/icons\'\n', 'Music2', 'EighthNote', 'import { EighthNote }']
+  it.each([
+    [
+      'view.tsx',
+      "import { Trash2, Trash } from '@santi020k/lumen-react/icons'\n",
+      'Trash2',
+      'Trash',
+      'import { Trash }'
+    ],
+    [
+      'icons.ts',
+      'import { CircleAlert as Warn } from "@santi020k/lumen-core/icon-data"\n',
+      'CircleAlert',
+      'CircleExclamationPoint',
+      'import { CircleExclamationPoint as Warn }'
+    ],
+    [
+      'page.astro',
+      "---\nimport { TriangleAlert } from '@santi020k/lumen-core/icon-data'\n---\n<p>Alert</p>\n",
+      'TriangleAlert',
+      'TriangleExclamationPoint',
+      'import { TriangleExclamationPoint }'
+    ],
+    [
+      'index.ts',
+      "export { Music2 } from '@santi020k/lumen-react/icons'\n",
+      'Music2',
+      'EighthNote',
+      'import { EighthNote }'
+    ]
   ])('flags renamed icon exports in %s', async (name, source, removed, replacement, remediation) => {
     const findings = (await inspectFile(name, source)).filter(item => item.rule === 'removed-icon-export')
 
@@ -854,18 +985,44 @@ describe('Lumen 6 removed surfaces', () => {
     expect(findings[0]?.remediation).toContain(remediation)
   })
 
-  test('does not flag renamed icon names from unrelated modules or plain identifiers', async () => {
-    const source = 'import { Trash2, CircleAlert } from \'lucide-react\'\nimport { Heading } from \'@santi020k/lumen-react\'\nconst Music = 1\nexport const View = () => <Trash2 />\n'
+  it('does not flag renamed icon names from unrelated modules or plain identifiers', async () => {
+    const source =
+      "import { Trash2, CircleAlert } from 'lucide-react'\nimport { Heading } from '@santi020k/lumen-react'\nconst Music = 1\nexport const View = () => <Trash2 />\n"
 
     expect(await rules('view.tsx', source)).not.toContain('removed-icon-export')
   })
 
-  test.each([
-    ['tokens.ts', 'import { lumenColors } from \'@santi020k/lumen-core\'\n', 'lumenColors', 'import { lumenCssColorTokens } from \'@santi020k/lumen-core\'. Replace lumenColors with lumenCssColorTokens.light.'],
-    ['chart.ts', 'import { lumenDarkChart as dark } from "@santi020k/lumen-core/tokens"\n', 'lumenDarkChart', 'import { lumenChartCssColorTokens } from \'@santi020k/lumen-core/tokens\'. Replace dark with lumenChartCssColorTokens.dark.'],
-    ['dates.ts', 'import { resolveLumenDateLocale, type LumenDateLocale } from \'@santi020k/lumen\'\n', 'resolveLumenDateLocale', 'import { resolveLumenLocale } from \'@santi020k/lumen-core\'. Update references to resolveLumenDateLocale as well.'],
-    ['figma.ts', 'export { exportThemeFigmaVariables as toFigma } from \'@santi020k/lumen-core/figma\'\n', 'exportThemeFigmaVariables', 'import { exportLumenThemePackFigma as toFigma } from \'@santi020k/lumen-core\'. exportLumenThemePackFigma takes a LumenThemePack'],
-    ['page.astro', '---\nimport { lumenDateLocales } from \'@santi020k/lumen-core\'\n---\n<p>Dates</p>\n', 'lumenDateLocales', 'import { lumenLocales }']
+  it.each([
+    [
+      'tokens.ts',
+      "import { lumenColors } from '@santi020k/lumen-core'\n",
+      'lumenColors',
+      "import { lumenCssColorTokens } from '@santi020k/lumen-core'. Replace lumenColors with lumenCssColorTokens.light."
+    ],
+    [
+      'chart.ts',
+      'import { lumenDarkChart as dark } from "@santi020k/lumen-core/tokens"\n',
+      'lumenDarkChart',
+      "import { lumenChartCssColorTokens } from '@santi020k/lumen-core/tokens'. Replace dark with lumenChartCssColorTokens.dark."
+    ],
+    [
+      'dates.ts',
+      "import { resolveLumenDateLocale, type LumenDateLocale } from '@santi020k/lumen'\n",
+      'resolveLumenDateLocale',
+      "import { resolveLumenLocale } from '@santi020k/lumen-core'. Update references to resolveLumenDateLocale as well."
+    ],
+    [
+      'figma.ts',
+      "export { exportThemeFigmaVariables as toFigma } from '@santi020k/lumen-core/figma'\n",
+      'exportThemeFigmaVariables',
+      "import { exportLumenThemePackFigma as toFigma } from '@santi020k/lumen-core'. exportLumenThemePackFigma takes a LumenThemePack"
+    ],
+    [
+      'page.astro',
+      "---\nimport { lumenDateLocales } from '@santi020k/lumen-core'\n---\n<p>Dates</p>\n",
+      'lumenDateLocales',
+      'import { lumenLocales }'
+    ]
   ])('flags removed core aliases in %s', async (name, source, removed, remediation) => {
     const findings = (await inspectFile(name, source)).filter(item => item.rule === 'removed-core-export')
 
@@ -874,28 +1031,81 @@ describe('Lumen 6 removed surfaces', () => {
     expect(findings[0]?.remediation).toContain(remediation)
   })
 
-  test('flags every removed core alias and type import from one statement', async () => {
-    const source = 'import { lumenColors, lumenDarkColors, lumenChart, lumenDarkChart, lumenDateLocales, type LumenDateLocale, resolveLumenDateLocale, exportThemeFigmaVariables } from \'@santi020k/lumen-core\'\n'
+  it('flags every removed core alias and type import from one statement', async () => {
+    const source =
+      "import { lumenColors, lumenDarkColors, lumenChart, lumenDarkChart, lumenDateLocales, type LumenDateLocale, resolveLumenDateLocale, exportThemeFigmaVariables } from '@santi020k/lumen-core'\n"
     const findings = (await inspectFile('all.ts', source)).filter(item => item.rule === 'removed-core-export')
 
     expect(findings).toHaveLength(8)
-    expect(findings.find(item => item.message.includes('deprecated LumenDateLocale '))?.remediation).toContain('import { type LumenLocale } from \'@santi020k/lumen-core\'')
+    expect(findings.find(item => item.message.includes('deprecated LumenDateLocale '))?.remediation).toContain(
+      "import { type LumenLocale } from '@santi020k/lumen-core'"
+    )
   })
 
-  test('does not flag current core exports, unrelated modules or plain identifiers', async () => {
-    const source = 'import { lumenCssColorTokens, lumenLocales } from \'@santi020k/lumen-core\'\nimport { lumenColors } from \'./local-tokens\'\nimport { lumenChart } from \'@santi020k/lumen-core/charts\'\nconst resolveLumenDateLocale = 1\n'
+  it('does not flag current core exports, unrelated modules or plain identifiers', async () => {
+    const source =
+      "import { lumenCssColorTokens, lumenLocales } from '@santi020k/lumen-core'\nimport { lumenColors } from './local-tokens'\nimport { lumenChart } from '@santi020k/lumen-core/charts'\nconst resolveLumenDateLocale = 1\n"
 
     expect(await rules('tokens.ts', source)).not.toContain('removed-core-export')
   })
 
-  test.each([
-    ['page.astro', '---\nimport { Icon } from \'@santi020k/lumen-astro\'\n---\n<Icon name="trash-2" />\n', 'Icon', 'name', 'trash-2', 'trash'],
-    ['page.astro', '---\nimport { Button } from \'@santi020k/lumen-astro\'\n---\n<Button icon="alert-circle">Warn</Button>\n', 'Button', 'icon', 'alert-circle', 'circle-exclamation-point'],
-    ['view.tsx', 'import { Icon as Glyph } from \'@santi020k/lumen-react\'\nexport const View = () => <Glyph name={\'alarm-check\'} />\n', 'Glyph', 'name', 'alarm-check', 'alarm-clock-check'],
-    ['view.tsx', 'import { Button } from \'@santi020k/lumen-react\'\nexport const View = () => <Button icon="AlertCircle" />\n', 'Button', 'icon', 'alert-circle', 'circle-exclamation-point'],
-    ['index.html', '<lumen-icon name="trash-2" label="Delete"></lumen-icon>\n', 'lumen-icon', 'name', 'trash-2', 'trash'],
-    ['index.html', '<lumen-button icon=\'alarm-check\'>Wake</lumen-button>\n', 'lumen-button', 'icon', 'alarm-check', 'alarm-clock-check'],
-    ['page.astro', '---\nimport { Icon } from \'@santi020k/lumen-astro\'\n---\n<Icon name="brand:x" />\n', 'Icon', 'name', 'brand:x', 'brand:x-twitter']
+  it.each([
+    [
+      'page.astro',
+      '---\nimport { Icon } from \'@santi020k/lumen-astro\'\n---\n<Icon name="trash-2" />\n',
+      'Icon',
+      'name',
+      'trash-2',
+      'trash'
+    ],
+    [
+      'page.astro',
+      '---\nimport { Button } from \'@santi020k/lumen-astro\'\n---\n<Button icon="alert-circle">Warn</Button>\n',
+      'Button',
+      'icon',
+      'alert-circle',
+      'circle-exclamation-point'
+    ],
+    [
+      'view.tsx',
+      "import { Icon as Glyph } from '@santi020k/lumen-react'\nexport const View = () => <Glyph name={'alarm-check'} />\n",
+      'Glyph',
+      'name',
+      'alarm-check',
+      'alarm-clock-check'
+    ],
+    [
+      'view.tsx',
+      'import { Button } from \'@santi020k/lumen-react\'\nexport const View = () => <Button icon="AlertCircle" />\n',
+      'Button',
+      'icon',
+      'alert-circle',
+      'circle-exclamation-point'
+    ],
+    [
+      'index.html',
+      '<lumen-icon name="trash-2" label="Delete"></lumen-icon>\n',
+      'lumen-icon',
+      'name',
+      'trash-2',
+      'trash'
+    ],
+    [
+      'index.html',
+      "<lumen-button icon='alarm-check'>Wake</lumen-button>\n",
+      'lumen-button',
+      'icon',
+      'alarm-check',
+      'alarm-clock-check'
+    ],
+    [
+      'page.astro',
+      '---\nimport { Icon } from \'@santi020k/lumen-astro\'\n---\n<Icon name="brand:x" />\n',
+      'Icon',
+      'name',
+      'brand:x',
+      'brand:x-twitter'
+    ]
   ])('flags removed icon alias names in %s', async (name, source, tag, attribute, removed, replacement) => {
     const findings = (await inspectFile(name, source)).filter(item => item.rule === 'removed-icon-name')
 
@@ -905,21 +1115,31 @@ describe('Lumen 6 removed surfaces', () => {
     expect(findings[0]?.remediation).toContain(`${attribute}="${replacement}"`)
   })
 
-  test('does not flag canonical, prefixed, dynamic or non-Lumen icon names', async () => {
-    const astro = '---\nimport { Icon, Button } from \'@santi020k/lumen-astro\'\nimport Other from \'./Other.astro\'\nconst glyph = \'trash-2\'\n---\n' +
+  it('does not flag canonical, prefixed, dynamic or non-Lumen icon names', async () => {
+    const astro =
+      "---\nimport { Icon, Button } from '@santi020k/lumen-astro'\nimport Other from './Other.astro'\nconst glyph = 'trash-2'\n---\n" +
       '<Icon name="trash" /><Icon name="brand:x-twitter" /><Icon name="brand:github" /><Icon name={glyph} /><Button name="trash-2" />\n' +
       '<Other icon="trash-2" /><span icon="trash-2"></span><lumen-button name="trash-2"></lumen-button>\n' +
       '<!-- <Icon name="trash-2" /> -->\n'
-    const react = 'import { Icon } from \'@santi020k/lumen-react\'\nexport const View = () => <><Icon name={`trash-${2}`} /><Icon name={"x"} /></>\n'
+    const react = `import { Icon } from '@santi020k/lumen-react'\nexport const View = () => <><Icon name={\`trash-\${2}\`} /><Icon name={"x"} /></>\n`
 
     expect(await rules('page.astro', astro)).not.toContain('removed-icon-name')
     expect(await rules('view.tsx', react)).not.toContain('removed-icon-name')
   })
 
-  test.each([
-    ['page.astro', `---\nimport { Card, PhoneInput } from '@santi020k/lumen-astro'\n---\n${'<Card variant="'.repeat(10_000)}${'<PhoneInput countries=\''.repeat(5_000)}`],
-    ['icons.astro', `---\nimport { Icon } from '@santi020k/lumen-astro'\n---\n${'<Icon name="trash-2" icon={\''.repeat(8_000)}${'<lumen-icon name='.repeat(8_000)}`],
-    ['icons.tsx', `import { Icon } from '@santi020k/lumen-react'\n${'<Icon name={"'.repeat(20_000)}${'<lumen-x icon="a_B '.repeat(10_000)}`],
+  it.each([
+    [
+      'page.astro',
+      `---\nimport { Card, PhoneInput } from '@santi020k/lumen-astro'\n---\n${'<Card variant="'.repeat(10_000)}${"<PhoneInput countries='".repeat(5_000)}`
+    ],
+    [
+      'icons.astro',
+      `---\nimport { Icon } from '@santi020k/lumen-astro'\n---\n${'<Icon name="trash-2" icon={\''.repeat(8_000)}${'<lumen-icon name='.repeat(8_000)}`
+    ],
+    [
+      'icons.tsx',
+      `import { Icon } from '@santi020k/lumen-react'\n${'<Icon name={"'.repeat(20_000)}${'<lumen-x icon="a_B '.repeat(10_000)}`
+    ],
     ['view.tsx', `import { Card } from '@santi020k/lumen-react'\n${'<Card {'.repeat(20_000)}${'<'.repeat(20_000)}`],
     ['index.html', `${'<lumen-card variant="glass" title="'.repeat(4_000)}${'<!--'.repeat(5_000)}`]
   ])('completes adversarial %s input quickly', async (name, source) => {

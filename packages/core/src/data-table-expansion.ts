@@ -21,19 +21,16 @@ export interface LumenDataTableExpansionController {
   destroy: () => void
 }
 
-const isDetailRow = (element: Element | null): element is HTMLTableRowElement => (
+const isDetailRow = (element: Element | null): element is HTMLTableRowElement =>
   element?.tagName === 'TR' && element.hasAttribute('data-ui-datatable-detail')
-)
 
 /** Body record rows, excluding the detail rows that belong to them. */
-export const getLumenDataTableRecordRows = (table: HTMLTableElement): HTMLTableRowElement[] => (
+export const getLumenDataTableRecordRows = (table: HTMLTableElement): HTMLTableRowElement[] =>
   [...(table.tBodies[0]?.rows ?? [])].filter(row => !isDetailRow(row))
-)
 
 /** The record's row value: a nonempty `data-value`, then `id`, then its record position. */
-export const getLumenDataTableRowValue = (row: HTMLTableRowElement, index: number): string => (
+export const getLumenDataTableRowValue = (row: HTMLTableRowElement, index: number): string =>
   row.dataset.value || row.id || String(index)
-)
 
 const controlledDetail = (toggle: HTMLElement): HTMLTableRowElement | null => {
   const id = toggle.getAttribute('aria-controls')
@@ -121,9 +118,8 @@ const toEntry = (row: HTMLTableRowElement): ExpansionEntry[] => {
   return [{ row, toggle, detail }]
 }
 
-const collectEntries = (table: HTMLTableElement): ExpansionEntry[] => (
+const collectEntries = (table: HTMLTableElement): ExpansionEntry[] =>
   getLumenDataTableRecordRows(table).flatMap(toEntry)
-)
 
 /**
  * Enhance authored disclosure buttons and detail rows. Without this controller every detail row
@@ -136,28 +132,34 @@ export const createLumenDataTableExpansionController = (
   const entries = collectEntries(table)
   const abort = new AbortController()
 
-  const valueOf = (entry: ExpansionEntry): string => getLumenDataTableRowValue(
-    entry.row, getLumenDataTableRecordRows(table).indexOf(entry.row)
-  )
+  const entryValue = (entry: ExpansionEntry): string =>
+    getLumenDataTableRowValue(entry.row, getLumenDataTableRecordRows(table).indexOf(entry.row))
 
-  const expandedValues = (): string[] => getLumenDataTableRecordRows(table).flatMap((row, index) => (
-    row.dataset.expanded === 'true' ? [getLumenDataTableRowValue(row, index)] : []
-  ))
+  const expandedValues = (): string[] =>
+    getLumenDataTableRecordRows(table).flatMap((row, index) =>
+      row.dataset.expanded === 'true' ? [getLumenDataTableRowValue(row, index)] : []
+    )
 
   for (const entry of entries) {
     applyEntry(entry, entry.toggle.getAttribute('aria-expanded') === 'true')
 
-    entry.toggle.addEventListener('click', () => {
-      const open = entry.toggle.getAttribute('aria-expanded') !== 'true'
+    entry.toggle.addEventListener(
+      'click',
+      () => {
+        const open = entry.toggle.getAttribute('aria-expanded') !== 'true'
 
-      applyEntry(entry, open)
+        applyEntry(entry, open)
 
-      const detail: LumenDataTableExpansionChangeDetail = {
-        value: valueOf(entry), expanded: open, values: expandedValues()
-      }
+        const detail: LumenDataTableExpansionChangeDetail = {
+          value: entryValue(entry),
+          expanded: open,
+          values: expandedValues()
+        }
 
-      root.dispatchEvent(new CustomEvent('ui:data-table-expansion-change', { bubbles: true, detail }))
-    }, { signal: abort.signal })
+        root.dispatchEvent(new CustomEvent('ui:data-table-expansion-change', { bubbles: true, detail }))
+      },
+      { signal: abort.signal }
+    )
   }
 
   return {
@@ -167,7 +169,7 @@ export const createLumenDataTableExpansionController = (
     setExpanded: values => {
       const wanted = new Set(values)
 
-      for (const entry of entries) applyEntry(entry, wanted.has(valueOf(entry)))
+      for (const entry of entries) applyEntry(entry, wanted.has(entryValue(entry)))
     },
     destroy: () => {
       abort.abort()

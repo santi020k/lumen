@@ -1,4 +1,4 @@
-import { getContrastRatio, lumenSemanticColorTokenNames, type LumenThemeTokens } from './theme.js'
+import { getContrastRatio, type LumenThemeTokens, lumenSemanticColorTokenNames } from './theme.js'
 
 export interface LumenThemeAuditFinding {
   rule: 'missing-token' | 'unresolved-color' | 'text-contrast'
@@ -29,13 +29,18 @@ const opaqueChannels = (value: string): boolean => {
 
   const [hue = '', saturation = '', lightness = ''] = parts
   const numeric = (part: string) => /^-?\d+(?:\.\d+)?$/u.test(part)
-  const percent = (part: string) => part.endsWith('%') && numeric(part.slice(0, -1)) && Number(part.slice(0, -1)) >= 0 && Number(part.slice(0, -1)) <= 100
+  const percent = (part: string) =>
+    part.endsWith('%') &&
+    numeric(part.slice(0, -1)) &&
+    Number(part.slice(0, -1)) >= 0 &&
+    Number(part.slice(0, -1)) <= 100
 
   return numeric(hue) && Number.isFinite(Number(hue)) && percent(saturation) && percent(lightness)
 }
 
 const contrastFindings = (
-  tokens: Readonly<LumenThemeTokens>, readable: ReadonlySet<string>
+  tokens: Readonly<LumenThemeTokens>,
+  readable: ReadonlySet<string>
 ): LumenThemeAuditFinding[] => {
   const findings: LumenThemeAuditFinding[] = []
 
@@ -47,7 +52,13 @@ const contrastFindings = (
 
     const ratio = getContrastRatio(ink, surface)
 
-    if (ratio < 4.5) findings.push({ rule: 'text-contrast', tokens: [foreground, background], ratio, message: `--${foreground} on --${background} has ${ratio}:1 contrast; normal text requires 4.5:1.` })
+    if (ratio < 4.5)
+      findings.push({
+        rule: 'text-contrast',
+        tokens: [foreground, background],
+        ratio,
+        message: `--${foreground} on --${background} has ${ratio}:1 contrast; normal text requires 4.5:1.`
+      })
   }
 
   return findings
@@ -61,9 +72,15 @@ export const auditLumenTheme = (tokens: Readonly<LumenThemeTokens>): LumenThemeA
   for (const token of lumenSemanticColorTokenNames) {
     const value = tokens[token]?.trim()
 
-    if (!value) findings.push({ rule: 'missing-token', tokens: [token], message: `Missing semantic mapping --${token}.` })
-    else if (!opaqueChannels(value)) findings.push({ rule: 'unresolved-color', tokens: [token], message: `--${token} needs resolved opaque HSL channels for this contrast check.` })
-    else readable.add(token)
+    if (!value)
+      findings.push({ rule: 'missing-token', tokens: [token], message: `Missing semantic mapping --${token}.` })
+    else if (opaqueChannels(value)) readable.add(token)
+    else
+      findings.push({
+        rule: 'unresolved-color',
+        tokens: [token],
+        message: `--${token} needs resolved opaque HSL channels for this contrast check.`
+      })
   }
 
   findings.push(...contrastFindings(tokens, readable))
@@ -78,7 +95,9 @@ export const inspectLumenTheme = (scope: Element): LumenThemeAudit => {
   if (!view) throw new Error('Theme inspection requires a document with a window.')
 
   const style = view.getComputedStyle(scope)
-  const tokens = Object.fromEntries(lumenSemanticColorTokenNames.map(token => [token, style.getPropertyValue(`--${token}`).trim()]))
+  const tokens = Object.fromEntries(
+    lumenSemanticColorTokenNames.map(token => [token, style.getPropertyValue(`--${token}`).trim()])
+  )
 
   return auditLumenTheme(tokens)
 }

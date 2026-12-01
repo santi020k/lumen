@@ -1,7 +1,5 @@
 'use client'
 
-import { useState } from 'react'
-
 import {
   Alert,
   Badge,
@@ -25,6 +23,7 @@ import {
   TabsTrigger,
   VirtualList
 } from '@santi020k/lumen-react'
+import { useState } from 'react'
 
 import { useFixtureReady } from '../use-fixture-ready'
 
@@ -59,10 +58,7 @@ export const ReactVisualHost = () => {
         <div>
           <Badge variant="secondary">React 19 runtime</Badge>
           <h1>Real React rendering</h1>
-          <p>
-            Interactive Lumen primitives mounted through a Next.js client
-            boundary.
-          </p>
+          <p>Interactive Lumen primitives mounted through a Next.js client boundary.</p>
         </div>
         <Button
           onClick={() => {
@@ -89,35 +85,27 @@ export const ReactVisualHost = () => {
         <Card as="article">
           <CardHeader>
             <CardTitle>Release readiness</CardTitle>
-            <CardDescription>
-              State changes are owned by this React host.
-            </CardDescription>
+            <CardDescription>State changes are owned by this React host.</CardDescription>
           </CardHeader>
           <CardContent className="visual-host__stack">
             <Progress aria-label="Release readiness" value={progress} />
             <Alert variant={progress >= 92 ? 'success' : 'default'}>
-              {progress >= 92 ?
-                'Ready for final review.' :
-                'Verification is still running.'}
+              {progress >= 92 ? 'Ready for final review.' : 'Verification is still running.'}
             </Alert>
-            <Button onClick={() => {
-              setDialogOpen(true)
-            }}
+            <Button
+              onClick={() => {
+                setDialogOpen(true)
+              }}
             >
               Review release details
             </Button>
-            <Dialog
-              aria-labelledby="react-release-dialog-title"
-              onOpenChange={setDialogOpen}
-              open={dialogOpen}
-            >
+            <Dialog aria-labelledby="react-release-dialog-title" onOpenChange={setDialogOpen} open={dialogOpen}>
               <h2 id="react-release-dialog-title">Release details</h2>
-              <p>
-                All framework adapters must pass the same interaction contract.
-              </p>
-              <Button onClick={() => {
-                setDialogOpen(false)
-              }}
+              <p>All framework adapters must pass the same interaction contract.</p>
+              <Button
+                onClick={() => {
+                  setDialogOpen(false)
+                }}
               >
                 Close release details
               </Button>
@@ -128,9 +116,7 @@ export const ReactVisualHost = () => {
         <Card as="article">
           <CardHeader>
             <CardTitle>Delivery window</CardTitle>
-            <CardDescription>
-              Keyboard-ready calendar behavior from the React package.
-            </CardDescription>
+            <CardDescription>Keyboard-ready calendar behavior from the React package.</CardDescription>
           </CardHeader>
           <CardContent>
             <Calendar defaultValue="2026-08-25" name="releaseDate" />
@@ -140,9 +126,7 @@ export const ReactVisualHost = () => {
         <Card as="article">
           <CardHeader>
             <CardTitle>Framework selector</CardTitle>
-            <CardDescription>
-              Shared filtering with active options and uninterrupted text editing.
-            </CardDescription>
+            <CardDescription>Shared filtering with active options and uninterrupted text editing.</CardDescription>
           </CardHeader>
           <CardContent>
             <Combobox
@@ -156,7 +140,9 @@ export const ReactVisualHost = () => {
       </section>
 
       <Card>
-        <CardHeader><CardTitle>Large collection</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Large collection</CardTitle>
+        </CardHeader>
         <CardContent>
           <VirtualList
             aria-label="Large records"
@@ -180,8 +166,8 @@ export const ReactVisualHost = () => {
         </TabsPanel>
         <TabsPanel value="notes">
           <p className="visual-host__note">
-            Tabs, calendar navigation, progress updates, and sortable table
-            markup are rendered by the published React adapter.
+            Tabs, calendar navigation, progress updates, and sortable table markup are rendered by the published React
+            adapter.
           </p>
         </TabsPanel>
       </Tabs>

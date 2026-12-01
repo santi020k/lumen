@@ -69,13 +69,20 @@ for (const tone of ['danger', 'success']) {
     }))
 
     for (const variant of ['default', 'primary', 'destructive', 'secondary', 'outline', 'ghost', 'link']) {
-      await button.evaluate((element, values) => {
-        element.setAttribute('class', `ui-button ui-button--${values.variant} ui-button--tone-${values.tone}`)
-        element.removeAttribute('disabled')
-        element.removeAttribute('aria-busy')
-      }, { tone, variant })
+      await button.evaluate(
+        (element, values) => {
+          element.setAttribute('class', `ui-button ui-button--${values.variant} ui-button--tone-${values.tone}`)
+          element.removeAttribute('disabled')
+          element.removeAttribute('aria-busy')
+        },
+        { tone, variant }
+      )
       await button.evaluate(async element => {
-        await new Promise<void>(resolve => requestAnimationFrame(() => { resolve(); }))
+        await new Promise<void>(resolve =>
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        )
         await Promise.all(element.getAnimations().map(animation => animation.finished))
       })
       const active = await button.evaluate(element => ({
@@ -146,11 +153,15 @@ for (const scheme of ['light', 'dark']) {
     })
     expect(radius.radius).toBeLessThan(radius.height / 2)
 
-    await preview.evaluate(element => { element.setAttribute('data-lumen-preset', 'signal'); })
+    await preview.evaluate(element => {
+      element.setAttribute('data-lumen-preset', 'signal')
+    })
     await expect(action).not.toHaveCSS('box-shadow', 'none')
     await expect(action).not.toHaveCSS('background-color', defaultFill)
 
-    await preview.evaluate(element => { element.removeAttribute('data-lumen-preset'); })
+    await preview.evaluate(element => {
+      element.removeAttribute('data-lumen-preset')
+    })
     await expect(action).toHaveCSS('box-shadow', 'none')
     await expect(action).toHaveCSS('background-color', defaultFill)
   })

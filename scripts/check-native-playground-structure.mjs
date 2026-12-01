@@ -17,10 +17,7 @@ const sourcePaths = {
     repositoryRoot,
     'apps/playground-apple/Sources/LumenApplePlayground/PlaygroundSettingsView.swift'
   ),
-  appleShell: join(
-    repositoryRoot,
-    'apps/playground-apple/Sources/LumenApplePlayground/PlaygroundShell.swift'
-  ),
+  appleShell: join(repositoryRoot, 'apps/playground-apple/Sources/LumenApplePlayground/PlaygroundShell.swift'),
   reactNative: join(repositoryRoot, 'apps/playground-react-native/src/App.tsx'),
   reactNativeModel: join(repositoryRoot, 'apps/playground-react-native/src/playground-model.ts')
 }
@@ -59,13 +56,23 @@ const assertOrdered = (source, values, platform, contract) => {
 export const checkNativePlaygroundStructure = sources => {
   assertOrdered(sources.reactNative, destinationLabels, 'React Native', 'destination')
 
-  assertOrdered(sources.appleShell, destinationLabels.map(label => label.toLowerCase()), 'Apple', 'destination')
+  assertOrdered(
+    sources.appleShell,
+    destinationLabels.map(label => label.toLowerCase()),
+    'Apple',
+    'destination'
+  )
 
   assertOrdered(sources.android, destinationLabels, 'Android', 'destination')
 
   assertOrdered(sources.reactNative, examplePatternLabels, 'React Native', 'example pattern')
 
-  assertOrdered(sources.appleExamples, examplePatternLabels.map(label => label.toLowerCase()), 'Apple', 'example pattern')
+  assertOrdered(
+    sources.appleExamples,
+    examplePatternLabels.map(label => label.toLowerCase()),
+    'Apple',
+    'example pattern'
+  )
 
   assertOrdered(sources.android, examplePatternLabels, 'Android', 'example pattern')
 
@@ -84,12 +91,7 @@ export const checkNativePlaygroundStructure = sources => {
 
   assertOrdered(sources.android, settingsSectionLabels, 'Android', 'settings section')
 
-  assertIncludes(
-    sources.reactNativeModel,
-    './playground-catalog.generated',
-    'React Native',
-    'generated catalog import'
-  )
+  assertIncludes(sources.reactNativeModel, './playground-catalog.generated', 'React Native', 'generated catalog import')
 
   return {
     destinations: destinationLabels.length,
@@ -98,20 +100,17 @@ export const checkNativePlaygroundStructure = sources => {
   }
 }
 
-const isMainModule = process.argv[1]
-  && import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+const isMainModule = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 
 if (isMainModule) {
   const sources = Object.fromEntries(
-    await Promise.all(
-      Object.entries(sourcePaths).map(async ([name, path]) => [name, await readFile(path, 'utf8')])
-    )
+    await Promise.all(Object.entries(sourcePaths).map(async ([name, path]) => [name, await readFile(path, 'utf8')]))
   )
 
   const result = checkNativePlaygroundStructure(sources)
 
   process.stdout.write(
-    `Native playground structure matches: ${result.destinations} destinations, `
-    + `${result.examplePatterns} example patterns, and ${result.settingsSections} settings sections.\n`
+    `Native playground structure matches: ${result.destinations} destinations, ` +
+      `${result.examplePatterns} example patterns, and ${result.settingsSections} settings sections.\n`
   )
 }

@@ -9,7 +9,11 @@ export interface DocsSearchItem {
 
 const COMPONENT_SCORE_BOOST = 75
 
-export const normalizeSearchText = (value: string): string => value.toLowerCase().normalize('NFKD').replaceAll(/[\u0300-\u036f]/g, '')
+export const normalizeSearchText = (value: string): string =>
+  value
+    .toLowerCase()
+    .normalize('NFKD')
+    .replaceAll(/[\u0300-\u036f]/g, '')
 
 const includesSearchToken = (value: string, token: string): boolean => {
   if (token.length > 2 || /[^\p{L}\p{N}]/u.test(token)) return value.includes(token)
@@ -31,8 +35,12 @@ const normalizedFields = new WeakMap<DocsSearchItem, NormalizedSearchFields>()
 const getNormalizedFields = (item: DocsSearchItem): NormalizedSearchFields => {
   const cached = normalizedFields.get(item)
 
-  if (cached?.source.title === item.title && cached.source.category === item.category &&
-    cached.source.keywords === item.keywords) return cached
+  if (
+    cached?.source.title === item.title &&
+    cached.source.category === item.category &&
+    cached.source.keywords === item.keywords
+  )
+    return cached
 
   const fields = {
     category: normalizeSearchText(item.category),
@@ -49,8 +57,14 @@ const getNormalizedFields = (item: DocsSearchItem): NormalizedSearchFields => {
 const scoreSearchItem = (item: DocsSearchItem, query: string, tokens: readonly string[]): number => {
   const { category, keywords, title } = getNormalizedFields(item)
 
-  if (!tokens.every(token => includesSearchToken(title, token) ||
-    includesSearchToken(category, token) || includesSearchToken(keywords, token))) {
+  if (
+    !tokens.every(
+      token =>
+        includesSearchToken(title, token) ||
+        includesSearchToken(category, token) ||
+        includesSearchToken(keywords, token)
+    )
+  ) {
     return 0
   }
 
@@ -71,11 +85,7 @@ const scoreSearchItem = (item: DocsSearchItem, query: string, tokens: readonly s
   return score
 }
 
-export const getMatchedSearchItems = (
-  index: DocsSearchItem[],
-  query: string,
-  limit = 8
-): DocsSearchItem[] => {
+export const getMatchedSearchItems = (index: DocsSearchItem[], query: string, limit = 8): DocsSearchItem[] => {
   const tokens = query.split(/\s+/).filter(Boolean)
 
   return index

@@ -1,7 +1,4 @@
-import {
-  type ReactElement,
-  type ReactNode
-} from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import {
   Platform,
   Pressable,
@@ -63,24 +60,22 @@ export const LumenToggle = ({
         minHeight: 44
       }}
     >
-      {showLabel ?
-        (
-          <View style={{ flex: 1, gap: theme.spacing.xs }}>
-            <Text
-              style={{
-                color: theme.colors.ink,
-                fontSize: theme.fontSizes.sm,
-                fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-              }}
-            >
-              {label}
-            </Text>
-            {description ?
-              <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.xs }}>{description}</Text> :
-              null}
-          </View>
-        ) :
-        null}
+      {showLabel ? (
+        <View style={{ flex: 1, gap: theme.spacing.xs }}>
+          <Text
+            style={{
+              color: theme.colors.ink,
+              fontSize: theme.fontSizes.sm,
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+            }}
+          >
+            {label}
+          </Text>
+          {description ? (
+            <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.xs }}>{description}</Text>
+          ) : null}
+        </View>
+      ) : null}
       <Switch
         ref={ref}
         {...props}
@@ -144,9 +139,9 @@ export const LumenSettingsRow = ({
         >
           {title}
         </Text>
-        {description ?
-          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{description}</Text> :
-          null}
+        {description ? (
+          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{description}</Text>
+        ) : null}
       </View>
       <View>{control}</View>
     </View>
@@ -219,36 +214,34 @@ export const LumenSearchField = ({
         ]}
         value={value}
       />
-      {searchState.showClearAction ?
-        (
-          <Pressable
-            accessibilityLabel={clearLabel}
-            accessibilityRole="button"
-            hitSlop={4}
-            onPress={() => {
-              onChangeText('')
+      {searchState.showClearAction ? (
+        <Pressable
+          accessibilityLabel={clearLabel}
+          accessibilityRole="button"
+          hitSlop={4}
+          onPress={() => {
+            onChangeText('')
+          }}
+          style={({ pressed }) => ({
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: 44,
+            minWidth: 44,
+            opacity: resolveLumenButtonOpacity(false, pressed),
+            paddingHorizontal: theme.spacing.sm
+          })}
+        >
+          <Text
+            style={{
+              color: theme.colors.inkSoft,
+              fontSize: theme.fontSizes.xs,
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
             }}
-            style={({ pressed }) => ({
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: 44,
-              minWidth: 44,
-              opacity: resolveLumenButtonOpacity(false, pressed),
-              paddingHorizontal: theme.spacing.sm
-            })}
           >
-            <Text
-              style={{
-                color: theme.colors.inkSoft,
-                fontSize: theme.fontSizes.xs,
-                fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-              }}
-            >
-              {clearLabel}
-            </Text>
-          </Pressable>
-        ) :
-        null}
+            {clearLabel}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   )
 }

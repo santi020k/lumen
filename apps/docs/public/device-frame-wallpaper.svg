@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title">
   <title id="title">Lumen UI: small details, better interfaces</title>
   <path fill="#edf3ee" d="M0 0h390v844H0z" />
-  <svg viewBox="0 0 214.32 64" x="28" y="56" width="175" height="45">
+  <svg viewBox="0 0 214.32 64" x="28" y="56" width="175" height="45" aria-hidden="true">
     <g transform="translate(8 8) scale(.75)">
       <rect width="64" height="64" rx="14" fill="#0f172a" />
       <path d="M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28" fill="none" stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />

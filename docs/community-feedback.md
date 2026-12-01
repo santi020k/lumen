@@ -6,15 +6,15 @@ The website links to live GitHub views; it does not keep a second voting or stat
 
 ## Where feedback belongs
 
-| Need | Destination |
-| --- | --- |
-| Ideas, missing components, and improvements | [Ideas](https://github.com/santi020k/lumen/discussions/categories/ideas) |
-| Setup, usage, and integration questions | [Q&A](https://github.com/santi020k/lumen/discussions/categories/q-a) |
-| Reproducible bugs, accessibility defects, and documentation errors | [Bug report](https://github.com/santi020k/lumen/issues/new?template=bug-report.yml) |
-| Adoption research and public project submissions | Existing adoption-feedback and showcase issue forms |
-| Accepted implementation work | Issues labeled `roadmap` |
-| Release news | [Announcements](https://github.com/santi020k/lumen/discussions/categories/announcements) and [Releases](https://github.com/santi020k/lumen/releases) |
-| Suspected vulnerabilities | [Private reporting](https://github.com/santi020k/lumen/security/advisories/new), following [SECURITY.md](../SECURITY.md) |
+| Need                                                               | Destination                                                                                                                                          |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ideas, missing components, and improvements                        | [Ideas](https://github.com/santi020k/lumen/discussions/categories/ideas)                                                                             |
+| Setup, usage, and integration questions                            | [Q&A](https://github.com/santi020k/lumen/discussions/categories/q-a)                                                                                 |
+| Reproducible bugs, accessibility defects, and documentation errors | [Bug report](https://github.com/santi020k/lumen/issues/new?template=bug-report.yml)                                                                  |
+| Adoption research and public project submissions                   | Existing adoption-feedback and showcase issue forms                                                                                                  |
+| Accepted implementation work                                       | Issues labeled `roadmap`                                                                                                                             |
+| Release news                                                       | [Announcements](https://github.com/santi020k/lumen/discussions/categories/announcements) and [Releases](https://github.com/santi020k/lumen/releases) |
+| Suspected vulnerabilities                                          | [Private reporting](https://github.com/santi020k/lumen/security/advisories/new), following [SECURITY.md](../SECURITY.md)                             |
 
 Public reading does not require an account. Posting, voting, and subscribing require a GitHub account.
 General support is best-effort. The separate security acknowledgement policy remains in SECURITY.md.
@@ -62,11 +62,11 @@ populate the roadmap. The full view preserves canceled and closed-but-unreleased
 
 The repository administrator enables Discussions and verifies these categories:
 
-| Name | Slug | Format |
-| --- | --- | --- |
-| Ideas | `ideas` | Open-ended discussion |
-| Q&A | `q-a` | Question and answer |
-| Announcements | `announcements` | Announcement |
+| Name          | Slug            | Format                |
+| ------------- | --------------- | --------------------- |
+| Ideas         | `ideas`         | Open-ended discussion |
+| Q&A           | `q-a`           | Question and answer   |
+| Announcements | `announcements` | Announcement          |
 
 Preserve existing categories and conversations. The category slugs must match the files in
 `.github/DISCUSSION_TEMPLATE`. Verify `bug`, `feedback`, `showcase`, `roadmap`, `in progress`, and

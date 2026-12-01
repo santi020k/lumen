@@ -59,14 +59,8 @@ export const CommerceDashboardTemplate = () => (
         </div>
         <ButtonLink href="#orders">Review orders</ButtonLink>
       </header>
-      <section
-        className="lumen-template__metrics"
-        aria-label="Commerce metrics"
-      >
-        <Card
-          variant="muted"
-          className="lumen-template__metric lumen-template__metric--featured"
-        >
+      <section className="lumen-template__metrics" aria-label="Commerce metrics">
+        <Card variant="muted" className="lumen-template__metric lumen-template__metric--featured">
           <Stat variant="bare" label="Gross sales" value="$92,840" />
           <Badge variant="success">+18.6%</Badge>
         </Card>
@@ -85,22 +79,13 @@ export const CommerceDashboardTemplate = () => (
       </section>
       <section className="lumen-template__grid">
         <BarChart heading="Sales this week" series={sales} />
-        <PieChart
-          centerLabel="orders"
-          centerValue="1,284"
-          heading="Order sources"
-          series={sources}
-        />
+        <PieChart centerLabel="orders" centerValue="1,284" heading="Order sources" series={sources} />
       </section>
       <section className="lumen-template__grid" id="inventory">
         <Card variant="unstyled" className="lumen-template__panel">
           <h2>Fulfillment</h2>
           <Stat variant="bare" label="Orders ready" value="42" />
-          <Progress
-            aria-label="42 of 58 orders fulfilled"
-            max={58}
-            value={42}
-          />
+          <Progress aria-label="42 of 58 orders fulfilled" max={58} value={42} />
         </Card>
         <Card variant="unstyled" className="lumen-template__panel">
           <h2>Inventory signals</h2>

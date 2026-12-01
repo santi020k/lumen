@@ -28,14 +28,17 @@ const run = async (action: () => void): Promise<void> => {
   })
 }
 
-const render = (props: TreeSelectProps = {}) => run(() => {
-  root.render(
-    <form>
-      <TreeSelect name="destination" placeholder="Choose destination" treeData={nodes} {...props} />
-      <button id="outside" type="button">Outside</button>
-    </form>
-  )
-})
+const render = (props: TreeSelectProps = {}) =>
+  run(() => {
+    root.render(
+      <form>
+        <TreeSelect name="destination" placeholder="Choose destination" treeData={nodes} {...props} />
+        <button id="outside" type="button">
+          Outside
+        </button>
+      </form>
+    )
+  })
 
 const button = (selector: string): HTMLButtonElement => {
   const found = container.querySelector<HTMLButtonElement>(selector)
@@ -46,12 +49,14 @@ const button = (selector: string): HTMLButtonElement => {
 }
 const trigger = () => button('[data-ui-trigger]')
 const row = (value: string) => button(`[data-value="${value}"]`)
-const click = (target: HTMLButtonElement) => run(() => {
-  target.click()
-})
-const press = (target: HTMLElement, key: string) => run(() => {
-  target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }))
-})
+const click = (target: HTMLButtonElement) =>
+  run(() => {
+    target.click()
+  })
+const press = (target: HTMLElement, key: string) =>
+  run(() => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }))
+  })
 const form = (): HTMLFormElement => {
   const found = container.querySelector('form')
 
@@ -162,9 +167,13 @@ test('rejects unavailable options, canceled activation and disabled controls', a
   expect(row('private').disabled).toBe(true)
   expect(row('secret').disabled).toBe(true)
   await click(row('secret'))
-  row('draft').addEventListener('click', event => {
-    event.preventDefault()
-  }, { once: true })
+  row('draft').addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   await click(row('draft'))
   expect(trigger().getAttribute('aria-expanded')).toBe('true')
   expect(onValueChange).not.toHaveBeenCalled()
@@ -184,9 +193,13 @@ test('resets uncontrolled selection silently and honors canceled resets and cont
   await click(trigger())
   await click(row('archive'))
   await click(trigger())
-  form().addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form().addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   await run(() => {
     form().reset()
   })

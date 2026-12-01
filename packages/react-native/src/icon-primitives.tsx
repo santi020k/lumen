@@ -1,11 +1,5 @@
 import { type ComponentType, createElement, type ReactElement } from 'react'
-import {
-  type ColorValue,
-  Pressable,
-  type PressableProps,
-  View,
-  type ViewProps
-} from 'react-native'
+import { type ColorValue, Pressable, type PressableProps, View, type ViewProps } from 'react-native'
 
 import { useLumenControlContentColor } from './control-content-context.js'
 import {
@@ -104,7 +98,10 @@ interface LumenIconButtonBaseProps extends Omit<PressableProps, 'children'> {
 export type LumenStaticIconButtonProps = LumenIconButtonBaseProps & { icon: LumenIconGraphic }
 
 const iconButtonAccessibility = (
-  ariaBusy: boolean | undefined, state: PressableProps['accessibilityState'], disabled: boolean, loading: boolean
+  ariaBusy: boolean | undefined,
+  state: PressableProps['accessibilityState'],
+  disabled: boolean,
+  loading: boolean
 ) => ({
   'aria-busy': loading || (ariaBusy ?? state?.busy),
   accessibilityState: { ...state, ...(loading ? { busy: true } : {}), disabled }
@@ -154,19 +151,17 @@ export const LumenStaticIconButton = ({
         resolveLumenPressableStyle(style, state)
       ]}
     >
-      {loading ?
-        (
-          <LumenSpinner color={colors.color} decorative size="small" />
-        ) :
-        (
-          <LumenStaticIcon
-            color={colors.color}
-            decorative
-            icon={icon}
-            size={metrics.iconSize}
-            strokeWidth={strokeWidth}
-          />
-        )}
+      {loading ? (
+        <LumenSpinner color={colors.color} decorative size="small" />
+      ) : (
+        <LumenStaticIcon
+          color={colors.color}
+          decorative
+          icon={icon}
+          size={metrics.iconSize}
+          strokeWidth={strokeWidth}
+        />
+      )}
     </Pressable>
   )
 }

@@ -19,10 +19,10 @@
 
 Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on Lumen 5.0.0. Adapter versions follow their own release schedules.
 
-| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance |
-| --- | --- | --- | --- | --- |
-| 5.0.0 | 5.0.0 | 5.0.0 | 5.0.0 | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode) |
-| 4.4.0 | 4.4.0 | 4.3.0 | 4.3.0 | Project, Studio, Glass, santi020k (Light or Dark starting mode) |
+| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                    |
+| ------------- | ------------- | ------------- | ---------------------- | ----------------------------------------------------------------------------- |
+| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode) |
+| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)               |
 
 Astro exports a component and a root layout, adding the progressive runtime when the selected components need it. React exports a default TSX component and a setup module for its stylesheet imports. Lumen 5 uses the React server entry for supported static primitives and adds a client boundary when the generated selection uses hooks or event handlers. Web Components exports an HTML fragment and a browser module that registers its selected constructors through the shared selective entries, including compound children. Components without a selective entry use the catalog. Import the setup once in the receiving app. Lumen 5 loads the foundation, styles for the selected components, and optional appearance CSS. Lumen 4.4 uses the full adapter stylesheet. **Use project appearance** keeps your existing palette.
 
@@ -58,12 +58,12 @@ relaunch shortcut. Use the Development menu to reopen a local build. Selection o
 
 ### Native targets
 
-| Export target | Exact contract | Deployment target and output |
-| --- | --- | --- |
-| React Native | `@santi020k/lumen-react-native@4.1.0` | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
-| Android · Jetpack Compose | `com.santi020k:lumen-compose:4.1.0` | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme. |
-| iPhone · SwiftUI | `LumenUI`, Swift package v5.0.0 | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene. |
-| Mac · SwiftUI | `LumenUI`, Swift package v5.0.0 | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window. |
+| Export target             | Exact contract                        | Deployment target and output                                                                                              |
+| ------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| React Native              | `@santi020k/lumen-react-native@4.1.0` | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
+| Android · Jetpack Compose | `com.santi020k:lumen-compose:4.1.0`   | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
+| iPhone · SwiftUI          | `LumenUI`, Swift package v5.0.0       | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
+| Mac · SwiftUI             | `LumenUI`, Swift package v5.0.0       | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
 
 The native targets support **Button, Input, Label, Field, Checkbox, Progress, Card, Badge, Stack, CardTitle, CardDescription and Eyebrow**.
 React Native uses the foundations subpath where possible. Each input has independent local editing
@@ -95,22 +95,22 @@ and setup are offered. These are local workspace contracts; check artifact avail
 
 React and Elements include the selected block appearance and copy labels. The optional code scroll cue belongs to Astro; other targets flag it for review. Selecting a glass Card or Dialog also loads the v5 glass effect stylesheet.
 
-| Component | Mapped properties | Review still required |
-| --- | --- | --- |
-| Button | Label, variant, size, loading, disabled | Action behavior and icon swaps |
-| Input | Placeholder, visual size | Label, type, name, validation |
-| Field | Label, helper visibility/text, one recognized Input | Other control swaps and form rules |
-| Card | Title and body, including exposed content, surface and density from the v5 presentation set | Custom nested content and heading hierarchy |
-| Tabs | Three labels, active tab and optional indicator | Panel content and application state |
-| Dialog | Title, description, action labels/visibility and the v5 presentation set’s layout and material | Trigger placement, confirmation action |
-| Badge, Code | Badge text and variant, inline or multiline code, wrapping, language, copy labels, scroll cue and explicit v5 editorial appearance | Application clipboard handling and announcements |
-| CodeTabs | Three labels and code samples, active tab, wrapping and copy control | Sample contents and localization |
-| Prose, Callout, Note | Headings, body, list, note label and border | Editorial links and heading levels |
-| Timeline | Three event titles, descriptions and times | Real dates and data source |
-| CardTitle, CardDescription, Eyebrow, Kbd | Editable text | Heading level, context and key meaning |
-| Stack | Direction, gap, wrapping and visible children | Breakpoints and alignment |
-| ScrollReveal, RevealGroup | Animation, visible children and group timing, threshold and repeat behavior | Motion, focus and reduced-motion behavior in the app |
-| ThemeToggle | Public runtime control, including the selected branded theme pair | Product theme settings and persistence |
+| Component                                | Mapped properties                                                                                                                  | Review still required                                |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Button                                   | Label, variant, size, loading, disabled                                                                                            | Action behavior and icon swaps                       |
+| Input                                    | Placeholder, visual size                                                                                                           | Label, type, name, validation                        |
+| Field                                    | Label, helper visibility/text, one recognized Input                                                                                | Other control swaps and form rules                   |
+| Card                                     | Title and body, including exposed content, surface and density from the v5 presentation set                                        | Custom nested content and heading hierarchy          |
+| Tabs                                     | Three labels, active tab and optional indicator                                                                                    | Panel content and application state                  |
+| Dialog                                   | Title, description, action labels/visibility and the v5 presentation set’s layout and material                                     | Trigger placement, confirmation action               |
+| Badge, Code                              | Badge text and variant, inline or multiline code, wrapping, language, copy labels, scroll cue and explicit v5 editorial appearance | Application clipboard handling and announcements     |
+| CodeTabs                                 | Three labels and code samples, active tab, wrapping and copy control                                                               | Sample contents and localization                     |
+| Prose, Callout, Note                     | Headings, body, list, note label and border                                                                                        | Editorial links and heading levels                   |
+| Timeline                                 | Three event titles, descriptions and times                                                                                         | Real dates and data source                           |
+| CardTitle, CardDescription, Eyebrow, Kbd | Editable text                                                                                                                      | Heading level, context and key meaning               |
+| Stack                                    | Direction, gap, wrapping and visible children                                                                                      | Breakpoints and alignment                            |
+| ScrollReveal, RevealGroup                | Animation, visible children and group timing, threshold and repeat behavior                                                        | Motion, focus and reduced-motion behavior in the app |
+| ThemeToggle                              | Public runtime control, including the selected branded theme pair                                                                  | Product theme settings and persistence               |
 
 Selecting a component set exports its default variant. Select an individual variant or an instance to export its configuration. Lumen 5 handoffs identify the framework’s editable article-reading recipe when Prose is present. Astro also offers a code-example recipe for Code and CodeTabs.
 

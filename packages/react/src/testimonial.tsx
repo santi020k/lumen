@@ -1,6 +1,5 @@
-import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
-
 import { composeClassName, resolveLumenCitationHref } from '@santi020k/lumen-core'
+import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 
 import { Avatar } from './components.js'
 
@@ -41,18 +40,19 @@ export const Testimonial = ({
   const avatarProps = avatarSrc ? { src: avatarSrc } : avatarFallback
 
   return (
-    <figure {...props} className={composeClassName('ui-testimonial', className)} data-featured={featured ? 'true' : undefined}>
-      <span aria-hidden="true" className="ui-testimonial__mark">“</span>
-      <blockquote cite={safeCite} className="ui-testimonial__quote" lang={lang}>{children}</blockquote>
+    <figure
+      {...props}
+      className={composeClassName('ui-testimonial', className)}
+      data-featured={featured ? 'true' : undefined}
+    >
+      <span aria-hidden="true" className="ui-testimonial__mark">
+        “
+      </span>
+      <blockquote cite={safeCite} className="ui-testimonial__quote" lang={lang}>
+        {children}
+      </blockquote>
       <figcaption className="ui-testimonial__caption">
-        {avatarProps && (
-          <Avatar
-            {...avatarProps}
-            alt=""
-            aria-hidden="true"
-            className="ui-testimonial__avatar"
-          />
-        )}
+        {avatarProps && <Avatar {...avatarProps} alt="" aria-hidden="true" className="ui-testimonial__avatar" />}
         <span className="ui-testimonial__identity">
           <span className="ui-testimonial__author">{author}</span>
           {authorRole && <span className="ui-testimonial__role">{authorRole}</span>}
@@ -102,11 +102,12 @@ export const TestimonialGroup = ({
   const resolvedLabel = label?.trim() ? label.trim() : undefined
 
   // Children rely on the stylesheet's :has() row fallback; data items set the exact count.
-  const groupStyle: TestimonialGroupStyle | undefined = items ?
-    { '--ui-testimonial-count': items.length, '--ui-testimonial-rows': Math.max(1, items.length - 1), ...style } :
-    style
+  const groupStyle: TestimonialGroupStyle | undefined = items
+    ? { '--ui-testimonial-count': items.length, '--ui-testimonial-rows': Math.max(1, items.length - 1), ...style }
+    : style
 
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets role="region" when labelled from a conditional role, which this rule can't resolve.
     <div
       {...props}
       aria-label={resolvedLabel}
@@ -115,13 +116,13 @@ export const TestimonialGroup = ({
       role={resolvedLabel ? 'region' : undefined}
       style={groupStyle}
     >
-      {items ?
-        items.map(({ id, quote, ...item }, index) => (
-          <Testimonial key={id ?? item.author} {...item} featured={resolvedLayout === 'spotlight' && index === 0}>
-            {typeof quote === 'string' ? <p>{quote}</p> : quote}
-          </Testimonial>
-        )) :
-        children}
+      {items
+        ? items.map(({ id, quote, ...item }, index) => (
+            <Testimonial key={id ?? item.author} {...item} featured={resolvedLayout === 'spotlight' && index === 0}>
+              {typeof quote === 'string' ? <p>{quote}</p> : quote}
+            </Testimonial>
+          ))
+        : children}
     </div>
   )
 }

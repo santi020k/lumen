@@ -4,7 +4,8 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/scatter-chart.css'
 
-import { createLumenChartDatumActivation,
+import {
+  createLumenChartDatumActivation,
   createLumenScatterGeometry,
   createLumenScatterReferences,
   formatLumenChartSummary,
@@ -17,7 +18,9 @@ import { createLumenChartDatumActivation,
   type LumenScatterReference,
   type LumenScatterScaleType,
   resolveLumenChartLabels,
-  scaleLumenChartValue,  scaleLumenScatterX } from '@santi020k/lumen-core'
+  scaleLumenChartValue,
+  scaleLumenScatterX
+} from '@santi020k/lumen-core'
 
 import { createChartDatumAction } from '../runtime/chart-actions'
 
@@ -70,28 +73,35 @@ const {
 } = Astro.props
 
 const plotId = `ui-scatter-${crypto.randomUUID()}`
-const geometry = createLumenScatterGeometry(series, { xScale, ...(xDomain ? { xDomain } : {}), ...(domain ? { domain } : {}) })
+const geometry = createLumenScatterGeometry(series, {
+  xScale,
+  ...(xDomain ? { xDomain } : {}),
+  ...(domain ? { domain } : {})
+})
 const referenceGeometry = createLumenScatterReferences(references, geometry, xScale)
 const resolvedLabels = resolveLumenChartLabels(labels)
 
-const projectedSeries = series.map(item => ({
-  ...item,
-  data: geometry.points.filter(point => point.seriesId === item.id)
-})).filter(item => item.data.length > 0)
+const projectedSeries = series
+  .map(item => ({
+    ...item,
+    data: geometry.points.filter(point => point.seriesId === item.id)
+  }))
+  .filter(item => item.data.length > 0)
 
 const hasData = geometry.points.length > 0
 const summary = summaryProp ?? formatLumenChartSummary(projectedSeries, formatY, resolvedLabels)
 const xTicks = getLumenScatterXTicks(geometry.xDomain, xScale)
 const yTicks = getLumenChartTicks(geometry.domain)
 
-const datumActions = drilldown ?
-geometry.points.map(point => createChartDatumAction(
-  createLumenChartDatumActivation(point.seriesId, point),
-  `${point.xLabel ?? formatX(point.x)} · ${point.seriesLabel}: ${point.label ?? formatY(point.y ?? 0)}`,
-  resolvedLabels
-)) :
-[]
-
+const datumActions = drilldown
+  ? geometry.points.map(point =>
+      createChartDatumAction(
+        createLumenChartDatumActivation(point.seriesId, point),
+        `${point.xLabel ?? formatX(point.x)} · ${point.seriesLabel}: ${point.label ?? formatY(point.y ?? 0)}`,
+        resolvedLabels
+      )
+    )
+  : []
 ---
 
 <Chart class:list={['ui-scatter-chart', classProp, className]} {caption} {description} {heading} {summary} {...rest} data-ui-chart-activation={drilldown || undefined}>

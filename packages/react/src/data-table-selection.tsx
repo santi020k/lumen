@@ -4,7 +4,12 @@ import { Button, Checkbox, Label } from './components.js'
 import type { DataTableViewSelectionResult } from './data-table-selection-model.js'
 
 export const DataTableSelectionControls = <T,>({
-  selection, disabled, selectPageLabel, clearLabel, countLabel, actions
+  selection,
+  disabled,
+  selectPageLabel,
+  clearLabel,
+  countLabel,
+  actions
 }: {
   selection: DataTableViewSelectionResult<T> | undefined
   disabled: boolean
@@ -16,6 +21,7 @@ export const DataTableSelectionControls = <T,>({
   if (!selection) return null
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset adds default border, padding and min-width that the selection bar styles don't reset.
     <div className="ui-data-table-view__selection" role="group" aria-label={countLabel(selection.selectedIds.length)}>
       <Label>
         <Checkbox
@@ -29,7 +35,14 @@ export const DataTableSelectionControls = <T,>({
         {selectPageLabel}
       </Label>
       <span role="status">{countLabel(selection.selectedIds.length)}</span>
-      <Button type="button" variant="outline" disabled={disabled || selection.selectedIds.length === 0} onClick={selection.clear}>{clearLabel}</Button>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={disabled || selection.selectedIds.length === 0}
+        onClick={selection.clear}
+      >
+        {clearLabel}
+      </Button>
       {actions?.(selection)}
     </div>
   )

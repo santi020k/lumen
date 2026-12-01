@@ -1,6 +1,5 @@
-import { createElement, type ReactNode } from 'react'
-
 import type { LumenIconData, LumenIconNode } from '@santi020k/lumen-core'
+import { createElement, type ReactNode } from 'react'
 
 const reactSvgAttributeNames: Record<string, string> = {
   'clip-rule': 'clipRule',
@@ -14,22 +13,18 @@ const reactSvgAttributeNames: Record<string, string> = {
   tabindex: 'tabIndex'
 }
 
-const toReactSvgAttributes = (attributes: Readonly<Record<string, number | string>>) => Object.fromEntries(
-  Object.entries(attributes).map(([name, value]) => [
-    reactSvgAttributeNames[name] ?? name,
-    value
-  ])
-)
+const toReactSvgAttributes = (attributes: Readonly<Record<string, number | string>>) =>
+  Object.fromEntries(Object.entries(attributes).map(([name, value]) => [reactSvgAttributeNames[name] ?? name, value]))
 
-const renderIconNode = (
-  [tagName, attributes, children]: LumenIconNode,
-  index: number
-): ReactNode => createElement(
-  tagName, {
-    ...toReactSvgAttributes(attributes),
-    key: attributes.key ?? index
-  }, children?.map(renderIconNode)
-)
+const renderIconNode = ([tagName, attributes, children]: LumenIconNode, index: number): ReactNode =>
+  createElement(
+    tagName,
+    {
+      ...toReactSvgAttributes(attributes),
+      key: attributes.key ?? index
+    },
+    children?.map(renderIconNode)
+  )
 
 export const renderIconSvg = (icon: LumenIconData, className: string) => {
   const width = ('size' in icon ? icon.size : icon.width) ?? 24

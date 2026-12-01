@@ -1,7 +1,6 @@
+import { LumenCheckbox, LumenText, LumenTree, type LumenTreeNode } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
-
-import { LumenCheckbox, LumenText, LumenTree, type LumenTreeNode } from '@santi020k/lumen-react-native'
 
 const nodes: readonly LumenTreeNode[] = [
   { id: 'work', label: 'Workspace' },

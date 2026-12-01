@@ -2,11 +2,10 @@
 const currentDate = new Date().toISOString().slice(0, 10)
 const isNonEmptyString = value => typeof value === 'string' && value.trim().length > 0
 
-const validateStringArray = (value, label) => (
+const validateStringArray = (value, label) =>
   Array.isArray(value) && value.length > 0 && value.every(isNonEmptyString)
     ? []
     : [`${label} must be a non-empty string array.`]
-)
 
 const isCalendarDate = value => {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(value ?? '')) return false
@@ -24,7 +23,7 @@ const parseEvidenceUrl = (evidence, label, failures) => {
   } catch {
     failures.push(`${label} must be a valid HTTPS URL: ${evidence}`)
 
-    return undefined
+    return
   }
 
   if (url.protocol !== 'https:') failures.push(`${label} must use HTTPS: ${evidence}`)
@@ -38,20 +37,14 @@ const parseEvidenceUrl = (evidence, label, failures) => {
   return url
 }
 
-const isLumenRepositoryUrl = url => (
-  url.hostname.toLowerCase() === 'github.com'
-  && url.pathname.toLowerCase().startsWith('/santi020k/lumen/')
-)
+const isLumenRepositoryUrl = url =>
+  url.hostname.toLowerCase() === 'github.com' && url.pathname.toLowerCase().startsWith('/santi020k/lumen/')
 
-const isExactRevisionUrl = (url, revision) => (
-  isLumenRepositoryUrl(url)
-  && /\/(?:blob|commit|commits)\/([\da-f]{40})(?:\/|$)/u.exec(url.pathname)?.[1] === revision
-)
+const isExactRevisionUrl = (url, revision) =>
+  isLumenRepositoryUrl(url) && /\/(?:blob|commit|commits)\/([\da-f]{40})(?:\/|$)/u.exec(url.pathname)?.[1] === revision
 
-const isDecisionRecordUrl = url => (
-  isLumenRepositoryUrl(url)
-  && /\/(?:actions\/runs|discussions|issues|pull)\/[\w-]+(?:\/|$)/u.test(url.pathname)
-)
+const isDecisionRecordUrl = url =>
+  isLumenRepositoryUrl(url) && /\/(?:actions\/runs|discussions|issues|pull)\/[\w-]+(?:\/|$)/u.test(url.pathname)
 
 const validateApprovalEvidence = (evidence, revision) => {
   const failures = [...validateStringArray(evidence, 'approval.evidence')]

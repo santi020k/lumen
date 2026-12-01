@@ -1,12 +1,5 @@
 ---
-import {
-  Command,
-  DataTable,
-  Pagination,
-  Tree,
-  TreeGrid,
-  VirtualList
-} from '@santi020k/lumen-astro'
+import { Command, DataTable, Pagination, Tree, TreeGrid, VirtualList } from '@santi020k/lumen-astro'
 ---
 
 <section class="lumen-recipe lumen-recipe--data-collections">
@@ -31,13 +24,13 @@ import {
     </table>
   </DataTable>
   <Tree aria-label="Files">
-    <div role="treeitem" aria-expanded="true">src</div>
-    <div role="treeitem">index.ts</div>
+    <div role="treeitem" aria-expanded="true" tabindex="0">src</div>
+    <div role="treeitem" tabindex="-1">index.ts</div>
   </Tree>
   <TreeGrid aria-label="Project status">
-    <div role="row">
-      <span role="gridcell">Docs</span>
-      <span role="gridcell">Ready</span>
+    <div role="row" tabindex="0">
+      <span role="gridcell" tabindex="-1">Docs</span>
+      <span role="gridcell" tabindex="-1">Ready</span>
     </div>
   </TreeGrid>
   <VirtualList data-ui-item-size="44" style="--ui-list-height: 12rem">

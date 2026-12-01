@@ -3,8 +3,8 @@ import {
   createLumenSecretValueMask,
   getLumenSecretValueCopyLabel,
   type LumenSecretValueController,
-  lumenSecretValueLabelAttributes,
   type LumenSecretValueLabels,
+  lumenSecretValueLabelAttributes,
   readLumenSecretValueLabels
 } from '@santi020k/lumen-core'
 
@@ -69,8 +69,9 @@ export class LumenSecretValueElement extends LumenElement {
   }
 
   #part(slot: string): HTMLElement | undefined {
-    return Array.from(this.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`))
-      .find(element => element.closest('lumen-secret-value') === this)
+    return Array.from(this.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`)).find(
+      element => element.closest('lumen-secret-value') === this
+    )
   }
 
   #create<K extends keyof HTMLElementTagNameMap>(tag: K, slot: string, className = ''): HTMLElementTagNameMap[K] {
@@ -234,7 +235,10 @@ export class LumenSecretValueElement extends LumenElement {
     if (idle) idle.textContent = labels.copy
     else copy.textContent = labels.copy
 
-    for (const [slot, text] of [['copy-copied', labels.copied], ['copy-error', labels.copyError]] as const) {
+    for (const [slot, text] of [
+      ['copy-copied', labels.copied],
+      ['copy-error', labels.copyError]
+    ] as const) {
       const feedback = copy.querySelector(`[data-slot="${slot}"]`)
 
       if (feedback) feedback.textContent = text
@@ -247,7 +251,10 @@ export class LumenSecretValueElement extends LumenElement {
 
     this.#setText('secret-value-label', this.getAttribute('label') ?? '')
 
-    this.#setText('secret-value-mask', createLumenSecretValueMask({ mask: this.getAttribute('mask'), maskLength: this.getAttribute('mask-length') }))
+    this.#setText(
+      'secret-value-mask',
+      createLumenSecretValueMask({ mask: this.getAttribute('mask'), maskLength: this.getAttribute('mask-length') })
+    )
 
     this.#setText('secret-value-hidden-text', labels.hidden)
 

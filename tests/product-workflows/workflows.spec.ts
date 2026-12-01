@@ -21,10 +21,14 @@ test('video defers media and captions, retries, and moves a single transcript in
   await expect(dialog.getByRole('link', { name: 'Open film file' })).toHaveAttribute('href', '/film.mp4')
   await dialog.getByRole('button', { name: 'Retry video' }).click()
   await expect(dialog.locator('video')).toBeFocused()
-  await expect.poll(async () => dialog.locator('video').evaluate(video => {
-    if (!(video instanceof HTMLVideoElement)) throw new TypeError('Expected video')
-    return video.readyState
-  })).toBeGreaterThan(0)
+  await expect
+    .poll(async () =>
+      dialog.locator('video').evaluate(video => {
+        if (!(video instanceof HTMLVideoElement)) throw new TypeError('Expected video')
+        return video.readyState
+      })
+    )
+    .toBeGreaterThan(0)
   await expect(dialog.getByRole('status')).toHaveText('')
   await dialog.locator('summary').click()
   await expect(dialog.getByText('A complete transcript of the product film.')).toBeVisible()
@@ -47,12 +51,16 @@ test('Astro navigation pauses and removes the previous video instance', async ({
   await page.locator('video').evaluate(video => {
     if (!(video instanceof HTMLVideoElement)) throw new TypeError('Expected video')
     const pause = video.pause.bind(video)
-    Object.defineProperty(video, 'pause', { value: () => {
-      sessionStorage.setItem('fixture:video-paused', 'true')
-      pause()
-    } })
+    Object.defineProperty(video, 'pause', {
+      value: () => {
+        sessionStorage.setItem('fixture:video-paused', 'true')
+        pause()
+      }
+    })
   })
-  await page.evaluate(() => { document.dispatchEvent(new Event('fixture:navigate')) })
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event('fixture:navigate'))
+  })
   await expect(page.getByRole('heading', { name: 'Another page' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('fixture:video-paused'))).toBe('true')
   await expect(page.locator('lumen-editorial-video')).toHaveCount(0)
@@ -60,13 +68,16 @@ test('Astro navigation pauses and removes the previous video instance', async ({
 
 test('a folded highlighted example copies the complete source and recovers from clipboard denial', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
-      writeText: (value: string) => {
-        if (document.documentElement.dataset.copyDenied === 'true') return Promise.reject(new Error('Denied'))
-        document.documentElement.dataset.copied = value
-        return Promise.resolve()
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (value: string) => {
+          if (document.documentElement.dataset.copyDenied === 'true') return Promise.reject(new Error('Denied'))
+          document.documentElement.dataset.copied = value
+          return Promise.resolve()
+        }
       }
-    } })
+    })
   })
   await page.goto('/')
   const example = page.locator('section[aria-labelledby="long-source-title"]')
@@ -77,7 +88,9 @@ test('a folded highlighted example copies the complete source and recovers from 
   const complete = await page.locator('html').getAttribute('data-copied')
   expect(complete?.split('\n')).toHaveLength(60)
   expect(complete).toContain('export const item59')
-  await page.locator('html').evaluate(root => { root.dataset.copyDenied = 'true' })
+  await page.locator('html').evaluate(root => {
+    root.dataset.copyDenied = 'true'
+  })
   await copy.click()
   const recovery = page.getByRole('textbox', { name: 'Complete source for manual copying' })
   await expect(recovery).toHaveValue(complete ?? '')
@@ -88,12 +101,15 @@ test('a folded highlighted example copies the complete source and recovers from 
 
 test('share cancellation, errors, and successful completion preserve the fallback and focus', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'share', { configurable: true, value: () => {
-      const mode = document.documentElement.dataset.shareMode
-      if (mode === 'success') return Promise.resolve()
-      if (mode === 'failure') return Promise.reject(new Error('Unavailable'))
-      return Promise.reject(new DOMException('Canceled', 'AbortError'))
-    } })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () => {
+        const mode = document.documentElement.dataset.shareMode
+        if (mode === 'success') return Promise.resolve()
+        if (mode === 'failure') return Promise.reject(new Error('Unavailable'))
+        return Promise.reject(new DOMException('Canceled', 'AbortError'))
+      }
+    })
   })
   await page.goto('/')
   const trigger = page.getByRole('button', { name: 'Share this page', exact: true })
@@ -104,10 +120,14 @@ test('share cancellation, errors, and successful completion preserve the fallbac
   await expect(dialog.getByRole('status')).toHaveText('Sharing canceled.')
   await expect(native).toBeFocused()
   await expect(dialog.getByRole('link', { name: 'Email the guide' })).toHaveAttribute('rel', 'noopener noreferrer')
-  await page.locator('html').evaluate(root => { root.dataset.shareMode = 'failure' })
+  await page.locator('html').evaluate(root => {
+    root.dataset.shareMode = 'failure'
+  })
   await native.click()
   await expect(dialog.getByRole('status')).toContainText('Choose a destination or copy the link.')
-  await page.locator('html').evaluate(root => { root.dataset.shareMode = 'success' })
+  await page.locator('html').evaluate(root => {
+    root.dataset.shareMode = 'success'
+  })
   await native.click()
   await expect(dialog).not.toBeVisible()
   await expect(trigger).toBeFocused()
@@ -115,18 +135,32 @@ test('share cancellation, errors, and successful completion preserve the fallbac
 
 test('navigation ignores a pending native share result', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'share', { configurable: true, value: () => new Promise<void>(resolve => {
-      document.addEventListener('test:share-finish', () => { resolve() }, { once: true })
-    }) })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () =>
+        new Promise<void>(resolve => {
+          document.addEventListener(
+            'test:share-finish',
+            () => {
+              resolve()
+            },
+            { once: true }
+          )
+        })
+    })
   })
   await page.goto('/')
   await page.getByRole('button', { name: 'Share this page', exact: true }).click()
   const native = page.getByRole('button', { name: 'Share using this device' })
   await native.click()
   await expect(native).toBeDisabled()
-  await page.evaluate(() => { document.dispatchEvent(new Event('fixture:navigate')) })
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event('fixture:navigate'))
+  })
   await expect(page.getByRole('heading', { name: 'Another page' })).toBeVisible()
-  await page.evaluate(() => { document.dispatchEvent(new Event('test:share-finish')) })
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event('test:share-finish'))
+  })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.goBack()
   await expect(page.locator('#long-source')).toHaveCount(1)
@@ -136,16 +170,21 @@ test('navigation ignores a pending native share result', async ({ page }) => {
 test('unsupported native share and denied clipboard retain the manual URL', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
-      writeText: () => Promise.reject(new Error('Denied'))
-    } })
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: () => Promise.reject(new Error('Denied'))
+      }
+    })
   })
   await page.goto('/')
   await page.getByRole('button', { name: 'Share this page', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Share this page' })
   await expect(dialog.getByRole('button', { name: 'Share using this device' })).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Copy link' }).click()
-  await expect(dialog.getByRole('textbox', { name: 'Link for manual copying' })).toHaveValue('https://example.com/guide/')
+  await expect(dialog.getByRole('textbox', { name: 'Link for manual copying' })).toHaveValue(
+    'https://example.com/guide/'
+  )
 })
 
 test('without scripts the source, destinations, file, and transcript remain usable', async ({ browser, baseURL }) => {
@@ -168,7 +207,7 @@ test('without scripts the source, destinations, file, and transcript remain usab
 })
 
 for (const width of [320, 1280]) {
-  test('workflows fit enlarged text, RTL, and reduced motion at ' + String(width), async ({ page }) => {
+  test(`workflows fit enlarged text, RTL, and reduced motion at ${String(width)}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
@@ -205,7 +244,9 @@ test('workflow interactions request their own feature modules', async ({ page },
 test('a long enlarged transcript keeps the close control reachable', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await page.goto('/')
-  await page.locator('html').evaluate(root => { root.style.fontSize = '200%' })
+  await page.locator('html').evaluate(root => {
+    root.style.fontSize = '200%'
+  })
   const trigger = page.getByRole('button', { name: 'Watch film' })
   await trigger.click()
   const dialog = page.getByRole('dialog', { name: 'Product film' })
@@ -215,7 +256,9 @@ test('a long enlarged transcript keeps the close control reachable', async ({ pa
     paragraph.textContent = 'A complete accessible transcript. '.repeat(80)
     transcript.append(paragraph)
   })
-  await dialog.locator('[data-slot="dialog-body"]').evaluate(body => { body.scrollTop = body.scrollHeight })
+  await dialog.locator('[data-slot="dialog-body"]').evaluate(body => {
+    body.scrollTop = body.scrollHeight
+  })
   const close = dialog.getByRole('button', { name: 'Close film' })
   await expect(close).toBeInViewport()
   await close.click()

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { act, createElement, type ReactElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
 
 import { defineLumenElements, enhanceLumenDatePickers } from '@santi020k/lumen-elements'
 import { Calendar, DatePicker, InputOTP } from '@santi020k/lumen-react'
+import { act, createElement, type ReactElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 
 // Elements controllers are document-wide and cannot be uninstalled, so this file covers React
@@ -16,7 +16,7 @@ const tick = async (): Promise<void> => {
   })
 }
 
-const mount = (element: ReactElement): { container: HTMLElement, root: Root } => {
+const mount = (element: ReactElement): { container: HTMLElement; root: Root } => {
   const container = document.createElement('div')
   const root = createRoot(container)
 
@@ -39,13 +39,21 @@ const query = <T extends Element>(scope: ParentNode, selector: string, type: new
 
 const islands = (id: string) => {
   const calendarChanges: string[] = []
-  const datePicker = (value: string) => createElement(
-    'div', null, createElement('label', { htmlFor: id }, 'Due date'), createElement(DatePicker, { id, value })
-  )
+  const datePicker = (value: string) =>
+    createElement(
+      'div',
+      null,
+      createElement('label', { htmlFor: id }, 'Due date'),
+      createElement(DatePicker, { id, value })
+    )
   const picker = mount(datePicker('2026-09-10'))
-  const calendar = mount(createElement(Calendar, {
-    'aria-label': 'Delivery', defaultValue: '2026-09-10', onValueChange: (value: string) => calendarChanges.push(value)
-  }))
+  const calendar = mount(
+    createElement(Calendar, {
+      'aria-label': 'Delivery',
+      defaultValue: '2026-09-10',
+      onValueChange: (value: string) => calendarChanges.push(value)
+    })
+  )
   const otp = mount(createElement(InputOTP, { 'aria-label': 'Code', length: 4 }))
 
   return {
@@ -79,7 +87,10 @@ afterAll(() => {
   vi.unstubAllGlobals()
 })
 
-const orders = [['mounted before registration', () => mountedBefore], ['mounted after registration', () => mountedAfter]] as const
+const orders = [
+  ['mounted before registration', () => mountedBefore],
+  ['mounted after registration', () => mountedAfter]
+] as const
 
 for (const [order, current] of orders) {
   test(`React DatePicker keeps its ids, label, and controlled value when ${order}`, async () => {
@@ -125,7 +136,9 @@ for (const [order, current] of orders) {
       native.dispatchEvent(new Event('input', { bubbles: true }))
     })
 
-    const segments = [...otpContainer.querySelectorAll('[data-ui-input-otp-char]')].map(segment => segment.textContent.trim())
+    const segments = [...otpContainer.querySelectorAll('[data-ui-input-otp-char]')].map(segment =>
+      segment.textContent.trim()
+    )
 
     expect(segments.join('')).toBe(native.value)
   })

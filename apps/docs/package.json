@@ -5,29 +5,27 @@
   "description": "Documentation website for Lumen UI.",
   "type": "module",
   "scripts": {
-    "predev": "pnpm --filter @santi020k/lumen... --filter @santi020k/lumen-react... run build && pnpm --filter @santi020k/lumen-playground-react-native run build && pnpm run prepare:native-live-previews",
-    "dev": "astro dev",
-    "generate:brand-assets": "node scripts/generate-brand-assets.mjs",
+    "audit:lighthouse": "lighthouse",
+    "audit:seo": "santi-og audit",
     "prebuild": "pnpm run prepare:native-live-previews",
     "build": "astro build && pnpm run generate:og",
     "postbuild": "santi-og audit && node scripts/prepare-cloudflare-pages.mjs",
+    "check": "astro check",
+    "check:native-captures": "node --experimental-strip-types scripts/sync-native-component-captures.mjs --check",
+    "check:og": "santi-og check --config scripts/generate-og-images.mjs",
+    "clean": "rm -rf dist cloudflare/dist .astro coverage",
+    "predev": "pnpm --filter @santi020k/lumen... --filter @santi020k/lumen-react... run build && pnpm --filter @santi020k/lumen-playground-react-native run build && pnpm run prepare:native-live-previews",
+    "dev": "astro dev",
+    "generate:brand-assets": "node scripts/generate-brand-assets.mjs",
     "generate:component-thumbnails": "node --experimental-strip-types scripts/generate-component-thumbnails.mjs",
     "generate:og": "santi-og generate --config scripts/generate-og-images.mjs && node scripts/sync-og-images.mjs",
     "generate:og:force": "santi-og generate --config scripts/generate-og-images.mjs --force && node scripts/sync-og-images.mjs",
     "prepare:native-live-previews": "node scripts/prepare-native-live-previews.mjs",
-    "sync:native-captures": "node --experimental-strip-types scripts/sync-native-component-captures.mjs",
-    "check:native-captures": "node --experimental-strip-types scripts/sync-native-component-captures.mjs --check",
-    "check:og": "santi-og check --config scripts/generate-og-images.mjs",
-    "audit:seo": "santi-og audit",
-    "audit:lighthouse": "lighthouse",
     "preview": "astro preview",
-    "check": "astro check",
-    "typecheck": "astro check",
+    "sync:native-captures": "node --experimental-strip-types scripts/sync-native-component-captures.mjs",
     "test": "vitest run --config ../../vitest.config.ts --project docs --passWithNoTests",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project docs --coverage --passWithNoTests",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist cloudflare/dist .astro coverage"
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/sitemap": "catalog:",
@@ -49,6 +47,7 @@
     "@astrojs/check": "catalog:",
     "@astrojs/markdown-satteri": "catalog:",
     "@astrojs/ts-plugin": "catalog:",
+    "@playwright/test": "catalog:",
     "@santi020k/lumen-playground-react-native": "workspace:*",
     "@santi020k/og": "catalog:",
     "@types/react": "catalog:",
@@ -60,8 +59,8 @@
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": ">=22.18.0"
-  },
-  "packageManager": "pnpm@12.25.1"
+  }
 }

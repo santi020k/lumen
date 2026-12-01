@@ -1,6 +1,6 @@
 import { LumenSpacing } from '../tokens/Tokens.generated'
 
-import { lumenControlMetrics, type LumenControlSize } from './Styles'
+import { type LumenControlSize, lumenControlMetrics } from './Styles'
 
 export enum LumenSelectionKind {
   Checkbox,
@@ -24,10 +24,7 @@ export interface LumenSelectionMetrics {
 }
 
 /** Reserve the entire native touch target in layout, including compact density. */
-export const lumenSelectionMetrics = (
-  size: LumenControlSize,
-  kind: LumenSelectionKind
-): LumenSelectionMetrics => {
+export const lumenSelectionMetrics = (size: LumenControlSize, kind: LumenSelectionKind): LumenSelectionMetrics => {
   const targetSize = Math.max(44, lumenControlMetrics(size).minHeight)
   const width = kind === LumenSelectionKind.Toggle ? 44 : LumenSpacing.xl
   const height = LumenSpacing.xl
@@ -42,11 +39,8 @@ export const lumenSelectionMetrics = (
 }
 
 /** Native controls may report state synchronization as well as user changes. */
-export const lumenSelectionShouldNotify = (
-  current: boolean,
-  next: boolean,
-  disabled: boolean
-): boolean => !disabled && current !== next
+export const lumenSelectionShouldNotify = (current: boolean, next: boolean, disabled: boolean): boolean =>
+  !disabled && current !== next
 
 /** Notify only when an enabled radio option becomes newly selected. */
 export const lumenRadioShouldSelect = (

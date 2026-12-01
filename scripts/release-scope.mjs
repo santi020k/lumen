@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { appendFile, mkdtemp, readdir,readFile } from 'node:fs/promises'
+import { appendFile, mkdtemp, readdir, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -42,16 +42,8 @@ export const classifyReleasePackages = packageNames => {
       '@santi020k/lumen-tokens'
     ]),
     mcpPackage: names.has('@santi020k/lumen-mcp'),
-    native: intersects([
-      '@santi020k/lumen-core',
-      '@santi020k/lumen-react-native',
-      '@santi020k/lumen-tokens'
-    ]),
-    reactNative: intersects([
-      '@santi020k/lumen-core',
-      '@santi020k/lumen-react-native',
-      '@santi020k/lumen-tokens'
-    ]),
+    native: intersects(['@santi020k/lumen-core', '@santi020k/lumen-react-native', '@santi020k/lumen-tokens']),
+    reactNative: intersects(['@santi020k/lumen-core', '@santi020k/lumen-react-native', '@santi020k/lumen-tokens']),
     web: intersects([
       '@santi020k/lumen',
       '@santi020k/lumen-core',
@@ -91,27 +83,24 @@ const readPublicPackages = async () => {
   return packages.sort((left, right) => left.name.localeCompare(right.name))
 }
 
-export const mergeReleasePackageNames = ({ pending = [], unpublished = [] }) => [
-  ...new Set([...pending, ...unpublished])
-].sort((left, right) => left.localeCompare(right))
+export const mergeReleasePackageNames = ({ pending = [], unpublished = [] }) =>
+  [...new Set([...pending, ...unpublished])].sort((left, right) => left.localeCompare(right))
 
-export const selectPendingReleaseNames = releases => releases
-  .filter(release => release.type !== 'none')
-  .map(release => release.name)
+export const selectPendingReleaseNames = releases =>
+  releases.filter(release => release.type !== 'none').map(release => release.name)
 
 const readPendingReleaseNames = async () => {
   const temporaryDirectory = await mkdtemp(join(tmpdir(), 'lumen-release-scope-'))
   const outputPath = join(temporaryDirectory, 'status.json')
 
-  const result = spawnSync(
-    'pnpm',
-    ['changeset', 'status', '--output', outputPath],
-    { cwd: repositoryRoot, encoding: 'utf8', stdio: 'pipe' }
-  )
+  const result = spawnSync('pnpm', ['changeset', 'status', '--output', outputPath], {
+    cwd: repositoryRoot,
+    encoding: 'utf8',
+    stdio: 'pipe'
+  })
 
   if (result.status !== 0) {
-    const changesetFiles = (await readdir(resolve(repositoryRoot, '.changeset')))
-      .filter(name => name.endsWith('.md'))
+    const changesetFiles = (await readdir(resolve(repositoryRoot, '.changeset'))).filter(name => name.endsWith('.md'))
 
     if (changesetFiles.length > 0) {
       process.stderr.write(result.stdout)
@@ -135,11 +124,11 @@ const readUnpublishedPackageNames = async packages => {
   const unpublished = []
 
   for (const package_ of packages) {
-    const result = spawnSync(
-      'npm',
-      ['view', package_.name, 'versions', '--json'],
-      { cwd: repositoryRoot, encoding: 'utf8', stdio: 'pipe' }
-    )
+    const result = spawnSync('npm', ['view', package_.name, 'versions', '--json'], {
+      cwd: repositoryRoot,
+      encoding: 'utf8',
+      stdio: 'pipe'
+    })
 
     if (result.status !== 0) {
       if (/E404|404 Not Found/u.test(`${result.stdout}\n${result.stderr}`)) {
@@ -167,10 +156,7 @@ const readUnpublishedPackageNames = async packages => {
 export const resolveReleasePackageNames = async () => {
   const packages = await readPublicPackages()
 
-  const [pending, unpublished] = await Promise.all([
-    readPendingReleaseNames(),
-    readUnpublishedPackageNames(packages)
-  ])
+  const [pending, unpublished] = await Promise.all([readPendingReleaseNames(), readUnpublishedPackageNames(packages)])
 
   const knownNames = new Set(packages.map(package_ => package_.name))
   const names = mergeReleasePackageNames({ pending, unpublished })
@@ -189,7 +175,10 @@ export const readReleasePackageNamesFromEnvironment = () => {
 
   assert.ok(Array.isArray(names), 'LUMEN_RELEASE_PACKAGES must be a JSON array')
 
-  assert.ok(names.every(name => typeof name === 'string'), 'Every release package must be a string')
+  assert.ok(
+    names.every(name => typeof name === 'string'),
+    'Every release package must be a string'
+  )
 
   return [...new Set(names)].sort((left, right) => left.localeCompare(right))
 }
@@ -213,7 +202,9 @@ const writeGitHubOutput = async names => {
 
   await appendFile(
     outputPath,
-    `${Object.entries(entries).map(([name, value]) => `${name}=${value}`).join('\n')}\n`
+    `${Object.entries(entries)
+      .map(([name, value]) => `${name}=${value}`)
+      .join('\n')}\n`
   )
 }
 
@@ -224,13 +215,7 @@ export const buildReleasePackages = names => {
     return
   }
 
-  runReleaseCommand('pnpm', [
-    'exec',
-    'turbo',
-    'run',
-    'build',
-    ...names.map(name => `--filter=${name}`)
-  ])
+  runReleaseCommand('pnpm', ['exec', 'turbo', 'run', 'build', ...names.map(name => `--filter=${name}`)])
 }
 
 export const validateReleasePackages = names => {
@@ -247,7 +232,6 @@ export const validateReleasePackages = names => {
   if (classification.mcpPackage) {
     runReleaseCommand('pnpm', ['run', 'check:mcp-package'])
   }
-
 }
 
 const runCli = async () => {

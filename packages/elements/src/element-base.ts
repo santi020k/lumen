@@ -1,9 +1,6 @@
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 
-export type LumenCustomElementRegistry = Pick<
-  CustomElementRegistry,
-  'define' | 'get'
->
+export type LumenCustomElementRegistry = Pick<CustomElementRegistry, 'define' | 'get'>
 
 export interface LumenElementConfig {
   attributeClasses?: Record<string, Record<string, string>>
@@ -20,19 +17,17 @@ export type LumenElementConstructor = CustomElementConstructor & {
 
 const appliedClassNames = new WeakMap<HTMLElement, string[]>()
 
-const mergeClassNames = (
-  ...classNames: (boolean | string | null | undefined)[]
-) => composeClassName(...classNames)
-  .split(/\s+/)
-  .filter(Boolean)
+const mergeClassNames = (...classNames: (boolean | string | null | undefined)[]) =>
+  composeClassName(...classNames)
+    .split(/\s+/)
+    .filter(Boolean)
 
 export class LumenElement extends HTMLElement {
   static config: LumenElementConfig
 
   static get observedAttributes() {
-    return this.config.observedAttributes ?? Object.keys(
-      this.config.attributeClasses ?? {}
-    )
+    // biome-ignore lint/complexity/noThisInStatic: `this` resolves to the subclass, whose own config declares its attributes.
+    return this.config.observedAttributes ?? Object.keys(this.config.attributeClasses ?? {})
   }
 
   connectedCallback() {
@@ -45,11 +40,7 @@ export class LumenElement extends HTMLElement {
     /* Subclasses clean up behavior listeners when needed. */
   }
 
-  attributeChangedCallback(
-    _name?: string,
-    _previousValue?: string | null,
-    _value?: string | null
-  ) {
+  attributeChangedCallback(_name?: string, _previousValue?: string | null, _value?: string | null) {
     this.applyClassNames()
   }
 
@@ -78,12 +69,10 @@ export class LumenElement extends HTMLElement {
 
     const classNames = mergeClassNames(this.config.baseClassName)
 
-    for (const [attributeName, classMap] of Object.entries(
-      this.config.attributeClasses ?? {}
-    )) {
-      const attributeValue = this.hasAttribute(attributeName) ?
-        this.getAttribute(attributeName) || 'true' :
-        this.config.defaults?.[attributeName]
+    for (const [attributeName, classMap] of Object.entries(this.config.attributeClasses ?? {})) {
+      const attributeValue = this.hasAttribute(attributeName)
+        ? this.getAttribute(attributeName) || 'true'
+        : this.config.defaults?.[attributeName]
 
       const className = attributeValue ? classMap[attributeValue] : undefined
 
@@ -98,20 +87,17 @@ export class LumenElement extends HTMLElement {
   }
 }
 
-export const createLumenElementClass = (
-  config: LumenElementConfig
-): LumenElementConstructor => class extends LumenElement {
-  static override config = config
-}
+export const createLumenElementClass = (config: LumenElementConfig): LumenElementConstructor =>
+  class extends LumenElement {
+    static override config = config
+  }
 
 export const defineLumenElement = (
   config: LumenElementConfig,
   element: CustomElementConstructor,
   registry?: LumenCustomElementRegistry
 ): void => {
-  const targetRegistry = registry ?? (
-    typeof customElements === 'undefined' ? undefined : customElements
-  )
+  const targetRegistry = registry ?? (typeof customElements === 'undefined' ? undefined : customElements)
 
   if (targetRegistry && !targetRegistry.get(config.tagName)) {
     targetRegistry.define(config.tagName, element)

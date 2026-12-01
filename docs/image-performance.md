@@ -55,7 +55,7 @@ import NextImage from 'next/image'
 import { Image as LumenImage } from '@santi020k/lumen-react'
 import hero from './hero.jpg'
 
-<LumenImage
+;<LumenImage
   alt="Mountain valley at sunrise"
   as={NextImage}
   placeholder="blur"

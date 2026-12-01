@@ -1,15 +1,6 @@
 'use client'
 
 import {
-  type ComponentPropsWithRef,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore
-} from 'react'
-
-import {
   createLumenTimerFormatter,
   createLumenTimerTicker,
   getLumenTimerAnnouncement,
@@ -27,6 +18,7 @@ import {
   resolveLumenTimerUnits
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithRef, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 export interface TimerProps extends Omit<ComponentPropsWithRef<'span'>, 'children'> {
   /** Polite live-region updates: at most once per minute, only at completion, or never (default). */
@@ -53,9 +45,8 @@ export interface TimerProps extends Omit<ComponentPropsWithRef<'span'>, 'childre
 
 const subscribeNothing = (): (() => void) => () => undefined
 
-const readClock = (now: number | undefined): number => (
+const readClock = (now: number | undefined): number =>
   typeof now === 'number' && Number.isFinite(now) ? now : Date.now()
-)
 
 /**
  * Live countdown or elapsed time. The server renders the value at render time; the client ticks on
@@ -79,16 +70,20 @@ export const Timer = ({
   const instant = parseLumenTimerInstant(mode === 'countdown' ? to : from)
   const units = resolveLumenTimerUnits(mode, unitsProp).join(' ')
 
-  const config = useMemo(() => resolveLumenTimerConfig({
-    announce,
-    completeLabel,
-    format,
-    from: instant,
-    locale,
-    mode,
-    to: instant,
-    units
-  }), [announce, completeLabel, format, instant, locale, mode, units])
+  const config = useMemo(
+    () =>
+      resolveLumenTimerConfig({
+        announce,
+        completeLabel,
+        format,
+        from: instant,
+        locale,
+        mode,
+        to: instant,
+        units
+      }),
+    [announce, completeLabel, format, instant, locale, mode, units]
+  )
 
   const formatter = useMemo(() => createLumenTimerFormatter(config.locale), [config.locale])
   const [clock, setClock] = useState(() => readClock(now))
@@ -97,7 +92,11 @@ export const Timer = ({
   const previousRef = useRef<LumenTimerSnapshot | undefined>(undefined)
   const onCompleteRef = useRef(onComplete)
   // False for the server render and hydration; true afterwards and for client-only mounts.
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false)
+  const hydrated = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false
+  )
   const snapshot = getLumenTimerSnapshot(config, clock, formatter)
 
   useEffect(() => {
@@ -125,7 +124,7 @@ export const Timer = ({
 
       if (isLumenTimerCompletion(previous, next)) onCompleteRef.current?.()
 
-      if (next.state !== 'running' || config.instant === undefined) return undefined
+      if (next.state !== 'running' || config.instant === undefined) return
 
       return getLumenTimerTickDelay(config.instant, Date.now())
     }, document)
@@ -152,12 +151,7 @@ export const Timer = ({
       suppressHydrationWarning
       {...props}
     >
-      <time
-        className="ui-timer__value"
-        data-slot="timer-value"
-        dateTime={snapshot.dateTime}
-        suppressHydrationWarning
-      >
+      <time className="ui-timer__value" data-slot="timer-value" dateTime={snapshot.dateTime} suppressHydrationWarning>
         {snapshot.text}
       </time>
       <span aria-atomic="true" aria-live="polite" className="ui-sr-only" data-slot="timer-announcer">

@@ -122,11 +122,15 @@ export class LumenSelectionBarElement extends LumenElement {
 
     this.#parseWait = wait
 
-    this.ownerDocument.addEventListener('DOMContentLoaded', () => {
-      this.#parseWait = undefined
+    this.ownerDocument.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        this.#parseWait = undefined
 
-      if (this.isConnected) this.#render()
-    }, { once: true, signal: wait.signal })
+        if (this.isConnected) this.#render()
+      },
+      { once: true, signal: wait.signal }
+    )
   }
 
   #render(): void {
@@ -135,7 +139,12 @@ export class LumenSelectionBarElement extends LumenElement {
       const panel = part(this, 'div', 'ui-selection-bar__panel', 'selection-bar-panel')
       const count = part(this, 'p', 'ui-selection-bar__count', 'selection-bar-count')
       const actions = part(this, 'div', 'ui-selection-bar__actions', 'selection-bar-actions')
-      const clear = part(this, 'button', 'ui-button ui-button--ghost ui-button--sm ui-selection-bar__clear', 'selection-bar-clear')
+      const clear = part(
+        this,
+        'button',
+        'ui-button ui-button--ghost ui-button--sm ui-selection-bar__clear',
+        'selection-bar-clear'
+      )
       const clearText = part(this, 'span', 'ui-button__content', 'selection-bar-clear-label')
       const status = part(this, 'span', 'ui-selection-bar__status', 'selection-bar-status')
 

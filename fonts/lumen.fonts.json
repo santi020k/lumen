@@ -7,10 +7,7 @@
   "fonts": {
     "manrope": {
       "family": "Manrope",
-      "weights": [
-        200,
-        800
-      ],
+      "weights": [200, 800],
       "license": "OFL-1.1",
       "copyright": "Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)",
       "source": "https://github.com/google/fonts/tree/main/ofl/manrope",
@@ -28,10 +25,7 @@
     },
     "inter": {
       "family": "Inter",
-      "weights": [
-        100,
-        900
-      ],
+      "weights": [100, 900],
       "license": "OFL-1.1",
       "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
       "source": "https://github.com/google/fonts/tree/main/ofl/inter",
@@ -49,10 +43,7 @@
     },
     "bricolage-grotesque": {
       "family": "Bricolage Grotesque",
-      "weights": [
-        200,
-        800
-      ],
+      "weights": [200, 800],
       "license": "OFL-1.1",
       "copyright": "Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)",
       "source": "https://github.com/google/fonts/tree/main/ofl/bricolagegrotesque",
@@ -70,10 +61,7 @@
     },
     "montserrat": {
       "family": "Montserrat",
-      "weights": [
-        100,
-        900
-      ],
+      "weights": [100, 900],
       "license": "OFL-1.1",
       "copyright": "Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git)",
       "source": "https://github.com/google/fonts/tree/main/ofl/montserrat",

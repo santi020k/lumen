@@ -7,15 +7,19 @@ const roles = ['canvas', 'surface', 'brand', 'accent', 'ink'] as const
 
 type Palette = Readonly<Record<string, string>>
 
-interface Modes { light: Palette, dark: Palette }
+interface Modes {
+  light: Palette
+  dark: Palette
+}
 
-const swatches = (palette: Palette): readonly string[] => roles.map(role => {
-  const value = palette[role] ?? (role === 'brand' ? palette['brand-solid'] : undefined)
+const swatches = (palette: Palette): readonly string[] =>
+  roles.map(role => {
+    const value = palette[role] ?? (role === 'brand' ? palette['brand-solid'] : undefined)
 
-  if (!value) throw new Error(`Missing theme preview color: ${role}`)
+    if (!value) throw new Error(`Missing theme preview color: ${role}`)
 
-  return `hsl(${value})`
-})
+    return `hsl(${value})`
+  })
 
 const colors = (modes: Modes) => ({ light: swatches(modes.light), dark: swatches(modes.dark) })
 
@@ -25,9 +29,9 @@ export const presetThemeColors = (name: keyof typeof foundation.themePresets) =>
   const preset: { colors: Record<'light' | 'dark', Record<string, { css: string }>> } = foundation.themePresets[name]
 
   const mode = (scheme: 'light' | 'dark') => ({
-    ...Object.fromEntries(roles.map(role => [
-      role, tokenDocument.color[scheme][role].$extensions['com.santi020k.lumen'].cssValue
-    ])),
+    ...Object.fromEntries(
+      roles.map(role => [role, tokenDocument.color[scheme][role].$extensions['com.santi020k.lumen'].cssValue])
+    ),
     ...Object.fromEntries(Object.entries(preset.colors[scheme]).map(([role, value]) => [role, value.css]))
   })
 

@@ -28,9 +28,9 @@ try {
 
     await note.fill('Keep my appearance review draft')
 
-    const scenarios = ['Light', 'Dark'].flatMap(scheme => (
+    const scenarios = ['Light', 'Dark'].flatMap(scheme =>
       ['Normal', 'Studio', 'Glass', 'santi020k', 'Paper', 'Field'].map(preset => ({ preset, scheme }))
-    ))
+    )
 
     for (const { preset, scheme } of scenarios) {
       await page.getByRole('radio', { name: scheme, exact: true }).click()
@@ -88,8 +88,7 @@ try {
 
       await page.goto(url.href)
 
-      await expect(page.getByRole('combobox', { name: 'Playground theme' }))
-        .toContainText(preset, { ignoreCase: true })
+      await expect(page.getByRole('combobox', { name: 'Playground theme' })).toContainText(preset, { ignoreCase: true })
     }
 
     await page.getByRole('radio', { name: 'Dark', exact: true }).click()

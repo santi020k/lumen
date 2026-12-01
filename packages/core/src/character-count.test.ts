@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // cspell:words carácter caracteres letra letras
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   countLumenCharacters,
@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 describe('countLumenCharacters', () => {
-  test('counts grapheme clusters, not UTF-16 code units', () => {
+  it('counts grapheme clusters, not UTF-16 code units', () => {
     expect(countLumenCharacters('')).toBe(0)
     expect(countLumenCharacters('hello')).toBe(5)
     expect(countLumenCharacters('👍🏽')).toBe(1)
@@ -36,7 +36,7 @@ describe('countLumenCharacters', () => {
     expect('👨‍👩‍👧'.length).toBeGreaterThan(1)
   })
 
-  test('falls back to code points without Intl.Segmenter', async () => {
+  it('falls back to code points without Intl.Segmenter', async () => {
     // The segmenter is cached per module, so load a fresh copy after removing it.
     vi.resetModules()
 
@@ -48,7 +48,7 @@ describe('countLumenCharacters', () => {
     expect(countWithoutSegmenter('é')).toBe(2)
   })
 
-  test('stays linear for adversarial input', () => {
+  it('stays linear for adversarial input', () => {
     const value = '👍🏽'.repeat(50_000) + 'é'.repeat(50_000)
     const started = performance.now()
 
@@ -58,16 +58,28 @@ describe('countLumenCharacters', () => {
 })
 
 describe('configuration', () => {
-  test('accepts positive integer limits only', () => {
+  it('accepts positive integer limits only', () => {
     expect(resolveLumenCharacterCountMax(160)).toBe(160)
     expect(resolveLumenCharacterCountMax(' 280 ')).toBe(280)
 
-    for (const invalid of [0, -1, 1.5, Number.NaN, Infinity, '', 'abc', '1e3x', '99999999999', null, undefined]) {
+    for (const invalid of [
+      0,
+      -1,
+      1.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      '',
+      'abc',
+      '1e3x',
+      '99999999999',
+      null,
+      undefined
+    ]) {
       expect(resolveLumenCharacterCountMax(invalid)).toBeUndefined()
     }
   })
 
-  test('parses thresholds from arrays and attribute lists', () => {
+  it('parses thresholds from arrays and attribute lists', () => {
     expect(resolveLumenCharacterCountThresholds(undefined)).toEqual([20, 10, 0])
     expect(resolveLumenCharacterCountThresholds('0, 10 50 10 x -1 2.5')).toEqual([50, 10, 0])
     expect(resolveLumenCharacterCountThresholds([5, 5, 1])).toEqual([5, 1])
@@ -75,17 +87,31 @@ describe('configuration', () => {
     expect(resolveLumenCharacterCountThresholds(' 1'.repeat(100_000))).toEqual([1])
   })
 
-  test('reads single, plural, and serialized plural templates', () => {
-    expect(resolveLumenCharacterCountTemplate('{count} left', lumenCharacterCountDefaultRemainingLabel)).toEqual({ other: '{count} left' })
-    expect(resolveLumenCharacterCountTemplate('{"one":"{count} letra","other":"{count} letras"}', lumenCharacterCountDefaultRemainingLabel))
-      .toEqual({ one: '{count} letra', other: '{count} letras' })
-    expect(resolveLumenCharacterCountTemplate('{"one":"missing other"}', lumenCharacterCountDefaultRemainingLabel)).toEqual({ other: '{"one":"missing other"}' })
-    expect(resolveLumenCharacterCountTemplate('{"other":', lumenCharacterCountDefaultRemainingLabel)).toEqual({ other: '{"other":' })
-    expect(resolveLumenCharacterCountTemplate('   ', lumenCharacterCountDefaultRemainingLabel)).toBe(lumenCharacterCountDefaultRemainingLabel)
+  it('reads single, plural, and serialized plural templates', () => {
+    expect(resolveLumenCharacterCountTemplate('{count} left', lumenCharacterCountDefaultRemainingLabel)).toEqual({
+      other: '{count} left'
+    })
+    expect(
+      resolveLumenCharacterCountTemplate(
+        '{"one":"{count} letra","other":"{count} letras"}',
+        lumenCharacterCountDefaultRemainingLabel
+      )
+    ).toEqual({ one: '{count} letra', other: '{count} letras' })
+    expect(
+      resolveLumenCharacterCountTemplate('{"one":"missing other"}', lumenCharacterCountDefaultRemainingLabel)
+    ).toEqual({ other: '{"one":"missing other"}' })
+    expect(resolveLumenCharacterCountTemplate('{"other":', lumenCharacterCountDefaultRemainingLabel)).toEqual({
+      other: '{"other":'
+    })
+    expect(resolveLumenCharacterCountTemplate('   ', lumenCharacterCountDefaultRemainingLabel)).toBe(
+      lumenCharacterCountDefaultRemainingLabel
+    )
   })
 
-  test('formats every count token with locale digits and plural rules', () => {
-    expect(formatLumenCharacterCountTemplate({ one: '{count} carácter', other: '{count} caracteres' }, 1, 'es')).toBe('1 carácter')
+  it('formats every count token with locale digits and plural rules', () => {
+    expect(formatLumenCharacterCountTemplate({ one: '{count} carácter', other: '{count} caracteres' }, 1, 'es')).toBe(
+      '1 carácter'
+    )
     expect(formatLumenCharacterCountTemplate({ other: '{count}/{count}' }, 12_000, 'en')).toBe('12,000/12,000')
     expect(formatLumenCharacterCountTemplate({ other: '{count}' }, 3, 'not a locale!')).toBe('3')
   })
@@ -94,20 +120,40 @@ describe('configuration', () => {
 describe('snapshots and announcements', () => {
   const config = resolveLumenCharacterCountConfig({ max: 30 })
 
-  test('reports remaining, near, and over states without truncating', () => {
-    expect(getLumenCharacterCountSnapshot(config, 'a'.repeat(5))).toMatchObject({ count: 5, remaining: 25, state: 'within', text: '25 characters left' })
-    expect(getLumenCharacterCountSnapshot(config, 'a'.repeat(10))).toMatchObject({ state: 'near', text: '20 characters left' })
-    expect(getLumenCharacterCountSnapshot(config, 'a'.repeat(30))).toMatchObject({ remaining: 0, state: 'near', text: '0 characters left' })
-    expect(getLumenCharacterCountSnapshot(config, 'a'.repeat(32))).toMatchObject({ remaining: -2, state: 'over', text: '2 characters over the limit' })
-  })
-
-  test('renders no text without a valid limit', () => {
-    expect(getLumenCharacterCountSnapshot(resolveLumenCharacterCountConfig({ max: 'nope' }), 'abc')).toEqual({
-      count: 3, max: undefined, remaining: 0, state: 'within', text: ''
+  it('reports remaining, near, and over states without truncating', () => {
+    expect(getLumenCharacterCountSnapshot(config, 'a'.repeat(5))).toMatchObject({
+      count: 5,
+      remaining: 25,
+      state: 'within',
+      text: '25 characters left'
+    })
+    expect(getLumenCharacterCountSnapshot(config, 'a'.repeat(10))).toMatchObject({
+      state: 'near',
+      text: '20 characters left'
+    })
+    expect(getLumenCharacterCountSnapshot(config, 'a'.repeat(30))).toMatchObject({
+      remaining: 0,
+      state: 'near',
+      text: '0 characters left'
+    })
+    expect(getLumenCharacterCountSnapshot(config, 'a'.repeat(32))).toMatchObject({
+      remaining: -2,
+      state: 'over',
+      text: '2 characters over the limit'
     })
   })
 
-  test('announces downward threshold crossings and limit changes only', () => {
+  it('renders no text without a valid limit', () => {
+    expect(getLumenCharacterCountSnapshot(resolveLumenCharacterCountConfig({ max: 'nope' }), 'abc')).toEqual({
+      count: 3,
+      max: undefined,
+      remaining: 0,
+      state: 'within',
+      text: ''
+    })
+  })
+
+  it('announces downward threshold crossings and limit changes only', () => {
     const snap = (length: number) => getLumenCharacterCountSnapshot(config, 'a'.repeat(length))
 
     expect(getLumenCharacterCountAnnouncement(config, undefined, snap(12))).toBeUndefined()
@@ -121,14 +167,14 @@ describe('snapshots and announcements', () => {
     expect(getLumenCharacterCountAnnouncement(config, snap(35), snap(29))).toBe('1 character left')
   })
 
-  test('ignores thresholds at or above the limit', () => {
+  it('ignores thresholds at or above the limit', () => {
     const small = resolveLumenCharacterCountConfig({ max: 5 })
 
     expect(getLumenCharacterCountSnapshot(small, '')).toMatchObject({ state: 'within' })
     expect(getLumenCharacterCountSnapshot(small, 'abcde')).toMatchObject({ state: 'near' })
   })
 
-  test('alternates live text so a repeated message is announced again', () => {
+  it('alternates live text so a repeated message is announced again', () => {
     expect(getLumenCharacterCountLiveText('', '10 characters left')).toBe('10 characters left')
     expect(getLumenCharacterCountLiveText('10 characters left', '10 characters left')).toBe('10 characters left ')
   })
@@ -145,18 +191,23 @@ describe('createLumenCharacterCountController', () => {
     return root
   }
 
-  const parts = '<span data-slot="character-count-value"></span><span data-slot="character-count-announcer" aria-live="polite"></span>'
+  const parts =
+    '<span data-slot="character-count-value"></span><span data-slot="character-count-announcer" aria-live="polite"></span>'
 
-  test('resolves controls by ID, inside wrappers, and from the enclosing Field', () => {
-    const root = render(`<div data-ui-field data-ui-field-control="b"><lumen-textarea id="b"><textarea></textarea></lumen-textarea><p data-ui-character-count>${parts}</p></div>`)
+  it('resolves controls by ID, inside wrappers, and from the enclosing Field', () => {
+    const root = render(
+      `<div data-ui-field data-ui-field-control="b"><lumen-textarea id="b"><textarea></textarea></lumen-textarea><p data-ui-character-count>${parts}</p></div>`
+    )
 
     expect(resolveLumenCharacterCountControl(root, 'missing')).toBeNull()
     expect(resolveLumenCharacterCountControl(root, 'b')?.localName).toBe('textarea')
     expect(resolveLumenCharacterCountControl(root)?.localName).toBe('textarea')
   })
 
-  test('updates the limit without announcing the jump and rebinds a new control', () => {
-    const root = render(`<input id="one" value="abc"><input id="two" value="abcdef"><p data-ui-character-count>${parts}</p>`)
+  it('updates the limit without announcing the jump and rebinds a new control', () => {
+    const root = render(
+      `<input id="one" value="abc"><input id="two" value="abcdef"><p data-ui-character-count>${parts}</p>`
+    )
     const controller = createLumenCharacterCountController(root, { controlId: 'one', max: 10 })
     const value = root.querySelector('[data-slot="character-count-value"]')
     const announcer = root.querySelector('[data-slot="character-count-announcer"]')

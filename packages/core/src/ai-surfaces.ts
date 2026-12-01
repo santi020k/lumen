@@ -4,19 +4,33 @@ export type LumenStreamStatus = 'idle' | 'streaming' | 'complete' | 'error' | 'c
 export type LumenToolStatus = 'queued' | 'running' | 'success' | 'error' | 'canceled'
 export type LumenApprovalStatus = 'pending' | 'approved' | 'rejected'
 
-export interface LumenPromptSubmitDetail { text: string }
-export interface LumenApprovalResponseDetail { requestId: string, response: 'approve' | 'reject' }
+export interface LumenPromptSubmitDetail {
+  text: string
+}
+export interface LumenApprovalResponseDetail {
+  requestId: string
+  response: 'approve' | 'reject'
+}
 
 export const readLumenPromptSubmitDetail = (value: unknown): LumenPromptSubmitDetail | undefined => {
-  if (typeof value === 'object' && value !== null && 'text' in value && typeof value.text === 'string') return { text: value.text }
+  if (typeof value === 'object' && value !== null && 'text' in value && typeof value.text === 'string')
+    return { text: value.text }
 
   return undefined
 }
 
 export const readLumenApprovalResponseDetail = (value: unknown): LumenApprovalResponseDetail | undefined => {
-  if (typeof value !== 'object' || value === null || !('requestId' in value) || typeof value.requestId !== 'string' || !('response' in value)) return undefined
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('requestId' in value) ||
+    typeof value.requestId !== 'string' ||
+    !('response' in value)
+  )
+    return undefined
 
-  if (value.response === 'approve' || value.response === 'reject') return { requestId: value.requestId, response: value.response }
+  if (value.response === 'approve' || value.response === 'reject')
+    return { requestId: value.requestId, response: value.response }
 
   return undefined
 }
@@ -27,9 +41,8 @@ export const normalizeLumenPromptLimit = (value: unknown): number => {
   return Math.min(2147483647, Math.floor(value))
 }
 
-export const canSubmitLumenPrompt = (text: string, limit = 4000): boolean => (
+export const canSubmitLumenPrompt = (text: string, limit = 4000): boolean =>
   text.trim().length > 0 && text.length <= normalizeLumenPromptLimit(limit)
-)
 
 const webCitationHref = (value: string): string | undefined => {
   try {
@@ -54,8 +67,14 @@ export const resolveLumenCitationHref = (value: unknown): string | undefined => 
   return webCitationHref(value)
 }
 
-const isPlainSubmitKey = (event: KeyboardEvent): boolean => event.key === 'Enter' && !event.defaultPrevented && !event.isComposing &&
-  !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey
+const isPlainSubmitKey = (event: KeyboardEvent): boolean =>
+  event.key === 'Enter' &&
+  !event.defaultPrevented &&
+  !event.isComposing &&
+  !event.shiftKey &&
+  !event.altKey &&
+  !event.ctrlKey &&
+  !event.metaKey
 
 export interface LumenPromptComposerController {
   destroy(): void
@@ -102,7 +121,9 @@ export const createLumenPromptComposerController = (root: HTMLElement): LumenPro
     }
 
     const detail: LumenPromptSubmitDetail = { text: input.value.trim() }
-    const accepted = root.dispatchEvent(new view.CustomEvent('ui:prompt-submit', { bubbles: true, cancelable: true, detail }))
+    const accepted = root.dispatchEvent(
+      new view.CustomEvent('ui:prompt-submit', { bubbles: true, cancelable: true, detail })
+    )
 
     if (!accepted || !form.hasAttribute('action')) event.preventDefault()
   }

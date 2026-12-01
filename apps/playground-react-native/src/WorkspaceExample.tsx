@@ -1,20 +1,35 @@
+import {
+  LumenBarChart,
+  LumenButton,
+  LumenButtonGroup,
+  LumenEmptyState,
+  LumenErrorState,
+  LumenFieldGroup,
+  LumenSearchField,
+  LumenSegmentedControl,
+  LumenSheet,
+  LumenSpinner,
+  LumenStatusBar,
+  LumenText,
+  LumenTextarea,
+  LumenTextField,
+  useLumenTheme
+} from '@santi020k/lumen-react-native'
 import { type ComponentRef, type ReactElement, useEffect, useRef, useState } from 'react'
 import { BackHandler, FlatList, Platform, ScrollView, type TextInput, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import {
-  LumenBarChart, LumenButton, LumenButtonGroup, LumenEmptyState, LumenErrorState,
-  LumenFieldGroup, LumenSearchField, LumenSegmentedControl, LumenSheet, LumenSpinner,
-  LumenStatusBar, LumenText, LumenTextarea, LumenTextField, useLumenTheme
-} from '@santi020k/lumen-react-native'
-
-import { filterWorkspaceRecords, updateWorkspaceRecord, type WorkspaceRecord, workspaceRecords } from './workspace-model'
+  filterWorkspaceRecords,
+  updateWorkspaceRecord,
+  type WorkspaceRecord,
+  workspaceRecords
+} from './workspace-model'
 
 type WorkspaceState = 'empty' | 'error' | 'loading' | 'success'
 
-const isWorkspaceState = (value: string): value is WorkspaceState => (
+const isWorkspaceState = (value: string): value is WorkspaceState =>
   ['success', 'loading', 'empty', 'error'].includes(value)
-)
 
 const copy = {
   en: {
@@ -41,7 +56,16 @@ const copy = {
     chartDescription: 'Changes per day',
     chartDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
     chartSummary: 'Weekly activity, five values.',
-    chartLabels: { viewData: 'View chart data', chartData: 'Chart data', chartLegend: 'Legend', category: 'Category', series: 'Series', value: 'Value', notAvailable: 'Not available', empty: 'No data available.' },
+    chartLabels: {
+      viewData: 'View chart data',
+      chartData: 'Chart data',
+      chartLegend: 'Legend',
+      category: 'Category',
+      series: 'Series',
+      value: 'Value',
+      notAvailable: 'Not available',
+      empty: 'No data available.'
+    },
     series: 'Changes',
     direction: 'Preview direction',
     stateLabels: { success: 'Ready', loading: 'Loading', empty: 'Empty', error: 'Error' }
@@ -70,16 +94,24 @@ const copy = {
     chartDescription: 'Cambios por día',
     chartDays: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
     chartSummary: 'Actividad semanal, cinco valores.',
-    chartLabels: { viewData: 'Ver datos del gráfico', chartData: 'Datos del gráfico', chartLegend: 'Leyenda', category: 'Categoría', series: 'Serie', value: 'Valor', notAvailable: 'No disponible', empty: 'No hay datos disponibles.' },
+    chartLabels: {
+      viewData: 'Ver datos del gráfico',
+      chartData: 'Datos del gráfico',
+      chartLegend: 'Leyenda',
+      category: 'Categoría',
+      series: 'Serie',
+      value: 'Valor',
+      notAvailable: 'No disponible',
+      empty: 'No hay datos disponibles.'
+    },
     series: 'Cambios',
     direction: 'Vista de dirección',
     stateLabels: { success: 'Listo', loading: 'Cargando', empty: 'Vacío', error: 'Error' }
   }
 }
 
-const cleanWorkspaceDraft = (draft: WorkspaceRecord | null): WorkspaceRecord | null => (
+const cleanWorkspaceDraft = (draft: WorkspaceRecord | null): WorkspaceRecord | null =>
   draft?.name.trim() ? { ...draft, name: draft.name.trim() } : null
-)
 
 const useWideWorkspace = (): boolean => {
   const { width, fontScale } = useWindowDimensions()
@@ -89,11 +121,14 @@ const useWideWorkspace = (): boolean => {
 
 const showWorkspaceList = (wide: boolean, selected: WorkspaceRecord | null): boolean => wide || !selected
 
-const getWorkspaceRecords = (state: WorkspaceState, records: WorkspaceRecord[], query: string): WorkspaceRecord[] => (
+const getWorkspaceRecords = (state: WorkspaceState, records: WorkspaceRecord[], query: string): WorkspaceRecord[] =>
   state === 'success' ? filterWorkspaceRecords(records, query) : []
-)
 
-const WorkspacePlaceholder = ({ state, text, onRetry }: {
+const WorkspacePlaceholder = ({
+  state,
+  text,
+  onRetry
+}: {
   state: WorkspaceState
   text: typeof copy.en
   onRetry: () => void
@@ -168,12 +203,17 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
 
   const controls = (
     <View style={{ gap: theme.spacing.md, padding: theme.spacing.md }}>
-      <LumenButton intent="quiet" onPress={onBack}>{text.back}</LumenButton>
+      <LumenButton intent="quiet" onPress={onBack}>
+        {text.back}
+      </LumenButton>
       <LumenText variant="title">{text.title}</LumenText>
       <LumenSegmentedControl
         label={text.language}
         value={locale}
-        options={[{ label: 'English', value: 'en' }, { label: 'Español', value: 'es' }]}
+        options={[
+          { label: 'English', value: 'en' },
+          { label: 'Español', value: 'es' }
+        ]}
         onValueChange={value => {
           if (value === 'en' || value === 'es') setLocale(value)
         }}
@@ -181,7 +221,10 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
       <LumenSegmentedControl
         label={text.direction}
         value={direction}
-        options={[{ label: 'LTR', value: 'ltr' }, { label: 'RTL', value: 'rtl' }]}
+        options={[
+          { label: 'LTR', value: 'ltr' },
+          { label: 'RTL', value: 'rtl' }
+        ]}
         onValueChange={value => {
           if (value === 'ltr' || value === 'rtl') setDirection(value)
         }}
@@ -245,7 +288,11 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
           />
         )}
         {selected && (
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: theme.spacing.lg, padding: theme.spacing.md }} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ gap: theme.spacing.lg, padding: theme.spacing.md }}
+            keyboardShouldPersistTaps="handled"
+          >
             {!wide && (
               <LumenButton
                 intent="quiet"
@@ -269,18 +316,28 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
               {text.edit}
             </LumenButton>
             <LumenText>{selected.note}</LumenText>
-            {state === 'success' ?
-              (
-                <LumenBarChart
-                  heading={text.chart}
-                  description={text.chartDescription}
-                  label={text.chart}
-                  summary={text.chartSummary}
-                  labels={text.chartLabels}
-                  series={[{ id: 'activity', label: text.series, data: [3, 7, 4, 8, 5].map((y, index) => ({ x: String(index + 1), xLabel: text.chartDays[index] ?? String(index + 1), y })) }]}
-                />
-              ) :
-              empty}
+            {state === 'success' ? (
+              <LumenBarChart
+                heading={text.chart}
+                description={text.chartDescription}
+                label={text.chart}
+                summary={text.chartSummary}
+                labels={text.chartLabels}
+                series={[
+                  {
+                    id: 'activity',
+                    label: text.series,
+                    data: [3, 7, 4, 8, 5].map((y, index) => ({
+                      x: String(index + 1),
+                      xLabel: text.chartDays[index] ?? String(index + 1),
+                      y
+                    }))
+                  }
+                ]}
+              />
+            ) : (
+              empty
+            )}
           </ScrollView>
         )}
       </View>
@@ -296,7 +353,7 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
         safeAreaInsets={insets}
         initialFocusRef={inputRef}
         returnFocusRef={editRef}
-        actions={(
+        actions={
           <LumenButtonGroup>
             <LumenButton
               intent="quiet"
@@ -306,9 +363,11 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
             >
               {text.cancel}
             </LumenButton>
-            <LumenButton disabled={!cleanWorkspaceDraft(draft)} onPress={save}>{text.save}</LumenButton>
+            <LumenButton disabled={!cleanWorkspaceDraft(draft)} onPress={save}>
+              {text.save}
+            </LumenButton>
           </LumenButtonGroup>
-        )}
+        }
       >
         {draft && (
           <View style={{ gap: theme.spacing.lg, direction }}>
@@ -322,7 +381,11 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
                 }}
               />
             </LumenFieldGroup>
-            {!draft.name.trim() && <LumenText accessibilityLiveRegion="polite" tone="danger">{text.invalid}</LumenText>}
+            {!draft.name.trim() && (
+              <LumenText accessibilityLiveRegion="polite" tone="danger">
+                {text.invalid}
+              </LumenText>
+            )}
             <LumenTextarea
               label={text.note}
               value={draft.note}

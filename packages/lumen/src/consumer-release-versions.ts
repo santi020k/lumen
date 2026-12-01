@@ -2,13 +2,17 @@ import { readFile } from 'node:fs/promises'
 
 import { major, valid } from 'semver'
 
-const record = (value: unknown): value is Record<string, unknown> => (
+const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
-)
 
 const npmPackages = (manifest: unknown): Record<string, unknown> => {
-  if (!record(manifest) || !record(manifest.release) || !record(manifest.release.npm) ||
-    !record(manifest.release.npm.packages)) throw new Error('Invalid bundled npm release manifest.')
+  if (
+    !record(manifest) ||
+    !record(manifest.release) ||
+    !record(manifest.release.npm) ||
+    !record(manifest.release.npm.packages)
+  )
+    throw new Error('Invalid bundled npm release manifest.')
 
   return manifest.release.npm.packages
 }
@@ -28,7 +32,9 @@ const releaseVersions = (packages: Record<string, unknown>): Readonly<Record<str
 }
 
 export const consumerPackageVersion = (
-  name: string, targetVersion: string, versions?: Readonly<Record<string, string>>
+  name: string,
+  targetVersion: string,
+  versions?: Readonly<Record<string, string>>
 ): string => {
   if (!versions) return targetVersion
 
@@ -60,8 +66,9 @@ export const bundledV5ReleaseVersions = async (): Promise<Readonly<Record<string
     throw new Error('Invalid bundled v5 publication contract.')
   }
 
-  const historical = releaseVersions(Object.fromEntries(Object.entries(contract.npmPublicationVersions)
-    .map(([name, version]) => [name, { version }])))
+  const historical = releaseVersions(
+    Object.fromEntries(Object.entries(contract.npmPublicationVersions).map(([name, version]) => [name, { version }]))
+  )
 
   if (consumerPackageVersion('@santi020k/lumen', '', historical) !== contract.targetVersion) {
     throw new Error('The bundled v5 publication graph must match its contract target.')
@@ -87,4 +94,5 @@ export const consumerReleaseVersions = async (
   return versions
 }
 
-export const bundledReleaseTarget = async (): Promise<string> => consumerPackageVersion('@santi020k/lumen', '', await bundledReleaseVersions())
+export const bundledReleaseTarget = async (): Promise<string> =>
+  consumerPackageVersion('@santi020k/lumen', '', await bundledReleaseVersions())

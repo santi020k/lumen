@@ -1,11 +1,23 @@
 import { expect, test } from 'vitest'
 
-import { isLumenTransferItemsValid, isLumenTransferValueValid, type LumenTransferItem, lumenTransferLists, type LumenTransferValue, moveLumenTransferItems, toggleLumenTransferItem } from './transfer-recipes.js'
+import {
+  isLumenTransferItemsValid,
+  isLumenTransferValueValid,
+  type LumenTransferItem,
+  type LumenTransferValue,
+  lumenTransferLists,
+  moveLumenTransferItems,
+  toggleLumenTransferItem
+} from './transfer-recipes.js'
+
 const items: readonly LumenTransferItem[] = [
-  { id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta', disabled: true }, { id: 'c', label: 'Gamma' }
+  { id: 'a', label: 'Alpha' },
+  { id: 'b', label: 'Beta', disabled: true },
+  { id: 'c', label: 'Gamma' }
 ]
 const value: LumenTransferValue = {
-  selectedIds: Object.freeze(['missing', 'c']), checkedIds: Object.freeze(['unknown-check', 'b', 'a', 'c'])
+  selectedIds: Object.freeze(['missing', 'c']),
+  checkedIds: Object.freeze(['unknown-check', 'b', 'a', 'c'])
 }
 test('moves only checked enabled source IDs and preserves unknown and disabled state', () => {
   expect(lumenTransferLists(items, value)?.source.map(item => item.id)).toEqual(['a', 'b'])
@@ -14,7 +26,10 @@ test('moves only checked enabled source IDs and preserves unknown and disabled s
   expect(value.selectedIds).toEqual(['missing', 'c'])
   expect(value.checkedIds).toEqual(['unknown-check', 'b', 'a', 'c'])
   if (!next) throw new Error('Missing transfer')
-  expect(moveLumenTransferItems(items, next, 'source')).toEqual({ selectedIds: ['missing', 'a'], checkedIds: ['unknown-check', 'b'] })
+  expect(moveLumenTransferItems(items, next, 'source')).toEqual({
+    selectedIds: ['missing', 'a'],
+    checkedIds: ['unknown-check', 'b']
+  })
 })
 test('staging is controlled, preserves membership and unknown checks, and rejects noops', () => {
   const next = toggleLumenTransferItem(items, value, 'a', false)
@@ -31,7 +46,10 @@ test('duplicates and blank stable IDs fail closed; adversarial IDs use linear sc
     expect(lumenTransferLists(input, value)).toBeNull()
     expect(moveLumenTransferItems(input, value, 'source')).toBeNull()
   }
-  for (const input of [{ selectedIds: ['a', 'a'], checkedIds: [] }, { selectedIds: [], checkedIds: [' ', 'a'] }]) {
+  for (const input of [
+    { selectedIds: ['a', 'a'], checkedIds: [] },
+    { selectedIds: [], checkedIds: [' ', 'a'] }
+  ]) {
     expect(isLumenTransferValueValid(input)).toBe(false)
     expect(toggleLumenTransferItem(items, input, 'a', true)).toBeNull()
   }
@@ -39,7 +57,8 @@ test('duplicates and blank stable IDs fail closed; adversarial IDs use linear sc
 })
 
 test('rejects decoded transfer collections and selected or checked identities', () => {
-  for (const input of [null,
+  for (const input of [
+    null,
     42,
     {},
     'items',
@@ -49,11 +68,13 @@ test('rejects decoded transfer collections and selected or checked identities', 
     [{ id: null, label: '' }],
     [{ id: 'a', label: 42 }],
     [{ id: 'a', label: '', detail: {} }],
-    new Array<unknown>(1)]) {
+    new Array<unknown>(1)
+  ]) {
     expect(Reflect.apply(isLumenTransferItemsValid, undefined, [input])).toBe(false)
     expect(Reflect.apply(lumenTransferLists, undefined, [input, value])).toBeNull()
   }
-  for (const input of [null,
+  for (const input of [
+    null,
     {},
     [],
     42,
@@ -61,7 +82,8 @@ test('rejects decoded transfer collections and selected or checked identities', 
     { selectedIds: [], checkedIds: {} },
     { selectedIds: [42], checkedIds: [] },
     { selectedIds: [], checkedIds: [null] },
-    { selectedIds: new Array<unknown>(1), checkedIds: [] }]) {
+    { selectedIds: new Array<unknown>(1), checkedIds: [] }
+  ]) {
     expect(Reflect.apply(isLumenTransferValueValid, undefined, [input])).toBe(false)
     expect(Reflect.apply(lumenTransferLists, undefined, [items, input])).toBeNull()
   }

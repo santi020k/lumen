@@ -1,5 +1,4 @@
-import type { LumenColorPalette } from '../tokens/Tokens.generated'
-import { LumenColors } from '../tokens/Tokens.generated'
+import { type LumenColorPalette, LumenColors } from '../tokens/Tokens.generated'
 
 export enum LumenColorSchemePreference {
   System,
@@ -19,10 +18,7 @@ export class LumenThemeValues {
   }
 }
 
-export const resolveLumenIsDark = (
-  preference: LumenColorSchemePreference,
-  systemIsDark: boolean
-): boolean => {
+export const resolveLumenIsDark = (preference: LumenColorSchemePreference, systemIsDark: boolean): boolean => {
   if (preference === LumenColorSchemePreference.Dark) return true
 
   if (preference === LumenColorSchemePreference.Light) return false

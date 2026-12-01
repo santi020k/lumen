@@ -23,7 +23,19 @@ interface Props extends HTMLAttributes<'form'> {
   value?: string
 }
 
-const { class: className, disabled = false, id = `prompt-${crypto.randomUUID()}`, label = 'Message', maxLength = 4000, pending = false, sendLabel = 'Send', stopLabel = 'Stop', submitOnEnter = false, value = '', ...rest } = Astro.props
+const {
+  class: className,
+  disabled = false,
+  id = `prompt-${crypto.randomUUID()}`,
+  label = 'Message',
+  maxLength = 4000,
+  pending = false,
+  sendLabel = 'Send',
+  stopLabel = 'Stop',
+  submitOnEnter = false,
+  value = '',
+  ...rest
+} = Astro.props
 const limit = normalizeLumenPromptLimit(maxLength)
 ---
 

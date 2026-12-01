@@ -3,7 +3,15 @@ import { expect, test } from 'vitest'
 import { type LumenKanbanColumnData, LumenKanbanModel } from './kanban-recipes.js'
 
 const columns: readonly LumenKanbanColumnData[] = [
-  { id: 'todo', label: 'To do', cards: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], capacity: 2 },
+  {
+    id: 'todo',
+    label: 'To do',
+    cards: [
+      { id: 'a', label: 'A' },
+      { id: 'b', label: 'B' }
+    ],
+    capacity: 2
+  },
   { id: 'done', label: 'Done', cards: [], capacity: 1 }
 ]
 
@@ -23,16 +31,36 @@ test('invalid identities, capacity and disabled records reject updates', () => {
   for (const data of [
     [{ id: '', label: '', cards: [] }],
     [...columns, columns[0]].filter((column): column is LumenKanbanColumnData => column !== undefined),
-    [{ id: 'x', label: '', cards: [{ id: 'a', label: '' }, { id: 'a', label: '' }] }],
+    [
+      {
+        id: 'x',
+        label: '',
+        cards: [
+          { id: 'a', label: '' },
+          { id: 'a', label: '' }
+        ]
+      }
+    ],
     [{ id: 'x', label: '', cards: [], capacity: -1 }]
-  ]) expect(new LumenKanbanModel(data).valid).toBe(false)
+  ])
+    expect(new LumenKanbanModel(data).valid).toBe(false)
   expect(new LumenKanbanModel(columns.map(column => ({ ...column, disabled: true }))).moving('a', 'done', 0)).toBeNull()
-  expect(new LumenKanbanModel(columns.map(column => ({ ...column, capacity: column.cards.length }))).moving('a', 'done', 0)).toBeNull()
+  expect(
+    new LumenKanbanModel(columns.map(column => ({ ...column, capacity: column.cards.length }))).moving('a', 'done', 0)
+  ).toBeNull()
 })
 
 test('disabled cards and full targets block moves while full source reorders', () => {
   const model = new LumenKanbanModel([
-    { id: 'a', label: '', cards: [{ id: 'one', label: '' }, { id: 'two', label: '', disabled: true }], capacity: 2 },
+    {
+      id: 'a',
+      label: '',
+      cards: [
+        { id: 'one', label: '' },
+        { id: 'two', label: '', disabled: true }
+      ],
+      capacity: 2
+    },
     { id: 'b', label: '', cards: [], capacity: 0 }
   ])
 
@@ -44,7 +72,8 @@ test('disabled cards and full targets block moves while full source reorders', (
 })
 
 test('rejects decoded columns and cards before constructing or moving', () => {
-  const malformed: unknown[] = [null,
+  const malformed: unknown[] = [
+    null,
     42,
     [],
     {},
@@ -52,13 +81,16 @@ test('rejects decoded columns and cards before constructing or moving', () => {
     { id: 'a', label: null, cards: [] },
     { id: 'a', label: '', cards: null },
     { id: 'a', label: '', cards: [], capacity: '1' },
-    ...[null,
+    ...[
+      null,
       42,
       [],
       {},
       { id: null, label: '' },
       { id: 'c', label: 42 },
-      { id: 'c', label: '', disabled: 'false' }].map(card => ({ id: 'a', label: '', cards: [card] }))]
+      { id: 'c', label: '', disabled: 'false' }
+    ].map(card => ({ id: 'a', label: '', cards: [card] }))
+  ]
 
   for (const input of [...malformed.map(column => [column]), null, {}, 'columns', new Array<unknown>(1)]) {
     const model: unknown = Reflect.construct(LumenKanbanModel, [input])

@@ -23,32 +23,32 @@ its reference behavior, documented public API, regression tests and rendered int
 
 ## Inventory
 
-| Gap | Implementation status | Verification status |
-| --- | --- | --- |
-| `Agenda` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Breadcrumb` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Calendar` | Implemented in all three adapters | Finite Android grid sizing passes actual 268/350/390dp geometry and date-selection checks in both themes |
-| `Carousel` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Command` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `ColorPicker` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `DataTable` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `KanbanBoard` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `KanbanColumn` | Implemented in all three adapters | Valid move boundaries pass three native UI tests and all four browser viewport/theme cases |
-| `RichTextEditor` | Limited SwiftUI and Compose subset; React Native editor deferred by user | User declined a new native dependency; React Native rich editing remains an explicit gap |
-| `Schedule` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Table` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Tooltip` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Tree` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `TreeGrid` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Rating` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Timeline` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Stepper` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Tour` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Transfer` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Cascader` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `TreeSelect` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `Mentions` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
-| `QRCode` | Implemented in all three adapters | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below |
+| Gap              | Implementation status                                                    | Verification status                                                                                      |
+| ---------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `Agenda`         | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Breadcrumb`     | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Calendar`       | Implemented in all three adapters                                        | Finite Android grid sizing passes actual 268/350/390dp geometry and date-selection checks in both themes |
+| `Carousel`       | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Command`        | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `ColorPicker`    | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `DataTable`      | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `KanbanBoard`    | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `KanbanColumn`   | Implemented in all three adapters                                        | Valid move boundaries pass three native UI tests and all four browser viewport/theme cases               |
+| `RichTextEditor` | Limited SwiftUI and Compose subset; React Native editor deferred by user | User declined a new native dependency; React Native rich editing remains an explicit gap                 |
+| `Schedule`       | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Table`          | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Tooltip`        | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Tree`           | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `TreeGrid`       | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Rating`         | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Timeline`       | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Stepper`        | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Tour`           | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Transfer`       | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Cascader`       | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `TreeSelect`     | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `Mentions`       | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
+| `QRCode`         | Implemented in all three adapters                                        | Dedicated tests and rendered checks pass; combined gate/capture completion tracked below                 |
 
 ## Working state
 
@@ -81,7 +81,6 @@ The integration owner verifies shared gates and full consumer captures.
 The user explicitly deferred React Native RichTextEditor on 2026-10-04 and declined
 an additional native editor dependency. The limited SwiftUI/Compose formatting
 subset remains documented; rich editing is pending.
-
 
 ## Combined verification progress
 

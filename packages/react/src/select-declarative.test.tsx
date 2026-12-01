@@ -56,7 +56,8 @@ const native = (): HTMLSelectElement => {
 
 const listbox = (): HTMLElement => query('[data-ui-select-list]')
 
-const optionLabels = (): string[] => [...container.querySelectorAll('[data-ui-select-option]')].map(item => item.textContent)
+const optionLabels = (): string[] =>
+  [...container.querySelectorAll('[data-ui-select-option]')].map(item => item.textContent)
 
 const click = (element: Element): MouseEvent => {
   const event = new MouseEvent('click', { bubbles: true, cancelable: true })
@@ -77,12 +78,17 @@ test('parses option, optgroup, fragment, and implicit values like the native sel
         {'  Santa '}
         <span>Marta</span>
       </option>
-      <option label="Short" value="long">A very long label</option>
+      <option label="Short" value="long">
+        A very long label
+      </option>
       <optgroup disabled label="Closed">
         <option value="cali">Cali</option>
       </optgroup>
+      {/* biome-ignore lint/complexity/noUselessFragments: the test covers parsing options nested inside a fragment. */}
       <Fragment>
-        <option disabled value="pasto">Pasto</option>
+        <option disabled value="pasto">
+          Pasto
+        </option>
       </Fragment>
       <hr />
       {null}
@@ -171,6 +177,7 @@ test('names the trigger and listbox from an associated label and follows label t
 
 test('names the trigger from a wrapping label without its own value or option text', () => {
   render(
+    // biome-ignore lint/a11y/noLabelWithoutControl: the test covers naming a Select from a wrapping label.
     <label>
       Destination
       <Select defaultValue="Lima" options={['Lima', 'Quito']} />
@@ -236,9 +243,7 @@ test('keeps interactive label content and unrelated labels untouched', () => {
   render(
     <>
       <label htmlFor="city">
-        Home city
-        {' '}
-        <a href="#help">Help</a>
+        Home city <a href="#help">Help</a>
       </label>
       <label htmlFor="other">Other</label>
       <input id="other" />
@@ -328,7 +333,10 @@ test('does not render the empty message when options exist', () => {
 
 test('handles a very long label and many declarative options without quadratic parsing', () => {
   const longLabel = 'x'.repeat(50_000)
-  const children = Array.from({ length: 2000 }, (_, index) => <option key={index} value={String(index)}>{`${longLabel.slice(0, 20)} ${index}`}</option>)
+  const children = Array.from({ length: 2000 }, (_, index) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: generated option values are their indexes.
+    <option key={index} value={String(index)}>{`${longLabel.slice(0, 20)} ${index}`}</option>
+  ))
 
   const options = parseSelectChildren(
     <>

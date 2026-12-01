@@ -1,4 +1,4 @@
-import { constants, type Stats } from 'node:fs'
+import { constants, type Dirent, type Stats } from 'node:fs'
 import { lstat, mkdir, open, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,9 +9,9 @@ import { componentCssName, getComponentEntry } from '@santi020k/lumen-core/compo
 import {
   getLumenRegistryItem,
   type LumenRegistry,
-  lumenRegistry,
   type LumenRegistryEntry,
-  type LumenRegistryFile
+  type LumenRegistryFile,
+  lumenRegistry
 } from './registry.js'
 import { isSafeRegistryComponentName } from './registry-component-name.js'
 import { assertSafeRegistryFilePath } from './registry-path.js'
@@ -41,7 +41,7 @@ export interface LumenMergeConflict {
 
 export interface LumenAddResult {
   added: string[]
-  conflicts: { path: string, diff: string }[]
+  conflicts: { path: string; diff: string }[]
   dryRun: boolean
   files: string[]
   item: LumenRegistryEntry
@@ -61,7 +61,7 @@ const productTemplateRecipes = new Set([
 ])
 
 const loadTemplateDirectory = async (templateDir: string): Promise<LumenRecipeFile[]> => {
-  let entries
+  let entries: Dirent[]
 
   try {
     entries = await readdir(templateDir, { recursive: true, withFileTypes: true })
@@ -91,7 +91,9 @@ const loadRecipeTemplateFiles = async (
 ): Promise<LumenRecipeFile[] | undefined> => {
   const templateDirectories = [
     ...(productTemplateRecipes.has(itemName) ? [join(templatesRoot, 'shared', 'common')] : []),
-    ...(target !== 'react' && visualProductBlocks.has(itemName) ? [join(templatesRoot, 'shared', 'visual-blocks')] : []),
+    ...(target !== 'react' && visualProductBlocks.has(itemName)
+      ? [join(templatesRoot, 'shared', 'visual-blocks')]
+      : []),
     join(templatesRoot, 'shared', itemName),
     join(templatesRoot, target, itemName)
   ]
@@ -110,16 +112,17 @@ const loadRecipeTemplateFiles = async (
 
 const toKebabCase = componentCssName
 
-const toCamelCase = (value: string): string => (
+const toCamelCase = (value: string): string =>
   value.replaceAll(/-([a-z])/g, (_match, character: string) => character.toUpperCase())
-)
 
 const createAstroComponentFile = (name: string): LumenRecipeFile => ({
   path: `src/lumen/${toKebabCase(name)}.astro`,
   source: `---
-${lumenComponentNames.some(component => component === name) ?
-    `import Lumen${name} from '@santi020k/lumen-astro/components/${name}.astro'` :
-    `import { ${name} as Lumen${name} } from '@santi020k/lumen-astro'`}
+${
+  lumenComponentNames.some(component => component === name)
+    ? `import Lumen${name} from '@santi020k/lumen-astro/components/${name}.astro'`
+    : `import { ${name} as Lumen${name} } from '@santi020k/lumen-astro'`
+}
 
 const props = Astro.props
 ---
@@ -130,16 +133,14 @@ const props = Astro.props
 `
 })
 
-const componentStyleImports = (name: string, target: 'elements' | 'react'): string => (
-  lumenComponentNames.some(component => component === name) ?
-    `import '@santi020k/lumen-${target}/styles/foundation.css'\n` +
-    `import '@santi020k/lumen-${target}/styles/components/${componentCssName(name)}.css'\n\n` :
-    ''
-)
+const componentStyleImports = (name: string, target: 'elements' | 'react'): string =>
+  lumenComponentNames.some(component => component === name)
+    ? `import '@santi020k/lumen-${target}/styles/foundation.css'\n` +
+      `import '@santi020k/lumen-${target}/styles/components/${componentCssName(name)}.css'\n\n`
+    : ''
 
-const catalogComment = (name: string, selective: string | undefined): string => selective ?
-  '' :
-  `// Catalog fallback: ${name} has no published selective entry. This import traverses the catalog.\n`
+const catalogComment = (name: string, selective: string | undefined): string =>
+  selective ? '' : `// Catalog fallback: ${name} has no published selective entry. This import traverses the catalog.\n`
 
 const createReactComponentFile = (name: string): LumenRecipeFile => {
   const selective = getComponentEntry(name, 'react')
@@ -246,8 +247,10 @@ const diffSource = ({ existing, incoming, path }: LumenMergeConflict): string =>
 
   const range = (end: number) => `${end === start ? start : start + 1},${end - start}`
 
-  const lines = (source: string[], end: number, prefix: string) => source.slice(start, end)
-    .map(line => prefix + (line.endsWith('\n') ? line.slice(0, -1) : line + '\n\\ No newline at end of file'))
+  const lines = (source: string[], end: number, prefix: string) =>
+    source
+      .slice(start, end)
+      .map(line => prefix + (line.endsWith('\n') ? line.slice(0, -1) : `${line}\n\\ No newline at end of file`))
 
   return [
     `--- local/${path}`,
@@ -303,7 +306,7 @@ const validateInstallFiles = async (
   conflict: ConflictMode
 ): Promise<void> => {
   // A trailing slash sorts a file immediately before any descendants, even beside "a-other".
-  const paths = files.map(file => file.path.normalize('NFC').toLowerCase() + '/').sort()
+  const paths = files.map(file => `${file.path.normalize('NFC').toLowerCase()}/`).sort()
   let previous = ''
 
   for (const path of paths) {
@@ -319,13 +322,13 @@ const validateInstallFiles = async (
   for (const file of files) {
     assertSafeRegistryFilePath(file.path)
 
-    if (await inspectInstallPath(cwd, file.path, conflict) && conflict === 'error') {
+    if ((await inspectInstallPath(cwd, file.path, conflict)) && conflict === 'error') {
       throw new Error(`Refusing to overwrite existing file: ${file.path}`)
     }
   }
 }
 
-type InstallFileOutcome = 'added' | 'merged' | 'skipped' | { path: string, diff: string }
+type InstallFileOutcome = 'added' | 'merged' | 'skipped' | { path: string; diff: string }
 
 const writeExistingFile = async (target: string, source: string, expected?: Stats): Promise<void> => {
   // Check the opened file before writing, without following or truncating a replacement link.
@@ -336,9 +339,10 @@ const writeExistingFile = async (target: string, source: string, expected?: Stat
 
     assertFileTarget(details, target, 'overwrite')
 
-    if (expected && (
-      expected.dev !== details.dev || expected.ino !== details.ino || expected.ctimeMs !== details.ctimeMs
-    )) {
+    if (
+      expected &&
+      (expected.dev !== details.dev || expected.ino !== details.ino || expected.ctimeMs !== details.ctimeMs)
+    ) {
       throw new Error(`File changed while resolving merge: ${target}`)
     }
 

@@ -4,7 +4,8 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/pie-chart.css'
 
-import { createLumenChartDatumActivation,
+import {
+  createLumenChartDatumActivation,
   createLumenPieGeometry,
   formatLumenChartSummary,
   getLumenChartToneClassName,
@@ -13,7 +14,8 @@ import { createLumenChartDatumActivation,
   type LumenChartLabels,
   type LumenChartSeries,
   type LumenPieChartVariant,
-  resolveLumenChartLabels } from '@santi020k/lumen-core'
+  resolveLumenChartLabels
+} from '@santi020k/lumen-core'
 
 import { createChartDatumAction } from '../runtime/chart-actions'
 
@@ -70,25 +72,25 @@ const renderedSeries = {
 
 const summary = summaryProp ?? formatLumenChartSummary([renderedSeries], valueFormatter, resolvedLabels)
 
-const percentageFor = (percentage: number) => new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: percentage < 0.01 ? 1 : 0,
-  style: 'percent'
-}).format(percentage)
+const percentageFor = (percentage: number) =>
+  new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: percentage < 0.01 ? 1 : 0,
+    style: 'percent'
+  }).format(percentage)
 
-const datumActions = drilldown ?
-geometry.slices.map((slice, index) => {
-  const datum = renderedSeries.data[index]
+const datumActions = drilldown
+  ? geometry.slices.map((slice, index) => {
+      const datum = renderedSeries.data[index]
 
-  return datum ?
-createChartDatumAction(
-    createLumenChartDatumActivation(series.id, datum),
-    `${slice.label} · ${series.label}: ${valueFormatter(slice.value)}`,
-    resolvedLabels
-  ) :
-null
-}) :
-[]
-
+      return datum
+        ? createChartDatumAction(
+            createLumenChartDatumActivation(series.id, datum),
+            `${slice.label} · ${series.label}: ${valueFormatter(slice.value)}`,
+            resolvedLabels
+          )
+        : null
+    })
+  : []
 ---
 
 <Chart

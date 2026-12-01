@@ -17,9 +17,13 @@ test('Anchor focuses local destinations and respects canceled activation', async
   await new Promise(resolve => setTimeout(resolve, 0))
   expect(document.activeElement).toBe(target)
   target.blur()
-  document.body.addEventListener('click', event => {
-    event.preventDefault()
-  }, { once: true })
+  document.body.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
   await new Promise(resolve => setTimeout(resolve, 0))
   expect(document.activeElement).not.toBe(target)

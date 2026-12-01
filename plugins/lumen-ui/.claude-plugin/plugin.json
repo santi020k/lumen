@@ -10,16 +10,9 @@
   "homepage": "https://lumen.santi020k.com/docs/mcp",
   "repository": "https://github.com/santi020k/lumen",
   "license": "MIT",
-  "keywords": [
-    "design-system",
-    "lumen",
-    "mcp",
-    "ui"
-  ],
+  "keywords": ["design-system", "lumen", "mcp", "ui"],
   "displayName": "Lumen UI",
   "skills": "./skills/",
-  "agents": [
-    "./agents/lumen-reviewer.md"
-  ],
+  "agents": ["./agents/lumen-reviewer.md"],
   "mcpServers": "./.mcp.json"
 }

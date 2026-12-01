@@ -1,12 +1,6 @@
-import {
-  createContext,
-  use
-} from 'react'
+import { createContext, use } from 'react'
 
-import {
-  createLumenTheme,
-  type LumenTheme
-} from './theme.js'
+import { createLumenTheme, type LumenTheme } from './theme.js'
 
 export const LumenThemeContext = createContext<LumenTheme>(createLumenTheme('light'))
 

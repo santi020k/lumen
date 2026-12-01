@@ -1,7 +1,7 @@
 /** Display units a timer can show, largest first. */
 export const lumenTimerUnits = ['days', 'hours', 'minutes', 'seconds'] as const
 
-export type LumenTimerUnit = typeof lumenTimerUnits[number]
+export type LumenTimerUnit = (typeof lumenTimerUnits)[number]
 export type LumenTimerMode = 'countdown' | 'elapsed'
 export type LumenTimerFormat = 'clock' | 'units'
 export type LumenTimerAnnounce = 'complete' | 'minute' | 'off'
@@ -73,21 +73,15 @@ export const parseLumenTimerInstant = (value: unknown): number | undefined => {
   return time !== undefined && isFiniteEpoch(time) ? time : undefined
 }
 
-export const resolveLumenTimerMode = (value: unknown): LumenTimerMode => (
-  value === 'elapsed' ? 'elapsed' : 'countdown'
-)
+export const resolveLumenTimerMode = (value: unknown): LumenTimerMode => (value === 'elapsed' ? 'elapsed' : 'countdown')
 
-export const resolveLumenTimerFormat = (value: unknown): LumenTimerFormat => (
-  value === 'units' ? 'units' : 'clock'
-)
+export const resolveLumenTimerFormat = (value: unknown): LumenTimerFormat => (value === 'units' ? 'units' : 'clock')
 
-export const resolveLumenTimerAnnounce = (value: unknown): LumenTimerAnnounce => (
+export const resolveLumenTimerAnnounce = (value: unknown): LumenTimerAnnounce =>
   value === 'minute' || value === 'complete' ? value : 'off'
-)
 
-const isTimerUnit = (value: unknown): value is LumenTimerUnit => (
+const isTimerUnit = (value: unknown): value is LumenTimerUnit =>
   typeof value === 'string' && (lumenTimerUnits as readonly string[]).includes(value)
-)
 
 const splitList = (value: string): string[] => {
   const items: string[] = []
@@ -150,7 +144,7 @@ export const getLumenTimerSeconds = (mode: LumenTimerMode, instant: number, now:
 export const getLumenTimerTickDelay = (instant: number, now: number): number => {
   if (!Number.isFinite(instant) || !Number.isFinite(now)) return 1000
 
-  const remainder = ((now - instant) % 1000 + 1000) % 1000
+  const remainder = (((now - instant) % 1000) + 1000) % 1000
 
   return 1000 - remainder
 }
@@ -233,9 +227,8 @@ export const createLumenTimerFormatter = (locale?: string): LumenTimerFormatter 
   const resolved = safeLocale(locale)
   const digits = new Intl.NumberFormat(resolved, { minimumIntegerDigits: 2, useGrouping: false })
 
-  const unitFormatter = (unit: LumenTimerUnit, display: 'long' | 'narrow'): Intl.NumberFormat => (
+  const unitFormatter = (unit: LumenTimerUnit, display: 'long' | 'narrow'): Intl.NumberFormat =>
     new Intl.NumberFormat(resolved, { style: 'unit', unit: intlUnit[unit], unitDisplay: display })
-  )
 
   const unitFormatters = (display: 'long' | 'narrow'): Readonly<Record<LumenTimerUnit, Intl.NumberFormat>> => ({
     days: unitFormatter('days', display),
@@ -253,16 +246,18 @@ export const createLumenTimerFormatter = (locale?: string): LumenTimerFormatter 
 
       return shown.map(unit => digits.format(parts[unit])).join(':')
     },
-    spoken: (parts, units) => joinList(
-      resolved,
-      'long',
-      trimLeading(parts, units).map(unit => long[unit].format(parts[unit]))
-    ),
-    units: (parts, units) => joinList(
-      resolved,
-      'narrow',
-      trimLeading(parts, units).map(unit => narrow[unit].format(parts[unit]))
-    )
+    spoken: (parts, units) =>
+      joinList(
+        resolved,
+        'long',
+        trimLeading(parts, units).map(unit => long[unit].format(parts[unit]))
+      ),
+    units: (parts, units) =>
+      joinList(
+        resolved,
+        'narrow',
+        trimLeading(parts, units).map(unit => narrow[unit].format(parts[unit]))
+      )
   }
 }
 
@@ -359,10 +354,8 @@ export const getLumenTimerSnapshot = (
 }
 
 /** Whether a countdown moved from running to complete between two snapshots. */
-export const isLumenTimerCompletion = (
-  previous: LumenTimerSnapshot | undefined,
-  next: LumenTimerSnapshot
-): boolean => previous?.state === 'running' && next.state === 'complete'
+export const isLumenTimerCompletion = (previous: LumenTimerSnapshot | undefined, next: LumenTimerSnapshot): boolean =>
+  previous?.state === 'running' && next.state === 'complete'
 
 /**
  * Live-region text for a tick, or `undefined` to stay silent. Nothing is announced on the first
@@ -383,7 +376,8 @@ export const getLumenTimerAnnouncement = (
     next.state === 'running' &&
     previous.state === 'running' &&
     next.minute !== previous.minute
-  ) return next.spokenMinute
+  )
+    return next.spokenMinute
 
   return undefined
 }
@@ -466,14 +460,11 @@ export interface LumenTimerController {
  * once when a running countdown reaches zero; a countdown that is already complete when the
  * controller starts does not dispatch it.
  */
-export const createLumenTimerController = (
-  root: HTMLElement,
-  options: LumenTimerOptions
-): LumenTimerController => {
-  const owned = (selector: string): HTMLElement | undefined => (
-    Array.from(root.querySelectorAll<HTMLElement>(selector))
-      .find(element => element.closest('[data-ui-timer]') === root)
-  )
+export const createLumenTimerController = (root: HTMLElement, options: LumenTimerOptions): LumenTimerController => {
+  const owned = (selector: string): HTMLElement | undefined =>
+    Array.from(root.querySelectorAll<HTMLElement>(selector)).find(
+      element => element.closest('[data-ui-timer]') === root
+    )
 
   const value = owned('[data-slot="timer-value"]')
   const announcer = owned('[data-slot="timer-announcer"]')
@@ -510,11 +501,11 @@ export const createLumenTimerController = (
   }
 
   const ticker = createLumenTimerTicker(() => {
-    if (destroyed) return undefined
+    if (destroyed) return
 
     const next = render()
 
-    if (next.state !== 'running' || config.instant === undefined) return undefined
+    if (next.state !== 'running' || config.instant === undefined) return
 
     return getLumenTimerTickDelay(config.instant, Date.now())
   }, root.ownerDocument)

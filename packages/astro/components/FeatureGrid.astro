@@ -21,22 +21,17 @@ interface Props extends HTMLAttributes<'ul'> {
   variant?: LumenFeatureGridVariant
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  columns,
-  variant,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', columns, variant, ...rest } = Astro.props
 
 const resolvedColumns = resolveLumenFeatureGridColumns(columns)
 const resolvedVariant = resolveLumenFeatureGridVariant(variant)
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-feature-grid',
-  `ui-feature-grid--columns-${resolvedColumns}`,
-  `ui-feature-grid--${resolvedVariant}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-feature-grid', `ui-feature-grid--columns-${resolvedColumns}`, `ui-feature-grid--${resolvedVariant}`],
+  classProp,
+  className
+)
 ---
 
 <ul

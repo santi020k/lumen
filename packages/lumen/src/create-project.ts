@@ -21,9 +21,8 @@ export interface LumenCreateOptions {
   dryRun?: boolean
 }
 
-const record = (value: unknown): value is Record<string, unknown> => (
+const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
-)
 
 const version = (value: unknown): string => {
   if (typeof value !== 'string' || valid(value) !== value) throw new Error('Invalid starter release version.')
@@ -34,11 +33,13 @@ const version = (value: unknown): string => {
 export const readLumenCreateConfig = async (path: string): Promise<LumenCreateConfig> => {
   const info = await stat(path)
 
-  if (!info.isFile() || info.size > 32 * 1024) throw new Error('A Create configuration must be a JSON file smaller than 32 KiB.')
+  if (!info.isFile() || info.size > 32 * 1024)
+    throw new Error('A Create configuration must be a JSON file smaller than 32 KiB.')
 
   const source: unknown = JSON.parse(await readFile(path, 'utf8'))
 
-  if (!record(source) || source.schemaVersion !== 1) throw new Error('Unsupported Create configuration. Expected schemaVersion 1.')
+  if (!record(source) || source.schemaVersion !== 1)
+    throw new Error('Unsupported Create configuration. Expected schemaVersion 1.')
 
   return createLumenConfig(source)
 }
@@ -75,34 +76,43 @@ const readStarterRelease = async (): Promise<LumenStarterRelease> => {
   if (typeof tag !== 'string' || !tag.startsWith('v')) throw new Error('Invalid starter Swift tag.')
 
   return {
-    npm: npmVersions(release.npm), swiftVersion: version(tag.slice(1)), composeVersion: version(release.compose.version)
+    npm: npmVersions(release.npm),
+    swiftVersion: version(tag.slice(1)),
+    composeVersion: version(release.compose.version)
   }
 }
 
 const starterInstructions = (config: LumenCreateConfig): string[] => {
-  if (config.framework === 'swiftui') return [
-    'Run swift build to resolve the exact Lumen package and compile StarterView.',
-    'Add this local Swift package to an existing Xcode app and render StarterView() in its WindowGroup.',
-    'Keep application identifiers, signing, navigation, and persistence in the host app.',
-    'Commit Package.resolved after reviewing its exact revision. Run lumen doctor-native in the host app.'
-  ]
+  if (config.framework === 'swiftui')
+    return [
+      'Run swift build to resolve the exact Lumen package and compile StarterView.',
+      'Add this local Swift package to an existing Xcode app and render StarterView() in its WindowGroup.',
+      'Keep application identifiers, signing, navigation, and persistence in the host app.',
+      'Commit Package.resolved after reviewing its exact revision. Run lumen doctor-native in the host app.'
+    ]
 
-  if (config.framework === 'compose') return [
-    'Open an existing Compose application with the supported Lumen toolchain.',
-    'Move LumenStarter.kt into the app source set and choose the application package name.',
-    'Add the dependency from lumen-dependency.gradle.kts and ensure Maven Central is configured.',
-    'Render LumenStarter() from the app content. Run lumen doctor-native, then ./gradlew assembleDebug.',
-    'The output is an editable screen, not a generated Android application or Gradle wrapper.'
-  ]
+  if (config.framework === 'compose')
+    return [
+      'Open an existing Compose application with the supported Lumen toolchain.',
+      'Move LumenStarter.kt into the app source set and choose the application package name.',
+      'Add the dependency from lumen-dependency.gradle.kts and ensure Maven Central is configured.',
+      'Render LumenStarter() from the app content. Run lumen doctor-native, then ./gradlew assembleDebug.',
+      'The output is an editable screen, not a generated Android application or Gradle wrapper.'
+    ]
 
-  if (config.framework === 'react-native') return [
-    'Run pnpm install, then pnpm exec expo install --check and pnpm run typecheck.',
-    'Run pnpm run dev to open the Expo development server.',
-    'Run pnpm run ios or pnpm run android for a native development build after installing the platform toolchain.',
-    'Choose your own application identifiers before native distribution. Test keyboard, safe areas, and accessibility on target devices.'
-  ]
+  if (config.framework === 'react-native')
+    return [
+      'Run pnpm install, then pnpm exec expo install --check and pnpm run typecheck.',
+      'Run pnpm run dev to open the Expo development server.',
+      'Run pnpm run ios or pnpm run android for a native development build after installing the platform toolchain.',
+      'Choose your own application identifiers before native distribution. Test keyboard, safe areas, and accessibility on target devices.'
+    ]
 
-  return ['Run pnpm install, then pnpm run dev.', 'Run pnpm run build before shipping.', 'Run pnpm dlx @santi020k/lumen doctor --json after integrating your application logic.']
+  return [
+    'Run pnpm install, then pnpm run dev.',
+    'Run pnpm run build before shipping.',
+    'Run pnpm dlx @santi020k/lumen doctor --json after integrating your application logic.'
+  ]
 }
 
 export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenCreatePlan> => {
@@ -115,24 +125,25 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
 
     if (!item) throw new Error('The selected starter recipe is missing from the bundled registry.')
 
-    recipeFiles.push(...await getFilesForItem(item, config.framework))
+    recipeFiles.push(...(await getFilesForItem(item, config.framework)))
   }
 
-  const templateMarkup = config.framework === 'elements' ?
-    recipeFiles.find(file => file.path === `src/lumen/${config.template}.html`)?.source ?? '' :
-    ''
+  const templateMarkup =
+    config.framework === 'elements'
+      ? (recipeFiles.find(file => file.path === `src/lumen/${config.template}.html`)?.source ?? '')
+      : ''
 
   // Bundled recipe scripts must reach Vite's HTML pipeline so initialization runs.
   const markup = templateMarkup.replaceAll('href="./lumen-template.css"', 'href="/src/lumen/lumen-template.css"')
 
-  const files = isLumenCreateWeb(config.framework) ?
-    createWebStarterFiles(config, release, markup) :
-    createNativeStarterFiles(config, release)
+  const files = isLumenCreateWeb(config.framework)
+    ? createWebStarterFiles(config, release, markup)
+    : createNativeStarterFiles(config, release)
 
   // Elements HTML becomes the editable Vite entry, not an unused duplicate fragment.
-  files.push(...recipeFiles.filter(file => (
-    config.framework !== 'elements' || file.path !== `src/lumen/${config.template}.html`
-  )))
+  files.push(
+    ...recipeFiles.filter(file => config.framework !== 'elements' || file.path !== `src/lumen/${config.template}.html`)
+  )
 
   const instructions = starterInstructions(config)
   let kind: LumenCreatePlan['kind'] = 'application'
@@ -142,9 +153,15 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
   if (config.framework === 'compose') kind = 'compose-screen'
 
   files.push(
-    { path: 'lumen-create.json', source: JSON.stringify({ schemaVersion: 1, ...config }, null, 2) + '\n' },
-    { path: '.gitignore', source: 'node_modules/\ndist/\n.astro/\n.expo/\n.build/\n.gradle/\nbuild/\n.env*\n!.env.example\n' },
-    { path: 'README.md', source: `# My Lumen starter\n\nFramework: ${config.framework}. Theme: ${config.theme} (${config.scheme}). Template: ${config.template}.\n\n${instructions.map((line, index) => `${index + 1}. ${line}`).join('\n')}\n\nNo packages were installed and no builds, network calls, signing, or publication were performed by Lumen Create.\nThe web templates use the complete stylesheet as an explicit convenience. Follow the selective installation guide when optimizing your app.\n\n[Setup documentation](https://lumen.santi020k.com/create) · [Lumen UI](https://lumen.santi020k.com) · [Santiago Molina](https://santi020k.com)\n` }
+    { path: 'lumen-create.json', source: `${JSON.stringify({ schemaVersion: 1, ...config }, null, 2)}\n` },
+    {
+      path: '.gitignore',
+      source: 'node_modules/\ndist/\n.astro/\n.expo/\n.build/\n.gradle/\nbuild/\n.env*\n!.env.example\n'
+    },
+    {
+      path: 'README.md',
+      source: `# My Lumen starter\n\nFramework: ${config.framework}. Theme: ${config.theme} (${config.scheme}). Template: ${config.template}.\n\n${instructions.map((line, index) => `${index + 1}. ${line}`).join('\n')}\n\nNo packages were installed and no builds, network calls, signing, or publication were performed by Lumen Create.\nThe web templates use the complete stylesheet as an explicit convenience. Follow the selective installation guide when optimizing your app.\n\n[Setup documentation](https://lumen.santi020k.com/create) · [Lumen UI](https://lumen.santi020k.com) · [Santiago Molina](https://santi020k.com)\n`
+    }
   )
 
   return { config, files, instructions, kind }
@@ -160,7 +177,13 @@ export const createLumenProject = async (
     ...(options.cwd ? { cwd: options.cwd } : {}),
     dryRun: options.dryRun ?? false,
     conflict: 'error',
-    registry: { name: 'Lumen Create', description: 'Reviewed local starter files.', version: 1, packages: [], items: [{ name: 'lumen-create-project', type: 'recipe', files: plan.files }] }
+    registry: {
+      name: 'Lumen Create',
+      description: 'Reviewed local starter files.',
+      version: 1,
+      packages: [],
+      items: [{ name: 'lumen-create-project', type: 'recipe', files: plan.files }]
+    }
   })
 
   return { ...result, plan }

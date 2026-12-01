@@ -12,7 +12,10 @@ const expectDesktopCardsToFit = async (screen: Locator, context: string) => {
 
     expect(bounds.y + bounds.height, `${context}: card clears the footer`).toBeLessThanOrEqual(footerBounds.y - 6)
 
-    expect(await card.evaluate(element => element.scrollHeight <= element.clientHeight), `${context}: card content fits`).toBe(true)
+    expect(
+      await card.evaluate(element => element.scrollHeight <= element.clientHeight),
+      `${context}: card content fits`
+    ).toBe(true)
   }
 }
 
@@ -108,7 +111,10 @@ test('reduced motion presents still themes and disables playback', async ({ page
 
 test('all compositions fit their canvases and can seek backwards deterministically', async ({ page }) => {
   for (const format of ['portrait', 'square', 'landscape']) {
-    await page.setViewportSize({ width: format === 'landscape' ? 1920 : 1080, height: format === 'portrait' ? 1920 : 1080 })
+    await page.setViewportSize({
+      width: format === 'landscape' ? 1920 : 1080,
+      height: format === 'portrait' ? 1920 : 1080
+    })
 
     await page.goto(`/${format}/`)
 
@@ -136,7 +142,9 @@ test('all compositions fit their canvases and can seek backwards deterministical
 
     expect(await page.screenshot()).toEqual(light)
 
-    const overflow = await page.locator('.scene').evaluateAll(scenes => scenes.some(scene => scene.scrollHeight > scene.clientHeight))
+    const overflow = await page
+      .locator('.scene')
+      .evaluateAll(scenes => scenes.some(scene => scene.scrollHeight > scene.clientHeight))
 
     expect(overflow, `${format} scenes stay inside their canvas`).toBe(false)
 
@@ -165,15 +173,24 @@ test('all compositions fit their canvases and can seek backwards deterministical
       const index = [2.6, 5, 8].filter(start => time >= start).length
       const screen = page.locator('.scene').nth(index).locator('.desktop-workspace')
 
-      expect(await screen.evaluate(element => element.scrollHeight <= element.clientHeight), `${format} workspace fits at ${time}s`).toBe(true)
+      expect(
+        await screen.evaluate(element => element.scrollHeight <= element.clientHeight),
+        `${format} workspace fits at ${time}s`
+      ).toBe(true)
 
       await expectDesktopCardsToFit(screen, `${format} at ${time}s`)
 
       await expectDesktopStill(screen)
 
-      await expect(screen.getByRole('progressbar', { name: 'Design foundations: complete' })).toHaveAttribute('aria-valuenow', '100')
+      await expect(screen.getByRole('progressbar', { name: 'Design foundations: complete' })).toHaveAttribute(
+        'aria-valuenow',
+        '100'
+      )
 
-      await expect(screen.getByRole('progressbar', { name: 'Product workspace: 68 percent complete' })).toHaveAttribute('aria-valuenow', '68')
+      await expect(screen.getByRole('progressbar', { name: 'Product workspace: 68 percent complete' })).toHaveAttribute(
+        'aria-valuenow',
+        '68'
+      )
 
       await expect(screen.getByRole('img', { name: /Sample cumulative completed projects/ })).toBeVisible()
 
@@ -241,7 +258,13 @@ test('all compositions fit their canvases and can seek backwards deterministical
 
     await seek(11.2)
 
-    expect(await page.locator('.scene').nth(3).locator('.composition-footer').evaluate(footer => footer.getBoundingClientRect().bottom <= window.innerHeight - 30)).toBe(true)
+    expect(
+      await page
+        .locator('.scene')
+        .nth(3)
+        .locator('.composition-footer')
+        .evaluate(footer => footer.getBoundingClientRect().bottom <= window.innerHeight - 30)
+    ).toBe(true)
 
     await seek(14.5)
 
@@ -255,13 +278,22 @@ test('all compositions fit their canvases and can seek backwards deterministical
 
     await seek(2)
 
-    expect(await page.locator('.scene').first().locator('.composition-footer').evaluate(footer => footer.getBoundingClientRect().bottom <= window.innerHeight - 60)).toBe(true)
+    expect(
+      await page
+        .locator('.scene')
+        .first()
+        .locator('.composition-footer')
+        .evaluate(footer => footer.getBoundingClientRect().bottom <= window.innerHeight - 60)
+    ).toBe(true)
   }
 })
 
 test('standalone brand endings match the film and stop at their declared duration', async ({ page }) => {
   for (const format of ['portrait', 'square', 'landscape']) {
-    await page.setViewportSize({ width: format === 'landscape' ? 1920 : 1080, height: format === 'portrait' ? 1920 : 1080 })
+    await page.setViewportSize({
+      width: format === 'landscape' ? 1920 : 1080,
+      height: format === 'portrait' ? 1920 : 1080
+    })
 
     await page.goto(`/${format}/`)
 

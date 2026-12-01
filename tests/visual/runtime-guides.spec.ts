@@ -15,7 +15,10 @@ for (const width of [390, 1440]) {
         const overview = examples.getByRole('tab', { name: 'Overview', exact: true })
         await overview.focus()
         await page.keyboard.press('ArrowRight')
-        await expect(examples.getByRole('tab', { name: 'Activity', exact: true })).toHaveAttribute('aria-selected', 'true')
+        await expect(examples.getByRole('tab', { name: 'Activity', exact: true })).toHaveAttribute(
+          'aria-selected',
+          'true'
+        )
         await expect(examples.getByRole('tabpanel', { name: 'Activity' })).toHaveText('No new activity today.')
 
         const trigger = examples.getByRole('button', { name: 'Open workspace help' })
@@ -27,9 +30,18 @@ for (const width of [390, 1440]) {
         await expect(trigger).toBeFocused()
         await trigger.click()
         await Promise.all([
-          dialog.evaluate(element => new Promise<void>(resolve => {
-            element.addEventListener('close', () => { resolve(); }, { once: true })
-          })),
+          dialog.evaluate(
+            element =>
+              new Promise<void>(resolve => {
+                element.addEventListener(
+                  'close',
+                  () => {
+                    resolve()
+                  },
+                  { once: true }
+                )
+              })
+          ),
           dialog.getByRole('button', { name: 'Close help' }).click()
         ])
         await expect(trigger).toBeFocused()
@@ -38,7 +50,9 @@ for (const width of [390, 1440]) {
         await summary.focus()
         await page.keyboard.press('Enter')
         await expect(examples.locator('details')).toHaveAttribute('open', '')
-        await expect(examples.getByText('Native details can open and close without the runtime.', { exact: true })).toBeVisible()
+        await expect(
+          examples.getByText('Native details can open and close without the runtime.', { exact: true })
+        ).toBeVisible()
 
         const disclosureLayout = await examples.locator('details').evaluate(element => {
           const heading = element.querySelector('summary')
@@ -51,7 +65,8 @@ for (const width of [390, 1440]) {
           const indicatorStyle = getComputedStyle(heading, '::before')
           return {
             bodyInset: bodyBox.left - itemBox.left,
-            headingInset: heading.getBoundingClientRect().left + Number.parseFloat(headingStyle.paddingLeft) - itemBox.left,
+            headingInset:
+              heading.getBoundingClientRect().left + Number.parseFloat(headingStyle.paddingLeft) - itemBox.left,
             indicatorTransform: indicatorStyle.transform,
             rightInset: itemBox.right - bodyBox.right
           }
@@ -65,7 +80,9 @@ for (const width of [390, 1440]) {
 
         await page.keyboard.press('Space')
         await expect(examples.locator('details')).not.toHaveAttribute('open')
-        await expect(examples.getByText('Native details can open and close without the runtime.', { exact: true })).not.toBeVisible()
+        await expect(
+          examples.getByText('Native details can open and close without the runtime.', { exact: true })
+        ).not.toBeVisible()
 
         await examples.getByRole('tab', { name: 'Dialog', exact: true }).click()
         await expect(examples.locator('[role="tabpanel"][data-value="dialog"]')).toContainText('aria-labelledby')
@@ -81,6 +98,8 @@ test('native disclosure works without JavaScript', async ({ browser }) => {
   await page.goto('/docs/frameworks/astro')
   const examples = page.locator('[data-runtime-examples]')
   await examples.locator('summary').click()
-  await expect(examples.getByText('Native details can open and close without the runtime.', { exact: true })).toBeVisible()
+  await expect(
+    examples.getByText('Native details can open and close without the runtime.', { exact: true })
+  ).toBeVisible()
   await context.close()
 })

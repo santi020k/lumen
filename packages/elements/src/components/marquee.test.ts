@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenMarquee, LumenMarqueeElement } from './marquee.js'
 
@@ -30,7 +30,7 @@ afterEach(() => {
 })
 
 describe('lumen-marquee', () => {
-  test('renders a decorative band with a hidden duplicate set from a JSON items attribute', () => {
+  it('renders a decorative band with a hidden duplicate set from a JSON items attribute', () => {
     const root = mount({ items: '["Build","Lead","Ship"]' })
 
     expect(root.classList.contains('ui-marquee')).toBe(true)
@@ -48,7 +48,7 @@ describe('lumen-marquee', () => {
     expect(root.querySelectorAll('.ui-marquee__separator[aria-hidden="true"]')).toHaveLength(6)
   })
 
-  test('exposes one plain list when not decorative and updates on attribute changes', () => {
+  it('exposes one plain list when not decorative and updates on attribute changes', () => {
     const root = mount({ decorative: 'false', items: '["Build","Lead"]', label: 'Disciplines' })
 
     expect(root.hasAttribute('aria-hidden')).toBe(false)
@@ -65,9 +65,14 @@ describe('lumen-marquee', () => {
     expect(root.querySelector('.ui-sr-only')).toBeNull()
   })
 
-  test('maps speed, direction, pause, separator, and alternate outline attributes', () => {
+  it('maps speed, direction, pause, separator, and alternate outline attributes', () => {
     const root = mount({
-      direction: 'end', items: '["A","B","C"]', outline: 'alternate', 'pause-on-hover': 'false', separator: '', speed: 'slow'
+      direction: 'end',
+      items: '["A","B","C"]',
+      outline: 'alternate',
+      'pause-on-hover': 'false',
+      separator: '',
+      speed: 'slow'
     })
 
     expect(root.dataset.speed).toBe('slow')
@@ -78,14 +83,18 @@ describe('lumen-marquee', () => {
 
     const firstSet = required(root.querySelector('.ui-marquee__set'))
 
-    expect([...firstSet.querySelectorAll('.ui-marquee__item')].map(item => item.hasAttribute('data-outline'))).toEqual([false, true, false])
+    expect([...firstSet.querySelectorAll('.ui-marquee__item')].map(item => item.hasAttribute('data-outline'))).toEqual([
+      false,
+      true,
+      false
+    ])
 
     root.setAttribute('speed', 'warp')
 
     expect(root.dataset.speed).toBe('normal')
   })
 
-  test('renders a native pause checkbox that keeps its state across re-renders', () => {
+  it('renders a native pause checkbox that keeps its state across re-renders', () => {
     const root = mount({ items: '["Build"]', 'pause-label': 'Stop scrolling' })
     const control = required(root.querySelector('label.ui-marquee__control'))
     const toggle = required(control.querySelector<HTMLInputElement>('input.ui-marquee__toggle'))
@@ -105,13 +114,13 @@ describe('lumen-marquee', () => {
     expect(root.querySelector('.ui-marquee__control')).toBeNull()
   })
 
-  test('uses the default pause label', () => {
+  it('uses the default pause label', () => {
     const root = mount({ items: '["Build"]' })
 
     expect(root.querySelector('.ui-marquee__control')?.textContent).toBe('Pause animation')
   })
 
-  test('accepts items through the property and treats text as text', () => {
+  it('accepts items through the property and treats text as text', () => {
     const root = mount({})
 
     expect(root.hidden).toBe(true)
@@ -127,7 +136,7 @@ describe('lumen-marquee', () => {
     expect(root.items).toEqual(['Lead'])
   })
 
-  test('ignores malformed or non-string items', () => {
+  it('ignores malformed or non-string items', () => {
     const root = mount({ items: '{not json' })
 
     expect(root.hidden).toBe(true)
@@ -139,7 +148,7 @@ describe('lumen-marquee', () => {
     expect(root.querySelectorAll('.ui-marquee__item')).toHaveLength(2)
   })
 
-  test('keeps focus and pause state on the toggle across attribute rebuilds', () => {
+  it('keeps focus and pause state on the toggle across attribute rebuilds', () => {
     const root = mount({ items: '["Build","Lead"]' })
     const toggle = required(root.querySelector<HTMLInputElement>('.ui-marquee__toggle'))
 
@@ -156,12 +165,13 @@ describe('lumen-marquee', () => {
     expect(document.activeElement).toBe(rebuilt)
   })
 
-  test('renders direct children once in an exposed list and again in an inert clone without ids', () => {
+  it('renders direct children once in an exposed list and again in an inert clone without ids', () => {
     const root = document.createElement('lumen-marquee')
 
     root.setAttribute('label', 'Partners')
 
-    root.innerHTML = '<li id="north"><a href="/north" id="north-link">North</a></li><a href="/harbor">Harbor</a> Summit <!-- note -->'
+    root.innerHTML =
+      '<li id="north"><a href="/north" id="north-link">North</a></li><a href="/harbor">Harbor</a> Summit <!-- note -->'
 
     document.body.append(root)
 
@@ -186,7 +196,7 @@ describe('lumen-marquee', () => {
     expect(document.querySelectorAll('#north')).toHaveLength(1)
   })
 
-  test('keeps authored children across rebuilds and reconnection and hides them when decorative', () => {
+  it('keeps authored children across rebuilds and reconnection and hides them when decorative', () => {
     const root = document.createElement('lumen-marquee')
     const link = document.createElement('a')
 
@@ -215,7 +225,7 @@ describe('lumen-marquee', () => {
     expect(required(root.querySelector('.ui-marquee__list:not([data-copy])')).contains(link)).toBe(true)
   })
 
-  test('maps vertical directions, gap, fade and a clamped duration', () => {
+  it('maps vertical directions, gap, fade and a clamped duration', () => {
     const root = mount({ direction: 'down', duration: '1', fade: '', gap: 'xl', items: '["A"]' })
 
     expect(root.dataset.direction).toBe('down')
@@ -240,7 +250,7 @@ describe('lumen-marquee', () => {
     expect(root.style.getPropertyValue('--ui-marquee-duration')).toBe('')
   })
 
-  test('picks up children appended after connection, as when defined before parsing', async () => {
+  it('picks up children appended after connection, as when defined before parsing', async () => {
     const root = document.createElement('lumen-marquee')
 
     root.setAttribute('label', 'Late')
@@ -262,7 +272,7 @@ describe('lumen-marquee', () => {
     expect(root.querySelector('.ui-marquee__list[data-copy]')?.textContent).toBe('North')
   })
 
-  test('keeps late children when an attribute changes before the observer runs', async () => {
+  it('keeps late children when an attribute changes before the observer runs', async () => {
     const root = document.createElement('lumen-marquee')
 
     document.body.append(root)
@@ -290,7 +300,7 @@ describe('lumen-marquee', () => {
     expect(root.dataset.gap).toBe('sm')
   })
 
-  test('stops observing while disconnected and does not read rendered parts back as children', async () => {
+  it('stops observing while disconnected and does not read rendered parts back as children', async () => {
     const root = mount({ items: '["Build"]' })
 
     root.remove()
@@ -310,7 +320,7 @@ describe('lumen-marquee', () => {
     expect(required(root.querySelector('.ui-marquee__list:not([data-copy])')).children).toHaveLength(1)
   })
 
-  test('marks the items loop copy inert as well as aria-hidden', () => {
+  it('marks the items loop copy inert as well as aria-hidden', () => {
     const sets = mount({ items: '["A"]' }).querySelectorAll('.ui-marquee__set')
 
     expect(sets[0]?.hasAttribute('inert')).toBe(false)
@@ -319,7 +329,7 @@ describe('lumen-marquee', () => {
 })
 
 describe('lumen-marquee velocity', () => {
-  test('reflects a known velocity mode and drops it when turned off', () => {
+  it('reflects a known velocity mode and drops it when turned off', () => {
     const root = mount({ items: '["Build","Ship"]', velocity: 'boost' })
 
     expect(root.dataset.velocity).toBe('boost')
@@ -339,7 +349,7 @@ describe('lumen-marquee velocity', () => {
 })
 
 describe('lumen-marquee velocity binding', () => {
-  test('speeds up the loop on scroll and restores it when the element disconnects', () => {
+  it('speeds up the loop on scroll and restores it when the element disconnects', () => {
     let clock = 0
     const queued: FrameRequestCallback[] = []
     const animation = {

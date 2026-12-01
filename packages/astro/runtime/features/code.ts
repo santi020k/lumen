@@ -1,3 +1,4 @@
+import { reportLumenRuntimeError } from '../report-error.js'
 import { queryScope } from '../scope.js'
 
 let codeCopyLiveRegion: HTMLElement | undefined
@@ -53,6 +54,7 @@ const getCopyTargetValue = (target: HTMLElement | null): string | undefined => {
 
   if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return target.value
 
+  // biome-ignore lint/performance/useDomNodeTextContent: copied text must match the rendered text, without hidden nodes.
   return target.innerText
 }
 
@@ -81,7 +83,8 @@ const announceCopy = (button: HTMLElement, label: string, variant: 'success' | '
 }
 
 const bindCopyButtons = (button: HTMLButtonElement): void => {
-  if (button.dataset.uiCopyButtonBound === 'true' || button.closest('[data-ui-owner], lumen-code, lumen-copy-button')) return
+  if (button.dataset.uiCopyButtonBound === 'true' || button.closest('[data-ui-owner], lumen-code, lumen-copy-button'))
+    return
 
   button.dataset.uiCopyButtonBound = 'true'
 
@@ -162,9 +165,7 @@ const bindCopyButtons = (button: HTMLButtonElement): void => {
 
     const parsedResetAfter = Number(button.dataset.copyResetAfter)
 
-    const resetAfter = Number.isFinite(parsedResetAfter) ?
-      Math.max(0, parsedResetAfter) :
-      2000
+    const resetAfter = Number.isFinite(parsedResetAfter) ? Math.max(0, parsedResetAfter) : 2000
 
     resetTimer = window.setTimeout(() => {
       setCopyButtonState('idle')
@@ -177,16 +178,13 @@ const bindCopyButtons = (button: HTMLButtonElement): void => {
     }, resetAfter)
   }
 
-  const copiedLabel = button.dataset.copyCopiedLabel ??
-    'Copied to clipboard'
+  const copiedLabel = button.dataset.copyCopiedLabel ?? 'Copied to clipboard'
 
-  const errorLabel = button.dataset.copyErrorLabel ??
-    'Could not copy to clipboard'
+  const errorLabel = button.dataset.copyErrorLabel ?? 'Could not copy to clipboard'
 
   const announceFailure = (value: string | undefined): void => {
-    getCodeCopyLiveRegion().textContent = value !== undefined && recoveryLabel ?
-      `${errorLabel} ${recoveryLabel}` :
-      errorLabel
+    getCodeCopyLiveRegion().textContent =
+      value !== undefined && recoveryLabel ? `${errorLabel} ${recoveryLabel}` : errorLabel
   }
 
   const copy = async (): Promise<void> => {
@@ -215,10 +213,12 @@ const bindCopyButtons = (button: HTMLButtonElement): void => {
 
       announceCopy(button, copiedLabel, 'success')
 
-      button.dispatchEvent(new CustomEvent('ui:copy-success', {
-        bubbles: true,
-        detail: { value }
-      }))
+      button.dispatchEvent(
+        new CustomEvent('ui:copy-success', {
+          bubbles: true,
+          detail: { value }
+        })
+      )
 
       getCodeCopyLiveRegion().textContent = copiedLabel
     } catch (error) {
@@ -228,10 +228,12 @@ const bindCopyButtons = (button: HTMLButtonElement): void => {
 
       announceCopy(button, errorLabel, 'destructive')
 
-      button.dispatchEvent(new CustomEvent('ui:copy-error', {
-        bubbles: true,
-        detail: { error }
-      }))
+      button.dispatchEvent(
+        new CustomEvent('ui:copy-error', {
+          bubbles: true,
+          detail: { error }
+        })
+      )
 
       if (value !== undefined) showRecovery(value)
 
@@ -242,10 +244,13 @@ const bindCopyButtons = (button: HTMLButtonElement): void => {
   }
 
   button.addEventListener('click', () => {
-    void copy()
+    copy().catch((error: unknown) => {
+      reportLumenRuntimeError(error, button.ownerDocument)
+    })
   })
 }
 
 export const initCopyButtons = (scope: ParentNode): void => {
-  for (const button of queryScope(scope, '[data-ui-copy-button], [data-ui-code-copy]', 'button')) bindCopyButtons(button)
+  for (const button of queryScope(scope, '[data-ui-copy-button], [data-ui-code-copy]', 'button'))
+    bindCopyButtons(button)
 }

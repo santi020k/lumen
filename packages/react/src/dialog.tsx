@@ -1,14 +1,9 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, ComponentPropsWithRef  } from 'react'
-import { createContext, use  } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core/tokens'
-
-import type { DialogOptions } from './dialog-controller.js'
-import { useDialog } from './dialog-controller.js'
-import type { ButtonProps } from './editorial-controls.js'
-import { Button } from './editorial-controls.js'
+import { type ComponentPropsWithoutRef, type ComponentPropsWithRef, createContext, use } from 'react'
+import { type DialogOptions, useDialog } from './dialog-controller.js'
+import { Button, type ButtonProps } from './editorial-controls.js'
 import { composeHandlers, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
 
 export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &
@@ -85,6 +80,7 @@ export const Dialog = ({
   const dialog = useDialog({ alert, defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape dismissal comes from the native cancel event; the click only handles backdrop presses.
     <dialog
       {...dialog.dialogProps}
       {...props}

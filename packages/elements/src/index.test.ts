@@ -2,19 +2,8 @@
 
 // @vitest-environment jsdom
 
-import {
-  lumenComponentNames,
-  registerLumenIconPack
-} from '@santi020k/lumen-core'
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-  vi
-} from 'vitest'
+import { lumenComponentNames, registerLumenIconPack } from '@santi020k/lumen-core'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import * as lumenElements from './index.js'
 import {
@@ -34,12 +23,12 @@ import {
   LumenButtonElement,
   LumenCardElement,
   type LumenElement,
-  lumenElementDefinitions,
   LumenErrorStateElement,
   LumenGraphicElement,
   LumenIconElement,
   LumenIllustrationElement,
-  LumenToast
+  LumenToast,
+  lumenElementDefinitions
 } from './index.js'
 
 const requireValue = <Value>(value: Value | null | undefined): Value => {
@@ -82,10 +71,7 @@ const createMemoryStorage = (): Storage => {
   }
 }
 
-const createDragEvent = (
-  type: string,
-  dataTransfer: Pick<DataTransfer, 'getData' | 'setData'>
-) => {
+const createDragEvent = (type: string, dataTransfer: Pick<DataTransfer, 'getData' | 'setData'>) => {
   const event = new Event(type, { bubbles: true, cancelable: true })
 
   Object.defineProperty(event, 'dataTransfer', {
@@ -96,9 +82,7 @@ const createDragEvent = (
   return event
 }
 
-const replaceElementFromPoint = (
-  callback: (x: number, y: number) => Element | null
-): (() => void) => {
+const replaceElementFromPoint = (callback: (x: number, y: number) => Element | null): (() => void) => {
   const descriptor = Object.getOwnPropertyDescriptor(document, 'elementFromPoint')
 
   Object.defineProperty(document, 'elementFromPoint', {
@@ -141,7 +125,7 @@ afterEach(() => {
 })
 
 describe('@santi020k/lumen-elements', () => {
-  test('registers one custom element for every shared catalog name', () => {
+  it('registers one custom element for every shared catalog name', () => {
     expect(lumenElementDefinitions).toHaveLength(lumenComponentNames.length)
 
     for (const [tagName, element] of lumenElementDefinitions) {
@@ -149,13 +133,13 @@ describe('@santi020k/lumen-elements', () => {
     }
   })
 
-  test('exports a constructor for every shared catalog name', () => {
+  it('exports a constructor for every shared catalog name', () => {
     for (const componentName of lumenComponentNames) {
       expect(lumenElements).toHaveProperty(`Lumen${componentName}Element`)
     }
   })
 
-  test('registers custom elements once', () => {
+  it('registers custom elements once', () => {
     defineLumenElements(customElements)
     defineLumenElements(customElements)
 
@@ -167,13 +151,13 @@ describe('@santi020k/lumen-elements', () => {
     expect(customElements.get('lumen-illustration')).toBe(LumenIllustrationElement)
   })
 
-  test('registers the complete catalog independently in each supplied registry', () => {
+  it('registers the complete catalog independently in each supplied registry', () => {
     const createRegistry = () => {
       const constructors = new Map<string, CustomElementConstructor>()
 
       return {
-        define: (name: string, constructor: CustomElementConstructor) => {
-          constructors.set(name, constructor)
+        define: (name: string, elementConstructor: CustomElementConstructor) => {
+          constructors.set(name, elementConstructor)
         },
         get: (name: string) => constructors.get(name)
       }
@@ -190,11 +174,11 @@ describe('@santi020k/lumen-elements', () => {
     }
   })
 
-  test('registers only an explicit component set in a supplied registry', () => {
+  it('registers only an explicit component set in a supplied registry', () => {
     const constructors = new Map<string, CustomElementConstructor>()
     const registry = {
-      define: (name: string, constructor: CustomElementConstructor) => {
-        constructors.set(name, constructor)
+      define: (name: string, elementConstructor: CustomElementConstructor) => {
+        constructors.set(name, elementConstructor)
       },
       get: (name: string) => constructors.get(name)
     }
@@ -211,7 +195,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(constructors).toHaveLength(2)
   })
 
-  test('registers error states with semantic kind and layout hooks', () => {
+  it('registers error states with semantic kind and layout hooks', () => {
     const state = new LumenErrorStateElement()
 
     document.body.appendChild(state)
@@ -230,23 +214,20 @@ describe('@santi020k/lumen-elements', () => {
     expect(state.className).toContain('ui-error-state--page')
   })
 
-  test('rejects an unknown component name in the granular registration path', () => {
+  it('rejects an unknown component name in the granular registration path', () => {
     const registry = {
       define: vi.fn(),
       get: vi.fn()
     }
 
     expect(() => {
-      defineLumenElements(
-        ['NotAComponent' as unknown as (typeof lumenComponentNames)[number]],
-        registry
-      )
+      defineLumenElements(['NotAComponent' as unknown as (typeof lumenComponentNames)[number]], registry)
     }).toThrow('Unknown Lumen component name: NotAComponent')
 
     expect(registry.define).not.toHaveBeenCalled()
   })
 
-  test('keeps graphics decorative until they receive a label', () => {
+  it('keeps graphics decorative until they receive a label', () => {
     const graphic = document.createElement('lumen-graphic')
 
     document.body.appendChild(graphic)
@@ -267,7 +248,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(graphic.getAttribute('role')).toBeNull()
   })
 
-  test('applies backdrop presets while preserving child content', () => {
+  it('applies backdrop presets while preserving child content', () => {
     const backdrop = document.createElement('lumen-backdrop')
     backdrop.textContent = 'Readable content'
     backdrop.setAttribute('intensity', 'strong')
@@ -281,7 +262,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(backdrop.textContent).toContain('Readable content')
   })
 
-  test('keeps illustrations decorative until they receive a label', () => {
+  it('keeps illustrations decorative until they receive a label', () => {
     const illustration = document.createElement('lumen-illustration')
     illustration.setAttribute('variant', 'success')
     document.body.appendChild(illustration)
@@ -296,7 +277,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(illustration.getAttribute('role')).toBe('img')
   })
 
-  test('coordinates uncontrolled language state, persistence, labels, and events', () => {
+  it('coordinates uncontrolled language state, persistence, labels, and events', () => {
     window.localStorage.clear()
 
     document.documentElement.lang = 'en'
@@ -323,7 +304,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(changes).toEqual([{ previousValue: 'en', value: 'es' }])
   })
 
-  test('prefers an explicit language default over the document language', () => {
+  it('prefers an explicit language default over the document language', () => {
     document.documentElement.lang = 'en'
 
     const toggle = document.createElement('lumen-language-toggle')
@@ -335,9 +316,10 @@ describe('@santi020k/lumen-elements', () => {
     expect(document.documentElement.lang).toBe('es')
   })
 
-  test('maps reveal animation, distance, duration and stagger attributes to tokenized styles', () => {
+  it('maps reveal animation, distance, duration and stagger attributes to tokenized styles', () => {
     vi.stubGlobal(
-      'matchMedia', vi.fn(() => ({
+      'matchMedia',
+      vi.fn(() => ({
         addEventListener: vi.fn(),
         matches: true,
         media: '(prefers-reduced-motion: reduce)',
@@ -360,12 +342,12 @@ describe('@santi020k/lumen-elements', () => {
     group.innerHTML = '<hr><hr>'
     document.body.append(reveal, group)
 
-    expect([...reveal.classList]).toEqual(expect.arrayContaining([
-      'ui-scroll-reveal-curtain', 'ui-reveal-distance-lg', 'ui-motion-duration-scene'
-    ]))
-    expect([...group.classList]).toEqual(expect.arrayContaining([
-      'ui-reveal-group-rule', 'ui-reveal-distance-md', 'ui-motion-duration-entrance'
-    ]))
+    expect([...reveal.classList]).toEqual(
+      expect.arrayContaining(['ui-scroll-reveal-curtain', 'ui-reveal-distance-lg', 'ui-motion-duration-scene'])
+    )
+    expect([...group.classList]).toEqual(
+      expect.arrayContaining(['ui-reveal-group-rule', 'ui-reveal-distance-md', 'ui-motion-duration-entrance'])
+    )
     expect(group.style.getPropertyValue('--ui-reveal-stagger')).toBe('0ms')
 
     reveal.setAttribute('distance', 'sm')
@@ -382,9 +364,10 @@ describe('@santi020k/lumen-elements', () => {
     vi.unstubAllGlobals()
   })
 
-  test('keeps motion elements readable when motion is reduced', () => {
+  it('keeps motion elements readable when motion is reduced', () => {
     vi.stubGlobal(
-      'matchMedia', vi.fn(() => ({
+      'matchMedia',
+      vi.fn(() => ({
         addEventListener: vi.fn(),
         matches: true,
         media: '(prefers-reduced-motion: reduce)',
@@ -407,18 +390,15 @@ describe('@santi020k/lumen-elements', () => {
     expect(number.textContent).toBe('99.8%')
     expect(number.getAttribute('aria-label')).toBe('99.8%')
     expect(group.classList).toContain('is-revealed')
-    expect(
-      (group.children[1] as HTMLElement).style.getPropertyValue(
-        '--ui-reveal-index'
-      )
-    ).toBe('1')
+    expect((group.children[1] as HTMLElement).style.getPropertyValue('--ui-reveal-index')).toBe('1')
 
     vi.unstubAllGlobals()
   })
 
-  test('creates density-controlled drifting particles when motion is allowed', () => {
+  it('creates density-controlled drifting particles when motion is allowed', () => {
     vi.stubGlobal(
-      'matchMedia', vi.fn(() => ({
+      'matchMedia',
+      vi.fn(() => ({
         addEventListener: vi.fn(),
         matches: false,
         media: '(prefers-reduced-motion: reduce)',
@@ -433,12 +413,10 @@ describe('@santi020k/lumen-elements', () => {
     document.body.append(particles)
 
     expect(particles.hasAttribute('data-ui-particles-initialized')).toBe(true)
-    expect(particles.querySelectorAll('.ui-particles__particle')).toHaveLength(
-      15
-    )
+    expect(particles.querySelectorAll('.ui-particles__particle')).toHaveLength(15)
   })
 
-  test('applies primitive classes when elements connect', () => {
+  it('applies primitive classes when elements connect', () => {
     const button = document.createElement('lumen-button')
     const card = document.createElement('lumen-card')
     const contextNavigation = document.createElement('lumen-context-navigation')
@@ -446,20 +424,15 @@ describe('@santi020k/lumen-elements', () => {
     contextNavigation.setAttribute('variant', 'unstyled')
     document.body.append(button, card, contextNavigation)
 
-    expect([...button.classList].sort()).toEqual(
-      ['ui-button', 'ui-button--default', 'ui-button--default-size'].sort()
-    )
+    expect([...button.classList].sort()).toEqual(['ui-button', 'ui-button--default', 'ui-button--default-size'].sort())
     expect(button.getAttribute('role')).toBe('button')
     expect(button.tabIndex).toBe(0)
     expect([...card.classList]).toEqual(['ui-card', 'ui-card--comfortable'])
-    expect([...contextNavigation.classList]).toEqual([
-      'ui-context-navigation',
-      'ui-context-navigation--unstyled'
-    ])
+    expect([...contextNavigation.classList]).toEqual(['ui-context-navigation', 'ui-context-navigation--unstyled'])
     expect(contextNavigation.dataset.slot).toBe('context-navigation')
   })
 
-  test('registers stable compound Card and Stat part contracts', () => {
+  it('registers stable compound Card and Stat part contracts', () => {
     const cardHeader = document.createElement('lumen-card-header')
     const cardTitle = document.createElement('lumen-card-title')
     const stat = document.createElement('lumen-stat')
@@ -478,7 +451,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(statTrend.dataset.slot).toBe('stat-trend')
   })
 
-  test('emits controlled Kanban keyboard move requests without moving cards', () => {
+  it('emits controlled Kanban keyboard move requests without moving cards', () => {
     const board = document.createElement('lumen-kanban-board')
 
     board.setAttribute('aria-label', 'Delivery board')
@@ -506,16 +479,18 @@ describe('@santi020k/lumen-elements', () => {
 
     press(handle, 'ArrowRight')
 
-    expect(moves).toEqual([{
-      fromColumn: 'inbox',
-      input: 'keyboard',
-      itemId: 'feedback-1',
-      toColumn: 'planned'
-    }])
+    expect(moves).toEqual([
+      {
+        fromColumn: 'inbox',
+        input: 'keyboard',
+        itemId: 'feedback-1',
+        toColumn: 'planned'
+      }
+    ])
     expect(item.parentElement).toBe(inbox)
   })
 
-  test('initializes added Kanban handles and rejects foreign pointer drops', async () => {
+  it('initializes added Kanban handles and rejects foreign pointer drops', async () => {
     const board = document.createElement('lumen-kanban-board')
     const foreignBoard = document.createElement('lumen-kanban-board')
 
@@ -574,7 +549,7 @@ describe('@santi020k/lumen-elements', () => {
     }
   })
 
-  test('renders named Lucide icons with accessible labels', () => {
+  it('renders named Lucide icons with accessible labels', () => {
     const icon = document.createElement('lumen-icon')
 
     icon.setAttribute('name', 'search')
@@ -584,16 +559,14 @@ describe('@santi020k/lumen-elements', () => {
     expect([...icon.classList]).toEqual(['ui-icon'])
     expect(icon.getAttribute('role')).toBe('img')
     expect(icon.getAttribute('aria-label')).toBe('Search')
-    expect(icon.querySelector('svg')?.classList.contains('lucide-search')).toBe(
-      true
-    )
+    expect(icon.querySelector('svg')?.classList.contains('lucide-search')).toBe(true)
 
     icon.setAttribute('decorative', '')
     expect(icon.getAttribute('aria-hidden')).toBe('true')
     expect(icon.hasAttribute('role')).toBe(false)
   })
 
-  test('renders registered filled icon packs through lumen-icon', () => {
+  it('renders registered filled icon packs through lumen-icon', () => {
     registerLumenIconPack('brand-test', {
       mark: {
         height: 24,
@@ -619,7 +592,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(icon.getAttribute('aria-label')).toBe('Brand mark')
   })
 
-  test('applies glass attribute classes', () => {
+  it('applies glass attribute classes', () => {
     const card = document.createElement('lumen-card')
     const dialog = document.createElement('lumen-dialog')
     const table = document.createElement('lumen-table')
@@ -638,7 +611,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(dialog.hasAttribute('surface')).toBe(false)
   })
 
-  test('maps the responsive dialog layout to its drawer class', () => {
+  it('maps the responsive dialog layout to its drawer class', () => {
     const dialog = document.createElement('lumen-dialog')
 
     dialog.setAttribute('layout', 'responsive')
@@ -652,7 +625,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(dialog.classList.contains('ui-dialog--responsive')).toBe(false)
   })
 
-  test('applies code defaults and variant classes', () => {
+  it('applies code defaults and variant classes', () => {
     const inlineCode = document.createElement('lumen-code')
     const blockCode = document.createElement('lumen-code')
 
@@ -660,16 +633,14 @@ describe('@santi020k/lumen-elements', () => {
     blockCode.setAttribute('wrap', '')
     document.body.append(inlineCode, blockCode)
 
-    expect([...inlineCode.classList].sort()).toEqual(
-      ['ui-code', 'ui-code--inline'].sort()
-    )
+    expect([...inlineCode.classList].sort()).toEqual(['ui-code', 'ui-code--inline'].sort())
     expect(inlineCode.getAttribute('data-code-theme')).toBe('auto')
     expect(inlineCode.getAttribute('variant')).toBe('inline')
     expect(blockCode.classList.contains('ui-code--block')).toBe(true)
     expect(blockCode.classList.contains('ui-code--wrap')).toBe(true)
   })
 
-  test('supports the flush accordion variant', () => {
+  it('supports the flush accordion variant', () => {
     const accordion = document.createElement('lumen-accordion')
 
     accordion.setAttribute('variant', 'flush')
@@ -679,7 +650,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(accordion.getAttribute('variant')).toBe('flush')
   })
 
-  test('maps accordion and collapsible icon attributes and the hairline variant', () => {
+  it('maps accordion and collapsible icon attributes and the hairline variant', () => {
     const accordion = document.createElement('lumen-accordion')
     const collapsible = document.createElement('lumen-collapsible')
 
@@ -701,7 +672,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(collapsible.classList.contains('ui-collapsible')).toBe(true)
   })
 
-  test('dialog triggers manage focus, Escape, outside click, and return focus', () => {
+  it('dialog triggers manage focus, Escape, outside click, and return focus', () => {
     document.body.innerHTML = `
       <button id="open-dialog" data-ui-dialog-trigger="profile-dialog">Edit profile</button>
       <lumen-dialog id="profile-dialog">
@@ -738,7 +709,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(dialog.hidden).toBe(true)
   })
 
-  test.each([
+  it.each([
     '<div inert><button>Unavailable</button></div>',
     '<fieldset disabled><button tabindex="0">Unavailable</button></fieldset>',
     '<div hidden><button>Unavailable</button></div>',
@@ -762,7 +733,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(document.activeElement).toBe(available)
   })
 
-  test('popover and dropdown disclosure listeners clean up across reconnects', () => {
+  it('popover and dropdown disclosure listeners clean up across reconnects', () => {
     document.body.innerHTML = `
       <lumen-popover id="popover">
         <button id="popover-trigger" data-ui-trigger aria-controls="popover-panel">Open</button>
@@ -778,13 +749,11 @@ describe('@santi020k/lumen-elements', () => {
     `
 
     const popover = requireValue(document.querySelector<HTMLElement>('#popover'))
-    const trigger =
-      requireValue(document.querySelector<HTMLButtonElement>('#popover-trigger'))
+    const trigger = requireValue(document.querySelector<HTMLButtonElement>('#popover-trigger'))
     const panel = requireValue(document.querySelector<HTMLElement>('#popover-panel'))
     const first = requireValue(document.querySelector<HTMLButtonElement>('#popover-first'))
     const second = requireValue(document.querySelector<HTMLButtonElement>('#popover-second'))
-    const menuTrigger =
-      requireValue(document.querySelector<HTMLButtonElement>('#menu-trigger'))
+    const menuTrigger = requireValue(document.querySelector<HTMLButtonElement>('#menu-trigger'))
     const menuPanel = requireValue(document.querySelector<HTMLElement>('#menu-panel'))
 
     trigger.click()
@@ -816,7 +785,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(menuPanel.hidden).toBe(false)
   })
 
-  test('tabs use roving tabindex with arrow, Home, and End navigation', () => {
+  it('tabs use roving tabindex with arrow, Home, and End navigation', () => {
     const changes: { value: string }[] = []
     document.body.innerHTML = `
       <lumen-tabs>
@@ -845,9 +814,7 @@ describe('@santi020k/lumen-elements', () => {
     press(first, 'ArrowRight')
     expect(second.getAttribute('aria-selected')).toBe('true')
     expect(second.tabIndex).toBe(0)
-    expect(document.querySelector<HTMLElement>('#panel-two')?.hidden).toBe(
-      false
-    )
+    expect(document.querySelector<HTMLElement>('#panel-two')?.hidden).toBe(false)
     expect(changes).toEqual([{ value: 'tab-two' }])
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
 
@@ -858,7 +825,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(first.getAttribute('aria-selected')).toBe('true')
   })
 
-  test('vertical tabs use Up and Down instead of Left and Right', () => {
+  it('vertical tabs use Up and Down instead of Left and Right', () => {
     document.body.innerHTML = `
       <lumen-tabs>
         <div role="tablist" aria-orientation="vertical">
@@ -883,7 +850,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(first.getAttribute('aria-selected')).toBe('true')
   })
 
-  test('combobox filters, traverses, commits, and dismisses options', () => {
+  it('combobox filters, traverses, commits, and dismisses options', () => {
     document.body.innerHTML = `
       <lumen-combobox>
         <input aria-label="Framework" role="combobox" />
@@ -947,7 +914,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(listbox.hidden).toBe(true)
   })
 
-  test('select enhances native select markup with listbox keyboard interaction', () => {
+  it('select enhances native select markup with listbox keyboard interaction', () => {
     const changes: string[] = []
 
     document.body.innerHTML = `
@@ -968,12 +935,8 @@ describe('@santi020k/lumen-elements', () => {
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-select'))
     const select = requireValue(document.querySelector<HTMLSelectElement>('#plan-select'))
-    const trigger = requireValue(document.querySelector<HTMLButtonElement>(
-      '[data-ui-select-trigger]'
-    ))
-    const listbox = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-select-list]'
-    ))
+    const trigger = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-select-trigger]'))
+    const listbox = requireValue(document.querySelector<HTMLElement>('[data-ui-select-list]'))
 
     select.addEventListener('change', () => {
       changes.push(select.value)
@@ -981,9 +944,7 @@ describe('@santi020k/lumen-elements', () => {
 
     expect(trigger.getAttribute('aria-label')).toBe('Plan')
     expect(trigger.getAttribute('aria-required')).toBe('true')
-    expect(listbox.querySelectorAll('[data-ui-select-option]')).toHaveLength(
-      3
-    )
+    expect(listbox.querySelectorAll('[data-ui-select-option]')).toHaveLength(3)
     expect(root.dataset.placeholder).toBe('true')
 
     press(trigger, 'ArrowDown')
@@ -999,16 +960,14 @@ describe('@santi020k/lumen-elements', () => {
     expect(changes).toEqual(['pro'])
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(root.dataset.placeholder).toBe('false')
-    expect(document.querySelector('[aria-selected="true"]')?.textContent).toBe(
-      'Pro'
-    )
+    expect(document.querySelector('[aria-selected="true"]')?.textContent).toBe('Pro')
 
     trigger.click()
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     expect(listbox.hidden).toBe(true)
   })
 
-  test('select creates native form controls for plain option markup', () => {
+  it('select creates native form controls for plain option markup', () => {
     document.body.innerHTML = `
       <form id="billing">
         <lumen-select name="plan" required>
@@ -1018,30 +977,22 @@ describe('@santi020k/lumen-elements', () => {
       </form>
     `
 
-    const select = requireValue(document.querySelector<HTMLSelectElement>(
-      'lumen-select select'
-    ))
-    const trigger = requireValue(document.querySelector<HTMLButtonElement>(
-      '[data-ui-select-trigger]'
-    ))
-    const business = [
-      ...document.querySelectorAll<HTMLElement>('[data-ui-select-option]')
-    ].find(item => item.dataset.value === 'business')
+    const select = requireValue(document.querySelector<HTMLSelectElement>('lumen-select select'))
+    const trigger = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-select-trigger]'))
+    const business = [...document.querySelectorAll<HTMLElement>('[data-ui-select-option]')].find(
+      item => item.dataset.value === 'business'
+    )
 
     business?.click()
 
     expect(select.name).toBe('plan')
     expect(select.required).toBe(true)
     expect(select.value).toBe('business')
-    expect(
-      new FormData(requireValue(document.querySelector<HTMLFormElement>('#billing'))).get(
-        'plan'
-      )
-    ).toBe('business')
+    expect(new FormData(requireValue(document.querySelector<HTMLFormElement>('#billing'))).get('plan')).toBe('business')
     expect(trigger.textContent).toBe('Business')
   })
 
-  test('password fields hide their value after reset and successful submission', async () => {
+  it('password fields hide their value after reset and successful submission', async () => {
     document.body.innerHTML = `
       <form data-status="idle">
         <div data-ui-password-field>
@@ -1088,7 +1039,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(toggle.innerHTML).toBe(iconMarkup)
   })
 
-  test('password field elements create an icon-only eye toggle with localized labels', () => {
+  it('password field elements create an icon-only eye toggle with localized labels', () => {
     document.body.innerHTML = `
       <lumen-password-field
         data-hide-label="Ocultar"
@@ -1131,7 +1082,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(toggle.textContent).toBe('')
   })
 
-  test('password fields read localized labels from the toggle when the root has none', () => {
+  it('password fields read localized labels from the toggle when the root has none', () => {
     document.body.innerHTML = `
       <div data-ui-password-field>
         <input id="password" type="password" />
@@ -1150,7 +1101,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(toggle.getAttribute('aria-label')).toBe('Ocultar')
   })
 
-  test('list boxes retain native values and support keyboard typeahead', () => {
+  it('list boxes retain native values and support keyboard typeahead', () => {
     document.body.innerHTML = `
       <form>
         <div data-ui-list-box>
@@ -1178,7 +1129,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(list.getAttribute('aria-activedescendant')).toContain('option-1')
   })
 
-  test('scalar custom controls participate in FormData and reset', () => {
+  it('scalar custom controls participate in FormData and reset', () => {
     document.body.innerHTML = `
       <form id="profile">
         <lumen-input name="email" type="email" value="first@example.com"></lumen-input>
@@ -1192,15 +1143,9 @@ describe('@santi020k/lumen-elements', () => {
     `
 
     const form = requireValue(document.querySelector<HTMLFormElement>('#profile'))
-    const email = requireValue(document.querySelector<LumenElement & { value: string }>(
-      'lumen-input'
-    ))
-    const bio = requireValue(document.querySelector<LumenElement & { value: string }>(
-      'lumen-textarea'
-    ))
-    const updates = requireValue(document.querySelector<LumenElement & { checked: boolean }>(
-      'lumen-checkbox'
-    ))
+    const email = requireValue(document.querySelector<LumenElement & { value: string }>('lumen-input'))
+    const bio = requireValue(document.querySelector<LumenElement & { value: string }>('lumen-textarea'))
+    const updates = requireValue(document.querySelector<LumenElement & { checked: boolean }>('lumen-checkbox'))
 
     expect(new FormData(form).get('email')).toBe('first@example.com')
     expect(new FormData(form).get('bio')).toBe('Initial bio')
@@ -1222,7 +1167,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(updates.checked).toBe(true)
   })
 
-  test('input type property can be assigned before connection and updated afterward', () => {
+  it('input type property can be assigned before connection and updated afterward', () => {
     const input = document.createElement('lumen-input')
     expect(Reflect.set(input, 'type', 'email')).toBe(true)
     input.setAttribute('value', 'invalid-email')
@@ -1236,22 +1181,22 @@ describe('@santi020k/lumen-elements', () => {
     expect(control.validity.typeMismatch).toBe(false)
   })
 
-  test('scalar custom controls expose native validity and focus', () => {
+  it('scalar custom controls expose native validity and focus', () => {
     document.body.innerHTML = `
       <form>
         <lumen-input id="email" name="email" required type="email"></lumen-input>
       </form>
     `
 
-    const email = requireValue(document.querySelector<
-      LumenElement & {
-        checkValidity: () => boolean
-        validationMessage: string
-      }
-    >('#email'))
-    const nativeInput = requireValue(email.querySelector<HTMLInputElement>(
-      '[data-ui-element-control]'
-    ))
+    const email = requireValue(
+      document.querySelector<
+        LumenElement & {
+          checkValidity: () => boolean
+          validationMessage: string
+        }
+      >('#email')
+    )
+    const nativeInput = requireValue(email.querySelector<HTMLInputElement>('[data-ui-element-control]'))
 
     expect(email.checkValidity()).toBe(false)
     expect(email.validationMessage).not.toBe('')
@@ -1262,7 +1207,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(document.activeElement).toBe(nativeInput)
   })
 
-  test('passes native input size through independently from visual size', () => {
+  it('passes native input size through independently from visual size', () => {
     document.body.innerHTML = `
       <lumen-input name="code" size="12" visual-size="sm"></lumen-input>
       <lumen-native-select name="members" size="4" visual-size="lg">
@@ -1271,13 +1216,9 @@ describe('@santi020k/lumen-elements', () => {
     `
 
     const input = requireValue(document.querySelector<HTMLElement>('lumen-input'))
-    const nativeInput = requireValue(input.querySelector<HTMLInputElement>(
-      '[data-ui-element-control]'
-    ))
+    const nativeInput = requireValue(input.querySelector<HTMLInputElement>('[data-ui-element-control]'))
     const select = requireValue(document.querySelector<HTMLElement>('lumen-native-select'))
-    const nativeSelect = requireValue(select.querySelector<HTMLSelectElement>(
-      '[data-ui-element-control]'
-    ))
+    const nativeSelect = requireValue(select.querySelector<HTMLSelectElement>('[data-ui-element-control]'))
 
     expect(input.classList.contains('ui-input--sm')).toBe(true)
     expect(nativeInput.size).toBe(12)
@@ -1285,7 +1226,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(nativeSelect.size).toBe(4)
   })
 
-  test('forms reflect validation, prevent duplicate submits, and reset status', async () => {
+  it('forms reflect validation, prevent duplicate submits, and reset status', async () => {
     const events: string[] = []
 
     document.body.innerHTML = `
@@ -1306,15 +1247,13 @@ describe('@santi020k/lumen-elements', () => {
     const error = requireValue(document.querySelector<HTMLElement>('[data-ui-field-error]'))
 
     form.addEventListener('ui:validate', event => {
-      const detail = (event as CustomEvent<{ control: HTMLInputElement }>)
-        .detail
+      const detail = (event as CustomEvent<{ control: HTMLInputElement }>).detail
 
       events.push(`validate:${detail.control.id}`)
     })
 
     form.addEventListener('ui:invalid', event => {
-      const detail = (event as CustomEvent<{ controls: HTMLInputElement[] }>)
-        .detail
+      const detail = (event as CustomEvent<{ controls: HTMLInputElement[] }>).detail
 
       events.push(`invalid:${detail.controls.length}`)
     })
@@ -1323,9 +1262,7 @@ describe('@santi020k/lumen-elements', () => {
       events.push('valid')
     })
 
-    const submitPrevented = !form.dispatchEvent(
-      new Event('submit', { bubbles: true, cancelable: true })
-    )
+    const submitPrevented = !form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
 
     expect(submitPrevented).toBe(true)
     expect(input.getAttribute('aria-invalid')).toBe('true')
@@ -1340,20 +1277,13 @@ describe('@santi020k/lumen-elements', () => {
 
     expect(input.hasAttribute('aria-invalid')).toBe(false)
     expect(error.hidden).toBe(true)
-    expect(events).toEqual([
-      'validate:email',
-      'invalid:1',
-      'validate:email',
-      'valid'
-    ])
+    expect(events).toEqual(['validate:email', 'invalid:1', 'validate:email', 'valid'])
 
     form.addEventListener('submit', event => {
       event.preventDefault()
     })
 
-    form.dispatchEvent(
-      new Event('submit', { bubbles: true, cancelable: true })
-    )
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
 
     expect(form.dataset.status).toBe('submitting')
     expect(form.getAttribute('aria-busy')).toBe('true')
@@ -1377,7 +1307,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(form.dataset.status).toBe('idle')
   })
 
-  test('date range pickers keep native date inputs in range', () => {
+  it('date range pickers keep native date inputs in range', () => {
     document.body.innerHTML = `
       <lumen-date-range-picker>
         <input id="start-date" type="date" value="2026-07-10" />
@@ -1404,7 +1334,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(root.dataset.rangeState).toBe('empty')
   })
 
-  test('date pickers install their disclosure behavior', () => {
+  it('date pickers install their disclosure behavior', () => {
     document.body.innerHTML = `
       <lumen-date-picker>
         <input data-ui-date-picker-native type="date" value="2026-07-23" />
@@ -1419,18 +1349,10 @@ describe('@santi020k/lumen-elements', () => {
     enhanceLumenDatePickers(document)
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-date-picker'))
-    const native = requireValue(document.querySelector<HTMLInputElement>(
-      '[data-ui-date-picker-native]'
-    ))
-    const control = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-date-picker-control]'
-    ))
-    const trigger = requireValue(document.querySelector<HTMLButtonElement>(
-      '[data-ui-date-picker-trigger]'
-    ))
-    const popover = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-date-picker-popover]'
-    ))
+    const native = requireValue(document.querySelector<HTMLInputElement>('[data-ui-date-picker-native]'))
+    const control = requireValue(document.querySelector<HTMLElement>('[data-ui-date-picker-control]'))
+    const trigger = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-date-picker-trigger]'))
+    const popover = requireValue(document.querySelector<HTMLElement>('[data-ui-date-picker-popover]'))
 
     expect(root.dataset.uiBound).toBe('true')
     expect(native.dataset.uiEnhanced).toBe('true')
@@ -1443,7 +1365,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(popover.dataset.state).toBe('open')
   })
 
-  test('input OTP creates native input and visual segments', () => {
+  it('input OTP creates native input and visual segments', () => {
     document.body.innerHTML = `
       <lumen-input-otp length="4" name="code" value="12a3"></lumen-input-otp>
     `
@@ -1451,17 +1373,9 @@ describe('@santi020k/lumen-elements', () => {
     enhanceLumenInputOTPs(document)
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-input-otp'))
-    const input = requireValue(document.querySelector<HTMLInputElement>(
-      '[data-ui-input-otp-native]'
-    ))
-    const segmentsRoot = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-input-otp-segments]'
-    ))
-    const segments = [
-      ...document.querySelectorAll<HTMLButtonElement>(
-        '[data-ui-input-otp-segment]'
-      )
-    ]
+    const input = requireValue(document.querySelector<HTMLInputElement>('[data-ui-input-otp-native]'))
+    const segmentsRoot = requireValue(document.querySelector<HTMLElement>('[data-ui-input-otp-segments]'))
+    const segments = [...document.querySelectorAll<HTMLButtonElement>('[data-ui-input-otp-segment]')]
 
     expect(root.classList.contains('ui-input-otp-field')).toBe(true)
     expect(root.dataset.uiBound).toBe('true')
@@ -1489,40 +1403,42 @@ describe('@santi020k/lumen-elements', () => {
     expect(segments[2]?.textContent).toBe('7')
   })
 
-  test.each([
-    { altKey: true },
-    { ctrlKey: true },
-    { metaKey: true },
-    { isComposing: true }
-  ])('input OTP ignores modified or composing keydown %o', options => {
+  it.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { isComposing: true }])(
+    'input OTP ignores modified or composing keydown %o',
+    options => {
+      document.body.innerHTML = '<lumen-input-otp length="4" value="123"></lumen-input-otp>'
+      enhanceLumenInputOTPs(document)
+      const input = requireValue(document.querySelector<HTMLInputElement>('[data-ui-input-otp-native]'))
+      input.focus()
+      input.setSelectionRange(2, 2)
+
+      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowLeft', ...options })
+      input.dispatchEvent(event)
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(input.selectionStart).toBe(2)
+    }
+  )
+
+  it('input OTP ignores canceled keydown events', () => {
     document.body.innerHTML = '<lumen-input-otp length="4" value="123"></lumen-input-otp>'
     enhanceLumenInputOTPs(document)
     const input = requireValue(document.querySelector<HTMLInputElement>('[data-ui-input-otp-native]'))
     input.focus()
     input.setSelectionRange(2, 2)
-
-    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowLeft', ...options })
-    input.dispatchEvent(event)
-
-    expect(event.defaultPrevented).toBe(false)
-    expect(input.selectionStart).toBe(2)
-  })
-
-  test('input OTP ignores canceled keydown events', () => {
-    document.body.innerHTML = '<lumen-input-otp length="4" value="123"></lumen-input-otp>'
-    enhanceLumenInputOTPs(document)
-    const input = requireValue(document.querySelector<HTMLInputElement>('[data-ui-input-otp-native]'))
-    input.focus()
-    input.setSelectionRange(2, 2)
-    input.addEventListener('keydown', event => {
-      event.preventDefault()
-    }, { capture: true })
+    input.addEventListener(
+      'keydown',
+      event => {
+        event.preventDefault()
+      },
+      { capture: true }
+    )
 
     input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowLeft' }))
     expect(input.selectionStart).toBe(2)
   })
 
-  test('resizable panes get handles and keyboard resizing', () => {
+  it('resizable panes get handles and keyboard resizing', () => {
     document.body.innerHTML = `
       <lumen-resizable data-ui-resizable-default-sizes="25,75">
         <aside id="nav">Navigation</aside>
@@ -1535,9 +1451,7 @@ describe('@santi020k/lumen-elements', () => {
     const root = requireValue(document.querySelector<HTMLElement>('lumen-resizable'))
     const nav = requireValue(document.querySelector<HTMLElement>('#nav'))
     const editor = requireValue(document.querySelector<HTMLElement>('#editor'))
-    const handle = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-resizable-handle]'
-    ))
+    const handle = requireValue(document.querySelector<HTMLElement>('[data-ui-resizable-handle]'))
 
     expect(root.dataset.uiResizableEnhanced).toBe('true')
     expect(nav.dataset.uiResizablePanel).toBe('')
@@ -1564,14 +1478,18 @@ describe('@santi020k/lumen-elements', () => {
       expect(nav.style.getPropertyValue('--ui-resizable-size')).toBe('37%')
     }
 
-    handle.addEventListener('keydown', event => {
-      event.preventDefault()
-    }, { capture: true, once: true })
+    handle.addEventListener(
+      'keydown',
+      event => {
+        event.preventDefault()
+      },
+      { capture: true, once: true }
+    )
     handle.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowLeft' }))
     expect(nav.style.getPropertyValue('--ui-resizable-size')).toBe('37%')
   })
 
-  test('calendar creates a selectable date grid', () => {
+  it('calendar creates a selectable date grid', () => {
     document.body.innerHTML = `
       <lumen-calendar month="2026-07" name="delivery" value="2026-07-10"></lumen-calendar>
     `
@@ -1579,18 +1497,10 @@ describe('@santi020k/lumen-elements', () => {
     enhanceLumenCalendars(document)
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-calendar'))
-    const input = requireValue(document.querySelector<HTMLInputElement>(
-      '[data-ui-calendar-input]'
-    ))
-    const label = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-calendar-label]'
-    ))
-    const selected = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-calendar-day][data-date="2026-07-10"]'
-    ))
-    const nextDate = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-calendar-day][data-date="2026-07-15"]'
-    ))
+    const input = requireValue(document.querySelector<HTMLInputElement>('[data-ui-calendar-input]'))
+    const label = requireValue(document.querySelector<HTMLElement>('[data-ui-calendar-label]'))
+    const selected = requireValue(document.querySelector<HTMLElement>('[data-ui-calendar-day][data-date="2026-07-10"]'))
+    const nextDate = requireValue(document.querySelector<HTMLElement>('[data-ui-calendar-day][data-date="2026-07-15"]'))
 
     expect(root.dataset.uiBound).toBe('true')
     expect(root.dataset.uiCalendarMonth).toBe('2026-07')
@@ -1605,7 +1515,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(root.dataset.uiCalendarValue).toBe('2026-07-15')
   })
 
-  test('data table selects rows, submits values, and sorts columns', () => {
+  it('data table selects rows, submits values, and sorts columns', () => {
     const selectionEvents: string[][] = []
 
     document.body.innerHTML = `
@@ -1629,24 +1539,12 @@ describe('@santi020k/lumen-elements', () => {
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-data-table'))
     const form = requireValue(document.querySelector<HTMLFormElement>('#orders-form'))
-    const rowChecks = [
-      ...document.querySelectorAll<HTMLInputElement>(
-        '[data-ui-datatable-row-select]'
-      )
-    ]
-    const selectAll = requireValue(document.querySelector<HTMLInputElement>(
-      '[data-ui-datatable-select-all]'
-    ))
-    const sortButtons = [
-      ...document.querySelectorAll<HTMLButtonElement>(
-        '[data-ui-datatable-sort]'
-      )
-    ]
+    const rowChecks = [...document.querySelectorAll<HTMLInputElement>('[data-ui-datatable-row-select]')]
+    const selectAll = requireValue(document.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]'))
+    const sortButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-ui-datatable-sort]')]
 
     root.addEventListener('ui:data-table-selection-change', event => {
-      selectionEvents.push(
-        (event as CustomEvent<{ values: string[] }>).detail.values
-      )
+      selectionEvents.push((event as CustomEvent<{ values: string[] }>).detail.values)
     })
 
     expect(rowChecks).toHaveLength(2)
@@ -1667,22 +1565,16 @@ describe('@santi020k/lumen-elements', () => {
     sortButtons[1]?.click()
 
     expect(root.dataset.uiDatatableSortDirection).toBe('ascending')
-    expect(
-      document.querySelector<HTMLTableSectionElement>('tbody')?.rows[0]?.dataset
-        .value
-    ).toBe('alpha')
+    expect(document.querySelector<HTMLTableSectionElement>('tbody')?.rows[0]?.dataset.value).toBe('alpha')
 
     sortButtons[1]?.click()
 
     expect(root.dataset.uiDatatableSortDirection).toBe('descending')
-    expect(
-      document.querySelector<HTMLTableSectionElement>('tbody')?.rows[0]?.dataset
-        .value
-    ).toBe('beta')
+    expect(document.querySelector<HTMLTableSectionElement>('tbody')?.rows[0]?.dataset.value).toBe('beta')
   })
 
-  test('virtual list emits visible ranges and hides offscreen items', () => {
-    const ranges: { endIndex: number, startIndex: number }[] = []
+  it('virtual list emits visible ranges and hides offscreen items', () => {
+    const ranges: { endIndex: number; startIndex: number }[] = []
     const root = document.createElement('lumen-virtual-list')
 
     root.setAttribute('data-ui-item-size', '44')
@@ -1702,9 +1594,7 @@ describe('@santi020k/lumen-elements', () => {
     }
 
     root.addEventListener('ui:virtual-list-range', event => {
-      ranges.push(
-        (event as CustomEvent<{ endIndex: number, startIndex: number }>).detail
-      )
+      ranges.push((event as CustomEvent<{ endIndex: number; startIndex: number }>).detail)
     })
 
     document.body.append(root)
@@ -1720,7 +1610,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(root.children[3]?.hasAttribute('hidden')).toBe(false)
   })
 
-  test('virtual list refreshes changed rows and restores state on reconnect', async () => {
+  it('virtual list refreshes changed rows and restores state on reconnect', async () => {
     const root = document.createElement('lumen-virtual-list')
     const rows = Array.from({ length: 10 }, () => document.createElement('div'))
 
@@ -1744,18 +1634,19 @@ describe('@santi020k/lumen-elements', () => {
     expect(root.querySelectorAll('[data-ui-virtual-list-spacer]')).toHaveLength(2)
   })
 
-  test('external rich-text engines own canceled command requests without browser fallback', () => {
+  it('external rich-text engines own canceled command requests without browser fallback', () => {
     const fallback = vi.fn(() => true)
 
     Object.defineProperty(document, 'execCommand', { configurable: true, value: fallback })
     const root = document.createElement('lumen-rich-text-editor')
 
     root.dataset.uiEditorNativeState = 'false'
-    root.innerHTML = '<button data-ui-editor-command="bold" aria-pressed="true">Bold</button><div contenteditable="true">Draft</div>'
+    root.innerHTML =
+      '<button data-ui-editor-command="bold" aria-pressed="true">Bold</button><div contenteditable="true">Draft</div>'
     const completion = vi.fn()
 
     root.addEventListener('ui:editor-command-request', event => {
-      const request = event as CustomEvent<{ command: string, executed: boolean }>
+      const request = event as CustomEvent<{ command: string; executed: boolean }>
 
       request.preventDefault()
       request.detail.executed = true
@@ -1770,9 +1661,9 @@ describe('@santi020k/lumen-elements', () => {
     Reflect.deleteProperty(document, 'execCommand')
   })
 
-  test('theme builder applies tokens and emits export events', () => {
+  it('theme builder applies tokens and emits export events', () => {
     const writeText = vi.fn(() => Promise.resolve())
-    const exports: { format: string, value: string }[] = []
+    const exports: { format: string; value: string }[] = []
 
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -1794,23 +1685,13 @@ describe('@santi020k/lumen-elements', () => {
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-theme-builder'))
     const preview = requireValue(document.querySelector<HTMLElement>('#theme-preview'))
-    const hue = requireValue(document.querySelector<HTMLInputElement>(
-      '[data-ui-theme-brand-hue]'
-    ))
-    const format = requireValue(document.querySelector<HTMLButtonElement>(
-      '[data-ui-theme-export-format]'
-    ))
-    const exportButton = requireValue(document.querySelector<HTMLButtonElement>(
-      '[data-ui-theme-export]'
-    ))
-    const output = requireValue(document.querySelector<HTMLTextAreaElement>(
-      '[data-ui-theme-output]'
-    ))
+    const hue = requireValue(document.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue]'))
+    const format = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-theme-export-format]'))
+    const exportButton = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-theme-export]'))
+    const output = requireValue(document.querySelector<HTMLTextAreaElement>('[data-ui-theme-output]'))
 
     root.addEventListener('ui:theme-export', event => {
-      exports.push(
-        (event as CustomEvent<{ format: string, value: string }>).detail
-      )
+      exports.push((event as CustomEvent<{ format: string; value: string }>).detail)
     })
 
     expect(preview.style.getPropertyValue('--brand')).toBe('264 85% 53%')
@@ -1838,7 +1719,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(writeText).toHaveBeenCalledWith(output.value)
   })
 
-  test.each(['missing', 'rejected', 'throwing'] as const)(
+  it.each(['missing', 'rejected', 'throwing'] as const)(
     'theme builder still dispatches ui:theme-export when clipboard is %s',
     mode => {
       if (mode === 'missing') {
@@ -1874,10 +1755,10 @@ describe('@santi020k/lumen-elements', () => {
 
       const root = requireValue(document.querySelector<HTMLElement>('lumen-theme-builder'))
       const exportButton = requireValue(root.querySelector<HTMLButtonElement>('[data-ui-theme-export]'))
-      const exports: { format: string, value: string }[] = []
+      const exports: { format: string; value: string }[] = []
 
       root.addEventListener('ui:theme-export', event => {
-        exports.push((event as CustomEvent<{ format: string, value: string }>).detail)
+        exports.push((event as CustomEvent<{ format: string; value: string }>).detail)
       })
 
       expect(() => {
@@ -1890,7 +1771,7 @@ describe('@santi020k/lumen-elements', () => {
     }
   )
 
-  test('rich text editor controls execute commands and emit events', () => {
+  it('rich text editor controls execute commands and emit events', () => {
     const execCommand = vi.fn(() => true)
     const commands: string[] = []
     const changes: string[] = []
@@ -1911,9 +1792,7 @@ describe('@santi020k/lumen-elements', () => {
     enhanceLumenRichTextEditors(document)
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-rich-text-editor'))
-    const button = requireValue(document.querySelector<HTMLButtonElement>(
-      '[data-ui-editor-command]'
-    ))
+    const button = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-editor-command]'))
 
     root.addEventListener('ui:editor-command', event => {
       commands.push((event as CustomEvent<{ command: string }>).detail.command)
@@ -1923,9 +1802,7 @@ describe('@santi020k/lumen-elements', () => {
     })
 
     button.click()
-    document
-      .querySelector<HTMLButtonElement>('[data-ui-editor-value]')
-      ?.click()
+    document.querySelector<HTMLButtonElement>('[data-ui-editor-value]')?.click()
     document.querySelector<HTMLElement>('[contenteditable]')?.dispatchEvent(
       new KeyboardEvent('keydown', {
         bubbles: true,
@@ -1943,7 +1820,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(button.dataset.uiEditorCommandBound).toBe('true')
   })
 
-  test('schedule slots accept dropped events and emit changes', () => {
+  it('schedule slots accept dropped events and emit changes', () => {
     const changes: unknown[] = []
     const transferData: Record<string, string> = {}
     const dataTransfer = {
@@ -1966,30 +1843,20 @@ describe('@santi020k/lumen-elements', () => {
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-schedule'))
     const planning = requireValue(document.querySelector<HTMLElement>('#schedule-planning'))
-    const monday = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-schedule-slot="monday"]'
-    ))
-    const friday = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-schedule-slot="friday"]'
-    ))
+    const monday = requireValue(document.querySelector<HTMLElement>('[data-ui-schedule-slot="monday"]'))
+    const friday = requireValue(document.querySelector<HTMLElement>('[data-ui-schedule-slot="friday"]'))
 
     root.addEventListener('ui:schedule-change', event => {
-      changes.push(
-        (event as CustomEvent<{ eventId: string, slot: string }>).detail
-      )
+      changes.push((event as CustomEvent<{ eventId: string; slot: string }>).detail)
     })
 
     planning.dispatchEvent(createDragEvent('dragstart', dataTransfer))
 
-    expect(dataTransfer.setData).toHaveBeenCalledWith(
-      'text/plain', 'schedule-planning'
-    )
+    expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain', 'schedule-planning')
     expect(root.dataset.uiDragging).toBe('true')
     expect(planning.draggable).toBe(true)
 
-    const dragOverPrevented = !friday.dispatchEvent(
-      createDragEvent('dragover', dataTransfer)
-    )
+    const dragOverPrevented = !friday.dispatchEvent(createDragEvent('dragover', dataTransfer))
 
     expect(dragOverPrevented).toBe(true)
     expect(friday.dataset.state).toBe('drag-over')
@@ -2006,7 +1873,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(root.dataset.uiDragging).toBeUndefined()
   })
 
-  test('context menu triggers open, focus, and close menus', () => {
+  it('context menu triggers open, focus, and close menus', () => {
     document.body.innerHTML = `
       <button data-ui-context-menu-trigger="project-menu" id="project-trigger">Project</button>
       <lumen-context-menu id="project-menu">
@@ -2017,11 +1884,9 @@ describe('@santi020k/lumen-elements', () => {
 
     enhanceLumenContextMenus(document)
 
-    const trigger =
-      requireValue(document.querySelector<HTMLButtonElement>('#project-trigger'))
+    const trigger = requireValue(document.querySelector<HTMLButtonElement>('#project-trigger'))
     const menu = requireValue(document.querySelector<HTMLElement>('#project-menu'))
-    const firstItem =
-      requireValue(document.querySelector<HTMLButtonElement>('[role="menuitem"]'))
+    const firstItem = requireValue(document.querySelector<HTMLButtonElement>('[role="menuitem"]'))
 
     expect(menu.hidden).toBe(true)
     expect(menu.dataset.state).toBe('closed')
@@ -2054,8 +1919,11 @@ describe('@santi020k/lumen-elements', () => {
     expect(menu.hidden).toBe(true)
   })
 
-  test.each([
-    ['ArrowUp', 'Delete'], ['ArrowDown', 'Duplicate'], ['Home', 'Duplicate'], ['End', 'Delete']
+  it.each([
+    ['ArrowUp', 'Delete'],
+    ['ArrowDown', 'Duplicate'],
+    ['Home', 'Duplicate'],
+    ['End', 'Delete']
   ])('context menu %s enters the expected item from its container', (key, label) => {
     document.body.innerHTML = `
       <button data-ui-context-menu-trigger="project-menu" id="project-trigger">Project</button>
@@ -2076,7 +1944,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(menu.hidden).toBe(false)
   })
 
-  test('context menu tracks shared invoker for Escape, handles SVG and disabled items, and respects canceled/disabled triggers', () => {
+  it('context menu tracks shared invoker for Escape, handles SVG and disabled items, and respects canceled/disabled triggers', () => {
     document.body.innerHTML = `
       <button data-ui-context-menu-trigger="shared-menu" id="first-trigger">First</button>
       <button data-ui-context-menu-trigger="shared-menu" id="second-trigger">Second</button>
@@ -2104,14 +1972,24 @@ describe('@santi020k/lumen-elements', () => {
     expect(menu.hidden).toBe(true)
     first.removeAttribute('aria-disabled')
 
-    const altF10 = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'F10', shiftKey: true, altKey: true })
+    const altF10 = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key: 'F10',
+      shiftKey: true,
+      altKey: true
+    })
     second.dispatchEvent(altF10)
     expect(altF10.defaultPrevented).toBe(false)
     expect(menu.hidden).toBe(true)
 
-    second.addEventListener('contextmenu', event => {
-      event.preventDefault()
-    }, { capture: true, once: true })
+    second.addEventListener(
+      'contextmenu',
+      event => {
+        event.preventDefault()
+      },
+      { capture: true, once: true }
+    )
     second.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
     expect(menu.hidden).toBe(true)
 
@@ -2144,9 +2022,13 @@ describe('@santi020k/lumen-elements', () => {
     expect(altEscape.defaultPrevented).toBe(false)
     expect(menu.hidden).toBe(false)
 
-    svgItem.addEventListener('click', event => {
-      event.preventDefault()
-    }, { once: true })
+    svgItem.addEventListener(
+      'click',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
     svgItem.click()
     expect(menu.hidden).toBe(false)
 
@@ -2156,15 +2038,19 @@ describe('@santi020k/lumen-elements', () => {
 
     // Consumer-moved focus during item click is preserved
     press(second, 'ContextMenu')
-    svgItem.addEventListener('click', () => {
-      destination.focus()
-    }, { once: true })
+    svgItem.addEventListener(
+      'click',
+      () => {
+        destination.focus()
+      },
+      { once: true }
+    )
     path.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     expect(menu.hidden).toBe(true)
     expect(document.activeElement).toBe(destination)
   })
 
-  test('tooltip wires aria-describedby and dismisses with Escape', () => {
+  it('tooltip wires aria-describedby and dismisses with Escape', () => {
     vi.useFakeTimers()
 
     document.body.innerHTML = `
@@ -2188,7 +2074,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(tip.style.visibility).toBe('')
   })
 
-  test('file upload tracks drag state, dropped files, and its live file summary', () => {
+  it('file upload tracks drag state, dropped files, and its live file summary', () => {
     document.body.innerHTML = `
       <lumen-file-upload>
         <input data-ui-file-upload-input type="file">
@@ -2198,9 +2084,7 @@ describe('@santi020k/lumen-elements', () => {
 
     const root = requireValue(document.querySelector<HTMLElement>('lumen-file-upload'))
     const input = requireValue(root.querySelector<HTMLInputElement>('input'))
-    const summary = requireValue(root.querySelector<HTMLElement>(
-      '[data-ui-file-upload-files]'
-    ))
+    const summary = requireValue(root.querySelector<HTMLElement>('[data-ui-file-upload-files]'))
     const file = new File(['hello'], 'hello.txt', { type: 'text/plain' })
     let selectedFiles: File[] = []
 
@@ -2226,7 +2110,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(summary.textContent).toBe('hello.txt')
   })
 
-  test('tour supports external and programmatic opening plus step navigation', () => {
+  it('tour supports external and programmatic opening plus step navigation', () => {
     document.body.innerHTML = `
       <button data-ui-tour-open="#welcome-tour">Open</button>
       <div id="tour-target"></div>
@@ -2263,30 +2147,36 @@ describe('@santi020k/lumen-elements', () => {
     expect(root.hidden).toBe(false)
   })
 
-  test.each([
+  it.each([
     { height: 800, top: 0, padding: '', expected: '#first' },
     { height: 801, top: 0, padding: '', expected: '#first' },
     { height: 2000, top: 300, padding: '20%', expected: '#100%', targetId: '100%' },
     { height: 2000, top: 300, padding: '20%', expected: '#last' },
     { height: 2000, top: 1200, padding: '', expected: '#last' }
-  ])('anchor selects $expected at scroll position $top with padding $padding', ({ height, top, padding, expected, targetId = 'last' }) => {
-    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(height)
-    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800)
-    vi.spyOn(document.documentElement, 'scrollTop', 'get').mockReturnValue(top)
-    document.documentElement.style.scrollPaddingTop = padding
-    document.body.innerHTML = '<h2 id="first">First</h2><h2 id="last">Last</h2>'
-    for (const [index, heading] of [...document.querySelectorAll('h2')].entries()) {
-      heading.style.scrollMarginTop = '40px'
-      vi.spyOn(heading, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, index * 200, 100, 40))
+  ])(
+    'anchor selects $expected at scroll position $top with padding $padding',
+    ({ height, top, padding, expected, targetId = 'last' }) => {
+      vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(height)
+      vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800)
+      vi.spyOn(document.documentElement, 'scrollTop', 'get').mockReturnValue(top)
+      document.documentElement.style.scrollPaddingTop = padding
+      document.body.innerHTML = '<h2 id="first">First</h2><h2 id="last">Last</h2>'
+      for (const [index, heading] of [...document.querySelectorAll('h2')].entries()) {
+        heading.style.scrollMarginTop = '40px'
+        vi.spyOn(heading, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, index * 200, 100, 40))
+      }
+      const last = document.getElementById('last')
+      if (last) last.id = targetId
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        `<lumen-anchor><a href="#invalid%g">Missing</a><a href="#first">First</a><a href="#${targetId}">Last</a></lumen-anchor>`
+      )
+      expect(document.querySelector('lumen-anchor [aria-current="location"]')?.getAttribute('href')).toBe(expected)
+      document.documentElement.style.removeProperty('scroll-padding-top')
     }
-    const last = document.getElementById('last')
-    if (last) last.id = targetId
-    document.body.insertAdjacentHTML('beforeend', `<lumen-anchor><a href="#invalid%g">Missing</a><a href="#first">First</a><a href="#${targetId}">Last</a></lumen-anchor>`)
-    expect(document.querySelector('lumen-anchor [aria-current="location"]')?.getAttribute('href')).toBe(expected)
-    document.documentElement.style.removeProperty('scroll-padding-top')
-  })
+  )
 
-  test('anchor navigation synchronizes the accessible current link', async () => {
+  it('anchor navigation synchronizes the accessible current link', async () => {
     document.body.innerHTML = `
       <section id="intro"></section>
       <section id="api"></section>
@@ -2296,8 +2186,7 @@ describe('@santi020k/lumen-elements', () => {
       </lumen-anchor>
     `
 
-    const links =
-      document.querySelectorAll<HTMLAnchorElement>('lumen-anchor a')
+    const links = document.querySelectorAll<HTMLAnchorElement>('lumen-anchor a')
 
     links[1]?.click()
     await new Promise(resolve => setTimeout(resolve, 0))
@@ -2308,7 +2197,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(links[1]?.getAttribute('aria-current')).toBe('location')
   })
 
-  test('transfer moves checked items and emits the moved values', () => {
+  it('transfer moves checked items and emits the moved values', () => {
     document.body.innerHTML = `
       <lumen-transfer>
         <ul data-side="source" data-ui-transfer-list>
@@ -2327,12 +2216,8 @@ describe('@santi020k/lumen-elements', () => {
     })
     root.querySelector<HTMLButtonElement>('[data-ui-transfer-move]')?.click()
 
-    expect(
-      root.querySelector('[data-side="source"] .ui-transfer__item')
-    ).toBeNull()
-    expect(
-      root.querySelector('[data-side="target"] .ui-transfer__item')
-    ).not.toBeNull()
+    expect(root.querySelector('[data-side="source"] .ui-transfer__item')).toBeNull()
+    expect(root.querySelector('[data-side="target"] .ui-transfer__item')).not.toBeNull()
     expect(events[0]?.detail).toEqual({
       from: 'source',
       to: 'target',
@@ -2340,7 +2225,7 @@ describe('@santi020k/lumen-elements', () => {
     })
   })
 
-  test('mentions filters suggestions and inserts the selected value at the caret', () => {
+  it('mentions filters suggestions and inserts the selected value at the caret', () => {
     document.body.innerHTML = `
       <lumen-mentions data-ui-mentions-trigger="@">
         <textarea data-ui-mentions-input></textarea>
@@ -2351,15 +2236,9 @@ describe('@santi020k/lumen-elements', () => {
       </lumen-mentions>
     `
 
-    const input = requireValue(document.querySelector<HTMLTextAreaElement>(
-      '[data-ui-mentions-input]'
-    ))
-    const list = requireValue(document.querySelector<HTMLElement>(
-      '[data-ui-mentions-list]'
-    ))
-    const options = list.querySelectorAll<HTMLButtonElement>(
-      '[data-ui-mentions-option]'
-    )
+    const input = requireValue(document.querySelector<HTMLTextAreaElement>('[data-ui-mentions-input]'))
+    const list = requireValue(document.querySelector<HTMLElement>('[data-ui-mentions-list]'))
+    const options = list.querySelectorAll<HTMLButtonElement>('[data-ui-mentions-option]')
 
     input.value = 'Hello @al'
     input.setSelectionRange(input.value.length, input.value.length)
@@ -2381,7 +2260,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(input.getAttribute('aria-expanded')).toBe('false')
   })
 
-  test('cascader reveals child columns and commits a leaf selection', () => {
+  it('cascader reveals child columns and commits a leaf selection', () => {
     document.body.innerHTML = `
       <lumen-cascader>
         <button aria-expanded="false" data-ui-trigger>Choose</button>
@@ -2407,9 +2286,7 @@ describe('@santi020k/lumen-elements', () => {
     const root = requireValue(document.querySelector<HTMLElement>('lumen-cascader'))
     const trigger = requireValue(root.querySelector<HTMLButtonElement>('[data-ui-trigger]'))
     const columns = root.querySelectorAll<HTMLElement>('.ui-cascader__column')
-    const options = root.querySelectorAll<HTMLButtonElement>(
-      '[data-ui-cascader-option]'
-    )
+    const options = root.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')
     const events: CustomEvent<unknown>[] = []
 
     root.addEventListener('ui:cascader-change', event => {
@@ -2425,17 +2302,13 @@ describe('@santi020k/lumen-elements', () => {
     expect(document.activeElement).toBe(options[1])
 
     options[1]?.click()
-    expect(
-      root.querySelector<HTMLInputElement>('[data-ui-cascader-input]')?.value
-    ).toBe('bogota')
-    expect(root.querySelector('[data-ui-cascader-value]')?.textContent).toBe(
-      'Bogotá'
-    )
+    expect(root.querySelector<HTMLInputElement>('[data-ui-cascader-input]')?.value).toBe('bogota')
+    expect(root.querySelector('[data-ui-cascader-value]')?.textContent).toBe('Bogotá')
     expect(events[0]?.detail).toEqual({ value: 'bogota' })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
-  test('tree select commits a value, closes its panel, and emits change', () => {
+  it('tree select commits a value, closes its panel, and emits change', () => {
     document.body.innerHTML = `
       <lumen-tree-select>
         <button aria-expanded="false" data-ui-trigger>Choose</button>
@@ -2457,32 +2330,25 @@ describe('@santi020k/lumen-elements', () => {
 
     press(trigger, 'ArrowDown')
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
-    expect(document.activeElement).toBe(
-      root.querySelector('[data-value="docs"]')
-    )
+    expect(document.activeElement).toBe(root.querySelector('[data-value="docs"]'))
 
     root.querySelector<HTMLButtonElement>('[data-value="docs"]')?.click()
 
-    expect(
-      root.querySelector<HTMLInputElement>('[data-ui-tree-select-input]')
-        ?.value
-    ).toBe('docs')
-    expect(root.querySelector('[data-ui-tree-select-value]')?.textContent).toBe(
-      'Documentation'
-    )
+    expect(root.querySelector<HTMLInputElement>('[data-ui-tree-select-input]')?.value).toBe('docs')
+    expect(root.querySelector('[data-ui-tree-select-value]')?.textContent).toBe('Documentation')
     expect(events[0]?.detail).toEqual({ value: 'docs' })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
-  test('toast controller creates, updates, dismisses, limits stacks, and pauses duration', () => {
+  it('toast controller creates, updates, dismisses, limits stacks, and pauses duration', () => {
     vi.useFakeTimers()
 
     document.body.innerHTML =
       '<lumen-toast-viewport data-placement="top-right" data-ui-toast-max="2"></lumen-toast-viewport>'
 
-    const actionEvents: CustomEvent<{ id: string, value?: unknown }>[] = []
+    const actionEvents: CustomEvent<{ id: string; value?: unknown }>[] = []
     document.body.addEventListener('ui:toast-action', event => {
-      actionEvents.push(event as CustomEvent<{ id: string, value?: unknown }>)
+      actionEvents.push(event as CustomEvent<{ id: string; value?: unknown }>)
     })
 
     const firstId = LumenToast.create({
@@ -2501,9 +2367,7 @@ describe('@santi020k/lumen-elements', () => {
     expect(firstId).toBe('first')
     expect(secondId).toBe('second')
     expect(thirdId).toBe('third')
-    expect(document.querySelector<HTMLElement>('#first')?.dataset.state).toBe(
-      'closed'
-    )
+    expect(document.querySelector<HTMLElement>('#first')?.dataset.state).toBe('closed')
     expect(document.querySelectorAll('[data-ui-toast]')).toHaveLength(3)
 
     vi.advanceTimersByTime(240)
@@ -2514,16 +2378,10 @@ describe('@santi020k/lumen-elements', () => {
       duration: 500,
       variant: 'warning'
     })
-    expect(
-      document.querySelector<HTMLElement>('#second')?.dataset.description
-    ).toBe('Updated copy')
-    expect(
-      document.querySelector<HTMLElement>('#second')?.getAttribute('variant')
-    ).toBe('warning')
+    expect(document.querySelector<HTMLElement>('#second')?.dataset.description).toBe('Updated copy')
+    expect(document.querySelector<HTMLElement>('#second')?.getAttribute('variant')).toBe('warning')
 
-    document
-      .querySelector<HTMLButtonElement>('#third .ui-toast__action')
-      ?.click()
+    document.querySelector<HTMLButtonElement>('#third .ui-toast__action')?.click()
     expect(actionEvents).toHaveLength(1)
     expect(actionEvents[0]?.detail).toEqual({
       id: 'third',
@@ -2544,15 +2402,36 @@ describe('@santi020k/lumen-elements', () => {
       id: 'fourth',
       title: 'Fourth'
     })
-    document.dispatchEvent(
-      new CustomEvent('ui:toast-dismiss', { detail: { id: 'fourth' } })
-    )
-    expect(document.querySelector<HTMLElement>('#fourth')?.dataset.state).toBe(
-      'closed'
-    )
+    document.dispatchEvent(new CustomEvent('ui:toast-dismiss', { detail: { id: 'fourth' } }))
+    expect(document.querySelector<HTMLElement>('#fourth')?.dataset.state).toBe('closed')
   })
 
-  test('dropdown menu closes and restores trigger focus on enabled menuitem click and respects disabled triggers and items', () => {
+  it('toast viewport renders a named region landmark and keeps author label overrides', () => {
+    document.body.innerHTML = `
+      <lumen-toast-viewport id="default-viewport" data-placement="top-left"></lumen-toast-viewport>
+      <lumen-toast-viewport id="custom-viewport" aria-label="Alerts" data-placement="top-right"></lumen-toast-viewport>
+    `
+
+    const defaultViewport = requireValue(document.querySelector<HTMLElement>('#default-viewport'))
+    const customViewport = requireValue(document.querySelector<HTMLElement>('#custom-viewport'))
+
+    expect(defaultViewport.getAttribute('role')).toBe('region')
+    expect(defaultViewport.getAttribute('aria-label')).toBe('Notifications')
+    expect(customViewport.getAttribute('role')).toBe('region')
+    expect(customViewport.getAttribute('aria-label')).toBe('Alerts')
+
+    document.body.innerHTML = ''
+    LumenToast.create({ id: 'created', placement: 'bottom-center', title: 'Created' })
+
+    const createdViewport = requireValue(
+      document.querySelector<HTMLElement>('[data-ui-toast-viewport][data-placement="bottom-center"]')
+    )
+
+    expect(createdViewport.getAttribute('role')).toBe('region')
+    expect(createdViewport.getAttribute('aria-label')).toBe('Notifications')
+  })
+
+  it('dropdown menu closes and restores trigger focus on enabled menuitem click and respects disabled triggers and items', () => {
     document.body.innerHTML = `
       <lumen-dropdown-menu>
         <button id="menu-trigger" data-ui-trigger aria-controls="menu-panel">Actions</button>
@@ -2568,9 +2447,13 @@ describe('@santi020k/lumen-elements', () => {
     const enabled = requireValue(document.querySelector<HTMLButtonElement>('#menu-enabled'))
     const disabled = requireValue(document.querySelector<HTMLButtonElement>('#menu-disabled'))
 
-    trigger.addEventListener('click', event => {
-      event.preventDefault()
-    }, { once: true })
+    trigger.addEventListener(
+      'click',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
     trigger.click()
     expect(panel.hidden).toBe(true)
 
@@ -2593,16 +2476,17 @@ describe('@santi020k/lumen-elements', () => {
     expect(document.activeElement).toBe(trigger)
   })
 
-  test('rating supports readonly attribute styling and bubbling change events, and toast supports glass variants', () => {
+  it('rating supports readonly attribute styling and bubbling change events, and toast supports glass variants', () => {
     const rating = document.createElement('lumen-rating')
 
-    rating.innerHTML = '<button type="button" class="ui-rating__star">1</button><button type="button" class="ui-rating__star">2</button>'
+    rating.innerHTML =
+      '<button type="button" class="ui-rating__star">1</button><button type="button" class="ui-rating__star">2</button>'
     rating.setAttribute('readonly', '')
     document.body.append(rating)
 
     expect(rating.classList.contains('ui-rating--readonly')).toBe(true)
 
-    const changes: { bubbles: boolean, value: number }[] = []
+    const changes: { bubbles: boolean; value: number }[] = []
 
     document.body.addEventListener('change', event => {
       if (event instanceof CustomEvent) {

@@ -99,9 +99,9 @@ Import the shared foundation once and component CSS where the component is used.
 conditional and runtime-inserted content as well as the initial render.
 
 ```tsx
-import "@santi020k/lumen-elements/styles/foundation.css";
-import "@santi020k/lumen-elements/styles/components/button.css";
-import "@santi020k/lumen-elements/styles/components/dialog.css";
+import '@santi020k/lumen-elements/styles/foundation.css'
+import '@santi020k/lumen-elements/styles/components/button.css'
+import '@santi020k/lumen-elements/styles/components/dialog.css'
 ```
 
 The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
@@ -1111,6 +1111,7 @@ Register with `defineLumenElements(['DeviceFrame'])` or `defineLumenDeviceFrame(
 `@santi020k/lumen-elements/components/device-frame`. Use `screen-width`, `screen-height`, and
 `scroll="false"` attributes. The element preserves the initial child nodes inside its screen;
 append later content to `.ui-device-frame__screen`.
+
 ## Visual interactions and product blocks
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
@@ -1134,12 +1135,12 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                     | What you will find                                        |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | [Styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md) | Stable styling parts, component variables, and overrides. |
-| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md) | Field feedback, summaries, alerts, and recovery surfaces. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md)     | Field feedback, summaries, alerts, and recovery surfaces. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)              | Setup, checks, and contribution workflow.                 |
+| [Release history](https://github.com/santi020k/lumen/releases)                            | Published releases and version notes.                     |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

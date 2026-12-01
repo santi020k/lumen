@@ -10,6 +10,7 @@
 <script type="module">
   import { defineLumenElements } from '@santi020k/lumen-elements'
   import { mountProductBlocks } from './product-blocks.js'
+
   defineLumenElements()
   const cleanup = mountProductBlocks(document)
   window.addEventListener('pagehide', cleanup, { once: true })

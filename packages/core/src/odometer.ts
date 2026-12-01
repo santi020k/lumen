@@ -4,14 +4,11 @@
  */
 export type LumenAnimatedNumberVariant = 'count' | 'odometer'
 
-export const normalizeLumenAnimatedNumberVariant = (value: unknown): LumenAnimatedNumberVariant => (
+export const normalizeLumenAnimatedNumberVariant = (value: unknown): LumenAnimatedNumberVariant =>
   value === 'odometer' ? 'odometer' : 'count'
-)
 
 /** One reel per ASCII digit; separators, signs, affixes, and other scripts stay plain text. */
-export type LumenOdometerPart =
-  | { digit: number, index: number, kind: 'digit' } |
-  { kind: 'text', value: string }
+export type LumenOdometerPart = { digit: number; index: number; kind: 'digit' } | { kind: 'text'; value: string }
 
 /** Digits beyond this many render as text, so untrusted values cannot create unbounded reels. */
 export const lumenOdometerMaxReels = 24

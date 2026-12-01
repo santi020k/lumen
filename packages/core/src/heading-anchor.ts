@@ -57,18 +57,16 @@ const entities: readonly (readonly [string, string])[] = [
   ['&lt;', '<'],
   ['&gt;', '>'],
   ['&quot;', '"'],
-  ['&#39;', '\''],
-  ['&#x27;', '\''],
+  ['&#39;', "'"],
+  ['&#x27;', "'"],
   ['&nbsp;', ' ']
 ]
 
-const isTagStart = (code: number): boolean => (
+const isTagStart = (code: number): boolean =>
   (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 47 || code === 33 || code === 63
-)
 
-const isSpace = (character: string): boolean => (
+const isSpace = (character: string): boolean =>
   character === ' ' || character === '\n' || character === '\t' || character === '\r' || character === '\f'
-)
 
 /**
  * Plain text of rendered heading HTML, for accessible names. One linear pass: tags are dropped
@@ -144,7 +142,7 @@ export interface LumenHeadingAnchorEnhanceOptions {
 export const enhanceLumenHeadingAnchor = (
   root: HTMLElement,
   options: LumenHeadingAnchorEnhanceOptions = {}
-): () => void => {
+): (() => void) => {
   const owns = (element: Element): boolean => element.closest(rootSelector) === root
   const copy = Array.from(root.querySelectorAll<HTMLElement>(copySelector)).find(owns)
   const link = Array.from(root.querySelectorAll<HTMLAnchorElement>(linkSelector)).find(owns)
@@ -168,9 +166,13 @@ export const enhanceLumenHeadingAnchor = (
   copy.hidden = false
 
   // Capture runs before CopyButton's own click handler reads the value.
-  root.addEventListener('click', event => {
-    if (event.target instanceof Node && copy.contains(event.target)) refresh()
-  }, { capture: true, signal: abort.signal })
+  root.addEventListener(
+    'click',
+    event => {
+      if (event.target instanceof Node && copy.contains(event.target)) refresh()
+    },
+    { capture: true, signal: abort.signal }
+  )
 
   return () => {
     abort.abort()

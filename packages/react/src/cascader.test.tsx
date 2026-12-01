@@ -17,9 +17,7 @@ const sampleOptions: CascaderOption[] = [
     value: 'americas'
   },
   {
-    children: [
-      { label: 'Paris', value: 'paris' }
-    ],
+    children: [{ label: 'Paris', value: 'paris' }],
     disabled: true,
     label: 'Europe',
     value: 'europe'
@@ -38,21 +36,27 @@ const run = async (action: () => void): Promise<void> => {
   })
 }
 
-const render = (props: CascaderProps = {}) => run(() => {
-  root.render(
-    <>
-      <form id="external-owner" />
-      <form id="main-form">
-        <Cascader name="location" options={sampleOptions} placeholder="Pick location" {...props} />
-        <button id="outside" type="button">Outside</button>
-      </form>
-      <button id="destination" type="button">Destination</button>
-    </>
-  )
-})
+const render = (props: CascaderProps = {}) =>
+  run(() => {
+    root.render(
+      <>
+        <form id="external-owner" />
+        <form id="main-form">
+          <Cascader name="location" options={sampleOptions} placeholder="Pick location" {...props} />
+          <button id="outside" type="button">
+            Outside
+          </button>
+        </form>
+        <button id="destination" type="button">
+          Destination
+        </button>
+      </>
+    )
+  })
 
 const getElement = <ElementType extends HTMLElement>(
-  selector: string, elementType: new () => ElementType
+  selector: string,
+  elementType: new () => ElementType
 ): ElementType => {
   const found = container.querySelector(selector)
 
@@ -69,13 +73,15 @@ const input = () => getElement('[data-ui-cascader-input]', HTMLInputElement)
 const mainForm = () => getElement('#main-form', HTMLFormElement)
 const externalForm = () => getElement('#external-owner', HTMLFormElement)
 
-const click = (target: HTMLElement) => run(() => {
-  target.click()
-})
+const click = (target: HTMLElement) =>
+  run(() => {
+    target.click()
+  })
 
-const press = (target: HTMLElement, key: string, init: KeyboardEventInit = {}) => run(() => {
-  target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, ...init }))
-})
+const press = (target: HTMLElement, key: string, init: KeyboardEventInit = {}) =>
+  run(() => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, ...init }))
+  })
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -234,9 +240,13 @@ test('blocks disabled, aria-disabled, hidden, inert, and canceled activations', 
   expect(panel().hidden).toBe(false)
   expect(option('europe').getAttribute('aria-selected')).toBe('false')
 
-  option('remote').addEventListener('click', event => {
-    event.preventDefault()
-  }, { once: true })
+  option('remote').addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
 
   await click(option('remote'))
   expect(panel().hidden).toBe(false)
@@ -289,9 +299,13 @@ test('handles form reset for uncontrolled, controlled, prevented, and reassigned
 
   await click(trigger())
 
-  mainForm().addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  mainForm().addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
 
   await run(() => {
     mainForm().reset()

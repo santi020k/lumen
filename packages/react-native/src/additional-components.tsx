@@ -1,8 +1,4 @@
-import {
-  type ReactElement,
-  type ReactNode,
-  useId
-} from 'react'
+import { type ReactElement, type ReactNode, useId } from 'react'
 import {
   Pressable,
   type PressableProps,
@@ -12,20 +8,13 @@ import {
   type TextStyle,
   useWindowDimensions,
   View,
-  type ViewProps } from 'react-native'
+  type ViewProps
+} from 'react-native'
 
 import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.js'
-import {
-  LumenFieldContext,
-  type LumenFieldContextValue,
-  useLumenFieldContext
-} from './field-context.js'
+import { LumenFieldContext, type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
 import type { LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
-import {
-  resolveLumenAriaInvalid,
-  resolveLumenButtonOpacity,
-  resolveLumenValidationHint
-} from './recipes.js'
+import { resolveLumenAriaInvalid, resolveLumenButtonOpacity, resolveLumenValidationHint } from './recipes.js'
 import { type LumenAlertVariant, resolveLumenAlertColors } from './shared-recipes.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
@@ -36,15 +25,13 @@ const resolveTextareaBorderColor = (
   invalid: boolean | string | undefined,
   dangerColor: string,
   lineColor: string
-): string => invalid ? dangerColor : lineColor
+): string => (invalid ? dangerColor : lineColor)
 
 const resolveTextareaDescribedBy = (
   ariaDescribedBy: string | undefined,
   field: LumenFieldContextValue | null
 ): string | undefined => {
-  const inherited = [field?.descriptionId, field?.errorId]
-    .filter((entry): entry is string => Boolean(entry))
-    .join(' ')
+  const inherited = [field?.descriptionId, field?.errorId].filter((entry): entry is string => Boolean(entry)).join(' ')
 
   return ariaDescribedBy ?? (inherited || undefined)
 }
@@ -63,7 +50,7 @@ const resolveTextareaValidation = (
   }
 }
 
-const resolveTextareaOpacity = (editable: boolean): number => editable ? 1 : 0.52
+const resolveTextareaOpacity = (editable: boolean): number => (editable ? 1 : 0.52)
 
 const LumenTextareaMessage = ({
   color,
@@ -73,7 +60,7 @@ const LumenTextareaMessage = ({
   color: string
   fontSize: number
   message: string | undefined
-}): ReactElement | null => message ? <Text style={{ color, fontSize }}>{message}</Text> : null
+}): ReactElement | null => (message ? <Text style={{ color, fontSize }}>{message}</Text> : null)
 
 export interface LumenToastProps extends ViewProps {
   action?: ReactNode
@@ -132,38 +119,33 @@ export const LumenToast = ({
         >
           {title}
         </Text>
-        {description ?
-          <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.xs }}>{description}</Text> :
-          null}
+        {description ? (
+          <Text style={{ color: theme.colors.inkSoft, fontSize: theme.fontSizes.xs }}>{description}</Text>
+        ) : null}
       </View>
       {action}
-      {onDismiss ?
-        (
-          <Pressable
-            accessibilityLabel={dismissLabel}
-            accessibilityRole="button"
-            onPress={onDismiss}
-            style={({ pressed }) => ({
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: 44,
-              minWidth: 44,
-              opacity: resolveLumenButtonOpacity(false, pressed),
-              padding: theme.spacing.sm
-            })}
-          >
-            <Text style={{ color: colors.color, fontSize: theme.fontSizes.xs }}>×</Text>
-          </Pressable>
-        ) :
-        null}
+      {onDismiss ? (
+        <Pressable
+          accessibilityLabel={dismissLabel}
+          accessibilityRole="button"
+          onPress={onDismiss}
+          style={({ pressed }) => ({
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: 44,
+            minWidth: 44,
+            opacity: resolveLumenButtonOpacity(false, pressed),
+            padding: theme.spacing.sm
+          })}
+        >
+          <Text style={{ color: colors.color, fontSize: theme.fontSizes.xs }}>×</Text>
+        </Pressable>
+      ) : null}
     </View>
   )
 }
 
-export interface LumenTextareaProps extends Omit<
-  TextInputProps,
-  'multiline' | 'onChangeText' | 'value'
-> {
+export interface LumenTextareaProps extends Omit<TextInputProps, 'multiline' | 'onChangeText' | 'value'> {
   'aria-describedby'?: string
   'aria-required'?: boolean
   description?: string
@@ -235,11 +217,7 @@ export const LumenTextarea = ({
         style={[
           {
             backgroundColor: theme.colors.surface,
-            borderColor: resolveTextareaBorderColor(
-              validation.invalid,
-              theme.colors.danger,
-              theme.colors.line
-            ),
+            borderColor: resolveTextareaBorderColor(validation.invalid, theme.colors.danger, theme.colors.line),
             borderRadius: theme.radii.sm,
             borderWidth: 1,
             color: theme.colors.ink,
@@ -253,11 +231,7 @@ export const LumenTextarea = ({
         ]}
         value={value}
       />
-      <LumenTextareaMessage
-        color={supportingColor}
-        fontSize={theme.fontSizes.xs}
-        message={supportingMessage}
-      />
+      <LumenTextareaMessage color={supportingColor} fontSize={theme.fontSizes.xs} message={supportingMessage} />
     </View>
   )
 }
@@ -295,30 +269,28 @@ export const LumenChip = ({
       >
         {label}
       </Text>
-      {onRemove ?
-        (
-          <Pressable
-            accessibilityLabel={removeLabel}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: isDisabled }}
-            disabled={isDisabled}
-            hitSlop={6}
-            onPress={event => {
-              event.stopPropagation()
+      {onRemove ? (
+        <Pressable
+          accessibilityLabel={removeLabel}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: isDisabled }}
+          disabled={isDisabled}
+          hitSlop={6}
+          onPress={event => {
+            event.stopPropagation()
 
-              onRemove()
-            }}
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: 24,
-              minWidth: 24
-            }}
-          >
-            <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>×</Text>
-          </Pressable>
-        ) :
-        null}
+            onRemove()
+          }}
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: 24,
+            minWidth: 24
+          }}
+        >
+          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>×</Text>
+        </Pressable>
+      ) : null}
     </>
   )
 
@@ -337,7 +309,11 @@ export const LumenChip = ({
   }
 
   if (!onPress) {
-    return <View ref={ref} {...props} style={[baseStyle, style as ViewProps['style']]}>{content}</View>
+    return (
+      <View ref={ref} {...props} style={[baseStyle, style as ViewProps['style']]}>
+        {content}
+      </View>
+    )
   }
 
   return (
@@ -379,7 +355,11 @@ interface LumenFieldContextSource {
 }
 
 const createLumenFieldContextValue = ({
-  description, errorMessage, fieldId, label, required
+  description,
+  errorMessage,
+  fieldId,
+  label,
+  required
 }: LumenFieldContextSource): LumenFieldContextValue => ({
   ...(description ? { description, descriptionId: `${fieldId}-description` } : {}),
   error: Boolean(errorMessage),
@@ -389,7 +369,8 @@ const createLumenFieldContextValue = ({
   required
 })
 
-const requiredFieldLabel = (label: string, required: boolean, requiredLabel: string): string | undefined => required ? `${label}, ${requiredLabel}` : undefined
+const requiredFieldLabel = (label: string, required: boolean, requiredLabel: string): string | undefined =>
+  required ? `${label}, ${requiredLabel}` : undefined
 
 export const LumenFieldGroup = ({
   children,
@@ -423,26 +404,22 @@ export const LumenFieldGroup = ({
           {label}
           {required ? ' *' : ''}
         </Text>
-        {description ?
-          (
-            <Text nativeID={descriptionId} style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>
-              {description}
-            </Text>
-          ) :
-          null}
+        {description ? (
+          <Text nativeID={descriptionId} style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>
+            {description}
+          </Text>
+        ) : null}
         {children}
-        {errorMessage ?
-          (
-            <Text
-              accessibilityLiveRegion="polite"
-              accessibilityRole="alert"
-              nativeID={errorId}
-              style={{ color: resolveStatusText(theme, 'danger'), fontSize: theme.fontSizes.xs }}
-            >
-              {errorMessage}
-            </Text>
-          ) :
-          null}
+        {errorMessage ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            accessibilityRole="alert"
+            nativeID={errorId}
+            style={{ color: resolveStatusText(theme, 'danger'), fontSize: theme.fontSizes.xs }}
+          >
+            {errorMessage}
+          </Text>
+        ) : null}
       </View>
     </LumenFieldContext>
   )

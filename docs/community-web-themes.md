@@ -89,12 +89,12 @@ With this two-block version, set both attributes on each theme boundary. For a t
 
 ## Use several themes and switch between them
 
-| What the visitor needs | What the application sets |
-| --- | --- |
-| One theme throughout the site | Put the preset ID and the current `data-theme="light"` or `"dark"` on `<html>`. |
-| A route or section with its own identity | Put its preset ID on the route layout or section. Harbor resolves the nearest light or dark scheme when it enters that boundary. |
-| A light preview inside a dark page | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance. |
-| A visitor-selectable theme | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
+| What the visitor needs                   | What the application sets                                                                                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One theme throughout the site            | Put the preset ID and the current `data-theme="light"` or `"dark"` on `<html>`.                                                                                         |
+| A route or section with its own identity | Put its preset ID on the route layout or section. Harbor resolves the nearest light or dark scheme when it enters that boundary.                                        |
+| A light preview inside a dark page       | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance.                                   |
+| A visitor-selectable theme               | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
 
 For example, a picker offering Harbor and Studio can call this handler with its selected value:
 

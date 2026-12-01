@@ -24,9 +24,7 @@ const { breadcrumbs, description, pageNavigation, title } = Astro.props
 const currentPath = Astro.url.pathname.replace(/\/$/, '')
 const activePlatform = getDocsPlatform(currentPath)
 
-const navigationDescription = activePlatform ?
-  getPlatformGuide(activePlatform).status :
-  'Web and native guides'
+const navigationDescription = activePlatform ? getPlatformGuide(activePlatform).status : 'Web and native guides'
 
 let navigationLabel = 'All documentation'
 
@@ -36,7 +34,6 @@ if (currentPath === '/changelog') navigationLabel = 'Changelog'
 
 // Reserve the wide-screen contents rail before hydration so automatic outlines do not shift the page.
 const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavigation) && pageNavigation.length >= 3)
-
 ---
 
 <BaseLayout skipTargetId="docs-main-content" breadcrumbs={getDocsBreadcrumbs(currentPath, title, breadcrumbs)} description={description} title={title}>

@@ -7,7 +7,11 @@ for (const width of [390, 1440]) {
     for (const adapter of ['astro', 'react', 'elements']) {
       const chart = page.locator(`#${adapter}-trend`)
       await expect(chart).toHaveAccessibleName('Revenue trend')
-      for (const size of [{ width: 120, height: 40 }, { width: 280, height: 28 }, { width: 500, height: 40 }]) {
+      for (const size of [
+        { width: 120, height: 40 },
+        { width: 280, height: 28 },
+        { width: 500, height: 40 }
+      ]) {
         await chart.evaluate((element, dimensions) => {
           element.style.width = `${dimensions.width}px`
           element.style.height = `${dimensions.height}px`

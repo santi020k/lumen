@@ -4,40 +4,95 @@ import releaseManifest from '../../../../registry/release-manifest.json'
 
 export const packageGroups = [
   { id: 'frameworks', title: 'Framework adapters', description: 'Install the adapter that matches your application.' },
-  { id: 'foundations', title: 'Shared foundations', description: 'Tokens, utilities, icons, and the package entry point.' },
-  { id: 'integrations', title: 'Optional integrations', description: 'Add form adapters or connect coding agents when you need them.' }
+  {
+    id: 'foundations',
+    title: 'Shared foundations',
+    description: 'Tokens, utilities, icons, and the package entry point.'
+  },
+  {
+    id: 'integrations',
+    title: 'Optional integrations',
+    description: 'Add form adapters or connect coding agents when you need them.'
+  }
 ] as const
 
 interface PackageGuidance {
   description: string
-  group: typeof packageGroups[number]['id']
+  group: (typeof packageGroups)[number]['id']
   href: string
 }
 
 const packageGuidance: Record<string, PackageGuidance> = {
-  '@santi020k/lumen': { description: 'Umbrella entry with the shared stylesheet, themes, and the lumen CLI for create and doctor.', group: 'foundations', href: '/docs' },
-  '@santi020k/lumen-core': { description: 'Framework-neutral metadata, class helpers, icons, and behavior contracts the adapters share.', group: 'foundations', href: '/docs/foundations' },
-  '@santi020k/lumen-tokens': { description: 'The canonical design token document for tooling and custom adapters.', group: 'foundations', href: '/docs/foundations#installation' },
-  '@santi020k/lumen-icons-brand': { description: 'Optional brand marks, such as GitHub and Figma, kept out of the interface icon set.', group: 'foundations', href: '/docs/brand-icons' },
-  '@santi020k/lumen-astro': { description: 'Astro components with per-route styles and a progressive-enhancement runtime.', group: 'frameworks', href: '/docs/frameworks/astro' },
-  '@santi020k/lumen-react': { description: 'React components and hooks with the same props and markup contracts.', group: 'frameworks', href: '/docs/frameworks/react' },
-  '@santi020k/lumen-elements': { description: 'Standards-based Web Components for any framework or plain HTML.', group: 'frameworks', href: '/docs/frameworks/elements' },
-  '@santi020k/lumen-react-native': { description: 'Native primitives and theme provider for React Native and Expo.', group: 'frameworks', href: '/docs/react-native/installation' },
-  '@santi020k/lumen-react-hook-form': { description: 'Field adapters that connect React Hook Form to Lumen composite controls.', group: 'integrations', href: '/docs/forms/react-hook-form' },
-  '@santi020k/lumen-mcp': { description: 'A Model Context Protocol server that gives coding agents real component contracts.', group: 'integrations', href: '/docs/mcp' }
+  '@santi020k/lumen': {
+    description: 'Umbrella entry with the shared stylesheet, themes, and the lumen CLI for create and doctor.',
+    group: 'foundations',
+    href: '/docs'
+  },
+  '@santi020k/lumen-core': {
+    description: 'Framework-neutral metadata, class helpers, icons, and behavior contracts the adapters share.',
+    group: 'foundations',
+    href: '/docs/foundations'
+  },
+  '@santi020k/lumen-tokens': {
+    description: 'The canonical design token document for tooling and custom adapters.',
+    group: 'foundations',
+    href: '/docs/foundations#installation'
+  },
+  '@santi020k/lumen-icons-brand': {
+    description: 'Optional brand marks, such as GitHub and Figma, kept out of the interface icon set.',
+    group: 'foundations',
+    href: '/docs/brand-icons'
+  },
+  '@santi020k/lumen-astro': {
+    description: 'Astro components with per-route styles and a progressive-enhancement runtime.',
+    group: 'frameworks',
+    href: '/docs/frameworks/astro'
+  },
+  '@santi020k/lumen-react': {
+    description: 'React components and hooks with the same props and markup contracts.',
+    group: 'frameworks',
+    href: '/docs/frameworks/react'
+  },
+  '@santi020k/lumen-elements': {
+    description: 'Standards-based Web Components for any framework or plain HTML.',
+    group: 'frameworks',
+    href: '/docs/frameworks/elements'
+  },
+  '@santi020k/lumen-react-native': {
+    description: 'Native primitives and theme provider for React Native and Expo.',
+    group: 'frameworks',
+    href: '/docs/react-native/installation'
+  },
+  '@santi020k/lumen-react-hook-form': {
+    description: 'Field adapters that connect React Hook Form to Lumen composite controls.',
+    group: 'integrations',
+    href: '/docs/forms/react-hook-form'
+  },
+  '@santi020k/lumen-mcp': {
+    description: 'A Model Context Protocol server that gives coding agents real component contracts.',
+    group: 'integrations',
+    href: '/docs/mcp'
+  }
 }
 
 const npmVersions: Readonly<Record<string, { version: string }>> = releaseManifest.release.npm.packages
 
 export const packageGuides = [
-  ...lumenPackages.filter(pkg => pkg.packageName.startsWith('@')).map(pkg => ({ name: pkg.name, packageName: pkg.packageName })),
+  ...lumenPackages
+    .filter(pkg => pkg.packageName.startsWith('@'))
+    .map(pkg => ({ name: pkg.name, packageName: pkg.packageName })),
   { name: 'Lumen MCP', packageName: '@santi020k/lumen-mcp' }
 ].map(pkg => {
   const guide = packageGuidance[pkg.packageName]
 
   if (!guide) throw new Error(`Missing package guidance for ${pkg.packageName}`)
 
-  return { ...pkg, ...guide, slug: pkg.packageName.replaceAll('@santi020k/', ''), version: npmVersions[pkg.packageName]?.version }
+  return {
+    ...pkg,
+    ...guide,
+    slug: pkg.packageName.replaceAll('@santi020k/', ''),
+    version: npmVersions[pkg.packageName]?.version
+  }
 })
 
 /** SwiftUI and Compose install through their own package managers rather than npm. */
@@ -70,7 +125,19 @@ export const packageChoices = [
 ] as const
 
 export const worldMapTopics = [
-  { href: '/docs/web/world-map', label: 'WorldMap guide', description: 'Explore navigation, regional views, and reusable country data.' },
-  { href: '/docs/web/world-map/destinations', label: 'Destination examples', description: 'Fit highlighted countries and customize regional map themes.' },
-  { href: '/docs/components/world-map', label: 'Component API', description: 'Compare Astro, React, and Elements usage and props.' }
+  {
+    href: '/docs/web/world-map',
+    label: 'WorldMap guide',
+    description: 'Explore navigation, regional views, and reusable country data.'
+  },
+  {
+    href: '/docs/web/world-map/destinations',
+    label: 'Destination examples',
+    description: 'Fit highlighted countries and customize regional map themes.'
+  },
+  {
+    href: '/docs/components/world-map',
+    label: 'Component API',
+    description: 'Compare Astro, React, and Elements usage and props.'
+  }
 ] as const

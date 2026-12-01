@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import { InstallCommand } from './index.js'
 
@@ -26,11 +26,14 @@ afterEach(() => {
 })
 
 describe('InstallCommand', () => {
-  test('names the scrollable command region from label', () => {
+  it('names the scrollable command region from label', () => {
     const named = parse(renderToStaticMarkup(<InstallCommand command="pnpm add lumen" label="Install Lumen" />))
     const fallback = parse(renderToStaticMarkup(<InstallCommand command="pnpm add lumen" label="  " />))
 
-    for (const [root, name] of [[named, 'Install Lumen'], [fallback, 'Install command']] as const) {
+    for (const [root, name] of [
+      [named, 'Install Lumen'],
+      [fallback, 'Install command']
+    ] as const) {
       const scroll = root.querySelector('[data-slot="install-command-scroll"]')
 
       expect(scroll?.getAttribute('role')).toBe('region')
@@ -42,8 +45,10 @@ describe('InstallCommand', () => {
     expect(fallback.querySelector('.ui-install-command__copy')?.getAttribute('aria-label')).toBe('Copy install command')
   })
 
-  test('treats empty copy labels as missing and skips the copy button for an empty command', () => {
-    const root = parse(renderToStaticMarkup(<InstallCommand command="pnpm add lumen" copiedLabel="" copyLabel=" " errorLabel="" />))
+  it('treats empty copy labels as missing and skips the copy button for an empty command', () => {
+    const root = parse(
+      renderToStaticMarkup(<InstallCommand command="pnpm add lumen" copiedLabel="" copyLabel=" " errorLabel="" />)
+    )
 
     expect(root.querySelector('.ui-install-command__copy')?.getAttribute('aria-label')).toBe('Copy install command')
     expect(root.querySelector('[data-slot="copy-copied"]')?.textContent).toBe('Command copied to clipboard')
@@ -54,7 +59,7 @@ describe('InstallCommand', () => {
     expect(empty.querySelector('.ui-install-command__copy')).toBeNull()
   })
 
-  test('renders a named group with a decorative prompt, code, and copy button', () => {
+  it('renders a named group with a decorative prompt, code, and copy button', () => {
     const root = parse(renderToStaticMarkup(<InstallCommand command="pnpm add @santi020k/lumen" />))
 
     expect(root.className).toBe('ui-install-command')
@@ -71,17 +76,20 @@ describe('InstallCommand', () => {
     expect(copy?.getAttribute('aria-label')).toBe('Copy install command')
   })
 
-  test('derives the copy label from label and omits an empty prompt', () => {
+  it('derives the copy label from label and omits an empty prompt', () => {
     const root = parse(renderToStaticMarkup(<InstallCommand command="npm i x" label="Install X" prompt="" />))
 
     expect(root.getAttribute('aria-label')).toBe('Install X')
     expect(root.querySelector('.ui-install-command__copy')?.getAttribute('aria-label')).toBe('Copy Install X')
     expect(root.querySelector('.ui-install-command__prompt')).toBeNull()
-    expect(parse(renderToStaticMarkup(<InstallCommand command="x" copyLabel="Copy the command" label="Setup" />))
-      .querySelector('.ui-install-command__copy')?.getAttribute('aria-label')).toBe('Copy the command')
+    expect(
+      parse(renderToStaticMarkup(<InstallCommand command="x" copyLabel="Copy the command" label="Setup" />))
+        .querySelector('.ui-install-command__copy')
+        ?.getAttribute('aria-label')
+    ).toBe('Copy the command')
   })
 
-  test('copies exactly the command, without the prompt', async () => {
+  it('copies exactly the command, without the prompt', async () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 
     const writeText = vi.fn(() => Promise.resolve())

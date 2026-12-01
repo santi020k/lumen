@@ -1,19 +1,25 @@
-import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { formatGenerated } from './format-generated.mjs'
 import { namedThemeOutputs } from './lib/named-themes.mjs'
 import { syncSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
 import { generateSpacingCss, parseSpacingTokens } from './lib/spacing-tokens.mjs'
-import { generatePresetCss, generatePresetKotlin, generatePresetSwift, generatePresetTypeScript, readThemePresets } from './lib/theme-presets.mjs'
+import {
+  generatePresetCss,
+  generatePresetKotlin,
+  generatePresetSwift,
+  generatePresetTypeScript,
+  readThemePresets
+} from './lib/theme-presets.mjs'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sourcePath = join(repoRoot, 'tokens/lumen.tokens.json')
 const checkOnly = process.argv.includes('--check')
 const lumenExtension = 'com.santi020k.lumen'
 
-const toCamelCase = value =>
-  value.replaceAll(/-([a-z0-9])/g, (_, character) => character.toUpperCase())
+const toCamelCase = value => value.replaceAll(/-([a-z0-9])/g, (_, character) => character.toUpperCase())
 
 const toPascalCase = value => {
   const camel = toCamelCase(value)
@@ -60,59 +66,39 @@ const tokenValue = (token, path) => {
 }
 
 const colorEntriesAt = (group, path) =>
-  tokenEntries(
-    requiredRecord(group, path),
-    path
-  ).map(([name, token]) => {
+  tokenEntries(requiredRecord(group, path), path).map(([name, token]) => {
     const tokenPath = `${path}.${name}`
     const extensions = requiredRecord(token.$extensions, `${tokenPath}.$extensions`)
 
-    const lumen = requiredRecord(
-      extensions[lumenExtension],
-      `${tokenPath}.$extensions.${lumenExtension}`
-    )
+    const lumen = requiredRecord(extensions[lumenExtension], `${tokenPath}.$extensions.${lumenExtension}`)
 
     return {
-      css: requiredString(
-        lumen.cssValue,
-        `${tokenPath}.$extensions.${lumenExtension}.cssValue`
-      ),
+      css: requiredString(lumen.cssValue, `${tokenPath}.$extensions.${lumenExtension}.cssValue`),
       description: requiredString(token.$description, `${tokenPath}.$description`),
-      hex: requiredString(
-        tokenValue(token, tokenPath),
-        `${tokenPath}.$value`
-      ),
+      hex: requiredString(tokenValue(token, tokenPath), `${tokenPath}.$value`),
       name
     }
   })
 
-const colorEntries = (source, scheme) => colorEntriesAt(
-  requiredRecord(requiredRecord(source.color, 'color')[scheme], `color.${scheme}`),
-  `color.${scheme}`
-)
+const colorEntries = (source, scheme) =>
+  colorEntriesAt(requiredRecord(requiredRecord(source.color, 'color')[scheme], `color.${scheme}`), `color.${scheme}`)
 
-const visualizationColorEntries = (source, scheme) => colorEntriesAt(
-  requiredRecord(
+const visualizationColorEntries = (source, scheme) =>
+  colorEntriesAt(
     requiredRecord(
-      requiredRecord(source.visualization, 'visualization').color,
-      'visualization.color'
-    )[scheme],
+      requiredRecord(requiredRecord(source.visualization, 'visualization').color, 'visualization.color')[scheme],
+      `visualization.color.${scheme}`
+    ),
     `visualization.color.${scheme}`
-  ),
-  `visualization.color.${scheme}`
-)
+  )
 
 const dimensionEntries = (source, groupName) =>
   tokenEntries(source[groupName], groupName).map(([name, token]) => {
-    const value = requiredRecord(
-      tokenValue(token, `${groupName}.${name}`),
-      `${groupName}.${name}.$value`
-    )
+    const value = requiredRecord(tokenValue(token, `${groupName}.${name}`), `${groupName}.${name}.$value`)
 
     const unit = requiredString(value.unit, `${groupName}.${name}.$value.unit`)
 
-    if (unit !== 'px')
-      throw new TypeError(`Only px dimensions are supported at ${groupName}.${name}.`)
+    if (unit !== 'px') throw new TypeError(`Only px dimensions are supported at ${groupName}.${name}.`)
 
     return {
       name,
@@ -128,10 +114,7 @@ const nestedEntries = (source, parent, group) =>
 
 const nestedDimensionEntries = (source, parent, group) =>
   nestedEntries(source, parent, group).map(([name, token]) => {
-    const value = requiredRecord(
-      tokenValue(token, `${parent}.${group}.${name}`),
-      `${parent}.${group}.${name}.$value`
-    )
+    const value = requiredRecord(tokenValue(token, `${parent}.${group}.${name}`), `${parent}.${group}.${name}.$value`)
 
     if (value.unit !== 'px') {
       throw new TypeError(`Only px dimensions are supported at ${parent}.${group}.${name}.`)
@@ -163,21 +146,14 @@ const readSource = async () => {
     chartLight,
     chartOpacities: nestedEntries(source, 'visualization', 'opacity').map(([name, token]) => ({
       name,
-      value: requiredNumber(
-        tokenValue(token, `visualization.opacity.${name}`),
-        `visualization.opacity.${name}.$value`
-      )
+      value: requiredNumber(tokenValue(token, `visualization.opacity.${name}`), `visualization.opacity.${name}.$value`)
     })),
     chartStrokeWidths: nestedDimensionEntries(source, 'visualization', 'stroke-width'),
     dark,
     durations: nestedEntries(source, 'motion', 'duration').map(([name, token]) => {
-      const value = requiredRecord(
-        tokenValue(token, `motion.duration.${name}`),
-        `motion.duration.${name}.$value`
-      )
+      const value = requiredRecord(tokenValue(token, `motion.duration.${name}`), `motion.duration.${name}.$value`)
 
-      if (value.unit !== 'ms')
-        throw new TypeError(`Only ms durations are supported at motion.duration.${name}.`)
+      if (value.unit !== 'ms') throw new TypeError(`Only ms durations are supported at motion.duration.${name}.`)
 
       return {
         name,
@@ -193,9 +169,7 @@ const readSource = async () => {
 
       return {
         name,
-        value: value.map((item, index) =>
-          requiredNumber(item, `motion.easing.${name}.$value.${index}`)
-        )
+        value: value.map((item, index) => requiredNumber(item, `motion.easing.${name}.$value.${index}`))
       }
     }),
     elevation: tokenEntries(source.elevation, 'elevation').map(([name, token]) => ({
@@ -206,9 +180,7 @@ const readSource = async () => {
       const value = tokenValue(token, `typography.font-family.${name}`)
 
       if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
-        throw new TypeError(
-          `Expected a font family array at typography.font-family.${name}.$value.`
-        )
+        throw new TypeError(`Expected a font family array at typography.font-family.${name}.$value.`)
       }
 
       return { name, value }
@@ -219,8 +191,7 @@ const readSource = async () => {
         `typography.font-size.${name}.$value`
       )
 
-      if (value.unit !== 'px')
-        throw new TypeError(`Only px font sizes are supported at typography.font-size.${name}.`)
+      if (value.unit !== 'px') throw new TypeError(`Only px font sizes are supported at typography.font-size.${name}.`)
 
       return {
         name,
@@ -250,12 +221,9 @@ const readSource = async () => {
 const tsProperty = value => (/^[A-Za-z_$][\w$]*$/.test(value) ? value : JSON.stringify(value))
 
 const tsObject = (entries, value, indentation = '  ') =>
-  entries
-    .map(entry => `${indentation}${tsProperty(toCamelCase(entry.name))}: ${value(entry)}`)
-    .join(',\n')
+  entries.map(entry => `${indentation}${tsProperty(toCamelCase(entry.name))}: ${value(entry)}`).join(',\n')
 
-const generateTypeScript =
-  tokens => `/* This file is generated by scripts/generate-platform-tokens.mjs. */
+const generateTypeScript = tokens => `/* This file is generated by scripts/generate-platform-tokens.mjs. */
 
 export const lumenColorTokens = {
   light: {
@@ -359,9 +327,7 @@ const swiftColorArguments = hex => {
   const parts = [value.slice(0, 2), value.slice(2, 4), value.slice(4, 6)]
   const labels = ['red', 'green', 'blue']
 
-  return parts
-    .map((part, index) => `${labels[index]}: ${(Number.parseInt(part, 16) / 255).toFixed(6)}`)
-    .join(', ')
+  return parts.map((part, index) => `${labels[index]}: ${(Number.parseInt(part, 16) / 255).toFixed(6)}`).join(', ')
 }
 
 const swiftBezierArguments = values =>
@@ -627,7 +593,13 @@ ${entries.map(entry => `  readonly ${property(entry)}: ${type}`).join('\n')}
 const arkTsObject = (entries, property, value, indentation = '  ') =>
   entries.map(entry => `${indentation}${property(entry)}: ${value(entry)}`).join(',\n')
 
-const arkTsGroup = (name, entries, property, value, type = 'number') => `${arkTsInterface(`${name}Tokens`, entries, property, type)}
+const arkTsGroup = (
+  name,
+  entries,
+  property,
+  value,
+  type = 'number'
+) => `${arkTsInterface(`${name}Tokens`, entries, property, type)}
 
 export const ${name}: ${name}Tokens = {
 ${arkTsObject(entries, property, value)}
@@ -652,7 +624,10 @@ const generateArkTs = tokens => {
 
   const graphics = [
     ...tokens.graphicFrameSizes.map(token => ({ name: `${toCamelCase(token.name)}FrameSize`, value: token.value })),
-    ...tokens.graphicIllustrationSizes.map(token => ({ name: `${toCamelCase(token.name)}IllustrationSize`, value: token.value })),
+    ...tokens.graphicIllustrationSizes.map(token => ({
+      name: `${toCamelCase(token.name)}IllustrationSize`,
+      value: token.value
+    })),
     ...tokens.graphicStrokeWidths.map(token => ({ name: `${toCamelCase(token.name)}StrokeWidth`, value: token.value })),
     ...tokens.graphicOpacities.map(token => ({ name: `${toCamelCase(token.name)}Opacity`, value: token.value }))
   ]
@@ -739,13 +714,11 @@ const assertStylesMatch = async tokens => {
   for (const [scheme, marker, colors] of blocks) {
     const markerIndex = styles.indexOf(marker)
 
-    if (markerIndex === -1)
-      throw new Error(`Missing ${scheme} theme block in packages/lumen/styles.css.`)
+    if (markerIndex === -1) throw new Error(`Missing ${scheme} theme block in packages/lumen/styles.css.`)
 
     const blockEnd = styles.indexOf('\n}', markerIndex)
 
-    if (blockEnd === -1)
-      throw new Error(`Unterminated ${scheme} theme block in packages/lumen/styles.css.`)
+    if (blockEnd === -1) throw new Error(`Unterminated ${scheme} theme block in packages/lumen/styles.css.`)
 
     const block = styles.slice(markerIndex, blockEnd)
 
@@ -759,16 +732,14 @@ const assertStylesMatch = async tokens => {
 
     for (const color of chartColors) {
       if (!block.includes(`--chart-${color.name}: ${color.css};`)) {
-        throw new Error(
-          `CSS token --chart-${color.name} does not match the canonical ${scheme} value.`
-        )
+        throw new Error(`CSS token --chart-${color.name} does not match the canonical ${scheme} value.`)
       }
     }
   }
 }
 
 const writeGeneratedFile = async (path, content) => {
-  const output = content.endsWith('\n') ? content : `${content}\n`
+  const output = formatGenerated(path, content.endsWith('\n') ? content : `${content}\n`)
 
   if (checkOnly) {
     const current = await readFile(path, 'utf8').catch(() => '')
@@ -787,7 +758,7 @@ const writeGeneratedFile = async (path, content) => {
 
     await rename(temporaryPath, path)
   } finally {
-    await unlink(temporaryPath).catch(() => {})
+    await rm(temporaryPath, { force: true })
   }
 }
 
@@ -811,38 +782,35 @@ const main = async () => {
   const presetEnd = spacedStyles.indexOf(presetEndMarker, presetStart)
   const presetCss = generatePresetCss(presetSource, presets)
 
-  const presetStyles = presetStart < 0
-    ? `${spacedStyles.trimEnd()}\n\n${presetCss}\n`
-    : spacedStyles.slice(0, presetStart) + presetCss + spacedStyles.slice(presetEnd + presetEndMarker.length)
+  const presetStyles =
+    presetStart < 0
+      ? `${spacedStyles.trimEnd()}\n\n${presetCss}\n`
+      : spacedStyles.slice(0, presetStart) + presetCss + spacedStyles.slice(presetEnd + presetEndMarker.length)
 
   const outputs = [
-    ...await namedThemeOutputs(presetSource, repoRoot),
+    ...(await namedThemeOutputs(presetSource, repoRoot)),
     ['packages/core/src/theme-presets.generated.ts', generatePresetTypeScript(presets)],
     ['packages/react-native/src/theme-presets.generated.ts', generatePresetTypeScript(presets, { native: true })],
     ['packages/swift/Sources/LumenUI/ThemePresets.generated.swift', generatePresetSwift(presetSource, presets)],
-    ['packages/compose/src/main/kotlin/com/santi020k/lumen/ThemePresets.generated.kt', generatePresetKotlin(presetSource, presets)],
+    [
+      'packages/compose/src/main/kotlin/com/santi020k/lumen/ThemePresets.generated.kt',
+      generatePresetKotlin(presetSource, presets)
+    ],
     ['packages/lumen/styles.css', await syncSanti020kSiteColors(presetStyles)],
     ['packages/tokens/lumen.tokens.json', canonicalSource],
     ['packages/core/src/foundations.generated.ts', generateTypeScript(tokens)],
     ['packages/react-native/src/tokens.generated.ts', generateTypeScript(tokens)],
     ['packages/swift/Sources/LumenUI/Tokens.generated.swift', generateSwift(tokens)],
     ['packages/swift-widget/Sources/LumenWidgetUI/Tokens.generated.swift', generateSwiftWidget(tokens)],
-    [
-      'packages/compose/src/main/kotlin/com/santi020k/lumen/Tokens.generated.kt',
-      generateKotlin(tokens)
-    ],
+    ['packages/compose/src/main/kotlin/com/santi020k/lumen/Tokens.generated.kt', generateKotlin(tokens)],
     ['packages/arkui/src/main/ets/tokens/Tokens.generated.ts', generateArkTs(tokens)]
   ]
 
-  await Promise.all(
-    outputs.map(([path, content]) => writeGeneratedFile(join(repoRoot, path), content))
-  )
+  await Promise.all(outputs.map(([path, content]) => writeGeneratedFile(join(repoRoot, path), content)))
 
   await assertStylesMatch(tokens)
 
-  process.stdout.write(
-    `lumen-platform-tokens: ${checkOnly ? 'verified' : 'generated'} ${outputs.length} outputs\n`
-  )
+  process.stdout.write(`lumen-platform-tokens: ${checkOnly ? 'verified' : 'generated'} ${outputs.length} outputs\n`)
 }
 
 await main()

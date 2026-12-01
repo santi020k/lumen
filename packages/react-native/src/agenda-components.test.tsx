@@ -11,7 +11,9 @@ vi.mock('react-native', () => ({
   ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props),
   Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props)
 }))
-vi.mock('./primitives.js', () => ({ LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props) }))
+vi.mock('./primitives.js', () => ({
+  LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
+}))
 vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ colors: { line: '#eee' }, spacing: { sm: 12 } }) }))
 const roots: Root[] = []
 afterEach(() => {
@@ -39,11 +41,26 @@ const press = (instance: TestInstance): void => {
   })
 }
 const find = (root: Root, label: string): TestInstance => {
-  const match = root.container.queryAll(instance => instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === label)[0]
+  const match = root.container.queryAll(
+    instance => instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === label
+  )[0]
   if (!match) throw new Error(`Missing ${label}`)
   return match
 }
-const props = (): LumenAgendaProps => ({ label: 'Agenda', selectedDay: { year: 2026, month: 3, day: 8 }, dayCount: 1, onSelectedDayChange: vi.fn(), onEventPress: vi.fn(), events: [{ event: { id: 'review', label: 'Review', startDay: { year: 2026, month: 3, day: 8 } }, startMinute: 600, endMinute: 660 }] })
+const props = (): LumenAgendaProps => ({
+  label: 'Agenda',
+  selectedDay: { year: 2026, month: 3, day: 8 },
+  dayCount: 1,
+  onSelectedDayChange: vi.fn(),
+  onEventPress: vi.fn(),
+  events: [
+    {
+      event: { id: 'review', label: 'Review', startDay: { year: 2026, month: 3, day: 8 } },
+      startMinute: 600,
+      endMinute: 660
+    }
+  ]
+})
 test('controlled navigation and event activation emit host values without changing input', () => {
   const input = props()
   const root = render(input)
@@ -64,7 +81,12 @@ test('disabled and read-only block navigation and event actions including direct
   }
 })
 test('loading error invalid data hide stale actions; empty ranges keep navigation', () => {
-  for (const state of [{ loading: true }, { error: 'Unavailable' }, { dayCount: 32 }, { events: [...props().events, ...props().events] }]) {
+  for (const state of [
+    { loading: true },
+    { error: 'Unavailable' },
+    { dayCount: 32 },
+    { events: [...props().events, ...props().events] }
+  ]) {
     const input = props()
     const root = render({ ...input, ...state })
     expect(root.container.queryAll(instance => instance.type === 'Pressable')).toHaveLength(0)

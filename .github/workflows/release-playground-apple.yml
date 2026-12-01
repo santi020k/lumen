@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - apps/playground-apple/release.json
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 concurrency:
   group: lumen-playground-app-store-release

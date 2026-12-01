@@ -10,7 +10,8 @@ afterEach(() => {
 
 test('selection indicator follows active geometry and cleans up its frame and positioning', async () => {
   const root = document.createElement('div')
-  root.innerHTML = '<div role="tablist" style="position:static"><button role="tab" aria-selected="true">One</button><button role="tab" aria-selected="false">Two</button></div>'
+  root.innerHTML =
+    '<div role="tablist" style="position:static"><button role="tab" aria-selected="true">One</button><button role="tab" aria-selected="false">Two</button></div>'
   document.body.append(root)
   const list = root.querySelector<HTMLElement>('[role="tablist"]')
   const tabs = root.querySelectorAll<HTMLButtonElement>('[role="tab"]')

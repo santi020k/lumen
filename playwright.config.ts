@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { playwrightWorkers } from './playwright.shared.config'
+import { playwrightWorkers } from './playwright.shared.config.js'
 
 const port = process.env.LUMEN_VISUAL_PORT ?? '4322'
 const baseURL = `http://127.0.0.1:${port}`

@@ -191,11 +191,7 @@ const locales: readonly LumenLocaleOption[] = normalizeLumenLocales([
 ])
 
 const { current, next } = getLumenLocalePair(locales, 'en')
-const label = formatLumenLanguageLabel(
-  'Change language from {current} to {next}',
-  current,
-  next
-)
+const label = formatLumenLanguageLabel('Change language from {current} to {next}', current, next)
 ```
 
 ## Date Helpers
@@ -274,16 +270,15 @@ returned ticks remain finite, distinct, and increasing even when floating-point 
 represent the requested spacing.
 
 ```ts
-import {
-  createLumenLineGeometry,
-  getLumenChartAxisPadding,
-  type LumenChartSeries
-} from '@santi020k/lumen-core/charts'
+import { createLumenLineGeometry, getLumenChartAxisPadding, type LumenChartSeries } from '@santi020k/lumen-core/charts'
 
 const series: LumenChartSeries = {
   id: 'views',
   label: 'Views',
-  data: [{ x: 'Mon', y: 42 }, { x: 'Tue', y: 68 }]
+  data: [
+    { x: 'Mon', y: 42 },
+    { x: 'Tue', y: 68 }
+  ]
 }
 
 const valueLabels = ['$0', '$68,000']
@@ -336,10 +331,7 @@ Use the ThemeBuilder helpers when an adapter or app needs the same token generat
 contract as the Astro runtime.
 
 ```ts
-import {
-  createThemeBuilderTokens,
-  exportThemeBuilderValue
-} from '@santi020k/lumen-core'
+import { createThemeBuilderTokens, exportThemeBuilderValue } from '@santi020k/lumen-core'
 
 const theme = createThemeBuilderTokens({
   accentHue: 140,
@@ -355,11 +347,7 @@ exportThemeBuilderValue(theme.tokens, theme.scheme, 'css')
 Use the Figma helpers when a design workflow needs the same semantic colors as Lumen's CSS tokens.
 
 ```ts
-import {
-  createThemePalette,
-  exportThemeDesignTokens,
-  hslTokenToFigmaColor
-} from '@santi020k/lumen-core'
+import { createThemePalette, exportThemeDesignTokens, hslTokenToFigmaColor } from '@santi020k/lumen-core'
 
 const theme = createThemePalette('221 83% 53%', '168 76% 36%')
 
@@ -545,6 +533,7 @@ Applications own units, currency policy, required validation and submission seri
 into ASCII, rejects unrelated text and excess digits, and bounds input to 128 characters. Length must
 be 1–12. `LumenTimeSelection`, `isLumenTimeSelection` and `isLumenTimeInBounds` describe wall-clock
 hours/minutes with inclusive same-day bounds, leaving dates and time zones to the application.
+
 ## Attachment preview state
 
 `resolveLumenAttachmentPreviewState` resolves explicit fallback states, unsupported MIME types,
@@ -600,6 +589,7 @@ Coordinated DOM motion, chart continuity, safe citation URLs, and prompt/approva
 exported from the main package without an animation SDK. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
 The optional `@santi020k/lumen-core/rive` entry requires the optional peer `@rive-app/canvas@^2.44.0`.
 It owns playback, data bindings, reduced motion, visibility, and cleanup for a consumer-owned asset.
+
 ## Presence motion
 
 `animateLumenPresence(element, options)` animates a mounted DOM reference using the browser's Web
@@ -681,13 +671,13 @@ The `@santi020k/lumen-core/component-delivery` entry provides `componentDelivery
 adapter imports. The CLI and Figma exporter share this metadata. Entries describe verified exports
 in this release. A missing selective entry requires a catalog fallback.
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                              | What you will find                                         |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | [Cross-platform architecture](https://github.com/santi020k/lumen/blob/main/docs/cross-platform.md) | Shared foundations, adapter boundaries, and support tiers. |
-| [Data visualization](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md) | Data visualization guidance and examples. |
-| [Figma token export](https://github.com/santi020k/lumen/blob/main/docs/figma.md) | Variables, token export, and Code Connect workflows. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Data visualization](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md)      | Data visualization guidance and examples.                  |
+| [Figma token export](https://github.com/santi020k/lumen/blob/main/docs/figma.md)                   | Variables, token export, and Code Connect workflows.       |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                       | Setup, checks, and contribution workflow.                  |
+| [Release history](https://github.com/santi020k/lumen/releases)                                     | Published releases and version notes.                      |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

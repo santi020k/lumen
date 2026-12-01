@@ -74,21 +74,14 @@ export const lumenSkeletonMetrics = (
 }
 
 /** Empty labels leave placeholders decorative, including whitespace-only labels. */
-export const lumenSkeletonAccessibilityLevel = (label: string): 'no' | 'yes' => (
-  label.trim().length > 0 ? 'yes' : 'no'
-)
+export const lumenSkeletonAccessibilityLevel = (label: string): 'no' | 'yes' => (label.trim().length > 0 ? 'yes' : 'no')
 
 /** Native progress indicators default to the active brand tint; blank overrides are ignored. */
-export const lumenSpinnerColor = (colors: LumenColorPalette, tint: string): string => (
+export const lumenSpinnerColor = (colors: LumenColorPalette, tint: string): string =>
   tint.trim().length > 0 ? tint : colors.brand
-)
 
 /** Positive finite vp dimensions are accepted; invalid input uses the canonical 24-vp spacing. */
-export const lumenSpinnerSize = (size: number): number => (
-  Number.isFinite(size) && size > 0 ? size : LumenSpacing.xl
-)
+export const lumenSpinnerSize = (size: number): number => (Number.isFinite(size) && size > 0 ? size : LumenSpacing.xl)
 
 /** A standalone spinner must retain a name even when a consumer passes an empty label. */
-export const lumenSpinnerLabel = (label: string): string => (
-  label.trim().length > 0 ? label : 'Loading'
-)
+export const lumenSpinnerLabel = (label: string): string => (label.trim().length > 0 ? label : 'Loading')

@@ -1,14 +1,13 @@
-import type { ComponentPropsWithRef, ReactNode } from 'react'
-
 import {
   composeClassName,
   getLumenTerminalCopyValue,
   getLumenTerminalLineClassName,
-  lumenTerminalDefaultPrompt,
   type LumenTerminalLine,
+  lumenTerminalDefaultPrompt,
   resolveLumenOptionalText,
   resolveLumenTerminalLineKind
 } from '@santi020k/lumen-core'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 import { CopyButton } from './components.js'
 
@@ -53,23 +52,21 @@ interface TerminalLinesProps {
   prompt: string
 }
 
-const TerminalLines = ({ lines, prompt }: TerminalLinesProps) => keyLines(lines).map(({ key, line }) => {
-  const kind = resolveLumenTerminalLineKind(line)
+const TerminalLines = ({ lines, prompt }: TerminalLinesProps) =>
+  keyLines(lines).map(({ key, line }) => {
+    const kind = resolveLumenTerminalLineKind(line)
 
-  return (
-    <span className={getLumenTerminalLineClassName(line)} data-kind={kind} key={key}>
-      {kind === 'command' && prompt !== '' && (
-        <span
-          aria-hidden="true"
-          className="ui-terminal__prompt"
-        >
-          {prompt}
-        </span>
-      )}
-      {line.text}
-    </span>
-  )
-})
+    return (
+      <span className={getLumenTerminalLineClassName(line)} data-kind={kind} key={key}>
+        {kind === 'command' && prompt !== '' && (
+          <span aria-hidden="true" className="ui-terminal__prompt">
+            {prompt}
+          </span>
+        )}
+        {line.text}
+      </span>
+    )
+  })
 
 interface TerminalCopyProps {
   copiedLabel?: string | undefined
@@ -78,12 +75,7 @@ interface TerminalCopyProps {
   value: string
 }
 
-const TerminalCopy = ({
-  copiedLabel,
-  copyLabel,
-  errorLabel,
-  value
-}: TerminalCopyProps) => (
+const TerminalCopy = ({ copiedLabel, copyLabel, errorLabel, value }: TerminalCopyProps) => (
   <CopyButton
     className="ui-terminal__copy"
     copiedLabel={resolveLumenOptionalText(copiedLabel) ?? 'Commands copied to clipboard'}
@@ -97,9 +89,8 @@ const TerminalCopy = ({
   </CopyButton>
 )
 
-const resolveTerminalCopyValue = (copyValue: string | undefined, lines: readonly LumenTerminalLine[]): string => (
+const resolveTerminalCopyValue = (copyValue: string | undefined, lines: readonly LumenTerminalLine[]): string =>
   copyValue ?? getLumenTerminalCopyValue(lines)
-)
 
 interface TerminalBodyProps extends TerminalLinesProps {
   children?: ReactNode
@@ -108,11 +99,13 @@ interface TerminalBodyProps extends TerminalLinesProps {
 }
 
 const TerminalBody = ({ children, label, lines, prompt, title }: TerminalBodyProps) => (
+  // biome-ignore lint/a11y/useSemanticElements: the output stays a labelled pre region, matching the Astro Terminal markup.
   <pre
     aria-label={resolveLumenOptionalText(label) ?? resolveLumenOptionalText(title) ?? 'Terminal'}
     className="ui-terminal__body"
     data-slot="terminal-body"
     role="region"
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: the output scrolls, so it must stay keyboard reachable (WCAG 2.1.1).
     tabIndex={0}
   >
     {lines.length > 0 ? <TerminalLines lines={lines} prompt={prompt} /> : children}
@@ -142,7 +135,11 @@ export const Terminal = ({
 
   return (
     <figure className={composeClassName('ui-terminal', className)} data-slot="terminal" {...props}>
-      {resolvedTitle && <figcaption className="ui-terminal__title" data-slot="terminal-title">{resolvedTitle}</figcaption>}
+      {resolvedTitle && (
+        <figcaption className="ui-terminal__title" data-slot="terminal-title">
+          {resolvedTitle}
+        </figcaption>
+      )}
       <div className="ui-terminal__chrome" data-slot="terminal-chrome">
         <span aria-hidden="true" className="ui-terminal__dots">
           <span className="ui-terminal__dot" />
@@ -150,10 +147,14 @@ export const Terminal = ({
           <span className="ui-terminal__dot" />
         </span>
         <span className="ui-terminal__actions" data-slot="terminal-actions">
-          {copy && value !== '' && <TerminalCopy copiedLabel={copiedLabel} copyLabel={copyLabel} errorLabel={errorLabel} value={value} />}
+          {copy && value !== '' && (
+            <TerminalCopy copiedLabel={copiedLabel} copyLabel={copyLabel} errorLabel={errorLabel} value={value} />
+          )}
         </span>
       </div>
-      <TerminalBody label={label} lines={lines} prompt={prompt} title={title}>{children}</TerminalBody>
+      <TerminalBody label={label} lines={lines} prompt={prompt} title={title}>
+        {children}
+      </TerminalBody>
     </figure>
   )
 }

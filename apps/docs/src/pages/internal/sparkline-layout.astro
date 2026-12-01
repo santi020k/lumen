@@ -8,7 +8,9 @@ import { Sparkline } from '@santi020k/lumen-astro'
 import { Sparkline as ReactSparkline } from '@santi020k/lumen-react'
 
 const values = [12000, 24000, 21000, 36000, 32000, 48290]
-const reactMarkup = renderToStaticMarkup(createElement(ReactSparkline, { id: 'react-trend', label: 'Revenue trend', values }))
+const reactMarkup = renderToStaticMarkup(
+  createElement(ReactSparkline, { id: 'react-trend', label: 'Revenue trend', values })
+)
 ---
 
 <!doctype html>

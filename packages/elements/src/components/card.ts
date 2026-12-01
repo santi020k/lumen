@@ -28,12 +28,8 @@ export const lumenCardElementConfig = {
   tagName: 'lumen-card'
 } as const satisfies LumenElementConfig
 
-export const LumenCardElement = createLumenElementClass(
-  lumenCardElementConfig
-)
+export const LumenCardElement = createLumenElementClass(lumenCardElementConfig)
 
-export const defineLumenCard = (
-  registry?: LumenCustomElementRegistry
-): void => {
+export const defineLumenCard = (registry?: LumenCustomElementRegistry): void => {
   defineLumenElement(lumenCardElementConfig, LumenCardElement, registry)
 }

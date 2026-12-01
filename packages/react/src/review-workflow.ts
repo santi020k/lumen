@@ -2,7 +2,10 @@
 
 import { useLayoutEffect, useRef, useState } from 'react'
 
-export type LumenReviewResult = { status: 'success' } | { status: 'failure', message: string } | { status: 'uncertain', message: string }
+export type LumenReviewResult =
+  | { status: 'success' }
+  | { status: 'failure'; message: string }
+  | { status: 'uncertain'; message: string }
 export type LumenReviewStatus = 'editing' | 'review' | 'pending' | LumenReviewResult['status']
 
 export interface LumenReviewWorkflowOptions<T> {
@@ -16,12 +19,12 @@ export interface LumenReviewWorkflowOptions<T> {
 /** Review immutable application-owned proposals. No requests, persistence or automatic retries. */
 export const useLumenReviewWorkflow = <T>({ revision, submit, uncertainMessage }: LumenReviewWorkflowOptions<T>) => {
   const latestRef = useRef({ revision, submit, uncertainMessage })
-  const snapshotRef = useRef<{ revision: string, proposal: T } | undefined>(undefined)
+  const snapshotRef = useRef<{ revision: string; proposal: T } | undefined>(undefined)
   const phaseRef = useRef<LumenReviewStatus>('editing')
   const mountedRef = useRef(false)
   const [status, setStatus] = useState<LumenReviewStatus>('editing')
   const [message, setMessage] = useState('')
-  const [reviewedSnapshot, setReviewedSnapshot] = useState<{ revision: string, proposal: T } | undefined>(undefined)
+  const [reviewedSnapshot, setReviewedSnapshot] = useState<{ revision: string; proposal: T } | undefined>(undefined)
 
   useLayoutEffect(() => {
     latestRef.current = { revision, submit, uncertainMessage }
@@ -79,8 +82,13 @@ export const useLumenReviewWorkflow = <T>({ revision, submit, uncertainMessage }
     confirm: async (): Promise<boolean> => {
       const reviewed = snapshotRef.current
 
-      if (!mountedRef.current || locked() || reviewed?.revision !== latestRef.current.revision ||
-        (phaseRef.current !== 'review' && phaseRef.current !== 'failure')) return false
+      if (
+        !mountedRef.current ||
+        locked() ||
+        reviewed?.revision !== latestRef.current.revision ||
+        (phaseRef.current !== 'review' && phaseRef.current !== 'failure')
+      )
+        return false
 
       changeStatus('pending')
 

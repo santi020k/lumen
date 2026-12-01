@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   normalizeLumenProgress,
@@ -9,13 +9,13 @@ import {
 } from './index.js'
 
 describe('normalizeLumenProgress', () => {
-  test('keeps determinate values and the omitted value default of 0', () => {
+  it('keeps determinate values and the omitted value default of 0', () => {
     expect(normalizeLumenProgress()).toEqual({ max: 100, percentage: 0, value: 0 })
     expect(normalizeLumenProgress(200, 50)).toEqual({ max: 200, percentage: 25, value: 50 })
     expect(normalizeLumenProgress('80', '20')).toEqual({ max: 80, percentage: 25, value: 20 })
   })
 
-  test.each([
+  it.each([
     [Number.NaN, 40, { max: 100, percentage: 40, value: 40 }],
     [Number.POSITIVE_INFINITY, 40, { max: 100, percentage: 40, value: 40 }],
     [-5, 40, { max: 100, percentage: 40, value: 40 }],
@@ -36,7 +36,7 @@ describe('normalizeLumenProgress', () => {
 })
 
 describe('Skeleton options', () => {
-  test('falls back to the existing rectangle shimmer appearance', () => {
+  it('falls back to the existing rectangle shimmer appearance', () => {
     expect(resolveLumenSkeletonShape(undefined)).toBe('rectangle')
     expect(resolveLumenSkeletonShape('triangle')).toBe('rectangle')
     expect(resolveLumenSkeletonShape('circle')).toBe('circle')
@@ -45,7 +45,7 @@ describe('Skeleton options', () => {
     expect(resolveLumenSkeletonAnimation('none')).toBe('none')
   })
 
-  test('resolves numeric and CSS length sizes', () => {
+  it('resolves numeric and CSS length sizes', () => {
     expect(resolveLumenSkeletonSize(8)).toBe('8px')
     expect(resolveLumenSkeletonSize('8')).toBe('8px')
     expect(resolveLumenSkeletonSize(' 0.75rem ')).toBe('0.75rem')
@@ -54,13 +54,13 @@ describe('Skeleton options', () => {
     expect(resolveLumenSkeletonSize('min(12rem, 80%)')).toBe('min(12rem, 80%)')
   })
 
-  test('preserves case-sensitive custom properties in variable expressions', () => {
+  it('preserves case-sensitive custom properties in variable expressions', () => {
     expect(resolveLumenSkeletonSize('var(--PreviewWidth)')).toBe('var(--PreviewWidth)')
     expect(resolveLumenSkeletonSize('calc(var(--row_width) - 1rem)')).toBe('calc(var(--row_width) - 1rem)')
     expect(resolveLumenSkeletonSize('var(--ui-space-md, 0.75rem)')).toBe('var(--ui-space-md, 0.75rem)')
   })
 
-  test.each([
+  it.each([
     undefined,
     null,
     '',
@@ -86,27 +86,33 @@ describe('Skeleton options', () => {
     expect(resolveLumenSkeletonSize(value)).toBeUndefined()
   })
 
-  test('rejects adversarially long sizes without scanning past the length limit', () => {
+  it('rejects adversarially long sizes without scanning past the length limit', () => {
     expect(resolveLumenSkeletonSize(`${'1'.repeat(100_000)}px`)).toBeUndefined()
     expect(resolveLumenSkeletonSize(`calc(${'('.repeat(30)}`)).toBe(`calc(${'('.repeat(30)}`)
   })
 })
 
 describe('resolveLumenLoadingSemantics', () => {
-  test('hides unnamed indicators and exposes named indicators as status', () => {
+  it('hides unnamed indicators and exposes named indicators as status', () => {
     expect(resolveLumenLoadingSemantics({})).toEqual({ ariaHidden: 'true', role: undefined })
     expect(resolveLumenLoadingSemantics({ ariaLabel: '  ' })).toEqual({ ariaHidden: 'true', role: undefined })
     expect(resolveLumenLoadingSemantics({ ariaLabel: 'Loading' })).toEqual({ ariaHidden: undefined, role: 'status' })
     expect(resolveLumenLoadingSemantics({ ariaLabelledby: 'title' })).toEqual({ ariaHidden: undefined, role: 'status' })
   })
 
-  test('preserves explicit ARIA overrides', () => {
+  it('preserves explicit ARIA overrides', () => {
     expect(resolveLumenLoadingSemantics({ ariaHidden: false })).toEqual({ ariaHidden: undefined, role: undefined })
-    expect(resolveLumenLoadingSemantics({ ariaHidden: 'true', ariaLabel: 'Loading' })).toEqual({ ariaHidden: undefined, role: 'status' })
-    expect(resolveLumenLoadingSemantics({ ariaLabel: 'Loading', role: 'img' })).toEqual({ ariaHidden: undefined, role: undefined })
+    expect(resolveLumenLoadingSemantics({ ariaHidden: 'true', ariaLabel: 'Loading' })).toEqual({
+      ariaHidden: undefined,
+      role: 'status'
+    })
+    expect(resolveLumenLoadingSemantics({ ariaLabel: 'Loading', role: 'img' })).toEqual({
+      ariaHidden: undefined,
+      role: undefined
+    })
   })
 
-  test('treats non-string runtime names as unnamed instead of throwing', () => {
+  it('treats non-string runtime names as unnamed instead of throwing', () => {
     const resolve = (input: unknown): unknown => Reflect.apply(resolveLumenLoadingSemantics, undefined, [input])
     const unnamed = { ariaHidden: 'true', role: undefined }
 

@@ -10,9 +10,5 @@
     "LumenWearTone"
   ],
   "experimental": [],
-  "internal": [
-    "LumenWearActionMetrics",
-    "lumenWearColor",
-    "LumenWearProgressValue"
-  ]
+  "internal": ["LumenWearActionMetrics", "lumenWearColor", "LumenWearProgressValue"]
 }

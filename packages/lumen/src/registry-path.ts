@@ -5,8 +5,8 @@ const windowsDeviceNames = new Set([
   'conout$',
   'nul',
   'prn',
-  ...Array.from('123456789¹²³', digit => 'com' + digit),
-  ...Array.from('123456789¹²³', digit => 'lpt' + digit)
+  ...Array.from('123456789¹²³', digit => `com${digit}`),
+  ...Array.from('123456789¹²³', digit => `lpt${digit}`)
 ])
 
 const isPortableSegment = (segment: string): boolean => {

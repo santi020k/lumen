@@ -41,8 +41,12 @@ Connect action; use `Quiet` with danger tone for a row-level Remove action. `Sec
 muted surface and adds a semantic border and label. Quiet keeps a transparent container.
 
 ```typescript
-LumenButton({ label: 'Remove device', intent: LumenButtonIntent.Quiet, tone: LumenButtonTone.Danger,
-  onPress: () => this.removeDevice() })
+LumenButton({
+  label: 'Remove device',
+  intent: LumenButtonIntent.Quiet,
+  tone: LumenButtonTone.Danger,
+  onPress: () => this.removeDevice()
+})
 ```
 
 Omitted tone preserves existing rendering. Explicit tone overrides the color of legacy Danger and
@@ -55,10 +59,10 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 **Pilot, not published.** The package isn't on ohpm, has no stability guarantee, and its API can
 change in any release.
 
-| Part | State |
-| --- | --- |
-| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/` |
-| ArkUI components (`.ets`) | Written against the API 12 documentation; **not yet compiled** with DevEco Studio or run on a device |
+| Part                                              | State                                                                                                |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/`                                                                    |
+| ArkUI components (`.ets`)                         | Written against the API 12 documentation; **not yet compiled** with DevEco Studio or run on a device |
 
 Treat the first DevEco Studio build as the acceptance test for the `.ets` sources. Everything a
 component decides, such as colors, sizes, and error state, lives in the tested `.ts` resolvers.
@@ -150,24 +154,24 @@ Token groups are exported for custom components: `LumenColors`, `LumenSpacing`, 
 
 ## Components
 
-| Component | Contract |
-| --- | --- |
-| `LumenTheme` | Light and dark semantic foundations; follows the system color mode |
-| `LumenText` | Body, caption, label, and title roles with semantic tones |
-| `LumenSurface` | Canvas, surface, muted, and strong backgrounds with token padding and radius |
-| `LumenButton` | Primary, secondary, quiet, success, and danger intents in three sizes; loading and disabled states |
-| `LumenTextField` | Labeled single-line entry with error and disabled states |
-| `LumenTextarea` | Labeled multiline entry with line-clamped minimum height, supporting copy, and error state |
-| `LumenCard` | Neutral or semantic bordered container; `onPress` renders a native button |
-| `LumenAlert` | Non-live bordered feedback container in default, destructive, success, and warning variants |
-| `LumenBadge` | Noninteractive status text; neutral, accent, danger, success, and warning tones |
-| `LumenDivider` | One-vp horizontal semantic separator; decorative for screen readers |
-| `LumenSkeleton` | Static text, rectangle, and circle placeholders; decorative unless labeled |
-| `LumenSpinner` | Native indeterminate activity; brand tint by default, named unless decorative |
-| `LumenProgress` | Native determinate progress bar with a named range and a configurable maximum |
-| `LumenCheckbox` | Native Boolean selection with label, supporting description, and disabled state |
-| `LumenRadioGroup` | Named native single selection from labeled options with descriptions and disabled states |
-| `LumenToggle` | Native on/off switch with label, supporting description, and disabled state |
+| Component         | Contract                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| `LumenTheme`      | Light and dark semantic foundations; follows the system color mode                                 |
+| `LumenText`       | Body, caption, label, and title roles with semantic tones                                          |
+| `LumenSurface`    | Canvas, surface, muted, and strong backgrounds with token padding and radius                       |
+| `LumenButton`     | Primary, secondary, quiet, success, and danger intents in three sizes; loading and disabled states |
+| `LumenTextField`  | Labeled single-line entry with error and disabled states                                           |
+| `LumenTextarea`   | Labeled multiline entry with line-clamped minimum height, supporting copy, and error state         |
+| `LumenCard`       | Neutral or semantic bordered container; `onPress` renders a native button                          |
+| `LumenAlert`      | Non-live bordered feedback container in default, destructive, success, and warning variants        |
+| `LumenBadge`      | Noninteractive status text; neutral, accent, danger, success, and warning tones                    |
+| `LumenDivider`    | One-vp horizontal semantic separator; decorative for screen readers                                |
+| `LumenSkeleton`   | Static text, rectangle, and circle placeholders; decorative unless labeled                         |
+| `LumenSpinner`    | Native indeterminate activity; brand tint by default, named unless decorative                      |
+| `LumenProgress`   | Native determinate progress bar with a named range and a configurable maximum                      |
+| `LumenCheckbox`   | Native Boolean selection with label, supporting description, and disabled state                    |
+| `LumenRadioGroup` | Named native single selection from labeled options with descriptions and disabled states           |
+| `LumenToggle`     | Native on/off switch with label, supporting description, and disabled state                        |
 
 Some property names differ from the other adapters because a custom component can't redeclare
 ArkUI's universal attributes: `controlSize` instead of `size`, `inset` instead of `padding`,
@@ -217,12 +221,16 @@ LumenCheckbox({
   checked: this.accepted,
   label: 'Accept the terms',
   description: 'Required to continue',
-  onCheckedChange: (checked: boolean) => { this.accepted = checked }
+  onCheckedChange: (checked: boolean) => {
+    this.accepted = checked
+  }
 })
 LumenToggle({
   value: this.notifications,
   label: 'Notifications',
-  onValueChange: (value: boolean) => { this.notifications = value }
+  onValueChange: (value: boolean) => {
+    this.notifications = value
+  }
 })
 ```
 
@@ -247,7 +255,7 @@ native interaction verification, including screen readers and touch-target behav
 ```bash
 pnpm run generate:platform-tokens
 pnpm --filter @santi020k/lumen-arkui run typecheck
-pnpm --filter @santi020k/lumen-arkui run lint
+pnpm run lint:affected
 pnpm --filter @santi020k/lumen-arkui run test
 pnpm run check:native-contracts
 ```

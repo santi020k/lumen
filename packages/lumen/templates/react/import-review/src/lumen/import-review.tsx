@@ -1,7 +1,5 @@
-import type { ReactNode } from 'react'
-import { useId, useRef, useState } from 'react'
-
 import { Alert, Badge, Button, Card, ChangeSummary, type ChangeSummaryProps, Stack } from '@santi020k/lumen-react'
+import { type ReactNode, useId, useRef, useState } from 'react'
 
 export interface ImportReviewIssue {
   id: string
@@ -45,10 +43,20 @@ export interface ImportReviewRecipeProps {
 
 /** Pure review presentation. No CSV parsing, record matching or implicit reconciliation. */
 export const ImportReviewRecipe = ({
-  label, issues, records, summary, pending = false, onConfirm, onIssue, labels
+  label,
+  issues,
+  records,
+  summary,
+  pending = false,
+  onConfirm,
+  onIssue,
+  labels
 }: ImportReviewRecipeProps) => {
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined)
-  const index = Math.max(0, records.findIndex(record => record.id === selectedId))
+  const index = Math.max(
+    0,
+    records.findIndex(record => record.id === selectedId)
+  )
   const record = records[index]
   const headingId = useId()
   const detailRef = useRef<HTMLElement>(null)
@@ -73,69 +81,69 @@ export const ImportReviewRecipe = ({
             <ul>
               {issues.map(issue => (
                 <li key={issue.id}>
-                  <Badge variant={issue.blocking ? 'warning' : 'outline'}>{issue.blocking ? labels.blocking : labels.warning}</Badge>
-                  {' '}
-                  {onIssue ?
-                    (
-                      <Button
-                        type="button"
-                        variant="link"
-                        disabled={pending}
-                        onClick={() => {
-                          onIssue(issue.id)
-                        }}
-                      >
-                        {issue.location}
-                      </Button>
-                    ) :
-                    <strong>{issue.location}</strong>}
-                  {' '}
+                  <Badge variant={issue.blocking ? 'warning' : 'outline'}>
+                    {issue.blocking ? labels.blocking : labels.warning}
+                  </Badge>{' '}
+                  {onIssue ? (
+                    <Button
+                      type="button"
+                      variant="link"
+                      disabled={pending}
+                      onClick={() => {
+                        onIssue(issue.id)
+                      }}
+                    >
+                      {issue.location}
+                    </Button>
+                  ) : (
+                    <strong>{issue.location}</strong>
+                  )}{' '}
                   {issue.message}
                 </li>
               ))}
             </ul>
           </Alert>
         )}
-        {record ?
-          (
-            <Card>
-              <section ref={detailRef} tabIndex={-1} aria-labelledby={headingId}>
-                <h3 id={headingId}>{record.label}</h3>
-                <ChangeSummary
-                  label={labels.records}
-                  items={record.changes}
-                  beforeLabel={labels.before}
-                  afterLabel={labels.after}
-                  changedLabel={labels.changed}
-                  unchangedLabel={labels.unchanged}
-                />
-              </section>
-              <Stack direction="horizontal" wrap gap="related">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={pending || index === 0}
-                  onClick={() => {
-                    move(index - 1)
-                  }}
-                >
-                  {labels.previous}
-                </Button>
-                <p role="status">{labels.position(index + 1, records.length)}</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={pending || index >= records.length - 1}
-                  onClick={() => {
-                    move(index + 1)
-                  }}
-                >
-                  {labels.next}
-                </Button>
-              </Stack>
-            </Card>
-          ) :
-          <p role="status">{labels.empty}</p>}
+        {record ? (
+          <Card>
+            <section ref={detailRef} tabIndex={-1} aria-labelledby={headingId}>
+              <h3 id={headingId}>{record.label}</h3>
+              <ChangeSummary
+                label={labels.records}
+                items={record.changes}
+                beforeLabel={labels.before}
+                afterLabel={labels.after}
+                changedLabel={labels.changed}
+                unchangedLabel={labels.unchanged}
+              />
+            </section>
+            <Stack direction="horizontal" wrap gap="related">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending || index === 0}
+                onClick={() => {
+                  move(index - 1)
+                }}
+              >
+                {labels.previous}
+              </Button>
+              <p role="status">{labels.position(index + 1, records.length)}</p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending || index >= records.length - 1}
+                onClick={() => {
+                  move(index + 1)
+                }}
+              >
+                {labels.next}
+              </Button>
+            </Stack>
+          </Card>
+        ) : (
+          <p role="status">{labels.empty}</p>
+        )}
         <Button
           type="button"
           loading={pending}

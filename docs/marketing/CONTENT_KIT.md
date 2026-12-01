@@ -59,7 +59,7 @@ Reuse directly from `STRATEGY.md`'s message-pillar table; do not invent new pill
   guesswork."
 - "Free and MIT licensed, with no adoption gate."
 - "Localization-ready primitives, including a demonstrated English/Spanish `LanguageToggle`
-  default." *(always pair with the full approved sentence above, not this shorthand, in public copy)*
+  default." _(always pair with the full approved sentence above, not this shorthand, in public copy)_
 - "Dogfooded across the maintainer's own sibling projects before it reaches anyone else."
 
 ## Install snippets
@@ -96,15 +96,15 @@ append the UTM pattern documented there:
 ?utm_source=<channel>&utm_medium=<format>&utm_campaign=<campaign>&utm_content=<asset>
 ```
 
-| Audience intent | Destination |
-| --- | --- |
-| Wants to try Lumen | `/guides/ship-a-settings-screen` |
-| Wants a working starting point | `/templates` |
-| Uses an AI coding tool | `/guides/build-ui-with-ai` |
-| Wants to compare AI token use | `/guides/measure-ai-ui-token-usage` |
-| Needs structured AI context | `/docs/mcp` |
-| Built something | `/community` |
-| Evaluating for a team | `/teams` |
+| Audience intent                | Destination                         |
+| ------------------------------ | ----------------------------------- |
+| Wants to try Lumen             | `/guides/ship-a-settings-screen`    |
+| Wants a working starting point | `/templates`                        |
+| Uses an AI coding tool         | `/guides/build-ui-with-ai`          |
+| Wants to compare AI token use  | `/guides/measure-ai-ui-token-usage` |
+| Needs structured AI context    | `/docs/mcp`                         |
+| Built something                | `/community`                        |
+| Evaluating for a team          | `/teams`                            |
 
 Do not link to any route that is not confirmed live in the current `apps/docs/src/pages` tree.
 

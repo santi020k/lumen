@@ -6,13 +6,13 @@ scale supports those relationships; it does not mean every gap should be equal.
 
 ## Ownership
 
-| Concern | Owner |
-| --- | --- |
-| Distance between siblings | The parent `Stack` or `Grid` |
+| Concern                                 | Owner                                    |
+| --------------------------------------- | ---------------------------------------- |
+| Distance between siblings               | The parent `Stack` or `Grid`             |
 | Distance from content to a surface edge | `Card` or the matching surface component |
-| Label, control, hint and error spacing | `Field` |
-| Heading, paragraph and list rhythm | `Prose` or `Typography` |
-| Outer border and corners | One enclosing surface |
+| Label, control, hint and error spacing  | `Field`                                  |
+| Heading, paragraph and list rhythm      | `Prose` or `Typography`                  |
+| Outer border and corners                | One enclosing surface                    |
 
 Do not add child margins on top of a parent's gap. `Stack` and `Grid` clear direct-child external
 margins. `Card` owns its direct-child gap; its parts have no external margins. Empty parts and parts
@@ -24,18 +24,18 @@ whitespace-only wrappers. Use a nested `Stack` for groups inside `CardContent`.
 `tokens/lumen.tokens.json` owns the scale and role aliases. The platform-token generator emits
 web variables into the shared stylesheet alongside the native numeric foundations.
 
-| Gap | Default size | CSS variable |
-| --- | --- | --- |
-| `none` | 0 | `--ui-space-zero` |
-| `xs` | 4px | `--ui-space-xs` |
-| `sm` | 8px | `--ui-space-sm` |
-| `md` | 12px | `--ui-space-md` |
-| `lg` | 16px | `--ui-space-lg` |
-| `xl` | 24px | `--ui-space-xl` |
-| `2xl` | 32px | `--ui-space-2xl` |
-| `3xl` | 48px | `--ui-space-3xl` |
-| `related` | `sm` / 8px | `--ui-space-related` |
-| `group` | `lg` / 16px | `--ui-space-group` |
+| Gap       | Default size | CSS variable         |
+| --------- | ------------ | -------------------- |
+| `none`    | 0            | `--ui-space-zero`    |
+| `xs`      | 4px          | `--ui-space-xs`      |
+| `sm`      | 8px          | `--ui-space-sm`      |
+| `md`      | 12px         | `--ui-space-md`      |
+| `lg`      | 16px         | `--ui-space-lg`      |
+| `xl`      | 24px         | `--ui-space-xl`      |
+| `2xl`     | 32px         | `--ui-space-2xl`     |
+| `3xl`     | 48px         | `--ui-space-3xl`     |
+| `related` | `sm` / 8px   | `--ui-space-related` |
+| `group`   | `lg` / 16px  | `--ui-space-group`   |
 | `section` | `2xl` / 32px | `--ui-space-section` |
 
 Web dimensions use `rem`; pixel equivalents assume a 16px root. Stack and Grid default to `group`,

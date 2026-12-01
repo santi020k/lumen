@@ -12,7 +12,16 @@ interface Props {
   title: string
 }
 
-const { currentLabel, destinationLabel, href, linkLabel, newTab = false, replacementDetail, replacementLabel, title } = Astro.props
+const {
+  currentLabel,
+  destinationLabel,
+  href,
+  linkLabel,
+  newTab = false,
+  replacementDetail,
+  replacementLabel,
+  title
+} = Astro.props
 ---
 
 <Callout aria-label={title} class="editorial-replacement">

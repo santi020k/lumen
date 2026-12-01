@@ -14,19 +14,12 @@ export interface NativeComponentCapture {
 
 const captures = manifest.captures as NativeComponentCapture[]
 
-const captureByKey = new Map(
-  captures.map(capture => [`${capture.platform}:${capture.slug}`, capture] as const)
-)
+const captureByKey = new Map(captures.map(capture => [`${capture.platform}:${capture.slug}`, capture] as const))
 
-const findNativeComponentCapture = (
-  platform: NativePlatformId,
-  slug: string
-): NativeComponentCapture | undefined => captureByKey.get(`${platform}:${slug}`)
+const findNativeComponentCapture = (platform: NativePlatformId, slug: string): NativeComponentCapture | undefined =>
+  captureByKey.get(`${platform}:${slug}`)
 
-export const getNativeComponentCapture = (
-  platform: NativePlatformId,
-  slug: string
-): NativeComponentCapture => {
+export const getNativeComponentCapture = (platform: NativePlatformId, slug: string): NativeComponentCapture => {
   const capture = findNativeComponentCapture(platform, slug)
 
   if (!capture) {

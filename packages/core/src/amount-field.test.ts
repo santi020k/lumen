@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
-import { createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountRangeState, getLumenAmountValue, parseLumenAmountDraft } from './amount-field.js'
+import {
+  createLumenAmountFieldController,
+  formatLumenAmountDraft,
+  getLumenAmountRangeState,
+  getLumenAmountValue,
+  parseLumenAmountDraft
+} from './amount-field.js'
 
 describe('exact amount presentation', () => {
-  test('formats large values without floating-point rounding', () => {
+  it('formats large values without floating-point rounding', () => {
     const draft = '9007199254740993123456789.05'
 
     expect(formatLumenAmountDraft(draft)).toBe('9,007,199,254,740,993,123,456,789.05')
@@ -13,14 +19,17 @@ describe('exact amount presentation', () => {
     expect(getLumenAmountValue(draft)).toBe(draft)
   })
 
-  test.each(['en-US', 'es-CO', 'de-DE', 'hi-IN', 'ar-EG'])('round trips locale %s including exact fraction zeroes', locale => {
-    const options = { locale, allowNegative: true }
-    const formatted = formatLumenAmountDraft('-1234567.50', options)
+  it.each(['en-US', 'es-CO', 'de-DE', 'hi-IN', 'ar-EG'])(
+    'round trips locale %s including exact fraction zeroes',
+    locale => {
+      const options = { locale, allowNegative: true }
+      const formatted = formatLumenAmountDraft('-1234567.50', options)
 
-    expect(parseLumenAmountDraft(formatted, options)).toBe('-1234567.50')
-  })
+      expect(parseLumenAmountDraft(formatted, options)).toBe('-1234567.50')
+    }
+  )
 
-  test('preserves clearing and intermediate drafts without a submittable amount', () => {
+  it('preserves clearing and intermediate drafts without a submittable amount', () => {
     for (const draft of ['', '-', '1.', '-0.']) {
       expect(formatLumenAmountDraft(draft, { allowNegative: true })).toBe(draft)
       expect(getLumenAmountValue(draft)).toBeUndefined()
@@ -29,29 +38,36 @@ describe('exact amount presentation', () => {
     expect(parseLumenAmountDraft('.5')).toBe('0.5')
   })
 
-  test.each(['1,23', '1e3', '$ 12', '12abc', '1.234', '--12', '-12', '9'.repeat(10000)])('rejects unsupported or ambiguous paste %s', source => {
-    expect(parseLumenAmountDraft(source)).toBeUndefined()
-  })
+  it.each(['1,23', '1e3', '$ 12', '12abc', '1.234', '--12', '-12', '9'.repeat(10000)])(
+    'rejects unsupported or ambiguous paste %s',
+    source => {
+      expect(parseLumenAmountDraft(source)).toBeUndefined()
+    }
+  )
 
-  test.each([
-    ['en-US', '1.2,3'], ['en-US', '1.2,,3'], ['es-CO', '1,2.3'], ['es-CO', '1,2..3']
+  it.each([
+    ['en-US', '1.2,3'],
+    ['en-US', '1.2,,3'],
+    ['es-CO', '1,2.3'],
+    ['es-CO', '1,2..3']
   ])('rejects fractional group separators in %s paste %s', (locale, source) => {
     expect(parseLumenAmountDraft(source, { locale })).toBeUndefined()
   })
 
-  test('permits temporary group disruption while editing and never truncates precision', () => {
+  it('permits temporary group disruption while editing and never truncates precision', () => {
     expect(parseLumenAmountDraft('1,23', {}, false)).toBe('123')
     expect(parseLumenAmountDraft('1.2', { fractionDigits: 0 })).toBeUndefined()
     expect(() => formatLumenAmountDraft('1', { fractionDigits: 21 })).toThrow(RangeError)
   })
 
-  test('synchronizes native form values, caret, composition, validity, reset and disposal', async () => {
+  it('synchronizes native form values, caret, composition, validity, reset and disposal', async () => {
     const form = document.createElement('form')
     const root = document.createElement('span')
 
     root.setAttribute('default-value', '1234')
 
-    root.innerHTML = '<input data-ui-amount-input required aria-label="Amount"><input data-ui-amount-value type="hidden" name="amount">'
+    root.innerHTML =
+      '<input data-ui-amount-input required aria-label="Amount"><input data-ui-amount-value type="hidden" name="amount">'
 
     form.append(root)
 
@@ -128,7 +144,8 @@ describe('exact amount presentation', () => {
 test('amount resets follow current external form ownership and respect cancellation and disposal', async () => {
   const container = document.createElement('div')
 
-  container.innerHTML = '<form id="amount-a"></form><form id="amount-b"></form><span default-value="1"><input data-ui-amount-input form="amount-a"><input data-ui-amount-value type="hidden" form="amount-a"></span>'
+  container.innerHTML =
+    '<form id="amount-a"></form><form id="amount-b"></form><span default-value="1"><input data-ui-amount-input form="amount-a"><input data-ui-amount-value type="hidden" form="amount-a"></span>'
 
   document.body.append(container)
 
@@ -166,9 +183,13 @@ test('amount resets follow current external form ownership and respect cancellat
 
     controller.setValue('7')
 
-    b.addEventListener('reset', event => {
-      event.preventDefault()
-    }, { once: true })
+    b.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
 
     b.reset()
 
@@ -197,7 +218,8 @@ test.each([false, true])('amount edits honor disabled fieldset state and first l
 
   fieldset.disabled = true
 
-  fieldset.innerHTML = '<legend></legend><span default-value="1"><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>'
+  fieldset.innerHTML =
+    '<legend></legend><span default-value="1"><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>'
 
   const root = fieldset.querySelector('span')
   const input = fieldset.querySelector('input')
@@ -256,7 +278,8 @@ test('amount refresh moves reset ownership and cannot resurrect a destroyed cont
   const frame = document.createElement('iframe')
   const form = document.createElement('form')
 
-  form.innerHTML = '<span default-value="1"><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>'
+  form.innerHTML =
+    '<span default-value="1"><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>'
 
   document.body.append(form, frame)
 
@@ -320,7 +343,9 @@ test('parses native Intl grouped negative amounts in RTL locales and ASCII-minus
 
   expect(parseLumenAmountDraft('-1\u00a0234', { allowNegative: true, locale: 'sv-SE' })).toBe('-1234')
   expect(parseLumenAmountDraft('-1\u00a0234,50', { allowNegative: true, locale: 'sv-SE' })).toBe('-1234.50')
-  expect(parseLumenAmountDraft(new Intl.NumberFormat('ar-EG').format(-1234.45), { allowNegative: false, locale: 'ar-EG' })).toBeUndefined()
+  expect(
+    parseLumenAmountDraft(new Intl.NumberFormat('ar-EG').format(-1234.45), { allowNegative: false, locale: 'ar-EG' })
+  ).toBeUndefined()
   expect(parseLumenAmountDraft('\u061c-١٬٢٣', { allowNegative: true, locale: 'ar-EG' })).toBeUndefined()
   expect(parseLumenAmountDraft('\u061c-١٬٢٣٤٫٤٬٥', { allowNegative: true, locale: 'ar-EG' })).toBeUndefined()
 })
@@ -417,7 +442,7 @@ const mountAmount = (attributes: Record<string, string> = {}, inputAttributes = 
 }
 
 describe('amount caret preservation', () => {
-  test('keeps the caret after the typed digit when grouping shifts characters', () => {
+  it('keeps the caret after the typed digit when grouping shifts characters', () => {
     const { dispose, edit, input } = mountAmount({ 'default-value': '123' })
 
     try {
@@ -437,7 +462,7 @@ describe('amount caret preservation', () => {
     }
   })
 
-  test('deleting a group separator removes the adjacent digit in either direction', () => {
+  it('deleting a group separator removes the adjacent digit in either direction', () => {
     const { dispose, edit, input, submission } = mountAmount({ 'default-value': '1234567' })
 
     try {
@@ -460,7 +485,7 @@ describe('amount caret preservation', () => {
     }
   })
 
-  test('drops leading zeros from the display without moving the caret past the typed digit', () => {
+  it('drops leading zeros from the display without moving the caret past the typed digit', () => {
     const { dispose, edit, input } = mountAmount({ 'default-value': '0' })
 
     try {
@@ -473,7 +498,7 @@ describe('amount caret preservation', () => {
     }
   })
 
-  test('pasting places the caret after the pasted digits and rejected input keeps the caret in place', () => {
+  it('pasting places the caret after the pasted digits and rejected input keeps the caret in place', () => {
     const { dispose, edit, input, submission } = mountAmount({ 'default-value': '5' })
 
     try {
@@ -493,7 +518,7 @@ describe('amount caret preservation', () => {
     }
   })
 
-  test('a repeated decimal separator moves after the existing one in comma-decimal locales', () => {
+  it('a repeated decimal separator moves after the existing one in comma-decimal locales', () => {
     const { dispose, edit, input, submission } = mountAmount({ locale: 'es-CO', 'default-value': '1234.50' })
 
     try {
@@ -518,7 +543,7 @@ describe('amount caret preservation', () => {
 })
 
 describe('amount range constraints', () => {
-  test('compares exact decimal strings without floating-point conversion', () => {
+  it('compares exact decimal strings without floating-point conversion', () => {
     expect(getLumenAmountRangeState('10', { min: '10', max: '10.00' })).toBeUndefined()
     expect(getLumenAmountRangeState('9.99', { min: '10' })).toBe('rangeUnderflow')
     expect(getLumenAmountRangeState('-0', { min: '0' })).toBeUndefined()
@@ -530,18 +555,21 @@ describe('amount range constraints', () => {
     expect(getLumenAmountRangeState('1.', { min: '5' })).toBeUndefined()
   })
 
-  test.each(['abc', '1e3', '1.', '.5', '1,000'])('rejects incomplete bound %s', bound => {
+  it.each(['abc', '1e3', '1.', '.5', '1,000'])('rejects incomplete bound %s', bound => {
     expect(() => getLumenAmountRangeState('1', { min: bound })).toThrow(RangeError)
     expect(() => getLumenAmountRangeState('1', { max: bound })).toThrow(RangeError)
   })
 
-  test('sets localizable constraint validity and mirrors constraints onto the submitted input', () => {
-    const { dispose, edit, form, input, submission } = mountAmount({
-      min: '1000',
-      max: '5000.5',
-      'default-value': '',
-      'range-overflow-message': 'Máximo {max}.'
-    }, 'required')
+  it('sets localizable constraint validity and mirrors constraints onto the submitted input', () => {
+    const { dispose, edit, form, input, submission } = mountAmount(
+      {
+        min: '1000',
+        max: '5000.5',
+        'default-value': '',
+        'range-overflow-message': 'Máximo {max}.'
+      },
+      'required'
+    )
 
     try {
       expect(submission.required).toBe(true)
@@ -573,7 +601,7 @@ describe('amount range constraints', () => {
     }
   })
 
-  test('throws for an invalid authored bound and omits absent bounds', () => {
+  it('throws for an invalid authored bound and omits absent bounds', () => {
     expect(() => mountAmount({ min: '1e3' })).toThrow(RangeError)
 
     for (const form of document.querySelectorAll('form')) form.remove()

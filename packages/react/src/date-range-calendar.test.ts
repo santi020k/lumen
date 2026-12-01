@@ -53,10 +53,15 @@ test('highlights inclusive ranges, adjusts crossed endpoints and follows preset 
     expect(container.querySelectorAll('button[aria-pressed="true"]')).toHaveLength(1)
     expect(container.querySelector('button[aria-pressed="true"]')?.textContent).toBe('Same dates')
     await click('section:first-child [data-date="2026-09-25"]')
-    expect([...container.querySelectorAll('.ui-range-calendar__endpoint strong')].map(element => element.textContent))
-      .toEqual(['2026-09-25', '2026-09-25'])
+    expect(
+      [...container.querySelectorAll('.ui-range-calendar__endpoint strong')].map(element => element.textContent)
+    ).toEqual(['2026-09-25', '2026-09-25'])
     await click('button[aria-pressed]')
-    expect([...container.querySelectorAll('[data-ui-calendar-label]')].every(element => element.textContent.includes('October'))).toBe(true)
+    expect(
+      [...container.querySelectorAll('[data-ui-calendar-label]')].every(element =>
+        element.textContent.includes('October')
+      )
+    ).toBe(true)
     expect(container.querySelector('[data-date="2026-10-15"]')?.getAttribute('data-in-range')).toBe('true')
     const day = container.querySelector('section:first-child [data-date="2026-10-01"]')
 
@@ -89,13 +94,15 @@ test.each(['ltr', 'rtl'] as const)('moves focus in both range calendars in %s di
   try {
     await act(async () => {
       await Promise.resolve()
-      root.render(createElement(DateRangeCalendar, {
-        dir,
-        value: { start: '2026-09-10', end: '2026-09-20' },
-        onValueChange: () => undefined,
-        locale: 'en-US',
-        labels: { start: 'From', end: 'To', presets: 'Quick range' }
-      }))
+      root.render(
+        createElement(DateRangeCalendar, {
+          dir,
+          value: { start: '2026-09-10', end: '2026-09-20' },
+          onValueChange: () => undefined,
+          locale: 'en-US',
+          labels: { start: 'From', end: 'To', presets: 'Quick range' }
+        })
+      )
     })
     for (const [index, date] of ['2026-09-10', '2026-09-20'].entries()) {
       const day = container.querySelectorAll('section')[index]?.querySelector(`[data-date="${date}"]`)
@@ -134,16 +141,19 @@ test.each(['single', 'range'])('moves successive calendar keys in an iframe: %s'
   try {
     await act(async () => {
       await Promise.resolve()
-      root.render(kind === 'single' ?
-        createElement(Calendar, {
-          defaultValue: '2026-09-10', locale: 'en-US'
-        }) :
-        createElement(DateRangeCalendar, {
-          value: { start: '2026-09-10', end: '2026-09-20' },
-          onValueChange: () => undefined,
-          locale: 'en-US',
-          labels: { start: 'From', end: 'To', presets: 'Quick range' }
-        }))
+      root.render(
+        kind === 'single'
+          ? createElement(Calendar, {
+              defaultValue: '2026-09-10',
+              locale: 'en-US'
+            })
+          : createElement(DateRangeCalendar, {
+              value: { start: '2026-09-10', end: '2026-09-20' },
+              onValueChange: () => undefined,
+              locale: 'en-US',
+              labels: { start: 'From', end: 'To', presets: 'Quick range' }
+            })
+      )
     })
     const day = container.querySelector<HTMLElement>('[data-date="2026-09-10"]')
     if (!day) throw new Error('Missing iframe calendar day')
@@ -165,34 +175,45 @@ test.each(['single', 'range'])('moves successive calendar keys in an iframe: %s'
   }
 })
 
-test.each([null, 1, 'presets', {}, [null], [{ label: 1, value: { start: '2026-09-01', end: '2026-09-30' } }], [{ label: 'Invalid', value: null }], [{ label: 'Invalid', value: { start: 1, end: '2026-09-30' } }], new Array(2)])(
-  'fails closed on malformed decoded presets: %j', async presets => {
-    const container = document.createElement('div')
+test.each([
+  null,
+  1,
+  'presets',
+  {},
+  [null],
+  [{ label: 1, value: { start: '2026-09-01', end: '2026-09-30' } }],
+  [{ label: 'Invalid', value: null }],
+  [{ label: 'Invalid', value: { start: 1, end: '2026-09-30' } }],
+  new Array(2)
+])('fails closed on malformed decoded presets: %j', async presets => {
+  const container = document.createElement('div')
 
-    document.body.append(container)
-    const root = createRoot(container)
+  document.body.append(container)
+  const root = createRoot(container)
 
-    try {
-      await act(async () => {
-        await Promise.resolve()
-        const view: unknown = Reflect.apply(createElement, undefined, [DateRangeCalendar, {
+  try {
+    await act(async () => {
+      await Promise.resolve()
+      const view: unknown = Reflect.apply(createElement, undefined, [
+        DateRangeCalendar,
+        {
           presets,
           value: { start: '2026-09-01', end: '2026-09-30' },
           onValueChange: () => undefined,
           labels: { start: 'From', end: 'To', presets: 'Ranges' }
-        }])
+        }
+      ])
 
-        if (!isValidElement(view)) throw new Error('Expected calendar')
+      if (!isValidElement(view)) throw new Error('Expected calendar')
 
-        root.render(view)
-      })
-      expect(container.querySelector('nav')).toBeNull()
-      expect(container.querySelectorAll('[role="grid"]')).toHaveLength(2)
-    } finally {
-      act(() => {
-        root.unmount()
-      })
-      container.remove()
-    }
+      root.render(view)
+    })
+    expect(container.querySelector('nav')).toBeNull()
+    expect(container.querySelectorAll('[role="grid"]')).toHaveLength(2)
+  } finally {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
   }
-)
+})

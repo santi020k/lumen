@@ -12,14 +12,18 @@ export interface LumenTreeRow {
   disabled: boolean
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 const optionalBoolean = (value: unknown): boolean => value === undefined || typeof value === 'boolean'
 
 const isTreeNode = (value: unknown): value is LumenTreeNode => {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.label !== 'string') return false
 
-  return (value.parentId == null || typeof value.parentId === 'string') &&
-    optionalBoolean(value.disabled) && optionalBoolean(value.selectable)
+  return (
+    (value.parentId == null || typeof value.parentId === 'string') &&
+    optionalBoolean(value.disabled) &&
+    optionalBoolean(value.selectable)
+  )
 }
 
 const validNodes = (value: unknown): value is readonly LumenTreeNode[] => {
@@ -131,7 +135,9 @@ export class LumenTreeModel {
     if (!this.valid || !isLumenTreeIdSet(expandedIds)) return []
 
     const result: LumenTreeRow[] = []
-    const stack = this.childrenOf(null).map(node => ({ node, depth: 0 })).reverse()
+    const stack = this.childrenOf(null)
+      .map(node => ({ node, depth: 0 }))
+      .reverse()
 
     while (stack.length > 0) {
       const entry = stack.pop()

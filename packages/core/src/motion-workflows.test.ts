@@ -19,7 +19,7 @@ const preference = {
   removeEventListener: vi.fn(),
   removeListener: vi.fn()
 }
-const animations: { cancel: ReturnType<typeof vi.fn>, finished: Promise<void>, finish: () => void }[] = []
+const animations: { cancel: ReturnType<typeof vi.fn>; finished: Promise<void>; finish: () => void }[] = []
 const animate = vi.fn(() => {
   let finish = (): void => {
     throw new Error('Animation not initialized')
@@ -52,7 +52,9 @@ const fixture = (): HTMLDivElement => {
   root.innerHTML = '<button data-ui-motion-key="one" id="one">One</button><button data-ui-motion-key="two">Two</button>'
   document.body.append(root)
   for (const child of root.querySelectorAll<HTMLElement>('button')) {
-    vi.spyOn(child, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, [...root.children].indexOf(child) * 40, 100, 40))
+    vi.spyOn(child, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, [...root.children].indexOf(child) * 40, 100, 40)
+    )
   }
   return root
 }
@@ -69,7 +71,10 @@ test('moves stable keyed nodes without replacing them or losing keyboard focus',
   expect(document.activeElement).toBe(first)
   expect(root.lastElementChild).toBe(first)
   expect(animate).toHaveBeenCalledTimes(2)
-  expect(animate).toHaveBeenCalledWith([{ translate: '0px -40px' }, { translate: '0px 0px' }], expect.objectContaining({ duration: 160 }))
+  expect(animate).toHaveBeenCalledWith(
+    [{ translate: '0px -40px' }, { translate: '0px 0px' }],
+    expect.objectContaining({ duration: 160 })
+  )
   controller.destroy()
   expect(animations.every(animation => animation.cancel.mock.calls.length === 1)).toBe(true)
 })
@@ -170,10 +175,12 @@ test('view changes execute once when unsupported, reduced, or synchronously reje
   const update = vi.fn()
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(1)
-  Object.defineProperty(document, 'startViewTransition', { configurable: true,
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
     value: () => {
       throw new Error('Unavailable')
-    } })
+    }
+  })
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(2)
   preference.matches = true
@@ -193,9 +200,11 @@ test('view transition rendering failure preserves successful updates and applica
   const update = vi.fn()
   await runLumenViewTransition(document, update)
   expect(update).toHaveBeenCalledTimes(1)
-  await expect(runLumenViewTransition(document, () => {
-    throw new Error('Application error')
-  })).rejects.toThrow('Application error')
+  await expect(
+    runLumenViewTransition(document, () => {
+      throw new Error('Application error')
+    })
+  ).rejects.toThrow('Application error')
 })
 
 test('entering items stagger in document order, hold their first frame, and cap at maxDelay', () => {
@@ -248,11 +257,13 @@ const appendKeyed = (root: HTMLElement, keys: readonly string[]): void => {
 const enteringDelays = (): unknown[] => {
   const calls: readonly unknown[][] = animate.mock.calls
 
-  return calls.filter(call => JSON.stringify(call[0]).includes('"opacity":0')).map(call => {
-    const timing = call[1]
+  return calls
+    .filter(call => JSON.stringify(call[0]).includes('"opacity":0'))
+    .map(call => {
+      const timing = call[1]
 
-    return typeof timing === 'object' && timing !== null && 'delay' in timing ? timing.delay : 0
-  })
+      return typeof timing === 'object' && timing !== null && 'delay' in timing ? timing.delay : 0
+    })
 }
 
 test('running entrances do not interrupt the next update, which staggers its own new items', () => {
@@ -296,7 +307,9 @@ test('focusing an item that is still waiting to enter shows it at once', () => {
     appendKeyed(root, ['three'])
   })
 
-  root.querySelector<HTMLElement>('[data-ui-motion-key="three"]')?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  root
+    .querySelector<HTMLElement>('[data-ui-motion-key="three"]')
+    ?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
 
   expect(finish).toHaveBeenCalledOnce()
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, useEffect } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { useForm, type UseFormReturn } from 'react-hook-form'
+import { type UseFormReturn, useForm } from 'react-hook-form'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -25,17 +25,32 @@ const Fixture = ({ onReady }: { onReady: (methods: UseFormReturn<Values>) => voi
   }, [methods, onReady])
 
   return (
-    <form onSubmit={event => {
-      void methods.handleSubmit(() => undefined)(event)
-    }}
+    <form
+      onSubmit={event => {
+        // Rethrow so an unexpected rejection still fails the test as an unhandled rejection.
+        methods
+          .handleSubmit(() => undefined)(event)
+          .catch((error: unknown) => {
+            throw error
+          })
+      }}
     >
-      <LumenDatePickerController aria-label="Managed date" control={methods.control} id="managed-date" name="date" rules={{ required: 'Choose a date' }} />
+      <LumenDatePickerController
+        aria-label="Managed date"
+        control={methods.control}
+        id="managed-date"
+        name="date"
+        rules={{ required: 'Choose a date' }}
+      />
       <LumenSelectController
         aria-label="Managed role"
         control={methods.control}
         id="managed-role"
         name="role"
-        options={[{ label: 'Designer', value: 'designer' }, { label: 'Engineer', value: 'engineer' }]}
+        options={[
+          { label: 'Designer', value: 'designer' },
+          { label: 'Engineer', value: 'engineer' }
+        ]}
         placeholder="Choose a role"
         rules={{ required: 'Choose a role' }}
       />
@@ -44,7 +59,10 @@ const Fixture = ({ onReady }: { onReady: (methods: UseFormReturn<Values>) => voi
         control={methods.control}
         id="managed-member"
         name="member"
-        options={[{ label: 'Amina', value: 'amina' }, { label: 'Bruno', value: 'bruno' }]}
+        options={[
+          { label: 'Amina', value: 'amina' },
+          { label: 'Bruno', value: 'bruno' }
+        ]}
         rules={{ required: 'Choose a member' }}
       />
       <output data-touched-member>{String(Boolean(methods.formState.touchedFields.member))}</output>
@@ -52,7 +70,9 @@ const Fixture = ({ onReady }: { onReady: (methods: UseFormReturn<Values>) => voi
       <output data-touched-role>{String(Boolean(methods.formState.touchedFields.role))}</output>
       <output data-error-date>{methods.formState.errors.date?.message}</output>
       <button type="submit">Submit</button>
-      <button id="outside" type="button">Outside</button>
+      <button id="outside" type="button">
+        Outside
+      </button>
     </form>
   )
 }
@@ -91,9 +111,10 @@ beforeEach(async () => {
   root = createRoot(container)
   await run(() => {
     root.render(
-      <Fixture onReady={methods => {
-        form = methods
-      }}
+      <Fixture
+        onReady={methods => {
+          form = methods
+        }}
       />
     )
   })
@@ -175,17 +196,24 @@ test('the managed DatePicker still submits its native value and survives a RHF r
   expect(element('[data-touched-date]', HTMLOutputElement).textContent).toBe('false')
 })
 
+const Renamed = ({ name }: { name: 'role' | 'member' }) => {
+  const methods = useForm<Values>({ defaultValues: { date: '', role: '', member: '' } })
+
+  useEffect(() => {
+    form = methods
+  }, [methods])
+
+  return (
+    <LumenSelectController
+      aria-label="Renamed"
+      control={methods.control}
+      name={name}
+      options={[{ label: 'Designer', value: 'designer' }]}
+    />
+  )
+}
+
 test('renaming a retained controller detaches the former focus and validity proxy', async () => {
-  const Renamed = ({ name }: { name: 'role' | 'member' }) => {
-    const methods = useForm<Values>({ defaultValues: { date: '', role: '', member: '' } })
-
-    useEffect(() => {
-      form = methods
-    }, [methods])
-
-    return <LumenSelectController aria-label="Renamed" control={methods.control} name={name} options={[{ label: 'Designer', value: 'designer' }]} />
-  }
-
   await run(() => {
     root.render(<Renamed name="role" />)
   })

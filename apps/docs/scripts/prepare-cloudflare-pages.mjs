@@ -12,7 +12,11 @@ export const prepareCloudflarePages = async ({ source, destination }) => {
   const sourceRoot = path.resolve(source)
   const destinationRoot = path.resolve(destination)
 
-  if (sourceRoot === destinationRoot || destinationRoot.startsWith(`${sourceRoot}${path.sep}`) || sourceRoot.startsWith(`${destinationRoot}${path.sep}`)) {
+  if (
+    sourceRoot === destinationRoot ||
+    destinationRoot.startsWith(`${sourceRoot}${path.sep}`) ||
+    sourceRoot.startsWith(`${destinationRoot}${path.sep}`)
+  ) {
     throw new Error('The Cloudflare artifact and Astro output must be separate directories.')
   }
 
@@ -53,5 +57,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     destination: path.join(docsRoot, 'cloudflare/dist')
   })
 
-  console.log(`Prepared Cloudflare Pages artifact: ${moved} HTML routes now serve without trailing slashes.`)
+  process.stdout.write(`Prepared Cloudflare Pages artifact: ${moved} HTML routes now serve without trailing slashes.\n`)
 }

@@ -14,21 +14,11 @@ interface Props extends HTMLAttributes<'section'> {
   heading?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  errors,
-  heading = 'There is a problem',
-  id,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', errors, heading = 'There is a problem', id, ...rest } = Astro.props
 
 const normalizedErrors = normalizeLumenFormErrors(errors)
 
-const allErrors = [
-  ...normalizedErrors.form.map(message => ({ message })),
-  ...normalizedErrors.fields
-]
+const allErrors = [...normalizedErrors.form.map(message => ({ message })), ...normalizedErrors.fields]
 
 const summaryId = id ?? 'ui-error-summary'
 const headingId = `${summaryId}-heading`

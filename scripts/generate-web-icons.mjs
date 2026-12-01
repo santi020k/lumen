@@ -27,4 +27,6 @@ if (process.argv.includes('--check')) {
   await writeFile(path, output)
 }
 
-process.stdout.write(`${process.argv.includes('--check') ? 'Checked' : 'Generated'} ${names.length} static web icon definitions.\n`)
+process.stdout.write(
+  `${process.argv.includes('--check') ? 'Checked' : 'Generated'} ${names.length} static web icon definitions.\n`
+)

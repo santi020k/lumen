@@ -28,9 +28,14 @@ export const lumenMediaViewportLabels: LumenMediaViewportLabels = {
 
 export const lumenMediaViewportActions = ['zoom-in', 'zoom-out', 'fit', 'left', 'right', 'up', 'down'] as const
 
-export const isLumenMediaViewportAction = (value: unknown): value is LumenMediaViewportAction => (
-  value === 'zoom-in' || value === 'zoom-out' || value === 'fit' || value === 'left' || value === 'right' || value === 'up' || value === 'down'
-)
+export const isLumenMediaViewportAction = (value: unknown): value is LumenMediaViewportAction =>
+  value === 'zoom-in' ||
+  value === 'zoom-out' ||
+  value === 'fit' ||
+  value === 'left' ||
+  value === 'right' ||
+  value === 'up' ||
+  value === 'down'
 
 export const formatLumenMediaZoom = (zoom: number, locale?: string): string => {
   try {
@@ -65,7 +70,7 @@ export const bindLumenMediaViewport = (
   const view = root.ownerDocument.defaultView
   const abort = new (view?.AbortController ?? AbortController)()
   const { signal } = abort
-  let drag: { id: number, x: number, y: number, value: LumenMediaViewportValue } | undefined
+  let drag: { id: number; x: number; y: number; value: LumenMediaViewportValue } | undefined
 
   const act = (action: LumenMediaViewportAction) => {
     if (options.disabled()) return
@@ -73,52 +78,83 @@ export const bindLumenMediaViewport = (
     options.onValueChange(applyLumenMediaViewportAction(options.getValue(), action, options.maxZoom()))
   }
 
-  root.addEventListener('click', event => {
-    const button = closestViewportElement(event.target, 'button[data-ui-media-viewport-action]')
-    const action = button?.getAttribute('data-ui-media-viewport-action')
+  root.addEventListener(
+    'click',
+    event => {
+      const button = closestViewportElement(event.target, 'button[data-ui-media-viewport-action]')
+      const action = button?.getAttribute('data-ui-media-viewport-action')
 
-    if (!button || button.hasAttribute('disabled') || !root.contains(button) || !isLumenMediaViewportAction(action)) return
+      if (!button || button.hasAttribute('disabled') || !root.contains(button) || !isLumenMediaViewportAction(action))
+        return
 
-    act(action)
-  }, { signal })
+      act(action)
+    },
+    { signal }
+  )
 
   const keys: Readonly<Record<string, LumenMediaViewportAction>> = {
-    ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', Home: 'fit', '+': 'zoom-in', '=': 'zoom-in', '-': 'zoom-out'
+    ArrowDown: 'down',
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    ArrowUp: 'up',
+    Home: 'fit',
+    '+': 'zoom-in',
+    '=': 'zoom-in',
+    '-': 'zoom-out'
   }
 
-  stage.addEventListener('keydown', event => {
-    if (event.target !== stage || event.altKey || event.ctrlKey || event.metaKey || options.disabled()) return
+  stage.addEventListener(
+    'keydown',
+    event => {
+      if (event.target !== stage || event.altKey || event.ctrlKey || event.metaKey || options.disabled()) return
 
-    const action = Object.hasOwn(keys, event.key) ? keys[event.key] : undefined
+      const action = Object.hasOwn(keys, event.key) ? keys[event.key] : undefined
 
-    if (!action) return
+      if (!action) return
 
-    event.preventDefault()
+      event.preventDefault()
 
-    act(action)
-  }, { signal })
+      act(action)
+    },
+    { signal }
+  )
 
-  stage.addEventListener('pointerdown', event => {
-    if (options.disabled() || drag || event.button !== 0 || options.getValue().zoom <= 1) return
+  stage.addEventListener(
+    'pointerdown',
+    event => {
+      if (options.disabled() || drag || event.button !== 0 || options.getValue().zoom <= 1) return
 
-    if (closestViewportElement(event.target, 'button, input, a, select, textarea, [contenteditable]')) return
+      if (closestViewportElement(event.target, 'button, input, a, select, textarea, [contenteditable]')) return
 
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, value: options.getValue() }
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, value: options.getValue() }
 
-    stage.setPointerCapture(event.pointerId)
+      stage.setPointerCapture(event.pointerId)
 
-    event.preventDefault()
-  }, { signal })
+      event.preventDefault()
+    },
+    { signal }
+  )
 
-  stage.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId || options.disabled()) return
+  stage.addEventListener(
+    'pointermove',
+    event => {
+      if (drag?.id !== event.pointerId || options.disabled()) return
 
-    const bounds = stage.getBoundingClientRect()
+      const bounds = stage.getBoundingClientRect()
 
-    options.onValueChange(panLumenMediaViewport(
-      drag.value, event.clientX - drag.x, event.clientY - drag.y, bounds.width, bounds.height, options.maxZoom()
-    ))
-  }, { signal })
+      options.onValueChange(
+        panLumenMediaViewport(
+          drag.value,
+          event.clientX - drag.x,
+          event.clientY - drag.y,
+          bounds.width,
+          bounds.height,
+          options.maxZoom()
+        )
+      )
+    },
+    { signal }
+  )
 
   const stopDrag = (event: PointerEvent) => {
     if (drag?.id !== event.pointerId) return
@@ -134,9 +170,13 @@ export const bindLumenMediaViewport = (
 
   stage.addEventListener('lostpointercapture', stopDrag, { signal })
 
-  stage.addEventListener('dragstart', event => {
-    event.preventDefault()
-  }, { signal })
+  stage.addEventListener(
+    'dragstart',
+    event => {
+      event.preventDefault()
+    },
+    { signal }
+  )
 
   return () => {
     if (drag && stage.hasPointerCapture(drag.id)) stage.releasePointerCapture(drag.id)
@@ -147,15 +187,18 @@ export const bindLumenMediaViewport = (
   }
 }
 
-const viewportTouchAction = (zoom: number, disabled: boolean): string => zoom > 1 && !disabled ? 'none' : 'pan-y'
+const viewportTouchAction = (zoom: number, disabled: boolean): string => (zoom > 1 && !disabled ? 'none' : 'pan-y')
 
-const sameViewportValue = (left: LumenMediaViewportValue, right: LumenMediaViewportValue): boolean => (
+const sameViewportValue = (left: LumenMediaViewportValue, right: LumenMediaViewportValue): boolean =>
   left.zoom === right.zoom && left.x === right.x && left.y === right.y
-)
 
 /** Writes only Lumen-owned styles and controls; image loading and contents stay application-owned. */
 export const syncLumenMediaViewport = (
-  root: HTMLElement, value: LumenMediaViewportValue, maxZoom = 4, disabled = false, locale?: string
+  root: HTMLElement,
+  value: LumenMediaViewportValue,
+  maxZoom = 4,
+  disabled = false,
+  locale?: string
 ): void => {
   const current = normalizeLumenMediaViewport(value, maxZoom)
   const content = root.querySelector<HTMLElement>('[data-ui-media-viewport-content]')

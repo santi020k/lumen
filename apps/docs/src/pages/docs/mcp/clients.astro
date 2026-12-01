@@ -5,15 +5,35 @@ import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import McpGuideLayout from '../../../components/McpGuideLayout.astro'
-import { claudePluginGuideUrl, claudePluginInstall, cursorInstallLinks, genericConfig, hostedEndpoint, httpCommand, mcpClients, packageName, pluginUrl, skillInstallUrl } from '../../../data/mcp-guides'
+import {
+  claudePluginGuideUrl,
+  claudePluginInstall,
+  cursorInstallLinks,
+  genericConfig,
+  hostedEndpoint,
+  httpCommand,
+  mcpClients,
+  packageName,
+  pluginUrl,
+  skillInstallUrl
+} from '../../../data/mcp-guides'
 
 const localConfigurations = [
-  ...mcpClients.map(client => ({ value: client.id, label: client.label, language: client.language, code: client.local })),
+  ...mcpClients.map(client => ({
+    value: client.id,
+    label: client.label,
+    language: client.language,
+    code: client.local
+  })),
   { value: 'stdio', label: 'Any stdio client', language: 'json', code: genericConfig },
   { value: 'http', label: 'Self-hosted HTTP', language: 'bash', code: httpCommand }
 ]
 
-const hostedConfigurations = mcpClients.flatMap(client => client.hosted === null ? [] : [{ value: `${client.id}-hosted`, label: client.label, language: client.language, code: client.hosted }])
+const hostedConfigurations = mcpClients.flatMap(client =>
+  client.hosted === null
+    ? []
+    : [{ value: `${client.id}-hosted`, label: client.label, language: client.language, code: client.hosted }]
+)
 ---
 
 <McpGuideLayout

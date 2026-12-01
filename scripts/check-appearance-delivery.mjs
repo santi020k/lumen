@@ -12,33 +12,43 @@ import { readSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
 const compareNativePalette = async (page, css, name, scheme, expected) => {
   const rootTheme = name === 'santi020k' ? name : 'lumen'
 
-  await page.setContent(`<html data-theme="${rootTheme}-${scheme}"><style>${css}</style><body><section></section></body></html>`)
+  await page.setContent(
+    `<html data-theme="${rootTheme}-${scheme}"><style>${css}</style><body><section></section></body></html>`
+  )
 
-  const actual = await page.locator('section').evaluate((scope, { name: theme, palette }) => {
-    if (theme !== 'santi020k') scope.dataset.lumenPreset = theme
+  const actual = await page.locator('section').evaluate(
+    (scope, { name: theme, palette }) => {
+      if (theme !== 'santi020k') scope.dataset.lumenPreset = theme
 
-    const canvas = document.createElement('canvas')
-    const context = canvas.getContext('2d')
-    const style = getComputedStyle(scope)
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('2d')
+      const style = getComputedStyle(scope)
 
-    return Object.fromEntries(Object.keys(palette).map(key => {
-      const property = '--' + key.replaceAll(/[A-Z]/gu, match => '-' + match.toLowerCase())
-      const value = style.getPropertyValue(property).trim()
+      return Object.fromEntries(
+        Object.keys(palette).map(key => {
+          const property = `--${key.replaceAll(/[A-Z]/gu, match => `-${match.toLowerCase()}`)}`
+          const value = style.getPropertyValue(property).trim()
 
-      if (!CSS.supports('color', `hsl(${value})`)) throw new Error(`Unresolved ${property}: ${value}`)
+          if (!CSS.supports('color', `hsl(${value})`)) throw new Error(`Unresolved ${property}: ${value}`)
 
-      context.fillStyle = `hsl(${value})`
+          context.fillStyle = `hsl(${value})`
 
-      context.fillRect(0, 0, 1, 1)
+          context.fillRect(0, 0, 1, 1)
 
-      return [key, Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3)]
-    }))
-  }, { name, palette: expected })
+          return [key, Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3)]
+        })
+      )
+    },
+    { name, palette: expected }
+  )
 
   for (const [role, hex] of Object.entries(expected)) {
     const channels = [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16))
 
-    assert.ok(channels.every((channel, i) => Math.abs(channel - actual[role][i]) <= 1), `${name}.${scheme}.${role}: expected ${hex}, got ${actual[role]}`)
+    assert.ok(
+      channels.every((channel, i) => Math.abs(channel - actual[role][i]) <= 1),
+      `${name}.${scheme}.${role}: expected ${hex}, got ${actual[role]}`
+    )
   }
 }
 
@@ -82,9 +92,18 @@ export const checkAppearanceDelivery = async (browser, repo) => {
     return result.code
   }
 
-  const base = await css(['styles/foundation', 'styles/components/card', 'styles/components/button', 'styles/components/stack', 'styles/components/code', 'styles/components/stat'])
+  const base = await css([
+    'styles/foundation',
+    'styles/components/card',
+    'styles/components/button',
+    'styles/components/stack',
+    'styles/components/code',
+    'styles/components/stat'
+  ])
   const readingNames = ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic']
-  const readings = Object.fromEntries(await Promise.all(readingNames.map(async name => [name, await css([`styles/themes/${name}`])])))
+  const readings = Object.fromEntries(
+    await Promise.all(readingNames.map(async name => [name, await css([`styles/themes/${name}`])]))
+  )
   const { paper, field, clay } = readings
   const readingPattern = readingNames.join('|')
   const studio = await css(['styles/themes/studio'])
@@ -93,7 +112,10 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   const full = await css(['styles'])
   const siteColors = await readSanti020kSiteColors()
 
-  assert.doesNotMatch(base, new RegExp(`data-lumen-preset="(?:studio|glass|${readingPattern})"|santi020k-dark|ui-card--glass|--glass-bg:`, 'u'))
+  assert.doesNotMatch(
+    base,
+    new RegExp(`data-lumen-preset="(?:studio|glass|${readingPattern})"|santi020k-dark|ui-card--glass|--glass-bg:`, 'u')
+  )
 
   assert.doesNotMatch(base + studio + branded + glass, new RegExp(`--_(?:${readingPattern})-|@font-face`, 'u'))
 
@@ -113,9 +135,14 @@ export const checkAppearanceDelivery = async (browser, repo) => {
       ['lumen-light', 'data-lumen-scheme="dark"', 'dark']
     ]) {
       for (const preset of ['default', 'studio', 'glass']) {
-        await page.setContent(`<html data-theme="${theme}"><style>${styles}</style><section ${boundary}><div data-lumen-preset="${preset}"></div></section></html>`)
+        await page.setContent(
+          `<html data-theme="${theme}"><style>${styles}</style><section ${boundary}><div data-lumen-preset="${preset}"></div></section></html>`
+        )
 
-        assert.equal(await page.locator('[data-lumen-preset]').evaluate(element => getComputedStyle(element).colorScheme), scheme)
+        assert.equal(
+          await page.locator('[data-lumen-preset]').evaluate(element => getComputedStyle(element).colorScheme),
+          scheme
+        )
       }
     }
   }
@@ -145,7 +172,8 @@ export const checkAppearanceDelivery = async (browser, repo) => {
           ink: getComputedStyle(document.querySelector('article')).color,
           sectionGap: getComputedStyle(document.querySelector('.ui-stack')).rowGap,
           nestedSheet: getComputedStyle(document.querySelector('section article')).borderRadius,
-          background: card.backgroundImage, filter: card.backdropFilter,
+          background: card.backgroundImage,
+          filter: card.backdropFilter,
           statPadding: getComputedStyle(document.querySelector('.ui-stat')).paddingTop
         }
       })
@@ -186,9 +214,12 @@ export const checkAppearanceDelivery = async (browser, repo) => {
         'ink-muted': scheme === 'light' ? published['ink-soft'] : published['ink-muted']
       })
 
-      assert.equal(await page.locator('html').evaluate(root =>
-        getComputedStyle(root).getPropertyValue('--ui-website-brand').trim()
-      ), published.brand)
+      assert.equal(
+        await page
+          .locator('html')
+          .evaluate(root => getComputedStyle(root).getPropertyValue('--ui-website-brand').trim()),
+        published.brand
+      )
 
       assert.equal(brandOnly.filter, 'none')
 
@@ -208,9 +239,12 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
       assert.equal(monoOnly.brand, monoInk[scheme])
 
-      assert.equal(await page.locator('html').evaluate(root =>
-        getComputedStyle(root).getPropertyValue('--ui-website-brand').trim()
-      ), published.brand)
+      assert.equal(
+        await page
+          .locator('html')
+          .evaluate(root => getComputedStyle(root).getPropertyValue('--ui-website-brand').trim()),
+        published.brand
+      )
 
       assert.equal(monoOnly.filter, 'none')
 
@@ -223,8 +257,15 @@ export const checkAppearanceDelivery = async (browser, repo) => {
       assert.equal(monoOnly.nestedSheet, plain.sheet)
 
       for (const [activeTheme, preset, extra] of [
-        [theme, '', ''], ...readingNames.map(name => [theme, name, readings[name]]), [theme, 'studio', studio], [theme, 'glass', ''], [brandTheme, '', branded],
-        [brandTheme, 'paper', branded + paper], [brandTheme, 'field', branded + field], [brandTheme, 'clay', branded + clay], [`santi020k-mono-${scheme}`, '', branded]
+        [theme, '', ''],
+        ...readingNames.map(name => [theme, name, readings[name]]),
+        [theme, 'studio', studio],
+        [theme, 'glass', ''],
+        [brandTheme, '', branded],
+        [brandTheme, 'paper', branded + paper],
+        [brandTheme, 'field', branded + field],
+        [brandTheme, 'clay', branded + clay],
+        [`santi020k-mono-${scheme}`, '', branded]
       ]) {
         const reference = await read(full, activeTheme, preset)
 
@@ -238,7 +279,9 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
     const session = await page.context().newCDPSession(page)
 
-    await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] })
+    await session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
+    })
 
     assert.equal((await read(base + glass, 'lumen-dark', 'glass')).filter, 'none')
   } finally {

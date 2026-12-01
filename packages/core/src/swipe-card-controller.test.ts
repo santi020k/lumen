@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
-import { createLumenSwipeCardController, type LumenSwipeCardController, type LumenSwipeCardSwipeDetail } from './swipe-card-controller.js'
+import {
+  createLumenSwipeCardController,
+  type LumenSwipeCardController,
+  type LumenSwipeCardSwipeDetail
+} from './swipe-card-controller.js'
 
 // Mirrors the SwipeCard.astro output so the controller is exercised against the shared contract.
 const markup = `
@@ -72,7 +76,13 @@ const pointer = (
   { button = 0, isPrimary = true, pointerId = 1, time, x, y = 0 }: PointerInit
 ): PointerEvent => {
   const event = new PointerEvent(type, {
-    bubbles: true, button, cancelable: true, clientX: x, clientY: y, isPrimary, pointerId
+    bubbles: true,
+    button,
+    cancelable: true,
+    clientX: x,
+    clientY: y,
+    isPrimary,
+    pointerId
   })
 
   if (time !== undefined) Object.defineProperty(event, 'timeStamp', { value: time })
@@ -87,7 +97,11 @@ const drag = (card: Element, to: number, { from = 0, steps = 4, duration = 1000,
   pointer(card, 'pointerdown', { time: 0, x: from })
 
   for (let step = 1; step <= steps; step += 1) {
-    pointer(card, 'pointermove', { time: (duration / steps) * step, x: from + ((to - from) / steps) * step, y: (y / steps) * step })
+    pointer(card, 'pointermove', {
+      time: (duration / steps) * step,
+      x: from + ((to - from) / steps) * step,
+      y: (y / steps) * step
+    })
   }
 
   pointer(card, 'pointerup', { time: duration, x: to, y })
@@ -114,7 +128,7 @@ afterEach(() => {
 })
 
 describe('createLumenSwipeCardController', () => {
-  test('enhances the markup: focusable card, idle state, arrow-key shortcut', () => {
+  it('enhances the markup: focusable card, idle state, arrow-key shortcut', () => {
     const { card, root } = mount()
 
     expect(root.dataset.state).toBe('idle')
@@ -122,7 +136,7 @@ describe('createLumenSwipeCardController', () => {
     expect(card.tabIndex).toBe(0)
   })
 
-  test('commits a drag past 35% of the width toward the end, once', () => {
+  it('commits a drag past 35% of the width toward the end, once', () => {
     const { card, events, root, status } = mount()
 
     drag(card, 160)
@@ -140,7 +154,7 @@ describe('createLumenSwipeCardController', () => {
     expect(events).toHaveLength(1)
   })
 
-  test('fades in the cue for the side the card moves toward while dragging', () => {
+  it('fades in the cue for the side the card moves toward while dragging', () => {
     const { card, root } = mount()
 
     pointer(card, 'pointerdown', { time: 0, x: 0 })
@@ -153,7 +167,7 @@ describe('createLumenSwipeCardController', () => {
     expect(root.style.getPropertyValue('--ui-swipe-card-rotate')).toBe('-4deg')
   })
 
-  test('springs back below the threshold without an event', () => {
+  it('springs back below the threshold without an event', () => {
     const { card, events, root } = mount()
 
     drag(card, 100)
@@ -163,7 +177,7 @@ describe('createLumenSwipeCardController', () => {
     expect(root.style.getPropertyValue('--ui-swipe-card-offset')).toBe('')
   })
 
-  test('commits a short fast flick', () => {
+  it('commits a short fast flick', () => {
     const { card, events } = mount()
 
     drag(card, -60, { duration: 60, steps: 3 })
@@ -171,7 +185,7 @@ describe('createLumenSwipeCardController', () => {
     expect(events).toEqual([{ direction: 'start', source: 'gesture' }])
   })
 
-  test('leaves vertical drags to page scrolling', () => {
+  it('leaves vertical drags to page scrolling', () => {
     const { card, events, root } = mount()
 
     pointer(card, 'pointerdown', { time: 0, x: 0 })
@@ -184,7 +198,7 @@ describe('createLumenSwipeCardController', () => {
     expect(root.dataset.state).toBe('idle')
   })
 
-  test('ignores secondary pointers, non-primary buttons, and drags from controls', () => {
+  it('ignores secondary pointers, non-primary buttons, and drags from controls', () => {
     const { card, events } = mount()
     const link = required('a', card)
 
@@ -203,7 +217,7 @@ describe('createLumenSwipeCardController', () => {
     expect(events).toEqual([])
   })
 
-  test('springs back on pointercancel', () => {
+  it('springs back on pointercancel', () => {
     const { card, events, root } = mount()
 
     pointer(card, 'pointerdown', { time: 0, x: 0 })
@@ -214,7 +228,7 @@ describe('createLumenSwipeCardController', () => {
     expect(root.dataset.state).toBe('idle')
   })
 
-  test('suppresses the click that follows a drag', () => {
+  it('suppresses the click that follows a drag', () => {
     const { card } = mount()
     const link = required('a', card)
 
@@ -235,13 +249,15 @@ describe('createLumenSwipeCardController', () => {
     expect(plain.defaultPrevented).toBe(false)
   })
 
-  test('commits from the arrow keys on the focused card only', () => {
+  it('commits from the arrow keys on the focused card only', () => {
     const { card, events, root } = mount()
     const link = required('a', card)
 
     link.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight' }))
     card.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowUp' }))
-    card.dispatchEvent(new KeyboardEvent('keydown', { altKey: true, bubbles: true, cancelable: true, key: 'ArrowRight' }))
+    card.dispatchEvent(
+      new KeyboardEvent('keydown', { altKey: true, bubbles: true, cancelable: true, key: 'ArrowRight' })
+    )
 
     expect(events).toEqual([])
 
@@ -254,7 +270,7 @@ describe('createLumenSwipeCardController', () => {
     expect(root.dataset.swipeDirection).toBe('start')
   })
 
-  test('commits from the visible buttons and announces the label', () => {
+  it('commits from the visible buttons and announces the label', () => {
     const { events, status } = mount()
 
     required('[data-ui-swipe-card-action="start"]').click()
@@ -263,7 +279,7 @@ describe('createLumenSwipeCardController', () => {
     expect(status.textContent).toBe('Skip')
   })
 
-  test('maps drags and arrow keys through RTL', () => {
+  it('maps drags and arrow keys through RTL', () => {
     const rtl = mount({ dir: 'rtl' })
 
     drag(rtl.card, -200)
@@ -278,7 +294,7 @@ describe('createLumenSwipeCardController', () => {
     expect(rtl.events.at(-1)).toEqual({ direction: 'end', source: 'keyboard' })
   })
 
-  test('commits instantly without the fly-out when motion is reduced', () => {
+  it('commits instantly without the fly-out when motion is reduced', () => {
     setReducedMotion(true)
 
     const { card, events, root } = mount()
@@ -290,7 +306,7 @@ describe('createLumenSwipeCardController', () => {
     expect(root.style.getPropertyValue('--ui-swipe-card-offset')).toBe('')
   })
 
-  test('swipe() and reset() drive the same commit path', () => {
+  it('swipe() and reset() drive the same commit path', () => {
     const { controller, events, root, status } = mount()
 
     controller.swipe('end')
@@ -310,7 +326,7 @@ describe('createLumenSwipeCardController', () => {
     expect(events).toHaveLength(2)
   })
 
-  test('a swiped card leaves the tab order and its actions report disabled until reset', () => {
+  it('a swiped card leaves the tab order and its actions report disabled until reset', () => {
     const { card, controller, events } = mount()
     const save = required('[data-ui-swipe-card-action="end"]')
     const skip = required('[data-ui-swipe-card-action="start"]')
@@ -337,7 +353,7 @@ describe('createLumenSwipeCardController', () => {
     expect(skip.hasAttribute('aria-disabled')).toBe(false)
   })
 
-  test('keeps authored inert and aria-disabled values through swipe, reset, and destroy', () => {
+  it('keeps authored inert and aria-disabled values through swipe, reset, and destroy', () => {
     const { card, controller } = mount()
     const skip = required('[data-ui-swipe-card-action="start"]')
 
@@ -356,7 +372,7 @@ describe('createLumenSwipeCardController', () => {
     expect(card.hasAttribute('inert')).toBe(true)
   })
 
-  test('destroy restores a swiped card', () => {
+  it('destroy restores a swiped card', () => {
     const { card, controller } = mount()
 
     controller.swipe('start')
@@ -366,7 +382,7 @@ describe('createLumenSwipeCardController', () => {
     expect(required('[data-ui-swipe-card-action="end"]').hasAttribute('aria-disabled')).toBe(false)
   })
 
-  test('destroy removes listeners and enhancement state', () => {
+  it('destroy removes listeners and enhancement state', () => {
     const { card, controller, events, root } = mount()
 
     controller.destroy()

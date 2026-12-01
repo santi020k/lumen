@@ -1,12 +1,12 @@
 import { request } from 'node:http'
 
 import { Client, type ReconnectionScheduler, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, vi } from 'vitest'
 
 import { startLumenMcpHttp } from './index.js'
 
 describe('Lumen MCP Streamable HTTP transport', () => {
-  test('returns 405 with Allow: POST for non-POST MCP requests', async () => {
+  it('returns 405 with Allow: POST for non-POST MCP requests', async () => {
     const running = await startLumenMcpHttp({ port: 0 })
 
     try {
@@ -30,7 +30,7 @@ describe('Lumen MCP Streamable HTTP transport', () => {
     }
   })
 
-  test('keeps the existing protocol handshake for connected clients', async () => {
+  it('keeps the existing protocol handshake for connected clients', async () => {
     const running = await startLumenMcpHttp({ port: 0 })
 
     try {
@@ -66,20 +66,24 @@ describe('Lumen MCP Streamable HTTP transport', () => {
     }
   })
 
-  test('rejects untrusted hosts on the loopback listener', async () => {
+  it('rejects untrusted hosts on the loopback listener', async () => {
     const running = await startLumenMcpHttp({ port: 0 })
 
     try {
       const status = await new Promise<number | undefined>((resolve, reject) => {
-        const outgoing = request(running.url, {
-          headers: { host: 'untrusted.example' },
-          method: 'POST'
-        }, response => {
-          response.resume()
-          response.on('end', () => {
-            resolve(response.statusCode)
-          })
-        })
+        const outgoing = request(
+          running.url,
+          {
+            headers: { host: 'untrusted.example' },
+            method: 'POST'
+          },
+          response => {
+            response.resume()
+            response.on('end', () => {
+              resolve(response.statusCode)
+            })
+          }
+        )
 
         outgoing.on('error', reject)
         outgoing.end()
@@ -91,7 +95,7 @@ describe('Lumen MCP Streamable HTTP transport', () => {
     }
   })
 
-  test('serves MCP tools and a health endpoint on loopback', async () => {
+  it('serves MCP tools and a health endpoint on loopback', async () => {
     const running = await startLumenMcpHttp({ port: 0 })
     const client = new Client({ name: 'lumen-http-test', version: '1.0.0' })
     const reconnectionScheduler = vi.fn<ReconnectionScheduler>(() => () => undefined)
@@ -120,7 +124,7 @@ describe('Lumen MCP Streamable HTTP transport', () => {
     }
   })
 
-  test('serves the OpenAI verification challenge with hardened response headers', async () => {
+  it('serves the OpenAI verification challenge with hardened response headers', async () => {
     const running = await startLumenMcpHttp({
       openAiChallenge: 'verification-token',
       port: 0
@@ -139,7 +143,7 @@ describe('Lumen MCP Streamable HTTP transport', () => {
     }
   })
 
-  test('rate limits repeated MCP requests with a safe response', async () => {
+  it('rate limits repeated MCP requests with a safe response', async () => {
     const running = await startLumenMcpHttp({
       port: 0,
       rateLimit: { maxRequests: 1, windowMs: 60_000 }
@@ -158,14 +162,16 @@ describe('Lumen MCP Streamable HTTP transport', () => {
     }
   })
 
-  test('rejects unsafe OpenAI challenge tokens', async () => {
-    await expect(startLumenMcpHttp({
-      openAiChallenge: 'unsafe\ntoken',
-      port: 0
-    })).rejects.toThrow('openAiChallenge must be a non-empty single-line token.')
+  it('rejects unsafe OpenAI challenge tokens', async () => {
+    await expect(
+      startLumenMcpHttp({
+        openAiChallenge: 'unsafe\ntoken',
+        port: 0
+      })
+    ).rejects.toThrow('openAiChallenge must be a non-empty single-line token.')
   })
 
-  test('returns bounded JSON errors for malformed HTTP bodies', async () => {
+  it('returns bounded JSON errors for malformed HTTP bodies', async () => {
     const errors: unknown[] = []
     const running = await startLumenMcpHttp({
       onError: error => errors.push(error),

@@ -1,15 +1,28 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { hslTokenToFigmaColor } from './figma.js'
 import { createThemePreset } from './theme.js'
 import { createThemeBuilderTokens } from './theme-builder.js'
-import { createLumenThemePack, exportLumenThemePackCss, exportLumenThemePackFigma, type LumenThemePackFigmaCollection, parseLumenThemePack, serializeLumenThemePack } from './theme-pack.js'
+import {
+  createLumenThemePack,
+  exportLumenThemePackCss,
+  exportLumenThemePackFigma,
+  type LumenThemePackFigmaCollection,
+  parseLumenThemePack,
+  serializeLumenThemePack
+} from './theme-pack.js'
 import { importLumenThemePackFigma } from './theme-pack-figma-import.js'
 import { exportLumenThemePackNative } from './theme-pack-native.js'
 
-const makePack = () => createLumenThemePack({ name: 'Design handoff',
-  rootFontSize: 20,
-  modes: { light: createThemePreset('studio', { scheme: 'light' }), dark: createThemePreset('studio', { scheme: 'dark' }) } })
+const makePack = () =>
+  createLumenThemePack({
+    name: 'Design handoff',
+    rootFontSize: 20,
+    modes: {
+      light: createThemePreset('studio', { scheme: 'light' }),
+      dark: createThemePreset('studio', { scheme: 'dark' })
+    }
+  })
 
 const variable = (collection: LumenThemePackFigmaCollection, name: string, mode = 'Light') => {
   const found = collection.modes.find(entry => entry.name === mode)?.variables.find(entry => entry.name === name)
@@ -20,13 +33,15 @@ const variable = (collection: LumenThemePackFigmaCollection, name: string, mode 
 }
 
 describe('paired Figma theme import', () => {
-  test('retains selected typography and flat elevation through JSON and paired Figma round trips', () => {
+  it('retains selected typography and flat elevation through JSON and paired Figma round trips', () => {
     const appearance = { preset: 'studio', fontFamily: 'serif', elevation: 'flat' }
-    const pack = createLumenThemePack({ name: 'Editorial workspace',
+    const pack = createLumenThemePack({
+      name: 'Editorial workspace',
       modes: {
         light: createThemeBuilderTokens({ ...appearance, scheme: 'light' }).tokens,
         dark: createThemeBuilderTokens({ ...appearance, scheme: 'dark' }).tokens
-      } })
+      }
+    })
     const decoded: unknown = JSON.parse(serializeLumenThemePack(pack))
     const restored = importLumenThemePackFigma(exportLumenThemePackFigma(parseLumenThemePack(decoded)))
 
@@ -41,26 +56,36 @@ describe('paired Figma theme import', () => {
       })
 
       for (const target of ['react-native', 'swiftui', 'compose'] as const) {
-        expect(exportLumenThemePackNative(restored, target).unsupportedTokens).toEqual(expect.arrayContaining([
-          { scheme, token: 'ui-font' },
-          { scheme, token: 'ui-shadow-sm' },
-          { scheme, token: 'ui-shadow-md' },
-          { scheme, token: 'ui-shadow-lg' }
-        ]))
+        expect(exportLumenThemePackNative(restored, target).unsupportedTokens).toEqual(
+          expect.arrayContaining([
+            { scheme, token: 'ui-font' },
+            { scheme, token: 'ui-shadow-sm' },
+            { scheme, token: 'ui-shadow-md' },
+            { scheme, token: 'ui-shadow-lg' }
+          ])
+        )
       }
     }
   })
 
-  test.each(['default', 'studio', 'glass'] as const)('round trips both %s modes, original units, CSS effects and the root size', preset => {
-    const pack = createLumenThemePack({ name: preset,
-      rootFontSize: 20,
-      modes: { light: createThemePreset(preset, { scheme: 'light' }), dark: createThemePreset(preset, { scheme: 'dark' }) } })
-    const decoded: unknown = JSON.parse(JSON.stringify(exportLumenThemePackFigma(pack)))
+  it.each(['default', 'studio', 'glass'] as const)(
+    'round trips both %s modes, original units, CSS effects and the root size',
+    preset => {
+      const pack = createLumenThemePack({
+        name: preset,
+        rootFontSize: 20,
+        modes: {
+          light: createThemePreset(preset, { scheme: 'light' }),
+          dark: createThemePreset(preset, { scheme: 'dark' })
+        }
+      })
+      const decoded: unknown = JSON.parse(JSON.stringify(exportLumenThemePackFigma(pack)))
 
-    expect(importLumenThemePackFigma(decoded)).toEqual(pack)
-  })
+      expect(importLumenThemePackFigma(decoded)).toEqual(pack)
+    }
+  )
 
-  test('propagates a changed FLOAT into CSS and all native outputs instead of restoring stale rem metadata', () => {
+  it('propagates a changed FLOAT into CSS and all native outputs instead of restoring stale rem metadata', () => {
     const collection = exportLumenThemePackFigma(makePack())
     const radius = variable(collection, 'appearance/ui/radius')
 
@@ -77,7 +102,7 @@ describe('paired Figma theme import', () => {
     expect(exportLumenThemePackNative(imported, 'compose').source).toContain('md = 24f')
   })
 
-  test('uses edited design colors including alpha, and edited STRING values', () => {
+  it('uses edited design colors including alpha, and edited STRING values', () => {
     const collection = exportLumenThemePackFigma(makePack())
     const brand = variable(collection, 'color/brand', 'Dark')
     const font = variable(collection, 'appearance/ui/font')
@@ -92,7 +117,7 @@ describe('paired Figma theme import', () => {
     expect(imported.modes.light['ui-font']).toBe('Georgia, serif')
   })
 
-  test.each([0, 1, 1e-8])('handles achromatic colors and small alpha (%s)', alpha => {
+  it.each([0, 1, 1e-8])('handles achromatic colors and small alpha (%s)', alpha => {
     const collection = exportLumenThemePackFigma(makePack())
     const brand = variable(collection, 'color/brand')
 
@@ -104,16 +129,22 @@ describe('paired Figma theme import', () => {
     expect(hslTokenToFigmaColor(imported.modes.light.brand ?? '')).toEqual(brand.value)
   })
 
-  test('accepts an explicit name/root size when a design adapter omits collection metadata', () => {
+  it('accepts an explicit name/root size when a design adapter omits collection metadata', () => {
     const { modes } = exportLumenThemePackFigma(makePack())
-    expect(importLumenThemePackFigma({ modes }, { name: 'Reviewed', rootFontSize: 20 })).toMatchObject({ name: 'Reviewed', rootFontSize: 20 })
+    expect(importLumenThemePackFigma({ modes }, { name: 'Reviewed', rootFontSize: 20 })).toMatchObject({
+      name: 'Reviewed',
+      rootFontSize: 20
+    })
   })
 
-  test.each([null, {}, { modes: [] }, { modes: Array.from({ length: 10_000 }, () => ({})) }])('rejects malformed or excessive mode input (%#)', input => {
-    expect(() => importLumenThemePackFigma(input)).toThrow(TypeError)
-  })
+  it.each([null, {}, { modes: [] }, { modes: Array.from({ length: 10_000 }, () => ({})) }])(
+    'rejects malformed or excessive mode input (%#)',
+    input => {
+      expect(() => importLumenThemePackFigma(input)).toThrow(TypeError)
+    }
+  )
 
-  test('rejects duplicate modes, variables, unknown names and missing metadata', () => {
+  it('rejects duplicate modes, variables, unknown names and missing metadata', () => {
     const collection = exportLumenThemePackFigma(makePack())
     const light = collection.modes.find(mode => mode.name === 'Light')
 
@@ -129,12 +160,13 @@ describe('paired Figma theme import', () => {
     expect(() => importLumenThemePackFigma({ modes: collection.modes })).toThrow(TypeError)
   })
 
-  test('rejects changed variable types across modes and unsafe edited CSS', () => {
+  it('rejects changed variable types across modes and unsafe edited CSS', () => {
     const collection = exportLumenThemePackFigma(makePack())
     const radius = variable(collection, 'appearance/ui/radius')
     const changedType = { ...radius, type: 'STRING', value: '1rem' }
     const modes = collection.modes.map(mode => ({
-      ...mode, variables: mode.variables.map(entry => entry === radius ? changedType : entry)
+      ...mode,
+      variables: mode.variables.map(entry => (entry === radius ? changedType : entry))
     }))
 
     expect(() => importLumenThemePackFigma({ ...collection, modes })).toThrow('matching variable types')
@@ -146,23 +178,29 @@ describe('paired Figma theme import', () => {
     expect(() => importLumenThemePackFigma(collection)).toThrow('Unsafe')
   })
 
-  test.each([NaN, Infinity, -1, 1_000_001])('rejects out-of-range edited dimensions (%s)', value => {
-    const collection = exportLumenThemePackFigma(makePack())
-    const radius = variable(collection, 'appearance/ui/radius')
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, -1, 1_000_001])(
+    'rejects out-of-range edited dimensions (%s)',
+    value => {
+      const collection = exportLumenThemePackFigma(makePack())
+      const radius = variable(collection, 'appearance/ui/radius')
 
-    if (radius.type !== 'FLOAT') throw new Error('Expected fixture radius.')
+      if (radius.type !== 'FLOAT') throw new Error('Expected fixture radius.')
 
-    radius.value = value
-    expect(() => importLumenThemePackFigma(collection)).toThrow(TypeError)
-  })
+      radius.value = value
+      expect(() => importLumenThemePackFigma(collection)).toThrow(TypeError)
+    }
+  )
 
-  test.each([NaN, Infinity, -0.1, 1.1])('rejects out-of-range edited color channels (%s)', channel => {
-    const collection = exportLumenThemePackFigma(makePack())
-    const brand = variable(collection, 'color/brand')
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, -0.1, 1.1])(
+    'rejects out-of-range edited color channels (%s)',
+    channel => {
+      const collection = exportLumenThemePackFigma(makePack())
+      const brand = variable(collection, 'color/brand')
 
-    if (brand.type !== 'COLOR') throw new Error('Expected fixture color.')
+      if (brand.type !== 'COLOR') throw new Error('Expected fixture color.')
 
-    brand.value.r = channel
-    expect(() => importLumenThemePackFigma(collection)).toThrow(TypeError)
-  })
+      brand.value.r = channel
+      expect(() => importLumenThemePackFigma(collection)).toThrow(TypeError)
+    }
+  )
 })

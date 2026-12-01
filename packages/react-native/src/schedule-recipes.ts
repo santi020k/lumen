@@ -1,4 +1,4 @@
-import { type LumenAgendaEvent, lumenAgendaGroups, type LumenAgendaSegment } from './agenda-recipes.js'
+import { type LumenAgendaEvent, type LumenAgendaSegment, lumenAgendaGroups } from './agenda-recipes.js'
 import type { LumenCalendarDay } from './calendar-recipes.js'
 
 export interface LumenSchedulePlacement {
@@ -51,7 +51,9 @@ const assignLanes = (placements: LumenSchedulePlacement[]): LumenSchedulePlaceme
 }
 
 const placeSegments = (
-  segments: readonly LumenAgendaSegment[], start: number, end: number
+  segments: readonly LumenAgendaSegment[],
+  start: number,
+  end: number
 ): LumenSchedulePlacement[] => {
   const placements: LumenSchedulePlacement[] = []
 
@@ -78,7 +80,11 @@ const validHours = (start: number, end: number): boolean => {
 }
 
 export const lumenScheduleLayout = (
-  events: readonly LumenAgendaEvent[], selectedDay: LumenCalendarDay, dayCount = 7, startHour = 8, endHour = 18
+  events: readonly LumenAgendaEvent[],
+  selectedDay: LumenCalendarDay,
+  dayCount = 7,
+  startHour = 8,
+  endHour = 18
 ): readonly LumenScheduleDay[] => {
   if (!Number.isInteger(dayCount) || dayCount < 1 || dayCount > 7) return []
 

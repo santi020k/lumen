@@ -1,12 +1,21 @@
-export interface LumenTransferItem { id: string, label: string, detail?: string, disabled?: boolean }
-export interface LumenTransferValue { selectedIds: readonly string[], checkedIds: readonly string[] }
+export interface LumenTransferItem {
+  id: string
+  label: string
+  detail?: string
+  disabled?: boolean
+}
+export interface LumenTransferValue {
+  selectedIds: readonly string[]
+  checkedIds: readonly string[]
+}
 export type LumenTransferSide = 'source' | 'target'
 export interface LumenTransferLists {
   source: readonly LumenTransferItem[]
   target: readonly LumenTransferItem[]
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 const optionalBoolean = (value: unknown): boolean => value === undefined || typeof value === 'boolean'
 const optionalString = (value: unknown): boolean => value === undefined || typeof value === 'string'
 
@@ -50,7 +59,8 @@ export const isLumenTransferValueValid = (value: LumenTransferValue): boolean =>
 }
 
 export const lumenTransferLists = (
-  items: readonly LumenTransferItem[], value: LumenTransferValue
+  items: readonly LumenTransferItem[],
+  value: LumenTransferValue
 ): LumenTransferLists | null => {
   if (!isLumenTransferItemsValid(items) || !isLumenTransferValueValid(value)) return null
 
@@ -59,7 +69,10 @@ export const lumenTransferLists = (
   return { source: items.filter(item => !selected.has(item.id)), target: items.filter(item => selected.has(item.id)) }
 }
 export const toggleLumenTransferItem = (
-  items: readonly LumenTransferItem[], value: LumenTransferValue, id: string, checked: boolean
+  items: readonly LumenTransferItem[],
+  value: LumenTransferValue,
+  id: string,
+  checked: boolean
 ): LumenTransferValue | null => {
   if (!lumenTransferLists(items, value)) return null
 
@@ -76,7 +89,9 @@ export const toggleLumenTransferItem = (
   return { selectedIds: [...value.selectedIds], checkedIds }
 }
 export const moveLumenTransferItems = (
-  items: readonly LumenTransferItem[], value: LumenTransferValue, to: LumenTransferSide
+  items: readonly LumenTransferItem[],
+  value: LumenTransferValue,
+  to: LumenTransferSide
 ): LumenTransferValue | null => {
   const lists = lumenTransferLists(items, value)
 
@@ -90,9 +105,8 @@ export const moveLumenTransferItems = (
 
   const movedSet = new Set(moved)
 
-  const selectedIds = to === 'target' ?
-    [...value.selectedIds, ...moved] :
-    value.selectedIds.filter(id => !movedSet.has(id))
+  const selectedIds =
+    to === 'target' ? [...value.selectedIds, ...moved] : value.selectedIds.filter(id => !movedSet.has(id))
 
   return { selectedIds, checkedIds: value.checkedIds.filter(id => !movedSet.has(id)) }
 }

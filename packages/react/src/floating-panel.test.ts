@@ -4,7 +4,16 @@ import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, type DropdownMenuProps, DropdownMenuTrigger, Popover, PopoverPanel, PopoverTrigger } from './components.js'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  type DropdownMenuProps,
+  DropdownMenuTrigger,
+  Popover,
+  PopoverPanel,
+  PopoverTrigger
+} from './components.js'
 
 let container: HTMLDivElement
 let root: Root
@@ -13,7 +22,7 @@ let popoverStyles: HTMLStyleElement
 const nativeShow = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover')
 const nativeHide = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidePopover')
 const nativeViewport = Object.getOwnPropertyDescriptor(window, 'visualViewport')
-let viewport: EventTarget & { width: number, height: number, offsetLeft: number, offsetTop: number }
+let viewport: EventTarget & { width: number; height: number; offsetLeft: number; offsetTop: number }
 
 const run = async (action: () => void) => {
   await act(async () => {
@@ -21,7 +30,17 @@ const run = async (action: () => void) => {
     action()
   })
 }
-const menu = (props: DropdownMenuProps = {}, onSelect?: () => void) => createElement(DropdownMenu, props, createElement(DropdownMenuTrigger, { id: 'trigger' }, 'Actions'), createElement(DropdownMenuContent, { id: 'panel', 'aria-label': 'Record actions' }, createElement(DropdownMenuItem, { onClick: onSelect }, 'Edit')))
+const menu = (props: DropdownMenuProps = {}, onSelect?: () => void) =>
+  createElement(
+    DropdownMenu,
+    props,
+    createElement(DropdownMenuTrigger, { id: 'trigger' }, 'Actions'),
+    createElement(
+      DropdownMenuContent,
+      { id: 'panel', 'aria-label': 'Record actions' },
+      createElement(DropdownMenuItem, { onClick: onSelect }, 'Edit')
+    )
+  )
 const element = (selector: string): HTMLElement => {
   const value = container.querySelector(selector)
 
@@ -29,12 +48,14 @@ const element = (selector: string): HTMLElement => {
 
   return value
 }
-const render = (props: DropdownMenuProps = {}) => run(() => {
-  root.render(menu(props))
-})
-const click = (selector: string) => run(() => {
-  element(selector).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-})
+const render = (props: DropdownMenuProps = {}) =>
+  run(() => {
+    root.render(menu(props))
+  })
+const click = (selector: string) =>
+  run(() => {
+    element(selector).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+  })
 
 beforeEach(() => {
   // jsdom has popover UA styles but no top-layer API; model the mock's visible state.
@@ -44,14 +65,18 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   viewport = Object.assign(new EventTarget(), { width: 400, height: 300, offsetLeft: 0, offsetTop: 0 })
   Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport })
-  Object.defineProperty(HTMLElement.prototype, 'showPopover', { configurable: true,
+  Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+    configurable: true,
     value: function (this: HTMLElement) {
       this.dataset.nativeOpen = 'true'
-    } })
-  Object.defineProperty(HTMLElement.prototype, 'hidePopover', { configurable: true,
+    }
+  })
+  Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+    configurable: true,
     value: function (this: HTMLElement) {
       delete this.dataset.nativeOpen
-    } })
+    }
+  })
   const nativeMatches = (element: HTMLElement, selector: string) => Element.prototype.matches.call(element, selector)
 
   vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(function (this: HTMLElement, selector: string) {
@@ -72,7 +97,10 @@ afterEach(async () => {
   })
   container.remove()
   popoverStyles.remove()
-  for (const [key, descriptor] of [['showPopover', nativeShow], ['hidePopover', nativeHide]] as const) {
+  for (const [key, descriptor] of [
+    ['showPopover', nativeShow],
+    ['hidePopover', nativeHide]
+  ] as const) {
     if (descriptor) Object.defineProperty(HTMLElement.prototype, key, descriptor)
     else Reflect.deleteProperty(HTMLElement.prototype, key)
   }
@@ -124,7 +152,19 @@ test('opens above a clipped trigger, clamps to the viewport, and restores focus 
 
 test('pointer-opened popovers keep keyboard dismissal on their trigger', async () => {
   await run(() => {
-    root.render(createElement('div', {}, createElement('button', { id: 'previous' }, 'Previous control'), createElement(Popover, {}, createElement(PopoverTrigger, { id: 'trigger' }, 'Actions'), createElement(PopoverPanel, { id: 'panel' }, createElement('button', {}, 'Choose record')))))
+    root.render(
+      createElement(
+        'div',
+        {},
+        createElement('button', { type: 'button', id: 'previous' }, 'Previous control'),
+        createElement(
+          Popover,
+          {},
+          createElement(PopoverTrigger, { id: 'trigger' }, 'Actions'),
+          createElement(PopoverPanel, { id: 'panel' }, createElement('button', { type: 'button' }, 'Choose record'))
+        )
+      )
+    )
   })
   await run(() => {
     element('#previous').focus()
@@ -134,7 +174,9 @@ test('pointer-opened popovers keep keyboard dismissal on their trigger', async (
   expect(element('#panel').hidden).toBe(false)
   expect(document.activeElement).toBe(element('#trigger'))
   await run(() => {
-    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' }))
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })
+    )
   })
   expect(element('#panel').hidden).toBe(true)
   expect(document.activeElement).toBe(element('#trigger'))
@@ -144,7 +186,9 @@ test('tracks visual viewport movement, trigger resizing, and logical RTL alignme
   triggerBounds = new DOMRect(200, 80, 40, 30)
   await render({ defaultOpen: true, placement: 'bottom-start', dir: 'rtl' })
   // jsdom does not resolve inherited direction, so supply the browser's computed result.
-  vi.spyOn(window, 'getComputedStyle').mockReturnValue(Object.assign(document.createElement('div').style, { direction: 'rtl' }))
+  vi.spyOn(window, 'getComputedStyle').mockReturnValue(
+    Object.assign(document.createElement('div').style, { direction: 'rtl' })
+  )
   viewport.dispatchEvent(new Event('resize'))
   expect(element('#panel').style.left).toBe('80px')
   expect(element('#panel').style.top).toBe('116px')
@@ -170,9 +214,11 @@ test('closes on outside focus without stealing it and preserves focus handed to 
     expect(element('#panel').hidden).toBe(true)
     expect(document.activeElement).toBe(destination)
     await run(() => {
-      root.render(menu({ open: true }, () => {
-        destination.focus()
-      }))
+      root.render(
+        menu({ open: true }, () => {
+          destination.focus()
+        })
+      )
     })
     await click('[role="menuitem"]')
     await render({ open: false })
@@ -204,28 +250,58 @@ test('StrictMode and controlled dismissal retain application ownership', async (
   expect(element('#panel').dataset.nativeOpen).toBe('true')
 })
 
-test.each(['anchored', 'none'] as const)('pointer-opened popovers retain a keyboard dismissal path with %s positioning', async positioning => {
-  await run(() => {
-    root.render(createElement(Popover, { positioning }, createElement(PopoverTrigger, { id: 'trigger' }, 'Actions'), createElement(PopoverPanel, { id: 'panel', role: 'region', 'aria-label': 'Record actions' }, createElement('button', { type: 'button' }, 'Edit'))))
-  })
-  expect(document.activeElement).not.toBe(element('#trigger'))
-  // A synthetic pointer click, like a Safari button click, does not focus the trigger for us.
-  await click('#trigger')
-  expect(element('#panel').hidden).toBe(false)
-  expect(document.activeElement).toBe(element('#trigger'))
-  await run(() => {
-    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
-  })
-  expect(element('#panel').hidden).toBe(true)
-  expect(document.activeElement).toBe(element('#trigger'))
-})
+test.each(['anchored', 'none'] as const)(
+  'pointer-opened popovers retain a keyboard dismissal path with %s positioning',
+  async positioning => {
+    await run(() => {
+      root.render(
+        createElement(
+          Popover,
+          { positioning },
+          createElement(PopoverTrigger, { id: 'trigger' }, 'Actions'),
+          createElement(
+            PopoverPanel,
+            { id: 'panel', role: 'region', 'aria-label': 'Record actions' },
+            createElement('button', { type: 'button' }, 'Edit')
+          )
+        )
+      )
+    })
+    expect(document.activeElement).not.toBe(element('#trigger'))
+    // A synthetic pointer click, like a Safari button click, does not focus the trigger for us.
+    await click('#trigger')
+    expect(element('#panel').hidden).toBe(false)
+    expect(document.activeElement).toBe(element('#trigger'))
+    await run(() => {
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      )
+    })
+    expect(element('#panel').hidden).toBe(true)
+    expect(document.activeElement).toBe(element('#trigger'))
+  }
+)
 
 test('a canceled popover click preserves focus and closed state', async () => {
   await run(() => {
-    root.render(createElement(Popover, {}, createElement('input', { id: 'editor', 'aria-label': 'Edit record' }), createElement(PopoverTrigger, { id: 'trigger',
-      onClick: event => {
-        event.preventDefault()
-      } }, 'Actions'), createElement(PopoverPanel, { id: 'panel' }, 'Record actions')))
+    root.render(
+      createElement(
+        Popover,
+        {},
+        createElement('input', { id: 'editor', 'aria-label': 'Edit record' }),
+        createElement(
+          PopoverTrigger,
+          {
+            id: 'trigger',
+            onClick: event => {
+              event.preventDefault()
+            }
+          },
+          'Actions'
+        ),
+        createElement(PopoverPanel, { id: 'panel' }, 'Record actions')
+      )
+    )
   })
   element('#editor').focus()
   await click('#trigger')
@@ -284,7 +360,18 @@ test('callback-only rerenders preserve the current menu focus and use the newest
   const latest = vi.fn()
   const show = vi.spyOn(HTMLElement.prototype, 'showPopover')
   const hide = vi.spyOn(HTMLElement.prototype, 'hidePopover')
-  const view = (onOpenChange: (open: boolean) => void) => createElement(DropdownMenu, { open: true, onOpenChange }, createElement(DropdownMenuTrigger, { id: 'trigger' }, 'Actions'), createElement(DropdownMenuContent, { id: 'panel' }, createElement(DropdownMenuItem, {}, 'First'), createElement(DropdownMenuItem, { id: 'later' }, 'Later')))
+  const view = (onOpenChange: (open: boolean) => void) =>
+    createElement(
+      DropdownMenu,
+      { open: true, onOpenChange },
+      createElement(DropdownMenuTrigger, { id: 'trigger' }, 'Actions'),
+      createElement(
+        DropdownMenuContent,
+        { id: 'panel' },
+        createElement(DropdownMenuItem, {}, 'First'),
+        createElement(DropdownMenuItem, { id: 'later' }, 'Later')
+      )
+    )
 
   await run(() => {
     root.render(view(first))
@@ -312,7 +399,18 @@ test('callback-only rerenders preserve the current menu focus and use the newest
 test('preserves menu focus on callback rerenders and calls the current close callback', async () => {
   const first = vi.fn()
   const current = vi.fn()
-  const content = (onOpenChange: (open: boolean) => void) => createElement(DropdownMenu, { open: true, onOpenChange }, createElement(DropdownMenuTrigger, { id: 'trigger' }, 'Actions'), createElement(DropdownMenuContent, { id: 'panel', 'aria-label': 'Actions' }, createElement(DropdownMenuItem, { id: 'first' }, 'First'), createElement(DropdownMenuItem, { id: 'second' }, 'Second')))
+  const content = (onOpenChange: (open: boolean) => void) =>
+    createElement(
+      DropdownMenu,
+      { open: true, onOpenChange },
+      createElement(DropdownMenuTrigger, { id: 'trigger' }, 'Actions'),
+      createElement(
+        DropdownMenuContent,
+        { id: 'panel', 'aria-label': 'Actions' },
+        createElement(DropdownMenuItem, { id: 'first' }, 'First'),
+        createElement(DropdownMenuItem, { id: 'second' }, 'Second')
+      )
+    )
 
   await run(() => {
     root.render(content(first))
@@ -340,17 +438,23 @@ test('PopoverTrigger composes consumer ref without breaking trigger positioning 
   const triggerRef = createRef<HTMLButtonElement>()
 
   await run(() => {
-    root.render(createElement(
-      'div',
-      {},
-      createElement('button', { id: 'previous' }, 'Previous'),
+    root.render(
       createElement(
-        Popover,
+        'div',
         {},
-        createElement(PopoverTrigger, { id: 'trigger', ref: triggerRef }, 'Actions'),
-        createElement(PopoverPanel, { id: 'panel' }, createElement('button', { id: 'panel-btn', type: 'button' }, 'Choose'))
+        createElement('button', { type: 'button', id: 'previous' }, 'Previous'),
+        createElement(
+          Popover,
+          {},
+          createElement(PopoverTrigger, { id: 'trigger', ref: triggerRef }, 'Actions'),
+          createElement(
+            PopoverPanel,
+            { id: 'panel' },
+            createElement('button', { id: 'panel-btn', type: 'button' }, 'Choose')
+          )
+        )
       )
-    ))
+    )
   })
 
   expect(triggerRef.current).toBe(element('#trigger'))
@@ -370,7 +474,9 @@ test('PopoverTrigger composes consumer ref without breaking trigger positioning 
   expect(document.activeElement).toBe(element('#trigger'))
 
   await run(() => {
-    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' }))
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })
+    )
   })
 
   expect(panel.hidden).toBe(true)

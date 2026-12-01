@@ -48,9 +48,10 @@ export const parseSpacingTokens = sourceText => {
   return { spacing, spacingRoles }
 }
 
-export const generateSpacingCss = ({ spacing, spacingRoles }) => [
-  '  /* BEGIN:generated-spacing */',
-  ...Object.entries(spacing).map(([name, value]) => `  --ui-space-${name}: ${value / 16}rem;`),
-  ...Object.entries(spacingRoles).map(([name, token]) => `  --ui-space-${name}: var(--ui-space-${token});`),
-  '  /* END:generated-spacing */'
-].join('\n')
+export const generateSpacingCss = ({ spacing, spacingRoles }) =>
+  [
+    '  /* BEGIN:generated-spacing */',
+    ...Object.entries(spacing).map(([name, value]) => `  --ui-space-${name}: ${value / 16}rem;`),
+    ...Object.entries(spacingRoles).map(([name, token]) => `  --ui-space-${name}: var(--ui-space-${token});`),
+    '  /* END:generated-spacing */'
+  ].join('\n')

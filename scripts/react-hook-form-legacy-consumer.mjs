@@ -13,28 +13,59 @@ export const checkLegacyHookFormConsumer = async ({ archives, temporaryRoot, run
 
   await mkdir(directory)
 
-  await writeFile(join(directory, 'package.json'), JSON.stringify({
-    name: 'lumen-legacy-hook-form-smoke', private: true, type: 'module',
-    // Match the workspace's supported React/renderer pair throughout the graph.
-    overrides: { react: '19.2.3', 'react-dom': '19.2.3' }
-  }))
+  await writeFile(
+    join(directory, 'package.json'),
+    JSON.stringify({
+      name: 'lumen-legacy-hook-form-smoke',
+      private: true,
+      type: 'module',
+      // Match the workspace's supported React/renderer pair throughout the graph.
+      overrides: { react: '19.2.3', 'react-dom': '19.2.3' }
+    })
+  )
 
-  run('npm', [
-    'install', '--ignore-scripts', '--strict-peer-deps', '--no-audit', '--no-fund',
-    archive, '@santi020k/lumen-react@4.3.0', '@santi020k/lumen-core@4.4.0',
-    'react@19.2.3', 'react-dom@19.2.3', 'react-hook-form@7.89.0', 'motion@14.6.0',
-    '@types/node@26.6.4', '@types/react@19.2.18', '@types/react-dom@19.2.7', 'typescript@6.0.3'
-  ], directory)
+  run(
+    'npm',
+    [
+      'install',
+      '--ignore-scripts',
+      '--strict-peer-deps',
+      '--no-audit',
+      '--no-fund',
+      archive,
+      '@santi020k/lumen-react@4.3.0',
+      '@santi020k/lumen-core@4.4.0',
+      'react@19.2.3',
+      'react-dom@19.2.3',
+      'react-hook-form@7.89.0',
+      'motion@14.6.0',
+      '@types/node@26.6.4',
+      '@types/react@19.2.18',
+      '@types/react-dom@19.2.7',
+      'typescript@6.0.3'
+    ],
+    directory
+  )
 
-  await writeFile(join(directory, 'tsconfig.json'), JSON.stringify({
-    compilerOptions: {
-      strict: true, module: 'NodeNext', moduleResolution: 'NodeNext',
-      target: 'ES2022', jsx: 'react-jsx', outDir: 'dist', types: ['node']
-    },
-    include: ['fixture.tsx']
-  }))
+  await writeFile(
+    join(directory, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: {
+        strict: true,
+        module: 'NodeNext',
+        moduleResolution: 'NodeNext',
+        target: 'ES2022',
+        jsx: 'react-jsx',
+        outDir: 'dist',
+        types: ['node']
+      },
+      include: ['fixture.tsx']
+    })
+  )
 
-  await writeFile(join(directory, 'fixture.tsx'), `import assert from 'node:assert/strict'
+  await writeFile(
+    join(directory, 'fixture.tsx'),
+    `import assert from 'node:assert/strict'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { useForm } from 'react-hook-form'
 import {
@@ -62,7 +93,8 @@ assert.ok(markup.includes('value="123456"'))
 assert.ok(markup.includes('<option value="engineer" selected="">Engineer</option>'))
 assert.ok(markup.includes('<option value="amina" selected="">Amina</option>'))
 console.log('Packed React Hook Form retains v4 peer, type and rendered-value compatibility.')
-`)
+`
+  )
 
   run(process.execPath, [join(directory, 'node_modules/typescript/bin/tsc'), '--project', 'tsconfig.json'], directory)
 

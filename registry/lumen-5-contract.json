@@ -14,42 +14,12 @@
       "currentContract": "Web adapters install the umbrella CLI and TypeScript and provide the lumen executable.",
       "replacement": "Web adapters depend on runtime packages only; the umbrella package owns the CLI.",
       "migration": "Install @santi020k/lumen as a development dependency when scripts or contributors use lumen. Keep runtime adapters in application dependencies.",
-      "packages": [
-        "@santi020k/lumen-astro",
-        "@santi020k/lumen-react",
-        "@santi020k/lumen-elements"
-      ],
-      "signals": [
-        "lumen doctor",
-        "lumen add",
-        "lumen init",
-        "lumen migrate"
-      ],
-      "evidence": [
-        "packages/astro/package.json",
-        "packages/react/package.json",
-        "packages/elements/package.json"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run validate"
-      ],
-      "extensions": [
-        ".astro",
-        ".html",
-        ".htm",
-        ".ts",
-        ".tsx",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".json",
-        ".yaml",
-        ".yml",
-        ".sh"
-      ]
+      "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-react", "@santi020k/lumen-elements"],
+      "signals": ["lumen doctor", "lumen add", "lumen init", "lumen migrate"],
+      "evidence": ["packages/astro/package.json", "packages/react/package.json", "packages/elements/package.json"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run validate"],
+      "extensions": [".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".json", ".yaml", ".yml", ".sh"]
     },
     {
       "id": "async-astro-runtime",
@@ -57,34 +27,12 @@
       "currentContract": "LumenInitUiPrimitives is synchronous and mounting the runtime loads the interactive catalog.",
       "replacement": "LumenInitUiPrimitives returns a promise; matching controllers load on demand. ui:ready follows completion and ui:runtime-error reports failed automatic initialization.",
       "migration": "Await initialization before relying on newly enhanced markup. Listen for ui:ready or await the function for caller-created markup; handle rejection. LumenToast returns its ID immediately but renders asynchronously. Keep UIPrimitives in the shared Astro layout.",
-      "packages": [
-        "@santi020k/lumen-astro"
-      ],
-      "signals": [
-        "LumenInitUiPrimitives",
-        "LumenToast"
-      ],
-      "evidence": [
-        "packages/astro/runtime/loader.ts",
-        "packages/astro/runtime/features.ts"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run validate"
-      ],
-      "extensions": [
-        ".astro",
-        ".html",
-        ".htm",
-        ".ts",
-        ".tsx",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".css"
-      ]
+      "packages": ["@santi020k/lumen-astro"],
+      "signals": ["LumenInitUiPrimitives", "LumenToast"],
+      "evidence": ["packages/astro/runtime/loader.ts", "packages/astro/runtime/features.ts"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run validate"],
+      "extensions": [".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"]
     },
     {
       "id": "component-css",
@@ -92,39 +40,17 @@
       "currentContract": "The full stylesheet loads the catalog on each page that imports it.",
       "replacement": "Astro components import their own styles; React and Elements expose shared foundation and component CSS. Full styles.css remains supported.",
       "migration": "Use foundation.css once and documented component CSS for React/Elements; Astro component styles are automatic. Add styles/themes/paper.css, styles/themes/field.css, styles/themes/studio.css, styles/themes/santi020k.css, or styles/effects/glass.css when using that appearance. Remove full CSS only after checking runtime-created and Markdown markup, navigation, themes and all routes. No source-only audit proves route delivery.",
-      "packages": [
-        "@santi020k/lumen-astro",
-        "@santi020k/lumen-react",
-        "@santi020k/lumen-elements",
-        "@santi020k/lumen"
-      ],
+      "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-react", "@santi020k/lumen-elements", "@santi020k/lumen"],
       "signals": [
         "@santi020k/lumen/styles.css",
         "@santi020k/lumen-astro/styles.css",
         "@santi020k/lumen-react/styles.css",
         "@santi020k/lumen-elements/styles.css"
       ],
-      "evidence": [
-        "registry/web-css.json",
-        "scripts/generate-component-css.mjs"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run validate"
-      ],
-      "extensions": [
-        ".astro",
-        ".html",
-        ".htm",
-        ".ts",
-        ".tsx",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".css"
-      ]
+      "evidence": ["registry/web-css.json", "scripts/generate-component-css.mjs"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run validate"],
+      "extensions": [".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"]
     },
     {
       "id": "selective-web-entries",
@@ -132,36 +58,12 @@
       "currentContract": "Root JavaScript exports and catalog-wide Elements registration remain convenient but can traverse or initialize unrelated modules.",
       "replacement": "Documented granular implementations and per-component Elements registrations reduce the dependency graph.",
       "migration": "Use the actual exported component entries generated by lumen add. Keep root entries when an equivalent granular export is unavailable. Measure emitted and requested assets separately from traversed modules.",
-      "packages": [
-        "@santi020k/lumen-react",
-        "@santi020k/lumen-elements"
-      ],
-      "signals": [
-        "defineLumenElements",
-        "@santi020k/lumen-react'",
-        "@santi020k/lumen-react\""
-      ],
-      "evidence": [
-        "packages/react/package.json",
-        "packages/elements/package.json"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run validate"
-      ],
-      "extensions": [
-        ".astro",
-        ".html",
-        ".htm",
-        ".ts",
-        ".tsx",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".css"
-      ]
+      "packages": ["@santi020k/lumen-react", "@santi020k/lumen-elements"],
+      "signals": ["defineLumenElements", "@santi020k/lumen-react'", "@santi020k/lumen-react\""],
+      "evidence": ["packages/react/package.json", "packages/elements/package.json"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run validate"],
+      "extensions": [".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"]
     },
     {
       "id": "reveal-visibility",
@@ -169,36 +71,12 @@
       "currentContract": "Reveals can activate below explicit thresholds or remain hidden when their threshold is unreachable.",
       "replacement": "Web reveals honor the requested ratio and stay visible when geometry, reduced motion, or keyboard access makes hiding inappropriate.",
       "migration": "Keep explicit thresholds; do not replace every value with zero. Check tall/clipped groups, enlarged text, focus, repeatable reveals and reduced motion. Focused content stays visible for the lifetime of that controller.",
-      "packages": [
-        "@santi020k/lumen-astro",
-        "@santi020k/lumen-react",
-        "@santi020k/lumen-elements"
-      ],
-      "signals": [
-        "data-ui-scroll-reveal-bound",
-        "data-ui-reveal-threshold"
-      ],
-      "evidence": [
-        "packages/core/src/reveal.ts",
-        "tests/motion/reveal-accessibility.spec.ts"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run validate"
-      ],
-      "extensions": [
-        ".astro",
-        ".html",
-        ".htm",
-        ".ts",
-        ".tsx",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".css"
-      ]
+      "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-react", "@santi020k/lumen-elements"],
+      "signals": ["data-ui-scroll-reveal-bound", "data-ui-reveal-threshold"],
+      "evidence": ["packages/core/src/reveal.ts", "tests/motion/reveal-accessibility.spec.ts"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run validate"],
+      "extensions": [".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"]
     },
     {
       "id": "stable-styling-parts",
@@ -206,37 +84,12 @@
       "currentContract": "Consumers may target internal Timeline, ThemeToggle and WorldMap markup.",
       "replacement": "Documented data-slot parts and ThemeToggle icon sizing provide matching web customization hooks.",
       "migration": "Use the published styling contract and --ui-theme-toggle-icon-size. Compare local overrides with upstream fixes; remove patches only after equivalent consumer tests pass.",
-      "packages": [
-        "@santi020k/lumen-astro",
-        "@santi020k/lumen-react",
-        "@santi020k/lumen-elements"
-      ],
-      "signals": [
-        "ui-timeline",
-        "ui-theme-toggle",
-        "ui-world-map"
-      ],
-      "evidence": [
-        "docs/styling-contract.md",
-        "packages/core/src/components.ts"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run validate"
-      ],
-      "extensions": [
-        ".astro",
-        ".html",
-        ".htm",
-        ".ts",
-        ".tsx",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".css"
-      ]
+      "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-react", "@santi020k/lumen-elements"],
+      "signals": ["ui-timeline", "ui-theme-toggle", "ui-world-map"],
+      "evidence": ["docs/styling-contract.md", "packages/core/src/components.ts"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run validate"],
+      "extensions": [".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"]
     },
     {
       "id": "editable-product-recipes",
@@ -244,31 +97,12 @@
       "currentContract": "Applications own repeated video, code, sharing, reading, search and image-viewer compositions.",
       "replacement": "Editable recipes compose maintained primitives with explicit dependencies and setup metadata.",
       "migration": "Use lumen add to preview/install a recipe. Application code owns content, request adapters, localization and routing. Existing copies are never overwritten without an explicit force option.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-mcp"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
       "signals": [],
-      "evidence": [
-        "docs/interactive-editorial-recipes.md"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run validate"
-      ],
-      "extensions": [
-        ".astro",
-        ".html",
-        ".htm",
-        ".ts",
-        ".tsx",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".css"
-      ]
+      "evidence": ["docs/interactive-editorial-recipes.md"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run validate"],
+      "extensions": [".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"]
     },
     {
       "id": "explicit-rendered-audit",
@@ -276,31 +110,12 @@
       "currentContract": "Source diagnostics cannot prove actual overflow, browser failures or route asset requests.",
       "replacement": "lumen audit-rendered explicitly inspects a caller-provided local URL with project-installed Playwright.",
       "migration": "Run the app preview yourself, supply a canonical local URL and exact known/allowed asset inventory. Redirects and external requests are blocked and make observation incomplete. Ordinary doctor remains source-only.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-mcp"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
       "signals": [],
-      "evidence": [
-        "docs/rendered-audit.md"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run validate"
-      ],
-      "extensions": [
-        ".astro",
-        ".html",
-        ".htm",
-        ".ts",
-        ".tsx",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".css"
-      ]
+      "evidence": ["docs/rendered-audit.md"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run validate"],
+      "extensions": [".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"]
     },
     {
       "id": "expanded-swift-icon-catalog",
@@ -308,27 +123,12 @@
       "currentContract": "Swift callers can exhaustively switch over the v4.4.0 LumenIconName cases.",
       "replacement": "The refreshed icon catalog preserves existing names and adds 192 Swift enum cases. Static web and native aliases retain previous names.",
       "migration": "Review exhaustive LumenIconName switches and handle the new cases or supply an appropriate default. Rebuild native consumers when upgrading their SDK.",
-      "packages": [
-        "LumenUI"
-      ],
-      "signals": [
-        "LumenIconName"
-      ],
-      "evidence": [
-        "icons/lumen.icons.json",
-        "packages/swift/Sources/LumenUI/Icons.generated.swift"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md",
-        "docs/archive/lumen-5-dependencies.md"
-      ],
-      "tests": [
-        "pnpm run check:swift-source-compatibility",
-        "swift test"
-      ],
-      "extensions": [
-        ".swift"
-      ],
+      "packages": ["LumenUI"],
+      "signals": ["LumenIconName"],
+      "evidence": ["icons/lumen.icons.json", "packages/swift/Sources/LumenUI/Icons.generated.swift"],
+      "docs": ["docs/migrating-v4-to-v5.md", "docs/archive/lumen-5-dependencies.md"],
+      "tests": ["pnpm run check:swift-source-compatibility", "swift test"],
+      "extensions": [".swift"],
       "swiftApiBreakages": [
         "enumelement LumenIconName.archiveArrowDown has been added as a new enum case",
         "enumelement LumenIconName.archiveArrowUp has been added as a new enum case",
@@ -541,34 +341,11 @@
         "@santi020k/lumen-elements",
         "@santi020k/lumen"
       ],
-      "signals": [
-        "brand-soft",
-        "brand-solid",
-        "LumenTheme",
-        "import LumenUI",
-        "createLumenTheme"
-      ],
-      "extensions": [
-        ".astro",
-        ".tsx",
-        ".ts",
-        ".jsx",
-        ".js",
-        ".css",
-        ".swift",
-        ".kt",
-        ".json"
-      ],
-      "evidence": [
-        "tokens/lumen.tokens.json"
-      ],
-      "docs": [
-        "docs/migrating-v4-to-v5.md"
-      ],
-      "tests": [
-        "pnpm run check:platform-tokens",
-        "pnpm run check:route-delivery"
-      ]
+      "signals": ["brand-soft", "brand-solid", "LumenTheme", "import LumenUI", "createLumenTheme"],
+      "extensions": [".astro", ".tsx", ".ts", ".jsx", ".js", ".css", ".swift", ".kt", ".json"],
+      "evidence": ["tokens/lumen.tokens.json"],
+      "docs": ["docs/migrating-v4-to-v5.md"],
+      "tests": ["pnpm run check:platform-tokens", "pnpm run check:route-delivery"]
     }
   ],
   "swiftApiBaseline": "v4.4.0",

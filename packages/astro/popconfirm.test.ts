@@ -5,7 +5,12 @@ import { fileURLToPath } from 'node:url'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { closeDisclosure, focusDisclosureTrigger, initDisclosures, isOpenDisclosure } from './runtime/features/disclosures.js'
+import {
+  closeDisclosure,
+  focusDisclosureTrigger,
+  initDisclosures,
+  isOpenDisclosure
+} from './runtime/features/disclosures.js'
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
@@ -52,8 +57,8 @@ const popconfirmFixture = () => {
 test('Popconfirm.astro places dialog ARIA labels on the panel and omits invalid trigger attributes on the wrapper span', async () => {
   const source = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'components', 'Popconfirm.astro'), 'utf8')
 
-  expect(source).toContain('const panelId = `ui-popconfirm-${uid}-panel`')
-  expect(source).toContain('const messageId = `ui-popconfirm-${uid}-message`')
+  expect(source).toContain(`const panelId = \`ui-popconfirm-\${uid}-panel\``)
+  expect(source).toContain(`const messageId = \`ui-popconfirm-\${uid}-message\``)
   expect(source).toContain('aria-labelledby={messageId}')
   expect(source).toContain('id={panelId}')
   expect(source).toContain('id={messageId}')
@@ -135,9 +140,13 @@ test('Cancel and Confirm dispatch cancelable events, close the panel, and restor
   confirm.removeAttribute('aria-disabled')
 
   // Canceled ui:popconfirm-confirm keeps the panel open.
-  root.addEventListener('ui:popconfirm-confirm', event => {
-    event.preventDefault()
-  }, { once: true })
+  root.addEventListener(
+    'ui:popconfirm-confirm',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
 
   confirm.focus()
   confirm.click()

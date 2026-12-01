@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenElements } from './define.js'
 
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 describe('record table layout', () => {
-  test('switches layout without replacing semantic table content', () => {
+  it('switches layout without replacing semantic table content', () => {
     const wrapper = document.createElement('lumen-table')
     const table = document.createElement('table')
     wrapper.append(table)

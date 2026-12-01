@@ -3,12 +3,19 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { parseAndroidFrames, parseAndroidLaunch, parseAndroidUptimeUpperBound, summarizeSamples } from './lib/android-runtime-metrics.mjs'
+import {
+  parseAndroidFrames,
+  parseAndroidLaunch,
+  parseAndroidUptimeUpperBound,
+  summarizeSamples
+} from './lib/android-runtime-metrics.mjs'
 
-const { values } = parseArgs({ options: {
-  input: { type: 'string' },
-  output: { type: 'string' }
-} })
+const { values } = parseArgs({
+  options: {
+    input: { type: 'string' },
+    output: { type: 'string' }
+  }
+})
 
 assert.ok(values.input, 'Pass --input with the instrumented workspace sample directory')
 
@@ -21,7 +28,10 @@ const [launches, snapshots, uptime] = await Promise.all([
 ])
 
 const startupSamples = launches.map(sample => parseAndroidLaunch(sample).totalTimeMs)
-const { frames, excludedFutureCompletions } = parseAndroidFrames(snapshots.join('\n'), parseAndroidUptimeUpperBound(uptime))
+const { frames, excludedFutureCompletions } = parseAndroidFrames(
+  snapshots.join('\n'),
+  parseAndroidUptimeUpperBound(uptime)
+)
 const missedDeadlines = frames.filter(frame => frame.missedDeadline).length
 
 const report = {
@@ -36,7 +46,7 @@ const report = {
     metric: 'FrameCompleted - IntendedVsync',
     ...summarizeSamples(frames.map(frame => frame.durationMs)),
     missedDeadlines,
-    missedDeadlinePercent: missedDeadlines / frames.length * 100,
+    missedDeadlinePercent: (missedDeadlines / frames.length) * 100,
     excludedFutureCompletions
   },
   qualification: 'Local measurements only; no performance budget or physical-device pass is established.'

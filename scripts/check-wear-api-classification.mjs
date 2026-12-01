@@ -54,14 +54,17 @@ const publicClasses = [...api.matchAll(/^public .* class com\/santi020k\/lumen\/
   .map(match => match[1])
   .filter(identifier => identifier !== 'WearComponentsKt' && !identifier.endsWith('$Companion'))
 
-const publicFunctions = [...api.matchAll(/^\s*public static final fun ([A-Za-z][A-Za-z\d]*)(?:-|\s)/gm)]
-  .map(match => match[1])
+const publicFunctions = [...api.matchAll(/^\s*public static final fun ([A-Za-z][A-Za-z\d]*)(?:-|\s)/gm)].map(
+  match => match[1]
+)
 
-const publicIdentifiers = [...new Set([...publicClasses, ...publicFunctions])]
-  .sort((left, right) => left.localeCompare(right))
+const publicIdentifiers = [...new Set([...publicClasses, ...publicFunctions])].sort((left, right) =>
+  left.localeCompare(right)
+)
 
-const expectedPublicIdentifiers = [...classification.experimental, ...classification.supported]
-  .sort((left, right) => left.localeCompare(right))
+const expectedPublicIdentifiers = [...classification.experimental, ...classification.supported].sort((left, right) =>
+  left.localeCompare(right)
+)
 
 assert.deepEqual(
   publicIdentifiers,
@@ -104,7 +107,7 @@ for (const identifier of classification.internal) {
 }
 
 process.stdout.write(
-  `Validated ${classification.supported.length} Supported, `
-    + `${classification.experimental.length} Experimental, and `
-    + `${classification.internal.length} internal Wear API declarations.\n`
+  `Validated ${classification.supported.length} Supported, ` +
+    `${classification.experimental.length} Experimental, and ` +
+    `${classification.internal.length} internal Wear API declarations.\n`
 )

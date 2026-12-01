@@ -18,6 +18,7 @@
         "examples/astro-starter/src/pages/**/*.astro"
       ],
       "ignoreBinaries": ["codex", "infisical", "pod", "quality", "swift"],
+      "ignoreDependencies": ["react"],
       "project": [
         "*.{js,css}",
         "scripts/*.mjs",
@@ -28,9 +29,7 @@
     },
     "apps/docs": {
       "entry": ["src/pages/**/*.astro", "scripts/**/*.{js,mjs}"],
-      "ignoreDependencies": [
-        "@santi020k/lumen-playground-react-native"
-      ],
+      "ignoreDependencies": ["@santi020k/lumen-playground-react-native"],
       "project": ["src/**/*.{astro,css,ts,tsx}", "scripts/**/*.{js,mjs}"]
     },
     "apps/playground-harmony": {

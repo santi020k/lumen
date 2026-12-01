@@ -34,7 +34,10 @@ const checkShadowControls = async page => {
 
   await page.keyboard.press('ArrowDown')
 
-  assert.equal(await host.getByRole('button', { name: 'Third item' }).evaluate(element => element.matches(':focus')), true)
+  assert.equal(
+    await host.getByRole('button', { name: 'Third item' }).evaluate(element => element.matches(':focus')),
+    true
+  )
 
   await page.keyboard.press('Escape')
 
@@ -113,7 +116,10 @@ export const checkScopedInitialization = async (browser, origin) => {
   assert.equal(await page.getByRole('button', { name: 'Second scoped toggle' }).getAttribute('aria-pressed'), 'true')
 
   await page.evaluate(() => {
-    document.body.insertAdjacentHTML('beforeend', '<button data-ui-dialog-trigger="scoped-dialog">Open dynamic dialog</button><dialog id="scoped-dialog" data-ui-dialog aria-label="Dynamic dialog"><button data-ui-dialog-close>Close dynamic dialog</button></dialog>')
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<button data-ui-dialog-trigger="scoped-dialog">Open dynamic dialog</button><dialog id="scoped-dialog" data-ui-dialog aria-label="Dynamic dialog"><button data-ui-dialog-close>Close dynamic dialog</button></dialog>'
+    )
   })
 
   const trigger = page.getByRole('button', { name: 'Open dynamic dialog' })
@@ -154,7 +160,10 @@ export const checkDialogViewport = async (browser, origin) => {
     const bounds = await dialog.boundingBox()
     const close = await dialog.getByRole('button', { name: 'Close', exact: true }).boundingBox()
 
-    assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width, 'Enlarged RTL dialog stays inside the viewport.')
+    assert(
+      bounds && bounds.x >= 0 && bounds.x + bounds.width <= width,
+      'Enlarged RTL dialog stays inside the viewport.'
+    )
 
     assert(close && close.x >= 0 && close.x + close.width <= width, 'Dialog recovery control stays reachable.')
 
@@ -172,9 +181,13 @@ export const checkDynamicToast = async (browser, origin) => {
   const styles = []
   const errors = []
 
-  page.on('request', request => { if (request.url().endsWith('.css')) styles.push(request.url()) })
+  page.on('request', request => {
+    if (request.url().endsWith('.css')) styles.push(request.url())
+  })
 
-  page.on('pageerror', error => { errors.push(error.message) })
+  page.on('pageerror', error => {
+    errors.push(error.message)
+  })
 
   await page.goto(`${origin}/static-runtime/`)
 
@@ -190,7 +203,10 @@ export const checkDynamicToast = async (browser, origin) => {
 
   await toast.waitFor({ state: 'visible' })
 
-  assert(styles.some(url => url.includes('toast')), 'Dynamic toasts load their own stylesheet.')
+  assert(
+    styles.some(url => url.includes('toast')),
+    'Dynamic toasts load their own stylesheet.'
+  )
 
   assert.equal(await toast.evaluate(element => getComputedStyle(element).display), 'grid')
 
@@ -216,7 +232,9 @@ const checkColdDismissal = async (browser, origin, graph) => {
   const page = await browser.newPage()
   const asset = featureAsset(graph, '/runtime/dismissal.ts')
   let release = () => undefined
-  const held = new Promise(resolve => { release = resolve })
+  const held = new Promise(resolve => {
+    release = resolve
+  })
 
   await page.route(`**/${asset}`, async route => {
     await held
@@ -235,11 +253,13 @@ const checkColdDismissal = async (browser, origin, graph) => {
 
     root.dataset.uiPopover = ''
 
-    root.innerHTML = '<button data-ui-trigger aria-controls="cold-panel">Cold popover</button><div id="cold-panel" hidden><button>Inside</button></div>'
+    root.innerHTML =
+      '<button data-ui-trigger aria-controls="cold-panel">Cold popover</button><div id="cold-panel" hidden><button>Inside</button></div>'
 
     document.body.append(root)
 
-    void window.LumenInitUiPrimitives(root)
+    // Start without awaiting: the dismissal module is held, and the assertions below observe a failed start.
+    window.LumenInitUiPrimitives(root).catch(() => undefined)
   })
 
   await started
@@ -271,7 +291,9 @@ export const checkColdInteractions = async (browser, origin, graph) => {
   for (const activation of ['click', 'Enter', 'Space']) {
     const page = await browser.newPage()
     let release = () => undefined
-    const held = new Promise(resolve => { release = resolve })
+    const held = new Promise(resolve => {
+      release = resolve
+    })
     const started = page.waitForRequest(`**/${asset}`)
 
     await page.route(`**/${asset}`, async route => {
@@ -308,7 +330,9 @@ export const checkNavigation = async (browser, origin) => {
   const page = await browser.newPage()
   const errors = []
 
-  page.on('pageerror', error => { errors.push(error.message) })
+  page.on('pageerror', error => {
+    errors.push(error.message)
+  })
 
   await page.goto(`${origin}/navigation-dialog/`)
 
@@ -320,7 +344,9 @@ export const checkNavigation = async (browser, origin) => {
 
   const documentStartedAt = await page.evaluate(() => performance.timeOrigin)
 
-  await page.evaluate(() => { window.LumenToast.create({ title: 'Before navigation', duration: 0 }) })
+  await page.evaluate(() => {
+    window.LumenToast.create({ title: 'Before navigation', duration: 0 })
+  })
 
   await page.locator('.ui-toast').waitFor({ state: 'visible' })
 
@@ -329,14 +355,19 @@ export const checkNavigation = async (browser, origin) => {
 
     await page.waitForURL('**/navigation-calendar/')
 
-    await page.evaluate(() => { window.LumenToast.create({ title: 'After navigation', duration: 0 }) })
+    await page.evaluate(() => {
+      window.LumenToast.create({ title: 'After navigation', duration: 0 })
+    })
 
     const toast = page.locator('.ui-toast')
 
     await toast.waitFor({ state: 'visible' })
 
-    assert.equal(await toast.evaluate(element => getComputedStyle(element).display), 'grid',
-      'Cached toast controllers must retain their dynamically loaded stylesheet after a head swap.')
+    assert.equal(
+      await toast.evaluate(element => getComputedStyle(element).display),
+      'grid',
+      'Cached toast controllers must retain their dynamically loaded stylesheet after a head swap.'
+    )
 
     assert.equal(await page.locator('link[rel="stylesheet"][href*="toast"]').count(), 1)
 
@@ -370,13 +401,17 @@ export const checkFailedChunkRecovery = async (browser, origin, graph) => {
   let failed = false
 
   await page.addInitScript(() => {
-    document.addEventListener('ui:runtime-error', () => { document.documentElement.dataset.runtimeFailed = 'true' })
+    document.addEventListener('ui:runtime-error', () => {
+      document.documentElement.dataset.runtimeFailed = 'true'
+    })
   })
 
   await page.route(`**/${asset}`, async route => {
-    if (failed) { await route.continue();
+    if (failed) {
+      await route.continue()
 
- return }
+      return
+    }
 
     failed = true
 

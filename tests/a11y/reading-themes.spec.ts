@@ -2,7 +2,9 @@ import { createRequire } from 'node:module'
 
 import { expect, test } from '@playwright/test'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 const brands = {
   paper: { light: '354 43% 34%', dark: '8 58% 74%' },
   field: { light: '148 38% 27%', dark: '132 34% 72%' },
@@ -20,7 +22,9 @@ for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 
       test(`${theme} article and form in ${scheme} at ${width}px`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
         await page.goto(`/internal/reading-themes/${theme}`)
-        await page.evaluate(value => { document.documentElement.dataset.theme = `lumen-${value}` }, scheme)
+        await page.evaluate(value => {
+          document.documentElement.dataset.theme = `lumen-${value}`
+        }, scheme)
 
         const root = page.locator('html')
         const heading = page.getByRole('heading', { name: 'The art of finding your way' })
@@ -31,7 +35,10 @@ for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 
         await expect(heading).toHaveCSS('font-family', theme === 'paper' ? /Georgia/ : /system-ui/)
         await expect(input).toHaveCSS('font-family', /system-ui/)
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-        await testInfo.attach('article-and-form', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' })
+        await testInfo.attach('article-and-form', {
+          body: await page.screenshot({ fullPage: true }),
+          contentType: 'image/png'
+        })
 
         await page.keyboard.press('Tab')
         const link = page.getByRole('link', { name: 'Save this article to a reading list' })
@@ -48,8 +55,12 @@ for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 
 
         await page.addScriptTag({ path: axePath })
         // Scheme changes transition colors; measure contrast after they settle.
-        await page.evaluate(async () => { await Promise.all(document.getAnimations().map(animation => animation.finished)) })
-        const violations: unknown = await page.evaluate('axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)')
+        await page.evaluate(async () => {
+          await Promise.all(document.getAnimations().map(animation => animation.finished))
+        })
+        const violations: unknown = await page.evaluate(
+          'axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
+        )
         expect(violations).toEqual([])
 
         await input.fill('Trail notes')
@@ -74,10 +85,14 @@ for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 
     }, theme)
     const article = page.getByRole('article')
     await expect(article).toHaveCSS('--brand-solid', brands[theme].light)
-    await article.evaluate(el => { el.dataset.lumenScheme = 'dark' })
+    await article.evaluate(el => {
+      el.dataset.lumenScheme = 'dark'
+    })
     await expect(article).toHaveCSS('--brand-solid', brands[theme].dark)
     if (theme === 'paper') {
-      await page.locator('.ui-prose').evaluate(el => { el.setAttribute('data-lumen-preset', 'default') })
+      await page.locator('.ui-prose').evaluate(el => {
+        el.setAttribute('data-lumen-preset', 'default')
+      })
       await expect(page.getByRole('heading', { level: 1 })).not.toHaveCSS('font-family', /Georgia/)
     }
   })
@@ -98,7 +113,9 @@ for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
     await expect(article).toHaveCSS('--ui-font', '"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif')
     await expect(article).toHaveCSS('--ui-border-width', '1px')
     const nestedShadow = await article.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-shadow-sm'))
-    await page.evaluate(() => { delete document.documentElement.dataset.lumenPreset })
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.lumenPreset
+    })
     await expect(article).toHaveCSS('--ui-shadow-sm', nestedShadow)
     await expect(article).toHaveCSS('--ui-density-control-height', '')
   })

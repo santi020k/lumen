@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenElements } from '../define.js'
 
@@ -45,7 +45,7 @@ afterEach(() => {
 })
 
 describe('lumen-terminal', () => {
-  test('renders the shared figure structure with a labelled body region', () => {
+  it('renders the shared figure structure with a labelled body region', () => {
     const element = mount({ lines, 'terminal-title': 'Setup' })
     const title = required(element.querySelector<HTMLElement>('.ui-terminal__title'))
     const body = required(element.querySelector('pre.ui-terminal__body'))
@@ -61,7 +61,7 @@ describe('lumen-terminal', () => {
     expect(body.getAttribute('tabindex')).toBe('0')
   })
 
-  test('maps kinds and tones to classes and hides prompts from assistive technology', () => {
+  it('maps kinds and tones to classes and hides prompts from assistive technology', () => {
     const element = mount({ lines, prompt: '>' })
 
     expect([...element.querySelectorAll('.ui-terminal__line')].map(line => line.className)).toEqual([
@@ -74,12 +74,14 @@ describe('lumen-terminal', () => {
     const prompts = [...element.querySelectorAll('.ui-terminal__prompt')]
 
     expect(prompts).toHaveLength(2)
-    expect(prompts.every(prompt => prompt.getAttribute('aria-hidden') === 'true' && prompt.textContent === '>')).toBe(true)
+    expect(prompts.every(prompt => prompt.getAttribute('aria-hidden') === 'true' && prompt.textContent === '>')).toBe(
+      true
+    )
     expect(required(element.querySelector<HTMLElement>('.ui-terminal__title')).hidden).toBe(true)
     expect(element.hasAttribute('aria-labelledby')).toBe(false)
   })
 
-  test('composes a copy button whose value is only the command lines', () => {
+  it('composes a copy button whose value is only the command lines', () => {
     const element = mount({ copy: '', 'copy-label': 'Copy setup', lines })
     const copy = required(element.querySelector('.ui-terminal__actions > lumen-copy-button'))
 
@@ -93,7 +95,7 @@ describe('lumen-terminal', () => {
     expect(element.querySelector('lumen-copy-button')).toBeNull()
   })
 
-  test('keeps authored children in custom content mode and restores them when lines are removed', () => {
+  it('keeps authored children in custom content mode and restores them when lines are removed', () => {
     const element = mount({ copy: '', 'copy-value': 'make build' }, '<span class="custom">make build</span>')
     const body = required(element.querySelector('.ui-terminal__body'))
 
@@ -110,7 +112,7 @@ describe('lumen-terminal', () => {
     expect(required(body.querySelector('.custom')).textContent).toBe('make build')
   })
 
-  test('handles empty and invalid lines without a copy button', () => {
+  it('handles empty and invalid lines without a copy button', () => {
     const empty = mount({ copy: '', lines: '[]' })
 
     expect(required(empty.querySelector('.ui-terminal__body')).childNodes).toHaveLength(0)
@@ -122,16 +124,18 @@ describe('lumen-terminal', () => {
     expect(invalid.querySelector('lumen-copy-button')).toBeNull()
   })
 
-  test('configures the copy button before it upgrades so its feedback text uses the labels', () => {
+  it('configures the copy button before it upgrades so its feedback text uses the labels', () => {
     const custom = mount({ copy: '', 'copied-label': 'Setup copied', 'error-label': 'Copy failed', lines })
     const fallback = mount({ copy: '', lines })
 
     expect(required(custom.querySelector('[data-slot="copy-copied"]')).textContent).toBe('Setup copied')
     expect(required(custom.querySelector('[data-slot="copy-error"]')).textContent).toBe('Copy failed')
-    expect(required(fallback.querySelector('[data-slot="copy-copied"]')).textContent).toBe('Commands copied to clipboard')
+    expect(required(fallback.querySelector('[data-slot="copy-copied"]')).textContent).toBe(
+      'Commands copied to clipboard'
+    )
   })
 
-  test('treats empty or whitespace title and labels as missing', () => {
+  it('treats empty or whitespace title and labels as missing', () => {
     const element = mount({ copy: '', 'copy-label': ' ', label: '  ', lines, 'terminal-title': '   ' })
     const body = required(element.querySelector('.ui-terminal__body'))
 
@@ -145,7 +149,7 @@ describe('lumen-terminal', () => {
     expect(body.getAttribute('aria-label')).toBe('Setup')
   })
 
-  test('waits for parsed children when defined before the document finishes loading', () => {
+  it('waits for parsed children when defined before the document finishes loading', () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
 
     const element = document.createElement(lumenTerminalElementConfig.tagName)

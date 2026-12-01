@@ -1,12 +1,11 @@
-import type { ComponentPropsWithoutRef } from 'react'
-
 import type { LumenIconData } from '@santi020k/lumen-core'
+import type { ComponentPropsWithoutRef } from 'react'
 
 import { renderIconSvg } from './icon-svg.js'
 
 type IconSize = 'default' | 'lg' | 'sm' | 'xl'
 
-const iconSizeClass = (size: IconSize) => size === 'default' ? undefined : `ui-icon--${size}`
+const iconSizeClass = (size: IconSize) => (size === 'default' ? undefined : `ui-icon--${size}`)
 
 interface IconAccessibilityOptions {
   ariaHidden: boolean | 'false' | 'true' | undefined
@@ -16,13 +15,7 @@ interface IconAccessibilityOptions {
   role: string | undefined
 }
 
-const getIconAccessibility = ({
-  ariaHidden,
-  ariaLabel,
-  decorative,
-  label,
-  role
-}: IconAccessibilityOptions) => {
+const getIconAccessibility = ({ ariaHidden, ariaLabel, decorative, label, role }: IconAccessibilityOptions) => {
   const accessibleLabel = label ?? ariaLabel
   const isDecorative = decorative ?? !accessibleLabel
 
@@ -63,6 +56,7 @@ export const IconView = ({
   const accessibility = getIconAccessibility({ ariaHidden, ariaLabel, decorative, label, role })
 
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets role="img" when labelled from a conditional role, which this rule can't resolve.
     <span
       aria-hidden={accessibility.ariaHidden}
       aria-label={accessibility.ariaLabel}
@@ -70,9 +64,7 @@ export const IconView = ({
       role={accessibility.role}
       {...props}
     >
-      {icon ?
-        renderIconSvg(icon, `ui-icon__svg ${icon.source ?? 'lucide'}-${icon.name ?? 'icon'}`) :
-        children}
+      {icon ? renderIconSvg(icon, `ui-icon__svg ${icon.source ?? 'lucide'}-${icon.name ?? 'icon'}`) : children}
     </span>
   )
 }

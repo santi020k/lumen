@@ -9,20 +9,44 @@ import { LumenColorPicker, type LumenColorPickerProps } from './color-picker-com
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 vi.mock('react-native', () => {
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
-  return { View: host('View'),
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
+  return {
+    View: host('View'),
     Text: host('Text'),
     Pressable: host('Pressable'),
     TextInput: host('TextInput'),
     ActivityIndicator: host('ActivityIndicator'),
-    Platform: { OS: 'ios' } }
+    Platform: { OS: 'ios' }
+  }
 })
 vi.mock('./value-components.js', () => ({
   LumenSlider: (props: Record<string, unknown>): ReactElement => createElement('Slider', props)
 }))
 vi.mock('react-native-svg', () => {
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
-  return Object.fromEntries(['Svg', 'Path', 'Rect', 'Circle', 'Line', 'Polyline', 'Polygon', 'G', 'Defs', 'Stop', 'LinearGradient', 'Ellipse', 'Text'].map(name => [name, host(name)]))
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
+  return Object.fromEntries(
+    [
+      'Svg',
+      'Path',
+      'Rect',
+      'Circle',
+      'Line',
+      'Polyline',
+      'Polygon',
+      'G',
+      'Defs',
+      'Stop',
+      'LinearGradient',
+      'Ellipse',
+      'Text'
+    ].map(name => [name, host(name)])
+  )
 })
 
 const readProp = (instance: TestInstance, name: string): unknown => {
@@ -76,7 +100,9 @@ test('keeps invalid drafts local, resynchronizes host updates and preserves late
   await invoke(field(), 'onChangeText', 'bad')
   expect(emissions).toEqual([])
   expect(readProp(field(), 'value')).toBe('bad')
-  expect(root.container.queryAll(node => node.type === 'Text' && readProp(node, 'accessibilityRole') === 'alert')).toHaveLength(1)
+  expect(
+    root.container.queryAll(node => node.type === 'Text' && readProp(node, 'accessibilityRole') === 'alert')
+  ).toHaveLength(1)
   value = '#80808000'
   await render()
   expect(readProp(field(), 'value')).toBe(value)
@@ -104,7 +130,9 @@ test('keeps invalid drafts local, resynchronizes host updates and preserves late
   expect(readProp(channel('Hue'), 'value')).toBe(120)
   await act(async () => {
     await Promise.resolve()
-    root.render(<LumenColorPicker label="Color" value={value} onValueChange={next => emissions.push(next)} allowAlpha readOnly />)
+    root.render(
+      <LumenColorPicker label="Color" value={value} onValueChange={next => emissions.push(next)} allowAlpha readOnly />
+    )
   })
   const count = emissions.length
   await invoke(field(), 'onChangeText', '#fff')
@@ -133,7 +161,9 @@ test('palette keeps the first valid canonical color, named stable IDs and contro
     await Promise.resolve()
     root.render(<LumenColorPicker label="Color" value="#ffffff" palette={palette} onValueChange={emit} />)
   })
-  const radios = root.container.queryAll(node => node.type === 'Pressable' && readProp(node, 'accessibilityRole') === 'radio')
+  const radios = root.container.queryAll(
+    node => node.type === 'Pressable' && readProp(node, 'accessibilityRole') === 'radio'
+  )
   expect(radios.map(node => readProp(node, 'accessibilityLabel'))).toEqual(['First white', 'Blue'])
   expect(radios.map(node => readProp(node, 'aria-checked'))).toEqual([true, false])
   const first = radios[0]
@@ -170,7 +200,7 @@ test('equivalent opaque spellings deduplicate with alpha enabled while distinct 
         label="Color"
         value="#ffffff00"
         allowAlpha
-        onValueChange={() => {}}
+        onValueChange={vi.fn()}
         palette={[
           { id: 'opaque', label: 'Opaque white', value: '#fff' },
           { id: 'same', label: 'Equivalent opaque white', value: '#ffffffff' },
@@ -179,7 +209,9 @@ test('equivalent opaque spellings deduplicate with alpha enabled while distinct 
       />
     )
   })
-  const radios = root.container.queryAll(node => node.type === 'Pressable' && readProp(node, 'accessibilityRole') === 'radio')
+  const radios = root.container.queryAll(
+    node => node.type === 'Pressable' && readProp(node, 'accessibilityRole') === 'radio'
+  )
   expect(radios.map(node => readProp(node, 'accessibilityLabel'))).toEqual(['Opaque white', 'Transparent white'])
   expect(radios.map(node => readProp(node, 'aria-checked'))).toEqual([false, true])
   await act(async () => {
@@ -190,7 +222,16 @@ test('equivalent opaque spellings deduplicate with alpha enabled while distinct 
 
 test('ignores malformed decoded swatches and keeps the color field usable', async () => {
   const root = createRoot()
-  for (const value of [null, {}, [null], [7], [{ id: 7, label: 'Bad', value: '#fff' }], [{ id: 'a', label: {}, value: '#fff' }], [{ id: 'a', label: 'A', value: {} }], Array(1)]) {
+  for (const value of [
+    null,
+    {},
+    [null],
+    [7],
+    [{ id: 7, label: 'Bad', value: '#fff' }],
+    [{ id: 'a', label: {}, value: '#fff' }],
+    [{ id: 'a', label: 'A', value: {} }],
+    Array(1)
+  ]) {
     const props: LumenColorPickerProps = { label: 'Color', value: '#336699', onValueChange: vi.fn() }
     Object.defineProperty(props, 'palette', { value, enumerable: true })
     await act(async () => {

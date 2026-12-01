@@ -17,9 +17,8 @@ const repositoryRoot = resolve(import.meta.dirname, '..')
 const checkerPath = resolve(import.meta.dirname, 'check-release-contract.mjs')
 const reviewedRevision = 'a'.repeat(40)
 
-const readContract = async major => JSON.parse(
-  await readFile(resolve(repositoryRoot, releaseContractPath(major)), 'utf8')
-)
+const readContract = async major =>
+  JSON.parse(await readFile(resolve(repositoryRoot, releaseContractPath(major)), 'utf8'))
 
 const lumen5Contract = await readContract(5)
 const lumen6Contract = await readContract(6)
@@ -71,11 +70,8 @@ const writeRepository = async (contract, version) => {
   return directory
 }
 
-const runChecker = (directory, arguments_ = []) => spawnSync(
-  process.execPath,
-  [checkerPath, '--repository', directory, ...arguments_],
-  { encoding: 'utf8' }
-)
+const runChecker = (directory, arguments_ = []) =>
+  spawnSync(process.execPath, [checkerPath, '--repository', directory, ...arguments_], { encoding: 'utf8' })
 
 test('resolves the contract path from the umbrella major version', () => {
   assert.equal(parseReleaseMajor('6.0.0'), 6)
@@ -107,9 +103,22 @@ test('the v6 draft documents the v5 to v6 migration guide and every removal area
   const text = removals.map(change => `${change.currentContract} ${change.migration}`).join('\n')
 
   for (const removed of [
-    'variant="glass"', 'countries', 'Lucide', 'x alias', 'LumenNamedTheme', 'migrate v2', 'v4',
-    'removed-surface-glass', 'removed-datatable-event', 'UIPrimitives', 'lumenColors', 'lumenDarkChart',
-    'resolveLumenDateLocale', 'exportThemeFigmaVariables', 'removed-core-export', 'removed-icon-name'
+    'variant="glass"',
+    'countries',
+    'Lucide',
+    'x alias',
+    'LumenNamedTheme',
+    'migrate v2',
+    'v4',
+    'removed-surface-glass',
+    'removed-datatable-event',
+    'UIPrimitives',
+    'lumenColors',
+    'lumenDarkChart',
+    'resolveLumenDateLocale',
+    'exportThemeFigmaVariables',
+    'removed-core-export',
+    'removed-icon-name'
   ]) {
     assert.ok(text.includes(removed), `The v6 contract must describe ${removed}`)
   }
@@ -177,7 +186,10 @@ test('rejects malformed JSON shapes without throwing', () => {
     /\.evidence must reference files inside the repository: \/etc\/passwd/,
     /documentation must not contain duplicates/
   ]) {
-    assert.ok(failures.some(failure => expected.test(failure)), `Expected ${expected} in:\n${failures.join('\n')}`)
+    assert.ok(
+      failures.some(failure => expected.test(failure)),
+      `Expected ${expected} in:\n${failures.join('\n')}`
+    )
   }
 })
 

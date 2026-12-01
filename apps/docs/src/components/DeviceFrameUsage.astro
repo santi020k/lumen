@@ -2,23 +2,38 @@
 import { CodeTabs, Link, Stack } from '@santi020k/lumen-astro'
 
 const items = [
-  { value: 'image', label: 'Image', language: 'astro', code: `<DeviceFrame device="iphone" color="black" scroll={false}>
+  {
+    value: 'image',
+    label: 'Image',
+    language: 'astro',
+    code: `<DeviceFrame device="iphone" color="black" scroll={false}>
   <Image src="/screens/mobile.png" alt="Your app's home screen" />
-</DeviceFrame>` },
-  { value: 'html', label: 'HTML', language: 'astro', code: `<DeviceFrame device="pixel" color="#a9b8ac">
+</DeviceFrame>`
+  },
+  {
+    value: 'html',
+    label: 'HTML',
+    language: 'astro',
+    code: `<DeviceFrame device="pixel" color="#a9b8ac">
   <Card>
     <h2>Welcome to your workspace</h2>
     <Button>Start a project</Button>
   </Card>
-</DeviceFrame>` },
-  { value: 'iframe', label: 'Iframe', language: 'astro', code: `<DeviceFrame device="ipad-pro" orientation="landscape" color="white">
+</DeviceFrame>`
+  },
+  {
+    value: 'iframe',
+    label: 'Iframe',
+    language: 'astro',
+    code: `<DeviceFrame device="ipad-pro" orientation="landscape" color="white">
   <iframe
     src="/demo"
     title="Interactive application demo"
     loading="lazy"
     sandbox=""
   ></iframe>
-</DeviceFrame>` }
+</DeviceFrame>`
+  }
 ]
 ---
 <Stack gap="lg" class="device-usage">

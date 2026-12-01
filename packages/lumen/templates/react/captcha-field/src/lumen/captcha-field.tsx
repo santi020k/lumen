@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
-
 import { Button, Field, FieldError, Label, Spinner } from '@santi020k/lumen-react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 export type CaptchaFieldStatus = 'expired' | 'failed' | 'loading' | 'ready' | 'verified'
 
@@ -49,13 +48,21 @@ export interface CaptchaFieldRecipeProps {
  * FieldError. The vendor widget names its own controls; this field groups and describes them.
  */
 export const CaptchaFieldRecipe = ({
-  error, id, label, labels, minBlockSize = '65px', mount, name = 'captcha-token', onTokenChange
+  error,
+  id,
+  label,
+  labels,
+  minBlockSize = '65px',
+  mount,
+  name = 'captcha-token',
+  onTokenChange
 }: CaptchaFieldRecipeProps) => {
   const labelId = `${id}-label`
   const statusId = `${id}-status`
   const errorId = `${id}-error`
   const slotId = useId()
-  const slotRef = useRef<HTMLDivElement>(null)
+  // The slot element is state, so a retry's fresh slot (a new `key`) remounts the widget in it.
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null)
   const tokenChangeRef = useRef(onTokenChange)
   // Held in a ref so an inline `mount` function does not tear down and remount the widget each render.
   const mountRef = useRef(mount)
@@ -72,7 +79,7 @@ export const CaptchaFieldRecipe = ({
   }, [mount])
 
   useEffect(() => {
-    const container = slotRef.current
+    const container = slot
 
     if (!container) return
 
@@ -101,7 +108,7 @@ export const CaptchaFieldRecipe = ({
         setStatus('expired')
       },
       onReady: () => {
-        if (active) setStatus(current => current === 'verified' ? current : 'ready')
+        if (active) setStatus(current => (current === 'verified' ? current : 'ready'))
       },
       onVerify: next => {
         if (!active) return
@@ -112,17 +119,17 @@ export const CaptchaFieldRecipe = ({
       }
     }
 
-    Promise.resolve()
-      .then(() => mountRef.current(container, callbacks))
-      .then(dispose => {
-        if (active) cleanup = dispose
-        else dispose()
+    // An async function also turns a mount that throws synchronously into the failed state.
+    const start = async (): Promise<void> => {
+      const dispose = await mountRef.current(container, callbacks)
 
-        return undefined
-      })
-      .catch(() => {
-        if (active) setStatus('failed')
-      })
+      if (active) cleanup = dispose
+      else dispose()
+    }
+
+    start().catch(() => {
+      if (active) setStatus('failed')
+    })
 
     return () => {
       active = false
@@ -131,7 +138,7 @@ export const CaptchaFieldRecipe = ({
 
       container.replaceChildren()
     }
-  }, [attempt])
+  }, [slot])
 
   const message = {
     expired: labels.expired,
@@ -144,41 +151,39 @@ export const CaptchaFieldRecipe = ({
   return (
     <Field invalid={Boolean(error)}>
       <Label id={labelId}>{label}</Label>
-      <div
-        role="group"
+      {/* A fieldset is a native group; its default border, padding and min-content width are reset. */}
+      <fieldset
         aria-labelledby={labelId}
         aria-describedby={[statusId, error ? errorId : ''].filter(Boolean).join(' ')}
         aria-busy={status === 'loading'}
         data-captcha-status={status}
-        style={{ display: 'grid', gap: '0.5rem', minBlockSize }}
+        style={{ border: 0, display: 'grid', gap: '0.5rem', margin: 0, minBlockSize, minInlineSize: 0, padding: 0 }}
       >
-        <div key={`${slotId}-${attempt}`} ref={slotRef} data-captcha-slot />
+        <div key={`${slotId}-${attempt}`} ref={setSlot} data-captcha-slot />
         <p id={statusId} role="status" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
           {status === 'loading' ? <Spinner aria-hidden="true" /> : null}
           {message}
         </p>
-        {status === 'failed' || status === 'expired' ?
-          (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                // Remounting the slot renders a fresh widget; the old token is no longer valid.
-                setToken('')
+        {status === 'failed' || status === 'expired' ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              // Remounting the slot renders a fresh widget; the old token is no longer valid.
+              setToken('')
 
-                onTokenChange?.(undefined)
+              onTokenChange?.(undefined)
 
-                setStatus('loading')
+              setStatus('loading')
 
-                setAttempt(current => current + 1)
-              }}
-            >
-              {labels.retry}
-            </Button>
-          ) :
-          null}
-      </div>
+              setAttempt(current => current + 1)
+            }}
+          >
+            {labels.retry}
+          </Button>
+        ) : null}
+      </fieldset>
       <input type="hidden" name={name} value={token} />
       <FieldError id={errorId} message={error} />
     </Field>

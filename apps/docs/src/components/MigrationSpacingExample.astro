@@ -8,8 +8,18 @@ const layouts = [
 ] as const
 
 const code = [
-  { value: 'before', label: 'Before · v3', language: 'astro', code: '<Stack gap="lg">\n  <Card>Workspace</Card>\n  <Card>Activity</Card>\n</Stack>' },
-  { value: 'after', label: 'After · v4', language: 'astro', code: '<Stack gap="xl">\n  <Card>Workspace</Card>\n  <Card>Activity</Card>\n</Stack>' }
+  {
+    value: 'before',
+    label: 'Before · v3',
+    language: 'astro',
+    code: '<Stack gap="lg">\n  <Card>Workspace</Card>\n  <Card>Activity</Card>\n</Stack>'
+  },
+  {
+    value: 'after',
+    label: 'After · v4',
+    language: 'astro',
+    code: '<Stack gap="xl">\n  <Card>Workspace</Card>\n  <Card>Activity</Card>\n</Stack>'
+  }
 ] as const
 ---
 <section class="docs-section" id="migration-spacing" aria-labelledby="migration-spacing-title" data-migration-spacing>

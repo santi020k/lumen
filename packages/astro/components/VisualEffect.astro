@@ -4,7 +4,11 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/visual-effect.css'
 
-import { type LumenVisualEffectVariant, normalizeLumenEffectIntensity, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenVisualEffectVariant,
+  normalizeLumenEffectIntensity,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   animated?: boolean

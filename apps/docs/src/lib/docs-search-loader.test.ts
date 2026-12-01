@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test as it, vi } from 'vitest'
 
 import type { DocsSearchItem } from './docs-search'
 import { createDocsSearchIndexLoader, isDocsSearchItem, parseDocsSearchIndex } from './docs-search-loader'
@@ -12,19 +12,20 @@ const validItem: DocsSearchItem = {
   type: 'Component'
 }
 
-const jsonResponse = (payload: unknown): Response => new Response(JSON.stringify(payload), {
-  headers: { 'content-type': 'application/json' },
-  status: 200
-})
+const jsonResponse = (payload: unknown): Response =>
+  new Response(JSON.stringify(payload), {
+    headers: { 'content-type': 'application/json' },
+    status: 200
+  })
 
 const failedResponse = (status: number): Response => new Response(null, { status })
 
 describe('isDocsSearchItem', () => {
-  test('accepts a value with every required string field and a known type', () => {
+  it('accepts a value with every required string field and a known type', () => {
     expect(isDocsSearchItem(validItem)).toBe(true)
   })
 
-  test.each([
+  it.each([
     ['null', null],
     ['an array', [validItem]],
     ['a missing field', { ...validItem, href: undefined }],
@@ -36,11 +37,11 @@ describe('isDocsSearchItem', () => {
 })
 
 describe('parseDocsSearchIndex', () => {
-  test('returns the array when every item matches the DocsSearchItem shape', () => {
+  it('returns the array when every item matches the DocsSearchItem shape', () => {
     expect(parseDocsSearchIndex([validItem])).toEqual([validItem])
   })
 
-  test.each([
+  it.each([
     ['a non-array payload', { items: [validItem] }],
     ['an array with one malformed item', [validItem, { ...validItem, category: undefined }]]
   ])('throws for %s', (_name, payload) => {
@@ -49,7 +50,7 @@ describe('parseDocsSearchIndex', () => {
 })
 
 describe('createDocsSearchIndexLoader', () => {
-  test('caches and shares a single successful request across concurrent and later callers', async () => {
+  it('caches and shares a single successful request across concurrent and later callers', async () => {
     const fetchIndex = vi.fn(() => Promise.resolve(jsonResponse([validItem])))
     const loader = createDocsSearchIndexLoader(fetchIndex)
 
@@ -64,11 +65,14 @@ describe('createDocsSearchIndexLoader', () => {
     expect(fetchIndex).toHaveBeenCalledTimes(1)
   })
 
-  test('dedupes concurrent callers while a request is in flight', async () => {
+  it('dedupes concurrent callers while a request is in flight', async () => {
     let resolveFetch: ((response: Response) => void) | undefined
-    const fetchIndex = vi.fn(() => new Promise<Response>(resolve => {
-      resolveFetch = resolve
-    }))
+    const fetchIndex = vi.fn(
+      () =>
+        new Promise<Response>(resolve => {
+          resolveFetch = resolve
+        })
+    )
     const loader = createDocsSearchIndexLoader(fetchIndex)
 
     const first = loader.load()
@@ -82,8 +86,9 @@ describe('createDocsSearchIndexLoader', () => {
     await expect(second).resolves.toEqual([validItem])
   })
 
-  test('retries after an HTTP failure instead of caching the failure', async () => {
-    const fetchIndex = vi.fn<() => Promise<Response>>()
+  it('retries after an HTTP failure instead of caching the failure', async () => {
+    const fetchIndex = vi
+      .fn<() => Promise<Response>>()
       .mockResolvedValueOnce(failedResponse(503))
       .mockResolvedValueOnce(jsonResponse([validItem]))
     const loader = createDocsSearchIndexLoader(fetchIndex)
@@ -93,8 +98,9 @@ describe('createDocsSearchIndexLoader', () => {
     expect(fetchIndex).toHaveBeenCalledTimes(2)
   })
 
-  test('retries after a network failure instead of caching the failure', async () => {
-    const fetchIndex = vi.fn<() => Promise<Response>>()
+  it('retries after a network failure instead of caching the failure', async () => {
+    const fetchIndex = vi
+      .fn<() => Promise<Response>>()
       .mockRejectedValueOnce(new Error('network down'))
       .mockResolvedValueOnce(jsonResponse([validItem]))
     const loader = createDocsSearchIndexLoader(fetchIndex)
@@ -104,12 +110,13 @@ describe('createDocsSearchIndexLoader', () => {
     expect(fetchIndex).toHaveBeenCalledTimes(2)
   })
 
-  test('retries after an invalid JSON payload instead of caching the failure', async () => {
+  it('retries after an invalid JSON payload instead of caching the failure', async () => {
     const invalidJsonResponse = new Response('{not valid json', {
       headers: { 'content-type': 'application/json' },
       status: 200
     })
-    const fetchIndex = vi.fn<() => Promise<Response>>()
+    const fetchIndex = vi
+      .fn<() => Promise<Response>>()
       .mockResolvedValueOnce(invalidJsonResponse)
       .mockResolvedValueOnce(jsonResponse([validItem]))
     const loader = createDocsSearchIndexLoader(fetchIndex)
@@ -119,8 +126,9 @@ describe('createDocsSearchIndexLoader', () => {
     expect(fetchIndex).toHaveBeenCalledTimes(2)
   })
 
-  test('retries after a payload that does not match the DocsSearchItem shape', async () => {
-    const fetchIndex = vi.fn<() => Promise<Response>>()
+  it('retries after a payload that does not match the DocsSearchItem shape', async () => {
+    const fetchIndex = vi
+      .fn<() => Promise<Response>>()
       .mockResolvedValueOnce(jsonResponse([{ title: 'Incomplete' }]))
       .mockResolvedValueOnce(jsonResponse([validItem]))
     const loader = createDocsSearchIndexLoader(fetchIndex)

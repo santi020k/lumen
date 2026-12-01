@@ -21,11 +21,10 @@ test.each(['astro', 'react', 'elements'] as const)('installs the complete media 
     const layout = await readFile(join(directory, 'src/lumen/media-workspace-layout.css'), 'utf8')
     expect(layout).toContain('@container')
     expect(layout).toContain('prefers-reduced-transparency')
-    const additionalFiles = target === 'elements' ?
-      ['src/lumen/media-workspace.ts'] :
-      [
-        `src/lumen/adjustment-controls.${extension}`, `src/lumen/media-processing.${extension}`
-      ]
+    const additionalFiles =
+      target === 'elements'
+        ? ['src/lumen/media-workspace.ts']
+        : [`src/lumen/adjustment-controls.${extension}`, `src/lumen/media-processing.${extension}`]
     expect(result.files).toEqual(expect.arrayContaining(additionalFiles))
   } finally {
     await rm(directory, { recursive: true, force: true })

@@ -9,12 +9,13 @@ interface WorldMapBinding {
 
 const boundWorldMaps = new WeakMap<HTMLElement, WorldMapBinding>()
 
-const findCountryPath = (group: SVGGElement, countryId: string): SVGPathElement | null => [...group.querySelectorAll<SVGPathElement>('[data-ui-world-map-country]')]
-  .find(path => path.dataset.uiWorldMapCountry === countryId) ?? null
+const findCountryPath = (group: SVGGElement, countryId: string): SVGPathElement | null =>
+  [...group.querySelectorAll<SVGPathElement>('[data-ui-world-map-country]')].find(
+    path => path.dataset.uiWorldMapCountry === countryId
+  ) ?? null
 
-const isCountryPath = (path: Element | null): path is SVGPathElement => (
+const isCountryPath = (path: Element | null): path is SVGPathElement =>
   path?.namespaceURI === 'http://www.w3.org/2000/svg' && path.localName === 'path'
-)
 
 const closestCountryPath = (group: SVGGElement, target: EventTarget | null): SVGPathElement | null => {
   try {
@@ -43,10 +44,10 @@ const matchesBinding = (
   return binding.group === group && binding.select === select
 }
 
-const isWorldMapRoot = (scope: ParentNode): scope is HTMLElement => (
-  'namespaceURI' in scope && scope.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
+const isWorldMapRoot = (scope: ParentNode): scope is HTMLElement =>
+  'namespaceURI' in scope &&
+  scope.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
   Element.prototype.matches.call(scope, '[data-ui-world-map]')
-)
 
 const createWorldMapAbort = (root: HTMLElement): AbortController => {
   const AbortConstructor = root.ownerDocument.defaultView?.AbortController ?? AbortController
@@ -95,7 +96,8 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
       }
     }
 
-    const currentSelection = (): SVGPathElement | null => group.querySelector<SVGPathElement>('.ui-world-map__country--selected')
+    const currentSelection = (): SVGPathElement | null =>
+      group.querySelector<SVGPathElement>('.ui-world-map__country--selected')
 
     const selectCountry = (countryId: string): void => {
       const previous = currentSelection()
@@ -116,37 +118,55 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
       if (next) {
         const EventConstructor = root.ownerDocument.defaultView?.CustomEvent ?? CustomEvent
 
-        root.dispatchEvent(new EventConstructor<LumenWorldMapSelectDetail>('ui:world-map-select', {
-          bubbles: true,
-          detail: readSelectDetail(next)
-        }))
+        root.dispatchEvent(
+          new EventConstructor<LumenWorldMapSelectDetail>('ui:world-map-select', {
+            bubbles: true,
+            detail: readSelectDetail(next)
+          })
+        )
       }
     }
 
-    group.addEventListener('mouseover', event => {
-      const path = closestCountryPath(group, event.target)
+    group.addEventListener(
+      'mouseover',
+      event => {
+        const path = closestCountryPath(group, event.target)
 
-      if (path) showLabel(path)
-    }, { signal })
+        if (path) showLabel(path)
+      },
+      { signal }
+    )
 
-    group.addEventListener('mouseleave', () => {
-      showLabel(currentSelection())
-    }, { signal })
+    group.addEventListener(
+      'mouseleave',
+      () => {
+        showLabel(currentSelection())
+      },
+      { signal }
+    )
 
-    group.addEventListener('click', event => {
-      if (root.dataset.interactive === 'false') return
-
-      const path = closestCountryPath(group, event.target)
-
-      if (path?.dataset.uiWorldMapCountry) selectCountry(path.dataset.uiWorldMapCountry)
-    }, { signal })
-
-    if (select) {
-      select.addEventListener('change', () => {
+    group.addEventListener(
+      'click',
+      event => {
         if (root.dataset.interactive === 'false') return
 
-        selectCountry(select.value)
-      }, { signal })
+        const path = closestCountryPath(group, event.target)
+
+        if (path?.dataset.uiWorldMapCountry) selectCountry(path.dataset.uiWorldMapCountry)
+      },
+      { signal }
+    )
+
+    if (select) {
+      select.addEventListener(
+        'change',
+        () => {
+          if (root.dataset.interactive === 'false') return
+
+          selectCountry(select.value)
+        },
+        { signal }
+      )
     }
 
     showLabel(currentSelection())

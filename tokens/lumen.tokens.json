@@ -462,13 +462,7 @@
           "spacingScale": 1,
           "borderWidth": 1,
           "elevationScale": 0,
-          "fontFamily": [
-            "system-ui",
-            "-apple-system",
-            "BlinkMacSystemFont",
-            "Segoe UI",
-            "sans-serif"
-          ],
+          "fontFamily": ["system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
           "material": "solid",
           "colors": {
             "light": {
@@ -622,12 +616,7 @@
           "spacingScale": 1,
           "borderWidth": 1,
           "elevationScale": 1,
-          "fontFamily": [
-            "Montserrat",
-            "Avenir Next",
-            "Segoe UI",
-            "sans-serif"
-          ],
+          "fontFamily": ["Montserrat", "Avenir Next", "Segoe UI", "sans-serif"],
           "material": "glass",
           "colors": {
             "light": {},
@@ -676,92 +665,388 @@
   "color": {
     "light": {
       "$type": "color",
-      "canvas": { "$description": "Base app or page background.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 20% 98%" } }, "$value": "#F9F9FB" },
-      "surface": { "$description": "Default component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } }, "$value": "#FFFFFF" },
-      "surface-muted": { "$description": "Subtle component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 14% 95%" } }, "$value": "#F0F0F4" },
-      "surface-strong": { "$description": "Raised or stronger component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 90%" } }, "$value": "#E3E3E8" },
-      "line": { "$description": "Borders, dividers, and structural lines.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 82%" } }, "$value": "#CDCDD5" },
-      "ink": { "$description": "Primary readable foreground color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } }, "$value": "#1A1A23" },
-      "ink-soft": { "$description": "Soft foreground color for tertiary content.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 32%" } }, "$value": "#4B4B58" },
-      "ink-muted": { "$description": "Muted foreground color for secondary content.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 41%" } }, "$value": "#636370" },
-      "brand": { "$description": "Primary brand color for accents and active states.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } }, "$value": "#4A2CDD" },
-      "brand-solid": { "$description": "Solid brand fill for high-emphasis controls.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } }, "$value": "#1A1A23" },
-      "brand-soft": { "$description": "Soft brand tint for selected or decorative surfaces.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 80% 96%" } }, "$value": "#EFEDFD" },
-      "on-brand": { "$description": "Readable foreground placed on a solid brand fill.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } }, "$value": "#FFFFFF" },
-      "accent": { "$description": "Secondary action and emphasis color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "265 65% 48%" } }, "$value": "#6D2BCA" },
-      "success": { "$description": "Positive or complete status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "154 62% 27%" } }, "$value": "#1A704B" },
-      "warning": { "$description": "Cautionary status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "33 88% 36%" } }, "$value": "#AD640B" },
-      "danger": { "$description": "Destructive, error, or critical status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "3 70% 44%" } }, "$value": "#BF2A22" },
-      "on-danger": { "$description": "Readable foreground placed on a solid danger fill.", "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } }, "$value": "#FFFFFF" }
+      "canvas": {
+        "$description": "Base app or page background.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 20% 98%" } },
+        "$value": "#F9F9FB"
+      },
+      "surface": {
+        "$description": "Default component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } },
+        "$value": "#FFFFFF"
+      },
+      "surface-muted": {
+        "$description": "Subtle component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 14% 95%" } },
+        "$value": "#F0F0F4"
+      },
+      "surface-strong": {
+        "$description": "Raised or stronger component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 90%" } },
+        "$value": "#E3E3E8"
+      },
+      "line": {
+        "$description": "Borders, dividers, and structural lines.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 82%" } },
+        "$value": "#CDCDD5"
+      },
+      "ink": {
+        "$description": "Primary readable foreground color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } },
+        "$value": "#1A1A23"
+      },
+      "ink-soft": {
+        "$description": "Soft foreground color for tertiary content.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 32%" } },
+        "$value": "#4B4B58"
+      },
+      "ink-muted": {
+        "$description": "Muted foreground color for secondary content.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 41%" } },
+        "$value": "#636370"
+      },
+      "brand": {
+        "$description": "Primary brand color for accents and active states.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } },
+        "$value": "#4A2CDD"
+      },
+      "brand-solid": {
+        "$description": "Solid brand fill for high-emphasis controls.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } },
+        "$value": "#1A1A23"
+      },
+      "brand-soft": {
+        "$description": "Soft brand tint for selected or decorative surfaces.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "250 80% 96%" } },
+        "$value": "#EFEDFD"
+      },
+      "on-brand": {
+        "$description": "Readable foreground placed on a solid brand fill.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } },
+        "$value": "#FFFFFF"
+      },
+      "accent": {
+        "$description": "Secondary action and emphasis color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "265 65% 48%" } },
+        "$value": "#6D2BCA"
+      },
+      "success": {
+        "$description": "Positive or complete status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "154 62% 27%" } },
+        "$value": "#1A704B"
+      },
+      "warning": {
+        "$description": "Cautionary status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "33 88% 36%" } },
+        "$value": "#AD640B"
+      },
+      "danger": {
+        "$description": "Destructive, error, or critical status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "3 70% 44%" } },
+        "$value": "#BF2A22"
+      },
+      "on-danger": {
+        "$description": "Readable foreground placed on a solid danger fill.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "0 0% 100%" } },
+        "$value": "#FFFFFF"
+      }
     },
     "dark": {
       "$type": "color",
-      "canvas": { "$description": "Base app or page background.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 7%" } }, "$value": "#101014" },
-      "surface": { "$description": "Default component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 11%" } }, "$value": "#19191F" },
-      "surface-muted": { "$description": "Subtle component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 15%" } }, "$value": "#232329" },
-      "surface-strong": { "$description": "Raised or stronger component surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 7% 21%" } }, "$value": "#323239" },
-      "line": { "$description": "Borders, dividers, and structural lines.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 30%" } }, "$value": "#484851" },
-      "ink": { "$description": "Primary readable foreground color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 96%" } }, "$value": "#F4F4F6" },
-      "ink-soft": { "$description": "Soft foreground color for tertiary content.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 80%" } }, "$value": "#C8C8D0" },
-      "ink-muted": { "$description": "Muted foreground color for secondary content.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 66%" } }, "$value": "#A3A3AE" },
-      "brand": { "$description": "Primary brand color for accents and active states.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } }, "$value": "#AA99FF" },
-      "brand-solid": { "$description": "Solid brand fill for high-emphasis controls.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 96%" } }, "$value": "#F4F4F6" },
-      "brand-soft": { "$description": "Soft brand tint for selected or decorative surfaces.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 30% 20%" } }, "$value": "#292442" },
-      "on-brand": { "$description": "Readable foreground placed on a solid brand fill.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } }, "$value": "#1A1A23" },
-      "accent": { "$description": "Secondary action and emphasis color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "270 85% 80%" } }, "$value": "#CCA1F7" },
-      "success": { "$description": "Positive or complete status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "152 48% 56%" } }, "$value": "#59C592" },
-      "warning": { "$description": "Cautionary status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "38 85% 60%" } }, "$value": "#F0B042" },
-      "danger": { "$description": "Destructive, error, or critical status color.", "$extensions": { "com.santi020k.lumen": { "cssValue": "4 82% 68%" } }, "$value": "#F0736A" },
-      "on-danger": { "$description": "Readable foreground placed on a solid danger fill.", "$extensions": { "com.santi020k.lumen": { "cssValue": "190 14% 8%" } }, "$value": "#121617" }
+      "canvas": {
+        "$description": "Base app or page background.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 7%" } },
+        "$value": "#101014"
+      },
+      "surface": {
+        "$description": "Default component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 11%" } },
+        "$value": "#19191F"
+      },
+      "surface-muted": {
+        "$description": "Subtle component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 15%" } },
+        "$value": "#232329"
+      },
+      "surface-strong": {
+        "$description": "Raised or stronger component surface.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 7% 21%" } },
+        "$value": "#323239"
+      },
+      "line": {
+        "$description": "Borders, dividers, and structural lines.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 30%" } },
+        "$value": "#484851"
+      },
+      "ink": {
+        "$description": "Primary readable foreground color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 96%" } },
+        "$value": "#F4F4F6"
+      },
+      "ink-soft": {
+        "$description": "Soft foreground color for tertiary content.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 8% 80%" } },
+        "$value": "#C8C8D0"
+      },
+      "ink-muted": {
+        "$description": "Muted foreground color for secondary content.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 6% 66%" } },
+        "$value": "#A3A3AE"
+      },
+      "brand": {
+        "$description": "Primary brand color for accents and active states.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } },
+        "$value": "#AA99FF"
+      },
+      "brand-solid": {
+        "$description": "Solid brand fill for high-emphasis controls.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 12% 96%" } },
+        "$value": "#F4F4F6"
+      },
+      "brand-soft": {
+        "$description": "Soft brand tint for selected or decorative surfaces.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "250 30% 20%" } },
+        "$value": "#292442"
+      },
+      "on-brand": {
+        "$description": "Readable foreground placed on a solid brand fill.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "240 16% 12%" } },
+        "$value": "#1A1A23"
+      },
+      "accent": {
+        "$description": "Secondary action and emphasis color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "270 85% 80%" } },
+        "$value": "#CCA1F7"
+      },
+      "success": {
+        "$description": "Positive or complete status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "152 48% 56%" } },
+        "$value": "#59C592"
+      },
+      "warning": {
+        "$description": "Cautionary status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "38 85% 60%" } },
+        "$value": "#F0B042"
+      },
+      "danger": {
+        "$description": "Destructive, error, or critical status color.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "4 82% 68%" } },
+        "$value": "#F0736A"
+      },
+      "on-danger": {
+        "$description": "Readable foreground placed on a solid danger fill.",
+        "$extensions": { "com.santi020k.lumen": { "cssValue": "190 14% 8%" } },
+        "$value": "#121617"
+      }
     }
   },
   "visualization": {
     "color": {
       "light": {
         "$type": "color",
-        "axis": { "$description": "Axes and chart labels.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-muted)" } }, "$value": "#636370" },
-        "grid": { "$description": "Non-data chart grid lines.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--line)" } }, "$value": "#CDCDD5" },
-        "reference": { "$description": "Reference lines, targets, and thresholds.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-soft)" } }, "$value": "#4B4B58" },
-        "selection": { "$description": "Selected chart marks and focus indicators.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--brand)" } }, "$value": "#4A2CDD" },
-        "tooltip-background": { "$description": "Chart tooltip surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink)" } }, "$value": "#1A1A23" },
-        "tooltip-foreground": { "$description": "Readable content on chart tooltips.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--surface)" } }, "$value": "#FFFFFF" },
-        "sequential-low": { "$description": "Low endpoint of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 80% 96%" } }, "$value": "#EFEDFD" },
-        "sequential-mid": { "$description": "Middle value of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 64% 72%" } }, "$value": "#998AE5" },
-        "sequential-high": { "$description": "High endpoint of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } }, "$value": "#4A2CDD" },
-        "diverging-negative": { "$description": "Negative endpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "3 70% 44%" } }, "$value": "#BF2A22" },
-        "diverging-mid": { "$description": "Neutral midpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 90%" } }, "$value": "#E3E3E8" },
-        "diverging-positive": { "$description": "Positive endpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } }, "$value": "#4A2CDD" },
-        "series-1": { "$description": "First categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } }, "$value": "#4A2CDD" },
-        "series-2": { "$description": "Second categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "160 48% 26%" } }, "$value": "#22624D" },
-        "series-3": { "$description": "Third categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "278 45% 48%" } }, "$value": "#8943B1" },
-        "series-4": { "$description": "Fourth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "24 78% 46%" } }, "$value": "#D1631A" },
-        "series-5": { "$description": "Fifth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "338 58% 46%" } }, "$value": "#B93163" },
-        "series-6": { "$description": "Sixth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "196 62% 38%" } }, "$value": "#257D9D" },
-        "series-7": { "$description": "Seventh categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "44 80% 38%" } }, "$value": "#AE8513" },
-        "series-8": { "$description": "Eighth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "215 14% 46%" } }, "$value": "#657386" }
+        "axis": {
+          "$description": "Axes and chart labels.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-muted)" } },
+          "$value": "#636370"
+        },
+        "grid": {
+          "$description": "Non-data chart grid lines.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--line)" } },
+          "$value": "#CDCDD5"
+        },
+        "reference": {
+          "$description": "Reference lines, targets, and thresholds.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-soft)" } },
+          "$value": "#4B4B58"
+        },
+        "selection": {
+          "$description": "Selected chart marks and focus indicators.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--brand)" } },
+          "$value": "#4A2CDD"
+        },
+        "tooltip-background": {
+          "$description": "Chart tooltip surface.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink)" } },
+          "$value": "#1A1A23"
+        },
+        "tooltip-foreground": {
+          "$description": "Readable content on chart tooltips.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--surface)" } },
+          "$value": "#FFFFFF"
+        },
+        "sequential-low": {
+          "$description": "Low endpoint of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 80% 96%" } },
+          "$value": "#EFEDFD"
+        },
+        "sequential-mid": {
+          "$description": "Middle value of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 64% 72%" } },
+          "$value": "#998AE5"
+        },
+        "sequential-high": {
+          "$description": "High endpoint of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } },
+          "$value": "#4A2CDD"
+        },
+        "diverging-negative": {
+          "$description": "Negative endpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "3 70% 44%" } },
+          "$value": "#BF2A22"
+        },
+        "diverging-mid": {
+          "$description": "Neutral midpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "240 10% 90%" } },
+          "$value": "#E3E3E8"
+        },
+        "diverging-positive": {
+          "$description": "Positive endpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } },
+          "$value": "#4A2CDD"
+        },
+        "series-1": {
+          "$description": "First categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 72% 52%" } },
+          "$value": "#4A2CDD"
+        },
+        "series-2": {
+          "$description": "Second categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "160 48% 26%" } },
+          "$value": "#22624D"
+        },
+        "series-3": {
+          "$description": "Third categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "278 45% 48%" } },
+          "$value": "#8943B1"
+        },
+        "series-4": {
+          "$description": "Fourth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "24 78% 46%" } },
+          "$value": "#D1631A"
+        },
+        "series-5": {
+          "$description": "Fifth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "338 58% 46%" } },
+          "$value": "#B93163"
+        },
+        "series-6": {
+          "$description": "Sixth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "196 62% 38%" } },
+          "$value": "#257D9D"
+        },
+        "series-7": {
+          "$description": "Seventh categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "44 80% 38%" } },
+          "$value": "#AE8513"
+        },
+        "series-8": {
+          "$description": "Eighth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "215 14% 46%" } },
+          "$value": "#657386"
+        }
       },
       "dark": {
         "$type": "color",
-        "axis": { "$description": "Axes and chart labels.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-muted)" } }, "$value": "#A3A3AE" },
-        "grid": { "$description": "Non-data chart grid lines.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--line)" } }, "$value": "#484851" },
-        "reference": { "$description": "Reference lines, targets, and thresholds.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-soft)" } }, "$value": "#C8C8D0" },
-        "selection": { "$description": "Selected chart marks and focus indicators.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--brand)" } }, "$value": "#AA99FF" },
-        "tooltip-background": { "$description": "Chart tooltip surface.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink)" } }, "$value": "#F4F4F6" },
-        "tooltip-foreground": { "$description": "Readable content on chart tooltips.", "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--canvas)" } }, "$value": "#101014" },
-        "sequential-low": { "$description": "Low endpoint of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 30% 20%" } }, "$value": "#292442" },
-        "sequential-mid": { "$description": "Middle value of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 55% 55%" } }, "$value": "#624DCB" },
-        "sequential-high": { "$description": "High endpoint of a sequential data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } }, "$value": "#AA99FF" },
-        "diverging-negative": { "$description": "Negative endpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "4 82% 68%" } }, "$value": "#F0736A" },
-        "diverging-mid": { "$description": "Neutral midpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "240 7% 21%" } }, "$value": "#323239" },
-        "diverging-positive": { "$description": "Positive endpoint of a diverging data scale.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } }, "$value": "#AA99FF" },
-        "series-1": { "$description": "First categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } }, "$value": "#AA99FF" },
-        "series-2": { "$description": "Second categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "153 44% 68%" } }, "$value": "#89D1B1" },
-        "series-3": { "$description": "Third categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "280 60% 74%" } }, "$value": "#CA95E4" },
-        "series-4": { "$description": "Fourth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "28 85% 64%" } }, "$value": "#F19E55" },
-        "series-5": { "$description": "Fifth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "340 70% 72%" } }, "$value": "#EA86A7" },
-        "series-6": { "$description": "Sixth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "190 65% 58%" } }, "$value": "#4EC2DA" },
-        "series-7": { "$description": "Seventh categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "48 80% 62%" } }, "$value": "#ECCD51" },
-        "series-8": { "$description": "Eighth categorical data series.", "$extensions": { "com.santi020k.lumen": { "cssValue": "215 16% 68%" } }, "$value": "#A0ABBA" }
+        "axis": {
+          "$description": "Axes and chart labels.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-muted)" } },
+          "$value": "#A3A3AE"
+        },
+        "grid": {
+          "$description": "Non-data chart grid lines.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--line)" } },
+          "$value": "#484851"
+        },
+        "reference": {
+          "$description": "Reference lines, targets, and thresholds.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink-soft)" } },
+          "$value": "#C8C8D0"
+        },
+        "selection": {
+          "$description": "Selected chart marks and focus indicators.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--brand)" } },
+          "$value": "#AA99FF"
+        },
+        "tooltip-background": {
+          "$description": "Chart tooltip surface.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--ink)" } },
+          "$value": "#F4F4F6"
+        },
+        "tooltip-foreground": {
+          "$description": "Readable content on chart tooltips.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "var(--canvas)" } },
+          "$value": "#101014"
+        },
+        "sequential-low": {
+          "$description": "Low endpoint of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 30% 20%" } },
+          "$value": "#292442"
+        },
+        "sequential-mid": {
+          "$description": "Middle value of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 55% 55%" } },
+          "$value": "#624DCB"
+        },
+        "sequential-high": {
+          "$description": "High endpoint of a sequential data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } },
+          "$value": "#AA99FF"
+        },
+        "diverging-negative": {
+          "$description": "Negative endpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "4 82% 68%" } },
+          "$value": "#F0736A"
+        },
+        "diverging-mid": {
+          "$description": "Neutral midpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "240 7% 21%" } },
+          "$value": "#323239"
+        },
+        "diverging-positive": {
+          "$description": "Positive endpoint of a diverging data scale.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } },
+          "$value": "#AA99FF"
+        },
+        "series-1": {
+          "$description": "First categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "250 100% 80%" } },
+          "$value": "#AA99FF"
+        },
+        "series-2": {
+          "$description": "Second categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "153 44% 68%" } },
+          "$value": "#89D1B1"
+        },
+        "series-3": {
+          "$description": "Third categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "280 60% 74%" } },
+          "$value": "#CA95E4"
+        },
+        "series-4": {
+          "$description": "Fourth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "28 85% 64%" } },
+          "$value": "#F19E55"
+        },
+        "series-5": {
+          "$description": "Fifth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "340 70% 72%" } },
+          "$value": "#EA86A7"
+        },
+        "series-6": {
+          "$description": "Sixth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "190 65% 58%" } },
+          "$value": "#4EC2DA"
+        },
+        "series-7": {
+          "$description": "Seventh categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "48 80% 62%" } },
+          "$value": "#ECCD51"
+        },
+        "series-8": {
+          "$description": "Eighth categorical data series.",
+          "$extensions": { "com.santi020k.lumen": { "cssValue": "215 16% 68%" } },
+          "$value": "#A0ABBA"
+        }
       }
     },
     "stroke-width": {
@@ -858,14 +1143,23 @@
       "fast": { "$value": { "unit": "ms", "value": 120 } },
       "standard": { "$value": { "unit": "ms", "value": 160 } },
       "slow": { "$value": { "unit": "ms", "value": 300 } },
-      "entrance": { "$description": "Editorial entrances such as reveals and split text.", "$value": { "unit": "ms", "value": 700 } },
-      "scene": { "$description": "Large scene changes such as curtains and page-level transitions.", "$value": { "unit": "ms", "value": 1000 } }
+      "entrance": {
+        "$description": "Editorial entrances such as reveals and split text.",
+        "$value": { "unit": "ms", "value": 700 }
+      },
+      "scene": {
+        "$description": "Large scene changes such as curtains and page-level transitions.",
+        "$value": { "unit": "ms", "value": 1000 }
+      }
     },
     "easing": {
       "$type": "cubicBezier",
       "standard": { "$value": [0.32, 0.72, 0, 1] },
       "emphasized": { "$value": [0.22, 1, 0.36, 1] },
-      "in-out": { "$description": "Symmetric movement between two resting states, such as a lifting panel.", "$value": [0.76, 0, 0.24, 1] },
+      "in-out": {
+        "$description": "Symmetric movement between two resting states, such as a lifting panel.",
+        "$value": [0.76, 0, 0.24, 1]
+      },
       "accelerate": { "$description": "Exits that leave the screen and do not settle.", "$value": [0.4, 0, 1, 1] }
     }
   },

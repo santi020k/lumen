@@ -56,16 +56,23 @@ for (const site of [undefined, 'https://preview.example:8443/docs/']) {
 
       await mkdir(path.dirname(htmlPath), { recursive: true })
 
-      await symlink(fileURLToPath(new URL('../node_modules', import.meta.url)), path.join(directory, 'node_modules'), 'dir')
+      await symlink(
+        fileURLToPath(new URL('../node_modules', import.meta.url)),
+        path.join(directory, 'node_modules'),
+        'dir'
+      )
 
       for (const name of ['sync-og-images.mjs', 'social-image-urls.mjs']) {
         await copyFile(new URL(name, import.meta.url), path.join(directory, 'scripts', name))
       }
 
-      await writeFile(path.join(directory, 'public/og/manifest.json'), JSON.stringify({
-        version: 1,
-        routes: { '/docs': { pathname: '/docs', images: [{ format: 'webp', primary: true, url: versionedPath }] } }
-      }))
+      await writeFile(
+        path.join(directory, 'public/og/manifest.json'),
+        JSON.stringify({
+          version: 1,
+          routes: { '/docs': { pathname: '/docs', images: [{ format: 'webp', primary: true, url: versionedPath }] } }
+        })
+      )
 
       await writeFile(htmlPath, `<meta content="${unversioned}"><script>{"image":"${unversioned}"}</script>`)
 
@@ -75,12 +82,18 @@ for (const site of [undefined, 'https://preview.example:8443/docs/']) {
       else delete environment.PUBLIC_SITE_URL
 
       const result = spawnSync(process.execPath, [path.join(directory, 'scripts/sync-og-images.mjs')], {
-        cwd: directory, env: environment, encoding: 'utf8', timeout: 10_000
+        cwd: directory,
+        env: environment,
+        encoding: 'utf8',
+        timeout: 10_000
       })
 
       assert.equal(result.status, 0, result.stderr)
 
-      assert.equal(await readFile(htmlPath, 'utf8'), `<meta content="${versioned}"><script>{"image":"${versioned}"}</script>`)
+      assert.equal(
+        await readFile(htmlPath, 'utf8'),
+        `<meta content="${versioned}"><script>{"image":"${versioned}"}</script>`
+      )
     } finally {
       await rm(directory, { recursive: true, force: true })
     }

@@ -108,14 +108,14 @@ frameworks that reference icons. See the [Swift package guide](../packages/swift
 No web, React Native, or Compose component rename is required solely for this major transition.
 Keep the v2 integration contracts:
 
-| Surface | Keep in v3 |
-| --- | --- |
-| Astro runtime | Default import from `@santi020k/lumen-astro/runtime`, mounted once |
-| Web styles | Matching adapter `styles.css` loaded once; preserve the Tailwind layer order if used |
-| Toasts | `ToastViewport` and `<lumen-toast-viewport>` |
-| Input / NativeSelect | `visualSize` in Astro; `visual-size` in Elements; native `size` stays numeric |
-| React Native dates | Imports from `@santi020k/lumen-react-native/datetime` with its optional picker peer when used |
-| Elements setup | Register `defineLumenElements` once |
+| Surface              | Keep in v3                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| Astro runtime        | Default import from `@santi020k/lumen-astro/runtime`, mounted once                            |
+| Web styles           | Matching adapter `styles.css` loaded once; preserve the Tailwind layer order if used          |
+| Toasts               | `ToastViewport` and `<lumen-toast-viewport>`                                                  |
+| Input / NativeSelect | `visualSize` in Astro; `visual-size` in Elements; native `size` stays numeric                 |
+| React Native dates   | Imports from `@santi020k/lumen-react-native/datetime` with its optional picker peer when used |
+| Elements setup       | Register `defineLumenElements` once                                                           |
 
 V3 also includes additive tree-shakeable icon entrypoints, opt-in responsive Table record layouts,
 and native-sheet refinements. They are opportunities to evaluate, not prerequisites to upgrade.

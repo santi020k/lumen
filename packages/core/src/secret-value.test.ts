@@ -6,8 +6,8 @@ import {
   createLumenSecretValueMask,
   getLumenSecretValueCopyLabel,
   type LumenSecretValueController,
-  lumenSecretValueLabels,
   type LumenSecretValueRequestDetail,
+  lumenSecretValueLabels,
   resolveLumenSecretValueAutoHide,
   resolveLumenSecretValueLabels
 } from './secret-value.js'
@@ -68,9 +68,8 @@ const fixture = (attributes = '', source = '') => {
   }
 }
 
-const isRequestDetail = (detail: unknown): detail is LumenSecretValueRequestDetail => (
+const isRequestDetail = (detail: unknown): detail is LumenSecretValueRequestDetail =>
   typeof detail === 'object' && detail !== null && 'respondWith' in detail && typeof detail.respondWith === 'function'
-)
 
 const respond = (root: HTMLElement, value: () => unknown) => {
   const listener = vi.fn((event: Event) => {
@@ -99,7 +98,10 @@ test('creates fixed masks that never reflect the secret length', () => {
 })
 
 test('resolves labels, copy names, and auto-hide durations defensively', () => {
-  expect(resolveLumenSecretValueLabels({ hide: 'Ocultar', show: ' ' })).toEqual({ ...lumenSecretValueLabels, hide: 'Ocultar' })
+  expect(resolveLumenSecretValueLabels({ hide: 'Ocultar', show: ' ' })).toEqual({
+    ...lumenSecretValueLabels,
+    hide: 'Ocultar'
+  })
   expect(getLumenSecretValueCopyLabel({ copy: 'Copy' }, 'Account password')).toBe('Copy Account password')
   expect(resolveLumenSecretValueAutoHide('1500')).toBe(1500)
   expect(resolveLumenSecretValueAutoHide(250.4)).toBe(250)
@@ -122,7 +124,10 @@ test('starts masked without the secret in the accessibility tree', () => {
 })
 
 test('reveals an explicitly embedded template value, offers copy, and clears it on hide', () => {
-  const { copy, mask, root, text, toggle } = fixture('', `<template data-slot="secret-value-source">${fakeSecret}</template>`)
+  const { copy, mask, root, text, toggle } = fixture(
+    '',
+    `<template data-slot="secret-value-source">${fakeSecret}</template>`
+  )
   const changes: string[] = []
 
   root.addEventListener('ui:secret-value-change', event => {
@@ -151,9 +156,13 @@ test('reveals an explicitly embedded template value, offers copy, and clears it 
 test('requests the value, shows a busy loading state, then reveals the response', async () => {
   const { root, spinner, status, text, toggle } = fixture('data-ui-secret-value-loading-label="Loading password"')
   let resolve: (value: string) => void = () => undefined
-  const listener = respond(root, () => new Promise<string>(_resolve => {
-    resolve = _resolve
-  }))
+  const listener = respond(
+    root,
+    () =>
+      new Promise<string>(_resolve => {
+        resolve = _resolve
+      })
+  )
 
   toggle.click()
 
@@ -221,6 +230,34 @@ test('reports an unanswered request and rejected or malformed responses without 
   })
 })
 
+test('an unexpected reveal failure shows the error state and is reported to the platform', async () => {
+  const { error, root, toggle } = fixture('', `<template data-slot="secret-value-source">${fakeSecret}</template>`)
+  const view = root.ownerDocument.defaultView
+
+  if (view === null) throw new Error('The fixture needs a window')
+
+  const failure = new Error('template unavailable')
+  const reportError = vi.fn<(error: unknown) => void>()
+  const content = vi.spyOn(HTMLTemplateElement.prototype, 'content', 'get').mockImplementation(() => {
+    throw failure
+  })
+
+  Object.defineProperty(view, 'reportError', { configurable: true, value: reportError, writable: true })
+
+  try {
+    toggle.click()
+
+    await vi.waitFor(() => {
+      expect(root.dataset.state).toBe('error')
+    })
+    expect(error.hidden).toBe(false)
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(failure)
+  } finally {
+    content.mockRestore()
+    Reflect.deleteProperty(view, 'reportError')
+  }
+})
+
 test('retry moves focus to the persistent toggle and requests again', async () => {
   const { retry, root, text, toggle } = fixture()
   let attempts = 0
@@ -251,9 +288,13 @@ test('drops a response that arrives after the user hides the value', async () =>
   const { root, text, toggle } = fixture()
   let resolve: (value: string) => void = () => undefined
 
-  respond(root, () => new Promise<string>(_resolve => {
-    resolve = _resolve
-  }))
+  respond(
+    root,
+    () =>
+      new Promise<string>(_resolve => {
+        resolve = _resolve
+      })
+  )
 
   toggle.click()
   toggle.click()
@@ -310,7 +351,10 @@ test('discards loaded values on hide by default and caches them only when reques
 })
 
 test('automatically hides after the configured delay and announces it', () => {
-  const { root, status, text, toggle } = fixture('auto-hide-after="1000"', `<template data-slot="secret-value-source">${fakeSecret}</template>`)
+  const { root, status, text, toggle } = fixture(
+    'auto-hide-after="1000"',
+    `<template data-slot="secret-value-source">${fakeSecret}</template>`
+  )
 
   toggle.click()
   expect(root.dataset.state).toBe('revealed')
@@ -325,7 +369,10 @@ test('automatically hides after the configured delay and announces it', () => {
 })
 
 test('destroy clears revealed content and ignores later interaction', () => {
-  const { controller, root, text, toggle } = fixture('', `<template data-slot="secret-value-source">${fakeSecret}</template>`)
+  const { controller, root, text, toggle } = fixture(
+    '',
+    `<template data-slot="secret-value-source">${fakeSecret}</template>`
+  )
 
   toggle.click()
   controller.destroy()

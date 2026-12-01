@@ -1,17 +1,9 @@
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-
-import {
-  cp,
-  mkdir,
-  readFile,
-  rm,
-  writeFile
-} from 'node:fs/promises'
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
 import { Link } from '@santi020k/lumen-react/components/link'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 
 import { getNativeComponentsForPlatform } from '../src/data/native-components.ts'
 
@@ -28,7 +20,7 @@ try {
 } catch (error) {
   throw new Error(
     'The React Native web playground must be built before the docs. ' +
-    'Run `pnpm --filter @santi020k/lumen-playground-react-native run build`.',
+      'Run `pnpm --filter @santi020k/lumen-playground-react-native run build`.',
     { cause: error }
   )
 }
@@ -44,27 +36,40 @@ const linkStylesheet = import.meta.resolve('@santi020k/lumen-core/styles/compone
 // Preserve the published stylesheet's relative import in the standalone export.
 await cp(fileURLToPath(linkStylesheet), resolve(targetRoot, 'lumen/styles/components/link.css'))
 
-await cp(fileURLToPath(new URL('../parts/link.css', linkStylesheet)), resolve(targetRoot, 'lumen/styles/parts/link.css'))
+await cp(
+  fileURLToPath(new URL('../parts/link.css', linkStylesheet)),
+  resolve(targetRoot, 'lumen/styles/parts/link.css')
+)
 
-const docsLink = renderToStaticMarkup(createElement(Link, {
-  className: 'preview-docs-link',
-  href: '/docs/react-native/playground',
-  variant: 'inherit'
-}, 'Read the React Native preview documentation'))
+const docsLink = renderToStaticMarkup(
+  createElement(
+    Link,
+    {
+      className: 'preview-docs-link',
+      href: '/docs/react-native/playground',
+      variant: 'inherit'
+    },
+    'Read the React Native preview documentation'
+  )
+)
 
-const docsByComponent = JSON.stringify(Object.fromEntries(
-  getNativeComponentsForPlatform('react-native').map(component => [
-    component.name.toLowerCase(),
-    `/docs/react-native/components/${component.slug}`
-  ])
-)).replaceAll('<', '\\u003c')
+const docsByComponent = JSON.stringify(
+  Object.fromEntries(
+    getNativeComponentsForPlatform('react-native').map(component => [
+      component.name.toLowerCase(),
+      `/docs/react-native/components/${component.slug}`
+    ])
+  )
+).replaceAll('<', '\\u003c')
 
 const embeddedIndex = indexHtml
   .replace(
     '</title>',
     `</title>\n    <meta name="description" content="Interactive Lumen React Native component preview." />\n    <meta name="robots" content="noindex, nofollow" />\n    <link rel="stylesheet" href="${publicPath}/lumen/styles/components/link.css" />`
   )
-  .replace('<body>', `<body>
+  .replace(
+    '<body>',
+    `<body>
     <h1 hidden>Lumen React Native component preview</h1>
     <aside id="preview-docs-banner" aria-label="React Native preview documentation" hidden>
       ${docsLink}
@@ -86,7 +91,8 @@ const embeddedIndex = indexHtml
         document.body.dataset.standalonePreview = '';
         banner.hidden = false;
       }
-    </script>`)
+    </script>`
+  )
   .replaceAll('href="/favicon.ico"', `href="${publicPath}/favicon.ico"`)
   .replaceAll('src="/_expo/', `src="${publicPath}/_expo/`)
 

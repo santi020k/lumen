@@ -1,16 +1,6 @@
 import './lumen-template.css'
 
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Progress,
-  SearchField,
-  Sidebar,
-  Stat,
-  Table
-} from '@santi020k/lumen-react'
+import { Alert, Badge, Button, Card, Progress, SearchField, Sidebar, Stat, Table } from '@santi020k/lumen-react'
 
 export const SaasAdminTemplate = () => (
   <div className="lumen-template lumen-template__shell">
@@ -34,15 +24,9 @@ export const SaasAdminTemplate = () => (
         <Button>Invite members</Button>
       </header>
       <Alert>
-        <strong>Quarterly access review is ready.</strong>
-        {' '}
-        Confirm eight
-        elevated roles before July 12.
+        <strong>Quarterly access review is ready.</strong> Confirm eight elevated roles before July 12.
       </Alert>
-      <section
-        className="lumen-template__metrics"
-        aria-label="Workspace metrics"
-      >
+      <section className="lumen-template__metrics" aria-label="Workspace metrics">
         <Card className="lumen-template__metric">
           <Stat label="Workspace members" value="248" />
           <Badge variant="success">+24</Badge>
@@ -78,10 +62,7 @@ export const SaasAdminTemplate = () => (
       <Card className="lumen-template__panel" id="members">
         <div className="lumen-template__section-header">
           <h2>Recently active members</h2>
-          <SearchField
-            aria-label="Search members"
-            placeholder="Search members"
-          />
+          <SearchField aria-label="Search members" placeholder="Search members" />
         </div>
         <Table className="lumen-template__table">
           <table>

@@ -7,6 +7,7 @@ import DocsPageHero from '../../components/DocsPageHero.astro'
 import IconCatalog from '../../components/IconCatalog.astro'
 import IconHeroGrid from '../../components/IconHeroGrid.astro'
 import { iconEntries, interfaceCatalog } from '../../data/icon-catalogs'
+import { astroUsage } from '../../data/snippets/icons'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const iconCount = iconEntries.length
@@ -22,14 +23,6 @@ const featuredIcons = [
   'circle-check',
   'settings'
 ].map(name => renderLumenIconSvg(name))
-
-const astroUsage = `---
-import { Icon } from '@santi020k/lumen-astro'
----
-
-<Icon name="search" label="Search" />
-<Icon name="wand-sparkles" decorative />
-<Icon name="circle-check" label="Synced" size="lg" />`
 
 const reactUsage = `import { Icon } from '@santi020k/lumen-react'
 

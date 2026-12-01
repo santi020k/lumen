@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test as it, test } from '@playwright/test'
 
 import { lumenComponentNames } from '../../packages/core/src/components.js'
 
@@ -6,10 +6,10 @@ const examples = lumenComponentNames
 
 for (const width of [390, 1440]) {
   test.describe(`component docs at ${width}px`, () => {
-    test.use({ viewport: { height: 900, width } })
+    it.use({ viewport: { height: 900, width } })
 
     for (const name of examples) {
-      test(`contains the ${name} page within the viewport`, async ({ page }) => {
+      it(`contains the ${name} page within the viewport`, async ({ page }) => {
         const slug = name.replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
         await page.goto(`/docs/components/${slug}`)
@@ -22,8 +22,9 @@ for (const width of [390, 1440]) {
 
         expect(dimensions.content).toBeLessThanOrEqual(dimensions.available + 1)
         await expect(page.getByRole('table', { name: 'API reference', exact: true })).toBeVisible()
-        await expect(page.getByRole('region', { name: 'API reference', exact: true }).and(page.locator('[tabindex]')))
-          .toHaveAttribute('tabindex', '0')
+        await expect(
+          page.getByRole('region', { name: 'API reference', exact: true }).and(page.locator('[tabindex]'))
+        ).toHaveAttribute('tabindex', '0')
       })
     }
   })
@@ -38,15 +39,19 @@ for (const name of ['Card', 'Calendar', 'CoverImage', 'Stat', 'AnimatedNumber'])
     const example = page.locator('[data-framework-example]').first()
 
     await example.getByRole('button', { name: 'Phone preview width', exact: true }).click()
-    await expect(example.getByRole('button', { name: 'Phone preview width', exact: true }))
-      .toHaveAttribute('aria-pressed', 'true')
+    await expect(example.getByRole('button', { name: 'Phone preview width', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
 
     const grid = example.locator('[data-ui-grid]').first()
-    await expect.poll(async () => {
-      const columns = await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns)
+    await expect
+      .poll(async () => {
+        const columns = await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns)
 
-      return columns.trim().split(/\s+/).length
-    }).toBe(1)
+        return columns.trim().split(/\s+/).length
+      })
+      .toBe(1)
   })
 }
 

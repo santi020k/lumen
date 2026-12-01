@@ -16,7 +16,9 @@ const assertMediaIdentities = (items: readonly LumenMediaIdentity[]): void => {
 
 /** Returns a new collection; stale requests and out-of-range destinations leave its order intact. */
 export const moveLumenMediaItem = <Item extends LumenMediaIdentity>(
-  items: readonly Item[], id: string, targetIndex: number
+  items: readonly Item[],
+  id: string,
+  targetIndex: number
 ): Item[] => {
   assertMediaIdentities(items)
 
@@ -36,7 +38,8 @@ export const moveLumenMediaItem = <Item extends LumenMediaIdentity>(
 
 /** Prunes missing IDs and duplicates, preserving the displayed media order. */
 export const resolveLumenMediaSelection = (
-  items: readonly LumenMediaIdentity[], selectedIds: readonly string[]
+  items: readonly LumenMediaIdentity[],
+  selectedIds: readonly string[]
 ): string[] => {
   assertMediaIdentities(items)
 
@@ -46,7 +49,9 @@ export const resolveLumenMediaSelection = (
 }
 
 export const toggleLumenMediaSelection = (
-  items: readonly LumenMediaIdentity[], selectedIds: readonly string[], id: string
+  items: readonly LumenMediaIdentity[],
+  selectedIds: readonly string[],
+  id: string
 ): string[] => {
   const selected = new Set(resolveLumenMediaSelection(items, selectedIds))
   const item = items.find(candidate => candidate.id === id)
@@ -68,17 +73,16 @@ export interface LumenMediaViewportValue {
 
 export type LumenMediaViewportAction = 'zoom-in' | 'zoom-out' | 'left' | 'right' | 'up' | 'down' | 'fit'
 
-export const resolveLumenMediaMaxZoom = (maxZoom = 4): number => (
+export const resolveLumenMediaMaxZoom = (maxZoom = 4): number =>
   Number.isFinite(maxZoom) ? Math.min(16, Math.max(1, maxZoom)) : 4
-)
 
-const panFraction = (value = 0): number => Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0
-const viewportNumber = (value: unknown, fallback = 0): number => typeof value === 'number' && Number.isFinite(value) ? value : fallback
-const isViewportRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const panFraction = (value = 0): number => (Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0)
+const viewportNumber = (value: unknown, fallback = 0): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : fallback
+const isViewportRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
-export const normalizeLumenMediaViewport = (
-  value: unknown = {}, maxZoom = 4
-): LumenMediaViewportValue => {
+export const normalizeLumenMediaViewport = (value: unknown = {}, maxZoom = 4): LumenMediaViewportValue => {
   if (!isViewportRecord(value)) return { x: 0, y: 0, zoom: 1 }
 
   const limit = resolveLumenMediaMaxZoom(maxZoom)
@@ -90,53 +94,66 @@ export const normalizeLumenMediaViewport = (
 }
 
 export const applyLumenMediaViewportAction = (
-  value: LumenMediaViewportValue, action: LumenMediaViewportAction, maxZoom = 4
+  value: LumenMediaViewportValue,
+  action: LumenMediaViewportAction,
+  maxZoom = 4
 ): LumenMediaViewportValue => {
   const current = normalizeLumenMediaViewport(value, maxZoom)
 
   if (action === 'fit') return { x: 0, y: 0, zoom: 1 }
 
   switch (action) {
-    case 'zoom-in': return normalizeLumenMediaViewport({ ...current, zoom: current.zoom + 0.25 }, maxZoom)
+    case 'zoom-in':
+      return normalizeLumenMediaViewport({ ...current, zoom: current.zoom + 0.25 }, maxZoom)
 
-    case 'zoom-out': return normalizeLumenMediaViewport({ ...current, zoom: current.zoom - 0.25 }, maxZoom)
+    case 'zoom-out':
+      return normalizeLumenMediaViewport({ ...current, zoom: current.zoom - 0.25 }, maxZoom)
 
-    case 'left': return normalizeLumenMediaViewport({ ...current, x: current.x - 0.25 }, maxZoom)
+    case 'left':
+      return normalizeLumenMediaViewport({ ...current, x: current.x - 0.25 }, maxZoom)
 
-    case 'right': return normalizeLumenMediaViewport({ ...current, x: current.x + 0.25 }, maxZoom)
+    case 'right':
+      return normalizeLumenMediaViewport({ ...current, x: current.x + 0.25 }, maxZoom)
 
-    case 'up': return normalizeLumenMediaViewport({ ...current, y: current.y - 0.25 }, maxZoom)
+    case 'up':
+      return normalizeLumenMediaViewport({ ...current, y: current.y - 0.25 }, maxZoom)
 
-    case 'down': return normalizeLumenMediaViewport({ ...current, y: current.y + 0.25 }, maxZoom)
+    case 'down':
+      return normalizeLumenMediaViewport({ ...current, y: current.y + 0.25 }, maxZoom)
   }
 }
 
 /** Maps pointer movement to bounded pan coordinates without allowing media outside its viewport. */
 export const panLumenMediaViewport = (
-  value: LumenMediaViewportValue, deltaX: number, deltaY: number,
-  width: number, height: number, maxZoom = 4
+  value: LumenMediaViewportValue,
+  deltaX: number,
+  deltaY: number,
+  width: number,
+  height: number,
+  maxZoom = 4
 ): LumenMediaViewportValue => {
   const current = normalizeLumenMediaViewport(value, maxZoom)
   const extent = (current.zoom - 1) / 2
 
   if (extent === 0 || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return current
 
-  return normalizeLumenMediaViewport({
-    ...current,
-    x: current.x + (Number.isFinite(deltaX) ? deltaX / width / extent : 0),
-    y: current.y + (Number.isFinite(deltaY) ? deltaY / height / extent : 0)
-  }, maxZoom)
+  return normalizeLumenMediaViewport(
+    {
+      ...current,
+      x: current.x + (Number.isFinite(deltaX) ? deltaX / width / extent : 0),
+      y: current.y + (Number.isFinite(deltaY) ? deltaY / height / extent : 0)
+    },
+    maxZoom
+  )
 }
 
 export type LumenMediaThumbnailState = 'ready' | 'loading' | 'error'
 
-export const resolveLumenMediaThumbnailState = (state: unknown): LumenMediaThumbnailState => (
+export const resolveLumenMediaThumbnailState = (state: unknown): LumenMediaThumbnailState =>
   state === 'loading' || state === 'error' ? state : 'ready'
-)
 
-export const resolveLumenMediaOrder = (order?: number): number | undefined => (
+export const resolveLumenMediaOrder = (order?: number): number | undefined =>
   order !== undefined && Number.isSafeInteger(order) && order > 0 ? order : undefined
-)
 
 export const formatLumenMediaThumbnailState = (state: LumenMediaThumbnailState, label?: string): string => {
   if (label !== undefined) return label

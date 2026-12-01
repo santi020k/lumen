@@ -28,14 +28,19 @@ export interface LumenSwipeCardController {
   swipe: (direction: LumenSwipeCardDirection) => void
 }
 
-const cssVariables = ['--ui-swipe-card-offset', '--ui-swipe-card-rotate', '--ui-swipe-card-start-opacity', '--ui-swipe-card-end-opacity'] as const
+const cssVariables = [
+  '--ui-swipe-card-offset',
+  '--ui-swipe-card-rotate',
+  '--ui-swipe-card-start-opacity',
+  '--ui-swipe-card-end-opacity'
+] as const
 
-const isInteractiveTarget = (target: EventTarget | null, card: HTMLElement): boolean => (
+const isInteractiveTarget = (target: EventTarget | null, card: HTMLElement): boolean =>
   target instanceof Element &&
   target !== card &&
-  target.closest('a[href], button, input, select, textarea, [contenteditable="true"], [data-swipe-card-ignore]') !== null &&
+  target.closest('a[href], button, input, select, textarea, [contenteditable="true"], [data-swipe-card-ignore]') !==
+    null &&
   card.contains(target)
-)
 
 /**
  * Enhances rendered SwipeCard markup: pointer drags on the card part, ArrowLeft and ArrowRight on the
@@ -43,9 +48,8 @@ const isInteractiveTarget = (target: EventTarget | null, card: HTMLElement): boo
  * bubbling `ui:swipe` event and announces the outcome politely.
  */
 export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCardController => {
-  const owned = <T extends HTMLElement>(selector: string): T[] => (
+  const owned = <T extends HTMLElement>(selector: string): T[] =>
     Array.from(root.querySelectorAll<T>(selector)).filter(element => element.closest('[data-ui-swipe-card]') === root)
-  )
 
   const card = owned('[data-slot="swipe-card-card"]').at(0)
   const status = owned('[data-slot="swipe-card-status"]').at(0)
@@ -72,9 +76,10 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
     return view?.getComputedStyle(root).direction === 'rtl'
   }
 
-  const prefersReducedMotion = (): boolean => (
-    view !== null && typeof view.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
+  const prefersReducedMotion = (): boolean =>
+    view !== null &&
+    typeof view.matchMedia === 'function' &&
+    view.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const width = (): number => (card ?? root).getBoundingClientRect().width
 
@@ -222,85 +227,101 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
   setState('idle')
 
   for (const button of buttons) {
-    button.addEventListener('click', () => {
-      const { uiSwipeCardAction } = button.dataset
+    button.addEventListener(
+      'click',
+      () => {
+        const { uiSwipeCardAction } = button.dataset
 
-      if (isLumenSwipeCardDirection(uiSwipeCardAction)) commit(uiSwipeCardAction, 'button')
-    }, { signal })
+        if (isLumenSwipeCardDirection(uiSwipeCardAction)) commit(uiSwipeCardAction, 'button')
+      },
+      { signal }
+    )
   }
 
   if (!card) return controller
 
   if (!card.hasAttribute('tabindex')) card.tabIndex = 0
 
-  card.addEventListener('keydown', event => {
-    const modified = event.altKey || event.ctrlKey || event.metaKey
+  card.addEventListener(
+    'keydown',
+    event => {
+      const modified = event.altKey || event.ctrlKey || event.metaKey
 
-    if (event.target !== card || event.defaultPrevented || event.isComposing || modified) return
+      if (event.target !== card || event.defaultPrevented || event.isComposing || modified) return
 
-    const direction = resolveLumenSwipeCardKeyDirection(event.key, isRtl())
+      const direction = resolveLumenSwipeCardKeyDirection(event.key, isRtl())
 
-    if (!direction || state === 'swiped') return
+      if (!direction || state === 'swiped') return
 
-    event.preventDefault()
+      event.preventDefault()
 
-    commit(direction, 'keyboard')
-  }, { signal })
+      commit(direction, 'keyboard')
+    },
+    { signal }
+  )
 
-  card.addEventListener('pointerdown', event => {
-    if (state !== 'idle' || pointerId !== undefined || !event.isPrimary || event.button !== 0) return
+  card.addEventListener(
+    'pointerdown',
+    event => {
+      if (state !== 'idle' || pointerId !== undefined || !event.isPrimary || event.button !== 0) return
 
-    if (isInteractiveTarget(event.target, card)) return
+      if (isInteractiveTarget(event.target, card)) return
 
-    pointerId = event.pointerId
+      pointerId = event.pointerId
 
-    originX = event.clientX
+      originX = event.clientX
 
-    originY = event.clientY
+      originY = event.clientY
 
-    deltaX = 0
+      deltaX = 0
 
-    axis = undefined
+      axis = undefined
 
-    tracker.reset()
+      tracker.reset()
 
-    tracker.add(event.clientX, event.timeStamp)
-  }, { signal })
+      tracker.add(event.clientX, event.timeStamp)
+    },
+    { signal }
+  )
 
-  card.addEventListener('pointermove', event => {
-    if (event.pointerId !== pointerId || state === 'swiped') return
+  card.addEventListener(
+    'pointermove',
+    event => {
+      if (event.pointerId !== pointerId || state === 'swiped') return
 
-    const dx = event.clientX - originX
+      const dx = event.clientX - originX
 
-    axis ??= resolveLumenSwipeCardAxis(dx, event.clientY - originY)
+      axis ??= resolveLumenSwipeCardAxis(dx, event.clientY - originY)
 
-    if (axis === undefined) return
+      if (axis === undefined) return
 
-    if (axis === 'vertical') {
-      // Leave vertical travel to the page scroll.
-      springBack()
+      if (axis === 'vertical') {
+        // Leave vertical travel to the page scroll.
+        springBack()
 
-      return
-    }
-
-    if (state !== 'dragging') {
-      setState('dragging')
-
-      try {
-        card.setPointerCapture(event.pointerId)
-      } catch {
-        // The pointer may already be gone; the drag still tracks moves over the card.
+        return
       }
-    }
 
-    event.preventDefault()
+      if (state !== 'dragging') {
+        setState('dragging')
 
-    deltaX = dx
+        try {
+          card.setPointerCapture(event.pointerId)
+        } catch {
+          // The pointer may already be gone; the drag still tracks moves over the card.
+        }
+      }
 
-    tracker.add(event.clientX, event.timeStamp)
+      event.preventDefault()
 
-    setVisual(dx, isRtl())
-  }, { signal })
+      deltaX = dx
+
+      tracker.add(event.clientX, event.timeStamp)
+
+      setVisual(dx, isRtl())
+    },
+    { signal }
+  )
 
   const release = (event: PointerEvent): void => {
     if (event.pointerId !== pointerId) return
@@ -315,9 +336,10 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
 
     suppressClick = true
 
-    const direction = event.type === 'pointerup' ?
-      resolveLumenSwipeCardRelease({ deltaX, rtl: isRtl(), velocityX: tracker.velocity(), width: width() }) :
-      undefined
+    const direction =
+      event.type === 'pointerup'
+        ? resolveLumenSwipeCardRelease({ deltaX, rtl: isRtl(), velocityX: tracker.velocity(), width: width() })
+        : undefined
 
     if (direction) commit(direction, 'gesture')
     else springBack()
@@ -328,19 +350,27 @@ export const createLumenSwipeCardController = (root: HTMLElement): LumenSwipeCar
   card.addEventListener('pointercancel', release, { signal })
 
   // A drag should not also activate a link or control inside the card.
-  card.addEventListener('click', event => {
-    if (!suppressClick) return
+  card.addEventListener(
+    'click',
+    event => {
+      if (!suppressClick) return
 
-    suppressClick = false
+      suppressClick = false
 
-    event.preventDefault()
+      event.preventDefault()
 
-    event.stopPropagation()
-  }, { capture: true, signal })
+      event.stopPropagation()
+    },
+    { capture: true, signal }
+  )
 
-  card.addEventListener('pointerdown', () => {
-    suppressClick = false
-  }, { capture: true, signal })
+  card.addEventListener(
+    'pointerdown',
+    () => {
+      suppressClick = false
+    },
+    { capture: true, signal }
+  )
 
   return controller
 }

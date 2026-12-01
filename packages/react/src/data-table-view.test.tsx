@@ -4,70 +4,93 @@ import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { DataTableView, type DataTableViewColumn, type DataTableViewProps, type DataTableViewState } from './data-table-view.js'
+import {
+  DataTableView,
+  type DataTableViewColumn,
+  type DataTableViewProps,
+  type DataTableViewState
+} from './data-table-view.js'
 
-interface RecordFixture { id: string, name: string, amount: number, status: string }
+interface RecordFixture {
+  id: string
+  name: string
+  amount: number
+  status: string
+}
 const rows: RecordFixture[] = Array.from({ length: 31 }, (_, index) => ({
-  id: String(index), name: `Client ${index}`, amount: index, status: index % 2 ? 'paid' : 'due'
+  id: String(index),
+  name: `Client ${index}`,
+  amount: index,
+  status: index % 2 ? 'paid' : 'due'
 }))
 const columns: DataTableViewColumn<RecordFixture>[] = [
   { key: 'name', label: 'Client', value: row => row.name, canHide: false, sortable: true },
   { key: 'amount', label: 'Amount', value: row => row.amount, sortable: true },
-  { key: 'status',
+  {
+    key: 'status',
     label: 'Status',
     value: row => row.status,
     sortable: true,
-    filterOptions: [{ value: 'due', label: 'Due' }, { value: 'paid', label: 'Paid' }] }
+    filterOptions: [
+      { value: 'due', label: 'Due' },
+      { value: 'paid', label: 'Paid' }
+    ]
+  }
 ]
 let root: Root
 let container: HTMLDivElement
-const run = async (fn: () => void) => act(async () => {
-  await Promise.resolve()
-  fn()
-})
-const render = (props: Partial<DataTableViewProps<RecordFixture>> = {}) => run(() => {
-  root.render(
-    <DataTableView rows={rows} columns={columns} getRowId={row => row.id} label="Loans" {...props}>
-      {view => (
-        <table>
-          <tbody>
-            {view.rows.map(row => (
-              <tr key={row.id} data-id={row.id}>
-                <td>{row.name}</td>
-                <td hidden={!view.isColumnVisible('amount')}>{row.amount}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </DataTableView>
-  )
-})
+const run = async (fn: () => void) =>
+  act(async () => {
+    await Promise.resolve()
+    fn()
+  })
+const render = (props: Partial<DataTableViewProps<RecordFixture>> = {}) =>
+  run(() => {
+    root.render(
+      <DataTableView rows={rows} columns={columns} getRowId={row => row.id} label="Loans" {...props}>
+        {view => (
+          <table>
+            <tbody>
+              {view.rows.map(row => (
+                <tr key={row.id} data-id={row.id}>
+                  <td>{row.name}</td>
+                  <td hidden={!view.isColumnVisible('amount')}>{row.amount}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </DataTableView>
+    )
+  })
 const get = (selector: string): HTMLElement => {
   const result = container.querySelector(selector)
   if (!(result instanceof HTMLElement)) throw new Error(`Missing ${selector}`)
   return result
 }
-const click = (text: string) => run(() => {
-  const button = [...container.querySelectorAll('button')].find(item => item.textContent === text)
-  if (!button) throw new Error(`Missing ${text}`)
-  button.click()
-})
-const changeSelect = (suffix: string, value: string) => run(() => {
-  const labelText = suffix === 'size' ? 'Rows per page' : columns.find(column => column.key === suffix)?.label
-  const label = [...container.querySelectorAll('label')].find(element => element.textContent === labelText)
-  const select = label?.control
-  if (!(select instanceof HTMLSelectElement)) throw new Error('Expected select')
-  select.value = value
-  select.dispatchEvent(new Event('change', { bubbles: true }))
-})
-const changeSearch = (value: string) => run(() => {
-  const input = get('input[type="search"]')
-  if (!(input instanceof HTMLInputElement)) throw new Error('Expected search')
-  const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
-  descriptor?.set?.call(input, value)
-  input.dispatchEvent(new Event('input', { bubbles: true }))
-})
+const click = (text: string) =>
+  run(() => {
+    const button = [...container.querySelectorAll('button')].find(item => item.textContent === text)
+    if (!button) throw new Error(`Missing ${text}`)
+    button.click()
+  })
+const changeSelect = (suffix: string, value: string) =>
+  run(() => {
+    const labelText = suffix === 'size' ? 'Rows per page' : columns.find(column => column.key === suffix)?.label
+    const label = [...container.querySelectorAll('label')].find(element => element.textContent === labelText)
+    const select = label?.control
+    if (!(select instanceof HTMLSelectElement)) throw new Error('Expected select')
+    select.value = value
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+const changeSearch = (value: string) =>
+  run(() => {
+    const input = get('input[type="search"]')
+    if (!(input instanceof HTMLInputElement)) throw new Error('Expected search')
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+    descriptor?.set?.call(input, value)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
 const ids = () => [...container.querySelectorAll('tbody tr')].map(row => row.getAttribute('data-id'))
 
 beforeEach(() => {
@@ -169,7 +192,13 @@ test('server result shrink requests the clamped controlled page once and preserv
 test('empty server results request the first page and uncontrolled pagination accepts the correction', async () => {
   const changes = vi.fn()
 
-  await render({ mode: 'server', rowCount: 0, rows: [], defaultState: { pagination: { pageIndex: 9, pageSize: 25 } }, onStateChange: changes })
+  await render({
+    mode: 'server',
+    rowCount: 0,
+    rows: [],
+    defaultState: { pagination: { pageIndex: 9, pageSize: 25 } },
+    onStateChange: changes
+  })
   expect(changes).toHaveBeenCalledTimes(1)
   expect(changes).toHaveBeenLastCalledWith(expect.objectContaining({ pagination: { pageIndex: 0, pageSize: 25 } }))
   expect(container.textContent).toContain('Page 1 of 1 · 0 records')
@@ -194,43 +223,58 @@ test('controlled state waits for the application and supports snapshot restorati
   expect(get('tbody td:nth-child(2)').hidden).toBe(true)
 })
 
+const Example = () => {
+  const [state, setState] = useState<DataTableViewState>({
+    search: '',
+    filters: [],
+    visibility: {},
+    pagination: { pageIndex: 0, pageSize: 25 },
+    sorting: [],
+    density: 'comfortable'
+  })
+  return (
+    <DataTableView
+      rows={rows}
+      columns={columns}
+      getRowId={row => row.id}
+      label="Loans"
+      state={state}
+      onStateChange={setState}
+    >
+      {view => (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              view.toggleSort('amount')
+            }}
+          >
+            Sort
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              view.toggleSort('status')
+            }}
+          >
+            Status sort
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              view.toggleSort('amount', true)
+            }}
+          >
+            Add amount
+          </button>
+          <output>{view.rows.map(row => row.amount).join(',')}</output>
+        </>
+      )}
+    </DataTableView>
+  )
+}
+
 test('supports typed numeric sorting and multi-column priorities', async () => {
-  const Example = () => {
-    const [state, setState] = useState<DataTableViewState>({ search: '', filters: [], visibility: {}, pagination: { pageIndex: 0, pageSize: 25 }, sorting: [], density: 'comfortable' })
-    return (
-      <DataTableView rows={rows} columns={columns} getRowId={row => row.id} label="Loans" state={state} onStateChange={setState}>
-        {view => (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                view.toggleSort('amount')
-              }}
-            >
-              Sort
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                view.toggleSort('status')
-              }}
-            >
-              Status sort
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                view.toggleSort('amount', true)
-              }}
-            >
-              Add amount
-            </button>
-            <output>{view.rows.map(row => row.amount).join(',')}</output>
-          </>
-        )}
-      </DataTableView>
-    )
-  }
   await run(() => {
     root.render(<Example />)
   })
@@ -248,12 +292,23 @@ test.each([0, -1, 1.5, Number.POSITIVE_INFINITY])('rejects invalid restored page
 })
 
 test('rejects duplicate record identities before table processing', async () => {
-  await expect(render({ rows: [{ id: 'same', name: 'First', amount: 1, status: 'due' },
-    { id: 'same', name: 'Second', amount: 2, status: 'due' }] })).rejects.toThrow('unique, nonempty row IDs')
+  await expect(
+    render({
+      rows: [
+        { id: 'same', name: 'First', amount: 1, status: 'due' },
+        { id: 'same', name: 'Second', amount: 2, status: 'due' }
+      ]
+    })
+  ).rejects.toThrow('unique, nonempty row IDs')
 })
 
 test.each([
-  { columns: [{ key: 'same', label: 'First' }, { key: 'same', label: 'Second' }] },
+  {
+    columns: [
+      { key: 'same', label: 'First' },
+      { key: 'same', label: 'Second' }
+    ]
+  },
   { columns: [{ key: '', label: 'Empty' }] },
   { columns: [{ key: '   ', label: 'Whitespace' }] },
   { columns: new Array<DataTableViewColumn<RecordFixture>>(1) }
@@ -280,12 +335,17 @@ test.each([
   { filterOptions: [{ value: 'due', label: {} }] }
 ])('rejects malformed decoded column members before table processing: %j', async patch => {
   const decoded: unknown = JSON.parse(JSON.stringify({ columns: [{ key: 'status', label: 'Status', ...patch }] }))
-  await expect(Reflect.apply(render, undefined, [decoded])).rejects.toThrow('valid column labels, accessors, flags and filter options')
+  await expect(Reflect.apply(render, undefined, [decoded])).rejects.toThrow(
+    'valid column labels, accessors, flags and filter options'
+  )
 })
 
 test('rejects sparse filter options before constructing controls', async () => {
-  await expect(render({ columns: [{ key: 'status', label: 'Status', filterOptions: new Array<{ value: string, label: string }>(1) }] }))
-    .rejects.toThrow('valid column labels, accessors, flags and filter options')
+  await expect(
+    render({
+      columns: [{ key: 'status', label: 'Status', filterOptions: new Array<{ value: string; label: string }>(1) }]
+    })
+  ).rejects.toThrow('valid column labels, accessors, flags and filter options')
 })
 
 const restoredView = {
@@ -318,7 +378,9 @@ test.each([
 ])('rejects malformed controlled and default snapshots before table processing: %j', async patch => {
   for (const property of ['state', 'defaultState']) {
     const decoded: unknown = JSON.parse(JSON.stringify({ [property]: { ...restoredView, ...patch } }))
-    await expect(Reflect.apply(render, undefined, [decoded])).rejects.toThrow('valid search, filters, visibility, sorting and density state')
+    await expect(Reflect.apply(render, undefined, [decoded])).rejects.toThrow(
+      'valid search, filters, visibility, sorting and density state'
+    )
   }
 })
 
@@ -330,7 +392,8 @@ test.each([null, [], 'saved'])('rejects non-object controlled and default snapsh
 })
 
 test.each([null, {}, { pageIndex: '0', pageSize: 25 }, { pageIndex: 0, pageSize: '25' }])(
-  'rejects malformed pagination objects in restored snapshots: %j', async pagination => {
+  'rejects malformed pagination objects in restored snapshots: %j',
+  async pagination => {
     for (const property of ['state', 'defaultState']) {
       const decoded: unknown = JSON.parse(JSON.stringify({ [property]: { ...restoredView, pagination } }))
       await expect(Reflect.apply(render, undefined, [decoded])).rejects.toThrow('positive integer page size')
@@ -339,31 +402,49 @@ test.each([null, {}, { pageIndex: '0', pageSize: 25 }, { pageIndex: 0, pageSize:
 )
 
 test('accepts a decoded valid snapshot', async () => {
-  const decoded: unknown = JSON.parse(JSON.stringify({ state: { ...restoredView, visibility: { amount: false }, filters: [{ id: 'status', value: 'due' }], sorting: [{ id: 'amount', desc: true }] } }))
+  const decoded: unknown = JSON.parse(
+    JSON.stringify({
+      state: {
+        ...restoredView,
+        visibility: { amount: false },
+        filters: [{ id: 'status', value: 'due' }],
+        sorting: [{ id: 'amount', desc: true }]
+      }
+    })
+  )
   await Reflect.apply(render, undefined, [decoded])
   expect(ids()[0]).toBe('30')
   expect(get('tbody td:nth-child(2)').hidden).toBe(true)
 })
 
 test('accepts partial defaults and empty optional filters without altering accessor functions', async () => {
-  await render({ defaultState: { search: 'client 30' }, columns: [{ key: 'name', label: 'Client', value: row => row.name, filterOptions: [] }] })
+  await render({
+    defaultState: { search: 'client 30' },
+    columns: [{ key: 'name', label: 'Client', value: row => row.name, filterOptions: [] }]
+  })
   expect(ids()).toEqual(['30'])
 })
 
 test('rejects sparse restored filter and sort arrays', async () => {
   for (const property of ['filters', 'sorting']) {
     const decoded: unknown = { state: { ...restoredView, [property]: new Array<unknown>(1) } }
-    await expect(Reflect.apply(render, undefined, [decoded])).rejects.toThrow('valid search, filters, visibility, sorting and density state')
+    await expect(Reflect.apply(render, undefined, [decoded])).rejects.toThrow(
+      'valid search, filters, visibility, sorting and density state'
+    )
   }
 })
 
 test('column filter identities stay disjoint from toolbar controls and arbitrary column keys', async () => {
   const keys = ['search', 'density', 'size', 'custom value', '\uD800']
 
-  await render({ columns: keys.map(key => ({ key,
-    label: `Filter ${key}`,
-    value: row => row.status,
-    filterOptions: [{ value: 'due', label: 'Due' }] })) })
+  await render({
+    columns: keys.map(key => ({
+      key,
+      label: `Filter ${key}`,
+      value: row => row.status,
+      filterOptions: [{ value: 'due', label: 'Due' }]
+    }))
+  })
 
   const identities = [...container.querySelectorAll('[id]')].map(element => element.id)
 
@@ -378,7 +459,9 @@ test('column filter identities stay disjoint from toolbar controls and arbitrary
 })
 
 test('range filters are inclusive, compose with search, and reset pagination', async () => {
-  await render({ columns: columns.map(column => column.key === 'amount' ? { ...column, rangeFilter: 'number' } : column) })
+  await render({
+    columns: columns.map(column => (column.key === 'amount' ? { ...column, rangeFilter: 'number' } : column))
+  })
   await click('Next page')
   await run(() => {
     const input = [...container.querySelectorAll('input')].find(element => element.type === 'number')
@@ -392,27 +475,45 @@ test('range filters are inclusive, compose with search, and reset pagination', a
 })
 
 test('server ranges are query state and never filter the supplied page', async () => {
-  await render({ mode: 'server', rowCount: 300, columns: columns.map(column => column.key === 'amount' ? { ...column, rangeFilter: 'number' } : column), defaultState: { ranges: [{ id: 'amount', from: '100', to: '200' }] } })
+  await render({
+    mode: 'server',
+    rowCount: 300,
+    columns: columns.map(column => (column.key === 'amount' ? { ...column, rangeFilter: 'number' } : column)),
+    defaultState: { ranges: [{ id: 'amount', from: '100', to: '200' }] }
+  })
   expect(ids()).toEqual(rows.map(row => row.id))
 })
 
+const Harness = () => {
+  const [selectedIds, setSelectedIds] = useState<string[]>(['remote-row'])
+  return (
+    <DataTableView
+      rows={rows}
+      columns={columns}
+      getRowId={row => row.id}
+      label="Selectable records"
+      defaultState={{ pagination: { pageIndex: 0, pageSize: 10 } }}
+      selection={{
+        selectedIds,
+        onChange: setSelectedIds,
+        unavailableReason: row => (row.id === '0' ? 'Unavailable' : undefined)
+      }}
+    >
+      {view => <output>{view.selection?.selectedIds.join(',')}</output>}
+    </DataTableView>
+  )
+}
+
 test('selection preserves off-page identities and skips ineligible rows', async () => {
-  const Harness = () => {
-    const [selectedIds, setSelectedIds] = useState<string[]>(['remote-row'])
-    return (
-      <DataTableView rows={rows} columns={columns} getRowId={row => row.id} label="Selectable records" defaultState={{ pagination: { pageIndex: 0, pageSize: 10 } }} selection={{ selectedIds, onChange: setSelectedIds, unavailableReason: row => row.id === '0' ? 'Unavailable' : undefined }}>
-        {view => <output>{view.selection?.selectedIds.join(',')}</output>}
-      </DataTableView>
-    )
-  }
   await run(() => {
     root.render(<Harness />)
   })
-  const selectPage = () => run(() => {
-    const input = container.querySelector<HTMLInputElement>('.ui-data-table-view__selection input')
-    if (!input) throw new Error('Missing page selection')
-    input.click()
-  })
+  const selectPage = () =>
+    run(() => {
+      const input = container.querySelector<HTMLInputElement>('.ui-data-table-view__selection input')
+      if (!input) throw new Error('Missing page selection')
+      input.click()
+    })
   await selectPage()
   expect(container.querySelector('output')?.textContent).toBe('remote-row,1,2,3,4,5,6,7,8,9')
   await click('Next page')
@@ -428,7 +529,15 @@ test('disabled table callbacks cannot change sorting or selection', async () => 
   const changed = vi.fn()
   await run(() => {
     root.render(
-      <DataTableView rows={rows} columns={columns} getRowId={row => row.id} label="Pending records" disabled onStateChange={changed} selection={{ selectedIds: [], onChange: changed }}>
+      <DataTableView
+        rows={rows}
+        columns={columns}
+        getRowId={row => row.id}
+        label="Pending records"
+        disabled
+        onStateChange={changed}
+        selection={{ selectedIds: [], onChange: changed }}
+      >
         {view => (
           <button
             type="button"

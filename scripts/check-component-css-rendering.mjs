@@ -18,10 +18,17 @@ export const captureStyleMatrix = async (browser, origin, directory, routes) => 
   await mkdir(output, { recursive: true })
 
   for (const scenario of scenarios) {
-    const page = await browser.newPage({ viewport: { width: scenario.width, height: scenario.height }, reducedMotion: 'reduce' })
+    const page = await browser.newPage({
+      viewport: { width: scenario.width, height: scenario.height },
+      reducedMotion: 'reduce'
+    })
 
     for (const route of routes.filter(name => name !== 'static-runtime')) {
-      const parameters = new URLSearchParams({ theme: scenario.theme, direction: scenario.direction, text: scenario.text })
+      const parameters = new URLSearchParams({
+        theme: scenario.theme,
+        direction: scenario.direction,
+        text: scenario.text
+      })
 
       await page.goto(`${origin}/${route}/?${parameters}`)
 
@@ -29,25 +36,71 @@ export const captureStyleMatrix = async (browser, origin, directory, routes) => 
 
       const computed = await page.locator('main').evaluate(root => {
         const properties = [
-          'display', 'position', 'color', 'background-color', 'background-image', 'font-family', 'font-size',
-          'font-weight', 'line-height', 'letter-spacing', 'width', 'height', 'min-width', 'max-width', 'min-height',
-          'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right',
-          'margin-bottom', 'margin-left', 'border-top-width', 'border-right-width', 'border-bottom-width',
-          'border-left-width', 'border-top-color', 'border-top-style', 'border-radius', 'box-shadow',
-          'outline-color', 'outline-width', 'outline-offset', 'opacity', 'visibility', 'overflow-x', 'overflow-y',
-          'flex', 'gap', 'align-items', 'justify-content', 'grid-template-columns', 'grid-template-rows',
-          'transform', 'transition-duration', 'animation-name', 'animation-duration', 'fill', 'stroke'
+          'display',
+          'position',
+          'color',
+          'background-color',
+          'background-image',
+          'font-family',
+          'font-size',
+          'font-weight',
+          'line-height',
+          'letter-spacing',
+          'width',
+          'height',
+          'min-width',
+          'max-width',
+          'min-height',
+          'padding-top',
+          'padding-right',
+          'padding-bottom',
+          'padding-left',
+          'margin-top',
+          'margin-right',
+          'margin-bottom',
+          'margin-left',
+          'border-top-width',
+          'border-right-width',
+          'border-bottom-width',
+          'border-left-width',
+          'border-top-color',
+          'border-top-style',
+          'border-radius',
+          'box-shadow',
+          'outline-color',
+          'outline-width',
+          'outline-offset',
+          'opacity',
+          'visibility',
+          'overflow-x',
+          'overflow-y',
+          'flex',
+          'gap',
+          'align-items',
+          'justify-content',
+          'grid-template-columns',
+          'grid-template-rows',
+          'transform',
+          'transition-duration',
+          'animation-name',
+          'animation-duration',
+          'fill',
+          'stroke'
         ]
 
-        return [...root.querySelectorAll('*')].filter(element => !element.matches('script, style')).map(element => ({
-          tag: element.tagName,
-          styles: Object.fromEntries(properties.map(property => [property, getComputedStyle(element).getPropertyValue(property)]))
-        }))
+        return [...root.querySelectorAll('*')]
+          .filter(element => !element.matches('script, style'))
+          .map(element => ({
+            tag: element.tagName,
+            styles: Object.fromEntries(
+              properties.map(property => [property, getComputedStyle(element).getPropertyValue(property)])
+            )
+          }))
       })
 
       const name = `${route}-${scenario.name}`
 
-      await writeFile(join(output, `${name}.json`), JSON.stringify(computed, null, 2) + '\n')
+      await writeFile(join(output, `${name}.json`), `${JSON.stringify(computed, null, 2)}\n`)
 
       await page.screenshot({ path: join(output, `${name}.png`), fullPage: true, animations: 'disabled' })
     }
@@ -66,8 +119,9 @@ export const compareStyleMatrix = async (baseline, candidate, routes) => {
 
       assert.deepEqual(after, before, `Selective CSS changed computed styles in ${name}`)
 
-      const [beforeImage, afterImage] = await Promise.all([baseline, candidate]
-        .map(directory => readFile(join(directory, 'rendered', `${name}.png`))))
+      const [beforeImage, afterImage] = await Promise.all(
+        [baseline, candidate].map(directory => readFile(join(directory, 'rendered', `${name}.png`)))
+      )
 
       assert(beforeImage.equals(afterImage), `Selective CSS changed rendered pixels in ${name}`)
     }

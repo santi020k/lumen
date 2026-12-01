@@ -10,32 +10,32 @@ conventions.
 
 ## Choose by Intent
 
-| Intent | Start with |
-| --- | --- |
-| Primary or secondary action | `Button`, `ButtonLink`, `ButtonGroup` |
-| Copy arbitrary text or referenced content | `CopyButton` |
-| Labeled form control | `Field`, `Label`, `Input`, `Textarea`, `Select` |
-| Search or suggestion input | `SearchField`, `Autocomplete`, `Combobox`, `Command` |
-| Boolean or mode choice | `Checkbox`, `Switch`, `Toggle`, `ToggleGroup`, `RadioGroup` |
-| Compact metadata or status | `Badge`, `Marker`, `Pill`, `TagGroup` |
-| Inline guidance or feedback | `Alert`, `Callout`, `Note`, `Progress`, `ScrollProgress`, `Spinner`, `Skeleton` |
-| Transient feedback | `Toast`, `ToastViewport` |
-| Blocking decision | `Dialog`, `AlertDialog` |
-| Supplemental side surface | `Drawer`, `Sheet` |
-| Anchored supplemental content | `Popover`, `HoverCard`, `Tooltip` |
-| Navigation | `Breadcrumb`, `NavigationMenu`, `Tabs`, `Pagination`, `Sidebar` |
-| Long-form local navigation | `Anchor`, optionally paired with `ScrollProgress` |
-| Related code or command variants | `CodeTabs` |
-| Structured content | `Card`, `Item`, `Table`, `DataTable`, `Descriptions` |
-| Filter a data workspace or explain edits | `FilterBar`, `ChangeSummary` |
-| Metrics and visualization | `Stat`, `Sparkline`, or the chart selected in [data visualization](data-visualization.md) |
-| Hierarchical or large collections | `Tree`, `TreeGrid`, `VirtualList` |
-| Dates and planning | `Calendar`, `DatePicker`, `DateRangePicker`, `Schedule`, `Agenda` |
-| Media or identity | `Avatar`, `Image`, `CoverImage`, `AspectRatio` |
-| Compare before/after media | `ImageComparison` |
-| Dense workspace layout | `Resizable`, `ScrollArea`, `Toolbar`, `Separator` |
-| Empty or first-run state | `Empty` with one clear next action |
-| Unavailable page or region | `ErrorState` with user-safe context and an application-owned recovery action |
+| Intent                                    | Start with                                                                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Primary or secondary action               | `Button`, `ButtonLink`, `ButtonGroup`                                                     |
+| Copy arbitrary text or referenced content | `CopyButton`                                                                              |
+| Labeled form control                      | `Field`, `Label`, `Input`, `Textarea`, `Select`                                           |
+| Search or suggestion input                | `SearchField`, `Autocomplete`, `Combobox`, `Command`                                      |
+| Boolean or mode choice                    | `Checkbox`, `Switch`, `Toggle`, `ToggleGroup`, `RadioGroup`                               |
+| Compact metadata or status                | `Badge`, `Marker`, `Pill`, `TagGroup`                                                     |
+| Inline guidance or feedback               | `Alert`, `Callout`, `Note`, `Progress`, `ScrollProgress`, `Spinner`, `Skeleton`           |
+| Transient feedback                        | `Toast`, `ToastViewport`                                                                  |
+| Blocking decision                         | `Dialog`, `AlertDialog`                                                                   |
+| Supplemental side surface                 | `Drawer`, `Sheet`                                                                         |
+| Anchored supplemental content             | `Popover`, `HoverCard`, `Tooltip`                                                         |
+| Navigation                                | `Breadcrumb`, `NavigationMenu`, `Tabs`, `Pagination`, `Sidebar`                           |
+| Long-form local navigation                | `Anchor`, optionally paired with `ScrollProgress`                                         |
+| Related code or command variants          | `CodeTabs`                                                                                |
+| Structured content                        | `Card`, `Item`, `Table`, `DataTable`, `Descriptions`                                      |
+| Filter a data workspace or explain edits  | `FilterBar`, `ChangeSummary`                                                              |
+| Metrics and visualization                 | `Stat`, `Sparkline`, or the chart selected in [data visualization](data-visualization.md) |
+| Hierarchical or large collections         | `Tree`, `TreeGrid`, `VirtualList`                                                         |
+| Dates and planning                        | `Calendar`, `DatePicker`, `DateRangePicker`, `Schedule`, `Agenda`                         |
+| Media or identity                         | `Avatar`, `Image`, `CoverImage`, `AspectRatio`                                            |
+| Compare before/after media                | `ImageComparison`                                                                         |
+| Dense workspace layout                    | `Resizable`, `ScrollArea`, `Toolbar`, `Separator`                                         |
+| Empty or first-run state                  | `Empty` with one clear next action                                                        |
+| Unavailable page or region                | `ErrorState` with user-safe context and an application-owned recovery action              |
 
 ## Common Product Compositions
 

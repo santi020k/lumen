@@ -67,40 +67,40 @@ matrix proves insufficient.
 
 ## Repository inventory
 
-| Repository | Surface | Observed use | Signal for Lumen |
-| --- | --- | --- | --- |
-| `aaronmgz` | Astro site plus shared React UI package | Forms, links, buttons, cards, badges, skeletons; application-specific React wrappers | Validate mixed Astro/React setup and make wrapper authoring first-class |
-| `astro-doctor` | Astro documentation site with Tailwind | Docs shell, navigation, sidebar, code, callouts, pagination, theme | Keep the Tailwind and documentation-site integration as a regression fixture |
-| `commitprompt` | Astro documentation site | Broad composition in a small site: code tabs, stepper, stats, prose, navigation | Provide a reusable documentation/landing recipe |
-| `coolstead` | Astro marketing site | Card, badge, accordion, scroll reveal, skip link | Preserve a lightweight static/marketing path |
-| `dep-beacon` | Astro documentation site with Tailwind | Docs navigation, sheet, theme toggle, callouts, stats | Improve the Lumen docs-shell recipe and make Tailwind setup self-verifying |
-| `difftale` | Astro marketing site | Accordion, reveal primitives, code, card, badge | Preserve zero-framework progressive enhancement |
-| `eslint-config-basic` | Starlight/Astro documentation site | Dense forms, code tabs, reports, callouts, badges; several `.ui-*` overrides | Improve form/report recipes and stable styling hooks |
-| `extensions` | No Lumen dependency | Editor-extension workspace | No action until it gains a web surface |
-| `memudo.ai` | Shared React UI package used by Next.js apps | Lumen-backed button, button link, input, and label wrappers | Improve React wrapper types, intrinsic prop handling, and Tailwind setup |
-| `observatory` | Astro SSR analytics application | App shell, forms, tables, charts, OTP, tabs, settings; per-component imports | Treat as the dashboard, charts, and deep-import regression consumer |
-| `postlens` | Astro marketing/support site | Navigation menu, toggle, skip links, cards, links | Make runtime requirements discoverable from component metadata |
-| `santi020k-theme` | Five Astro sites | Repeated site shells, forms, dialog, theme toggle, cards, links | Provide multi-entry setup guidance and a shared site-shell recipe |
-| `santi020k-way` | No Lumen dependency | Non-UI project | No action |
-| `website` | Large Astro content site with Tailwind | Widest adoption: 61+ source imports, local wrappers, search, timelines, media, prose | Use as the content-site and migration-compatibility regression consumer |
-| `workspace-organizer` | Astro marketing site | Links, cards, skip link, toggle | Make small-site setup and runtime requirements more self-contained |
+| Repository            | Surface                                      | Observed use                                                                         | Signal for Lumen                                                             |
+| --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `aaronmgz`            | Astro site plus shared React UI package      | Forms, links, buttons, cards, badges, skeletons; application-specific React wrappers | Validate mixed Astro/React setup and make wrapper authoring first-class      |
+| `astro-doctor`        | Astro documentation site with Tailwind       | Docs shell, navigation, sidebar, code, callouts, pagination, theme                   | Keep the Tailwind and documentation-site integration as a regression fixture |
+| `commitprompt`        | Astro documentation site                     | Broad composition in a small site: code tabs, stepper, stats, prose, navigation      | Provide a reusable documentation/landing recipe                              |
+| `coolstead`           | Astro marketing site                         | Card, badge, accordion, scroll reveal, skip link                                     | Preserve a lightweight static/marketing path                                 |
+| `dep-beacon`          | Astro documentation site with Tailwind       | Docs navigation, sheet, theme toggle, callouts, stats                                | Improve the Lumen docs-shell recipe and make Tailwind setup self-verifying   |
+| `difftale`            | Astro marketing site                         | Accordion, reveal primitives, code, card, badge                                      | Preserve zero-framework progressive enhancement                              |
+| `eslint-config-basic` | Starlight/Astro documentation site           | Dense forms, code tabs, reports, callouts, badges; several `.ui-*` overrides         | Improve form/report recipes and stable styling hooks                         |
+| `extensions`          | No Lumen dependency                          | Editor-extension workspace                                                           | No action until it gains a web surface                                       |
+| `memudo.ai`           | Shared React UI package used by Next.js apps | Lumen-backed button, button link, input, and label wrappers                          | Improve React wrapper types, intrinsic prop handling, and Tailwind setup     |
+| `observatory`         | Astro SSR analytics application              | App shell, forms, tables, charts, OTP, tabs, settings; per-component imports         | Treat as the dashboard, charts, and deep-import regression consumer          |
+| `postlens`            | Astro marketing/support site                 | Navigation menu, toggle, skip links, cards, links                                    | Make runtime requirements discoverable from component metadata               |
+| `santi020k-theme`     | Five Astro sites                             | Repeated site shells, forms, dialog, theme toggle, cards, links                      | Provide multi-entry setup guidance and a shared site-shell recipe            |
+| `santi020k-way`       | No Lumen dependency                          | Non-UI project                                                                       | No action                                                                    |
+| `website`             | Large Astro content site with Tailwind       | Widest adoption: 61+ source imports, local wrappers, search, timelines, media, prose | Use as the content-site and migration-compatibility regression consumer      |
+| `workspace-organizer` | Astro marketing site                         | Links, cards, skip link, toggle                                                      | Make small-site setup and runtime requirements more self-contained           |
 
 ## Adoption profile
 
 The most frequently imported components are:
 
-| Component | Import references | Repositories | What the usage tells us |
-| --- | ---: | ---: | --- |
-| `Icon` | 51 | 8 | Icon correctness, diagnostics, and bundle cost affect nearly every composed interface |
-| `Card` | 48 | 12 | Card composition is foundational and currently too root-only for wrapper-heavy apps |
-| `Link` | 42 | 9 | Inherit/unstyled behavior and host-router compatibility must remain stable |
-| `ButtonLink` | 28 | 12 | Link-button parity, responsive visibility, and composition are high-impact contracts |
-| `Badge` | 27 | 8 | Dense docs and dashboard surfaces depend on predictable compact variants |
-| `Button` | 27 | 8 | Ref forwarding, `asChild`, intrinsic props, and variant extension are core React concerns |
-| `Callout` | 15 | 4 | Documentation is a major real-world product surface |
-| `ThemeToggle` | 13 | 6 | Theme setup and the Astro runtime should be diagnosable automatically |
-| `CodeTabs` | 8 | 4 | The recommendation to use one shared tabs controller is working |
-| `Label` / `Input` / `Field` | 8 / 7 / 6 | 4 / 4 / 2 | Form primitives need a wrapper-friendly, collision-free native prop contract |
+| Component                   | Import references | Repositories | What the usage tells us                                                                   |
+| --------------------------- | ----------------: | -----------: | ----------------------------------------------------------------------------------------- |
+| `Icon`                      |                51 |            8 | Icon correctness, diagnostics, and bundle cost affect nearly every composed interface     |
+| `Card`                      |                48 |           12 | Card composition is foundational and currently too root-only for wrapper-heavy apps       |
+| `Link`                      |                42 |            9 | Inherit/unstyled behavior and host-router compatibility must remain stable                |
+| `ButtonLink`                |                28 |           12 | Link-button parity, responsive visibility, and composition are high-impact contracts      |
+| `Badge`                     |                27 |            8 | Dense docs and dashboard surfaces depend on predictable compact variants                  |
+| `Button`                    |                27 |            8 | Ref forwarding, `asChild`, intrinsic props, and variant extension are core React concerns |
+| `Callout`                   |                15 |            4 | Documentation is a major real-world product surface                                       |
+| `ThemeToggle`               |                13 |            6 | Theme setup and the Astro runtime should be diagnosable automatically                     |
+| `CodeTabs`                  |                 8 |            4 | The recommendation to use one shared tabs controller is working                           |
+| `Label` / `Input` / `Field` |         8 / 7 / 6 |    4 / 4 / 2 | Form primitives need a wrapper-friendly, collision-free native prop contract              |
 
 The long tail is healthy: charts, search, OTP, navigation, dialogs, timelines, media, reveals, and
 form controls are all used in real applications. However, most value still comes from making the
@@ -308,9 +308,9 @@ Extend the shared component catalog with framework-aware enhancement metadata, f
 
 ```ts
 interface LumenComponentBehavior {
-  astro: 'none' | 'ui-primitives';
-  elements: 'none' | 'registered-element';
-  react: 'none' | 'component' | 'hook';
+  astro: 'none' | 'ui-primitives'
+  elements: 'none' | 'registered-element'
+  react: 'none' | 'component' | 'hook'
 }
 ```
 

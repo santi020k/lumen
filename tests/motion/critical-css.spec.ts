@@ -10,10 +10,14 @@ const renderCriticalSkeletons = async (page: Page) => {
   `)
   await page.addStyleTag({ path: criticalStyles })
 
-  return page.locator('.ui-skeleton').evaluateAll(elements => elements.map(element => ({
-    infinite: element.getAnimations().filter(animation => animation.effect?.getTiming().iterations === Infinity).length,
-    variant: element.getAttribute('data-variant')
-  })))
+  return page.locator('.ui-skeleton').evaluateAll(elements =>
+    elements.map(element => ({
+      infinite: element
+        .getAnimations()
+        .filter(animation => animation.effect?.getTiming().iterations === Number.POSITIVE_INFINITY).length,
+      variant: element.getAttribute('data-variant')
+    }))
+  )
 }
 
 test('critical-only Skeleton shimmer and pulse loop only when motion is allowed', async ({ page }) => {

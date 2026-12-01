@@ -1,11 +1,5 @@
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  Platform,
-  type ViewProps
-} from 'react-native'
+import { AccessibilityInfo, Animated, Easing, Platform, type ViewProps } from 'react-native'
 
 import type { LumenViewRef } from './native-ref-types.js'
 import { useLumenTheme } from './theme-context.js'
@@ -30,14 +24,19 @@ const defaultStagger = 40
 // first frame instead of waiting for the asynchronous accessibility query.
 let knownReducedMotion: boolean | undefined
 
-const nonNegative = (value: number | undefined, fallback: number): number => (
+const nonNegative = (value: number | undefined, fallback: number): number =>
   value !== undefined && Number.isFinite(value) ? Math.max(0, value) : fallback
-)
 
 /** Resolves the start delay for an entrance at a position within a staggered group. */
-const resolveEntranceDelay = (
-  { delay, index, stagger }: { delay?: number | undefined, index?: number | undefined, stagger?: number | undefined }
-): number => nonNegative(delay, 0) + Math.floor(nonNegative(index, 0)) * nonNegative(stagger, defaultStagger)
+const resolveEntranceDelay = ({
+  delay,
+  index,
+  stagger
+}: {
+  delay?: number | undefined
+  index?: number | undefined
+  stagger?: number | undefined
+}): number => nonNegative(delay, 0) + Math.floor(nonNegative(index, 0)) * nonNegative(stagger, defaultStagger)
 
 /**
  * Fades and rises content into place once on mount. Reduced-motion preferences render the final
@@ -98,16 +97,18 @@ export const LumenEntrance = ({
     if (knownReducedMotion === true) {
       settle()
     } else {
-      void AccessibilityInfo.isReduceMotionEnabled().then(value => {
-        knownReducedMotion = value
+      AccessibilityInfo.isReduceMotionEnabled()
+        .then(value => {
+          knownReducedMotion = value
 
-        run(value)
+          run(value)
 
-        return undefined
-      }).catch(() => {
-        // Without a platform answer, show the content rather than leaving it hidden.
-        run(true)
-      })
+          return value
+        })
+        .catch(() => {
+          // Without a platform answer, show the content rather than leaving it hidden.
+          run(true)
+        })
     }
 
     return () => {

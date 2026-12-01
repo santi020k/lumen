@@ -22,9 +22,27 @@ interface Notification {
 
 // The host owns notifications, read state, and the unread count.
 const notifications: Notification[] = [
-  { href: '#notification-invite', id: 'invite', sentAt: '2026-12-01T09:30:00Z', title: 'Ana invited you to Billing', unread: true },
-  { href: '#notification-deploy', id: 'deploy', sentAt: '2026-12-01T08:05:00Z', title: 'Deploy 128 finished', unread: true },
-  { href: '#notification-comment', id: 'comment', sentAt: '2026-11-30T16:45:00Z', title: 'Luis replied to your comment', unread: false }
+  {
+    href: '#notification-invite',
+    id: 'invite',
+    sentAt: '2026-12-01T09:30:00Z',
+    title: 'Ana invited you to Billing',
+    unread: true
+  },
+  {
+    href: '#notification-deploy',
+    id: 'deploy',
+    sentAt: '2026-12-01T08:05:00Z',
+    title: 'Deploy 128 finished',
+    unread: true
+  },
+  {
+    href: '#notification-comment',
+    id: 'comment',
+    sentAt: '2026-11-30T16:45:00Z',
+    title: 'Luis replied to your comment',
+    unread: false
+  }
 ]
 
 const unreadCount = notifications.filter(notification => notification.unread).length

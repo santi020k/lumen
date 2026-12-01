@@ -1,17 +1,11 @@
-import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ReactNode } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ReactNode } from 'react'
 
 import { glassClass, type LumenGlassProp } from './primitive-surface.js'
 
 export type CheckboxProps = Omit<ComponentPropsWithRef<'input'>, 'type'>
 export const Checkbox = ({ className, ref, ...props }: CheckboxProps) => (
-  <input
-    className={composeClassName('ui-checkbox', className)}
-    ref={ref}
-    type="checkbox"
-    {...props}
-  />
+  <input className={composeClassName('ui-checkbox', className)} ref={ref} type="checkbox" {...props} />
 )
 
 export interface FieldProps extends ComponentPropsWithoutRef<'div'> {
@@ -29,15 +23,12 @@ export const Field = ({
   invalid = false,
   ...props
 }: FieldProps) => {
-  const fieldDescribedBy =
-    [ariaDescribedby, describedBy].filter(Boolean).join(' ') || undefined
+  const fieldDescribedBy = [ariaDescribedby, describedBy].filter(Boolean).join(' ') || undefined
 
   return (
     <div
       aria-describedby={ariaDescribedby}
-      className={composeClassName(
-        'ui-field', glassClass('ui-field', glass), className
-      )}
+      className={composeClassName('ui-field', glassClass('ui-field', glass), className)}
       data-invalid={invalid ? 'true' : undefined}
       data-ui-field
       data-ui-field-control={controlId}
@@ -51,13 +42,7 @@ export interface FieldErrorProps extends ComponentPropsWithoutRef<'p'> {
   message?: ReactNode
 }
 
-export const FieldError = ({
-  children,
-  className,
-  hidden,
-  message,
-  ...props
-}: FieldErrorProps) => {
+export const FieldError = ({ children, className, hidden, message, ...props }: FieldErrorProps) => {
   const content = message ?? children
 
   return (

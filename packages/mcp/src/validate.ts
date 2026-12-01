@@ -6,9 +6,9 @@ import {
   isWhitespace,
   lineStarts,
   positionOf,
+  type ScannedTag,
   scanImports,
   scanMarkup,
-  type ScannedTag,
   type TagAttribute
 } from './validation-scan.js'
 import { classTokens, isPaletteUtility, rawColors } from './validation-style.js'
@@ -16,19 +16,19 @@ import { classTokens, isPaletteUtility, rawColors } from './validation-style.js'
 export type ValidationSeverity = 'error' | 'info' | 'warning'
 
 export type ValidationRuleId =
-  | 'astro-runtime' |
-  'elements-registration' |
-  'framework-package-mismatch' |
-  'hand-rolled-component' |
-  'invalid-prop-value' |
-  'missing-accessible-name' |
-  'missing-alt' |
-  'missing-required-prop' |
-  'native-element' |
-  'palette-class' |
-  'raw-color' |
-  'removed-api' |
-  'unknown-component'
+  | 'astro-runtime'
+  | 'elements-registration'
+  | 'framework-package-mismatch'
+  | 'hand-rolled-component'
+  | 'invalid-prop-value'
+  | 'missing-accessible-name'
+  | 'missing-alt'
+  | 'missing-required-prop'
+  | 'native-element'
+  | 'palette-class'
+  | 'raw-color'
+  | 'removed-api'
+  | 'unknown-component'
 
 export interface ValidationIssue {
   column: number
@@ -137,7 +137,7 @@ const literalUnion = (value: string): string[] | null => {
     const trimmed = member.trim()
     const quote = trimmed.slice(0, 1)
 
-    if (trimmed.length < 2 || (quote !== '"' && quote !== '\'') || !trimmed.endsWith(quote)) return null
+    if (trimmed.length < 2 || (quote !== '"' && quote !== "'") || !trimmed.endsWith(quote)) return null
 
     literals.push(trimmed.slice(1, -1))
   }
@@ -145,8 +145,11 @@ const literalUnion = (value: string): string[] | null => {
   return literals.length > 0 ? literals : null
 }
 
-const apiAttributeNames = (attribute: string): string[] => attribute.split(',').map(name => name.trim())
-  .filter(name => name.length > 0 && !name.includes(' '))
+const apiAttributeNames = (attribute: string): string[] =>
+  attribute
+    .split(',')
+    .map(name => name.trim())
+    .filter(name => name.length > 0 && !name.includes(' '))
 
 const allowedValuesFor = (component: LumenComponentSnapshot, framework: LumenFramework): Map<string, string[]> => {
   const allowed = new Map<string, string[]>()
@@ -211,12 +214,11 @@ const sourceFramework = (source: string): LumenFramework | null => {
   return null
 }
 
-const isLumenSource = (source: string): boolean => source === '@santi020k/lumen' ||
-  source.startsWith('@santi020k/lumen-') ||
-  source.startsWith('@santi020k/lumen/')
+const isLumenSource = (source: string): boolean =>
+  source === '@santi020k/lumen' || source.startsWith('@santi020k/lumen-') || source.startsWith('@santi020k/lumen/')
 
-const hasAttribute = (tag: ScannedTag, names: readonly string[]): boolean => tag.attributes
-  .some(entry => names.includes(entry.name))
+const hasAttribute = (tag: ScannedTag, names: readonly string[]): boolean =>
+  tag.attributes.some(entry => names.includes(entry.name))
 
 const textContentIsEmpty = (inner: string): boolean => {
   if (hiddenLabelMarkers.some(marker => inner.includes(marker))) return false
@@ -256,7 +258,9 @@ const suggestionFor = (component: LumenComponentSnapshot, framework: LumenFramew
 
   if (framework !== 'elements') return `Use <${component.name}> from ${frameworkPackages[framework]}.`
 
-  return tagName ? `Use <${tagName}> after defineLumenElements().` : `Use ${component.name} from ${frameworkPackages.elements}.`
+  return tagName
+    ? `Use <${tagName}> after defineLumenElements().`
+    : `Use ${component.name} from ${frameworkPackages.elements}.`
 }
 
 const checkImports = (context: ValidationContext): void => {
@@ -341,8 +345,9 @@ const checkRequiredProps = (context: ValidationContext, tag: ScannedTag, resolve
 
   if (context.framework === 'elements' || tag.spread || hasUnionProps) return
 
-  const missing = detail.props.filter(prop => !prop.optional && !hasAttribute(tag, [prop.name]) &&
-    !(prop.name === 'children' && !tag.selfClosing))
+  const missing = detail.props.filter(
+    prop => !prop.optional && !hasAttribute(tag, [prop.name]) && !(prop.name === 'children' && !tag.selfClosing)
+  )
 
   for (const prop of missing) {
     context.report(tag.start, {
@@ -390,7 +395,8 @@ const checkComponentTag = (context: ValidationContext, tag: ScannedTag, resolved
 
   checkRequiredProps(context, tag, resolved)
 
-  if (component.name === 'Image' && !detail.props.some(prop => prop.name === 'alt')) reportMissingAlt(context, tag, 'Image')
+  if (component.name === 'Image' && !detail.props.some(prop => prop.name === 'alt'))
+    reportMissingAlt(context, tag, 'Image')
 
   if (labelledComponents.has(component.name)) reportMissingName(context, tag, component.name)
 }
@@ -403,7 +409,9 @@ interface HandRolledMatch {
 
 const handRolledComponent = (context: ValidationContext, tag: ScannedTag): HandRolledMatch | null => {
   for (const entry of tag.attributes.filter(attribute => classAttributes.has(attribute.name))) {
-    for (const token of classTokens(entry.raw).filter(candidate => candidate.startsWith('ui-') && !candidate.includes('__'))) {
+    for (const token of classTokens(entry.raw).filter(
+      candidate => candidate.startsWith('ui-') && !candidate.includes('__')
+    )) {
       const modifier = token.indexOf('--')
       const component = context.index.byKebab.get(token.slice(3, modifier === -1 ? undefined : modifier))
 
@@ -530,8 +538,8 @@ const checkSetup = (context: ValidationContext): void => {
   }
 }
 
-const countSeverity = (issues: readonly ValidationIssue[], severity: ValidationSeverity): number => issues
-  .filter(issue => issue.severity === severity).length
+const countSeverity = (issues: readonly ValidationIssue[], severity: ValidationSeverity): number =>
+  issues.filter(issue => issue.severity === severity).length
 
 const formatReport = (report: ValidationReport): string => {
   const { errors, infos, warnings } = report.summary
@@ -539,14 +547,16 @@ const formatReport = (report: ValidationReport): string => {
 
   return [
     `Lumen ${report.framework} validation: ${errors} errors, ${warnings} warnings, ${infos} info${shown}.`,
-    ...report.issues.map(issue => `${issue.line}:${issue.column} ${issue.severity} ${issue.ruleId}: ${issue.message} ${issue.suggestion}`),
+    ...report.issues.map(
+      issue => `${issue.line}:${issue.column} ${issue.severity} ${issue.ruleId}: ${issue.message} ${issue.suggestion}`
+    ),
     'Static checks use the bundled catalog; they do not prove rendered accessibility or installed-version compatibility.'
   ].join('\n')
 }
 
 /** Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts. */
 export const validateCode = (
-  args: { code: string, framework: LumenFramework },
+  args: { code: string; framework: LumenFramework },
   data: LumenData = loadLumenData()
 ): LumenToolResult<ValidationReport> => {
   const { code, framework } = args
@@ -576,7 +586,8 @@ export const validateCode = (
 
   for (const tag of markup.tags) checkTag(context, tag)
 
-  for (const block of markup.styleBlocks) reportRawColors(context, block.text, offset => block.start + offset, 'a style block')
+  for (const block of markup.styleBlocks)
+    reportRawColors(context, block.text, offset => block.start + offset, 'a style block')
 
   checkSetup(context)
 

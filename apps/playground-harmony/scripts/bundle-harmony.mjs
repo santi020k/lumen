@@ -9,20 +9,26 @@ import { dirname, join } from 'node:path'
  */
 const require = createRequire(import.meta.url)
 const reactNativeDirectory = dirname(require.resolve('react-native/package.json'))
-const hermesCompilerDirectory = dirname(require.resolve('hermes-compiler/package.json', { paths: [reactNativeDirectory] }))
+const hermesCompilerDirectory = dirname(
+  require.resolve('hermes-compiler/package.json', { paths: [reactNativeDirectory] })
+)
 
-const result = spawnSync('react-native', [
-  'bundle-harmony',
-  '--dev',
-  'false',
-  '--entry-file',
-  'index.ts',
-  '--js-engine',
-  'hermes',
-  '--hermesc-dir',
-  join(hermesCompilerDirectory, 'hermesc'),
-  ...process.argv.slice(2)
-], { shell: process.platform === 'win32', stdio: 'inherit' })
+const result = spawnSync(
+  'react-native',
+  [
+    'bundle-harmony',
+    '--dev',
+    'false',
+    '--entry-file',
+    'index.ts',
+    '--js-engine',
+    'hermes',
+    '--hermesc-dir',
+    join(hermesCompilerDirectory, 'hermesc'),
+    ...process.argv.slice(2)
+  ],
+  { shell: process.platform === 'win32', stdio: 'inherit' }
+)
 
 if (result.error) throw result.error
 

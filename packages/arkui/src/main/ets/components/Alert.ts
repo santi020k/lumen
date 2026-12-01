@@ -30,10 +30,7 @@ const alertAccent = (colors: LumenColorPalette, variant: LumenAlertVariant): str
 }
 
 /** Resolve foreground, description, border, and tinted surface colors for an inline alert. */
-export const lumenAlertPalette = (
-  colors: LumenColorPalette,
-  variant: LumenAlertVariant
-): LumenAlertPalette => {
+export const lumenAlertPalette = (colors: LumenColorPalette, variant: LumenAlertVariant): LumenAlertPalette => {
   if (variant === LumenAlertVariant.Default) {
     return {
       background: colors.surface,

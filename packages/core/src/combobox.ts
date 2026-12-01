@@ -5,14 +5,13 @@ export interface LumenComboboxController {
 
 let nextId = 0
 
-const ignoresKeyboard = (
-  event: KeyboardEvent,
-  composing: boolean
-): boolean => event.defaultPrevented || event.isComposing || composing ||
-  event.altKey || event.ctrlKey || event.metaKey
+const ignoresKeyboard = (event: KeyboardEvent, composing: boolean): boolean =>
+  event.defaultPrevented || event.isComposing || composing || event.altKey || event.ctrlKey || event.metaKey
 
 const filterOption = (
-  item: HTMLElement, query: string, filterHidden: Set<HTMLElement>,
+  item: HTMLElement,
+  query: string,
+  filterHidden: Set<HTMLElement>,
   writeHidden: (item: HTMLElement, hidden: boolean) => void
 ): void => {
   const label = item.textContent.trim().toLowerCase()
@@ -71,8 +70,8 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
   const items = (): HTMLElement[] => [...list.querySelectorAll<HTMLElement>('[role="option"]')]
   const editable = (): boolean => !input.matches(':disabled') && !input.readOnly
 
-  const available = (item: HTMLElement): boolean => !item.hidden &&
-    !item.matches(':disabled, [disabled]') && item.getAttribute('aria-disabled') !== 'true'
+  const available = (item: HTMLElement): boolean =>
+    !item.hidden && !item.matches(':disabled, [disabled]') && item.getAttribute('aria-disabled') !== 'true'
 
   const activate = (item?: HTMLElement): void => {
     active = item
@@ -205,9 +204,8 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
     }
   }
 
-  const optionFromEvent = (event: Event): HTMLElement | undefined => (
+  const optionFromEvent = (event: Event): HTMLElement | undefined =>
     items().find(option => event.composedPath().includes(option))
-  )
 
   refresh()
 
@@ -215,65 +213,89 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
 
   input.addEventListener('focus', open, { signal })
 
-  input.addEventListener('compositionstart', () => {
-    composing = true
-  }, { signal })
+  input.addEventListener(
+    'compositionstart',
+    () => {
+      composing = true
+    },
+    { signal }
+  )
 
-  input.addEventListener('compositionend', () => {
-    composing = false
-
-    filtering = true
-
-    activate()
-
-    open()
-  }, { signal })
-
-  input.addEventListener('input', () => {
-    if (composing) return
-
-    filtering = true
-
-    activate()
-
-    open()
-  }, { signal })
-
-  input.addEventListener('keydown', keydown, { signal })
-
-  eventRoot.addEventListener('reset', event => {
-    if (event.target !== input.form) return
-
-    view.clearTimeout(resetTimer)
-
-    resetTimer = view.setTimeout(() => {
-      if (destroyed || event.defaultPrevented || !input.isConnected) return
-
+  input.addEventListener(
+    'compositionend',
+    () => {
       composing = false
 
       filtering = true
 
-      close()
+      activate()
 
-      refresh()
-    })
-  }, { capture: true, signal })
+      open()
+    },
+    { signal }
+  )
 
-  list.addEventListener('pointerdown', event => {
-    if (optionFromEvent(event)) event.preventDefault()
-  }, { signal })
+  input.addEventListener(
+    'input',
+    () => {
+      if (composing) return
 
-  list.addEventListener('click', event => {
-    if (event.defaultPrevented) return
+      filtering = true
 
-    const option = optionFromEvent(event)
+      activate()
 
-    if (option) {
-      event.preventDefault()
+      open()
+    },
+    { signal }
+  )
 
-      select(option)
-    }
-  }, { signal })
+  input.addEventListener('keydown', keydown, { signal })
+
+  eventRoot.addEventListener(
+    'reset',
+    event => {
+      if (event.target !== input.form) return
+
+      view.clearTimeout(resetTimer)
+
+      resetTimer = view.setTimeout(() => {
+        if (destroyed || event.defaultPrevented || !input.isConnected) return
+
+        composing = false
+
+        filtering = true
+
+        close()
+
+        refresh()
+      })
+    },
+    { capture: true, signal }
+  )
+
+  list.addEventListener(
+    'pointerdown',
+    event => {
+      if (optionFromEvent(event)) event.preventDefault()
+    },
+    { signal }
+  )
+
+  list.addEventListener(
+    'click',
+    event => {
+      if (event.defaultPrevented) return
+
+      const option = optionFromEvent(event)
+
+      if (option) {
+        event.preventDefault()
+
+        select(option)
+      }
+    },
+    { signal }
+  )
 
   const isNode = (target: EventTarget): target is Node => {
     try {
@@ -285,13 +307,21 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
     }
   }
 
-  root.addEventListener('focusout', event => {
-    if (!event.relatedTarget || !isNode(event.relatedTarget) || !root.contains(event.relatedTarget)) close()
-  }, { signal })
+  root.addEventListener(
+    'focusout',
+    event => {
+      if (!event.relatedTarget || !isNode(event.relatedTarget) || !root.contains(event.relatedTarget)) close()
+    },
+    { signal }
+  )
 
-  document.addEventListener('pointerdown', event => {
-    if (!event.composedPath().includes(root)) close()
-  }, { signal })
+  document.addEventListener(
+    'pointerdown',
+    event => {
+      if (!event.composedPath().includes(root)) close()
+    },
+    { signal }
+  )
 
   const observer = new view.MutationObserver(records => {
     preserveVisibility(records)

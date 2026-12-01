@@ -36,10 +36,12 @@ const bindTransfers = (root: HTMLElement): void => {
     }
 
     if (moved.length) {
-      root.dispatchEvent(new CustomEvent('ui:transfer-change', {
-        bubbles: true,
-        detail: { from: fromSide, to: toSide, values: moved }
-      }))
+      root.dispatchEvent(
+        new CustomEvent('ui:transfer-change', {
+          bubbles: true,
+          detail: { from: fromSide, to: toSide, values: moved }
+        })
+      )
     }
   }
 

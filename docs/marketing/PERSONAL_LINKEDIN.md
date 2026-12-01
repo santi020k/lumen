@@ -105,15 +105,15 @@ final reviewed version.
 
 ## Approval card
 
-| Check | Required evidence |
-| --- | --- |
-| Draft | Exact section and final text |
-| Asset | Exact repository path and revision |
-| Claims | Claim IDs rechecked against current evidence |
-| Destination | Signed-out URL check and date |
-| Accessibility | Final alt text or caption transcript |
+| Check                | Required evidence                                 |
+| -------------------- | ------------------------------------------------- |
+| Draft                | Exact section and final text                      |
+| Asset                | Exact repository path and revision                |
+| Claims               | Claim IDs rechecked against current evidence      |
+| Destination          | Signed-out URL check and date                     |
+| Accessibility        | Final alt text or caption transcript              |
 | Personal/profile fit | Santiago confirms the post belongs on his profile |
-| Publication approval | Santiago and date in `PUBLISHING_QUEUE.md` |
+| Publication approval | Santiago and date in `PUBLISHING_QUEUE.md`        |
 
 Record the live URL and publication date only after a post is actually visible. Do not infer
 publication from a prepared draft, an uploaded asset, or an approved queue row.

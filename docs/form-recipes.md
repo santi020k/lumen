@@ -28,7 +28,7 @@ Astro (with `UIPrimitives`), React, and Elements.
 ```
 
 ```tsx
-<Field>
+;<Field>
   <Label htmlFor="bio">Bio</Label>
   <Textarea id="bio" name="bio" value={bio} onChange={event => setBio(event.target.value)} />
   <CharacterCount controlId="bio" max={160} value={bio} />
@@ -126,7 +126,10 @@ const loadTurnstile = (): Promise<void> => {
 }
 
 // Define it once, outside the component: a new function on every render remounts the widget.
-const mountTurnstile: CaptchaFieldRecipeProps['mount'] = async (container, { onError, onExpire, onReady, onVerify }) => {
+const mountTurnstile: CaptchaFieldRecipeProps['mount'] = async (
+  container,
+  { onError, onExpire, onReady, onVerify }
+) => {
   await loadTurnstile()
 
   const turnstile = window.turnstile
@@ -146,12 +149,18 @@ const mountTurnstile: CaptchaFieldRecipeProps['mount'] = async (container, { onE
   return () => turnstile.remove(widgetId)
 }
 
-<CaptchaFieldRecipe
+;<CaptchaFieldRecipe
   id="signup-captcha"
   label="Security check"
   error={captchaError}
   mount={mountTurnstile}
-  labels={{ expired: 'The check expired.', failed: 'The check could not load.', loading: 'Loading the security check…', retry: 'Try again', verified: 'Check complete.' }}
+  labels={{
+    expired: 'The check expired.',
+    failed: 'The check could not load.',
+    loading: 'Loading the security check…',
+    retry: 'Try again',
+    verified: 'Check complete.'
+  }}
 />
 ```
 
@@ -224,7 +233,7 @@ path becomes a form-level message. Use it directly in server handlers and Astro 
 fields, and a footer with Cancel and Submit.
 
 ```tsx
-<FormDialogRecipe
+;<FormDialogRecipe
   open={open}
   onOpenChange={setOpen}
   title="Rename project"

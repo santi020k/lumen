@@ -1,8 +1,5 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
-
 import {
   formatLumenImageComparisonValue,
   type LumenImageComparisonMode,
@@ -11,6 +8,7 @@ import {
   normalizeLumenImageComparisonValue
 } from '@santi020k/lumen-core/image-comparison'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithoutRef, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 
 export interface ImageComparisonProps extends ComponentPropsWithoutRef<'figure'> {
   after: ReactNode
@@ -35,9 +33,23 @@ type ComparisonStyle = CSSProperties & {
 }
 
 export const ImageComparison = ({
-  after, afterLabel = 'After', before, beforeLabel = 'Before', children, className,
-  defaultValue = 50, disabled = false, fit = 'cover', label, locale, name,
-  mode: requestedMode = 'reveal', onValueChange, ratio = 16 / 9, value, ...props
+  after,
+  afterLabel = 'After',
+  before,
+  beforeLabel = 'Before',
+  children,
+  className,
+  defaultValue = 50,
+  disabled = false,
+  fit = 'cover',
+  label,
+  locale,
+  name,
+  mode: requestedMode = 'reveal',
+  onValueChange,
+  ratio = 16 / 9,
+  value,
+  ...props
 }: ImageComparisonProps) => {
   const [internalValue, setInternalValue] = useState(() => normalizeLumenImageComparisonValue(defaultValue))
   const mode = normalizeLumenImageComparisonMode(requestedMode)
@@ -95,8 +107,12 @@ export const ImageComparison = ({
   return (
     <figure {...props} className={composeClassName('ui-image-comparison', className)} data-fit={fit} data-mode={mode}>
       <div className="ui-image-comparison__frame" style={frameStyle}>
-        <div className="ui-image-comparison__before" hidden={mode === 'after'}>{before}</div>
-        <div className="ui-image-comparison__after" hidden={mode === 'before'}>{after}</div>
+        <div className="ui-image-comparison__before" hidden={mode === 'after'}>
+          {before}
+        </div>
+        <div className="ui-image-comparison__after" hidden={mode === 'before'}>
+          {after}
+        </div>
         <div aria-hidden="true" className="ui-image-comparison__divider" />
       </div>
       <div aria-hidden="true" className="ui-image-comparison__labels">

@@ -2,8 +2,11 @@ import { type LumenBreadcrumbItem, resolveLumenBreadcrumbItems } from '@santi020
 
 import { LumenElement } from './element-base.js'
 
-const isBreadcrumbItem = (value: unknown): value is LumenBreadcrumbItem => typeof value === 'object' && value !== null &&
-  'label' in value && typeof value.label === 'string' &&
+const isBreadcrumbItem = (value: unknown): value is LumenBreadcrumbItem =>
+  typeof value === 'object' &&
+  value !== null &&
+  'label' in value &&
+  typeof value.label === 'string' &&
   (!('href' in value) || value.href === undefined || typeof value.href === 'string') &&
   (!('current' in value) || value.current === undefined || typeof value.current === 'boolean')
 
@@ -27,6 +30,7 @@ const parseLumenBreadcrumbItems = (source: string | null): readonly LumenBreadcr
 /** Renders an `items` trail (property or JSON attribute); authored children return when items are cleared. */
 export class LumenBreadcrumbBehaviorElement extends LumenElement {
   static override get observedAttributes() {
+    // biome-ignore lint/complexity/noThisInStatic: `super` keeps the parent getter bound to this subclass's config.
     return [...super.observedAttributes, 'items']
   }
 

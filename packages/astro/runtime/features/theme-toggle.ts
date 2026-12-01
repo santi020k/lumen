@@ -39,10 +39,12 @@ export const initThemeToggles = (scope: ParentNode): void => {
       // Storage can be unavailable in privacy modes; theme switching should still work.
     }
 
-    control.dispatchEvent(new CustomEvent('ui:theme-change', {
-      bubbles: true,
-      detail: { previousTheme, storageKey, theme }
-    }))
+    control.dispatchEvent(
+      new CustomEvent('ui:theme-change', {
+        bubbles: true,
+        detail: { previousTheme, storageKey, theme }
+      })
+    )
   }
 
   const transition = (control: HTMLButtonElement, theme: string): void => {
@@ -60,11 +62,12 @@ export const initThemeToggles = (scope: ParentNode): void => {
     control.dataset.uiThemeAnimating = 'true'
 
     const rect = control.getBoundingClientRect()
-    const originX = Math.round(rect.left + (rect.width / 2))
-    const originY = Math.round(rect.top + (rect.height / 2))
+    const originX = Math.round(rect.left + rect.width / 2)
+    const originY = Math.round(rect.top + rect.height / 2)
 
     const maximumRadius = Math.hypot(
-      Math.max(originX, window.innerWidth - originX), Math.max(originY, window.innerHeight - originY)
+      Math.max(originX, window.innerWidth - originX),
+      Math.max(originY, window.innerHeight - originY)
     )
 
     const overlay = document.createElement('div')

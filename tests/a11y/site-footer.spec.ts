@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test'
 
 for (const width of [390, 768, 1440]) {
   for (const route of ['/', '/docs', '/docs/components/button']) {
-    test(`compact footer keeps navigation and keyboard entry points on ${route} at ${width}px`, async ({ page, browserName }) => {
+    test(`compact footer keeps navigation and keyboard entry points on ${route} at ${width}px`, async ({
+      page,
+      browserName
+    }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(route)
       const footer = page.locator('.docs-site-footer')
@@ -15,7 +18,11 @@ for (const width of [390, 768, 1440]) {
       }
       await expect(footer.locator('.docs-site-footer__launchpad')).toHaveCount(0)
       await expect(footer.getByRole('tablist')).toHaveCount(0)
-      const primaryLabel = { '/': 'Read the docs', '/docs': 'Browse components', '/docs/components/button': 'Explore guides' }[route]
+      const primaryLabel = {
+        '/': 'Read the docs',
+        '/docs': 'Browse components',
+        '/docs/components/button': 'Explore guides'
+      }[route]
       const docs = footer.getByRole('link', { name: primaryLabel })
 
       await docs.focus()

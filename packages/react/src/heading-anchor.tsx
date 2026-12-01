@@ -1,17 +1,16 @@
 'use client'
 
-import { type ComponentPropsWithRef, isValidElement, type ReactNode, useReducer, useSyncExternalStore } from 'react'
-
 import {
   formatLumenHeadingAnchorLabel,
-  lumenHeadingAnchorDefaults,
   type LumenHeadingAnchorLevel,
+  lumenHeadingAnchorDefaults,
   normalizeLumenHeadingAnchorLevel,
   resolveLumenHeadingAnchorHref,
   resolveLumenHeadingAnchorUrl,
   resolveLumenOptionalText
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithRef, isValidElement, type ReactNode, useReducer, useSyncExternalStore } from 'react'
 
 import { CopyButton } from './components.js'
 
@@ -122,16 +121,21 @@ export const HeadingAnchor = ({
       data-ui-owner="react"
       {...props}
     >
-      <Heading className="ui-heading-anchor__heading" id={headingId || undefined}>{children}</Heading>
+      <Heading className="ui-heading-anchor__heading" id={headingId || undefined}>
+        {children}
+      </Heading>
       {href !== undefined && (
         <span className="ui-heading-anchor__actions" data-slot="heading-anchor-actions">
+          {/* biome-ignore lint/a11y/useAnchorContent: aria-label names the link and the # glyph is decorative, matching the Astro HeadingAnchor markup. */}
           <a
             aria-label={formatLumenHeadingAnchorLabel(linkLabel, sectionName, lumenHeadingAnchorDefaults.linkLabel)}
             className="ui-heading-anchor__link"
             data-slot="heading-anchor-link"
             href={href}
           >
-            <span aria-hidden="true" className="ui-heading-anchor__hash">#</span>
+            <span aria-hidden="true" className="ui-heading-anchor__hash">
+              #
+            </span>
           </a>
           {copy && (
             <CopyButton

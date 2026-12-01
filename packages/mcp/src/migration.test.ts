@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import { loadLumenData } from './data.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
@@ -12,7 +12,7 @@ const v6Removals = [
 ]
 
 describe('migration inventory', () => {
-  test('defaults to the latest v6 contract', () => {
+  it('defaults to the latest v6 contract', () => {
     const result = getMigration()
 
     expect(lumenMigrationTargets).toEqual(['5.0.0', '6.0.0'])
@@ -26,35 +26,46 @@ describe('migration inventory', () => {
     expect(result.text).not.toContain('migrate v6')
   })
 
-  test('selects v5 explicitly and separates optional adoption from contract reviews', () => {
+  it('selects v5 explicitly and separates optional adoption from contract reviews', () => {
     const result = getMigration({ targetVersion: '5.0.0', packageName: '@santi020k/lumen-astro' })
 
     expect(result.data.targetVersion).toBe('5.0.0')
     expect(result.data.contractSource).toBe('registry/lumen-5-contract.json')
     expect(result.data.publication).toBe('unverified')
-    expect(result.data.changes).toContainEqual(expect.objectContaining({
-      id: 'async-astro-runtime', classification: 'compatibility-review'
-    }))
-    expect(result.data.changes).toContainEqual(expect.objectContaining({
-      id: 'component-css', classification: 'adoption-opportunity'
-    }))
+    expect(result.data.changes).toContainEqual(
+      expect.objectContaining({
+        id: 'async-astro-runtime',
+        classification: 'compatibility-review'
+      })
+    )
+    expect(result.data.changes).toContainEqual(
+      expect.objectContaining({
+        id: 'component-css',
+        classification: 'adoption-opportunity'
+      })
+    )
     expect(result.text).toContain('migrate v5 --dry-run --json')
     expect(result.text).toContain('does not establish registry availability')
   })
 
-  test('classifies v6 removals as compatibility reviews and additions as adoption', () => {
+  it('classifies v6 removals as compatibility reviews and additions as adoption', () => {
     const result = getMigration({ targetVersion: '6.0.0' })
 
     for (const id of v6Removals) {
-      expect(result.data.changes).toContainEqual(expect.objectContaining({ id, classification: 'compatibility-review' }))
+      expect(result.data.changes).toContainEqual(
+        expect.objectContaining({ id, classification: 'compatibility-review' })
+      )
     }
 
-    expect(result.data.changes).toContainEqual(expect.objectContaining({
-      id: 'connected-workflows', classification: 'adoption-opportunity'
-    }))
+    expect(result.data.changes).toContainEqual(
+      expect.objectContaining({
+        id: 'connected-workflows',
+        classification: 'adoption-opportunity'
+      })
+    )
   })
 
-  test.each(['5.2.1', '6.0.0', '6.3.0'])('uses the latest supported migration contract with release %s', version => {
+  it.each(['5.2.1', '6.0.0', '6.3.0'])('uses the latest supported migration contract with release %s', version => {
     const data = loadLumenData()
     const fixture = {
       ...data,
@@ -68,13 +79,13 @@ describe('migration inventory', () => {
     expect(result.data.contractSource).toBe('registry/lumen-6-contract.json')
   })
 
-  test.each(['4.0.0', '7.0.0'])('rejects the unsupported target %s instead of returning another contract', target => {
+  it.each(['4.0.0', '7.0.0'])('rejects the unsupported target %s instead of returning another contract', target => {
     expect(() => {
       Reflect.apply(getMigration, undefined, [{ targetVersion: target }])
     }).toThrow(`Unsupported migration target ${target}; available contracts are 5.0.0 and 6.0.0.`)
   })
 
-  test.each(['draft', 'approved'])('preserves the %s publication status without changing inventory', status => {
+  it.each(['draft', 'approved'])('preserves the %s publication status without changing inventory', status => {
     const data = loadLumenData()
     const fixture = { ...data, migrationV6: { ...data.migrationV6, status } }
     const result = getMigration({ targetVersion: '6.0.0' }, fixture)
@@ -84,7 +95,7 @@ describe('migration inventory', () => {
     expect(result.data.changes).toHaveLength(data.migrationV6.changes.length)
   })
 
-  test('filters v6 changes by package', () => {
+  it('filters v6 changes by package', () => {
     const compose = getMigration({ packageName: 'com.santi020k:lumen-compose' })
     const composeIds = compose.data.changes.map(change => change.id)
 
@@ -99,7 +110,7 @@ describe('migration inventory', () => {
     expect(core.data.changes.map(change => change.id)).not.toContain('removed-compose-4-1-overloads')
   })
 
-  test('keeps web-only v5 changes out of Swift migration results', () => {
+  it('keeps web-only v5 changes out of Swift migration results', () => {
     const result = getMigration({ packageName: 'LumenUI', targetVersion: '5.0.0' })
 
     expect(result.data.changes.every(change => change.packages.includes('LumenUI'))).toBe(true)

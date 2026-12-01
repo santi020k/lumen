@@ -73,9 +73,10 @@ export const createLumenSecretValueMask = ({ mask, maskLength }: LumenSecretValu
 
   const parsed = typeof maskLength === 'string' ? Number(maskLength) : maskLength
 
-  const length = typeof parsed === 'number' && Number.isInteger(parsed) && parsed > 0 ?
-    Math.min(parsed, lumenSecretValueMaxMaskLength) :
-    lumenSecretValueDefaultMaskLength
+  const length =
+    typeof parsed === 'number' && Number.isInteger(parsed) && parsed > 0
+      ? Math.min(parsed, lumenSecretValueMaxMaskLength)
+      : lumenSecretValueDefaultMaskLength
 
   return maskCharacter.repeat(length)
 }
@@ -114,9 +115,8 @@ export const readLumenSecretValueLabels = (read: (attribute: string) => string |
   return resolveLumenSecretValueLabels(authored)
 }
 
-export const getLumenSecretValueCopyLabel = (labels: Pick<LumenSecretValueLabels, 'copy'>, label: string): string => (
+export const getLumenSecretValueCopyLabel = (labels: Pick<LumenSecretValueLabels, 'copy'>, label: string): string =>
   `${labels.copy} ${label}`.trim()
-)
 
 export interface LumenSecretValueRequestDetail {
   /**
@@ -140,9 +140,8 @@ export interface LumenSecretValueController {
   readonly state: LumenSecretValueState
 }
 
-const isTemplate = (element: Element | undefined): element is HTMLTemplateElement => (
+const isTemplate = (element: Element | undefined): element is HTMLTemplateElement =>
   element?.namespaceURI === 'http://www.w3.org/1999/xhtml' && element.localName === 'template'
-)
 
 const setHidden = (element: HTMLElement | undefined, hidden: boolean): void => {
   if (element) element.hidden = hidden
@@ -152,7 +151,10 @@ const setText = (element: HTMLElement | undefined, text: string): void => {
   if (element) element.textContent = text
 }
 
-type SecretValueRequest = { kind: 'canceled' } | { kind: 'response', value: Promise<string> | string } | { kind: 'unanswered' }
+type SecretValueRequest =
+  | { kind: 'canceled' }
+  | { kind: 'response'; value: Promise<string> | string }
+  | { kind: 'unanswered' }
 
 /** Dispatches the cancelable request; only the first synchronous response is used. */
 const requestLumenSecretValue = (root: HTMLElement): SecretValueRequest => {
@@ -191,18 +193,19 @@ const settleLumenSecretValue = async (value: Promise<string> | string): Promise<
  * cancelable `ui:secret-value-request` event. Values are never logged or put in events.
  */
 export const createLumenSecretValueController = (root: HTMLElement): LumenSecretValueController => {
-  const owned = (slot: string): HTMLElement | undefined => (
-    Array.from(root.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`))
-      .find(element => element.closest('[data-ui-secret-value]') === root)
-  )
+  const owned = (slot: string): HTMLElement | undefined =>
+    Array.from(root.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`)).find(
+      element => element.closest('[data-ui-secret-value]') === root
+    )
 
   // Toggle and retry use behavior hooks because Lumen Buttons keep their own `button` slot.
-  const control = (name: 'retry' | 'toggle'): HTMLElement | undefined => (
-    Array.from(root.querySelectorAll<HTMLElement>(`[data-ui-secret-value-${name}]`))
-      .find(element => element.closest('[data-ui-secret-value]') === root)
-  )
+  const control = (name: 'retry' | 'toggle'): HTMLElement | undefined =>
+    Array.from(root.querySelectorAll<HTMLElement>(`[data-ui-secret-value-${name}]`)).find(
+      element => element.closest('[data-ui-secret-value]') === root
+    )
 
-  const attribute = (name: string): string | null => root.getAttribute(name) ?? root.getAttribute(`data-ui-secret-value-${name}`)
+  const attribute = (name: string): string | null =>
+    root.getAttribute(name) ?? root.getAttribute(`data-ui-secret-value-${name}`)
   const abort = new AbortController()
   const session = { destroyed: false, operation: 0 }
   let state: LumenSecretValueState = 'hidden'
@@ -273,10 +276,12 @@ export const createLumenSecretValueController = (root: HTMLElement): LumenSecret
 
     const EventConstructor = root.ownerDocument.defaultView?.CustomEvent ?? CustomEvent
 
-    root.dispatchEvent(new EventConstructor<LumenSecretValueChangeDetail>(lumenSecretValueChangeEvent, {
-      bubbles: true,
-      detail: { state: next }
-    }))
+    root.dispatchEvent(
+      new EventConstructor<LumenSecretValueChangeDetail>(lumenSecretValueChangeEvent, {
+        bubbles: true,
+        detail: { state: next }
+      })
+    )
   }
 
   const clearTimer = (): void => {
@@ -289,7 +294,8 @@ export const createLumenSecretValueController = (root: HTMLElement): LumenSecret
     session.operation += 1
 
     // Keep focus on a persistent control when the copy action disappears.
-    if (owned('secret-value-copy')?.contains(root.ownerDocument.activeElement)) control('toggle')?.focus({ preventScroll: true })
+    if (owned('secret-value-copy')?.contains(root.ownerDocument.activeElement))
+      control('toggle')?.focus({ preventScroll: true })
 
     clearTimer()
 
@@ -354,10 +360,7 @@ export const createLumenSecretValueController = (root: HTMLElement): LumenSecret
     show(settled)
   }
 
-  const reveal = async (): Promise<void> => {
-    if (session.destroyed) return
-
-    const operation = ++session.operation
+  const revealOperation = async (operation: number): Promise<void> => {
     const local = localValue()
 
     if (local !== undefined) {
@@ -375,17 +378,47 @@ export const createLumenSecretValueController = (root: HTMLElement): LumenSecret
     else await load(operation, request.value)
   }
 
-  control('toggle')?.addEventListener('click', () => {
-    if (state === 'hidden') void reveal()
-    else hide()
-  }, { signal: abort.signal })
+  const reveal = async (): Promise<void> => {
+    if (session.destroyed) return
 
-  control('retry')?.addEventListener('click', () => {
-    // Keep focus on a persistent control before the error region disappears.
-    control('toggle')?.focus({ preventScroll: true })
+    await revealOperation(++session.operation)
+  }
 
-    void reveal()
-  }, { signal: abort.signal })
+  // An unexpected rejection is surfaced through the platform's reportError where available. Only the current
+  // request moves to the documented error state, which offers a retry; a superseded one leaves the UI alone.
+  const requestReveal = (): void => {
+    if (session.destroyed) return
+
+    const operation = ++session.operation
+
+    revealOperation(operation).catch((error: unknown) => {
+      if (isCurrent(operation)) fail()
+
+      const view = root.ownerDocument.defaultView
+
+      if (typeof view?.reportError === 'function') view.reportError(error)
+    })
+  }
+
+  control('toggle')?.addEventListener(
+    'click',
+    () => {
+      if (state === 'hidden') requestReveal()
+      else hide()
+    },
+    { signal: abort.signal }
+  )
+
+  control('retry')?.addEventListener(
+    'click',
+    () => {
+      // Keep focus on a persistent control before the error region disappears.
+      control('toggle')?.focus({ preventScroll: true })
+
+      requestReveal()
+    },
+    { signal: abort.signal }
+  )
 
   render('hidden')
 

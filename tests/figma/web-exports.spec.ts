@@ -1,20 +1,32 @@
 import { expect, test } from '@playwright/test'
 
-for (const [platform, prefix] of [['astro', ''], ['react', ''], ['elements', ''], ['react', 'workspace/'], ['elements', 'workspace/']] as const) {
+for (const [platform, prefix] of [
+  ['astro', ''],
+  ['react', ''],
+  ['elements', ''],
+  ['react', 'workspace/'],
+  ['elements', 'workspace/']
+] as const) {
   test(`static ${prefix}${platform} export renders at mobile and desktop sizes`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 })
-      await page.goto(`http://127.0.0.1:4762/${prefix}${platform === 'astro' ? '' : platform + '/'}static/`)
+      await page.goto(`http://127.0.0.1:4762/${prefix}${platform === 'astro' ? '' : `${platform}/`}static/`)
       await expect(page.getByRole('heading', { name: 'Static card' })).toBeVisible()
       await expect(page.getByText('Static content')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
       if (platform === 'astro') expect(await page.locator('script').count()).toBe(0)
       if (platform === 'elements') {
-        expect(await page.locator('lumen-card, lumen-card *').evaluateAll(nodes => nodes
-          .filter(node => node.localName.startsWith('lumen-') && !node.matches(':defined'))
-          .map(node => node.localName))).toEqual([])
+        expect(
+          await page
+            .locator('lumen-card, lumen-card *')
+            .evaluateAll(nodes =>
+              nodes
+                .filter(node => node.localName.startsWith('lumen-') && !node.matches(':defined'))
+                .map(node => node.localName)
+            )
+        ).toEqual([])
       }
     }
     expect(errors).toEqual([])
@@ -22,7 +34,11 @@ for (const [platform, prefix] of [['astro', ''], ['react', ''], ['elements', '']
 }
 
 for (const platform of ['react', 'elements'] as const) {
-  for (const [version, port, prefix] of [['5.0.0', 4762, ''], ['4.4.0', 4763, ''], ['5.0.0', 4762, 'workspace/']] as const) {
+  for (const [version, port, prefix] of [
+    ['5.0.0', 4762, ''],
+    ['4.4.0', 4763, ''],
+    ['5.0.0', 4762, 'workspace/']
+  ] as const) {
     test(`generated ${prefix}${platform} export works with Lumen ${version}`, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
@@ -40,8 +56,13 @@ for (const platform of ['react', 'elements'] as const) {
       await expect(page.getByRole('tabpanel', { name: 'yarn' })).toContainText('yarn install')
       await expect(page.getByRole('button', { name: 'Copy release sample' })).toBeVisible()
       const sample = page.locator('code').filter({ hasText: 'throw Error("injected")' })
-      expect(await sample.textContent()).toBe('</code><script>throw Error("injected")</script>\n{expression} & "quoted"')
-      await expect(page.getByRole('textbox', { name: 'Review input label' })).toHaveAttribute('placeholder', '" autofocus onfocus="throw Error(1)')
+      expect(await sample.textContent()).toBe(
+        '</code><script>throw Error("injected")</script>\n{expression} & "quoted"'
+      )
+      await expect(page.getByRole('textbox', { name: 'Review input label' })).toHaveAttribute(
+        'placeholder',
+        '" autofocus onfocus="throw Error(1)'
+      )
       await expect(page.getByText('Release 3', { exact: true })).toBeVisible()
       const trigger = page.getByRole('button', { name: 'Open dialog' })
       await trigger.click()
@@ -52,7 +73,9 @@ for (const platform of ['react', 'elements'] as const) {
       // Both adapters finish their own focus handling in that event.
       await nativeDialog.evaluate(element => {
         let closed = 0
-        element.addEventListener('close', () => { element.setAttribute('data-test-close-count', String(++closed)); })
+        element.addEventListener('close', () => {
+          element.setAttribute('data-test-close-count', String(++closed))
+        })
       })
       const cancel = dialog.getByRole('button', { name: 'Cancel' })
       await expect(cancel).toBeFocused()
@@ -68,25 +91,45 @@ for (const platform of ['react', 'elements'] as const) {
       await expect(trigger).toBeFocused()
       const html = page.locator('html')
       const branded = version === '4.4.0'
-      await expect(html).toHaveAttribute(branded ? 'data-theme' : 'data-lumen-preset', branded ? 'santi020k-dark' : 'paper')
-      const toggle = page.getByRole(platform === 'elements' && !branded ? 'switch' : 'button', { name: 'Toggle color theme' })
+      await expect(html).toHaveAttribute(
+        branded ? 'data-theme' : 'data-lumen-preset',
+        branded ? 'santi020k-dark' : 'paper'
+      )
+      const toggle = page.getByRole(platform === 'elements' && !branded ? 'switch' : 'button', {
+        name: 'Toggle color theme'
+      })
       await toggle.press('Enter')
       await expect(html).toHaveAttribute('data-theme', branded ? 'santi020k-light' : 'dark')
       if (platform === 'react' && !branded) {
-        for (const [initial, expected] of [['lumen-dark', 'lumen-light'], ['santi020k-light', 'santi020k-dark']] as const) {
-          await html.evaluate((root, theme) => { root.setAttribute('data-theme', theme); }, initial)
+        for (const [initial, expected] of [
+          ['lumen-dark', 'lumen-light'],
+          ['santi020k-light', 'santi020k-dark']
+        ] as const) {
+          await html.evaluate((root, theme) => {
+            root.setAttribute('data-theme', theme)
+          }, initial)
           await toggle.press('Enter')
           await expect(html).toHaveAttribute('data-theme', expected)
           await toggle.press('Enter')
           await expect(html).toHaveAttribute('data-theme', initial)
         }
-        await html.evaluate(root => { root.setAttribute('data-lumen-scheme', 'dark'); })
+        await html.evaluate(root => {
+          root.setAttribute('data-lumen-scheme', 'dark')
+        })
         await toggle.press('Enter')
         await expect(html).toHaveAttribute('data-lumen-scheme', 'light')
         await expect(html).toHaveAttribute('data-theme', 'santi020k-light')
       }
       if (platform === 'elements') {
-        expect(await page.locator('lumen-stack *').evaluateAll(nodes => nodes.filter(node => node.localName.startsWith('lumen-') && !node.matches(':defined')).map(node => node.localName))).toEqual([])
+        expect(
+          await page
+            .locator('lumen-stack *')
+            .evaluateAll(nodes =>
+              nodes
+                .filter(node => node.localName.startsWith('lumen-') && !node.matches(':defined'))
+                .map(node => node.localName)
+            )
+        ).toEqual([])
       }
       expect(errors).toEqual([])
     })
@@ -95,7 +138,10 @@ for (const platform of ['react', 'elements'] as const) {
 
 test('switches framework, downloads the selected starter and clears stale output', async ({ page }) => {
   await page.goto('/')
-  for (const [label, extension, pkg] of [['React', 'tsx', 'react'], ['Web Components', 'html', 'elements']] as const) {
+  for (const [label, extension, pkg] of [
+    ['React', 'tsx', 'react'],
+    ['Web Components', 'html', 'elements']
+  ] as const) {
     await page.getByRole('combobox', { name: 'Export target' }).click()
     await page.getByRole('option', { name: label, exact: true }).click()
     await expect(page.getByRole('tablist', { name: 'Conversion output' })).toHaveCount(0)

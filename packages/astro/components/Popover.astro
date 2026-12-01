@@ -12,19 +12,19 @@ interface Props extends HTMLAttributes<'div'> {
   glass?: boolean | 'subtle' | 'strong'
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  glass = false,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', glass = false, ...rest } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-popover',
-  glass && 'ui-popover--glass',
-  glass === 'subtle' && 'ui-glass-subtle',
-  glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-popover',
+    glass && 'ui-popover--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong'
+  ],
+  classProp,
+  className
+)
 ---
 
 <div

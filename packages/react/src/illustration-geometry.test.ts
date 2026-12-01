@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 
 import { renderLumenIllustrationSvg } from '@santi020k/lumen-core'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
 import { Illustration } from './components.js'
@@ -22,5 +22,8 @@ test.each([
     line.getAttribute('y2')
   ])
 
-  expect(diagonals).toEqual([['49', '49', '71', '71'], ['71', '49', '49', '71']])
+  expect(diagonals).toEqual([
+    ['49', '49', '71', '71'],
+    ['71', '49', '49', '71']
+  ])
 })

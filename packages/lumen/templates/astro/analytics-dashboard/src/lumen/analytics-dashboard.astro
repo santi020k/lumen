@@ -1,17 +1,7 @@
 ---
 import './lumen-template.css'
 
-import {
-  Badge,
-  BarChart,
-  Button,
-  Card,
-  LineChart,
-  Sidebar,
-  Sparkline,
-  Stat,
-  Table
-} from '@santi020k/lumen-astro'
+import { Badge, BarChart, Button, Card, LineChart, Sidebar, Sparkline, Stat, Table } from '@santi020k/lumen-astro'
 
 const metrics = [
   { change: '+12.4%', label: 'Monthly revenue', values: [31, 33, 38, 41, 46, 52], value: '$184,320' },
@@ -20,24 +10,30 @@ const metrics = [
   { change: '+3.1%', label: 'Net retention', values: [44, 45, 47, 49, 50, 54], value: '116%' }
 ]
 
-const revenue = [{
-  data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
-    .map((x, index) => ({ x, y: [118, 126, 132, 148, 162, 184][index] ?? 0 })),
-  id: 'revenue',
-  label: 'Revenue',
-  tone: 'brand'
-}] as const
+const revenue = [
+  {
+    data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((x, index) => ({
+      x,
+      y: [118, 126, 132, 148, 162, 184][index] ?? 0
+    })),
+    id: 'revenue',
+    label: 'Revenue',
+    tone: 'brand'
+  }
+] as const
 
-const channels = [{
-  data: [
-    { x: 'Organic', y: 4820 },
-    { x: 'Referral', y: 3180 },
-    { x: 'Paid', y: 2640 }
-  ],
-  id: 'visitors',
-  label: 'Visitors',
-  tone: 'brand'
-}] as const
+const channels = [
+  {
+    data: [
+      { x: 'Organic', y: 4820 },
+      { x: 'Referral', y: 3180 },
+      { x: 'Paid', y: 2640 }
+    ],
+    id: 'visitors',
+    label: 'Visitors',
+    tone: 'brand'
+  }
+] as const
 ---
 
 <div class="lumen-template lumen-template__shell">

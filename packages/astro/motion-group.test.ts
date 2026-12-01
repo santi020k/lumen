@@ -3,7 +3,10 @@ import { readFile } from 'node:fs/promises'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { clearVisualInteractionControllers, initVisualInteractionControllers } from './runtime/controllers/visual-interactions.js'
+import {
+  clearVisualInteractionControllers,
+  initVisualInteractionControllers
+} from './runtime/controllers/visual-interactions.js'
 
 const animate = vi.fn(() => ({ cancel: vi.fn(), finish: vi.fn(), finished: new Promise<void>(() => undefined) }))
 
@@ -43,7 +46,8 @@ afterEach(() => {
 })
 
 test('the runtime staggers entering items from the rendered data attributes', async () => {
-  document.body.innerHTML = '<div data-ui-motion-group data-ui-motion-stagger="40"><div data-ui-motion-key="one"></div></div>'
+  document.body.innerHTML =
+    '<div data-ui-motion-group data-ui-motion-stagger="40"><div data-ui-motion-key="one"></div></div>'
 
   initVisualInteractionControllers(document)
 
@@ -57,7 +61,8 @@ test('the runtime staggers entering items from the rendered data attributes', as
 })
 
 test('a zero max delay lets every entering item rise together', async () => {
-  document.body.innerHTML = '<div data-ui-motion-group data-ui-motion-max-delay="0" data-ui-motion-stagger="40"><div data-ui-motion-key="one"></div></div>'
+  document.body.innerHTML =
+    '<div data-ui-motion-group data-ui-motion-max-delay="0" data-ui-motion-stagger="40"><div data-ui-motion-key="one"></div></div>'
 
   initVisualInteractionControllers(document)
 

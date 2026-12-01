@@ -1,7 +1,6 @@
+import { LumenAgenda, type LumenCalendarDay, LumenCheckbox, LumenText } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
-
-import { LumenAgenda, type LumenCalendarDay, LumenCheckbox, LumenText } from '@santi020k/lumen-react-native'
 
 export const AgendaParityExample = (): ReactElement => {
   const [day, setDay] = useState<LumenCalendarDay>({ year: 2026, month: 3, day: 8 })
@@ -26,13 +25,27 @@ export const AgendaParityExample = (): ReactElement => {
         readOnly={readOnly}
         loading={loading}
         error={error ? 'Agenda unavailable' : null}
-        events={empty ?
-          [] :
-          [
-            { event: { id: 'review', label: 'Design review', startDay }, startMinute: 600, endMinute: 660 },
-            { event: { id: 'release', label: 'Release preparation', startDay, endDay: { ...startDay, day: 10 }, detail: 'All-day work' } },
-            { event: { id: 'handoff', label: 'Overnight handoff', startDay, endDay: { ...startDay, day: 9 } }, startMinute: 1380, endMinute: 60 }
-          ]}
+        events={
+          empty
+            ? []
+            : [
+                { event: { id: 'review', label: 'Design review', startDay }, startMinute: 600, endMinute: 660 },
+                {
+                  event: {
+                    id: 'release',
+                    label: 'Release preparation',
+                    startDay,
+                    endDay: { ...startDay, day: 10 },
+                    detail: 'All-day work'
+                  }
+                },
+                {
+                  event: { id: 'handoff', label: 'Overnight handoff', startDay, endDay: { ...startDay, day: 9 } },
+                  startMinute: 1380,
+                  endMinute: 60
+                }
+              ]
+        }
         onEventPress={(input, date) => {
           setMessage(`${input.event.label}: ${date.day}`)
         }}

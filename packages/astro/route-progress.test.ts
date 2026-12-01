@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { cleanupRouteProgress, initRouteProgress } from './runtime/features/route-progress.js'
 
@@ -43,7 +43,7 @@ afterEach(() => {
 })
 
 describe('RouteProgress', () => {
-  test('renders an idle bar hidden from assistive technology without a progressbar role', async () => {
+  it('renders an idle bar hidden from assistive technology without a progressbar role', async () => {
     const source = await read('./components/RouteProgress.astro')
 
     expect(source).toContain('aria-hidden="true"')
@@ -53,7 +53,7 @@ describe('RouteProgress', () => {
     expect(source).not.toContain('role=')
   })
 
-  test('starts on astro:before-preparation after the delay and finishes on astro:page-load', () => {
+  it('starts on astro:before-preparation after the delay and finishes on astro:page-load', () => {
     document.body.innerHTML = renderedBar()
 
     initRouteProgress(document)
@@ -78,7 +78,7 @@ describe('RouteProgress', () => {
     expect(bar().hasAttribute('role')).toBe(false)
   })
 
-  test('never flashes for a navigation that finishes inside the delay', () => {
+  it('never flashes for a navigation that finishes inside the delay', () => {
     document.body.innerHTML = renderedBar()
 
     initRouteProgress(document)
@@ -95,7 +95,7 @@ describe('RouteProgress', () => {
     expect(bar().hasAttribute('role')).toBe(false)
   })
 
-  test('keeps showing across the swap on the incoming bar', () => {
+  it('keeps showing across the swap on the incoming bar', () => {
     document.body.innerHTML = renderedBar()
 
     initRouteProgress(document)
@@ -113,7 +113,7 @@ describe('RouteProgress', () => {
     expect(bar().getAttribute('role')).toBe('progressbar')
   })
 
-  test('ignores Astro navigation when astroTransitions is off but honors programmatic events', () => {
+  it('ignores Astro navigation when astroTransitions is off but honors programmatic events', () => {
     document.body.innerHTML = renderedBar('')
 
     initRouteProgress(document)
@@ -135,7 +135,7 @@ describe('RouteProgress', () => {
     expect(bar().dataset.state).toBe('complete')
   })
 
-  test('does not trickle when the user prefers reduced motion', () => {
+  it('does not trickle when the user prefers reduced motion', () => {
     const view = document.defaultView
 
     if (!view) throw new Error('Expected a window')
@@ -159,7 +159,7 @@ describe('RouteProgress', () => {
     Reflect.deleteProperty(view, 'matchMedia')
   })
 
-  test('cleanup clears every timer and skips bars owned by another adapter', () => {
+  it('cleanup clears every timer and skips bars owned by another adapter', () => {
     document.body.innerHTML = `${renderedBar()}<div data-ui-owner="react">${renderedBar()}</div>`
 
     initRouteProgress(document)

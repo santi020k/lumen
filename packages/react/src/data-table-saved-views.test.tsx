@@ -7,7 +7,15 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { DataTableSavedViews, type DataTableSavedViewsProps } from './data-table-saved-views.js'
 import type { DataTableViewState } from './data-table-view.js'
 
-const state: DataTableViewState = { search: 'example', filters: [], ranges: [{ id: 'amount', from: '0', to: '100' }], visibility: {}, pagination: { pageIndex: 4, pageSize: 25 }, sorting: [], density: 'compact' }
+const state: DataTableViewState = {
+  search: 'example',
+  filters: [],
+  ranges: [{ id: 'amount', from: '0', to: '100' }],
+  visibility: {},
+  pagination: { pageIndex: 4, pageSize: 25 },
+  sorting: [],
+  density: 'compact'
+}
 let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>
 const onApply = vi.fn<DataTableSavedViewsProps['onApply']>()
@@ -16,7 +24,19 @@ const onUpdate = vi.fn<NonNullable<DataTableSavedViewsProps['onUpdate']>>()
 const onRemove = vi.fn<NonNullable<DataTableSavedViewsProps['onRemove']>>()
 const render = (disabled = false) => {
   act(() => {
-    root.render(<DataTableSavedViews state={state} resetState={{ ...state, search: '', ranges: [] }} views={[{ id: 'due', label: 'Due', state }]} activeId="due" onApply={onApply} onSave={onSave} onUpdate={onUpdate} onRemove={onRemove} disabled={disabled} />)
+    root.render(
+      <DataTableSavedViews
+        state={state}
+        resetState={{ ...state, search: '', ranges: [] }}
+        views={[{ id: 'due', label: 'Due', state }]}
+        activeId="due"
+        onApply={onApply}
+        onSave={onSave}
+        onUpdate={onUpdate}
+        onRemove={onRemove}
+        disabled={disabled}
+      />
+    )
   })
 }
 const click = (label: string) => {
@@ -61,7 +81,10 @@ test('saves named preferences through the host and resets the page without mutat
   click('Remove view')
   expect(onRemove).toHaveBeenCalledWith('due')
   click('Reset view')
-  expect(onApply).toHaveBeenCalledWith({ ...state, search: '', ranges: [], pagination: { pageIndex: 0, pageSize: 25 } }, undefined)
+  expect(onApply).toHaveBeenCalledWith(
+    { ...state, search: '', ranges: [], pagination: { pageIndex: 0, pageSize: 25 } },
+    undefined
+  )
 })
 
 test('applying a saved view returns an independent snapshot', () => {

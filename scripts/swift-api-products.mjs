@@ -29,10 +29,17 @@ export const readSwiftApiProducts = (manifest, moduleName, platforms) => {
 
   assert.ok(products && typeof products === 'object', `Missing ${moduleName} products`)
 
-  assert.deepEqual(Object.keys(products).sort(), [...platforms].sort(), `${moduleName} products must cover every supported platform`)
+  assert.deepEqual(
+    Object.keys(products).sort(),
+    [...platforms].sort(),
+    `${moduleName} products must cover every supported platform`
+  )
 
   for (const platform of platforms) {
-    assert.ok(typeof products[platform] === 'string' && products[platform].length > 0, `Missing ${platform} products path`)
+    assert.ok(
+      typeof products[platform] === 'string' && products[platform].length > 0,
+      `Missing ${platform} products path`
+    )
   }
 
   return products

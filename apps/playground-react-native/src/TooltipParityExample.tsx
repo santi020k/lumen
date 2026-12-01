@@ -1,7 +1,6 @@
+import { LumenButton, LumenCheckbox, LumenText, LumenTooltip } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
-
-import { LumenButton, LumenCheckbox, LumenText, LumenTooltip } from '@santi020k/lumen-react-native'
 
 export const TooltipParityExample = (): ReactElement => {
   const [visible, setVisible] = useState(false)
@@ -27,9 +26,10 @@ export const TooltipParityExample = (): ReactElement => {
       >
         Show help explicitly
       </LumenButton>
-      <LumenButton onPress={() => {
-        setVisible(false)
-      }}
+      <LumenButton
+        onPress={() => {
+          setVisible(false)
+        }}
       >
         Dismiss help explicitly
       </LumenButton>

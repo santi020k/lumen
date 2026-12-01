@@ -78,13 +78,13 @@ published on 2026-09-08 (claim C-12).
 
 ## Escalation
 
-| Situation | Route |
-| --- | --- |
-| Suspected security vulnerability | `SECURITY.md` private advisory or `support@santi020k.com`; never discuss publicly |
-| Reproducible bug, accessibility defect, or documentation gap | GitHub issue via `support.astro`'s intake |
-| A claim in this package turns out to be stale or wrong | Correct the claim ledger entry in `STRATEGY.md` first, then correct any live copy |
-| Hostile, off-topic, or bad-faith engagement | Disengage; do not escalate the tone. Report platform abuse through that platform's own tools if needed |
-| A commenter shares a private/sensitive detail unrelated to Lumen | Do not quote or repeat it; redirect to the appropriate support channel |
+| Situation                                                        | Route                                                                                                  |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Suspected security vulnerability                                 | `SECURITY.md` private advisory or `support@santi020k.com`; never discuss publicly                      |
+| Reproducible bug, accessibility defect, or documentation gap     | GitHub issue via `support.astro`'s intake                                                              |
+| A claim in this package turns out to be stale or wrong           | Correct the claim ledger entry in `STRATEGY.md` first, then correct any live copy                      |
+| Hostile, off-topic, or bad-faith engagement                      | Disengage; do not escalate the tone. Report platform abuse through that platform's own tools if needed |
+| A commenter shares a private/sensitive detail unrelated to Lumen | Do not quote or repeat it; redirect to the appropriate support channel                                 |
 
 ## What this file does not cover
 

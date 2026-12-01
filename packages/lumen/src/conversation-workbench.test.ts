@@ -4,7 +4,12 @@ import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { type ConversationAttachment, type ConversationTransport, parseConversationEvent, useConversation } from '../templates/react/ai-workbench/src/lumen/conversation.js'
+import {
+  type ConversationAttachment,
+  type ConversationTransport,
+  parseConversationEvent,
+  useConversation
+} from '../templates/react/ai-workbench/src/lumen/conversation.js'
 import { ConversationAttachments } from '../templates/react/ai-workbench/src/lumen/conversation-attachments.js'
 
 let root: Root
@@ -22,10 +27,13 @@ const View = (options: Options) => {
   })
   return null
 }
-const render = (transport: ConversationTransport, extra: Partial<Options> = {}) => act(async () => {
-  await Promise.resolve()
-  root.render(createElement(View, { transport, errorMessage: 'Safe failure', uncertainMessage: 'Check outcome', ...extra }))
-})
+const render = (transport: ConversationTransport, extra: Partial<Options> = {}) =>
+  act(async () => {
+    await Promise.resolve()
+    root.render(
+      createElement(View, { transport, errorMessage: 'Safe failure', uncertainMessage: 'Check outcome', ...extra })
+    )
+  })
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   container = document.createElement('div')
@@ -144,10 +152,13 @@ test('editing preserves the old branch, sends only confirmed history and retains
 
 test('explicit approval is deduplicated and unknown action outcomes cannot be retried', async () => {
   const onApproval = vi.fn(() => Promise.reject(new Error('private error')))
-  await render(async function* () {
-    await Promise.resolve()
-    yield { type: 'approval', approval: { id: 'action', label: 'Apply', detail: 'Reviewed command' } }
-  }, { onApproval })
+  await render(
+    async function* () {
+      await Promise.resolve()
+      yield { type: 'approval', approval: { id: 'action', label: 'Apply', detail: 'Reviewed command' } }
+    },
+    { onApproval }
+  )
   await act(async () => {
     await Promise.resolve()
     await get().send('Prepare')
@@ -176,11 +187,17 @@ test('removed uploads are aborted and late completion cannot reattach the file',
   const onChange = vi.fn()
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(ConversationAttachments, { options: { upload: (_file, abort) => {
-      signal = abort
-      return pending
-    } },
-    onChange }))
+    root.render(
+      createElement(ConversationAttachments, {
+        options: {
+          upload: (_file, abort) => {
+            signal = abort
+            return pending
+          }
+        },
+        onChange
+      })
+    )
   })
   const input = container.querySelector('input')
   if (!input) throw new Error('Missing upload input')
@@ -209,7 +226,10 @@ test('reused approval IDs cannot silently change the reviewed proposal', async (
   await render(async function* () {
     await Promise.resolve()
     generation++
-    yield { type: 'approval', approval: { id: 'same', label: 'Apply', detail: generation === 1 ? 'Original' : 'Changed' } }
+    yield {
+      type: 'approval',
+      approval: { id: 'same', label: 'Apply', detail: generation === 1 ? 'Original' : 'Changed' }
+    }
   })
   await act(async () => {
     await get().send('First')

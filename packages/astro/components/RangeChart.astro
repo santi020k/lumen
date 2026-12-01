@@ -4,7 +4,18 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/range-chart.css'
 
-import { createLumenRangeDatumActivation, createLumenRangeGeometry, getLumenChartCategoryTicks, getLumenChartTicks, getLumenChartToneClassName, type LumenChartLabels, type LumenChartTone, type LumenRangeDatum, resolveLumenChartLabels, scaleLumenChartValue } from '@santi020k/lumen-core'
+import {
+  createLumenRangeDatumActivation,
+  createLumenRangeGeometry,
+  getLumenChartCategoryTicks,
+  getLumenChartTicks,
+  getLumenChartToneClassName,
+  type LumenChartLabels,
+  type LumenChartTone,
+  type LumenRangeDatum,
+  resolveLumenChartLabels,
+  scaleLumenChartValue
+} from '@santi020k/lumen-core'
 
 import { createChartDatumAction } from '../runtime/chart-actions'
 
@@ -26,35 +37,53 @@ interface Props extends HTMLAttributes<'figure'> {
   tone?: LumenChartTone
 }
 
-const { caption, class: classProp = '', className = '', data, description, drilldown = false, formatValue = String, heading, labels, showTable = true, summary: summaryProp, tone = 'series-1', ...rest } = Astro.props
+const {
+  caption,
+  class: classProp = '',
+  className = '',
+  data,
+  description,
+  drilldown = false,
+  formatValue = String,
+  heading,
+  labels,
+  showTable = true,
+  summary: summaryProp,
+  tone = 'series-1',
+  ...rest
+} = Astro.props
 const width = 640
 const height = 320
 const padding = 44
 const geometry = createLumenRangeGeometry(data, { height, padding, width })
 const resolvedLabels = resolveLumenChartLabels(labels)
 
-const summary = summaryProp ?? (
-  geometry.points.length === 0 ?
-    resolvedLabels.formatRangeSummary(0) :
-    resolvedLabels.formatRangeSummary(geometry.points.length)
-)
+const summary =
+  summaryProp ??
+  (geometry.points.length === 0
+    ? resolvedLabels.formatRangeSummary(0)
+    : resolvedLabels.formatRangeSummary(geometry.points.length))
 
-const categoryTicks = getLumenChartCategoryTicks(geometry.points.map(point => String(point.xLabel ?? point.x)), {
-  start: padding,
-  end: width - padding,
-  positions: geometry.points.map(point => point.xCoordinate)
-})
+const categoryTicks = getLumenChartCategoryTicks(
+  geometry.points.map(point => String(point.xLabel ?? point.x)),
+  {
+    start: padding,
+    end: width - padding,
+    positions: geometry.points.map(point => point.xCoordinate)
+  }
+)
 
 const ticks = getLumenChartTicks(geometry.domain)
 
-const datumActions = drilldown ?
-geometry.points.map(point => createChartDatumAction(
-  createLumenRangeDatumActivation(point),
-  `${point.xLabel ?? point.x}: ${point.label ?? `${formatValue(point.low ?? 0)}–${formatValue(point.high ?? 0)}`}`,
-  resolvedLabels
-)) :
-[]
-
+const datumActions = drilldown
+  ? geometry.points.map(point =>
+      createChartDatumAction(
+        createLumenRangeDatumActivation(point),
+        `${point.xLabel ?? point.x}: ${point.label ?? `${formatValue(point.low ?? 0)}–${formatValue(point.high ?? 0)}`}`,
+        resolvedLabels
+      )
+    )
+  : []
 ---
 
 <Chart class:list={['ui-range-chart', getLumenChartToneClassName(tone), classProp, className]} {caption} {description} {heading} {summary} {...rest} data-ui-chart-activation={drilldown || undefined}>

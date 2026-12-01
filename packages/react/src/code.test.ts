@@ -51,8 +51,12 @@ test.each([true, false])('CopyButton sends %s clipboard feedback to its React to
     root.render(createElement(ToastProvider, null, createElement(CopyButton, { value: 'Example', toast: true })))
   })
   await click()
-  expect(container.querySelector('[data-ui-toast]')?.getAttribute('data-variant')).toBe(success ? 'success' : 'destructive')
-  expect(container.querySelector('[data-ui-toast]')?.textContent).toContain(success ? 'Copied to clipboard' : 'Could not copy to clipboard')
+  expect(container.querySelector('[data-ui-toast]')?.getAttribute('data-variant')).toBe(
+    success ? 'success' : 'destructive'
+  )
+  expect(container.querySelector('[data-ui-toast]')?.textContent).toContain(
+    success ? 'Copied to clipboard' : 'Could not copy to clipboard'
+  )
 })
 
 test('CopyButton resolves duplicate target selectors in its owning iframe document', async () => {
@@ -89,7 +93,16 @@ test('Code copies exact text, announces localized success, and restarts feedback
   vi.stubGlobal('navigator', { clipboard: { writeText } })
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(Code, { code: 'const answer = 42\n', variant: 'block', copy: true, copyLabel: 'Copy snippet', copiedLabel: 'Snippet saved', codeLabel: 'Example source' }))
+    root.render(
+      createElement(Code, {
+        code: 'const answer = 42\n',
+        variant: 'block',
+        copy: true,
+        copyLabel: 'Copy snippet',
+        copiedLabel: 'Snippet saved',
+        codeLabel: 'Example source'
+      })
+    )
   })
   expect(container.querySelector('pre')?.getAttribute('tabindex')).toBe('0')
   expect(container.querySelector('pre')?.getAttribute('aria-label')).toBe('Example source')
@@ -116,14 +129,19 @@ test('Code copies exact text, announces localized success, and restarts feedback
 })
 
 test.each(['unavailable', 'rejected'])('CodeTabs reports %s clipboard access with localized recovery', async mode => {
-  vi.stubGlobal('navigator', mode === 'unavailable' ? {} : { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) } })
+  vi.stubGlobal(
+    'navigator',
+    mode === 'unavailable' ? {} : { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) } }
+  )
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(CodeTabs, {
-      items: [{ code: 'pnpm install', label: 'pnpm', value: 'pnpm' }],
-      errorLabel: 'Select and copy manually.',
-      copyLabel: 'Copy snippet'
-    }))
+    root.render(
+      createElement(CodeTabs, {
+        items: [{ code: 'pnpm install', label: 'pnpm', value: 'pnpm' }],
+        errorLabel: 'Select and copy manually.',
+        copyLabel: 'Copy snippet'
+      })
+    )
   })
   await click()
   expect(button().dataset.state).toBe('error')
@@ -134,11 +152,17 @@ test.each(['unavailable', 'rejected'])('CodeTabs reports %s clipboard access wit
 test('highlighted code preserves a supplied accessible name and wrapped blocks avoid extra tab stops', async () => {
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(Code, {
-      variant: 'block',
-      highlighted: true,
-      codeLabel: 'Example'
-    }, createElement('pre', { 'aria-label': 'Custom sample' }, createElement('code', {}, 'let x = 1'))))
+    root.render(
+      createElement(
+        Code,
+        {
+          variant: 'block',
+          highlighted: true,
+          codeLabel: 'Example'
+        },
+        createElement('pre', { 'aria-label': 'Custom sample' }, createElement('code', {}, 'let x = 1'))
+      )
+    )
   })
   expect(container.querySelector('pre')?.tabIndex).toBe(0)
   expect(container.querySelector('pre')?.getAttribute('aria-label')).toBe('Custom sample')
@@ -154,10 +178,14 @@ test('shared copy behavior preserves consumer cancellation and empty values', as
   vi.stubGlobal('navigator', { clipboard: { writeText } })
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(CopyButton, { value: '',
-      onClick: event => {
-        event.preventDefault()
-      } }))
+    root.render(
+      createElement(CopyButton, {
+        value: '',
+        onClick: event => {
+          event.preventDefault()
+        }
+      })
+    )
   })
   await click()
   expect(writeText).not.toHaveBeenCalled()
@@ -223,14 +251,26 @@ test('highlighted code removes only generated region attributes and updates labe
 
 test('highlighted code preserves newly adopted equal-valued consumer region attributes', () => {
   act(() => {
-    root.render(createElement(Code, { variant: 'block', highlighted: true, codeLabel: 'Example' }, createElement('pre', {}, 'Code')))
+    root.render(
+      createElement(
+        Code,
+        { variant: 'block', highlighted: true, codeLabel: 'Example' },
+        createElement('pre', {}, 'Code')
+      )
+    )
   })
   const pre = container.querySelector('pre')
 
   if (!pre) throw new Error('Missing highlighted code')
 
   act(() => {
-    root.render(createElement(Code, { variant: 'block', highlighted: true, wrap: true, codeLabel: 'Example' }, createElement('pre', { tabIndex: 0, role: 'region', 'aria-label': 'Example' }, 'Code')))
+    root.render(
+      createElement(
+        Code,
+        { variant: 'block', highlighted: true, wrap: true, codeLabel: 'Example' },
+        createElement('pre', { tabIndex: 0, role: 'region', 'aria-label': 'Example' }, 'Code')
+      )
+    )
   })
   expect(container.querySelector('pre')).toBe(pre)
   expect(pre.getAttribute('tabindex')).toBe('0')
@@ -241,9 +281,21 @@ test('highlighted code preserves newly adopted equal-valued consumer region attr
 const AdoptingCodeChild = () => {
   const [adopted, setAdopted] = useState(false)
 
-  return createElement('div', {}, createElement('button', { onClick: () => {
-    setAdopted(true)
-  } }, 'Adopt'), createElement('pre', adopted ? { tabIndex: 0, role: 'region', 'aria-label': 'Example' } : {}, 'Code'))
+  return createElement(
+    'div',
+    {},
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => {
+          setAdopted(true)
+        }
+      },
+      'Adopt'
+    ),
+    createElement('pre', adopted ? { tabIndex: 0, role: 'region', 'aria-label': 'Example' } : {}, 'Code')
+  )
 }
 
 test('highlighted code preserves attributes adopted by an independently updating child', async () => {
@@ -262,7 +314,9 @@ test('highlighted code preserves attributes adopted by an independently updating
   })
   // Parent cleanup must see queued ownership changes even before the observer callback.
   act(() => {
-    root.render(createElement(Code, { variant: 'block', highlighted: true, wrap: true, codeLabel: 'Example' }, children))
+    root.render(
+      createElement(Code, { variant: 'block', highlighted: true, wrap: true, codeLabel: 'Example' }, children)
+    )
   })
   await Promise.resolve()
   expect(container.querySelector('pre')).toBe(pre)
@@ -276,15 +330,17 @@ test.each([true, false])('editorial Code shows localized clipboard feedback (suc
   vi.stubGlobal('navigator', { clipboard: { writeText } })
   await act(async () => {
     await Promise.resolve()
-    root.render(createElement(Code, {
-      appearance: 'editorial',
-      code: 'const answer = 42\n',
-      copy: true,
-      copyLabel: 'Copy snippet',
-      copiedLabel: 'Snippet saved',
-      errorLabel: 'Copy manually',
-      variant: 'block'
-    }))
+    root.render(
+      createElement(Code, {
+        appearance: 'editorial',
+        code: 'const answer = 42\n',
+        copy: true,
+        copyLabel: 'Copy snippet',
+        copiedLabel: 'Snippet saved',
+        errorLabel: 'Copy manually',
+        variant: 'block'
+      })
+    )
   })
   expect(container.querySelector('figure')?.classList.contains('ui-code--editorial')).toBe(true)
   expect(button().textContent).toBe('Copy snippet')
@@ -306,39 +362,48 @@ const update = async (apply: () => void): Promise<void> => {
   })
 }
 
-test.each(['', 'const greeting = "¡Hola!";\nconsole.log(greeting)'])('Code offers exact manual recovery for %j and clears it on retry', async source => {
-  const writeText = vi.fn().mockRejectedValueOnce(new Error('Denied')).mockResolvedValue(undefined)
-  vi.stubGlobal('navigator', { clipboard: { writeText } })
-  await update(() => {
-    root.render(createElement(Code, { code: source, copy: true, variant: 'block', recoveryLabel: 'Copy this source manually' }))
-  })
-  button().focus()
-  await click()
-  const field = container.querySelector('textarea')
-  if (!field) throw new Error('Missing recovery field')
-  expect(field.value).toBe(source)
-  expect(field.readOnly).toBe(true)
-  expect(document.activeElement).toBe(button())
-  field.focus()
-  expect(field.selectionStart).toBe(0)
-  expect(field.selectionEnd).toBe(source.length)
-  await update(() => {
-    vi.advanceTimersByTime(2100)
-  })
-  expect(container.querySelector('textarea')).toBe(field)
-  await click()
-  expect(container.querySelector('textarea')).toBeNull()
-})
+test.each(['', 'const greeting = "¡Hola!";\nconsole.log(greeting)'])(
+  'Code offers exact manual recovery for %j and clears it on retry',
+  async source => {
+    const writeText = vi.fn().mockRejectedValueOnce(new Error('Denied')).mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    await update(() => {
+      root.render(
+        createElement(Code, { code: source, copy: true, variant: 'block', recoveryLabel: 'Copy this source manually' })
+      )
+    })
+    button().focus()
+    await click()
+    const field = container.querySelector('textarea')
+    if (!field) throw new Error('Missing recovery field')
+    expect(field.value).toBe(source)
+    expect(field.readOnly).toBe(true)
+    expect(document.activeElement).toBe(button())
+    field.focus()
+    expect(field.selectionStart).toBe(0)
+    expect(field.selectionEnd).toBe(source.length)
+    await update(() => {
+      vi.advanceTimersByTime(2100)
+    })
+    expect(container.querySelector('textarea')).toBe(field)
+    await click()
+    expect(container.querySelector('textarea')).toBeNull()
+  }
+)
 
 test('CodeTabs removes stale recovery on a tab change and copies the newly selected source', async () => {
   const writeText = vi.fn().mockRejectedValue(new Error('Denied'))
   vi.stubGlobal('navigator', { clipboard: { writeText } })
   await update(() => {
-    root.render(createElement(CodeTabs, { recoveryLabel: 'Select this command',
-      items: [
-        { value: 'one', label: 'First', code: 'first' },
-        { value: 'two', label: 'Second', code: 'second' }
-      ] }))
+    root.render(
+      createElement(CodeTabs, {
+        recoveryLabel: 'Select this command',
+        items: [
+          { value: 'one', label: 'First', code: 'first' },
+          { value: 'two', label: 'Second', code: 'second' }
+        ]
+      })
+    )
   })
   await click()
   expect(container.querySelector('textarea')?.value).toBe('first')
@@ -358,13 +423,24 @@ test('CodeTabs removes stale recovery on a tab change and copies the newly selec
 
 test.each([false, true])('a source update cancels pending recovery with highlighted=%s', async highlighted => {
   let rejectCopy: ((reason: Error) => void) | undefined
-  vi.stubGlobal('navigator', { clipboard: { writeText: () => new Promise<never>((_resolve, reject) => {
-    rejectCopy = reject
-  }) } })
+  vi.stubGlobal('navigator', {
+    clipboard: {
+      writeText: () =>
+        new Promise<never>((_resolve, reject) => {
+          rejectCopy = reject
+        })
+    }
+  })
   const render = (code: string) => {
-    root.render(highlighted ?
-      createElement(Code, { highlighted: true, copy: true, variant: 'block', recoveryLabel: 'Copy current source' }, createElement('pre', {}, createElement('code', {}, code))) :
-      createElement(Code, { code, copy: true, variant: 'block', recoveryLabel: 'Copy current source' }))
+    root.render(
+      highlighted
+        ? createElement(
+            Code,
+            { highlighted: true, copy: true, variant: 'block', recoveryLabel: 'Copy current source' },
+            createElement('pre', {}, createElement('code', {}, code))
+          )
+        : createElement(Code, { code, copy: true, variant: 'block', recoveryLabel: 'Copy current source' })
+    )
   }
   await update(() => {
     render('old source')
@@ -383,7 +459,15 @@ test.each([false, true])('a source update cancels pending recovery with highligh
 test('missing highlighted source never offers a non-existent recovery field', async () => {
   vi.stubGlobal('navigator', {})
   await update(() => {
-    root.render(createElement(Code, { highlighted: true, copy: true, variant: 'block', errorLabel: 'No source available', recoveryLabel: 'Select complete source' }))
+    root.render(
+      createElement(Code, {
+        highlighted: true,
+        copy: true,
+        variant: 'block',
+        errorLabel: 'No source available',
+        recoveryLabel: 'Select complete source'
+      })
+    )
   })
   await click()
   expect(container.querySelector('textarea')).toBeNull()

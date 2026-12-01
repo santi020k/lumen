@@ -1,14 +1,10 @@
-const productRows = Array.from(
-  document.querySelectorAll<HTMLElement>('[data-cart-row]')
-)
+const productRows = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-row]'))
 
 const quantities = new Map<string, number>()
 const storageKey = 'lumen-starter-cart'
 const cartStatus = document.querySelector<HTMLElement>('[data-cart-status]')
 
-const checkout = document.querySelector<HTMLButtonElement>(
-  '[data-demo-checkout]'
-)
+const checkout = document.querySelector<HTMLButtonElement>('[data-demo-checkout]')
 
 const currency = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -23,13 +19,7 @@ try {
       const id = row.dataset.cartRow
       const quantity: unknown = id ? Reflect.get(stored, id) : undefined
 
-      if (
-        id &&
-        typeof quantity === 'number' &&
-        Number.isInteger(quantity) &&
-        quantity > 0 &&
-        quantity <= 99
-      )
+      if (id && typeof quantity === 'number' && Number.isInteger(quantity) && quantity > 0 && quantity <= 99)
         quantities.set(id, quantity)
     }
   }
@@ -55,9 +45,7 @@ const renderCart = () => {
 
   document.querySelector('[data-cart-count]')?.replaceChildren(String(count))
 
-  document
-    .querySelector('[data-cart-total] [data-slot="stat-value"]')
-    ?.replaceChildren(currency.format(total))
+  document.querySelector('[data-cart-total] [data-slot="stat-value"]')?.replaceChildren(currency.format(total))
 
   const empty = document.querySelector<HTMLElement>('[data-cart-empty]')
 
@@ -70,18 +58,13 @@ const renderCart = () => {
   }
 
   try {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify(Object.fromEntries(quantities))
-    )
+    localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)))
   } catch {
     /* The cart remains usable in memory. */
   }
 }
 
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  '[data-add-product]'
-)) {
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-product]')) {
   button.addEventListener('click', () => {
     const id = button.dataset.addProduct
 
@@ -90,9 +73,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
     const current = quantities.get(id) ?? 0
 
     if (current >= 99) {
-      cartStatus?.replaceChildren(
-        'The sample cart supports up to 99 of each item.'
-      )
+      cartStatus?.replaceChildren('The sample cart supports up to 99 of each item.')
 
       return
     }
@@ -101,15 +82,11 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
 
     renderCart()
 
-    cartStatus?.replaceChildren(
-      'Added to your bag. Your subtotal has been updated.'
-    )
+    cartStatus?.replaceChildren('Added to your bag. Your subtotal has been updated.')
   })
 }
 
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  '[data-remove-product]'
-)) {
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-remove-product]')) {
   button.addEventListener('click', () => {
     const id = button.dataset.removeProduct
 

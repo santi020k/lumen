@@ -3,7 +3,13 @@ import './editable-ticket.css'
 
 import { Button, Card, Input, Label } from '@santi020k/lumen-astro'
 
-interface Props { id: string, name: string, venue: string, dateLabel: string, dateTime: string }
+interface Props {
+  id: string
+  name: string
+  venue: string
+  dateLabel: string
+  dateTime: string
+}
 
 const { id, name, venue, dateLabel, dateTime } = Astro.props
 ---

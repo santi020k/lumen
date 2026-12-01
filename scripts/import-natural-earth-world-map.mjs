@@ -23,13 +23,19 @@ const LICENSE_URL = 'https://www.naturalearthdata.com/about/terms-of-use/'
 /** Natural Earth admin0 features with no ISO 3166-1 code that are not kept as countries. */
 const EXCLUDED_ADM0_A3 = new Map([
   ['ATA', 'Excluded for a familiar world-map extent that omits the polar cap; see maps/README.md.'],
-  ['KAS', "Natural Earth 'Indeterminate' border-filler region (Siachen Glacier), not an administered country or territory."]
+  [
+    'KAS',
+    "Natural Earth 'Indeterminate' border-filler region (Siachen Glacier), not an administered country or territory."
+  ]
 ])
 
 /** Natural Earth admin0 features with no ISO 3166-1 code, kept under a documented stable id. */
 const NON_ISO_IDS = new Map([
   ['SOL', 'Somaliland has no ISO 3166-1 code; Natural Earth models it as a de facto territory distinct from Somalia.'],
-  ['CYN', 'Northern Cyprus has no ISO 3166-1 code; Natural Earth models it as a de facto territory distinct from Cyprus.']
+  [
+    'CYN',
+    'Northern Cyprus has no ISO 3166-1 code; Natural Earth models it as a de facto territory distinct from Cyprus.'
+  ]
 ])
 
 const parseArgs = argv => {

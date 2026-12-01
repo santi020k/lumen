@@ -26,16 +26,16 @@ const {
   ...rest
 } = Astro.props
 
-const gridStyle = [
-  typeof style === 'string' ? style : '',
-  minItemWidth ? `--ui-grid-min:${minItemWidth}` : ''
-].filter(Boolean).join(';')
+const gridStyle = [typeof style === 'string' ? style : '', minItemWidth ? `--ui-grid-min:${minItemWidth}` : '']
+  .filter(Boolean)
+  .join(';')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-grid',
-  `ui-grid--columns-${columns}`,
-  `ui-grid--gap-${gap}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-grid', `ui-grid--columns-${columns}`, `ui-grid--gap-${gap}`],
+  classProp,
+  className
+)
 ---
 
 <Tag

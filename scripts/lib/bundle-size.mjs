@@ -9,7 +9,10 @@ const formatBytes = bytes => `${(bytes / 1024).toFixed(1)} KiB`
 const selectMeasurements = (measurements, requestedPackagesSource) => {
   const requestedPackages = requestedPackagesSource ? JSON.parse(requestedPackagesSource) : undefined
 
-  if (requestedPackagesSource && (!Array.isArray(requestedPackages) || requestedPackages.some(name => typeof name !== 'string'))) {
+  if (
+    requestedPackagesSource &&
+    (!Array.isArray(requestedPackages) || requestedPackages.some(name => typeof name !== 'string'))
+  ) {
     throw new TypeError('LUMEN_RELEASE_PACKAGES must be a JSON array of package names')
   }
 
@@ -54,16 +57,19 @@ const readMeasurement = async (entry, root) => {
 const budgetFailures = (entry, label, sizes) => {
   if (entry.kind === 'catalog') return []
 
-  return ['raw', 'gzip'].filter(format => sizes[format] > entry[format]).map(format =>
-    `${label} ${format} size ${formatBytes(sizes[format])} exceeds ${formatBytes(entry[format])}`
-  )
+  return ['raw', 'gzip']
+    .filter(format => sizes[format] > entry[format])
+    .map(format => `${label} ${format} size ${formatBytes(sizes[format])} exceeds ${formatBytes(entry[format])}`)
 }
 
-export const checkBundleSize = async (measurements, {
-  root = new URL('../../', import.meta.url),
-  requestedPackagesSource = process.env.LUMEN_RELEASE_PACKAGES,
-  write = line => process.stdout.write(line)
-} = {}) => {
+export const checkBundleSize = async (
+  measurements,
+  {
+    root = new URL('../../', import.meta.url),
+    requestedPackagesSource = process.env.LUMEN_RELEASE_PACKAGES,
+    write = line => process.stdout.write(line)
+  } = {}
+) => {
   const failures = []
 
   for (const entry of selectMeasurements(measurements, requestedPackagesSource)) {

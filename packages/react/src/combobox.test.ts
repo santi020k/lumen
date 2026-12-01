@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 
-import type { ComponentPropsWithoutRef } from 'react'
-import { act, createElement, isValidElement, useState } from 'react'
+import { act, type ComponentPropsWithoutRef, createElement, isValidElement, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { Combobox, type ComboboxProps, usePopover } from './index.js'
 
-const mounted: { container: HTMLDivElement, root: Root }[] = []
+const mounted: { container: HTMLDivElement; root: Root }[] = []
 
 const requireInput = (root: ParentNode): HTMLInputElement => {
   const element = root.querySelector('[role="combobox"]')
@@ -32,11 +31,13 @@ const requireListbox = (root: ParentNode): HTMLElement => {
 
 const press = async (element: Element, key: string): Promise<void> => {
   await act(async () => {
-    element.dispatchEvent(new KeyboardEvent('keydown', {
-      bubbles: true,
-      cancelable: true,
-      key
-    }))
+    element.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        key
+      })
+    )
 
     await Promise.resolve()
   })
@@ -51,12 +52,14 @@ const renderCombobox = (props: Partial<ComboboxProps> = {}) => {
   mounted.push({ container, root })
 
   act(() => {
-    root.render(createElement(Combobox, {
-      label: 'Framework',
-      list: 'framework-options',
-      options: ['Astro', 'React', 'Web Components'],
-      ...props
-    }))
+    root.render(
+      createElement(Combobox, {
+        label: 'Framework',
+        list: 'framework-options',
+        options: ['Astro', 'React', 'Web Components'],
+        ...props
+      })
+    )
   })
 
   const input = requireInput(container)
@@ -84,12 +87,18 @@ const renderComboboxForm = (formProps: ComponentPropsWithoutRef<'form'>, props: 
   mounted.push({ container, root })
 
   act(() => {
-    root.render(createElement('form', formProps, createElement(Combobox, {
-      label: 'Framework',
-      list: 'framework-options',
-      options: ['Astro', 'React', 'Web Components'],
-      ...props
-    })))
+    root.render(
+      createElement(
+        'form',
+        formProps,
+        createElement(Combobox, {
+          label: 'Framework',
+          list: 'framework-options',
+          options: ['Astro', 'React', 'Web Components'],
+          ...props
+        })
+      )
+    )
   })
 
   const input = requireInput(container)
@@ -123,7 +132,7 @@ afterEach(() => {
 })
 
 describe('Combobox', () => {
-  test('traverses and commits options with the shared keyboard contract', async () => {
+  it('traverses and commits options with the shared keyboard contract', async () => {
     const { input, listbox, options } = renderCombobox()
 
     expect(options.map(option => option.tabIndex)).toEqual([-1, -1, -1])
@@ -192,9 +201,11 @@ test('ignores composition and preserves ordinary editing and form submission key
 })
 
 test('honors canceled navigation and readonly inputs', async () => {
-  const { input } = renderCombobox({ onKeyDown: event => {
-    event.preventDefault()
-  } })
+  const { input } = renderCombobox({
+    onKeyDown: event => {
+      event.preventDefault()
+    }
+  })
 
   act(() => {
     input.focus()
@@ -232,24 +243,26 @@ test('updates active descendants when options are removed or replaced', async ()
   expect(input.value).toBe('New choice')
 })
 
+const Controlled = ({ changes }: { changes: string[] }) => {
+  const [value, setValue] = useState('')
+
+  return createElement(Combobox, {
+    list: 'controlled-list',
+    options: ['Astro', 'React'],
+    value,
+    onChange: event => {
+      changes.push(event.currentTarget.value)
+      setValue(event.currentTarget.value)
+    }
+  })
+}
+
 test('notifies a controlled input when an option is committed', async () => {
   const changes: string[] = []
-  const Controlled = () => {
-    const [value, setValue] = useState('')
-
-    return createElement(Combobox, { list: 'controlled-list',
-      options: ['Astro', 'React'],
-      value,
-      onChange: event => {
-        changes.push(event.currentTarget.value)
-        setValue(event.currentTarget.value)
-      }
-    })
-  }
   const { root, container } = renderCombobox()
 
   act(() => {
-    root.render(createElement(Controlled))
+    root.render(createElement(Controlled, { changes }))
   })
   const input = requireInput(container)
 
@@ -262,13 +275,28 @@ test('notifies a controlled input when an option is committed', async () => {
   expect(changes).toEqual(['Astro'])
 })
 
-test('nested popovers leave handled Escape and text editing to the inner control', async () => {
-  const Nested = () => {
-    const outer = usePopover({ defaultOpen: true })
-    const inner = usePopover({ defaultOpen: true })
+const Nested = () => {
+  const outer = usePopover({ defaultOpen: true })
+  const inner = usePopover({ defaultOpen: true })
 
-    return createElement('div', outer.rootProps, createElement('button', outer.triggerProps, 'Outer'), createElement('div', outer.panelProps, createElement('div', inner.rootProps, createElement('button', inner.triggerProps, 'Inner'), createElement('div', inner.panelProps, createElement(Combobox, { list: 'nested-list', options: ['Astro'] })))))
-  }
+  return createElement(
+    'div',
+    outer.rootProps,
+    createElement('button', { ...outer.triggerProps, type: 'button' }, 'Outer'),
+    createElement(
+      'div',
+      outer.panelProps,
+      createElement(
+        'div',
+        inner.rootProps,
+        createElement('button', { ...inner.triggerProps, type: 'button' }, 'Inner'),
+        createElement('div', inner.panelProps, createElement(Combobox, { list: 'nested-list', options: ['Astro'] }))
+      )
+    )
+  )
+}
+
+test('nested popovers leave handled Escape and text editing to the inner control', async () => {
   const { root, container } = renderCombobox()
 
   act(() => {
@@ -360,13 +388,21 @@ test('rebinds the reset listener when the combobox is given a different explicit
 
   const renderWithOwner = (owner: string) => {
     act(() => {
-      root.render(createElement('div', null, createElement('form', { id: 'form-a' }), createElement('form', { id: 'form-b' }), createElement(Combobox, {
-        defaultValue: 'React',
-        form: owner,
-        label: 'Framework',
-        list: 'framework-options',
-        options: ['Astro', 'React', 'Web Components']
-      })))
+      root.render(
+        createElement(
+          'div',
+          null,
+          createElement('form', { id: 'form-a' }),
+          createElement('form', { id: 'form-b' }),
+          createElement(Combobox, {
+            defaultValue: 'React',
+            form: owner,
+            label: 'Framework',
+            list: 'framework-options',
+            options: ['Astro', 'React', 'Web Components']
+          })
+        )
+      )
     })
   }
 
@@ -398,11 +434,15 @@ test('rebinds the reset listener when the combobox is given a different explicit
 })
 
 test.each([null, 1, 'options', {}, ['Astro', null], ['Astro', 42], ['Astro', {}], new Array(2)])(
-  'fails closed on malformed decoded options: %j', options => {
+  'fails closed on malformed decoded options: %j',
+  options => {
     const { root, container, input } = renderCombobox()
 
     act(() => {
-      const view: unknown = Reflect.apply(createElement, undefined, [Combobox, { list: 'framework-options', options, value: 'a' }])
+      const view: unknown = Reflect.apply(createElement, undefined, [
+        Combobox,
+        { list: 'framework-options', options, value: 'a' }
+      ])
 
       if (!isValidElement(view)) throw new Error('Expected combobox')
 

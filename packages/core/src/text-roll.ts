@@ -12,9 +12,7 @@ export interface LumenTextRollGlyph {
   index: number
 }
 
-export type LumenTextRollToken =
-  | { glyphs: LumenTextRollGlyph[], kind: 'word' } |
-  { kind: 'space', text: string }
+export type LumenTextRollToken = { glyphs: LumenTextRollGlyph[]; kind: 'word' } | { kind: 'space'; text: string }
 
 export interface LumenTextRollSegmenter {
   segment: (input: string) => Iterable<{ segment: string }>
@@ -34,9 +32,10 @@ let cachedSegmenter: LumenTextRollSegmenter | null | undefined
 const defaultSegmenter = (): LumenTextRollSegmenter | null => {
   if (cachedSegmenter !== undefined) return cachedSegmenter
 
-  cachedSegmenter = typeof Intl === 'object' && typeof Intl.Segmenter === 'function' ?
-    new Intl.Segmenter(undefined, { granularity: 'grapheme' }) :
-    null
+  cachedSegmenter =
+    typeof Intl === 'object' && typeof Intl.Segmenter === 'function'
+      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+      : null
 
   return cachedSegmenter
 }
@@ -107,10 +106,10 @@ export const segmentLumenTextRoll = (
 }
 
 /** Counts the glyphs a segmented label will render. */
-export const countLumenTextRollGlyphs = (tokens: readonly LumenTextRollToken[]): number => tokens
-  .reduce((total, token) => total + (token.kind === 'word' ? token.glyphs.length : 0), 0)
+export const countLumenTextRollGlyphs = (tokens: readonly LumenTextRollToken[]): number =>
+  tokens.reduce((total, token) => total + (token.kind === 'word' ? token.glyphs.length : 0), 0)
 
-export const normalizeLumenTextRollMode = (value: unknown): LumenTextRollMode => value === 'chars' ? 'chars' : 'line'
+export const normalizeLumenTextRollMode = (value: unknown): LumenTextRollMode => (value === 'chars' ? 'chars' : 'line')
 
 /** Clamps the per-glyph stagger to 0–60 ms; anything non-numeric falls back to 18 ms. */
 export const normalizeLumenTextRollStagger = (value: unknown): number => {
@@ -134,7 +133,7 @@ export interface LumenTextRollModel {
  * and labels longer than `lumenTextRollMaxGlyphs`.
  */
 export const resolveLumenTextRoll = (
-  options: { mode?: unknown, stagger?: unknown, text: string },
+  options: { mode?: unknown; stagger?: unknown; text: string },
   segmenter: LumenTextRollSegmenter | null = defaultSegmenter()
 ): LumenTextRollModel => {
   const text = options.text

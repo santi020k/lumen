@@ -1,6 +1,16 @@
+import {
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Field,
+  Input,
+  Label,
+  Stack
+} from '@santi020k/lumen-react'
 import { useId, useState } from 'react'
-
-import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Field, Input, Label, Stack } from '@santi020k/lumen-react'
 
 export default function NotificationPreferences() {
   const id = useId()
@@ -11,14 +21,17 @@ export default function NotificationPreferences() {
   return (
     <Card as="section" aria-labelledby={`${id}-title`}>
       <CardHeader>
-        <CardTitle as="h2" id={`${id}-title`}>Notification preferences</CardTitle>
+        <CardTitle as="h2" id={`${id}-title`}>
+          Notification preferences
+        </CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={event => {
-          event.preventDefault()
+        <form
+          onSubmit={event => {
+            event.preventDefault()
 
-          setSavedEmail(email)
-        }}
+            setSavedEmail(email)
+          }}
         >
           <Stack gap="group">
             <Field>
@@ -50,7 +63,9 @@ export default function NotificationPreferences() {
               </Button>
               <Button type="submit">Save preferences</Button>
             </Stack>
-            <p hidden={!details} id={`${id}-details`}>Weekly summaries arrive on Monday.</p>
+            <p hidden={!details} id={`${id}-details`}>
+              Weekly summaries arrive on Monday.
+            </p>
             <Alert hidden={savedEmail === null} role="status" variant="success">
               {savedEmail === null ? '' : `Preferences saved for ${savedEmail}.`}
             </Alert>

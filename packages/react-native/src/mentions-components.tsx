@@ -1,10 +1,24 @@
 import { type ComponentRef, type ReactElement, type RefObject, useEffect, useRef, useState } from 'react'
-import { type BlurEvent, Platform, Pressable, type TextInput, type TextInputEndEditingEvent,
+import {
+  type BlurEvent,
+  Platform,
+  Pressable,
+  type TextInput,
+  type TextInputEndEditingEvent,
   type TextInputKeyPressEvent,
-  type TextInputSelectionChangeEvent, View, type ViewProps } from 'react-native'
+  type TextInputSelectionChangeEvent,
+  View,
+  type ViewProps
+} from 'react-native'
 
-import { filterLumenMentionOptions, insertLumenMention, isLumenMentionsSelectionValid,
-  type LumenMentionOption, type LumenMentionsValue, resolveLumenMentionQuery } from './mentions-recipes.js'
+import {
+  filterLumenMentionOptions,
+  insertLumenMention,
+  isLumenMentionsSelectionValid,
+  type LumenMentionOption,
+  type LumenMentionsValue,
+  resolveLumenMentionQuery
+} from './mentions-recipes.js'
 import { LumenText, LumenTextField } from './primitives.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -39,15 +53,16 @@ const defaults: LumenMentionsLabels = {
   readOnly: 'Read-only'
 }
 
-const signature = (value: LumenMentionsValue): string => (
+const signature = (value: LumenMentionsValue): string =>
   JSON.stringify([value.text, value.selection.start, value.selection.end])
-)
 
 const eventComposing = (event: TextInputKeyPressEvent): boolean => {
   const nativeEvent = event.nativeEvent
 
-  return ('isComposing' in nativeEvent && nativeEvent.isComposing === true) ||
+  return (
+    ('isComposing' in nativeEvent && nativeEvent.isComposing === true) ||
     ('keyCode' in nativeEvent && nativeEvent.keyCode === 229)
+  )
 }
 
 const keyboardOption = (name: string, options: readonly LumenMentionOption[], activeId?: string) => {
@@ -55,7 +70,7 @@ const keyboardOption = (name: string, options: readonly LumenMentionOption[], ac
 
   if (name === 'End') return options.at(-1)
 
-  if (name !== 'ArrowDown' && name !== 'ArrowUp') return undefined
+  if (name !== 'ArrowDown' && name !== 'ArrowUp') return
 
   const current = options.findIndex(option => option.id === activeId)
   const offset = name === 'ArrowDown' ? 1 : -1
@@ -63,18 +78,27 @@ const keyboardOption = (name: string, options: readonly LumenMentionOption[], ac
   return options[(current + offset + options.length) % options.length]
 }
 
-const canInteract = (editable: boolean, ready: boolean, composing: boolean, waiting: boolean): boolean => (
+const canInteract = (editable: boolean, ready: boolean, composing: boolean, waiting: boolean): boolean =>
   editable && ready && !composing && !waiting
-)
 
-interface PendingMention { id: string, source: string }
+interface PendingMention {
+  id: string
+  source: string
+}
 
-const useMentionsInput = (value: LumenMentionsValue, emit: (value: LumenMentionsValue) => void,
-  options: readonly LumenMentionOption[], trigger: string, editable: boolean, isComposing: boolean, ready: boolean,
-  inputRef: RefObject<ComponentRef<typeof TextInput> | null>) => {
+const useMentionsInput = (
+  value: LumenMentionsValue,
+  emit: (value: LumenMentionsValue) => void,
+  options: readonly LumenMentionOption[],
+  trigger: string,
+  editable: boolean,
+  isComposing: boolean,
+  ready: boolean,
+  inputRef: RefObject<ComponentRef<typeof TextInput> | null>
+) => {
   const nativeValueRef = useRef(value)
   const pendingMentionRef = useRef<PendingMention | null>(null)
-  const insertedValueRef = useRef<{ source: string, value: LumenMentionsValue } | null>(null)
+  const insertedValueRef = useRef<{ source: string; value: LumenMentionsValue } | null>(null)
   const [focused, setFocused] = useState(false)
   const [waitingSelection, setWaitingSelection] = useState(false)
   const [nativeText, setNativeText] = useState(value.text)
@@ -94,6 +118,7 @@ const useMentionsInput = (value: LumenMentionsValue, emit: (value: LumenMentions
     if (!isComposing && !waitingSelection) nativeValueRef.current = value
   }, [value, isComposing, waitingSelection])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each insertion bumps `attempt` so an unchanged controlled value still settles.
   useEffect(() => {
     const pending = insertedValueRef.current
 
@@ -140,8 +165,9 @@ const useMentionsInput = (value: LumenMentionsValue, emit: (value: LumenMentions
 
     if (text !== value.text || signature(nativeValueRef.current) !== source) return
 
-    const option = filterLumenMentionOptions(options, resolveLumenMentionQuery(value, trigger))
-      .find(item => item.id === pending.id)
+    const option = filterLumenMentionOptions(options, resolveLumenMentionQuery(value, trigger)).find(
+      item => item.id === pending.id
+    )
 
     const next = option ? insertLumenMention(value, option, trigger) : null
 
@@ -235,20 +261,19 @@ const useMentionsInput = (value: LumenMentionsValue, emit: (value: LumenMentions
       const nativeEvent = event.nativeEvent
 
       if ('text' in nativeEvent && typeof nativeEvent.text === 'string') finish(nativeEvent.text)
-    } }
+    }
+  }
 }
 
 type MentionsState = ReturnType<typeof useMentionsInput>
 
-const displayText = (value: LumenMentionsValue, state: MentionsState, composing: boolean): string => (
+const displayText = (value: LumenMentionsValue, state: MentionsState, composing: boolean): string =>
   composing || state.waitingSelection ? state.nativeText : value.text
-)
 
-const selectionProps = (value: LumenMentionsValue, composing: boolean, waiting: boolean, valid = true) => (
+const selectionProps = (value: LumenMentionsValue, composing: boolean, waiting: boolean, valid = true) =>
   valid && isLumenMentionsSelectionValid(value) && !composing && !waiting ? { selection: value.selection } : {}
-)
 
-const MentionsSuggestions = ({ state, label }: { state: MentionsState, label: string }): ReactElement | null => {
+const MentionsSuggestions = ({ state, label }: { state: MentionsState; label: string }): ReactElement | null => {
   const theme = useLumenTheme()
 
   if (!state.matches.length) return null
@@ -269,11 +294,13 @@ const MentionsSuggestions = ({ state, label }: { state: MentionsState, label: st
           onPress={() => {
             state.begin(option.id)
           }}
-          style={{ minHeight: 44,
+          style={{
+            minHeight: 44,
             justifyContent: 'center',
             paddingHorizontal: theme.spacing.md,
             backgroundColor: state.active?.id === option.id ? theme.colors.brandSoft : theme.colors.surface,
-            opacity: option.disabled ? 0.5 : 1 }}
+            opacity: option.disabled ? 0.5 : 1
+          }}
         >
           <LumenText>{option.label}</LumenText>
         </Pressable>
@@ -282,36 +309,65 @@ const MentionsSuggestions = ({ state, label }: { state: MentionsState, label: st
   )
 }
 
-const MentionsMessages = ({ valid, status, state, labels }: {
+const MentionsMessages = ({
+  valid,
+  status,
+  state,
+  labels
+}: {
   valid: boolean
   status: 'ready' | 'loading' | 'error'
   state: MentionsState
   labels: LumenMentionsLabels
 }): ReactElement => (
   <>
-    {!valid && <LumenText accessibilityRole="alert" tone="danger">{labels.invalid}</LumenText>}
+    {!valid && (
+      <LumenText accessibilityRole="alert" tone="danger">
+        {labels.invalid}
+      </LumenText>
+    )}
     {status !== 'ready' && <LumenText accessibilityRole="alert">{labels[status]}</LumenText>}
     {state.query && state.matches.length === 0 && <LumenText accessibilityRole="alert">{labels.empty}</LumenText>}
   </>
 )
 
-const mentionsText = (input: unknown): string => (
+const mentionsText = (input: unknown): string =>
   typeof input === 'object' && input !== null && 'text' in input && typeof input.text === 'string' ? input.text : ''
-)
 
-const safeMentionsValue = (value: LumenMentionsValue, valid: boolean): LumenMentionsValue => (
+const safeMentionsValue = (value: LumenMentionsValue, valid: boolean): LumenMentionsValue =>
   valid ? value : { text: mentionsText(value), selection: { start: 0, end: 0 } }
-)
 
-export const LumenMentions = ({ label, value, onValueChange, options, trigger = '@', disabled = false,
-  readOnly = false, isComposing = false, status = 'ready', placeholder, labels, style, ...props }: LumenMentionsProps): ReactElement => {
+export const LumenMentions = ({
+  label,
+  value,
+  onValueChange,
+  options,
+  trigger = '@',
+  disabled = false,
+  readOnly = false,
+  isComposing = false,
+  status = 'ready',
+  placeholder,
+  labels,
+  style,
+  ...props
+}: LumenMentionsProps): ReactElement => {
   const theme = useLumenTheme()
   const text = { ...defaults, ...labels }
   const valid = isLumenMentionsSelectionValid(value)
   const safeValue = safeMentionsValue(value, valid)
   const editable = valid && !disabled && !readOnly
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
-  const state = useMentionsInput(safeValue, onValueChange, options, trigger, editable, isComposing, status === 'ready', inputRef)
+  const state = useMentionsInput(
+    safeValue,
+    onValueChange,
+    options,
+    trigger,
+    editable,
+    isComposing,
+    status === 'ready',
+    inputRef
+  )
 
   return (
     <View {...props} style={[{ gap: theme.spacing.sm }, style]}>
