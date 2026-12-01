@@ -321,6 +321,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./controllers/charts.js').then(m => ({ init: scope => {
       m.initChartControllers(scope)
     }  })) },
+  { name: 'marquee-velocity',
+    selector: '[data-ui-marquee-velocity]',
+    load: () => import('./controllers/marquee.js').then(m => ({ init: scope => {
+      m.initMarqueeVelocity(scope)
+    },
+    cleanup: m.cleanupMarqueeVelocity })) },
   { name: 'back-to-top',
     selector: '[data-ui-back-to-top]',
     load: () => import('./controllers/back-to-top.js').then(m => ({ init: scope => {

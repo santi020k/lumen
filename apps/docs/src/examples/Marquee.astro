@@ -3,7 +3,7 @@ import { Badge, Marquee, Stack } from '@santi020k/lumen-astro'
 ---
 
 <Stack gap="lg">
-  <Marquee items={['Build', 'Lead', 'Ship', 'Teach']} outline="alternate" separator="✦" />
+  <Marquee items={['Build', 'Lead', 'Ship', 'Teach']} outline="alternate" separator="✦" velocity="follow" />
   {/* Illustrative names only. Authored <li> items are exposed once; the loop clone is hidden and inert. */}
   <Marquee fade gap="sm" label="Illustrative partner organizations" pauseLabel="Pause partner names" speed="slow">
     <li><Badge variant="outline">North Studio</Badge></li>
