@@ -1,4 +1,9 @@
-//! Gallery section: content and media display: Agenda, Attachment, AttachmentList, AttachmentPreview, Bubble, Code, CodeTabs, Eyebrow, FloatingBadge, FormattedDate, FormattedNumber, Image, DeviceFrame, ImageComparison, MediaViewport, MediaThumbnail, MediaFilmstrip, InstallCommand, Item, Kbd, Marker, Message, Pill, Schedule, Terminal, Typography, Note, CoverImage, QRCode, Testimonial, TestimonialGroup, and SecretValue.
+//! Gallery section: content and media display: `Agenda`, `Attachment`, `AttachmentList`,
+//! `AttachmentPreview`, `Bubble`, `Code`, `CodeTabs`, `Eyebrow`, `FloatingBadge`, `FormattedDate`,
+//! `FormattedNumber`, `Image`, `DeviceFrame`, `ImageComparison`, `MediaViewport`, `MediaThumbnail`,
+//! `MediaFilmstrip`, `InstallCommand`, `Item`, `Kbd`, `Marker`, `Message`, `Pill`, `Schedule`,
+//! `Terminal`, `Typography`, `Note`, `CoverImage`, `QRCode`, `Testimonial`, `TestimonialGroup`, and
+//! `SecretValue`.
 
 use std::time::Duration;
 
@@ -43,7 +48,7 @@ pub fn ContentSection() -> Element {
     }
 }
 
-/// Eyebrow, Typography, Kbd, Marker, Pill, FloatingBadge, Item, and Note.
+/// Eyebrow, Typography, Kbd, Marker, Pill, `FloatingBadge`, Item, and Note.
 #[component]
 fn TextParts() -> Element {
     let mut filter = use_signal(|| "all");
@@ -98,7 +103,7 @@ fn TextParts() -> Element {
     }
 }
 
-/// Message, Bubble, Attachment, AttachmentList, and AttachmentPreview.
+/// Message, Bubble, Attachment, `AttachmentList`, and `AttachmentPreview`.
 #[component]
 fn Conversation() -> Element {
     let mut preview_state = use_signal(|| None::<AttachmentPreviewState>);
@@ -151,7 +156,7 @@ fn Conversation() -> Element {
     }
 }
 
-/// Code, CodeTabs, Terminal, and InstallCommand.
+/// Code, `CodeTabs`, Terminal, and `InstallCommand`.
 #[component]
 fn CodeSamples() -> Element {
     let mut manager = use_signal(|| "cargo".to_string());
@@ -197,7 +202,7 @@ fn CodeSamples() -> Element {
     }
 }
 
-/// FormattedNumber and FormattedDate.
+/// `FormattedNumber` and `FormattedDate`.
 #[component]
 fn Formatting() -> Element {
     let mut revenue = use_signal(|| 1234.5_f64);
@@ -230,8 +235,8 @@ fn Formatting() -> Element {
     }
 }
 
-/// Image, CoverImage, DeviceFrame, ImageComparison, MediaViewport, MediaThumbnail, and
-/// MediaFilmstrip.
+/// Image, `CoverImage`, `DeviceFrame`, `ImageComparison`, `MediaViewport`, `MediaThumbnail`, and
+/// `MediaFilmstrip`.
 #[component]
 fn MediaParts() -> Element {
     let mut reveal = use_signal(|| 50.0);
@@ -379,7 +384,7 @@ fn Planning() -> Element {
     }
 }
 
-/// Testimonial, TestimonialGroup, and QRCode.
+/// Testimonial, `TestimonialGroup`, and `QRCode`.
 #[component]
 fn Social() -> Element {
     rsx! {
@@ -405,7 +410,7 @@ fn Social() -> Element {
     }
 }
 
-/// SecretValue with a supplied value and with a loader.
+/// `SecretValue` with a supplied value and with a loader.
 #[component]
 fn Secrets() -> Element {
     let mut state = use_signal(|| "hidden".to_string());
