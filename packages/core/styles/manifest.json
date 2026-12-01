@@ -1714,6 +1714,13 @@
     ],
     "dependencies": []
   },
+  "Timer": {
+    "stylesheet": "styles/components/timer.css",
+    "parts": [
+      "timer"
+    ],
+    "dependencies": []
+  },
   "Toast": {
     "stylesheet": "styles/components/toast.css",
     "parts": [

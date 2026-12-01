@@ -497,6 +497,7 @@ const figmaNodeIdByComponent = {
   ThemeToggle: '278:33',
   TimeField: '42:13',
   Timeline: '296:4',
+  Timer: undefined,
   Toast: '51:30',
   ToastViewport: '610:3312',
   Toggle: '40:11',
@@ -3045,6 +3046,17 @@ const apiReferenceByComponent = {
       'children', 'TimelineItem elements', 'required', 'Provides chronologically ordered milestones or activity events.'
     )
   ],
+  Timer: [
+    apiRow('mode', '"countdown" | "elapsed"', '"countdown"', 'Counts down to to, or up from from. A countdown stops at zero; elapsed time keeps counting.'),
+    apiRow('to, from', 'string | number | Date', '-', 'ISO 8601 date-time with Z or an offset, a calendar date (UTC), or epoch milliseconds. Invalid or offset-less date-times render --:-- and never throw.'),
+    apiRow('units', 'Array<"days" | "hours" | "minutes" | "seconds">', 'countdown: all four; elapsed: hours, minutes, seconds', 'Units shown, largest first. The largest unit absorbs the rest, so 36 hours stay 36 hours without days. Elements takes a space or comma separated list.'),
+    apiRow('format', '"clock" | "units"', '"clock"', 'clock shows 01:02:03 and drops a zero days field; units shows localized 1h 2m 3s.'),
+    apiRow('locale', 'string', 'runtime default', 'Localizes digits and unit labels through Intl. Malformed tags fall back to the default.'),
+    apiRow('announce', '"off" | "minute" | "complete"', '"off"', 'Updates a visually hidden polite live region at most once per minute plus completion, only at completion, or never. Ticks are never announced.'),
+    apiRow('completeLabel', 'string', '"Timer complete"', 'Text announced when a countdown reaches zero. Elements uses complete-label.'),
+    apiRow('now', 'number', 'Date.now()', 'Clock for the server render in epoch milliseconds. React uses it for the first render too, so pass the same value on server and client.'),
+    apiRow('onComplete', '() => void', '-', 'React: called once when a running countdown reaches zero. Astro and Elements dispatch the bubbling ui:timer-complete event instead.')
+  ],
   GradientDivider: [
     apiRow(
       'aria-hidden', 'ARIA boolean string', '"true"', 'Keeps the decorative gradient out of the accessibility tree unless explicitly overridden.'
@@ -3721,6 +3733,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   StatusDot: {
     when: 'Use to mark live, healthy, pending, or failing state beside text, inside a Badge, or in a sidebar row.',
     distinction: 'Color alone never carries the status: keep visible text nearby or pass label. Use Spinner for an in-progress wait and Badge for a status that needs words.'
+  },
+  Timer: {
+    when: 'Use for a live countdown to a deadline or launch, or for time elapsed since a session, call, or job started.',
+    distinction: 'Use FormattedDate for a fixed date, AnimatedNumber for a one-off count-up, and Progress when the remaining work, not time, matters. Give the timer an aria-label so the running value has context.'
   },
   Spinner: {
     when: 'Use for a short wait when progress cannot be measured.',
@@ -4865,6 +4881,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Orders milestones or activity events along a chronological track.',
       '<Timeline><TimelineItem><strong>10:00</strong> Design approved</TimelineItem><TimelineItem><strong>14:30</strong> Release deployed</TimelineItem></Timeline>'
+    ],
+    [
+      'Timer',
+      'Data display',
+      'Shows a live countdown or elapsed time that ticks each second without announcing every tick.',
+      '<Timer to="2026-12-31T23:59:59Z" format="units" announce="complete" aria-label="Offer ends in" />'
     ],
     [
       'AnimatedLogo',

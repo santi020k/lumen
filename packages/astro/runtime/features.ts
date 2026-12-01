@@ -59,6 +59,12 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       m.initSiteHeaders(scope)
     },
     cleanup: m.cleanupSiteHeaders })) },
+  { name: 'timer',
+    selector: '[data-ui-timer]',
+    load: () => import('./features/timer.js').then(m => ({ init: scope => {
+      m.initTimers(scope)
+    },
+    cleanup: m.cleanupTimers })) },
   { name: 'theme-toggle',
     selector: '[data-ui-theme-toggle]',
     load: () => import('./features/theme-toggle.js').then(m => ({ init: scope => {

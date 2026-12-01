@@ -160,6 +160,7 @@
       "Note": "f02429c1989198a3af77f779681d2ae47cd57f88464a7459e84545c14bd7395b",
       "Rating": "8364bc3da70c6ac7ea678c05a688d63876e42e85ca30d9cae9cd7a86a8dfc77b",
       "Timeline": "bc4b2a229a21d1980a16f06885e2f27b689f38c07ac72285fdd6219fbade71aa",
+      "Timer": "52d89be16d48697473464f9ef92581f1799f0bf25ae2c61aea5b2bf980000226",
       "AnimatedLogo": "e0cbc37bda31a8e8d0d71696262bff0c28e7947d4c034b60503752f20727a3ba",
       "AnimatedPortrait": "4998e080181971c7b59f9c091dd725ddda9ff0e65d204c54b8c3356fc102e1d2",
       "ButtonLink": "ed3536b36e599e0935df9556bf77c26bf9068409565a061914f92aa6e3a35562",
@@ -38312,6 +38313,390 @@
     {
       "apiReference": [
         {
+          "attribute": "mode",
+          "defaultValue": "\"countdown\"",
+          "description": "Counts down to to, or up from from. A countdown stops at zero; elapsed time keeps counting.",
+          "values": "\"countdown\" | \"elapsed\""
+        },
+        {
+          "attribute": "to, from",
+          "defaultValue": "-",
+          "description": "ISO 8601 date-time with Z or an offset, a calendar date (UTC), or epoch milliseconds. Invalid or offset-less date-times render --:-- and never throw.",
+          "values": "string | number | Date"
+        },
+        {
+          "attribute": "units",
+          "defaultValue": "countdown: all four; elapsed: hours, minutes, seconds",
+          "description": "Units shown, largest first. The largest unit absorbs the rest, so 36 hours stay 36 hours without days. Elements takes a space or comma separated list.",
+          "values": "Array<\"days\" | \"hours\" | \"minutes\" | \"seconds\">"
+        },
+        {
+          "attribute": "format",
+          "defaultValue": "\"clock\"",
+          "description": "clock shows 01:02:03 and drops a zero days field; units shows localized 1h 2m 3s.",
+          "values": "\"clock\" | \"units\""
+        },
+        {
+          "attribute": "locale",
+          "defaultValue": "runtime default",
+          "description": "Localizes digits and unit labels through Intl. Malformed tags fall back to the default.",
+          "values": "string"
+        },
+        {
+          "attribute": "announce",
+          "defaultValue": "\"off\"",
+          "description": "Updates a visually hidden polite live region at most once per minute plus completion, only at completion, or never. Ticks are never announced.",
+          "values": "\"off\" | \"minute\" | \"complete\""
+        },
+        {
+          "attribute": "completeLabel",
+          "defaultValue": "\"Timer complete\"",
+          "description": "Text announced when a countdown reaches zero. Elements uses complete-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "now",
+          "defaultValue": "Date.now()",
+          "description": "Clock for the server render in epoch milliseconds. React uses it for the first render too, so pass the same value on server and client.",
+          "values": "number"
+        },
+        {
+          "attribute": "onComplete",
+          "defaultValue": "-",
+          "description": "React: called once when a running countdown reaches zero. Astro and Elements dispatch the bubbling ui:timer-complete event instead.",
+          "values": "() => void"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/timer.css'\n\nimport {\n  getLumenTimerSnapshot,\n  type LumenTimerAnnounce,\n  type LumenTimerFormat,\n  type LumenTimerMode,\n  type LumenTimerUnit,\n  resolveLumenAstroProps,\n  resolveLumenTimerConfig\n} from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'span'> {\n  /** Polite live-region updates: at most once per minute, only at completion, or never. */\n  announce?: LumenTimerAnnounce\n  class?: string | null\n  className?: string\n  /** Announced when a countdown reaches zero. */\n  completeLabel?: string\n  /** `clock` renders `01:02:03`; `units` renders localized `1h 2m 3s`. */\n  format?: LumenTimerFormat\n  /** Elapsed-mode start: ISO 8601 date-time with an offset, a `Date`, or epoch milliseconds. */\n  from?: Date | number | string\n  locale?: string\n  mode?: LumenTimerMode\n  /** Render-time clock in epoch milliseconds, for deterministic output. Defaults to `Date.now()`. */\n  now?: number\n  /** Countdown target: ISO 8601 date-time with an offset, a `Date`, or epoch milliseconds. */\n  to?: Date | number | string\n  units?: readonly LumenTimerUnit[]\n}\n\nconst {\n  announce,\n  class: classProp = '',\n  className = '',\n  completeLabel,\n  format,\n  from,\n  locale,\n  mode,\n  now,\n  to,\n  units,\n  ...rest\n} = Astro.props\n\nconst config = resolveLumenTimerConfig({ announce, completeLabel, format, from, locale, mode, to, units })\nconst snapshot = getLumenTimerSnapshot(config, typeof now === 'number' && Number.isFinite(now) ? now : Date.now())\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-timer'\n], classProp, className)\n---\n\n<span\n  class:list={classList}\n  role=\"timer\"\n  aria-live=\"off\"\n  data-slot=\"timer\"\n  data-state={snapshot.state}\n  data-ui-timer\n  data-ui-timer-mode={config.mode}\n  data-ui-timer-instant={config.instant}\n  data-ui-timer-units={config.units.join(' ')}\n  data-ui-timer-format={config.format}\n  data-ui-timer-locale={config.locale}\n  data-ui-timer-announce={config.announce}\n  data-ui-timer-complete-label={config.completeLabel}\n  {...passthrough}\n>\n  <time class=\"ui-timer__value\" data-slot=\"timer-value\" datetime={snapshot.dateTime}>{snapshot.text}</time>\n  <span class=\"ui-sr-only\" data-slot=\"timer-announcer\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</span>\n",
+      "category": "Data display",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Shows a live countdown or elapsed time that ticks each second without announcing every tick.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/Timer.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<Timer to=\"2026-12-31T23:59:59Z\" format=\"units\" announce=\"complete\" aria-label=\"Offer ends in\" />",
+          "importStatement": "import { Timer } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "announce",
+              "optional": true,
+              "type": "LumenTimerAnnounce"
+            },
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "completeLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "format",
+              "optional": true,
+              "type": "LumenTimerFormat"
+            },
+            {
+              "name": "from",
+              "optional": true,
+              "type": "Date | number | string"
+            },
+            {
+              "name": "locale",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "mode",
+              "optional": true,
+              "type": "LumenTimerMode"
+            },
+            {
+              "name": "now",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "to",
+              "optional": true,
+              "type": "Date | number | string"
+            },
+            {
+              "name": "units",
+              "optional": true,
+              "type": "readonly LumenTimerUnit[]"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'span'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/timer.css'\n\nimport {\n  getLumenTimerSnapshot,\n  type LumenTimerAnnounce,\n  type LumenTimerFormat,\n  type LumenTimerMode,\n  type LumenTimerUnit,\n  resolveLumenAstroProps,\n  resolveLumenTimerConfig\n} from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'span'> {\n  /** Polite live-region updates: at most once per minute, only at completion, or never. */\n  announce?: LumenTimerAnnounce\n  class?: string | null\n  className?: string\n  /** Announced when a countdown reaches zero. */\n  completeLabel?: string\n  /** `clock` renders `01:02:03`; `units` renders localized `1h 2m 3s`. */\n  format?: LumenTimerFormat\n  /** Elapsed-mode start: ISO 8601 date-time with an offset, a `Date`, or epoch milliseconds. */\n  from?: Date | number | string\n  locale?: string\n  mode?: LumenTimerMode\n  /** Render-time clock in epoch milliseconds, for deterministic output. Defaults to `Date.now()`. */\n  now?: number\n  /** Countdown target: ISO 8601 date-time with an offset, a `Date`, or epoch milliseconds. */\n  to?: Date | number | string\n  units?: readonly LumenTimerUnit[]\n}\n\nconst {\n  announce,\n  class: classProp = '',\n  className = '',\n  completeLabel,\n  format,\n  from,\n  locale,\n  mode,\n  now,\n  to,\n  units,\n  ...rest\n} = Astro.props\n\nconst config = resolveLumenTimerConfig({ announce, completeLabel, format, from, locale, mode, to, units })\nconst snapshot = getLumenTimerSnapshot(config, typeof now === 'number' && Number.isFinite(now) ? now : Date.now())\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-timer'\n], classProp, className)\n---\n\n<span\n  class:list={classList}\n  role=\"timer\"\n  aria-live=\"off\"\n  data-slot=\"timer\"\n  data-state={snapshot.state}\n  data-ui-timer\n  data-ui-timer-mode={config.mode}\n  data-ui-timer-instant={config.instant}\n  data-ui-timer-units={config.units.join(' ')}\n  data-ui-timer-format={config.format}\n  data-ui-timer-locale={config.locale}\n  data-ui-timer-announce={config.announce}\n  data-ui-timer-complete-label={config.completeLabel}\n  {...passthrough}\n>\n  <time class=\"ui-timer__value\" data-slot=\"timer-value\" datetime={snapshot.dateTime}>{snapshot.text}</time>\n  <span class=\"ui-sr-only\" data-slot=\"timer-announcer\" aria-live=\"polite\" aria-atomic=\"true\"></span>\n</span>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "announce",
+            "aria-live",
+            "complete-label",
+            "data-slot",
+            "data-ui-timer",
+            "format",
+            "from",
+            "locale",
+            "mode",
+            "to",
+            "units",
+            "to, from",
+            "completeLabel",
+            "now",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-timer to=\"2026-12-31T23:59:59Z\" format=\"units\" announce=\"complete\" aria-label=\"Offer ends in\"></lumen-timer>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenTimerElementConfig = {\n  baseClassName: 'ui-timer',\n  defaults: { 'aria-live': 'off', 'data-slot': 'timer', 'data-ui-timer': '' },\n  observedAttributes: ['announce', 'complete-label', 'format', 'from', 'locale', 'mode', 'to', 'units'],\n  role: 'timer',\n  tagName: 'lumen-timer'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-timer"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<Timer to=\"2026-12-31T23:59:59Z\" format=\"units\" announce=\"complete\" aria-label=\"Offer ends in\" />",
+          "importStatement": "import { Timer } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "announce",
+              "optional": true,
+              "type": "LumenTimerAnnounce"
+            },
+            {
+              "name": "completeLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "format",
+              "optional": true,
+              "type": "LumenTimerFormat"
+            },
+            {
+              "name": "from",
+              "optional": true,
+              "type": "Date | number | string"
+            },
+            {
+              "name": "locale",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "mode",
+              "optional": true,
+              "type": "LumenTimerMode"
+            },
+            {
+              "name": "now",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "onComplete",
+              "optional": true,
+              "type": "() => void"
+            },
+            {
+              "name": "to",
+              "optional": true,
+              "type": "Date | number | string"
+            },
+            {
+              "name": "units",
+              "optional": true,
+              "type": "readonly LumenTimerUnit[]"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithRef<'span'>, 'children'>",
+          "source": "export interface TimerProps extends Omit<ComponentPropsWithRef<'span'>, 'children'> {\n  /** Polite live-region updates: at most once per minute, only at completion, or never (default). */\n  announce?: LumenTimerAnnounce\n  /** Announced when a countdown reaches zero. Defaults to `Timer complete`. */\n  completeLabel?: string\n  /** `clock` renders `01:02:03`; `units` renders localized `1h 2m 3s`. */\n  format?: LumenTimerFormat\n  /** Elapsed-mode start: ISO 8601 date-time with an offset, a `Date`, or epoch milliseconds. */\n  from?: Date | number | string\n  locale?: string\n  mode?: LumenTimerMode\n  /**\n   * Clock for the first render, in epoch milliseconds. Pass the same value to the server render and\n   * hydration for identical markup; later ticks always read `Date.now()`.\n   */\n  now?: number\n  /** Called once when a running countdown reaches zero. */\n  onComplete?: () => void\n  /** Countdown target: ISO 8601 date-time with an offset, a `Date`, or epoch milliseconds. */\n  to?: Date | number | string\n  units?: readonly LumenTimerUnit[]\n}\n\nexport const Timer = ({\n  announce,\n  className,\n  completeLabel,\n  format,\n  from,\n  locale,\n  mode: modeProp,\n  now,\n  onComplete,\n  to,\n  units: unitsProp,\n  ...props\n}: TimerProps) => {\n  const mode = resolveLumenTimerMode(modeProp)\n  const instant = parseLumenTimerInstant(mode === 'countdown' ? to : from)\n  const units = resolveLumenTimerUnits(mode, unitsProp).join(' ')\n\n  const config = useMemo(() => resolveLumenTimerConfig({\n    announce,\n    completeLabel,\n    format,\n    from: instant,\n    locale,\n    mode,\n    to: instant,\n    units\n  }), [announce, completeLabel, format, instant, locale, mode, units])\n\n  const formatter = useMemo(() => createLumenTimerFormatter(config.locale), [config.locale])\n  const [clock, setClock] = useState(() => readClock(now))\n  const [announcement, setAnnouncement] = useState('')\n  const clockRef = useRef(clock)\n  const previousRef = useRef<LumenTimerSnapshot | undefined>(undefined)\n  const onCompleteRef = useRef(onComplete)\n  // False for the server render and hydration; true afterwards and for client-only mounts.\n  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false)\n  const snapshot = getLumenTimerSnapshot(config, clock, formatter)\n\n  useEffect(() => {\n    onCompleteRef.current = onComplete\n  }, [onComplete])\n\n  useEffect(() => {\n    // Completion and announcements compare against what is on screen when the timer starts.\n    previousRef.current = getLumenTimerSnapshot(config, clockRef.current, formatter)\n\n    const ticker = createLumenTimerTicker(() => {\n      const current = Date.now()\n      const next = getLumenTimerSnapshot(config, current, formatter)\n      const previous = previousRef.current\n\n      previousRef.current = next\n\n      clockRef.current = current\n\n      setClock(current)\n\n      const message = getLumenTimerAnnouncement(config, previous, next)\n\n      if (message !== undefined) setAnnouncement(message)\n\n      if (isLumenTimerCompletion(previous, next)) onCompleteRef.current?.()\n\n      if (next.state !== 'running' || config.instant === undefined) return undefined\n\n      return getLumenTimerTickDelay(config.instant, Date.now())\n    }, document)\n\n    ticker.start()\n\n    return () => {\n      ticker.stop()\n    }\n  }, [config, formatter])\n\n  return (\n    <span\n      aria-live=\"off\"\n      className={composeClassName('ui-timer', className)}\n      data-slot=\"timer\"\n      data-state={snapshot.state}\n      data-ui-owner=\"react\"\n      data-ui-timer\n      // The server and hydration renders read different clocks; re-keying once after hydration\n      // replaces the server text with the live client value instead of leaving it stale.\n      key={hydrated ? 'client' : 'server'}\n      role=\"timer\"\n      suppressHydrationWarning\n      {...props}\n    >\n      <time\n        className=\"ui-timer__value\"\n        data-slot=\"timer-value\"\n        dateTime={snapshot.dateTime}\n        suppressHydrationWarning\n      >\n        {snapshot.text}\n      </time>\n      <span aria-atomic=\"true\" aria-live=\"polite\" className=\"ui-sr-only\" data-slot=\"timer-announcer\">\n        {announcement}\n      </span>\n    </span>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use for a live countdown to a deadline or launch, or for time elapsed since a session, call, or job started.",
+        "distinction": "Use FormattedDate for a fixed date, AnimatedNumber for a one-off count-up, and Progress when the remaining work, not time, matters. Give the timer an aria-label so the running value has context."
+      },
+      "kebab": "timer",
+      "keyboardInteractions": [],
+      "keywords": [
+        "and",
+        "animatednumber",
+        "announcing",
+        "aria",
+        "call",
+        "context",
+        "count",
+        "countdown",
+        "data",
+        "date",
+        "deadline",
+        "display",
+        "each",
+        "elapsed",
+        "every",
+        "fixed",
+        "for",
+        "formatteddate",
+        "give",
+        "has",
+        "job",
+        "label",
+        "launch",
+        "live",
+        "matters",
+        "not",
+        "off",
+        "one",
+        "progress",
+        "remaining",
+        "running",
+        "second",
+        "session",
+        "shows",
+        "since",
+        "started",
+        "that",
+        "the",
+        "tick",
+        "ticks",
+        "time",
+        "timer",
+        "use",
+        "value",
+        "when",
+        "without",
+        "work"
+      ],
+      "name": "Timer",
+      "props": [
+        {
+          "name": "announce",
+          "optional": true,
+          "type": "LumenTimerAnnounce"
+        },
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "completeLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "format",
+          "optional": true,
+          "type": "LumenTimerFormat"
+        },
+        {
+          "name": "from",
+          "optional": true,
+          "type": "Date | number | string"
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "mode",
+          "optional": true,
+          "type": "LumenTimerMode"
+        },
+        {
+          "name": "now",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "to",
+          "optional": true,
+          "type": "Date | number | string"
+        },
+        {
+          "name": "units",
+          "optional": true,
+          "type": "readonly LumenTimerUnit[]"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'span'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "children",
           "defaultValue": "required",
           "description": "Wraps any inline SVG logo and applies the reveal animation without changing its artwork.",
@@ -52595,8 +52980,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "c88603d031b742e537c8b9cde213680d10ce16c8c05c4b3725e9d2743c984dbe",
-    "componentCount": 214,
+    "catalogHash": "7835bdcda7b6b6174ab781a811f3e96c7495e53a24c9a85a7c6c12eadab3abbb",
+    "componentCount": 215,
     "nativeComponentCount": 125,
     "packages": [
       "@santi020k/lumen-astro",

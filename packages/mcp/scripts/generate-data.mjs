@@ -706,6 +706,7 @@ const elementsExampleOverrides = {
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
   StatusDot: '<lumen-badge variant="success"><lumen-status-dot pulse></lumen-status-dot>Operational</lumen-badge>',
+  Timer: '<lumen-timer to="2026-12-31T23:59:59Z" format="units" announce="complete" aria-label="Offer ends in"></lumen-timer>',
   Hero: `<lumen-hero id="home-hero" layout="split">
   <div data-slot="hero-content">
     <p class="ui-eyebrow" data-slot="hero-eyebrow">Open source</p>
@@ -1048,6 +1049,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/selection-card.ts')),
     await readIfExists(p('packages/elements/src/components/split-text.ts')),
     await readIfExists(p('packages/elements/src/components/status-dot.ts')),
+    await readIfExists(p('packages/elements/src/components/timer.ts')),
     await readIfExists(p('packages/elements/src/components/headers.ts')),
     await readIfExists(p('packages/elements/src/components/site-chrome.ts')),
     await readIfExists(p('packages/elements/src/components/install-command.ts')),
@@ -1076,6 +1078,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/form-primitives.tsx')),
     await readIfExists(p('packages/react/src/secret-value.tsx')),
     await readIfExists(p('packages/react/src/site-header.tsx')),
+    await readIfExists(p('packages/react/src/timer.tsx')),
     await readIfExists(p('packages/react/src/install-command.tsx')),
     await readIfExists(p('packages/react/src/terminal.tsx')),
     await readIfExists(p('packages/react/src/selection-card.tsx')),

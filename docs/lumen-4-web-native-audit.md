@@ -190,6 +190,7 @@ or store update is implied by this audit.
 | `Note` | Counterpart | `banner` |
 | `Rating` | Counterpart | `rating`; Whole-number controlled selection with localized option labels. |
 | `Timeline` | Counterpart | `timeline`; Host-owned chronological content with explicit terminal connectors. |
+| `Timer` | Composition | `text` plus host-owned clock ticks, completion handling and throttled accessibility announcements; native timers and live activities stay platform-owned. |
 | `AnimatedLogo` | Composition | `graphic` plus host slots/state; no matching standalone export. |
 | `AnimatedPortrait` | Composition | `image` plus host slots/state; no matching standalone export. |
 | `ButtonLink` | Composition | `button` plus host slots/state; no matching standalone export. |

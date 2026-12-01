@@ -208,6 +208,7 @@ import {
 } from './components/testimonial.js'
 import { LumenTextRollElement as GranularLumenTextRollElement, lumenTextRollElementConfig } from './components/text-roll.js'
 import { LumenTimelineElement as GranularLumenTimelineElement, lumenTimelineElementConfig } from './components/timeline.js'
+import { LumenTimerElement as GranularLumenTimerElement, lumenTimerElementConfig } from './components/timer.js'
 import {
   LumenVirtualListElement as GranularLumenVirtualListElement,
   lumenVirtualListElementConfig
@@ -1295,6 +1296,7 @@ const elementConfigs = {
   },
   Rating: { baseClassName: 'ui-rating', tagName: 'lumen-rating' },
   Timeline: lumenTimelineElementConfig,
+  Timer: lumenTimerElementConfig,
   AnimatedLogo: {
     baseClassName: 'ui-animated-logo',
     tagName: 'lumen-animated-logo'
@@ -12239,6 +12241,7 @@ const granularElementClasses: Partial<
   CheckboxCard: LumenCheckboxCardElement,
   RadioCard: LumenRadioCardElement,
   Timeline: GranularLumenTimelineElement,
+  Timer: GranularLumenTimerElement,
   CardContent: GranularLumenCardContentElement,
   CardDescription: GranularLumenCardDescriptionElement,
   CardFooter: GranularLumenCardFooterElement,
@@ -12648,6 +12651,7 @@ export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
 export { GranularLumenSecretValueElement as LumenSecretValueElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
+export { GranularLumenTimerElement as LumenTimerElement }
 export { GranularLumenHeroElement as LumenHeroElement }
 export { GranularLumenPageHeaderElement as LumenPageHeaderElement }
 export { GranularLumenSectionHeaderElement as LumenSectionHeaderElement }
