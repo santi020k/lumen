@@ -55,3 +55,51 @@ test('theme gallery contains usable choices at narrow widths and enlarged text',
   await harbor.click()
   await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
 })
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`nested Classic charts resolve their own semantic colors in ${mode} mode`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: mode })
+    await openEnhancedPage(page, '/docs')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', `lumen-${mode}`)
+    const roles = mode === 'light'
+      ? {
+          axis: '189 8% 36%',
+          grid: '39 11% 76%',
+          reference: '190 11% 29%',
+          selection: '193 79% 26%',
+          'tooltip-background': '190 22% 12%',
+          'tooltip-foreground': '48 40% 99%'
+        }
+      : {
+          axis: '166 7% 68%',
+          grid: '182 7% 32%',
+          reference: '160 8% 79%',
+          selection: '185 56% 72%',
+          'tooltip-background': '45 18% 94%',
+          'tooltip-foreground': '190 14% 8%'
+        }
+    const resolved = await page.evaluate(expectedRoles => {
+      // A preset-only boundary must rebind inherited chart roles to its local palette.
+      const classic = document.createElement('div')
+      classic.dataset.lumenPreset = 'classic'
+      document.body.append(classic)
+      const values = Object.entries(expectedRoles).map(([role, expected]) => {
+        const actualProbe = document.createElement('span')
+        const expectedProbe = document.createElement('span')
+        actualProbe.style.color = `hsl(var(--chart-${role}))`
+        expectedProbe.style.color = `hsl(${expected})`
+        classic.append(actualProbe, expectedProbe)
+        return {
+          role,
+          actual: getComputedStyle(actualProbe).color,
+          expected: getComputedStyle(expectedProbe).color
+        }
+      })
+      classic.remove()
+      return values
+    }, roles)
+    for (const { role, actual, expected } of resolved) {
+      expect(actual, `Classic ${mode} chart ${role}`).toBe(expected)
+    }
+  })
+}
