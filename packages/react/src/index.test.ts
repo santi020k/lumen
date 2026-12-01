@@ -112,6 +112,12 @@ const withHookDispatcher = <Value>(callback: () => Value): Value => {
     useLayoutEffect: () => null,
     useId: () => `test-${++idIndex}`,
     useMemo: (factory: () => unknown) => factory(),
+    // Rendering never dispatches, so the reducer only needs its initial state.
+    useReducer: (
+      _reducer: unknown,
+      initialArg: unknown,
+      init?: (initialArg: unknown) => unknown
+    ) => [init ? init(initialArg) : initialArg, () => undefined],
     useSyncExternalStore: (
       _subscribe: unknown,
       _getSnapshot: unknown,

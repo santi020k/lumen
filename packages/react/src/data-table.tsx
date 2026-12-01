@@ -205,9 +205,13 @@ const useRowIds = (
 
 const listOf = (sort: DataTableSort | null): DataTableSort[] => sort ? [sort] : []
 
-const useSorting = ({ sort, defaultSort, sorting, defaultSorting, onSortChange, onSortingChange }: Pick<
-  DataTableProps, 'defaultSort' | 'defaultSorting' | 'onSortChange' | 'onSortingChange' | 'sort' | 'sorting'
->) => {
+type DataTableSortingKey = 'defaultSort' | 'defaultSorting' | 'onSortChange' | 'onSortingChange' | 'sort' | 'sorting'
+
+type DataTableSortingInput = { [Key in DataTableSortingKey]: DataTableProps[Key] | undefined }
+
+const useSorting = ({
+  sort, defaultSort, sorting, defaultSorting, onSortChange, onSortingChange
+}: DataTableSortingInput) => {
   const [uncontrolled, setUncontrolled] = useState<DataTableSort[]>(() => (
     defaultSorting === undefined ? listOf(validDataTableSort(defaultSort)) : validDataTableSorting(defaultSorting)
   ))

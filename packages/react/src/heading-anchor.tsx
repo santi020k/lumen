@@ -61,6 +61,8 @@ const subscribeToLocation = (onChange: () => void): (() => void) => {
   }
 }
 
+// Treat the id as untrusted input: a missing or blank id renders the heading without a permalink.
+const resolveHeadingId = (id: unknown): string => resolveLumenOptionalText(id) ?? ''
 const readLocation = (): string => window.location.href
 // No location exists while rendering on the server, so the copy button stays hidden until hydration.
 const readServerLocation = (): undefined => undefined
@@ -103,7 +105,7 @@ export const HeadingAnchor = ({
 }: HeadingAnchorProps) => {
   const resolvedLevel = normalizeLumenHeadingAnchorLevel(level)
   const Heading = `h${resolvedLevel}` as const
-  const headingId = id.trim()
+  const headingId = resolveHeadingId(id)
   const href = resolveLumenHeadingAnchorHref(headingId)
   const sectionName = resolveLumenOptionalText(label) ?? collapse(textOf(children))
   const location = useSyncExternalStore<string | undefined>(subscribeToLocation, readLocation, readServerLocation)

@@ -109,7 +109,7 @@ describe('LoadMore', () => {
     expect(source).toContain('hidden={state === \'done\'}')
     expect(source).toContain('data-slot="load-more-status" role="status" aria-live="polite" aria-atomic="true"')
     // Loading keeps the button focusable instead of disabling it.
-    expect(source).not.toMatch(/\bdisabled=\{/u)
+    expect(source).not.toMatch(/(?<![\w-])disabled=\{/u)
   })
 
   test('registers a lazy runtime feature', () => {

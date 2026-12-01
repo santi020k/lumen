@@ -27,18 +27,18 @@ const items = [
   </Button>
   <Sidebar class="sidebar-item-example__sidebar">
     <nav aria-label="Workspace">
-      {items.map(item => (
-        <SidebarItem badge={item.badge} current={item.current} description={item.description} disabled={item.disabled} href={item.href} label={item.label}>
-          <Icon slot="icon" name={item.icon} />
+      {items.map(({ icon, ...item }) => (
+        <SidebarItem {...item}>
+          <Icon slot="icon" name={icon} />
         </SidebarItem>
       ))}
     </nav>
   </Sidebar>
   <Sheet aria-label="Workspace navigation" id="sidebar-item-example-sheet">
     <nav aria-label="Workspace">
-      {items.map(item => (
-        <SidebarItem badge={item.badge} current={item.current} description={item.description} disabled={item.disabled} href={item.href} label={item.label}>
-          <Icon slot="icon" name={item.icon} />
+      {items.map(({ icon, ...item }) => (
+        <SidebarItem {...item}>
+          <Icon slot="icon" name={icon} />
         </SidebarItem>
       ))}
     </nav>

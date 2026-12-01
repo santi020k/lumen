@@ -707,6 +707,25 @@ export function Example() {
 `
 
 const reactOverrides: Record<string, string> = {
+  RouteProgress: `'use client'
+
+import { useState } from 'react'
+import { Button, RouteProgress } from '@santi020k/lumen-react'
+
+// Drive active from your router's pending navigation state.
+export function Example() {
+  const [loading, setLoading] = useState(false)
+
+  return (
+    <>
+      <RouteProgress active={loading} id="demo-route-progress" label="Loading demo page" />
+      <Button onClick={() => setLoading(current => !current)} variant="secondary">
+        {loading ? 'Finish loading' : 'Start loading'}
+      </Button>
+    </>
+  )
+}
+`,
   SettingsRow: `import { Button, Card, NativeSelect, SectionHeader, Segmented, SettingsRow, Switch } from '@santi020k/lumen-react'
 
 export const Example = () => (

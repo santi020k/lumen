@@ -2278,21 +2278,6 @@ export const lumenRegistry = {
       ]
     },
     {
-      name: 'LoadMore',
-      type: 'component',
-      description: 'Requests the next page of a feed with a button or infinite scroll, and announces what was added.',
-      category: 'Navigation',
-      files: [
-        'packages/astro/components/LoadMore.astro',
-        'packages/astro/styles/lumen.css',
-        'packages/astro/runtime/UIPrimitives.astro'
-      ],
-      dependencies: [
-        'styles',
-        'runtime'
-      ]
-    },
-    {
       name: 'MediaViewport',
       type: 'component',
       description: 'Inspects application-owned media with bounded zoom, pan and keyboard alternatives.',
@@ -2526,6 +2511,21 @@ export const lumenRegistry = {
       category: 'Forms',
       files: [
         'packages/astro/components/ListBox.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'LoadMore',
+      type: 'component',
+      description: 'Requests the next page of a feed with a button or infinite scroll, and announces what was added.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/LoadMore.astro',
         'packages/astro/styles/lumen.css',
         'packages/astro/runtime/UIPrimitives.astro'
       ],

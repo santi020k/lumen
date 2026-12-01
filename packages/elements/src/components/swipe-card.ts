@@ -59,7 +59,7 @@ export class LumenSwipeCardElement extends LumenElement {
     super.connectedCallback()
 
     // A synchronous define in <head> can upgrade before the parser appends the children.
-    if (!this.part('swipe-card-card') && this.ownerDocument.readyState === 'loading') {
+    if (!this.findPart('swipe-card-card') && this.ownerDocument.readyState === 'loading') {
       this.waitForParse()
 
       return
@@ -106,7 +106,7 @@ export class LumenSwipeCardElement extends LumenElement {
     this.controller = createLumenSwipeCardController(this)
   }
 
-  private part(slot: string, direction?: LumenSwipeCardDirection): HTMLElement | undefined {
+  private findPart(slot: string, direction?: LumenSwipeCardDirection): HTMLElement | undefined {
     const selector = direction === undefined ?
       `[data-slot="${slot}"]` :
       `[data-slot="${slot}"][data-direction="${direction}"]`
@@ -130,7 +130,7 @@ export class LumenSwipeCardElement extends LumenElement {
   }
 
   private render(): void {
-    if (this.part('swipe-card-card')) {
+    if (this.findPart('swipe-card-card')) {
       this.sync()
 
       return
@@ -193,7 +193,7 @@ export class LumenSwipeCardElement extends LumenElement {
     if (label) this.setAttribute('aria-label', label)
     else this.removeAttribute('aria-label')
 
-    const hint = this.part('swipe-card-hint')
+    const hint = this.findPart('swipe-card-hint')
 
     if (hint) hint.textContent = this.text('hint') ?? defaultHint
 
@@ -203,9 +203,9 @@ export class LumenSwipeCardElement extends LumenElement {
   private syncAction(direction: LumenSwipeCardDirection): void {
     const text = this.text(`${direction}-label`) ?? defaultLabels[direction]
     const tone = resolveLumenSwipeCardTone(direction, this.getAttribute(`${direction}-tone`))
-    const button = this.part('swipe-card-action', direction)
+    const button = this.findPart('swipe-card-action', direction)
 
-    for (const element of [this.part('swipe-card-cue', direction), button]) {
+    for (const element of [this.findPart('swipe-card-cue', direction), button]) {
       if (!element) continue
 
       element.textContent = text

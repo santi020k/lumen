@@ -141,9 +141,13 @@ export const SchemaFormRecipe = <Output,>({
 
       const serverErrors = normalizeLumenFormErrors(await submit(result.value))
 
-      const fields = serverErrors.fields.map(item => (
-        item.controlId ? item : { ...item, controlId: controlIdFor(form, item.name) }
-      ))
+      const fields = serverErrors.fields.map(item => {
+        if (item.controlId) return item
+
+        const controlId = controlIdFor(form, item.name)
+
+        return controlId ? { ...item, controlId } : item
+      })
 
       const next = { fields, form: serverErrors.form }
 

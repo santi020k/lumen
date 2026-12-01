@@ -40,6 +40,7 @@ describe('status display components', () => {
     expect(source).toContain('data-invalid={formatted.valid ? undefined : \'\'}')
     expect(source).toContain('<span aria-hidden="true" data-slot="formatted-number-text">{formatted.text}</span>')
     expect(source).toContain('<span class="ui-sr-only">{formatted.accessibleText}</span>')
+    expect(source).toContain('{formatted.accessibleText === undefined && formatted.text}')
     expect(source).not.toContain('<script')
   })
 

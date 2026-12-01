@@ -88,11 +88,8 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   data-slot="formatted-number"
   value={formatted.value}
   {...passthrough}
->{formatted.accessibleText === undefined ?
-formatted.text :
-(
-  <Fragment><span aria-hidden="true" data-slot="formatted-number-text">{formatted.text}</span><span class="
-    ui-sr-only
-  "
-                                                                                              >{formatted.accessibleText}</span></Fragment>
-)}</Tag>
+>
+  {formatted.accessibleText === undefined && formatted.text}
+  {formatted.accessibleText !== undefined && <span aria-hidden="true" data-slot="formatted-number-text">{formatted.text}</span>}
+  {formatted.accessibleText !== undefined && <span class="ui-sr-only">{formatted.accessibleText}</span>}
+</Tag>
