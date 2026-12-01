@@ -47,7 +47,7 @@ const notice = [
   '# Lumen theme fonts',
   '',
   'Lumen redistributes these fonts under the SIL Open Font License 1.1. The variable TrueType files are unmodified.',
-  'The web WOFF2 files are the Fontsource latin and latin-ext unicode-range subsets of the same fonts. No Reserved Font Names are declared.',
+  'The web WOFF2 files are latin and latin-ext unicode-range subsets of the same fonts; each entry names its subset source. No Reserved Font Names are declared.',
   ''
 ]
 
@@ -64,7 +64,7 @@ for (const [id, font] of Object.entries(catalog.fonts)) {
 
   for (const { directory, name } of Object.values(nativeDirectories)) outputs.set(`${directory}/${name(id, font)}`, variable)
 
-  const license = (await read(`fonts/${id}/OFL.txt`)).toString('utf8').trim()
+  const license = (await read(`fonts/${id}/OFL.txt`)).toString('utf8').split('\n').map(line => line.trimEnd()).join('\n').trim()
 
   notice.push(`## ${font.family}`, '', `- Source: ${font.source}`, `- Web subsets: ${font.webSource}`, `- ${font.copyright}`, '', '```text', license, '```', '')
 }

@@ -125,3 +125,27 @@ test('Santi solid foreground is independent of the default foundation', () => {
 
   assert.equal(resolveNamedThemes(changed, site, fonts).santi020k.dark.onBrand, '#FFFFFF')
 })
+
+test('Classic preserves historical foundations independently of the new default', () => {
+  assert.equal(themes.classic.light.brand, '#0E6077')
+
+  assert.equal(themes.classic.light.brandSolid, '#115869')
+
+  assert.equal(themes.classic.dark.canvas, '#121617')
+
+  assert.deepEqual(themes.classic.radii, { sm: 6, md: 10, lg: 12 })
+
+  assert.equal(themes.classic.typography.family, 'Montserrat')
+
+  assert.equal(themes.classic.chartBrand.light, themes.classic.light.brand)
+
+  assert.equal(themes.classic.onSuccess.dark, themes.classic.dark.canvas)
+})
+
+test('per-scheme named status overrides require both schemes and resolved colors', () => {
+  const changed = structuredClone(source)
+
+  changed.$extensions['com.santi020k.lumen'].readingThemes.classic.onSuccess = { light: '0 0% 100%' }
+
+  assert.throws(() => resolveNamedThemes(changed, site, fonts), /classic onSuccess colors/u)
+})

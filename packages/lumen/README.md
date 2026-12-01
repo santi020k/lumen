@@ -503,3 +503,15 @@ The optional `tailwind.css` bridge (Lumen 4.3+) maps semantic colors to utilitie
 Use component props for behavior and utilities for local presentation. The standalone stylesheet
 does not require Tailwind. See the [Tailwind guide](https://lumen.santi020k.com/docs/web/tailwind)
 for framework examples, source detection, and Preflight choices.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status contrast safety is retained: the historical light warning is slightly darkened to
+meet AA text contrast on Classic surfaces.

@@ -68,6 +68,10 @@
       "types": "./dist/themes/signal.d.ts",
       "import": "./dist/themes/signal.js"
     },
+    "./themes/classic": {
+      "types": "./dist/themes/classic.d.ts",
+      "import": "./dist/themes/classic.js"
+    },
     "./themes/kinjar": {
       "types": "./dist/themes/kinjar.d.ts",
       "import": "./dist/themes/kinjar.js"

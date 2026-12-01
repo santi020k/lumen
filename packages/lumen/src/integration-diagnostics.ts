@@ -1166,7 +1166,7 @@ const collectCssFindings = (
 })
 
 const namedAppearance = (name: string, value: string): string | undefined => {
-  if (name === 'data-lumen-preset' && ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'studio', 'glass'].includes(value)) return value
+  if (name === 'data-lumen-preset' && ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic', 'studio', 'glass'].includes(value)) return value
 
   if (name === 'data-theme' && value.startsWith('santi020k-')) return 'santi020k'
 

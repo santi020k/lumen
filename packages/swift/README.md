@@ -862,3 +862,12 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 ### Default v6 typography
 
 The v6 default preset and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. Dynamic Type and explicitly supplied text styles remain supported. Named themes keep their own typography; Studio and Glass retain their prior font behavior.
+
+## Lumen Classic
+
+Use `LumenTheme(.classic, scheme: .light)` for the previous warm neutrals, teal actions, Montserrat,
+and 6/10/12px radii. The existing bundled-font registration and platform fallback rules apply.
+The redesigned default remains unchanged. Native charts use the existing named-theme teal
+scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
+Status contrast safety is retained: the historical light warning is slightly darkened to meet
+AA text contrast. Classic preserves appearance, not old runtime behavior.

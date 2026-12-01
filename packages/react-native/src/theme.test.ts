@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import { classicTheme } from './themes/classic.js'
 import { clayTheme } from './themes/clay.js'
 import { fieldTheme } from './themes/field.js'
 import { kinjarTheme } from './themes/kinjar.js'
@@ -245,5 +246,18 @@ describe('product theme appearance', () => {
 
     expect(Object.keys(sources).sort()).toEqual(['Bricolage Grotesque', 'Manrope'])
     expect(sources.Manrope).toBe(lumenThemeFonts.manrope.source)
+  })
+})
+
+describe('Lumen Classic', () => {
+  test.each(['light', 'dark'] as const)('preserves teal actions and Montserrat in %s', scheme => {
+    const theme = createLumenTheme(scheme, { definition: classicTheme })
+    expect(theme.colors).toEqual(classicTheme[scheme])
+    expect(theme.radii.md).toBe(10)
+    expect(theme.radii.sm).toBe(6)
+    expect(theme.appearance?.fontFamily).toBe('Montserrat')
+    expect(theme.chartColors.series1).toBe(classicTheme[scheme].brand)
+    expect(lumenThemeFontSources(classicTheme).Montserrat).toBe(lumenThemeFonts.montserrat.source)
+    expect(resolveLumenButtonColors(theme.colors, 'primary', theme.appearance).backgroundColor).toBe(classicTheme[scheme].brandSolid)
   })
 })
