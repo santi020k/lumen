@@ -11,6 +11,7 @@ const measurements = [
   { file: 'packages/elements/dist/components/world-map.js', gzip: 3_500, packageName: '@santi020k/lumen-elements', raw: 14_000 },
   { file: 'packages/core/dist/motion.js', gzip: 1_500, packageName: '@santi020k/lumen-core', raw: 4_500 },
   { file: 'packages/lumen/styles/motion.css', gzip: 1_000, packageName: '@santi020k/lumen', raw: 3_800 },
+  { file: 'packages/lumen/styles/route-motion.css', gzip: 1_600, packageName: '@santi020k/lumen', raw: 7_500 },
   { file: 'packages/elements/dist/consumer-behaviors.js', gzip: 1_100, packageName: '@santi020k/lumen-elements', raw: 3_000 },
   { file: 'packages/core/dist/chart-activation.js', gzip: 1_300, packageName: '@santi020k/lumen-core', raw: 4_500 },
   { file: 'packages/react/dist/chart-recipes.js', gzip: 700, packageName: '@santi020k/lumen-react', raw: 1_800 },

@@ -127,6 +127,7 @@
     "./styles/manifest.json": "./styles/manifest.json",
     "./styles/critical.css": "./styles/critical.css",
     "./styles/motion.css": "./styles/motion.css",
+    "./styles/route-motion.css": "./styles/route-motion.css",
     "./styles/world-map.css": "./styles/world-map.css",
     "./layers.css": "./styles/layers.css",
     "./tailwind.css": "./styles/tailwind.css",

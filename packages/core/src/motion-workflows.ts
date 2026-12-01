@@ -1,4 +1,5 @@
 import { lumenDurations, lumenEasings } from './foundations.generated.js'
+import type { LumenRouteMove } from './route-motion.js'
 
 /** Interaction workflows keep the short durations; editorial entrance and scene tokens are for reveals. */
 export type LumenWorkflowDuration = 'fast' | 'standard' | 'slow'
@@ -353,9 +354,43 @@ export const bindLumenMotionGroup = (
   }
 }
 
+export interface LumenViewTransitionOptions {
+  /**
+   * Marks the root with `data-ui-route-motion` for the opt-in route motion stylesheet while the
+   * transition runs, and `data-ui-route-glide` when a section marker should travel.
+   */
+  routeMove?: LumenRouteMove | undefined
+}
+
+// The latest route mark on each root, so a settling older transition never clears a newer one.
+const routeMarks = new WeakMap<HTMLElement, symbol>()
+
+/** Marks the document root for one transition and clears it once that transition settles. */
+const markLumenRouteMove = (root: HTMLElement, move: LumenRouteMove | undefined): (() => void) => {
+  if (!move) return () => undefined
+
+  const mark = Symbol('route-move')
+
+  routeMarks.set(root, mark)
+
+  root.dataset.uiRouteMotion = move.motion
+
+  root.toggleAttribute('data-ui-route-glide', move.glide)
+
+  return () => {
+    if (routeMarks.get(root) !== mark) return
+
+    routeMarks.delete(root)
+
+    delete root.dataset.uiRouteMotion
+
+    root.removeAttribute('data-ui-route-glide')
+  }
+}
+
 /** Execute application updates exactly once, whether a view transition is available or not. */
 export const runLumenViewTransition = async (
-  ownerDocument: Document, update: () => void | Promise<void>
+  ownerDocument: Document, update: () => void | Promise<void>, options: LumenViewTransitionOptions = {}
 ): Promise<void> => {
   const view = ownerDocument.defaultView
 
@@ -376,10 +411,13 @@ export const runLumenViewTransition = async (
   }
 
   let transition: ViewTransition
+  const clearRouteMove = markLumenRouteMove(ownerDocument.documentElement, options.routeMove)
 
   try {
     transition = ownerDocument.startViewTransition(once)
   } catch {
+    clearRouteMove()
+
     await once()
 
     return
@@ -388,7 +426,7 @@ export const runLumenViewTransition = async (
   // Rendering/animation failures must not suppress a successful application update.
   void transition.ready.catch(() => undefined)
 
-  void transition.finished.catch(() => undefined)
+  void transition.finished.catch(() => undefined).finally(clearRouteMove)
 
   await transition.updateCallbackDone
 

@@ -649,6 +649,11 @@ disclosure height transitions and the CSS reduction scope. This small optional s
 with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
 helper's system and local reduced-motion checks work without this CSS import.
 
+Import `@santi020k/lumen/styles/route-motion.css` as well to give page view transitions directional
+presets. They act only while the document root carries `data-ui-route-motion`, which
+`runLumenViewTransition(document, update, { routeMove })` or the Astro `bindLumenRouteMotion` hook
+sets from `resolveLumenRouteMove`. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
+
 When using Tailwind, import Lumen's layer order before either stylesheet:
 
 ```css

@@ -302,3 +302,90 @@ test('focusing an item that is still waiting to enter shows it at once', () => {
 
   controller.destroy()
 })
+
+test('a route move marks the root for the transition and clears once it settles', async () => {
+  let settle = (): void => undefined
+  const finished = new Promise<void>(resolve => {
+    settle = resolve
+  })
+  let marked: string | undefined
+
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    value: (update: () => Promise<void>) => {
+      marked = document.documentElement.dataset.uiRouteMotion
+
+      const updateCallbackDone = update()
+
+      return { finished, ready: Promise.resolve(), updateCallbackDone }
+    }
+  })
+
+  const running = runLumenViewTransition(document, vi.fn(), { routeMove: { glide: true, motion: 'next' } })
+
+  await Promise.resolve()
+
+  expect(marked).toBe('next')
+  expect(document.documentElement.hasAttribute('data-ui-route-glide')).toBe(true)
+
+  settle()
+
+  await running
+
+  await Promise.resolve()
+
+  expect(document.documentElement.hasAttribute('data-ui-route-motion')).toBe(false)
+  expect(document.documentElement.hasAttribute('data-ui-route-glide')).toBe(false)
+})
+
+test('a skipped transition never marks the root', async () => {
+  const startViewTransition = vi.fn()
+  const update = vi.fn()
+
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, value: startViewTransition })
+
+  preference.matches = true
+
+  await runLumenViewTransition(document, update, { routeMove: { glide: false, motion: 'deeper' } })
+
+  expect(startViewTransition).not.toHaveBeenCalled()
+  expect(update).toHaveBeenCalledOnce()
+  expect(document.documentElement.hasAttribute('data-ui-route-motion')).toBe(false)
+})
+
+test('an older transition settling never clears the marks of a newer one with the same motion', async () => {
+  const settles: (() => void)[] = []
+
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    value: (update: () => Promise<void>) => {
+      const finished = new Promise<void>(resolve => {
+        settles.push(resolve)
+      })
+
+      return { finished, ready: Promise.resolve(), updateCallbackDone: update() }
+    }
+  })
+
+  const routeMove = { glide: true, motion: 'next' } as const
+  const first = runLumenViewTransition(document, vi.fn(), { routeMove })
+  const second = runLumenViewTransition(document, vi.fn(), { routeMove })
+
+  settles[0]?.()
+
+  await first
+
+  await Promise.resolve()
+
+  expect(document.documentElement.dataset.uiRouteMotion).toBe('next')
+  expect(document.documentElement.hasAttribute('data-ui-route-glide')).toBe(true)
+
+  settles[1]?.()
+
+  await second
+
+  await Promise.resolve()
+
+  expect(document.documentElement.hasAttribute('data-ui-route-motion')).toBe(false)
+  expect(document.documentElement.hasAttribute('data-ui-route-glide')).toBe(false)
+})

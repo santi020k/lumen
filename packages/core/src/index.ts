@@ -479,6 +479,14 @@ export {
   lumenRichTextToggleCommands
 } from './rich-text.js'
 export {
+  type LumenRouteMotion,
+  lumenRouteMotions,
+  type LumenRouteMove,
+  type LumenRouteMoveInput,
+  normalizeLumenRouteMotion,
+  resolveLumenRouteMove
+} from './route-motion.js'
+export {
   createLumenRouteProgressController,
   type LumenRouteProgressController,
   type LumenRouteProgressControllerOptions,
