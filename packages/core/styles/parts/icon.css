@@ -68,6 +68,12 @@
 }
 
 @layer lumen.components {
+  .ui-app-header__leading > .ui-button--icon .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
+    --ui-icon-size: 1rem;
+  }
+}
+
+@layer lumen.components {
   :where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar])
     :where(.ui-button, .ui-toggle, button[data-ui-editor-command])
     .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
@@ -84,6 +90,13 @@
 @layer lumen.components {
   .ui-range-input > .ui-button .ui-icon {
     flex-shrink: 0;
+    color: hsl(var(--ink-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-filter-bar__active > .ui-button .ui-icon {
+    --ui-icon-size: 0.875rem;
     color: hsl(var(--ink-muted));
   }
 }

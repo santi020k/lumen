@@ -7,8 +7,8 @@ import '../styles/components/range-chart.css'
 import {
   createLumenRangeDatumActivation,
   createLumenRangeGeometry,
+  formatLumenChartTicks,
   getLumenChartCategoryTicks,
-  getLumenChartTicks,
   getLumenChartToneClassName,
   type LumenChartLabels,
   type LumenChartTone,
@@ -55,7 +55,8 @@ const {
 const width = 640
 const height = 320
 const padding = 44
-const geometry = createLumenRangeGeometry(data, { height, padding, width })
+const geometry = createLumenRangeGeometry(data, { height, padding, paddingRight: 24, paddingTop: 16, width })
+const { plot } = geometry
 const resolvedLabels = resolveLumenChartLabels(labels)
 
 const summary =
@@ -67,13 +68,17 @@ const summary =
 const categoryTicks = getLumenChartCategoryTicks(
   geometry.points.map(point => String(point.xLabel ?? point.x)),
   {
-    start: padding,
-    end: width - padding,
+    bounds: { end: width, start: 0 },
+    maximumFontSize: 22,
+    start: plot.left,
+    end: plot.right,
     positions: geometry.points.map(point => point.xCoordinate)
   }
 )
 
-const ticks = getLumenChartTicks(geometry.domain)
+const { ticks } = geometry
+const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
+const tickLabels = formatLumenChartTicks(ticks, { formatValue: Astro.props.formatValue, locale })
 
 const datumActions = drilldown
   ? geometry.points.map(point =>
@@ -91,10 +96,10 @@ const datumActions = drilldown
   <div aria-label={resolvedLabels.chartData} class="ui-chart__plot" role="region" tabindex="0" hidden={geometry.points.length === 0}><svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`}><g class="
     ui-chart__grid
   "
-                                                                                                                                                                                                >{ticks.map(tick => {
- const y = scaleLumenChartValue(tick, geometry.domain, height - padding, padding)
+                                                                                                                                                                                                >{ticks.map((tick, index) => {
+ const y = scaleLumenChartValue(tick, geometry.domain, plot.bottom, plot.top)
 
- return <><line x1={padding} x2={width - padding} y1={y} y2={y}/><text x={padding - 8} y={y}>{formatValue(tick)}</text></>
+ return <><line x1={plot.left} x2={plot.right} y1={y} y2={y}/><text x={plot.left - 8} y={y}>{tickLabels[index]}</text></>
 })}</g><g class="ui-chart__axis-labels">{categoryTicks.map(tick => <text x={tick.position} y={height - 12} text-anchor={tick.textAnchor}>{tick.label}</text>)}</g><path
 class="ui-range-chart__area"
 d={geometry.areaPath}

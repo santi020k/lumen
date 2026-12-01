@@ -1,9 +1,9 @@
 ---
-import { AppHeader, Badge, Breadcrumb, Button, StatusDot } from '@santi020k/lumen-astro'
+import { AppHeader, Badge, Breadcrumb, Button, Icon, StatusDot } from '@santi020k/lumen-astro'
 ---
 
 <AppHeader style="border: 1px solid hsl(var(--line)); border-radius: var(--ui-radius-lg);">
-  <Button slot="leading" variant="ghost" size="sm">Sidebar</Button>
+  <Button slot="leading" variant="ghost" size="icon" aria-label="Toggle sidebar"><Icon name="panel-left" /></Button>
   <Breadcrumb>
     <ol>
       <li><a href="/docs">Workspace</a></li>

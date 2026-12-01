@@ -5,9 +5,29 @@
     display: block;
     flex: 1 1 auto;
     min-height: 0;
-    padding: 1.25rem;
+    padding: 0.75rem 1.5rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scroll-padding-block: 1.25rem;
+    scroll-padding-block: 0.75rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog-body:where(:first-child) {
+    padding-block-start: 1.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog-body:where(:last-child) {
+    padding-block-end: 1.5rem;
+  }
+}
+
+@layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    .ui-dialog-body {
+      scroll-timeline: --ui-dialog-body block;
+    }
   }
 }

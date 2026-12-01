@@ -89,11 +89,11 @@ const IntervalPlot = ({
           >
             <svg aria-hidden="true" viewBox={`0 0 ${model.width} ${model.height}`}>
               <g className="ui-chart__grid">
-                {model.ticks.map(tick => (
+                {model.ticks.map((tick, index) => (
                   <Fragment key={tick}>
                     <line x1={model.left} x2={model.right} y1={model.y(tick)} y2={model.y(tick)} />
                     <text x={model.left - 8} y={model.y(tick)}>
-                      {formatValue(tick)}
+                      {model.tickLabels[index]}
                     </text>
                   </Fragment>
                 ))}
@@ -162,6 +162,10 @@ const IntervalPlot = ({
 const emptyWaterfallData: readonly LumenWaterfallDatum[] = []
 const emptyHistogramBins: readonly LumenHistogramBin[] = []
 
+/** A chart's `lang` attribute localizes its automatically formatted ticks, as in the Astro adapter. */
+const getChartLocale = (lang: string | undefined): string | undefined =>
+  lang === undefined || lang === '' ? undefined : lang
+
 export interface WaterfallChartProps extends IntervalChartProps {
   data?: readonly LumenWaterfallDatum[]
 }
@@ -169,17 +173,27 @@ export interface WaterfallChartProps extends IntervalChartProps {
 export const WaterfallChart = ({
   className,
   data = emptyWaterfallData,
-  formatValue = String,
+  formatValue: formatValueProp,
   ...props
-}: WaterfallChartProps) => (
-  <IntervalPlot
-    {...props}
-    className={composeClassName('ui-waterfall-chart', className)}
-    model={createLumenWaterfallGeometry(data, { formatValue })}
-    formatValue={formatValue}
-    formatBoundary={formatValue}
-  />
-)
+}: WaterfallChartProps) => {
+  const formatValue = formatValueProp ?? String
+  const locale = getChartLocale(props.lang)
+
+  const model = createLumenWaterfallGeometry(data, {
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(locale ? { locale } : {})
+  })
+
+  return (
+    <IntervalPlot
+      {...props}
+      className={composeClassName('ui-waterfall-chart', className)}
+      model={model}
+      formatValue={formatValue}
+      formatBoundary={formatValue}
+    />
+  )
+}
 
 export interface HistogramProps extends IntervalChartProps {
   bins?: readonly LumenHistogramBin[]
@@ -191,21 +205,33 @@ export interface HistogramProps extends IntervalChartProps {
 export const Histogram = ({
   bins = emptyHistogramBins,
   className,
-  formatBoundary = String,
-  formatValue = String,
+  formatBoundary,
+  formatValue: formatValueProp,
   frequency = 'count',
   labels,
   tone = 'series-1',
   valueLabel,
   ...props
-}: HistogramProps) => (
-  <IntervalPlot
-    {...props}
-    {...(labels ? { labels } : {})}
-    className={composeClassName('ui-histogram', className)}
-    model={createLumenHistogramGeometry(bins, { formatBoundary, formatValue, frequency, tone })}
-    formatBoundary={formatBoundary}
-    formatValue={formatValue}
-    valueLabel={valueLabel ?? resolveLumenChartLabels(labels)[frequency === 'density' ? 'density' : 'count']}
-  />
-)
+}: HistogramProps) => {
+  const locale = getChartLocale(props.lang)
+
+  const model = createLumenHistogramGeometry(bins, {
+    ...(formatBoundary ? { formatBoundary } : {}),
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(locale ? { locale } : {}),
+    frequency,
+    tone
+  })
+
+  return (
+    <IntervalPlot
+      {...props}
+      {...(labels ? { labels } : {})}
+      className={composeClassName('ui-histogram', className)}
+      model={model}
+      formatBoundary={model.formatBoundary}
+      formatValue={formatValueProp ?? String}
+      valueLabel={valueLabel ?? resolveLumenChartLabels(labels)[frequency === 'density' ? 'density' : 'count']}
+    />
+  )
+}

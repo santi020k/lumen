@@ -13,7 +13,6 @@ import {
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
   getLumenChartMotionKey,
-  getLumenChartTicks,
   getLumenChartToneClassName,
   hasLumenChartData,
   type LumenBarChartLayout,
@@ -74,6 +73,7 @@ const {
 } = Astro.props
 
 const resolvedLabels = resolveLumenChartLabels(labels)
+const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
 const categories = getLumenChartCategories(series)
 const alignedSeries = series.map(item => alignLumenChartSeries(item, categories))
 
@@ -90,18 +90,21 @@ const geometry = createLumenBarGeometry(alignedSeries, {
   height: 240,
   categoryWidth: categoryWidth ?? 160,
   ...(formatCategory === undefined ? {} : { formatCategory }),
-  formatValue,
+  ...(Astro.props.formatValue ? { formatValue: Astro.props.formatValue } : {}),
+  ...(locale ? { locale } : {}),
   layout,
   orientation
 })
 
 const hasData = hasLumenChartData(alignedSeries)
-const ticks = getLumenChartTicks(geometry.domain)
+const { tickLabels, ticks } = geometry
 const margin = geometry.margin
+const labelBounds = { end: geometry.width, start: 0 }
 
 const categoryTicks = getLumenChartCategoryTicks(
   geometry.categories.map(category => String(category.label)),
   {
+    bounds: labelBounds,
     end: geometry.width - margin.right,
     positions: geometry.categories.map(category => category.x),
     start: margin.left
@@ -111,6 +114,7 @@ const categoryTicks = getLumenChartCategoryTicks(
 const compactCategoryTicks = getLumenChartCategoryTicks(
   geometry.categories.map(category => String(category.label)),
   {
+    bounds: labelBounds,
     end: geometry.width - margin.right,
     fontSize: 18,
     positions: geometry.categories.map(category => category.x),
@@ -118,17 +122,14 @@ const compactCategoryTicks = getLumenChartCategoryTicks(
   }
 )
 
-const valueTicks = getLumenChartCategoryTicks(
-  ticks.map(tick => formatValue(tick)),
-  {
-    end: geometry.width - margin.right,
-    minimumGap: 48,
-    positions: ticks.map(tick =>
-      scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
-    ),
-    start: margin.left
-  }
-)
+// Value labels are culled at the larger compact label size so no width needs a second pass.
+const valueTicks = getLumenChartCategoryTicks([...tickLabels], {
+  bounds: labelBounds,
+  end: geometry.width - margin.right,
+  fontSize: 18,
+  positions: ticks.map(tick => scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)),
+  start: margin.left
+})
 
 const datumFor = (item: LumenChartSeries, category: number | string) => item.data.find(datum => datum.x === category)
 
@@ -192,7 +193,7 @@ const datumActions = drilldown
     >
       <g class="ui-chart__grid">
         {
-          ticks.map(tick => {
+          ticks.map((tick, index) => {
             const coordinate =
               orientation === 'horizontal' ?
                 scaleLumenChartValue(
@@ -214,7 +215,7 @@ const datumActions = drilldown
               (
                 <>
                   <line x1={margin.left} x2={geometry.width - margin.right} y1={coordinate} y2={coordinate} />
-                  <text x={margin.left - 8} y={coordinate}>{formatValue(tick)}</text>
+                  <text x={margin.left - 8} y={coordinate}>{tickLabels[index]}</text>
                 </>
               )
           })

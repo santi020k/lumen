@@ -18,13 +18,14 @@ import {
   createLumenScatterGeometry,
   createLumenScatterReferences,
   formatLumenChartSummary,
+  formatLumenChartTicks,
   formatLumenLanguageLabel,
   formatLumenPhoneNumber,
   resolveLumenLocale as getCalendarLocale,
+  getLumenChartAxisDomain,
   getLumenChartCategories,
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
-  getLumenChartDomain,
   getLumenChartMotionKey,
   getLumenChartTicks,
   getLumenChartToneClassName,
@@ -44,6 +45,7 @@ import {
   type LumenChartDomain,
   type LumenChartLabels,
   type LumenChartOrientation,
+  type LumenChartPlotFrame,
   type LumenChartSeries,
   type LumenChartTone,
   type LumenCodeToken,
@@ -329,6 +331,10 @@ type CodeVariant = 'block' | 'inline'
 type IconSize = 'default' | 'lg' | 'sm' | 'xl'
 
 const getChartCategoryKey = (value: number | string): string => `${typeof value}:${String(value)}`
+
+/** A chart's `lang` attribute localizes its automatically formatted ticks, as in the Astro adapter. */
+const getChartLocale = (lang: string | undefined): string | undefined =>
+  lang === undefined || lang === '' ? undefined : lang
 
 type MessageFrom = 'assistant' | 'user'
 
@@ -942,7 +948,7 @@ export const BarChart = ({
   onDatumActivate,
   emptyLabel,
   formatCategory,
-  formatValue = String,
+  formatValue: formatValueProp,
   layout = 'grouped',
   labels,
   orientation = 'vertical',
@@ -952,6 +958,8 @@ export const BarChart = ({
   summary,
   ...props
 }: BarChartProps) => {
+  const formatValue = formatValueProp ?? String
+  const locale = getChartLocale(props.lang)
   const resolvedLabels = resolveLumenChartLabels(labels)
   const categories = getLumenChartCategories(series)
   const alignedSeries = series.map(item => alignLumenChartSeries(item, categories))
@@ -967,18 +975,21 @@ export const BarChart = ({
     height: 240,
     categoryWidth: categoryWidth ?? 160,
     ...(formatCategory === undefined ? {} : { formatCategory }),
-    formatValue,
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(locale ? { locale } : {}),
     layout,
     orientation
   })
 
   const hasData = hasLumenChartData(alignedSeries)
-  const ticks = getLumenChartTicks(geometry.domain)
+  const { tickLabels, ticks } = geometry
   const margin = geometry.margin
+  const labelBounds = { end: geometry.width, start: 0 }
 
   const categoryTicks = getLumenChartCategoryTicks(
     geometry.categories.map(category => String(category.label)),
     {
+      bounds: labelBounds,
       end: geometry.width - margin.right,
       positions: geometry.categories.map(category => category.x),
       start: margin.left
@@ -988,6 +999,7 @@ export const BarChart = ({
   const compactCategoryTicks = getLumenChartCategoryTicks(
     geometry.categories.map(category => String(category.label)),
     {
+      bounds: labelBounds,
       end: geometry.width - margin.right,
       fontSize: 18,
       positions: geometry.categories.map(category => category.x),
@@ -995,17 +1007,16 @@ export const BarChart = ({
     }
   )
 
-  const valueTicks = getLumenChartCategoryTicks(
-    ticks.map(tick => formatValue(tick)),
-    {
-      end: geometry.width - margin.right,
-      minimumGap: 48,
-      positions: ticks.map(tick =>
-        scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
-      ),
-      start: margin.left
-    }
-  )
+  // Value labels are culled at the larger compact label size so no width needs a second pass.
+  const valueTicks = getLumenChartCategoryTicks([...tickLabels], {
+    bounds: labelBounds,
+    end: geometry.width - margin.right,
+    fontSize: 18,
+    positions: ticks.map(tick =>
+      scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
+    ),
+    start: margin.left
+  })
 
   const datumActions = onDatumActivate
     ? geometry.marks.map(mark => {
@@ -1050,7 +1061,7 @@ export const BarChart = ({
           viewBox={`0 0 ${geometry.width} ${geometry.height}`}
         >
           <g className="ui-chart__grid">
-            {ticks.map(tick => {
+            {ticks.map((tick, index) => {
               const coordinate =
                 orientation === 'horizontal'
                   ? scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
@@ -1062,7 +1073,7 @@ export const BarChart = ({
                 <Fragment key={tick}>
                   <line x1={margin.left} x2={geometry.width - margin.right} y1={coordinate} y2={coordinate} />
                   <text x={margin.left - 8} y={coordinate}>
-                    {formatValue(tick)}
+                    {tickLabels[index]}
                   </text>
                 </Fragment>
               )
@@ -1196,7 +1207,7 @@ export const LineChart = ({
   className,
   emptyLabel,
   formatCategory,
-  formatValue = String,
+  formatValue: formatValueProp,
   labels,
   markers = 'auto',
   referenceValue,
@@ -1206,11 +1217,14 @@ export const LineChart = ({
   summary,
   ...props
 }: LineChartProps) => {
+  const formatValue = formatValueProp ?? String
+  const locale = getChartLocale(props.lang)
   const resolvedLabels = resolveLumenChartLabels(labels)
 
   const model = createLumenLineChartModel(series, {
     xScale,
-    formatValue,
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(locale ? { locale } : {}),
     ...(annotations ? { annotations } : {}),
     ...(requestedDomain ? { domain: requestedDomain } : {}),
     ...(requestedHeight === undefined ? {} : { height: requestedHeight }),
@@ -1223,16 +1237,22 @@ export const LineChart = ({
   const {
     width,
     height,
-    padding,
+    clip,
+    paddingBottom,
     paddingLeft,
+    paddingRight,
+    paddingTop,
     categories,
     categoryTicks,
     domain,
     geometries,
+    tickLabels,
     ticks,
     series: alignedSeries
   } = model
 
+  const plotBottom = height - paddingBottom
+  const plotRight = width - paddingRight
   const hasData = hasLumenChartData(alignedSeries)
   const markerStep = getLineChartMarkerStep(markers, categories.length)
 
@@ -1255,7 +1275,7 @@ export const LineChart = ({
   const datumActions = pointActions.flat()
 
   const referenceY =
-    referenceValue === undefined ? undefined : scaleLumenChartValue(referenceValue, domain, height - padding, padding)
+    referenceValue === undefined ? undefined : scaleLumenChartValue(referenceValue, domain, plotBottom, paddingTop)
 
   return (
     <DatumChart
@@ -1304,14 +1324,14 @@ export const LineChart = ({
         >
           <svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" viewBox={`0 0 ${width} ${height}`}>
             <g className="ui-chart__grid">
-              {ticks.map(tick => {
-                const y = scaleLumenChartValue(tick, domain, height - padding, padding)
+              {ticks.map((tick, index) => {
+                const y = scaleLumenChartValue(tick, domain, plotBottom, paddingTop)
 
                 return (
                   <Fragment key={tick}>
-                    <line x1={paddingLeft} x2={width - padding} y1={y} y2={y} />
+                    <line x1={paddingLeft} x2={plotRight} y1={y} y2={y} />
                     <text x={paddingLeft - 8} y={y}>
-                      {formatValue(tick)}
+                      {tickLabels[index]}
                     </text>
                   </Fragment>
                 )
@@ -1326,21 +1346,15 @@ export const LineChart = ({
             </g>
             <svg
               aria-hidden="true"
-              x={paddingLeft}
-              y={padding}
-              width={width - padding - paddingLeft}
-              height={height - 2 * padding}
-              viewBox={`${paddingLeft} ${padding} ${width - padding - paddingLeft} ${height - 2 * padding}`}
+              x={clip.x}
+              y={clip.y}
+              width={clip.width}
+              height={clip.height}
+              viewBox={`${clip.x} ${clip.y} ${clip.width} ${clip.height}`}
               overflow="hidden"
             >
               {referenceY !== undefined && (
-                <line
-                  className="ui-chart__reference"
-                  x1={paddingLeft}
-                  x2={width - padding}
-                  y1={referenceY}
-                  y2={referenceY}
-                />
+                <line className="ui-chart__reference" x1={paddingLeft} x2={plotRight} y1={referenceY} y2={referenceY} />
               )}
               {geometries.map((geometry, index) => {
                 const item = series[index]
@@ -1408,15 +1422,15 @@ export const LineChart = ({
               >
                 {mark.axis === 'x' ? (
                   <>
-                    <line x1={mark.coordinate} x2={mark.coordinate} y1={padding} y2={height - padding} />
-                    <text x={mark.coordinate + 4} y={padding - 8}>
+                    <line x1={mark.coordinate} x2={mark.coordinate} y1={paddingTop} y2={plotBottom} />
+                    <text x={mark.coordinate + 4} y={paddingTop - 8}>
                       {mark.label}
                     </text>
                   </>
                 ) : (
                   <>
-                    <line x1={paddingLeft} x2={width - padding} y1={mark.coordinate} y2={mark.coordinate} />
-                    <text textAnchor="end" x={width - padding} y={mark.coordinate - 8}>
+                    <line x1={paddingLeft} x2={plotRight} y1={mark.coordinate} y2={mark.coordinate} />
+                    <text textAnchor="end" x={plotRight} y={mark.coordinate - 8}>
                       {mark.label}
                     </text>
                   </>
@@ -1428,8 +1442,8 @@ export const LineChart = ({
                 className="ui-chart__crosshair"
                 data-ui-chart-crosshair
                 style={{ display: 'none' }}
-                y1={padding}
-                y2={height - padding}
+                y1={paddingTop}
+                y2={plotBottom}
               />
             )}
           </svg>
@@ -1621,14 +1635,14 @@ export interface ScatterChartProps extends Omit<ChartProps, 'children'> {
   xScale?: LumenScatterScaleType
 }
 
-const ScatterPlotClip = ({ children, width, height }: { children: ReactNode; width: number; height: number }) => {
+const ScatterPlotClip = ({ children, plot }: { children: ReactNode; plot: LumenChartPlotFrame }) => {
   const plotId = useId()
 
   return (
     <>
       <defs>
         <clipPath id={plotId}>
-          <rect x="44" y="44" width={width - 88} height={height - 88} />
+          <rect x={plot.left} y={plot.top} width={plot.right - plot.left} height={plot.bottom - plot.top} />
         </clipPath>
       </defs>
       <g clipPath={`url(#${plotId})`}>{children}</g>
@@ -1656,11 +1670,14 @@ export const ScatterChart = ({
   const resolvedLabels = resolveLumenChartLabels(labels)
 
   const geometry = createLumenScatterGeometry(series, {
+    paddingRight: 24,
+    paddingTop: 16,
     xScale,
     ...(xDomain ? { xDomain } : {}),
     ...(domain ? { domain } : {})
   })
 
+  const { plot } = geometry
   const referenceGeometry = createLumenScatterReferences(references, geometry, xScale)
 
   const renderedSeries = series
@@ -1705,7 +1722,7 @@ export const ScatterChart = ({
         hidden={!hasData}
       >
         <svg aria-hidden="true" viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
-          <ScatterPlotClip width={geometry.width} height={geometry.height}>
+          <ScatterPlotClip plot={plot}>
             <g className="ui-scatter-chart__references">
               {referenceGeometry.map(reference =>
                 reference.region ? (
@@ -1743,10 +1760,10 @@ export const ScatterChart = ({
           {onDatumActivate &&
             geometry.points.map((point, index) => {
               const visible =
-                point.xCoordinate >= 44 &&
-                point.xCoordinate <= geometry.width - 44 &&
-                point.yCoordinate >= 44 &&
-                point.yCoordinate <= geometry.height - 44
+                point.xCoordinate >= plot.left &&
+                point.xCoordinate <= plot.right &&
+                point.yCoordinate >= plot.top &&
+                point.yCoordinate <= plot.bottom
 
               return visible ? (
                 <circle
@@ -1977,29 +1994,33 @@ export const RangeChart = ({
   className,
   onDatumActivate,
   data = emptyRangeData,
-  formatValue = String,
+  formatValue: formatValueProp,
   labels,
   showTable = true,
   summary,
   tone = 'series-1',
   ...props
 }: RangeChartProps) => {
+  const formatValue = formatValueProp ?? String
   const resolvedLabels = resolveLumenChartLabels(labels)
   const width = 640
   const height = 320
   const padding = 44
-  const geometry = createLumenRangeGeometry(data, { height, padding, width })
+  const geometry = createLumenRangeGeometry(data, { height, padding, paddingRight: 24, paddingTop: 16, width })
+  const { plot, ticks } = geometry
 
   const categoryTicks = getLumenChartCategoryTicks(
     geometry.points.map(point => String(point.xLabel ?? point.x)),
     {
-      start: padding,
-      end: width - padding,
+      bounds: { end: width, start: 0 },
+      maximumFontSize: 22,
+      start: plot.left,
+      end: plot.right,
       positions: geometry.points.map(point => point.xCoordinate)
     }
   )
 
-  const ticks = getLumenChartTicks(geometry.domain)
+  const tickLabels = formatLumenChartTicks(ticks, { formatValue: formatValueProp, locale: getChartLocale(props.lang) })
 
   const datumActions = onDatumActivate
     ? geometry.points.map(point =>
@@ -2034,14 +2055,14 @@ export const RangeChart = ({
       >
         <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
           <g className="ui-chart__grid">
-            {ticks.map(tick => {
-              const y = scaleLumenChartValue(tick, geometry.domain, height - padding, padding)
+            {ticks.map((tick, index) => {
+              const y = scaleLumenChartValue(tick, geometry.domain, plot.bottom, plot.top)
 
               return (
                 <g key={tick}>
-                  <line x1={padding} x2={width - padding} y1={y} y2={y} />
-                  <text x={padding - 8} y={y}>
-                    {formatValue(tick)}
+                  <line x1={plot.left} x2={plot.right} y1={y} y2={y} />
+                  <text x={plot.left - 8} y={y}>
+                    {tickLabels[index]}
                   </text>
                 </g>
               )
@@ -2136,7 +2157,7 @@ export interface ComboChartProps extends Omit<ChartProps, 'children'> {
 export const ComboChart = ({
   className,
   onDatumActivate,
-  formatValue = String,
+  formatValue: formatValueProp,
   labels,
   series = emptyComboSeries,
   showLegend = true,
@@ -2144,6 +2165,7 @@ export const ComboChart = ({
   summary,
   ...props
 }: ComboChartProps) => {
+  const formatValue = formatValueProp ?? String
   const resolvedLabels = resolveLumenChartLabels(labels)
   const width = 640
   const height = 320
@@ -2155,7 +2177,7 @@ export const ComboChart = ({
     data: alignLumenChartSeries(item, categories).data
   }))
 
-  const domain = getLumenChartDomain(alignedSeries.flatMap(item => item.data.map(datum => datum.y)))
+  const domain = getLumenChartAxisDomain(alignedSeries.flatMap(item => item.data.map(datum => datum.y)))
   const barSeries = alignedSeries.filter(item => item.mark === 'bar')
   const lineSeries = alignedSeries.filter(item => item.mark !== 'bar')
   const bars = createLumenBarGeometry(barSeries, { domain, height, width })
@@ -2232,9 +2254,12 @@ export const ComboChart = ({
   const plotLeft = barSeries.length > 0 ? bars.margin.left : padding
   const plotRight = width - (barSeries.length > 0 ? bars.margin.right : padding)
   const ticks = getLumenChartTicks(domain)
+  const tickLabels = formatLumenChartTicks(ticks, { formatValue: formatValueProp, locale: getChartLocale(props.lang) })
   const categoryLabels = categories.map(category => getLumenChartCategoryLabel(series, category))
 
   const categoryTicks = getLumenChartCategoryTicks(categoryLabels, {
+    bounds: { end: width, start: 0 },
+    maximumFontSize: 22,
     start: plotLeft,
     end: plotRight,
     ...(barSeries.length > 0 ? { positions: bars.categories.map(category => category.x) } : {})
@@ -2266,14 +2291,14 @@ export const ComboChart = ({
       >
         <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
           <g className="ui-chart__grid">
-            {ticks.map(tick => {
+            {ticks.map((tick, index) => {
               const y = scaleLumenChartValue(tick, domain, plotBottom, plotTop)
 
               return (
                 <g key={tick}>
                   <line x1={plotLeft} x2={plotRight} y1={y} y2={y} />
                   <text x={plotLeft - 8} y={y}>
-                    {formatValue(tick)}
+                    {tickLabels[index]}
                   </text>
                 </g>
               )

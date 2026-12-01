@@ -3,7 +3,7 @@
 import { composeClassName, type LumenActiveFilter } from '@santi020k/lumen-core'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
 
-import { Button } from './components.js'
+import { Button, Icon } from './components.js'
 
 export interface FilterBarProps extends ComponentPropsWithRef<'section'> {
   label?: string
@@ -76,7 +76,8 @@ export const FilterBar = ({
               onRemoveFilter(filter.id)
             }}
           >
-            {`${filter.label}: ${filter.value} ×`}
+            {`${filter.label}: ${filter.value}`}
+            <Icon name="x" />
           </Button>
         ) : (
           <span key={filter.id}>{`${filter.label}: ${filter.value}`}</span>
