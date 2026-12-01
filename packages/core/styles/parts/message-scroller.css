@@ -5,12 +5,70 @@
   display: flex;
   max-height: min(42rem, 70vh);
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--ui-space-md);
   overflow-y: auto;
   scroll-behavior: smooth;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  scrollbar-width: thin;
+  border: var(--ui-border-width, 1px) solid transparent;
   border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface));
-  padding: 0.75rem;
+  padding: var(--ui-message-scroller-fade-size, 1.25rem) var(--ui-space-sm);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--ui-message-scroller-fade-size, 1.25rem),
+    #000 calc(100% - var(--ui-message-scroller-fade-size, 1.25rem)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--ui-message-scroller-fade-size, 1.25rem),
+    #000 calc(100% - var(--ui-message-scroller-fade-size, 1.25rem)),
+    transparent
+  );
+}
+}
+
+@layer lumen.components {
+@supports (animation-timeline: scroll()) {
+.ui-message-scroller {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--_ui-message-scroller-fade-start),
+      #000 calc(100% - var(--_ui-message-scroller-fade-end)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--_ui-message-scroller-fade-start),
+      #000 calc(100% - var(--_ui-message-scroller-fade-end)),
+      transparent
+    );
+    animation: ui-message-scroller-fade-start linear both, ui-message-scroller-fade-end linear both;
+    animation-range:
+      0 calc(var(--ui-message-scroller-fade-size, 1.25rem) * 2),
+      calc(100% - var(--ui-message-scroller-fade-size, 1.25rem) * 2) 100%;
+    animation-timeline: scroll(self), scroll(self);
+  }
+}
+}
+
+@layer lumen.components {
+.ui-message-scroller:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: -2px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+}
+
+@layer lumen.components {
+@media (forced-colors: active) {
+.ui-message-scroller {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 }

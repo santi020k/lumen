@@ -12,4 +12,7 @@ import { AnimatedNumber, Grid, Stat, StatValue } from '@santi020k/lumen-astro'
   <Stat label="Median build">
     <StatValue><AnimatedNumber suffix="s" value={42} /></StatValue>
   </Stat>
+  <Stat label="Shipping since">
+    <StatValue><AnimatedNumber grouping={false} value={2014} variant="odometer" /></StatValue>
+  </Stat>
 </Grid>

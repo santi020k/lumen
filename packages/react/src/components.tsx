@@ -65,6 +65,7 @@ import {
   getLumenStatToneClassName,
   hasLumenChartData,
   hasLumenPieData,
+  type LumenAnimatedNumberVariant,
   type LumenBarChartLayout,
   type LumenBreadcrumbItem,
   type LumenChartDatum,
@@ -102,12 +103,14 @@ import {
   type LumenScatterScaleType,
   type LumenStatTone,
   type LumenTabsChangeDetail,
+  normalizeLumenAnimatedNumberVariant,
   normalizeLumenFormErrors,
   resolveLumenBreadcrumbItems,
   resolveLumenChartLabels,
   resolveLumenChartTone,
   resolveLumenPhoneNumber,
   scaleLumenChartValue,
+  splitLumenOdometer,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
 import { parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenLocale as getCalendarLocale } from '@santi020k/lumen-core'
@@ -7203,38 +7206,97 @@ export interface AnimatedNumberProps extends Omit<
   decimals?: number
   duration?: MotionDuration
   from?: number
+  /** Groups thousands with the locale separator; turn it off for years and identifiers. */
+  grouping?: boolean
   locale?: string
   prefix?: string
   suffix?: string
   value: number
+  /** `count` eases up from `from`; `odometer` rolls each digit on a reel the first time it is seen. */
+  variant?: LumenAnimatedNumberVariant
 }
+
+type OdometerReelStyle = CSSProperties & Record<'--ui-odometer-digit' | '--ui-odometer-index', number>
+
+const reelStyle = (digit: number, index: number): OdometerReelStyle => ({
+  '--ui-odometer-digit': digit,
+  '--ui-odometer-index': index
+})
+
+/** The odometer rolls over the longer scene duration unless one is given. */
+const resolveAnimatedNumberDuration = (
+  duration: MotionDuration | undefined, variant: LumenAnimatedNumberVariant
+): MotionDuration => duration ?? (variant === 'odometer' ? 'scene' : 'slow')
+
+const animatedNumberClassName = (
+  variant: LumenAnimatedNumberVariant, duration: MotionDuration, className: string | undefined
+): string => composeClassName(
+  'ui-animated-number',
+  variant === 'odometer' && 'ui-animated-number--odometer',
+  `ui-motion-duration-${duration}`,
+  className
+)
+
+const OdometerOutput = ({ formatted }: { formatted: string }) => (
+  <>
+    {splitLumenOdometer(formatted).map((part, position) => part.kind === 'text' ?
+      part.value :
+      (
+        <span
+          className="ui-animated-number__digit"
+          key={`digit-${String(position)}`}
+          style={reelStyle(part.digit, part.index)}
+        >
+          <span className="ui-animated-number__placeholder">{part.digit}</span>
+          <span className="ui-animated-number__reel" />
+        </span>
+      ))}
+  </>
+)
+
 export const AnimatedNumber = ({
   className,
   decimals = 0,
-  duration = 'slow',
+  duration,
   from = 0,
+  grouping = true,
   locale,
   prefix = '',
   suffix = '',
   value,
+  variant,
   ...props
 }: AnimatedNumberProps) => {
   const outputRef = useRef<HTMLSpanElement>(null)
+  const safeVariant = normalizeLumenAnimatedNumberVariant(variant)
+  const safeDuration = resolveAnimatedNumberDuration(duration, safeVariant)
   const safeDecimals = Math.max(0, Math.min(20, Math.floor(decimals)))
 
   const formatter = useMemo(
     () => new Intl.NumberFormat(locale, {
       maximumFractionDigits: safeDecimals,
-      minimumFractionDigits: safeDecimals
-    }), [locale, safeDecimals]
+      minimumFractionDigits: safeDecimals,
+      useGrouping: grouping
+    }), [grouping, locale, safeDecimals]
   )
 
   const formattedValue = `${prefix}${formatter.format(value)}${suffix}`
+  const rootClassName = animatedNumberClassName(safeVariant, safeDuration, className)
+
+  // Odometer reels roll in CSS once the shared reveal controller sees the number. React rewrites
+  // the class attribute when it changes, dropping the revealed state, so rebind then.
+  useEffect(() => {
+    const root = outputRef.current?.parentElement
+
+    if (!root || safeVariant !== 'odometer') return
+
+    return createLumenRevealController(root).destroy
+  }, [rootClassName, safeVariant])
 
   useEffect(() => {
     const output = outputRef.current
 
-    if (!output) return
+    if (!output || safeVariant === 'odometer') return
 
     const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`
 
@@ -7252,6 +7314,9 @@ export const AnimatedNumber = ({
     const root = output.parentElement
 
     if (!root) return
+
+    // Cancel a running count on cleanup, so switching to the odometer never writes into its reels.
+    let frame: number | undefined
 
     const observer = new IntersectionObserver(
       entries => {
@@ -7276,13 +7341,13 @@ export const AnimatedNumber = ({
           output.textContent = format(from + (value - from) * eased)
 
           if (progress < 1) {
-            requestAnimationFrame(update)
+            frame = requestAnimationFrame(update)
           } else {
             output.textContent = format(value)
           }
         }
 
-        requestAnimationFrame(update)
+        frame = requestAnimationFrame(update)
       }, { threshold: 0.15 }
     )
 
@@ -7290,19 +7355,20 @@ export const AnimatedNumber = ({
 
     return () => {
       observer.disconnect()
+
+      if (frame !== undefined) cancelAnimationFrame(frame)
     }
-  }, [formatter, from, prefix, suffix, value])
+  }, [formatter, from, prefix, safeVariant, suffix, value])
 
   return (
     <span
-      className={composeClassName(
-        'ui-animated-number', `ui-motion-duration-${duration}`, className
-      )}
+      className={rootClassName}
       data-ui-animated-number
+      data-variant={safeVariant === 'odometer' ? 'odometer' : undefined}
       {...props}
     >
       <span aria-hidden="true" data-ui-animated-number-output ref={outputRef}>
-        {formattedValue}
+        {safeVariant === 'odometer' ? <OdometerOutput formatted={formattedValue} /> : formattedValue}
       </span>
       <span className="ui-sr-only">{formattedValue}</span>
     </span>

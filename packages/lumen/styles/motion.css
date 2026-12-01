@@ -78,3 +78,7 @@
 [data-ui-motion="reduce"] :is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > * {
   clip-path: none !important;
 }
+
+[data-ui-motion="reduce"] .ui-animated-number__reel {
+  translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20) !important;
+}

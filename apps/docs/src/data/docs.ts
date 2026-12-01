@@ -2437,6 +2437,9 @@ const apiReferenceByComponent = {
     apiRow('scrollThreshold / scroll-threshold', 'number', '32', 'Distance in pixels considered near the end.'),
     apiRow(
       'children', 'Message elements or activity rows', 'required', 'Provides the ordered feed inside the scrollable region.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-message-scroller-fade-size', '1.25rem', 'Sets the edge fade at the top and bottom of the feed. The fade only appears while content is hidden past that edge, and is removed on keyboard focus.'
     )
   ],
   Note: [
@@ -3052,6 +3055,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'role="row", role="gridcell"', 'ARIA roles', '-', 'Use on children to build out the hierarchical grid rows and cells.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-tree-grid-columns / --ui-tree-grid-indent', 'wider first column, 1rem', 'Set explicit grid-template-columns for every row, and the inline indent added per aria-level. Rows with aria-expanded show a rotating chevron.'
     )
   ],
   Typography: [
@@ -3080,7 +3086,10 @@ const apiReferenceByComponent = {
     apiRow(
       'value', 'number', 'required', 'Sets the final value announced to assistive technology and displayed after the animation.'
     ),
-    apiRow('from', 'number', '0', 'Sets the visual starting value.'),
+    apiRow('from', 'number', '0', 'Sets the visual starting value of the count. The odometer always rolls in from zero.'),
+    apiRow(
+      'variant', '"count" | "odometer"', '"count"', 'Count eases the number up from from. Odometer puts each digit on a reel that rolls a full turn into place the first time the number is seen, staggered by digit; separators, affixes, and non-ASCII digits stay plain text, the number stays one left-to-right run that never wraps, and the reels rest on the final value without JavaScript, with reduced motion, and in print.'
+    ),
     apiRow(
       'decimals', 'number', '0', 'Sets the number of displayed decimal places.'
     ),
@@ -3088,10 +3097,13 @@ const apiReferenceByComponent = {
       'locale', 'string', 'browser locale', 'Formats the value with Intl.NumberFormat.'
     ),
     apiRow(
+      'grouping', 'boolean', 'true', 'Groups thousands with the locale separator. Turn it off for years and identifiers, for example grouping={false} with value={2026}. Elements use grouping="false".'
+    ),
+    apiRow(
       'prefix, suffix', 'string', '""', 'Adds stable text around the formatted number.'
     ),
     apiRow(
-      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
+      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow", "scene" for the odometer', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     )
   ],
   RevealGroup: [

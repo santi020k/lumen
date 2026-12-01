@@ -1,12 +1,15 @@
 ---
-import { Attachment } from '@santi020k/lumen-astro'
+import { Attachment, Icon } from '@santi020k/lumen-astro'
 ---
 
 <Attachment href="/logo.svg">
+  <Icon name="file-image" decorative />
   <strong>lumen-logo.svg</strong>
-  <span>1 KB · download</span>
+  <span>SVG · 1 KB</span>
+  <Icon name="arrow-up-right" decorative />
 </Attachment>
-<Attachment>
+<Attachment aria-busy="true">
+  <Icon name="file-text" decorative />
   <strong>build-report.txt</strong>
   <span>Processing…</span>
 </Attachment>

@@ -4,7 +4,13 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/animated-number.css'
 
-import { type LumenMotionDuration, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenAnimatedNumberVariant,
+  type LumenMotionDuration,
+  normalizeLumenAnimatedNumberVariant,
+  resolveLumenAstroProps,
+  splitLumenOdometer
+} from '@santi020k/lumen-core'
 
 interface Props extends Omit<HTMLAttributes<'span'>, 'prefix'> {
   class?: string | null
@@ -12,37 +18,49 @@ interface Props extends Omit<HTMLAttributes<'span'>, 'prefix'> {
   decimals?: number
   duration?: LumenMotionDuration
   from?: number
+  /** Groups thousands with the locale separator; turn it off for years and identifiers. */
+  grouping?: boolean
   locale?: string
   prefix?: string
   suffix?: string
   value: number
+  /** `count` eases up from `from`; `odometer` rolls each digit on a reel the first time it is seen. */
+  variant?: LumenAnimatedNumberVariant
 }
 
 const {
   class: classProp = '',
   className = '',
   decimals = 0,
-  duration = 'slow',
+  duration,
   from = 0,
+  grouping = true,
   locale,
   prefix = '',
   suffix = '',
   value,
+  variant,
   ...rest
 } = Astro.props
 
+const safeVariant = normalizeLumenAnimatedNumberVariant(variant)
+const safeDuration: LumenMotionDuration = duration ?? (safeVariant === 'odometer' ? 'scene' : 'slow')
 const safeDecimals = Math.max(0, Math.min(20, (Math.floor(decimals) || 0)))
 
 const formatter = new Intl.NumberFormat(locale, {
   maximumFractionDigits: safeDecimals,
-  minimumFractionDigits: safeDecimals
+  minimumFractionDigits: safeDecimals,
+  useGrouping: grouping
 })
 
 const formattedValue = `${prefix}${formatter.format(value)}${suffix}`
+const odometer = safeVariant === 'odometer' ? splitLumenOdometer(formattedValue) : []
+const reelStyle = (digit: number, index: number): string => `--ui-odometer-digit:${digit};--ui-odometer-index:${index}`
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-animated-number',
-  `ui-motion-duration-${duration}`
+  safeVariant === 'odometer' && 'ui-animated-number--odometer',
+  `ui-motion-duration-${safeDuration}`
 ], classProp, className)
 ---
 
@@ -51,12 +69,28 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, [
   data-ui-animated-number
   data-ui-animated-number-decimals={safeDecimals}
   data-ui-animated-number-from={from}
+  data-ui-animated-number-grouping={grouping ? undefined : 'false'}
   data-ui-animated-number-locale={locale}
   data-ui-animated-number-prefix={prefix}
   data-ui-animated-number-suffix={suffix}
   data-ui-animated-number-value={value}
+  data-variant={safeVariant === 'odometer' ? 'odometer' : undefined}
   {...passthrough}
 >
-  <span aria-hidden="true" data-ui-animated-number-output>{formattedValue}</span>
+  {safeVariant === 'odometer' ?
+    (
+      <span aria-hidden="true" data-ui-animated-number-output>{odometer.map(part => part.kind === 'text' ?
+        part.value :
+        (
+          <span class="ui-animated-number__digit" style={reelStyle(part.digit, part.index)}><span class="
+            ui-animated-number__placeholder
+          "
+                                                                                            >{part.digit}</span><span class="
+                                                                                              ui-animated-number__reel
+                                                                                            "
+                                                                                                                /></span>
+        ))}</span>
+    ) :
+    <span aria-hidden="true" data-ui-animated-number-output>{formattedValue}</span>}
   <span class="ui-sr-only">{formattedValue}</span>
 </span>

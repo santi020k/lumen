@@ -3,10 +3,10 @@ import { AttachmentPreview, Button, Link } from '@santi020k/lumen-astro'
 ---
 
 <AttachmentPreview src="/logo.svg" contentType="image/svg+xml" alt="Lumen logo">
-  <span slot="caption">Example image attachment</span>
+  <span slot="caption">lumen-logo.svg</span>
   <Link slot="actions" href="/logo.svg" download>Download</Link>
-  <Button slot="actions" type="button">Replace</Button>
+  <Button slot="actions" size="sm" variant="outline">Replace</Button>
 </AttachmentPreview>
-<AttachmentPreview contentType="application/pdf" alt="Example report" labels={{ unavailable: 'Vista previa no disponible para este archivo.' }}>
-  <span slot="caption">Example PDF · unsupported preview</span>
+<AttachmentPreview contentType="application/pdf" alt="Example report" labels={{ unavailable: 'PDF previews are not available yet.' }}>
+  <span slot="caption">example-report.pdf</span>
 </AttachmentPreview>

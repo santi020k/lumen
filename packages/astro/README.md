@@ -613,7 +613,11 @@ Reveals take `animation="fade"`, `"slide-up"`, `"scale"`, `"curtain"`, or `"rule
 uncovers the content from its bottom edge while direct `img`, `picture`, `video`, or `svg` children
 settle from a slight zoom; a rule draws a divider from the start edge. Both clip only while they
 animate, so focus rings and shadows return once revealed, and keyboard focus reveals them at once.
-`distance="sm" | "md" | "lg"` sets slide-up travel.
+`distance="sm" | "md" | "lg"` sets slide-up travel. `AnimatedNumber variant="odometer"` puts each
+digit on a reel that rolls a full turn into place the first time the number is seen, over the
+`scene` duration unless `duration` is set; separators and affixes stay plain text, and the reels
+rest on the final value without JavaScript, with reduced motion, and in print. Pass
+`grouping={false}` for years and identifiers.
 
 ```astro
 <ScrollReveal animation="slide-up" as="section" duration="slow">
@@ -627,6 +631,8 @@ animate, so focus rings and shadows return once revealed, and keyboard focus rev
 </RevealGroup>
 
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
+
+<AnimatedNumber grouping={false} value={2026} variant="odometer" />
 
 <ScrollReveal animation="curtain" duration="scene">
   <Image alt="Release dashboard" height={720} src={dashboard} width={1280} />

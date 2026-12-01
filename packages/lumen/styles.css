@@ -2735,6 +2735,58 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Odometer: each digit window keeps a hidden copy of its digit, so the number keeps its width and
+   text baseline, while a two-turn reel rolls behind a clip-path that leaves layout untouched. The
+   reel is generated content, so copying or searching the page finds only the number. It rests on
+   the final digit of its second turn: without JavaScript, with reduced motion, and in print. The
+   number stays one left-to-right run that never wraps between digits. */
+.ui-animated-number--odometer [data-ui-animated-number-output] {
+  direction: ltr;
+  text-indent: 0;
+  unicode-bidi: isolate;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ui-animated-number__digit {
+  clip-path: inset(0);
+  display: inline-block;
+  position: relative;
+}
+
+.ui-animated-number__placeholder {
+  visibility: hidden;
+}
+
+.ui-animated-number__reel {
+  inset-block-start: 0;
+  inset-inline: 0;
+  position: absolute;
+  text-align: center;
+  translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+}
+
+.ui-animated-number__reel::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  white-space: pre;
+}
+
+.ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel {
+  translate: 0 0;
+}
+
+.ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"].is-revealed .ui-animated-number__reel {
+  transition: translate var(--ui-motion-duration, var(--ui-duration-scene)) var(--ui-ease-emphasized)
+    calc(var(--ui-odometer-index, 0) * 70ms);
+}
+
+/* Numbers below the fold have not rolled yet; print their final value. */
+@media print {
+  .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel {
+    translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+  }
+}
+
 .ui-scroll-reveal {
   display: block;
 }
@@ -3078,6 +3130,13 @@
     animation: none;
   }
 
+  /* Reels rest on their final digit and never roll. */
+  .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel,
+  .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"].is-revealed .ui-animated-number__reel {
+    transition: none;
+    translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+  }
+
   .ui-scroll-reveal:not([data-ui-scroll-reveal-bound]),
   .ui-scroll-reveal[data-ui-scroll-reveal-bound="true"],
   .ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"] > :is(img, picture, video, svg) {
@@ -3278,8 +3337,10 @@
   color: hsl(var(--warning));
 }
 
+/* fit-content keeps a badge tag-sized when it is a flex or grid item, such as inside a Card. */
 .ui-badge {
   display: inline-flex;
+  width: fit-content;
   min-height: 1.5rem;
   max-width: 100%;
   align-items: center;
@@ -6707,17 +6768,42 @@ lumen-dialog-close {
   outline-offset: 2px;
 }
 
+/* Columns are a quiet fill with no frame, so the cards inside are the only bordered layer.
+   The transparent border keeps the box stable when the drop-target ring appears. */
 .ui-kanban__column {
+  display: grid;
   min-width: 0;
   min-height: var(--ui-kanban-column-min-height);
-  padding: 0.875rem;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: var(--ui-border-width, 1px) solid transparent;
   border-radius: var(--ui-radius-lg);
   background: hsl(var(--surface-muted));
   scroll-snap-align: start;
   transition:
     border-color var(--ui-duration) var(--ui-ease),
     background var(--ui-duration) var(--ui-ease);
+}
+
+.ui-kanban__column > :where(h2, h3, h4, h5, h6) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  padding-inline: 0.25rem;
+  color: hsl(var(--ink));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25rem;
+}
+
+.ui-kanban__column > .ui-card {
+  --ui-card-gap: 0.5rem;
+  --ui-card-padding: 0.75rem 0.875rem;
+
+  box-shadow: var(--ui-shadow-sm);
 }
 
 .ui-kanban__column[data-state="drop-target"] {
@@ -7952,28 +8038,118 @@ lumen-dialog-close {
   height: 100%;
 }
 
+/* Attachment row: [leading file tile] [name over meta] [trailing actions]. Children keep their
+   source order as columns. A strong name and a plain span or small meta stack in the text column;
+   the flexible first and last rows center that pair against the tile and the actions. */
 .ui-attachment {
-  display: flex;
+  display: grid;
   min-width: 0;
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr min-content min-content 1fr;
   align-items: center;
-  gap: 0.75rem;
+  column-gap: 0.75rem;
   border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: var(--ui-radius);
   background: hsl(var(--surface));
   color: hsl(var(--ink-soft));
-  padding: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   text-decoration: none;
+  transition:
+    background-color var(--ui-duration-fast) ease,
+    border-color var(--ui-duration-fast) ease;
 }
 
-.ui-attachment:hover {
+.ui-attachment:where(:has(> :is(.ui-icon, .ui-avatar, .ui-spinner, img, svg):first-child)) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.ui-attachment > * {
+  grid-row: 1 / -1;
+  min-width: 0;
+}
+
+/* A leading Icon becomes the file-type tile; a leading image becomes its thumbnail. */
+.ui-attachment > :where(.ui-icon, img, svg):where(:first-child) {
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--ui-radius-sm);
+  background: hsl(var(--surface-muted));
+  color: hsl(var(--ink-soft));
+  padding: 0.6875rem;
+  object-fit: cover;
+}
+
+.ui-attachment > :where(img):where(:first-child) {
+  padding: 0;
+}
+
+.ui-attachment > :where(strong, b) {
+  grid-row: 2;
+  overflow: hidden;
+  color: hsl(var(--ink));
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-attachment > :where(span:not([class*="ui-"]), small, p) {
+  grid-row: 3;
+  margin: 0.125rem 0 0;
+  color: hsl(var(--ink-muted));
+  font-size: 0.75rem;
+}
+
+.ui-attachment > :where(.ui-icon:not(:first-child)) {
+  color: hsl(var(--ink-muted));
+}
+
+.ui-attachment:where(a):hover {
   border-color: hsl(var(--brand) / 0.42);
+  background: hsl(var(--surface-muted) / 0.5);
 }
 
+.ui-attachment:where(a):focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+/* aria-busy="true" draws a thin indeterminate bar along the row's block end. */
+.ui-attachment[aria-busy="true"] {
+  position: relative;
+  overflow: hidden;
+}
+
+.ui-attachment[aria-busy="true"]::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, hsl(var(--brand)), transparent) no-repeat;
+  background-size: 40% 100%;
+  content: "";
+  animation: ui-shimmer 1.6s linear infinite reverse;
+  pointer-events: none;
+}
+
+.ui-attachment[aria-busy="true"]:dir(rtl)::after {
+  animation-direction: normal;
+}
+
+/* One bordered list; rows are separated by hairlines instead of standing as separate cards. */
 .ui-attachment-list {
+  container: ui-attachment-list / inline-size;
   display: grid;
   min-width: 0;
-  gap: var(--ui-space-related);
   margin: 0;
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-radius: var(--ui-radius);
+  background: hsl(var(--surface));
   padding: 0;
   list-style: none;
 }
@@ -7983,26 +8159,88 @@ lumen-dialog-close {
   list-style: none;
 }
 
+.ui-attachment-list > li + li {
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+
 .ui-attachment-list .ui-attachment {
-  flex-wrap: wrap;
-  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.75rem;
 }
 
-.ui-attachment-list .ui-attachment > * {
-  min-width: 0;
+.ui-attachment-list > li:first-child .ui-attachment {
+  border-start-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
+  border-start-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
 }
 
+.ui-attachment-list > li:last-child .ui-attachment {
+  border-end-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
+  border-end-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
+}
+
+.ui-attachment-list .ui-attachment:where(a):hover {
+  background: hsl(var(--surface-muted));
+}
+
+.ui-attachment-list .ui-attachment:where(a):focus-visible {
+  outline-offset: -2px;
+}
+
+/* In a narrow list, actions grouped after the name (a Stack or role="group") wrap under the text
+   instead of squeezing the name. */
+@container ui-attachment-list (width < 28rem) {
+  .ui-attachment > :where(strong, b) ~ :where(.ui-stack, [role="group"]) {
+    grid-row: 5;
+    justify-self: start;
+    margin-block-start: var(--ui-space-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-attachment[aria-busy="true"]::after {
+    animation: none;
+    background: hsl(var(--brand) / 0.45);
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-attachment[aria-busy="true"]::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+/* AttachmentPreview: a bounded media frame above one footer row with the caption and actions. */
 .ui-attachment-preview {
   display: grid;
   min-width: 0;
-  gap: var(--ui-space-related);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-space-sm) var(--ui-space-md);
   margin: 0;
   border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: var(--ui-radius);
-  padding: var(--ui-space-inset);
+  border-radius: var(--ui-radius-lg);
+  padding: var(--ui-space-sm);
   background: hsl(var(--surface));
   color: hsl(var(--ink));
   overflow-wrap: anywhere;
+}
+
+.ui-attachment-preview > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Concentric with the figure: the inner radius is the outer radius minus the figure padding. */
+.ui-attachment-preview [data-slot="attachment-preview-media"] {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: max(0rem, calc(var(--ui-radius-lg) - var(--ui-space-sm)));
+  background: hsl(var(--surface-muted));
+  padding: var(--ui-space-lg);
 }
 
 .ui-attachment-preview [data-slot="attachment-preview-media"] img {
@@ -8014,112 +8252,363 @@ lumen-dialog-close {
 }
 
 .ui-attachment-preview [data-slot="attachment-preview-fallback"] {
+  display: grid;
+  min-block-size: 6rem;
+  place-items: center;
   margin: 0;
+  border-radius: max(0rem, calc(var(--ui-radius-lg) - var(--ui-space-sm)));
+  background: hsl(var(--surface-muted));
   color: hsl(var(--ink-muted));
+  padding: var(--ui-space-lg);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.ui-attachment-preview[data-state="error"] [data-slot="attachment-preview-fallback"] {
+  color: hsl(var(--danger));
+}
+
+.ui-attachment-preview[data-state="loading"] [data-slot="attachment-preview-fallback"] {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--surface-muted)),
+    hsl(var(--surface-strong)),
+    hsl(var(--surface-muted))
+  );
+  background-size: 200% 100%;
+  animation: ui-shimmer 2.2s linear infinite;
+}
+
+.ui-attachment-preview > figcaption {
+  grid-column: 1;
+  padding: var(--ui-space-xs) var(--ui-space-sm);
+  color: hsl(var(--ink));
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .ui-attachment-preview [data-slot="attachment-preview-actions"] {
   display: flex;
+  grid-column: 2;
   flex-wrap: wrap;
-  gap: var(--ui-space-related);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-sm);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .ui-attachment-preview[data-state="loading"] [data-slot="attachment-preview-fallback"] {
+    animation: none;
+  }
+}
+
+/* Bubble: one quiet fill per message, sized to its content. Assistant replies sit on the muted
+   surface; the user's own messages take the brand tint and align to the inline end. The
+   transparent border keeps the bubble's outline in forced-colors mode. */
 .ui-bubble {
-  max-width: min(42rem, 100%);
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: 1rem;
-  background: hsl(var(--surface));
-  color: hsl(var(--ink-soft));
-  padding: 0.75rem 0.95rem;
+  width: fit-content;
+  max-width: min(42rem, 80%);
+  border: var(--ui-border-width, 1px) solid transparent;
+  border-radius: calc(var(--ui-radius-lg) + 0.25rem);
+  background: hsl(var(--surface-muted));
+  color: hsl(var(--ink));
+  padding: 0.5rem 0.875rem;
   font-size: 0.875rem;
-  line-height: 1.55;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.ui-bubble > :where(:first-child) {
+  margin-block-start: 0;
+}
+
+.ui-bubble > :where(:last-child) {
+  margin-block-end: 0;
 }
 
 .ui-bubble--user {
   margin-inline-start: auto;
-  border-color: hsl(var(--brand) / 0.28);
   background: hsl(var(--brand-soft));
   color: hsl(var(--ink));
 }
 
+/* Message places an avatar beside one bubble; the row itself has no fill or frame. */
 .ui-message {
   display: flex;
   width: fit-content;
-  max-width: min(44rem, 100%);
+  max-width: min(44rem, 85%);
   flex-direction: row;
   align-items: flex-start;
   gap: 0.5rem;
-  border: 1px solid hsl(var(--line) / 0.34);
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface-muted) / 0.62);
-  color: hsl(var(--ink-soft));
-  padding: 0.75rem;
+  color: hsl(var(--ink));
   font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Without a Bubble or an Avatar child, the Message is the bubble. */
+.ui-message:where(:not(:has(> .ui-bubble, > .ui-avatar))) {
+  border: var(--ui-border-width, 1px) solid transparent;
+  border-radius: calc(var(--ui-radius-lg) + 0.25rem);
+  background: hsl(var(--surface-muted));
+  padding: 0.5rem 0.875rem;
+  overflow-wrap: break-word;
 }
 
 .ui-message--user {
   flex-direction: row-reverse;
   margin-inline-start: auto;
-  border-color: hsl(var(--brand) / 0.16);
-  background: hsl(var(--brand) / 0.07);
+}
+
+.ui-message--user:where(:not(:has(> .ui-bubble, > .ui-avatar))) {
+  background: hsl(var(--brand-soft));
 }
 
 .ui-message--assistant {
   margin-inline-end: auto;
 }
 
+/* The top margin centers the avatar on a one-line bubble's text. */
 .ui-message > .ui-avatar {
   flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin-block-start: 0.25rem;
+  border-color: transparent;
+  background: hsl(var(--surface-strong));
+  color: hsl(var(--ink-soft));
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
+/* The Message caps the width, so the bubble shrinks with it instead of taking a share of it. */
 .ui-message > .ui-bubble {
   min-width: 0;
-  margin-inline-start: 0;
+  max-width: none;
+  margin-inline: 0;
 }
 
 .ui-message--user > .ui-bubble {
-  border-color: hsl(var(--brand) / 0.34);
-  background: hsl(var(--surface) / 0.88);
+  background: hsl(var(--brand-soft));
   color: hsl(var(--ink));
 }
 
+/* MessageScroller is a viewport without its own frame. Its block padding equals the edge fade, so a message
+   fades only while it is scrolled under an edge and never while it rests at either end. */
 .ui-message-scroller {
   display: flex;
   max-height: min(42rem, 70vh);
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--ui-space-md);
   overflow-y: auto;
   scroll-behavior: smooth;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  scrollbar-width: thin;
+  border: var(--ui-border-width, 1px) solid transparent;
   border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface));
-  padding: 0.75rem;
+  padding: var(--ui-message-scroller-fade-size, 1.25rem) var(--ui-space-sm);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--ui-message-scroller-fade-size, 1.25rem),
+    #000 calc(100% - var(--ui-message-scroller-fade-size, 1.25rem)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--ui-message-scroller-fade-size, 1.25rem),
+    #000 calc(100% - var(--ui-message-scroller-fade-size, 1.25rem)),
+    transparent
+  );
 }
 
+/* Where scroll timelines exist, each fade grows only while content is hidden past that edge,
+   so it can cover messages as a "more" cue and still clear at both ends of the scroll. */
+@supports (animation-timeline: scroll()) {
+  .ui-message-scroller {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--_ui-message-scroller-fade-start),
+      #000 calc(100% - var(--_ui-message-scroller-fade-end)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--_ui-message-scroller-fade-start),
+      #000 calc(100% - var(--_ui-message-scroller-fade-end)),
+      transparent
+    );
+    animation: ui-message-scroller-fade-start linear both, ui-message-scroller-fade-end linear both;
+    animation-range:
+      0 calc(var(--ui-message-scroller-fade-size, 1.25rem) * 2),
+      calc(100% - var(--ui-message-scroller-fade-size, 1.25rem) * 2) 100%;
+    animation-timeline: scroll(self), scroll(self);
+  }
+}
+
+/* A mask clips everything outside the border box, so focus drops it to show the inset ring. */
+.ui-message-scroller:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: -2px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (forced-colors: active) {
+  .ui-message-scroller {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+@property --_ui-message-scroller-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --_ui-message-scroller-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes ui-message-scroller-fade-start {
+  from {
+    --_ui-message-scroller-fade-start: 0px;
+  }
+
+  to {
+    --_ui-message-scroller-fade-start: calc(var(--ui-message-scroller-fade-size, 1.25rem) * 2);
+  }
+}
+
+@keyframes ui-message-scroller-fade-end {
+  from {
+    --_ui-message-scroller-fade-end: calc(var(--ui-message-scroller-fade-size, 1.25rem) * 2);
+  }
+
+  to {
+    --_ui-message-scroller-fade-end: 0px;
+  }
+}
+
+/* StreamMessage is an assistant reply: prose across the column without a bubble, then a quiet
+   status line whose dot follows data-status. */
+.ui-stream-message {
+  width: auto;
+  max-width: min(44rem, 100%);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+
+.ui-stream-message > :where(.ui-stack, .ui-stream-message__actions) > :where([role="status"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: hsl(var(--ink-muted));
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* A border-drawn dot stays visible in forced-colors mode. */
+.ui-stream-message > :where(.ui-stack, .ui-stream-message__actions) > :where([role="status"])::before {
+  flex: none;
+  width: 0;
+  height: 0;
+  border: 0.1875rem solid currentColor;
+  border-radius: 999px;
+  content: "";
+}
+
+.ui-stream-message[data-status="streaming"] > :where(.ui-stack, .ui-stream-message__actions) > :where([role="status"])::before {
+  border-color: hsl(var(--brand));
+  animation: ui-skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.ui-stream-message[data-status="complete"] > :where(.ui-stack, .ui-stream-message__actions) > :where([role="status"])::before {
+  border-color: hsl(var(--success));
+}
+
+.ui-stream-message[data-status="error"] > :where(.ui-stack, .ui-stream-message__actions) > :where([role="status"]) {
+  color: hsl(var(--danger));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-stream-message[data-status="streaming"] > :where(.ui-stack, .ui-stream-message__actions) > :where([role="status"])::before {
+    animation: none;
+  }
+}
+
+/* A palette: the search input is the panel's header row, separated by a hairline rather than
+   drawn as a second bordered box, and items are quiet rows with a neutral highlight. */
 .ui-command {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.125rem;
+  overflow: hidden;
   border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: var(--ui-radius-lg);
   background: hsl(var(--surface));
   box-shadow: var(--ui-shadow-md);
-  padding: 0.75rem;
+  padding: 0.375rem;
+}
+
+.ui-command > :is(input, .ui-input):first-child {
+  inline-size: calc(100% + 0.75rem);
+  min-block-size: 2.75rem;
+  margin: -0.375rem -0.375rem 0.25rem;
+  border: 0;
+  border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+}
+
+.ui-command > :is(input, .ui-input):first-child:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -2px 0 hsl(var(--brand));
 }
 
 .ui-command :where(button, [data-ui-command-item], [role="option"]) {
+  display: flex;
+  min-block-size: 2.25rem;
+  align-items: center;
+  gap: 0.625rem;
   border: 0;
   border-radius: var(--ui-radius-sm);
   background: transparent;
-  color: hsl(var(--ink-soft));
+  color: hsl(var(--ink));
   cursor: pointer;
   font: inherit;
-  padding: 0.65rem 0.75rem;
+  font-size: 0.875rem;
+  padding: 0.375rem 0.625rem;
   text-align: start;
 }
 
-.ui-command :where(button, [data-ui-command-item], [role="option"]):hover {
-  background: hsl(var(--brand-soft));
-  color: hsl(var(--brand));
+.ui-command :where(button, [data-ui-command-item], [role="option"]) :where(.ui-icon, svg) {
+  flex: 0 0 auto;
+  color: hsl(var(--ink-muted));
+}
+
+.ui-command :where(button, [data-ui-command-item], [role="option"]) :where(kbd, .ui-kbd) {
+  margin-inline-start: auto;
+}
+
+.ui-command :where(button, [data-ui-command-item], [role="option"]):is(:hover, [aria-selected="true"], [data-active="true"]) {
+  background: hsl(var(--surface-muted));
+  color: hsl(var(--ink));
+}
+
+.ui-command :where(button, [data-ui-command-item], [role="option"]):focus-visible {
+  background: hsl(var(--surface-muted));
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: -2px;
 }
 
 .ui-calendar {
@@ -8134,35 +8623,41 @@ lumen-dialog-close {
 
 .ui-calendar__header {
   display: grid;
-  grid-template-columns: 2rem 1fr 2rem;
+  grid-template-columns: 2.25rem 1fr 2.25rem;
   align-items: center;
   gap: 0.5rem;
 }
 
 .ui-calendar__label {
   color: hsl(var(--ink));
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   text-align: center;
 }
 
+/* Ghost icon buttons: the transparent border keeps a visible edge in forced colors. */
 .ui-calendar__nav {
   display: inline-grid;
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   place-items: center;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
+  border: var(--ui-border-width, 1px) solid transparent;
   border-radius: var(--ui-radius-sm);
-  background: hsl(var(--surface));
+  background: transparent;
   color: hsl(var(--ink-soft));
   cursor: pointer;
   font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition:
+    background-color var(--ui-duration-fast, 120ms) ease,
+    color var(--ui-duration-fast, 120ms) ease;
 }
 
 .ui-calendar__nav:hover:not(:disabled) {
-  border-color: hsl(var(--brand) / 0.42);
-  background: hsl(var(--brand-soft));
-  color: hsl(var(--brand));
+  background: hsl(var(--surface-muted));
+  color: hsl(var(--ink));
 }
 
 .ui-calendar__nav:focus-visible {
@@ -8195,32 +8690,39 @@ lumen-dialog-close {
   background: transparent;
 }
 
+/* Separate borders leave a hairline gap so adjacent hover and selected days read as distinct pills. */
 .ui-calendar table {
   width: 100%;
-  border-collapse: collapse;
-  margin-block-start: 0.75rem;
+  border-collapse: separate;
+  border-spacing: 0.125rem;
+  margin-block-start: 0.5rem;
   text-align: center;
 }
 
 .ui-calendar th {
+  height: 2rem;
   color: hsl(var(--ink-muted));
   font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.35rem;
-}
-
-.ui-calendar td {
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: var(--ui-radius-sm);
-  color: hsl(var(--ink-soft));
-  cursor: pointer;
+  font-weight: 500;
   padding: 0;
 }
 
-.ui-calendar td:hover:not([aria-disabled="true"]) {
-  background: hsl(var(--brand-soft));
-  color: hsl(var(--brand));
+.ui-calendar td {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--ui-radius-sm);
+  color: hsl(var(--ink));
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  transition:
+    background-color var(--ui-duration-fast, 120ms) ease,
+    color var(--ui-duration-fast, 120ms) ease;
+}
+
+.ui-calendar td:hover:not([aria-disabled="true"], [aria-selected="true"]) {
+  background: hsl(var(--surface-muted));
 }
 
 .ui-calendar td:focus-visible {
@@ -8232,22 +8734,57 @@ lumen-dialog-close {
   color: hsl(var(--ink-muted));
 }
 
+/* Today carries a brand dot under the numeral, so it never competes with the selected fill or focus ring. */
 .ui-calendar td[data-today="true"] {
-  box-shadow: inset 0 0 0 1px hsl(var(--brand) / 0.58);
+  position: relative;
   color: hsl(var(--ink));
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.ui-calendar td[data-today="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0.1875rem;
+  inset-inline: 0;
+  width: 0.25rem;
+  height: 0.25rem;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: hsl(var(--brand));
+  pointer-events: none;
 }
 
 .ui-calendar td[aria-selected="true"] {
   background: hsl(var(--brand-solid));
-  box-shadow: 0 0 0 1px hsl(var(--brand-solid));
-  color: white;
-  font-weight: 700;
+  box-shadow: none;
+  color: hsl(var(--on-brand));
+  font-weight: 600;
+}
+
+.ui-calendar td[aria-selected="true"][data-today="true"]::after {
+  background: currentColor;
 }
 
 .ui-calendar td[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.42;
+}
+
+@media (forced-colors: active) {
+  .ui-calendar td[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .ui-calendar td[data-today="true"]::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .ui-calendar td[aria-selected="true"][data-today="true"]::after {
+    background: HighlightText;
+  }
 }
 
 .ui-date-picker {
@@ -8337,13 +8874,16 @@ lumen-dialog-close {
   box-shadow: 0 0 0 3px hsl(var(--danger) / 0.14);
 }
 
+/* The carousel draws no outer frame: slides are the only bordered layer, so the strip never nests
+   a card inside a card. The glass variant restores an inset frame. */
 .ui-carousel {
   position: relative;
-  overflow: hidden;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface));
+  min-width: 0;
   color: hsl(var(--ink));
+}
+
+.ui-carousel--glass {
+  border-radius: var(--ui-radius-lg);
   padding: 0.75rem;
 }
 
@@ -8351,23 +8891,39 @@ lumen-dialog-close {
   display: flex;
   gap: 0.75rem;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 2px;
+  margin: -2px;
+  scroll-padding-inline: 2px;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.ui-carousel [data-ui-carousel-viewport]::-webkit-scrollbar {
+  display: none;
 }
 
 .ui-carousel [data-ui-carousel-viewport] > * {
   min-width: min(18rem, 82%);
   scroll-snap-align: start;
   border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: var(--ui-radius);
-  background: hsl(var(--surface-muted));
-  padding: 1rem;
+  border-radius: var(--ui-radius-lg);
+  background: hsl(var(--surface));
+  padding: 1rem 1.125rem;
+}
+
+:where(.ui-carousel [data-ui-carousel-viewport] > *) :where(p) {
+  margin: 0.25rem 0 0;
+  color: hsl(var(--ink-soft));
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .ui-carousel footer {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: 0.375rem;
   margin-block-start: 0.75rem;
 }
 
@@ -9396,24 +9952,145 @@ lumen-dialog-close {
   padding: 0.75rem;
 }
 
+/* Agenda and Schedule keep one visible boundary, the panel. Rows divide with hairlines, slots divide with
+ * column rules, and events are flat tinted blocks with an inline-start tone bar. */
+.ui-agenda,
+.ui-schedule {
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-agenda :where(header, [data-ui-agenda-header]) :where(h1, h2, h3, h4, h5, h6),
+.ui-schedule > :where(header, [data-ui-schedule-header]) :where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  color: hsl(var(--ink));
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.4;
+}
+
+.ui-agenda :where(header, [data-ui-agenda-header]) :where(p, small, time),
+.ui-schedule > :where(header, [data-ui-schedule-header]) :where(p, small, time) {
+  margin: 0;
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.ui-agenda :where(ol, ul),
+.ui-schedule :where(ol, ul) {
+  margin: 0;
+}
+
+.ui-agenda :where(ol, ul) {
+  gap: 0;
+}
+
 .ui-agenda :where(li, [data-ui-agenda-item]) {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: hsl(var(--ink-soft));
+  font-size: 0.875rem;
+  line-height: 1.45;
+  padding: 0.625rem 0;
+}
+
+.ui-agenda :where(li, [data-ui-agenda-item]) + :where(li, [data-ui-agenda-item]) {
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+
+.ui-agenda :where(li:last-child, [data-ui-agenda-item]:last-child) {
+  padding-block-end: 0;
+}
+
+.ui-agenda :where(li, [data-ui-agenda-item]) > :where(strong, b) {
+  min-width: 0;
+  color: hsl(var(--ink));
+  font-weight: 500;
+}
+
+.ui-agenda :where(li, [data-ui-agenda-item]) > :where(time, small, span:not([class])) {
+  flex-shrink: 0;
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
 }
 
 .ui-schedule :where([data-ui-schedule-slot]) {
-  min-height: 5rem;
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: 7rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.625rem 0.5rem;
+  transition: background-color var(--ui-duration-fast, 120ms) ease;
+}
+
+.ui-schedule :where([data-ui-schedule-slot] + [data-ui-schedule-slot]) {
+  border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+
+.ui-schedule :where([data-ui-schedule-slot] > :is(h1, h2, h3, h4, h5, h6), [data-ui-schedule-slot] > header :is(h1, h2, h3, h4, h5, h6)) {
+  margin: 0;
+  color: hsl(var(--ink-soft));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ui-schedule :where([data-ui-schedule-slot] > header) {
+  justify-content: flex-start;
+  gap: 0.375rem;
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+}
+
+.ui-schedule:where([data-ui-dragging="true"]) :where([data-ui-schedule-slot]) {
+  background: hsl(var(--surface-muted) / 0.5);
 }
 
 .ui-schedule :where([data-ui-schedule-slot][data-state="drag-over"]) {
-  border-color: hsl(var(--brand) / 0.58);
+  background: hsl(var(--brand-soft) / 0.6);
+  outline: var(--ui-border-width, 1px) dashed hsl(var(--brand) / 0.6);
+  outline-offset: -0.25rem;
+}
+
+.ui-schedule :where(li, [data-ui-schedule-event]) {
+  min-width: 0;
+  border: 0;
+  border-inline-start: 3px solid hsl(var(--brand));
+  border-radius: calc(var(--ui-radius-sm) / 2);
   background: hsl(var(--brand-soft));
+  color: hsl(var(--ink));
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  padding: 0.375rem 0.5rem;
+}
+
+.ui-schedule :where(li, [data-ui-schedule-event]) > :where(time, small) {
+  display: block;
+  color: hsl(var(--ink-soft));
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 
 .ui-schedule :where([data-ui-schedule-event][draggable="true"]) {
   cursor: grab;
+}
+
+.ui-schedule :where([data-ui-schedule-event][draggable="true"]:active) {
+  cursor: grabbing;
 }
 
 .ui-schedule {
@@ -9424,7 +10101,12 @@ lumen-dialog-close {
   display: grid;
   min-width: 42rem;
   grid-template-columns: repeat(var(--ui-schedule-columns, 7), minmax(7rem, 1fr));
-  gap: 0.5rem;
+  gap: 0;
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+}
+
+.ui-schedule :where([data-ui-schedule-grid]) > :where([data-ui-schedule-event]) {
+  margin: 0.625rem 0.25rem 0;
 }
 
   .ui-date-range-picker {
@@ -9605,10 +10287,170 @@ lumen-dialog-close {
 .ui-tree-grid,
 .ui-virtual-list {
   display: grid;
-  gap: 0.35rem;
+  align-content: start;
+  gap: 0;
   max-height: var(--ui-list-height, 22rem);
   overflow: auto;
-  padding: 0.5rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* TreeGrid: a flat table. The frame is the only boundary; rows are divided by hairlines. */
+.ui-tree-grid {
+  --ui-tree-grid-cell-x: 0.75rem;
+  --ui-tree-grid-indent: 1rem;
+
+  padding: 0;
+}
+
+/* Every row shares one column template, so cells align across rows without a table element.
+   The first (hierarchy) column is wider; set --ui-tree-grid-columns for explicit tracks. */
+.ui-tree-grid :where([role="row"]) {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: var(--ui-tree-grid-columns, minmax(0, 2fr));
+  align-items: center;
+  min-block-size: 2.5rem;
+  border: 0;
+  border-block-end: 1px solid hsl(var(--line) / 0.72);
+  border-radius: 0;
+  background: transparent;
+  color: hsl(var(--ink));
+  padding: 0 0.25rem;
+  transition: background-color 120ms ease;
+}
+
+/* The frame draws the bottom edge, so the last row does not add a second line. */
+.ui-tree-grid :where([role="row"]:last-child) {
+  border-block-end-color: transparent;
+}
+
+.ui-tree-grid :where([role="gridcell"], [role="rowheader"], [role="columnheader"]) {
+  min-width: 0;
+  color: hsl(var(--ink-soft));
+  padding: 0.5rem var(--ui-tree-grid-cell-x);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.ui-tree-grid :where([role="row"] > [role="gridcell"]:first-child, [role="row"] > [role="rowheader"]:first-child) {
+  color: hsl(var(--ink));
+  font-weight: 500;
+}
+
+.ui-tree-grid :where([role="columnheader"]) {
+  color: hsl(var(--ink-muted));
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+/* The header row stays visible while the body scrolls and carries the only full-strength rule. */
+.ui-tree-grid :where([role="row"]:has(> [role="columnheader"])) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  min-block-size: 2.25rem;
+  border-block-end-color: hsl(var(--line));
+  background: hsl(var(--surface));
+}
+
+/* aria-level drives indentation; an inline --ui-tree-grid-depth overrides it for deeper trees. */
+.ui-tree-grid :where([role="row"][aria-level="2"]) { --ui-tree-grid-depth: 1; }
+.ui-tree-grid :where([role="row"][aria-level="3"]) { --ui-tree-grid-depth: 2; }
+.ui-tree-grid :where([role="row"][aria-level="4"]) { --ui-tree-grid-depth: 3; }
+.ui-tree-grid :where([role="row"][aria-level="5"]) { --ui-tree-grid-depth: 4; }
+.ui-tree-grid :where([role="row"][aria-level="6"]) { --ui-tree-grid-depth: 5; }
+.ui-tree-grid :where([role="row"][aria-level="7"]) { --ui-tree-grid-depth: 6; }
+.ui-tree-grid :where([role="row"][aria-level="8"]) { --ui-tree-grid-depth: 7; }
+
+/* Hierarchical rows reserve the disclosure slot, so branch and leaf labels share one edge. */
+.ui-tree-grid :where([role="row"][aria-level], [role="row"][aria-expanded]) > :first-child {
+  position: relative;
+  padding-inline-start: calc(var(--ui-tree-grid-cell-x) + var(--ui-tree-grid-depth, 0) * var(--ui-tree-grid-indent) + 1.375rem);
+}
+
+.ui-tree-grid :where([role="row"][aria-expanded]) > :first-child::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--ui-tree-grid-cell-x) + var(--ui-tree-grid-depth, 0) * var(--ui-tree-grid-indent));
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-block-start: -0.4375rem;
+  background-color: hsl(var(--ink-muted));
+  /* Lucide chevron-right */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: rotate 160ms ease;
+}
+
+.ui-tree-grid :where([role="row"][aria-expanded="true"]) > :first-child::before {
+  rotate: 90deg;
+}
+
+.ui-tree-grid:dir(rtl) :where([role="row"][aria-expanded="false"]) > :first-child::before {
+  rotate: 180deg;
+}
+
+.ui-tree-grid :where([role="row"]:not(:has(> [role="columnheader"]), [aria-selected="true"], [data-selected="true"], [aria-disabled="true"])):hover {
+  background: hsl(var(--surface-muted) / 0.72);
+}
+
+.ui-tree-grid :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
+  background: hsl(var(--brand-soft));
+}
+
+.ui-tree-grid :where([role="row"][aria-disabled="true"] > *) {
+  color: hsl(var(--ink-muted));
+}
+
+.ui-tree-grid :where([role="row"], [role="gridcell"], [role="rowheader"], [role="columnheader"]):focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: -2px;
+}
+
+/* VirtualList: flat rows with hairline dividers and one inline inset for both modes.
+   Block padding stays on the root because the windowing runtime subtracts it from the viewport. */
+.ui-virtual-list {
+  padding: 0.375rem 0;
+  /* Scroll cues: the surface covers travel with the content and hide each fixed edge shade
+     once that end is reached, so no row is ever masked or obscured. */
+  background:
+    linear-gradient(hsl(var(--surface)) 40%, hsl(var(--surface) / 0)) top / 100% 1.5rem no-repeat local,
+    linear-gradient(hsl(var(--surface) / 0), hsl(var(--surface)) 60%) bottom / 100% 1.5rem no-repeat local,
+    linear-gradient(hsl(var(--line) / 0.72), hsl(var(--line) / 0)) top / 100% 0.5rem no-repeat scroll,
+    linear-gradient(hsl(var(--line) / 0), hsl(var(--line) / 0.72)) bottom / 100% 0.5rem no-repeat scroll,
+    hsl(var(--surface));
+}
+
+.ui-virtual-list:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+.ui-virtual-list > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]),
+.ui-virtual-list > [data-ui-virtual-list-content] > * {
+  align-content: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: hsl(var(--ink));
+  padding: 0.625rem 1rem;
+  overflow-wrap: anywhere;
+  transition: background-color 120ms ease;
+}
+
+.ui-virtual-list > :not([data-ui-virtual-list-spacer]) + :not([data-ui-virtual-list-spacer]),
+.ui-virtual-list > [data-ui-virtual-list-content] > :not([data-ui-virtual-list-index="0"]) {
+  border-block-start: 1px solid hsl(var(--line) / 0.72);
+}
+
+.ui-virtual-list > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]):hover,
+.ui-virtual-list > [data-ui-virtual-list-content] > :hover {
+  background: hsl(var(--surface-muted) / 0.6);
 }
 
 .ui-virtual-list[data-ui-virtual-list-mode="data"] > [data-ui-virtual-list-content] {
@@ -9618,81 +10460,72 @@ lumen-dialog-close {
   padding: 0;
 }
 
+/* Tree: a quiet navigation list. Rows have no border; hover and selection are fills only. */
 .ui-tree {
   display: grid;
-  gap: 0.125rem;
+  align-content: start;
+  gap: 1px;
   max-height: var(--ui-list-height, 22rem);
   overflow: auto;
   padding: 0.375rem;
+  font-size: 0.875rem;
 }
 
+/* Leaves reserve the disclosure slot (0.5rem inset + 0.875rem chevron + 0.375rem gap) so every
+   label at one level starts on the same edge. */
 .ui-tree :where([role="treeitem"]) {
   position: relative;
+  box-sizing: border-box;
   display: flex;
-  min-height: 2.25rem;
+  min-height: 2rem;
   align-items: center;
-  border: 1px solid transparent;
+  gap: 0.375rem;
+  border: 0;
   border-radius: var(--ui-radius-sm);
   background: transparent;
   color: hsl(var(--ink-soft));
-  padding: 0.4375rem 0.625rem;
+  padding: 0.25rem 0.5rem;
+  padding-inline-start: 1.75rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.25;
   transition:
-    border-color 140ms ease,
-    background-color 140ms ease,
-    color 140ms ease;
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
-.ui-tree > :where([role="treeitem"]:not([aria-expanded])) {
-  padding-inline-start: 1.975rem;
-}
-
-.ui-tree :where([role="treeitem"]):is(:hover, :focus-visible) {
-  border-color: hsl(var(--line) / 0.72);
-  background: hsl(var(--surface-muted) / 0.72);
+.ui-tree :where([role="treeitem"]:not([aria-selected="true"], [data-selected="true"], [aria-disabled="true"])):is(:hover, :focus-visible) {
+  background: hsl(var(--surface-muted));
   color: hsl(var(--ink));
 }
 
 .ui-tree :where([role="treeitem"]):focus-visible {
-  outline: 2px solid hsl(var(--brand) / 0.58);
+  outline: 2px solid hsl(var(--brand));
   outline-offset: -2px;
 }
 
+/* Each nesting level indents one disclosure slot; the guide runs under the parent's chevron. */
 .ui-tree :where([role="group"]) {
   position: relative;
   display: grid;
-  gap: 0.125rem;
-  margin: 0.0625rem 0 0.25rem 0.625rem;
-  padding-inline-start: 1.35rem;
+  gap: 1px;
+  margin: 0;
+  padding-inline-start: 1.25rem;
 }
 
 .ui-tree :where([role="group"])::before {
   content: "";
   position: absolute;
-  inset-block: 0.125rem;
-  inset-inline-start: 0.5rem;
+  inset-block: 0.25rem;
+  inset-inline-start: calc(0.9375rem - 0.5px);
   width: 1px;
-  border-radius: 999px;
-  background: hsl(var(--line) / 0.8);
-}
-
-.ui-tree :where([aria-selected="true"], [data-selected="true"]),
-.ui-tree-grid :where([aria-selected="true"], [data-selected="true"]) {
-  border-color: hsl(var(--brand) / 0.44);
-  background: hsl(var(--brand-soft));
-}
-
-.ui-tree :where([aria-selected="true"], [data-selected="true"]) {
-  color: hsl(var(--ink));
-  font-weight: 600;
+  background: hsl(var(--line));
 }
 
 .ui-tree :where([role="treeitem"][aria-expanded]) {
-  gap: 0.35rem;
+  padding-inline-start: 0.5rem;
   color: hsl(var(--ink));
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .ui-tree :where([role="treeitem"][aria-expanded])::before {
@@ -9704,12 +10537,62 @@ lumen-dialog-close {
   /* Lucide chevron-right */
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: rotate 160ms ease;
 }
 
 .ui-tree :where([role="treeitem"][aria-expanded="true"])::before {
-  /* Lucide chevron-down */
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  rotate: 90deg;
+}
+
+.ui-tree:dir(rtl) :where([role="treeitem"][aria-expanded="false"])::before {
+  rotate: 180deg;
+}
+
+.ui-tree :where([aria-selected="true"], [data-selected="true"]) {
+  background: hsl(var(--brand-soft));
+  color: hsl(var(--ink));
+  font-weight: 500;
+}
+
+.ui-tree :where([role="treeitem"][aria-disabled="true"]) {
+  color: hsl(var(--ink-muted));
+  cursor: not-allowed;
+}
+
+.ui-tree :where([role="treeitem"][aria-expanded][aria-selected="true"], [role="treeitem"][aria-expanded][data-selected="true"])::before {
+  background-color: hsl(var(--brand));
+}
+
+@media (forced-colors: active) {
+  .ui-virtual-list {
+    background-image: none;
+  }
+
+  .ui-tree :where([role="treeitem"][aria-expanded])::before,
+  .ui-tree-grid :where([role="row"][aria-expanded]) > :first-child::before {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .ui-tree :where([role="group"])::before {
+    background: GrayText;
+    forced-color-adjust: none;
+  }
+
+  .ui-tree :where([aria-selected="true"], [data-selected="true"]) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .ui-tree :where([role="treeitem"][aria-expanded][aria-selected="true"], [role="treeitem"][aria-expanded][data-selected="true"])::before {
+    background-color: HighlightText;
+  }
+
+  .ui-tree-grid :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 }
 
@@ -9869,17 +10752,51 @@ lumen-dialog-close {
 }
 
 .ui-tree--glass :where([role="treeitem"]) {
-  border-color: transparent;
   background: transparent;
 }
 
-.ui-tree--glass :where([role="treeitem"]):is(:hover, :focus-visible) {
-  border-color: hsl(var(--glass-border));
+.ui-tree--glass :where([role="treeitem"]:not([aria-selected="true"], [data-selected="true"], [aria-disabled="true"])):is(:hover, :focus-visible) {
   background: hsl(var(--glass-highlight));
+}
+
+.ui-tree--glass :where([aria-selected="true"], [data-selected="true"]) {
+  background: hsl(var(--brand-soft));
 }
 
 .ui-tree--glass :where([role="group"])::before {
   background: hsl(var(--glass-border));
+}
+
+/* Glass list rows stay flat: the frame carries the material and rows fill only on interaction. */
+.ui-tree-grid--glass :where([role="row"]),
+.ui-virtual-list--glass > * {
+  background: transparent;
+}
+
+.ui-virtual-list--glass > [data-ui-virtual-list-content] > * {
+  border-color: hsl(var(--glass-border));
+}
+
+.ui-tree-grid--glass :where([role="row"]:has(> [role="columnheader"])) {
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  background: hsl(var(--glass-bg-strong));
+}
+
+.ui-tree-grid--glass :where([role="row"]:not(:has(> [role="columnheader"]), [aria-selected="true"], [data-selected="true"], [aria-disabled="true"])):hover,
+.ui-virtual-list--glass > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]):hover,
+.ui-virtual-list--glass > [data-ui-virtual-list-content] > :hover {
+  background: hsl(var(--glass-highlight));
+}
+
+.ui-tree-grid--glass :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
+  background: hsl(var(--brand-soft));
+}
+
+@media (forced-colors: active) {
+  .ui-tree--glass :where([aria-selected="true"], [data-selected="true"]) {
+    background: Highlight;
+  }
 }
 
 .ui-message-scroller--glass .ui-bubble {
@@ -9887,9 +10804,28 @@ lumen-dialog-close {
   background: hsl(var(--glass-bg-strong));
 }
 
-.ui-calendar--glass td:hover:not([aria-disabled="true"]) {
+/* The frosted pane is the scroller's frame: keep its edges crisp and use an even inset. */
+.ui-message-scroller--glass {
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: none;
+  padding: var(--ui-space-md);
+}
+
+.ui-calendar--glass td:hover:not([aria-disabled="true"], [aria-selected="true"]) {
   background: hsl(var(--glass-highlight));
   color: hsl(var(--ink));
+}
+
+/* Agenda rows and schedule slots stay flat inside glass panels; events keep their tone bar over a translucent tint. */
+.ui-agenda--glass :where(li, [data-ui-agenda-item]),
+.ui-schedule--glass :where([data-ui-schedule-slot]) {
+  background: transparent;
+}
+
+.ui-schedule--glass :where(li, [data-ui-schedule-event]) {
+  border-inline-start-color: hsl(var(--brand));
+  background: hsl(var(--brand-soft) / 0.6);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -10286,6 +11222,16 @@ lumen-dialog-close {
     [data-ui-schedule-grid] {
       min-width: 100%;
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Stacked slots trade column rules for row hairlines. */
+    .ui-schedule :where([data-ui-schedule-slot]) {
+      min-height: 0;
+    }
+
+    .ui-schedule :where([data-ui-schedule-slot] + [data-ui-schedule-slot]) {
+      border-inline-start: 0;
+      border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
     }
   }
 
@@ -10719,17 +11665,17 @@ lumen-meter.ui-meter {
 
 .ui-timeline-item {
   position: relative;
-  padding-bottom: 1.5rem;
+  padding-block-end: 1.25rem;
 }
 
 .ui-timeline-item:last-child {
-  padding-bottom: 0;
+  padding-block-end: 0;
 }
 
 .ui-timeline-item__tail {
   position: absolute;
   top: 1.25rem;
-  left: 5px;
+  inset-inline-start: 5px;
   width: 2px;
   height: calc(100% - 1.25rem);
   background-color: hsl(var(--line));
@@ -10739,11 +11685,13 @@ lumen-meter.ui-meter {
   display: none;
 }
 
+/* A fixed 12px track centers default and custom dots on the tail in both writing directions. */
 .ui-timeline-item__dot {
   position: absolute;
   top: 0.25rem;
-  left: 0;
+  inset-inline-start: 0;
   display: flex;
+  width: 12px;
   align-items: center;
   justify-content: center;
   background-color: hsl(var(--surface));
@@ -10751,21 +11699,41 @@ lumen-meter.ui-meter {
 }
 
 .ui-timeline-item__dot:empty {
+  box-sizing: border-box;
   width: 12px;
   height: 12px;
   border: 2px solid hsl(var(--brand));
   border-radius: 50%;
-  left: 0;
-  top: 0.375rem;
+  inset-inline-start: 0;
+  top: 0.3125rem;
 }
 
 .ui-timeline-item__dot:not(:empty) {
   color: hsl(var(--brand));
-  transform: translateX(6px) translateX(-50%);
 }
 
+/* Title leads; a time or description below it reads as muted metadata. */
 .ui-timeline-item__content {
-  margin-left: 1.5rem;
+  margin-inline-start: 1.5rem;
+  color: hsl(var(--ink-soft));
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ui-timeline-item__content > :where(strong, b) {
+  color: hsl(var(--ink));
+  font-weight: 600;
+}
+
+.ui-timeline-item__content > :where(time) {
+  display: block;
+  color: hsl(var(--ink-muted));
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-timeline-item__content > :where(p) {
+  margin: 0.125rem 0 0;
 }
 
 /* Note border-position variants */
@@ -11395,36 +12363,57 @@ a.ui-pill:focus-visible {
   gap: 1rem;
   align-items: stretch;
 }
+/* One frame per list: a quiet header (label + count) over a hairline, then flat rows. */
 .ui-transfer__panel {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
   min-width: 0;
-  flex-direction: column;
   border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: var(--ui-radius);
   overflow: hidden;
   background: hsl(var(--surface));
-  box-shadow: 0 1px 2px hsl(var(--ink) / 0.04);
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease;
+  box-shadow: var(--ui-shadow-sm);
+  counter-reset: ui-transfer-total ui-transfer-checked;
+  transition: border-color 160ms ease;
 }
-.ui-transfer__panel:focus-within {
+.ui-transfer__panel:has(:focus-visible) {
   border-color: hsl(var(--brand) / 0.48);
-  box-shadow: 0 0 0 3px hsl(var(--brand) / 0.1);
 }
 .ui-transfer__title {
+  grid-column: 1;
+  grid-row: 1;
   margin: 0;
-  padding: 0.625rem 0.875rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
+  padding: 0.75rem 0.875rem 0.625rem;
   color: hsl(var(--ink-soft));
-  background: hsl(var(--surface-muted));
-  border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+/* The count is decorative (the list already exposes its size), so its alternative text is empty. */
+.ui-transfer__panel::after {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  padding-inline-end: 0.875rem;
+  color: hsl(var(--ink-muted));
+  content: counter(ui-transfer-total);
+  content: counter(ui-transfer-total) / "";
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.ui-transfer__panel:has(.ui-transfer__item .ui-checkbox:checked)::after {
+  content: counter(ui-transfer-checked) "/" counter(ui-transfer-total);
+  content: counter(ui-transfer-checked) "/" counter(ui-transfer-total) / "";
 }
 .ui-transfer__list {
-  flex: 1 1 auto;
+  grid-column: 1 / -1;
+  grid-row: 2;
   min-height: 10rem;
   margin: 0;
+  border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   padding: 0.375rem;
   list-style: none;
   overflow-y: auto;
@@ -11442,30 +12431,35 @@ a.ui-pill:focus-visible {
   text-align: center;
   color: hsl(var(--ink-muted));
   font-size: 0.8125rem;
-  font-style: italic;
 }
 .ui-transfer__item {
   list-style: none;
+  counter-increment: ui-transfer-total;
+}
+.ui-transfer__item:has(.ui-checkbox:checked) {
+  counter-increment: ui-transfer-total ui-transfer-checked;
 }
 .ui-transfer__option {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
   min-width: 0;
-  padding: 0.5rem;
-  border-radius: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--ui-radius-sm);
   color: hsl(var(--ink));
   cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  transition: background-color 120ms ease;
 }
 .ui-transfer__option:hover {
   background: hsl(var(--surface-muted));
 }
 .ui-transfer__option:has(.ui-checkbox:checked) {
-  background: hsl(var(--brand-soft) / 0.72);
-  color: hsl(var(--brand));
+  background: hsl(var(--brand-soft));
+  color: hsl(var(--ink));
 }
 .ui-transfer__option > span {
   overflow: hidden;
@@ -12287,23 +13281,25 @@ a.ui-pill:focus-visible {
   }
   .ui-range-calendar__months { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
   .ui-range-calendar__month { min-width: 0; }
+  /* Endpoint summaries read as label and value; the hairline under them separates the summary from the grid. */
   .ui-range-calendar__endpoint {
     display: grid;
-    gap: .25rem;
-    padding: .625rem .75rem;
+    gap: .125rem;
+    padding: 0 0 .625rem;
     margin-bottom: .75rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: .5rem;
-    background: hsl(var(--surface));
+    border: 0;
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: 0;
+    background: transparent;
   }
   .ui-range-calendar__endpoint span { font-size: .75rem; color: hsl(var(--ink-soft)); }
-  .ui-range-calendar__endpoint strong { font-size: .875rem; font-weight: 650; }
+  .ui-range-calendar__endpoint strong { font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .ui-range-calendar .ui-calendar { width: 100%; max-width: none; border: 0; padding: 0; box-shadow: none; background: transparent; }
   .ui-range-calendar .ui-calendar__header { margin-bottom: .5rem; }
   .ui-range-calendar .ui-calendar__header strong { font-size: .8125rem; font-weight: 650; }
   .ui-range-calendar .ui-calendar__header button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; }
   .ui-range-calendar .ui-calendar__grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 .25rem; }
-  .ui-range-calendar .ui-calendar__grid th { height: 2rem; font-size: .6875rem; font-weight: 500; }
+  .ui-range-calendar .ui-calendar__grid th { height: 2rem; font-size: .75rem; font-weight: 500; }
   .ui-range-calendar .ui-calendar__grid td { height: 2.5rem; padding: 0; text-align: center; border: 0; border-radius: 0; font-size: .8125rem; font-weight: 400; }
   .ui-range-calendar .ui-calendar__grid td[data-in-range="true"] { background: hsl(var(--brand-soft)); color: hsl(var(--ink)); box-shadow: none; }
   .ui-range-calendar .ui-calendar__grid td[data-in-range="true"]:first-child { border-start-start-radius: .375rem; border-end-start-radius: .375rem; }
@@ -12404,7 +13400,9 @@ a.ui-pill:focus-visible {
   overflow-anchor: none;
 }
 
-.ui-virtual-list[data-ui-range-start] > :not([data-ui-virtual-list-spacer]) {
+/* Rows keep their inline inset; the runtime fixes their block size and the content centers in it.
+   Data mode's absolutely positioned content wrapper must not gain block padding (scroll extent). */
+.ui-virtual-list[data-ui-range-start] > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]) {
   margin-block: 0;
   padding-block: 0.5rem;
 }

@@ -410,6 +410,13 @@ export {
   stepLumenDecimalDraft
 } from './native-input.js'
 export {
+  type LumenAnimatedNumberVariant,
+  lumenOdometerMaxReels,
+  type LumenOdometerPart,
+  normalizeLumenAnimatedNumberVariant,
+  splitLumenOdometer
+} from './odometer.js'
+export {
   lumenPageNavDefaults,
   type LumenPageNavLabels,
   type LumenPageNavLink,
