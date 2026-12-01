@@ -986,3 +986,14 @@ with Expo Font. The optional font entrypoint keeps registration under app contro
 Android retains the system-font fallback unless the app registers static Inter weights and
 sets `appearance.androidFontFamily` to that registered family; the variable font limitations
 above still apply. Named theme typography and explicit appearance overrides remain unchanged.
+
+## Lumen Classic
+
+Import `classicTheme` from `@santi020k/lumen-react-native/themes/classic` and pass it as
+`definition` to `LumenThemeScope`. Register `lumenThemeFontSources(classicTheme)` through
+the optional `/fonts` entrypoint before rendering Montserrat on iOS. Android keeps its
+system fallback unless static weights are registered using `androidFamily` as described above.
+Classic restores warm neutrals, teal actions, and 6/10/12px radii. Native charts use teal
+series 1 and the existing named-theme scale mapping; sequential middle/high values are not
+an exact copy of historical web gradients. Status contrast safety is retained: the historical
+light warning is slightly darkened to meet AA text contrast on Classic surfaces.

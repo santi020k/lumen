@@ -715,3 +715,15 @@ mark titles, and the accessible data table even when the visible axis abbreviate
 
 The web BarChart adapters render regular and compact category-label groups. Container queries
 select the compact group below 480px, matching the larger mobile label style without JavaScript.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status contrast safety is retained: the historical light warning is slightly darkened to
+meet AA text contrast on Classic surfaces.

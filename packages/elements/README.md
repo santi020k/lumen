@@ -1252,3 +1252,15 @@ child. Escape from the panel closes it and returns focus to the trigger; an outs
 press also closes it. Pending close timers and listeners are removed on disconnect and rebound when the element is
 reinserted. The panel may be elsewhere in the same document or shadow root when connected
 through `aria-controls`.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status contrast safety is retained: the historical light warning is slightly darkened to
+meet AA text contrast on Classic surfaces.
