@@ -125,12 +125,14 @@ describe('product theme appearance', () => {
     { name: 'kinjar', definition: kinjarTheme }
   ] as const
 
-  test.each(['light', 'dark'] as const)('keeps default appearances flat, rounded and system-typed in %s', scheme => {
+  test.each(['light', 'dark'] as const)('keeps default appearances flat and rounded, with Inter on iOS, in %s', scheme => {
     const theme = createLumenTheme(scheme)
     const title = resolveLumenTextStyle(theme, 'title', 'ios')
 
-    expect(theme.appearance).toEqual({ borderWidth: 1, material: 'solid' })
-    expect(resolveLumenTextStyle(theme, 'body', 'ios')).not.toHaveProperty('fontFamily')
+    expect(theme.appearance).toEqual({ borderWidth: 1, fontFamily: 'Inter', material: 'solid' })
+    expect(resolveLumenTextStyle(theme, 'body', 'ios')).toHaveProperty('fontFamily', 'Inter')
+    // Android keeps the system font until the host registers static Inter weights.
+    expect(resolveLumenTextStyle(theme, 'body', 'android')).not.toHaveProperty('fontFamily')
     expect(title).not.toHaveProperty('letterSpacing')
     expect(title.fontWeight).toBe(String(theme.fontWeights.bold))
     expect(resolveLumenControlRadius(theme)).toBe(theme.radii.sm)
