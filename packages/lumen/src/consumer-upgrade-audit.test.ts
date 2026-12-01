@@ -28,15 +28,15 @@ describe('consumer upgrade review signals', () => {
 
       const report = await inspectLumenConsumerUpgrade(root)
 
+      expect(report.targetVersion).toBe('6.0.0')
       expect(report.findings.filter(item => item.rule === 'migration-history-review').map(item => item.remediation)).toEqual([
-        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md',
         'https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md',
-        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md'
+        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md',
+        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md'
       ])
       const historical = await inspectLumenConsumerUpgrade(root, '4.0.0')
 
       expect(historical.findings.filter(item => item.rule === 'migration-history-review').map(item => item.remediation)).toEqual([
-        'https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md',
         'https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md'
       ])
       expect(report.findings.map(item => item.rule)).toContain('consumer-package-version')

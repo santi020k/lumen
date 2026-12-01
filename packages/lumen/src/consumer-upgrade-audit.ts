@@ -55,8 +55,7 @@ const versionFindings = (
     const expectedVersion = consumerPackageVersion(reference.packageName, targetVersion, packageVersions)
 
     if (!satisfies(expectedVersion, reference.version)) {
-      const version = major(targetVersion)
-      const migration = [3, 4, 5].includes(version) ? `lumen migrate v${version} --dependencies` : 'the package-manager upgrade'
+      const migration = major(targetVersion) === 5 ? 'lumen migrate v5 --dependencies' : 'the package-manager upgrade'
 
       findings.push(review(reference.file, 'consumer-package-version', `${reference.packageName} ${reference.version} does not include target ${expectedVersion}.`, `Preview ${migration}, align the adapter and companion packages, then validate the consumer.`, 'compatibility-failure'))
     }
@@ -117,7 +116,8 @@ const migrationHistoryFindings = (
 
   const fromMajor = Math.min(...installedMajors)
 
-  for (const nextMajor of [2, 3, 4, 5]) {
+  // Lumen 6 retired the v2 and v3 tooling, so history reviews start at the v3 to v4 guide.
+  for (const nextMajor of [4, 5, 6]) {
     if (fromMajor >= nextMajor || nextMajor > major(targetVersion)) continue
 
     reviews.push(review('pnpm-lock.yaml', 'migration-history-review', `Review the v${nextMajor - 1} to v${nextMajor} contract when upgrading this consumer.`, `https://github.com/santi020k/lumen/blob/main/docs/migrating-v${nextMajor - 1}-to-v${nextMajor}.md`, 'compatibility-review'))
@@ -126,7 +126,7 @@ const migrationHistoryFindings = (
   return reviews
 }
 
-export const inspectConsumerSource = async (
+const inspectConsumerSource = async (
   root: string, contract?: LumenV5Contract
 ): Promise<LumenConsumerUpgradeFinding[]> => {
   const findings: LumenConsumerUpgradeFinding[] = []
