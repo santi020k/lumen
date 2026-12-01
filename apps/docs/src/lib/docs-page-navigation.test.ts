@@ -40,6 +40,7 @@ test('excludes live examples, navigation, hidden panels, and collapsed content',
     <div data-chart-demo="astro"><h2>Chart title</h2></div>
     <figure><h2>Chart summary</h2></figure>
     <div data-docs-toc-ignore><h2>Related components</h2></div>
+    <div class="ui-error-summary"><h2>There is a problem</h2></div>
     <nav><h2>Navigation</h2></nav>
     <div role="tabpanel"><h2>Framework example</h2></div>
     <dialog><h2>Example dialog</h2></dialog>

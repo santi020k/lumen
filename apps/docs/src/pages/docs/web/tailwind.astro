@@ -10,7 +10,7 @@ const labels = { astro: 'Astro', elements: 'Elements', react: 'React' }
 const styles = (['astro', 'react', 'elements'] as const).map(framework => ({
   code: `@import "@santi020k/lumen-${framework}/layers.css";
 @import "tailwindcss";
-@import "@santi020k/lumen-${framework}/styles.css";
+@import "@santi020k/lumen-${framework}/styles/foundation.css";
 @import "@santi020k/lumen-${framework}/tailwind.css";`,
   label: labels[framework],
   language: 'css',
@@ -26,8 +26,8 @@ import { ButtonLink, Card } from '@santi020k/lumen-astro'
 <Card class="rounded-none p-6 sm:p-8">
   <h3 class="text-xl font-bold text-ink">Your next project</h3>
   <p class="text-ink-soft">Accessible components, your layout.</p>
-  <ButtonLink href="/projects" class="w-full sm:w-auto sm:self-start">
-    View projects
+  <ButtonLink href="/docs/components" class="w-full sm:w-auto sm:self-start">
+    Explore components
   </ButtonLink>
 </Card>`,
     label: 'Astro',
@@ -42,8 +42,8 @@ export function ProjectCard() {
     <Card className="rounded-none p-6 sm:p-8">
       <h3 className="text-xl font-bold text-ink">Your next project</h3>
       <p className="text-ink-soft">Accessible components, your layout.</p>
-      <ButtonLink href="/projects" className="w-full sm:w-auto sm:self-start">
-        View projects
+      <ButtonLink href="/docs/components" className="w-full sm:w-auto sm:self-start">
+        Explore components
       </ButtonLink>
     </Card>
   )
@@ -66,7 +66,7 @@ value: 'elements'
 const noPreflight = `@import "@santi020k/lumen-astro/layers.css";
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-@import "@santi020k/lumen-astro/styles.css";
+@import "@santi020k/lumen-astro/styles/foundation.css";
 @import "@santi020k/lumen-astro/tailwind.css";`
 
 const scopedTheme = `<Card data-theme="lumen-dark" class="bg-surface text-ink">
@@ -93,6 +93,7 @@ const scopedTheme = `<Card data-theme="lumen-dark" class="bg-surface text-ink">
       <p class="text-ink-soft">Keep all four imports in one global CSS entry, in this order. Load that file once from your root layout or app entry. Choose the adapter you installed:</p>
       <CodeTabs ariaLabel="Tailwind stylesheet by framework" items={styles} />
       <p class="text-ink-soft">The first import establishes the cascade before Tailwind's reset. Lumen's components then retain their defaults, while the final utilities layer can override presentation. The bridge maps colors; it does not import Tailwind, reset styles, or component CSS.</p>
+      <p class="text-ink-soft">Astro components and wrappers added with <code>lumen add</code> load their own component CSS. When React or Elements code imports primitives directly, also import each <code>styles/components/&lt;name&gt;.css</code> it uses, or replace <code>styles/foundation.css</code> with the full <code>styles.css</code> to load every component at once.</p>
       <p class="text-ink-soft">Keep the usual runtime setup: mount <code>UIPrimitives</code> once in an Astro root layout; use React components normally; call <code>defineLumenElements()</code> once for Elements. Follow the <Link href="/docs/frameworks/astro">Astro</Link>, <Link href="/docs/frameworks/react">React</Link>, or <Link href="/docs/frameworks/elements">Elements</Link> guide. The CLI also prints this setup with <code>lumen init --framework astro --tailwind</code>.</p>
     </Stack>
 

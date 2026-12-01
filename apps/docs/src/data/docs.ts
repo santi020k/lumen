@@ -162,8 +162,9 @@ export const globalStyleSetups: GlobalStyleSetup[] = [
   {
     code: `@import "@santi020k/lumen-astro/layers.css";
 @import "tailwindcss";
+@import "@santi020k/lumen-astro/styles/foundation.css";
 @import "@santi020k/lumen-astro/tailwind.css";`,
-    description: 'Astro components import their own CSS. Keep the layer order and optional Tailwind bridge in the shared entry.',
+    description: 'Astro components import their own CSS. Keep the layer order, the shared foundation, and the optional Tailwind bridge in one global entry.',
     label: 'Astro + Tailwind',
     lang: 'css'
   },
