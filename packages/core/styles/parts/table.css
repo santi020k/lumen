@@ -2,12 +2,12 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-table-wrap {
-    --ui-table-cell-padding: var(--ui-density-table-padding, 0.75rem 1rem);
+    --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem 1rem);
 
     width: 100%;
     overflow-x: auto;
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius);
+    border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
   }
 }
@@ -17,6 +17,18 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-table-wrap caption {
+    caption-side: bottom;
+    padding: var(--ui-table-cell-padding);
+    border-top: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.72);
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+    text-align: start;
   }
 }
 
@@ -29,23 +41,39 @@
 
 @layer lumen.components {
   .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child {
+    --ui-table-pinned-edge: calc(-1 * var(--ui-border-width, 1px));
+
     position: sticky;
     inset-inline-start: 0;
     z-index: 1;
-    border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
     background: hsl(var(--surface));
+    box-shadow: inset var(--ui-table-pinned-edge) 0 0 hsl(var(--line));
   }
 }
 
 @layer lumen.components {
-  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead {
-    background: hsl(var(--surface-muted));
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child:dir(rtl) {
+    --ui-table-pinned-edge: var(--ui-border-width, 1px);
   }
 }
 
 @layer lumen.components {
-  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > :is(th, td):first-child {
-    background: hsl(var(--surface-muted));
+  @supports (animation-timeline: scroll()) {
+    .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child {
+      box-shadow: inset var(--ui-table-pinned-edge) 0 0 transparent;
+      animation: ui-table-pinned-edge linear both;
+      animation-timeline: scroll(nearest inline);
+      animation-range: 0 1rem;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child {
+      border-inline-end: var(--ui-border-width, 1px) solid CanvasText;
+      animation: none;
+    }
   }
 }
 
@@ -196,12 +224,31 @@
 }
 
 @layer lumen.components {
+  @media (max-width: 48rem) {
+    .ui-table-wrap--records caption {
+      display: block;
+      border-top: 0;
+      border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.72);
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-table-wrap th {
     border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     color: hsl(var(--ink));
-    font-weight: 650;
+    font-weight: 500;
     padding: var(--ui-table-cell-padding);
     text-align: start;
+  }
+}
+
+@layer lumen.components {
+  .ui-table-wrap :where(thead) th {
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    text-transform: none;
   }
 }
 
@@ -210,6 +257,55 @@
     border-bottom: 1px solid hsl(var(--line) / 0.72);
     color: hsl(var(--ink-soft));
     padding: var(--ui-table-cell-padding);
+  }
+}
+
+@layer lumen.components {
+  @media (hover: hover) {
+    .ui-table-wrap tbody tr:hover > :is(th, td) {
+      background: hsl(var(--surface-muted));
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (hover: hover) {
+    .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tbody tr:hover > :is(th, td):first-child {
+      background: hsl(var(--surface-muted));
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 48rem) {
+    .ui-table-wrap--records tbody th {
+      display: block;
+      grid-column: 1 / -1;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      text-align: start;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 48rem) {
+    .ui-table-wrap--records tbody tr:where(:not([data-ui-datatable-detail])):hover > :is(th, td) {
+      background: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 48rem) {
+    .ui-table-wrap--records tbody tr[data-ui-datatable-detail] > td {
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--ui-radius-sm);
+      background: hsl(var(--surface-muted));
+    }
   }
 }
 

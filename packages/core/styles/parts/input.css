@@ -647,6 +647,27 @@
 }
 
 @layer lumen.components {
+  .ui-toolbar .ui-select {
+    width: auto;
+    height: var(--_ui-toolbar-control-size, 2rem);
+    min-height: var(--_ui-toolbar-control-size, 2rem);
+    border-width: 0;
+    background-color: transparent;
+    box-shadow: none;
+    font-size: var(--ui-density-input-font-size, 0.8125rem);
+    font-weight: 500;
+    padding-block: 0;
+    padding-inline: 0.5rem 1.75rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-toolbar .ui-select:hover {
+    background-color: hsl(var(--surface-muted));
+  }
+}
+
+@layer lumen.components {
   .ui-password-field__control > .ui-input {
     grid-area: 1 / 1;
     padding-inline-end: 2.75rem;

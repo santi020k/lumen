@@ -976,7 +976,7 @@
   },
   "Stat": {
     "stylesheet": "styles/components/stat.css",
-    "parts": ["stat", "stat-value", "stat-label"],
+    "parts": ["stat", "stat-label", "stat-value"],
     "dependencies": []
   },
   "StatDescription": {

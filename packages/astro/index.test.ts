@@ -527,8 +527,8 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(css).toMatch(/\.ui-meter\s*\{[^}]*appearance: none/s)
     expect(css).toMatch(/\.ui-meter::-webkit-meter-bar\s*\{[^}]*hsl\(var\(--surface-strong\)\)/s)
-    expect(css).toMatch(/\.ui-meter::-webkit-meter-optimum-value\s*\{[^}]*hsl\(var\(--brand-solid\)\)/s)
-    expect(css).toMatch(/\.ui-meter::-moz-meter-bar\s*\{[^}]*hsl\(var\(--brand-solid\)\)/s)
+    expect(css).toMatch(/\.ui-meter::-webkit-meter-optimum-value\s*\{[^}]*hsl\(var\(--brand\)\)/s)
+    expect(css).toMatch(/\.ui-meter::-moz-meter-bar\s*\{[^}]*hsl\(var\(--brand\)\)/s)
     expect(css).not.toMatch(/\.ui-meter(?:\s|::)[^{]*\{[^}]*var\(--ui-(?:brand|surface-strong)\)/s)
   })
 

@@ -2,15 +2,33 @@
 import { Grid, Icon, Stat, StatDescription, StatIcon, StatLabel, StatTrend, StatValue } from '@santi020k/lumen-astro'
 ---
 
-<Grid gap="md" minItemWidth="12rem">
-  <Stat as="article" label="Active workspaces" value="1,234" />
-  <Stat as="article" label="Deploy success" value="99.8%" variant="accent" />
-  <Stat as="article" label="Median build" value="42s" variant="glass" />
-  <Stat as="article" variant="bare">
-    <StatIcon><Icon name="activity" decorative /></StatIcon>
+<Grid gap="md" minItemWidth="15rem">
+  <Stat as="article">
+    <StatIcon><Icon name="users" decorative /></StatIcon>
     <StatLabel>Active workspaces</StatLabel>
     <StatValue>1,234</StatValue>
-    <StatDescription>Compared with the previous 30 days</StatDescription>
-    <StatTrend tone="success">Up 8.2 percent</StatTrend>
+    <StatTrend tone="success"><Icon name="trending-up" label="Up" />8.2%</StatTrend>
+    <StatDescription>vs. previous 30 days</StatDescription>
+  </Stat>
+  <Stat as="article" variant="accent">
+    <StatIcon><Icon name="rocket" decorative /></StatIcon>
+    <StatLabel>Deploy success</StatLabel>
+    <StatValue>99.8%</StatValue>
+    <StatTrend tone="neutral"><Icon name="minus" label="No change" />0.0%</StatTrend>
+    <StatDescription>Last 1,024 deploys</StatDescription>
+  </Stat>
+  <Stat as="article" variant="glass">
+    <StatIcon><Icon name="timer" decorative /></StatIcon>
+    <StatLabel>Median build</StatLabel>
+    <StatValue>42s</StatValue>
+    <StatTrend tone="success"><Icon name="trending-down" label="Down" />6s</StatTrend>
+    <StatDescription>faster than last week</StatDescription>
+  </Stat>
+  <Stat as="article" tone="danger">
+    <StatIcon><Icon name="circle-x" decorative /></StatIcon>
+    <StatLabel>Failed checks</StatLabel>
+    <StatValue>3</StatValue>
+    <StatTrend tone="danger"><Icon name="trending-up" label="Up" />2</StatTrend>
+    <StatDescription>since yesterday</StatDescription>
   </Stat>
 </Grid>

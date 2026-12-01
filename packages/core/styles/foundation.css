@@ -552,6 +552,14 @@
 }
 
 @layer lumen.components {
+  @keyframes ui-table-pinned-edge {
+    to {
+      box-shadow: inset var(--ui-table-pinned-edge) 0 0 hsl(var(--line));
+    }
+  }
+}
+
+@layer lumen.components {
   @property --_ui-message-scroller-fade-start {
     syntax: "<length>";
     inherits: false;

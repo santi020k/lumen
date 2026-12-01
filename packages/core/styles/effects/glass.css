@@ -477,19 +477,20 @@
   }
 }
 
-.ui-stat--glass,
-.ui-stat.ui-stat--glass {
-  --ui-stat-gap: 0.5rem;
-  --ui-stat-padding: 1.25rem;
+@layer lumen.glass {
+  /* A glass editor stays one pane: the surface takes no tint or inset of its own. */
+  .ui-rich-text-editor--glass :where([contenteditable="true"], textarea, [data-ui-editor-content]) {
+    background-color: transparent;
+    box-shadow: none;
+  }
 
-  border-radius: var(--ui-radius-lg);
-}
+  .ui-rich-text-editor--glass :where([role="toolbar"], [data-ui-editor-toolbar]) {
+    border-color: color-mix(in srgb, hsl(var(--glass-border)) 45%, hsl(var(--line)));
+  }
 
-.ui-stat--glass .ui-stat-value {
-  font-size: 2rem;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  .ui-rich-text-editor--glass:focus-within {
+    border-color: hsl(var(--brand));
+  }
 }
 
 @layer lumen.tokens.foundation {

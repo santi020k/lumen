@@ -99,16 +99,21 @@
 
 @layer lumen.components {
   .ui-terminal .ui-terminal__copy {
-    border-color: var(--ui-terminal-border);
+    min-block-size: 1.75rem;
+    border-color: transparent;
     background: transparent;
-    color: var(--ui-terminal-fg);
+    color: var(--ui-terminal-muted);
     font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.25rem 0.625rem;
   }
 }
 
 @layer lumen.components {
   .ui-terminal .ui-terminal__copy:hover {
     background: color-mix(in oklab, var(--ui-terminal-fg) 12%, transparent);
+    color: var(--ui-terminal-fg);
   }
 }
 

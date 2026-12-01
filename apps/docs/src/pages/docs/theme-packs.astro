@@ -1,7 +1,8 @@
 ---
-import { Button, Card, Code, Field, Label, Link, Textarea, Typography } from '@santi020k/lumen-astro'
+import { Button, Card, Code, Field, Label, Link, Textarea } from '@santi020k/lumen-astro'
 import { createLumenThemePack, createThemePreset, serializeLumenThemePack } from '@santi020k/lumen-core'
 
+import DocsGuideContent from '../../components/DocsGuideContent.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
@@ -15,39 +16,36 @@ const initial = serializeLumenThemePack(
   })
 )
 ---
-<DocsLayout title="Portable theme packs" description="Validate paired themes and export CSS, Figma variables and native configuration.">
-  <Typography>
-  <DocsPageHero compact title="Portable theme packs" description="Validate paired themes and export web, Figma and native configuration." eyebrow="Theming" />
-  <p>Keep light and dark tokens together. Validate a pack before exporting its supported colors and dimensions. Native exports include compatibility findings for unsupported appearance settings.</p>
-  <Field><Label for="theme-pack-input">Paired theme or Figma collection JSON</Label><Textarea id="theme-pack-input" rows={12}>{initial}</Textarea></Field>
-  <div class="my-4 flex flex-wrap gap-3">
-    <Button data-pack-format="css">Export CSS</Button>
-    <Button data-pack-format="figma">Export Figma variables</Button>
-    <Button data-pack-format="react-native">Export React Native</Button>
-    <Button data-pack-format="swiftui">Export SwiftUI</Button>
-    <Button data-pack-format="compose">Export Compose</Button>
-  </div>
-  <p id="theme-pack-status" role="status" aria-live="polite">Choose an export to validate and preview both modes.</p>
-  <div class="
-    grid gap-4
-    md:grid-cols-2
-  "
-  >
-    <section data-pack-preview="light" data-theme="lumen-light"><Card><h2 class="
-      text-2xl font-bold
-    "
-                                                                      >Light preview</h2><p>Semantic colors and appearance dimensions.</p><Button>Primary action</Button></Card></section>
-    <section data-pack-preview="dark" data-theme="lumen-dark"><Card><h2 class="
-      text-2xl font-bold
-    "
-                                                                    >Dark preview</h2><p>Semantic colors and appearance dimensions.</p><Button>Primary action</Button></Card></section>
-  </div>
-  <h2 class="text-2xl font-bold">Export</h2>
-  <Field><Label for="theme-pack-output">Validated configuration</Label><Textarea id="theme-pack-output" rows={14} readonly /></Field>
-  <p>Native source is editable configuration for the named adapter; these browser previews show the web interpretation. Review the generated findings and test the source in the target application.</p>
-  <p><Link href="/docs/theme-playground">Theme studio</Link> · <Link href="/create">Create a project</Link></p>
-  <Code code="import { parseLumenThemePack, exportLumenThemePackNative } from '@santi020k/lumen-core'" language="ts" variant="block" copy />
-  </Typography>
+<DocsLayout title="Portable theme packs - Lumen UI" description="Validate paired light and dark themes, then export CSS, Figma variables, and React Native, SwiftUI, or Compose configuration.">
+  <DocsGuideContent>
+    <DocsPageHero compact title="Portable theme packs" description="Keep light and dark tokens together, validate them once, and export the same theme to the web, Figma, and native adapters." eyebrow="Theming" />
+
+    <section aria-labelledby="validate-pack-title">
+      <h2 id="validate-pack-title">Validate a pack</h2>
+      <p>Paste a paired theme or a Figma variable collection. Each export validates the pack first, previews both modes, and lists compatibility findings for appearance settings a native adapter can't express.</p>
+      <Field><Label for="theme-pack-input">Paired theme or Figma collection JSON</Label><Textarea id="theme-pack-input" rows={12}>{initial}</Textarea></Field>
+      <div class="theme-pack-actions" role="group" aria-label="Export format">
+        <Button data-pack-format="css" variant="outline">Export CSS</Button>
+        <Button data-pack-format="figma" variant="outline">Export Figma variables</Button>
+        <Button data-pack-format="react-native" variant="outline">Export React Native</Button>
+        <Button data-pack-format="swiftui" variant="outline">Export SwiftUI</Button>
+        <Button data-pack-format="compose" variant="outline">Export Compose</Button>
+      </div>
+      <p id="theme-pack-status" role="status" aria-live="polite">Choose an export to validate and preview both modes.</p>
+      <div class="theme-pack-previews" data-docs-toc-ignore>
+        <section data-pack-preview="light" data-theme="lumen-light"><Card><h3>Light preview</h3><p>Semantic colors and appearance dimensions.</p><Button>Primary action</Button></Card></section>
+        <section data-pack-preview="dark" data-theme="lumen-dark"><Card><h3>Dark preview</h3><p>Semantic colors and appearance dimensions.</p><Button>Primary action</Button></Card></section>
+      </div>
+    </section>
+
+    <section aria-labelledby="export-pack-title">
+      <h2 id="export-pack-title">Export</h2>
+      <Field><Label for="theme-pack-output">Validated configuration</Label><Textarea id="theme-pack-output" rows={14} readonly /></Field>
+      <p>Native source is editable configuration for the named adapter; these browser previews show the web interpretation. Review the generated findings and test the source in the target application.</p>
+      <Code code="import { parseLumenThemePack, exportLumenThemePackNative } from '@santi020k/lumen-core'" language="ts" variant="block" copy />
+      <p>Build a pack visually in the <Link href="/docs/theme-playground">theme playground</Link>, or start a new project with it on the <Link href="/create">Create</Link> page.</p>
+    </section>
+  </DocsGuideContent>
 </DocsLayout>
 <script>
   import { exportLumenThemePackCss, exportLumenThemePackFigma, exportLumenThemePackNative, importLumenThemePackFigma, parseLumenThemePack } from '@santi020k/lumen-core'
@@ -114,3 +112,32 @@ parseLumenThemePack(value)
 
   document.addEventListener('astro:page-load', mount)
 </script>
+
+<style>
+  .theme-pack-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .theme-pack-previews {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .theme-pack-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .theme-pack-previews h3 {
+    color: hsl(var(--ink));
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .theme-pack-previews :global(.ui-card) {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+</style>

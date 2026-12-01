@@ -123,6 +123,11 @@
     margin-top: 0;
     margin-left: 0.6rem;
   }
+
+  /* Toolbars own their control spacing; the loose-row margin would split their groups. */
+  & :is(.ui-toolbar, [role="toolbar"]) :is(.ui-button, .ui-toggle) {
+    margin-left: 0;
+  }
 }
 
 @utility docs-example-compact {
@@ -686,7 +691,9 @@ code:where(:not(.ui-code):not(.ui-code code)) {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
-pre:where(:not(.ui-code pre)) {
+/* Docs code samples only: live previews and Lumen-owned pre elements (Terminal) keep their
+   component styling, which this unlayered rule would otherwise override. */
+pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) {
   margin: 0;
   overflow-x: auto;
   border: 1px solid hsl(var(--line));
@@ -696,7 +703,7 @@ pre:where(:not(.ui-code pre)) {
   padding: 1rem;
 }
 
-pre:where(:not(.ui-code pre)) code {
+pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   display: block;
   min-width: max-content;
   background: transparent;

@@ -423,6 +423,33 @@
   aspect-ratio: 1 / 1;
 }
 
+@layer lumen.components {
+  :where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar]) .ui-button {
+    --ui-button-gap: 0.375rem;
+
+    min-width: var(--_ui-toolbar-control-size, 2rem);
+    min-height: var(--_ui-toolbar-control-size, 2rem);
+    padding-block: 0;
+    padding-inline: calc(0.5rem - var(--ui-border-width, 1px));
+    font-size: 0.8125rem;
+  }
+}
+
+@layer lumen.components {
+  :where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar])
+    .ui-button--icon {
+    width: var(--_ui-toolbar-control-size, 2rem);
+    padding-inline: 0;
+  }
+}
+
+@layer lumen.components {
+  :where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar])
+    .ui-button--ghost {
+    --ui-button-font-weight: 500;
+  }
+}
+
 .ui-transfer__controls .ui-button {
   box-shadow: 0 1px 2px hsl(var(--ink) / 0.05);
 }

@@ -300,7 +300,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
 
         <Field>
           <Label for="theme-state">Field state</Label>
-          <Select id="theme-state" data-theme-state value="default" options={['default', 'invalid', 'disabled', 'readonly']} />
+          <Select id="theme-state" data-theme-state value="default" options={[{ label: 'Default', value: 'default' }, { label: 'Invalid', value: 'invalid' }, { label: 'Disabled', value: 'disabled' }, { label: 'Read-only', value: 'readonly' }]} />
         </Field>
         <p data-theme-inspector role="status">Focus a preview control to inspect its styling tokens.</p>
         <Stack id="theme-playground-preview" data-ui-theme-preview style={`color-scheme: ${defaultScheme}; ${tokenStyle}`}>

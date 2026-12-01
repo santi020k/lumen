@@ -21,6 +21,52 @@
 }
 
 @layer lumen.components {
+  :where(.ui-heading-anchor__heading) {
+    color: hsl(var(--ink));
+    font-weight: var(--ui-heading-weight, 650);
+    letter-spacing: var(--ui-heading-tracking, -0.02em);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+}
+
+@layer lumen.components {
+  :where(h1.ui-heading-anchor__heading) {
+    font-size: 2rem;
+  }
+}
+
+@layer lumen.components {
+  :where(h2.ui-heading-anchor__heading) {
+    font-size: 1.5rem;
+  }
+}
+
+@layer lumen.components {
+  :where(h3.ui-heading-anchor__heading) {
+    font-size: 1.25rem;
+  }
+}
+
+@layer lumen.components {
+  :where(h4.ui-heading-anchor__heading) {
+    font-size: 1.125rem;
+  }
+}
+
+@layer lumen.components {
+  :where(h5.ui-heading-anchor__heading) {
+    font-size: 1rem;
+  }
+}
+
+@layer lumen.components {
+  :where(h6.ui-heading-anchor__heading) {
+    font-size: 0.875rem;
+  }
+}
+
+@layer lumen.components {
   .ui-heading-anchor__actions {
     display: inline-flex;
     flex: none;
