@@ -15,6 +15,7 @@ mod theme_builder;
 mod timer;
 mod tree;
 mod virtual_list;
+mod world_map;
 
 pub use ai::*;
 pub use dashboard::*;
@@ -27,6 +28,7 @@ pub use theme_builder::*;
 pub use timer::*;
 pub use tree::*;
 pub use virtual_list::*;
+pub use world_map::*;
 
 use dioxus::core::{DynamicNode, TemplateNode};
 use dioxus::prelude::*;
