@@ -811,7 +811,9 @@ to repeat the entrance as the content leaves and enters the viewport.
 `SplitText` renders masked word or character spans (`by="char"` keeps emoji and accents intact)
 with one visually hidden accessible copy. `trigger` accepts `visible` (default), `load`
 (CSS-only), or `none` to follow an enclosing `ScrollReveal` or `RevealGroup`; `as` selects the root
-element and `offset` continues a stagger across several runs.
+element and `offset` continues a stagger across several runs. `maxDelay` caps the last item's
+delay in milliseconds, and `by="line"` staggers each rendered line as one step after mount,
+regrouping after resizes.
 
 ```tsx
 <SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />

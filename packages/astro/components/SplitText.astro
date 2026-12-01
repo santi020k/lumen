@@ -7,9 +7,9 @@ import '../styles/components/split-text.css'
 import {
   type LumenMotionDuration,
   type LumenSplitTextBy,
+  lumenSplitTextStyleProperties,
   type LumenSplitTextTrigger,
   normalizeLumenSplitTextBy,
-  normalizeLumenSplitTextCount,
   normalizeLumenSplitTextTrigger,
   resolveLumenAstroProps,
   splitLumenText
@@ -25,6 +25,8 @@ interface Props extends Omit<HTMLAttributes<'span'>, 'children'> {
   class?: string | null
   className?: string
   duration?: LumenMotionDuration
+  /** Longest delay in milliseconds for the last item; long runs shorten the stagger to fit. */
+  maxDelay?: number
   offset?: number
   stagger?: number
   text: string
@@ -37,6 +39,7 @@ const {
   class: classProp = '',
   className = '',
   duration = 'slow',
+  maxDelay,
   offset,
   stagger,
   style,
@@ -47,11 +50,10 @@ const {
 
 const safeBy = normalizeLumenSplitTextBy(by)
 const safeTrigger = normalizeLumenSplitTextTrigger(trigger)
-const safeStagger = normalizeLumenSplitTextCount(stagger, 40)
 const label = typeof text === 'string' ? text : String(text ?? '')
-const { parts } = splitLumenText(label, { by: safeBy, offset })
+const { count, parts } = splitLumenText(label, { by: safeBy, offset })
 const indexStyle = (index: number): string => `--ui-split-index:${index}`
-const motionStyle = appendLumenAstroStyle(style, { '--ui-split-stagger': `${safeStagger}ms` })
+const motionStyle = appendLumenAstroStyle(style, lumenSplitTextStyleProperties({ count, maxDelay, offset, stagger }))
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, [
   'ui-split-text',

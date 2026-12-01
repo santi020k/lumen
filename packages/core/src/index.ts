@@ -581,14 +581,18 @@ export {
   lumenSiteHeaderScrollThreshold
 } from './site-header.js'
 export {
+  bindLumenSplitTextLines,
   type LumenSplitTextBy,
   type LumenSplitTextItem,
   type LumenSplitTextOptions,
   type LumenSplitTextPart,
   type LumenSplitTextResult,
+  type LumenSplitTextStyleOptions,
+  lumenSplitTextStyleProperties,
   type LumenSplitTextTrigger,
   normalizeLumenSplitTextBy,
   normalizeLumenSplitTextCount,
+  normalizeLumenSplitTextMaxDelay,
   normalizeLumenSplitTextTrigger,
   splitLumenText
 } from './split-text.js'
