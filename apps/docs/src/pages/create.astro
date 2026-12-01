@@ -59,7 +59,7 @@ options={[
 { value: 'custom', label: 'Custom colors · web' }
           ]}
                                                         /></Field>
-          <Field><Label for="create-scheme">Appearance</Label><Select id="create-scheme" name="scheme" value="light" options={['light', 'dark']} /></Field>
+          <Field><Label for="create-scheme">Appearance</Label><Select id="create-scheme" name="scheme" value="light" options={[{ label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]} /></Field>
           <div data-create-custom hidden>
             <Field><Label for="create-hue">Brand hue</Label><Input id="create-hue" name="hue" type="number" min="0" max="360" step="1" value="264" /></Field>
             <Field><Label for="create-accent">Accent hue</Label><Input id="create-accent" name="accentHue" type="number" min="0" max="360" step="1" value="54" /></Field>
@@ -102,7 +102,7 @@ options={[
 
     <Card class="create-delivery">
       <Stack gap="group">
-        <div><Badge variant="outline">Ready when you are</Badge><h2>Preview the files. Then create.</h2><p data-create-output-note>Your editable app includes framework setup, the selected theme, and a working screen.</p></div>
+        <div class="create-delivery-heading"><Badge variant="outline">Ready when you are</Badge><h2>Preview the files. Then create.</h2><p data-create-output-note>Your editable app includes framework setup, the selected theme, and a working screen.</p></div>
         <Field><Label for="create-command">Preview command</Label><Textarea id="create-command" data-create-command readonly rows={4}>{lumenCreateCommand(config)}</Textarea></Field>
         <Stack direction="horizontal" gap="related" wrap><Button type="button" data-create-copy>Copy preview command</Button><Button type="button" variant="outline" data-create-download>Download configuration</Button><ButtonLink href="/docs/theme-playground" variant="inline" data-create-theme-link>Refine your colors</ButtonLink></Stack>
         <p class="create-help">Run the preview in your terminal. Remove <code>--dry-run</code> to write files into <code>my-lumen-app</code>. Existing files cause a conflict before writing; dependencies are installed separately.</p>
@@ -126,7 +126,13 @@ options={[
 <style>
   .create-page { max-inline-size: 78rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3rem); display: grid; gap: var(--ui-space-section); }
   .create-heading { max-inline-size: 52rem; display: grid; gap: var(--ui-space-group); }
+  /* Headings set their own weight; the CSS reset otherwise leaves them at body weight. */
+  .create-page :is(h1, h2, h3) { color: hsl(var(--ink)); font-weight: 800; }
   .create-heading h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -0.04em; }
+  .create-controls h2, .create-preview-heading h2 { font-size: 1.125rem; font-weight: 700; }
+  .create-delivery-heading { display: grid; gap: 0.5rem; justify-items: start; }
+  .create-delivery-heading h2 { font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -0.025em; }
+  .create-delivery-heading p { color: hsl(var(--ink-soft)); }
   .create-heading p { max-inline-size: 60ch; color: hsl(var(--ink-soft)); font-size: 1.125rem; }
   .create-workbench { display: grid; grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.25fr); gap: var(--ui-space-section); align-items: start; }
   .create-controls, .create-delivery { padding: clamp(1.25rem, 3vw, 2rem); }
@@ -135,7 +141,7 @@ options={[
   .create-preview-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-space-related); }
   .create-preview { padding: clamp(1rem, 4vw, 3rem); border: var(--ui-border-width) solid hsl(var(--line)); border-radius: var(--ui-radius-lg); background: hsl(var(--canvas)); color: hsl(var(--ink)); }
   .create-preview-card { padding: clamp(1rem, 3vw, 2rem); }
-  .create-preview h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.15; }
+  .create-preview h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.15; }
   .create-preview p { color: hsl(var(--ink-soft)); }
   .create-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-group); }
   .create-check { display: flex; align-items: center; gap: var(--ui-space-related); }

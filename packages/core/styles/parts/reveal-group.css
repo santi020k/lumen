@@ -38,7 +38,7 @@
 
 @layer lumen.components {
   .ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"] > * {
-    clip-path: inset(100% 0 0 0);
+    mask: linear-gradient(#000 0 0) bottom / 100% 0% no-repeat;
     opacity: 1;
   }
 }
@@ -53,14 +53,14 @@
 
 @layer lumen.components {
   .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"] > * {
-    clip-path: inset(0 100% 0 0);
+    mask: linear-gradient(#000 0 0) left / 0% 100% no-repeat;
     opacity: 1;
   }
 }
 
 @layer lumen.components {
   .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) > * {
-    clip-path: inset(0 0 0 100%);
+    mask: linear-gradient(#000 0 0) right / 0% 100% no-repeat;
   }
 }
 
@@ -68,7 +68,7 @@
   .ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"].is-revealed > * {
     animation: ui-reveal-curtain var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
       var(--ui-reveal-start) backwards;
-    clip-path: none;
+    mask: none;
   }
 }
 
@@ -76,7 +76,7 @@
   .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"].is-revealed > * {
     animation: ui-reveal-rule var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
       var(--ui-reveal-start) backwards;
-    clip-path: none;
+    mask: none;
   }
 }
 

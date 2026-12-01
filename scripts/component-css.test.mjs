@@ -371,6 +371,13 @@ test('the world map plot never transitions its zoomed width', async () => {
   }
 })
 
+test('badges space a leading icon or status dot from their label', async () => {
+  assert.match(
+    await read('packages/lumen/styles.css'),
+    /\.ui-badge:has\(> :is\(\.ui-status-dot, \.ui-icon\)\) \{\s*gap: 0\.375rem;/u
+  )
+})
+
 test('every generated part is loaded by a component stylesheet', async () => {
   const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name =>
     name.slice(0, -4)
@@ -451,4 +458,24 @@ test('compound dialogs reset child spacing without a page-wide :has() subject', 
 
     assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\] ~ \* \{/u)
   }
+})
+
+test('curtain and rule reveals hide with a mask that IntersectionObserver ignores', async () => {
+  const css = await read('packages/lumen/styles.css')
+  const start = css.indexOf('.ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"] {')
+  const end = css.indexOf('@keyframes ui-reveal-rule-rtl')
+  const reveals = css.slice(start, end)
+
+  assert.ok(start > 0 && end > start)
+
+  // Chromium applies an observed element's own clip-path to its intersection ratio, so a
+  // clipped curtain reported 0 and never reached its threshold.
+  assert.doesNotMatch(reveals, /clip-path: inset/u)
+
+  assert.match(reveals, /mask: linear-gradient\(#000 0 0\) bottom \/ 100% 0% no-repeat;/u)
+
+  assert.match(
+    await read('packages/lumen/styles/motion.css'),
+    /\[data-ui-motion="reduce"\] \.ui-split-text \.ui-split-text__item/u
+  )
 })

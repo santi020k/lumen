@@ -21,11 +21,11 @@
 @layer lumen.components {
   @keyframes ui-reveal-curtain {
     from {
-      clip-path: inset(100% 0 0 0);
+      mask: linear-gradient(#000 0 0) bottom / 100% 0% no-repeat;
     }
 
     to {
-      clip-path: inset(0);
+      mask: linear-gradient(#000 0 0) bottom / 100% 100% no-repeat;
     }
   }
 }
@@ -33,11 +33,11 @@
 @layer lumen.components {
   @keyframes ui-reveal-rule {
     from {
-      clip-path: inset(0 100% 0 0);
+      mask: linear-gradient(#000 0 0) left / 0% 100% no-repeat;
     }
 
     to {
-      clip-path: inset(0);
+      mask: linear-gradient(#000 0 0) left / 100% 100% no-repeat;
     }
   }
 }
@@ -45,11 +45,11 @@
 @layer lumen.components {
   @keyframes ui-reveal-rule-rtl {
     from {
-      clip-path: inset(0 0 0 100%);
+      mask: linear-gradient(#000 0 0) right / 0% 100% no-repeat;
     }
 
     to {
-      clip-path: inset(0);
+      mask: linear-gradient(#000 0 0) right / 100% 100% no-repeat;
     }
   }
 }

@@ -75,13 +75,22 @@
   transform: none;
 }
 
-/* Only the clipping reveal variants own clip-path; other consumer clipping stays intact. */
+/* Only the masking reveal variants own mask; other consumer masks stay intact. */
 [data-ui-motion="reduce"]:is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
 [data-ui-motion="reduce"] :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
 [data-ui-motion="reduce"]:is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > *,
 [data-ui-motion="reduce"] :is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > * {
-  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound reveal clip-path rules */
-  clip-path: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound reveal mask rules */
+  mask: none !important;
+}
+
+/* Split text hides its glyphs only while bound; a local reduction shows them at rest. */
+[data-ui-motion="reduce"].ui-split-text .ui-split-text__item,
+[data-ui-motion="reduce"] .ui-split-text .ui-split-text__item {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound split text rules */
+  opacity: 1 !important;
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound split text rules */
+  transform: none !important;
 }
 
 [data-ui-motion="reduce"] .ui-animated-number__reel {
