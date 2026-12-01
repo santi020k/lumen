@@ -28,7 +28,7 @@ const platformPrompts = [
   {
     code: `Use $lumen-ui to build an accessible account settings screen in this Astro app.
 Use public Lumen components and mount UIPrimitives once at the root.
-For Lumen 5, components load their CSS automatically; preserve the full stylesheet on older versions.`,
+Components load their own CSS in Lumen 5 and later; keep the full stylesheet on Lumen 4 and earlier.`,
     label: 'Astro',
     value: 'astro'
   },
@@ -81,7 +81,7 @@ and include validation, loading, success, and platform-native accessibility stat
       description="Give your coding agent reusable components and precise API guidance. The portable Lumen skill teaches it to select, compose, theme, and verify interfaces across web and native applications."
       eyebrow="AI-native UI"
       stats={[
-        { label: 'Install', value: '1 command' },
+        { label: 'Install commands', value: 1 },
         { label: 'Targets', value: 6 },
         { label: 'Format', value: 'SKILL.md' }
       ]}
@@ -92,7 +92,7 @@ and include validation, loading, success, and platform-native accessibility stat
           Build a working example
           <Icon decorative name="arrow-right" size="sm" />
         </DocsActionLink>
-        <DocsActionLink href="#install">
+        <DocsActionLink href="#install" variant="outline">
           Install the skill
           <Icon decorative name="arrow-down" size="sm" />
         </DocsActionLink>
