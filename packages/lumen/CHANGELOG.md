@@ -29,6 +29,11 @@
 
 ### Minor Changes
 
+- Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
+  a full-width bottom drawer at 40rem and below, sliding up from the lower edge with its padding clear
+  of the home indicator. It stays the same dialog element, so typed values survive a rotation.
+  `centered` remains the default.
+
 - Expose canonical React recipes through a shadcn-compatible registry adapter with explicit file destinations and setup dependencies.
 
 - Add cycle-safe collection movement, optional table width/order/pinning controls, and reviewed record
