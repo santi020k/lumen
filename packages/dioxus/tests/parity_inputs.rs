@@ -45,6 +45,10 @@ fn select_plans() -> Vec<SelectOption> {
     ]
 }
 
+fn frameworks() -> Vec<SelectOption> {
+    vec!["Astro".into(), "React".into(), "Web Components".into()]
+}
+
 #[allow(clippy::too_many_lines)]
 fn cases() -> Vec<(&'static str, Element)> {
     vec![
@@ -317,5 +321,116 @@ fn cases() -> Vec<(&'static str, Element)> {
             "select-placeholder-empty",
             rsx! { Select { aria_label: "Plan", options: select_plans(), placeholder: "" } },
         ),
+        (
+            "autocomplete-default",
+            rsx! { Autocomplete { list: "fruit-list" } },
+        ),
+        (
+            "autocomplete-placeholder-class",
+            rsx! {
+                Autocomplete {
+                    class: "extra",
+                    list: "city-list",
+                    name: "city",
+                    placeholder: "Search cities",
+                    r#type: "text",
+                }
+            },
+        ),
+        (
+            "autocomplete-readonly-value",
+            rsx! {
+                Autocomplete {
+                    aria_label: "Fruit",
+                    disabled: true,
+                    list: "fruit-list",
+                    readonly: true,
+                    value: "Mango",
+                }
+            },
+        ),
+        (
+            "combobox-aria-label",
+            rsx! { Combobox { aria_label: "Framework", list: "framework-aria", options: frameworks() } },
+        ),
+        (
+            "combobox-aria-labelledby",
+            rsx! {
+                Combobox {
+                    aria_labelledby: "framework-heading",
+                    label: "Framework",
+                    list: "framework-labelledby",
+                    options: frameworks(),
+                }
+            },
+        ),
+        (
+            "combobox-default",
+            rsx! { Combobox { label: "Framework", list: "framework-options", options: frameworks() } },
+        ),
+        (
+            "combobox-disabled",
+            rsx! {
+                Combobox {
+                    default_value: "Astro",
+                    disabled: true,
+                    label: "Framework",
+                    list: "framework-disabled",
+                    options: frameworks(),
+                }
+            },
+        ),
+        (
+            "combobox-filtered-class",
+            rsx! {
+                Combobox {
+                    class: "extra",
+                    default_value: " RE ",
+                    id: "framework",
+                    label: "Framework",
+                    list: "framework-filtered",
+                    name: "framework",
+                    options: frameworks(),
+                    placeholder: "Pick a framework",
+                    wrapper_class: "wrap",
+                }
+            },
+        ),
+        (
+            "combobox-no-options",
+            rsx! { Combobox { label: "Empty", list: "framework-empty" } },
+        ),
+        (
+            "combobox-readonly-search",
+            rsx! {
+                Combobox {
+                    label: "Framework",
+                    list: "framework-readonly",
+                    options: frameworks(),
+                    readonly: true,
+                    r#type: "search",
+                    value: "web",
+                }
+            },
+        ),
+        (
+            "mentions-custom",
+            rsx! {
+                Mentions {
+                    class: "extra",
+                    id: "comment-mentions",
+                    label: "Comment",
+                    name: "comment",
+                    options: vec![SelectOption::new("alice", "Alice Doe"), "bob".into()],
+                    placeholder: "Write a comment",
+                    trigger: "#",
+                }
+            },
+        ),
+        (
+            "mentions-default",
+            rsx! { Mentions { options: vec!["alice".into(), "bob".into(), "carol".into()] } },
+        ),
+        ("mentions-no-options", rsx! { Mentions {} }),
     ]
 }

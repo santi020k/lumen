@@ -18,8 +18,60 @@ const nativeSelectStatus = [
 ]
 
 const selectPlans = ['Free', 'Pro', { disabled: true, label: 'Team', value: 'team' }]
+const comboboxFrameworks = ['Astro', 'React', 'Web Components']
+const mentionsPeople = ['alice', 'bob', 'carol']
 
 export default ({ h, L }) => ({
+  'autocomplete-default': h(L.Autocomplete, { list: 'fruit-list' }),
+  'autocomplete-placeholder-class': h(L.Autocomplete, {
+    className: 'extra',
+    list: 'city-list',
+    name: 'city',
+    placeholder: 'Search cities',
+    type: 'text'
+  }),
+  'autocomplete-readonly-value': h(L.Autocomplete, {
+    'aria-label': 'Fruit',
+    disabled: true,
+    list: 'fruit-list',
+    readOnly: true,
+    value: 'Mango'
+  }),
+  'combobox-aria-label': h(L.Combobox, { 'aria-label': 'Framework', list: 'framework-aria', options: comboboxFrameworks }),
+  'combobox-aria-labelledby': h(L.Combobox, {
+    'aria-labelledby': 'framework-heading',
+    label: 'Framework',
+    list: 'framework-labelledby',
+    options: comboboxFrameworks
+  }),
+  'combobox-default': h(L.Combobox, { label: 'Framework', list: 'framework-options', options: comboboxFrameworks }),
+  'combobox-disabled': h(L.Combobox, {
+    defaultValue: 'Astro',
+    disabled: true,
+    label: 'Framework',
+    list: 'framework-disabled',
+    options: comboboxFrameworks
+  }),
+  'combobox-filtered-class': h(L.Combobox, {
+    className: 'extra',
+    defaultValue: ' RE ',
+    id: 'framework',
+    label: 'Framework',
+    list: 'framework-filtered',
+    name: 'framework',
+    options: comboboxFrameworks,
+    placeholder: 'Pick a framework',
+    wrapperClassName: 'wrap'
+  }),
+  'combobox-no-options': h(L.Combobox, { label: 'Empty', list: 'framework-empty' }),
+  'combobox-readonly-search': h(L.Combobox, {
+    label: 'Framework',
+    list: 'framework-readonly',
+    options: comboboxFrameworks,
+    readOnly: true,
+    type: 'search',
+    value: 'web'
+  }),
   'list-box-aria': h(L.ListBox, {
     'aria-describedby': 'fruit-hint',
     'aria-errormessage': 'fruit-error',
@@ -80,6 +132,17 @@ export default ({ h, L }) => ({
     loadingMessage: 'Fetching fruit',
     options: []
   }),
+  'mentions-custom': h(L.Mentions, {
+    className: 'extra',
+    id: 'comment-mentions',
+    label: 'Comment',
+    name: 'comment',
+    options: [{ label: 'Alice Doe', value: 'alice' }, 'bob'],
+    placeholder: 'Write a comment',
+    trigger: '#'
+  }),
+  'mentions-default': h(L.Mentions, { options: mentionsPeople }),
+  'mentions-no-options': h(L.Mentions, null),
   'native-select-children': h(L.NativeSelect, { options: ['Beta'] }, h('option', { value: 'alpha' }, 'Alpha')),
   'native-select-default': h(L.NativeSelect, { options: nativeSelectStatus }),
   'native-select-default-value-lg': h(L.NativeSelect, {

@@ -8,8 +8,14 @@ use lumen_dioxus::prelude::*;
 pub fn InputsSection() -> Element {
     rsx! {
         section { style: "display: flex; flex-direction: column; gap: 16px;",
+            h3 { class: "ui-label", "Autocomplete" }
+            AutocompleteDemo {}
+            h3 { class: "ui-label", "Combobox" }
+            ComboboxDemo {}
             h3 { class: "ui-label", "ListBox" }
             ListBoxDemo {}
+            h3 { class: "ui-label", "Mentions" }
+            MentionsDemo {}
             h3 { class: "ui-label", "NativeSelect" }
             NativeSelectDemo {}
             h3 { class: "ui-label", "Select" }
@@ -124,6 +130,102 @@ fn SelectDemo() -> Element {
                 visual_size: ControlSize::Sm,
             }
             Select { aria_label: "Seats", disabled: true, default_value: "10", options: vec!["10".into()] }
+        }
+    }
+}
+
+/// Muted helper text under each demo.
+const NOTE_STYLE: &str = "margin: 0; color: hsl(var(--ink-soft)); font-size: 0.875rem;";
+
+/// A city search whose suggestions come from a datalist (browsers and desktop webviews).
+#[component]
+fn AutocompleteDemo() -> Element {
+    let mut city = use_signal(String::new);
+    let summary = if city.read().trim().is_empty() {
+        "Type a city name.".to_string()
+    } else {
+        format!("Searching for “{}”.", city.read().trim())
+    };
+
+    rsx! {
+        div { style: "display: grid; gap: 8px; max-width: 34rem;",
+            Autocomplete {
+                aria_label: "City",
+                list: "gallery-cities",
+                oninput: move |event: FormEvent| city.set(event.value()),
+                options: vec![
+                    "Bogotá".into(),
+                    "Buenos Aires".into(),
+                    "Lima".into(),
+                    "Madrid".into(),
+                    "Mexico City".into(),
+                ],
+                placeholder: "Search cities",
+                value: city(),
+            }
+            p { style: NOTE_STYLE, "{summary}" }
+        }
+    }
+}
+
+/// A searchable framework picker with a disabled choice and a live summary of the value.
+#[component]
+fn ComboboxDemo() -> Element {
+    let mut framework = use_signal(String::new);
+    let summary = if framework.read().is_empty() {
+        "Nothing chosen yet.".to_string()
+    } else {
+        format!("Value: {}", framework.read())
+    };
+
+    rsx! {
+        div { style: "display: grid; gap: 8px;",
+            Combobox {
+                label: "Framework",
+                list: "gallery-frameworks",
+                name: "framework",
+                on_value_change: move |value: String| framework.set(value),
+                options: vec![
+                    "Astro".into(),
+                    "Dioxus".into(),
+                    "React".into(),
+                    SelectOption::from("Svelte").disabled(true),
+                    "Web Components".into(),
+                ],
+                placeholder: "Search frameworks",
+                value: framework(),
+            }
+            p { style: NOTE_STYLE, "{summary}" }
+        }
+    }
+}
+
+/// A comment box that suggests teammates after `@`.
+#[component]
+fn MentionsDemo() -> Element {
+    let mut comment = use_signal(|| "Thanks for the review, ".to_string());
+    let mentions = comment
+        .read()
+        .split_whitespace()
+        .filter(|word| word.len() > 1 && word.starts_with('@'))
+        .count();
+
+    rsx! {
+        div { style: "display: grid; gap: 8px; max-width: 34rem;",
+            Mentions {
+                label: "Comment",
+                name: "comment",
+                on_value_change: move |value: String| comment.set(value),
+                options: vec![
+                    SelectOption::new("ana", "Ana Torres"),
+                    SelectOption::new("bruno", "Bruno Costa"),
+                    SelectOption::new("carla", "Carla Ruiz"),
+                    SelectOption::new("diego", "Diego Rojas"),
+                ],
+                placeholder: "Type @ to mention a teammate",
+                value: comment(),
+            }
+            p { style: NOTE_STYLE, "Mentions in this comment: {mentions}" }
         }
     }
 }
