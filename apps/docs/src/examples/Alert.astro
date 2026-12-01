@@ -1,20 +1,24 @@
 ---
-import { Alert } from '@santi020k/lumen-astro'
+import { Alert, Icon } from '@santi020k/lumen-astro'
 ---
 
 <Alert>
+  <Icon name="info" decorative />
   <strong>Project synced.</strong>
   <p>Your design tokens are up to date.</p>
 </Alert>
 <Alert variant="success">
+  <Icon name="circle-check" decorative />
   <strong>Deployed.</strong>
   <p>lumen-docs is live in production.</p>
 </Alert>
 <Alert variant="warning">
+  <Icon name="triangle-exclamation-point" decorative />
   <strong>Certificate expiring.</strong>
   <p>Renew the custom domain certificate within 7 days.</p>
 </Alert>
 <Alert variant="destructive">
+  <Icon name="circle-x" decorative />
   <strong>Build failed.</strong>
   <p>Type error in Button.astro — deploy blocked.</p>
 </Alert>

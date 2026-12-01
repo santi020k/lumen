@@ -2049,6 +2049,11 @@ const initLumenForms = (scope: ParentNode): void => {
   }
 }
 
+const passwordToggleIconHtml = (
+  state: 'hide' | 'show',
+  icon: 'eye' | 'eye-off'
+): string => `<span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="${state}">${renderLumenIconSvg(icon)}</span>`
+
 export const enhanceLumenPasswordFields = (
   scope: ParentNode = document
 ): void => {
@@ -2108,17 +2113,23 @@ export const enhanceLumenPasswordFields = (
 
       toggle.type = 'button'
 
-      toggle.innerHTML = '<span aria-hidden="true">Show</span>'
+      const icons = passwordToggleIconHtml('show', 'eye') + passwordToggleIconHtml('hide', 'eye-off')
+
+      toggle.innerHTML = `<span class="ui-button__content">${icons}</span>`
 
       root.append(toggle)
     }
 
+    // The element hosts the input and toggle directly, so it is also the control
+    // that positions the toggle and swaps its icons, like the Astro and React markup.
+    if (root.localName === 'lumen-password-field') root.classList.add('ui-password-field__control')
+
     root.dataset.uiPasswordBound = 'true'
 
-    const showLabel = root.dataset.showLabel ?? 'Show password'
-    const hideLabel = root.dataset.hideLabel ?? 'Hide password'
-    const visibleLabel = toggle.querySelector<HTMLElement>('span')
+    const showLabel = root.dataset.showLabel ?? toggle.dataset.showLabel ?? 'Show password'
+    const hideLabel = root.dataset.hideLabel ?? toggle.dataset.hideLabel ?? 'Hide password'
 
+    // CSS swaps the eye and eye-off icons from aria-pressed, so only state is written here.
     const setVisible = (visible: boolean): void => {
       input.type = visible ? 'text' : 'password'
 
@@ -2127,8 +2138,6 @@ export const enhanceLumenPasswordFields = (
       toggle.setAttribute('aria-label', visible ? hideLabel : showLabel)
 
       toggle.setAttribute('aria-pressed', String(visible))
-
-      if (visibleLabel) visibleLabel.textContent = visible ? 'Hide' : 'Show'
     }
 
     toggle.addEventListener('click', () => {

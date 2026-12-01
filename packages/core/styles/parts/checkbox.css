@@ -2,6 +2,7 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
 .ui-checkbox {
+  position: relative;
   display: inline-grid;
   place-content: center;
   width: 1rem;
@@ -26,6 +27,9 @@
 
 @layer lumen.components {
 .ui-checkbox:checked::before {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   box-sizing: content-box;
   width: 0.45rem;
   height: 0.25rem;
@@ -47,6 +51,9 @@
 
 @layer lumen.components {
 .ui-checkbox:indeterminate::before {
+    position: absolute;
+    inset: 0;
+    margin: auto;
     box-sizing: content-box;
     width: 0.5rem;
     height: 0;
