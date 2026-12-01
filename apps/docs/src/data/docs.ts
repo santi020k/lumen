@@ -461,9 +461,11 @@ const figmaNodeIdByComponent = {
   Segmented: '291:28',
   Select: '48:24',
   Separator: '69:15',
+  SettingsRow: undefined,
   ShareLinks: undefined,
   Sheet: '45:45',
   Sidebar: '51:99',
+  SidebarItem: undefined,
   SiteFooter: undefined,
   SiteHeader: undefined,
   Skeleton: '69:36',
@@ -2613,11 +2615,27 @@ const apiReferenceByComponent = {
       'data-ui-rich-text-editable', 'data attribute', '-', 'Marks the editable content surface for shortcuts, state syncing, and ui:editor-change events.'
     )
   ],
+  SettingsRow: [
+    apiRow('label', 'string | ReactNode / label slot', 'required', 'Visible label. With controlId it renders a label element pointing at the control, so it becomes the control’s accessible name.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Supporting sentence under the label. Its id is the controlId followed by -description; reference it from the control’s aria-describedby.'),
+    apiRow('controlId', 'string', '-', 'Id of the control. The label id is the controlId followed by -label, and the description id is the controlId followed by -description.'),
+    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or graphic before the text. Mark decorative icons as hidden.'),
+    apiRow('children', 'control | default slot | (control: SettingsRowControlProps) => ReactNode', '-', 'The control at the end of the row. In React, pass a function to receive id, aria-labelledby, and aria-describedby and spread them on the control, so the row wires it without controlId.')
+  ],
   Sheet: [...dialogTriggerApiRows('sheet')],
   Sidebar: [
     apiRow(
       'variant', '"default" | "unstyled"', '"default"', 'Keeps aside semantics while removing Lumen layout and presentation.'
     )
+  ],
+  SidebarItem: [
+    apiRow('label', 'string | ReactNode / label slot', 'required', 'Visible link text.'),
+    apiRow('href', 'string', '-', 'Destination. It is dropped when the item is disabled.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Secondary line under the label.'),
+    apiRow('icon', 'ReactNode / icon slot', '-', 'Leading icon. It is hidden from assistive technology because the label names the link.'),
+    apiRow('badge', 'number | string / badge slot', '-', 'Trailing count or short status. Screen readers hear it in parentheses after the label. Zero is shown; blank text is not.'),
+    apiRow('current', 'boolean', 'false', 'Sets aria-current="page" and the selected style. Elements set it on the host and it is applied to the link child.'),
+    apiRow('disabled', 'boolean', 'false', 'Removes href and sets role="link" with aria-disabled="true", so the item cannot navigate or take focus. Elements restore the href when the attribute is removed.')
   ],
   SiteFooter: [
     apiRow('brand', 'Astro slot | ReactNode | slot="brand"', '-', 'Logo lockup and a short description shown before the navigation groups.'),
@@ -3688,10 +3706,20 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use NativeSelect for platform-native behavior and Combobox when the option list needs text search.'
   },
+  SettingsRow: {
+    when: 'Use for one preference in a settings page: a label and description on the start side and a Switch, Select, NativeSelect, Button, or Segmented control on the end side.',
+    distinction:
+      'Use Field for form inputs that stack a label above the control. For a titled group, place rows inside a Card under a SectionHeader; consecutive rows draw a separator between them.'
+  },
   Sheet: {
     when: 'Use for secondary details or workflows that stay visually connected to the current page.',
     distinction:
       'Use Drawer for navigation or filters that slide in, and Dialog for a centered task that demands focus.'
+  },
+  SidebarItem: {
+    when: 'Use for each destination in a Sidebar navigation, with an optional icon, a secondary line, and a count.',
+    distinction:
+      'Place items inside a nav element in the Sidebar. On narrow screens, hide the Sidebar and render the same items inside a Sheet opened from the AppHeader leading button.'
   },
   SiteFooter: {
     when: 'Use as the footer of a public website or documentation site, with link groups, a brand column, and a copyright row.',
@@ -3823,6 +3851,20 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   Sheet: [{
     framework: 'React',
     text: 'Use useDialog to connect triggerProps, dialogProps, and closeProps. The hook owns modal behavior while Sheet supplies the surface.'
+  }],
+  SettingsRow: [
+    {
+      framework: 'React',
+      text: 'Pass the control as a function child, for example {control => <Switch {...control} />}, and the row supplies id, aria-labelledby, and aria-describedby.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Author the parts with data-slot. Give the label for and id, give the description an id, and set id and aria-describedby on the control yourself.'
+    }
+  ],
+  SidebarItem: [{
+    framework: 'Elements',
+    text: 'Wrap one <a data-slot="sidebar-item-link"> in lumen-sidebar-item. The host has no box of its own; current and disabled on the host update the link.'
   }],
   AnimatedPortrait: [{
     framework: 'React',
@@ -4597,6 +4639,12 @@ export const componentDocs: ComponentDoc[] = (
       '<section>Account settings</section><Separator /><section>Danger zone</section>'
     ],
     [
+      'SettingsRow',
+      'Forms',
+      'Pairs a label and description with a control at the end of the row, stacking in narrow containers.',
+      '<SettingsRow controlId="sync-cellular" label="Sync over cellular" description="Uses mobile data when Wi-Fi is unavailable."><Switch id="sync-cellular" aria-describedby="sync-cellular-description" /></SettingsRow>'
+    ],
+    [
       'Sheet',
       'Overlays',
       'Shows a side sheet for secondary flows.',
@@ -4607,6 +4655,12 @@ export const componentDocs: ComponentDoc[] = (
       'Navigation',
       'Builds persistent app navigation.',
       '<Sidebar><a href="/dashboard">Dashboard</a><a href="/settings">Settings</a></Sidebar>'
+    ],
+    [
+      'SidebarItem',
+      'Navigation',
+      'Links a Sidebar destination with an icon, a two-line label, a count, and current or disabled states.',
+      '<Sidebar><nav aria-label="Workspace"><SidebarItem href="/inbox" label="Inbox" description="Messages and mentions" badge={12} current><Icon slot="icon" name="inbox" /></SidebarItem><SidebarItem href="/billing" label="Billing" disabled /></nav></Sidebar>'
     ],
     [
       'SiteFooter',

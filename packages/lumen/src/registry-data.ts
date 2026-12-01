@@ -2824,6 +2824,20 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'SettingsRow',
+      type: 'component',
+      description: 'Pairs a label and description with a control at the end of the row, stacking in narrow containers.',
+      category: 'Forms',
+      files: [
+        'packages/core/src/settings-row.ts',
+        'packages/astro/components/SettingsRow.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'Sheet',
       type: 'component',
       description: 'Shows a side sheet for secondary flows.',
@@ -2847,6 +2861,20 @@ export const lumenRegistry = {
       category: 'Navigation',
       files: [
         'packages/astro/components/Sidebar.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'SidebarItem',
+      type: 'component',
+      description: 'Links a Sidebar destination with an icon, a two-line label, a count, and current or disabled states.',
+      category: 'Navigation',
+      files: [
+        'packages/core/src/sidebar-item.ts',
+        'packages/astro/components/SidebarItem.astro',
         'packages/astro/styles/lumen.css'
       ],
       dependencies: [

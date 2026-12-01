@@ -1,0 +1,76 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/sidebar-item.css'
+
+import { resolveLumenAstroProps, resolveLumenSidebarItemBadge, resolveLumenSidebarItemLink } from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'title'> {
+  /** Trailing count or short status, read as "Label (badge)". The `badge` slot replaces it. */
+  badge?: number | string
+  class?: string | null
+  className?: string
+  /** Marks the link as the current page with `aria-current="page"` and selected styling. */
+  current?: boolean
+  /** Secondary line under the label. The `description` slot replaces it. */
+  description?: string
+  /** Renders the link without `href`, with `aria-disabled="true"`. */
+  disabled?: boolean
+  /** Visible link text. The `label` slot replaces it. */
+  label?: string
+}
+
+const {
+  badge,
+  class: classProp = '',
+  className = '',
+  current = false,
+  description,
+  disabled = false,
+  href,
+  label,
+  ...rest
+} = Astro.props
+
+const link = resolveLumenSidebarItemLink({
+  current,
+  disabled,
+  href: typeof href === 'string' ? href : href?.toString()
+})
+
+const badgeText = resolveLumenSidebarItemBadge(badge)
+const hasBadge = badgeText !== '' || Astro.slots.has('badge')
+const hasDescription = Boolean(description) || Astro.slots.has('description')
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, [
+  'ui-sidebar-item'
+], classProp, className)
+---
+
+<a
+  aria-current={link['aria-current']}
+  aria-disabled={link['aria-disabled']}
+  class:list={classList}
+  data-slot="sidebar-item"
+  href={link.href}
+  role={link.role}
+  {...passthrough}
+>
+  {Astro.slots.has('icon') && (
+    <span aria-hidden="true" class="ui-sidebar-item__icon" data-slot="sidebar-item-icon"><slot name="icon" /></span>
+  )}
+  <span class="ui-sidebar-item__text" data-slot="sidebar-item-text">
+    <span class="ui-sidebar-item__label" data-slot="sidebar-item-label"><slot name="label">{label}</slot></span>
+    {hasDescription && (
+      <span class="ui-sidebar-item__description" data-slot="sidebar-item-description"><slot name="description">{description}</slot></span>
+    )}
+  </span>
+  {hasBadge && (
+    <span class="ui-sidebar-item__badge" data-slot="sidebar-item-badge">
+      <span class="ui-sr-only"> (</span>
+      <slot name="badge">{badgeText}</slot>
+      <span class="ui-sr-only">)</span>
+    </span>
+  )}
+</a>

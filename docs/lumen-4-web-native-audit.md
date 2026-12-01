@@ -149,8 +149,10 @@ or store update is implied by this audit.
 | `SearchField` | Counterpart | `search-field` |
 | `Select` | Counterpart | `picker` |
 | `Separator` | Counterpart | `divider` |
+| `SettingsRow` | Counterpart | `settings-row`; web associates the label and description with the control through `controlId`. |
 | `Sheet` | Counterpart | `sheet` |
 | `Sidebar` | Composition | `navigation-bar` plus host slots/state; no matching standalone export. |
+| `SidebarItem` | Composition | `list-row` inside host navigation with selected and disabled state; no matching standalone export. |
 | `Skeleton` | Counterpart | `skeleton` |
 | `SkipLink` | Platform / host | Native layout direction and accessibility traversal. |
 | `Slider` | Counterpart | `slider` |

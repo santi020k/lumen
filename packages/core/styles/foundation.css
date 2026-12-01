@@ -357,9 +357,11 @@ color-scheme: dark;
   .ui-select,
   .ui-select-field,
   .ui-separator,
+  .ui-settings-row,
   .ui-share-links,
   .ui-sheet,
   .ui-sidebar,
+  .ui-sidebar-item,
   .ui-site-footer,
   .ui-site-header,
   .ui-skip-link,
@@ -394,7 +396,7 @@ color-scheme: dark;
   font-family: var(--ui-font);
 }
 
-:where(.ui-button, .ui-back-to-top, .ui-code__copy, .ui-input, .ui-input-otp, .ui-language-toggle, .ui-link, .ui-select, .ui-skip-link, .ui-textarea, .ui-checkbox, .ui-switch, .ui-toggle, .ui-theme-toggle, .ui-slider, .ui-color-picker, .ui-resizable__handle):focus-visible {
+:where(.ui-button, .ui-back-to-top, .ui-code__copy, .ui-input, .ui-input-otp, .ui-language-toggle, .ui-link, .ui-select, .ui-skip-link, .ui-textarea, .ui-checkbox, .ui-switch, .ui-toggle, .ui-theme-toggle, .ui-slider, .ui-color-picker, .ui-resizable__handle, .ui-sidebar-item:where(a), .ui-sidebar-item > [data-slot="sidebar-item-link"]):focus-visible {
   outline: 2px solid hsl(var(--brand));
   outline-offset: 2px;
 }
@@ -516,7 +518,7 @@ color-scheme: dark;
 
 @layer lumen.components {
 @container ui-sidebar (max-width: 13rem) {
-a {
+a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)) {
       padding: 0.45rem 0.5rem;
       font-size: 0.8125rem;
     }

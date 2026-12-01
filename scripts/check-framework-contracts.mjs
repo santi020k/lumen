@@ -35,6 +35,8 @@ const [
     'media-selection',
     'secret-value',
     'selection-card',
+    'settings-row',
+    'sidebar-item',
     'site-chrome',
     'split-text',
     'status-dot',

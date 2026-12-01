@@ -1383,6 +1383,13 @@
     ],
     "dependencies": []
   },
+  "SettingsRow": {
+    "stylesheet": "styles/components/settings-row.css",
+    "parts": [
+      "settings-row"
+    ],
+    "dependencies": []
+  },
   "ShareLinks": {
     "stylesheet": "styles/components/share-links.css",
     "parts": [
@@ -1408,6 +1415,13 @@
     "stylesheet": "styles/components/sidebar.css",
     "parts": [
       "sidebar"
+    ],
+    "dependencies": []
+  },
+  "SidebarItem": {
+    "stylesheet": "styles/components/sidebar-item.css",
+    "parts": [
+      "sidebar-item"
     ],
     "dependencies": []
   },

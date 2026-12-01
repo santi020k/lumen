@@ -1148,6 +1148,12 @@
       ],
       "dependencies": []
     },
+    "SettingsRow": {
+      "parts": [
+        "settings-row"
+      ],
+      "dependencies": []
+    },
     "ShareLinks": {
       "parts": [
         "share-links"
@@ -1166,6 +1172,12 @@
     "Sidebar": {
       "parts": [
         "sidebar"
+      ],
+      "dependencies": []
+    },
+    "SidebarItem": {
+      "parts": [
+        "sidebar-item"
       ],
       "dependencies": []
     },

@@ -706,6 +706,27 @@ const elementsExampleOverrides = {
 </lumen-filter-bar>`,
   SecretValue: '<lumen-secret-value id="api-key" label="API key" auto-hide-after="30000"></lumen-secret-value>',
   StatusDot: '<lumen-badge variant="success"><lumen-status-dot pulse></lumen-status-dot>Operational</lumen-badge>',
+  SettingsRow: `<lumen-settings-row>
+  <div data-slot="settings-row-content">
+    <label data-slot="settings-row-label" for="sync" id="sync-label">Sync over cellular</label>
+    <p data-slot="settings-row-description" id="sync-description">Uses mobile data when Wi-Fi is unavailable.</p>
+  </div>
+  <div data-slot="settings-row-control"><lumen-switch id="sync" aria-describedby="sync-description"></lumen-switch></div>
+</lumen-settings-row>`,
+  SidebarItem: `<lumen-sidebar>
+  <nav aria-label="Workspace">
+    <lumen-sidebar-item current>
+      <a data-slot="sidebar-item-link" href="/inbox">
+        <span data-slot="sidebar-item-icon" aria-hidden="true"><lumen-icon name="mail"></lumen-icon></span>
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Inbox</span><span data-slot="sidebar-item-description">Messages and mentions</span></span>
+        <span data-slot="sidebar-item-badge"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span>
+      </a>
+    </lumen-sidebar-item>
+    <lumen-sidebar-item disabled>
+      <a data-slot="sidebar-item-link" href="/billing"><span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Billing</span></span></a>
+    </lumen-sidebar-item>
+  </nav>
+</lumen-sidebar>`,
   Hero: `<lumen-hero id="home-hero" layout="split">
   <div data-slot="hero-content">
     <p class="ui-eyebrow" data-slot="hero-eyebrow">Open source</p>
@@ -1048,6 +1069,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/selection-card.ts')),
     await readIfExists(p('packages/elements/src/components/split-text.ts')),
     await readIfExists(p('packages/elements/src/components/status-dot.ts')),
+    await readIfExists(p('packages/elements/src/components/settings-row.ts')),
+    await readIfExists(p('packages/elements/src/components/sidebar-item.ts')),
     await readIfExists(p('packages/elements/src/components/headers.ts')),
     await readIfExists(p('packages/elements/src/components/site-chrome.ts')),
     await readIfExists(p('packages/elements/src/components/install-command.ts')),
