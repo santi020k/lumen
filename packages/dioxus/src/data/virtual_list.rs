@@ -201,10 +201,12 @@ pub fn VirtualList(props: VirtualListProps) -> Element {
             .item_key
             .map_or_else(|| index.to_string(), |key| key.call(index))
     };
-    let focused_index = focused
-        .read()
-        .as_ref()
-        .and_then(|key| (0..count).find(|index| key_of(*index) == *key));
+    let item_key = props.item_key;
+    // Index keys parse directly; custom keys need a scan, which only runs while a row has focus.
+    let focused_index = focused.read().as_ref().and_then(|key| match item_key {
+        None => key.parse::<usize>().ok().filter(|index| *index < count),
+        Some(_) => (0..count).find(|index| key_of(*index) == *key),
+    });
     let viewport = measured.read().or(props.viewport_height).unwrap_or(0.0);
     let mut window = virtual_list_window(
         *offset.read(),

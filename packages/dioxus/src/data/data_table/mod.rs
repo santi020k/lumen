@@ -1,9 +1,13 @@
-//! `DataTable`, its sort controls, and `DataTableView`.
+//! `DataTable`, its sort controls, `DataTableView`, saved views, and column layout controls.
 
+mod layout;
 mod model;
+mod saved;
 mod view;
 
+pub use layout::*;
 pub use model::*;
+pub use saved::*;
 pub use view::*;
 
 use std::fmt::Write as _;
