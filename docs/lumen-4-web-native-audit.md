@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 205 web entries: 96 counterparts, 71 compositions,
-36 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
+Reviewed 215 web entries: 96 counterparts, 75 compositions,
+42 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
 contracts, controlled examples and focused behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -44,6 +44,7 @@ or store update is implied by this audit.
 | `Alert` | Counterpart | `alert` |
 | `AlertDialog` | Counterpart | `alert-dialog` |
 | `Agenda` | Counterpart | `agenda`; Grouped native event browsing; host owns formatted dates and availability. |
+| `AppHeader` | Platform / host | Native navigation bars and toolbars own app-shell titles, status, and actions. |
 | `AspectRatio` | Platform / host | Native layout constraints, stacks, grids and safe-area containers. |
 | `Attachment` | Composition | `list-row` plus host slots/state; no matching standalone export. |
 | `AttachmentList` | Composition | `list-row` plus host slots/state; no matching standalone export. |
@@ -103,6 +104,7 @@ or store update is implied by this audit.
 | `Form` | Composition | `field-group` plus host slots/state; no matching standalone export. |
 | `FormattedDate` | Platform / host | Locale-aware platform date formatting. |
 | `Graphic` | Counterpart | `graphic` |
+| `Hero` | Composition | `text` title and body roles plus host-owned media, layout, and actions. |
 | `HoverCard` | Composition | `sheet` plus host slots/state; no matching standalone export. |
 | `Icon` | Counterpart | `icon` |
 | `Image` | Counterpart | `image` |
@@ -115,6 +117,7 @@ or store update is implied by this audit.
 | `Input` | Counterpart | `text-field` |
 | `InputGroup` | Composition | `field-group` plus host slots/state; no matching standalone export. |
 | `InputOTP` | Counterpart | `input-otp` |
+| `InstallCommand` | Platform / host | Web copyable shell command; native apps use platform copy and share actions. |
 | `Item` | Counterpart | `list-row` |
 | `KanbanBoard` | Counterpart | `kanban-board`; Controlled move requests, drag and accessible alternatives; host owns persistence. |
 | `KanbanColumn` | Counterpart | `kanban-column`; Controlled column content, card actions and status semantics. |
@@ -131,6 +134,7 @@ or store update is implied by this audit.
 | `NavigationMenu` | Composition | `navigation-bar` plus host slots/state; no matching standalone export. |
 | `AmountField` | Platform / host | Native text fields retain application-owned exact decimal or minor-unit draft contracts. The web formatter does not establish native parity. |
 | `NumberField` | Counterpart | `number-field` |
+| `PageHeader` | Composition | `text` title roles plus host-owned breadcrumbs, metadata, and actions. |
 | `Pagination` | Platform / host | Application paging/request state with named LumenButton actions. |
 | `PasswordField` | Counterpart | `password-field` |
 | `PhoneInput` | Counterpart | `phone-input` |
@@ -147,19 +151,25 @@ or store update is implied by this audit.
 | `ScrollProgress` | Platform / host | Native pinned headers, overlays and scroll observation. |
 | `Schedule` | Counterpart | `schedule`; Timed native day columns and controlled move requests. |
 | `SearchField` | Counterpart | `search-field` |
+| `SectionHeader` | Composition | `text` title and body roles plus host-owned actions. |
 | `Select` | Counterpart | `picker` |
 | `Separator` | Counterpart | `divider` |
 | `Sheet` | Counterpart | `sheet` |
 | `Sidebar` | Composition | `navigation-bar` plus host slots/state; no matching standalone export. |
+| `SiteFooter` | Platform / host | Website footer chrome; native apps use platform navigation and settings surfaces. |
+| `SiteHeader` | Platform / host | Website header with collapsible navigation; native apps use platform navigation bars. |
 | `Skeleton` | Counterpart | `skeleton` |
 | `SkipLink` | Platform / host | Native layout direction and accessibility traversal. |
 | `Slider` | Counterpart | `slider` |
 | `Sparkline` | Counterpart | `sparkline` |
 | `Spinner` | Counterpart | `spinner` |
+| `StatusDot` | Composition | `badge` plus a consumer-drawn status indicator; color never carries the status alone. |
+| `SwipeCard` | Platform / host | React Native exports `LumenSwipeCard` with PanResponder gestures, accessibility actions, and visible buttons; SwiftUI and Compose use platform gestures. |
 | `Switch` | Counterpart | `toggle` |
 | `Table` | Counterpart | `table`; Named native records or contained horizontal columns; host formats cells. |
 | `Tabs` | Counterpart | `tabs` |
 | `TagGroup` | Composition | `chip` plus host slots/state; no matching standalone export. |
+| `Terminal` | Platform / host | Web shell transcript; native apps render command output with `text` in host-owned layouts. |
 | `Textarea` | Counterpart | `textarea` |
 | `ThemeBuilder` | Platform / host | Development token authoring; canonical native token generation. |
 | `ThemeToggle` | Composition | `toggle` plus host slots/state; no matching standalone export. |

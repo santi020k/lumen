@@ -1567,6 +1567,17 @@
       "Stack"
     ]
   },
+  "SwipeCard": {
+    "stylesheet": "styles/components/swipe-card.css",
+    "parts": [
+      "button",
+      "spinner",
+      "swipe-card"
+    ],
+    "dependencies": [
+      "Button"
+    ]
+  },
   "Switch": {
     "stylesheet": "styles/components/switch.css",
     "parts": [

@@ -423,6 +423,38 @@ export {
   splitLumenText
 } from './split-text.js'
 export { getLumenStatToneClassName, type LumenStatTone, lumenStatTones } from './stat.js'
+export {
+  createLumenSwipeCardVelocityTracker,
+  getLumenSwipeCardCommitDistance,
+  getLumenSwipeCardCueOpacity,
+  getLumenSwipeCardPhysicalSign,
+  getLumenSwipeCardProgress,
+  getLumenSwipeCardRotation,
+  isLumenSwipeCardDirection,
+  isLumenSwipeCardTone,
+  type LumenSwipeCardAction,
+  lumenSwipeCardAxisSlop,
+  type LumenSwipeCardDirection,
+  lumenSwipeCardDirections,
+  lumenSwipeCardDistanceRatio,
+  lumenSwipeCardFlickDistance,
+  lumenSwipeCardMinDistance,
+  type LumenSwipeCardReleaseInput,
+  type LumenSwipeCardTone,
+  lumenSwipeCardTones,
+  lumenSwipeCardVelocityThreshold,
+  resolveLumenSwipeCardAxis,
+  resolveLumenSwipeCardDirection,
+  resolveLumenSwipeCardKeyDirection,
+  resolveLumenSwipeCardRelease,
+  resolveLumenSwipeCardTone
+} from './swipe-card.js'
+export {
+  createLumenSwipeCardController,
+  type LumenSwipeCardController,
+  lumenSwipeCardEventName,
+  type LumenSwipeCardSwipeDetail
+} from './swipe-card-controller.js'
 export * from './tab-indicator.js'
 export {
   type LumenTabsChangeDetail,

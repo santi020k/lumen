@@ -474,6 +474,7 @@ const figmaNodeIdByComponent = {
   SpeedDial: '294:84',
   Spinner: '69:64',
   StatusDot: undefined,
+  SwipeCard: undefined,
   SplitText: undefined,
   Stack: '513:303',
   Stat: '513:161',
@@ -915,6 +916,7 @@ const keyboardInteractionsByComponent: Partial<
   ComboChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   Heatmap: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   RangeChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
+  SwipeCard: keyboardRows(['ArrowLeft, ArrowRight on the focused card', 'Choose the action on that side. Start and end follow the writing direction, so ArrowLeft chooses the end action in RTL.'], ['Tab', 'Move to the visible action buttons below the card.'], ['Enter, Space on an action button', 'Choose that action, the same as swiping.']),
   SiteHeader: keyboardRows(['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'], ['Escape in header', 'Close the open menu and return focus to the toggle.'], ['Enter on a menu link', 'Follow the link and close the menu.']),
   WorldMap: keyboardRows(['Tab', 'Focus the native country chooser.'], ['Arrow keys', 'Choose a country using the native select.']),
   MediaViewport: keyboardRows(['+ / -', 'Zoom in or out while the viewport is focused.'], ['Arrow keys', 'Pan the zoomed media.'], ['Home', 'Fit the media and reset pan.']),
@@ -2677,6 +2679,14 @@ const apiReferenceByComponent = {
     apiRow('label', 'string', 'title, then "Terminal"', 'Names the scrollable terminal body region.'),
     apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback.')
   ],
+  SwipeCard: [
+    apiRow('startAction, endAction', '{ label: string; tone?: "neutral" | "brand" | "success" | "warning" | "danger"; announcement?: string }', '{ label: "Skip" }, { label: "Save" }', 'The two choices; pass localized labels. start is chosen by swiping toward the inline start (left in LTR); end by swiping toward the inline end. label names the button and the cue; announcement is read after the commit and defaults to label. Elements use start-label, start-tone, start-announcement and the end-* equivalents.'),
+    apiRow('children / default slot', 'card content', '-', 'The content of the draggable card.'),
+    apiRow('label', 'string', '-', 'Names the card group.'),
+    apiRow('hint', 'string', 'gesture and keyboard hint', 'Visually hidden description of the swipe, arrow keys, and buttons, attached to the card.'),
+    apiRow('onSwipe / ui:swipe', '(direction: "start" | "end") => void | CustomEvent<{ direction; source }>', '-', 'Fires once per commit from a swipe, arrow key, or button. Astro and Elements dispatch a bubbling ui:swipe event; React calls onSwipe. The card then stays dismissed: render the next item with a new key, or call reset() on the element.'),
+    apiRow('data-state', '"idle" | "dragging" | "swiped"', '-', 'Set by the script on the root. A drag commits past 35% of the card width or on a quick flick, otherwise it springs back. Reduced motion commits without the fly-out.')
+  ],
   StatusDot: [
     apiRow('tone', '"current" | "neutral" | "brand" | "success" | "warning" | "danger"', '"current"', 'Sets the dot color. current follows the surrounding text, and inside a Badge it matches the badge variant.'),
     apiRow('pulse', 'boolean', 'false', 'Adds a soft animated ring for live state. The ring is not drawn when the user prefers reduced motion.'),
@@ -3718,6 +3728,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use to show a short shell session: commands, their output, and comments, in a terminal window.',
     distinction: 'Use InstallCommand for one copyable command, CodeTabs for package-manager variants, and Code for source files. Color never carries meaning alone; keep the status in the line text.'
   },
+  SwipeCard: {
+    when: 'Use to triage one item at a time with two choices, such as skip or save, in a deck or a review queue.',
+    distinction: 'Every swipe is also a visible button and an arrow key, so the gesture is never the only path. Use ApprovalCard for an explicit approve or reject decision and Button groups when the choices are not about the card itself.'
+  },
   StatusDot: {
     when: 'Use to mark live, healthy, pending, or failing state beside text, inside a Badge, or in a sidebar row.',
     distinction: 'Color alone never carries the status: keep visible text nearby or pass label. Use Spinner for an in-progress wait and Badge for a status that needs words.'
@@ -4655,6 +4669,12 @@ export const componentDocs: ComponentDoc[] = (
       'Feedback',
       'Marks live, healthy, pending, or failing status with a small colored dot.',
       '<Badge variant="success"><StatusDot pulse />Operational</Badge>'
+    ],
+    [
+      'SwipeCard',
+      'Actions',
+      'Lets people swipe a card toward the start or end to choose one of two actions, with matching buttons and arrow keys.',
+      '<SwipeCard label="Suggested article" startAction={{ label: "Skip" }} endAction={{ label: "Save", tone: "brand" }}><h3>Designing for reduced motion</h3><p>Keep feedback without the motion.</p></SwipeCard>'
     ],
     [
       'Switch',

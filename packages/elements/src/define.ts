@@ -199,6 +199,7 @@ import {
 } from './components/site-chrome.js'
 import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
 import { LumenStatusDotElement as GranularLumenStatusDotElement, lumenStatusDotElementConfig } from './components/status-dot.js'
+import { LumenSwipeCardElement as GranularLumenSwipeCardElement, lumenSwipeCardElementConfig } from './components/swipe-card.js'
 import { LumenTerminalElement as GranularLumenTerminalElement, lumenTerminalElementConfig } from './components/terminal.js'
 import {
   LumenTestimonialElement as GranularLumenTestimonialElement,
@@ -1059,6 +1060,7 @@ const elementConfigs = {
   Sparkline: { baseClassName: 'ui-sparkline', tagName: 'lumen-sparkline' },
   Spinner: lumenSpinnerElementConfig,
   StatusDot: lumenStatusDotElementConfig,
+  SwipeCard: lumenSwipeCardElementConfig,
   Terminal: lumenTerminalElementConfig,
   InstallCommand: lumenInstallCommandElementConfig,
   Switch: {
@@ -12286,6 +12288,7 @@ const granularElementClasses: Partial<
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
   StatusDot: GranularLumenStatusDotElement,
+  SwipeCard: GranularLumenSwipeCardElement,
   Terminal: GranularLumenTerminalElement,
   InstallCommand: GranularLumenInstallCommandElement,
   Stack: GranularLumenStackElement,
@@ -12648,6 +12651,7 @@ export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
 export { GranularLumenSecretValueElement as LumenSecretValueElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
+export { GranularLumenSwipeCardElement as LumenSwipeCardElement }
 export { GranularLumenHeroElement as LumenHeroElement }
 export { GranularLumenPageHeaderElement as LumenPageHeaderElement }
 export { GranularLumenSectionHeaderElement as LumenSectionHeaderElement }

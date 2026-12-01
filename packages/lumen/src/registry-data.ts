@@ -2960,6 +2960,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'SwipeCard',
+      type: 'component',
+      description: 'Lets people swipe a card toward the start or end to choose one of two actions, with matching buttons and arrow keys.',
+      category: 'Actions',
+      files: [
+        'packages/astro/components/SwipeCard.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Switch',
       type: 'component',
       description: 'Toggles a single setting on or off.',

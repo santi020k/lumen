@@ -293,6 +293,12 @@ export {
   type LumenMetricTone
 } from './structured-recipes.js'
 export {
+  LumenSwipeCard,
+  type LumenSwipeCardAction,
+  type LumenSwipeCardDirection,
+  type LumenSwipeCardProps,
+  type LumenSwipeCardTone } from './swipe-card-components.js'
+export {
   LumenDataTable, type LumenDataTableProps, LumenTable, type LumenTableProps
 } from './table-components.js'
 export { getLumenTableCell, type LumenTableCell, type LumenTableColumn,
