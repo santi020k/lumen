@@ -371,6 +371,13 @@ test('the world map plot never transitions its zoomed width', async () => {
   }
 })
 
+test('badges space a leading icon or status dot from their label', async () => {
+  assert.match(
+    await read('packages/lumen/styles.css'),
+    /\.ui-badge:has\(> :is\(\.ui-status-dot, \.ui-icon\)\) \{\s*gap: 0\.375rem;/u
+  )
+})
+
 test('every generated part is loaded by a component stylesheet', async () => {
   const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name =>
     name.slice(0, -4)
