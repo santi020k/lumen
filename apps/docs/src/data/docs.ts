@@ -2437,6 +2437,9 @@ const apiReferenceByComponent = {
     apiRow('scrollThreshold / scroll-threshold', 'number', '32', 'Distance in pixels considered near the end.'),
     apiRow(
       'children', 'Message elements or activity rows', 'required', 'Provides the ordered feed inside the scrollable region.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-message-scroller-fade-size', '1.25rem', 'Sets the edge fade at the top and bottom of the feed. The fade only appears while content is hidden past that edge, and is removed on keyboard focus.'
     )
   ],
   Note: [
@@ -3052,6 +3055,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'role="row", role="gridcell"', 'ARIA roles', '-', 'Use on children to build out the hierarchical grid rows and cells.'
+    ),
+    apiRow(
+      'CSS variables', '--ui-tree-grid-columns / --ui-tree-grid-indent', 'wider first column, 1rem', 'Set explicit grid-template-columns for every row, and the inline indent added per aria-level. Rows with aria-expanded show a rotating chevron.'
     )
   ],
   Typography: [

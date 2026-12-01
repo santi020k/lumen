@@ -46,12 +46,13 @@
 @layer lumen.components {
 .ui-range-calendar__endpoint {
     display: grid;
-    gap: .25rem;
-    padding: .625rem .75rem;
+    gap: .125rem;
+    padding: 0 0 .625rem;
     margin-bottom: .75rem;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: .5rem;
-    background: hsl(var(--surface));
+    border: 0;
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: 0;
+    background: transparent;
   }
 }
 
@@ -60,7 +61,7 @@
 }
 
 @layer lumen.components {
-.ui-range-calendar__endpoint strong { font-size: .875rem; font-weight: 650; }
+.ui-range-calendar__endpoint strong { font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 }
 
 @layer lumen.components {

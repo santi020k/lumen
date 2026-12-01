@@ -1,6 +1,6 @@
 ---
 
-import { Badge, Card, Icon, Link, Prose } from '@santi020k/lumen-astro'
+import { Badge, Card, Collapsible, Icon, Link, Prose } from '@santi020k/lumen-astro'
 
 import { Content as Lumen41Highlights } from '../../../../docs/releases/v4.1.0.md'
 import { Content as Lumen42Highlights } from '../../../../docs/releases/v4.2.0.md'
@@ -19,6 +19,7 @@ const entryCount = releases.reduce(
   ), 0
 )
 
+const latestEntryCount = latestRelease?.sections.reduce((total, section) => total + section.entries.length, 0) ?? 0
 const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lumen/CHANGELOG.md'
 ---
 
@@ -31,9 +32,9 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
       description="Every product-facing change to Lumen, collected from the same Changesets release history that publishes the packages."
       eyebrow="Release notes"
       stats={[
-        { label: 'Latest', value: latestRelease ? `v${latestRelease.version}` : '—' },
+        { label: latestRelease ? `In v${latestRelease.version}` : 'Latest', value: latestEntryCount },
         { label: 'Releases', value: releases.length },
-        { label: 'Changes', value: entryCount }
+        { label: 'All changes', value: entryCount }
       ]}
       title="What changed in Lumen."
     >
@@ -101,8 +102,11 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
         verifying your application.
       </p>
       <p><Link href="/docs/migrations/v4-to-v5">Read the v4 to v5 upgrade guide</Link></p>
-      <Lumen42Highlights />
-      <Lumen41Highlights />
+      <Collapsible class="changelog-earlier">
+        <summary>Earlier highlights: Lumen 4.2 and 4.1</summary>
+        <Lumen42Highlights />
+        <Lumen41Highlights />
+      </Collapsible>
     </Prose>
 
     <div class="changelog-releases" id="releases">
@@ -241,6 +245,7 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
 
   .changelog-release__header > div {
     display: grid;
+    justify-items: start;
     gap: 0.75rem;
   }
 

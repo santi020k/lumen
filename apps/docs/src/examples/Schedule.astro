@@ -2,14 +2,42 @@
 import { Schedule } from '@santi020k/lumen-astro'
 ---
 
-<Schedule>
-  <header><h3>Launch week</h3></header>
+<Schedule style="--ui-schedule-columns: 5;">
+  <header>
+    <h3>Launch week</h3>
+    <p>July 13–17</p>
+  </header>
   <div data-ui-schedule-grid>
     <section data-ui-schedule-slot="monday">
-      <article id="schedule-planning" data-ui-draggable="true" data-ui-schedule-event>Planning</article>
+      <h4>Mon 13</h4>
+      <article id="schedule-planning" data-ui-draggable="true" data-ui-schedule-event>
+        Planning
+        <time datetime="2026-07-13T09:30">09:30–11:00</time>
+      </article>
+    </section>
+    <section data-ui-schedule-slot="tuesday">
+      <h4>Tue 14</h4>
+      <article id="schedule-review" data-ui-draggable="true" data-ui-schedule-event>
+        Design review
+        <time datetime="2026-07-14T10:00">10:00–11:00</time>
+      </article>
+    </section>
+    <section data-ui-schedule-slot="wednesday">
+      <h4>Wed 15</h4>
+    </section>
+    <section data-ui-schedule-slot="thursday">
+      <h4>Thu 16</h4>
+      <article id="schedule-freeze" data-ui-draggable="true" data-ui-schedule-event>
+        Code freeze
+        <time datetime="2026-07-16T17:00">17:00</time>
+      </article>
     </section>
     <section data-ui-schedule-slot="friday">
-      <article id="schedule-ship" data-ui-draggable="true" data-ui-schedule-event>Ship</article>
+      <h4>Fri 17</h4>
+      <article id="schedule-ship" data-ui-draggable="true" data-ui-schedule-event>
+        Ship
+        <time datetime="2026-07-17T15:00">15:00</time>
+      </article>
     </section>
   </div>
 </Schedule>

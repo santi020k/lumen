@@ -30,5 +30,13 @@
 @layer lumen.components {
 .ui-message > .ui-avatar {
   flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin-block-start: 0.25rem;
+  border-color: transparent;
+  background: hsl(var(--surface-strong));
+  color: hsl(var(--ink-soft));
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 }
