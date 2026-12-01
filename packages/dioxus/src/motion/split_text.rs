@@ -8,6 +8,7 @@ use crate::class::compose;
 
 /// The element a [`SplitText`] renders, lumen-react's `as` prop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SplitTextElement {
     /// `<div>`.
     Div,
@@ -32,6 +33,7 @@ pub enum SplitTextElement {
 
 /// How a [`SplitText`] label is split.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SplitTextBy {
     /// One masked item per grapheme.
     Char,
@@ -56,6 +58,7 @@ impl SplitTextBy {
 
 /// When a [`SplitText`] animates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SplitTextTrigger {
     /// On first paint, with a CSS animation.
     Load,

@@ -15,7 +15,10 @@ The first stable release, part of Lumen 6.
   renderer.
 - The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
   `icons::icon`, and Font Awesome Free brand icons behind the `brand-icons` feature.
-- Public building blocks: `hooks::{use_unique_id, use_id_or, use_controllable}`,
+- An `icon-names` default feature for runtime icon names; turn it off to link only the icon
+  constants an app uses.
+- Public building blocks: `hooks::{use_unique_id, use_id_or, use_controllable}` with
+  `Controllable::select` for picks that confirm the current value,
   `overlay::{DismissLayer, is_escape, focus_element, wrap_index}`, and `time::sleep`.
 - Desktop, web, and server-rendering examples beside the Dioxus Native gallery.
 - Bundled `FONT_NOTICES.md` and `THIRD_PARTY_NOTICES.md` for the embedded fonts and icon artwork.
@@ -30,6 +33,10 @@ The first stable release, part of Lumen 6.
 - `Input`, `Textarea`, `Checkbox`, and `Switch` inside an invalid `Field` merge your own
   `aria_describedby` with the error id instead of rendering the attribute twice.
 - The minimum supported Rust version is 1.88.
+- Number columns in `DataTable` sort cells that are not numbers after every number, in both
+  directions, and carousel arrow keys pressed inside a slide are left to the slide.
+- The crate license is `MIT AND ISC AND OFL-1.1 AND CC-BY-4.0`, covering the embedded fonts and the
+  bundled icon artwork.
 
 ## 0.1.0
 

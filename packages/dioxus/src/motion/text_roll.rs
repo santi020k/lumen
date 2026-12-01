@@ -7,6 +7,7 @@ use crate::class::compose;
 
 /// How a [`TextRoll`] label moves.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TextRollMode {
     /// The whole line rolls at once.
     #[default]

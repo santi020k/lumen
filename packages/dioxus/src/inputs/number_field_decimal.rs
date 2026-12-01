@@ -109,6 +109,7 @@ impl fmt::Display for NumberFieldDecimal {
 
 /// A parsed `NumberField` draft, like lumen-core's `LumenDecimalDraft`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum NumberFieldDraft {
     /// Nothing typed.
     Empty,
@@ -138,6 +139,7 @@ pub struct NumberFieldOptions {
 
 /// Why a [`NumberFieldOptions`] configuration was rejected (lumen-core throws a `RangeError`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum NumberFieldError {
     /// `min`, `max`, or `step` is not a complete ungrouped ASCII decimal of at most 128 characters.
     InvalidConfiguration,

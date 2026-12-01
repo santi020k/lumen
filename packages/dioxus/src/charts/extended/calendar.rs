@@ -32,6 +32,7 @@ impl CalendarHeatmapDatum {
 
 /// The first day of each calendar column.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CalendarHeatmapWeekStart {
     /// Weeks start on Sunday.
     #[default]

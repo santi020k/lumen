@@ -20,6 +20,7 @@ use crate::overlay::focus_element;
 
 /// Surface style of a [`CheckboxCard`] or [`RadioCard`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CheckboxCardVariant {
     /// A bordered card on the surface color.
     #[default]

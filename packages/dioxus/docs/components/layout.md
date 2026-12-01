@@ -511,7 +511,7 @@ rsx! {
 ```
 
 Keyboard: Left and Right arrows inside the carousel move a page (flipped inside an RTL
-`Direction`); Home and End jump to the ends.
+`Direction`); Home and End jump to the ends. Keys pressed inside a slide, such as in an input or text area, are left to the slide.
 
 Renderer notes: lumen-react renders only the section and leaves paging to Lumen's web runtime; the
 parts render the same `data-ui-carousel-*` markup and page in Rust. Web and desktop scroll the

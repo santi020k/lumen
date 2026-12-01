@@ -328,10 +328,13 @@ toasts dismiss themselves after 5 seconds by default; `Duration::ZERO` or `Durat
 them open. The countdown runs in 100 ms steps on `lumen_dioxus::time::sleep` and pauses while the
 toast is hovered or focused on the web and desktop; Dioxus Native reports no hover or focus events,
 so toasts there always count down. Escape inside a toast or its Dismiss button closes it, and a
-closed toast is removed after 240 ms so its exit can play. Differences from lumen-react: create
-`ToastAction::new(label, handler)` inside a component or event handler, because it creates a
-Dioxus event handler; the handler receives the toast id, and no `ui:toast-action` DOM event is
-dispatched. `use_toast()` panics outside a `ToastProvider`.
+closed toast is removed after 240 ms so its exit can play. Differences from lumen-react:
+`ToastAction::new(label, handler)` takes a closure that receives the toast id, and no
+`ui:toast-action` DOM event is dispatched. The toast owns the handler, so it still runs after the
+component that created the toast unmounts; it runs in the provider's scope, so tasks it spawns
+outlive the toast. Signals it captures must still exist then, so capture state that outlives the
+toast rather than state of a component that may unmount first. `use_toast()` panics outside a
+`ToastProvider`.
 
 ## ToastViewport
 
@@ -962,7 +965,8 @@ rsx! {
 
 Renderer notes: lumen-react's `Tour` is static markup driven by Lumen's Astro runtime; lumen-dioxus
 manages it itself. Opening starts at the first step and focuses its first button. Next moves to the
-following step; Done, Escape, or a click on the backdrop closes the tour and resets it to the first
-step. Focus is not restored when the tour closes. On the web and desktop the panel is placed under
-the current step's target, measured by selector through `document::eval`; Dioxus Native cannot
-measure elements by selector, so the panel is centered there.
+following step; Done, Escape, or a click on the backdrop closes the tour. Every close, including a
+controlled `open` turning `false`, resets it to the first step and reports step 0 through
+`on_step_change` when it moved. Focus is not restored when the tour closes. On the web and desktop
+the panel is placed under the current step's target, measured by selector through
+`document::eval`; Dioxus Native cannot measure elements by selector, so the panel is centered there.

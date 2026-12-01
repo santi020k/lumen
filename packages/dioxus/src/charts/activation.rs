@@ -7,6 +7,7 @@ use super::model::{ChartDatum, ChartLabels, ChartX};
 /// What a chart reports through `on_datum_activate`: data identities and values, never pixel
 /// coordinates.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum ChartDatumActivation {
     /// A point of a series chart (bar, line, pie, scatter, combo).
     Series {

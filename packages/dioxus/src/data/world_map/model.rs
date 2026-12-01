@@ -50,6 +50,7 @@ const VIEW_BOX_ROUNDING: f64 = 10_000.0;
 
 /// How country shapes are filled.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum WorldMapVariant {
     /// Countries are filled with a dot pattern.
     #[default]

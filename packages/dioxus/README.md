@@ -41,9 +41,10 @@ Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobi
 `lumen-dioxus` only depends on Dioxus's component, HTML, signal, hook, and document APIs, so it
 works with any of them. Optional features:
 
-| Feature       | What it adds                                              |
-| ------------- | --------------------------------------------------------- |
-| `brand-icons` | Font Awesome Free brand icons, resolved as `brand:<name>` |
+| Feature       | Default | What it adds                                                                        |
+| ------------- | ------- | ----------------------------------------------------------------------------------- |
+| `icon-names`  | Yes     | Runtime icon names (`Icon { name: "trash" }`); links the full Lucide catalog        |
+| `brand-icons` | No      | Font Awesome Free brand icons, as `icons::brand` constants and `brand:<name>` names |
 
 ## Quick start
 
@@ -151,6 +152,14 @@ rsx! {
 Unnamed icons are decorative and hidden from assistive technology. With the `brand-icons` feature,
 `Icon { name: "brand:github" }` resolves Font Awesome Free brand icons.
 
+Runtime names come from the default `icon-names` feature, which links the whole catalog (about
+360 KB) into any binary that renders an `Icon`. Apps that only pass constants, for example to keep
+a web bundle small, can drop it:
+
+```toml
+lumen-dioxus = { version = "1.0", default-features = false }
+```
+
 ## Components
 
 `lumen-dioxus` covers every component in the Lumen catalog. Each group links to its reference, with
@@ -193,7 +202,9 @@ every [component page](https://lumen.santi020k.com/docs/components) of the docum
   focus in and back to their trigger. Dioxus Native does not report mounted elements yet, so there
   the roving tab stop updates but DOM focus stays where the user put it.
 - **Ids.** Components that link labels, descriptions, and panels generate stable ids with
-  `hooks::use_unique_id`; pass your own `id` to control them.
+  `hooks::use_unique_id`; pass your own `id` to control them. Generated ids come from a process-wide
+  counter, so server rendering supports static HTML but not hydrating that HTML in the browser
+  (Dioxus fullstack); pass explicit ids where a page must hydrate.
 - **Forms.** Custom controls render hidden inputs for their `name` and `value`, so native form
   submission keeps working.
 - **Floating panels.** Popovers, menus, selects, and tooltips render in the component tree with

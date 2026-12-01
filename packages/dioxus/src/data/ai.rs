@@ -217,6 +217,7 @@ pub fn PromptComposer(props: PromptComposerProps) -> Element {
 
 /// Lifecycle of a [`StreamMessage`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StreamMessageStatus {
     /// Not started.
     #[default]
@@ -558,6 +559,7 @@ pub fn SourceCitation(props: SourceCitationProps) -> Element {
 
 /// Lifecycle of a [`ToolActivity`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ToolActivityStatus {
     /// Waiting to run.
     #[default]
@@ -650,6 +652,7 @@ pub fn ToolActivity(props: ToolActivityProps) -> Element {
 
 /// State of an [`ApprovalCard`] request.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ApprovalCardStatus {
     /// Waiting for a decision; the buttons are enabled.
     #[default]

@@ -6,6 +6,7 @@ use crate::class::compose;
 
 /// Light or dark color scheme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum LumenScheme {
     /// Lumen light.
     #[default]
@@ -35,6 +36,7 @@ impl LumenScheme {
 
 /// An optional Lumen appearance preset. Every preset has light and dark variants.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum LumenPreset {
     /// The default Lumen 6 appearance.
     #[default]

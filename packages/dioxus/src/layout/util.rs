@@ -129,6 +129,7 @@ pub(crate) fn join_style<'a>(parts: impl IntoIterator<Item = Option<&'a str>>) -
 /// [`Stack`](super::Stack), and [`ResizablePanel`](super::ResizablePanel), like the `as` prop of
 /// `@santi020k/lumen-react`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ContainerElement {
     /// `<div>`.
     #[default]

@@ -6,6 +6,7 @@ use crate::class::compose;
 
 /// How an [`Image`] fills its box.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ImageFit {
     /// Fill the box and crop the overflow.
     #[default]
@@ -26,6 +27,7 @@ impl ImageFit {
 
 /// Corner radius of an [`Image`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ImageRadius {
     /// Square corners.
     None,
@@ -55,6 +57,7 @@ impl ImageRadius {
 
 /// Loading strategy of an [`Image`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ImageLoading {
     /// Defer loading until the image nears the viewport.
     #[default]

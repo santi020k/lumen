@@ -11,6 +11,7 @@ use super::model::ChartX;
 
 /// The cursor of a controlled interactive [`LineChart`](crate::LineChart).
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum LineChartCursor {
     /// No point is inspected.
     Cleared,

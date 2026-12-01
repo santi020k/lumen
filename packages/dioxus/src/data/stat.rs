@@ -6,6 +6,7 @@ use crate::class::compose;
 
 /// Element a [`Stat`] or one of its text parts renders.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StatAs {
     /// `<div>`.
     #[default]
@@ -18,6 +19,7 @@ pub enum StatAs {
 
 /// Surface treatment of a [`Stat`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StatVariant {
     /// Bordered surface.
     #[default]
@@ -44,6 +46,7 @@ impl StatVariant {
 
 /// Semantic tone that colors the [`StatValue`] and [`StatIcon`] of a [`Stat`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StatTone {
     /// No tone.
     #[default]
@@ -212,6 +215,7 @@ pub fn StatIcon(props: StatIconProps) -> Element {
 
 /// Tone of a [`StatTrend`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StatTrendTone {
     /// No judgement.
     #[default]

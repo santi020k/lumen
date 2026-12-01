@@ -139,6 +139,7 @@ pub struct ScheduleResizeOptions {
 
 /// Why a schedule operation failed, mirroring the errors `lumen-core` throws.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ScheduleError {
     /// A date-time could not be parsed. Holds the field name.
     InvalidDateTime(&'static str),

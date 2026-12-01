@@ -30,6 +30,7 @@ impl PaginationEllipsis {
 
 /// One rendered pagination entry: a page target or a collapsed run of hidden pages.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PaginationItem {
     /// A page link.
     Page {

@@ -58,6 +58,18 @@ pub(crate) fn resizable_number_list(values: &[f64], count: usize, fallback: f64)
         .collect()
 }
 
+/// The `default_sizes` the sizing state is keyed on, with every non-finite size replaced by 0.
+///
+/// `NaN != NaN`, so a `NaN` default would make every render look like new defaults and drop the
+/// user's resize. [`normalize_resizable_sizes`] gives 0 the same even share as `NaN` or an
+/// infinity, so the sizes do not change.
+pub(crate) fn resizable_default_sizes(values: &[f64]) -> Vec<f64> {
+    values
+        .iter()
+        .map(|size| if size.is_finite() { *size } else { 0.0 })
+        .collect()
+}
+
 /// Replaces unusable sizes with an even share and scales the sizes to sum to 100.
 pub(crate) fn normalize_resizable_sizes(sizes: &[f64], count: usize) -> Vec<f64> {
     #[allow(clippy::cast_precision_loss, reason = "pane counts are capped at 1000")]
@@ -391,7 +403,7 @@ pub fn Resizable(props: ResizableProps) -> Element {
         .min(MAX_PANELS);
     let config = ResizableConfig {
         count,
-        default_sizes: props.default_sizes.clone(),
+        default_sizes: resizable_default_sizes(&props.default_sizes),
         min: props.min_size.clone(),
         max: props.max_size.clone(),
         direction: props.direction,
@@ -653,7 +665,22 @@ fn resizable_handle(
 
 #[cfg(test)]
 mod tests {
-    use super::{normalize_resizable_sizes, resizable_number_list, resize_pair};
+    use super::{
+        normalize_resizable_sizes, resizable_default_sizes, resizable_number_list, resize_pair,
+    };
+
+    #[test]
+    fn non_finite_default_sizes_compare_equal_and_normalize_alike() {
+        let raw = [f64::NAN, f64::INFINITY, 30.0, f64::NEG_INFINITY];
+        let sanitized = resizable_default_sizes(&raw);
+
+        assert_eq!(sanitized, vec![0.0, 0.0, 30.0, 0.0]);
+        assert_eq!(sanitized, resizable_default_sizes(&raw));
+        assert_eq!(
+            normalize_resizable_sizes(&sanitized, 4),
+            normalize_resizable_sizes(&raw, 4)
+        );
+    }
 
     #[test]
     fn number_lists_fall_back_to_the_first_value() {

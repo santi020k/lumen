@@ -23,6 +23,7 @@ pub(crate) fn surface(glass: Glass) -> &'static str {
 
 /// Whether a panel uses Lumen's styling or only its behavior hooks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum NavigationVariant {
     /// Lumen's surface styling.
     #[default]

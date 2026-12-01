@@ -33,6 +33,8 @@ pub(crate) fn message_scroller_at_end(
 struct MessageScrollerContext {
     at_end: Signal<bool>,
     viewport: Signal<Option<Rc<MountedData>>>,
+    /// The scroller's `on_at_end_change`, kept current on every render.
+    on_change: CopyValue<Option<EventHandler<bool>>>,
 }
 
 fn scroll_to_end(viewport: Option<Rc<MountedData>>) {
@@ -91,7 +93,13 @@ pub fn MessageScroller(props: MessageScrollerProps) -> Element {
     let mut viewport = use_signal(|| None::<Rc<MountedData>>);
     let mut at_end = use_signal(|| true);
     let on_change = props.on_at_end_change;
-    use_context_provider(|| MessageScrollerContext { at_end, viewport });
+    let mut change_store = use_hook(|| CopyValue::new(None::<EventHandler<bool>>));
+    change_store.set(on_change);
+    use_context_provider(|| MessageScrollerContext {
+        at_end,
+        viewport,
+        on_change: change_store,
+    });
 
     // Re-run the follow effect after every render, which is when new messages arrive.
     let renders = use_hook(|| Rc::new(Cell::new(0_u64)));
@@ -188,7 +196,15 @@ pub fn MessageScrollerJump(props: MessageScrollerJumpProps) -> Element {
             class: props.class,
             onclick: move |_| {
                 let mut at_end = scroller.at_end;
-                at_end.set(true);
+
+                if !*at_end.peek() {
+                    at_end.set(true);
+
+                    if let Some(handler) = *scroller.on_change.peek() {
+                        handler.call(true);
+                    }
+                }
+
                 scroll_to_end(scroller.viewport.peek().clone());
             },
             size: props.size,

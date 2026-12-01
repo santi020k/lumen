@@ -96,6 +96,7 @@ pub fn Testimonial(props: TestimonialProps) -> Element {
 
 /// Layout of a [`TestimonialGroup`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TestimonialGroupLayout {
     /// Features the first testimonial.
     #[default]

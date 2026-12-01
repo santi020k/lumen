@@ -43,6 +43,7 @@ impl From<String> for StepperStep {
 
 /// Progress of one step relative to the current step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StepperState {
     /// Before the current step.
     Complete,

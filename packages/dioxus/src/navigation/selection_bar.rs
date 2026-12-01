@@ -12,6 +12,7 @@ use super::util::format_template;
 
 /// A plural category, as `Intl.PluralRules` names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SelectionBarPlural {
     /// Zero items, in locales that have the category.
     Zero,
@@ -239,6 +240,7 @@ impl Announcer {
 
 /// Where a [`SelectionBar`] sticks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SelectionBarPlacement {
     /// The bottom of the scroll container.
     #[default]

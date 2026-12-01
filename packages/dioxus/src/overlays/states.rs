@@ -30,6 +30,7 @@ pub fn Callout(props: CalloutProps) -> Element {
 
 /// Spacing of an [`Empty`] state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum EmptyVariant {
     /// Default spacing.
     #[default]
@@ -90,6 +91,7 @@ pub fn Empty(props: EmptyProps) -> Element {
 
 /// The kind of failure an [`ErrorState`] reports.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ErrorStateKind {
     /// A generic error.
     #[default]
@@ -110,6 +112,7 @@ impl ErrorStateKind {
 
 /// Layout of an [`ErrorState`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ErrorStateLayout {
     /// Small inline layout with a small illustration.
     Compact,
@@ -133,6 +136,7 @@ impl ErrorStateLayout {
 
 /// How an [`ErrorState`] is announced to assistive technology.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ErrorStateAnnounce {
     /// Not announced; the state is read in document order.
     #[default]
@@ -342,6 +346,7 @@ pub fn ErrorState(props: ErrorStateProps) -> Element {
 
 /// Semantic color of a [`StatusDot`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StatusDotTone {
     /// Brand color.
     Brand,
@@ -423,6 +428,7 @@ pub fn StatusDot(props: StatusDotProps) -> Element {
 
 /// Shape of a [`Skeleton`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SkeletonShape {
     /// A rounded block.
     #[default]
@@ -445,6 +451,7 @@ impl SkeletonShape {
 
 /// Loading animation of a [`Skeleton`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SkeletonAnimation {
     /// A sweeping highlight.
     #[default]
@@ -459,6 +466,7 @@ pub enum SkeletonAnimation {
 ///
 /// Numbers and strings convert into it, so props accept `width: 48` or `width: "60%"`.
 #[derive(Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
 pub enum SkeletonSize {
     /// No size; the stylesheet default applies.
     #[default]

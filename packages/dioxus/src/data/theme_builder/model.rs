@@ -235,6 +235,7 @@ const DEFAULT_BACKGROUND: &str = "0 0% 100%";
 
 /// How `ThemeBuilder` picks colors (`LumenThemeBuilderMode`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ThemeBuilderMode {
     /// Colors derive from the brand and accent hues.
     #[default]
@@ -264,6 +265,7 @@ impl ThemeBuilderMode {
 
 /// The color scheme a theme targets (`LumenThemeBuilderScheme`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ThemeBuilderScheme {
     /// Light surfaces with dark ink.
     #[default]

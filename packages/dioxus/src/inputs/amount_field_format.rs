@@ -37,6 +37,7 @@ impl Default for AmountFieldOptions {
 
 /// Why an amount operation failed (lumen-core throws a `RangeError`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum AmountFieldError {
     /// `fraction_digits` is above 20.
     FractionDigits,

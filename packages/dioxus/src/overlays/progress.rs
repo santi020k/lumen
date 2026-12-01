@@ -10,6 +10,7 @@ use crate::time::sleep;
 
 /// Phase of a [`RouteProgress`] bar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RouteProgressState {
     /// Hidden and waiting for a navigation.
     #[default]
@@ -263,6 +264,7 @@ impl ScrollProgressPosition {
 
 /// Color of a [`ScrollProgress`] bar. Override any tone with `--ui-scroll-progress-color`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ScrollProgressTone {
     /// Brand color.
     #[default]

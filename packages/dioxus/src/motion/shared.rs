@@ -12,6 +12,7 @@ use crate::time::sleep;
 /// [`RevealGroup`](super::RevealGroup), [`SplitText`](super::SplitText), and
 /// [`AnimatedNumber`](super::AnimatedNumber).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MotionDuration {
     /// `--ui-duration-fast` (120 ms by default).
     Fast,

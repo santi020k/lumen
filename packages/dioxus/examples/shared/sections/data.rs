@@ -85,6 +85,7 @@ pub fn DataSection() -> Element {
         ApprovalCardStatus::Pending => "Waiting for a decision",
         ApprovalCardStatus::Approved => "Approved",
         ApprovalCardStatus::Rejected => "Rejected",
+        _ => "Updated",
     };
 
     rsx! {

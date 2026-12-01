@@ -268,6 +268,7 @@ fn render_dialog(shell: DialogShell) -> Element {
 
 /// Layout of a [`Dialog`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DialogLayout {
     /// A centered panel.
     #[default]
@@ -508,6 +509,7 @@ pub fn DialogFooter(props: DialogPartProps) -> Element {
 
 /// Heading level of a [`DialogTitle`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DialogTitleLevel {
     /// `<h2>`.
     #[default]

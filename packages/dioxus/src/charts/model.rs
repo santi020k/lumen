@@ -10,6 +10,7 @@ use super::format::{js_number, json_number, json_string};
 /// Equality follows JavaScript's `===`: `Number(0.0)` equals `Number(-0.0)`, `NaN` never equals
 /// itself, and a number never equals text.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum ChartX {
     /// A numeric x value.
     Number(f64),
@@ -103,6 +104,7 @@ impl From<&String> for ChartX {
 
 /// The chart color tokens. Series tones cycle through `series-1` to `series-8`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ChartTone {
     /// `series-1`.
     #[default]

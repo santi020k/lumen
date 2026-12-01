@@ -21,6 +21,7 @@ use crate::{ButtonSize, ButtonVariant};
 
 /// How a kanban move was requested.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum KanbanMoveInput {
     /// Arrow keys on a handle.
     Keyboard,

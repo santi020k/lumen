@@ -16,6 +16,7 @@ use super::scale::{
 
 /// How a [`LineChart`](crate::LineChart) places x values.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum LineChartScale {
     /// Evenly spaced categories in data order.
     #[default]
@@ -371,6 +372,7 @@ pub(crate) fn line_geometry(data: &[ChartDatum], options: LineGeometryOptions) -
 
 /// How a [`BarChart`](crate::BarChart) arranges several series.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BarChartLayout {
     /// Side by side within each category.
     #[default]
@@ -702,6 +704,7 @@ pub(crate) fn bar_geometry(
 
 /// The donut or pie form of a [`PieChart`](crate::PieChart).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PieChartVariant {
     /// A ring with an optional center label.
     #[default]
@@ -884,6 +887,7 @@ pub(crate) fn pie_geometry(data: &[ChartDatum], variant: PieChartVariant) -> Pie
 
 /// The x scale of a [`ScatterChart`](crate::ScatterChart).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ScatterChartScale {
     /// Linear numeric x values.
     #[default]
@@ -1265,6 +1269,7 @@ impl HeatmapDatum {
 
 /// How a [`Heatmap`](crate::Heatmap) maps values to color.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum HeatmapColorScale {
     /// Low to high in one hue.
     #[default]

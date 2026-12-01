@@ -84,6 +84,7 @@ pub fn Label(props: LabelProps) -> Element {
 
 /// Height of a text control.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ControlSize {
     /// Default control height.
     #[default]

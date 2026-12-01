@@ -35,6 +35,7 @@ const MS_PER_DAY: i64 = 86_400_000;
 
 /// Whether a timer counts down to an instant or up from one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TimerMode {
     /// Counts down to a target instant.
     #[default]
@@ -55,6 +56,7 @@ impl TimerMode {
 
 /// How the visible value is written.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TimerFormat {
     /// `01:02:03`.
     #[default]
@@ -75,6 +77,7 @@ impl TimerFormat {
 
 /// Live-region policy.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TimerAnnounce {
     /// Never announces.
     #[default]
@@ -98,6 +101,7 @@ impl TimerAnnounce {
 
 /// What a timer shows at one moment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TimerState {
     /// Counting.
     Running,
@@ -120,6 +124,7 @@ impl TimerState {
 
 /// A unit a timer can display.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TimerUnit {
     /// Days.
     Days,

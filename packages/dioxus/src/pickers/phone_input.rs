@@ -18,6 +18,44 @@ fn attribute_text(attributes: &[Attribute], name: &str) -> Option<String> {
         })
 }
 
+/// Mirrors the `value` attribute of the number input, a private copy of the numeric inputs'
+/// `ValueMirror`.
+///
+/// Dioxus only writes an attribute that differs from the previous render, so when sanitizing
+/// leaves the number unchanged (a rejected letter) the control would keep showing, and submit, the
+/// raw text. After such an edit the mirror first renders the raw text the control already shows,
+/// then the corrected value on the next pass, which always produces a write.
+#[derive(Clone, Copy)]
+struct ValueMirror {
+    pending: Signal<Option<String>>,
+}
+
+fn use_value_mirror() -> ValueMirror {
+    ValueMirror {
+        pending: use_signal(|| None),
+    }
+}
+
+impl ValueMirror {
+    /// The `value` attribute to render this pass, given the corrected value.
+    fn attribute(&self, corrected: &str) -> String {
+        self.pending
+            .read()
+            .clone()
+            .unwrap_or_else(|| corrected.to_string())
+    }
+
+    /// Records the text the control shows after a user edit and schedules the correction.
+    fn record(&self, raw: String) {
+        let mut pending = self.pending;
+
+        pending.set(Some(raw));
+        spawn(async move {
+            pending.set(None);
+        });
+    }
+}
+
 /// The first two characters of a region code, uppercased: the text a flag shows without artwork.
 fn region_text(region_code: &str) -> String {
     region_code
@@ -369,6 +407,7 @@ pub fn PhoneInput(props: PhoneInputProps) -> Element {
     }));
 
     let generated = use_unique_id();
+    let mirror = use_value_mirror();
     let has_explicit_id = props.id.is_some();
     let control_id = props.id.clone().unwrap_or_else(|| generated.clone());
     let error_id = format!("{generated}-error");
@@ -415,6 +454,7 @@ pub fn PhoneInput(props: PhoneInputProps) -> Element {
     let countries_for_select = countries.clone();
     let number_for_select = phone_value.national_number.clone();
     let countries_for_number = countries.clone();
+    let rendered_number = mirror.attribute(&phone_value.national_number);
 
     rsx! {
         div {
@@ -472,13 +512,18 @@ pub fn PhoneInput(props: PhoneInputProps) -> Element {
                 readonly: is_read_only,
                 required: props.required.unwrap_or(false),
                 r#type: "tel",
-                value: phone_value.national_number.clone(),
+                value: rendered_number,
                 oninput: move |event: FormEvent| {
-                    value.set(resolve_offered_phone_value(
-                        &countries_for_number,
-                        current,
-                        &event.value(),
-                    ));
+                    let raw = event.value();
+                    let next = resolve_offered_phone_value(&countries_for_number, current, &raw);
+
+                    // Rewrite the control when sanitizing or formatting changed the text, or when
+                    // a controlled value may stay the same while the control shows the edit.
+                    if value.is_controlled() || raw != next.national_number {
+                        mirror.record(raw);
+                    }
+
+                    value.set(next);
                 },
             }
             if let Some(region) = country_value {

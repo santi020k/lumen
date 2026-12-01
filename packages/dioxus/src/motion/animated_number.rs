@@ -181,6 +181,17 @@ fn ease_out(progress: f64) -> f64 {
 
 const FRAME: Duration = Duration::from_millis(16);
 
+/// The bits of `number` with every `NaN` alike, so a dependency check sees an unchanged `NaN` as
+/// unchanged, like React's `Object.is`. The number itself still shows as given (`NaN`, `∞`), as
+/// `Intl.NumberFormat` shows it in lumen-react.
+fn dependency_bits(number: f64) -> u64 {
+    if number.is_nan() {
+        f64::NAN.to_bits()
+    } else {
+        number.to_bits()
+    }
+}
+
 /// Counts from `from` to `to` over `duration`, one step per frame, then settles on the exact value.
 fn count_up(
     mut display: Signal<Option<f64>>,
@@ -261,8 +272,18 @@ pub fn AnimatedNumber(props: AnimatedNumberProps) -> Element {
     let value = props.value;
     let from = props.from;
     let duration = props.duration;
+    let value_bits = dependency_bits(value);
+    let from_bits = dependency_bits(from);
 
-    use_effect(use_reactive!(|value, from, duration, animates| {
+    // The numbers go in as bits: `use_reactive!` compares with `!=`, and `NaN != NaN` would re-run
+    // the effect, and so re-render, forever.
+    use_effect(use_reactive!(|value_bits,
+                              from_bits,
+                              duration,
+                              animates| {
+        let value = f64::from_bits(value_bits);
+        let from = f64::from_bits(from_bits);
+
         if let Some(previous) = task.write().take() {
             previous.cancel();
         }
@@ -319,7 +340,23 @@ pub fn AnimatedNumber(props: AnimatedNumberProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{ease_out, format_number};
+    use super::{dependency_bits, ease_out, format_number};
+
+    #[test]
+    fn dependency_bits_treat_every_nan_as_unchanged() {
+        assert_eq!(dependency_bits(f64::NAN), dependency_bits(-f64::NAN));
+        assert_eq!(
+            dependency_bits(f64::NAN),
+            dependency_bits(f64::from_bits(0x7ff8_0000_0000_0001))
+        );
+        assert!(f64::from_bits(dependency_bits(f64::NAN)).is_nan());
+        assert_eq!(
+            f64::from_bits(dependency_bits(12.5)).to_bits(),
+            12.5_f64.to_bits()
+        );
+        // Like `Object.is`, the two zeros differ.
+        assert_ne!(dependency_bits(0.0), dependency_bits(-0.0));
+    }
 
     #[test]
     fn default_locale_matches_intl_en_us() {

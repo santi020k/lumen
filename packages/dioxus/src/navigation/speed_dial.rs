@@ -7,7 +7,7 @@ use std::time::Duration;
 use dioxus::prelude::*;
 
 use crate::class::compose;
-use crate::icons::{icon, icon_svg};
+use crate::icons::{icon_svg, resolve_name};
 use crate::overlay::{focus_element, is_escape};
 use crate::time::sleep;
 
@@ -16,7 +16,7 @@ use crate::time::sleep;
 pub struct SpeedDialAction {
     /// Accessible name and visible label.
     pub label: String,
-    /// Lucide icon name, such as `pencil`.
+    /// Lucide icon name, such as `pencil`. Needs the default `icon-names` feature.
     pub icon: Option<String>,
     /// Value reported to `on_action`. Defaults to the label.
     pub value: Option<String>,
@@ -52,6 +52,7 @@ impl SpeedDialAction {
 
 /// Direction a [`SpeedDial`] opens toward.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SpeedDialDirection {
     /// Above the trigger.
     #[default]
@@ -244,7 +245,7 @@ pub fn SpeedDial(props: SpeedDialProps) -> Element {
                 for (index, action) in props.actions.into_iter().enumerate() {
                     {
                         let value = action.resolved_value();
-                        let artwork = action.icon.as_deref().and_then(icon);
+                        let artwork = resolve_name(action.icon.as_deref());
 
                         rsx! {
                             li {

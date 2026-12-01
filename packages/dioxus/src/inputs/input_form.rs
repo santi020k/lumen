@@ -8,6 +8,7 @@ use crate::class::compose;
 
 /// Where a [`Form`] is in its submission, also its `data-status` value.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormStatus {
     /// Nothing is happening.
     #[default]

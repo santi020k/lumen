@@ -142,11 +142,23 @@ pub fn Tour(props: TourProps) -> Element {
     let count = props.steps.len();
     let target = props.steps.get(current).map(|item| item.target.clone());
     let on_step_change = props.on_step_change;
+    let mut go_to = move |index: usize| {
+        if *step.peek() != index {
+            step.set(index);
+
+            if let Some(handler) = on_step_change {
+                handler.call(index);
+            }
+        }
+    };
 
     use_effect(use_reactive(
         (&open, &current, &target),
         move |(open, current, target)| {
+            // However the tour closed, including a controlled `open` turning false, the next
+            // opening starts at the first step.
             if !open {
+                go_to(0);
                 return;
             }
 
@@ -163,15 +175,6 @@ pub fn Tour(props: TourProps) -> Element {
         },
     ));
 
-    let mut go_to = move |index: usize| {
-        if *step.peek() != index {
-            step.set(index);
-
-            if let Some(handler) = on_step_change {
-                handler.call(index);
-            }
-        }
-    };
     let mut close = move || {
         state.set(false);
         go_to(0);

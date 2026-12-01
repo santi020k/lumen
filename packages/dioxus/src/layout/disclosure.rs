@@ -13,6 +13,7 @@ use crate::hooks::{Controllable, use_controllable};
 
 /// Visual treatment of an [`Accordion`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum AccordionVariant {
     /// Separate bordered items.
     #[default]
@@ -36,6 +37,7 @@ impl AccordionVariant {
 
 /// Disclosure indicator of a [`Collapsible`] or every item of an [`Accordion`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CollapsibleIcon {
     /// A chevron that turns when open.
     #[default]
@@ -62,6 +64,7 @@ pub type AccordionIcon = CollapsibleIcon;
 
 /// How many [`Accordion`] items may be open at once.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum AccordionType {
     /// At most one item.
     Single,

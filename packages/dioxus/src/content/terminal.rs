@@ -12,6 +12,7 @@ pub const TERMINAL_DEFAULT_PROMPT: &str = "$";
 
 /// What a [`TerminalLine`] holds.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TerminalLineKind {
     /// A command: shows the prompt and is part of the copied text.
     #[default]
@@ -35,6 +36,7 @@ impl TerminalLineKind {
 
 /// Color of a [`TerminalLine`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TerminalLineTone {
     /// The kind's default color.
     #[default]

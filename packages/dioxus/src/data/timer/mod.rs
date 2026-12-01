@@ -15,6 +15,7 @@ const MAX_EPOCH_MS: i64 = 8_640_000_000_000_000;
 
 /// An instant a [`Timer`] counts to or from.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TimerInstant {
     /// ISO 8601 text (`2026-12-01`, or a date-time with `Z` or an offset) or integer epoch
     /// milliseconds as text. Offset-less date-times are rejected because they resolve to

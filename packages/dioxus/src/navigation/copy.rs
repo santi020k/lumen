@@ -13,6 +13,7 @@ use super::web::{read_selector_text, write_clipboard};
 
 /// Feedback state of a [`CopyButton`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CopyButtonState {
     /// Waiting for a copy.
     #[default]

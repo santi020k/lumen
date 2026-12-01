@@ -24,6 +24,7 @@ use crate::class::{Glass, compose};
 
 /// How a [`ComboChartSeries`] is drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ComboChartMark {
     /// Bars, grouped with the other bar series.
     #[default]

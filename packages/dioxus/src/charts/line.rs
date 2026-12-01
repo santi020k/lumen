@@ -31,6 +31,7 @@ use crate::{Button, ButtonSize, ButtonVariant};
 
 /// Which points of a [`LineChart`] get a marker dot.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum LineChartMarkers {
     /// Every point up to 24 categories, then every `n`th point.
     #[default]

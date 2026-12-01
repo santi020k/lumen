@@ -10,6 +10,7 @@ use crate::class::compose;
 
 /// The effect a [`VisualEffect`] draws.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum VisualEffectVariant {
     /// A soft multi-color mesh gradient.
     #[default]
@@ -171,6 +172,7 @@ pub fn VisualEffect(props: VisualEffectProps) -> Element {
 
 /// Animation length of a [`MotionGroup`] reflow.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MotionGroupDuration {
     /// `--ui-duration-fast`.
     Fast,

@@ -14,6 +14,7 @@ use crate::hooks::use_controllable;
 
 /// How an [`ImageComparison`] shows its images. Switching modes keeps the reveal position.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ImageComparisonMode {
     /// The after image covers the before image up to the slider position.
     #[default]

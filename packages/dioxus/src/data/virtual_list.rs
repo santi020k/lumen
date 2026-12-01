@@ -87,7 +87,11 @@ pub fn virtual_list_window(
     let end_index = if item_count == 0 {
         start_index
     } else {
-        (visible_end.max(start_index) + overscan).min(item_count - 1)
+        // `overscan` is caller input and may be as large as `usize::MAX`.
+        visible_end
+            .max(start_index)
+            .saturating_add(overscan)
+            .min(item_count - 1)
     };
     let mut indexes: Vec<usize> = if item_count == 0 {
         Vec::new()

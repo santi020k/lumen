@@ -29,6 +29,8 @@ fn describe(detail: &ChartDatumActivation) -> String {
         ChartDatumActivation::Range { x, low, high, .. } => {
             format!("{}: {low} to {high}", x.display())
         }
+        // Activations are non-exhaustive, so later chart types can add their own variants.
+        _ => "Chart point".to_string(),
     }
 }
 

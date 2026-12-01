@@ -8,6 +8,7 @@ use crate::class::compose;
 
 /// The device a [`DeviceFrame`] draws.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DeviceFrameDevice {
     /// A laptop, 1280 by 800.
     #[default]
@@ -84,6 +85,7 @@ impl DeviceFrameOrientation {
 
 /// Finish of a [`DeviceFrame`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DeviceFrameTone {
     /// Light hardware.
     Light,

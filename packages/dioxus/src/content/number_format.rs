@@ -17,6 +17,7 @@ use super::number_format_data::{
 
 /// Number style for `FormattedNumber`: the `Intl.NumberFormat` `style` option.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormattedNumberFormat {
     /// A plain number, such as "1,234.5".
     #[default]
@@ -43,6 +44,7 @@ impl FormattedNumberFormat {
 
 /// How `FormattedNumber` writes the magnitude: the `Intl.NumberFormat` `notation` option.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormattedNumberNotation {
     /// Every digit, such as "1,234,567".
     #[default]
@@ -69,6 +71,7 @@ impl FormattedNumberNotation {
 
 /// When `FormattedNumber` shows a sign: the `Intl.NumberFormat` `signDisplay` option.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormattedNumberSignDisplay {
     /// A minus sign for negative values, including negative zero.
     #[default]
@@ -95,6 +98,7 @@ impl FormattedNumberSignDisplay {
 
 /// How `FormattedNumber` names a currency: the `Intl.NumberFormat` `currencyDisplay` option.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormattedNumberCurrencyDisplay {
     /// The English symbol, such as "$" for USD and "CA$" for CAD.
     #[default]
@@ -121,6 +125,7 @@ impl FormattedNumberCurrencyDisplay {
 
 /// When `FormattedNumber` reads the full currency name to assistive technology.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormattedNumberCurrencyName {
     /// Only for symbols that several currencies share, such as "$", "¥", "£", or "kr".
     #[default]
@@ -144,6 +149,7 @@ impl FormattedNumberCurrencyName {
 
 /// How `FormattedNumber` writes a unit: the `Intl.NumberFormat` `unitDisplay` option.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormattedNumberUnitDisplay {
     /// An abbreviation, such as "16 km/h".
     #[default]
@@ -167,6 +173,7 @@ impl FormattedNumberUnitDisplay {
 
 /// Date length for `FormattedDate`: the `Intl.DateTimeFormat` `dateStyle` option.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormattedDateStyle {
     /// Weekday and full month, such as "Tuesday, December 1, 2026".
     Full,
@@ -193,6 +200,7 @@ impl FormattedDateStyle {
 
 /// Time length for `FormattedDate`: the `Intl.DateTimeFormat` `timeStyle` option. Times are UTC.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FormattedDateTimeStyle {
     /// Seconds and the zone name, such as "3:04:05 PM Coordinated Universal Time".
     Full,
@@ -220,6 +228,7 @@ impl FormattedDateTimeStyle {
 /// The value `FormattedNumber` formats: a number, or text read the way Lumen's `parseLumenNumber`
 /// reads it.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum FormattedNumberValue {
     /// A double, like a JavaScript number. NaN and infinities render the fallback text.
     Number(f64),

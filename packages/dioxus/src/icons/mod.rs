@@ -2,11 +2,13 @@
 //!
 //! Every Lucide icon is a constant in [`lucide`], named after its canonical kebab-case name in
 //! upper snake case (`trash` is [`lucide::TRASH`], `arrow-down-0-1` is `ARROW_DOWN_0_1`; names that
-//! start with a digit get an `ICON_` prefix, such as `brand::ICON_500PX`). Pass a
-//! constant to `Icon { icon: ... }` so only the icons you use reach the binary, or resolve a name
-//! at runtime with [`icon`] / `Icon { name: ... }`.
+//! start with a digit get an `ICON_` prefix, such as `brand::ICON_500PX`). Pass a constant to
+//! `Icon { icon: ... }`, or resolve a name at runtime with `icon()` / `Icon { name: ... }`.
 //!
-//! Brand icons (`brand:github`) need the `brand-icons` feature.
+//! Runtime names need the default `icon-names` feature, which links the whole catalog (about
+//! 360 KB) into any binary that renders an `Icon`. Apps that only pass constants can turn default
+//! features off so only the icons they use reach the binary. Brand icons (`brand:github`) need the
+//! `brand-icons` feature.
 
 use dioxus::prelude::*;
 
@@ -15,13 +17,16 @@ use crate::class::compose;
 #[cfg(feature = "brand-icons")]
 #[rustfmt::skip]
 #[allow(missing_docs)]
+#[cfg_attr(not(feature = "icon-names"), allow(dead_code))]
 pub mod brand;
 #[rustfmt::skip]
 #[allow(missing_docs)]
+#[cfg_attr(not(feature = "icon-names"), allow(dead_code))]
 pub mod lucide;
 
 /// Where an icon's artwork comes from. It becomes part of the SVG class, like `lucide-trash`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum IconSource {
     /// Lucide interface icons (ISC license).
     Lucide,
@@ -41,6 +46,7 @@ impl IconSource {
 
 /// Whether an icon is drawn with strokes or fills.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum IconStyle {
     /// Stroked outlines that follow `currentColor`.
     Stroke,
@@ -77,6 +83,7 @@ pub struct IconData {
 }
 
 /// Same rule as `toKebabCase` in `lumen-core`: `ArrowDown` and `arrow_down` become `arrow-down`.
+#[cfg(feature = "icon-names")]
 fn to_kebab_case(value: &str) -> String {
     let mut out = String::with_capacity(value.len() + 4);
     let mut previous: Option<char> = None;
@@ -102,6 +109,7 @@ fn to_kebab_case(value: &str) -> String {
     out
 }
 
+#[cfg(feature = "icon-names")]
 fn find(
     index: &'static [(&'static str, &'static IconData)],
     name: &str,
@@ -115,7 +123,8 @@ fn find(
 /// Resolves an icon name the way `getLumenIcon` does in `lumen-core`.
 ///
 /// Plain names (`trash`, `ArrowDown`) resolve to Lucide icons. `brand:` names resolve to brand
-/// icons when the `brand-icons` feature is enabled.
+/// icons when the `brand-icons` feature is enabled. Needs the default `icon-names` feature.
+#[cfg(feature = "icon-names")]
 pub fn icon(name: &str) -> Option<&'static IconData> {
     match name.split_once(':') {
         None => find(lucide::INDEX, &to_kebab_case(name)),
@@ -126,17 +135,18 @@ pub fn icon(name: &str) -> Option<&'static IconData> {
     }
 }
 
-#[cfg(feature = "brand-icons")]
+#[cfg(all(feature = "icon-names", feature = "brand-icons"))]
 fn brand_icon(name: &str) -> Option<&'static IconData> {
     find(brand::INDEX, name)
 }
 
-#[cfg(not(feature = "brand-icons"))]
+#[cfg(all(feature = "icon-names", not(feature = "brand-icons")))]
 fn brand_icon(_name: &str) -> Option<&'static IconData> {
     None
 }
 
-/// Every resolvable interface icon name, sorted.
+/// Every resolvable interface icon name, sorted. Needs the default `icon-names` feature.
+#[cfg(feature = "icon-names")]
 pub fn icon_names() -> impl Iterator<Item = &'static str> {
     lucide::INDEX.iter().map(|(name, _)| *name)
 }
@@ -198,8 +208,21 @@ pub(crate) fn icon_svg_class(icon: &IconData) -> String {
     format!("ui-icon__svg {}-{}", icon.source.as_str(), icon.name)
 }
 
+/// Resolves an optional icon name for components that accept names, like `lumen-react`.
+#[cfg(feature = "icon-names")]
+pub(crate) fn resolve_name(name: Option<&str>) -> Option<&'static IconData> {
+    name.and_then(icon)
+}
+
+/// Without the `icon-names` feature, names do not resolve and components render no artwork.
+#[cfg(not(feature = "icon-names"))]
+pub(crate) fn resolve_name(_name: Option<&str>) -> Option<&'static IconData> {
+    None
+}
+
 /// Size of an [`Icon`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum IconSize {
     /// Follows the surrounding font size.
     #[default]
@@ -228,7 +251,8 @@ impl IconSize {
 pub struct IconProps {
     /// The artwork, such as `lucide::TRASH`. Takes precedence over `name`.
     pub icon: Option<&'static IconData>,
-    /// An icon name resolved at runtime, such as `"trash"` or `"brand:github"`.
+    /// An icon name resolved at runtime, such as `"trash"` or `"brand:github"`. Needs the default
+    /// `icon-names` feature; without it, the children render instead.
     #[props(into)]
     pub name: Option<String>,
     /// Accessible name. A named icon gets `role="img"`; an unnamed one is decorative.
@@ -262,7 +286,7 @@ pub struct IconProps {
 /// Unnamed icons are hidden from assistive technology. Give a meaningful icon a `label`.
 #[component]
 pub fn Icon(props: IconProps) -> Element {
-    let artwork = props.icon.or_else(|| props.name.as_deref().and_then(icon));
+    let artwork = props.icon.or_else(|| resolve_name(props.name.as_deref()));
     let label = props.label.or(props.aria_label);
     let decorative = props
         .decorative
@@ -294,7 +318,7 @@ pub fn Icon(props: IconProps) -> Element {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "icon-names"))]
 mod tests {
     use super::{icon, lucide, to_kebab_case};
 

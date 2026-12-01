@@ -14,6 +14,7 @@ fn has_label(label: Option<&str>) -> bool {
 
 /// Pattern drawn by a [`Backdrop`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BackdropVariant {
     /// Soft aurora gradients.
     #[default]
@@ -40,6 +41,7 @@ impl BackdropVariant {
 
 /// Color of a [`Backdrop`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BackdropTone {
     /// The accent color.
     Accent,
@@ -63,6 +65,7 @@ impl BackdropTone {
 
 /// Strength of a [`Backdrop`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BackdropIntensity {
     /// A faint pattern.
     Subtle,
@@ -129,6 +132,7 @@ pub fn Backdrop(props: BackdropProps) -> Element {
 
 /// Size of a [`Graphic`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GraphicSize {
     /// Small.
     Sm,
@@ -152,6 +156,7 @@ impl GraphicSize {
 
 /// Color of a [`Graphic`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GraphicTone {
     /// The accent color.
     Accent,
@@ -175,6 +180,7 @@ impl GraphicTone {
 
 /// Frame drawn by a [`Graphic`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GraphicVariant {
     /// A soft glow.
     Glow,
@@ -250,6 +256,7 @@ pub fn Graphic(props: GraphicProps) -> Element {
 
 /// Entrance of an [`AnimatedLogo`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum AnimatedLogoAnimation {
     /// The whole mark reveals at once.
     #[default]
@@ -336,6 +343,7 @@ pub fn AnimatedPortrait(props: AnimatedPortraitProps) -> Element {
 
 /// Size of an [`Illustration`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum IllustrationSize {
     /// Small.
     Sm,
@@ -359,6 +367,7 @@ impl IllustrationSize {
 
 /// Color of an [`Illustration`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum IllustrationTone {
     /// The accent color.
     Accent,

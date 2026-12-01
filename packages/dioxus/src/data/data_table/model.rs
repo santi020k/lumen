@@ -150,6 +150,7 @@ impl DataTableRow {
 
 /// How a column compares values when sorting.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DataTableSortType {
     /// Natural text order: case-insensitive, with digit runs compared as numbers.
     #[default]
@@ -514,8 +515,8 @@ pub fn compare_data_table_text(left: &str, right: &str) -> Ordering {
 }
 
 /// Compares two cells with a column's sort type. `None` means the values are not comparable
-/// (a number column with non-numeric text), which keeps the original order like JavaScript's
-/// `NaN` comparator result.
+/// (a number column with non-numeric text); [`sort_data_table_rows`] orders those cells after
+/// every number.
 pub fn compare_data_table_cells(
     left: Option<&DataTableCell>,
     right: Option<&DataTableCell>,
@@ -534,8 +535,56 @@ pub fn compare_data_table_cells(
     Some(compare_data_table_text(left, right))
 }
 
+/// One row's value for one sort criterion, computed once per sort instead of per comparison.
+enum DataTableSortKey<'a> {
+    /// Natural text order.
+    Text(&'a str),
+    /// A number column value; `None` when the text is not a number.
+    Number(Option<f64>),
+}
+
+impl<'a> DataTableSortKey<'a> {
+    fn new(cell: Option<&'a DataTableCell>, sort: Option<DataTableSortType>) -> Self {
+        let text = cell.map_or("", DataTableCell::sort_text);
+
+        if sort != Some(DataTableSortType::Number) {
+            return Self::Text(text);
+        }
+
+        // `-0` ties with `0`, as it does in JavaScript's `a - b`.
+        Self::Number(
+            js_to_number(&text.replace(',', ""))
+                .filter(|number| !number.is_nan())
+                .map(|number| if number == 0.0 { 0.0 } else { number }),
+        )
+    }
+
+    /// A total order: numbers in `direction`, then every value that is not a number, which ties
+    /// with the others and follows the numbers in both directions.
+    fn compare(&self, other: &Self, direction: DataTableSortDirection) -> Ordering {
+        let directed = |order: Ordering| match direction {
+            DataTableSortDirection::Ascending => order,
+            DataTableSortDirection::Descending => order.reverse(),
+        };
+
+        match (self, other) {
+            (Self::Text(left), Self::Text(right)) => directed(compare_data_table_text(left, right)),
+            (Self::Number(Some(left)), Self::Number(Some(right))) => {
+                directed(left.total_cmp(right))
+            }
+            (Self::Number(Some(_)), Self::Number(None)) => Ordering::Less,
+            (Self::Number(None), Self::Number(Some(_))) => Ordering::Greater,
+            // Both not numbers, or keys of different columns, which the caller never compares.
+            _ => Ordering::Equal,
+        }
+    }
+}
+
 /// Row indexes in display order. Manual mode keeps the given order; client mode sorts stably by
 /// each sortable criterion in priority order.
+///
+/// In a number column, text that is not a number (such as `N/A` or `—`) sorts after the numbers
+/// in both directions, in its original order, so the comparison stays a total order.
 pub fn sort_data_table_rows(
     rows: &[DataTableRow],
     columns: &[DataTableColumn],
@@ -562,26 +611,24 @@ pub fn sort_data_table_rows(
         return order;
     }
 
+    let keys: Vec<Vec<DataTableSortKey>> = rows
+        .iter()
+        .map(|row| {
+            active
+                .iter()
+                .map(|(column, _)| DataTableSortKey::new(row.get(&column.key), column.sort))
+                .collect()
+        })
+        .collect();
+
     order.sort_by(|left, right| {
-        for (column, direction) in &active {
-            let Some(result) = compare_data_table_cells(
-                rows[*left].get(&column.key),
-                rows[*right].get(&column.key),
-                column.sort,
-            ) else {
-                return Ordering::Equal;
-            };
-            let result = match direction {
-                DataTableSortDirection::Ascending => result,
-                DataTableSortDirection::Descending => result.reverse(),
-            };
-
-            if result != Ordering::Equal {
-                return result;
-            }
-        }
-
-        left.cmp(right)
+        keys[*left]
+            .iter()
+            .zip(&keys[*right])
+            .zip(&active)
+            .map(|((left, right), (_, direction))| left.compare(right, *direction))
+            .find(|order| order.is_ne())
+            .unwrap_or_else(|| left.cmp(right))
     });
 
     order
@@ -607,6 +654,7 @@ impl Default for DataTablePagination {
 
 /// Row spacing of a [`DataTableView`](crate::DataTableView).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DataTableDensity {
     /// Default spacing.
     #[default]

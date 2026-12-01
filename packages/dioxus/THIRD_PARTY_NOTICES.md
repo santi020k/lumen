@@ -1,5 +1,9 @@
 # Third-Party Icon Notices
 
+lumen-dioxus converts the Lucide icon nodes, and with its `brand-icons` feature the Font Awesome
+Free brand paths, into Rust constants in `src/icons/` without changing their geometry. The
+notices below cover that artwork.
+
 Lumen's source code and original assets remain licensed under the repository's MIT License. The
 generated cross-platform icon resources also contain the separately licensed artwork described
 below. These notices apply only to that third-party artwork.

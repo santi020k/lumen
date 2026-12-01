@@ -14,6 +14,7 @@ use crate::{Button, ButtonVariant};
 
 /// How much chrome a [`Chart`] draws around its content.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ChartPresentation {
     /// Bordered card surface.
     #[default]

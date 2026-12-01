@@ -2,10 +2,12 @@
 
 // cspell:words onfocusin onfocusout
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use dioxus::core::Task;
+use dioxus::core::{Runtime, ScopeId, Task, current_scope_id};
 use dioxus::prelude::*;
 
 use super::shared::surface;
@@ -15,6 +17,7 @@ use crate::time::sleep;
 
 /// Tone of a [`Toast`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ToastVariant {
     /// Neutral information.
     #[default]
@@ -61,6 +64,7 @@ impl ToastVariant {
 
 /// Corner or edge of the viewport where toasts stack.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ToastPlacement {
     /// Bottom edge, centered.
     BottomCenter,
@@ -205,21 +209,50 @@ const TOAST_TICK: Duration = Duration::from_millis(100);
 
 static NEXT_TOAST_ID: AtomicUsize = AtomicUsize::new(0);
 
+/// The click handler of a [`ToastAction`].
+///
+/// The toast owns it, so it keeps working after the component that created the toast unmounts.
+/// It runs in the [`ToastProvider`]'s scope, so tasks it spawns live as long as the provider.
+/// Signals it captures must still be alive when it runs: capture state of a component that
+/// outlives the toast, not of one that may unmount first.
+#[derive(Clone)]
+pub struct ToastActionHandler(Rc<RefCell<dyn FnMut(String)>>);
+
+impl ToastActionHandler {
+    /// Wraps a closure that receives the toast id.
+    pub fn new(handler: impl FnMut(String) + 'static) -> Self {
+        Self(Rc::new(RefCell::new(handler)))
+    }
+
+    /// Calls the handler with the toast id. A call made from inside the same handler is skipped.
+    pub fn call(&self, id: String) {
+        if let Ok(mut handler) = self.0.try_borrow_mut() {
+            handler(id);
+        }
+    }
+}
+
+impl PartialEq for ToastActionHandler {
+    fn eq(&self, other: &Self) -> bool {
+        Rc::ptr_eq(&self.0, &other.0)
+    }
+}
+
 /// An action button inside a toast.
 #[derive(Clone, PartialEq)]
 pub struct ToastAction {
     /// Button label.
     pub label: String,
     /// Called with the toast id before the toast is dismissed.
-    pub on_click: Option<EventHandler<String>>,
+    pub on_click: Option<ToastActionHandler>,
 }
 
 impl ToastAction {
-    /// An action with a label and a click handler. Call it inside a component or event handler.
+    /// An action with a label and a click handler that receives the toast id.
     pub fn new(label: impl Into<String>, on_click: impl FnMut(String) + 'static) -> Self {
         Self {
             label: label.into(),
-            on_click: Some(EventHandler::new(on_click)),
+            on_click: Some(ToastActionHandler::new(on_click)),
         }
     }
 }
@@ -421,6 +454,8 @@ pub struct ToastApi {
     toasts: Signal<Vec<ToastRecord>>,
     placement: CopyValue<ToastPlacement>,
     max_count: CopyValue<usize>,
+    /// The provider's scope, where action handlers run.
+    scope: ScopeId,
 }
 
 impl ToastApi {
@@ -455,6 +490,15 @@ impl ToastApi {
     fn remove(&self, id: &str) {
         let mut toasts = self.toasts;
         toasts.write().retain(|toast| toast.id != id);
+    }
+
+    /// Runs a toast action in the provider's scope, so tasks it spawns outlive the toast, which is
+    /// removed shortly after the action dismisses it.
+    fn run_action(&self, handler: &ToastActionHandler, id: String) {
+        match Runtime::try_current() {
+            Some(runtime) => runtime.in_scope(self.scope, || handler.call(id)),
+            None => handler.call(id),
+        }
     }
 }
 
@@ -491,6 +535,7 @@ pub fn ToastProvider(props: ToastProviderProps) -> Element {
         toasts: Signal::new(Vec::new()),
         placement: CopyValue::new(props.placement),
         max_count: CopyValue::new(props.max_count),
+        scope: current_scope_id(),
     });
     let (mut placement, mut max_count) = (api.placement, api.max_count);
     placement.set(props.placement);
@@ -531,69 +576,135 @@ pub fn ToastProvider(props: ToastProviderProps) -> Element {
 const PAUSE_HOVER: u8 = 1;
 const PAUSE_FOCUS: u8 = 2;
 
-/// Timer state of one provider toast. Time is counted in short ticks, so pausing keeps the
-/// remaining duration without a wall clock (which the web target lacks).
+/// Timer state of one provider toast, free of tasks so its transitions are unit-tested. Time is
+/// counted in short ticks, so pausing keeps the remaining duration without a wall clock (which
+/// the web target lacks).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ToastClock {
+    /// False once the toast is dismissed and waits for removal.
+    open: bool,
+    /// `PAUSE_HOVER` and `PAUSE_FOCUS` bits.
+    paused: u8,
+    /// Time left before the toast dismisses itself.
+    remaining: Duration,
+}
+
+impl ToastClock {
+    fn new(open: bool, duration: Option<Duration>) -> Self {
+        Self {
+            open,
+            paused: 0,
+            remaining: duration.unwrap_or(TOAST_DURATION),
+        }
+    }
+
+    /// Takes the record's open state and duration. Pause reasons carry over.
+    fn reset(&mut self, open: bool, duration: Option<Duration>) {
+        self.open = open;
+        self.remaining = duration.unwrap_or(TOAST_DURATION);
+    }
+
+    /// Whether the countdown runs: the toast is open, has a finite time left, and nothing pauses
+    /// it.
+    fn counts_down(self) -> bool {
+        self.open
+            && self.paused == 0
+            && !self.remaining.is_zero()
+            && self.remaining != Duration::MAX
+    }
+
+    fn pause(&mut self, reason: u8) {
+        self.paused |= reason;
+    }
+
+    /// Drops a pause reason and returns whether the countdown starts again. A closed toast never
+    /// restarts, because it is waiting for removal.
+    fn resume(&mut self, reason: u8) -> bool {
+        if self.paused & reason == 0 {
+            return false;
+        }
+
+        self.paused &= !reason;
+        self.counts_down()
+    }
+
+    /// Counts `step` down and returns whether the time ran out.
+    fn elapse(&mut self, step: Duration) -> bool {
+        self.remaining = self.remaining.saturating_sub(step);
+        self.remaining.is_zero()
+    }
+}
+
+fn cancel_task(mut slot: CopyValue<Option<Task>>) {
+    if let Some(task) = slot.write().take() {
+        task.cancel();
+    }
+}
+
+/// The tasks of one provider toast around its [`ToastClock`]. The countdown and the removal are
+/// separate tasks: hover and focus pause and resume only the countdown, so they can never cancel
+/// the removal of a dismissed toast.
 #[derive(Clone, Copy)]
 struct ToastTimer {
-    remaining: CopyValue<Duration>,
-    paused: CopyValue<u8>,
-    task: CopyValue<Option<Task>>,
+    clock: CopyValue<ToastClock>,
+    countdown: CopyValue<Option<Task>>,
+    removal: CopyValue<Option<Task>>,
 }
 
 impl ToastTimer {
-    fn clear(self) {
-        let mut task = self.task;
+    /// Follows the record: an open toast counts down, and a closed one is removed after its exit.
+    fn sync(self, api: ToastApi, id: String, open: bool, duration: Option<Duration>) {
+        cancel_task(self.countdown);
+        cancel_task(self.removal);
+        let mut clock = self.clock;
+        clock.write().reset(open, duration);
 
-        if let Some(task) = task.write().take() {
-            task.cancel();
+        if open {
+            self.start(api, id);
+        } else {
+            let task = spawn(async move {
+                sleep(TOAST_CLOSE_DELAY).await;
+                api.remove(&id);
+            });
+            let mut removal = self.removal;
+            removal.set(Some(task));
         }
     }
 
     fn start(self, api: ToastApi, id: String) {
-        self.clear();
-        let remaining = *self.remaining.peek();
+        cancel_task(self.countdown);
 
-        if remaining.is_zero() || remaining == Duration::MAX || *self.paused.peek() != 0 {
+        if !self.clock.peek().counts_down() {
             return;
         }
 
-        let mut left = self.remaining;
+        let mut clock = self.clock;
         let task = spawn(async move {
             loop {
-                let current = *left.peek();
-                let step = current.min(TOAST_TICK);
+                let step = clock.peek().remaining.min(TOAST_TICK);
                 sleep(step).await;
-                let next = current.saturating_sub(step);
-                left.set(next);
 
-                if next.is_zero() {
+                if clock.write().elapse(step) {
                     api.dismiss(Some(&id));
                     break;
                 }
             }
         });
-        let mut slot = self.task;
-        slot.set(Some(task));
+        let mut countdown = self.countdown;
+        countdown.set(Some(task));
     }
 
     fn pause(self, reason: u8) {
-        let mut paused = self.paused;
-        let current = *paused.peek();
-        paused.set(current | reason);
-        self.clear();
+        let mut clock = self.clock;
+        clock.write().pause(reason);
+        cancel_task(self.countdown);
     }
 
     fn resume(self, reason: u8, api: ToastApi, id: String) {
-        let mut paused = self.paused;
-        let current = *paused.peek();
+        let mut clock = self.clock;
+        let restart = clock.write().resume(reason);
 
-        if current & reason == 0 {
-            return;
-        }
-
-        paused.set(current & !reason);
-
-        if current & !reason == 0 {
+        if restart {
             self.start(api, id);
         }
     }
@@ -603,30 +714,15 @@ impl ToastTimer {
 fn ToastItem(record: ToastRecord) -> Element {
     let api = use_toast();
     let timer = use_hook(|| ToastTimer {
-        remaining: CopyValue::new(TOAST_DURATION),
-        paused: CopyValue::new(0),
-        task: CopyValue::new(None),
+        clock: CopyValue::new(ToastClock::new(record.open, record.duration)),
+        countdown: CopyValue::new(None),
+        removal: CopyValue::new(None),
     });
     let id = record.id.clone();
 
     use_effect(use_reactive(
         (&record.open, &record.duration, &id),
-        move |(open, duration, id)| {
-            timer.clear();
-            let mut remaining = timer.remaining;
-            remaining.set(duration.unwrap_or(TOAST_DURATION));
-
-            if open {
-                timer.start(api, id);
-            } else {
-                let task = spawn(async move {
-                    sleep(TOAST_CLOSE_DELAY).await;
-                    api.remove(&id);
-                });
-                let mut slot = timer.task;
-                slot.set(Some(task));
-            }
-        },
+        move |(open, duration, id)| timer.sync(api, id, open, duration),
     ));
 
     let variant = record.variant;
@@ -673,8 +769,8 @@ fn ToastItem(record: ToastRecord) -> Element {
                     class: "ui-button ui-button--secondary ui-button--sm ui-toast__action",
                     r#type: "button",
                     onclick: move |_| {
-                        if let Some(handler) = action.on_click {
-                            handler.call(action_id.clone());
+                        if let Some(handler) = &action.on_click {
+                            api.run_action(handler, action_id.clone());
                         }
 
                         api.dismiss(Some(&action_id));
@@ -698,9 +794,63 @@ mod tests {
     use std::time::Duration;
 
     use super::{
-        ToastDetail, ToastPlacement, ToastRecord, ToastVariant, apply_create, apply_dismiss,
-        apply_update, create_toast_record, limit_toast_placement,
+        PAUSE_FOCUS, PAUSE_HOVER, TOAST_TICK, ToastAction, ToastClock, ToastDetail, ToastPlacement,
+        ToastRecord, ToastVariant, apply_create, apply_dismiss, apply_update, create_toast_record,
+        limit_toast_placement,
     };
+
+    #[test]
+    fn dismissed_toasts_never_restart_their_countdown() {
+        // A toast dismissed while hovered: leaving it within the exit delay used to restart the
+        // countdown (and cancel the removal), so the closed toast stayed in the list.
+        let mut clock = ToastClock::new(true, Some(Duration::from_secs(5)));
+        assert!(clock.counts_down());
+        clock.pause(PAUSE_HOVER);
+        assert!(!clock.counts_down());
+        clock.reset(false, Some(Duration::from_secs(5)));
+        assert!(!clock.resume(PAUSE_HOVER));
+        clock.pause(PAUSE_FOCUS);
+        assert!(!clock.resume(PAUSE_FOCUS));
+        assert!(!clock.open);
+        assert!(!clock.counts_down());
+
+        // Reopening through `update` counts down again.
+        clock.reset(true, None);
+        assert!(clock.counts_down());
+    }
+
+    #[test]
+    fn the_countdown_resumes_only_when_every_pause_ends() {
+        let mut clock = ToastClock::new(true, None);
+        clock.pause(PAUSE_HOVER);
+        clock.pause(PAUSE_FOCUS);
+        assert!(!clock.resume(PAUSE_HOVER));
+        assert!(
+            !clock.resume(PAUSE_HOVER),
+            "an unset reason changes nothing"
+        );
+        assert!(clock.resume(PAUSE_FOCUS));
+
+        // Zero and `Duration::MAX` keep the toast until it is dismissed.
+        assert!(!ToastClock::new(true, Some(Duration::ZERO)).counts_down());
+        assert!(!ToastClock::new(true, Some(Duration::MAX)).counts_down());
+    }
+
+    #[test]
+    fn elapsing_counts_down_to_zero() {
+        let mut clock = ToastClock::new(true, Some(Duration::from_millis(150)));
+        assert!(!clock.elapse(TOAST_TICK));
+        assert!(clock.elapse(TOAST_TICK));
+        assert_eq!(clock.remaining, Duration::ZERO);
+        assert!(!clock.counts_down());
+    }
+
+    #[test]
+    fn actions_compare_by_handler_identity() {
+        let action = ToastAction::new("Undo", |_| {});
+        assert!(action == action.clone());
+        assert!(action != ToastAction::new("Undo", |_| {}));
+    }
 
     fn record(id: &str, placement: ToastPlacement) -> ToastRecord {
         create_toast_record(

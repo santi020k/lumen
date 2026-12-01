@@ -1,6 +1,7 @@
 //! Keyboard focus movement for groups of items (menubars, toggle groups, navigation links, command
 //! lists), replacing the DOM queries of Lumen's web runtime with a render-order registry.
 
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -8,12 +9,11 @@ use dioxus::prelude::*;
 use crate::overlay::focus_element;
 
 /// One registered item.
-#[derive(Clone)]
+#[derive(Clone, Copy)]
 struct RovingEntry {
     key: usize,
     disabled: bool,
     hidden: bool,
-    mounted: Option<Rc<MountedData>>,
 }
 
 /// Which arrow keys move focus.
@@ -90,6 +90,10 @@ pub(crate) fn next_navigable(
 #[derive(Clone, Copy)]
 pub(crate) struct Roving {
     entries: Signal<Vec<RovingEntry>>,
+    /// Mounted elements by item key, kept apart from `entries` because items register those in an
+    /// effect while dioxus-web dispatches `onmounted` as it flushes edits, before effects run. Not
+    /// reactive: nothing renders from it.
+    mounted: CopyValue<BTreeMap<usize, Rc<MountedData>>>,
     next_key: CopyValue<usize>,
     active: Signal<Option<usize>>,
     /// True once the group has mounted on a live renderer. Server rendering keeps the markup of
@@ -102,6 +106,7 @@ impl Roving {
     pub(crate) fn use_new() -> Self {
         let roving = use_hook(|| Self {
             entries: Signal::new(Vec::new()),
+            mounted: CopyValue::new(BTreeMap::new()),
             next_key: CopyValue::new(0),
             active: Signal::new(None),
             enhanced: Signal::new(false),
@@ -121,7 +126,7 @@ impl Roving {
             next_key.set(key + 1);
             key
         });
-        let mut entries = self.entries;
+        let (mut entries, mut mounted) = (self.entries, self.mounted);
 
         use_effect(use_reactive(
             (&disabled, &hidden),
@@ -136,7 +141,6 @@ impl Roving {
                         key,
                         disabled,
                         hidden,
-                        mounted: None,
                     });
                     list.sort_by_key(|entry| entry.key);
                 }
@@ -144,20 +148,23 @@ impl Roving {
         ));
 
         use_drop(move || {
-            entries.write().retain(|entry| entry.key != key);
+            if let Ok(mut list) = entries.try_write() {
+                list.retain(|entry| entry.key != key);
+            }
+
+            if let Ok(mut elements) = mounted.try_write() {
+                elements.remove(&key);
+            }
         });
 
         key
     }
 
-    /// Stores the mounted element of an item so keys can focus it.
+    /// Stores the mounted element of an item so keys can focus it. Works whether or not the item's
+    /// registration effect has run yet.
     pub(crate) fn mount(self, key: usize, element: Rc<MountedData>) {
-        let mut entries = self.entries;
-        let mut list = entries.write();
-
-        if let Some(entry) = list.iter_mut().find(|entry| entry.key == key) {
-            entry.mounted = Some(element);
-        }
+        let mut mounted = self.mounted;
+        mounted.write().insert(key, element);
     }
 
     /// Whether the group has mounted on a live renderer.
@@ -217,8 +224,10 @@ impl Roving {
         let index = next_navigable(&navigable, current, movement)?;
         let target = entries.get(index)?;
 
+        let element = self.mounted.peek().get(&target.key).cloned();
+
         self.focused(target.key);
-        focus_element(target.mounted.clone());
+        focus_element(element);
         Some(target.key)
     }
 

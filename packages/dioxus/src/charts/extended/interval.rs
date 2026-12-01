@@ -18,6 +18,7 @@ use crate::class::{Glass, compose};
 
 /// How a [`WaterfallChartDatum`] changes the running balance.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum WaterfallChartKind {
     /// Adds the value to the running balance.
     #[default]
@@ -104,6 +105,7 @@ impl HistogramBin {
 
 /// What a [`Histogram`] bar height measures.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum HistogramFrequency {
     /// The bin count. Every bin must have the same width.
     #[default]

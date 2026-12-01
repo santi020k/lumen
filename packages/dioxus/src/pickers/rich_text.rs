@@ -64,6 +64,7 @@ pub(crate) fn rich_text_shortcut(
 
 /// How the content region edits text.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RichTextEditorMode {
     /// Rich editing where `eval` works (web, desktop); plain text on Dioxus Native.
     #[default]
@@ -97,7 +98,11 @@ pub struct RichTextEditorCommandDetail {
 /// Shared state between the editor parts.
 #[derive(Clone, Copy)]
 struct RichTextContext {
-    content_id: Signal<String>,
+    /// The id the editor generates for its content region.
+    generated_id: CopyValue<String>,
+    /// The id of the rendered content region: its own `id` when the app sets one, otherwise the
+    /// generated id. Commands and change reports look the region up by this id.
+    content_id: CopyValue<String>,
     plain: Signal<bool>,
     /// Toggle commands that are currently on.
     active: Signal<Vec<String>>,
@@ -260,14 +265,19 @@ pub struct RichTextEditorProps {
 #[component]
 pub fn RichTextEditor(props: RichTextEditorProps) -> Element {
     let unique = use_unique_id();
-    let context = use_context_provider(|| RichTextContext {
-        content_id: Signal::new(format!("ui-rich-text-{unique}-content")),
-        plain: Signal::new(props.mode == RichTextEditorMode::Plain),
-        active: Signal::new(Vec::new()),
-        block: Signal::new(String::new()),
-        on_change: CopyValue::new(None),
-        on_command: CopyValue::new(None),
-        command_handler: CopyValue::new(None),
+    let context = use_context_provider(|| {
+        let generated = format!("ui-rich-text-{unique}-content");
+
+        RichTextContext {
+            generated_id: CopyValue::new(generated.clone()),
+            content_id: CopyValue::new(generated),
+            plain: Signal::new(props.mode == RichTextEditorMode::Plain),
+            active: Signal::new(Vec::new()),
+            block: Signal::new(String::new()),
+            on_change: CopyValue::new(None),
+            on_command: CopyValue::new(None),
+            command_handler: CopyValue::new(None),
+        }
     });
     let (mut on_change, mut on_command, mut command_handler) = (
         context.on_change,
@@ -414,6 +424,20 @@ pub struct RichTextEditorContentProps {
     pub children: Element,
 }
 
+/// The text value of a non-empty `id` the app spread on the content region.
+fn custom_id(attributes: &[Attribute]) -> Option<String> {
+    attributes
+        .iter()
+        .rev()
+        .find(|attribute| attribute.name == "id")
+        .and_then(|attribute| match &attribute.value {
+            dioxus::core::AttributeValue::Text(text) => Some(text.clone()),
+            dioxus::core::AttributeValue::Int(value) => Some(value.to_string()),
+            _ => None,
+        })
+        .filter(|id| !id.trim().is_empty())
+}
+
 fn escape_html(text: &str) -> String {
     let mut escaped = String::with_capacity(text.len());
 
@@ -435,7 +459,20 @@ fn escape_html(text: &str) -> String {
 #[component]
 pub fn RichTextEditorContent(props: RichTextEditorContentProps) -> Element {
     let context = use_rich_text("RichTextEditorContent");
-    let id = context.content_id.read().clone();
+    // A custom `id` replaces the generated one everywhere: on the region, and in the lookups of
+    // commands and change reports, which run after this render.
+    let id = custom_id(&props.attributes).unwrap_or_else(|| context.generated_id.peek().clone());
+    let mut content_id = context.content_id;
+
+    if *content_id.peek() != id {
+        content_id.set(id.clone());
+    }
+
+    let attributes: Vec<Attribute> = props
+        .attributes
+        .into_iter()
+        .filter(|attribute| attribute.name != "id")
+        .collect();
     let mut text = use_signal(|| props.default_text.clone().unwrap_or_default());
 
     if *context.plain.read() {
@@ -457,7 +494,7 @@ pub fn RichTextEditorContent(props: RichTextEditorContentProps) -> Element {
                         handler.call(RichTextEditorChange { html: escape_html(&next), text: next });
                     }
                 },
-                ..props.attributes,
+                ..attributes,
             }
         };
     }
@@ -485,7 +522,7 @@ pub fn RichTextEditorContent(props: RichTextEditorContentProps) -> Element {
             },
             onkeyup: move |_| context.run(None, None, false),
             onmouseup: move |_| context.run(None, None, false),
-            ..props.attributes,
+            ..attributes,
             {props.children}
         }
     }

@@ -3,7 +3,6 @@
 
 // cspell:words autofocus
 
-use std::cell::Cell;
 use std::rc::Rc;
 
 use dioxus::core::AttributeValue;
@@ -33,9 +32,11 @@ fn attribute_text(attributes: &[Attribute], name: &str) -> Option<String> {
 /// Shared state of the pickers inside a [`DateRangePicker`].
 #[derive(Clone, Copy)]
 struct DateRangeContext {
-    next_order: CopyValue<Rc<Cell<usize>>>,
-    count: Signal<usize>,
-    /// `(order, value)` of every picker.
+    /// The order the next picker gets, in mount order. Not reactive: pickers take one while
+    /// rendering for the first time.
+    next_order: CopyValue<usize>,
+    /// `(order, value)` of every mounted picker. Pickers register from an effect and unregister
+    /// when they unmount, so the first and last entries are always mounted pickers.
     values: Signal<Vec<(usize, String)>>,
     /// Set after the first render, like the React effect that marks range parts after mounting.
     mounted: Signal<bool>,
@@ -43,36 +44,77 @@ struct DateRangeContext {
 }
 
 impl DateRangeContext {
-    fn value(self, order: usize) -> Option<String> {
-        self.values
-            .read()
-            .iter()
-            .find(|(entry, _)| *entry == order)
-            .map(|(_, value)| value.clone())
-            .filter(|value| !value.is_empty())
+    /// The orders of the first and last registered pickers, when at least two are registered.
+    fn ends(list: &[(usize, String)]) -> Option<(usize, usize)> {
+        if list.len() < 2 {
+            return None;
+        }
+
+        let orders = || list.iter().map(|(order, _)| *order);
+
+        orders().min().zip(orders().max())
     }
 
     fn range(self) -> DateRangePickerValue {
-        let count = *self.count.read();
-
-        if count < 2 {
+        let list = self.values.read();
+        let Some((start, end)) = Self::ends(&list) else {
             return DateRangePickerValue::default();
-        }
+        };
+        let value = |order: usize| {
+            list.iter()
+                .find(|(entry, _)| *entry == order)
+                .map(|(_, value)| value.clone())
+                .filter(|value| !value.is_empty())
+        };
 
         DateRangePickerValue {
-            start: self.value(0),
-            end: self.value(count - 1),
+            start: value(start),
+            end: value(end),
+        }
+    }
+
+    /// Where the picker at `order` sits, once the range has mounted.
+    fn part(self, order: usize) -> Option<RangePart> {
+        if !*self.mounted.read() {
+            return None;
+        }
+
+        let (first, last) = Self::ends(&self.values.read())?;
+
+        if order == first {
+            Some(RangePart::Start)
+        } else if order == last {
+            Some(RangePart::End)
+        } else {
+            None
+        }
+    }
+
+    /// Stores the value of the picker at `order`, registering it when it is new.
+    fn store(self, order: usize, next: &str) {
+        let mut values = self.values;
+        let mut list = values.write();
+
+        if let Some(entry) = list.iter_mut().find(|(entry, _)| *entry == order) {
+            next.clone_into(&mut entry.1);
+        } else {
+            list.push((order, next.to_string()));
+        }
+    }
+
+    /// Removes the picker at `order` when it unmounts.
+    fn unregister(self, order: usize) {
+        let mut values = self.values;
+
+        // The range itself may already be gone when the whole tree unmounts.
+        if let Ok(mut list) = values.try_write() {
+            list.retain(|(entry, _)| *entry != order);
         }
     }
 
     /// Records a user change of the picker at `order` and reports the new range.
     fn commit(self, order: usize, next: &str) {
-        let mut values = self.values;
-        {
-            let mut list = values.write();
-            list.retain(|(entry, _)| *entry != order);
-            list.push((order, next.to_string()));
-        }
+        self.store(order, next);
 
         if let Some(handler) = *self.on_change.peek() {
             handler.call(self.range());
@@ -92,43 +134,30 @@ fn use_range_part(value: &str) -> (Option<RangePart>, Option<(DateRangeContext, 
     let context = try_use_context::<DateRangeContext>();
     let order = use_hook(|| {
         context.map(|context| {
-            let cell = context.next_order.read().clone();
-            let order = cell.get();
-            cell.set(order + 1);
-            let mut count = context.count;
-            count.set(order + 1);
+            let mut next_order = context.next_order;
+            let order = *next_order.peek();
+            next_order.set(order + 1);
             order
         })
     });
+    let range = context.zip(order);
 
+    // Register, and keep the stored value in sync, after rendering rather than while rendering.
     let synced = value.to_string();
     use_effect(use_reactive((&synced,), move |(synced,)| {
-        if let (Some(context), Some(order)) = (context, order) {
-            let mut values = context.values;
-            let mut list = values.write();
-            list.retain(|(entry, _)| *entry != order);
-            list.push((order, synced));
+        if let Some((context, order)) = range {
+            context.store(order, &synced);
         }
     }));
-
-    let part = match (context, order) {
-        (Some(context), Some(order)) if *context.mounted.read() => {
-            let count = *context.count.read();
-
-            if count < 2 {
-                None
-            } else if order == 0 {
-                Some(RangePart::Start)
-            } else if order == count - 1 {
-                Some(RangePart::End)
-            } else {
-                None
-            }
+    use_drop(move || {
+        if let Some((context, order)) = range {
+            context.unregister(order);
         }
-        _ => None,
-    };
+    });
 
-    (part, context.zip(order))
+    let part = range.and_then(|(context, order)| context.part(order));
+
+    (part, range)
 }
 
 /// Props for [`DatePicker`].
@@ -381,7 +410,8 @@ pub fn DatePicker(props: DatePickerProps) -> Element {
                                 context.commit(order, &next);
                             }
 
-                            value.set(next);
+                            // Like lumen-react, every pick reports the date, even the selected one.
+                            value.select(next);
                             close_and_focus();
                         },
                     }
@@ -432,8 +462,7 @@ pub struct DateRangePickerProps {
 #[component]
 pub fn DateRangePicker(props: DateRangePickerProps) -> Element {
     let context = use_context_provider(|| DateRangeContext {
-        next_order: CopyValue::new(Rc::new(Cell::new(0))),
-        count: Signal::new(0),
+        next_order: CopyValue::new(0),
         values: Signal::new(Vec::new()),
         mounted: Signal::new(false),
         on_change: CopyValue::new(None),

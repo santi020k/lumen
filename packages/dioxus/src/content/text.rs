@@ -53,6 +53,7 @@ pub fn FloatingBadge(props: FloatingBadgeProps) -> Element {
 
 /// The element an [`Item`] renders.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ItemElement {
     /// A `<div>`.
     #[default]
@@ -131,6 +132,7 @@ pub fn Kbd(props: KbdProps) -> Element {
 
 /// Tone of a [`Marker`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MarkerVariant {
     /// Brand tone.
     #[default]
@@ -194,6 +196,7 @@ pub fn Marker(props: MarkerProps) -> Element {
 
 /// Where a [`Note`] draws its accent border.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum NoteBorderPosition {
     /// Border on the inline start edge.
     #[default]
@@ -257,6 +260,7 @@ pub fn Note(props: NoteProps) -> Element {
 
 /// Visual treatment of a [`Pill`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PillVariant {
     /// Quiet neutral fill.
     #[default]

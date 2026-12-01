@@ -15,6 +15,7 @@ use crate::{Tabs, TabsList, TabsPanel, TabsTrigger, Textarea};
 
 /// Inline code or a code block.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CodeVariant {
     /// An inline `<code>` element.
     #[default]
@@ -25,6 +26,7 @@ pub enum CodeVariant {
 
 /// Header style of a block [`Code()`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CodeAppearance {
     /// Window dots and an icon-only copy button.
     #[default]
@@ -35,6 +37,7 @@ pub enum CodeAppearance {
 
 /// Syntax color theme of a [`Code()`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CodeTheme {
     /// Follows the active Lumen theme.
     #[default]

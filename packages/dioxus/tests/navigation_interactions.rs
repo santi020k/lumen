@@ -3,13 +3,18 @@
 //!
 //! Paths that wait on timers (copy feedback reset, announcements, the load guard) need an async
 //! runtime with timers and are covered by the unit tests of their pure logic instead.
-// cspell:words Deutsch
+// cspell:words Deutsch Unsync
 
 mod support;
 
+use std::cell::RefCell;
+use std::future::Future;
+use std::pin::Pin;
 use std::rc::Rc;
+use std::task::{Context, Poll};
 
 use dioxus::dioxus_core::{ElementId, Event, Mutation};
+use dioxus::document::{Document, Eval, EvalError, Evaluator};
 use dioxus::html::geometry::{ClientPoint, ElementPoint, PagePoint, ScreenPoint};
 use dioxus::html::input_data::{MouseButton, MouseButtonSet};
 use dioxus::html::point_interaction::{
@@ -18,9 +23,9 @@ use dioxus::html::point_interaction::{
 use dioxus::html::{
     AnimationData, CancelData, ClipboardData, CompositionData, DragData, FileData, FocusData,
     FormData, FormValue, HasFileData, HasFocusData, HasFormData, HasKeyboardData, HasMouseData,
-    HtmlEventConverter, ImageData, KeyboardData, MediaData, MountedData, MouseData,
-    PlatformEventData, PointerData, ResizeData, ScrollData, SelectionData, ToggleData, TouchData,
-    TransitionData, VisibleData, WheelData,
+    HtmlEventConverter, ImageData, KeyboardData, MediaData, MountedData, MountedResult, MouseData,
+    PlatformEventData, PointerData, RenderedElementBacking, ResizeData, ScrollData, SelectionData,
+    ToggleData, TouchData, TransitionData, VisibleData, WheelData,
 };
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -142,6 +147,27 @@ impl HasFocusData for TestFocus {
     }
 }
 
+/// A mounted element that records focus requests by its mount order, like a browser element.
+#[derive(Clone)]
+struct TestMounted {
+    index: usize,
+    focused: Rc<RefCell<Vec<usize>>>,
+}
+
+impl RenderedElementBacking for TestMounted {
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn set_focus(&self, focus: bool) -> Pin<Box<dyn Future<Output = MountedResult<()>>>> {
+        if focus {
+            self.focused.borrow_mut().push(self.index);
+        }
+
+        Box::pin(std::future::ready(Ok(())))
+    }
+}
+
 /// Converts the test events above; other event kinds are never dispatched by these tests.
 struct TestConverter;
 
@@ -191,8 +217,13 @@ impl HtmlEventConverter for TestConverter {
         unreachable!("media events are not dispatched")
     }
 
-    fn convert_mounted_data(&self, _: &PlatformEventData) -> MountedData {
-        unreachable!("mounted events are not dispatched")
+    fn convert_mounted_data(&self, event: &PlatformEventData) -> MountedData {
+        MountedData::new(
+            event
+                .downcast::<TestMounted>()
+                .cloned()
+                .expect("a test mounted element"),
+        )
     }
 
     fn convert_mouse_data(&self, _: &PlatformEventData) -> MouseData {
@@ -254,6 +285,44 @@ impl Harness {
         };
 
         harness.record(mutations.edits);
+        harness.settle();
+        harness
+    }
+
+    /// Like [`Harness::new`], but dispatches `mounted` events right after the first edits and
+    /// before any effect runs, the order dioxus-web uses when it flushes edits. Focus requests on
+    /// those elements land in `focused`, by mount order.
+    fn new_like_web(app: fn() -> Element, focused: &Rc<RefCell<Vec<usize>>>) -> Self {
+        dioxus::html::set_event_converter(Box::new(TestConverter));
+
+        let mut dom = VirtualDom::new(app);
+        let mutations = dom.rebuild_to_vec();
+        let mut harness = Self {
+            dom,
+            listeners: Vec::new(),
+        };
+
+        harness.record(mutations.edits);
+
+        let mounted: Vec<ElementId> = harness
+            .listeners
+            .iter()
+            .filter(|(name, _)| name == "mounted")
+            .map(|(_, id)| *id)
+            .collect();
+
+        for (index, id) in mounted.into_iter().enumerate() {
+            let element = TestMounted {
+                index,
+                focused: Rc::clone(focused),
+            };
+            let data: Rc<dyn std::any::Any> = Rc::new(PlatformEventData::new(Box::new(element)));
+            harness
+                .dom
+                .runtime()
+                .handle_event("mounted", Event::new(data, false), id);
+        }
+
         harness.settle();
         harness
     }
@@ -699,4 +768,127 @@ fn sidebar_items_ignore_clicks_while_disabled() {
     app.click(0);
     app.click(1);
     assert!(app.html().contains("<p>1</p>"));
+}
+
+#[test]
+fn roving_focus_reaches_items_mounted_before_their_effects_run() {
+    fn menubar() -> Element {
+        rsx! {
+            Menubar { aria_label: "Application",
+                MenubarItem { "File" }
+                MenubarItem { "Edit" }
+                MenubarItem { "View" }
+            }
+        }
+    }
+
+    fn toggle_group() -> Element {
+        rsx! {
+            ToggleGroup { aria_label: "Style", role: "group",
+                Toggle { "Bold" }
+                Toggle { disabled: true, "Italic" }
+                Toggle { "Underline" }
+            }
+        }
+    }
+
+    fn navigation_menu() -> Element {
+        rsx! {
+            NavigationMenu { aria_label: "Primary",
+                NavigationMenuLink { href: "/", "Home" }
+                NavigationMenuLink { href: "/docs", "Docs" }
+            }
+        }
+    }
+
+    fn command() -> Element {
+        rsx! {
+            Command {
+                CommandInput { aria_label: "Search" }
+                CommandItem { "Open documentation" }
+                CommandItem { "Toggle theme" }
+            }
+        }
+    }
+
+    /// An app, the key pressed on its first `keydown` listener, and the mount index that must
+    /// receive focus.
+    type Case = (fn() -> Element, Key, usize);
+
+    let cases: [Case; 4] = [
+        (menubar, Key::ArrowRight, 1),
+        // The disabled toggle is skipped.
+        (toggle_group, Key::ArrowRight, 2),
+        (navigation_menu, Key::End, 1),
+        // The search field mounts first; ArrowDown moves into the first item.
+        (command, Key::ArrowDown, 1),
+    ];
+
+    for (app, key, expected) in cases {
+        let focused = Rc::new(RefCell::new(Vec::new()));
+        let mut harness = Harness::new_like_web(app, &focused);
+
+        harness.key(0, key.clone());
+        assert_eq!(*focused.borrow(), vec![expected], "{key:?}");
+    }
+}
+
+/// An evaluator that answers `true`, like a browser that has the Web Share API.
+struct AnswersTrue;
+
+impl Evaluator for AnswersTrue {
+    fn send(&self, _: serde_json::Value) -> Result<(), EvalError> {
+        Ok(())
+    }
+
+    fn poll_recv(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
+        Poll::Pending
+    }
+
+    fn poll_join(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
+        Poll::Ready(Ok(serde_json::Value::Bool(true)))
+    }
+}
+
+/// A document whose scripts all answer `true`.
+struct ShareDocument {
+    owner: Owner<UnsyncStorage>,
+}
+
+impl Document for ShareDocument {
+    fn eval(&self, _: String) -> Eval {
+        Eval::new(
+            self.owner
+                .insert(Box::new(AnswersTrue) as Box<dyn Evaluator>),
+        )
+    }
+}
+
+#[test]
+fn share_links_check_native_share_when_it_turns_on_after_mount() {
+    fn app() -> Element {
+        use_context_provider(|| {
+            Rc::new(ShareDocument {
+                owner: UnsyncStorage::owner(),
+            }) as Rc<dyn Document>
+        });
+        let mut native = use_signal(|| false);
+
+        rsx! {
+            button { onclick: move |_| native.set(true), "Offer native share" }
+            ShareLinks { url: "https://example.com/post", copy: false, native_share: native() }
+        }
+    }
+
+    let native_hidden = |app: &Harness| {
+        opening_tags(&app.html(), "button")
+            .iter()
+            .find(|attributes| attribute(attributes, "data-ui-share-native").is_some())
+            .map(|attributes| attribute(attributes, "hidden").is_some())
+    };
+    let mut app = Harness::new(app);
+
+    assert_eq!(native_hidden(&app), None);
+    app.click(0);
+    assert_eq!(native_hidden(&app), Some(false), "{}", app.html());
 }

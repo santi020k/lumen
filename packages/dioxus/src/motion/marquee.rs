@@ -7,6 +7,7 @@ use crate::class::compose;
 
 /// Loop speed preset of a [`Marquee`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MarqueeSpeed {
     /// A slow loop.
     Slow,
@@ -31,6 +32,7 @@ impl MarqueeSpeed {
 /// Travel direction of a [`Marquee`]. Inline directions follow the text direction; vertical
 /// directions loop within a fixed block size.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MarqueeDirection {
     /// Toward the inline start.
     #[default]
@@ -58,6 +60,7 @@ impl MarqueeDirection {
 /// Space between [`Marquee`] items, from the shared spacing scale. Leave it unset for the
 /// responsive default.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MarqueeGap {
     /// Small.
     Sm,
@@ -83,6 +86,7 @@ impl MarqueeGap {
 
 /// Outline treatment of [`Marquee`] text items.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MarqueeOutline {
     /// Every item is solid.
     #[default]

@@ -9,6 +9,7 @@ use crate::class::{Glass, compose};
 
 /// Who wrote a [`Message`] or [`Bubble`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MessageFrom {
     /// The assistant or the other party.
     #[default]
@@ -168,6 +169,7 @@ pub fn AttachmentList(props: AttachmentListProps) -> Element {
 
 /// What an [`AttachmentPreview`] shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum AttachmentPreviewState {
     /// The image preview.
     #[default]

@@ -31,6 +31,7 @@ impl SwipeCardDirection {
 
 /// Semantic tone of a swipe action's button and cue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SwipeCardTone {
     /// Brand color.
     Brand,

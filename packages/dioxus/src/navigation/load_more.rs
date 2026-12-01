@@ -16,6 +16,7 @@ use super::web::{Watcher, focus_element_by_id, set_busy_by_id, watch_visible};
 
 /// Visible state of a [`LoadMore`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum LoadMoreState {
     /// Ready to request the next page.
     #[default]

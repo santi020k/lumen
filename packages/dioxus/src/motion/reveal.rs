@@ -8,6 +8,7 @@ use crate::class::compose;
 
 /// Entrance style of a [`ScrollReveal`] or [`RevealGroup`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RevealAnimation {
     /// Opacity only. The [`ScrollReveal`] default.
     #[default]
@@ -37,6 +38,7 @@ impl RevealAnimation {
 
 /// Travel of a slide-up reveal.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RevealDistance {
     /// A short rise.
     Sm,

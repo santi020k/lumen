@@ -6,6 +6,7 @@ use crate::class::{Glass, compose};
 
 /// Spacing inside a [`Card`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CardDensity {
     /// Default padding.
     #[default]
@@ -29,6 +30,7 @@ impl CardDensity {
 
 /// Visual treatment of a [`Card`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CardVariant {
     /// Bordered surface.
     #[default]
@@ -156,6 +158,7 @@ pub fn CardFooter(props: CardPartProps) -> Element {
 
 /// Tone of a [`Badge`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BadgeVariant {
     /// Brand tone.
     #[default]
@@ -224,6 +227,7 @@ pub fn Badge(props: BadgeProps) -> Element {
 
 /// Tone of an [`Alert`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum AlertVariant {
     /// Neutral information.
     #[default]

@@ -16,6 +16,7 @@ const NATIVE_SELECTOR: &str = "[data-ui-input-otp-native]";
 
 /// The `inputmode` of an [`InputOTP`], which picks the on-screen keyboard.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum InputOTPInputMode {
     /// No virtual keyboard.
     None,
@@ -78,6 +79,7 @@ pub fn input_otp_sanitize(
 
 /// Why [`input_otp_normalize_numeric`] rejected its configuration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum InputOTPLengthError {
     /// The length is outside `1..=12`.
     OutOfRange,

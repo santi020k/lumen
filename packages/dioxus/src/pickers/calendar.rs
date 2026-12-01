@@ -1,6 +1,6 @@
 //! `Calendar`: a month grid with roving focus, min/max bounds, and keyboard navigation.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -442,7 +442,21 @@ pub fn Calendar(props: CalendarProps) -> Element {
         .map(|column| labels.weekday_short_name(column).to_string())
         .collect();
 
-    let mut cells = use_signal(HashMap::<String, Rc<MountedData>>::new);
+    // Mounted day cells by date, so keys can focus a rendered day at once. Only days of the
+    // rendered grid are kept: cells of other months unmount, and their nodes must not be focused
+    // or kept while paging through months. Cells that stay keep their entry, because a day that
+    // stays in the grid is moved, not mounted again.
+    let mut cells = use_hook(|| CopyValue::new(HashMap::<String, Rc<MountedData>>::new()));
+    {
+        let rendered: HashSet<&str> = weeks
+            .iter()
+            .flatten()
+            .map(|cell| cell.iso.as_str())
+            .collect();
+        cells
+            .write()
+            .retain(|iso, _| rendered.contains(iso.as_str()));
+    }
     let mut pending_focus = use_signal(|| props.autofocus.then(|| ROVING_DAY.to_string()));
 
     let mut move_focus = move |date: CivilDate| {
@@ -473,7 +487,8 @@ pub fn Calendar(props: CalendarProps) -> Element {
 
         visible_value.set(Some(next.month_key()));
         focus_value.set(Some(next.to_string()));
-        value.set(next.to_string());
+        // Picking the selected day still reports it, like lumen-react, so a `DatePicker` closes.
+        value.select(next.to_string());
     };
 
     let previous_last_day = visible.add_days(-1);

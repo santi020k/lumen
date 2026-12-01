@@ -42,6 +42,7 @@ pub fn AspectRatio(props: AspectRatioProps) -> Element {
 
 /// Maximum width of a [`Container`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ContainerSize {
     /// Narrow reading width.
     Sm,
@@ -107,6 +108,7 @@ pub fn Container(props: ContainerProps) -> Element {
 
 /// Text direction set by [`Direction`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DirectionValue {
     /// Left to right.
     #[default]
@@ -179,6 +181,7 @@ pub fn Direction(props: DirectionProps) -> Element {
 
 /// Column count of a [`Grid`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GridColumns {
     /// One column.
     One,
@@ -214,6 +217,7 @@ impl GridColumns {
 
 /// Gap between [`Grid`] and [`Stack`] children, from Lumen's spacing scale.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GridGap {
     /// No gap.
     None,
@@ -323,6 +327,7 @@ pub fn Grid(props: GridProps) -> Element {
 
 /// Cross-axis alignment of [`Stack`] children.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StackAlign {
     /// Align to the start.
     Start,
@@ -349,6 +354,7 @@ impl StackAlign {
 
 /// Main-axis distribution of [`Stack`] children.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StackJustify {
     /// Pack at the start. The default.
     #[default]
@@ -433,6 +439,7 @@ pub fn Stack(props: StackProps) -> Element {
 
 /// Typography treatment of [`Prose`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ProseAppearance {
     /// Product documentation rhythm.
     #[default]

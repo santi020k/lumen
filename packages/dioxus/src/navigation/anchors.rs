@@ -120,6 +120,7 @@ pub fn BackToTop(props: BackToTopProps) -> Element {
 
 /// Heading level of a [`HeadingAnchor`]. The page title (h1) does not take a permalink.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum HeadingAnchorLevel {
     /// `h2`.
     #[default]

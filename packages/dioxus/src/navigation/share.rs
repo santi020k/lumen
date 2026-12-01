@@ -11,6 +11,7 @@ use super::web::{native_share, native_share_supported};
 
 /// A platform [`ShareLinks`] can build a share link for. Brand logos are not part of the contract.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ShareLinksTarget {
     /// A `mailto:` link.
     Email,
@@ -220,6 +221,7 @@ pub fn share_links(
 
 /// Outcome of the platform share sheet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ShareLinksResult {
     /// The user shared.
     Shared,
@@ -244,6 +246,7 @@ impl ShareLinksResult {
 
 /// Layout of a [`ShareLinks`] list.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ShareLinksVariant {
     /// A wrapping row.
     #[default]
@@ -332,15 +335,17 @@ pub fn ShareLinks(props: ShareLinksProps) -> Element {
     let mut busy = use_signal(|| false);
     let wants_native = props.native_share;
 
-    use_effect(move || {
-        if wants_native {
+    // Checks when native share is first wanted, including when the prop turns on after mount,
+    // like lumen-react, which mounts its native item only then.
+    use_effect(use_reactive((&wants_native,), move |(wants_native,)| {
+        if wants_native && !*supported.peek() {
             spawn(async move {
                 if native_share_supported().await {
                     supported.set(true);
                 }
             });
         }
-    });
+    }));
 
     let Some(url) = share_links_url(&props.url) else {
         return rsx! {};

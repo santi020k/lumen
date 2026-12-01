@@ -22,6 +22,7 @@ use crate::{Button, ButtonSize, ButtonVariant, Checkbox, Field, Icon, Label};
 
 /// When rows are sorted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DataTableSortMode {
     /// The table sorts the rows it renders.
     #[default]

@@ -12,6 +12,7 @@ use crate::class::compose;
 
 /// How many particles a [`Particles`] field holds.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ParticlesDensity {
     /// 15 particles.
     Low,

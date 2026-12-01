@@ -30,6 +30,12 @@ struct CarouselContext {
     count: CopyValue<usize>,
     viewport: Signal<Option<Rc<MountedData>>>,
     right_to_left: Signal<bool>,
+    /// Set by a [`CarouselItem`] while a carousel key bubbles out of the slide's content.
+    ///
+    /// Dioxus events carry no target, so the slide marks keys from its content (text fields,
+    /// `contenteditable` regions, and other controls) on their way up, and the carousel leaves
+    /// marked keys to that content.
+    key_from_slide: CopyValue<bool>,
 }
 
 /// Where a carousel command moves.
@@ -39,6 +45,17 @@ pub(crate) enum CarouselMove {
     Next,
     First,
     Last,
+}
+
+/// The move a key requests, flipping the arrows in right-to-left layouts.
+pub(crate) fn carousel_key_move(key: &Key, right_to_left: bool) -> Option<CarouselMove> {
+    match directional_key(key, right_to_left) {
+        Key::ArrowLeft => Some(CarouselMove::Previous),
+        Key::ArrowRight => Some(CarouselMove::Next),
+        Key::Home => Some(CarouselMove::First),
+        Key::End => Some(CarouselMove::Last),
+        _ => None,
+    }
 }
 
 /// The page index after a move, clamped to the items (the paging fallback).
@@ -117,7 +134,8 @@ pub struct CarouselProps {
 /// A horizontally scrolling set of slides with previous and next controls.
 ///
 /// Inside the carousel, Left and Right arrow keys move a page (flipped in right-to-left layouts),
-/// and Home and End jump to the first and last page.
+/// and Home and End jump to the first and last page. Keys pressed inside a [`CarouselItem`], such
+/// as in a text field, stay with the slide's content.
 #[component]
 pub fn Carousel(props: CarouselProps) -> Element {
     let right_to_left = use_direction().is_rtl();
@@ -128,6 +146,7 @@ pub fn Carousel(props: CarouselProps) -> Element {
         count: CopyValue::new(0),
         viewport: Signal::new(None),
         right_to_left: direction,
+        key_from_slide: CopyValue::new(false),
     });
 
     if *direction.peek() != right_to_left {
@@ -146,12 +165,15 @@ pub fn Carousel(props: CarouselProps) -> Element {
             class,
             "data-ui-carousel": "true",
             onkeydown: move |event| {
-                let movement = match directional_key(&event.key(), right_to_left) {
-                    Key::ArrowLeft => CarouselMove::Previous,
-                    Key::ArrowRight => CarouselMove::Next,
-                    Key::Home => CarouselMove::First,
-                    Key::End => CarouselMove::Last,
-                    _ => return,
+                let mut key_from_slide = carousel.key_from_slide;
+
+                if *key_from_slide.peek() {
+                    key_from_slide.set(false);
+                    return;
+                }
+
+                let Some(movement) = carousel_key_move(&event.key(), right_to_left) else {
+                    return;
                 };
                 event.prevent_default();
                 carousel.go(movement);
@@ -206,6 +228,9 @@ pub struct CarouselItemProps {
 }
 
 /// One slide, rendered as an `<article>` like the Lumen carousel examples.
+///
+/// Carousel keys pressed inside the slide stay with its content, so arrow, Home, and End keys
+/// move the caret in a text field instead of the carousel.
 #[component]
 pub fn CarouselItem(props: CarouselItemProps) -> Element {
     let carousel = use_carousel("CarouselItem");
@@ -227,7 +252,24 @@ pub fn CarouselItem(props: CarouselItemProps) -> Element {
     let hidden = order < (carousel.index)();
 
     rsx! {
-        article { class: props.class, hidden, ..props.attributes, {props.children} }
+        article {
+            class: props.class,
+            hidden,
+            onkeydown: move |event| {
+                if carousel_key_move(&event.key(), false).is_none() {
+                    return;
+                }
+
+                let mut key_from_slide = carousel.key_from_slide;
+                key_from_slide.set(true);
+                // The carousel clears the mark when the key reaches it. A handler in between may
+                // stop the key first, so also clear it once this event is done, or the next key
+                // pressed on the carousel itself would be ignored.
+                spawn(async move { key_from_slide.set(false) });
+            },
+            ..props.attributes,
+            {props.children}
+        }
     }
 }
 
@@ -295,7 +337,31 @@ pub fn CarouselNext(props: CarouselButtonProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{CarouselMove, carousel_page};
+    use dioxus::prelude::Key;
+
+    use super::{CarouselMove, carousel_key_move, carousel_page};
+
+    #[test]
+    fn keys_map_to_moves_and_flip_in_right_to_left_layouts() {
+        assert_eq!(
+            carousel_key_move(&Key::ArrowRight, false),
+            Some(CarouselMove::Next)
+        );
+        assert_eq!(
+            carousel_key_move(&Key::ArrowRight, true),
+            Some(CarouselMove::Previous)
+        );
+        assert_eq!(
+            carousel_key_move(&Key::Home, true),
+            Some(CarouselMove::First)
+        );
+        assert_eq!(
+            carousel_key_move(&Key::End, false),
+            Some(CarouselMove::Last)
+        );
+        assert_eq!(carousel_key_move(&Key::ArrowDown, false), None);
+        assert_eq!(carousel_key_move(&Key::Enter, false), None);
+    }
 
     #[test]
     fn pages_clamp_to_the_items() {

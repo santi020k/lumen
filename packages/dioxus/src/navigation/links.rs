@@ -6,6 +6,7 @@ use crate::class::compose;
 
 /// Color treatment of a [`Link`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum LinkVariant {
     /// Brand-colored, underlined link.
     #[default]
@@ -131,6 +132,7 @@ pub fn SkipLink(props: SkipLinkProps) -> Element {
 
 /// Visual treatment of a [`ButtonLink`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ButtonLinkVariant {
     /// Solid brand pill.
     #[default]
@@ -166,6 +168,7 @@ impl ButtonLinkVariant {
 
 /// Shape of a [`ButtonLink`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ButtonLinkShape {
     /// Text and optional icons.
     #[default]

@@ -14,6 +14,7 @@ use crate::{Button, ButtonSize, ButtonVariant, Spinner};
 
 /// What a [`SecretValue`] shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SecretValueState {
     /// The mask.
     #[default]

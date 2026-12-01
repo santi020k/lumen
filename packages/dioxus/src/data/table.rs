@@ -6,6 +6,7 @@ use crate::class::{Glass, compose};
 
 /// How a [`Table`] or [`DataTable`](crate::DataTable) adapts to narrow widths.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TableLayout {
     /// The table scrolls horizontally.
     #[default]

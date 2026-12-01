@@ -3,6 +3,7 @@
 
 /// Artwork drawn by [`Illustration`](super::Illustration), from Lumen's graphics catalog.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum IllustrationVariant {
     /// The `empty` artwork.
     #[default]

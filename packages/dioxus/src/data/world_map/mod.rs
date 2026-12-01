@@ -50,6 +50,7 @@ impl Default for WorldMapZoomLabels {
 
 /// The view a [`WorldMap`] starts with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum WorldMapInitialView {
     /// The whole map.
     World,

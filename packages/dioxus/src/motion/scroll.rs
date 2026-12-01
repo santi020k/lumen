@@ -102,6 +102,7 @@ pub fn Parallax(props: ParallaxProps) -> Element {
 
 /// The part of a viewport pass that [`ViewProgress`] maps to 0..=1.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ViewProgressRange {
     /// From the first pixel entering to the last pixel leaving.
     #[default]

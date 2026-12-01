@@ -7,7 +7,7 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::{use_controllable, use_unique_id};
-use crate::icons::Icon;
+use crate::icons::{Icon, IconData, lucide};
 
 /// One movable item.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -111,36 +111,47 @@ pub struct TransferProps {
     pub attributes: Vec<Attribute>,
 }
 
-struct MoveButton {
+/// One move button. Its handlers are plain closures that live with the rendered element, so
+/// re-rendering the transfer replaces them instead of keeping every render's handlers alive.
+struct MoveButton<F> {
     label: String,
-    side: &'static str,
+    /// `data-ui-transfer-move`: the list the button moves items to.
+    to: &'static str,
+    /// The list the button moves items from; `focused` holds it while the button has focus.
+    from: TransferSide,
     disabled: bool,
-    icon: &'static str,
-    on_focus: EventHandler<bool>,
-    on_click: EventHandler<()>,
+    icon: &'static IconData,
+    focused: Signal<Option<TransferSide>>,
+    /// Moves the checked items; receives whether the button had focus.
+    on_click: F,
 }
 
 /// The markup of an outline icon `Button`, with focus tracking the shared `Button` lacks.
-fn move_button(button: MoveButton) -> Element {
+fn move_button(button: MoveButton<impl FnMut(bool) + 'static>) -> Element {
     let class = compose([
         Some("ui-button ui-button--outline ui-button--icon"),
         button.disabled.then_some("ui-button--disabled"),
     ]);
-    let (on_focus, on_click) = (button.on_focus, button.on_click);
+    let MoveButton {
+        from,
+        mut focused,
+        mut on_click,
+        ..
+    } = button;
 
     rsx! {
         button {
             aria_label: button.label,
             class,
             "data-slot": "button",
-            "data-ui-transfer-move": button.side,
+            "data-ui-transfer-move": button.to,
             disabled: button.disabled,
             r#type: "button",
-            onfocus: move |_| on_focus.call(true),
-            onblur: move |_| on_focus.call(false),
-            onclick: move |_| on_click.call(()),
+            onfocus: move |_| focused.set(Some(from)),
+            onblur: move |_| focused.set(None),
+            onclick: move |_| on_click(*focused.peek() == Some(from)),
             span { class: "ui-button__content",
-                Icon { name: button.icon }
+                Icon { icon: button.icon }
             }
         }
     }
@@ -323,7 +334,7 @@ pub fn Transfer(props: TransferProps) -> Element {
     );
     let mut move_to_target_items = move_items.clone();
     let mut move_to_source_items = move_items;
-    let mut focused_button = use_signal(|| None::<TransferSide>);
+    let focused_button = use_signal(|| None::<TransferSide>);
 
     rsx! {
         div {
@@ -335,35 +346,25 @@ pub fn Transfer(props: TransferProps) -> Element {
             div { class: "ui-transfer__controls",
                 {move_button(MoveButton {
                     label: move_to_target,
-                    side: "target",
+                    to: "target",
+                    from: TransferSide::Source,
                     disabled: disabled || selected_source.is_empty(),
-                    icon: "chevron-right",
-                    on_focus: EventHandler::new(move |focused: bool| {
-                        focused_button.set(focused.then_some(TransferSide::Source));
-                    }),
-                    on_click: EventHandler::new({
-                        let moved = selected_source.clone();
-                        move |()| {
-                            let had_focus = focused_button() == Some(TransferSide::Source);
-                            move_to_target_items(true, moved.clone(), had_focus);
-                        }
-                    }),
+                    icon: &lucide::CHEVRON_RIGHT,
+                    focused: focused_button,
+                    on_click: move |had_focus| {
+                        move_to_target_items(true, selected_source.clone(), had_focus);
+                    },
                 })}
                 {move_button(MoveButton {
                     label: move_to_source,
-                    side: "source",
+                    to: "source",
+                    from: TransferSide::Target,
                     disabled: disabled || selected_target.is_empty(),
-                    icon: "chevron-left",
-                    on_focus: EventHandler::new(move |focused: bool| {
-                        focused_button.set(focused.then_some(TransferSide::Target));
-                    }),
-                    on_click: EventHandler::new({
-                        let moved = selected_target.clone();
-                        move |()| {
-                            let had_focus = focused_button() == Some(TransferSide::Target);
-                            move_to_source_items(false, moved.clone(), had_focus);
-                        }
-                    }),
+                    icon: &lucide::CHEVRON_LEFT,
+                    focused: focused_button,
+                    on_click: move |had_focus| {
+                        move_to_source_items(false, selected_target.clone(), had_focus);
+                    },
                 })}
             }
             {target_list}

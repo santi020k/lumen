@@ -194,6 +194,7 @@ pub fn SectionHeader(props: SectionHeaderProps) -> Element {
 
 /// Arrangement of a [`Hero`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum HeroLayout {
     /// Copy beside the aside on wide containers, stacked otherwise.
     #[default]
@@ -309,6 +310,7 @@ pub fn Hero(props: HeroProps) -> Element {
 
 /// Arrangement of [`Steps`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StepsLayout {
     /// Stacked numbered steps.
     #[default]
@@ -446,6 +448,7 @@ pub fn StepsItem(props: StepsItemProps) -> Element {
 
 /// Framing of a [`FeatureGrid`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum FeatureGridVariant {
     /// Features laid on the page.
     #[default]

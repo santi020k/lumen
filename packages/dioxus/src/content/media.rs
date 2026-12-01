@@ -38,6 +38,7 @@ impl Default for MediaViewportValue {
 
 /// A [`MediaViewport`] action.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MediaViewportAction {
     /// Zoom in by a quarter.
     ZoomIn,
@@ -483,6 +484,7 @@ pub fn MediaViewport(props: MediaViewportProps) -> Element {
 
 /// Loading state of a [`MediaThumbnail`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MediaThumbnailState {
     /// The media is ready to select.
     #[default]

@@ -321,7 +321,8 @@ Renderer notes: identical on every renderer. In records layout give each `td` a
 ## DataTable
 
 Dense tabular data with sortable headers (optionally multi-sort), row selection, expandable
-record details, and a records layout. Cells carry display text and an optional sort value.
+record details, and a records layout. Cells carry display text and an optional sort value. In a
+number column, cells that do not parse as numbers sort after every number in both directions.
 
 | Prop                                            | Type                              | Default  | Description                                              |
 | ----------------------------------------------- | --------------------------------- | -------- | -------------------------------------------------------- |

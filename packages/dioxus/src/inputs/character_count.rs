@@ -24,6 +24,7 @@ const OWNER: &str = "react";
 
 /// Visual state of a [`CharacterCount`], also its `data-state` value.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CharacterCountState {
     /// Within the limit and above the first announcement threshold.
     #[default]

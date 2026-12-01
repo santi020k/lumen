@@ -21,6 +21,7 @@ pub(crate) fn compose<'a>(parts: impl IntoIterator<Item = Option<&'a str>>) -> S
 
 /// Glass treatment shared by surfaces such as cards, alerts, fields, and tabs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Glass {
     /// No glass treatment.
     #[default]

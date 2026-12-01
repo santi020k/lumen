@@ -6,6 +6,8 @@
 
 mod support;
 
+use std::time::Duration;
+
 use dioxus::core::NoOpMutations;
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -95,6 +97,66 @@ fn animated_number_keeps_its_final_value() {
 
     assert!(html.contains(r#"data-ui-animated-number-output="true">$1,250</span>"#));
     assert!(html.contains(r#"<span class="ui-sr-only">$1,250</span>"#));
+}
+
+/// Settles `app` like [`settled`], then checks that it stays idle: no component is dirty and no
+/// task or effect is ready. A component that re-renders itself forever fails here.
+async fn settled_and_idle(app: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+
+    for _ in 0..8 {
+        dom.render_immediate(&mut NoOpMutations);
+    }
+
+    let busy = tokio::time::timeout(Duration::from_millis(100), dom.wait_for_work())
+        .await
+        .is_ok();
+    assert!(!busy, "the component keeps scheduling renders");
+
+    dioxus_ssr::render(&dom)
+}
+
+/// An app and the text its counter settles on.
+type CounterCase = (fn() -> Element, &'static str);
+
+#[tokio::test]
+async fn animated_number_with_non_finite_values_settles() {
+    let cases: [CounterCase; 4] = [
+        (|| rsx! { AnimatedNumber { value: f64::NAN } }, "NaN"),
+        (
+            || rsx! { AnimatedNumber { value: 5.0, from: f64::NAN } },
+            "5",
+        ),
+        (
+            || rsx! { AnimatedNumber { value: f64::NAN, from: f64::NAN, prefix: "$" } },
+            "$NaN",
+        ),
+        (
+            || rsx! { AnimatedNumber { value: f64::INFINITY, from: f64::NEG_INFINITY } },
+            "\u{221e}",
+        ),
+    ];
+
+    for (app, text) in cases {
+        let html = settled_and_idle(app).await;
+
+        // Like `Intl.NumberFormat` in lumen-react, the final value shows as given.
+        assert!(
+            html.contains(&format!(
+                r#"data-ui-animated-number-output="true">{text}</span>"#
+            )),
+            "{html}"
+        );
+        assert!(html.contains(&format!(r#"<span class="ui-sr-only">{text}</span>"#)));
+    }
+}
+
+#[tokio::test]
+async fn animated_number_with_finite_values_settles() {
+    let html = settled_and_idle(|| rsx! { AnimatedNumber { value: 1250.0, from: 10.0 } }).await;
+
+    assert!(html.contains(r#"<span class="ui-sr-only">1,250</span>"#));
 }
 
 #[test]
