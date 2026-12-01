@@ -6,10 +6,14 @@
 // re-implements the segmentation rules and checks them against `Intl.Segmenter` before writing.
 // Usage: node scripts/generate-dioxus-inputs-graphemes.mjs [output.rs]
 // cspell:words jamo Kirat virama
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const outPath = process.argv[2] ?? 'packages/dioxus/src/inputs/character_count_grapheme_data.rs'
+const check = process.argv.includes('--check')
+
+const outPath = process.argv.slice(2).find(argument => !argument.startsWith('--')) ??
+  'packages/dioxus/src/inputs/character_count_grapheme_data.rs'
+
 const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' })
 const maxCodePoint = 0x10ffff
 // Class names match the Rust `GraphemeClass` variants.
@@ -280,6 +284,24 @@ ${lines.join('\n')}
 ];
 `
 
-writeFileSync(resolve(outPath), source)
+if (check) {
+  let current
 
-console.log(`Checked ${randomCount} random strings and every code point; wrote ${entries.length} ranges to ${outPath}`)
+  try {
+    current = readFileSync(resolve(outPath), 'utf8')
+  } catch {
+    current = ''
+  }
+
+  if (current === source) {
+    console.log(`Checked ${randomCount} random strings, every code point, and ${entries.length} committed ranges.`)
+  } else {
+    console.error(`${outPath} is stale. Run \`pnpm run generate:dioxus-inputs-graphemes\`.`)
+
+    process.exitCode = 1
+  }
+} else {
+  writeFileSync(resolve(outPath), source)
+
+  console.log(`Checked ${randomCount} random strings and every code point; wrote ${entries.length} ranges to ${outPath}`)
+}

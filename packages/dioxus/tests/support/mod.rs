@@ -45,15 +45,12 @@ fn decode_entities(text: &str) -> String {
         let end = tail.find(';').filter(|end| *end <= 10);
         let decoded = end.and_then(|end| decode_entity(&tail[1..end]));
 
-        match (end, decoded) {
-            (Some(end), Some(character)) => {
-                out.push(character);
-                rest = &tail[end + 1..];
-            }
-            _ => {
-                out.push('&');
-                rest = &tail[1..];
-            }
+        if let (Some(end), Some(character)) = (end, decoded) {
+            out.push(character);
+            rest = &tail[end + 1..];
+        } else {
+            out.push('&');
+            rest = &tail[1..];
         }
     }
 

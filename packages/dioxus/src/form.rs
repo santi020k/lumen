@@ -23,11 +23,40 @@ fn use_field() -> Option<FieldContext> {
 
 /// `aria-invalid` and `aria-describedby` for a control inside a [`Field`], mirroring what the
 /// Lumen web runtime sets after hydration.
-fn use_field_control_aria() -> (Option<&'static str>, Option<String>) {
+pub(crate) fn use_field_control_aria() -> (Option<&'static str>, Option<String>) {
     match use_field() {
         Some(field) if field.invalid => (Some("true"), field.error_id()),
         _ => (None, None),
     }
+}
+
+/// Removes the app's own `aria-describedby` from spread attributes and joins it with the field
+/// error id, so a control inside an invalid [`Field`] renders one attribute listing both.
+pub(crate) fn merge_described_by(
+    attributes: &mut Vec<Attribute>,
+    field_error: Option<&str>,
+) -> Option<String> {
+    let own = attributes
+        .iter()
+        .position(|attribute| attribute.name == "aria-describedby")
+        .and_then(|index| match attributes.remove(index).value {
+            dioxus::dioxus_core::AttributeValue::Text(text) => Some(text),
+            _ => None,
+        });
+    let mut ids: Vec<&str> = Vec::new();
+
+    for id in own
+        .as_deref()
+        .into_iter()
+        .chain(field_error)
+        .flat_map(str::split_whitespace)
+    {
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+
+    (!ids.is_empty()).then(|| ids.join(" "))
 }
 
 /// Props for [`Label`].
@@ -98,8 +127,9 @@ pub struct InputProps {
 
 /// A single-line text input.
 #[component]
-pub fn Input(props: InputProps) -> Element {
-    let (aria_invalid, aria_describedby) = use_field_control_aria();
+pub fn Input(mut props: InputProps) -> Element {
+    let (aria_invalid, field_error) = use_field_control_aria();
+    let aria_describedby = merge_described_by(&mut props.attributes, field_error.as_deref());
     let class = compose([
         Some("ui-input"),
         props.visual_size.input_class(),
@@ -146,8 +176,9 @@ pub struct TextareaProps {
 
 /// A multi-line text input.
 #[component]
-pub fn Textarea(props: TextareaProps) -> Element {
-    let (aria_invalid, aria_describedby) = use_field_control_aria();
+pub fn Textarea(mut props: TextareaProps) -> Element {
+    let (aria_invalid, field_error) = use_field_control_aria();
+    let aria_describedby = merge_described_by(&mut props.attributes, field_error.as_deref());
     let class = compose([Some("ui-textarea"), props.class.as_deref()]);
     let oninput = props.oninput;
 
@@ -302,7 +333,7 @@ pub struct CheckboxProps {
     pub attributes: Vec<Attribute>,
 }
 
-fn checked_control(base: &'static str, role: &'static str, props: CheckboxProps) -> Element {
+fn checked_control(base: &'static str, role: &'static str, mut props: CheckboxProps) -> Element {
     let mut internal = use_signal(|| props.default_checked);
     let controlled = props.checked;
     let checked = controlled.unwrap_or_else(|| *internal.read());
@@ -311,7 +342,8 @@ fn checked_control(base: &'static str, role: &'static str, props: CheckboxProps)
         (false, true) => "true",
         (false, false) => "false",
     };
-    let (aria_invalid, aria_describedby) = use_field_control_aria();
+    let (aria_invalid, field_error) = use_field_control_aria();
+    let aria_describedby = merge_described_by(&mut props.attributes, field_error.as_deref());
     let class = compose([Some(base), props.class.as_deref()]);
     let onchange = props.onchange;
     let disabled = props.disabled;

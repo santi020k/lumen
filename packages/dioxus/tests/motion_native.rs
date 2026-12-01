@@ -72,7 +72,10 @@ fn particles_appear_after_mount() {
     let html = settled(|| rsx! { Particles { density: ParticlesDensity::Low } });
     let particles = opening_tags(&html, "span");
 
-    assert!(opening_tags(&first, "span").is_empty());
+    assert_eq!(
+        opening_tags(&first, "span"),
+        Vec::<Vec<(String, String)>>::new()
+    );
     assert_eq!(particles.len(), 15);
 
     for particle in particles {
@@ -131,5 +134,8 @@ fn marquee_list_copies_its_children() {
 fn marquee_without_content_renders_nothing() {
     let html = dioxus_ssr::render_element(rsx! { Marquee {} });
 
-    assert!(opening_tags(&html, "div").is_empty());
+    assert_eq!(
+        opening_tags(&html, "div"),
+        Vec::<Vec<(String, String)>>::new()
+    );
 }

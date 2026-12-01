@@ -2291,6 +2291,652 @@ mod examples {
         }
     }
 
+    mod inputs_amount_field {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut amount = use_signal(|| None::<String>);
+
+            rsx! {
+                Label { r#for: "amount", "Monto" }
+                AmountField {
+                    id: "amount",
+                    name: "amount",
+                    locale: "es-CO",
+                    default_value: "1234.50",
+                    min: "1000",
+                    on_value_change: move |change: AmountFieldChange| amount.set(change.value),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AmountField example rendered nothing");
+        }
+    }
+
+    mod inputs_autocomplete {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut city = use_signal(String::new);
+
+            rsx! {
+                Autocomplete {
+                    aria_label: "City",
+                    list: "cities",
+                    options: vec!["Bogotá".into(), "Lima".into(), "Madrid".into()],
+                    value: city(),
+                    oninput: move |event: FormEvent| city.set(event.value()),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Autocomplete example rendered nothing");
+        }
+    }
+
+    mod inputs_character_count {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut bio = use_signal(String::new);
+
+            rsx! {
+                Field { control_id: "bio",
+                    Label { r#for: "bio", "Bio" }
+                    Textarea {
+                        aria_describedby: "bio-count",
+                        id: "bio",
+                        oninput: move |event: FormEvent| bio.set(event.value()),
+                        value: "{bio}",
+                    }
+                    CharacterCount { max: 160, value: bio(), value_id: "bio-count" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CharacterCount example rendered nothing");
+        }
+    }
+
+    mod inputs_checkbox_card {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut updates = use_signal(|| true);
+
+            rsx! {
+                CheckboxGroup { legend: "Stay informed",
+                    CheckboxCard {
+                        checked: updates(),
+                        description: "A monthly summary of new features.",
+                        label: "Product updates",
+                        name: "notifications",
+                        onchange: move |next| updates.set(next),
+                        value: "product",
+                        "Delivered monthly"
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CheckboxCard example rendered nothing");
+        }
+    }
+
+    mod inputs_checkbox_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut product = use_signal(|| true);
+
+            rsx! {
+                CheckboxGroup { legend: "Notifications",
+                    CheckboxGroupItem {
+                        checked: product(),
+                        name: "alerts",
+                        onchange: move |next| product.set(next),
+                        value: "product",
+                        "Product alerts"
+                    }
+                    CheckboxGroupItem { name: "alerts", value: "billing", "Billing updates" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CheckboxGroup example rendered nothing");
+        }
+    }
+
+    mod inputs_combobox {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut framework = use_signal(String::new);
+
+            rsx! {
+                Combobox {
+                    label: "Framework",
+                    list: "frameworks",
+                    name: "framework",
+                    options: vec![
+                        "Astro".into(),
+                        "Dioxus".into(),
+                        SelectOption::from("Svelte").disabled(true),
+                        "Web Components".into(),
+                    ],
+                    value: framework(),
+                    on_value_change: move |value: String| framework.set(value),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Combobox example rendered nothing");
+        }
+    }
+
+    mod inputs_error_summary {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let errors = FormErrors::from(vec![
+                FormFieldError::new("email", "Enter an email address.").control_id("email"),
+            ]);
+
+            rsx! {
+                ErrorSummary { errors, id: "sign-up-errors" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ErrorSummary example rendered nothing");
+        }
+    }
+
+    mod inputs_form {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut status = use_signal(|| FormStatus::Idle);
+
+            rsx! {
+                Form {
+                    onsubmit: move |event: FormEvent| {
+                        event.prevent_default();
+                        status.set(FormStatus::Success);
+                    },
+                    status: status(),
+                    PasswordField { name: "password" }
+                    Button { r#type: "submit", "Save" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Form example rendered nothing");
+        }
+    }
+
+    mod inputs_input_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                InputGroup {
+                    span { "$" }
+                    Input { aria_label: "Amount", inputmode: "decimal" }
+                    span { "USD" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the InputGroup example rendered nothing");
+        }
+    }
+
+    mod inputs_input_otp {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut code = use_signal(String::new);
+
+            rsx! {
+                Label { r#for: "otp", "Verification code" }
+                InputOTP { id: "otp", name: "otp", on_value_change: move |next: String| code.set(next) }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the InputOTP example rendered nothing");
+        }
+    }
+
+    mod inputs_list_box {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut reviewers = use_signal(|| vec!["bruno".to_string()]);
+
+            rsx! {
+                ListBox {
+                    label: "Reviewers",
+                    multiple: true,
+                    name: "reviewers",
+                    options: vec![
+                        SelectOption::new("amina", "Amina"),
+                        SelectOption::new("bruno", "Bruno"),
+                        SelectOption::new("chen", "Chen").disabled(true),
+                    ],
+                    value: reviewers(),
+                    on_value_change: move |values| reviewers.set(values),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ListBox example rendered nothing");
+        }
+    }
+
+    mod inputs_mentions {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut comment = use_signal(String::new);
+
+            rsx! {
+                Mentions {
+                    label: "Comment",
+                    name: "comment",
+                    options: vec![
+                        SelectOption::new("ana", "Ana Torres"),
+                        SelectOption::new("bruno", "Bruno Costa"),
+                    ],
+                    placeholder: "Type @ to mention a teammate",
+                    value: comment(),
+                    on_value_change: move |value: String| comment.set(value),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Mentions example rendered nothing");
+        }
+    }
+
+    mod inputs_native_select {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut status = use_signal(|| "draft".to_string());
+
+            rsx! {
+                NativeSelect {
+                    aria_label: "Status",
+                    name: "status",
+                    options: vec![
+                        SelectOption::new("draft", "Draft"),
+                        SelectOption::new("published", "Published"),
+                    ],
+                    value: status(),
+                    onchange: move |event: FormEvent| status.set(event.value()),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the NativeSelect example rendered nothing");
+        }
+    }
+
+    mod inputs_number_field {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut guests = use_signal(|| "2".to_string());
+
+            rsx! {
+                Label { r#for: "guests", "Guests" }
+                NumberField {
+                    id: "guests",
+                    default_value: "2",
+                    min: "1",
+                    max: "12",
+                    on_value_change: move |value: String| guests.set(value),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the NumberField example rendered nothing");
+        }
+    }
+
+    mod inputs_password_field {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut password = use_signal(String::new);
+
+            rsx! {
+                PasswordField {
+                    autocomplete: "current-password",
+                    hint: "Use 12 or more characters.",
+                    name: "password",
+                    oninput: move |event: FormEvent| password.set(event.value()),
+                    value: "{password}",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the PasswordField example rendered nothing");
+        }
+    }
+
+    mod inputs_radio_card {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut workspace = use_signal(|| "team".to_string());
+
+            rsx! {
+                RadioGroup {
+                    name: "workspace",
+                    on_value_change: move |next| workspace.set(next),
+                    value: workspace(),
+                    legend { "Choose a workspace" }
+                    RadioCard { label: "Personal", value: "personal", "One member" }
+                    RadioCard { label: "Team", value: "team", variant: RadioCardVariant::Soft }
+                    RadioCard { disabled: true, label: "Organization", value: "organization" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the RadioCard example rendered nothing");
+        }
+    }
+
+    mod inputs_radio_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                RadioGroup { default_value: "dark", name: "theme",
+                    legend { "Theme" }
+                    RadioGroupItem { value: "light", "Light" }
+                    RadioGroupItem { value: "dark", "Dark" }
+                    RadioGroupItem { disabled: true, value: "contrast", "High contrast" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the RadioGroup example rendered nothing");
+        }
+    }
+
+    mod inputs_search_field {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut query = use_signal(String::new);
+
+            rsx! {
+                SearchField {
+                    aria_label: "Search the docs",
+                    oninput: move |event: FormEvent| query.set(event.value()),
+                    placeholder: "Search",
+                    value: "{query}",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SearchField example rendered nothing");
+        }
+    }
+
+    mod inputs_segmented {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut range = use_signal(|| "Week".to_string());
+
+            rsx! {
+                Segmented {
+                    aria_label: "Date range",
+                    on_value_change: move |next| range.set(next),
+                    options: vec!["Day".into(), "Week".into(), SelectOption::new("year", "Year").disabled(true)],
+                    value: range(),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Segmented example rendered nothing");
+        }
+    }
+
+    mod inputs_select {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut plan = use_signal(|| "pro".to_string());
+
+            rsx! {
+                Label { id: "plan-label", "Plan" }
+                Select {
+                    aria_labelledby: "plan-label",
+                    name: "plan",
+                    options: vec![
+                        SelectOption::new("free", "Free"),
+                        SelectOption::new("pro", "Pro"),
+                        SelectOption::new("team", "Team").disabled(true),
+                    ],
+                    value: plan(),
+                    on_value_change: move |value| plan.set(value),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Select example rendered nothing");
+        }
+    }
+
+    mod inputs_settings_row {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut dark = use_signal(|| false);
+
+            rsx! {
+                SettingsRow {
+                    control: move |control: SettingsRowControlProps| rsx! {
+                        Switch {
+                            aria_describedby: control.aria_describedby,
+                            aria_labelledby: control.aria_labelledby,
+                            checked: dark(),
+                            id: control.id,
+                            onchange: move |next: bool| dark.set(next),
+                        }
+                    },
+                    description: "Use dark colors everywhere.",
+                    label: "Dark mode",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SettingsRow example rendered nothing");
+        }
+    }
+
+    mod inputs_slider {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut volume = use_signal(|| 40.0);
+
+            rsx! {
+                Slider {
+                    aria_label: "Volume",
+                    value: volume(),
+                    step: 5.0,
+                    on_value_change: move |next: f64| volume.set(next),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Slider example rendered nothing");
+        }
+    }
+
+    mod inputs_tag_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut tags = use_signal(|| vec!["Design".to_string(), "Rust".to_string()]);
+
+            rsx! {
+                TagGroup { aria_label: "Filters", on_remove: move |value: String| tags.retain(|tag| *tag != value),
+                    for tag in tags() {
+                        TagGroupItem { key: "{tag}", remove_label: format!("Remove {tag}"), removable: true, value: tag.clone(), "{tag}" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the TagGroup example rendered nothing");
+        }
+    }
+
     mod layout_accordion {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

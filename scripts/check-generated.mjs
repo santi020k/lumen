@@ -26,6 +26,7 @@ export const generatedChecks = [
   ['Dioxus world map', 'scripts/generate-dioxus-data-world-map.mjs'],
   ['Dioxus phone metadata', 'scripts/generate-dioxus-pickers-phone.mjs'],
   ['Dioxus number formats', 'scripts/generate-dioxus-content-number-data.mjs'],
+  ['Dioxus graphemes', 'scripts/generate-dioxus-inputs-graphemes.mjs'],
   ['native playground catalogs', 'scripts/generate-native-playground-catalogs.mjs'],
   ['native CLI registry', 'scripts/sync-native-cli-registry.mjs'],
   ['registry', 'scripts/sync-registry.mjs'],

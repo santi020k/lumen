@@ -46,7 +46,8 @@ const constName = name => {
 
   assert.match(upper, /^[A-Z0-9_]+$/u, `Unsupported icon name ${name}`)
 
-  return /^\d/u.test(upper) ? `_${upper}` : upper
+  // Rust identifiers cannot start with a digit, so `500px` becomes `ICON_500PX`.
+  return /^\d/u.test(upper) ? `ICON_${upper}` : upper
 }
 
 const rustString = value => JSON.stringify(String(value))

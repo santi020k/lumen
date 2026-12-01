@@ -1,4 +1,4 @@
-//! Gallery section: charts: Chart, BarChart, LineChart, PieChart, Sparkline, ScatterChart, Heatmap, RangeChart, ComboChart, CalendarHeatmap, FunnelChart, BoxPlot, BulletChart, LollipopChart, DumbbellChart, Histogram, WaterfallChart, and ChartMotion.
+//! Gallery section: every chart component with sample data.
 
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;

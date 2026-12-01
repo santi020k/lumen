@@ -23,7 +23,7 @@ pub enum CodeVariant {
     Block,
 }
 
-/// Header style of a block [`Code`].
+/// Header style of a block [`Code()`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CodeAppearance {
     /// Window dots and an icon-only copy button.
@@ -33,7 +33,7 @@ pub enum CodeAppearance {
     Editorial,
 }
 
-/// Syntax color theme of a [`Code`].
+/// Syntax color theme of a [`Code()`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CodeTheme {
     /// Follows the active Lumen theme.
@@ -56,7 +56,7 @@ impl CodeTheme {
     }
 }
 
-/// Props for [`Code`].
+/// Props for [`Code()`].
 #[derive(Props, Clone, PartialEq)]
 pub struct CodeProps {
     /// Inline code or a block.

@@ -223,3 +223,24 @@ fn stylesheet_has_aria_state_aliases() {
         "stylesheet must be self-contained"
     );
 }
+
+#[test]
+fn invalid_field_merges_the_app_description_with_the_error() {
+    let html = dioxus_ssr::render_element(rsx! {
+        Field { control_id: "name", invalid: true,
+            Input { id: "name", aria_describedby: "name-hint" }
+            Textarea { id: "bio", aria_describedby: "bio-hint name-error" }
+            FieldError { message: "Required." }
+        }
+    });
+
+    assert_eq!(html.matches("aria-describedby").count(), 2, "{html}");
+    assert!(
+        html.contains(r#"aria-describedby="name-hint name-error""#),
+        "{html}"
+    );
+    assert!(
+        html.contains(r#"aria-describedby="bio-hint name-error""#),
+        "{html}"
+    );
+}

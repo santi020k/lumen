@@ -330,7 +330,7 @@ pub fn InputOTP(props: InputOTPProps) -> Element {
             "data-invalid": if invalid { "true" } else { "false" },
             "data-ui-input-otp": "true",
             "data-ui-input-otp-length": "{length}",
-            "data-ui-owner": "react",
+            "data-ui-owner": "dioxus",
             input {
                 autocomplete: (!has_autocomplete).then_some("one-time-code"),
                 class: input_class,

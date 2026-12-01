@@ -387,6 +387,98 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut scheme = use_signal(|| LumenScheme::Light);\n\n    rsx! {\n        LumenStyles {}\n        LumenTheme { scheme: scheme(), preset: LumenPreset::Paper,\n            Button { onclick: move |_| scheme.set(scheme().toggled()), \"Toggle dark mode\" }\n        }\n    }\n}",
     "group": "foundation"
   },
+  "AmountField": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut amount = use_signal(|| None::<String>);\n\n    rsx! {\n        Label { r#for: \"amount\", \"Monto\" }\n        AmountField {\n            id: \"amount\",\n            name: \"amount\",\n            locale: \"es-CO\",\n            default_value: \"1234.50\",\n            min: \"1000\",\n            on_value_change: move |change: AmountFieldChange| amount.set(change.value),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "Autocomplete": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut city = use_signal(String::new);\n\n    rsx! {\n        Autocomplete {\n            aria_label: \"City\",\n            list: \"cities\",\n            options: vec![\"Bogotá\".into(), \"Lima\".into(), \"Madrid\".into()],\n            value: city(),\n            oninput: move |event: FormEvent| city.set(event.value()),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "CharacterCount": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut bio = use_signal(String::new);\n\n    rsx! {\n        Field { control_id: \"bio\",\n            Label { r#for: \"bio\", \"Bio\" }\n            Textarea {\n                aria_describedby: \"bio-count\",\n                id: \"bio\",\n                oninput: move |event: FormEvent| bio.set(event.value()),\n                value: \"{bio}\",\n            }\n            CharacterCount { max: 160, value: bio(), value_id: \"bio-count\" }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "CheckboxCard": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut updates = use_signal(|| true);\n\n    rsx! {\n        CheckboxGroup { legend: \"Stay informed\",\n            CheckboxCard {\n                checked: updates(),\n                description: \"A monthly summary of new features.\",\n                label: \"Product updates\",\n                name: \"notifications\",\n                onchange: move |next| updates.set(next),\n                value: \"product\",\n                \"Delivered monthly\"\n            }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "CheckboxGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut product = use_signal(|| true);\n\n    rsx! {\n        CheckboxGroup { legend: \"Notifications\",\n            CheckboxGroupItem {\n                checked: product(),\n                name: \"alerts\",\n                onchange: move |next| product.set(next),\n                value: \"product\",\n                \"Product alerts\"\n            }\n            CheckboxGroupItem { name: \"alerts\", value: \"billing\", \"Billing updates\" }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "Combobox": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut framework = use_signal(String::new);\n\n    rsx! {\n        Combobox {\n            label: \"Framework\",\n            list: \"frameworks\",\n            name: \"framework\",\n            options: vec![\n                \"Astro\".into(),\n                \"Dioxus\".into(),\n                SelectOption::from(\"Svelte\").disabled(true),\n                \"Web Components\".into(),\n            ],\n            value: framework(),\n            on_value_change: move |value: String| framework.set(value),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "ErrorSummary": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let errors = FormErrors::from(vec![\n        FormFieldError::new(\"email\", \"Enter an email address.\").control_id(\"email\"),\n    ]);\n\n    rsx! {\n        ErrorSummary { errors, id: \"sign-up-errors\" }\n    }\n}",
+    "group": "inputs"
+  },
+  "Form": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(|| FormStatus::Idle);\n\n    rsx! {\n        Form {\n            onsubmit: move |event: FormEvent| {\n                event.prevent_default();\n                status.set(FormStatus::Success);\n            },\n            status: status(),\n            PasswordField { name: \"password\" }\n            Button { r#type: \"submit\", \"Save\" }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "InputGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        InputGroup {\n            span { \"$\" }\n            Input { aria_label: \"Amount\", inputmode: \"decimal\" }\n            span { \"USD\" }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "InputOTP": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut code = use_signal(String::new);\n\n    rsx! {\n        Label { r#for: \"otp\", \"Verification code\" }\n        InputOTP { id: \"otp\", name: \"otp\", on_value_change: move |next: String| code.set(next) }\n    }\n}",
+    "group": "inputs"
+  },
+  "ListBox": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut reviewers = use_signal(|| vec![\"bruno\".to_string()]);\n\n    rsx! {\n        ListBox {\n            label: \"Reviewers\",\n            multiple: true,\n            name: \"reviewers\",\n            options: vec![\n                SelectOption::new(\"amina\", \"Amina\"),\n                SelectOption::new(\"bruno\", \"Bruno\"),\n                SelectOption::new(\"chen\", \"Chen\").disabled(true),\n            ],\n            value: reviewers(),\n            on_value_change: move |values| reviewers.set(values),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "Mentions": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut comment = use_signal(String::new);\n\n    rsx! {\n        Mentions {\n            label: \"Comment\",\n            name: \"comment\",\n            options: vec![\n                SelectOption::new(\"ana\", \"Ana Torres\"),\n                SelectOption::new(\"bruno\", \"Bruno Costa\"),\n            ],\n            placeholder: \"Type @ to mention a teammate\",\n            value: comment(),\n            on_value_change: move |value: String| comment.set(value),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "NativeSelect": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(|| \"draft\".to_string());\n\n    rsx! {\n        NativeSelect {\n            aria_label: \"Status\",\n            name: \"status\",\n            options: vec![\n                SelectOption::new(\"draft\", \"Draft\"),\n                SelectOption::new(\"published\", \"Published\"),\n            ],\n            value: status(),\n            onchange: move |event: FormEvent| status.set(event.value()),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "NumberField": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut guests = use_signal(|| \"2\".to_string());\n\n    rsx! {\n        Label { r#for: \"guests\", \"Guests\" }\n        NumberField {\n            id: \"guests\",\n            default_value: \"2\",\n            min: \"1\",\n            max: \"12\",\n            on_value_change: move |value: String| guests.set(value),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "PasswordField": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut password = use_signal(String::new);\n\n    rsx! {\n        PasswordField {\n            autocomplete: \"current-password\",\n            hint: \"Use 12 or more characters.\",\n            name: \"password\",\n            oninput: move |event: FormEvent| password.set(event.value()),\n            value: \"{password}\",\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "RadioCard": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut workspace = use_signal(|| \"team\".to_string());\n\n    rsx! {\n        RadioGroup {\n            name: \"workspace\",\n            on_value_change: move |next| workspace.set(next),\n            value: workspace(),\n            legend { \"Choose a workspace\" }\n            RadioCard { label: \"Personal\", value: \"personal\", \"One member\" }\n            RadioCard { label: \"Team\", value: \"team\", variant: RadioCardVariant::Soft }\n            RadioCard { disabled: true, label: \"Organization\", value: \"organization\" }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "RadioGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        RadioGroup { default_value: \"dark\", name: \"theme\",\n            legend { \"Theme\" }\n            RadioGroupItem { value: \"light\", \"Light\" }\n            RadioGroupItem { value: \"dark\", \"Dark\" }\n            RadioGroupItem { disabled: true, value: \"contrast\", \"High contrast\" }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "SearchField": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut query = use_signal(String::new);\n\n    rsx! {\n        SearchField {\n            aria_label: \"Search the docs\",\n            oninput: move |event: FormEvent| query.set(event.value()),\n            placeholder: \"Search\",\n            value: \"{query}\",\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "Segmented": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut range = use_signal(|| \"Week\".to_string());\n\n    rsx! {\n        Segmented {\n            aria_label: \"Date range\",\n            on_value_change: move |next| range.set(next),\n            options: vec![\"Day\".into(), \"Week\".into(), SelectOption::new(\"year\", \"Year\").disabled(true)],\n            value: range(),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "Select": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut plan = use_signal(|| \"pro\".to_string());\n\n    rsx! {\n        Label { id: \"plan-label\", \"Plan\" }\n        Select {\n            aria_labelledby: \"plan-label\",\n            name: \"plan\",\n            options: vec![\n                SelectOption::new(\"free\", \"Free\"),\n                SelectOption::new(\"pro\", \"Pro\"),\n                SelectOption::new(\"team\", \"Team\").disabled(true),\n            ],\n            value: plan(),\n            on_value_change: move |value| plan.set(value),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "SettingsRow": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut dark = use_signal(|| false);\n\n    rsx! {\n        SettingsRow {\n            control: move |control: SettingsRowControlProps| rsx! {\n                Switch {\n                    aria_describedby: control.aria_describedby,\n                    aria_labelledby: control.aria_labelledby,\n                    checked: dark(),\n                    id: control.id,\n                    onchange: move |next: bool| dark.set(next),\n                }\n            },\n            description: \"Use dark colors everywhere.\",\n            label: \"Dark mode\",\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "Slider": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut volume = use_signal(|| 40.0);\n\n    rsx! {\n        Slider {\n            aria_label: \"Volume\",\n            value: volume(),\n            step: 5.0,\n            on_value_change: move |next: f64| volume.set(next),\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "TagGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut tags = use_signal(|| vec![\"Design\".to_string(), \"Rust\".to_string()]);\n\n    rsx! {\n        TagGroup { aria_label: \"Filters\", on_remove: move |value: String| tags.retain(|tag| *tag != value),\n            for tag in tags() {\n                TagGroupItem { key: \"{tag}\", remove_label: format!(\"Remove {tag}\"), removable: true, value: tag.clone(), \"{tag}\" }\n            }\n        }\n    }\n}",
+    "group": "inputs"
+  },
   "Accordion": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut open = use_signal(|| vec![\"billing\".to_string()]);\n\n    rsx! {\n        Accordion {\n            r#type: AccordionType::Single,\n            value: open(),\n            on_value_change: move |next| open.set(next),\n            AccordionItem { value: \"billing\",\n                AccordionTrigger { \"Billing\" }\n                AccordionContent { p { \"Invoices, receipts, and payment methods.\" } }\n            }\n            AccordionItem { value: \"team\",\n                AccordionTrigger { \"Team\" }\n                AccordionContent { p { \"Members, roles, and pending invitations.\" } }\n            }\n        }\n    }\n}",
     "group": "layout"

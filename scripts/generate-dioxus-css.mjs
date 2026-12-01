@@ -198,13 +198,20 @@ export const addAriaStateAliases = source => {
   return changed ? parts.join('\n\n') : null
 }
 
+// Component-specific adapter rules live in scripts/dioxus-css/<group>.css. They join the
+// components layer so theme presets, which override component styles, keep winning.
+const componentAdapterPaths = [join(root, 'scripts/dioxus-css/inputs.css')]
+
 export const buildDioxusCss = async () => {
   const flattened = await inlineImports(sourcePath)
   const aliased = addAriaStateAliases(flattened)
 
   if (aliased === null) throw new Error('Expected checkbox and switch state rules in the standalone CSS.')
 
-  return `${banner}${aliased}\n${adapterRules}`
+  const componentAdapters = await Promise.all(componentAdapterPaths.map(path => readFile(path, 'utf8')))
+  const layered = `@layer lumen.components {\n${componentAdapters.join('\n')}}\n`
+
+  return `${banner}${aliased}\n${adapterRules}\n${layered}`
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -15380,3 +15380,223 @@ details:not([open]) > :not(summary:first-of-type) {
   background: hsl(222 47% 11% / 0.56);
   backdrop-filter: blur(4px);
 }
+
+@layer lumen.components {
+/* lumen-dioxus adapter rules for the inputs group, appended to the bundled stylesheet inside
+   @layer lumen.components by scripts/generate-dioxus-css.mjs, so theme presets keep winning.
+   Declarations mirror the canonical selectors in packages/core/styles/lumen.css; only the
+   selectors change to match the Dioxus markup (ARIA radios, the Native slider, and in-tree lists
+   above the DismissLayer). */
+
+/* Combobox and Mentions: lift the control above the open DismissLayer (z-index 49) so clicks on it
+   do not close the list; 50 is the canonical .ui-select__list / .ui-combobox__list layer. */
+.ui-combobox > .ui-dioxus-dismiss-layer ~ .ui-input,
+.ui-mentions > .ui-dioxus-dismiss-layer ~ .ui-mentions__input {
+  position: relative;
+  z-index: 50;
+}
+
+/* Mentions: the canonical list sits at z-index 40, under the DismissLayer; match the select list. */
+.ui-mentions > .ui-dioxus-dismiss-layer ~ .ui-mentions__list {
+  z-index: 50;
+}
+
+/* Select: the keyboard-active option while focus stays on the trigger (mirrors :hover/:focus-visible). */
+.ui-select__list [role="option"][data-active="true"]:not(:disabled, [aria-disabled="true"]) {
+  background: hsl(var(--brand-soft));
+  color: hsl(var(--brand));
+}
+
+/* RadioGroupItem / RadioCard: the ARIA-button radio gets the button reset used for Checkbox/Switch. */
+button.ui-dioxus-radio {
+  padding: 0;
+  font: inherit;
+  flex-shrink: 0;
+}
+
+/* Radio control base (mirrors .ui-radio-group input[type="radio"], unscoped so cards use it too). */
+.ui-dioxus-radio {
+  flex: 0 0 auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  appearance: none;
+  border: var(--ui-border-width, 1px) solid color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+    box-shadow var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+}
+
+/* Radio checked (mirrors .ui-radio-group input[type="radio"]:checked). */
+.ui-dioxus-radio[aria-checked="true"] {
+  border-color: hsl(var(--brand-solid));
+  background: hsl(var(--on-brand));
+  box-shadow: inset 0 0 0 0.25rem hsl(var(--brand-solid));
+}
+
+/* Radio keyboard focus (mirrors .ui-radio-group input[type="radio"]:focus-visible). */
+.ui-dioxus-radio:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+/* Radio disabled (mirrors .ui-radio-group input[type="radio"]:disabled). */
+.ui-dioxus-radio:disabled,
+.ui-dioxus-radio[disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Segmented: the selected option (mirrors .ui-segmented__input:checked + .ui-segmented__label). */
+.ui-segmented__input[aria-checked="true"] + .ui-segmented__label {
+  background: hsl(var(--surface));
+  color: hsl(var(--ink));
+  box-shadow: 0 1px 2px color-mix(in srgb, hsl(var(--ink)) 12%, transparent);
+}
+
+/* Segmented: a disabled option (mirrors .ui-segmented__input:disabled + .ui-segmented__label). */
+.ui-segmented__input[disabled] + .ui-segmented__label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* CheckboxCard / RadioCard: size the button control like the canonical card input. */
+.ui-selection-card > label > button {
+  block-size: 1.125rem;
+  flex: 0 0 auto;
+  inline-size: 1.125rem;
+  margin: 0.15em 0 0;
+}
+
+/* Selection card checked, from the root's data-state (mirrors the :has(> label > input:checked) rule). */
+.ui-selection-card[data-state="checked"] > label {
+  background: hsl(var(--brand-soft));
+  border-color: hsl(var(--brand));
+  box-shadow: inset 0 0 0 1px hsl(var(--brand));
+}
+
+/* Selection card invalid, from data-invalid (mirrors the :has(> label > input[aria-invalid]) rule). */
+.ui-selection-card[data-invalid="true"] > label {
+  border-color: hsl(var(--danger));
+  box-shadow: inset 0 0 0 1px hsl(var(--danger));
+}
+
+/* Selection card disabled, from data-disabled (mirrors the :has(> label > input:disabled) rule). */
+.ui-selection-card[data-disabled="true"] > label {
+  background: hsl(var(--surface-muted));
+  color: hsl(var(--ink-muted));
+  cursor: not-allowed;
+}
+
+/* Selection card keyboard focus on web and desktop; Blitz drops :has(), and Native has no focus-visible. */
+.ui-selection-card:has(> label > button:focus-visible) > label {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 3px;
+}
+
+/* Selection card hover for enabled, valid cards (mirrors the canonical hover rule). */
+@media (hover: hover) {
+  .ui-selection-card:not([data-disabled="true"], [data-invalid="true"]) > label:hover {
+    border-color: hsl(var(--brand));
+  }
+}
+
+/* Forced colors: box-shadows are dropped, so show the checked radio and card with system colors
+   (mirrors the canonical .ui-checkbox and .ui-selection-card forced-colors rules). */
+@media (forced-colors: active) {
+  .ui-dioxus-radio[aria-checked="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    box-shadow: inset 0 0 0 0.25rem Canvas;
+  }
+
+  .ui-dioxus-radio[aria-checked="true"]:disabled {
+    background: GrayText;
+    border-color: GrayText;
+  }
+
+  .ui-selection-card[data-state="checked"] > label {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+
+  .ui-selection-card:has(> label > button:focus-visible) > label {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* Native slider root (Dioxus Native only): a positioned box for the track, thumb, and hit zones. */
+.ui-dioxus-slider {
+  position: relative;
+  display: block;
+  block-size: 1.25rem;
+}
+
+/* Native slider track (mirrors .ui-progress). */
+.ui-dioxus-slider__track {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 0.5rem;
+  margin-block-start: -0.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--surface-strong));
+}
+
+/* Native slider filled range; its inline width is set by the component (mirrors .ui-progress__bar). */
+.ui-dioxus-slider__range {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: hsl(var(--brand-solid));
+}
+
+/* Native slider thumb; its inline left is set by the component (mirrors the .ui-switch knob). */
+.ui-dioxus-slider__thumb {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-block-start: -0.5rem;
+  margin-inline-start: -0.5rem;
+  border: var(--ui-border-width, 1px) solid hsl(var(--brand-solid));
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  box-shadow: 0 1px 3px hsl(222 47% 11% / 0.22);
+}
+
+/* Native slider hit zones: an invisible row of equal pointer targets over the track. */
+.ui-dioxus-slider__zones {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+/* One hit zone; the end zones are half width so the first and last values sit at the track ends. */
+.ui-dioxus-slider__zone {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.ui-dioxus-slider__zone:first-child,
+.ui-dioxus-slider__zone:last-child {
+  flex-grow: 0.5;
+}
+
+/* Native slider focus: Blitz never matches :focus-visible, so :focus draws the canonical ring. */
+.ui-dioxus-slider:focus {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+/* Native slider disabled (mirrors the canonical disabled control treatment). */
+.ui-dioxus-slider[data-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+}
