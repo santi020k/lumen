@@ -42,13 +42,18 @@ The shared token vocabulary is the brand contract:
 | Secondary accent | `accent` |
 | Status | `success`, `warning`, `danger` |
 
-Default Lumen uses a warm paper canvas with near-white cards in light mode and charcoal surfaces
-with warm white text in dark mode. Deep cyan fills identify primary actions; links and selection
-use a brighter cyan on dark surfaces. Use the green accent sparingly. Establish separation with spacing and tonal grouping first;
-use a fine border when an edge explains containment or interaction. The same semantic colors reach every adapter. The docs app may
-use the `santi020k-*` themes for neutral surfaces with violet accents, sourced from Theme 4.
-The docs shell uses Theme 4’s self-hosted Inter typography; component examples retain their
-selected Lumen theme’s typography.
+Default Lumen 6 uses cool near-white surfaces in light mode and graphite surfaces in dark mode.
+Primary actions use flat ink fills with a contrasting foreground; violet identifies links, focus,
+selection, and chart emphasis. Secondary actions use a quiet tint, and destructive tone retains
+its semantic red independently of prominence. Inter is self-hosted from the shared font catalog.
+Controls use compact rounded rectangles; larger content surfaces use more generous corners.
+Establish separation with spacing and tonal grouping first, then fine borders where an edge
+explains containment or interaction. Avoid gradients and permanent shadows on ordinary controls.
+
+These are the default foundations, not a docs-only preset. The same semantic palette and font
+mapping reach the web and native adapters. Paper, Field, Clay, Luminous, Voltage, Signal, Kinjar,
+and the santi020k themes retain their separate identities. The docs shell follows the selected
+Lumen typography; santi020k modes retain Theme 4 typography.
 
 ## Logo
 

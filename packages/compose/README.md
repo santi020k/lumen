@@ -754,3 +754,7 @@ approved GitHub workflow; local verification does not publish an artifact.
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+### Default v6 typography
+
+The v6 default scope uses bundled Inter when it inherits typography on Android 8.0 or later. Explicitly supplied typography keeps its font families, and earlier Android versions keep the inherited system family. Named themes retain their existing typography; Studio and Glass do not opt into the default font.

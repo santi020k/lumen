@@ -119,19 +119,26 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### V6 rendered design follow-up
 
-The two design passes implement curated visual directions, role-based materials, independent
+The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent
 button tone, adaptive chart labels, compact preview controls, and illustrated editorial recipes
 with realistic empty/loading/offline states. See the [v6 audit record](releases/v6.0.0.md#rendered-design-audit)
 for captured browser/native evidence and its limits.
 
 - **P1: Complete native host coverage.** SwiftUI and Compose have current-source simulator
-  captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text. React Native's
+  captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text from before the
+  new default palette/font. Refresh that matrix against the new foundation. React Native's
   current source compiles, but the available Expo Go host remains blocked at its opening prompt;
   ArkUI has no DevEco/hdc host. Complete those captures on accessible hosts, and verify icon-only
   labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
 - **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
   palette. Extend it to Paper, Voltage, Signal and consumer overrides before claiming visual
   acceptance across every native theme.
+
+- **P2: Refine template information hierarchy.** Replace generic table “Value” labels with
+  domain labels such as “Progress” and “Order total”; reduce unused height in desktop supporting
+  panels; distinguish editorial secondary headings from the hero; align mobile commerce summaries
+  and compact secondary-action rows. These are polish opportunities from the new default audit,
+  which found no clipping or unreadable text in the reviewed template captures.
 
 ### Rust and Dioxus
 

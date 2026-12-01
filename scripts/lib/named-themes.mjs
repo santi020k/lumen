@@ -118,7 +118,7 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
 
     return [scheme, nativeColors(roles, {
       ...palette,
-      'on-brand': source.color[scheme]['on-brand'].$extensions['com.santi020k.lumen'].cssValue,
+      'on-brand': '0 0% 100%',
       'on-danger': scheme === 'dark' ? palette.canvas : '0 0% 100%'
     }, `santi020k.${scheme}`)]
   }))

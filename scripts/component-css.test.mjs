@@ -260,3 +260,18 @@ test('theme font faces point at packaged woff2 files in the umbrella and Core pa
     }
   }
 })
+
+
+test('standalone foundation ships the default font with resolvable package URLs', async () => {
+  for (const path of ['packages/core/styles/foundation.css', 'packages/core/styles/lumen.css']) {
+    const css = await read(path)
+
+    assert.match(css, /font-family: "Lumen Inter"/u)
+
+    for (const name of ['inter-latin', 'inter-latin-ext']) {
+      assert.ok(css.includes(`url("../fonts/${name}.woff2")`))
+
+      assert.ok((await readFile(new URL(`../packages/core/fonts/${name}.woff2`, import.meta.url))).length > 0)
+    }
+  }
+})

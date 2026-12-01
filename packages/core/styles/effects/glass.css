@@ -3,6 +3,7 @@
 @layer lumen.tokens.foundation {
 :root,
 [data-theme="light"],
+[data-lumen-preset="default"][data-lumen-scheme="light"],
 [data-theme="lumen-light"] {
 --glass-bg: 0 0% 100% / 0.55;
 --glass-bg-subtle: 0 0% 100% / 0.38;
@@ -25,6 +26,7 @@
 
 @layer lumen.tokens.foundation {
 [data-theme="dark"],
+[data-lumen-preset="default"][data-lumen-scheme="dark"],
 [data-theme="lumen-dark"] {
 --glass-bg: 224 20% 13% / 0.78;
 --glass-bg-subtle: 224 20% 13% / 0.64;
@@ -474,19 +476,19 @@
 @layer lumen.tokens {
 :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
 --_lg-scheme: light;
---_lg-c0: 45 24% 95%;
---_lg-c1: 48 40% 99%;
---_lg-c2: 42 17% 91%;
---_lg-c3: 40 13% 85%;
---_lg-c4: 39 11% 76%;
---_lg-c5: 190 22% 12%;
---_lg-c6: 190 11% 29%;
---_lg-c7: 189 8% 36%;
---_lg-c8: 193 79% 26%;
---_lg-c9: 192 72% 24%;
---_lg-c10: 179 28% 88%;
+--_lg-c0: 240 20% 98%;
+--_lg-c1: 0 0% 100%;
+--_lg-c2: 240 14% 95%;
+--_lg-c3: 240 10% 90%;
+--_lg-c4: 240 8% 82%;
+--_lg-c5: 240 16% 12%;
+--_lg-c6: 240 8% 32%;
+--_lg-c7: 240 6% 42%;
+--_lg-c8: 250 72% 52%;
+--_lg-c9: 240 16% 12%;
+--_lg-c10: 250 80% 96%;
 --_lg-c11: 0 0% 100%;
---_lg-c12: 160 48% 26%;
+--_lg-c12: 265 65% 48%;
 --_lg-c13: 154 62% 27%;
 --_lg-c14: 33 88% 36%;
 --_lg-c15: 3 70% 44%;
@@ -540,9 +542,9 @@ color-scheme: var(--_lg-scheme);
 --ui-space-xl: 1.5rem;
 --ui-space-2xl: 2rem;
 --ui-space-3xl: 3rem;
---ui-radius-sm: 0.5249999999999999rem;
---ui-radius: 0.875rem;
---ui-radius-lg: 1.0499999999999998rem;
+--ui-radius-sm: 0.7rem;
+--ui-radius: 1.0499999999999998rem;
+--ui-radius-lg: 1.4rem;
 --ui-border-width: 1px;
 --ui-font: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
 --ui-shadow-sm: var(--_lg-ui-shadow-sm);
@@ -567,19 +569,19 @@ color-scheme: var(--_lg-scheme);
 @layer lumen.tokens {
 :where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"]) {
 --_lg-scheme: dark;
---_lg-c0: 190 14% 8%;
---_lg-c1: 188 11% 12%;
---_lg-c2: 185 9% 16%;
---_lg-c3: 182 8% 22%;
---_lg-c4: 182 7% 32%;
---_lg-c5: 45 18% 94%;
---_lg-c6: 160 8% 79%;
---_lg-c7: 166 7% 68%;
---_lg-c8: 185 56% 72%;
---_lg-c9: 189 66% 30%;
---_lg-c10: 185 30% 17%;
---_lg-c11: 0 0% 100%;
---_lg-c12: 153 44% 68%;
+--_lg-c0: 240 12% 7%;
+--_lg-c1: 240 10% 11%;
+--_lg-c2: 240 8% 15%;
+--_lg-c3: 240 7% 21%;
+--_lg-c4: 240 6% 30%;
+--_lg-c5: 240 12% 96%;
+--_lg-c6: 240 8% 80%;
+--_lg-c7: 240 6% 66%;
+--_lg-c8: 250 100% 80%;
+--_lg-c9: 240 12% 96%;
+--_lg-c10: 250 30% 20%;
+--_lg-c11: 240 16% 12%;
+--_lg-c12: 270 85% 80%;
 --_lg-c13: 152 48% 56%;
 --_lg-c14: 38 85% 60%;
 --_lg-c15: 4 82% 68%;

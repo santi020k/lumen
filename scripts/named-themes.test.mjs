@@ -117,3 +117,11 @@ test('rejects unknown fonts and out-of-range product-theme treatments', () => {
 
   assert.throws(() => resolveNamedThemes(source, site), /Unknown luminous font/u)
 })
+
+test('Santi solid foreground is independent of the default foundation', () => {
+  const changed = structuredClone(source)
+
+  changed.color.dark['on-brand'].$extensions['com.santi020k.lumen'].cssValue = '240 16% 12%'
+
+  assert.equal(resolveNamedThemes(changed, site, fonts).santi020k.dark.onBrand, '#FFFFFF')
+})

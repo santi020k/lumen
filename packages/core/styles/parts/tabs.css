@@ -183,3 +183,33 @@
 @layer lumen.components {
 [data-ui-motion="reduce"] .ui-tabs__moving-indicator { transition: none !important; }
 }
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-tabs [role="tablist"] { background: hsl(var(--surface-muted)); border-radius: var(--ui-radius); gap: var(--ui-space-xs); }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-tabs [role="tab"] { font-weight: 500; border-radius: var(--ui-radius-sm); }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-tabs [role="tab"][aria-selected="true"] {
+      color: hsl(var(--ink));
+      background: hsl(var(--surface));
+      box-shadow: inset 0 0 0 1px hsl(var(--line));
+    }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+@media (forced-colors: active) {
+.ui-tabs [role="tab"][aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+}
+}

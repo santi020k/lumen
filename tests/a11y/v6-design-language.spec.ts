@@ -126,3 +126,96 @@ test('nested santi020k light success foreground stops at an inner theme boundary
   })
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
 })
+
+for (const scheme of ['light', 'dark']) {
+  test(`default controls retain their identity across nested theme boundaries in ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openPreview(page, 'button')
+    const preview = page.locator('.component-doc-preview')
+    const action = preview.getByRole('button', { name: 'Default', exact: true })
+    await preview.evaluate((element, value) => {
+      element.setAttribute('data-theme', value)
+      element.setAttribute('data-lumen-preset', 'default')
+    }, scheme)
+    await expect(action).toHaveCSS('box-shadow', 'none')
+    const defaultFill = await action.evaluate(element => getComputedStyle(element).backgroundColor)
+    const radius = await action.evaluate(element => {
+      const style = getComputedStyle(element)
+
+      return { height: element.getBoundingClientRect().height, radius: Number.parseFloat(style.borderRadius) }
+    })
+    expect(radius.radius).toBeLessThan(radius.height / 2)
+
+    await preview.evaluate(element => { element.setAttribute('data-lumen-preset', 'signal'); })
+    await expect(action).not.toHaveCSS('box-shadow', 'none')
+    await expect(action).not.toHaveCSS('background-color', defaultFill)
+
+    await preview.evaluate(element => { element.removeAttribute('data-lumen-preset'); })
+    await expect(action).toHaveCSS('box-shadow', 'none')
+    await expect(action).toHaveCSS('background-color', defaultFill)
+  })
+}
+
+test('checkbox marks follow semantic ink across inherited default and named theme scopes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openPreview(page, 'checkbox')
+  const preview = page.locator('.component-doc-preview')
+  const checked = preview.locator('input[name="terms"]')
+  const mixed = preview.locator('input[name="permissions"]')
+  await mixed.evaluate(element => {
+    if (element instanceof HTMLInputElement) element.indeterminate = true
+  })
+
+  for (const appearance of [
+    { root: 'dark', preset: 'default', scheme: '' },
+    { root: 'light', preset: 'default', scheme: 'dark' },
+    { root: 'dark', preset: 'default', scheme: 'light' },
+    { root: 'dark', preset: 'glass', scheme: '' },
+    { root: 'dark', preset: 'studio', scheme: '' }
+  ]) {
+    await preview.evaluate((element, value) => {
+      document.documentElement.setAttribute('data-theme', value.root)
+      document.documentElement.removeAttribute('data-lumen-preset')
+      element.removeAttribute('data-theme')
+      element.setAttribute('data-lumen-preset', value.preset)
+      if (value.scheme) element.setAttribute('data-lumen-scheme', value.scheme)
+      else element.removeAttribute('data-lumen-scheme')
+    }, appearance)
+
+    for (const checkbox of [checked, mixed]) {
+      const colors = await checkbox.evaluate(element => {
+        const probe = document.createElement('span')
+        probe.style.color = 'hsl(var(--on-brand))'
+        element.parentElement?.append(probe)
+        const expected = getComputedStyle(probe).color
+        const glyph = getComputedStyle(element, '::before')
+        const result = {
+          expected,
+          fill: getComputedStyle(element).backgroundColor,
+          ink: glyph.borderBottomColor,
+          stroke: glyph.borderBottomWidth,
+          style: glyph.borderBottomStyle
+        }
+        probe.remove()
+        return result
+      })
+      expect(colors.ink).toBe(colors.expected)
+      expect(colors.ink).not.toBe(colors.fill)
+      expect(colors.stroke).toBe('2px')
+      expect(colors.style).toBe('solid')
+    }
+  }
+})
+
+test('preset-only default controls inherit the dark scheme and remain flat', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openPreview(page, 'button')
+  const preview = page.locator('.component-doc-preview')
+  await preview.evaluate(element => {
+    document.documentElement.setAttribute('data-theme', 'lumen-dark')
+    document.documentElement.removeAttribute('data-lumen-preset')
+    element.removeAttribute('data-theme')
+    element.setAttribute('data-lumen-preset', 'default')
+  })
+  await expect(preview.getByRole('button', { name: 'Default', exact: true })).toHaveCSS('box-shadow', 'none')
+})

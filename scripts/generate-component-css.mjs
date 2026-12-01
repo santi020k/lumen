@@ -43,7 +43,7 @@ if (JSON.stringify(componentFiles) !== JSON.stringify(Object.keys(metadata.compo
 const foundation = readCssNodes(shared.foundation)
   .filter(node => node.text.trim() !== layerOrder.trim()).map(node => node.text).join('\n\n')
 
-outputs.set('packages/core/styles/foundation.css', banner + layerOrder + foundation + '\n')
+outputs.set('packages/core/styles/foundation.css', banner + layerOrder + foundation.replaceAll('url("./fonts/', 'url("../fonts/') + '\n')
 
 for (const [entry, rules] of Object.entries(shared.appearances)) {
   const path = `styles/${entry}.css`
@@ -56,7 +56,7 @@ for (const [entry, rules] of Object.entries(shared.appearances)) {
 }
 
 // Full CSS uses relative imports so it also works outside a package-aware bundler.
-outputs.set('packages/core/styles/lumen.css', banner + canonical.replaceAll('@import "./styles/', '@import "./'))
+outputs.set('packages/core/styles/lumen.css', banner + canonical.replaceAll('@import "./styles/', '@import "./').replaceAll('url("./fonts/', 'url("../fonts/'))
 
 for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar']) {
   const path = `styles/themes/${theme}.css`

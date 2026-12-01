@@ -858,3 +858,7 @@ The Swift release version follows the umbrella version in `registry/release-mani
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+### Default v6 typography
+
+The v6 default preset and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. Dynamic Type and explicitly supplied text styles remain supported. Named themes keep their own typography; Studio and Glass retain their prior font behavior.

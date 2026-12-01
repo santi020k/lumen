@@ -211,3 +211,12 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     }
 }
 #endif
+
+@Test func defaultFoundationRegistersInterWithoutReplacingNamedTypography() {
+    #expect(LumenTheme.light.fontFamily == "Inter")
+    #expect(LumenTheme.dark.fontFamily == "Inter")
+    #expect(LumenTheme(preset: .default, scheme: .dark).fontFamily == "Inter")
+    #expect(LumenTheme(preset: .studio, scheme: .light).fontFamily == nil)
+    let custom = LumenTextStyles(body: .system(.body, design: .monospaced))
+    #expect(LumenTheme(preset: .default, scheme: .light, textStyles: custom).textStyles.body == custom.body)
+}

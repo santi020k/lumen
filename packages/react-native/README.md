@@ -917,3 +917,12 @@ After publication, repeat the native proof against the exact npm artifact with
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+### Default v6 typography
+
+The default theme uses Inter on iOS. Register `lumenThemeFonts.inter.source` from
+`@santi020k/lumen-react-native/fonts` under the family `Inter` before rendering, for example
+with Expo Font. The optional font entrypoint keeps registration under app control.
+Android retains the system-font fallback unless the app registers static Inter weights and
+sets `appearance.androidFontFamily` to that registered family; the variable font limitations
+above still apply. Named theme typography and explicit appearance overrides remain unchanged.

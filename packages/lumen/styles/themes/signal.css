@@ -117,7 +117,7 @@
 @layer lumen.tokens.foundation {
   /* BEGIN:generated-nested */
   :where([data-lumen-preset="signal"] [data-lumen-preset]:not([data-lumen-preset="signal"])) {
-    --ui-font: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+    --ui-font: "Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif;
     --ui-heading-weight: initial;
     --ui-heading-tracking: initial;
     --ui-border-width: 1px;

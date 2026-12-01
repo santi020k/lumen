@@ -34,16 +34,16 @@
 :root:not([data-theme]),
 :root[data-theme="light"],
 :root[data-theme="lumen-light"] {
-  --app-font-sans: var(--santi020k-font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
-  --app-font-display: var(--santi020k-font-display, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
+  --app-font-sans: var(--ui-font);
+  --app-font-display: var(--ui-font);
   --theme-bg: var(--canvas);
-  --glow: 38 92% 50%;
+  --glow: var(--accent);
 }
 
 :root[data-theme="dark"],
 :root[data-theme="lumen-dark"] {
-  --app-font-sans: var(--santi020k-font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
-  --app-font-display: var(--santi020k-font-display, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
+  --app-font-sans: var(--ui-font);
+  --app-font-display: var(--ui-font);
   --theme-bg: var(--canvas);
   --glow: var(--brand);
 }

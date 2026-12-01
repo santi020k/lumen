@@ -2953,6 +2953,11 @@ describe('progress and history contracts', () => {
         currentLabel="Here"
       />
     )
+    const homeLabel = root.container.queryAll(instance => instance.type === 'Text' && readProp(instance, 'children') === 'Home')
+    expect(homeLabel).toHaveLength(1)
+    for (const label of homeLabel) {
+      expect(readProp(label, 'style')).toMatchObject({ color: createLumenTheme('light').colors.brand })
+    }
     const home = findByAccessibilityLabel(root, 'Home')
     act(() => {
       callAction(readProp(home, 'onPress'), 'Missing breadcrumb action')

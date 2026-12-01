@@ -1,5 +1,6 @@
 import { lumenCssColorTokens, lumenRadii, lumenSpacing } from './foundations.generated.js'
 import { type LumenThemePreset, lumenThemePresetDefinitions } from './theme-presets.generated.js'
+import { lumenFont, lumenRadius } from './tokens.js'
 
 export { type LumenSurfaceMaterial, type LumenThemePreset, lumenThemePresetDefinitions } from './theme-presets.generated.js'
 
@@ -432,13 +433,13 @@ const createGlassThemeTokens = (
 }
 
 const lumenRadiusTokens: Pick<LumenThemeTokens, LumenRadiusTokenName> = {
-  'ui-radius': '0.625rem',
-  'ui-radius-lg': '0.75rem',
-  'ui-radius-sm': '0.375rem'
+  'ui-radius': lumenRadius.base,
+  'ui-radius-lg': lumenRadius.lg,
+  'ui-radius-sm': lumenRadius.sm
 }
 
 const lumenTypographyTokens: Pick<LumenThemeTokens, LumenTypographyTokenName> = {
-  'ui-font': '"Montserrat", "Avenir Next", "Segoe UI", sans-serif'
+  'ui-font': lumenFont
 }
 
 const lumenMotionTokens: Pick<LumenThemeTokens, LumenMotionTokenName> = {
@@ -524,7 +525,9 @@ export const createThemePreset = (
     ...createStructureTokens(222, scheme),
     ...definition.effects[scheme],
     'ui-border-width': `${definition.borderWidth}px`,
-    'ui-font': definition.fontFamily.map(family => ['system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`).join(', '),
+    'ui-font': definition.fontFamily
+      .map(family => ['ui-sans-serif', 'system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`)
+      .join(', '),
     'ui-radius-sm': `${lumenRadii.sm / 16 * definition.radiusScale}rem`,
     'ui-radius': `${lumenRadii.md / 16 * definition.radiusScale}rem`,
     'ui-radius-lg': `${lumenRadii.lg / 16 * definition.radiusScale}rem`,

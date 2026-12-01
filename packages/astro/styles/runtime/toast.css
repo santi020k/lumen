@@ -451,6 +451,74 @@
 .ui-media-thumbnail .ui-button__content { display: grid; min-width: 0; width: 100%; gap: var(--ui-space-xs); }
 
 @layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-button-link { --ui-button-link-radius: var(--ui-radius-sm); }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-button:is(.ui-button--default, .ui-button--primary) {
+      box-shadow: none;
+      font-weight: 550;
+    }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-button:is(.ui-button--default, .ui-button--primary):not(.ui-button--tone-danger, .ui-button--tone-success, :disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading):hover {
+      background: color-mix(in srgb, hsl(var(--brand-solid)) 90%, hsl(var(--surface)));
+      border-color: transparent;
+      box-shadow: none;
+    }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):is(:not(:disabled, [aria-disabled="true"], .ui-button--disabled), .ui-button--loading) {
+      background: hsl(var(--brand-soft));
+      color: hsl(var(--brand));
+    }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success, :disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading):hover {
+      background: color-mix(in srgb, hsl(var(--brand)) 12%, hsl(var(--surface)));
+    }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-button--destructive:not(.ui-button--tone-danger, .ui-button--tone-success):is(:not(:disabled, [aria-disabled="true"], .ui-button--disabled), .ui-button--loading) {
+      background: color-mix(in srgb, hsl(var(--danger)) 8%, hsl(var(--surface)));
+      border-color: transparent;
+      color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--ink)));
+    }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+.ui-button--destructive:not(.ui-button--tone-danger, .ui-button--tone-success, :disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading):hover {
+      background: color-mix(in srgb, hsl(var(--danger)) 13%, hsl(var(--surface)));
+    }
+}
+}
+
+@layer lumen.components {
+@scope (:where(:root:not([data-theme]), [data-theme="light"], [data-theme="dark"], [data-theme="lumen-light"], [data-theme="lumen-dark"], [data-lumen-preset="default"]):not([data-lumen-preset]:not([data-lumen-preset="default"]))) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+@media (forced-colors: active) {
+.ui-button { border-color: ButtonBorder; }
+}
+}
+}
+
+@layer lumen.components {
 .ui-button--icon.ui-button--loading > .ui-spinner {
   position: absolute;
   inset: 0;

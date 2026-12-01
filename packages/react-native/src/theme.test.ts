@@ -27,6 +27,7 @@ describe('native appearance presets', () => {
     expect(theme.colors).toEqual(lumenColorTokens[scheme])
     expect(theme.radii).toEqual(lumenRadii)
     expect(theme.spacing).toEqual(lumenSpacing)
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Inter')
   })
 
   test.each(['light', 'dark'] as const)('uses studio foundations without changing status colors in %s', scheme => {
@@ -34,7 +35,7 @@ describe('native appearance presets', () => {
 
     expect(theme.colors.danger).toBe(lumenColorTokens[scheme].danger)
     expect(theme.colors.brandSolid).toBe(theme.colors.ink)
-    expect(theme.radii.md).toBe(6)
+    expect(theme.radii.md).toBeCloseTo(7.2)
     expect(theme.elevation.raised).toBe(0)
   })
 
@@ -54,7 +55,7 @@ describe('native appearance presets', () => {
     expect(resolveLumenTextStyle(theme, 'body', 'ios').fontSize).toBe(18)
     expect(resolveLumenTextStyle(theme, 'body', 'ios').lineHeight).toBe(27)
     expect(theme.appearance?.borderWidth).toBe(2)
-    expect(createLumenTheme('light', { preset: 'studio' }).radii.md).toBe(6)
+    expect(createLumenTheme('light', { preset: 'studio' }).radii.md).toBeCloseTo(7.2)
   })
 })
 
