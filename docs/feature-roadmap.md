@@ -218,6 +218,48 @@ Recipe need examples and interaction tests, not a new primitive.
 - [SwiftUI selection cards with directional consumer padding](archive/native-consumer-backlog-v4.md#swiftui-selection-cards-with-directional-consumer-padding): Document directional host insets and stable domain identities; evaluate a directional-inset API only if composition cannot satisfy the example.
 - [SwiftUI non-action surfaces inside existing menu buttons](archive/native-consumer-backlog-v4.md#swiftui-non-action-surfaces-inside-existing-menu-buttons): Add resolved-name/value fixtures, one activation owner, and before/after density checks.
 
+### Components that consumer projects build themselves
+
+A survey of 22 santi020k consumer projects on 2026-11-30 found these components rebuilt locally
+in several of them. The count in each item is how many projects build their own version. Check
+each item against the current catalog before starting, and prefer a recipe when a composition
+of existing primitives covers the need.
+
+- **P1: Site header, site footer, and app top bar (web).** 11 projects. Brand lockup,
+  navigation, theme toggle, CTA, a mobile menu, and an optional shrink on scroll. The app bar
+  adds a sidebar trigger, a context path, status, and actions. Today this means composing
+  NavigationMenu, ThemeToggle, and Collapsible.
+- **P1: PageHeader, SectionHeader, and Hero (web).** 12 projects. Eyebrow, title, lede, and an
+  actions slot. Native `section-header` exists; web has only Eyebrow and Typography.
+- **P1: Status dot.** 8 projects. A pulsing or static dot inside Badge and Eyebrow, plus a
+  standalone dot for widgets. Add a dot variant to Badge before considering a new primitive.
+- **P1: Terminal block and install one-liner.** 6 projects each. A window with terminal chrome,
+  prompt lines, and toned output, and an inline `$ pnpm add …` command with a copy button.
+  Code, CodeTabs, CopyButton, and DeviceFrame cover parts of this.
+- **P2: Feature grid and numbered docs steps.** 7 projects each. These are likely recipes over
+  Grid, Card, and an ordered list. Stepper targets wizard progress, not documentation steps.
+- **P2: Settings row and sidebar nav item (web).** 6 projects. A label and description beside a
+  control, and a sidebar link with an icon, two-line label, and `aria-current`. Native
+  `settings-row` exists. Also consider a responsive Sidebar that collapses into a Sheet.
+- **P2: Countdown and live elapsed timer.** 2 projects, one of them on three platforms. Must
+  announce updates politely and respect reduced motion.
+- **P2: Swipe card and swipe actions.** 2 projects, web and React Native.
+- **P2: Reorderable list and floating selection or bulk-action bar.** 2 projects each.
+- **P2: Native app scaffolding.** Screen scaffold (safe areas, keyboard, readable width), a
+  general modal that adapts between sheet and dialog, bottom tab bar and navigation rail, and
+  entrance motion. 4 projects.
+- **P3: Smaller web gaps.** Each comes from one or two projects:
+  - Forms and input: character counter (pairs with the SwiftUI character-limit item above), a
+    Turnstile-style captcha slot, schema-validated form and form-in-dialog recipes.
+  - Data and navigation: DataTable expandable rows and per-row menus, load-more feed,
+    prev/next pager, heading permalink, top route-progress bar.
+  - Status and display: segmented quota meter, money display, stat strip container,
+    changelog list, notification bell.
+- **P3: Catalog and adoption gaps.** `LumenShortcutRecorder` and `LumenSymbolPicker` exist in
+  the Swift source but are missing from `registry/native-components.json`. Consumers also
+  rebuilt React `ErrorBoundary`, KanbanBoard (check keyboard moves and column counts), native
+  image comparison, and TextRoll, which suggests discoverability or contract gaps.
+
 ### Web delivery
 
 - Continue moving independent Astro behaviors behind selector-gated controller chunks while
