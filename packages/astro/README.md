@@ -45,6 +45,7 @@
 - [Optimized images](#optimized-images)
 - [Kanban boards](#kanban-boards)
 - [Motion](#motion)
+- [Scroll-linked motion](#scroll-linked-motion)
 - [Glass surfaces](#glass-surfaces)
 - [Semantic stat roots](#semantic-stat-roots)
 - [Consumer composition recipes](#consumer-composition-recipes)
@@ -660,6 +661,55 @@ ownership of state, focus, and DOM removal. Set `data-ui-motion="reduce"` on a c
 reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
+
+## Scroll-linked motion
+
+`Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations only, so
+they do not need `UIPrimitives`. Both stay static where scroll-driven animations are unsupported,
+under the system reduced-motion preference, and inside a `data-ui-motion="reduce"` ancestor. They
+are decorative: content order, reading order, and focus never change.
+
+`Parallax` moves its direct children while the root crosses the viewport. The root names a view
+timeline and never moves; each child uses the individual `translate` and `scale` properties and an
+animation, so wrap a child that already sets them or runs its own animation, such as a
+`ScrollReveal`. A `figcaption` or a nested `Parallax` root stays put. `from` and `to` (defaults `-6`
+and `6`) are vertical offsets as a percentage of each child's own height, clamped to -50–50. `zoom`
+(1–1.5) is a constant scale, and `clip` clips the children to the root for framed images. Choose a
+zoom of at least 1 + 2 × the largest offset so the image always covers its frame, which caps clipped
+offsets at ±25. Keep unclipped drift modest: a moving child paints above its neighbors and can
+cover their links. Children must be block or replaced boxes (give a `picture` `display: block`),
+and an `overflow: hidden` ancestor becomes the scroll container that drives the timeline. `as`
+accepts `div`, `figure`, or `section`.
+
+```astro
+<Parallax as="figure" clip from={-3} to={3} zoom={1.08}>
+  <Image alt="Team planning around a whiteboard" src={cover} />
+</Parallax>
+
+<Parallax from={0} to={-20}>
+  <Card>Notes that drift past the copy</Card>
+</Parallax>
+```
+
+`ViewProgress` exposes a registered, non-inherited `<number>` custom property,
+`--ui-view-progress`, that runs from 0 to 1 on its own root while the root crosses the viewport.
+Style the root through `class` with `calc()`; a descendant opts in with
+`--ui-view-progress: inherit`. `range` (`cover`, `contain`, `entry`, or `exit`) selects the part of
+the pass that maps to 0–1. The property rests at 1 without scroll-driven animations or with reduced
+motion, so make 1 the intended static appearance.
+
+```astro
+<ViewProgress as="section" class="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</ViewProgress>
+```
+
+```css
+.arc-sheet {
+  border-start-start-radius: calc((1 - var(--ui-view-progress)) * 4rem);
+  border-start-end-radius: calc((1 - var(--ui-view-progress)) * 4rem);
+}
+```
 
 ## Marquee
 

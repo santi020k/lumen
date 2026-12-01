@@ -139,8 +139,8 @@ Use the framework requested by the user. Every adapter shares the same Lumen fou
 | Web Components             | `@santi020k/lumen-elements`                                            | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
 | React Native / Expo        | `@santi020k/lumen-react-native`                                        | `@santi020k/lumen-react-native`              | Not applicable                         |
 | Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.0.0`  | `LumenUI`                                    | Not applicable                         |
-| Android / Compose          | Maven Central `com.santi020k:lumen-compose:4.2.0`                       | `com.santi020k.lumen`                        | Not applicable                         |
-| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:4.2.0`                  | `com.santi020k.lumen`                        | Not applicable                         |
+| Android / Compose          | Maven Central `com.santi020k:lumen-compose:5.0.0`                       | `com.santi020k.lumen`                        | Not applicable                         |
+| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:5.0.0`                  | `com.santi020k.lumen`                        | Not applicable                         |
 | Package metadata           | `@santi020k/lumen-core`                                                | `@santi020k/lumen-core`                      | Not applicable                         |
 | Optional web brand icons   | `@santi020k/lumen-icons-brand`                                         | Register once, then use the framework `Icon` | Uses framework styles                  |
 
@@ -151,7 +151,7 @@ adapters do not install the `lumen` command since v5.
 For React Native, mount one `LumenProvider` near the app root. For SwiftUI, attach the `LumenUI`
 Swift Package product to the application target, use an exact or compatible release-version rule,
 and apply `.lumenTheme(...)` near the root. For Compose, install
-`com.santi020k:lumen-compose:4.2.0` from Maven Central and wrap content in `LumenTheme`. Native
+`com.santi020k:lumen-compose:5.0.0` from Maven Central and wrap content in `LumenTheme`. Native
 adapters do not load CSS or the Astro runtime.
 
 React Native can use ordinary React hooks and platform-neutral application hooks. Import native
@@ -162,7 +162,7 @@ import DOM-dependent hooks from `@santi020k/lumen-react` into a native bundle. S
 in an application workspace package and keep the Lumen rendering adapter at each app boundary.
 
 For watchOS, use the focused `LumenWatch*` contracts from the same Swift package. For Wear OS,
-install `com.santi020k:lumen-compose-wear:4.2.0` and wrap wearable content in `LumenWearTheme`
+install `com.santi020k:lumen-compose-wear:5.0.0` and wrap wearable content in `LumenWearTheme`
 inside the application-owned Wear Material theme. Keep complications, tiles, rotary input,
 Always On behavior, haptics, synchronization, navigation, and health or safety logic app-owned.
 
@@ -204,6 +204,12 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
   CSS-only in Astro, React, and Web Components, reads the label once to assistive technology, and
   respects reduced motion. Pass `mode="chars"` for a per-grapheme stagger. It is web-only; native
   text animation stays in the app.
+- Use `Parallax` for decorative scroll depth and `ViewProgress` to scrub one element's own styles;
+  do not add GSAP or scroll listeners for either. Both are CSS-only, web-only, and static under
+  reduced motion. `Parallax` moves its direct children: for a framed photo pass `clip` with a `zoom`
+  of at least 1 + 2 × the largest offset (`from={-3} to={3} zoom={1.08}`). `ViewProgress` runs
+  `--ui-view-progress` from 0 to 1 on its root; read it with `calc()` in a class on that root and
+  make 1 the static appearance.
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal

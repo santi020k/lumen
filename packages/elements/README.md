@@ -414,14 +414,15 @@ Add `ui-image--invert-dark` only to monochrome artwork that needs inversion on d
 
 Elements emit the same `ui-*` classes and `data-ui-*` attributes as the Astro primitives. Astro
 remains the reference package, and the Web Components adapter now carries matching light-DOM
-behavior for DataTable, Dialog, Popover, DropdownMenu, ContextMenu, Tabs, Select, ThemeBuilder,
-Toast, Tooltip, forms, Calendar, InputOTP, DateRangePicker, RichTextEditor, Schedule, Resizable,
-VirtualList, FileUpload, Tour, Anchor, CopyButton, Progress, Transfer, Mentions, Cascader, and TreeSelect: selection,
-validation, calendar grids, OTP segmentation, date range syncing, rich text command, context menu,
-schedule and file drag/drop, anchored tours, scroll spy, collection transfer, mention insertion,
-hierarchical selection, resizable pane sizing, theme, and range events, ARIA state, keyboard
-navigation, Escape/outside dismissal, focus return/trapping, native form participation, and the
-document-level toast controller events.
+behavior for DataTable, Dialog, Drawer, Sheet, Popover, DropdownMenu, ContextMenu, Tabs, Select,
+ThemeBuilder, Toast, Tooltip, forms, Calendar, InputOTP, DateRangePicker, RichTextEditor, Schedule,
+Resizable, VirtualList, FileUpload, Tour, Anchor, CopyButton, Progress, Transfer, Mentions,
+Cascader, TreeSelect, and SpeedDial: selection, validation, calendar grids, OTP segmentation, date
+range syncing, rich text command, context menu, schedule and file drag/drop, anchored tours, scroll
+spy, collection transfer, mention insertion, hierarchical selection, speed dial action menus,
+resizable pane sizing, theme, and range events, ARIA state, keyboard navigation, Escape/outside
+dismissal, focus return/trapping, native form participation, and the document-level toast
+controller events.
 
 ## Interactive behavior
 
@@ -480,8 +481,16 @@ Calendar attribute updates preserve the focused day in the owning document after
 Calendar form resets restore the latest configured `value` attribute; interactive date selections
 do not replace that reset baseline. Form error summaries can focus associated native controls
 outside the form subtree when their `form` attribute names that form.
-FileUpload, Tour, Anchor, CopyButton, Progress, ScrollProgress, Transfer, Mentions, Cascader, and TreeSelect also run directly through
-their registered custom elements; no Astro runtime or host controller is required.
+FileUpload, Tour, Anchor, CopyButton, Progress, ScrollProgress, Transfer, Mentions, Cascader,
+TreeSelect, Drawer, Sheet, and SpeedDial also run directly through their registered custom elements;
+no Astro runtime or host controller is required.
+
+`lumen-speed-dial` manages `data-state="open" | "closed"` and `aria-expanded` on its owned
+`[data-ui-speed-dial-trigger]` and `[data-ui-speed-dial-actions]` controls. Arrow keys on the
+trigger open the menu and focus the first or last available action, while Arrow keys, `Home`, and
+`End` inside the action list loop across enabled items (retaining `aria-disabled="true"` items in
+focus order while suppressing activation). Clicking an enabled action, pressing `Escape`, or
+pressing outside closes the menu and restores trigger focus where appropriate.
 Rich text controls may provide `data-ui-editor-value` for commands such as `formatBlock` and
 `createLink`; editable surfaces emit `ui:editor-change` with both HTML and plain text, support common
 formatting shortcuts, and keep toggle controls synchronized through `aria-pressed`.
@@ -608,6 +617,32 @@ accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger
 <h1><lumen-split-text text="Ship calm interfaces" trigger="load"></lumen-split-text></h1>
 ```
 
+`lumen-parallax` and `lumen-view-progress` follow the scroll position with CSS scroll-driven
+animations; the elements only turn their attributes into classes and clamped custom properties.
+Both stay static where scroll-driven animations are unsupported, under reduced motion, and inside a
+`data-ui-motion="reduce"` ancestor.
+
+`lumen-parallax` moves its direct children with the individual `translate` and `scale` properties
+while it crosses the viewport. `from` and `to` (defaults `-6` and `6`) are percentages of each
+child's height, clamped to -50–50; `zoom` (1–1.5) keeps an image covering its frame when the
+boolean `clip` attribute is set, so use at least 1 + 2 × the largest offset. Wrap a child that
+already sets `translate`, `scale`, or its own animation. `lumen-view-progress`
+runs a registered, non-inherited `--ui-view-progress` number from 0 to 1 on itself across its
+`range` (`cover`, `contain`, `entry`, or `exit`); style it through `class` with `calc()` and make 1
+the intended static appearance.
+
+```html
+<lumen-parallax clip from="-3" to="3" zoom="1.08">
+  <lumen-image>
+    <img alt="Team planning around a whiteboard" height="800" src="/team.jpg" width="1200">
+  </lumen-image>
+</lumen-parallax>
+
+<lumen-view-progress class="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</lumen-view-progress>
+```
+
 ### Elements labels and dialogs
 
 `lumen-input` owns an internal native control. Name that control using `aria-labelledby` pointing
@@ -620,8 +655,10 @@ For article reading, `lumen-scroll-progress target-id="article-id"` measures onl
 element. Omit the attribute for document progress. Missing targets retain document progress, and
 resize or content reflow refreshes the measurement.
 
-Use `lumen-dialog` as the behavior owner. Its public methods are `show(trigger?)` and `close()`,
-not `showModal()` on the custom host. A native `dialog` child is its documented modal contract:
+Use `lumen-dialog`, `lumen-drawer`, or `lumen-sheet` as the behavior owner (with matching
+`data-ui-dialog-*`, `data-ui-drawer-*`, and `data-ui-sheet-*` trigger and close attributes). Their
+public methods are `show(trigger?)` and `close()`, not `showModal()` on the custom host. A native
+`dialog` child is their documented modal contract:
 
 ```html
 <lumen-button data-ui-dialog-trigger="profile-dialog">Edit profile</lumen-button>
@@ -637,10 +674,12 @@ not `showModal()` on the custom host. A native `dialog` child is its documented 
 </lumen-dialog>
 ```
 
-Register `Button`, `Dialog`, `Field`, `Input`, and `Label` through `defineLumenElements` before use.
-The dialog behavior focuses its first focusable control, handles Escape, traps focus, and returns
-focus to its trigger. Keep draft state in the form control or application; closing does not reset it.
-Do not replace this behavior with a parallel native-dialog controller.
+Register `Button`, `Dialog` (or `Drawer` / `Sheet`), `Field`, `Input`, and `Label` through
+`defineLumenElements` before use. The dialog behavior preserves any `[autofocus]` target before
+falling back to the first focusable control, handles Escape and backdrop/outside dismissal, traps
+focus, ignores disabled or canceled triggers and close controls, and returns focus to the initial
+opener. Keep draft state in the form control or application; closing does not reset it. Do not
+replace this behavior with a parallel native-dialog controller.
 
 ## DatePicker accessibility
 

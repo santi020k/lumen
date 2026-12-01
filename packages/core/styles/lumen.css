@@ -2232,11 +2232,29 @@
   padding-inline-start: 1.25rem;
 }
 
-/* Author lists keep their markers when a CSS reset (such as Tailwind preflight) removes them.
- * Lists with a class belong to a component that owns its own list styling. */
-.ui-prose :where(ul:not([class])) { list-style-type: disc; }
-.ui-prose :where(ol:not([class])) { list-style-type: decimal; }
-.ui-prose :where(:is(ul, ol):not([class]) ul:not([class])) { list-style-type: circle; }
+/* Restore markers on bare lists: CSS resets such as Tailwind preflight remove them, and
+   prose without bullets or numbers reads as unrelated lines. Classed lists keep their own. */
+.ui-prose :where(ul:not([class])) {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+}
+
+.ui-prose :where(ol:not([class])) {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+
+.ui-prose :where(li ul:not([class])) {
+  list-style: circle;
+}
+
+.ui-prose :where(ul:not([class]), ol:not([class])) > :where(li)::marker {
+  color: hsl(var(--ink-muted));
+}
+
+.ui-prose :where(ul:not([class]), ol:not([class])) > :where(li + li) {
+  margin-block-start: 0.375em;
+}
 
 :where(.ui-prose) :where(a:not(.ui-link, .ui-button)) {
   color: hsl(var(--brand));
@@ -2886,6 +2904,97 @@
   }
 }
 
+/* Parallax moves its direct children while the root crosses the viewport. The root names the
+   view timeline and never moves, so its observed box stays stable; the children use the
+   individual translate and scale properties so a consumer transform still composes. Captions
+   and nested Parallax roots stay put, and :where keeps the child selector easy to override.
+   Children rest in place where scroll-driven animations are unsupported or motion is reduced. */
+.ui-parallax {
+  display: block;
+  view-timeline: --ui-parallax y;
+}
+
+.ui-parallax--clip {
+  overflow: clip;
+}
+
+/* Zoom is unset at 1, so resting children keep scale: none and create no stacking context. */
+.ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+  scale: var(--ui-parallax-zoom, none);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-parallax > :not(:where(figcaption, .ui-parallax)) {
+      animation: ui-parallax linear both;
+      animation-range: cover;
+      animation-timeline: --ui-parallax;
+    }
+  }
+}
+
+@keyframes ui-parallax {
+  from {
+    translate: 0 var(--ui-parallax-from, -6%);
+  }
+
+  to {
+    translate: 0 var(--ui-parallax-to, 6%);
+  }
+}
+
+/* ViewProgress scrubs a registered number from 0 to 1 on its own root as it crosses the
+   viewport. It is not inherited, so each frame restyles only that element; it rests at 1, the
+   finished state, without scroll-driven animations or with reduced motion. */
+@property --ui-view-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.ui-view-progress {
+  display: block;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-view-progress {
+      animation: ui-view-progress linear both;
+      animation-range: cover;
+      animation-timeline: view();
+    }
+
+    .ui-view-progress--contain {
+      animation-range: contain;
+    }
+
+    .ui-view-progress--entry {
+      animation-range: entry;
+    }
+
+    .ui-view-progress--exit {
+      animation-range: exit;
+    }
+  }
+}
+
+@keyframes ui-view-progress {
+  from {
+    --ui-view-progress: 0;
+  }
+
+  to {
+    --ui-view-progress: 1;
+  }
+}
+
+/* A local preference holds both static even without the optional motion stylesheet. */
+:is([data-ui-motion="reduce"] .ui-parallax, [data-ui-motion="reduce"].ui-parallax) > *,
+[data-ui-motion="reduce"] .ui-view-progress,
+[data-ui-motion="reduce"].ui-view-progress {
+  animation: none;
+}
+
 /* Words stay on one line; whitespace between them remains ordinary text. */
 .ui-split-text__word {
   white-space: nowrap;
@@ -3001,12 +3110,41 @@
   box-shadow: var(--ui-shadow-sm);
 }
 
+/* Content always stacks in the first column, whether or not it is wrapped in __body.
+   Action and dismiss controls get trailing columns only when they are present. */
 .ui-toast {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 0.75rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.ui-toast:has(> :is(.ui-toast__action, .ui-toast__dismiss)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ui-toast:has(> .ui-toast__action):has(> .ui-toast__dismiss) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.ui-toast > * {
+  margin-block: 0;
+}
+
+.ui-toast > :not(.ui-toast__action, .ui-toast__dismiss) {
+  grid-column: 1;
+}
+
+.ui-toast > .ui-toast__action {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.ui-toast > .ui-toast__dismiss {
+  grid-row: 1;
+  grid-column: -2;
 }
 
 .ui-alert {
@@ -3018,8 +3156,7 @@
   color: hsl(var(--ink));
 }
 
-.ui-alert > * + *,
-.ui-toast > * + * {
+.ui-alert > * + * {
   margin-block-start: 0.25rem;
 }
 
@@ -3061,25 +3198,35 @@
   color: hsl(var(--ink));
 }
 
+/* Tones mix into the surface instead of using alpha, so a floating toast stays opaque
+   over page content and every tone keeps a quiet, hairline-weight border. */
 .ui-alert--destructive,
 .ui-toast--destructive {
-  border-color: hsl(var(--danger) / 0.36);
-  background: hsl(var(--danger) / 0.08);
+  border-color: color-mix(in srgb, hsl(var(--danger)) 24%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--danger)) 6%, hsl(var(--surface)));
   color: hsl(var(--ink));
 }
 
 .ui-alert--success,
 .ui-toast--success {
-  border-color: hsl(var(--success) / 0.36);
-  background: hsl(var(--success) / 0.08);
+  border-color: color-mix(in srgb, hsl(var(--success)) 24%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--success)) 6%, hsl(var(--surface)));
   color: hsl(var(--ink));
 }
 
 .ui-alert--warning,
 .ui-toast--warning {
-  border-color: hsl(var(--warning) / 0.42);
-  background: hsl(var(--warning) / 0.1);
+  border-color: color-mix(in srgb, hsl(var(--warning)) 30%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--warning)) 8%, hsl(var(--surface)));
   color: hsl(var(--ink));
+}
+
+.ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
+  box-shadow: none;
+}
+
+.ui-alert > :is(strong, b, h2, h3, h4, h5, h6, .ui-alert__title) {
+  font-weight: 600;
 }
 
 /* A leading icon sits in its own column; the remaining content stacks beside it. */
@@ -3844,6 +3991,7 @@ lumen-date-picker.ui-date-picker-field {
 @media (forced-colors: active) { .ui-phone-input__picker:has(select:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; } }
 
 .ui-checkbox {
+  position: relative;
   display: inline-grid;
   place-content: center;
   width: 1rem;
@@ -3865,7 +4013,11 @@ lumen-date-picker.ui-date-picker-field {
 
 /* The mark follows on-brand so bright dark-mode and custom fills retain contrast.
    Borders work without SVG masks, including renderers with partial masking support. */
+/* Marks are positioned out of flow so checked, mixed, and empty boxes share one baseline. */
 .ui-checkbox:checked::before {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   box-sizing: content-box;
   width: 0.45rem;
   height: 0.25rem;
@@ -3876,31 +4028,75 @@ lumen-date-picker.ui-date-picker-field {
   transform: translateY(-0.05rem) rotate(-45deg);
 }
 
+/* A borderless fieldset: the legend reads as a field label instead of notching a frame,
+   matching CheckboxGroup and keeping grouped choices visually light. */
 .ui-radio-group {
   display: grid;
-  gap: 0.7rem;
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface));
-  padding: 0.9rem;
+  gap: 0.625rem;
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
 }
 
 .ui-radio-group legend {
-  padding-inline: 0.2rem;
+  float: inline-start;
+  inline-size: 100%;
+  margin-block-end: 0.375rem;
+  padding: 0;
   color: hsl(var(--ink));
-  font-weight: 650;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ui-radio-group legend + * {
+  clear: both;
 }
 
 .ui-radio-group :where(label) {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: hsl(var(--ink-soft));
+  gap: 0.625rem;
+  color: hsl(var(--ink));
   font-size: 0.875rem;
 }
 
 .ui-radio-group input[type="radio"] {
-  accent-color: hsl(var(--brand));
+  flex: 0 0 auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  appearance: none;
+  border: var(--ui-border-width, 1px) solid color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+    box-shadow var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+}
+
+.ui-radio-group input[type="radio"]:checked {
+  border-color: hsl(var(--brand-solid));
+  background: hsl(var(--on-brand));
+  box-shadow: inset 0 0 0 0.25rem hsl(var(--brand-solid));
+}
+
+.ui-radio-group input[type="radio"]:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+.ui-radio-group input[type="radio"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (forced-colors: active) {
+  .ui-radio-group input[type="radio"] {
+    appearance: auto;
+    box-shadow: none;
+  }
 }
 
 .ui-switch {
@@ -4687,13 +4883,14 @@ lumen-dialog-close {
   padding: 0;
 }
 
+/* The trigger keeps its Button styling; the item reset above excludes it. */
 .ui-menu[data-ui-dropdown-menu] > .ui-menu__trigger {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.ui-menu :where(a, button, [role="menuitem"]) {
+.ui-menu :where(a, button, [role="menuitem"]):where(:not(.ui-menu__trigger)) {
   display: flex;
   width: 100%;
   min-height: var(--ui-density-target-min, 0rem);
@@ -4710,17 +4907,17 @@ lumen-dialog-close {
   text-decoration: none;
 }
 
-.ui-menu :where(a, button, [role="menuitem"]):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) {
+.ui-menu :where(a, button, [role="menuitem"]):where(:not(.ui-menu__trigger)):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) {
   background: hsl(var(--brand-soft));
   color: hsl(var(--brand));
 }
 
-.ui-menu :where(a, button, [role="menuitem"]):focus-visible {
+.ui-menu :where(a, button, [role="menuitem"]):where(:not(.ui-menu__trigger)):focus-visible {
   outline: 2px solid hsl(var(--brand));
   outline-offset: -2px;
 }
 
-.ui-menu :where(a, button, [role="menuitem"]):is(:disabled, [aria-disabled="true"]) {
+.ui-menu :where(a, button, [role="menuitem"]):where(:not(.ui-menu__trigger)):is(:disabled, [aria-disabled="true"]) {
   color: hsl(var(--ink-muted));
   cursor: not-allowed;
   opacity: 0.62;
@@ -4810,6 +5007,12 @@ lumen-dialog-close {
   gap: var(--ui-navigation-menu-gap);
 }
 
+/* Menubar shares the navigation item contract, so it needs the same spacing tokens;
+   without them its items collapsed to zero padding and read as one run-on label. */
+.ui-menubar {
+  --ui-navigation-menu-item-padding: 0.375rem 0.75rem;
+}
+
 .ui-menubar :where(a, button),
 .ui-navigation-menu :where(a, button) {
   border: 0;
@@ -4819,17 +5022,30 @@ lumen-dialog-close {
   cursor: pointer;
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
-  padding: var(--ui-navigation-menu-item-padding);
+  font-weight: 500;
+  line-height: 1.25rem;
+  padding: var(--ui-navigation-menu-item-padding, 0.5rem 0.7rem);
   text-decoration: none;
+  transition:
+    background-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+    color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
 }
 
 .ui-menubar :where(a, button):hover,
 .ui-navigation-menu :where(a, button):hover,
+.ui-menubar :where(a, button)[aria-expanded="true"],
+.ui-navigation-menu :where(a, button)[aria-expanded="true"],
 .ui-menubar :where(a, button)[aria-current="page"],
 .ui-navigation-menu :where(a, button)[aria-current="page"] {
   background: hsl(var(--surface-muted));
   color: hsl(var(--ink));
+}
+
+/* Inside a context bar the navigation menu drops its own frame: one boundary per level. */
+.ui-context-navigation > .ui-navigation-menu:not(.ui-navigation-menu--unstyled) {
+  border: 0;
+  background: transparent;
+  padding: 0;
 }
 
 .ui-navigation-menu--unstyled {
@@ -6365,9 +6581,10 @@ lumen-dialog-close {
   min-width: 0;
   place-items: center;
   gap: 1.25rem;
-  border: 1px solid hsl(var(--ui-error-state-tone) / 0.28);
+  /* A neutral surface keeps recovery calm; the tone lives on the graphic, not the whole panel. */
+  border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: var(--ui-radius-lg);
-  background: hsl(var(--ui-error-state-tone) / 0.055);
+  background: hsl(var(--surface));
   color: hsl(var(--ink-soft));
   padding: clamp(1.5rem, 5vw, 3rem);
   text-align: center;
@@ -6409,6 +6626,8 @@ lumen-dialog-close {
   margin: 0;
   color: hsl(var(--ink));
   font-size: clamp(1.125rem, 2vw, 1.375rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.25;
 }
 
@@ -8878,6 +9097,7 @@ lumen-dialog-close {
 
 .ui-tvp > .ui-toast {
   pointer-events: auto;
+  box-shadow: var(--ui-shadow-lg);
 }
 
 .ui-tvp[data-placement^="top"] {
@@ -8916,6 +9136,29 @@ lumen-dialog-close {
 .ui-prose >:where(:first-child),.ui-typography >:where(:first-child){margin-block-start:0;}
 .ui-prose >:where(:last-child),.ui-typography >:where(:last-child){margin-block-end:0;}
 .ui-prose :where(li) >:where(ul,ol),.ui-typography :where(li) >:where(ul,ol){margin-block:0.25em 0;}
+
+/* Typography shares the bare-list marker restore with Prose. */
+.ui-typography :where(ul:not([class])) {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+}
+
+.ui-typography :where(ol:not([class])) {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+
+.ui-typography :where(li ul:not([class])) {
+  list-style: circle;
+}
+
+.ui-typography :where(ul:not([class]), ol:not([class])) > :where(li)::marker {
+  color: hsl(var(--ink-muted));
+}
+
+.ui-typography :where(ul:not([class]), ol:not([class])) > :where(li + li) {
+  margin-block-start: 0.375em;
+}
 
 .ui-typography :where(a) {
   color: hsl(var(--brand));
@@ -9972,6 +10215,9 @@ lumen-dialog-close {
   }
 
   .ui-checkbox:indeterminate::before {
+    position: absolute;
+    inset: 0;
+    margin: auto;
     box-sizing: content-box;
     width: 0.5rem;
     height: 0;
@@ -11745,18 +11991,36 @@ a.ui-pill:focus-visible {
 
   .ui-password-field__control > .ui-input {
     grid-area: 1 / 1;
-    padding-inline-end: 3.25rem;
+    padding-inline-end: 2.75rem;
   }
 
+  /* A compact eye toggle inside the field; the accessible name lives on aria-label. */
   .ui-password-field__control > .ui-button {
     z-index: 1;
     grid-area: 1 / 1;
     justify-self: end;
-    margin-inline-end: 0.25rem;
+    inline-size: max(2rem, var(--ui-density-target-min, 0rem));
+    min-inline-size: 0;
+    block-size: max(2rem, var(--ui-density-target-min, 0rem));
+    min-block-size: 0;
+    margin-inline-end: 0.375rem;
+    padding: 0;
+    color: hsl(var(--ink-muted));
   }
 
-  .ui-password-field__control > .ui-button span {
-    font-size: 0.6875rem;
+  .ui-password-field__control > .ui-button:hover {
+    color: hsl(var(--ink));
+  }
+
+  .ui-password-field__icon {
+    display: inline-flex;
+    font-size: 1rem;
+    line-height: 0;
+  }
+
+  .ui-password-field__control > .ui-button:not([aria-pressed="true"]) .ui-password-field__icon[data-ui-password-icon="hide"],
+  .ui-password-field__control > .ui-button[aria-pressed="true"] .ui-password-field__icon[data-ui-password-icon="show"] {
+    display: none;
   }
 
   .ui-secret-value {

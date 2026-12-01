@@ -1157,6 +1157,13 @@
     ],
     "dependencies": []
   },
+  "Parallax": {
+    "stylesheet": "styles/components/parallax.css",
+    "parts": [
+      "parallax"
+    ],
+    "dependencies": []
+  },
   "Particles": {
     "stylesheet": "styles/components/particles.css",
     "parts": [
@@ -1982,6 +1989,13 @@
     "stylesheet": "styles/components/typography.css",
     "parts": [
       "typography"
+    ],
+    "dependencies": []
+  },
+  "ViewProgress": {
+    "stylesheet": "styles/components/view-progress.css",
+    "parts": [
+      "view-progress"
     ],
     "dependencies": []
   },

@@ -1047,7 +1047,8 @@ describe('@santi020k/lumen-elements', () => {
         <div data-ui-password-field>
           <input id="password" name="password" type="password" />
           <button data-ui-password-toggle type="button">
-            <span aria-hidden="true">Show</span>
+            <span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="show"><svg></svg></span>
+            <span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="hide"><svg></svg></span>
           </button>
         </div>
       </form>
@@ -1058,15 +1059,24 @@ describe('@santi020k/lumen-elements', () => {
     const form = requireValue(document.querySelector<HTMLFormElement>('form'))
     const input = requireValue(document.querySelector<HTMLInputElement>('input'))
     const toggle = requireValue(document.querySelector<HTMLButtonElement>('button'))
+    const iconMarkup = toggle.innerHTML
+
+    expect(toggle.getAttribute('aria-label')).toBe('Show password')
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
 
     toggle.click()
 
     expect(input.type).toBe('text')
     expect(document.activeElement).toBe(input)
+    expect(toggle.getAttribute('aria-label')).toBe('Hide password')
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    expect(toggle.innerHTML).toBe(iconMarkup)
 
     form.reset()
 
     expect(input.type).toBe('password')
+    expect(toggle.getAttribute('aria-label')).toBe('Show password')
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
 
     toggle.click()
     form.dataset.status = 'success'
@@ -1074,6 +1084,70 @@ describe('@santi020k/lumen-elements', () => {
     await Promise.resolve()
 
     expect(input.type).toBe('password')
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    expect(toggle.innerHTML).toBe(iconMarkup)
+  })
+
+  test('password field elements create an icon-only eye toggle with localized labels', () => {
+    document.body.innerHTML = `
+      <lumen-password-field
+        data-hide-label="Ocultar"
+        data-show-label="Mostrar"
+        id="new-password"
+        name="password"
+      ></lumen-password-field>
+    `
+
+    enhanceLumenPasswordFields(document)
+
+    const root = requireValue(document.querySelector<HTMLElement>('lumen-password-field'))
+    const input = requireValue(document.querySelector<HTMLInputElement>('input[data-ui-password-input]'))
+    const toggle = requireValue(document.querySelector<HTMLButtonElement>('[data-ui-password-toggle]'))
+    const showIcon = requireValue(toggle.querySelector<HTMLElement>('[data-ui-password-icon="show"]'))
+    const hideIcon = requireValue(toggle.querySelector<HTMLElement>('[data-ui-password-icon="hide"]'))
+
+    expect(root.classList.contains('ui-password-field__control')).toBe(true)
+    expect(input.parentElement).toBe(root)
+    expect(toggle.parentElement).toBe(root)
+    expect(toggle.type).toBe('button')
+    expect(toggle.className).toBe('ui-button ui-button--ghost ui-button--icon')
+    expect(toggle.textContent).toBe('')
+    expect(toggle.getAttribute('aria-controls')).toBe(input.id)
+    expect(toggle.getAttribute('aria-label')).toBe('Mostrar')
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    expect(toggle.querySelector('[data-ui-password-toggle-label]')).toBeNull()
+    expect(showIcon.className).toBe('ui-password-field__icon')
+    expect(showIcon.getAttribute('aria-hidden')).toBe('true')
+    expect(showIcon.querySelector('svg.lucide-eye')).not.toBeNull()
+    expect(hideIcon.className).toBe('ui-password-field__icon')
+    expect(hideIcon.getAttribute('aria-hidden')).toBe('true')
+    expect(hideIcon.querySelector('svg.lucide-eye-off')).not.toBeNull()
+
+    toggle.click()
+
+    expect(input.type).toBe('text')
+    expect(toggle.getAttribute('aria-label')).toBe('Ocultar')
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    expect(toggle.textContent).toBe('')
+  })
+
+  test('password fields read localized labels from the toggle when the root has none', () => {
+    document.body.innerHTML = `
+      <div data-ui-password-field>
+        <input id="password" type="password" />
+        <button data-hide-label="Ocultar" data-show-label="Mostrar" data-ui-password-toggle type="button"></button>
+      </div>
+    `
+
+    enhanceLumenPasswordFields(document)
+
+    const toggle = requireValue(document.querySelector<HTMLButtonElement>('button'))
+
+    expect(toggle.getAttribute('aria-label')).toBe('Mostrar')
+
+    toggle.click()
+
+    expect(toggle.getAttribute('aria-label')).toBe('Ocultar')
   })
 
   test('list boxes retain native values and support keyboard typeahead', () => {

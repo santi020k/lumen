@@ -4011,7 +4011,12 @@ const PasswordFieldControl = ({
       type="button"
       variant="ghost"
     >
-      <span aria-hidden="true">{visible ? 'Hide' : 'Show'}</span>
+      <span aria-hidden="true" className="ui-password-field__icon" data-ui-password-icon="show">
+        {renderLucideIcon('eye', 'ui-icon__svg lucide-eye')}
+      </span>
+      <span aria-hidden="true" className="ui-password-field__icon" data-ui-password-icon="hide">
+        {renderLucideIcon('eye-off', 'ui-icon__svg lucide-eye-off')}
+      </span>
     </Button>
   </div>
 )

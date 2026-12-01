@@ -6,7 +6,7 @@
         "com.santi020k:lumen-compose",
         "com.santi020k:lumen-compose-wear"
       ],
-      "version": "4.2.0"
+      "version": "5.0.0"
     },
     "npm": {
       "packages": {

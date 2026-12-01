@@ -142,7 +142,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.santi020k:lumen-compose:4.2.0")
+    implementation("com.santi020k:lumen-compose:5.0.0")
 }
 ```
 
@@ -200,7 +200,7 @@ contracts:
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:4.2.0")
+    implementation("com.santi020k:lumen-compose-wear:5.0.0")
 }
 ```
 

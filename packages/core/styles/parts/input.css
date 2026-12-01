@@ -634,7 +634,7 @@
 @layer lumen.components {
 .ui-password-field__control > .ui-input {
     grid-area: 1 / 1;
-    padding-inline-end: 3.25rem;
+    padding-inline-end: 2.75rem;
   }
 }
 

@@ -1137,7 +1137,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/marquee.ts')),
     await readIfExists(p('packages/elements/src/components/share-links.ts')),
     await readIfExists(p('packages/elements/src/components/testimonial.ts')),
-    await readIfExists(p('packages/elements/src/components/text-roll.ts'))
+    await readIfExists(p('packages/elements/src/components/text-roll.ts')),
+    await readIfExists(p('packages/elements/src/components/scroll-motion.ts'))
   ].join('\n'),
   reactSource: [
     await readIfExists(p('packages/react/src/ai-surfaces.tsx')),
@@ -1184,7 +1185,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/marquee.tsx')),
     await readIfExists(p('packages/react/src/share-links.tsx')),
     await readIfExists(p('packages/react/src/testimonial.tsx')),
-    await readIfExists(p('packages/react/src/text-roll.tsx'))
+    await readIfExists(p('packages/react/src/text-roll.tsx')),
+    await readIfExists(p('packages/react/src/scroll-motion.tsx'))
   ].join('\n'),
   readme: await readIfExists(p('README.md')),
   rules: await readIfExists(p('llms.txt')),

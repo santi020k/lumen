@@ -16,21 +16,54 @@
 .ui-toast {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 0.75rem;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+}
+
+@layer lumen.components {
+.ui-toast:has(> :is(.ui-toast__action, .ui-toast__dismiss)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+}
+
+@layer lumen.components {
+.ui-toast:has(> .ui-toast__action):has(> .ui-toast__dismiss) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+}
+
+@layer lumen.components {
+.ui-toast > * {
+  margin-block: 0;
+}
+}
+
+@layer lumen.components {
+.ui-toast > :not(.ui-toast__action, .ui-toast__dismiss) {
+  grid-column: 1;
+}
+}
+
+@layer lumen.components {
+.ui-toast > .ui-toast__action {
+  grid-row: 1;
+  grid-column: 2;
+}
+}
+
+@layer lumen.components {
+.ui-toast > .ui-toast__dismiss {
+  grid-row: 1;
+  grid-column: -2;
 }
 }
 
 @layer lumen.components {
 .ui-toast > :first-child {
   color: hsl(var(--ink));
-}
-}
-
-@layer lumen.components {
-.ui-toast > * + * {
-  margin-block-start: 0.25rem;
 }
 }
 
@@ -93,24 +126,24 @@
 
 @layer lumen.components {
 .ui-toast--destructive {
-  border-color: hsl(var(--danger) / 0.36);
-  background: hsl(var(--danger) / 0.08);
+  border-color: color-mix(in srgb, hsl(var(--danger)) 24%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--danger)) 6%, hsl(var(--surface)));
   color: hsl(var(--ink));
 }
 }
 
 @layer lumen.components {
 .ui-toast--success {
-  border-color: hsl(var(--success) / 0.36);
-  background: hsl(var(--success) / 0.08);
+  border-color: color-mix(in srgb, hsl(var(--success)) 24%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--success)) 6%, hsl(var(--surface)));
   color: hsl(var(--ink));
 }
 }
 
 @layer lumen.components {
 .ui-toast--warning {
-  border-color: hsl(var(--warning) / 0.42);
-  background: hsl(var(--warning) / 0.1);
+  border-color: color-mix(in srgb, hsl(var(--warning)) 30%, hsl(var(--line)));
+  background: color-mix(in srgb, hsl(var(--warning)) 8%, hsl(var(--surface)));
   color: hsl(var(--ink));
 }
 }
@@ -118,6 +151,7 @@
 @layer lumen.components {
 .ui-tvp > .ui-toast {
   pointer-events: auto;
+  box-shadow: var(--ui-shadow-lg);
 }
 }
 
