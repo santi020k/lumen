@@ -70,7 +70,7 @@ on:
       - "scripts/check-npm-release-provenance.test.mjs"
       - "scripts/check-published-package-family.mjs"
       - "scripts/check-published-package-family.test.mjs"
-      - "scripts/check-v2-release-workflows.test.mjs"
+      - "scripts/check-release-workflows.test.mjs"
       - "scripts/check-web-api-baseline.mjs"
       - "scripts/check-web-api-baseline.test.mjs"
       - "scripts/check-web-consumer-evidence.mjs"
@@ -181,7 +181,7 @@ jobs:
           pnpm run test:maven-release-artifacts &&
           pnpm run test:npm-release-provenance &&
           pnpm run test:published-package-family &&
-          pnpm run test:v2-release-workflows
+          pnpm run test:release-workflows
       - run: pnpm run check:playground-eas-version && pnpm run test:playground-eas-version
         if: needs.classify.outputs.react-native == 'true'
       - run: pnpm run check:react-native-peer-docs && pnpm run test:react-native-peer-docs

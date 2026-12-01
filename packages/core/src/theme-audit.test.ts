@@ -10,6 +10,11 @@ const readable = Object.fromEntries(lumenSemanticColorTokenNames.map(token => [t
 describe('consumer semantic theme audit', () => {
   test('requires every semantic mapping instead of silently filling a palette', () => {
     expect(auditLumenTheme(readable).healthy).toBe(true)
+    expect(auditLumenTheme({
+      ...readable,
+      canvas: ' 420 0% 100% ',
+      ink: ' -30 0% 0% '
+    }).healthy).toBe(true)
     expect(auditLumenTheme({}).findings).toHaveLength(lumenSemanticColorTokenNames.length)
     expect(auditLumenTheme({ ...readable, 'on-brand': '' }).findings).toEqual([expect.objectContaining({ rule: 'missing-token', tokens: ['on-brand'] })])
   })

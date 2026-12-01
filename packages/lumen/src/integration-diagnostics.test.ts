@@ -6,7 +6,8 @@ import { describe, expect, test } from 'vitest'
 
 import {
   createLumenSetup,
-  inspectLumenIntegration
+  inspectLumenIntegration,
+  type LumenDiagnosticFinding
 } from './integration-diagnostics.js'
 
 describe('Lumen integration diagnostics', () => {
@@ -842,4 +843,101 @@ test.each([
   } finally {
     await rm(root, { recursive: true, force: true })
   }
+})
+
+describe('Lumen 6 removed surfaces', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v6-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      return (await inspectLumenIntegration(root)).findings
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  const rules = async (name: string, source: string): Promise<string[]> => {
+    const findings = await inspectFile(name, source)
+
+    return findings.map(item => item.rule)
+  }
+
+  test.each([
+    ['page.astro', '---\nimport { Card } from \'@santi020k/lumen-astro\'\n---\n<Card variant="glass">Hi</Card>\n'],
+    ['page.astro', '---\nimport Panel from \'@santi020k/lumen-astro/components/Card.astro\'\n---\n<Panel title="x" variant=\'glass\' />\n'],
+    ['view.tsx', 'import { Card as Panel } from \'@santi020k/lumen-react\'\nexport const View = () => <Panel {...props} variant={"glass"}>Hi</Panel>\n'],
+    ['view.tsx', 'import { Card } from \'@santi020k/lumen-react/components/card\'\nexport const View = () => <Card onClick={() => a > b} variant="glass" />\n'],
+    ['index.html', '<lumen-card variant="glass">Hi</lumen-card>\n'],
+    ['index.html', '<LUMEN-CARD variant=glass>Hi</LUMEN-CARD>\n']
+  ])('flags Card variant="glass" in %s', async (name, source) => {
+    const findings = await inspectFile(name, source)
+    const removed = findings.find(item => item.rule === 'removed-card-glass-variant')
+
+    expect(removed).toMatchObject({ file: name, severity: 'advisory' })
+    expect(removed?.remediation).toContain('glass="subtle"')
+  })
+
+  test.each([
+    ['page.astro', '---\nimport { Card, Stat } from \'@santi020k/lumen-astro\'\n---\n<Stat variant="glass" /><Card variant="outline" /><Card glass>Hi</Card>\n'],
+    ['view.tsx', 'import { Stat, Card } from \'@santi020k/lumen-react\'\nexport const View = () => <><Stat variant="glass" /><Card variant="elevated" /><Card.Header variant="glass" /></>\n'],
+    ['view.tsx', 'import { Card } from \'./local-card\'\nexport const View = () => <Card variant="glass" />\n'],
+    ['index.html', '<lumen-stat variant="glass"></lumen-stat><lumen-card variant="outline"></lumen-card><!-- <lumen-card variant="glass"> -->\n']
+  ])('does not flag Stat, other Card variants, comments, or non-Lumen Cards in %s', async (name, source) => {
+    expect(await rules(name, source)).not.toContain('removed-card-glass-variant')
+  })
+
+  test.each([
+    ['page.astro', '---\nimport { PhoneInput } from \'@santi020k/lumen-astro\'\n---\n<PhoneInput name="phone" countries={["US", "CO"]} />\n'],
+    ['page.astro', '---\nimport Phone from \'@santi020k/lumen-astro/components/PhoneInput.astro\'\n---\n<Phone countries={codes} />\n'],
+    ['view.tsx', 'import { PhoneInput as Phone } from \'@santi020k/lumen-react\'\nexport const View = () => <Phone countries={codes} />\n']
+  ])('flags the PhoneInput countries prop in %s', async (name, source) => {
+    const removed = (await inspectFile(name, source)).find(item => item.rule === 'removed-phone-countries')
+
+    expect(removed).toMatchObject({ file: name, severity: 'advisory' })
+    expect(removed?.remediation).toContain('countryOptions')
+    expect(removed?.remediation).toContain('LumenPhoneCountry[]')
+  })
+
+  test('does not flag countryOptions or unrelated countries props', async () => {
+    const source = 'import { PhoneInput } from \'@santi020k/lumen-react\'\nimport { Map } from \'./map\'\nexport const View = () => <><PhoneInput countryOptions={options} /><Map countries={codes} /></>\n'
+
+    expect(await rules('view.tsx', source)).not.toContain('removed-phone-countries')
+  })
+
+  test.each([
+    ['view.tsx', 'import { Trash2, Trash } from \'@santi020k/lumen-react/icons\'\n', 'Trash2', 'Trash', 'import { Trash }'],
+    ['icons.ts', 'import { CircleAlert as Warn } from "@santi020k/lumen-core/icon-data"\n', 'CircleAlert', 'CircleExclamationPoint', 'import { CircleExclamationPoint as Warn }'],
+    ['page.astro', '---\nimport { TriangleAlert } from \'@santi020k/lumen-core/icon-data\'\n---\n<p>Alert</p>\n', 'TriangleAlert', 'TriangleExclamationPoint', 'import { TriangleExclamationPoint }'],
+    ['index.ts', 'export { Music2 } from \'@santi020k/lumen-react/icons\'\n', 'Music2', 'EighthNote', 'import { EighthNote }']
+  ])('flags renamed icon exports in %s', async (name, source, removed, replacement, remediation) => {
+    const findings = (await inspectFile(name, source)).filter(item => item.rule === 'removed-icon-export')
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]).toMatchObject({ file: name, severity: 'error' })
+    expect(findings[0]?.message).toContain(removed)
+    expect(findings[0]?.remediation).toContain(replacement)
+    expect(findings[0]?.remediation).toContain(remediation)
+  })
+
+  test('does not flag renamed icon names from unrelated modules or plain identifiers', async () => {
+    const source = 'import { Trash2, CircleAlert } from \'lucide-react\'\nimport { Heading } from \'@santi020k/lumen-react\'\nconst Music = 1\nexport const View = () => <Trash2 />\n'
+
+    expect(await rules('view.tsx', source)).not.toContain('removed-icon-export')
+  })
+
+  test.each([
+    ['page.astro', `---\nimport { Card, PhoneInput } from '@santi020k/lumen-astro'\n---\n${'<Card variant="'.repeat(10_000)}${'<PhoneInput countries=\''.repeat(5_000)}`],
+    ['view.tsx', `import { Card } from '@santi020k/lumen-react'\n${'<Card {'.repeat(20_000)}${'<'.repeat(20_000)}`],
+    ['index.html', `${'<lumen-card variant="glass" title="'.repeat(4_000)}${'<!--'.repeat(5_000)}`]
+  ])('completes adversarial %s input quickly', async (name, source) => {
+    expect(source.length).toBeGreaterThan(100_000)
+
+    const started = performance.now()
+
+    await inspectFile(name, source)
+    expect(performance.now() - started).toBeLessThan(2_000)
+  })
 })

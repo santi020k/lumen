@@ -36,7 +36,9 @@ pnpm run dev
 ```
 
 Install [Quality CLI 2.0.0](https://github.com/santi020k/quality/releases/tag/v2.0.0) before running the hook installer.
-The docs app is the fastest way to inspect components while working.
+The docs app is the fastest way to inspect components while working. Use the
+[repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
+file before changing it.
 
 ## Change Workflow
 
@@ -53,6 +55,9 @@ Run `pnpm exec changeset status` to confirm the pending release plan. The releas
 check that the repository's pending changesets can be resolved.
 
 ## Validation
+
+The [consumer regression fixtures](docs/consumer-regression-fixtures.md) describe which local
+applications cover each consumer architecture and how they are verified.
 
 Common commands:
 

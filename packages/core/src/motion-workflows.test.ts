@@ -146,6 +146,18 @@ test('duration tokens accept milliseconds, seconds and zero while rejecting inva
   expect(getLumenWorkflowTiming(root).duration).toBe(160)
   root.style.setProperty('--ui-duration', '200')
   expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', '10px solid s')
+  expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', '200pxs')
+  expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', '100ms 200ms')
+  expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', `${'1'.repeat(50_000)}xms`)
+  expect(getLumenWorkflowTiming(root).duration).toBe(160)
+  root.style.setProperty('--ui-duration', '250MS')
+  expect(getLumenWorkflowTiming(root).duration).toBe(250)
+  root.style.setProperty('--ui-duration', '0.25S')
+  expect(getLumenWorkflowTiming(root).duration).toBe(250)
 })
 
 test('view changes execute once when unsupported, reduced, or synchronously rejected', async () => {

@@ -150,7 +150,7 @@ import {
   resolveReactPhoneInputCountry,
   resolveReactPhoneInputValue
 } from './phone-recipes.js'
-import { composeHandlers, glassClass, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
+import { composeHandlers, composeRefs, glassClass, glassSurfaceClass, resolveSurface, type SurfaceProps } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import {
   Input,
@@ -4346,6 +4346,35 @@ const PhoneCountryValue = ({ disabled, readOnly, form, name, value }: {
   value: string
 }) => readOnly && !disabled ? <input form={form} name={name} type="hidden" value={value} /> : null
 
+interface OfferedPhoneValueInput {
+  countries: readonly LumenPhoneCountry[]
+  defaultCountryValue: string
+  initialCountry: LumenPhoneCountry
+  locale: LumenPhoneCountryOptions['locale']
+  phoneOptions: LumenPhoneCountryOptions
+  sourceValue: LumenPhoneNumber
+  value: LumenPhoneNumber | undefined
+}
+
+const resolveOfferedPhoneValue = ({
+  countries, defaultCountryValue, initialCountry, locale, phoneOptions, sourceValue, value
+}: OfferedPhoneValueInput): LumenPhoneNumber => {
+  if (value !== undefined) {
+    return value.country.regionCode === initialCountry.regionCode ?
+      value :
+      resolveReactPhoneInputValue(countries, initialCountry, value.nationalNumber, phoneOptions)
+  }
+
+  const isOffered = countries.some(country => country.regionCode === sourceValue.country.regionCode)
+
+  if (isOffered || countries.length === 0) return sourceValue
+
+  // The selected country left countryOptions: prefer the default country, else the first option.
+  const fallbackCountry = resolveReactPhoneInputCountry(countries, defaultCountryValue, locale, undefined)
+
+  return resolveReactPhoneInputValue(countries, fallbackCountry, sourceValue.nationalNumber, phoneOptions)
+}
+
 const MetadataPhoneInput = ({
   className,
   countryOptions,
@@ -4401,14 +4430,19 @@ const MetadataPhoneInput = ({
       { country: initialCountry, e164: null, isValid: false, nationalNumber: '' }
   ))
 
-  const phoneValue = value === undefined || value.country.regionCode === initialCountry.regionCode ?
-    value ?? internalValue :
-    resolveReactPhoneInputValue(
-      metadataCountries,
-      initialCountry,
-      value.nationalNumber,
-      phoneOptions
-    )
+  const sourceValue = value ?? internalValue
+
+  const phoneValue = resolveOfferedPhoneValue({
+    countries: metadataCountries,
+    defaultCountryValue,
+    initialCountry,
+    locale,
+    phoneOptions,
+    sourceValue,
+    value
+  })
+
+  const notifiedFallbackRef = useRef<string | undefined>(undefined)
 
   const resolvedOptions = metadataCountries.map(country => ({
     disabled: false,
@@ -4452,6 +4486,27 @@ const MetadataPhoneInput = ({
   useEffect(() => {
     numberRef.current?.setCustomValidity(effectiveError ?? '')
   }, [effectiveError])
+
+  // When countryOptions no longer offers the selected country, the picker shows a fallback. Persist it
+  // for uncontrolled usage and report it through onValueChange once per transition, so a controlled
+  // consumer can adopt it without the component overriding application-owned state.
+  useEffect(() => {
+    if (phoneValue.country.regionCode === sourceValue.country.regionCode) {
+      notifiedFallbackRef.current = undefined
+
+      return
+    }
+
+    const fallbackKey = `${sourceValue.country.regionCode}>${phoneValue.country.regionCode}`
+
+    if (notifiedFallbackRef.current === fallbackKey) return
+
+    notifiedFallbackRef.current = fallbackKey
+
+    if (value === undefined) setInternalValue(phoneValue)
+
+    onValueChange?.(phoneValue)
+  }, [onValueChange, phoneValue, sourceValue, value])
 
   useEffect(() => {
     const form = numberRef.current?.form
@@ -4801,6 +4856,7 @@ export type PopoverTriggerProps = ButtonProps
 export const PopoverTrigger = ({
   onClick,
   onKeyDown,
+  ref,
   ...props
 }: PopoverTriggerProps) => {
   const popover = requireContext(use(PopoverContext), 'PopoverTrigger')
@@ -4811,6 +4867,7 @@ export const PopoverTrigger = ({
       {...props}
       onClick={composeHandlers(onClick, popover.triggerProps.onClick)}
       onKeyDown={composeHandlers(onKeyDown, popover.triggerProps.onKeyDown)}
+      ref={composeRefs(popover.triggerProps.ref, ref)}
       type={props.type ?? 'button'}
     />
   )
@@ -6051,21 +6108,20 @@ export const Tabs = ({
   ...props
 }: TabsProps) => {
   const tabs = useTabs({ defaultValue, onValueChange, orientation, value })
-  const indicatorRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (indicator && indicatorRef.current) return bindLumenTabIndicator(indicatorRef.current)
-  }, [indicator])
+    if (indicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)
+  }, [indicator, tabs.rootRef])
 
   return (
     <TabsContext value={tabs}>
       <div
-        ref={indicatorRef}
         {...tabs.rootProps}
         {...props}
         className={composeClassName(
           'ui-tabs', glassClass('ui-tabs', glass), className
         )}
+        data-ui-tab-indicator={indicator || undefined}
       >
         {children}
       </div>
@@ -6343,6 +6399,8 @@ export const Tooltip = ({
   className,
   defaultOpen,
   delay,
+  onBlur,
+  onFocus,
   onKeyDown,
   onMouseEnter,
   onMouseLeave,
@@ -6358,6 +6416,8 @@ export const Tooltip = ({
         {...tooltip.rootProps}
         {...props}
         className={composeClassName('ui-tooltip', className)}
+        onBlur={composeHandlers(onBlur, tooltip.rootProps.onBlur)}
+        onFocus={composeHandlers(onFocus, tooltip.rootProps.onFocus)}
         onKeyDown={composeHandlers(onKeyDown, tooltip.rootProps.onKeyDown)}
         onMouseEnter={composeHandlers(
           onMouseEnter, tooltip.rootProps.onMouseEnter

@@ -1,15 +1,30 @@
-import { createLumenMessageScrollerController } from '@santi020k/lumen-core'
+import { createLumenMessageScrollerController, type LumenMessageScrollerController } from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
-const enhanced = new WeakSet<HTMLElement>()
+const enhanced = new Map<HTMLElement, LumenMessageScrollerController>()
+
+export const cleanupMessageFeeds = (): void => {
+  for (const controller of enhanced.values()) controller.destroy()
+
+  enhanced.clear()
+}
 
 export const initMessageFeeds = (scope: ParentNode): void => {
+  for (const [root, controller] of enhanced) {
+    if (!root.isConnected) {
+      controller.destroy()
+
+      enhanced.delete(root)
+    }
+  }
+
   for (const root of queryScope(scope, '[data-ui-message-scroller]')) {
     if (enhanced.has(root)) continue
 
-    createLumenMessageScrollerController(root, { threshold: Number(root.getAttribute('scroll-threshold') ?? 32) })
-
-    enhanced.add(root)
+    enhanced.set(
+      root,
+      createLumenMessageScrollerController(root, { threshold: Number(root.getAttribute('scroll-threshold') ?? 32) })
+    )
   }
 }

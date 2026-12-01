@@ -271,7 +271,7 @@ export class LumenToolActivityElement extends LumenAiSurfaceElement {
 
     if (!this.details || !this.summary || !this.statusText) return
 
-    this.details.open = this.hasAttribute('open')
+    this.details.open = booleanAttribute(this, 'open')
 
     this.summary.textContent = this.getAttribute('label') ?? 'Tool activity'
 

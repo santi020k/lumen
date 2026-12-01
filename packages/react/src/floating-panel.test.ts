@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement, StrictMode } from 'react'
+import { act, createElement, createRef, StrictMode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -334,4 +334,45 @@ test('preserves menu focus on callback rerenders and calls the current close cal
   })
   expect(first).not.toHaveBeenCalled()
   expect(current).toHaveBeenCalledExactlyOnceWith(false)
+})
+
+test('PopoverTrigger composes consumer ref without breaking trigger positioning or Escape focus restore', async () => {
+  const triggerRef = createRef<HTMLButtonElement>()
+
+  await run(() => {
+    root.render(createElement(
+      'div',
+      {},
+      createElement('button', { id: 'previous' }, 'Previous'),
+      createElement(
+        Popover,
+        {},
+        createElement(PopoverTrigger, { id: 'trigger', ref: triggerRef }, 'Actions'),
+        createElement(PopoverPanel, { id: 'panel' }, createElement('button', { id: 'panel-btn', type: 'button' }, 'Choose'))
+      )
+    ))
+  })
+
+  expect(triggerRef.current).toBe(element('#trigger'))
+
+  await run(() => {
+    element('#previous').focus()
+  })
+
+  await click('#trigger')
+
+  const panel = element('#panel')
+
+  expect(panel.hidden).toBe(false)
+  expect(panel.style.position).toBe('fixed')
+  expect(panel.style.left).not.toBe('')
+  expect(panel.style.top).not.toBe('')
+  expect(document.activeElement).toBe(element('#trigger'))
+
+  await run(() => {
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' }))
+  })
+
+  expect(panel.hidden).toBe(true)
+  expect(document.activeElement).toBe(element('#trigger'))
 })

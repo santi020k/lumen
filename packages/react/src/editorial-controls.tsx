@@ -5,7 +5,7 @@ import { isValidElement } from 'react'
 
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 
-import { glassClass, type LumenGlassProp } from './primitive-surface.js'
+import { composeRefs, glassClass, type LumenGlassProp } from './primitive-surface.js'
 
 export type { LumenGlassProp } from './primitive-surface.js'
 
@@ -41,12 +41,27 @@ const blockSlottedKey = (event: KeyboardEvent<HTMLElement>): void => {
   }
 }
 
+const composeOptionalHandlers = <Event,>(
+  first: ((event: Event) => void) | undefined,
+  second: ((event: Event) => void) | undefined
+): ((event: Event) => void) | undefined => {
+  if (!first) return second
+
+  if (!second) return first
+
+  return event => {
+    first(event)
+
+    second(event)
+  }
+}
+
 const slottedBehavior = (disabled: boolean, props: ButtonProps, child: ButtonChildProps) => {
   if (disabled) return { onClickCapture: blockSlottedClick, onKeyDownCapture: blockSlottedKey, tabIndex: -1 }
 
   return {
-    onClickCapture: props.onClickCapture ?? child.onClickCapture,
-    onKeyDownCapture: props.onKeyDownCapture ?? child.onKeyDownCapture,
+    onClickCapture: composeOptionalHandlers(child.onClickCapture, props.onClickCapture),
+    onKeyDownCapture: composeOptionalHandlers(child.onKeyDownCapture, props.onKeyDownCapture),
     tabIndex: props.tabIndex ?? child.tabIndex
   }
 }
@@ -72,11 +87,16 @@ const SlottedButton = ({ children, className, disabled, loading, forwardedRef, p
       {...children.props}
       {...props}
       {...slottedBehavior(disabled, props, children.props)}
-      aria-busy={loading ? true : undefined}
-      aria-disabled={disabled ? true : undefined}
+      aria-busy={loading ? true : (props['aria-busy'] ?? children.props['aria-busy'])}
+      aria-disabled={disabled ? true : (props['aria-disabled'] ?? children.props['aria-disabled'])}
       className={composeClassName(className, children.props.className)}
       data-slot="button"
-      ref={forwardedRef as Ref<HTMLElement>}
+      onBlur={composeOptionalHandlers(children.props.onBlur, props.onBlur)}
+      onClick={composeOptionalHandlers(children.props.onClick, props.onClick)}
+      onFocus={composeOptionalHandlers(children.props.onFocus, props.onFocus)}
+      onKeyDown={composeOptionalHandlers(children.props.onKeyDown, props.onKeyDown)}
+      onKeyUp={composeOptionalHandlers(children.props.onKeyUp, props.onKeyUp)}
+      ref={composeRefs(forwardedRef as Ref<HTMLElement>, children.props.ref)}
     >
       {loading && <span aria-hidden="true" className="ui-spinner" />}
       <span className="ui-button__content">{children.props.children}</span>

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react'
+import { act, createElement, createRef } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { Button } from './components.js'
+import { Dialog, DialogClose } from './dialog.js'
 
 let container: HTMLDivElement
 let root: Root
@@ -111,4 +112,76 @@ test('forwards and clears refs on the rendered slotted and native controls', asy
   })
   expect(controls.slotted).toBeNull()
   expect(controls.native).toBeNull()
+})
+
+test('slotted Button and DialogClose compose child ref, click handler, and child aria state', async () => {
+  const buttonRef = createRef<HTMLButtonElement>()
+  const childRef = createRef<HTMLAnchorElement>()
+  const cleanupRef = vi.fn()
+  const buttonClick = vi.fn()
+  const childClick = vi.fn()
+  const closeChildRef = createRef<HTMLAnchorElement>()
+  const closeChildClick = vi.fn()
+  const onOpenChange = vi.fn()
+
+  await act(async () => {
+    await Promise.resolve()
+    root.render(createElement(
+      'div',
+      null,
+      createElement(
+        Button,
+        {
+          asChild: true,
+          onClick: buttonClick,
+          ref: node => {
+            buttonRef.current = node
+
+            return cleanupRef
+          }
+        },
+        createElement('a', { 'aria-busy': 'true', 'aria-disabled': 'true', href: '/docs', onClick: childClick, ref: childRef }, 'Docs')
+      ),
+      createElement(
+        Dialog,
+        { onOpenChange, open: true },
+        createElement(
+          DialogClose,
+          { asChild: true },
+          createElement('a', { href: '#close', onClick: closeChildClick, ref: closeChildRef }, 'Close')
+        )
+      )
+    ))
+  })
+
+  const link = container.querySelector<HTMLAnchorElement>('a[href="/docs"]')
+  const closeLink = container.querySelector<HTMLAnchorElement>('a[href="#close"]')
+
+  if (!link || !closeLink) throw new Error('Expected slotted links')
+
+  expect(buttonRef.current).toBe(link)
+  expect(childRef.current).toBe(link)
+  expect(link.getAttribute('aria-busy')).toBe('true')
+  expect(link.getAttribute('aria-disabled')).toBe('true')
+  expect(closeChildRef.current).toBe(closeLink)
+
+  await act(async () => {
+    await Promise.resolve()
+    link.click()
+    closeLink.click()
+  })
+
+  expect(childClick).toHaveBeenCalledOnce()
+  expect(buttonClick).toHaveBeenCalledOnce()
+  expect(closeChildClick).toHaveBeenCalledOnce()
+  expect(onOpenChange).toHaveBeenCalledWith(false)
+
+  await act(async () => {
+    await Promise.resolve()
+    root.render(null)
+  })
+
+  expect(cleanupRef).toHaveBeenCalledOnce()
+  expect(childRef.current).toBeNull()
+  expect(closeChildRef.current).toBeNull()
 })

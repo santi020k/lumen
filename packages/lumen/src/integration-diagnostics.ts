@@ -17,6 +17,7 @@ import { readComponentImports } from './component-imports.js'
 import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
 import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
+import { findLumen6Removals, type Lumen6Removal } from './v6-removals.js'
 
 export type LumenDiagnosticSeverity = 'advisory' | 'error'
 
@@ -382,6 +383,40 @@ const getApplicationSources = (
   return sources
 }
 
+const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagnosticFinding => {
+  if (removal.kind === 'icon-export') {
+    const binding = removal.local === removal.removed ?
+      removal.replacement :
+      `${removal.replacement} as ${removal.local}`
+
+    return finding(
+      file,
+      'removed-icon-export',
+      `The ${removal.removed} icon export was renamed in Lumen 6.0 and is no longer exported from ${removal.module}.`,
+      `Import ${removal.replacement} instead: import { ${binding} } from '${removal.module}'.` +
+      (removal.local === removal.removed ? ` Update references to ${removal.removed} as well.` : '')
+    )
+  }
+
+  if (removal.kind === 'card-glass-variant') {
+    return finding(
+      file,
+      'removed-card-glass-variant',
+      `<${removal.tag} variant="glass"> was removed in Lumen 6.0 and no longer applies glass styling.`,
+      'Remove variant="glass" and use the glass prop or attribute instead: glass, glass="subtle" or glass="strong". Stat variant="glass" is unchanged.',
+      'advisory'
+    )
+  }
+
+  return finding(
+    file,
+    'removed-phone-countries',
+    `The ${removal.tag} countries prop was removed in Lumen 6.0 and no longer limits the country list.`,
+    'Replace countries with countryOptions, a LumenPhoneCountry[] such as codes.map(code => getLumenPhoneCountry(code)) filtered for defined values. Per-option disabled is no longer supported.',
+    'advisory'
+  )
+}
+
 const collectCompatibilityFindings = (
   root: string,
   sources: SourceEntry[]
@@ -409,6 +444,8 @@ const collectCompatibilityFindings = (
       'Import the default runtime instead: import UIPrimitives from \'@santi020k/lumen-astro/runtime\'.'
     ))
   }
+
+  findings.push(...findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal)))
 
   return findings
 })

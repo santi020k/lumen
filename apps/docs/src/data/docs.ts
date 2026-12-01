@@ -1092,6 +1092,18 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after the reveal state changes. The event never includes the value.'
   },
   {
+    detail: 'null',
+    name: 'ui:popconfirm-confirm',
+    target: 'Astro Popconfirm root ([data-ui-popconfirm])',
+    when: 'Bubbles when the enabled Confirm action is activated, before the panel closes. Handle the confirmed operation in this listener; Popconfirm does not perform it. Call preventDefault() synchronously to keep the panel open.'
+  },
+  {
+    detail: 'null',
+    name: 'ui:popconfirm-cancel',
+    target: 'Astro Popconfirm root ([data-ui-popconfirm])',
+    when: 'Bubbles when the enabled Cancel action is activated, before the panel closes. Call preventDefault() synchronously to keep the panel open. Escape and outside dismissal do not emit this event.'
+  },
+  {
     detail: '{ from: string, to: string, values: string[] }',
     name: 'ui:transfer-change',
     target: 'Transfer root ([data-ui-transfer])',
@@ -1243,6 +1255,7 @@ const runtimeEventsByComponent: Partial<
   ImageComparison: runtimeEvents.filter(event => event.name === 'ui:image-comparison-change'),
   Cascader: runtimeEvents.filter(event => event.name === 'ui:cascader-change'),
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
+  Popconfirm: runtimeEvents.filter(event => event.name.startsWith('ui:popconfirm-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
   DataTable: runtimeEvents.filter(
     event => event.name === 'ui:data-table-selection-change'
