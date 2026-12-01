@@ -4,6 +4,7 @@ export { LumenCheckbox } from './src/main/ets/components/LumenCheckbox'
 export { LumenRadioGroup } from './src/main/ets/components/LumenRadioGroup'
 export { LumenToggle } from './src/main/ets/components/LumenToggle'
 export {
+  createLumenRadioGroupFallback,
   LumenRadioOption,
   LumenSelectionKind,
   LumenSelectionMetrics,

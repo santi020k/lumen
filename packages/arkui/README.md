@@ -233,7 +233,10 @@ in the callbacks to keep the native state synchronized. Both controls default to
 and provides the native control's accessible name and description without duplicate announcements.
 Supply a meaningful `label` (default empty) and an optional `description` (default empty).
 Native controls preserve their checked state and keyboard behavior; disabled or unchanged native
-notifications do not call the consumer callback. These controls still need DevEco compilation and
+notifications do not call the consumer callback. When `groupName` is omitted, `LumenRadioGroup`
+isolates each instance in its own generated native `Radio` group by default so sibling groups
+(including groups with identical or blank labels) never deselect each other; pass an explicit
+`groupName` when shared grouping is intentional. These controls still need DevEco compilation and
 native interaction verification, including screen readers and touch-target behavior.
 
 ## Maintainer checks

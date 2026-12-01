@@ -57,13 +57,20 @@ export const lumenRadioShouldSelect = (
   optionDisabled: boolean
 ): boolean => !groupDisabled && !optionDisabled && isChecked && currentValue !== optionValue
 
-/** Resolve a non-empty ArkUI radio group name from explicit `groupName` or visible `label`. */
-export const lumenRadioGroupName = (groupName: string, label: string): string => {
+let nextRadioGroupId = 0
+
+/** Allocates a unique fallback ArkUI radio group name per component instance. */
+export const createLumenRadioGroupFallback = (): string => {
+  nextRadioGroupId += 1
+
+  return `lumen-radio-group-${nextRadioGroupId}`
+}
+
+/** Resolve a non-empty ArkUI radio group name from explicit `groupName` or instance fallback. */
+export const lumenRadioGroupName = (groupName: string, fallbackGroupName: string): string => {
   const explicit = groupName.trim()
 
   if (explicit.length > 0) return explicit
 
-  const fallback = label.trim()
-
-  return fallback.length > 0 ? fallback : 'lumen-radio-group'
+  return fallbackGroupName.trim() || 'lumen-radio-group'
 }

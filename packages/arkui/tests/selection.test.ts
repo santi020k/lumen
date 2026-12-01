@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import {
+  createLumenRadioGroupFallback,
   lumenRadioGroupName,
   lumenRadioShouldSelect,
   LumenSelectionKind,
@@ -76,11 +77,17 @@ describe('radio selection notification', () => {
 })
 
 describe('radio group naming', () => {
-  test('prefers explicit groupName, then label, then a stable fallback', () => {
-    expect(lumenRadioGroupName('density', 'Density')).toBe('density')
-    expect(lumenRadioGroupName('  density  ', 'Density')).toBe('density')
-    expect(lumenRadioGroupName('', 'Density')).toBe('Density')
-    expect(lumenRadioGroupName('   ', '  Density  ')).toBe('Density')
+  test('allocates distinct, stable fallback group names across instances and honors explicit overrides', () => {
+    const firstFallback = createLumenRadioGroupFallback()
+    const secondFallback = createLumenRadioGroupFallback()
+
+    expect(firstFallback).not.toBe(secondFallback)
+    expect(lumenRadioGroupName('', firstFallback)).toBe(firstFallback)
+    expect(lumenRadioGroupName('   ', secondFallback)).toBe(secondFallback)
+    expect(lumenRadioGroupName('', firstFallback)).toBe(firstFallback)
+    expect(lumenRadioGroupName('', secondFallback)).toBe(secondFallback)
+    expect(lumenRadioGroupName('density', firstFallback)).toBe('density')
+    expect(lumenRadioGroupName('  density  ', secondFallback)).toBe('density')
     expect(lumenRadioGroupName('', '')).toBe('lumen-radio-group')
     expect(lumenRadioGroupName(' ', '\t')).toBe('lumen-radio-group')
   })

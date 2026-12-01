@@ -1,6 +1,7 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 import {
+  createLumenRadioGroupFallback,
   LumenRadioOption,
   LumenSelectionKind,
   LumenSelectionMetrics,
@@ -24,6 +25,7 @@ export struct LumenRadioGroup {
   @Prop controlSize: LumenControlSize = LumenControlSize.Md
   onValueChange: (value: string) => void = (_value: string) => {
   }
+  private readonly fallbackGroupName: string = createLumenRadioGroupFallback()
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
 
   private metrics(): LumenSelectionMetrics {
@@ -31,7 +33,7 @@ export struct LumenRadioGroup {
   }
 
   private resolvedGroupName(): string {
-    return lumenRadioGroupName(this.groupName, this.label)
+    return lumenRadioGroupName(this.groupName, this.fallbackGroupName)
   }
 
   private isOptionDisabled(option: LumenRadioOption): boolean {
