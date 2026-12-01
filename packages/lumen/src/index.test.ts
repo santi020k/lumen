@@ -112,6 +112,9 @@ describe('@santi020k/lumen umbrella package', () => {
       'marketing-shell',
       'dashboard-shell',
       'validated-form',
+      'schema-form',
+      'form-dialog',
+      'captcha-field',
       'operational-records',
       'review-workflow',
       'import-review',
@@ -272,6 +275,9 @@ describe('@santi020k/lumen umbrella package', () => {
 
       for (const name of [
         'validated-form',
+        'schema-form',
+        'form-dialog',
+        'captcha-field',
         'operational-records',
         'review-workflow',
         'import-review',
@@ -343,7 +349,7 @@ describe('@santi020k/lumen umbrella package', () => {
     const sourceMarkers = {
       'analytics-dashboard': 'Growth overview',
       'auth-onboarding': 'Create your workspace',
-      'commerce-dashboard': 'Commerce command center',
+      'commerce-dashboard': 'Your store, in focus.',
       'project-workspace': 'Team workspace',
       'saas-admin': 'Good morning, Maya'
     } as const

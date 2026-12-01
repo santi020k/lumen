@@ -1,0 +1,12 @@
+---
+import { ButtonLink, SiteHeader, ThemeToggle } from '@santi020k/lumen-astro'
+---
+
+<SiteHeader sticky={false} navLabel="Example site" style="border: 1px solid hsl(var(--line)); border-radius: var(--ui-radius-lg);">
+  <a slot="brand" href="/docs">Acme</a>
+  <a href="/docs" aria-current="page">Docs</a>
+  <a href="/docs">Components</a>
+  <a href="/docs">Pricing</a>
+  <ThemeToggle slot="actions" />
+  <ButtonLink slot="actions" href="/docs">Get started</ButtonLink>
+</SiteHeader>

@@ -15,6 +15,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'character-count',
+    selector: '[data-ui-character-count]',
+    load: () =>
+      import('./features/character-count.js').then(m => ({
+        init: scope => {
+          m.initCharacterCounts(scope)
+        },
+        cleanup: m.cleanupCharacterCounts
+      }))
+  },
+  {
     name: 'password',
     selector: '[data-ui-password-field]',
     load: () =>
@@ -53,6 +64,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
         init: scope => {
           m.initDisclosures(scope)
         },
+        cleanup: m.cleanupHoverCardTimers,
         outside: {
           selector: '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]',
           isOpen: m.isBoundDisclosure,
@@ -98,6 +110,94 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
         init: scope => {
           m.initToggles(scope)
         }
+      }))
+  },
+  {
+    name: 'heading-anchor',
+    selector: '[data-ui-heading-anchor]',
+    load: () =>
+      import('./features/heading-anchor.js').then(m => ({
+        init: scope => {
+          m.initHeadingAnchors(scope)
+        },
+        cleanup: m.cleanupHeadingAnchors
+      }))
+  },
+  {
+    name: 'load-more',
+    selector: '[data-ui-load-more]',
+    load: () =>
+      import('./features/load-more.js').then(m => ({
+        init: scope => {
+          m.initLoadMore(scope)
+        },
+        cleanup: m.cleanupLoadMore
+      }))
+  },
+  {
+    name: 'route-progress',
+    selector: '[data-ui-route-progress]',
+    load: () =>
+      import('./features/route-progress.js').then(m => ({
+        init: scope => {
+          m.initRouteProgress(scope)
+        },
+        cleanup: m.cleanupRouteProgress
+      }))
+  },
+  {
+    name: 'reorderable-list',
+    selector: '[data-ui-reorderable-list]',
+    load: () =>
+      import('./features/reorderable-list.js').then(m => ({
+        init: scope => {
+          m.initReorderableLists(scope)
+        },
+        cleanup: m.cleanupReorderableLists
+      }))
+  },
+  {
+    name: 'selection-bar',
+    selector: '[data-ui-selection-bar]',
+    load: () =>
+      import('./features/selection-bar.js').then(m => ({
+        init: scope => {
+          m.initSelectionBars(scope)
+        },
+        cleanup: m.cleanupSelectionBars
+      }))
+  },
+  {
+    name: 'site-header',
+    selector: '[data-ui-site-header]',
+    load: () =>
+      import('./features/site-header.js').then(m => ({
+        init: scope => {
+          m.initSiteHeaders(scope)
+        },
+        cleanup: m.cleanupSiteHeaders
+      }))
+  },
+  {
+    name: 'timer',
+    selector: '[data-ui-timer]',
+    load: () =>
+      import('./features/timer.js').then(m => ({
+        init: scope => {
+          m.initTimers(scope)
+        },
+        cleanup: m.cleanupTimers
+      }))
+  },
+  {
+    name: 'swipe-card',
+    selector: '[data-ui-swipe-card]',
+    load: () =>
+      import('./features/swipe-card.js').then(m => ({
+        init: scope => {
+          m.initSwipeCards(scope)
+        },
+        cleanup: m.cleanupSwipeCards
       }))
   },
   {

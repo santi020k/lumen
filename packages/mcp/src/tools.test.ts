@@ -811,6 +811,13 @@ describe('getTokens and getRules', () => {
     expect(result.data.rules).toContain('# Lumen UI')
   })
 
+  it('rules point agents at components consumers tend to rebuild', () => {
+    const { rules } = getRules().data
+
+    for (const name of ['ErrorBoundary', 'TextRoll', 'KanbanBoard', 'LumenImageComparison', 'ui:kanban-move-request'])
+      expect(rules).toContain(name)
+  })
+
   it('errors when a custom snapshot has no bundled rules', () => {
     expect(getRules({ ...loadLumenData(), rules: '' }).isError).toBe(true)
   })

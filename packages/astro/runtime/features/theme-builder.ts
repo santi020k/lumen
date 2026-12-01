@@ -1,9 +1,7 @@
 import {
   coerceThemePreset,
   createThemeBuilderTokens,
-  exportThemeBuilderCss,
-  exportThemeDesignTokens,
-  exportThemeFigmaVariables,
+  exportThemeBuilderValue,
   type LumenThemeTokens,
   lumenTokenNames
 } from '@santi020k/lumen-core'
@@ -201,29 +199,6 @@ const applyThemeBuilderTokens = (target: HTMLElement, tokens: LumenThemeTokens, 
   }
 }
 
-const buildThemeBuilderExport = (
-  tokens: LumenThemeTokens,
-  scheme: ThemeBuilderScheme,
-  format: ThemeBuilderExportFormat
-): string => {
-  if (format === 'figma') {
-    return JSON.stringify(
-      exportThemeFigmaVariables(tokens, {
-        collectionName: 'Lumen',
-        modeName: scheme === 'dark' ? 'Dark' : 'Light'
-      }),
-      null,
-      2
-    )
-  }
-
-  if (format === 'tokens') {
-    return JSON.stringify(exportThemeDesignTokens(tokens), null, 2)
-  }
-
-  return exportThemeBuilderCss(tokens, scheme)
-}
-
 const firstThemeValue = (...values: (string | null | undefined)[]): string | null =>
   values.find(value => value !== undefined && value !== null) ?? null
 
@@ -301,7 +276,7 @@ const bindThemeBuilders = (root: HTMLElement): void => {
   }
 
   const writeExport = (tokens: LumenThemeTokens, scheme: ThemeBuilderScheme): void => {
-    currentExportValue = buildThemeBuilderExport(tokens, scheme, currentFormat)
+    currentExportValue = exportThemeBuilderValue(tokens, scheme, currentFormat)
 
     if (output) {
       output.value = currentExportValue

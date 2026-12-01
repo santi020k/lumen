@@ -20,7 +20,7 @@
 }
 
 @layer lumen.components {
-  .ui-sidebar a {
+  .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)) {
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink-soft));
     padding: 0.55rem 0.7rem;
@@ -29,14 +29,14 @@
 }
 
 @layer lumen.components {
-  .ui-sidebar a:hover {
+  .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)):hover {
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
   }
 }
 
 @layer lumen.components {
-  .ui-sidebar a[aria-current="page"] {
+  .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *))[aria-current="page"] {
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
   }

@@ -1,6 +1,6 @@
 // cspell:words siguiente Elegir fecha Selecciona intervalo fechas válido Mois précédent suivant Choisir Sélectionnez plage dates valide anterior próximo Escolher Selecione datas
 // cspell:words الشهر السابق التالي اختيار تاريخ اختر نطاق تواريخ صالحًا
-import { lumenLocales, resolveLumenLocale } from './locale.js'
+import { type LumenLocale, lumenLocales, resolveLumenLocale } from './locale.js'
 
 /** Parse a complete Gregorian calendar date without accepting Date's day overflow. */
 export const parseLumenDate = (value: unknown): Date | null => {
@@ -37,8 +37,6 @@ export const isLumenDateRangeValid = (range: unknown, min?: string, max?: string
   )
 }
 
-export const resolveLumenDateLocale = resolveLumenLocale
-
 export interface LumenDateLabels {
   previousMonth: string
   nextMonth: string
@@ -46,10 +44,7 @@ export interface LumenDateLabels {
   invalidRange: string
 }
 
-export const lumenDateLocales = lumenLocales
-export type LumenDateLocale = (typeof lumenDateLocales)[number]
-
-const dateLabels: Record<LumenDateLocale, Readonly<LumenDateLabels>> = {
+const dateLabels: Record<LumenLocale, Readonly<LumenDateLabels>> = {
   en: {
     previousMonth: 'Previous month',
     nextMonth: 'Next month',
@@ -84,8 +79,8 @@ const dateLabels: Record<LumenDateLocale, Readonly<LumenDateLabels>> = {
 
 /** Regional tags use their language pack; callers retain ownership of product-specific copy. */
 export const resolveLumenDateLabels = (locale?: string, overrides: Partial<LumenDateLabels> = {}): LumenDateLabels => {
-  const language = new Intl.Locale(resolveLumenDateLocale(locale)).language
-  const matched = lumenDateLocales.find(candidate => candidate === language) ?? 'en'
+  const language = new Intl.Locale(resolveLumenLocale(locale)).language
+  const matched = lumenLocales.find(candidate => candidate === language) ?? 'en'
   const labels = { ...dateLabels[matched] }
 
   for (const key of ['previousMonth', 'nextMonth', 'chooseDate', 'invalidRange'] as const) {

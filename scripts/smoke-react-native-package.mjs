@@ -103,13 +103,14 @@ try {
     access(join(installedPackageDirectory, 'dist', 'fonts.js')),
     access(join(installedPackageDirectory, 'fonts', 'BricolageGrotesque.ttf')),
     access(join(installedPackageDirectory, 'fonts', 'Inter.ttf')),
-    access(join(installedPackageDirectory, 'fonts', 'Manrope.ttf'))
+    access(join(installedPackageDirectory, 'fonts', 'Manrope.ttf')),
+    access(join(installedPackageDirectory, 'fonts', 'Montserrat.ttf'))
   ])
 
   // Metro resolves the font assets relative to the compiled module, so the packed layout must keep them reachable.
   const packedFonts = await readFile(join(installedPackageDirectory, 'dist', 'theme-fonts.js'), 'utf8')
 
-  for (const file of ['BricolageGrotesque.ttf', 'Inter.ttf', 'Manrope.ttf']) {
+  for (const file of ['BricolageGrotesque.ttf', 'Inter.ttf', 'Manrope.ttf', 'Montserrat.ttf']) {
     assert.ok(packedFonts.includes(`'../fonts/${file}'`), `dist/theme-fonts.js must reference ../fonts/${file}`)
   }
 

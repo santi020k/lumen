@@ -2,6 +2,7 @@
 
 import {
   composeClassName,
+  type LumenMotionDuration,
   type LumenSplitTextBy,
   type LumenSplitTextTrigger,
   normalizeLumenSplitTextBy,
@@ -17,7 +18,7 @@ export type SplitTextElement = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' |
 export interface SplitTextProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   as?: SplitTextElement
   by?: LumenSplitTextBy
-  duration?: 'fast' | 'standard' | 'slow'
+  duration?: LumenMotionDuration
   offset?: number
   stagger?: number
   text: string

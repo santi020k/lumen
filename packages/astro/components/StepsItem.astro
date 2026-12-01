@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/steps-item.css'
+
+import {
+  isLumenStepsMarkerHidden,
+  type LumenHeadingLevel,
+  resolveLumenAstroProps,
+  resolveLumenHeadingLevel
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'li'>, 'title'> {
+  /** Expose a custom marker to assistive technology when it adds meaning beyond the position. */
+  announceMarker?: boolean
+  class?: string | null
+  className?: string
+  /** Heading element for the title. Defaults to 3; other values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Custom marker such as "01" or "A". The `marker` slot accepts an icon. Defaults to the step number. */
+  marker?: string
+  /** Step title. Required unless you fill the `title` slot. */
+  title?: string
+}
+
+const {
+  announceMarker = false,
+  class: classProp = '',
+  className = '',
+  headingLevel,
+  marker,
+  title,
+  ...rest
+} = Astro.props
+
+const Heading = `h${resolveLumenHeadingLevel(headingLevel, 3)}` as const
+const hasMarker = Boolean(marker) || Astro.slots.has('marker')
+const markerHidden = isLumenStepsMarkerHidden({ announceMarker, hasMarker })
+const hasTitle = Boolean(title) || Astro.slots.has('title')
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-steps__item'], classProp, className)
+---
+
+<li
+  class:list={classList}
+  data-slot="steps-item"
+  {...passthrough}
+>
+  <span aria-hidden={markerHidden ? 'true' : undefined} class="ui-steps__marker" data-slot="steps-marker">{hasMarker && <slot name="marker">{marker}</slot>}</span>
+  <div class="ui-steps__content" data-slot="steps-content">
+    {hasTitle && (
+      <Heading class="ui-steps__title" data-slot="steps-title"><slot name="title">{title}</slot></Heading>
+    )}
+    {Astro.slots.has('default') && (
+      <div class="ui-steps__body" data-slot="steps-body"><slot /></div>
+    )}
+  </div>
+</li>

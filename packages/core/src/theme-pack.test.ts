@@ -1,6 +1,6 @@
 import { describe, expect, test as it } from 'vitest'
 
-import { exportThemeFigmaVariables } from './figma.js'
+import { createFigmaColorCollection } from './figma-color-variables.js'
 import { createThemeFromHue, createThemePreset } from './theme.js'
 import {
   createLumenThemePack,
@@ -145,7 +145,7 @@ describe('portable theme packs', () => {
     expect(collection.modes[0]?.variables.find(variable => variable.name === 'appearance/ui/font')?.type).toBe('STRING')
     expect(collection.modes[0]?.variables.find(variable => variable.name === 'color/brand')?.type).toBe('COLOR')
     expect(
-      new Set(exportThemeFigmaVariables(pack.modes.light).modes[0]?.variables.map(variable => variable.type))
+      new Set(createFigmaColorCollection(pack.modes.light).modes[0]?.variables.map(variable => variable.type))
     ).toEqual(new Set(['COLOR']))
   })
 

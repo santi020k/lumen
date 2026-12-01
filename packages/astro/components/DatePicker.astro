@@ -9,7 +9,7 @@ import {
   parseLumenDate,
   resolveLumenAstroProps,
   resolveLumenDateLabels,
-  resolveLumenDateLocale
+  resolveLumenLocale
 } from '@santi020k/lumen-core'
 
 import Calendar from './Calendar.astro'
@@ -58,7 +58,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
   className
 )
 
-const resolvedLocale = resolveLumenDateLocale(locale)
+const resolvedLocale = resolveLumenLocale(locale)
 const resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }
 const selectedValue = value === undefined || value === null ? undefined : String(value)
 const selectedDate = parseLumenDate(selectedValue)

@@ -65,8 +65,8 @@ body {
   height: 48px;
 }
 .lumen-logo__wordmark {
-  width: 156px;
-  height: 38px;
+  width: auto;
+  height: 48px;
 }
 .edition,
 .eyebrow {

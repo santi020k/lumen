@@ -123,7 +123,8 @@
       "symbols": {
         "reactNative": "LumenTextarea",
         "swiftUI": "LumenTextarea",
-        "compose": "LumenTextarea"
+        "compose": "LumenTextarea",
+        "arkUI": "LumenTextarea"
       }
     },
     {
@@ -140,12 +141,13 @@
     {
       "id": "toggle",
       "tier": "shared",
-      "contract": "Full-row native switch behavior with visible label and disabled state",
-      "accessibility": "Exposes one labeled switch whose full row toggles the controlled state and preserves supporting guidance",
+      "contract": "Labeled native switch with supporting text and disabled state; full-row activation in React Native, SwiftUI, and Compose",
+      "accessibility": "Exposes one labeled switch with controlled state; the ArkUI pilot reserves a native control touch target beside its supporting copy",
       "symbols": {
         "reactNative": "LumenToggle",
         "swiftUI": "LumenToggle",
-        "compose": "LumenToggle"
+        "compose": "LumenToggle",
+        "arkUI": "LumenToggle"
       }
     },
     {
@@ -206,12 +208,13 @@
     {
       "id": "checkbox",
       "tier": "shared",
-      "contract": "Controlled Boolean selection with visible label, optional supporting text, and density-aware row target",
+      "contract": "Controlled Boolean selection with visible label, optional supporting text, and density-aware touch target",
       "accessibility": "Exposes native checkbox state, disabled state, and a readable label",
       "symbols": {
         "reactNative": "LumenCheckbox",
         "swiftUI": "LumenCheckbox",
-        "compose": "LumenCheckbox"
+        "compose": "LumenCheckbox",
+        "arkUI": "LumenCheckbox"
       }
     },
     {
@@ -222,7 +225,8 @@
       "symbols": {
         "reactNative": "LumenRadioGroup",
         "swiftUI": "LumenRadioGroup",
-        "compose": "LumenRadioGroup"
+        "compose": "LumenRadioGroup",
+        "arkUI": "LumenRadioGroup"
       }
     },
     {
@@ -277,7 +281,8 @@
       "symbols": {
         "reactNative": "LumenBadge",
         "swiftUI": "LumenBadge",
-        "compose": "LumenBadge"
+        "compose": "LumenBadge",
+        "arkUI": "LumenBadge"
       }
     },
     {
@@ -288,7 +293,8 @@
       "symbols": {
         "reactNative": "LumenDivider",
         "swiftUI": "LumenDivider",
-        "compose": "LumenDivider"
+        "compose": "LumenDivider",
+        "arkUI": "LumenDivider"
       }
     },
     {
@@ -299,7 +305,8 @@
       "symbols": {
         "reactNative": "LumenSpinner",
         "swiftUI": "LumenSpinner",
-        "compose": "LumenSpinner"
+        "compose": "LumenSpinner",
+        "arkUI": "LumenSpinner"
       }
     },
     {
@@ -322,7 +329,8 @@
       "symbols": {
         "reactNative": "LumenAlert",
         "swiftUI": "LumenAlert",
-        "compose": "LumenAlert"
+        "compose": "LumenAlert",
+        "arkUI": "LumenAlert"
       }
     },
     {
@@ -344,7 +352,8 @@
       "symbols": {
         "reactNative": "LumenProgress",
         "swiftUI": "LumenProgress",
-        "compose": "LumenProgress"
+        "compose": "LumenProgress",
+        "arkUI": "LumenProgress"
       }
     },
     {
@@ -355,7 +364,8 @@
       "symbols": {
         "reactNative": "LumenSkeleton",
         "swiftUI": "LumenSkeleton",
-        "compose": "LumenSkeleton"
+        "compose": "LumenSkeleton",
+        "arkUI": "LumenSkeleton"
       }
     },
     {
@@ -1259,6 +1269,30 @@
       "contract": "Compact status or action content above a React Native bottom navigation bar",
       "accessibility": "Preserves the semantics of application-owned accessory content and collapses with hidden navigation",
       "symbol": "LumenNavigationAccessory"
+    },
+    {
+      "id": "screen",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "Themed screen scaffold with application-provided safe-area insets, keyboard avoidance, optional scrolling and pull-to-refresh, a centered readable content width, and pinned header and footer slots",
+      "accessibility": "Keeps content clear of system bars and the software keyboard while preserving native scroll, refresh, and child semantics",
+      "symbol": "LumenScreen"
+    },
+    {
+      "id": "adaptive-modal",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "Controlled modal that presents a bottom sheet on compact windows and a centered dialog at 768 points, with keyboard avoidance, safe areas, and cancel and confirm actions",
+      "accessibility": "Contains focus in a modal named by its heading, moves focus to the heading on open, and closes through the platform back or Escape request unless loading",
+      "symbol": "LumenAdaptiveModal"
+    },
+    {
+      "id": "entrance",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "One-time fade and rise entrance with delay and index-based staggering built on React Native Animated",
+      "accessibility": "Renders the final state immediately when reduced motion is enabled and never hides content from assistive technology",
+      "symbol": "LumenEntrance"
     },
     {
       "id": "navigation-bar-scroll-behavior",

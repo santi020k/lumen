@@ -153,7 +153,9 @@ struct PlaygroundRootView: View {
 
     var body: some View {
         Group {
-            if let componentFilter = launchConfiguration.componentFilter {
+            if let filter = launchConfiguration.componentFilter, filter.hasPrefix("button-tone-audit-") {
+                ButtonToneAuditView(state: String(filter.dropFirst("button-tone-audit-".count)))
+            } else if let componentFilter = launchConfiguration.componentFilter {
                 ComponentsCatalogView(
                     themePreference: $themePreference,
                     componentFilter: componentFilter
@@ -484,3 +486,42 @@ struct PlaygroundPageHeading: View {
     }
 }
 #endif
+
+
+/// Deterministic native fixture launched with --component button-tone-audit-ready (or disabled/loading).
+private struct ButtonToneAuditView: View {
+    let state: String
+    @State private var activationCount = 0
+    private let hierarchies: [(String, LumenButtonIntent)] = [("Primary", .primary), ("Secondary", .secondary), ("Quiet", .quiet)]
+
+    var body: some View {
+        ScrollView {
+            LumenSurface(tone: .canvas, padding: .lg, radius: .none) {
+                VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+                    LumenText("Native actions", variant: .title)
+                    LumenText(.verbatim("SwiftUI · \(state) · Activations: \(activationCount)"), tone: .soft)
+                    ForEach(hierarchies, id: \.0) { title, intent in
+                        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                            LumenText(.verbatim(title), variant: .label)
+                            actionRow(intent: intent, tone: .danger)
+                            actionRow(intent: intent, tone: .success)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func actionRow(intent: LumenButtonIntent, tone: LumenButtonTone) -> some View {
+        HStack(spacing: LumenSpacing.sm) {
+            LumenButton(intent: intent, tone: tone, loading: state == "loading", role: tone == .danger ? .destructive : nil,
+                        disabled: state == "disabled", action: { activationCount += 1 }) {
+                LumenText(tone == .danger ? "Remove device" : "Connect device")
+            }
+            LumenIconButton(name: tone == .danger ? .trash : .plus, label: tone == .danger ? "Remove device" : "Connect device",
+                            intent: intent, tone: tone, role: tone == .danger ? .destructive : nil,
+                            loading: state == "loading", disabled: state == "disabled") { activationCount += 1 }
+        }
+    }
+}

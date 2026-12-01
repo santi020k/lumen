@@ -105,6 +105,7 @@ export const LumenSurface = ({
 }
 
 export type LumenButtonIntent = 'danger' | 'primary' | 'quiet' | 'secondary' | 'success'
+export type LumenButtonTone = 'danger' | 'success'
 export type LumenControlSize = 'lg' | 'md' | 'sm'
 export type LumenIconSize = 'lg' | 'md' | 'sm'
 
@@ -114,6 +115,7 @@ export interface LumenButtonProps extends Omit<PressableProps, 'children'> {
   loading?: boolean
   ref?: LumenViewRef
   size?: LumenControlSize
+  tone?: LumenButtonTone
 }
 
 export const LumenButton = ({
@@ -125,10 +127,11 @@ export const LumenButton = ({
   ref,
   size = 'md',
   style,
+  tone,
   ...props
 }: LumenButtonProps): ReactElement => {
   const theme = useLumenTheme()
-  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance)
+  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance, tone)
   const dimensions = resolveLumenButtonSize(theme, size)
   const isDisabled = disabled || loading
   // Offset themes draw actions as graphic outlines with a hard shadow that settles on press.
@@ -336,10 +339,11 @@ export const LumenBadge = ({ children, ref, style, tone = 'neutral', ...props }:
 }
 
 export interface LumenDividerProps extends ViewProps {
+  orientation?: 'horizontal' | 'vertical'
   ref?: LumenViewRef
 }
 
-export const LumenDivider = ({ ref, style, ...props }: LumenDividerProps): ReactElement => {
+export const LumenDivider = ({ orientation = 'horizontal', ref, style, ...props }: LumenDividerProps): ReactElement => {
   const theme = useLumenTheme()
 
   return (
@@ -348,7 +352,11 @@ export const LumenDivider = ({ ref, style, ...props }: LumenDividerProps): React
       accessibilityElementsHidden
       importantForAccessibility="no"
       {...props}
-      style={[{ backgroundColor: theme.colors.line, height: 1 }, style]}
+      style={[
+        { backgroundColor: theme.colors.line },
+        orientation === 'vertical' ? { alignSelf: 'stretch', flexShrink: 0, width: 1 } : { height: 1 },
+        style
+      ]}
     />
   )
 }

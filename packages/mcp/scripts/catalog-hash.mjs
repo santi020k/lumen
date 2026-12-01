@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto'
 
+// Approving a bundled major contract must not change the catalog hash of the reviewed snapshot.
+const contractFields = ['migrationV5', 'migrationV6']
+
 const withoutApproval = contract => {
   const migration = structuredClone(contract)
 
@@ -10,13 +13,12 @@ const withoutApproval = contract => {
   return migration
 }
 
-export const createCatalogHash = payload =>
-  createHash('sha256')
-    .update(
-      JSON.stringify({
-        ...payload,
-        migration: withoutApproval(payload.migration),
-        ...(payload.migrationV5 === undefined ? {} : { migrationV5: withoutApproval(payload.migrationV5) })
-      })
-    )
-    .digest('hex')
+export const createCatalogHash = payload => {
+  const normalized = { ...payload }
+
+  for (const field of contractFields) {
+    if (normalized[field] !== undefined) normalized[field] = withoutApproval(normalized[field])
+  }
+
+  return createHash('sha256').update(JSON.stringify(normalized)).digest('hex')
+}

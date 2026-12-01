@@ -1,4 +1,33 @@
-import type { LumenControlVisualSize } from '@santi020k/lumen-core'
+import {
+  formatLumenNumber,
+  isLumenStepsMarkerHidden,
+  type LumenControlVisualSize,
+  type LumenFeatureGridColumns,
+  type LumenFeatureGridVariant,
+  type LumenHeadingLevel,
+  type LumenHeroLayout,
+  type LumenNumberFormatOptions,
+  type LumenPageNavLabels,
+  type LumenPageNavLink,
+  type LumenSettingsRowIds,
+  type LumenStepsLayout,
+  lumenFormattedNumberFallback,
+  resolveLumenFeatureGridColumns,
+  resolveLumenFeatureGridVariant,
+  resolveLumenHeadingLevel,
+  resolveLumenHeroLayout,
+  resolveLumenMeterSegments,
+  resolveLumenMeterValueText,
+  resolveLumenOptionalText,
+  resolveLumenPageNavLabels,
+  resolveLumenPageNavLink,
+  resolveLumenSettingsRowIds,
+  resolveLumenSidebarItemBadge,
+  resolveLumenSidebarItemLink,
+  resolveLumenStepsCounterOffset,
+  resolveLumenStepsLayout,
+  resolveLumenStepsStart
+} from '@santi020k/lumen-core'
 import {
   type LumenSkeletonAnimation,
   type LumenSkeletonShape,
@@ -15,7 +44,9 @@ import {
   type ComponentPropsWithRef,
   type CSSProperties,
   createElement,
-  type ElementType
+  type ElementType,
+  type ReactNode,
+  useId
 } from 'react'
 
 export { Label, type LabelProps } from './label.js'
@@ -277,6 +308,774 @@ export const Skeleton = ({
   )
 }
 
+/** Whether an optional slot prop renders anything. */
+const hasSlotContent = (node: ReactNode): boolean => node !== undefined && node !== null && node !== false
+
+export interface SiteFooterProps extends ComponentPropsWithRef<'footer'> {
+  /** Logo lockup and a short description shown before the navigation groups. */
+  brand?: ReactNode
+  /** Bottom row for the copyright notice and attribution links. */
+  legal?: ReactNode
+  /** Accessible name of the footer navigation landmark. */
+  navLabel?: string
+}
+
+/**
+ * Website footer. Pass navigation groups as children, each a
+ * `<div data-slot="site-footer-group">` with a heading followed by a list of links.
+ */
+export const SiteFooter = ({ brand, children, className, legal, navLabel = 'Footer', ...props }: SiteFooterProps) => {
+  const hasBrand = hasSlotContent(brand)
+  const hasNavigation = hasSlotContent(children)
+
+  return (
+    <footer className={composeClassName('ui-site-footer', className)} data-slot="site-footer" {...props}>
+      <div className="ui-site-footer__inner" data-slot="site-footer-inner">
+        {hasBrand || hasNavigation ? (
+          <div className="ui-site-footer__top" data-slot="site-footer-top">
+            {hasBrand ? (
+              <div className="ui-site-footer__brand" data-slot="site-footer-brand">
+                {brand}
+              </div>
+            ) : null}
+            {hasNavigation ? (
+              <nav
+                aria-label={resolveLumenOptionalText(navLabel) ?? 'Footer'}
+                className="ui-site-footer__nav"
+                data-slot="site-footer-nav"
+              >
+                {children}
+              </nav>
+            ) : null}
+          </div>
+        ) : null}
+        {hasSlotContent(legal) ? (
+          <div className="ui-site-footer__legal" data-slot="site-footer-legal">
+            {legal}
+          </div>
+        ) : null}
+      </div>
+    </footer>
+  )
+}
+
+export interface AppHeaderProps extends ComponentPropsWithRef<'header'> {
+  /** Trailing controls such as search, notifications, or the account menu. */
+  actions?: ReactNode
+  /** Leading control, usually the sidebar trigger. */
+  leading?: ReactNode
+  /** Badges, StatusDot, or metadata. Wraps below the title on narrow widths. */
+  status?: ReactNode
+  /** Keep the bar pinned to the top of its scroll container. */
+  sticky?: boolean
+}
+
+/** Top bar of an application shell. Children are the title or context, such as a Breadcrumb. */
+export const AppHeader = ({
+  actions,
+  children,
+  className,
+  leading,
+  status,
+  sticky = false,
+  ...props
+}: AppHeaderProps) => (
+  <header
+    className={composeClassName('ui-app-header', sticky && 'ui-app-header--sticky', className)}
+    data-slot="app-header"
+    data-sticky={sticky ? 'true' : 'false'}
+    {...props}
+  >
+    {hasSlotContent(leading) ? (
+      <div className="ui-app-header__leading" data-slot="app-header-leading">
+        {leading}
+      </div>
+    ) : null}
+    <div className="ui-app-header__title" data-slot="app-header-title">
+      {children}
+    </div>
+    {hasSlotContent(status) ? (
+      <div className="ui-app-header__status" data-slot="app-header-status">
+        {status}
+      </div>
+    ) : null}
+    {hasSlotContent(actions) ? (
+      <div className="ui-app-header__actions" data-slot="app-header-actions">
+        {actions}
+      </div>
+    ) : null}
+  </header>
+)
+
+export interface PageNavProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
+  /** Localized landmark name and direction labels. `aria-label` overrides `labels.label`. */
+  labels?: LumenPageNavLabels
+  /** The following page in the series. Unsafe or untitled links are omitted. */
+  next?: LumenPageNavLink
+  /** Optional position text, such as "Part 2 of 5". */
+  position?: string
+  /** The preceding page in the series. Unsafe or untitled links are omitted. */
+  previous?: LumenPageNavLink
+}
+
+const pageNavArrowPaths = {
+  next: 'M5 12h14m-7-7 7 7-7 7',
+  previous: 'M19 12H5m7 7-7-7 7-7'
+} as const
+
+/** Previous and next links between pages of a series. Pure layout; renders on the server. */
+export const PageNav = ({
+  'aria-label': ariaLabel,
+  className,
+  labels,
+  next,
+  position,
+  previous,
+  ...props
+}: PageNavProps) => {
+  const copy = resolveLumenPageNavLabels(labels)
+  const positionText = resolveLumenOptionalText(position)
+
+  const sides = [
+    { direction: 'previous', label: copy.previous, link: resolveLumenPageNavLink(previous), rel: 'prev' },
+    { direction: 'next', label: copy.next, link: resolveLumenPageNavLink(next), rel: 'next' }
+  ] as const
+
+  return (
+    <nav
+      aria-label={resolveLumenOptionalText(ariaLabel) ?? copy.label}
+      className={composeClassName('ui-page-nav', className)}
+      data-slot="page-nav"
+      {...props}
+    >
+      {positionText ? (
+        <p className="ui-page-nav__position" data-slot="page-nav-position">
+          {positionText}
+        </p>
+      ) : null}
+      {sides.map(side =>
+        side.link ? (
+          <a
+            className="ui-page-nav__link"
+            data-direction={side.direction}
+            data-slot={`page-nav-${side.direction}`}
+            href={side.link.href}
+            key={side.direction}
+            rel={side.rel}
+          >
+            <span className="ui-page-nav__direction">
+              <svg aria-hidden="true" className="ui-page-nav__icon" focusable="false" viewBox="0 0 24 24">
+                <path d={pageNavArrowPaths[side.direction]} />
+              </svg>
+              <span>{side.label}</span>
+            </span>
+            <span className="ui-page-nav__title">{side.link.title}</span>
+          </a>
+        ) : null
+      )}
+    </nav>
+  )
+}
+
+export type StatusDotTone = 'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'
+
+export interface StatusDotProps extends Omit<ComponentPropsWithRef<'span'>, 'children'> {
+  /** Accessible name. Omit when nearby text already states the status. */
+  label?: string
+  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */
+  pulse?: boolean
+  /** Semantic color. `current` follows the surrounding text or Badge variant. */
+  tone?: StatusDotTone
+}
+
+export const StatusDot = ({ className, label, pulse = false, tone = 'current', ...props }: StatusDotProps) => {
+  const resolvedLabel = resolveLumenOptionalText(label)
+
+  return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the dot gets role="img" whenever it is labelled, from a conditional role this rule can't resolve.
+    <span
+      aria-hidden={resolvedLabel ? undefined : true}
+      aria-label={resolvedLabel}
+      className={composeClassName(
+        'ui-status-dot',
+        tone !== 'current' && `ui-status-dot--${tone}`,
+        pulse && 'ui-status-dot--pulse',
+        className
+      )}
+      data-tone={tone}
+      role={resolvedLabel ? 'img' : undefined}
+      {...props}
+    />
+  )
+}
+
+const hasHeaderContent = (value: ReactNode): boolean =>
+  typeof value === 'string' ? value.trim() !== '' : value !== undefined && value !== null && value !== false
+
+interface HeaderLayoutProps {
+  actions?: ReactNode
+  /** Extra content under the header, such as a meta row or tabs. */
+  children?: ReactNode
+  /** Supporting sentence under the title. */
+  description?: ReactNode
+  /** Short context label above the title. */
+  eyebrow?: ReactNode
+  /** Heading element for the title. Invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Icon or avatar tile before the text. */
+  leading?: ReactNode
+  title: ReactNode
+}
+
+const headerLayoutClassNames = {
+  'page-header': {
+    actions: 'ui-page-header__actions',
+    body: 'ui-page-header__body',
+    content: 'ui-page-header__content',
+    description: 'ui-page-header__description',
+    eyebrow: 'ui-eyebrow ui-page-header__eyebrow',
+    leading: 'ui-page-header__leading',
+    title: 'ui-page-header__title'
+  },
+  'section-header': {
+    actions: 'ui-section-header__actions',
+    body: 'ui-section-header__body',
+    content: 'ui-section-header__content',
+    description: 'ui-section-header__description',
+    eyebrow: 'ui-eyebrow ui-section-header__eyebrow',
+    leading: 'ui-section-header__leading',
+    title: 'ui-section-header__title'
+  }
+} as const
+
+interface HeaderLayoutPartsProps extends HeaderLayoutProps {
+  count?: ReactNode
+  level: LumenHeadingLevel
+  part: keyof typeof headerLayoutClassNames
+}
+
+const HeaderLayoutParts = ({
+  actions,
+  children,
+  count,
+  description,
+  eyebrow,
+  leading,
+  level,
+  part,
+  title
+}: HeaderLayoutPartsProps) => {
+  const classNames = headerLayoutClassNames[part]
+
+  return (
+    <>
+      {hasHeaderContent(leading) && (
+        <div className={classNames.leading} data-slot={`${part}-leading`}>
+          {leading}
+        </div>
+      )}
+      <div className={classNames.content} data-slot={`${part}-content`}>
+        {hasHeaderContent(eyebrow) && (
+          <p className={classNames.eyebrow} data-slot={`${part}-eyebrow`}>
+            {eyebrow}
+          </p>
+        )}
+        {createElement(`h${level}`, { className: classNames.title, 'data-slot': `${part}-title` }, title, count)}
+        {hasHeaderContent(description) && (
+          <p className={classNames.description} data-slot={`${part}-description`}>
+            {description}
+          </p>
+        )}
+      </div>
+      {hasHeaderContent(actions) && (
+        <div className={classNames.actions} data-slot={`${part}-actions`}>
+          {actions}
+        </div>
+      )}
+      {hasHeaderContent(children) && (
+        <div className={classNames.body} data-slot={`${part}-body`}>
+          {children}
+        </div>
+      )}
+    </>
+  )
+}
+
+export interface PageHeaderProps
+  extends HeaderLayoutProps,
+    Omit<ComponentPropsWithRef<'header'>, 'children' | 'title'> {}
+
+/** Top of a page or app view: eyebrow, title, description, actions, and optional leading tile. */
+export const PageHeader = ({
+  actions,
+  children,
+  className,
+  description,
+  eyebrow,
+  headingLevel,
+  leading,
+  title,
+  ...props
+}: PageHeaderProps) => (
+  <header className={composeClassName('ui-page-header', className)} data-slot="page-header" {...props}>
+    <HeaderLayoutParts
+      actions={actions}
+      description={description}
+      eyebrow={eyebrow}
+      leading={leading}
+      level={resolveLumenHeadingLevel(headingLevel, 1)}
+      part="page-header"
+      title={title}
+    >
+      {children}
+    </HeaderLayoutParts>
+  </header>
+)
+
+export interface SectionHeaderProps extends PageHeaderProps {
+  /** Neutral count after the title, read as "Title (count)" by assistive technology. */
+  count?: number | string
+}
+
+/** Heading row for a section inside a page, with an optional neutral count. */
+export const SectionHeader = ({
+  actions,
+  children,
+  className,
+  count,
+  description,
+  eyebrow,
+  headingLevel,
+  leading,
+  title,
+  ...props
+}: SectionHeaderProps) => {
+  const countText = count === undefined ? '' : String(count).trim()
+
+  return (
+    <header className={composeClassName('ui-section-header', className)} data-slot="section-header" {...props}>
+      <HeaderLayoutParts
+        actions={actions}
+        count={
+          countText ? (
+            <span className="ui-section-header__count" data-slot="section-header-count">
+              <span className="ui-sr-only"> (</span>
+              {countText}
+              <span className="ui-sr-only">)</span>
+            </span>
+          ) : undefined
+        }
+        description={description}
+        eyebrow={eyebrow}
+        leading={leading}
+        level={resolveLumenHeadingLevel(headingLevel, 2)}
+        part="section-header"
+        title={title}
+      >
+        {children}
+      </HeaderLayoutParts>
+    </header>
+  )
+}
+
+export interface HeroProps extends Omit<ComponentPropsWithRef<'section'>, 'children' | 'title'> {
+  actions?: ReactNode
+  /** Media or visual. Sits beside the copy on wide `split` containers and below it otherwise. */
+  aside?: ReactNode
+  /** Extra content under the copy. */
+  children?: ReactNode
+  /** Supporting paragraph under the title. */
+  description?: ReactNode
+  /** Short context label above the title. */
+  eyebrow?: ReactNode
+  /** Small block under the actions, such as an InstallCommand. Rendered in a `<div>`. */
+  footnote?: ReactNode
+  /** Heading element for the title. Defaults to 1; invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  layout?: LumenHeroLayout
+  title: ReactNode
+}
+
+/** Landing hero labelled by its own heading. Works without client JavaScript. */
+export const Hero = ({
+  actions,
+  aside,
+  children,
+  className,
+  description,
+  eyebrow,
+  footnote,
+  headingLevel,
+  id,
+  layout,
+  title,
+  ...props
+}: HeroProps) => {
+  const generatedId = useId()
+  const titleId = `${id ?? generatedId}-title`
+  const resolvedLayout = resolveLumenHeroLayout(layout)
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className={composeClassName('ui-hero', `ui-hero--${resolvedLayout}`, className)}
+      data-layout={resolvedLayout}
+      data-slot="hero"
+      id={id}
+      {...props}
+    >
+      <div className="ui-hero__content" data-slot="hero-content">
+        {hasHeaderContent(eyebrow) && (
+          <p className="ui-eyebrow ui-hero__eyebrow" data-slot="hero-eyebrow">
+            {eyebrow}
+          </p>
+        )}
+        {createElement(
+          `h${resolveLumenHeadingLevel(headingLevel, 1)}`,
+          { className: 'ui-hero__title', 'data-slot': 'hero-title', id: titleId },
+          title
+        )}
+        {hasHeaderContent(description) && (
+          <p className="ui-hero__description" data-slot="hero-description">
+            {description}
+          </p>
+        )}
+        {hasHeaderContent(actions) && (
+          <div className="ui-hero__actions" data-slot="hero-actions">
+            {actions}
+          </div>
+        )}
+        {hasHeaderContent(footnote) && (
+          <div className="ui-hero__footnote" data-slot="hero-footnote">
+            {footnote}
+          </div>
+        )}
+        {hasHeaderContent(children) && (
+          <div className="ui-hero__body" data-slot="hero-body">
+            {children}
+          </div>
+        )}
+      </div>
+      {hasHeaderContent(aside) && (
+        <div className="ui-hero__aside" data-slot="hero-aside">
+          {aside}
+        </div>
+      )}
+    </section>
+  )
+}
+
+export interface StepsProps extends Omit<ComponentPropsWithRef<'ol'>, 'start'> {
+  /** `list` stacks numbered steps; `rail` adds a vertical connector between markers. */
+  layout?: LumenStepsLayout
+  /** First number shown. Maps to the native `start` attribute and the visual markers. */
+  start?: number
+}
+
+/** Numbered documentation or quick-start steps. Use Stepper for multi-step task progress. */
+export const Steps = ({ className, layout, start, style, ...props }: StepsProps) => {
+  const resolvedLayout = resolveLumenStepsLayout(layout)
+  const resolvedStart = resolveLumenStepsStart(start)
+  const counterOffset = resolveLumenStepsCounterOffset(start)
+  const offsetStyle: LumenCSSProperties = { ...style, '--ui-steps-offset': counterOffset }
+  const stepsStyle = counterOffset === undefined ? style : offsetStyle
+
+  return (
+    <ol
+      className={composeClassName('ui-steps', `ui-steps--${resolvedLayout}`, className)}
+      data-layout={resolvedLayout}
+      data-slot="steps"
+      // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics from lists styled with list-style: none.
+      role="list"
+      start={resolvedStart === 1 ? undefined : resolvedStart}
+      style={stepsStyle}
+      {...props}
+    />
+  )
+}
+
+export interface StepsItemProps extends Omit<ComponentPropsWithRef<'li'>, 'title'> {
+  /** Expose a custom marker to assistive technology when it adds meaning beyond the position. */
+  announceMarker?: boolean
+  /** Step body: text, a Code block, an InstallCommand, or links. */
+  children?: ReactNode
+  /** Heading element for the title. Defaults to 3; invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Custom marker such as "01", "A", or an icon. Defaults to the step number. */
+  marker?: ReactNode
+  title: ReactNode
+}
+
+/** One step inside Steps. The marker is hidden from screen readers, which already announce the list position. */
+export const StepsItem = ({
+  announceMarker = false,
+  children,
+  className,
+  headingLevel,
+  marker,
+  title,
+  ...props
+}: StepsItemProps) => {
+  const hasMarker = hasHeaderContent(marker)
+
+  return (
+    <li className={composeClassName('ui-steps__item', className)} data-slot="steps-item" {...props}>
+      <span
+        aria-hidden={isLumenStepsMarkerHidden({ announceMarker, hasMarker }) ? true : undefined}
+        className="ui-steps__marker"
+        data-slot="steps-marker"
+      >
+        {hasMarker ? marker : null}
+      </span>
+      <div className="ui-steps__content" data-slot="steps-content">
+        {hasHeaderContent(title) &&
+          createElement(
+            `h${resolveLumenHeadingLevel(headingLevel, 3)}`,
+            { className: 'ui-steps__title', 'data-slot': 'steps-title' },
+            title
+          )}
+        {hasHeaderContent(children) && (
+          <div className="ui-steps__body" data-slot="steps-body">
+            {children}
+          </div>
+        )}
+      </div>
+    </li>
+  )
+}
+
+export interface FeatureGridProps extends ComponentPropsWithRef<'ul'> {
+  /** Most columns shown on wide containers. Narrow containers drop to fewer columns. */
+  columns?: LumenFeatureGridColumns
+  /** `plain` lays features on the page; `card` frames each feature in a bordered surface. */
+  variant?: LumenFeatureGridVariant
+}
+
+/** Responsive list of product features. Each child should be a FeatureGridItem. */
+export const FeatureGrid = ({ className, columns, variant, ...props }: FeatureGridProps) => {
+  const resolvedColumns = resolveLumenFeatureGridColumns(columns)
+  const resolvedVariant = resolveLumenFeatureGridVariant(variant)
+
+  return (
+    <ul
+      className={composeClassName(
+        'ui-feature-grid',
+        `ui-feature-grid--columns-${resolvedColumns}`,
+        `ui-feature-grid--${resolvedVariant}`,
+        className
+      )}
+      data-columns={resolvedColumns}
+      data-slot="feature-grid"
+      data-variant={resolvedVariant}
+      // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics from lists styled with list-style: none.
+      role="list"
+      {...props}
+    />
+  )
+}
+
+export interface FeatureGridItemProps extends Omit<ComponentPropsWithRef<'li'>, 'title'> {
+  /** Extra content under the description, such as secondary links. */
+  children?: ReactNode
+  /** Supporting sentence under the title. */
+  description?: ReactNode
+  /** Heading element for the title. Defaults to 3; invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Turns the title into a link. In the card variant the whole card becomes the click target. */
+  href?: string
+  /** Decorative icon above the title. Takes precedence over `index`. */
+  icon?: ReactNode
+  /** Decorative index such as "01", shown above the title. */
+  index?: ReactNode
+  title: ReactNode
+}
+
+/** One feature inside FeatureGrid. Icon and index markers are decorative. */
+export const FeatureGridItem = ({
+  children,
+  className,
+  description,
+  headingLevel,
+  href,
+  icon,
+  index,
+  title,
+  ...props
+}: FeatureGridItemProps) => {
+  const hasIcon = hasHeaderContent(icon)
+
+  return (
+    <li className={composeClassName('ui-feature-grid__item', className)} data-slot="feature-grid-item" {...props}>
+      {hasIcon && (
+        <span aria-hidden="true" className="ui-feature-grid__icon" data-slot="feature-grid-icon">
+          {icon}
+        </span>
+      )}
+      {!hasIcon && hasHeaderContent(index) && (
+        <span aria-hidden="true" className="ui-feature-grid__index" data-slot="feature-grid-index">
+          {index}
+        </span>
+      )}
+      {createElement(
+        `h${resolveLumenHeadingLevel(headingLevel, 3)}`,
+        { className: 'ui-feature-grid__title', 'data-slot': 'feature-grid-title' },
+        href ? (
+          <a className="ui-feature-grid__link" data-slot="feature-grid-link" href={href}>
+            {title}
+          </a>
+        ) : (
+          title
+        )
+      )}
+      {hasHeaderContent(description) && (
+        <p className="ui-feature-grid__description" data-slot="feature-grid-description">
+          {description}
+        </p>
+      )}
+      {hasHeaderContent(children) && (
+        <div className="ui-feature-grid__body" data-slot="feature-grid-body">
+          {children}
+        </div>
+      )}
+    </li>
+  )
+}
+
+export interface MeterProps extends ComponentPropsWithRef<'meter'> {
+  /** Locale for the numbers in the value text. Defaults to `en`. */
+  locale?: string
+  /**
+   * Draws one mark per slot, such as 5 for "3 of 5 seats". Use whole counts from 2 to 24, normally
+   * `max - min`; other values render the continuous bar.
+   */
+  segments?: number
+  /**
+   * Accessible value text with `{value}`, `{min}`, and `{max}` placeholders. Segmented meters
+   * default to "{value} of {max}"; an explicit `aria-valuetext` wins.
+   */
+  valueLabel?: string
+}
+
+/** Native `<meter>` for a measurement in a known range, with optional quota segments. */
+export const Meter = ({ children, className, locale, segments, style, valueLabel, ...props }: MeterProps) => {
+  const resolvedSegments = resolveLumenMeterSegments(segments)
+
+  const valueText = resolveLumenMeterValueText({
+    locale,
+    max: props.max,
+    min: props.min,
+    segmented: resolvedSegments !== undefined,
+    value: props.value,
+    valueLabel
+  })
+
+  const segmentStyle: LumenCSSProperties = { ...style, '--ui-meter-segments': resolvedSegments }
+
+  return (
+    <meter
+      aria-valuetext={valueText}
+      className={composeClassName('ui-meter', resolvedSegments !== undefined && 'ui-meter--segmented', className)}
+      data-segments={resolvedSegments}
+      style={resolvedSegments === undefined ? style : segmentStyle}
+      {...props}
+    >
+      {children ?? valueText}
+    </meter>
+  )
+}
+
+export interface FormattedNumberProps
+  extends Omit<ComponentPropsWithoutRef<'data'>, 'children' | 'value'>,
+    LumenNumberFormatOptions {
+  /** Text shown when `value` is not a finite number. */
+  fallback?: string
+  /** The number. Numeric strings are accepted; anything else renders the fallback. */
+  value: number | string
+}
+
+/**
+ * Display-only number formatted with `Intl.NumberFormat` on the server or client. Renders
+ * `<data value>` with the machine-readable number; compact numbers, units, and ambiguous currency
+ * symbols add a screen-reader-only long reading.
+ */
+export const FormattedNumber = ({
+  className,
+  currency,
+  currencyDisplay,
+  currencyName,
+  fallback = lumenFormattedNumberFallback,
+  format,
+  locale,
+  maximumFractionDigits,
+  minimumFractionDigits,
+  notation,
+  signDisplay,
+  unit,
+  unitDisplay,
+  value,
+  ...props
+}: FormattedNumberProps) => {
+  const formatted = formatLumenNumber(
+    value,
+    {
+      currency,
+      currencyDisplay,
+      currencyName,
+      format,
+      locale,
+      maximumFractionDigits,
+      minimumFractionDigits,
+      notation,
+      signDisplay,
+      unit,
+      unitDisplay
+    },
+    fallback
+  )
+
+  const content =
+    formatted.accessibleText === undefined ? (
+      formatted.text
+    ) : (
+      <>
+        <span aria-hidden="true" data-slot="formatted-number-text">
+          {formatted.text}
+        </span>
+        <span className="ui-sr-only">{formatted.accessibleText}</span>
+      </>
+    )
+
+  // <data value> carries the machine-readable number; invalid input has none, so it renders a span.
+  return createElement(
+    formatted.valid ? 'data' : 'span',
+    {
+      className: composeClassName('ui-formatted-number', className),
+      'data-invalid': formatted.valid ? undefined : '',
+      'data-slot': 'formatted-number',
+      ...props,
+      value: formatted.value
+    },
+    content
+  )
+}
+
+export interface StatGroupProps extends ComponentPropsWithRef<'div'> {
+  /** Joins the Stats into one framed strip with dividers between them. */
+  dividers?: boolean
+}
+
+/** A responsive row of Stats that wraps on narrow widths. Name the group with `aria-label` or `aria-labelledby`. */
+export const StatGroup = ({ className, dividers = false, ...props }: StatGroupProps) => (
+  // biome-ignore lint/a11y/useSemanticElements: the group holds read-only stats, not form controls, matching the Astro StatGroup markup.
+  <div
+    className={composeClassName('ui-stat-group', dividers && 'ui-stat-group--dividers', className)}
+    data-dividers={dividers ? '' : undefined}
+    data-slot="stat-group"
+    role="group"
+    {...props}
+  />
+)
+
 export type SpinnerProps = ComponentPropsWithoutRef<'span'>
 
 export const Spinner = ({
@@ -411,3 +1210,160 @@ export type AttachmentListProps = ComponentPropsWithRef<'ul'>
 export const AttachmentList = ({ className, ...props }: AttachmentListProps) => (
   <ul {...props} className={composeClassName('ui-attachment-list', className)} data-slot="attachment-list" />
 )
+
+/** Attributes SettingsRow hands to a render-function child so the control is named and described by the row. */
+export interface SettingsRowControlProps {
+  'aria-describedby': string | undefined
+  'aria-labelledby': string
+  id: string
+}
+
+export interface SettingsRowProps extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'title'> {
+  /**
+   * The control at the end of the row. Pass a function to receive `id`, `aria-labelledby`,
+   * and `aria-describedby` and spread them on the control, so the row names and describes it.
+   */
+  children?: ((control: SettingsRowControlProps) => ReactNode) | ReactNode
+  /** Id of the control. The label points at it with `for`, and the label and description ids derive from it. */
+  controlId?: string
+  /** Supporting sentence under the label, exposed as `${controlId}-description`. */
+  description?: ReactNode
+  /** Visible label. It becomes the accessible name of the control. */
+  label: ReactNode
+  /** Icon or graphic before the text. Mark decorative icons as hidden. */
+  leading?: ReactNode
+}
+
+const resolveSettingsRowControl = (
+  children: SettingsRowProps['children'],
+  ids: LumenSettingsRowIds,
+  prefix: string,
+  hasDescription: boolean
+): { control: ReactNode; controlId: string | undefined } => {
+  if (typeof children !== 'function') return { control: children, controlId: ids.controlId }
+
+  const controlId = ids.controlId ?? `${prefix}-control`
+
+  return {
+    control: children({
+      'aria-describedby': hasDescription ? ids.descriptionId : undefined,
+      'aria-labelledby': ids.labelId,
+      id: controlId
+    }),
+    controlId
+  }
+}
+
+/** A label and description on the start side with a control on the end side. Stacks in narrow containers. */
+export const SettingsRow = ({
+  children,
+  className,
+  controlId,
+  description,
+  id,
+  label,
+  leading,
+  ...props
+}: SettingsRowProps) => {
+  const generatedId = useId()
+  const prefix = id ?? generatedId
+  const ids = resolveLumenSettingsRowIds(controlId, prefix)
+  const hasDescription = hasHeaderContent(description)
+  const resolved = resolveSettingsRowControl(children, ids, prefix, hasDescription)
+  const labelProps = { className: 'ui-settings-row__label', 'data-slot': 'settings-row-label', id: ids.labelId }
+
+  return (
+    <div className={composeClassName('ui-settings-row', className)} data-slot="settings-row" id={id} {...props}>
+      {hasSlotContent(leading) ? (
+        <div className="ui-settings-row__leading" data-slot="settings-row-leading">
+          {leading}
+        </div>
+      ) : null}
+      <div className="ui-settings-row__content" data-slot="settings-row-content">
+        {resolved.controlId ? (
+          <label {...labelProps} htmlFor={resolved.controlId}>
+            {label}
+          </label>
+        ) : (
+          <span {...labelProps}>{label}</span>
+        )}
+        {hasDescription ? (
+          <p className="ui-settings-row__description" data-slot="settings-row-description" id={ids.descriptionId}>
+            {description}
+          </p>
+        ) : null}
+      </div>
+      {hasHeaderContent(resolved.control) ? (
+        <div className="ui-settings-row__control" data-slot="settings-row-control">
+          {resolved.control}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+export interface SidebarItemProps extends Omit<ComponentPropsWithRef<'a'>, 'children'> {
+  /** Trailing count or short status, read as "Label (badge)" by assistive technology. */
+  badge?: number | string
+  /** Marks the link as the current page with `aria-current="page"` and selected styling. */
+  current?: boolean
+  /** Secondary line under the label. */
+  description?: ReactNode
+  /** Renders the link without `href`, with `aria-disabled="true"`, so it cannot navigate or take focus. */
+  disabled?: boolean
+  /** Leading icon. It is hidden from assistive technology because the label names the link. */
+  icon?: ReactNode
+  /** Visible link text. */
+  label: ReactNode
+}
+
+/** A navigation link for Sidebar with an optional icon, a two-line label, and a trailing count. */
+export const SidebarItem = ({
+  badge,
+  className,
+  current = false,
+  description,
+  disabled = false,
+  href,
+  icon,
+  label,
+  ...props
+}: SidebarItemProps) => {
+  const link = resolveLumenSidebarItemLink({ current, disabled, href })
+  const badgeText = resolveLumenSidebarItemBadge(badge)
+
+  return (
+    <a
+      aria-current={link['aria-current']}
+      aria-disabled={link['aria-disabled']}
+      className={composeClassName('ui-sidebar-item', className)}
+      data-slot="sidebar-item"
+      href={link.href}
+      role={link.role}
+      {...props}
+    >
+      {hasSlotContent(icon) ? (
+        <span aria-hidden="true" className="ui-sidebar-item__icon" data-slot="sidebar-item-icon">
+          {icon}
+        </span>
+      ) : null}
+      <span className="ui-sidebar-item__text" data-slot="sidebar-item-text">
+        <span className="ui-sidebar-item__label" data-slot="sidebar-item-label">
+          {label}
+        </span>
+        {hasHeaderContent(description) ? (
+          <span className="ui-sidebar-item__description" data-slot="sidebar-item-description">
+            {description}
+          </span>
+        ) : null}
+      </span>
+      {badgeText ? (
+        <span className="ui-sidebar-item__badge" data-slot="sidebar-item-badge">
+          <span className="ui-sr-only"> (</span>
+          {badgeText}
+          <span className="ui-sr-only">)</span>
+        </span>
+      ) : null}
+    </a>
+  )
+}

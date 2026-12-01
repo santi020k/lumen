@@ -154,3 +154,39 @@
     }
   }
 }
+
+@layer lumen.components {
+  @scope (
+    :where(
+      :root:not([data-theme]),
+      [data-theme="light"],
+      [data-theme="dark"],
+      [data-theme="lumen-light"],
+      [data-theme="lumen-dark"],
+      [data-lumen-preset="default"]
+    ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
+  ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+    .ui-selection-card > label {
+      border-radius: var(--ui-radius);
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope (
+    :where(
+      :root:not([data-theme]),
+      [data-theme="light"],
+      [data-theme="dark"],
+      [data-theme="lumen-light"],
+      [data-theme="lumen-dark"],
+      [data-lumen-preset="default"]
+    ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
+  ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
+    .ui-selection-card:has(> label > input:checked:not([aria-invalid="true"], :user-invalid)) > label {
+      background: hsl(var(--brand-soft));
+      border-color: hsl(var(--brand));
+      box-shadow: none;
+    }
+  }
+}

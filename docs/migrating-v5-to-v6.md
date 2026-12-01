@@ -1,0 +1,348 @@
+# Migrating from Lumen 5 to 6
+
+Lumen 6 brings a new default design and removes compatibility aliases and tooling kept from earlier
+majors.
+Component APIs, token names and application data stay the same. Most applications upgrade in four
+steps: update packages together, run `lumen doctor`, replace removed surfaces, and review the new
+default appearance, or opt into Lumen Classic to keep the Lumen 5 look.
+
+The [release notes](releases/v6.0.0.md) and the [versioned contract](../registry/lumen-6-contract.json)
+are the source of truth for this guide. Lumen 6 has no `lumen migrate v6` source rewrite: every
+change is either a direct replacement that `lumen doctor` reports or an appearance decision you make.
+
+## At a glance
+
+| Area               | What changes                                                                                         | Action                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 8/12/16px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)             |
+| Card               | `variant="glass"` alias removed                                                                      | Use `glass`, `glass="subtle"` or `glass="strong"`                                               |
+| PhoneInput         | `countries` removed                                                                                  | Pass `countryOptions`                                                                           |
+| React Popconfirm   | Interactive, with a stricter single-trigger contract                                                 | Review [React Popconfirm](#react-popconfirm)                                                    |
+| Core exports       | Color, date-locale and Figma aliases removed                                                         | Use the [replacements](#core-exports)                                                           |
+| Web icons          | 48 renamed Lucide static exports and every old Lucide alias name removed                             | Use the [current names](#icons)                                                                 |
+| Native icons       | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native                    | Use the [current names](#icon-names)                                                            |
+| Compose            | Hidden 4.1 `LumenNamedTheme` binary overloads removed                                                | Recompile; source is unchanged                                                                  |
+| CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed                         | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling) |
+
+## 1. Update packages together
+
+Upgrade the umbrella package and every web adapter in one change. Companion packages, such as React
+Native, tokens, Compose and the brand icons, keep independent version numbers: install the versions
+listed in the [release manifest](../registry/release-manifest.json) rather than assigning 6.0.0 to
+every package.
+
+```bash
+pnpm add @santi020k/lumen-astro@6 @santi020k/lumen-react@6 @santi020k/lumen-elements@6
+pnpm add -D @santi020k/lumen@6
+```
+
+Keep only the adapters your application already uses. Lumen 1.x and 2.x projects should first run
+`npx @santi020k/lumen@5 migrate v2 --dry-run`, then `v3`, `v4` and `v5`, before upgrading to 6.
+`lumen migrate v5` remains available in the Lumen 6 CLI.
+
+## 2. Run the doctor
+
+```bash
+pnpm exec lumen doctor
+```
+
+The doctor reports each removed surface that your source still uses:
+
+| Finding                      | Severity | What it finds                                                               | Fix                                           |
+| ---------------------------- | -------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| `removed-icon-export`        | Error    | Static icon imports that no longer exist; the finding names the replacement | [Static icon exports](#static-icon-exports)   |
+| `removed-icon-name`          | Advisory | String icon names that no longer resolve, including `brand:x`               | [Icon names](#icon-names)                     |
+| `removed-core-export`        | Error    | Imports of removed core aliases                                             | [Core exports](#core-exports)                 |
+| `removed-card-glass-variant` | Advisory | A Lumen Card that still passes `variant="glass"`                            | [Card glass](#card-glass)                     |
+| `removed-phone-countries`    | Advisory | A Lumen PhoneInput that still passes `countries`                            | [PhoneInput countries](#phoneinput-countries) |
+
+The doctor reads source text. It can't follow dynamic values, spreads or names built at runtime, so
+review those by hand. The Lumen 1.x and 2.x checks `deprecated-surface-glass`,
+`deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and
+`removed-root-export` no longer run; remove them from any CI allowlist.
+
+## 3. Replace removed surfaces
+
+### Card glass
+
+```diff
+- <Card variant="glass">Supporting controls</Card>
++ <Card glass="subtle">Supporting controls</Card>
+```
+
+`glass` alone selects the default strength. `Stat variant="glass"` is unchanged.
+
+### PhoneInput countries
+
+```tsx
+import { getLumenPhoneCountry, type LumenPhoneCountry } from '@santi020k/lumen-core'
+
+const countryOptions = ['US', 'CA', 'MX']
+  .map(code => getLumenPhoneCountry(code))
+  .filter((country): country is LumenPhoneCountry => country !== null)
+
+<PhoneInput countryOptions={countryOptions} name="phone" />
+```
+
+Per-option `disabled` is no longer supported. When `countryOptions` no longer offers the selected
+country, React PhoneInput falls back to the default country, else the first option, and reports
+the change through `onValueChange`.
+
+### React Popconfirm
+
+React Popconfirm is now interactive, and its trigger contract is stricter:
+
+- Pass exactly one trigger element or a text label. A fragment with a single child also works.
+  Custom trigger components must forward their ref and DOM event and ARIA props.
+- `onCancel` handles the Cancel button. It no longer receives a native `cancel` event from the root.
+- Run the confirmed operation in `onConfirm`. Escape, outside presses and other dismissals don't
+  call either callback.
+
+React HoverCard now accepts `PopoverTrigger` and `PopoverPanel` children with controlled or
+uncontrolled visibility. Existing static children keep working.
+
+### Core exports
+
+These aliases are removed from `@santi020k/lumen-core`. Each replacement has the same value, except
+`exportThemeFigmaVariables`, whose replacement has a different signature (see its row).
+
+| Removed                     | Replacement                                                                                                                                                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lumenColors`               | `lumenCssColorTokens.light`                                                                                                                                                                                                  |
+| `lumenDarkColors`           | `lumenCssColorTokens.dark`                                                                                                                                                                                                   |
+| `lumenChart`                | `lumenChartCssColorTokens.light`                                                                                                                                                                                             |
+| `lumenDarkChart`            | `lumenChartCssColorTokens.dark`                                                                                                                                                                                              |
+| `lumenDateLocales`          | `lumenLocales`                                                                                                                                                                                                               |
+| `LumenDateLocale`           | `LumenLocale`                                                                                                                                                                                                                |
+| `resolveLumenDateLocale`    | `resolveLumenLocale`                                                                                                                                                                                                         |
+| `exportThemeFigmaVariables` | `exportLumenThemePackFigma(pack)` from `@santi020k/lumen-core`, which takes a `LumenThemePack` and returns light and dark modes; for single-mode theme builder output use `exportThemeBuilderValue(tokens, scheme, 'figma')` |
+
+### Icons
+
+Lumen 6 drops the old names kept for icons that Lucide renamed. The artwork is unchanged; only the
+names move.
+
+#### Static icon exports
+
+These static exports are removed from `@santi020k/lumen-core/icon-data` and
+`@santi020k/lumen-react/icons`. `removed-icon-export` reports each import with its replacement.
+
+<details>
+<summary>Static icon export renames</summary>
+
+| Removed export                        | Current export                   |
+| ------------------------------------- | -------------------------------- |
+| `Album`                               | `SquareBookmark`                 |
+| `ArchiveRestore`                      | `ArchiveArrowUp`                 |
+| `BadgeAlert`                          | `BadgeExclamationPoint`          |
+| `BatteryWarning`                      | `BatteryExclamationPoint`        |
+| `Bold`                                | `LetterB`                        |
+| `BookAlert`                           | `BookExclamationPoint`           |
+| `BookMarked`                          | `BookBookmark`                   |
+| `Building2`                           | `BuildingComplex`                |
+| `CircleAlert`                         | `CircleExclamationPoint`         |
+| `CircleArrowOutDownLeft`              | `CircleArrowDownLeftExit`        |
+| `CircleArrowOutDownRight`             | `CircleArrowDownRightExit`       |
+| `CircleArrowOutUpLeft`                | `CircleArrowUpLeftExit`          |
+| `CircleArrowOutUpRight`               | `CircleArrowUpRightExit`         |
+| `CircleParking`                       | `CircleLetterP`                  |
+| `CircleParkingOff`                    | `CircleLetterPOff`               |
+| `ClockAlert`                          | `ClockExclamationPoint`          |
+| `CloudAlert`                          | `CloudExclamationPoint`          |
+| `Copyright`                           | `CircleLetterC`                  |
+| `FlipHorizontal2`                     | `CaretsToAxisDashedHorizontal`   |
+| `FlipVertical2`                       | `CaretsToAxisDashedVertical`     |
+| `FoldHorizontal`                      | `ArrowsToAxisDashedVertical`     |
+| `FoldVertical`                        | `ArrowsToAxisDashedHorizontal`   |
+| `Heading`                             | `LetterH`                        |
+| `MailWarning`                         | `MailExclamationPoint`           |
+| `MessageCircleWarning`                | `MessageCircleExclamationPoint`  |
+| `MessageSquareWarning`                | `MessageSquareExclamationPoint`  |
+| `Music`                               | `EighthNotes`                    |
+| `Music2`                              | `EighthNote`                     |
+| `Music3`                              | `HalfNote`                       |
+| `Music4`                              | `SixteenthNotes`                 |
+| `OctagonAlert`                        | `OctagonExclamationPoint`        |
+| `SearchAlert`                         | `SearchExclamationPoint`         |
+| `ShieldAlert`                         | `ShieldExclamationPoint`         |
+| `SquareArrowOutDownLeft`              | `SquareArrowDownLeftExit`        |
+| `SquareArrowOutDownRight`             | `SquareArrowDownRightExit`       |
+| `SquareArrowOutUpLeft`                | `SquareArrowUpLeftExit`          |
+| `SquareArrowOutUpRight`               | `SquareArrowUpRightExit`         |
+| `SquareCenterlineDashedHorizontal`    | `SquareAxisDashedVertical`       |
+| `SquareCenterlineDashedVertical`      | `SquareAxisDashedHorizontal`     |
+| `SquareM`                             | `SquareLetterM`                  |
+| `SquareParking`                       | `SquareLetterP`                  |
+| `SquareParkingOff`                    | `SquareLetterPOff`               |
+| `Trash2`                              | `Trash`                          |
+| `TriangleAlert`                       | `TriangleExclamationPoint`       |
+| `TrianglesCenterlineDashedHorizontal` | `CaretsToAxisDashedHorizontal`   |
+| `TrianglesCenterlineDashedVertical`   | `CaretsToAxisDashedVertical`     |
+| `UnfoldHorizontal`                    | `ArrowsFromAxisDashedVertical`   |
+| `UnfoldVertical`                      | `ArrowsFromAxisDashedHorizontal` |
+
+</details>
+
+#### Icon names
+
+Web icon names passed as strings, such as `icon="…"` or `name="…"`, now resolve only canonical
+Lucide kebab-case names. Older Lucide alias names no longer resolve. For example, use `house`
+instead of `home` and `circle-x` instead of `x-circle`. The 48 renamed icons follow the same rule, so
+`trash-2` becomes `trash`. Check a name against the [Lucide catalog](https://lucide.dev/icons/), or
+let `removed-icon-name` report it.
+
+The native catalogs drop the same 48 names plus the brand `x` alias. Swift `LumenIconName` cases,
+Compose `LumenIconName` values, React Native icon names, and React Native static graphics
+(`Lumen<Name>IconGraphic`, using the Compose name) all move to the current name. Review exhaustive
+Swift `switch` statements over `LumenIconName`.
+
+<details>
+<summary>Native icon name renames</summary>
+
+| Removed name                             | Current name                         | Swift `LumenIconName`                                                    | Compose `LumenIconName`                                                |
+| ---------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `album`                                  | `square-bookmark`                    | `.album` → `.squareBookmark`                                             | `Album` → `SquareBookmark`                                             |
+| `archive-restore`                        | `archive-arrow-up`                   | `.archiveRestore` → `.archiveArrowUp`                                    | `ArchiveRestore` → `ArchiveArrowUp`                                    |
+| `badge-alert`                            | `badge-exclamation-point`            | `.badgeAlert` → `.badgeExclamationPoint`                                 | `BadgeAlert` → `BadgeExclamationPoint`                                 |
+| `battery-warning`                        | `battery-exclamation-point`          | `.batteryWarning` → `.batteryExclamationPoint`                           | `BatteryWarning` → `BatteryExclamationPoint`                           |
+| `bold`                                   | `letter-b`                           | `.bold` → `.letterB`                                                     | `Bold` → `LetterB`                                                     |
+| `book-alert`                             | `book-exclamation-point`             | `.bookAlert` → `.bookExclamationPoint`                                   | `BookAlert` → `BookExclamationPoint`                                   |
+| `book-marked`                            | `book-bookmark`                      | `.bookMarked` → `.bookBookmark`                                          | `BookMarked` → `BookBookmark`                                          |
+| `building-2`                             | `building-complex`                   | `.building2` → `.buildingComplex`                                        | `Building2` → `BuildingComplex`                                        |
+| `circle-alert`                           | `circle-exclamation-point`           | `.circleAlert` → `.circleExclamationPoint`                               | `CircleAlert` → `CircleExclamationPoint`                               |
+| `circle-arrow-out-down-left`             | `circle-arrow-down-left-exit`        | `.circleArrowOutDownLeft` → `.circleArrowDownLeftExit`                   | `CircleArrowOutDownLeft` → `CircleArrowDownLeftExit`                   |
+| `circle-arrow-out-down-right`            | `circle-arrow-down-right-exit`       | `.circleArrowOutDownRight` → `.circleArrowDownRightExit`                 | `CircleArrowOutDownRight` → `CircleArrowDownRightExit`                 |
+| `circle-arrow-out-up-left`               | `circle-arrow-up-left-exit`          | `.circleArrowOutUpLeft` → `.circleArrowUpLeftExit`                       | `CircleArrowOutUpLeft` → `CircleArrowUpLeftExit`                       |
+| `circle-arrow-out-up-right`              | `circle-arrow-up-right-exit`         | `.circleArrowOutUpRight` → `.circleArrowUpRightExit`                     | `CircleArrowOutUpRight` → `CircleArrowUpRightExit`                     |
+| `circle-parking`                         | `circle-letter-p`                    | `.circleParking` → `.circleLetterP`                                      | `CircleParking` → `CircleLetterP`                                      |
+| `circle-parking-off`                     | `circle-letter-p-off`                | `.circleParkingOff` → `.circleLetterPOff`                                | `CircleParkingOff` → `CircleLetterPOff`                                |
+| `clock-alert`                            | `clock-exclamation-point`            | `.clockAlert` → `.clockExclamationPoint`                                 | `ClockAlert` → `ClockExclamationPoint`                                 |
+| `cloud-alert`                            | `cloud-exclamation-point`            | `.cloudAlert` → `.cloudExclamationPoint`                                 | `CloudAlert` → `CloudExclamationPoint`                                 |
+| `copyright`                              | `circle-letter-c`                    | `.copyright` → `.circleLetterC`                                          | `Copyright` → `CircleLetterC`                                          |
+| `flip-horizontal-2`                      | `carets-to-axis-dashed-horizontal`   | `.flipHorizontal2` → `.caretsToAxisDashedHorizontal`                     | `FlipHorizontal2` → `CaretsToAxisDashedHorizontal`                     |
+| `flip-vertical-2`                        | `carets-to-axis-dashed-vertical`     | `.flipVertical2` → `.caretsToAxisDashedVertical`                         | `FlipVertical2` → `CaretsToAxisDashedVertical`                         |
+| `fold-horizontal`                        | `arrows-to-axis-dashed-vertical`     | `.foldHorizontal` → `.arrowsToAxisDashedVertical`                        | `FoldHorizontal` → `ArrowsToAxisDashedVertical`                        |
+| `fold-vertical`                          | `arrows-to-axis-dashed-horizontal`   | `.foldVertical` → `.arrowsToAxisDashedHorizontal`                        | `FoldVertical` → `ArrowsToAxisDashedHorizontal`                        |
+| `heading`                                | `letter-h`                           | `.heading` → `.letterH`                                                  | `Heading` → `LetterH`                                                  |
+| `mail-warning`                           | `mail-exclamation-point`             | `.mailWarning` → `.mailExclamationPoint`                                 | `MailWarning` → `MailExclamationPoint`                                 |
+| `message-circle-warning`                 | `message-circle-exclamation-point`   | `.messageCircleWarning` → `.messageCircleExclamationPoint`               | `MessageCircleWarning` → `MessageCircleExclamationPoint`               |
+| `message-square-warning`                 | `message-square-exclamation-point`   | `.messageSquareWarning` → `.messageSquareExclamationPoint`               | `MessageSquareWarning` → `MessageSquareExclamationPoint`               |
+| `music`                                  | `eighth-notes`                       | `.music` → `.eighthNotes`                                                | `Music` → `EighthNotes`                                                |
+| `music-2`                                | `eighth-note`                        | `.music2` → `.eighthNote`                                                | `Music2` → `EighthNote`                                                |
+| `music-3`                                | `half-note`                          | `.music3` → `.halfNote`                                                  | `Music3` → `HalfNote`                                                  |
+| `music-4`                                | `sixteenth-notes`                    | `.music4` → `.sixteenthNotes`                                            | `Music4` → `SixteenthNotes`                                            |
+| `octagon-alert`                          | `octagon-exclamation-point`          | `.octagonAlert` → `.octagonExclamationPoint`                             | `OctagonAlert` → `OctagonExclamationPoint`                             |
+| `search-alert`                           | `search-exclamation-point`           | `.searchAlert` → `.searchExclamationPoint`                               | `SearchAlert` → `SearchExclamationPoint`                               |
+| `shield-alert`                           | `shield-exclamation-point`           | `.shieldAlert` → `.shieldExclamationPoint`                               | `ShieldAlert` → `ShieldExclamationPoint`                               |
+| `square-arrow-out-down-left`             | `square-arrow-down-left-exit`        | `.squareArrowOutDownLeft` → `.squareArrowDownLeftExit`                   | `SquareArrowOutDownLeft` → `SquareArrowDownLeftExit`                   |
+| `square-arrow-out-down-right`            | `square-arrow-down-right-exit`       | `.squareArrowOutDownRight` → `.squareArrowDownRightExit`                 | `SquareArrowOutDownRight` → `SquareArrowDownRightExit`                 |
+| `square-arrow-out-up-left`               | `square-arrow-up-left-exit`          | `.squareArrowOutUpLeft` → `.squareArrowUpLeftExit`                       | `SquareArrowOutUpLeft` → `SquareArrowUpLeftExit`                       |
+| `square-arrow-out-up-right`              | `square-arrow-up-right-exit`         | `.squareArrowOutUpRight` → `.squareArrowUpRightExit`                     | `SquareArrowOutUpRight` → `SquareArrowUpRightExit`                     |
+| `square-centerline-dashed-horizontal`    | `square-axis-dashed-vertical`        | `.squareCenterlineDashedHorizontal` → `.squareAxisDashedVertical`        | `SquareCenterlineDashedHorizontal` → `SquareAxisDashedVertical`        |
+| `square-centerline-dashed-vertical`      | `square-axis-dashed-horizontal`      | `.squareCenterlineDashedVertical` → `.squareAxisDashedHorizontal`        | `SquareCenterlineDashedVertical` → `SquareAxisDashedHorizontal`        |
+| `square-m`                               | `square-letter-m`                    | `.squareM` → `.squareLetterM`                                            | `SquareM` → `SquareLetterM`                                            |
+| `square-parking`                         | `square-letter-p`                    | `.squareParking` → `.squareLetterP`                                      | `SquareParking` → `SquareLetterP`                                      |
+| `square-parking-off`                     | `square-letter-p-off`                | `.squareParkingOff` → `.squareLetterPOff`                                | `SquareParkingOff` → `SquareLetterPOff`                                |
+| `trash-2`                                | `trash`                              | `.trash2` → `.trash`                                                     | `Trash2` → `Trash`                                                     |
+| `triangle-alert`                         | `triangle-exclamation-point`         | `.triangleAlert` → `.triangleExclamationPoint`                           | `TriangleAlert` → `TriangleExclamationPoint`                           |
+| `triangles-centerline-dashed-horizontal` | `carets-to-axis-dashed-horizontal`   | `.trianglesCenterlineDashedHorizontal` → `.caretsToAxisDashedHorizontal` | `TrianglesCenterlineDashedHorizontal` → `CaretsToAxisDashedHorizontal` |
+| `triangles-centerline-dashed-vertical`   | `carets-to-axis-dashed-vertical`     | `.trianglesCenterlineDashedVertical` → `.caretsToAxisDashedVertical`     | `TrianglesCenterlineDashedVertical` → `CaretsToAxisDashedVertical`     |
+| `unfold-horizontal`                      | `arrows-from-axis-dashed-vertical`   | `.unfoldHorizontal` → `.arrowsFromAxisDashedVertical`                    | `UnfoldHorizontal` → `ArrowsFromAxisDashedVertical`                    |
+| `unfold-vertical`                        | `arrows-from-axis-dashed-horizontal` | `.unfoldVertical` → `.arrowsFromAxisDashedHorizontal`                    | `UnfoldVertical` → `ArrowsFromAxisDashedHorizontal`                    |
+| `brand:x`                                | `brand:x-twitter`                    | `.brandX` → `.brandXTwitter`                                             | `BrandX` → `BrandXTwitter`                                             |
+
+</details>
+
+### Compose binaries
+
+Lumen 6 ships Compose and Wear as `com.santi020k:lumen-compose:5.0.0` and
+`com.santi020k:lumen-compose-wear:5.0.0`. The major version covers the removed
+[icon names](#icon-names). Compose consumers compiled against Compose 4.1 must also recompile
+because hidden `LumenNamedTheme` constructor and `copy` overloads were removed; that part needs no
+source change.
+
+### Retired tooling
+
+| Removed                                                                                                                                           | Replacement                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `lumen migrate v4`, its programmatic v4 exports and the `.lumen/migrations-v4.json` ledger                                                        | Run `npx @santi020k/lumen@5 migrate v4` before upgrading a Lumen 3.x project. `lumen migrate v5` stays |
+| `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*` and `LumenV2*` exports                                                                  | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, before upgrading Lumen 1.x or 2.x projects         |
+| Doctor ids `deprecated-surface-glass`, `deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and `removed-root-export` | None. These Lumen 1.x and 2.x checks are gone; remove them from doctor configuration and CI allowlists |
+| MCP `lumen_get_migration` with `targetVersion: "4.0.0"`                                                                                           | Request `"5.0.0"` or `"6.0.0"`. The default is `"6.0.0"`                                               |
+
+The Lumen 6 CLI doesn't read `.lumen/migrations-v4.json`. Keep the file while you still run the
+Lumen 5 CLI's v4 migration for that project.
+
+## 4. Review the new default appearance
+
+Applications that use the default Lumen tokens adopt the new design on upgrade; no preset or new
+import is needed. The default foundation now uses:
+
+- cool near-white surfaces in light mode and graphite surfaces in dark mode;
+- flat ink fills for primary actions, with violet for links, focus, selection and chart emphasis;
+- Inter, self-hosted from the shared font catalog on the web and bundled for native adapters;
+- 8px, 12px and 16px corner sizes, flatter default cards and opaque tonal grouping for muted cards.
+
+Token names do not change, and custom theme overrides remain authoritative. Named themes such as
+Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Studio and santi020k keep their own palettes.
+
+Review these areas before accepting new visual baselines:
+
+1. Product colors placed beside Lumen surfaces, such as logos, illustrations and charts.
+2. Custom `--brand`, `--ui-font` or radius overrides that assumed the Lumen 5 values.
+3. Success and danger buttons inside nested custom themes; check the actual foreground/background
+   contrast in both schemes.
+4. React Native: register Inter with the host if you want it. Without registration, text uses the
+   system font. Android keeps its system fallback unless static Inter weights are registered.
+
+## Keep the Lumen 5 look with Classic
+
+Lumen Classic is the Lumen 5 default, shipped as an opt-in named theme: warm paper neutrals, a deep
+teal brand, Montserrat and 10px radii. Adopt it when you want the new components and fixes without
+an appearance change. See the [Lumen Classic guide](lumen-classic.md) for details.
+
+```astro
+---
+import '@santi020k/lumen-astro/styles/themes/classic.css'
+---
+
+<html data-theme="lumen-light" data-lumen-preset="classic">
+```
+
+| Platform               | Use Classic                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Astro, React, Elements | Import `styles/themes/classic.css` from your adapter and set `data-lumen-preset="classic"` on the root or a section             |
+| React Native           | `import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'`, then `<LumenProvider definition={classicTheme}>` |
+| SwiftUI                | `.lumenThemeScope(.classic)`                                                                                                    |
+| Compose                | `LumenThemeScope(theme = LumenNamedThemes.Classic)`                                                                             |
+
+The full `styles.css` already includes Classic, so only the preset attribute is needed there.
+
+## 5. Adopt new capabilities when ready
+
+None of these is required for the upgrade:
+
+- Button `tone="danger"` or `tone="success"` sets semantic color independently of prominence, for
+  example `variant="ghost" tone="danger"` for a quiet destructive action.
+- Dialog `layout="responsive"` stays centered on wide screens and becomes a bottom drawer at 40rem
+  and below.
+- Clay, Luminous, Voltage, Signal and KinJar are optional product themes on web and native.
+- `lumen create` and the [Create](create.md) page generate new projects; use `--dry-run` and a new
+  destination. Existing applications don't need to regenerate source.
+
+## 6. Verify
+
+- Run your type checks, tests and build with the new versions.
+- Compare key screens in light and dark at phone and desktop widths, with and without Classic.
+- Check keyboard focus, enlarged text and reduced motion on custom compositions.
+- For native apps, rebuild with the new Swift package or Maven artifact and check one screen per theme.
+- Run `lumen doctor --json` again and confirm none of the findings above remain.
+- Check that icons render in every route, including names that come from data or configuration.
+- Check that React Popconfirm triggers open, confirm, cancel and restore focus with the keyboard.
+- Remove `lumen migrate v2`, `v3` and `v4` calls and MCP migration target `4.0.0` from scripts, CI
+  and agent prompts.
+
+## Roll back
+
+Pin the previously working Lumen 5 versions and revert the source replacements in one change.
+Lumen 6 does not migrate application data, so rolling back affects only code and appearance.

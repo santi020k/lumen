@@ -458,8 +458,8 @@ test('retired Lumen 2 and 3 contract paths no longer select contract gates', () 
   }
 })
 
-test('the Lumen 4 contract selects native and publication qualification gates', () => {
-  const path = 'registry/lumen-4-contract.json'
+test('the Lumen 6 contract selects native and publication qualification gates', () => {
+  const path = 'registry/lumen-6-contract.json'
   const ci = classifyCiPaths([path])
   const canary = classifyCanaryPaths([path])
 
@@ -572,7 +572,7 @@ test('portable skill and plugin changes select MCP validation', () => {
     'plugins/lumen-ui/plugin.json',
     'scripts/lib/plugin-contract.mjs',
     'scripts/schemas/agent-plugin.schema.json',
-    'registry/lumen-4-contract.json',
+    'registry/lumen-6-contract.json',
     'docs/ai-usage.md'
   ]) {
     assert.equal(classifyCiPaths([path]).mcp, true, path)

@@ -1,5 +1,6 @@
 import { describe, expect, test as it, test } from 'vitest'
 
+import { createFigmaColorCollection } from './figma-color-variables.js'
 import {
   applyDataViewState,
   canPlaceScheduleEvent,
@@ -22,7 +23,6 @@ import {
   exportThemeBuilderValue,
   exportThemeCss,
   exportThemeDesignTokens,
-  exportThemeFigmaVariables,
   getContrastRatio,
   getLumenIcon,
   getLumenIconPack,
@@ -33,14 +33,13 @@ import {
   hslTokenToHexColor,
   loadDataViewState,
   loadScheduleEvents,
-  lumenChart,
+  lumenChartCssColorTokens,
   lumenCodeTokenClassNames,
-  lumenColors,
   lumenColorTokenNames,
   lumenColorTokens,
   lumenComponentBehavior,
   lumenComponentNames,
-  lumenDarkColors,
+  lumenCssColorTokens,
   lumenDarkTheme,
   lumenFont,
   lumenGlass,
@@ -101,9 +100,9 @@ describe('lumen core metadata', () => {
   })
 
   it('exports chart tokens and deterministic geometry helpers', () => {
-    expect(lumenChart.series1).toBeTruthy()
-    expect(lumenChart.series7).toBe('44 80% 38%')
-    expect(lumenChart.sequentialHigh).toBeTruthy()
+    expect(lumenChartCssColorTokens.light.series1).toBeTruthy()
+    expect(lumenChartCssColorTokens.light.series7).toBe('44 80% 38%')
+    expect(lumenChartCssColorTokens.light.sequentialHigh).toBeTruthy()
     expect(createLumenLineGeometry([{ x: 0, y: 1 }]).points).toHaveLength(1)
     const barGeometry = createLumenBarGeometry(
       [
@@ -204,8 +203,8 @@ describe('lumen icon helpers', () => {
   it('resolve supported icon names and render Lucide SVGs', () => {
     expect(lumenIconNames).toContain('search')
     expect(lumenIconNames).toContain('wand-sparkles')
-    expect(resolveLumenIconName('Home')).toBe('home')
-    expect(resolveLumenIconName('alert-circle')).toBe('alert-circle')
+    expect(resolveLumenIconName('House')).toBe('house')
+    expect(resolveLumenIconName('circle-exclamation-point')).toBe('circle-exclamation-point')
     expect(resolveLumenIconName('ChevronLeft')).toBe('chevron-left')
     expect(resolveLumenIconName('WandSparkles')).toBe('wand-sparkles')
     expect(renderLumenIconSvg('search')).toContain('lucide-search')
@@ -214,28 +213,24 @@ describe('lumen icon helpers', () => {
   })
 
   it.each([
-    'circle-arrow-out-down-left',
-    'circle-arrow-out-down-right',
-    'circle-arrow-out-up-left',
-    'circle-arrow-out-up-right',
-    'fold-horizontal',
-    'fold-vertical',
-    'square-arrow-out-down-left',
-    'square-arrow-out-down-right',
-    'square-arrow-out-up-left',
-    'square-arrow-out-up-right',
-    'square-centerline-dashed-horizontal',
-    'square-centerline-dashed-vertical',
-    'triangles-centerline-dashed-horizontal',
-    'triangles-centerline-dashed-vertical',
-    'unfold-horizontal',
-    'unfold-vertical',
-    'flip-horizontal-2',
-    'flip-vertical-2'
-  ])('preserves the public %s icon after upstream renames', name => {
-    expect(getLumenIcon(name)).toBeDefined()
+    ['alert-circle', 'circle-exclamation-point'],
+    ['alert-triangle', 'triangle-exclamation-point'],
+    ['circle-arrow-out-down-left', 'circle-arrow-down-left-exit'],
+    ['flip-horizontal-2', 'carets-to-axis-dashed-horizontal'],
+    ['fold-vertical', 'arrows-to-axis-dashed-horizontal'],
+    ['home', 'house'],
+    ['square-arrow-out-up-right', 'square-arrow-up-right-exit'],
+    ['trash-2', 'trash'],
+    ['triangle-alert', 'triangle-exclamation-point'],
+    ['unfold-horizontal', 'arrows-from-axis-dashed-vertical']
+  ])('no longer registers the legacy %s alias; %s remains available', (legacyName, canonicalName) => {
+    expect(lumenIconNames).not.toContain(legacyName)
+    expect(resolveLumenIconName(legacyName)).toBeUndefined()
+    expect(getLumenIcon(legacyName)).toBeUndefined()
+    expect(renderLumenIconSvg(legacyName)).toBe('')
 
-    expect(renderLumenIconSvg(name)).toContain('<svg')
+    expect(lumenIconNames).toContain(canonicalName)
+    expect(renderLumenIconSvg(canonicalName)).toContain('<svg')
   })
 
   it('registers namespaced filled icon packs without changing Lucide names', () => {
@@ -708,14 +703,14 @@ describe('lumen product helpers', () => {
     expect(css).toContain('--brand: 221 83% 53%;')
     expect(css).toContain('--glass-bg: 0 0% 100% / 0.55;')
     expect(css).toContain('--glass-shadow:')
-    expect(css).toContain('--ui-radius: 0.625rem;')
+    expect(css).toContain('--ui-radius: 0.75rem;')
     expect(css).toContain('--ui-shadow-md: 0 8px 24px hsl(221 47% 11% / 0.08);')
     expect(css).toContain('--ui-duration: 160ms;')
     expect(css).toContain('--ui-ease: cubic-bezier(0.32, 0.72, 0, 1);')
     expect(parseThemeCss(css).accent).toBe('168 76% 36%')
     expect(parseThemeCss(css)['glass-refraction']).toBe('221 83% 53% / 0.08')
-    expect(parseThemeCss(css)['ui-radius-sm']).toBe('0.375rem')
-    expect(parseThemeCss(css)['ui-font']).toContain('Montserrat')
+    expect(parseThemeCss(css)['ui-radius-sm']).toBe('0.5rem')
+    expect(parseThemeCss(css)['ui-font']).toBe('"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif')
     expect(parseThemeCss(css)['ui-ease-emphasized']).toBe('cubic-bezier(0.22, 1, 0.36, 1)')
     expect(getContrastRatio('0 0% 0%', '0 0% 100%')).toBe(21)
     expect(getContrastRatio(' 0 0% 0%', ' 0 0% 100%')).toBe(21)
@@ -760,7 +755,7 @@ describe('lumen product helpers', () => {
     expect(generated.tokens.brand).toBe('260 88% 60%')
     expect(generated.tokens['glass-bg']).toBe('260 20% 13% / 0.78')
     expect(generated.tokens['glass-brightness']).toBe('1')
-    expect(generated.tokens['ui-radius']).toBe('0.625rem')
+    expect(generated.tokens['ui-radius']).toBe('0.75rem')
     expect(generated.tokens['ui-shadow-md']).toBe('0 12px 32px hsl(0 0% 0% / 0.24)')
     expect(generated.tokens['ui-duration']).toBe('160ms')
     expect(manual.hue).toBe(263)
@@ -770,7 +765,7 @@ describe('lumen product helpers', () => {
     expect(normalizeThemeBuilderHex('fff')).toBe('#ffffff')
     expect(exportThemeBuilderValue(generated.tokens, 'dark', 'css')).toContain('color-scheme: dark;')
     expect(exportThemeBuilderValue(generated.tokens, 'dark', 'css')).toContain('--glass-bg: 260 20% 13% / 0.78;')
-    expect(exportThemeBuilderValue(generated.tokens, 'dark', 'css')).toContain('--ui-radius: 0.625rem;')
+    expect(exportThemeBuilderValue(generated.tokens, 'dark', 'css')).toContain('--ui-radius: 0.75rem;')
     expect(exportThemeBuilderValue(generated.tokens, 'dark', 'tokens')).toContain('"$type": "color"')
     expect(exportThemeBuilderValue(generated.tokens, 'dark', 'tokens')).toContain('"glass-shadow"')
     expect(exportThemeBuilderValue(generated.tokens, 'dark', 'tokens')).toContain('"ui-radius"')
@@ -786,7 +781,7 @@ describe('lumen product helpers', () => {
 
   it('exports theme tokens for Figma variables', () => {
     const palette = createThemePalette('221 83% 53%', '168 76% 36%')
-    const variables = exportThemeFigmaVariables(palette, {
+    const variables = createFigmaColorCollection(palette, {
       collectionName: 'Acme theme',
       modeName: 'Brand'
     })
@@ -844,7 +839,7 @@ describe('lumen product helpers', () => {
     expect(blur.$type).toBe('dimension')
     expect(saturate.$value).toBe(1.7)
     expect(radius.$type).toBe('dimension')
-    expect(radius.$value).toBe('0.625rem')
+    expect(radius.$value).toBe('0.75rem')
     expect(shadow.$type).toBe('shadow')
     expect(font.$type).toBe('fontFamily')
     expect(duration.$type).toBe('duration')
@@ -887,11 +882,15 @@ describe('lumen theme tokens', () => {
     expect(lumenThemeAttribute).toBe('data-theme')
     expect(lumenDarkTheme).toBe('dark')
     expect(lumenLightTheme).toBe('light')
-    expect(lumenColors.brand).toMatch(/^\d+ \d+% \d+%$/)
-    expect(lumenColors.brand).toBe('193 79% 26%')
-    expect(lumenDarkColors.brand).toBe('185 56% 72%')
-    expect(lumenColorTokens.light.brand).toBe('#0E6077')
-    expect(lumenColorTokens.dark.brand).toBe('#90D9E0')
+    expect(lumenCssColorTokens.light.brand).toMatch(/^\d+ \d+% \d+%$/)
+    expect(lumenCssColorTokens.light.brand).toBe('250 72% 52%')
+    expect(lumenCssColorTokens.dark.brand).toBe('250 100% 80%')
+    expect(lumenCssColorTokens.light.brandSolid).toBe('240 16% 12%')
+    expect(lumenCssColorTokens.light.onBrand).toBe('0 0% 100%')
+    expect(lumenCssColorTokens.dark.brandSolid).toBe('240 12% 96%')
+    expect(lumenCssColorTokens.dark.onBrand).toBe('240 16% 12%')
+    expect(lumenColorTokens.light.brand).toBe('#4A2CDD')
+    expect(lumenColorTokens.dark.brand).toBe('#AA99FF')
     expect(lumenSpacing.lg).toBe(16)
     expect(lumenGlass.blur).toBe('22px')
     expect(lumenGlass.bg).toContain('/')
@@ -903,14 +902,21 @@ describe('lumen theme tokens', () => {
     expect(lumenStructureTokenNames).toContain('ui-shadow-md')
     expect(lumenStructureTokenNames).toContain('ui-ease')
     expect(lumenTokenNames).toContain('ui-font')
-    expect(lumenFont).toBe('"Montserrat", "Avenir Next", "Segoe UI", sans-serif')
-    expect(lumenRadius.base).toBe('0.625rem')
+    expect(lumenFont).toBe('"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif')
+    expect(lumenRadius.base).toBe('0.75rem')
     expect(lumenMotion.ease).toContain('cubic-bezier')
+    expect(lumenMotion.durationEntrance).toBe('700ms')
+    expect(lumenMotion.durationScene).toBe('1000ms')
+    expect(lumenMotion.easeInOut).toBe('cubic-bezier(0.76, 0, 0.24, 1)')
+    expect(lumenMotion.easeAccelerate).toBe('cubic-bezier(0.4, 0, 1, 1)')
+    expect(lumenStructureTokenNames).toEqual(
+      expect.arrayContaining(['ui-duration-entrance', 'ui-duration-scene', 'ui-ease-in-out', 'ui-ease-accelerate'])
+    )
   })
 
   it.each([
-    ['light', lumenColors],
-    ['dark', lumenDarkColors]
+    ['light', lumenCssColorTokens.light],
+    ['dark', lumenCssColorTokens.dark]
   ] as const)('keeps default text, selected options and solid actions readable in %s mode', (_scheme, colors) => {
     for (const surface of ['canvas', 'surface', 'surfaceMuted', 'surfaceStrong'] as const) {
       for (const text of ['ink', 'inkSoft', 'inkMuted', 'brand', 'accent'] as const) {

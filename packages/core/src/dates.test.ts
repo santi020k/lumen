@@ -2,14 +2,8 @@
 // cspell:words اختيار تاريخ
 import { describe, expect, test as it } from 'vitest'
 
-import {
-  isLumenDateBoundsValid,
-  isLumenDateRangeValid,
-  lumenDateLocales,
-  parseLumenDate,
-  resolveLumenDateLabels,
-  resolveLumenDateLocale
-} from './dates.js'
+import { isLumenDateBoundsValid, isLumenDateRangeValid, parseLumenDate, resolveLumenDateLabels } from './dates.js'
+import { lumenLocales, resolveLumenLocale } from './locale.js'
 
 describe('Gregorian date contracts', () => {
   it.each([null, undefined, 20260101, [], {}, { start: '2026-01-01' }, { start: 1, end: '2026-01-02' }])(
@@ -57,8 +51,8 @@ describe('Gregorian date contracts', () => {
   })
 
   it('normalizes locale tags safely and supplies language defaults', () => {
-    expect(resolveLumenDateLocale('es-co')).toBe('es-CO')
-    expect(resolveLumenDateLocale('not_a_locale')).toBe('en')
+    expect(resolveLumenLocale('es-co')).toBe('es-CO')
+    expect(resolveLumenLocale('not_a_locale')).toBe('en')
     expect(resolveLumenDateLabels('es-CO').previousMonth).toBe('Mes anterior')
     expect(resolveLumenDateLabels('es').chooseDate).toBe('Elegir fecha')
     expect(resolveLumenDateLabels('fr-CA').chooseDate).toBe('Choisir une date')
@@ -68,7 +62,7 @@ describe('Gregorian date contracts', () => {
     expect(resolveLumenDateLabels('not_a_locale').chooseDate).toBe('Choose date')
   })
 
-  it.each(lumenDateLocales)('%s supplies all date labels without exposing shared mutable state', locale => {
+  it.each(lumenLocales)('%s supplies all date labels without exposing shared mutable state', locale => {
     const labels = resolveLumenDateLabels(locale)
     const values = [labels.previousMonth, labels.nextMonth, labels.chooseDate, labels.invalidRange]
     expect(values.every(label => label.trim().length > 0)).toBe(true)

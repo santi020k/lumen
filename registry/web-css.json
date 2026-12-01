@@ -35,11 +35,15 @@
       "dependencies": []
     },
     "AnimatedNumber": {
-      "parts": ["animated-number"],
+      "parts": ["animated-number", "motion-duration"],
       "dependencies": []
     },
     "AnimatedPortrait": {
       "parts": ["animated-portrait"],
+      "dependencies": []
+    },
+    "AppHeader": {
+      "parts": ["app-header"],
       "dependencies": []
     },
     "ApprovalCard": {
@@ -162,6 +166,10 @@
       "parts": ["change-summary"],
       "dependencies": []
     },
+    "CharacterCount": {
+      "parts": ["character-count"],
+      "dependencies": []
+    },
     "Chart": {
       "parts": ["chart", "chart-tone"],
       "dependencies": []
@@ -240,7 +248,7 @@
     },
     "DataTable": {
       "parts": ["data-table", "table"],
-      "dependencies": []
+      "dependencies": ["Button", "Checkbox", "Icon"]
     },
     "DatePicker": {
       "parts": ["date-picker", "input"],
@@ -342,6 +350,14 @@
       "parts": ["eyebrow"],
       "dependencies": []
     },
+    "FeatureGrid": {
+      "parts": ["feature-grid"],
+      "dependencies": []
+    },
+    "FeatureGridItem": {
+      "parts": ["feature-grid"],
+      "dependencies": []
+    },
     "Field": {
       "parts": ["field"],
       "dependencies": []
@@ -370,6 +386,10 @@
       "parts": ["formatted-date"],
       "dependencies": []
     },
+    "FormattedNumber": {
+      "parts": ["formatted-number"],
+      "dependencies": []
+    },
     "FunnelChart": {
       "parts": ["chart", "funnel-chart"],
       "dependencies": ["Chart"]
@@ -386,9 +406,17 @@
       "parts": ["grid"],
       "dependencies": []
     },
+    "HeadingAnchor": {
+      "parts": ["heading-anchor"],
+      "dependencies": ["CopyButton"]
+    },
     "Heatmap": {
       "parts": ["chart", "heatmap"],
       "dependencies": ["Chart", "ChartDatumActions"]
+    },
+    "Hero": {
+      "parts": ["hero"],
+      "dependencies": ["Eyebrow"]
     },
     "Histogram": {
       "parts": ["bar-chart", "chart", "histogram", "waterfall-chart"],
@@ -426,6 +454,10 @@
       "parts": ["input-otp"],
       "dependencies": []
     },
+    "InstallCommand": {
+      "parts": ["install-command"],
+      "dependencies": ["CopyButton"]
+    },
     "Item": {
       "parts": ["item"],
       "dependencies": []
@@ -461,6 +493,10 @@
     "ListBox": {
       "parts": ["label", "list-box"],
       "dependencies": []
+    },
+    "LoadMore": {
+      "parts": ["load-more"],
+      "dependencies": ["Button", "Spinner"]
     },
     "LollipopChart": {
       "parts": ["bullet-chart", "chart", "comparison-chart"],
@@ -526,8 +562,20 @@
       "parts": ["input", "number-field"],
       "dependencies": []
     },
+    "PageHeader": {
+      "parts": ["page-header"],
+      "dependencies": ["Eyebrow"]
+    },
+    "PageNav": {
+      "parts": ["page-nav"],
+      "dependencies": []
+    },
     "Pagination": {
       "parts": ["pagination"],
+      "dependencies": []
+    },
+    "Parallax": {
+      "parts": ["parallax"],
       "dependencies": []
     },
     "Particles": {
@@ -602,16 +650,24 @@
       "parts": ["rating"],
       "dependencies": ["Icon"]
     },
+    "ReorderableList": {
+      "parts": ["reorderable-list"],
+      "dependencies": []
+    },
     "Resizable": {
       "parts": ["resizable"],
       "dependencies": []
     },
     "RevealGroup": {
-      "parts": ["reveal-group"],
+      "parts": ["reveal-group", "motion-duration", "reveal-motion"],
       "dependencies": []
     },
     "RichTextEditor": {
       "parts": ["rich-text-editor"],
+      "dependencies": []
+    },
+    "RouteProgress": {
+      "parts": ["route-progress"],
       "dependencies": []
     },
     "ScatterChart": {
@@ -631,7 +687,7 @@
       "dependencies": []
     },
     "ScrollReveal": {
-      "parts": ["scroll-reveal"],
+      "parts": ["scroll-reveal", "motion-duration", "reveal-motion"],
       "dependencies": []
     },
     "SearchField": {
@@ -642,6 +698,10 @@
       "parts": ["secret-value"],
       "dependencies": ["Button", "CopyButton", "Spinner"]
     },
+    "SectionHeader": {
+      "parts": ["section-header"],
+      "dependencies": ["Eyebrow"]
+    },
     "Segmented": {
       "parts": ["segmented"],
       "dependencies": []
@@ -650,8 +710,16 @@
       "parts": ["select"],
       "dependencies": []
     },
+    "SelectionBar": {
+      "parts": ["selection-bar"],
+      "dependencies": ["Button"]
+    },
     "Separator": {
       "parts": ["separator"],
+      "dependencies": []
+    },
+    "SettingsRow": {
+      "parts": ["settings-row"],
       "dependencies": []
     },
     "ShareLinks": {
@@ -664,6 +732,18 @@
     },
     "Sidebar": {
       "parts": ["sidebar"],
+      "dependencies": []
+    },
+    "SidebarItem": {
+      "parts": ["sidebar-item"],
+      "dependencies": []
+    },
+    "SiteFooter": {
+      "parts": ["site-footer"],
+      "dependencies": []
+    },
+    "SiteHeader": {
+      "parts": ["site-header"],
       "dependencies": []
     },
     "Skeleton": {
@@ -695,7 +775,7 @@
       "dependencies": []
     },
     "SplitText": {
-      "parts": ["split-text"],
+      "parts": ["split-text", "motion-duration"],
       "dependencies": []
     },
     "Stack": {
@@ -708,6 +788,10 @@
     },
     "StatDescription": {
       "parts": ["stat-description"],
+      "dependencies": []
+    },
+    "StatGroup": {
+      "parts": ["stat-group"],
       "dependencies": []
     },
     "StatIcon": {
@@ -726,13 +810,29 @@
       "parts": ["stat-value"],
       "dependencies": []
     },
+    "StatusDot": {
+      "parts": ["status-dot"],
+      "dependencies": []
+    },
     "Stepper": {
       "parts": ["stepper"],
+      "dependencies": []
+    },
+    "Steps": {
+      "parts": ["steps"],
+      "dependencies": []
+    },
+    "StepsItem": {
+      "parts": ["steps"],
       "dependencies": []
     },
     "StreamMessage": {
       "parts": ["stream-message"],
       "dependencies": ["Message", "Prose", "Stack"]
+    },
+    "SwipeCard": {
+      "parts": ["swipe-card"],
+      "dependencies": ["Button"]
     },
     "Switch": {
       "parts": ["switch"],
@@ -761,6 +861,10 @@
     "TagGroup": {
       "parts": ["tag-group"],
       "dependencies": []
+    },
+    "Terminal": {
+      "parts": ["terminal"],
+      "dependencies": ["CopyButton"]
     },
     "Testimonial": {
       "parts": ["testimonial"],
@@ -796,6 +900,10 @@
     },
     "TimelineItem": {
       "parts": ["timeline-item"],
+      "dependencies": []
+    },
+    "Timer": {
+      "parts": ["timer"],
       "dependencies": []
     },
     "Toast": {
@@ -852,6 +960,10 @@
     },
     "Typography": {
       "parts": ["typography"],
+      "dependencies": []
+    },
+    "ViewProgress": {
+      "parts": ["view-progress"],
       "dependencies": []
     },
     "VirtualList": {

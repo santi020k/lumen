@@ -55,6 +55,7 @@ const palettes = [
   { label: 'Voltage', light: '220 14% 97%', dark: '228 12% 5%' },
   { label: 'Signal', light: '40 50% 97%', dark: '24 14% 7%' },
   { label: 'KinJar', light: '40 33% 97%', dark: '196 28% 7%' },
+  { label: 'Classic', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Glass', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Harbor', light: '186 30% 97%', dark: '195 34% 9%' },
   { label: 'Santi020k', light: '0 0% 100%', dark: '0 0% 4%' },
@@ -166,6 +167,7 @@ test('header offers a native theme selector when JavaScript is unavailable', asy
   await expect(theme).toBeVisible()
   await expect(theme.getByRole('option')).toHaveText([
     'Lumen',
+    'Classic',
     'Santi020k',
     'Santi020k Mono',
     'Studio',

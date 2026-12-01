@@ -70,6 +70,7 @@
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/kinjar.css": "./styles/themes/kinjar.css",
+    "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css",
@@ -105,7 +106,6 @@
     "templates",
     "README.md",
     "LICENSE",
-    "v4-migration.json",
     "tailwind.css",
     "v5-migration.json",
     "mascot"

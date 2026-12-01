@@ -7,7 +7,7 @@ import {
   createLumenKanbanMoveDetail,
   createThemeBuilderTokens,
   exportThemeBuilderValue,
-  resolveLumenDateLocale as getCalendarLocale,
+  resolveLumenLocale as getCalendarLocale,
   getLumenDirectionalKey,
   getLumenLocalePair,
   hasLumenCalendarLostFocus,

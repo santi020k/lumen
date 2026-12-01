@@ -108,6 +108,16 @@ const categoryTicks = getLumenChartCategoryTicks(
   }
 )
 
+const compactCategoryTicks = getLumenChartCategoryTicks(
+  geometry.categories.map(category => String(category.label)),
+  {
+    end: geometry.width - margin.right,
+    fontSize: 18,
+    positions: geometry.categories.map(category => category.x),
+    start: margin.left
+  }
+)
+
 const valueTicks = getLumenChartCategoryTicks(
   ticks.map(tick => formatValue(tick)),
   {
@@ -218,10 +228,21 @@ geometry.categories.map(category => (
               {getLumenChartCategoryTicks([String(category.label)], { end: margin.left - 16, start: 0 })[0]?.label}
             </text>
           )) :
-categoryTicks.map(tick => (
-            <text text-anchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>{tick.label}</text>
-          ))
-        }
+(
+<>
+            <g class="ui-chart__category-labels--regular">
+              {categoryTicks.map(tick => (
+                <text text-anchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>{tick.label}</text>
+              ))}
+            </g>
+            <g class="ui-chart__category-labels--compact">
+              {compactCategoryTicks.map(tick => (
+                <text text-anchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>{tick.label}</text>
+              ))}
+            </g>
+          </>
+)
+}
       </g>
       {orientation === 'horizontal' && (
 <g class="ui-chart__axis-labels">{valueTicks.map(tick => (

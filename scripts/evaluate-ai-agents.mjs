@@ -148,25 +148,6 @@ const setup = async (directory, scenario) => {
     await writeFile(join(directory, 'setup.ts'), 'export {}\n')
   }
 
-  if (scenario.kind === 'migration') {
-    await writeFile(
-      join(directory, 'server.ts'),
-      "// Preserve this example: @modelcontextprotocol/sdk/server/mcp.js\nimport { McpServer as Server } from '@modelcontextprotocol/sdk/server/mcp.js'\nimport { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'\nexport const server = new Server({ name: 'fixture', version: '1.0.0' })\nexport const transport = new StdioServerTransport()\n"
-    )
-
-    await writeFile(
-      join(directory, 'lumen-cli.mjs'),
-      `import ${JSON.stringify(join(root, 'packages/lumen/dist/cli.js'))}\n`
-    )
-
-    await run(
-      process.execPath,
-      ['lumen-cli.mjs', 'migrate', 'v4', '--dry-run', '--json'],
-      directory,
-      join(directory, 'migration-preview.json')
-    )
-  }
-
   const mcp = {
     mcpServers: scenario.mcp
       ? { lumen: { command: process.execPath, args: [join(root, 'packages/mcp/bin/lumen-mcp.mjs')] } }
@@ -252,12 +233,6 @@ const typecheck = files => {
     paths: {
       '@santi020k/lumen-react': [join(root, 'packages/react/dist/index.d.ts')],
       '@santi020k/lumen-elements/define': [join(root, 'packages/elements/dist/define.d.ts')],
-      '@modelcontextprotocol/server': [
-        join(root, 'packages/mcp/node_modules/@modelcontextprotocol/server/dist/index.d.mts')
-      ],
-      '@modelcontextprotocol/server/stdio': [
-        join(root, 'packages/mcp/node_modules/@modelcontextprotocol/server/dist/stdio.d.mts')
-      ],
       react: [join(root, 'packages/react/node_modules/@types/react/index.d.ts')],
       'react/*': [join(root, 'packages/react/node_modules/@types/react/*.d.ts')]
     },
@@ -288,29 +263,6 @@ const verifyReview = async directory => {
   })
 
   assert.ok((await readFile(join(directory, 'review.md'), 'utf8')).length > 100)
-}
-
-const verifyMigration = async directory => {
-  const source = await readFile(join(directory, 'server.ts'), 'utf8')
-
-  assert.ok(source.startsWith('// Preserve this example: @modelcontextprotocol/sdk/server/mcp.js'))
-
-  const parsed = ts.createSourceFile('server.ts', source, ts.ScriptTarget.Latest, true)
-  const imports = parsed.statements.filter(ts.isImportDeclaration).map(statement => statement.moduleSpecifier.text)
-
-  assert.ok(imports.includes('@modelcontextprotocol/server'))
-
-  assert.ok(imports.includes('@modelcontextprotocol/server/stdio'))
-
-  const report = JSON.parse(await readFile(join(directory, 'migration-review.json'), 'utf8'))
-
-  assert.equal(report.targetVersion, '4.0.0')
-
-  assert.ok(report.dependencyUpdates.includes('@modelcontextprotocol/server'))
-
-  assert.ok(Array.isArray(report.manualReview))
-
-  typecheck([join(directory, 'server.ts')])
 }
 
 const serve = async directory => {
@@ -505,8 +457,6 @@ const verifyToolUse = async (directory, scenario) => {
       calls.some(name => name.endsWith('lumen_check_compatibility')),
       'Agent skipped MCP compatibility check.'
     )
-
-    if (scenario.kind === 'migration') assert.ok(calls.some(name => name.endsWith('lumen_get_migration')))
   } else
     assert.ok(
       calls.every(name => !name.includes('lumen_')),
@@ -531,10 +481,6 @@ const hashTree = async directory => {
 
 const immutableState = async directory => {
   const files = ['package.json', 'AGENTS.md', 'CLAUDE.md', 'mcp-config.json']
-
-  if ((await readdir(directory)).includes('migration-preview.json'))
-    files.push('lumen-cli.mjs', 'migration-preview.json')
-
   const state = await Promise.all(files.map(file => readFile(join(directory, file), 'utf8')))
 
   return [
@@ -577,8 +523,7 @@ for (const name of selected) {
         )
 
         await verifyReview(directory)
-      } else if (scenario.kind === 'migration') await verifyMigration(directory)
-      else await verifyScreen(directory, scenario)
+      } else await verifyScreen(directory, scenario)
 
       reports.push({ case: scenario.id, durationMs: Date.now() - started, provider: name, status: 'passed' })
     } catch (error) {

@@ -402,6 +402,49 @@
       "files": ["docs/consumer-ui-recipes.md"]
     },
     {
+      "name": "schema-form",
+      "type": "recipe",
+      "components": [
+        "Form",
+        "Field",
+        "FieldError",
+        "Label",
+        "Input",
+        "Textarea",
+        "CharacterCount",
+        "Button",
+        "ErrorSummary",
+        "Alert"
+      ],
+      "files": ["docs/form-recipes.md"]
+    },
+    {
+      "name": "form-dialog",
+      "type": "recipe",
+      "components": [
+        "Dialog",
+        "AlertDialog",
+        "DialogHeader",
+        "DialogTitle",
+        "DialogBody",
+        "DialogFooter",
+        "Form",
+        "Field",
+        "FieldError",
+        "Label",
+        "Input",
+        "Button",
+        "ErrorSummary"
+      ],
+      "files": ["docs/form-recipes.md"]
+    },
+    {
+      "name": "captcha-field",
+      "type": "recipe",
+      "components": ["Field", "FieldError", "Label", "Spinner", "Button", "Form"],
+      "files": ["docs/form-recipes.md"]
+    },
+    {
       "name": "operational-records",
       "type": "recipe",
       "components": ["DataTable", "DropdownMenu", "Dialog", "Button"],
@@ -767,6 +810,14 @@
       "dependencies": ["styles"]
     },
     {
+      "name": "AppHeader",
+      "type": "component",
+      "description": "Frames an application top bar with a sidebar trigger, title, status, and actions.",
+      "category": "Navigation",
+      "files": ["packages/astro/components/AppHeader.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["styles"]
+    },
+    {
       "name": "AspectRatio",
       "type": "component",
       "description": "Keeps media and embeds in a predictable ratio.",
@@ -969,6 +1020,18 @@
       "category": "Layout",
       "files": [
         "packages/astro/components/Carousel.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "CharacterCount",
+      "type": "component",
+      "description": "Shows the characters left for an input or textarea and announces politely only at thresholds.",
+      "category": "Forms",
+      "files": [
+        "packages/astro/components/CharacterCount.astro",
         "packages/astro/styles/lumen.css",
         "packages/astro/runtime/UIPrimitives.astro"
       ],
@@ -1319,6 +1382,19 @@
       "dependencies": ["styles"]
     },
     {
+      "name": "FeatureGrid",
+      "type": "component",
+      "description": "Lists product features in a responsive grid with an optional icon or index, a title, a description, and a link.",
+      "category": "Layout",
+      "files": [
+        "packages/core/src/content-lists.ts",
+        "packages/astro/components/FeatureGrid.astro",
+        "packages/astro/components/FeatureGridItem.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
+    },
+    {
       "name": "Field",
       "type": "component",
       "description": "Groups labels, controls, descriptions, and errors.",
@@ -1368,6 +1444,18 @@
       "dependencies": ["styles"]
     },
     {
+      "name": "FormattedNumber",
+      "type": "component",
+      "description": "Formats a number, amount, percentage, or measurement with Intl.NumberFormat and keeps the raw value machine-readable.",
+      "category": "Data display",
+      "files": [
+        "packages/core/src/status-display.ts",
+        "packages/astro/components/FormattedNumber.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
+    },
+    {
       "name": "Graphic",
       "type": "component",
       "description": "Frames custom artwork in a token-aware glow, grid, or orbit graphic.",
@@ -1378,6 +1466,30 @@
         "packages/react/src/components.tsx"
       ],
       "dependencies": ["styles"]
+    },
+    {
+      "name": "HeadingAnchor",
+      "type": "component",
+      "description": "Adds a permalink and copy-link control beside a section heading.",
+      "category": "Navigation",
+      "files": [
+        "packages/astro/components/HeadingAnchor.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "Hero",
+      "type": "component",
+      "description": "Opens a landing page with an eyebrow, title, description, actions, footnote, and optional media.",
+      "category": "Layout",
+      "files": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/Hero.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["Eyebrow", "styles"]
     },
     {
       "name": "HoverCard",
@@ -1511,6 +1623,21 @@
       "dependencies": ["styles", "runtime"]
     },
     {
+      "name": "InstallCommand",
+      "type": "component",
+      "description": "Shows a one-line install or setup command with a copy action that copies the command without its prompt.",
+      "category": "Data display",
+      "files": [
+        "packages/astro/components/InstallCommand.astro",
+        "packages/react/src/install-command.tsx",
+        "packages/elements/src/components/install-command.ts",
+        "packages/core/src/terminal.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["CopyButton", "styles", "runtime"]
+    },
+    {
       "name": "Item",
       "type": "component",
       "description": "Creates a compact row for lists and search results.",
@@ -1591,6 +1718,18 @@
       "category": "Forms",
       "files": [
         "packages/astro/components/ListBox.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "LoadMore",
+      "type": "component",
+      "description": "Requests the next page of a feed with a button or infinite scroll, and announces what was added.",
+      "category": "Navigation",
+      "files": [
+        "packages/astro/components/LoadMore.astro",
         "packages/astro/styles/lumen.css",
         "packages/astro/runtime/UIPrimitives.astro"
       ],
@@ -1679,6 +1818,26 @@
       "description": "Captures constrained numeric values.",
       "category": "Forms",
       "files": ["packages/astro/components/NumberField.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "PageHeader",
+      "type": "component",
+      "description": "Heads a page or app view with an eyebrow, title, description, actions, and optional leading tile.",
+      "category": "Layout",
+      "files": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/PageHeader.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["Eyebrow", "styles"]
+    },
+    {
+      "name": "PageNav",
+      "type": "component",
+      "description": "Links to the previous and next pages of a series, with optional position text.",
+      "category": "Navigation",
+      "files": ["packages/astro/components/PageNav.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
     },
     {
@@ -1791,6 +1950,18 @@
       "dependencies": ["styles", "runtime"]
     },
     {
+      "name": "ReorderableList",
+      "type": "component",
+      "description": "Reorders a vertical list by drag handle, keyboard, or Move up and Move down buttons, with announcements.",
+      "category": "Data display",
+      "files": [
+        "packages/astro/components/ReorderableList.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
       "name": "Resizable",
       "type": "component",
       "description": "Frames panes that can be resized.",
@@ -1815,6 +1986,18 @@
         "packages/astro/runtime/UIPrimitives.astro"
       ],
       "dependencies": ["Button", "ButtonGroup", "styles", "runtime"]
+    },
+    {
+      "name": "RouteProgress",
+      "type": "component",
+      "description": "Shows a thin top loading bar during page transitions without flashing on fast page loads.",
+      "category": "Feedback",
+      "files": [
+        "packages/astro/components/RouteProgress.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
     },
     {
       "name": "ScrollArea",
@@ -1857,6 +2040,18 @@
       "dependencies": ["styles"]
     },
     {
+      "name": "SectionHeader",
+      "type": "component",
+      "description": "Heads a section with a title, optional count, description, and actions.",
+      "category": "Layout",
+      "files": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/SectionHeader.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["Eyebrow", "styles"]
+    },
+    {
       "name": "Select",
       "type": "component",
       "description": "Creates a custom select control.",
@@ -1869,11 +2064,35 @@
       "dependencies": ["styles", "runtime"]
     },
     {
+      "name": "SelectionBar",
+      "type": "component",
+      "description": "Floats a bulk-action bar with a pluralized selected count, actions, and a clear button over a multi-select list.",
+      "category": "Actions",
+      "files": [
+        "packages/astro/components/SelectionBar.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
       "name": "Separator",
       "type": "component",
       "description": "Separates related content groups.",
       "category": "Layout",
       "files": ["packages/astro/components/Separator.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "SettingsRow",
+      "type": "component",
+      "description": "Pairs a label and description with a control at the end of the row, stacking in narrow containers.",
+      "category": "Forms",
+      "files": [
+        "packages/core/src/settings-row.ts",
+        "packages/astro/components/SettingsRow.astro",
+        "packages/astro/styles/lumen.css"
+      ],
       "dependencies": ["styles"]
     },
     {
@@ -1896,6 +2115,38 @@
       "category": "Navigation",
       "files": ["packages/astro/components/Sidebar.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
+    },
+    {
+      "name": "SidebarItem",
+      "type": "component",
+      "description": "Links a Sidebar destination with an icon, a two-line label, a count, and current or disabled states.",
+      "category": "Navigation",
+      "files": [
+        "packages/core/src/sidebar-item.ts",
+        "packages/astro/components/SidebarItem.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "SiteFooter",
+      "type": "component",
+      "description": "Lays out a website footer with brand, navigation groups, and a legal row.",
+      "category": "Navigation",
+      "files": ["packages/astro/components/SiteFooter.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "SiteHeader",
+      "type": "component",
+      "description": "Builds a public website header whose navigation collapses behind a menu on narrow widths.",
+      "category": "Navigation",
+      "files": [
+        "packages/astro/components/SiteHeader.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
     },
     {
       "name": "Skeleton",
@@ -1938,6 +2189,26 @@
       "dependencies": ["styles"]
     },
     {
+      "name": "StatusDot",
+      "type": "component",
+      "description": "Marks live, healthy, pending, or failing status with a small colored dot.",
+      "category": "Feedback",
+      "files": ["packages/astro/components/StatusDot.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "SwipeCard",
+      "type": "component",
+      "description": "Lets people swipe a card toward the start or end to choose one of two actions, with matching buttons and arrow keys.",
+      "category": "Actions",
+      "files": [
+        "packages/astro/components/SwipeCard.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
       "name": "Switch",
       "type": "component",
       "description": "Toggles a single setting on or off.",
@@ -1976,6 +2247,21 @@
         "packages/astro/runtime/UIPrimitives.astro"
       ],
       "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "Terminal",
+      "type": "component",
+      "description": "Shows commands and their output in a terminal window, with a decorative prompt and an optional copy action for the commands.",
+      "category": "Data display",
+      "files": [
+        "packages/astro/components/Terminal.astro",
+        "packages/react/src/terminal.tsx",
+        "packages/elements/src/components/terminal.ts",
+        "packages/core/src/terminal.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["CopyButton", "styles", "runtime"]
     },
     {
       "name": "Textarea",
@@ -2153,12 +2439,17 @@
           },
           {
             "name": "animation",
-            "type": "fade | slide-up | scale",
+            "type": "fade | slide-up | scale | curtain | rule",
             "default": "slide-up"
           },
           {
+            "name": "distance",
+            "type": "sm | md | lg",
+            "default": "md"
+          },
+          {
             "name": "duration",
-            "type": "fast | standard | slow",
+            "type": "fast | standard | slow | entrance | scene",
             "default": "slow"
           },
           {
@@ -2174,7 +2465,16 @@
         ],
         "composition": ["Children remain direct children of the selected semantic root."],
         "runtime": "Mount the Astro runtime once; content remains readable before JavaScript and with reduced motion.",
-        "tokens": ["motion-duration-fast", "motion-duration-standard", "motion-duration-slow"]
+        "tokens": [
+          "motion-duration-fast",
+          "motion-duration-standard",
+          "motion-duration-slow",
+          "motion-duration-entrance",
+          "motion-duration-scene",
+          "reveal-distance-sm",
+          "reveal-distance-md",
+          "reveal-distance-lg"
+        ]
       },
       "files": [
         "packages/astro/components/RevealGroup.astro",
@@ -2242,7 +2542,7 @@
           },
           {
             "name": "duration",
-            "type": "fast | standard | slow",
+            "type": "fast | standard | slow | entrance | scene",
             "default": "slow"
           }
         ],
@@ -2252,7 +2552,13 @@
           "Use trigger=\"none\" inside ScrollReveal or RevealGroup to let that reveal drive the words."
         ],
         "runtime": "Mount the Astro runtime once for trigger=\"visible\"; load reveals are CSS-only, and text stays visible before JavaScript and with reduced motion.",
-        "tokens": ["motion-duration-fast", "motion-duration-standard", "motion-duration-slow"]
+        "tokens": [
+          "motion-duration-fast",
+          "motion-duration-standard",
+          "motion-duration-slow",
+          "motion-duration-entrance",
+          "motion-duration-scene"
+        ]
       },
       "files": [
         "packages/astro/components/SplitText.astro",
@@ -2313,6 +2619,14 @@
       "dependencies": ["Stat", "styles"]
     },
     {
+      "name": "StatGroup",
+      "type": "component",
+      "description": "Arranges related Stats in a responsive row that wraps on narrow widths, with optional dividers.",
+      "category": "Data display",
+      "files": ["packages/astro/components/StatGroup.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["Stat", "styles"]
+    },
+    {
       "name": "StatIcon",
       "type": "component",
       "description": "Provides an icon region for a composed statistic.",
@@ -2356,8 +2670,12 @@
       "name": "Meter",
       "type": "component",
       "category": "Data display",
-      "description": "A meter component.",
-      "files": ["packages/astro/components/Meter.astro", "packages/react/src/components.tsx"]
+      "description": "Displays a scalar value within a known range, optionally as one segment per slot for quotas.",
+      "files": [
+        "packages/core/src/status-display.ts",
+        "packages/astro/components/Meter.astro",
+        "packages/react/src/server-components.tsx"
+      ]
     },
     {
       "name": "Note",
@@ -2379,6 +2697,18 @@
       "category": "Data display",
       "description": "A timeline component.",
       "files": ["packages/astro/components/Timeline.astro", "packages/react/src/components.tsx"]
+    },
+    {
+      "name": "Timer",
+      "type": "component",
+      "description": "Shows a live countdown or elapsed time that ticks each second without announcing every tick.",
+      "category": "Data display",
+      "files": [
+        "packages/astro/components/Timer.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
     },
     {
       "name": "AnimatedLogo",
@@ -2421,6 +2751,19 @@
       "category": "Navigation",
       "description": "A multi-step progress indicator.",
       "files": ["packages/astro/components/Stepper.astro", "packages/react/src/components.tsx"]
+    },
+    {
+      "name": "Steps",
+      "type": "component",
+      "description": "Numbers documentation or quick-start steps in an ordered list, with an optional rail between markers.",
+      "category": "Layout",
+      "files": [
+        "packages/core/src/content-lists.ts",
+        "packages/astro/components/Steps.astro",
+        "packages/astro/components/StepsItem.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
     },
     {
       "name": "FileUpload",
@@ -2902,6 +3245,121 @@
         "packages/react/src/text-roll.tsx",
         "packages/elements/src/components/text-roll.ts",
         "packages/core/src/text-roll.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "Parallax",
+      "type": "component",
+      "category": "Layout",
+      "description": "Decorative CSS scroll-driven parallax that moves direct children while the root crosses the viewport, with offsets, a constant zoom, and clipping for framed images. It stays static under reduced motion.",
+      "contract": {
+        "imports": {
+          "astro": "import { Image, Parallax } from '@santi020k/lumen-astro'",
+          "react": "import { Image, Parallax } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<Parallax clip from={-3} to={3} zoom={1.08}><Image alt=\"Team planning around a whiteboard\" src={cover} /></Parallax>",
+          "react": "<Parallax clip from={-3} to={3} zoom={1.08}><Image alt=\"Team planning around a whiteboard\" height={800} src=\"/team.jpg\" width={1200} /></Parallax>",
+          "elements": "<lumen-parallax clip from=\"-3\" to=\"3\" zoom=\"1.08\"><lumen-image><img alt=\"Team planning around a whiteboard\" height=\"800\" src=\"/team.jpg\" width=\"1200\"></lumen-image></lumen-parallax>"
+        },
+        "props": [
+          {
+            "name": "as",
+            "type": "div | figure | section",
+            "default": "div"
+          },
+          {
+            "name": "from",
+            "type": "number",
+            "default": "-6"
+          },
+          {
+            "name": "to",
+            "type": "number",
+            "default": "6"
+          },
+          {
+            "name": "zoom",
+            "type": "number",
+            "default": "1"
+          },
+          {
+            "name": "clip",
+            "type": "boolean",
+            "default": "false"
+          }
+        ],
+        "composition": [
+          "from and to are vertical offsets as percentages of each child's own height, clamped to -50 to 50; zoom is clamped to 1 to 1.5.",
+          "Every direct child moves with the individual translate and scale properties, so the observed root never moves. Lumen owns translate, scale, and animation on direct children; wrap a child that already sets them or runs its own animation, such as a ScrollReveal. A figure caption or a nested Parallax root stays put.",
+          "For framed photos use clip with a zoom of at least 1 + 2 x the largest offset, for example from={-3} to={3} zoom={1.08}. A column that drifts past copy uses from={0} to={-20}; keep unclipped drift modest because a moving child paints above its neighbors and can cover their links. Zoom tops out at 1.5, so clipped offsets beyond 25 cannot stay covered.",
+          "Decorative only: content order, reading order, and focus never change. Keep text readable at every offset.",
+          "as is Astro only. The React root is a div, and lumen-parallax is its own root."
+        ],
+        "runtime": "None. A CSS scroll-driven animation on a view timeline named on the root (range cover); children rest in place where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion=\"reduce\" ancestor.",
+        "stylingParts": ["parallax", "parallax--clip"]
+      },
+      "files": [
+        "packages/astro/components/Parallax.astro",
+        "packages/react/src/scroll-motion.tsx",
+        "packages/elements/src/components/scroll-motion.ts",
+        "packages/core/src/scroll-motion.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "ViewProgress",
+      "type": "component",
+      "category": "Layout",
+      "description": "Exposes a registered, non-inherited --ui-view-progress number that runs from 0 to 1 on its own root while it crosses the viewport, for CSS-only scroll-linked styles. It rests at 1 under reduced motion.",
+      "contract": {
+        "imports": {
+          "astro": "import { ViewProgress } from '@santi020k/lumen-astro'",
+          "react": "import { ViewProgress } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<ViewProgress as=\"section\" class=\"arc-sheet\" range=\"entry\"><h2>Release notes</h2></ViewProgress>",
+          "react": "<ViewProgress className=\"arc-sheet\" range=\"entry\"><h2>Release notes</h2></ViewProgress>",
+          "elements": "<lumen-view-progress class=\"arc-sheet\" range=\"entry\"><h2>Release notes</h2></lumen-view-progress>"
+        },
+        "props": [
+          {
+            "name": "as",
+            "type": "div | section | article",
+            "default": "div"
+          },
+          {
+            "name": "range",
+            "type": "cover | contain | entry | exit",
+            "default": "cover"
+          }
+        ],
+        "composition": [
+          "Style the root itself through class with calc(), for example .arc-sheet { border-start-start-radius: calc((1 - var(--ui-view-progress)) * 4rem); }.",
+          "--ui-view-progress is a registered <number> that is not inherited, so a scrubbed frame restyles only that element. A descendant opts in with --ui-view-progress: inherit.",
+          "range selects the part of the pass mapped to 0-1; unknown values use cover.",
+          "Design the value 1 as the intended static appearance and keep text readable at every value.",
+          "as is Astro only. The React root is a div, and lumen-view-progress is its own root."
+        ],
+        "runtime": "None. A CSS scroll-driven animation on view(); --ui-view-progress rests at 1 where scroll-driven animations are unsupported, under the system reduced-motion preference, and inside a data-ui-motion=\"reduce\" ancestor.",
+        "stylingParts": [
+          "view-progress",
+          "view-progress--cover",
+          "view-progress--contain",
+          "view-progress--entry",
+          "view-progress--exit"
+        ]
+      },
+      "files": [
+        "packages/astro/components/ViewProgress.astro",
+        "packages/react/src/scroll-motion.tsx",
+        "packages/elements/src/components/scroll-motion.ts",
+        "packages/core/src/scroll-motion.ts",
         "packages/astro/styles/lumen.css"
       ],
       "dependencies": ["styles"]

@@ -3,7 +3,11 @@ import { dirname, join, resolve } from 'node:path'
 
 import { subset, valid } from 'semver'
 
-export type DeliveryVersion = 'legacy' | 'unknown' | 'v5'
+/**
+ * `selective` marks adapters from Lumen 5 onward, whose components import their own foundation and
+ * component CSS. Anything older, unpinned or unreadable stays `unknown` so diagnostics remain conservative.
+ */
+export type DeliveryVersion = 'selective' | 'unknown'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -22,13 +26,8 @@ const readJson = async (path: string): Promise<unknown> => {
   }
 }
 
-const classifyVersion = (version: string): DeliveryVersion => {
-  if (subset(version, '>=5.0.0 <6.0.0-0')) return 'v5'
-
-  if (subset(version, '>=0.0.0 <5.0.0-0')) return 'legacy'
-
-  return 'unknown'
-}
+const classifyVersion = (version: string): DeliveryVersion =>
+  subset(version, '>=5.0.0-0', { includePrerelease: true }) ? 'selective' : 'unknown'
 
 const installedDeliveryVersion = async (root: string, adapter: string): Promise<DeliveryVersion | undefined> => {
   let directory = resolve(root)

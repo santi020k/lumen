@@ -22,6 +22,56 @@ describe('Lumen React Native primitive recipes', () => {
     expect(resolveLumenButtonColors(lumenDarkTheme.colors, 'danger').color).toBe(lumenDarkTheme.colors.onDanger)
   })
 
+  it('keeps semantic tone independent of action hierarchy in both color schemes', () => {
+    for (const theme of [lumenLightTheme, lumenDarkTheme]) {
+      for (const tone of ['danger', 'success'] as const) {
+        const accent = theme.colors[tone]
+        expect(resolveLumenButtonColors(theme.colors, 'quiet', undefined, tone)).toEqual({
+          backgroundColor: 'transparent',
+          borderColor: 'transparent',
+          color: accent
+        })
+        expect(resolveLumenButtonColors(theme.colors, 'secondary', undefined, tone)).toEqual({
+          backgroundColor: theme.colors.surfaceMuted,
+          borderColor: accent,
+          color: accent
+        })
+        const primary = resolveLumenButtonColors(theme.colors, 'primary', undefined, tone)
+        expect(primary.backgroundColor).toBe(accent)
+        // Solid success tone uses the same readable ink as the success intent in every scheme.
+        const successInk = resolveLumenButtonColors(theme.colors, 'success').color
+        expect(primary.color).toBe(tone === 'danger' ? theme.colors.onDanger : successInk)
+        expect(resolveLumenButtonColors(theme.colors, 'danger', undefined, tone)).toEqual(primary)
+      }
+      const appearance = { borderWidth: 1, material: 'solid' } as const
+      expect(
+        resolveLumenButtonColors(theme.colors, 'quiet', { ...appearance, statusText: theme.colors.ink }, 'success')
+          .color
+      ).toBe(theme.colors.ink)
+      expect(
+        resolveLumenButtonColors(theme.colors, 'primary', { ...appearance, onSuccess: theme.colors.ink }, 'success')
+          .color
+      ).toBe(theme.colors.ink)
+    }
+  })
+
+  it.each([
+    ['#FFFFFF', '#FFFFFF', '#000000'],
+    ['#000000', '#000000', '#FFFFFF'],
+    ['#004400', '#FFFFFF', '#FFFFFF'],
+    ['#ffffff', '#182325', '#182325']
+  ])('resolves solid success ink for %s without changing its fill', (success, onBrand, expected) => {
+    const colors = { ...lumenLightTheme.colors, success, onBrand }
+    for (const intent of ['primary', 'success'] as const) {
+      expect(resolveLumenButtonColors(colors, intent, undefined, 'success')).toEqual({
+        backgroundColor: success,
+        borderColor: success,
+        color: expected
+      })
+    }
+    expect(resolveLumenButtonColors(colors, 'success').color).toBe(expected)
+  })
+
   it('keeps touch targets and disabled feedback predictable', () => {
     expect(resolveLumenButtonSize(lumenLightTheme, 'md').container.minHeight).toBe(44)
     expect(resolveLumenControlMinHeight('lg')).toBe(52)

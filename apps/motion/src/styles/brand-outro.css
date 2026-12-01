@@ -32,8 +32,8 @@
   filter: drop-shadow(0 16px 28px hsl(var(--brand) / 0.12));
 }
 .end-card .lumen-logo__wordmark {
-  width: 380px;
-  height: 94px;
+  width: auto;
+  height: 160px;
 }
 .end-card p {
   font-size: 28px;
@@ -72,6 +72,9 @@
 }
 [data-format="portrait"] .end-logo-mark {
   width: 200px;
+  height: 200px;
+}
+[data-format="portrait"] .end-card .lumen-logo__wordmark {
   height: 200px;
 }
 [data-format="portrait"] .brand-lockup {

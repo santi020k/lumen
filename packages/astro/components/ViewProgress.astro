@@ -1,0 +1,40 @@
+---
+/**
+ * Scrubs the registered `--ui-view-progress` number from 0 to 1 on its own root while it
+ * crosses the viewport, for consumer styles to read with calc(). CSS only; it rests at 1
+ * where scroll-driven animations are unsupported or motion is reduced.
+ */
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/view-progress.css'
+
+import {
+  type LumenViewProgressRange,
+  normalizeLumenViewProgressRange,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  as?: 'article' | 'div' | 'section'
+  class?: string | null
+  className?: string
+  /** The part of the pass mapped to 0–1. */
+  range?: LumenViewProgressRange
+}
+
+const { as: Tag = 'div', class: classProp = '', className = '', range, ...rest } = Astro.props
+
+const safeRange = normalizeLumenViewProgressRange(range)
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-view-progress', `ui-view-progress--${safeRange}`],
+  classProp,
+  className
+)
+---
+
+<Tag class:list={classList} {...passthrough}>
+  <slot />
+</Tag>

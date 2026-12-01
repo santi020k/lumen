@@ -57,7 +57,7 @@ export interface LumenComponentSnapshot {
   }[]
 }
 
-interface LumenMigrationContract {
+export interface LumenMigrationContract {
   changes: {
     currentContract: string
     docs: string[]
@@ -90,8 +90,8 @@ export interface LumenData {
     schemaVersion: number
     serverVersion: string
   }
-  migration: LumenMigrationContract
   migrationV5: LumenMigrationContract
+  migrationV6: LumenMigrationContract
   nativeComponents: LumenNativeComponentSnapshot[]
   nativeSources: Record<LumenNativePlatform, Record<string, string>>
   recipes: LumenRecipeSnapshot[]
@@ -118,7 +118,6 @@ interface LumenReleaseManifest {
   migration: {
     codemod: null | string
     css: Record<string, string>
-    deprecatedExports: string[]
     removedExports: string[]
     runtime: Record<string, string>
   }

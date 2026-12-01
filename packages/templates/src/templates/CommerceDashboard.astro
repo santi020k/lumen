@@ -1,5 +1,5 @@
 ---
-import { BarChart, Button, Card, Icon, PieChart, Progress, Stat } from '@santi020k/lumen-astro'
+import { Badge, BarChart, ButtonLink, Card, Icon, PieChart, Progress, Stat } from '@santi020k/lumen-astro'
 
 import MetricGrid from '../components/MetricGrid.astro'
 import StatusTable from '../components/StatusTable.astro'
@@ -20,6 +20,9 @@ const metrics = [
   { change: '+$6.20', direction: 'up', label: 'Average order', points: [64, 65, 63, 68, 69, 71, 72], value: '$72.31' },
   { change: '-0.4%', direction: 'up', label: 'Return rate', points: [28, 27, 26, 25, 25, 24, 22], value: '2.1%' }
 ] as const
+
+const salesValueFormatter = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 })
+const formatSalesValue = (value: number): string => salesValueFormatter.format(value)
 
 const salesSeries = [
   {
@@ -58,21 +61,30 @@ const rows = [
 
 <TemplateShell activeItem="Overview" {navigation} product="Mercury" workspace="Northstar Goods">
   <TemplateHeader
-    actionIcon="package-plus"
-    actionLabel="Add product"
+    actionHref="#orders"
+    actionIcon="arrow-down"
+    actionLabel="Review orders"
     description="Track store performance, fulfillment pressure, and inventory risk."
     eyebrow="Store overview"
-    title="Commerce command center"
+    title="Your store, in focus."
   />
 
-  <MetricGrid {metrics} />
-
   <section class="template-chart-grid" id="products" aria-label="Commerce charts">
-    <BarChart
-      description="Daily gross sales for the current week."
-      heading="Sales this week"
-      series={salesSeries}
-    />
+    <Card as="section" class="template-sales-focus" variant="muted" aria-labelledby="sales-focus">
+      <div class="template-section__header">
+        <div>
+          <h2 class="template-eyebrow" id="sales-focus">Gross sales this week</h2>
+          <Stat class="template-sales-focus__value" variant="bare" value="$92,840" />
+        </div>
+        <Badge variant="success">+18.6% this week</Badge>
+      </div>
+      <BarChart
+        description="Daily gross sales for the current week."
+        formatValue={formatSalesValue}
+        heading="Daily sales"
+        series={salesSeries}
+      />
+    </Card>
     <PieChart
       centerLabel="orders"
       centerValue="1,284"
@@ -82,22 +94,24 @@ const rows = [
     />
   </section>
 
+  <MetricGrid metrics={metrics.slice(1)} layout="summary" />
+
   <section class="template-commerce-grid" id="inventory">
-    <Card as="section" class="template-section">
+    <Card as="section" class="template-section template-section--open" variant="unstyled">
       <div class="template-section__header">
         <div>
           <h2>Fulfillment</h2>
           <p>Today’s packing and shipping queue.</p>
         </div>
-        <Button variant="ghost">Open queue</Button>
+        <ButtonLink href="#orders" variant="ghost">Review queue</ButtonLink>
       </div>
       <div class="template-fulfillment">
-        <Stat label="Orders ready" value="42" />
+        <Stat label="Orders ready" value="42" variant="bare" />
         <Progress aria-label="42 of 58 orders fulfilled" max={58} value={42} />
         <span>16 orders remain before the 4:00 PM pickup.</span>
       </div>
     </Card>
-    <Card as="section" class="template-section">
+    <Card as="section" class="template-section template-section--open" variant="unstyled">
       <div class="template-section__header">
         <div>
           <h2>Inventory signals</h2>
@@ -105,20 +119,20 @@ const rows = [
         </div>
       </div>
       <ul class="template-signal-list">
-        <li><Icon name="triangle-alert" /><span><strong>3 products</strong> below safety stock</span></li>
+        <li><Icon name="triangle-exclamation-point" /><span><strong>3 products</strong> below safety stock</span></li>
         <li><Icon name="timer" /><span><strong>8 transfers</strong> arriving this week</span></li>
         <li><Icon name="circle-check" /><span><strong>94%</strong> inventory accuracy</span></li>
       </ul>
     </Card>
   </section>
 
-  <Card as="section" class="template-section" id="orders">
+  <Card as="section" class="template-section template-section--open" id="orders" variant="unstyled">
     <div class="template-section__header">
       <div>
         <h2>Recent orders</h2>
         <p>Orders placed across every active channel.</p>
       </div>
-      <Button variant="ghost">View all orders</Button>
+      <Badge variant="secondary">Latest 4 orders</Badge>
     </div>
     <StatusTable caption="Recent commerce orders" id="customers" {rows} />
   </Card>

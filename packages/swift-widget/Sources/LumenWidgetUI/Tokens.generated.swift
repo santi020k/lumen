@@ -61,19 +61,19 @@ public struct LumenWidgetColorPalette: Sendable {
 
 public enum LumenWidgetColors {
     public static let light = LumenWidgetColorPalette(
-        canvas: Color(red: 0.960784, green: 0.956863, blue: 0.937255),
-        surface: Color(red: 0.992157, green: 0.992157, blue: 0.984314),
-        surfaceMuted: Color(red: 0.925490, green: 0.917647, blue: 0.894118),
-        surfaceStrong: Color(red: 0.870588, green: 0.854902, blue: 0.831373),
-        line: Color(red: 0.788235, green: 0.768627, blue: 0.733333),
-        ink: Color(red: 0.094118, green: 0.137255, blue: 0.145098),
-        inkSoft: Color(red: 0.258824, green: 0.309804, blue: 0.321569),
-        inkMuted: Color(red: 0.329412, green: 0.380392, blue: 0.388235),
-        brand: Color(red: 0.054902, green: 0.376471, blue: 0.466667),
-        brandSolid: Color(red: 0.066667, green: 0.345098, blue: 0.411765),
-        brandSoft: Color(red: 0.847059, green: 0.913725, blue: 0.913725),
+        canvas: Color(red: 0.976471, green: 0.976471, blue: 0.984314),
+        surface: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+        surfaceMuted: Color(red: 0.941176, green: 0.941176, blue: 0.956863),
+        surfaceStrong: Color(red: 0.890196, green: 0.890196, blue: 0.909804),
+        line: Color(red: 0.803922, green: 0.803922, blue: 0.835294),
+        ink: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
+        inkSoft: Color(red: 0.294118, green: 0.294118, blue: 0.345098),
+        inkMuted: Color(red: 0.388235, green: 0.388235, blue: 0.439216),
+        brand: Color(red: 0.290196, green: 0.172549, blue: 0.866667),
+        brandSolid: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
+        brandSoft: Color(red: 0.937255, green: 0.929412, blue: 0.992157),
         onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-        accent: Color(red: 0.133333, green: 0.384314, blue: 0.301961),
+        accent: Color(red: 0.427451, green: 0.168627, blue: 0.792157),
         success: Color(red: 0.101961, green: 0.439216, blue: 0.294118),
         warning: Color(red: 0.678431, green: 0.392157, blue: 0.043137),
         danger: Color(red: 0.749020, green: 0.164706, blue: 0.133333),
@@ -81,19 +81,19 @@ public enum LumenWidgetColors {
     )
 
     public static let dark = LumenWidgetColorPalette(
-        canvas: Color(red: 0.070588, green: 0.086275, blue: 0.090196),
-        surface: Color(red: 0.105882, green: 0.129412, blue: 0.133333),
-        surfaceMuted: Color(red: 0.145098, green: 0.172549, blue: 0.172549),
-        surfaceStrong: Color(red: 0.203922, green: 0.235294, blue: 0.239216),
-        line: Color(red: 0.298039, green: 0.341176, blue: 0.341176),
-        ink: Color(red: 0.949020, green: 0.945098, blue: 0.929412),
-        inkSoft: Color(red: 0.772549, green: 0.807843, blue: 0.796078),
-        inkMuted: Color(red: 0.658824, green: 0.701961, blue: 0.690196),
-        brand: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
-        brandSolid: Color(red: 0.101961, green: 0.439216, blue: 0.498039),
-        brandSoft: Color(red: 0.117647, green: 0.211765, blue: 0.219608),
-        onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-        accent: Color(red: 0.537255, green: 0.819608, blue: 0.694118),
+        canvas: Color(red: 0.062745, green: 0.062745, blue: 0.078431),
+        surface: Color(red: 0.098039, green: 0.098039, blue: 0.121569),
+        surfaceMuted: Color(red: 0.137255, green: 0.137255, blue: 0.160784),
+        surfaceStrong: Color(red: 0.196078, green: 0.196078, blue: 0.223529),
+        line: Color(red: 0.282353, green: 0.282353, blue: 0.317647),
+        ink: Color(red: 0.956863, green: 0.956863, blue: 0.964706),
+        inkSoft: Color(red: 0.784314, green: 0.784314, blue: 0.815686),
+        inkMuted: Color(red: 0.639216, green: 0.639216, blue: 0.682353),
+        brand: Color(red: 0.666667, green: 0.600000, blue: 1.000000),
+        brandSolid: Color(red: 0.956863, green: 0.956863, blue: 0.964706),
+        brandSoft: Color(red: 0.160784, green: 0.141176, blue: 0.258824),
+        onBrand: Color(red: 0.101961, green: 0.101961, blue: 0.137255),
+        accent: Color(red: 0.800000, green: 0.631373, blue: 0.968627),
         success: Color(red: 0.349020, green: 0.772549, blue: 0.572549),
         warning: Color(red: 0.941176, green: 0.690196, blue: 0.258824),
         danger: Color(red: 0.941176, green: 0.450980, blue: 0.415686),
@@ -113,9 +113,9 @@ public enum LumenWidgetSpacing {
 }
 
 public enum LumenWidgetRadius {
-    public static let sm: CGFloat = 6
-    public static let md: CGFloat = 10
-    public static let lg: CGFloat = 12
+    public static let sm: CGFloat = 8
+    public static let md: CGFloat = 12
+    public static let lg: CGFloat = 16
     public static let xl: CGFloat = 16
     public static let size2xl: CGFloat = 20
     public static let size3xl: CGFloat = 24

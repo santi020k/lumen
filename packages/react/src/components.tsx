@@ -20,7 +20,7 @@ import {
   formatLumenChartSummary,
   formatLumenLanguageLabel,
   formatLumenPhoneNumber,
-  resolveLumenDateLocale as getCalendarLocale,
+  resolveLumenLocale as getCalendarLocale,
   getLumenChartCategories,
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
@@ -58,6 +58,7 @@ import {
   type LumenIconName,
   type LumenIllustrationElement,
   type LumenLineChartOptions,
+  type LumenMotionDuration,
   type LumenPaginationLabels,
   type LumenPaginationStep,
   type LumenPhoneCountry,
@@ -82,7 +83,12 @@ import {
   scaleLumenChartValue,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
-import { createLumenRevealController, normalizeLumenRevealThreshold } from '@santi020k/lumen-core/reveal'
+import {
+  createLumenRevealController,
+  type LumenRevealAnimation,
+  type LumenRevealDistance,
+  normalizeLumenRevealThreshold
+} from '@santi020k/lumen-core/reveal'
 import {
   type ChangeEvent,
   Children,
@@ -97,6 +103,7 @@ import {
   type HTMLAttributes,
   isValidElement,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   type Ref,
   type RefObject,
@@ -122,7 +129,7 @@ import {
 } from './chart-recipes.js'
 import { Button, type ButtonChildProps, type ButtonProps, type LumenGlassProp } from './editorial-controls.js'
 import { useFloatingPanel } from './floating-panel.js'
-import { Field, FieldError } from './form-primitives.js'
+import { Checkbox, Field, FieldError } from './form-primitives.js'
 import {
   type DialogOptions,
   type DropdownMenuController,
@@ -202,6 +209,8 @@ export {
   type ScrollProgressProps
 } from './reading-navigation.js'
 export {
+  AppHeader,
+  type AppHeaderProps,
   Badge,
   type BadgeProps,
   Card,
@@ -220,22 +229,54 @@ export {
   type ContainerProps,
   Direction,
   type DirectionProps,
+  FeatureGrid,
+  FeatureGridItem,
+  type FeatureGridItemProps,
+  type FeatureGridProps,
+  FormattedNumber,
+  type FormattedNumberProps,
   Grid,
   type GridProps,
+  Hero,
+  type HeroProps,
   Input,
   type InputProps,
   Label,
   type LabelProps,
+  Meter,
+  type MeterProps,
+  PageHeader,
+  type PageHeaderProps,
+  PageNav,
+  type PageNavProps,
   Progress,
   type ProgressProps,
+  SectionHeader,
+  type SectionHeaderProps,
   Separator,
   type SeparatorProps,
+  SettingsRow,
+  type SettingsRowControlProps,
+  type SettingsRowProps,
+  SidebarItem,
+  type SidebarItemProps,
+  SiteFooter,
+  type SiteFooterProps,
   Skeleton,
   type SkeletonProps,
   Spinner,
   type SpinnerProps,
   Stack,
   type StackProps,
+  StatGroup,
+  type StatGroupProps,
+  StatusDot,
+  type StatusDotProps,
+  type StatusDotTone,
+  Steps,
+  StepsItem,
+  type StepsItemProps,
+  type StepsProps,
   Textarea,
   type TextareaProps,
   Typography,
@@ -911,6 +952,16 @@ export const BarChart = ({
     }
   )
 
+  const compactCategoryTicks = getLumenChartCategoryTicks(
+    geometry.categories.map(category => String(category.label)),
+    {
+      end: geometry.width - margin.right,
+      fontSize: 18,
+      positions: geometry.categories.map(category => category.x),
+      start: margin.left
+    }
+  )
+
   const valueTicks = getLumenChartCategoryTicks(
     ticks.map(tick => formatValue(tick)),
     {
@@ -985,26 +1036,36 @@ export const BarChart = ({
             })}
           </g>
           <g className="ui-chart__axis-labels">
-            {orientation === 'horizontal'
-              ? geometry.categories.map(category => (
-                  <text
-                    dominantBaseline="middle"
-                    key={getChartCategoryKey(category.category)}
-                    textAnchor="end"
-                    x={category.x}
-                    y={category.y}
-                  >
-                    {
-                      getLumenChartCategoryTicks([String(category.label)], { end: margin.left - 16, start: 0 })[0]
-                        ?.label
-                    }
-                  </text>
-                ))
-              : categoryTicks.map(tick => (
-                  <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
-                    {tick.label}
-                  </text>
-                ))}
+            {orientation === 'horizontal' ? (
+              geometry.categories.map(category => (
+                <text
+                  dominantBaseline="middle"
+                  key={getChartCategoryKey(category.category)}
+                  textAnchor="end"
+                  x={category.x}
+                  y={category.y}
+                >
+                  {getLumenChartCategoryTicks([String(category.label)], { end: margin.left - 16, start: 0 })[0]?.label}
+                </text>
+              ))
+            ) : (
+              <>
+                <g className="ui-chart__category-labels--regular">
+                  {categoryTicks.map(tick => (
+                    <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
+                      {tick.label}
+                    </text>
+                  ))}
+                </g>
+                <g className="ui-chart__category-labels--compact">
+                  {compactCategoryTicks.map(tick => (
+                    <text key={tick.index} textAnchor={tick.textAnchor} x={tick.position} y={geometry.height - 20}>
+                      {tick.label}
+                    </text>
+                  ))}
+                </g>
+              </>
+            )}
           </g>
           {orientation === 'horizontal' && (
             <g className="ui-chart__axis-labels">
@@ -3706,16 +3767,124 @@ export const Form = ({ 'aria-busy': ariaBusy, className, enhance = false, status
   />
 )
 
-export interface HoverCardProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {}
+export interface HoverCardProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps, Omit<PopoverOptions, 'id'> {}
 
-export const HoverCard = ({ className, glass = false, ...props }: HoverCardProps) => (
-  <aside
-    className={composeClassName('ui-hover-card', glassSurfaceClass('ui-hover-card', glass), className)}
-    data-surface={resolveSurface(glass)}
-    data-ui-hover-card
-    {...props}
-  />
-)
+const containsHoverCardTarget = (
+  root: HTMLElement | null,
+  panel: HTMLElement | null,
+  target: EventTarget | null
+): boolean => {
+  const NodeType = root?.ownerDocument.defaultView?.Node
+
+  if (!NodeType || !(target instanceof NodeType)) return false
+
+  return root.contains(target) || (panel?.contains(target) ?? false)
+}
+
+export const HoverCard = ({
+  children,
+  className,
+  collisionPadding,
+  defaultOpen,
+  glass = false,
+  offset,
+  onBlur,
+  onFocus,
+  onMouseEnter,
+  onMouseLeave,
+  onOpenChange,
+  open,
+  placement,
+  positioning,
+  ...props
+}: HoverCardProps) => {
+  const popover = usePopover({ collisionPadding, defaultOpen, offset, onOpenChange, open, placement, positioning })
+  const { rootRef, panelRef, triggerRef } = popover
+  const latestCloseRef = useRef<(() => void) | undefined>(undefined)
+  const closeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | undefined>(undefined)
+
+  const clearCloseTimer = useCallback((): void => {
+    if (closeTimerRef.current !== undefined) globalThis.clearTimeout(closeTimerRef.current)
+
+    closeTimerRef.current = undefined
+  }, [])
+
+  useLayoutEffect(() => {
+    latestCloseRef.current = () => {
+      popover.close()
+    }
+  })
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: popover.open is a trigger; a pending close timer is cleared whenever the card opens or closes.
+  useEffect(() => clearCloseTimer, [clearCloseTimer, popover.open])
+
+  const openPreview = (): void => {
+    clearCloseTimer()
+
+    const trigger = triggerRef.current
+
+    if (!trigger || trigger.matches(':disabled, [aria-disabled="true"]')) return
+
+    popover.setOpen(true)
+  }
+
+  return (
+    <PopoverContext value={popover}>
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the wrapper tracks hover and focus from the trigger and panel inside; it is not itself interactive. */}
+      <aside
+        {...props}
+        className={composeClassName('ui-hover-card', glassSurfaceClass('ui-hover-card', glass), className)}
+        data-surface={resolveSurface(glass)}
+        data-ui-hover-card
+        onBlur={event => {
+          onBlur?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) return
+
+          clearCloseTimer()
+
+          popover.close()
+        }}
+        onFocus={event => {
+          onFocus?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (!containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) openPreview()
+        }}
+        onMouseEnter={event => {
+          onMouseEnter?.(event)
+
+          if (!event.defaultPrevented) openPreview()
+        }}
+        onMouseLeave={event => {
+          onMouseLeave?.(event)
+
+          if (event.defaultPrevented) return
+
+          if (containsHoverCardTarget(rootRef.current, panelRef.current, event.relatedTarget)) return
+
+          const owner = event.currentTarget.ownerDocument
+
+          clearCloseTimer()
+
+          closeTimerRef.current = globalThis.setTimeout(() => {
+            closeTimerRef.current = undefined
+
+            if (!containsHoverCardTarget(rootRef.current, panelRef.current, owner.activeElement)) {
+              latestCloseRef.current?.()
+            }
+          }, 150)
+        }}
+        ref={rootRef}
+      >
+        {children}
+      </aside>
+    </PopoverContext>
+  )
+}
 
 export interface IconProps extends ComponentPropsWithoutRef<'span'> {
   decorative?: boolean
@@ -3834,7 +4003,12 @@ const PasswordFieldControl = ({
       type="button"
       variant="ghost"
     >
-      <span aria-hidden="true">{visible ? 'Hide' : 'Show'}</span>
+      <span aria-hidden="true" className="ui-password-field__icon" data-ui-password-icon="show">
+        {renderLucideIcon('eye', 'ui-icon__svg lucide-eye')}
+      </span>
+      <span aria-hidden="true" className="ui-password-field__icon" data-ui-password-icon="hide">
+        {renderLucideIcon('eye-off', 'ui-icon__svg lucide-eye-off')}
+      </span>
     </Button>
   </div>
 )
@@ -6594,9 +6768,9 @@ export const Particles = ({ children, className, density = 'medium', ...props }:
   )
 }
 
-type MotionAnimation = 'fade' | 'scale' | 'slide-up'
+type MotionAnimation = LumenRevealAnimation
 
-type MotionDuration = 'fast' | 'slow' | 'standard'
+type MotionDuration = LumenMotionDuration
 
 const parseMotionDuration = (value: string): number => {
   const parsedDuration = Number.parseFloat(value)
@@ -6609,6 +6783,8 @@ const parseMotionDuration = (value: string): number => {
 export interface ScrollRevealProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
+  /** Travel for slide-up reveals. */
+  distance?: LumenRevealDistance
   duration?: MotionDuration
   once?: boolean
   threshold?: number
@@ -6617,6 +6793,7 @@ export const ScrollReveal = ({
   animation = 'fade',
   className,
   delay = 0,
+  distance = 'md',
   duration = 'slow',
   once = true,
   style,
@@ -6639,6 +6816,7 @@ export const ScrollReveal = ({
         'ui-scroll-reveal',
         `ui-scroll-reveal-${animation}`,
         `ui-motion-duration-${duration}`,
+        `ui-reveal-distance-${distance}`,
         className
       )}
       data-ui-reveal-once={String(once)}
@@ -6659,6 +6837,8 @@ export const ScrollReveal = ({
 export interface RevealGroupProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
+  /** Travel for slide-up reveals. */
+  distance?: LumenRevealDistance
   duration?: MotionDuration
   once?: boolean
   stagger?: number
@@ -6668,6 +6848,7 @@ export const RevealGroup = ({
   animation = 'slide-up',
   className,
   delay = 0,
+  distance = 'md',
   duration = 'slow',
   once = true,
   stagger = 80,
@@ -6697,6 +6878,7 @@ export const RevealGroup = ({
         'ui-reveal-group',
         `ui-reveal-group-${animation}`,
         `ui-motion-duration-${duration}`,
+        `ui-reveal-distance-${distance}`,
         className
       )}
       data-ui-reveal-group
@@ -6895,11 +7077,6 @@ export const StatTrend = ({ className, tone = 'neutral', ...props }: StatTrendPr
     data-tone={tone}
     {...props}
   />
-)
-
-export type MeterProps = ComponentPropsWithoutRef<'meter'>
-export const Meter = ({ className, ...props }: MeterProps) => (
-  <meter className={composeClassName('ui-meter', className)} {...props} />
 )
 
 export interface NoteProps extends ComponentPropsWithoutRef<'div'> {
@@ -7469,109 +7646,470 @@ export const Descriptions = ({
   </dl>
 )
 
-export interface PopconfirmProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
+export interface PopconfirmProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onCancel' | 'title'> {
   cancelLabel?: string
   confirmLabel?: string
+  defaultOpen?: boolean
+  disabled?: boolean
+  onCancel?: (event: ReactMouseEvent<HTMLButtonElement>) => void
+  onConfirm?: (event: ReactMouseEvent<HTMLButtonElement>) => void
+  onOpenChange?: (open: boolean) => void
+  open?: boolean
   title?: ReactNode
 }
+
+const isPopconfirmTriggerDisabled = (trigger: HTMLElement): boolean =>
+  trigger.matches(':disabled, [aria-disabled="true"]')
+
+const isPopconfirmChildArray = (child: ReactNode): child is readonly ReactNode[] => Array.isArray(child)
+
+const isPopconfirmVisibleChild = (child: ReactNode): boolean =>
+  child !== null && child !== undefined && typeof child !== 'boolean'
+
+const popconfirmTriggerChild = (children: ReactNode): ReactNode => {
+  const items = (isPopconfirmChildArray(children) ? children : [children]).filter(isPopconfirmVisibleChild)
+
+  if (items.length !== 1) throw new TypeError('Popconfirm requires one trigger element or text child.')
+
+  const child = items[0]
+
+  if (isPopconfirmChildArray(child)) return popconfirmTriggerChild(child)
+
+  if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
+    return popconfirmTriggerChild(child.props.children)
+  }
+
+  return child
+}
+
+const restorePopconfirmFocus = (panel: HTMLElement | null, trigger: HTMLElement | null, hadFocus: boolean): void => {
+  if (!panel) return
+
+  const activeElement = panel.ownerDocument.activeElement
+  const focusWasHidden = activeElement === panel.ownerDocument.body && hadFocus
+
+  if (focusWasHidden || (activeElement && panel.contains(activeElement))) trigger?.focus({ preventScroll: true })
+}
+
+const isPopconfirmSlottedTrigger = (child: ReactNode): boolean => {
+  if (!isValidElement<{ href?: string }>(child)) return false
+
+  return (
+    typeof child.type !== 'string' || child.type === 'button' || (child.type === 'a' && child.props.href !== undefined)
+  )
+}
+
 export const Popconfirm = ({
   cancelLabel = 'Cancel',
   children,
   className,
   confirmLabel = 'Confirm',
+  defaultOpen,
+  disabled = false,
+  onCancel,
+  onConfirm,
+  onOpenChange,
+  open,
   title = 'Are you sure?',
   ...props
-}: PopconfirmProps) => (
-  <div
-    className={composeClassName('ui-popover ui-popconfirm', className)}
-    data-surface="default"
-    data-ui-popconfirm
-    data-ui-popover
-    {...props}
-  >
-    {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the Popconfirm trigger markup is shared with the Astro runtime, which updates aria-expanded. */}
-    <span aria-expanded="false" aria-haspopup="dialog" className="ui-popconfirm__trigger" data-ui-trigger>
-      {children}
-    </span>
-    <div className="ui-popover__panel ui-popconfirm__panel" data-ui-panel hidden role="dialog">
-      <p className="ui-popconfirm__message">{title}</p>
-      <div className="ui-popconfirm__actions">
-        <button className="ui-button ui-button--ghost ui-button--sm" data-ui-popconfirm-cancel type="button">
-          {cancelLabel}
-        </button>
-        <button className="ui-button ui-button--destructive ui-button--sm" data-ui-popconfirm-confirm type="button">
-          {confirmLabel}
-        </button>
+}: PopconfirmProps) => {
+  const triggerChild = popconfirmTriggerChild(children)
+  const popover = usePopover({ defaultOpen, onOpenChange, open })
+  const titleId = useId()
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const panelHadFocusRef = useRef(false)
+  const wasOpenRef = useRef(false)
+  const { panelRef, triggerRef } = popover
+
+  useEffect(() => {
+    if (popover.open === wasOpenRef.current) return
+
+    wasOpenRef.current = popover.open
+
+    if (popover.open) cancelRef.current?.focus({ preventScroll: true })
+    else {
+      restorePopconfirmFocus(panelRef.current, triggerRef.current, panelHadFocusRef.current)
+
+      panelHadFocusRef.current = false
+    }
+  }, [panelRef, popover.open, triggerRef])
+
+  const complete =
+    (handler: PopconfirmProps['onConfirm']) =>
+    (event: ReactMouseEvent<HTMLButtonElement>): void => {
+      handler?.(event)
+
+      if (!event.defaultPrevented) popover.close()
+    }
+
+  return (
+    <div
+      {...popover.rootProps}
+      {...props}
+      className={composeClassName('ui-popover ui-popconfirm', className)}
+      data-surface="default"
+      data-ui-popconfirm
+      data-ui-popover
+    >
+      <span className="ui-popconfirm__trigger">
+        <Button
+          {...popover.triggerProps}
+          aria-haspopup="dialog"
+          asChild={isPopconfirmSlottedTrigger(triggerChild)}
+          disabled={disabled}
+          onClick={event => {
+            if (!isPopconfirmTriggerDisabled(event.currentTarget)) popover.triggerProps.onClick?.(event)
+          }}
+          onKeyDown={event => {
+            if (!isPopconfirmTriggerDisabled(event.currentTarget)) popover.triggerProps.onKeyDown?.(event)
+          }}
+        >
+          {triggerChild}
+        </Button>
+      </span>
+      <div
+        {...popover.panelProps}
+        aria-labelledby={titleId}
+        className="ui-popover__panel ui-popconfirm__panel"
+        onBlurCapture={event => {
+          if (
+            event.relatedTarget instanceof HTMLElement &&
+            event.relatedTarget !== event.currentTarget.ownerDocument.body &&
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            panelHadFocusRef.current = false
+          }
+        }}
+        onFocusCapture={() => {
+          panelHadFocusRef.current = true
+        }}
+        role="dialog"
+      >
+        <p className="ui-popconfirm__message" id={titleId}>
+          {title}
+        </p>
+        <div className="ui-popconfirm__actions">
+          <Button
+            data-ui-popconfirm-cancel
+            onClick={complete(onCancel)}
+            ref={cancelRef}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            {cancelLabel}
+          </Button>
+          <Button
+            data-ui-popconfirm-confirm
+            onClick={complete(onConfirm)}
+            size="sm"
+            type="button"
+            variant="destructive"
+          >
+            {confirmLabel}
+          </Button>
+        </div>
       </div>
     </div>
-  </div>
-)
+  )
+}
 
 export interface TransferItem {
+  disabled?: boolean
   key: string
   label: ReactNode
 }
-export interface TransferProps extends ComponentPropsWithoutRef<'div'> {
+export interface TransferProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: readonly string[]
+  disabled?: boolean
   items?: TransferItem[]
   name?: string
+  onValueChange?: (value: string[]) => void
   sourceTitle?: string
   targetItems?: TransferItem[]
   targetTitle?: string
+  value?: readonly string[]
 }
 
 const emptyTransferItems: TransferItem[] = []
 
-const renderTransferItems = (items: TransferItem[]) =>
-  items.map(item => (
-    <li className="ui-transfer__item" key={item.key}>
-      <label className="ui-transfer__option">
-        <input className="ui-checkbox" data-ui-transfer-item type="checkbox" value={item.key} />
-        <span>{item.label}</span>
-      </label>
-    </li>
-  ))
+const uniqueTransferItems = (items: readonly TransferItem[]): TransferItem[] => {
+  const seen = new Set<string>()
 
-export const Transfer = ({
+  return items.filter(item => {
+    if (seen.has(item.key)) return false
+
+    seen.add(item.key)
+
+    return true
+  })
+}
+
+const transferTargetKeys = (keys: readonly string[], items: readonly TransferItem[]): string[] => {
+  const available = new Set(items.map(item => item.key))
+
+  return [...new Set(keys)].filter(key => available.has(key))
+}
+
+interface TransferListProps {
+  checked: ReadonlySet<string>
+  disabled: boolean
+  items: TransferItem[]
+  onToggle: (key: string, checked: boolean) => void
+  side: 'source' | 'target'
+  title: string
+  titleId: string
+}
+
+const TransferList = ({ checked, disabled, items, onToggle, side, title, titleId }: TransferListProps) => (
+  <div className="ui-transfer__panel">
+    <p className="ui-transfer__title" id={titleId}>
+      {title}
+    </p>
+    <ul aria-labelledby={titleId} className="ui-transfer__list" data-side={side} data-ui-transfer-list>
+      {items.map(item => (
+        <li className="ui-transfer__item" key={item.key}>
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: the Lumen Checkbox renders the native input inside this label, which this rule can't resolve. */}
+          <label className="ui-transfer__option">
+            <Checkbox
+              checked={checked.has(item.key)}
+              data-ui-transfer-item
+              disabled={disabled || item.disabled}
+              onChange={event => {
+                onToggle(item.key, event.currentTarget.checked)
+              }}
+              value={item.key}
+            />
+            <span>{item.label}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  </div>
+)
+
+const useTransferChecked = (targetKeys: readonly string[]) => {
+  const signature = JSON.stringify(targetKeys)
+
+  const [selection, setSelection] = useState(() => ({
+    keys: new Set<string>(),
+    signature,
+    targetKeys
+  }))
+
+  let checked = selection.keys
+
+  if (selection.signature !== signature) {
+    const before = new Set(selection.targetKeys)
+    const after = new Set(targetKeys)
+
+    checked = new Set([...checked].filter(key => before.has(key) === after.has(key)))
+
+    setSelection({ keys: checked, signature, targetKeys })
+  }
+
+  const updateChecked = useCallback((update: (keys: ReadonlySet<string>) => Set<string>): void => {
+    setSelection(current => ({ ...current, keys: update(current.keys) }))
+  }, [])
+
+  return { checked, updateChecked }
+}
+
+const TransferState = ({
   className,
+  defaultValue,
+  disabled = false,
   items = emptyTransferItems,
   name,
+  onValueChange,
   sourceTitle = 'Available',
   targetItems = emptyTransferItems,
   targetTitle = 'Selected',
+  value,
   ...props
-}: TransferProps) => (
-  <div className={composeClassName('ui-transfer', className)} data-ui-transfer data-ui-transfer-name={name} {...props}>
-    <div className="ui-transfer__panel">
-      <p className="ui-transfer__title">{sourceTitle}</p>
-      <ul className="ui-transfer__list" data-side="source" data-ui-transfer-list>
-        {renderTransferItems(items)}
-      </ul>
+}: TransferProps) => {
+  const catalog = uniqueTransferItems([...items, ...targetItems])
+
+  const initialValues = useMemo(() => defaultValue ?? targetItems.map(item => item.key), [defaultValue, targetItems])
+
+  const [uncontrolled, setUncontrolled] = useState(() => [...initialValues])
+  const selectedValues = value ?? uncontrolled
+  const targetKeys = transferTargetKeys(selectedValues, catalog)
+  const targetSet = new Set(targetKeys)
+  const { checked, updateChecked } = useTransferChecked(targetKeys)
+  const source = catalog.filter(item => !targetSet.has(item.key))
+  const itemMap = new Map(catalog.map(item => [item.key, item]))
+
+  const target = targetKeys.flatMap(key => {
+    const item = itemMap.get(key)
+
+    return item ? [item] : []
+  })
+
+  const sourceTitleId = useId()
+  const targetTitleId = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  const pendingMoveRef = useRef<
+    | {
+        button: HTMLButtonElement
+        hadFocus: boolean
+        keys: string[]
+        toTarget: boolean
+      }
+    | undefined
+  >(undefined)
+
+  useLayoutEffect(() => {
+    const pending = pendingMoveRef.current
+
+    if (!pending?.keys.every(key => targetSet.has(key) === pending.toTarget)) return
+
+    pendingMoveRef.current = undefined
+
+    const moved = new Set(pending.keys)
+    const active = pending.button.ownerDocument.activeElement
+    const retainedFocus = active === pending.button || active === pending.button.ownerDocument.body
+
+    if (!pending.hadFocus || !retainedFocus) return
+
+    const destination = [
+      ...(rootRef.current?.querySelectorAll<HTMLInputElement>('input[data-ui-transfer-item]') ?? [])
+    ].find(input => moved.has(input.value) && !input.disabled)
+
+    destination?.focus({ preventScroll: true })
+  })
+
+  const toggle = (key: string, isChecked: boolean): void => {
+    if (disabled || itemMap.get(key)?.disabled) return
+
+    updateChecked(current => {
+      const next = new Set(current)
+
+      if (isChecked) next.add(key)
+      else next.delete(key)
+
+      return next
+    })
+  }
+
+  const selectedSource = source.filter(item => checked.has(item.key) && !item.disabled)
+  const selectedTarget = target.filter(item => checked.has(item.key) && !item.disabled)
+
+  const move = (toTarget: boolean, button: HTMLButtonElement): void => {
+    if (disabled) return
+
+    const moved = (toTarget ? selectedSource : selectedTarget).map(item => item.key)
+
+    if (!moved.length) return
+
+    const movedSet = new Set(moved)
+    const next = toTarget ? [...targetKeys, ...moved] : targetKeys.filter(key => !movedSet.has(key))
+
+    pendingMoveRef.current = {
+      button,
+      hadFocus: button.ownerDocument.activeElement === button,
+      keys: moved,
+      toTarget
+    }
+
+    if (value === undefined) setUncontrolled(next)
+
+    onValueChange?.(next)
+  }
+
+  useEffect(() => {
+    const form = rootRef.current?.closest('form')
+
+    if (!form) return
+
+    let active = true
+
+    const reset = (event: Event): void => {
+      queueMicrotask(() => {
+        if (!active || event.defaultPrevented) return
+
+        pendingMoveRef.current = undefined
+
+        if (value === undefined) setUncontrolled([...initialValues])
+
+        updateChecked(() => new Set())
+      })
+    }
+
+    form.addEventListener('reset', reset)
+
+    return () => {
+      active = false
+
+      form.removeEventListener('reset', reset)
+    }
+  }, [initialValues, updateChecked, value])
+
+  return (
+    <div
+      {...props}
+      className={composeClassName('ui-transfer', className)}
+      data-ui-transfer
+      data-ui-transfer-name={name}
+      ref={rootRef}
+    >
+      <TransferList
+        checked={checked}
+        disabled={disabled}
+        items={source}
+        onToggle={toggle}
+        side="source"
+        title={sourceTitle}
+        titleId={sourceTitleId}
+      />
+      <div className="ui-transfer__controls">
+        <Button
+          aria-label={`Move to ${targetTitle}`}
+          data-ui-transfer-move="target"
+          disabled={disabled || selectedSource.length === 0}
+          onClick={event => {
+            move(true, event.currentTarget)
+          }}
+          size="icon"
+          type="button"
+          variant="outline"
+        >
+          <Icon name="chevron-right" />
+        </Button>
+        <Button
+          aria-label={`Move to ${sourceTitle}`}
+          data-ui-transfer-move="source"
+          disabled={disabled || selectedTarget.length === 0}
+          onClick={event => {
+            move(false, event.currentTarget)
+          }}
+          size="icon"
+          type="button"
+          variant="outline"
+        >
+          <Icon name="chevron-left" />
+        </Button>
+      </div>
+      <TransferList
+        checked={checked}
+        disabled={disabled}
+        items={target}
+        onToggle={toggle}
+        side="target"
+        title={targetTitle}
+        titleId={targetTitleId}
+      />
+      {name && targetKeys.map(key => <input disabled={disabled} key={key} name={name} type="hidden" value={key} />)}
     </div>
-    <div className="ui-transfer__controls">
-      <button
-        aria-label={`Move to ${targetTitle}`}
-        className="ui-button ui-button--outline ui-button--icon"
-        data-ui-transfer-move="target"
-        type="button"
-      >
-        <Icon name="chevron-right" />
-      </button>
-      <button
-        aria-label={`Move to ${sourceTitle}`}
-        className="ui-button ui-button--outline ui-button--icon"
-        data-ui-transfer-move="source"
-        type="button"
-      >
-        <Icon name="chevron-left" />
-      </button>
-    </div>
-    <div className="ui-transfer__panel">
-      <p className="ui-transfer__title">{targetTitle}</p>
-      <ul className="ui-transfer__list" data-side="target" data-ui-transfer-list>
-        {renderTransferItems(targetItems)}
-      </ul>
-    </div>
-  </div>
+  )
+}
+
+export const Transfer = (props: TransferProps) => (
+  <TransferState
+    key={JSON.stringify(props.defaultValue ?? props.targetItems?.map(item => item.key) ?? [])}
+    {...props}
+  />
 )
 
 export interface CascaderOption {
@@ -7699,77 +8237,399 @@ export const Cascader = ({
 
 export interface TreeSelectNode {
   children?: TreeSelectNode[]
+  disabled?: boolean
   label: ReactNode
   value: string
 }
-export interface TreeSelectProps extends ComponentPropsWithoutRef<'div'> {
+
+export interface TreeSelectProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: string
+  disabled?: boolean
   name?: string
+  onValueChange?: (value: string) => void
   placeholder?: string
   treeData?: TreeSelectNode[]
+  value?: string
 }
 
-const flattenTreeSelect = (
-  nodes: TreeSelectNode[],
-  depth = 0,
-  acc: { depth: number; label: ReactNode; value: string }[] = []
-) => {
-  for (const node of nodes) {
-    acc.push({ depth, label: node.label, value: node.value })
+interface TreeSelectRow {
+  depth: number
+  parentValue: string | undefined
+  disabled: boolean
+  label: ReactNode
+  value: string
+}
 
-    if (node.children && node.children.length > 0) flattenTreeSelect(node.children, depth + 1, acc)
+const flattenTreeSelect = (nodes: TreeSelectNode[]): TreeSelectRow[] => {
+  const rows: TreeSelectRow[] = []
+  const seen = new Set<string>()
+
+  const branches: { disabled: boolean; nodes: ArrayIterator<TreeSelectNode>; parentValue: string | undefined }[] = [
+    { disabled: false, nodes: nodes.values(), parentValue: undefined }
+  ]
+
+  while (branches.length) {
+    const branch = branches.at(-1)
+
+    if (!branch) break
+
+    const next = branch.nodes.next()
+
+    if (next.done) {
+      branches.pop()
+
+      continue
+    }
+
+    const node = next.value
+
+    if (seen.has(node.value)) continue
+
+    seen.add(node.value)
+
+    const disabled = branch.disabled || Boolean(node.disabled)
+
+    rows.push({
+      depth: branches.length,
+      disabled,
+      label: node.label,
+      parentValue: branch.parentValue,
+      value: node.value
+    })
+
+    if (node.children?.length) branches.push({ disabled, nodes: node.children.values(), parentValue: node.value })
   }
 
-  return acc
+  return rows
+}
+
+const visibleTreeSelectRows = (rows: TreeSelectRow[], collapsed: ReadonlySet<string>) => {
+  let hiddenBelow = Number.POSITIVE_INFINITY
+
+  return rows.flatMap((row, index) => {
+    if (row.depth > hiddenBelow) return []
+
+    const hasChildren = (rows[index + 1]?.depth ?? 0) > row.depth
+    const expanded = hasChildren ? !collapsed.has(row.value) : undefined
+
+    hiddenBelow = expanded === false ? row.depth : Number.POSITIVE_INFINITY
+
+    return [{ expanded, row }]
+  })
+}
+
+const ignoreTreeSelectKey = (event: KeyboardEvent): boolean =>
+  event.defaultPrevented ||
+  event.nativeEvent.isComposing ||
+  event.altKey ||
+  event.ctrlKey ||
+  event.metaKey ||
+  event.shiftKey
+
+const getTreeSelectFocusIndex = (key: string, current: HTMLButtonElement, items: HTMLButtonElement[]): number => {
+  const index = items.indexOf(current)
+
+  if (key === 'ArrowDown') return Math.min(index + 1, items.length - 1)
+
+  if (key === 'ArrowUp') return Math.max(index - 1, 0)
+
+  if (key === 'ArrowRight') return items.findIndex(item => item.dataset.parentValue === current.dataset.value)
+
+  if (key === 'ArrowLeft') return items.findIndex(item => item.dataset.value === current.dataset.parentValue)
+
+  return 0
+}
+
+const focusTreeSelectItem = (tree: HTMLDivElement | null, key = 'selected', current?: HTMLButtonElement): void => {
+  if (!tree) return
+
+  const items = Array.from(tree.querySelectorAll<HTMLButtonElement>(':scope > button')).filter(
+    item => !item.matches(':disabled, [aria-disabled="true"]') && !item.closest('[hidden], [inert]')
+  )
+
+  if (!items.length) return
+
+  let index = 0
+
+  if (key === 'selected')
+    index = Math.max(
+      0,
+      items.findIndex(item => item.getAttribute('aria-selected') === 'true')
+    )
+  else if (key === 'End') index = items.length - 1
+  else if (current) {
+    index = getTreeSelectFocusIndex(key, current, items)
+  }
+
+  items[index]?.focus({ preventScroll: true })
+}
+
+const getTreeSelectActiveElement = (panel: HTMLElement): Element | null => {
+  const owner = panel.ownerDocument
+  const scope = panel.getRootNode()
+  const shadowRoot = owner.defaultView?.ShadowRoot
+
+  if (shadowRoot && scope instanceof shadowRoot) return scope.activeElement ?? owner.activeElement
+
+  return owner.activeElement
+}
+
+const restoreTreeSelectFocus = (
+  panel: HTMLElement | null,
+  trigger: HTMLElement | null,
+  pointerActivation = false
+): void => {
+  if (!panel || !trigger) return
+
+  const active = getTreeSelectActiveElement(panel)
+  const enclosingDialog = active?.matches('dialog[open]') && active.contains(panel)
+  const fallback = pointerActivation && (active === panel.ownerDocument.body || enclosingDialog)
+
+  if (panel.contains(active) || fallback) trigger.focus({ preventScroll: true })
+}
+
+const useTreeSelectReset = (rootRef: RefObject<HTMLElement | null>, restore: () => void, close: () => void): void => {
+  const resetRef = useRef({ close, restore })
+
+  useLayoutEffect(() => {
+    resetRef.current = { close, restore }
+  }, [close, restore])
+
+  useEffect(() => {
+    const root = rootRef.current
+    const form = root?.closest('form')
+
+    if (!root || !form) return
+
+    let mounted = true
+
+    const reset = (event: Event): void => {
+      queueMicrotask(() => {
+        if (!mounted || event.defaultPrevented) return
+
+        resetRef.current.restore()
+
+        resetRef.current.close()
+      })
+    }
+
+    form.addEventListener('reset', reset)
+
+    return () => {
+      mounted = false
+
+      form.removeEventListener('reset', reset)
+    }
+  }, [rootRef])
+}
+
+interface TreeSelectMenuProps extends Omit<TreeSelectProps, 'defaultValue' | 'onValueChange' | 'treeData' | 'value'> {
+  onRestore: () => void
+  onSelectValue: (value: string) => void
+  rows: TreeSelectRow[]
+  selected: TreeSelectRow | undefined
+}
+
+const TreeSelectMenu = ({
+  children,
+  className,
+  disabled = false,
+  name,
+  onRestore,
+  onSelectValue,
+  placeholder = 'Select…',
+  rows,
+  selected,
+  ...props
+}: TreeSelectMenuProps) => {
+  const [disclosure, setDisclosure] = useState({ disabled, open: false })
+  const [collapsed, setCollapsed] = useState(() => new Set<string>())
+
+  if (disclosure.disabled !== disabled) setDisclosure({ disabled, open: false })
+
+  const { close, open, panelProps, panelRef, rootProps, rootRef, setOpen, triggerProps, triggerRef } = usePopover({
+    onOpenChange: next => {
+      setDisclosure({ disabled, open: next && !disabled })
+
+      if (next) setCollapsed(new Set())
+    },
+    open: disclosure.open && !disabled
+  })
+
+  const treeId = useId()
+  const treeRef = useRef<HTMLDivElement>(null)
+
+  useTreeSelectReset(rootRef, onRestore, () => {
+    if (open) restoreTreeSelectFocus(panelRef.current, triggerRef.current)
+
+    close()
+  })
+
+  useEffect(() => {
+    if (open) focusTreeSelectItem(treeRef.current)
+  }, [open])
+
+  const select = (event: ReactMouseEvent<HTMLButtonElement>, nextValue: string): void => {
+    const button = event.currentTarget
+
+    if (event.defaultPrevented || button.matches(':disabled, [aria-disabled="true"]')) return
+
+    if (button.closest('[hidden], [inert]')) return
+
+    close()
+
+    restoreTreeSelectFocus(panelRef.current, triggerRef.current, true)
+
+    onSelectValue(nextValue)
+
+    rootRef.current?.dispatchEvent(
+      new CustomEvent('ui:tree-select-change', {
+        bubbles: true,
+        detail: { value: nextValue }
+      })
+    )
+  }
+
+  const navigate = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    row: TreeSelectRow,
+    expanded: boolean | undefined
+  ): void => {
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'ArrowLeft', 'ArrowRight']
+
+    if (ignoreTreeSelectKey(event) || !keys.includes(event.key)) return
+
+    event.preventDefault()
+
+    if (event.key === 'ArrowLeft' && expanded === true) {
+      setCollapsed(current => new Set(current).add(row.value))
+    } else if (event.key === 'ArrowRight' && expanded === false) {
+      setCollapsed(current => {
+        const next = new Set(current)
+
+        next.delete(row.value)
+
+        return next
+      })
+    } else focusTreeSelectItem(treeRef.current, event.key, event.currentTarget)
+  }
+
+  return (
+    <div
+      {...rootProps}
+      {...props}
+      className={composeClassName('ui-tree-select', className)}
+      data-surface="default"
+      data-ui-owner="react"
+      data-ui-popover
+      data-ui-tree-select
+      data-ui-tree-select-bound="true"
+    >
+      <button
+        {...triggerProps}
+        aria-controls={treeId}
+        aria-haspopup="tree"
+        aria-label={props['aria-label']}
+        aria-labelledby={props['aria-labelledby']}
+        className="ui-select ui-select__trigger ui-tree-select__trigger"
+        disabled={disabled}
+        onKeyDown={event => {
+          if (ignoreTreeSelectKey(event) || event.currentTarget.matches(':disabled')) return
+
+          if (['ArrowUp', 'ArrowDown', 'Enter', ' '].includes(event.key)) {
+            event.preventDefault()
+
+            if (open) focusTreeSelectItem(treeRef.current)
+            else setOpen(true)
+          } else triggerProps.onKeyDown?.(event)
+        }}
+        type="button"
+      >
+        <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>
+          {selected ? selected.label : placeholder}
+        </span>
+      </button>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the panel forwards Escape bubbling from the tree inside; it is not itself interactive. */}
+      <div
+        {...panelProps}
+        className="ui-tree-select__panel"
+        data-ui-panel
+        onKeyDown={event => {
+          if (event.key === 'Escape' && !ignoreTreeSelectKey(event)) panelProps.onKeyDown?.(event)
+        }}
+      >
+        <div
+          aria-label={props['aria-label'] ?? placeholder}
+          aria-labelledby={props['aria-labelledby']}
+          className="ui-tree-select__tree"
+          id={treeId}
+          ref={treeRef}
+          role="tree"
+        >
+          {visibleTreeSelectRows(rows, collapsed).map(({ expanded, row }) => (
+            <button
+              aria-expanded={expanded}
+              aria-level={row.depth}
+              aria-selected={row.value === selected?.value}
+              className="ui-tree-select__option"
+              data-active={row.value === selected?.value}
+              data-parent-value={row.parentValue}
+              data-value={row.value}
+              disabled={disabled || row.disabled}
+              key={row.value}
+              onClick={event => {
+                select(event, row.value)
+              }}
+              onKeyDown={event => {
+                navigate(event, row, expanded)
+              }}
+              role="treeitem"
+              style={{ ['--ui-tree-depth' as string]: row.depth - 1 }}
+              tabIndex={-1}
+              type="button"
+            >
+              {row.label}
+            </button>
+          ))}
+        </div>
+        {children}
+      </div>
+      {name && (
+        <input data-ui-tree-select-input disabled={disabled} name={name} type="hidden" value={selected?.value ?? ''} />
+      )}
+    </div>
+  )
 }
 
 const emptyTreeSelectNodes: TreeSelectNode[] = []
 
 export const TreeSelect = ({
-  children,
-  className,
-  name,
-  placeholder = 'Select…',
+  defaultValue,
+  onValueChange,
   treeData = emptyTreeSelectNodes,
+  value,
   ...props
-}: TreeSelectProps) => (
-  <div
-    className={composeClassName('ui-tree-select', className)}
-    data-surface="default"
-    data-ui-popover
-    data-ui-tree-select
-    {...props}
-  >
-    <button
-      aria-expanded="false"
-      aria-haspopup="tree"
-      className="ui-select ui-select__trigger ui-tree-select__trigger"
-      data-ui-trigger
-      type="button"
-    >
-      <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>
-        {placeholder}
-      </span>
-    </button>
-    <div className="ui-tree-select__panel" data-ui-panel hidden>
-      <div className="ui-tree-select__tree" role="tree">
-        {flattenTreeSelect(treeData).map(row => (
-          <button
-            className="ui-tree-select__option"
-            data-value={row.value}
-            key={row.value}
-            role="treeitem"
-            style={{ ['--ui-tree-depth' as string]: row.depth }}
-            type="button"
-          >
-            {row.label}
-          </button>
-        ))}
-      </div>
-      {children}
-    </div>
-    {name && <input data-ui-tree-select-input name={name} type="hidden" />}
-  </div>
-)
+}: TreeSelectProps) => {
+  const [localValue, setLocalValue] = useState(defaultValue)
+  const currentValue = value ?? localValue
+  const rows = useMemo(() => flattenTreeSelect(treeData), [treeData])
+
+  return (
+    <TreeSelectMenu
+      {...props}
+      onRestore={() => {
+        if (value === undefined) setLocalValue(defaultValue)
+      }}
+      onSelectValue={nextValue => {
+        if (value === undefined) setLocalValue(nextValue)
+
+        onValueChange?.(nextValue)
+      }}
+      rows={rows}
+      selected={rows.find(row => row.value === currentValue)}
+    />
+  )
+}
 
 export interface MentionsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {
   defaultValue?: string

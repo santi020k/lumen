@@ -1,0 +1,277 @@
+---
+import '@santi020k/lumen-astro/styles/themes/classic.css'
+
+import { Badge, Button, ButtonLink, Card, Eyebrow, Icon, Link, ScrollReveal } from '@santi020k/lumen-astro'
+
+const swatches = [
+  { label: 'Canvas', token: 'canvas' },
+  { label: 'Muted surface', token: 'surface-muted' },
+  { label: 'Ink', token: 'ink' },
+  { label: 'Brand', token: 'brand' },
+  { label: 'Accent', token: 'accent' },
+  { label: 'Success', token: 'success' },
+  { label: 'Warning', token: 'warning' },
+  { label: 'Danger', token: 'danger' }
+] as const
+
+const productThemes = ['Clay', 'Luminous', 'Voltage', 'Signal', 'KinJar'] as const
+
+const highlights = [
+  {
+    description:
+      '<code>Dialog layout="responsive"</code> stays centered on wide screens and becomes a bottom drawer on phones, keeping typed values through rotation.',
+    href: '/docs/components/dialog',
+    icon: 'panel-bottom',
+    title: 'Responsive dialogs'
+  },
+  {
+    description:
+      '<code>lumen create</code> scaffolds web, Expo, SwiftUI, and Compose starters with a file preview and dry runs.',
+    href: '/create',
+    icon: 'wand-sparkles',
+    title: 'Lumen Create'
+  },
+  {
+    description:
+      'Card <code>glass</code>, PhoneInput <code>countryOptions</code>, and current icon names replace the old aliases. <code>lumen doctor</code> points to each one.',
+    href: '/docs/migrations/v5-to-v6#3-replace-removed-surfaces',
+    icon: 'list-checks',
+    title: 'Leaner APIs'
+  }
+] as const
+---
+
+<section class="home-section home-container home-six" id="lumen-6" aria-labelledby="lumen-6-title">
+  <ScrollReveal animation="slide-up">
+    <div class="home-section__head home-section__head--split">
+      <div>
+        <Eyebrow>New in Lumen 6</Eyebrow>
+        <h2 id="lumen-6-title">Sharper by default.<br />Classic when you need it.</h2>
+      </div>
+      <div class="home-section__aside">
+        <p>
+          A precise new foundation across web and native: cool neutrals, graphite actions, violet
+          focus, and Inter. Your Lumen 5 look stays one attribute away.
+        </p>
+        <div class="home-six__actions">
+          <ButtonLink href="/docs/migrations/v5-to-v6" showArrow variant="primary">Upgrade to Lumen 6</ButtonLink>
+          <ButtonLink href="/docs/classic" variant="secondary">Lumen Classic</ButtonLink>
+        </div>
+      </div>
+    </div>
+  </ScrollReveal>
+
+  <div class="home-six__grid">
+    <Card as="article" class="home-six__tile home-six__tile--palette">
+      <div class="home-six__palettes">
+        <div class="home-six__palette">
+          <p class="home-six__palette-label">Lumen 6</p>
+          <ul class="home-six__swatches" aria-label="Lumen 6 default color roles">
+            {swatches.map(swatch => (
+              <li>
+                <span class="home-six__swatch" style={`--swatch: var(--${swatch.token})`} aria-hidden="true"></span>
+                <span class="home-six__swatch-name">{swatch.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="home-six__palette" data-lumen-preset="classic">
+          <p class="home-six__palette-label">Classic</p>
+          <ul class="home-six__swatches" aria-label="Lumen Classic color roles">
+            {swatches.map(swatch => (
+              <li>
+                <span class="home-six__swatch" style={`--swatch: var(--${swatch.token})`} aria-hidden="true"></span>
+                <span class="home-six__swatch-name">{swatch.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="home-six__tile-copy">
+        <h3>A new foundation, and the old one kept</h3>
+        <p>The same semantic tokens drive both. Set <code>data-lumen-preset="classic"</code>, or use the Classic named theme on React Native, SwiftUI, and Compose.</p>
+      </div>
+    </Card>
+
+    <Card as="article" class="home-six__tile home-six__tile--tone">
+      <div class="home-six__demo" aria-label="Button tone examples" role="group">
+        <Button size="sm">Save changes</Button>
+        <Button size="sm" tone="success" variant="secondary">Approve</Button>
+        <Button size="sm" tone="danger" variant="ghost">Delete draft</Button>
+      </div>
+      <div class="home-six__tile-copy">
+        <h3>Tone, independent of emphasis</h3>
+        <p>Pair any variant with <code>tone="danger"</code> or <code>tone="success"</code> for quiet destructive and confirming actions.</p>
+      </div>
+    </Card>
+
+    <Card as="article" class="home-six__tile home-six__tile--themes">
+      <ul class="home-six__themes" aria-label="Optional product themes">
+        {productThemes.map(theme => <li><Badge variant="outline">{theme}</Badge></li>)}
+      </ul>
+      <div class="home-six__tile-copy">
+        <h3>Five new product themes</h3>
+        <p>Each ships light and dark schemes and bundled open-licensed fonts on every platform.</p>
+      </div>
+    </Card>
+
+    {highlights.map(highlight => (
+      <Card as="article" class="home-six__tile home-six__tile--link" variant="interactive">
+        <span class="home-six__icon" aria-hidden="true"><Icon name={highlight.icon} /></span>
+        <div class="home-six__tile-copy">
+          <h3><Link class="home-six__link" href={highlight.href}>{highlight.title}</Link></h3>
+          <p set:html={highlight.description} />
+        </div>
+      </Card>
+    ))}
+  </div>
+</section>
+
+<style>
+  .home-six__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+
+  .home-six__grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: var(--home-content-gap);
+  }
+
+  :global(.home-six__tile) {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    grid-column: span 2;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+
+  :global(.home-six__tile--palette) { grid-column: span 4; grid-row: span 2; }
+
+  .home-six__tile--link {
+    position: relative;
+    justify-content: flex-start;
+  }
+
+  /* The title link covers the card so the whole tile is one target with one accessible name. */
+  .home-six__tile--link :global(.home-six__link) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .home-six__tile--link :global(.home-six__link)::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .home-six__tile-copy h3 {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+
+  .home-six__tile-copy p {
+    margin: .4rem 0 0;
+    color: hsl(var(--ink-soft));
+    font-size: .925rem;
+    line-height: 1.6;
+  }
+
+  .home-six__tile-copy code {
+    font-size: .85em;
+    overflow-wrap: anywhere;
+  }
+
+  .home-six__palettes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+  }
+
+  .home-six__palette {
+    padding: 1rem;
+    border-radius: var(--ui-radius);
+    background: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    font-family: var(--ui-font);
+    box-shadow: inset 0 0 0 1px hsl(var(--line) / .7);
+  }
+
+  .home-six__palette-label {
+    margin: 0 0 .75rem;
+    font-size: .8rem;
+    font-weight: 650;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .home-six__swatches {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Start-aligned rows keep a wrapped label from stretching the square swatch past its column. */
+  .home-six__swatches li {
+    display: grid;
+    align-content: start;
+    gap: .35rem;
+  }
+
+  .home-six__swatch {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: var(--ui-radius-sm);
+    background: hsl(var(--swatch));
+    box-shadow: inset 0 0 0 1px hsl(var(--ink) / .12);
+  }
+
+  .home-six__swatch-name {
+    color: hsl(var(--ink-muted));
+    font-size: .7rem;
+    line-height: 1.2;
+  }
+
+  .home-six__demo,
+  .home-six__themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-six__icon {
+    display: inline-grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--brand));
+  }
+
+  @media (max-width: 62rem) {
+    .home-six__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :global(.home-six__tile) { grid-column: span 1; }
+    :global(.home-six__tile--palette) { grid-column: 1 / -1; grid-row: auto; }
+  }
+
+  @media (max-width: 40rem) {
+    .home-six__grid { grid-template-columns: minmax(0, 1fr); }
+    .home-six__palettes { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -55,7 +55,7 @@ fun LumenBreadcrumb(
                         .clickable(enabled = enabled && item.enabled, role = Role.Button) {
                             if (enabled && item.enabled) onNavigate(item.id)
                         }.padding(horizontal = LumenSpacing.Sm), contentAlignment = Alignment.Center) {
-                        Text(item.label, color = colors.brandSolid)
+                        Text(item.label, color = colors.brand)
                     }
                 }
             }

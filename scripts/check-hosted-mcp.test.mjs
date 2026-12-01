@@ -40,6 +40,7 @@ const mockHosted = (overrides = {}) => {
             'lumen_diff_catalog',
             'lumen_diagnose',
             'lumen_get_tokens',
+            'lumen_validate',
             'lumen_get_rules'
           ]
             .filter(name => name !== overrides.missingTool)

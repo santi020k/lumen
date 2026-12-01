@@ -1,3 +1,9 @@
+/** Entrance styles shared by ScrollReveal and RevealGroup across web adapters. */
+export type LumenRevealAnimation = 'fade' | 'slide-up' | 'scale' | 'curtain' | 'rule'
+
+/** Travel for slide-up reveals; md keeps the original 1.5rem offset. */
+export type LumenRevealDistance = 'sm' | 'md' | 'lg'
+
 export interface LumenRevealOptions {
   once?: boolean
   threshold?: number

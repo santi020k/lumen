@@ -1,0 +1,226 @@
+'use client'
+
+import { isLumenSiteHeaderScrolled, resolveLumenOptionalText } from '@santi020k/lumen-core'
+import { composeClassName } from '@santi020k/lumen-core/tokens'
+import {
+  type ComponentPropsWithRef,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react'
+
+export interface SiteHeaderProps extends ComponentPropsWithRef<'header'> {
+  /** Theme toggle, repository link, or call to action. Collapses with the navigation. */
+  actions?: ReactNode
+  /** Logo lockup, usually a link to the home page. */
+  brand?: ReactNode
+  /** Accessible name of the collapsed-menu toggle. */
+  menuLabel?: string
+  /** Accessible name of the primary navigation landmark. */
+  navLabel?: string
+  /** Keep the header pinned to the top of the viewport while the page scrolls. */
+  sticky?: boolean
+}
+
+const subscribeNothing = (): (() => void) => () => undefined
+
+const subscribeScroll = (onChange: () => void): (() => void) => {
+  window.addEventListener('scroll', onChange, { passive: true })
+
+  return () => {
+    window.removeEventListener('scroll', onChange)
+  }
+}
+
+const readScrolled = (): boolean => isLumenSiteHeaderScrolled(window.scrollY)
+
+type SetOpen = (open: boolean) => void
+
+const hasSlotContent = (node: ReactNode): boolean => node !== undefined && node !== null && node !== false
+
+interface SiteHeaderRootState {
+  enhanced: boolean
+  open: boolean
+  scrolled: boolean
+  sticky: boolean
+}
+
+/** Root data hooks shared with the Astro and Elements markup. */
+const siteHeaderRootData = ({ enhanced, open, scrolled, sticky }: SiteHeaderRootState) => {
+  let state: 'closed' | 'open' | undefined
+
+  if (enhanced) state = open ? 'open' : 'closed'
+
+  return {
+    'data-collapsible': enhanced ? 'true' : undefined,
+    'data-scrolled': scrolled ? '' : undefined,
+    'data-state': state,
+    'data-sticky': sticky ? 'true' : 'false'
+  }
+}
+
+/** Escape closes the menu and restores focus; following a menu link closes it. */
+const useSiteHeaderDismissal = (
+  innerRef: RefObject<HTMLDivElement | null>,
+  toggleRef: RefObject<HTMLButtonElement | null>,
+  setOpen: SetOpen
+): void => {
+  useEffect(() => {
+    const inner = innerRef.current
+
+    if (!inner) return
+
+    // Escape anywhere inside the header closes the menu and returns focus to its toggle.
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented || event.isComposing || event.key !== 'Escape') return
+
+      const toggle = toggleRef.current
+
+      if (toggle?.getAttribute('aria-expanded') !== 'true') return
+
+      event.preventDefault()
+
+      setOpen(false)
+
+      toggle.focus({ preventScroll: true })
+    }
+
+    // Following a link inside the menu should leave the page with the menu closed.
+    const handleClick = (event: MouseEvent): void => {
+      if (!(event.target instanceof Element)) return
+
+      const link = event.target.closest('a[href]')
+
+      if (link?.closest('[data-slot="site-header-panel"]')) setOpen(false)
+    }
+
+    inner.addEventListener('keydown', handleKeyDown)
+
+    inner.addEventListener('click', handleClick)
+
+    return () => {
+      inner.removeEventListener('keydown', handleKeyDown)
+
+      inner.removeEventListener('click', handleClick)
+    }
+  }, [innerRef, setOpen, toggleRef])
+}
+
+/** Closes the menu once CSS hides the toggle because the header is wide enough. */
+const useCloseWhenWide = (
+  open: boolean,
+  innerRef: RefObject<HTMLDivElement | null>,
+  toggleRef: RefObject<HTMLButtonElement | null>,
+  setOpen: SetOpen
+): void => {
+  useEffect(() => {
+    if (!open) return
+
+    const toggle = toggleRef.current
+
+    // CSS hides the toggle once the header is wide enough to show the full navigation.
+    const closeWhenWide = (): void => {
+      if (toggle && window.getComputedStyle(toggle).display === 'none') setOpen(false)
+    }
+
+    window.addEventListener('resize', closeWhenWide, { passive: true })
+
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(closeWhenWide)
+    const inner = innerRef.current
+
+    if (inner) observer?.observe(inner)
+
+    return () => {
+      window.removeEventListener('resize', closeWhenWide)
+
+      observer?.disconnect()
+    }
+  }, [innerRef, open, setOpen, toggleRef])
+}
+
+/**
+ * Public website header. Children are the primary navigation links. The server render keeps the
+ * navigation visible; after hydration it collapses behind a menu toggle on narrow widths.
+ */
+export const SiteHeader = ({
+  actions,
+  brand,
+  children,
+  className,
+  id,
+  menuLabel = 'Menu',
+  navLabel = 'Main',
+  sticky = true,
+  ...props
+}: SiteHeaderProps) => {
+  const generatedId = useId()
+  const panelId = `${id ?? `ui-site-header-${generatedId.replaceAll(':', '')}`}-panel`
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const innerRef = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  // False for the server render and hydration, so the markup matches the no-script contract.
+  const enhanced = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false
+  )
+  const scrolled = useSyncExternalStore(subscribeScroll, readScrolled, () => false)
+
+  useSiteHeaderDismissal(innerRef, toggleRef, setOpen)
+
+  useCloseWhenWide(open, innerRef, toggleRef, setOpen)
+
+  return (
+    <header
+      className={composeClassName('ui-site-header', sticky && 'ui-site-header--sticky', className)}
+      data-slot="site-header"
+      {...siteHeaderRootData({ enhanced, open, scrolled, sticky })}
+      data-ui-owner="react"
+      data-ui-site-header
+      id={id}
+      {...props}
+    >
+      <div className="ui-site-header__inner" data-slot="site-header-inner" ref={innerRef}>
+        {hasSlotContent(brand) ? (
+          <div className="ui-site-header__brand" data-slot="site-header-brand">
+            {brand}
+          </div>
+        ) : null}
+        <button
+          aria-controls={panelId}
+          aria-expanded={open}
+          className="ui-site-header__toggle"
+          data-slot="site-header-toggle"
+          data-ui-site-header-toggle
+          hidden={!enhanced}
+          onClick={() => {
+            setOpen(current => !current)
+          }}
+          ref={toggleRef}
+          type="button"
+        >
+          <span aria-hidden="true" className="ui-site-header__toggle-icon" />
+          <span className="ui-site-header__toggle-label">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>
+        </button>
+        <div className="ui-site-header__panel" data-slot="site-header-panel" id={panelId}>
+          <nav
+            aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'}
+            className="ui-site-header__nav"
+            data-slot="site-header-nav"
+          >
+            {children}
+          </nav>
+          {hasSlotContent(actions) ? (
+            <div className="ui-site-header__actions" data-slot="site-header-actions">
+              {actions}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </header>
+  )
+}

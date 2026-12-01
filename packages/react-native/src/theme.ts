@@ -30,7 +30,7 @@ export type LumenThemeElevation = 'offset' | 'ring' | 'soft'
 export type LumenThemeDensity = 'comfortable' | 'compact'
 
 /** A font bundled with `@santi020k/lumen-react-native/fonts`. */
-export type LumenThemeFontId = 'bricolage-grotesque' | 'inter' | 'manrope'
+export type LumenThemeFontId = 'bricolage-grotesque' | 'inter' | 'manrope' | 'montserrat'
 
 /**
  * Named-theme typography. `family` is the `fontFamily` the app registers, for example with
@@ -182,6 +182,12 @@ const definitionAppearance = (
   }
 }
 
+const defaultFontAppearance = (options: LumenThemeOptions): Pick<LumenAppearance, 'fontFamily'> => {
+  if (options.definition || (options.preset !== undefined && options.preset !== 'default')) return {}
+
+  return { fontFamily: 'Inter' }
+}
+
 export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOptions = {}): LumenTheme => {
   const preset = lumenThemePresetDefinitions[options.preset ?? 'default']
   const radius = preset.radiusScale
@@ -207,6 +213,7 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
     appearance: {
       borderWidth: preset.borderWidth,
       material: preset.material,
+      ...defaultFontAppearance(options),
       ...definitionAppearance(definition, scheme),
       ...options.appearance
     },

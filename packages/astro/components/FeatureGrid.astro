@@ -1,0 +1,46 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/feature-grid.css'
+
+import {
+  type LumenFeatureGridColumns,
+  type LumenFeatureGridVariant,
+  resolveLumenAstroProps,
+  resolveLumenFeatureGridColumns,
+  resolveLumenFeatureGridVariant
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'ul'> {
+  class?: string | null
+  className?: string
+  /** Most columns shown on wide containers. Narrow containers drop to fewer columns. */
+  columns?: LumenFeatureGridColumns
+  /** `plain` lays features on the page; `card` frames each feature in a bordered surface. */
+  variant?: LumenFeatureGridVariant
+}
+
+const { class: classProp = '', className = '', columns, variant, ...rest } = Astro.props
+
+const resolvedColumns = resolveLumenFeatureGridColumns(columns)
+const resolvedVariant = resolveLumenFeatureGridVariant(variant)
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-feature-grid', `ui-feature-grid--columns-${resolvedColumns}`, `ui-feature-grid--${resolvedVariant}`],
+  classProp,
+  className
+)
+---
+
+<ul
+  class:list={classList}
+  data-columns={resolvedColumns}
+  data-slot="feature-grid"
+  data-variant={resolvedVariant}
+  role="list"
+  {...passthrough}
+>
+  <slot />
+</ul>

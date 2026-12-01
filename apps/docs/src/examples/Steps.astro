@@ -1,0 +1,16 @@
+---
+import { Code, InstallCommand, Link, Steps, StepsItem } from '@santi020k/lumen-astro'
+---
+
+<Steps layout="rail">
+  <StepsItem title="Install the package">
+    <InstallCommand command="pnpm add @santi020k/lumen-astro" label="Install Lumen for Astro" />
+  </StepsItem>
+  <StepsItem title="Import the styles">
+    <p>Load the stylesheet once in your root layout.</p>
+    <Code code="import '@santi020k/lumen-astro/styles.css'" language="ts" />
+  </StepsItem>
+  <StepsItem title="Use a component">
+    <p>Import any primitive and read the <Link href="#api">API reference</Link> for its props.</p>
+  </StepsItem>
+</Steps>

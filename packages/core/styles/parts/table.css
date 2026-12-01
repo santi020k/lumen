@@ -187,6 +187,15 @@
 }
 
 @layer lumen.components {
+  @media (max-width: 48rem) {
+    .ui-table-wrap--records tbody tr + tr[data-ui-datatable-detail] {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-table-wrap th {
     border-bottom: var(--ui-border-width, 1px) solid hsl(var(--line));
     color: hsl(var(--ink));

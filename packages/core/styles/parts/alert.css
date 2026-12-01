@@ -32,25 +32,37 @@
 
 @layer lumen.components {
   .ui-alert--destructive {
-    border-color: hsl(var(--danger) / 0.36);
-    background: hsl(var(--danger) / 0.08);
+    border-color: color-mix(in srgb, hsl(var(--danger)) 24%, hsl(var(--line)));
+    background: color-mix(in srgb, hsl(var(--danger)) 6%, hsl(var(--surface)));
     color: hsl(var(--ink));
   }
 }
 
 @layer lumen.components {
   .ui-alert--success {
-    border-color: hsl(var(--success) / 0.36);
-    background: hsl(var(--success) / 0.08);
+    border-color: color-mix(in srgb, hsl(var(--success)) 24%, hsl(var(--line)));
+    background: color-mix(in srgb, hsl(var(--success)) 6%, hsl(var(--surface)));
     color: hsl(var(--ink));
   }
 }
 
 @layer lumen.components {
   .ui-alert--warning {
-    border-color: hsl(var(--warning) / 0.42);
-    background: hsl(var(--warning) / 0.1);
+    border-color: color-mix(in srgb, hsl(var(--warning)) 30%, hsl(var(--line)));
+    background: color-mix(in srgb, hsl(var(--warning)) 8%, hsl(var(--surface)));
     color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
+  .ui-alert:is(.ui-alert--destructive, .ui-alert--success, .ui-alert--warning) {
+    box-shadow: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-alert > :is(strong, b, h2, h3, h4, h5, h6, .ui-alert__title) {
+    font-weight: 600;
   }
 }
 

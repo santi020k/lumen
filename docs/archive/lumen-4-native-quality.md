@@ -589,7 +589,7 @@ implementation authorization. Physical-device and release stability evidence mus
 actual tested revision; historical records retain their original attribution and version.
 
 See [runtime performance](../native-runtime-performance.md), [native patterns](../native-patterns.md), [device validation](../native-device-validation.md),
-[consumer qualification](../native-consumer-validation.md), and [v4 readiness](../lumen-4-readiness.md).
+[consumer qualification](../native-consumer-validation.md), and [v4 readiness](lumen-4-readiness.md).
 
 ### React Native iOS long-note verification
 

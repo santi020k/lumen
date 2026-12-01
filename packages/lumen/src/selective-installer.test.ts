@@ -77,13 +77,16 @@ describe('selective component installation', () => {
   })
 })
 
-describe('v5 setup evidence', () => {
+describe('selective setup evidence', () => {
   it.each([
-    ['^5.0.0', 'v5'],
-    ['^4.4.0', 'legacy'],
+    ['^5.0.0', 'selective'],
+    ['^6.0.0', 'selective'],
+    ['6.1.0-beta.1', 'selective'],
+    ['>=5', 'selective'],
+    ['^4.4.0', 'unknown'],
     ['workspace:*', 'unknown'],
     ['>=4', 'unknown'],
-    ['^6.0.0', 'unknown']
+    ['not-a-range', 'unknown']
   ])('classifies declared %s conservatively', async (version, expected) => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-delivery-version-'))
     try {
@@ -107,7 +110,12 @@ describe('v5 setup evidence', () => {
         join(root, 'node_modules', adapter, 'package.json'),
         JSON.stringify({ name: adapter, version: '4.4.0' })
       )
-      expect(await getDeliveryVersion(root, adapter)).toBe('legacy')
+      expect(await getDeliveryVersion(root, adapter)).toBe('unknown')
+      await writeFile(
+        join(root, 'node_modules', adapter, 'package.json'),
+        JSON.stringify({ name: adapter, version: '6.0.0' })
+      )
+      expect(await getDeliveryVersion(root, adapter)).toBe('selective')
       await writeFile(join(root, 'node_modules', adapter, 'package.json'), '{broken')
       expect(await getDeliveryVersion(root, adapter)).toBe('unknown')
     } finally {

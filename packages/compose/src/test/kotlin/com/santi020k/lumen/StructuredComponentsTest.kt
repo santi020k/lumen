@@ -26,7 +26,7 @@ class StructuredComponentsTest {
         assertEquals(LumenIconName.OctagonX, lumenStatusBarIconName(LumenMetricTone.Danger))
         assertEquals(LumenIconName.Circle, lumenStatusBarIconName(LumenMetricTone.Neutral))
         assertEquals(LumenIconName.CircleCheck, lumenStatusBarIconName(LumenMetricTone.Success))
-        assertEquals(LumenIconName.TriangleAlert, lumenStatusBarIconName(LumenMetricTone.Warning))
+        assertEquals(LumenIconName.TriangleExclamationPoint, lumenStatusBarIconName(LumenMetricTone.Warning))
     }
 
     @Test

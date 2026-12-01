@@ -93,7 +93,7 @@ for (const slug of templateSlugs) {
 test('template theme and onboarding choice remain keyboard operable', async ({ page }) => {
   await page.goto('/templates/analytics-dashboard')
 
-  const themeToggle = page.locator('.template-shell__topbar-actions .ui-theme-toggle')
+  const themeToggle = page.locator('.docs-preview-toolbar .ui-theme-toggle')
   const initialTheme = await page.locator('html').getAttribute('data-theme')
 
   await themeToggle.focus()
@@ -241,3 +241,67 @@ for (const scheme of ['light', 'dark']) {
     expect(failures).toEqual({ violations: [], incomplete: [] })
   })
 }
+
+for (const [slug, action, target] of [
+  ['project-workspace', 'Review priorities', 'projects'],
+  ['commerce-dashboard', 'Review orders', 'orders'],
+  ['editorial', 'Explore selected work', 'editorial-collection']
+] as const) {
+  test(`${slug} v6 focal action reaches its content on a narrow screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`/templates/${slug}`)
+    const link = page.getByRole('link', { name: action, exact: true })
+
+    await link.focus()
+    await link.press('Enter')
+    await expect(page).toHaveURL(new RegExp(`#${target}$`, 'u'))
+    await expect(page.locator(`#${target}`)).toBeInViewport()
+    expect(
+      await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= innerWidth)
+    ).toBe(true)
+  })
+}
+
+test('preview toolbar preserves navigation, theme controls, and anchor clearance on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto('/templates/commerce-dashboard')
+  const toolbar = page.getByRole('banner', { name: 'Template preview controls' })
+  await expect(toolbar.getByRole('link', { name: 'Back to all templates' })).toHaveAttribute('href', '/templates')
+  await expect(toolbar.getByRole('link', { name: 'Lumen documentation' })).toHaveAttribute('href', '/docs')
+  await expect(page.locator('.docs-site-header')).toHaveCount(0)
+  await expect(toolbar).toBeVisible()
+  const initialTheme = await page.locator('html').getAttribute('data-theme')
+  await toolbar.getByRole('button', { name: /Switch to .* mode/ }).click()
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', initialTheme ?? '')
+  const orders = page.locator('.template-shell__mobile-navigation').getByRole('link', { name: 'Orders', exact: true })
+  await orders.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#orders')).toBeInViewport()
+  const anchor = await page.locator('#orders').boundingBox()
+  const header = await page.locator('.template-shell__topbar').boundingBox()
+  expect(anchor?.y).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0))
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+  expect(overflow).toBe(false)
+})
+
+test('preview controls reflow with enlarged text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto('/templates/editorial')
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  const toolbar = page.locator('.docs-preview-toolbar')
+  await expect
+    .poll(async () => {
+      const controls = await toolbar.locator('.docs-preview-toolbar__controls').boundingBox()
+      return controls ? controls.x >= 0 && controls.x + controls.width <= 320 : false
+    })
+    .toBe(true)
+  const picker = await toolbar.locator('.docs-preview-toolbar__theme').boundingBox()
+  expect(picker?.width).toBeGreaterThanOrEqual(100)
+  await expect
+    .poll(() =>
+      page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= innerWidth)
+    )
+    .toBe(true)
+})

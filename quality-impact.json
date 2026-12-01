@@ -103,7 +103,7 @@
       ]
     },
     "apple-captures": {
-      "inputs": ["apps/docs/src/assets/native-components/", "apps/docs/src/data/native-component-captures.json"],
+      "inputs": ["apps/docs/public/native-components/", "apps/docs/src/data/native-component-captures.json"],
       "depends_on": ["swift"],
       "command": "apps/playground-apple/ci_scripts/run-native-checks.sh",
       "args": ["captures"]

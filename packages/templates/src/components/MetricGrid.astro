@@ -12,9 +12,10 @@ interface Metric {
 interface Props {
   id?: string
   metrics: readonly Metric[]
+  layout?: 'cards' | 'summary'
 }
 
-const { id, metrics } = Astro.props
+const { id, metrics, layout = 'cards' } = Astro.props
 
 const badgeFor = (direction: Metric['direction']) => {
   if (direction === 'up') return 'success'
@@ -25,18 +26,27 @@ const badgeFor = (direction: Metric['direction']) => {
 }
 ---
 
-<section class="template-metrics" aria-label="Key metrics" {id}>
+<section
+class:list={['template-metrics', layout === 'summary' && `
+  template-metrics--summary
+`]}
+aria-label="Key metrics"
+data-count={metrics.length}
+{id}
+>
   {metrics.map(metric => (
-    <Card as="article" class="template-metric">
+    <Card as="article" class="template-metric" variant={layout === 'summary' ? 'unstyled' : 'default'}>
       <div class="template-metric__summary">
         <Stat variant="bare" label={metric.label} value={metric.value} />
         <Badge variant={badgeFor(metric.direction)}>{metric.change}</Badge>
       </div>
-      <Sparkline
+      {layout === 'cards' && (
+<Sparkline
         label={`${metric.label} recent trend`}
         tone={metric.direction === 'down' ? 'danger' : 'brand'}
         values={metric.points}
-      />
+/>
+)}
     </Card>
   ))}
 </section>

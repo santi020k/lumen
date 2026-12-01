@@ -44,7 +44,7 @@ import { LumenAlertDialog, LumenMenu, LumenShareButton, LumenSheet } from './ove
 import { LumenPhoneInput } from './phone-components.js'
 import { resolveLumenPhoneInputValue } from './phone-recipes.js'
 import { LumenNavigationBar } from './platform-components.js'
-import { LumenButton, LumenIcon, LumenIconButton, LumenText, LumenTextField } from './primitives.js'
+import { LumenButton, LumenDivider, LumenIcon, LumenIconButton, LumenText, LumenTextField } from './primitives.js'
 import { LumenProvider, LumenThemeScope } from './provider.js'
 import { LumenRating } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
@@ -884,6 +884,35 @@ describe('Lumen React Native component behavior', () => {
       busy: true,
       disabled: true
     })
+  })
+
+  it('semantic button tone preserves loading semantics and quiet icon treatment', async () => {
+    const root = await renderNative(
+      <LumenButton intent="quiet" loading tone="danger">
+        Remove device
+      </LumenButton>
+    )
+    const button = findByAccessibilityRole(root, 'button')
+    expect(readProp(button, 'disabled')).toBe(true)
+    expect(readProp(button, 'accessibilityState')).toEqual({ busy: true, disabled: true })
+    expect(readProp(button, 'tone')).toBeUndefined()
+    const style = readProp(button, 'style')
+    if (typeof style !== 'function') throw new Error('Button is missing its pressable style.')
+    const restingStyle: unknown = Reflect.apply(style, undefined, [{ pressed: false }])
+    expect(restingStyle).toEqual(expect.arrayContaining([expect.objectContaining({ backgroundColor: 'transparent' })]))
+
+    const iconRoot = await renderNative(
+      <LumenIconButton intent="quiet" label="Remove device" name="trash" tone="danger" />
+    )
+    const icon = findByAccessibilityLabel(iconRoot, 'Remove device')
+    expect(readProp(icon, 'accessibilityRole')).toBe('button')
+    expect(readProp(icon, 'tone')).toBeUndefined()
+    const iconStyle = readProp(icon, 'style')
+    if (typeof iconStyle !== 'function') throw new Error('Icon button is missing its pressable style.')
+    const iconRestingStyle: unknown = Reflect.apply(iconStyle, undefined, [{ pressed: false }])
+    expect(iconRestingStyle).toEqual(
+      expect.arrayContaining([expect.objectContaining({ backgroundColor: 'transparent' })])
+    )
   })
 
   it('button preserves its native role when a consumer supplies another role', async () => {
@@ -3359,6 +3388,13 @@ describe('progress and history contracts', () => {
     const root = await renderNative(
       <LumenBreadcrumb label="Location" items={items} onNavigate={onNavigate} currentLabel="Here" />
     )
+    const homeLabel = root.container.queryAll(
+      instance => instance.type === 'Text' && readProp(instance, 'children') === 'Home'
+    )
+    expect(homeLabel).toHaveLength(1)
+    for (const label of homeLabel) {
+      expect(readProp(label, 'style')).toMatchObject({ color: createLumenTheme('light').colors.brand })
+    }
     const home = findByAccessibilityLabel(root, 'Home')
     act(() => {
       callAction(readProp(home, 'onPress'), 'Missing breadcrumb action')
@@ -3655,4 +3691,56 @@ test('branded status text stays legible while filled success buttons use their o
   for (const label of ['Status', 'Validation']) {
     expect(readProp(findByAccessibilityLabel(root, label), 'style')).toContainEqual({ color: santi020kTheme.light.ink })
   }
+})
+
+test('dividers default to horizontal and retain decorative semantics in both orientations', async () => {
+  const root = await renderNative(<LumenDivider testID="divider" />)
+  const readDivider = () => {
+    const divider = root.container.queryAll(
+      instance => instance.type === 'View' && readProp(instance, 'testID') === 'divider'
+    )[0]
+
+    if (!divider) throw new Error('Expected divider view')
+
+    return divider
+  }
+
+  expect(readProp(readDivider(), 'style')).toContainEqual({ height: 1 })
+  expect(readProp(readDivider(), 'style')).toContainEqual({ backgroundColor: createLumenTheme('light').colors.line })
+
+  for (const orientation of ['vertical', 'horizontal'] as const) {
+    await act(async () => {
+      root.render(
+        <LumenProvider scheme="light">
+          <LumenDivider orientation={orientation} testID="divider" />
+        </LumenProvider>
+      )
+      await Promise.resolve()
+    })
+
+    const divider = readDivider()
+
+    expect(readProp(divider, 'accessibilityElementsHidden')).toBe(true)
+    expect(readProp(divider, 'importantForAccessibility')).toBe('no')
+    expect(readProp(divider, 'orientation')).toBeUndefined()
+    expect(readProp(divider, 'style')).toContainEqual(
+      orientation === 'vertical' ? { alignSelf: 'stretch', flexShrink: 0, width: 1 } : { height: 1 }
+    )
+  }
+})
+
+test('vertical dividers allow caller dimensions and colors to override the defaults', async () => {
+  const style = { backgroundColor: '#123456', height: 24, width: 2 }
+  const root = await renderNative(<LumenDivider orientation="vertical" style={style} testID="divider" />)
+  const divider = root.container.queryAll(
+    instance => instance.type === 'View' && readProp(instance, 'testID') === 'divider'
+  )[0]
+
+  if (!divider) throw new Error('Expected divider view')
+
+  const renderedStyle = readProp(divider, 'style')
+
+  if (!Array.isArray(renderedStyle)) throw new Error('Expected divider style array')
+
+  expect(renderedStyle.at(-1)).toBe(style)
 })

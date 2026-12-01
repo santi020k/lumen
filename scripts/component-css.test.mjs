@@ -155,7 +155,8 @@ test('all web packages resolve the public appearance styles', async () => {
       'themes/luminous',
       'themes/voltage',
       'themes/signal',
-      'themes/kinjar'
+      'themes/kinjar',
+      'themes/classic'
     ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
@@ -170,7 +171,8 @@ test('all web packages resolve the public appearance styles', async () => {
             'themes/luminous',
             'themes/voltage',
             'themes/signal',
-            'themes/kinjar'
+            'themes/kinjar',
+            'themes/classic'
           ].includes(entry))
       )
         assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
@@ -271,6 +273,98 @@ test('portrait animation keyframes travel with the portrait instead of static co
     assert(result.parts.get('animated-portrait').includes(`@keyframes ui-animated-portrait-${name}`))
 })
 
+test('reveal and duration modifiers ship with the components that render them', async () => {
+  for (const [modifier, family] of [
+    ['scroll-reveal-slide-up', 'scroll-reveal'],
+    ['scroll-reveal-curtain', 'scroll-reveal'],
+    ['reveal-group-scale', 'reveal-group'],
+    ['reveal-group-rule', 'reveal-group'],
+    ['motion-duration-slow', 'motion-duration'],
+    ['motion-duration-scene', 'motion-duration'],
+    ['reveal-distance-lg', 'reveal-motion']
+  ])
+    assert.equal(normalizeCssFamily(modifier), family, modifier)
+
+  const parts = new Set(
+    (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name => name.slice(0, -4))
+  )
+
+  for (const orphan of ['scroll-reveal-slide-up', 'reveal-group-fade', 'motion-duration-fast'])
+    assert(!parts.has(orphan), orphan)
+
+  for (const [component, expected] of [
+    ['scroll-reveal', ['scroll-reveal', 'motion-duration', 'reveal-motion']],
+    ['reveal-group', ['reveal-group', 'motion-duration', 'reveal-motion']],
+    ['split-text', ['split-text', 'motion-duration']],
+    ['animated-number', ['animated-number', 'motion-duration']]
+  ]) {
+    const css = await read(`packages/core/styles/components/${component}.css`)
+
+    for (const part of expected)
+      assert.match(css, new RegExp(`@import "\\.\\./parts/${part}\\.css";`, 'u'), `${component} loads ${part}`)
+  }
+
+  const reveal = await read('packages/core/styles/parts/scroll-reveal.css')
+
+  for (const variant of ['fade', 'slide-up', 'scale', 'curtain', 'rule'])
+    assert(reveal.includes(`.ui-scroll-reveal-${variant}`), variant)
+
+  assert.match(await read('packages/core/styles/parts/motion-duration.css'), /\.ui-motion-duration-entrance/u)
+
+  const shared = await read('packages/core/styles/parts/reveal-motion.css')
+
+  for (const name of ['curtain', 'rule', 'rule-rtl']) assert(shared.includes(`@keyframes ui-reveal-${name}`), name)
+
+  assert.doesNotMatch(await read('packages/core/styles/foundation.css'), /ui-reveal-(?:curtain|rule)/u)
+})
+
+test('scroll-linked keyframes and the progress registration travel with their components', async () => {
+  const result = partitionComponentCss([
+    `@layer lumen.components {
+    .ui-parallax > * { animation: ui-parallax linear both; }
+    @keyframes ui-parallax { to { translate: 0 6%; } }
+    @property --ui-view-progress { syntax: "<number>"; inherits: false; initial-value: 1; }
+    @keyframes ui-view-progress { to { --ui-view-progress: 1; } }
+    .ui-view-progress { animation: ui-view-progress linear both; }
+  }`
+  ])
+
+  assert.doesNotMatch(result.foundation, /ui-parallax|ui-view-progress/u)
+
+  assert.match(result.parts.get('parallax'), /@keyframes ui-parallax/u)
+
+  assert.match(result.parts.get('view-progress'), /@property --ui-view-progress/u)
+
+  assert.match(result.parts.get('view-progress'), /@keyframes ui-view-progress/u)
+
+  assert.match(await read('packages/core/styles/parts/view-progress.css'), /@property --ui-view-progress/u)
+
+  assert.doesNotMatch(await read('packages/core/styles/foundation.css'), /--ui-view-progress|ui-parallax/u)
+})
+
+test('every generated part is loaded by a component stylesheet', async () => {
+  const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name =>
+    name.slice(0, -4)
+  )
+  const components = await readdir(new URL('../packages/core/styles/components/', import.meta.url))
+  const imported = new Set()
+
+  for (const file of components) {
+    for (const match of (await read(`packages/core/styles/components/${file}`)).matchAll(
+      /@import "\.\.\/parts\/([\w-]+)\.css";/gu
+    ))
+      imported.add(match[1])
+  }
+
+  // Known gaps that predate this check; remove an entry when its component loads the part.
+  const knownUnloaded = new Set(['chart-motion', 'range-calendar', 'range-input', 'table-scroll'])
+
+  assert.deepEqual(
+    parts.filter(part => !imported.has(part) && !knownUnloaded.has(part)),
+    []
+  )
+})
+
 test('particle animation keyframes travel with particles instead of the foundation', () => {
   const result = partitionComponentCss([
     '.ui-particles__particle { animation: ui-particle-drift 1s; } @keyframes ui-particle-drift { to { opacity: 0; } }'
@@ -283,7 +377,7 @@ test('particle animation keyframes travel with particles instead of the foundati
 
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
-    for (const theme of ['luminous', 'voltage', 'signal', 'kinjar']) {
+    for (const theme of ['luminous', 'voltage', 'signal', 'kinjar', 'classic']) {
       const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
       const css = await readFile(path, 'utf8')
       const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])
@@ -299,6 +393,20 @@ test('theme font faces point at packaged woff2 files in the umbrella and Core pa
       assert.match(css, /font-display: swap;/u)
 
       assert.doesNotMatch(css, /font-family: "(?!Lumen )/u, 'web faces use private Lumen family names')
+    }
+  }
+})
+
+test('standalone foundation ships the default font with resolvable package URLs', async () => {
+  for (const path of ['packages/core/styles/foundation.css', 'packages/core/styles/lumen.css']) {
+    const css = await read(path)
+
+    assert.match(css, /font-family: "Lumen Inter"/u)
+
+    for (const name of ['inter-latin', 'inter-latin-ext']) {
+      assert.ok(css.includes(`url("../fonts/${name}.woff2")`))
+
+      assert.ok((await readFile(new URL(`../packages/core/fonts/${name}.woff2`, import.meta.url))).length > 0)
     }
   }
 })

@@ -100,7 +100,7 @@ test('adoption is target-specific and never inferred from domain component names
 
     expect(old.contract).toBeUndefined()
     expect(old.findings.every(finding => finding.classification !== 'adoption-opportunity')).toBe(true)
-    expect(old.findings[0]?.remediation).toContain('migrate v4')
+    expect(old.findings[0]?.remediation).toContain('package-manager upgrade')
   } finally {
     await rm(root, { force: true, recursive: true })
   }

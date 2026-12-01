@@ -4,6 +4,8 @@ words:
   - Sankey
   - biomejs
   - HTMLOListElement
+  - oklab
+  - oklch
   - listitem
   - overscroll
   - clippy
@@ -19,6 +21,9 @@ words:
   - tablist
   - valuemin
   - Vello
+  - Valibot
+  - sitekey
+  - siteverify
   - formaction
   - formenctype
   - formmethod
@@ -239,6 +244,7 @@ words:
   - Grupo
   - Mediana
   - constexpr
+  - contentinfo
   - Layoutable
   - autocorrection
   - Comparación
@@ -803,6 +809,8 @@ words:
   - hvigorfile
   - mediaquery
   - ohpmignore
+  - anysphere
+  - deeplink
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
 ignorePaths:
@@ -832,8 +840,6 @@ ignorePaths:
   - apps/playground-apple/Supporting/Info.plist
   - apps/playground-apple/project.yml
   - apps/playground-harmony/harmony/**
-
-# Standard ARIA attribute suffixes used by virtualized collections.
 
 # Canonical icon identifiers and brand names remain checked against generated catalog vocabulary.
 dictionaryDefinitions:

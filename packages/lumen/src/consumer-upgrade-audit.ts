@@ -79,10 +79,12 @@ const versionFindings = (
     const expectedVersion = consumerPackageVersion(reference.packageName, targetVersion, packageVersions)
 
     if (!satisfies(expectedVersion, reference.version)) {
-      const version = major(targetVersion)
-      const migration = [3, 4, 5].includes(version)
-        ? `lumen migrate v${version} --dependencies`
-        : 'the package-manager upgrade'
+      const migrations: Readonly<Partial<Record<number, string>>> = {
+        4: 'npx @santi020k/lumen@5 migrate v4 --dependencies',
+        5: 'lumen migrate v5 --dependencies'
+      }
+
+      const migration = migrations[major(targetVersion)] ?? 'the package-manager upgrade'
 
       findings.push(
         review(
@@ -196,7 +198,8 @@ const migrationHistoryFindings = (
 
   const fromMajor = Math.min(...installedMajors)
 
-  for (const nextMajor of [2, 3, 4, 5]) {
+  // The v1 to v2 and v2 to v3 guides remain; their automated migrations need the Lumen 5 CLI.
+  for (const nextMajor of [2, 3, 4, 5, 6]) {
     if (fromMajor >= nextMajor || nextMajor > major(targetVersion)) continue
 
     reviews.push(
@@ -213,7 +216,7 @@ const migrationHistoryFindings = (
   return reviews
 }
 
-export const inspectConsumerSource = async (
+const inspectConsumerSource = async (
   root: string,
   contract?: LumenV5Contract
 ): Promise<LumenConsumerUpgradeFinding[]> => {

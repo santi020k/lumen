@@ -204,6 +204,54 @@ describe('Lumen chart helpers', () => {
     }
   })
 
+  it('selects compact bar labels using their rendered font size without dropping observations', () => {
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    const series = [{ id: 'sales', label: 'Sales', data: labels.map((x, index) => ({ x, y: index + 1 })) }]
+    const geometry = createLumenBarGeometry(series, { height: 240, width: 480 })
+    const options = {
+      end: geometry.width - geometry.margin.right,
+      positions: geometry.categories.map(category => category.x),
+      start: geometry.margin.left
+    }
+    const regular = getLumenChartCategoryTicks(labels, options)
+    const compact = getLumenChartCategoryTicks(labels, { ...options, fontSize: 18 })
+
+    expect(compact.length).toBeLessThan(regular.length)
+    expect(compact[0]?.index).toBe(0)
+    expect(compact.at(-1)?.index).toBe(6)
+    expect(geometry.marks).toHaveLength(7)
+    expect(geometry.categories).toHaveLength(7)
+
+    for (const [index, tick] of compact.entries()) {
+      const previous = compact[index - 1]
+
+      if (!previous) continue
+
+      const previousEnd =
+        previous.position + ((previous.label.length * 7 * 18) / 11) * (previous.textAnchor === 'start' ? 1 : 0.5)
+      const nextStart = tick.position - ((tick.label.length * 7 * 18) / 11) * (tick.textAnchor === 'end' ? 1 : 0.5)
+
+      expect(nextStart - previousEnd).toBeGreaterThanOrEqual(16)
+    }
+  })
+
+  // cspell:words Montag Dienstag Mittwoch
+  it('bounds long localized compact labels and normalizes invalid font sizes', () => {
+    const labels = ['Montag, 21. September', 'Dienstag, 22. September', 'Mittwoch, 23. September']
+    const options = { end: 430, start: 70 }
+    const compact = getLumenChartCategoryTicks(labels, { ...options, fontSize: 18 })
+
+    expect(compact).toHaveLength(2)
+    expect(compact.every(tick => tick.label.endsWith('…'))).toBe(true)
+    expect(labels[0]).toBe('Montag, 21. September')
+
+    for (const fontSize of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(getLumenChartCategoryTicks(labels, { ...options, fontSize })).toEqual(
+        getLumenChartCategoryTicks(labels, options)
+      )
+    }
+  })
+
   it('bounds verbose category labels and rejects invalid plot bounds', () => {
     const ticks = getLumenChartCategoryTicks(['W'.repeat(500), 'W'.repeat(500)], { end: 300, start: 0 })
 

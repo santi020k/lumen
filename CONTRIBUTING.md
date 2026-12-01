@@ -422,10 +422,11 @@ Prepare every non-initial release in `release/v<semver>` and open its pull reque
 
 Changesets formatting is disabled because the commit hooks run Pawl on changelogs.
 
-For the initial v4 or v5 publication, approval identifies the exact reviewed draft revision. After
-recording approval, run the matching `generate:v4-migration` or `generate:v5-migration` command and
+For the initial publication of a major release, approval in that major's contract
+(`registry/lumen-<major>-contract.json`) identifies the exact reviewed draft revision. After
+recording approval, run the major's `generate:v<major>-migration` command when it has one, and
 `pnpm --filter @santi020k/lumen-mcp run generate`.
-The revision gate permits only contract status/approval metadata and those two generated migration
+The revision gate permits only contract status/approval metadata and the generated migration
 mirrors to change. Both mirrors must match the approved contract; all migration rules and the rest
 of the MCP snapshot must remain identical to the reviewed revision. Commit the approval and mirrors
 together, then run `node scripts/check-approved-release-revision.mjs` from the clean committed tree.
@@ -438,7 +439,7 @@ tracks catalog content and migration rules, excluding publication status and app
    release branch. `pnpm run version-packages` also refreshes native playground catalogs when core
    changes and synchronizes the portable plugin's exact MCP pin and generated package when MCP
    changes. The plugin's own version and directory publication remain separate decisions.
-2. For a coordinated major release such as v4, fold stabilization notes into the prepared, unpublished
+2. For a coordinated major release, fold stabilization notes into the prepared, unpublished
    version. Consume its Changesets so publishing does not introduce another version bump.
 3. Run the canonical validation and release gates, complete the independent pre-push review, and
    resolve every finding. Include migration guidance and a recovery plan in the release pull request.
@@ -451,8 +452,8 @@ tracks catalog content and migration rules, excluding publication status and app
    A Compose version with a successful publication workflow and verified Maven Central artifacts
    keeps its existing immutable tag and artifacts; an npm-only release does not republish it. Incomplete
    Compose publications retain the source-revision check before recovery dispatch.
-   Dispatch Compose recovery from its existing tag on `main`. The initial v5 Compose tag must match
-   the approved `v5.0.0` release commit. Docs may deploy while npm publication is underway; verify
+   Dispatch Compose recovery from its existing tag on `main`. The initial Compose tag of a major
+   release must match that major's approved release commit. Docs may deploy while npm publication is underway; verify
    both the public docs and the published packages before announcing the release.
 
 The Changesets action can still create or update its version-preparation pull request when pending

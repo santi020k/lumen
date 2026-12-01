@@ -2,6 +2,7 @@
 //
 // Source: the generated standalone stylesheet in packages/core/styles/lumen.css, with its
 // local @import files inlined because Dioxus Native (Blitz) loads one embedded stylesheet.
+// Local WOFF2 fonts become data URLs before relocation so both web and Native retain the typeface.
 // Adapter change: Blitz does not honor `appearance: none` on form controls yet, so
 // lumen-dioxus renders Checkbox and Switch as ARIA buttons. Every `:checked` and
 // `:indeterminate` rule for those two controls gains an `[aria-checked]` twin, so the
@@ -11,7 +12,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { formatGenerated } from './format-generated.mjs'
-import { readCssNodes, splitCssSelectors } from './lib/css-source.mjs'
+import { findCssGroupEnd, readCssNodes, skipCssLiteral, splitCssSelectors } from './lib/css-source.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const check = process.argv.includes('--check')
@@ -46,12 +47,66 @@ const parseImport = statement => {
   return path.includes('"') ? null : path
 }
 
+const localFontPath = value => {
+  const trimmed = value.trim()
+  const quote = trimmed[0]
+  const path = quote === '"' || quote === "'" ? trimmed.slice(1, -1) : trimmed
+
+  if (!(path.startsWith('./') || path.startsWith('../'))) return null
+
+  // Generated font declarations use literal paths; do not reinterpret CSS escapes or URL suffixes.
+  if (!path.endsWith('.woff2') || path.includes('\\')) return null
+
+  return path
+}
+
+/** Preserve font bytes when local stylesheets are relocated into the embedded Rust asset. */
+export const embedLocalFontUrls = async (source, file, fonts = new Map()) => {
+  const parts = []
+  let copiedThrough = 0
+
+  for (let index = 0; index < source.length; index += 1) {
+    const literalEnd = skipCssLiteral(source, index)
+
+    if (literalEnd !== index) {
+      index = literalEnd
+
+      continue
+    }
+
+    if (source.slice(index, index + 4).toLowerCase() !== 'url(') continue
+
+    if (index > 0 && /[\w-]/u.test(source[index - 1])) continue
+
+    const end = findCssGroupEnd(source, index + 3)
+    const path = localFontPath(source.slice(index + 4, end))
+
+    if (path !== null) {
+      const absolutePath = resolve(dirname(file), path)
+
+      if (!fonts.has(absolutePath)) {
+        const bytes = await readFile(absolutePath)
+
+        fonts.set(absolutePath, `data:font/woff2;base64,${bytes.toString('base64')}`)
+      }
+
+      parts.push(source.slice(copiedThrough, index), `url("${fonts.get(absolutePath)}")`)
+
+      copiedThrough = end + 1
+    }
+
+    index = end
+  }
+
+  return parts.length ? parts.join('') + source.slice(copiedThrough) : source
+}
+
 /** Inline local `@import "./file.css";` statements, one level of files at a time. */
-export const inlineImports = async (file, seen = new Set()) => {
+export const inlineImports = async (file, seen = new Set(), fonts = new Map()) => {
   if (seen.has(file)) throw new Error(`Cyclic CSS import: ${file}`)
 
   const next = new Set([...seen, file])
-  const source = await readFile(file, 'utf8')
+  const source = await embedLocalFontUrls(await readFile(file, 'utf8'), file, fonts)
   const lines = []
 
   for (const line of source.split('\n')) {
@@ -65,7 +120,7 @@ export const inlineImports = async (file, seen = new Set()) => {
 
     if (!path.startsWith('./')) throw new Error(`Only local CSS imports can be inlined: ${path}`)
 
-    lines.push(await inlineImports(resolve(dirname(file), path), next))
+    lines.push(await inlineImports(resolve(dirname(file), path), next, fonts))
   }
 
   return lines.join('\n')

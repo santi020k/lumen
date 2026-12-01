@@ -1,5 +1,5 @@
 ---
-import { Avatar, Badge, Button, Card, Icon, Progress, Timeline, TimelineItem } from '@santi020k/lumen-astro'
+import { Avatar, Badge, ButtonLink, Card, Icon, Progress, Timeline, TimelineItem } from '@santi020k/lumen-astro'
 
 import MetricGrid from '../components/MetricGrid.astro'
 import StatusTable from '../components/StatusTable.astro'
@@ -83,22 +83,39 @@ const workstreams = [
 
 <TemplateShell activeItem="Overview" {navigation} product="Relay" workspace="Product delivery">
   <TemplateHeader
-    actionLabel="New project"
+    actionHref="#projects"
+    actionIcon="arrow-down"
+    actionLabel="Review priorities"
     description="Priorities, delivery health, and the next decisions for your team."
     eyebrow="Monday, June 30"
     title="Team workspace"
   />
 
-  <MetricGrid id="my-tasks" {metrics} />
+  <Card as="section" class="template-focus" variant="muted" aria-labelledby="workspace-focus">
+    <div class="template-focus__copy">
+      <p class="template-eyebrow">This week’s focus</p>
+      <h2 id="workspace-focus">Make room for the next milestone.</h2>
+      <p>Mobile checkout is nearly ready. Resolve the billing retry decision to keep the team moving.</p>
+      <ButtonLink href="#schedule" variant="secondary" showArrow>Explore workstreams</ButtonLink>
+    </div>
+    <div class="template-focus__progress">
+      <span>Mobile checkout</span>
+      <strong>72<span>%</span></strong>
+      <Progress aria-label="Mobile checkout is 72% complete" value={72} />
+      <span>Next milestone · July 8</span>
+    </div>
+  </Card>
+
+  <MetricGrid id="my-tasks" {metrics} layout="summary" />
 
   <section class="template-project-grid" id="schedule">
-    <Card as="section" class="template-section" id="team">
+    <Card as="section" class="template-section template-section--open" id="team" variant="unstyled">
       <div class="template-section__header">
         <div>
           <h2>Active workstreams</h2>
           <p>Delivery progress across priority projects.</p>
         </div>
-        <Button variant="ghost">View roadmap</Button>
+        <ButtonLink href="#projects" variant="ghost">View priorities</ButtonLink>
       </div>
       <div class="template-workstreams">
         {workstreams.map(workstream => (
@@ -119,7 +136,7 @@ const workstreams = [
       </div>
     </Card>
 
-    <Card as="section" class="template-section">
+    <Card as="section" class="template-section" variant="muted">
       <div class="template-section__header">
         <div>
           <h2>Recent activity</h2>
@@ -146,13 +163,13 @@ const workstreams = [
     </Card>
   </section>
 
-  <Card as="section" class="template-section" id="projects">
+  <Card as="section" class="template-section template-section--open" id="projects" variant="unstyled">
     <div class="template-section__header">
       <div>
         <h2>Priority projects</h2>
         <p>The work most likely to affect this quarter’s commitments.</p>
       </div>
-      <Button variant="ghost">View all projects</Button>
+      <Badge variant="secondary">4 projects</Badge>
     </div>
     <StatusTable caption="Priority delivery projects" {rows} />
   </Card>

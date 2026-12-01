@@ -23,6 +23,7 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   asChild?: boolean
   loading?: boolean
   size?: ButtonSize
+  tone?: 'danger' | 'success'
   variant?: ButtonVariant
 }
 
@@ -113,10 +114,12 @@ const buttonClassName = (
   disabled: boolean,
   loading: boolean,
   size: ButtonSize,
-  variant: ButtonVariant
+  variant: ButtonVariant,
+  tone: ButtonProps['tone']
 ): string =>
   composeClassName(
     'ui-button',
+    tone && `ui-button--tone-${tone}`,
     `ui-button--${variant}`,
     size === 'default' ? 'ui-button--default-size' : `ui-button--${size}`,
     disabled && 'ui-button--disabled',
@@ -133,11 +136,12 @@ export const Button = ({
   ref,
   size = 'default',
   type = 'button',
+  tone,
   variant = 'default',
   ...props
 }: ButtonProps) => {
   const isDisabled = disabled === true || loading
-  const classes = buttonClassName(className, isDisabled, loading, size, variant)
+  const classes = buttonClassName(className, isDisabled, loading, size, variant, tone)
 
   if (asChild)
     return (

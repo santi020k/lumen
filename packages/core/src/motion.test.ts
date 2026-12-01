@@ -57,6 +57,23 @@ test('uses semantic timing and preserves the resting appearance', async () => {
   expect(fixture.element.style.opacity).toBe('0.6')
 })
 
+test.each([
+  ['entrance', '--ui-duration-entrance', 700],
+  ['scene', '--ui-duration-scene', 1000]
+] as const)('reads the %s token and falls back to its generated value', async (duration, property, fallback) => {
+  const styled = createFixture()
+  styled.element.style.setProperty(property, '1.2s')
+  const styledResult = animateLumenPresence(styled.element, { duration })
+  expect(styled.animate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: 1200 }))
+  styled.finish()
+  expect(await styledResult).toBe('finished')
+  const unstyled = createFixture()
+  const unstyledResult = animateLumenPresence(unstyled.element, { duration })
+  expect(unstyled.animate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: fallback }))
+  unstyled.finish()
+  expect(await unstyledResult).toBe('finished')
+})
+
 test('reverses the preset for exits without owning DOM removal', async () => {
   const fixture = createFixture()
   const result = animateLumenPresence(fixture.element, { phase: 'exit', preset: 'scale' })

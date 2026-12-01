@@ -9,6 +9,7 @@ import {
   resolveLumenTextStyle
 } from './recipes.js'
 import { createLumenTheme } from './theme.js'
+import { classicTheme } from './themes/classic.js'
 import { clayTheme } from './themes/clay.js'
 import { fieldTheme } from './themes/field.js'
 import { kinjarTheme } from './themes/kinjar.js'
@@ -26,6 +27,7 @@ describe('native appearance presets', () => {
     expect(theme.colors).toEqual(lumenColorTokens[scheme])
     expect(theme.radii).toEqual(lumenRadii)
     expect(theme.spacing).toEqual(lumenSpacing)
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Inter')
   })
 
   it.each(['light', 'dark'] as const)('uses studio foundations without changing status colors in %s', scheme => {
@@ -33,7 +35,7 @@ describe('native appearance presets', () => {
 
     expect(theme.colors.danger).toBe(lumenColorTokens[scheme].danger)
     expect(theme.colors.brandSolid).toBe(theme.colors.ink)
-    expect(theme.radii.md).toBe(6)
+    expect(theme.radii.md).toBeCloseTo(7.2)
     expect(theme.elevation.raised).toBe(0)
   })
 
@@ -53,7 +55,7 @@ describe('native appearance presets', () => {
     expect(resolveLumenTextStyle(theme, 'body', 'ios').fontSize).toBe(18)
     expect(resolveLumenTextStyle(theme, 'body', 'ios').lineHeight).toBe(27)
     expect(theme.appearance?.borderWidth).toBe(2)
-    expect(createLumenTheme('light', { preset: 'studio' }).radii.md).toBe(6)
+    expect(createLumenTheme('light', { preset: 'studio' }).radii.md).toBeCloseTo(7.2)
   })
 })
 
@@ -86,6 +88,22 @@ describe('optional theme definitions', () => {
     expect(createLumenTheme(scheme, { definition: clayTheme }).appearance?.serifHeadings).toBe(false)
   })
 
+  it('restores the Lumen 5 look through the Classic theme', () => {
+    const light = createLumenTheme('light', { definition: classicTheme })
+    const dark = createLumenTheme('dark', { definition: classicTheme })
+
+    expect(light.colors.brand).toBe('#0E6077')
+    expect(light.colors.brandSolid).toBe('#115869')
+    expect(light.colors.canvas).toBe('#F5F4EF')
+    expect(light.colors.brand).not.toBe(lumenColorTokens.light.brand)
+    expect(light.radii).toMatchObject(classicTheme.radii)
+    expect(light.appearance).toMatchObject({ fontFamily: 'Montserrat', headingWeight: 700, headingTracking: 0 })
+    expect(Object.keys(lumenThemeFontSources(classicTheme))).toEqual(['Montserrat'])
+    expect(lumenThemeFontSources(classicTheme).Montserrat).toBe(lumenThemeFonts.montserrat.source)
+    expect(resolveLumenButtonColors(dark.colors, 'success', dark.appearance).color).toBe(classicTheme.onSuccess.dark)
+    expect(resolveLumenButtonColors(light.colors, 'success', light.appearance).color).toBe(classicTheme.onSuccess.light)
+  })
+
   it('merges an application definition before explicit color, appearance and dimension overrides', () => {
     const theme = createLumenTheme('dark', {
       definition: { light: {}, dark: { accent: '#9966FF' }, radii: { md: 12 }, inkActions: true },
@@ -110,19 +128,24 @@ describe('product theme appearance', () => {
     { name: 'kinjar', definition: kinjarTheme }
   ] as const
 
-  it.each(['light', 'dark'] as const)('keeps default appearances flat, rounded and system-typed in %s', scheme => {
-    const theme = createLumenTheme(scheme)
-    const title = resolveLumenTextStyle(theme, 'title', 'ios')
+  it.each(['light', 'dark'] as const)(
+    'keeps default appearances flat and rounded, with Inter on iOS, in %s',
+    scheme => {
+      const theme = createLumenTheme(scheme)
+      const title = resolveLumenTextStyle(theme, 'title', 'ios')
 
-    expect(theme.appearance).toEqual({ borderWidth: 1, material: 'solid' })
-    expect(resolveLumenTextStyle(theme, 'body', 'ios')).not.toHaveProperty('fontFamily')
-    expect(title).not.toHaveProperty('letterSpacing')
-    expect(title.fontWeight).toBe(String(theme.fontWeights.bold))
-    expect(resolveLumenControlRadius(theme)).toBe(theme.radii.sm)
-    expect(resolveLumenControlPaddingVertical(theme)).toBe(theme.spacing.sm)
-    expect(resolveLumenShadowStyle(theme, 'md')).toEqual({})
-    expect(createLumenTheme(scheme, { definition: clayTheme }).appearance).not.toHaveProperty('fontFamily')
-  })
+      expect(theme.appearance).toEqual({ borderWidth: 1, fontFamily: 'Inter', material: 'solid' })
+      expect(resolveLumenTextStyle(theme, 'body', 'ios')).toHaveProperty('fontFamily', 'Inter')
+      // Android keeps the system font until the host registers static Inter weights.
+      expect(resolveLumenTextStyle(theme, 'body', 'android')).not.toHaveProperty('fontFamily')
+      expect(title).not.toHaveProperty('letterSpacing')
+      expect(title.fontWeight).toBe(String(theme.fontWeights.bold))
+      expect(resolveLumenControlRadius(theme)).toBe(theme.radii.sm)
+      expect(resolveLumenControlPaddingVertical(theme)).toBe(theme.spacing.sm)
+      expect(resolveLumenShadowStyle(theme, 'md')).toEqual({})
+      expect(createLumenTheme(scheme, { definition: clayTheme }).appearance).not.toHaveProperty('fontFamily')
+    }
+  )
 
   describe.each(productThemes)('$name', ({ definition }) => {
     it.each(['light', 'dark'] as const)('resolves palette, radii and appearance in %s', scheme => {

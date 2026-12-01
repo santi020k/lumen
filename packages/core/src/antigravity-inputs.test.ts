@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { tokenizeLumenCode } from './code.js'
+import { normalizeLumenCode, tokenizeLumenCode } from './code.js'
 import { registerLumenIconPack, renderLumenIconSvg, resolveLumenIconName } from './icons.js'
 import { parseThemeCss } from './theme.js'
 
@@ -182,7 +182,8 @@ test('tokenizes closed and adversarial unclosed block comments linearly', () => 
     luaExpectedStart += token.value.length
   }
 
-  expect(luaTokens.map(token => token.value).join('')).toBe(unclosedLua)
+  // The tokenizer works on normalized source, which drops the trailing blank line.
+  expect(luaTokens.map(token => token.value).join('')).toBe(normalizeLumenCode(unclosedLua))
   expect(performance.now() - start).toBeLessThan(1_000)
 })
 
@@ -209,10 +210,12 @@ test('keeps Markdown line-start matchers within a single line in linear time', (
   })
 
   const start = performance.now()
-  const adversarial = `${' \n'.repeat(25_000)}- item`
+  // A leading line keeps the whitespace-only lines inside the source, since normalization trims
+  // blank edge lines.
+  const adversarial = `Intro\n${' \n'.repeat(25_000)}- item`
   const tokens = tokenizeLumenCode(adversarial, 'markdown')
 
-  expect(tokens.map(token => token.value).join('')).toBe(adversarial)
+  expect(tokens.map(token => token.value).join('')).toBe(normalizeLumenCode(adversarial))
   expect(tokens.at(-2)).toMatchObject({ kind: 'symbol', value: '- ' })
   expect(performance.now() - start).toBeLessThan(1_000)
 })

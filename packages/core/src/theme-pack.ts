@@ -1,4 +1,5 @@
-import { exportThemeFigmaVariables, type LumenFigmaVariable } from './figma.js'
+import type { LumenFigmaVariable } from './figma.js'
+import { createFigmaColorCollection } from './figma-color-variables.js'
 import {
   exportThemeCss,
   type LumenThemeTokens,
@@ -216,7 +217,7 @@ export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePack
     rootFontSize: pack.rootFontSize,
     modes: (['light', 'dark'] as const).map(scheme => {
       const tokens = pack.modes[scheme]
-      const colorMode = exportThemeFigmaVariables(tokens).modes[0]
+      const colorMode = createFigmaColorCollection(tokens).modes[0]
       const variables: LumenThemePackFigmaVariable[] = [...(colorMode?.variables ?? [])]
 
       for (const token of lumenTokenNames) {

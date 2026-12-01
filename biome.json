@@ -17,7 +17,8 @@
       "!flags/svg",
       "!maps/world-map.source.json",
       "!registry/swift-api-baseline.json",
-      "!packages/mcp/data/lumen-data.json"
+      "!packages/mcp/data/lumen-data.json",
+      "!packages/dioxus/assets/lumen.css"
     ]
   },
   "vcs": {
@@ -89,7 +90,7 @@
       }
     },
     {
-      "includes": ["packages/*/styles/critical.css", "packages/dioxus/assets/lumen.css"],
+      "includes": ["packages/*/styles/critical.css"],
       "linter": {
         "rules": {
           "style": {
@@ -140,6 +141,16 @@
     },
     {
       "includes": ["apps/figma-plugin/src/**/*.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUndeclaredVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/playground-react-native/**/*.ts", "apps/playground-react-native/**/*.tsx"],
       "linter": {
         "rules": {
           "correctness": {

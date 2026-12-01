@@ -66,7 +66,20 @@
 [data-ui-motion="reduce"].ui-scroll-reveal,
 [data-ui-motion="reduce"] .ui-scroll-reveal,
 [data-ui-motion="reduce"].ui-reveal-group > *,
-[data-ui-motion="reduce"] .ui-reveal-group > * {
+[data-ui-motion="reduce"] .ui-reveal-group > *,
+[data-ui-motion="reduce"].ui-scroll-reveal-curtain > :is(img, picture, video, svg),
+[data-ui-motion="reduce"] .ui-scroll-reveal-curtain > :is(img, picture, video, svg),
+[data-ui-motion="reduce"].ui-reveal-group-curtain > * > :is(img, picture, video, svg),
+[data-ui-motion="reduce"] .ui-reveal-group-curtain > * > :is(img, picture, video, svg) {
   opacity: 1;
   transform: none;
+}
+
+/* Only the clipping reveal variants own clip-path; other consumer clipping stays intact. */
+[data-ui-motion="reduce"]:is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
+[data-ui-motion="reduce"] :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
+[data-ui-motion="reduce"]:is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > *,
+[data-ui-motion="reduce"] :is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > * {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound reveal clip-path rules */
+  clip-path: none !important;
 }

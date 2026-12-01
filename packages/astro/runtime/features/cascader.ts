@@ -1,4 +1,5 @@
 import { getPanel, setOpen, shouldRestorePanelFocus } from '../panels.js'
+import { getScopeActiveElement } from '../relationships.js'
 import { queryScope } from '../scope.js'
 
 import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
@@ -9,7 +10,7 @@ const isCascaderOptionAvailable = (option: HTMLButtonElement): boolean =>
 const getCascaderOptions = (column: HTMLElement): HTMLButtonElement[] =>
   [...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')].filter(isCascaderOptionAvailable)
 
-const closeCascaderPanel = (trigger: HTMLElement | null, panel: HTMLElement | null): void => {
+const closeCascaderPanel = (trigger: HTMLElement | undefined, panel: HTMLElement | null): void => {
   if (!trigger || !panel) return
 
   const restoreFocus = shouldRestorePanelFocus(panel)
@@ -77,20 +78,122 @@ const closeCascaderColumn = (columns: HTMLElement[], columnIndex: number, event:
   }
 }
 
+interface CascaderParts {
+  columns: HTMLElement[]
+  input: HTMLInputElement | undefined
+  options: HTMLButtonElement[]
+  panel: HTMLElement | null
+  trigger: HTMLElement | undefined
+  valueLabel: HTMLElement | undefined
+}
+
+const restoreAttribute = (element: HTMLElement, name: string, value: string | null): void => {
+  if (value === null) element.removeAttribute(name)
+  else element.setAttribute(name, value)
+}
+
+const cascaderResets = new WeakMap<HTMLElement, (form: HTMLFormElement, event: Event) => void>()
+const resetScopes = new WeakSet<Document | ShadowRoot>()
+
+const listenForCascaderResets = (root: HTMLElement): void => {
+  const tree = root.getRootNode()
+  const scope = tree instanceof ShadowRoot ? tree : root.ownerDocument
+
+  if (resetScopes.has(scope)) return
+
+  resetScopes.add(scope)
+
+  scope.addEventListener(
+    'reset',
+    event => {
+      const form = event.target
+
+      if (!(form instanceof HTMLFormElement)) return
+
+      for (const picker of queryScope(scope, '[data-ui-cascader]')) {
+        cascaderResets.get(picker)?.(form, event)
+      }
+    },
+    true
+  )
+}
+
+const bindCascaderReset = (root: HTMLElement, parts: CascaderParts): void => {
+  const { columns, input, options, panel, trigger, valueLabel } = parts
+  const ownerForm = (): HTMLFormElement | null => (input ? input.form : root.closest('form'))
+  const initialValue = input?.value ?? ''
+  const labelNodes = [...(valueLabel?.childNodes ?? [])]
+  const initialColumns = columns.map(column => ({ column, hidden: column.hidden }))
+
+  const initialOptions = options.map(option => ({
+    active: option.getAttribute('data-active'),
+    option,
+    selected: option.getAttribute('aria-selected')
+  }))
+
+  const owns = (element: Element): boolean => element.closest('[data-ui-cascader]') === root
+
+  const restoreSelection = (): void => {
+    if (input && owns(input)) input.value = initialValue
+
+    if (valueLabel && owns(valueLabel)) valueLabel.replaceChildren(...labelNodes)
+
+    for (const { column, hidden } of initialColumns) {
+      if (owns(column)) column.hidden = hidden
+    }
+
+    for (const { active, option, selected } of initialOptions) {
+      if (!owns(option)) continue
+
+      restoreAttribute(option, 'data-active', active)
+
+      restoreAttribute(option, 'aria-selected', selected)
+    }
+  }
+
+  const closeAfterReset = (restoreFocus: boolean): void => {
+    if (!trigger || !panel || !owns(trigger) || !owns(panel)) return
+
+    setOpen(trigger, panel, false)
+
+    if (restoreFocus) trigger.focus({ preventScroll: true })
+  }
+
+  cascaderResets.set(root, (form, event) => {
+    if (ownerForm() !== form) return
+
+    queueMicrotask(() => {
+      if (event.defaultPrevented || !root.isConnected || ownerForm() !== form) return
+
+      const restoreFocus = panel?.contains(getScopeActiveElement(panel)) ?? false
+
+      restoreSelection()
+
+      closeAfterReset(restoreFocus)
+    })
+  })
+}
+
 const bindCascaders = (root: HTMLElement): void => {
+  if (root.matches('lumen-cascader, [data-ui-owner]')) return
+
+  listenForCascaderResets(root)
+
   if (root.dataset.uiCascaderBound === 'true') return
 
   root.dataset.uiCascaderBound = 'true'
 
-  const valueLabel = root.querySelector<HTMLElement>('[data-ui-cascader-value]')
-  const input = root.querySelector<HTMLInputElement>('[data-ui-cascader-input]')
-  const trigger = root.querySelector<HTMLElement>('[data-ui-trigger]')
+  const owns = (element: Element): boolean => element.closest('[data-ui-cascader]') === root
+  const valueLabel = [...root.querySelectorAll<HTMLElement>('[data-ui-cascader-value]')].find(owns)
+  const input = [...root.querySelectorAll<HTMLInputElement>('[data-ui-cascader-input]')].find(owns)
+  const trigger = [...root.querySelectorAll<HTMLElement>('[data-ui-trigger]')].find(owns)
   const panel = trigger ? getPanel(trigger) : null
-  const columns = [...root.querySelectorAll<HTMLElement>('.ui-cascader__column')]
+  const columns = [...root.querySelectorAll<HTMLElement>('.ui-cascader__column')].filter(owns)
+  const options = [...root.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')].filter(owns)
 
-  for (const option of root.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')) {
-    if (option.closest('[data-ui-cascader]') !== root) continue
+  bindCascaderReset(root, { columns, input, options, panel, trigger, valueLabel })
 
+  for (const option of options) {
     option.addEventListener('click', event => {
       if (
         event.defaultPrevented ||

@@ -33,7 +33,7 @@ export const tools = [
   ],
   [
     'lumen_get_migration',
-    'Read guidance for the bundled release by default (v5 in this catalog), or select targetVersion: "4.0.0" or "5.0.0" explicitly, without changing files.',
+    'Read the latest migration contract by default (v6 in this catalog), or select targetVersion: "5.0.0" or "6.0.0" explicitly, without changing files.',
     'scroll-text'
   ],
   [
@@ -69,7 +69,7 @@ export const tools = [
   [
     'lumen_get_meta',
     'Return the schema version, package versions, component count, and deterministic catalog hash.',
-    'fingerprint'
+    'fingerprint-pattern'
   ],
   [
     'lumen_get_catalog_manifest',
@@ -90,6 +90,11 @@ export const tools = [
     'lumen_get_tokens',
     'Return semantic token names, base color values, glass tokens, and the theme attribute for generated code.',
     'swatch-book'
+  ],
+  [
+    'lumen_validate',
+    'Check generated Astro, React, or Elements code against component contracts, tokens, and accessibility rules.',
+    'shield-check'
   ],
   ['lumen_get_rules', 'Return the Lumen agent rules (llms.txt) to read before producing Lumen code.', 'scroll-text']
 ] as const
@@ -136,39 +141,173 @@ export const resources = [
   ['lumen://recipes/{name}', 'Recipe metadata and framework install commands.']
 ] as const
 
-export const claudeConfig = `{
-  "mcpServers": {
-    "lumen": {
-      "command": "npx",
-      "args": ["-y", "@santi020k/lumen-mcp"]
-    }
+export const serverName = 'lumen'
+export const hostedEndpoint = 'https://mcp.lumen.santi020k.com/mcp'
+export const skillInstallUrl = '/docs/ai-skill#install'
+
+const stdioServer = { command: 'npx', args: ['-y', packageName] }
+const json = (value: unknown) => JSON.stringify(value, null, 2)
+const withServer = <Server>(server: Server) => ({ [serverName]: server })
+
+export type McpClientLanguage = 'json' | 'toml' | 'yaml'
+
+export interface McpClientSetup {
+  /** Stable tab value. */
+  readonly id: string
+  readonly label: string
+  /** Where the configuration is saved. */
+  readonly location: string
+  readonly language: McpClientLanguage
+  /** Starts the published package locally over stdio. Requires Node.js. */
+  readonly local: string
+  /** Connects to the hosted read-only catalog without a local runtime; null when the client uses a connector UI instead. */
+  readonly hosted: string | null
+  readonly docsUrl: string
+}
+
+const toToml = (server: { command: string; args: readonly string[] } | { url: string }) =>
+  [
+    `[mcp_servers.${serverName}]`,
+    'enabled = true',
+    ...('url' in server
+      ? [`url = ${JSON.stringify(server.url)}`]
+      : [
+          `command = ${JSON.stringify(server.command)}`,
+          `args = [${server.args.map(argument => JSON.stringify(argument)).join(', ')}]`
+        ]),
+    'startup_timeout_sec = 10.0',
+    'tool_timeout_sec = 30.0'
+  ].join('\n')
+
+const toContinueYaml = (server: string[]) =>
+  [
+    'name: Lumen UI',
+    'version: 0.0.1',
+    'schema: v1',
+    'mcpServers:',
+    `  - name: ${serverName}`,
+    ...server.map(line => `    ${line}`)
+  ].join('\n')
+
+/**
+ * Client configurations, all derived from one server definition so the package name, server name,
+ * and hosted endpoint cannot drift between tabs. Formats follow each client's documentation as of
+ * December 2026; keep `docsUrl` current when a client changes its configuration contract.
+ */
+export const mcpClients: readonly McpClientSetup[] = [
+  {
+    id: 'codex',
+    label: 'Codex',
+    location: '~/.codex/config.toml or a trusted project .codex/config.toml',
+    language: 'toml',
+    local: toToml(stdioServer),
+    hosted: toToml({ url: hostedEndpoint }),
+    docsUrl: 'https://developers.openai.com/codex/mcp'
+  },
+  {
+    id: 'claude',
+    label: 'Claude Desktop',
+    location: 'claude_desktop_config.json',
+    language: 'json',
+    local: json({ mcpServers: withServer(stdioServer) }),
+    hosted: null,
+    docsUrl: 'https://modelcontextprotocol.io/docs/develop/connect-local-servers'
+  },
+  {
+    id: 'cursor',
+    label: 'Cursor',
+    location: '.cursor/mcp.json',
+    language: 'json',
+    local: json({ mcpServers: withServer(stdioServer) }),
+    hosted: json({ mcpServers: withServer({ url: hostedEndpoint }) }),
+    docsUrl: 'https://docs.grok.com/build/agents-window/mcp'
+  },
+  {
+    id: 'vscode',
+    label: 'VS Code (Copilot)',
+    location: '~/.copilot/mcp-config.json or a workspace .mcp.json',
+    language: 'json',
+    local: json({ mcpServers: withServer({ type: 'stdio', ...stdioServer, tools: ['*'] }) }),
+    hosted: json({ mcpServers: withServer({ type: 'http', url: hostedEndpoint, tools: ['*'] }) }),
+    docsUrl: 'https://code.visualstudio.com/docs/agents/reference/mcp-configuration'
+  },
+  {
+    id: 'devin',
+    label: 'Devin Desktop (Windsurf)',
+    location: '.devin/mcp_config.json',
+    language: 'json',
+    local: json({ mcpServers: withServer(stdioServer) }),
+    hosted: json({ mcpServers: withServer({ url: hostedEndpoint, transport: 'http' }) }),
+    docsUrl: 'https://docs.devin.ai/desktop/cascade/mcp'
+  },
+  {
+    id: 'zed',
+    label: 'Zed',
+    location: 'Zed settings.json',
+    language: 'json',
+    local: json({ context_servers: withServer(stdioServer) }),
+    hosted: json({ context_servers: withServer({ url: hostedEndpoint }) }),
+    docsUrl: 'https://zed.dev/docs/ai/mcp'
+  },
+  {
+    id: 'gemini',
+    label: 'Gemini CLI',
+    location: '.gemini/settings.json',
+    language: 'json',
+    local: json({ mcpServers: withServer(stdioServer) }),
+    hosted: json({ mcpServers: withServer({ httpUrl: hostedEndpoint }) }),
+    docsUrl: 'https://geminicli.com/docs/tools/mcp-server/'
+  },
+  {
+    id: 'cline',
+    label: 'Cline',
+    location: 'cline_mcp_settings.json (Configure MCP Servers)',
+    language: 'json',
+    local: json({ mcpServers: withServer(stdioServer) }),
+    hosted: json({ mcpServers: withServer({ type: 'streamableHttp', url: hostedEndpoint }) }),
+    docsUrl: 'https://docs.cline.bot/mcp/configuring-mcp-servers'
+  },
+  {
+    id: 'continue',
+    label: 'Continue',
+    location: '.continue/mcpServers/lumen.yaml',
+    language: 'yaml',
+    local: toContinueYaml(['type: stdio', 'command: npx', `args: ["-y", "${packageName}"]`]),
+    hosted: toContinueYaml(['type: streamable-http', `url: ${hostedEndpoint}`]),
+    docsUrl: 'https://docs.continue.dev/customize/deep-dives/mcp'
   }
-}`
+]
 
-export const cursorConfig = `{
-  "mcpServers": {
-    "lumen": {
-      "command": "npx",
-      "args": ["-y", "@santi020k/lumen-mcp"]
-    }
-  }
-}`
+/**
+ * Cursor one-click install link. Cursor expects base64 of the server object alone, without the
+ * name wrapper, and the name as a separate query parameter.
+ */
+export const createCursorInstallLink = (server: Readonly<Record<string, unknown>>) => {
+  const query = new URLSearchParams({ name: serverName, config: btoa(JSON.stringify(server)) })
 
-export const codexConfig = `[mcp_servers.lumen]
-enabled = true
-command = "npx"
-args = ["-y", "@santi020k/lumen-mcp"]
-startup_timeout_sec = 10.0
-tool_timeout_sec = 30.0`
+  return `cursor://anysphere.cursor-deeplink/mcp/install?${query.toString()}`
+}
 
-export const genericConfig = `{
-  "name": "lumen",
-  "transport": "stdio",
-  "command": "npx",
-  "args": ["-y", "@santi020k/lumen-mcp"]
-}`
+export const cursorInstallLinks = {
+  local: createCursorInstallLink(stdioServer),
+  hosted: createCursorInstallLink({ url: hostedEndpoint })
+} as const
 
-export const httpCommand = `npx -y --package @santi020k/lumen-mcp lumen-mcp-http
+const localConfig = (id: string) => {
+  const client = mcpClients.find(candidate => candidate.id === id)
+
+  if (client === undefined) throw new Error(`Unknown MCP client: ${id}`)
+
+  return client.local
+}
+
+export const claudeConfig = localConfig('claude')
+export const cursorConfig = localConfig('cursor')
+export const codexConfig = localConfig('codex')
+
+export const genericConfig = json({ name: serverName, transport: 'stdio', ...stdioServer })
+
+export const httpCommand = `npx -y --package ${packageName} lumen-mcp-http
 # MCP endpoint: http://127.0.0.1:3000/mcp
 # Health check: http://127.0.0.1:3000/health
 # Default limit: 120 requests per minute`

@@ -12,10 +12,11 @@ const brands = {
   luminous: { light: '186 94% 26%', dark: '178 76% 56%' },
   voltage: { light: '236 80% 54%', dark: '234 100% 76%' },
   signal: { light: '12 88% 42%', dark: '16 100% 64%' },
-  kinjar: { light: '166 82% 25%', dark: '160 58% 56%' }
+  kinjar: { light: '166 82% 25%', dark: '160 58% 56%' },
+  classic: { light: '192 72% 24%', dark: '189 66% 30%' }
 }
 
-for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'] as const) {
+for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic'] as const) {
   for (const scheme of ['light', 'dark'] as const) {
     for (const width of [390, 1440]) {
       test(`${theme} article and form in ${scheme} at ${width}px`, async ({ page }, testInfo) => {
@@ -71,7 +72,7 @@ for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 
   }
 }
 
-for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'] as const) {
+for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic'] as const) {
   test(`${theme} follows the nearest scheme and respects a nested default preset`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -109,7 +110,7 @@ for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
       article.dataset.lumenPreset = 'nested-probe'
     }, theme)
     const article = page.getByRole('article')
-    await expect(article).toHaveCSS('--ui-font', '"Montserrat", "Avenir Next", "Segoe UI", sans-serif')
+    await expect(article).toHaveCSS('--ui-font', '"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif')
     await expect(article).toHaveCSS('--ui-border-width', '1px')
     const nestedShadow = await article.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-shadow-sm'))
     await page.evaluate(() => {

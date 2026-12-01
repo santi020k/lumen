@@ -140,3 +140,72 @@ export const createLumenFormFailure = (errors: LumenFormErrorInput): LumenFormFa
   errors: normalizeLumenFormErrors(errors),
   success: false
 })
+
+/** One path segment of a Standard Schema issue: a key, or an object carrying the key. */
+export type LumenSchemaIssuePathSegment = PropertyKey | { readonly key: PropertyKey }
+
+/**
+ * The issue shape shared by Standard Schema validators (Zod, Valibot, ArkType and others). Lumen
+ * depends on the shape only, never on a schema library.
+ */
+export interface LumenSchemaIssue {
+  readonly message: string
+  readonly path?: readonly LumenSchemaIssuePathSegment[] | undefined
+}
+
+const maxSchemaIssues = 500
+const maxSchemaPathSegments = 32
+
+const toPathKey = (segment: LumenSchemaIssuePathSegment): string | undefined => {
+  const key = typeof segment === 'object' ? segment.key : segment
+
+  if (typeof key === 'string') return key
+
+  return typeof key === 'number' && Number.isInteger(key) ? String(key) : undefined
+}
+
+/**
+ * Joins an issue path into a field name, or returns undefined for a form-level issue. A path past the
+ * segment cap can't name a real control, and truncating it would pin the message to an ancestor field.
+ */
+const toFieldName = (path: readonly LumenSchemaIssuePathSegment[] | undefined): string | undefined => {
+  if (!path?.length || path.length > maxSchemaPathSegments) return undefined
+
+  const keys = path.map(toPathKey)
+
+  return keys.includes(undefined) ? undefined : keys.join('.')
+}
+
+/**
+ * Maps schema issues to Lumen form errors. A path becomes a dot-joined field name such as
+ * `contacts.0.email`; an issue without a path, with a symbol key, or with a path longer than 32
+ * segments becomes a form-level message.
+ * Pass `getControlId` to link a field name to its visible control.
+ */
+export const normalizeLumenSchemaIssues = (
+  issues: readonly LumenSchemaIssue[] | null | undefined,
+  getControlId?: (name: string) => string | undefined
+): LumenFormErrors => {
+  const fields: LumenFieldError[] = []
+  const form: string[] = []
+
+  for (const issue of issues?.slice(0, maxSchemaIssues) ?? []) {
+    const message = issue.message.trim()
+
+    if (!message) continue
+
+    const name = toFieldName(issue.path)
+
+    if (name === undefined) {
+      form.push(message)
+
+      continue
+    }
+
+    const controlId = getControlId?.(name)
+
+    fields.push({ ...(controlId ? { controlId } : {}), message, name })
+  }
+
+  return { fields, form }
+}

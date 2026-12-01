@@ -18,6 +18,7 @@ import { OperationalRecordsRecipe } from '../../../../packages/lumen/templates/r
 import { ValidatedFormRecipe } from '../../../../packages/lumen/templates/react/validated-form/src/lumen/validated-form'
 
 import { ConsumerThemeAuditDemo } from './consumer-theme-audit-demo'
+import { FormRecipesDemo } from './form-recipes-demo'
 import { OperationalWorkflowsDemo } from './operational-workflows-demo'
 
 const records = [
@@ -138,6 +139,7 @@ export const ConsumerWorkflowsDemo = () => {
           {submitted ? `Submitted decimal string: ${submitted}` : 'No submission yet.'}
         </output>
       </Card>
+      <FormRecipesDemo />
       <Card>
         <h2>Registros y acciones</h2>
         <p>Datos sintéticos. Ordenar solicita un cambio; el ejemplo conserva el orden del servidor.</p>

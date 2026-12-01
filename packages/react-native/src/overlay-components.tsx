@@ -224,7 +224,11 @@ const getSheetContainerStyle = (
   }
 }
 
-const SheetHeading = ({ title, description }: Pick<LumenSheetProps, 'title' | 'description'>) => {
+interface SheetHeadingProps extends Pick<LumenSheetProps, 'title' | 'description'> {
+  titleRef?: RefObject<HostInstance | null> | undefined
+}
+
+const SheetHeading = ({ title, description, titleRef }: SheetHeadingProps) => {
   const theme = useLumenTheme()
 
   if (!title && !description) return null
@@ -233,7 +237,9 @@ const SheetHeading = ({ title, description }: Pick<LumenSheetProps, 'title' | 'd
     <View style={{ gap: theme.spacing.sm, flexShrink: 0 }}>
       {title ? (
         <Text
+          ref={titleRef}
           accessibilityRole="header"
+          accessible
           style={{
             color: theme.colors.ink,
             fontSize: theme.fontSizes.lg,
@@ -268,11 +274,8 @@ const SheetPanel = ({
   safeAreaInsets,
   scrollAll,
   ...heading
-}: Pick<LumenSheetProps, 'actions' | 'children' | 'title' | 'description'> & {
-  centered: boolean
-  safeAreaInsets: LumenSheetProps['safeAreaInsets']
-  scrollAll: boolean
-}) => {
+}: Pick<LumenSheetProps, 'actions' | 'children'> &
+  SheetHeadingProps & { centered: boolean; safeAreaInsets: LumenSheetProps['safeAreaInsets']; scrollAll: boolean }) => {
   const theme = useLumenTheme()
   const bottomRadius = centered ? theme.radii.lg : 0
 
@@ -371,8 +374,11 @@ const resolveSheetLayout = (
   scrollAll: scrollable && (fontScale >= 2 || height < 480)
 })
 
-/** A controlled sheet with optional keyboard avoidance and an independently scrolling body. */
-export const LumenSheet = (props: LumenSheetProps): ReactElement => {
+interface SheetModalProps extends LumenSheetProps {
+  titleRef?: RefObject<HostInstance | null>
+}
+
+const SheetModal = (props: SheetModalProps): ReactElement => {
   const theme = useLumenTheme()
   const window = useWindowDimensions()
   const reducedMotion = useOverlayReducedMotion(props.visible)
@@ -429,6 +435,118 @@ export const LumenSheet = (props: LumenSheetProps): ReactElement => {
         </SheetPanel>
       </KeyboardAvoidingView>
     </Modal>
+  )
+}
+
+/** A controlled sheet with optional keyboard avoidance and an independently scrolling body. */
+export const LumenSheet = (props: LumenSheetProps): ReactElement => <SheetModal {...props} />
+
+export interface LumenAdaptiveModalProps
+  extends Omit<
+    LumenSheetProps,
+    'accessibilityLabel' | 'actions' | 'avoidKeyboard' | 'dismissible' | 'presentation' | 'title'
+  > {
+  /** Defaults to true so editable content stays above the software keyboard. */
+  avoidKeyboard?: boolean
+  cancelLabel?: string
+  confirmDisabled?: boolean
+  confirmLabel?: string
+  /** Shows progress on the confirm action and blocks dismissal until the work settles. */
+  confirmLoading?: boolean
+  destructive?: boolean
+  /** Controls backdrop taps, the cancel action, and the platform back or Escape action. */
+  dismissible?: boolean
+  onConfirm?: () => void
+  /** The visible heading also names the modal and receives focus when it opens. */
+  title: string
+}
+
+const AdaptiveModalActions = ({
+  cancelLabel,
+  confirmDisabled,
+  confirmLabel,
+  confirmLoading,
+  destructive,
+  dismissible,
+  onConfirm,
+  onDismiss
+}: Required<
+  Pick<
+    LumenAdaptiveModalProps,
+    'cancelLabel' | 'confirmDisabled' | 'confirmLoading' | 'destructive' | 'dismissible' | 'onDismiss'
+  >
+> & {
+  confirmLabel: string | undefined
+  onConfirm: (() => void) | undefined
+}): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm, justifyContent: 'flex-end' }}>
+      <LumenButton disabled={!dismissible} intent="quiet" onPress={onDismiss}>
+        {cancelLabel}
+      </LumenButton>
+      {confirmLabel && onConfirm ? (
+        <LumenButton
+          disabled={confirmDisabled}
+          intent={destructive ? 'danger' : 'primary'}
+          loading={confirmLoading}
+          onPress={onConfirm}
+        >
+          {confirmLabel}
+        </LumenButton>
+      ) : null}
+    </View>
+  )
+}
+
+/**
+ * A controlled modal that presents a bottom sheet on compact windows and a centered dialog on
+ * windows at least 768 points wide, with alert-dialog style cancel and confirm actions.
+ */
+export const LumenAdaptiveModal = ({
+  avoidKeyboard = true,
+  cancelLabel = 'Cancel',
+  confirmDisabled = false,
+  confirmLabel,
+  confirmLoading = false,
+  destructive = false,
+  dismissible = true,
+  initialFocusRef,
+  onConfirm,
+  onDismiss,
+  ...props
+}: LumenAdaptiveModalProps): ReactElement => {
+  const titleRef = useRef<HostInstance>(null)
+  const canDismiss = dismissible && !confirmLoading
+
+  const dismiss = () => {
+    if (canDismiss) onDismiss()
+  }
+
+  return (
+    <SheetModal
+      {...props}
+      accessibilityLabel={props.title}
+      actions={
+        <AdaptiveModalActions
+          cancelLabel={cancelLabel}
+          confirmDisabled={confirmDisabled}
+          confirmLabel={confirmLabel}
+          confirmLoading={confirmLoading}
+          destructive={destructive}
+          dismissible={canDismiss}
+          onConfirm={onConfirm}
+          onDismiss={dismiss}
+        />
+      }
+      avoidKeyboard={avoidKeyboard}
+      dismissible={canDismiss}
+      initialFocusRef={initialFocusRef ?? titleRef}
+      onDismiss={onDismiss}
+      presentation="adaptive"
+      titleRef={titleRef}
+    />
   )
 }
 

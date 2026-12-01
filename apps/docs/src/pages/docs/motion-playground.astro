@@ -86,7 +86,9 @@ id="motion-duration"
 options={[
             { value: 'standard', label: 'Standard · 160 ms' },
             { value: 'fast', label: 'Fast · 120 ms' },
-            { value: 'slow', label: 'Slow · 300 ms' }
+            { value: 'slow', label: 'Slow · 300 ms' },
+            { value: 'entrance', label: 'Entrance · 700 ms' },
+            { value: 'scene', label: 'Scene · 1000 ms' }
           ]}
           />
         </Field>
@@ -185,7 +187,7 @@ options={[
       <h2>Use the shared foundation</h2>
       <p>Presence animates a mounted DOM reference in Astro, React, or Web Components. Keep it on a wrapper when a component already owns its transform or animation. Abort stale requests on unmount; cancelled exits must not remove a newly reopened item.</p>
       <CodeTabs ariaLabel="Motion examples" items={examples} />
-      <p><Link href="/docs/components/scroll-reveal">ScrollReveal</Link> · <Link href="/docs/components/reveal-group">RevealGroup</Link> · <Link href="/docs/components/animated-number">AnimatedNumber</Link></p>
+      <p><Link href="/docs/components/scroll-reveal">ScrollReveal</Link> · <Link href="/docs/components/reveal-group">RevealGroup</Link> · <Link href="/docs/components/animated-number">AnimatedNumber</Link> · <Link href="/docs/components/parallax">Parallax</Link> · <Link href="/docs/components/view-progress">ViewProgress</Link></p>
     </section>
   </Stack>
 </DocsLayout>
@@ -195,6 +197,12 @@ options={[
 import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
   const initialized = new WeakSet<HTMLElement>()
+
+  const isMotionDuration = (value: string | undefined): value is LumenMotionDuration => {
+    if (value === undefined) return false
+
+    return Object.hasOwn(lumenDurations, value)
+  }
 
   const initializePlayground = () => {
   const root = document.querySelector<HTMLElement>('[data-motion-playground]')
@@ -228,11 +236,8 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
       if (presetControl?.value === 'slide-up') preset = 'slide-up'
 
-      let duration: LumenMotionDuration = 'standard'
-
-      if (durationControl?.value === 'fast') duration = 'fast'
-
-      if (durationControl?.value === 'slow') duration = 'slow'
+      const selectedDuration = durationControl?.value
+      const duration: LumenMotionDuration = isMotionDuration(selectedDuration) ? selectedDuration : 'standard'
 
       return { duration, preset, signal: controller.signal }
     }

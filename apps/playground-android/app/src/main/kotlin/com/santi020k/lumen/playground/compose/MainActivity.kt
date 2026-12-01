@@ -1,9 +1,12 @@
 package com.santi020k.lumen.playground.compose
 
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +59,7 @@ import com.santi020k.lumen.LumenBackdropVariant
 import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenButtonGroup
 import com.santi020k.lumen.LumenButtonIntent
+import com.santi020k.lumen.LumenButtonTone
 import com.santi020k.lumen.LumenBarChart
 import com.santi020k.lumen.LumenCard
 import com.santi020k.lumen.LumenCardVariant
@@ -156,6 +160,7 @@ import com.santi020k.lumen.LumenTextField
 import com.santi020k.lumen.LumenTextarea
 import com.santi020k.lumen.LumenTextTone
 import com.santi020k.lumen.LumenTextVariant
+import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenNamedTheme
 import com.santi020k.lumen.LumenNamedThemes
 import com.santi020k.lumen.LumenThemePreset
@@ -178,6 +183,10 @@ class MainActivity : ComponentActivity() {
                 initialScheme = initialScheme,
                 initialTheme = PlaygroundThemePreset.fromId(intent.getStringExtra("theme")),
                 onResolvedScheme = { isDark ->
+                    enableEdgeToEdge(
+                        statusBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+                        navigationBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                    )
                     WindowCompat.getInsetsController(window, window.decorView).apply {
                         isAppearanceLightStatusBars = !isDark
                         isAppearanceLightNavigationBars = !isDark
@@ -236,7 +245,11 @@ private fun LumenAndroidPlayground(
     SideEffect { onResolvedScheme(darkTheme) }
 
     LumenThemeScope(themePreset.named, darkTheme = darkTheme, preset = themePreset.shared) {
-        if (initialComponent.isNotBlank()) {
+        if (initialComponent.startsWith("button-tone-audit-")) {
+            Box(Modifier.fillMaxSize().background(LocalLumenTheme.current.colors.canvas)) {
+                ButtonToneAudit(initialComponent.removePrefix("button-tone-audit-"))
+            }
+        } else if (initialComponent.isNotBlank()) {
             PlaygroundContent(
                 darkTheme = darkTheme,
                 initialComponent = initialComponent,
@@ -1406,5 +1419,39 @@ private fun ChartExample(visibleNames: Set<String>) {
                 )
             )
         )
+    }
+}
+
+
+/** Deterministic fixture selected by the existing component launch extra. */
+@Composable
+private fun ButtonToneAudit(state: String) {
+    var activationCount by remember { mutableStateOf(0) }
+    val hierarchies = listOf(LumenButtonIntent.Primary, LumenButtonIntent.Secondary, LumenButtonIntent.Quiet)
+    LumenSurface(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+        tone = LumenSurfaceTone.Canvas, padding = LumenSurfacePadding.None, radius = LumenSurfaceRadius.None) {
+        LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            item {
+                LumenText("Native actions", variant = LumenTextVariant.Title)
+                LumenText("Compose · $state · Activations: $activationCount", tone = LumenTextTone.Soft)
+            }
+            items(hierarchies) { hierarchy ->
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LumenText(hierarchy.name, variant = LumenTextVariant.Label)
+                    for (tone in LumenButtonTone.entries) {
+                        val danger = tone == LumenButtonTone.Danger
+                        val label = if (danger) "Remove device" else "Connect device"
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LumenButton(onClick = { activationCount += 1 }, intent = hierarchy, tone = tone,
+                                loading = state == "loading", enabled = state != "disabled") { LumenText(label) }
+                            LumenIconButton(name = if (danger) LumenIconName.Trash else LumenIconName.Plus,
+                                contentDescription = label, onClick = { activationCount += 1 }, intent = hierarchy,
+                                tone = tone, enabled = state != "disabled" && state != "loading")
+                        }
+                    }
+                }
+            }
+        }
     }
 }

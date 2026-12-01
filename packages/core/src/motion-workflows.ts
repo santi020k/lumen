@@ -1,6 +1,7 @@
 import { lumenDurations, lumenEasings } from './foundations.generated.js'
 
-export type LumenWorkflowDuration = keyof typeof lumenDurations
+/** Interaction workflows keep the short durations; editorial entrance and scene tokens are for reveals. */
+export type LumenWorkflowDuration = 'fast' | 'standard' | 'slow'
 
 export interface LumenMotionGroupOptions {
   duration?: LumenWorkflowDuration

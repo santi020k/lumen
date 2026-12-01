@@ -168,7 +168,9 @@ export const generatePresetCss = (source, presets) => {
         .filter(([name]) => !name.startsWith('$'))
         .map(([name, token]) => `  --ui-space-${name}: ${(token.$value.value / 16) * preset.spacingScale}rem;`)
       const font = preset.fontFamily
-        .map(family => (['system-ui', 'sans-serif'].includes(family) ? family : JSON.stringify(family)))
+        .map(family =>
+          ['ui-sans-serif', 'system-ui', 'sans-serif'].includes(family) ? family : JSON.stringify(family)
+        )
         .join(', ')
       const declarations = `  color-scheme: ${scheme};\n${colors.join('\n')}\n${spacing.join('\n')}\n  --ui-radius-sm: ${(source.radius.sm.$value.value / 16) * preset.radiusScale}rem;\n  --ui-radius: ${(source.radius.md.$value.value / 16) * preset.radiusScale}rem;\n  --ui-radius-lg: ${(source.radius.lg.$value.value / 16) * preset.radiusScale}rem;\n  --ui-border-width: ${preset.borderWidth}px;\n  --ui-font: ${font};\n${Object.entries(
         preset.effects[scheme]

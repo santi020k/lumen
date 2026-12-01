@@ -471,6 +471,70 @@ export class LumenScalarFormControlElement extends LumenElement {
   }
 }
 
+const dialogHostSelector = 'lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet'
+
+const dialogTriggerSelector = [
+  '[data-ui-dialog-trigger]',
+  '[data-ui-alert-dialog-trigger]',
+  '[data-ui-drawer-trigger]',
+  '[data-ui-sheet-trigger]'
+].join(', ')
+
+const dialogCloseSelector = [
+  '[data-ui-dialog-close]',
+  '[data-ui-alert-dialog-close]',
+  '[data-ui-drawer-close]',
+  '[data-ui-sheet-close]'
+].join(', ')
+
+const getDialogTriggerTargetId = (trigger: HTMLElement): string | undefined =>
+  trigger.dataset.uiDialogTrigger ??
+  trigger.dataset.uiAlertDialogTrigger ??
+  trigger.dataset.uiDrawerTrigger ??
+  trigger.dataset.uiSheetTrigger
+
+const isDialogControlDisabled = (control: Element, nativeButton: HTMLButtonElement | null): boolean => {
+  const resolvedButton = nativeButton ?? control.querySelector('button')
+
+  return (
+    control.matches(':disabled, [aria-disabled="true"]') ||
+    resolvedButton?.matches(':disabled, [aria-disabled="true"]') === true
+  )
+}
+
+const isNativeBackdropPoint = (dialog: HTMLDialogElement | null, event: MouseEvent): boolean => {
+  if (!dialog || event.target !== dialog) return false
+
+  const bounds = dialog.getBoundingClientRect()
+
+  return (
+    event.clientX < bounds.left ||
+    event.clientX >= bounds.right ||
+    event.clientY < bounds.top ||
+    event.clientY >= bounds.bottom
+  )
+}
+
+const isEligibleAutofocusTarget = (element: HTMLElement): boolean => {
+  if (element.matches(':disabled') || element.closest('[hidden], [inert]')) return false
+
+  if (typeof element.checkVisibility === 'function') {
+    return element.checkVisibility({ visibilityProperty: true })
+  }
+
+  const visibility = getComputedStyle(element).visibility
+
+  return visibility !== 'hidden' && visibility !== 'collapse'
+}
+
+const getDialogActiveElement = (node: Element): Element | null => {
+  const root = node.getRootNode()
+
+  if (root instanceof Document || root instanceof ShadowRoot) return root.activeElement
+
+  return document.activeElement
+}
+
 export class LumenDialogBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
   private lastTrigger: HTMLElement | undefined
@@ -530,32 +594,29 @@ export class LumenDialogBehaviorElement extends LumenElement {
       this.dataset.state = initiallyOpen ? 'open' : 'closed'
     }
 
+    this.#bindNativeDialog(signal)
+
+    this.#bindDialogDismiss(signal)
+
+    this.#bindDialogTriggers(signal)
+  }
+
+  #bindNativeDialog(signal: AbortSignal): void {
+    const nativeDialog = this.#nativeDialog
+
+    if (!nativeDialog) return
+
     let pressStartedOutside = false
 
-    const isBackdropPoint = (event: MouseEvent): boolean => {
-      const nativeDialog = this.#nativeDialog
-
-      if (!nativeDialog || event.target !== nativeDialog) return false
-
-      const bounds = nativeDialog.getBoundingClientRect()
-
-      return (
-        event.clientX < bounds.left ||
-        event.clientX >= bounds.right ||
-        event.clientY < bounds.top ||
-        event.clientY >= bounds.bottom
-      )
-    }
-
-    this.#nativeDialog?.addEventListener(
+    nativeDialog.addEventListener(
       'pointerdown',
       event => {
-        pressStartedOutside = !event.defaultPrevented && isBackdropPoint(event)
+        pressStartedOutside = !event.defaultPrevented && isNativeBackdropPoint(nativeDialog, event)
       },
       { signal }
     )
 
-    this.#nativeDialog?.addEventListener(
+    nativeDialog.addEventListener(
       'pointercancel',
       () => {
         pressStartedOutside = false
@@ -563,10 +624,14 @@ export class LumenDialogBehaviorElement extends LumenElement {
       { signal }
     )
 
-    this.#nativeDialog?.addEventListener(
+    nativeDialog.addEventListener(
       'click',
       event => {
-        const dismiss = pressStartedOutside && event.detail > 0 && !event.defaultPrevented && isBackdropPoint(event)
+        const dismiss =
+          pressStartedOutside &&
+          event.detail > 0 &&
+          !event.defaultPrevented &&
+          isNativeBackdropPoint(nativeDialog, event)
 
         pressStartedOutside = false
 
@@ -577,38 +642,24 @@ export class LumenDialogBehaviorElement extends LumenElement {
       { signal }
     )
 
-    this.#nativeDialog?.addEventListener(
+    nativeDialog.addEventListener(
       'close',
       () => {
         pressStartedOutside = false
 
-        if (this.#nativeDialog?.open) return
+        if (nativeDialog.open) return
 
         this.#returnFocus()
       },
       { signal }
     )
+  }
 
+  #bindDialogDismiss(signal: AbortSignal): void {
     this.addEventListener(
       'click',
       event => {
-        const target = getOwnedTarget(event)
-
-        const closeButton =
-          target instanceof Element ? target.closest('[data-ui-dialog-close], [data-ui-alert-dialog-close]') : null
-
-        const nativeButton = target instanceof Element ? target.closest('button') : null
-        const owner = closeButton?.closest('lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet')
-
-        if (
-          closeButton &&
-          owner === this &&
-          !event.defaultPrevented &&
-          !nativeButton?.disabled &&
-          closeButton.getAttribute('aria-disabled') !== 'true'
-        ) {
-          this.#closeDialog()
-        }
+        this.#handleCloseClick(event)
       },
       { signal }
     )
@@ -616,24 +667,44 @@ export class LumenDialogBehaviorElement extends LumenElement {
     this.addEventListener(
       'keydown',
       event => {
-        if (event.defaultPrevented || event.isComposing) return
-
-        if (event.key === 'Escape') {
-          event.preventDefault()
-
-          this.#closeDialog()
-
-          return
-        }
-
-        if (event.key !== 'Tab') return
-
-        this.#trapFocus(event)
+        this.#handleDialogKeydown(event)
       },
       { signal }
     )
+  }
 
-    this.#bindDialogTriggers(signal)
+  #handleCloseClick(event: MouseEvent): void {
+    if (event.defaultPrevented) return
+
+    const target = getOwnedTarget(event)
+
+    if (!(target instanceof Element)) return
+
+    const closeButton = target.closest(dialogCloseSelector)
+
+    if (!closeButton) return
+
+    if (closeButton.closest(dialogHostSelector) !== this) return
+
+    const nativeButton = target.closest('button')
+
+    if (isDialogControlDisabled(closeButton, nativeButton)) return
+
+    this.#closeDialog()
+  }
+
+  #handleDialogKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing) return
+
+    if (event.key === 'Escape') {
+      event.preventDefault()
+
+      this.#closeDialog()
+
+      return
+    }
+
+    if (event.key === 'Tab') this.#trapFocus(event)
   }
 
   #bindDialogTriggers(signal: AbortSignal): void {
@@ -652,18 +723,7 @@ export class LumenDialogBehaviorElement extends LumenElement {
     triggerRoot.addEventListener(
       'click',
       event => {
-        const target = getOwnedTarget(event)
-
-        const trigger =
-          target instanceof Element
-            ? target.closest<HTMLElement>('[data-ui-dialog-trigger], [data-ui-alert-dialog-trigger]')
-            : null
-
-        const targetId = trigger?.dataset.uiDialogTrigger ?? trigger?.dataset.uiAlertDialogTrigger
-
-        if (!trigger || !this.id || targetId !== this.id) return
-
-        this.#openDialog(trigger)
+        this.#handleTriggerClick(event)
       },
       { signal }
     )
@@ -681,11 +741,59 @@ export class LumenDialogBehaviorElement extends LumenElement {
     )
   }
 
+  #handleTriggerClick(event: Event): void {
+    if (event.defaultPrevented) return
+
+    const target = getOwnedTarget(event)
+    const trigger = target instanceof Element ? target.closest<HTMLElement>(dialogTriggerSelector) : null
+    const nativeButton = target instanceof Element ? target.closest('button') : null
+
+    if (!trigger || isDialogControlDisabled(trigger, nativeButton)) return
+
+    const targetId = getDialogTriggerTargetId(trigger)
+
+    if (!this.id || targetId !== this.id || this.#isOpen()) return
+
+    this.#openDialog(trigger)
+  }
+
   #isOpen(): boolean {
     return this.#nativeDialog?.open === true || this.hasAttribute('open') || this.dataset.state === 'open'
   }
 
+  #presentDialog(): void {
+    const dialog = this.#nativeDialog
+
+    if (!dialog) {
+      this.hidden = false
+
+      this.setAttribute('open', '')
+
+      this.dataset.state = 'open'
+
+      return
+    }
+
+    if (typeof dialog.showModal === 'function' && !dialog.open) {
+      dialog.showModal()
+    } else {
+      dialog.setAttribute('open', '')
+    }
+  }
+
+  #getAutofocusTarget(): HTMLElement | undefined {
+    const candidates = this.#dialogRoot.querySelectorAll<HTMLElement>('[autofocus]')
+
+    for (const candidate of candidates) {
+      if (isEligibleAutofocusTarget(candidate)) return candidate
+    }
+
+    return undefined
+  }
+
   #openDialog(trigger?: HTMLElement): void {
+    if (this.#isOpen()) return
+
     if (trigger) {
       if (!trigger.id) {
         trigger.id = createId('ui-trigger')
@@ -694,23 +802,11 @@ export class LumenDialogBehaviorElement extends LumenElement {
       this.lastTrigger = trigger
     }
 
-    const dialog = this.#nativeDialog
+    this.#presentDialog()
 
-    if (dialog) {
-      if (typeof dialog.showModal === 'function' && !dialog.open) {
-        dialog.showModal()
-      } else {
-        dialog.setAttribute('open', '')
-      }
-    } else {
-      this.hidden = false
+    const focusTarget = this.#getAutofocusTarget() ?? getFocusable(this.#dialogRoot)[0]
 
-      this.setAttribute('open', '')
-
-      this.dataset.state = 'open'
-    }
-
-    getFocusable(this.#dialogRoot)[0]?.focus({ preventScroll: true })
+    focusTarget?.focus({ preventScroll: true })
   }
 
   #closeDialog(): void {
@@ -739,17 +835,12 @@ export class LumenDialogBehaviorElement extends LumenElement {
 
   #trapFocus(event: KeyboardEvent): void {
     const focusable = getFocusable(this.#dialogRoot)
-
-    if (!focusable.length) return
-
     const first = focusable[0]
     const last = focusable.at(-1)
 
     if (!first || !last) return
 
-    const root = this.getRootNode()
-    const inRoot = root instanceof Document || root instanceof ShadowRoot
-    const activeElement = inRoot ? root.activeElement : document.activeElement
+    const activeElement = getDialogActiveElement(this)
 
     if (event.shiftKey && activeElement === first) {
       event.preventDefault()

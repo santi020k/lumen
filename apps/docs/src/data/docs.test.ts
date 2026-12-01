@@ -92,11 +92,13 @@ describe('component docs snippets', () => {
       'Combobox',
       'CoverImage',
       'Dialog',
+      'Parallax',
       'PhoneInput',
       'Tabs',
       'Textarea',
       'ThemeToggle',
-      'Toast'
+      'Toast',
+      'ViewProgress'
     ]) {
       const component = componentDocs.find(entry => entry.name === name)
 
@@ -106,6 +108,32 @@ describe('component docs snippets', () => {
     expect(componentDocs.find(entry => entry.name === 'PieChart')?.adapterNotes?.[0]?.text).toContain(
       'array containing its series'
     )
+  })
+
+  it('keeps clipped Parallax examples covered at every offset', () => {
+    const source = readFileSync(join(examplesDirectory, 'Parallax.astro'), 'utf8')
+
+    const clippedTags = [...source.matchAll(/<Parallax\b[^>]*>/g)]
+      .map(match => match[0])
+      .filter(tag => /\sclip[\s>]/.test(tag))
+
+    expect(clippedTags.length).toBeGreaterThan(0)
+
+    for (const tag of clippedTags) {
+      const matches = [...tag.matchAll(/\s(from|to|zoom)=\{(-?\d+(?:\.\d+)?)\}/g)]
+      const props = new Map(matches.map(match => [match[1], Number(match[2])] as const))
+      // Zoom scales around the center, so each edge gains (zoom - 1) / 2 of the height to cover the travel.
+      const travel = Math.max(Math.abs(props.get('from') ?? -6), Math.abs(props.get('to') ?? 6)) / 100
+
+      expect(props.get('zoom') ?? 1).toBeGreaterThanOrEqual(1 + 2 * travel)
+    }
+  })
+
+  it('points React ErrorState readers at ErrorBoundary', () => {
+    const errorState = componentDocs.find(entry => entry.name === 'ErrorState')
+
+    expect(errorState?.adapterNotes?.find(note => note.framework === 'React')?.text).toContain('ErrorBoundary')
+    expect(errorState?.guidance?.distinction).toContain('ErrorBoundary')
   })
 
   it('group similar components into valid comparison collections', () => {
@@ -138,15 +166,41 @@ describe('component docs snippets', () => {
         .map(component => component.name)
         .sort()
     ).toEqual([
+      'AppHeader',
+      'CharacterCount',
       'CheckboxCard',
+      'FeatureGrid',
+      'FormattedNumber',
+      'HeadingAnchor',
+      'Hero',
+      'InstallCommand',
+      'LoadMore',
       'Marquee',
+      'PageHeader',
+      'PageNav',
+      'Parallax',
       'RadioCard',
+      'ReorderableList',
+      'RouteProgress',
       'SecretValue',
+      'SectionHeader',
+      'SelectionBar',
+      'SettingsRow',
       'ShareLinks',
+      'SidebarItem',
+      'SiteFooter',
+      'SiteHeader',
       'SplitText',
+      'StatGroup',
+      'StatusDot',
+      'Steps',
+      'SwipeCard',
+      'Terminal',
       'Testimonial',
       'TestimonialGroup',
-      'TextRoll'
+      'TextRoll',
+      'Timer',
+      'ViewProgress'
     ])
 
     for (const { figmaNodeId } of mappedComponents) {
@@ -186,7 +240,7 @@ describe('component docs snippets', () => {
     expect(imageExample).toContain('alt="Lumen UI logo"')
     expect(imageExample).not.toContain('invertOnDark')
     expect(imageExample).toContain('layout="fixed"')
-    expect(imageExample).toContain('width="310"')
+    expect(imageExample).toContain('width="268"')
     expect(linkExample).toContain('href="/docs"')
     expect(skipLinkExample).toContain('href="#skip-link-demo-target"')
     expect(skipLinkExample).toContain('id="skip-link-demo-target"')
@@ -205,14 +259,21 @@ describe('component docs snippets', () => {
       readFileSync(join(publicDirectory, fileName), 'utf8')
     )
     const componentSource = readFileSync(join(dataDirectory, '..', 'components', 'LumenLogo.astro'), 'utf8')
-    const monogramPath = 'M305 0L21 0L21 38Q54 38'
+    const monogramPath = 'M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28'
 
     for (const source of [...logoSources, componentSource]) {
       expect(source).toContain(monogramPath)
-      expect(source).toContain('cx="50.5"')
+      expect(source).toContain('cx="51"')
+      expect(source).toContain('stroke-width="6.5"')
+      expect(source).toContain('stroke-linecap="round"')
+      expect(source).not.toContain('M305 0L21 0L21 38Q54 38')
       expect(source).not.toContain('<text')
       expect(source).not.toContain('font-family=')
     }
+
+    expect(
+      readFileSync(join(publicDirectory, '../../../examples/astro-starter/src/assets/lumen-icon.svg'), 'utf8')
+    ).toBe(logoSources[1])
   })
 
   it('keeps Toast as the single documented notification entry point', () => {

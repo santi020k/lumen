@@ -1022,6 +1022,23 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-data-table tbody tr[data-state="selected"]')
   })
 
+  it('ships expandable DataTable records with a no-JavaScript fallback', async () => {
+    const [component, styles] = await Promise.all([
+      readFile(new URL('./components/DataTable.astro', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
+
+    expect(component).toContain('detailsKey?: string')
+    expect(component).toContain('expandedRowIds?: readonly string[]')
+    expect(component).toContain('data-ui-datatable-expand')
+    expect(component).toContain('aria-controls={record.regionId}')
+    expect(component).toContain('data-ui-datatable-detail')
+    expect(component).toContain('colspan={columns.length}')
+    expect(component).toContain("layout === 'records' && 'ui-table-wrap--records'")
+    expect(styles).toContain('.ui-table-wrap--records tbody tr + tr[data-ui-datatable-detail]')
+    expect(styles).toContain('.ui-data-table__expand[aria-expanded="true"]')
+  })
+
   it('keeps accessibility and sanitization guards in component sources', async () => {
     const [aspectRatio, avatar, field, runtime] = await Promise.all([
       readFile(new URL('./components/AspectRatio.astro', packageRoot), 'utf8'),
@@ -1136,7 +1153,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(glassExample).toContain('data-ui-theme-export')
     expect(runtime).toContain('data-ui-theme-primary-hex')
     expect(runtime).toContain('data-ui-theme-export-format')
-    expect(runtime).toContain('exportThemeFigmaVariables')
+    expect(runtime).toContain('exportThemeBuilderValue')
     expect(runtime).toContain("'ui:theme-change'")
     expect(runtime).toContain("'ui:theme-export'")
   })

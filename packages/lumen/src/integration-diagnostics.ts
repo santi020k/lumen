@@ -388,6 +388,28 @@ const getApplicationSources = (
   return sources
 }
 
+const coreExportFinding = (
+  file: string,
+  removal: Extract<Lumen6Removal, { kind: 'core-export' }>
+): LumenDiagnosticFinding => {
+  const renamed = removal.replacement === removal.importName
+  const aliased = removal.local !== removal.removed
+  const name = renamed && aliased ? `${removal.importName} as ${removal.local}` : removal.importName
+  const binding = removal.typeOnly ? `type ${name}` : name
+  let references = ` Replace ${removal.local} with ${removal.replacement}.`
+
+  if (renamed) references = aliased ? '' : ` Update references to ${removal.removed} as well.`
+
+  const note = removal.note === undefined ? '' : ` ${removal.note}`
+
+  return finding(
+    file,
+    'removed-core-export',
+    `The deprecated ${removal.removed} alias was removed in Lumen 6.0 and is no longer exported from ${removal.module}.`,
+    `Import ${removal.importName} instead: import { ${binding} } from '${removal.replacementModule}'.${references}${note}`
+  )
+}
+
 const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagnosticFinding => {
   if (removal.kind === 'icon-export') {
     const binding =
@@ -399,6 +421,18 @@ const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagno
       `The ${removal.removed} icon export was renamed in Lumen 6.0 and is no longer exported from ${removal.module}.`,
       `Import ${removal.replacement} instead: import { ${binding} } from '${removal.module}'.` +
         (removal.local === removal.removed ? ` Update references to ${removal.removed} as well.` : '')
+    )
+  }
+
+  if (removal.kind === 'core-export') return coreExportFinding(file, removal)
+
+  if (removal.kind === 'icon-name') {
+    return finding(
+      file,
+      'removed-icon-name',
+      `<${removal.tag} ${removal.attribute}="${removal.removed}"> uses an icon alias that Lumen 6.0 no longer resolves, so no icon renders.`,
+      `Use the canonical icon name instead: ${removal.attribute}="${removal.replacement}".`,
+      'advisory'
     )
   }
 
@@ -424,46 +458,8 @@ const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagno
 const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): LumenDiagnosticFinding[] =>
   sources.flatMap(item => {
     const file = relative(root, item.file)
-    const findings: LumenDiagnosticFinding[] = []
 
-    if (/surface\s*=\s*["']glass["']/u.test(item.source)) {
-      findings.push(
-        finding(
-          file,
-          'removed-surface-glass',
-          'The surface="glass" alias was removed in Lumen 1.0 and no longer applies glass styling.',
-          'Replace it with the glass prop or attribute.',
-          'advisory'
-        )
-      )
-    }
-
-    if (item.source.includes('ui:datatable-selection-change')) {
-      findings.push(
-        finding(
-          file,
-          'removed-datatable-event',
-          'The ui:datatable-selection-change event alias was removed in Lumen 1.0 and is no longer dispatched.',
-          'Rename it to ui:data-table-selection-change.',
-          'advisory'
-        )
-      )
-    }
-
-    if (item.imports.astro.rootNames.includes('UIPrimitives')) {
-      findings.push(
-        finding(
-          file,
-          'removed-root-export',
-          'UIPrimitives is no longer exported from the @santi020k/lumen-astro package root.',
-          "Import the default runtime instead: import UIPrimitives from '@santi020k/lumen-astro/runtime'."
-        )
-      )
-    }
-
-    findings.push(...findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal)))
-
-    return findings
+    return findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal))
   })
 
 const hasImportedPrimitive = (sources: SourceEntry[], names: readonly string[]): boolean =>
@@ -1237,7 +1233,7 @@ const collectCssFindings = (root: string, boundaries: ApplicationBoundary[]): Lu
 const namedAppearance = (name: string, value: string): string | undefined => {
   if (
     name === 'data-lumen-preset' &&
-    ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'studio', 'glass'].includes(value)
+    ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic', 'studio', 'glass'].includes(value)
   )
     return value
 
@@ -1353,7 +1349,7 @@ const collectSelectiveStyleFindings = (
     finding(
       relative(root, boundary.root) || '.',
       'framework-style-missing',
-      `The v5 selective setup is missing ${path}.`,
+      `The selective style setup is missing ${path}.`,
       framework === 'astro'
         ? 'Framework components import CSS automatically. For manual markup, import the foundation and matching component CSS.'
         : 'Import the foundation and required component CSS, use an installed lumen add wrapper, or choose full styles.css.'
@@ -1371,7 +1367,7 @@ const collectFrameworkStyleFindings = (
     const styleImport = styleImportByFramework[framework]
     const references = boundary.sources.filter(item => getPackageReferences(item.source).includes(styleImport))
 
-    if (references.length === 0 && boundary.deliveryVersions[framework] === 'v5') {
+    if (references.length === 0 && boundary.deliveryVersions[framework] === 'selective') {
       return collectSelectiveStyleFindings(repositoryRoot, { ...boundary, sources: selectiveSources }, framework)
     }
 
@@ -1563,7 +1559,7 @@ export const createLumenSetup = (framework: 'astro' | 'elements' | 'react', tail
     const tailwindGuidance = tailwind ? `/* Global stylesheet, before importing the layout: */\n${styles}\n\n` : ''
 
     return `${tailwindGuidance}---
-// Lumen v5 components import their foundation and component CSS automatically.
+// Lumen components import their foundation and component CSS automatically.
 // Static components need no runtime. Mount once for interactive components.
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 ---
@@ -1576,7 +1572,7 @@ import UIPrimitives from '@santi020k/lumen-astro/runtime'
 
   return `${styles}
 
-/* Lumen v5: component wrappers installed by lumen add include their component CSS.
+/* Lumen: component wrappers installed by lumen add include their component CSS.
    Elements wrappers register only their selected constructor.
    If importing primitives directly, also import each required styles/components/<name>.css.
    Full styles.css remains an explicit convenience alternative. */`

@@ -2,8 +2,8 @@
 
 This guide covers the released Lumen 4 contracts, using `v3.0.1` as the Swift API baseline.
 Use the [release manifest](../registry/release-manifest.json) for current package versions and
-the [v4 contract](../registry/lumen-4-contract.json) for the original major-version migration.
-Applications already on v4 can start with the [v4.2 highlights](lumen-4.2.md).
+the [v4 contract](https://github.com/santi020k/lumen/blob/v5.4.0/registry/lumen-4-contract.json) for the original major-version migration.
+Applications already on v4 can start with the [v4.2 highlights](releases/v4.2.0.md).
 
 ## Upgrade the dependencies
 
@@ -29,11 +29,15 @@ Astro still imports its default runtime from `@santi020k/lumen-astro/runtime`; R
 matching stylesheet and existing integration setup. Check adapter manifests and the
 [native compatibility matrix](native-compatibility.md) for runtime and peer constraints.
 
-The v4 umbrella CLI provides a conservative source migration preview:
+> **Note:** Lumen 6 removed the automated `lumen migrate v4` migration from the `lumen` CLI. This
+> guide remains as a manual reference. To run the migration, use the Lumen 5 CLI without installing
+> it in the project, then continue with the later guides.
+
+The Lumen 5 CLI provides a conservative source migration preview:
 
 ```sh
-lumen migrate v4 --dry-run
-lumen migrate v4 --apply
+npx @santi020k/lumen@5 migrate v4 --dry-run
+npx @santi020k/lumen@5 migrate v4 --apply
 ```
 
 It rewrites literal Stack/Grid gaps from v3 `md`/`lg`/`xl` to v4 `group`/`xl`/`2xl`, including
@@ -346,7 +350,7 @@ No application data migration is involved.
 
 ## Native rebuild checklist
 
-The [v4 contract](../registry/lumen-4-contract.json) lists the reviewed Swift diagnostics relative
+The [v4 contract](https://github.com/santi020k/lumen/blob/v5.4.0/registry/lumen-4-contract.json) lists the reviewed Swift diagnostics relative
 to `v3.0.1`. Defaulted parameters preserve many ordinary source calls but change method references
 and compiled signatures. Rebuild app and framework targets; do not reuse binaries compiled
 against v3. Replace stored initializer/function references with closures that call the v4 API

@@ -51,6 +51,7 @@
     "LumenButtonGroupOrientation",
     "LumenButtonIntent",
     "LumenButtonMetrics",
+    "LumenButtonTone",
     "LumenCalendar",
     "LumenCalendarDay",
     "LumenCalendarEvent",

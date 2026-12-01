@@ -3,11 +3,11 @@
 Choose a starting appearance once, then customize semantic tokens and compose the same public
 components. Presets change presentation; they preserve component behavior and application data.
 
-| Preset    | Appearance                                                                                     | Recommended surface material          |
-| --------- | ---------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `default` | Warm paper or charcoal surfaces, deep cyan actions and restrained shadows                      | Solid                                 |
-| `studio`  | PostLens-inspired neutral surfaces, monochrome actions, smaller radii and restrained elevation | Solid                                 |
-| `glass`   | Default semantic colors with more generous radii and glass effect tokens                       | Glass on selected supporting surfaces |
+| Preset    | Appearance                                                                                                              | Recommended surface material          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `default` | Cool near-white or graphite surfaces, graphite primary actions, violet focus and selection, Inter and 8/12/16px corners | Solid                                 |
+| `studio`  | PostLens-inspired neutral surfaces, monochrome actions, smaller radii and restrained elevation                          | Solid                                 |
+| `glass`   | Default semantic colors with more generous radii and glass effect tokens                                                | Glass on selected supporting surfaces |
 
 Status colors retain their semantic roles. Light and dark schemes remain independent from the
 preset. A preset does not reproduce PostLens's editor layout or bring photo workflows into Lumen.
@@ -29,6 +29,7 @@ your web adapter, Core, or the umbrella package. Each entry works independently.
 | `styles/themes/voltage.css`   | Use `data-lumen-preset="voltage"` for dense product UI: graphite neutrals, electric indigo actions, a lime accent, Inter with tabular numbers, tighter radii and 1px ring outlines instead of blurred shadows. Controls are compact on fine pointers; coarse pointers keep 44px targets. Dark mode uses near-black surfaces.                                                                                                                                        |
 | `styles/themes/signal.css`    | Use `data-lumen-preset="signal"` for an expressive, graphic look: warm light canvas, vermilion actions, a cobalt accent, heavy Bricolage Grotesque headings, ink borders and solid offset shadows. Pressed buttons shift into their shadow unless reduced motion is requested. Dark mode uses warm charcoal surfaces.                                                                                                                                               |
 | `styles/themes/kinjar.css`    | Use `data-lumen-preset="kinjar"` for a warm, trustworthy family and education look: oat canvas, sprout-green actions, a honey accent, deep night ink, Manrope headings, pill-shaped buttons, soft brand-tinted shadows and comfortable density. Dark mode uses deep blue-green surfaces.                                                                                                                                                                            |
+| `styles/themes/classic.css`   | Use `data-lumen-preset="classic"` to keep the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat, 6/10/12px radii, the v5 chart palette and the v6 accessible status colors. Controls keep the default shape, flat shadows and comfortable density. Dark mode uses teal-tinted charcoal surfaces.                                                                                                                                             |
 | `styles/effects/glass.css`    | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables.                                                                                                                                                                                                                                                                                                            |
 | `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. Set `data-theme="santi020k-mono-light"` or `data-theme="santi020k-mono-dark"` for the monochrome palette: ink on white, white on near-black, ink actions (`--brand-solid` is ink, not violet), and violet kept for charts through `--ui-website-brand`. This entry also styles `Code` with `theme="santi020k"`. |
 
@@ -52,28 +53,30 @@ import '@santi020k/lumen-astro/styles/effects/glass.css'
 </section>
 ```
 
-Paper, Field, Clay, Luminous, Voltage, Signal and KinJar have optional web stylesheets. Import any of them from the adapter already in the app.
+Paper, Field, Clay, Luminous, Voltage, Signal, KinJar and Classic have optional web stylesheets. Import any of them from the adapter already in the app.
 For example, import `@santi020k/lumen-react/styles/themes/paper.css` and set
 `data-lumen-preset="paper"` on the article or application root. Switch the surrounding
 `data-theme` between `lumen-light` and `lumen-dark`, or set `data-lumen-scheme="dark"`
 on the preset itself. The same markup works for a form. Paper, Field and Clay use system fonts
-and solid surfaces. The Core preset builder accepts `default`, `studio` and `glass`. Mobile adapters also expose Paper, Field, Clay, Luminous, Voltage, Signal, KinJar and santi020k as named themes.
+and solid surfaces. The Core preset builder accepts `default`, `studio` and `glass`. Mobile adapters also expose Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Classic and santi020k as named themes.
 
 To choose a product theme, start from the interface rather than the brand color. Clay suits warm,
 calm product screens. Luminous is a bright, friendly general-purpose look; it is planned to become
 the default appearance in Lumen v6. Voltage suits data-heavy tools, tables and dashboards where
 density and aligned numbers matter. Signal suits marketing pages, launches and other expressive
 surfaces. KinJar is a warm, trustworthy theme for family and education products, such as
-household records and money lessons. Each keeps the same components and semantic token roles, so
+household records and money lessons. Classic keeps the Lumen 5 default look for apps that want
+to upgrade to v6 without a visual change. Each keeps the same components and semantic token roles, so
 switching is a stylesheet and attribute change.
 
-Luminous, Voltage, Signal and KinJar each self-host one open-licensed font with `@font-face`
-(Manrope for Luminous and KinJar, Inter for Voltage and Bricolage Grotesque for Signal, in latin
+Luminous, Voltage, Signal, KinJar and Classic each self-host one open-licensed font with `@font-face`
+(Manrope for Luminous and KinJar, Inter for Voltage, Bricolage Grotesque for Signal and Montserrat
+for Classic, in latin
 and latin-ext WOFF2 subsets with `font-display: swap`). The browser downloads a file only when
 text in that theme renders. The faces use private family names such as `Lumen Manrope`, so they
 never replace a font your app already loads or installs. The files ship in the `fonts/` directory
 of `@santi020k/lumen-core` and `@santi020k/lumen`, where the stylesheets reference them, and their
-licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes all four
+licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes all five
 themes. A preset nested inside one of
 these themes starts again from the foundation font, borders, shadows and density.
 
@@ -232,6 +235,10 @@ import `luminousTheme`, `voltageTheme`, `signalTheme` or `kinjarTheme` from
 `@santi020k/lumen-react-native/themes/<name>`, or use `LumenNamedTheme.luminous` or
 `LumenNamedTheme.kinjar` in SwiftUI and `LumenNamedThemes.Luminous` or `LumenNamedThemes.Kinjar`
 in Compose.
+Classic keeps the Lumen 5 default look with bundled Montserrat: import `classicTheme` from
+`@santi020k/lumen-react-native/themes/classic`, or use `LumenNamedTheme.classic` in SwiftUI and
+`LumenNamedThemes.Classic` in Compose. Its success buttons keep a white label in light mode and a
+dark label in dark mode.
 The santi020k theme uses ink for filled primary actions and violet for emphasis and charts.
 In light mode status labels use ink on pale surfaces. Success buttons use a dark label in both schemes.
 Each has a light and a dark palette. Use a named theme at the root or give a single section its

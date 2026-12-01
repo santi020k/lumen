@@ -85,6 +85,30 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+test('ScrollReveal composes curtain, distance and scene classes', () => {
+  const reveal = mount(createElement(ScrollReveal, { animation: 'curtain', distance: 'lg', duration: 'scene' }))
+  expect([...reveal.classList]).toEqual(
+    expect.arrayContaining([
+      'ui-scroll-reveal',
+      'ui-scroll-reveal-curtain',
+      'ui-reveal-distance-lg',
+      'ui-motion-duration-scene'
+    ])
+  )
+})
+
+test('RevealGroup composes rule, the default distance and entrance classes', () => {
+  const group = mount(createElement(RevealGroup, { animation: 'rule', duration: 'entrance' }, createElement('hr')))
+  expect([...group.classList]).toEqual(
+    expect.arrayContaining([
+      'ui-reveal-group',
+      'ui-reveal-group-rule',
+      'ui-reveal-distance-md',
+      'ui-motion-duration-entrance'
+    ])
+  )
+})
+
 describe.each(components)('$name', ({ render }) => {
   test('observes its root with a clamped threshold and disconnects on unmount', () => {
     const reveal = mount(render(true))

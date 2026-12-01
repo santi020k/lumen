@@ -1387,13 +1387,22 @@ behaviorTest(['PasswordField'], 'PasswordField toggles visibility and restores i
   const preview = page.locator('.component-doc-preview')
   const input = preview.getByRole('textbox', { name: 'Password' })
   const toggle = preview.locator('[data-ui-password-toggle]')
+  const showIcon = toggle.locator('[data-ui-password-icon="show"]')
+  const hideIcon = toggle.locator('[data-ui-password-icon="hide"]')
 
   await expect(input).toHaveAttribute('type', 'password')
+  await expect(toggle).toHaveAttribute('aria-label', 'Show password')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(showIcon).toBeVisible()
+  await expect(hideIcon).toBeHidden()
   await toggle.click()
 
   await expect(input).toHaveAttribute('type', 'text')
   await expect(input).toBeFocused()
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(toggle).toHaveAttribute('aria-label', 'Hide password')
+  await expect(showIcon).toBeHidden()
+  await expect(hideIcon).toBeVisible()
 })
 
 behaviorTest(['Progress'], 'Progress synchronizes its visual and ARIA values from runtime events', async ({ page }) => {
@@ -1452,9 +1461,11 @@ test('Tabs switches regression fixture preserves localized and accessible SSR co
   await expect(page.getByRole('heading', { name: 'Interaction regression fixture' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Alex Smith' })).toBeVisible()
   const toggle = page.getByRole('button', { name: 'Mostrar' })
-  await expect(toggle).toHaveText('Mostrar')
+  // The localized labels are the accessible name; the toggle itself shows only an eye icon.
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(toggle).toHaveText('')
   await toggle.click()
-  await expect(page.getByRole('button', { name: 'Ocultar' })).toHaveText('Ocultar')
+  await expect(page.getByRole('button', { name: 'Ocultar' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('[role="treeitem"]').nth(1)).toHaveAttribute('aria-level', '2')
   expect(
     await page

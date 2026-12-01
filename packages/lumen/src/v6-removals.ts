@@ -14,6 +14,7 @@ import {
 } from 'typescript'
 
 import { findMarkupTagEnd, getMarkupStart, getTagNameEnd, parseMarkupAttributes } from './source-parsing.js'
+import { lumen6RemovedIconNames } from './v6-removed-icon-names.js'
 
 /**
  * Lucide static web icon exports renamed in Lumen 6. Keep in sync with the "Icon renames" table in
@@ -77,6 +78,80 @@ export const lumen6IconModules: ReadonlySet<string> = new Set([
   '@santi020k/lumen-react/icons'
 ])
 
+/** Modules that export the Lumen 6 color token replacements. */
+const lumen6ColorTokenModules = ['@santi020k/lumen', '@santi020k/lumen-core', '@santi020k/lumen-core/tokens'] as const
+
+interface Lumen6CoreReplacement {
+  /** Binding to import instead. */
+  importName: string
+  /** Modules that export `importName`; other imports point to the core root entry. */
+  modules: readonly string[]
+  /** Extra guidance when the replacement is not a drop-in rename. */
+  note?: string
+  /** Expression or type that replaces each use. */
+  replacement: string
+  /** Whether the replacement must be imported with `type`. */
+  typeOnly?: boolean
+}
+
+/** Deprecated core aliases removed in Lumen 6 and their replacements. */
+export const lumen6RemovedCoreExports = {
+  exportThemeFigmaVariables: {
+    importName: 'exportLumenThemePackFigma',
+    modules: ['@santi020k/lumen-core'],
+    note: "exportLumenThemePackFigma takes a LumenThemePack and returns light and dark modes; for single-mode theme builder output use exportThemeBuilderValue(tokens, scheme, 'figma').",
+    replacement: 'exportLumenThemePackFigma'
+  },
+  LumenDateLocale: {
+    importName: 'LumenLocale',
+    modules: ['@santi020k/lumen-core'],
+    replacement: 'LumenLocale',
+    typeOnly: true
+  },
+  lumenChart: {
+    importName: 'lumenChartCssColorTokens',
+    modules: lumen6ColorTokenModules,
+    replacement: 'lumenChartCssColorTokens.light'
+  },
+  lumenColors: {
+    importName: 'lumenCssColorTokens',
+    modules: lumen6ColorTokenModules,
+    replacement: 'lumenCssColorTokens.light'
+  },
+  lumenDarkChart: {
+    importName: 'lumenChartCssColorTokens',
+    modules: lumen6ColorTokenModules,
+    replacement: 'lumenChartCssColorTokens.dark'
+  },
+  lumenDarkColors: {
+    importName: 'lumenCssColorTokens',
+    modules: lumen6ColorTokenModules,
+    replacement: 'lumenCssColorTokens.dark'
+  },
+  lumenDateLocales: { importName: 'lumenLocales', modules: ['@santi020k/lumen-core'], replacement: 'lumenLocales' },
+  resolveLumenDateLocale: {
+    importName: 'resolveLumenLocale',
+    modules: ['@santi020k/lumen-core'],
+    replacement: 'resolveLumenLocale'
+  }
+} as const satisfies Readonly<Record<string, Lumen6CoreReplacement>>
+
+export type Lumen6RemovedCoreExport = keyof typeof lumen6RemovedCoreExports
+
+/** Public modules that exposed the removed core aliases. Lumen core has no dates subpath export. */
+export const lumen6CoreModules: ReadonlySet<string> = new Set([
+  '@santi020k/lumen',
+  '@santi020k/lumen-core',
+  '@santi020k/lumen-core/figma',
+  '@santi020k/lumen-core/tokens'
+])
+
+const isRemovedCoreExport = (name: string): name is Lumen6RemovedCoreExport => {
+  const removed: Readonly<Record<string, unknown>> = lumen6RemovedCoreExports
+
+  return Object.hasOwn(removed, name)
+}
+
 const isRenamedIconExport = (name: string): name is Lumen6RenamedIconExport => {
   const renamed: Readonly<Record<string, string>> = lumen6RenamedIconExports
 
@@ -91,12 +166,33 @@ interface Lumen6IconRemoval {
   replacement: string
 }
 
+interface Lumen6CoreRemoval {
+  importName: string
+  kind: 'core-export'
+  local: string
+  module: string
+  note?: string
+  removed: Lumen6RemovedCoreExport
+  replacement: string
+  /** Module to import the replacement from. */
+  replacementModule: string
+  typeOnly: boolean
+}
+
 interface Lumen6MarkupRemoval {
   kind: 'card-glass-variant' | 'phone-countries'
   tag: string
 }
 
-export type Lumen6Removal = Lumen6IconRemoval | Lumen6MarkupRemoval
+interface Lumen6IconNameRemoval {
+  attribute: 'icon' | 'name'
+  kind: 'icon-name'
+  removed: string
+  replacement: string
+  tag: string
+}
+
+export type Lumen6Removal = Lumen6CoreRemoval | Lumen6IconNameRemoval | Lumen6IconRemoval | Lumen6MarkupRemoval
 
 interface ModuleBinding {
   imported: string
@@ -212,6 +308,9 @@ const componentLocals = (bindings: readonly ModuleBinding[], component: string):
       .map(binding => binding.local)
   )
 
+const lumenComponentLocals = (bindings: readonly ModuleBinding[]): Set<string> =>
+  new Set(bindings.filter(binding => lumenComponentModule.test(binding.module)).map(binding => binding.local))
+
 const isGlassValue = (kind: string, value: string | undefined): boolean => {
   if (value === undefined) return false
 
@@ -222,16 +321,88 @@ const isGlassValue = (kind: string, value: string | undefined): boolean => {
 
 interface TagTargets {
   cards: ReadonlySet<string>
+  components: ReadonlySet<string>
+  icons: ReadonlySet<string>
   phones: ReadonlySet<string>
 }
 
-const tagRemovals = (
+type MarkupAttribute = ReturnType<typeof parseMarkupAttributes>[number]
+
+// Mirrors the core icon registry normalization; both patterns match in linear time.
+const toIconKey = (value: string): string =>
+  value
+    .trim()
+    .replaceAll(/([a-z0-9])([A-Z])/gu, '$1-$2')
+    .replaceAll(/[\s_]+/gu, '-')
+    .toLowerCase()
+
+const isStringQuote = (value: string | undefined): value is '"' | "'" | '`' =>
+  value === '"' || value === "'" || value === '`'
+
+/** Returns a static string attribute value, including a quoted JSX or Astro expression such as {'x'}. */
+const staticStringValue = ({ value, valueKind }: MarkupAttribute): string | undefined => {
+  if (value === undefined || valueKind === 'boolean') return undefined
+
+  if (valueKind === 'literal') return value
+
+  const expression = value.trim()
+  const quote = expression[0]
+
+  if (expression.length < 2 || !isStringQuote(quote) || expression.at(-1) !== quote) return undefined
+
+  const inner = expression.slice(1, -1)
+
+  return inner.includes(quote) || inner.includes('\\') || inner.includes('${') ? undefined : inner
+}
+
+const removedIconName = (
+  attribute: MarkupAttribute
+): Pick<Lumen6IconNameRemoval, 'removed' | 'replacement'> | undefined => {
+  const value = staticStringValue(attribute)
+
+  if (value === undefined) return undefined
+
+  // Lumen 6 also removed the `brand:x` alias from @santi020k/lumen-icons-brand.
+  if (value.trim().toLowerCase() === 'brand:x') return { removed: 'brand:x', replacement: 'brand:x-twitter' }
+
+  // Other prefixed names resolve through registered icon packs, which keep their own names.
+  if (value.includes(':')) return undefined
+
+  const removed = toIconKey(value)
+  const replacement = Object.hasOwn(lumen6RemovedIconNames, removed) ? lumen6RemovedIconNames[removed] : undefined
+
+  return replacement === undefined ? undefined : { removed, replacement }
+}
+
+const iconNameRemovals = (
   tag: string,
-  attributes: ReturnType<typeof parseMarkupAttributes>,
+  attributes: readonly MarkupAttribute[],
   targets: TagTargets
-): Lumen6Removal[] => {
+): Lumen6IconNameRemoval[] => {
+  const element = tag.toLowerCase()
+  const isElement = element.startsWith('lumen-')
+
+  if (!isElement && !targets.components.has(tag)) return []
+
+  const isIcon = isElement ? element === 'lumen-icon' : targets.icons.has(tag)
+
+  const iconAttribute = (name: string): Lumen6IconNameRemoval['attribute'] | undefined => {
+    if (name === 'icon') return 'icon'
+
+    return isIcon && name === 'name' ? 'name' : undefined
+  }
+
+  return attributes.flatMap((attribute): Lumen6IconNameRemoval[] => {
+    const name = iconAttribute(attribute.name)
+    const removal = name ? removedIconName(attribute) : undefined
+
+    return name && removal ? [{ attribute: name, kind: 'icon-name', tag, ...removal }] : []
+  })
+}
+
+const tagRemovals = (tag: string, attributes: MarkupAttribute[], targets: TagTargets): Lumen6Removal[] => {
   const isElementCard = tag.toLowerCase() === 'lumen-card'
-  const removals: Lumen6Removal[] = []
+  const removals: Lumen6Removal[] = [...iconNameRemovals(tag, attributes, targets)]
 
   if (
     (isElementCard || targets.cards.has(tag)) &&
@@ -248,7 +419,7 @@ const tagRemovals = (
 }
 
 const isTargetTag = (tag: string, targets: TagTargets): boolean =>
-  tag.toLowerCase() === 'lumen-card' || targets.cards.has(tag) || targets.phones.has(tag)
+  tag.toLowerCase().startsWith('lumen-') || targets.components.has(tag)
 
 // Linear scan: every character is visited by at most one tag scan because the cursor always moves
 // past the end of an inspected tag, and attribute parsing is bounded to the tag slice.
@@ -289,28 +460,55 @@ const markupRemovals = (source: string, file: string, targets: TagTargets): Lume
   return removals
 }
 
-/** Finds Lumen 6 removed public surfaces used by one consumer source file. */
-const iconRemovals = (binding: ModuleBinding): Lumen6Removal[] => {
-  if (!lumen6IconModules.has(binding.module) || !isRenamedIconExport(binding.imported)) return []
+const bindingRemovals = (binding: ModuleBinding): Lumen6Removal[] => {
+  if (lumen6IconModules.has(binding.module) && isRenamedIconExport(binding.imported)) {
+    return [
+      {
+        kind: 'icon-export',
+        local: binding.local,
+        module: binding.module,
+        removed: binding.imported,
+        replacement: lumen6RenamedIconExports[binding.imported]
+      }
+    ]
+  }
 
-  return [
-    {
-      kind: 'icon-export',
-      local: binding.local,
-      module: binding.module,
-      removed: binding.imported,
-      replacement: lumen6RenamedIconExports[binding.imported]
-    }
-  ]
+  if (lumen6CoreModules.has(binding.module) && isRemovedCoreExport(binding.imported)) {
+    const replacement: Lumen6CoreReplacement = lumen6RemovedCoreExports[binding.imported]
+
+    return [
+      {
+        importName: replacement.importName,
+        kind: 'core-export',
+        local: binding.local,
+        module: binding.module,
+        ...(replacement.note === undefined ? {} : { note: replacement.note }),
+        removed: binding.imported,
+        replacement: replacement.replacement,
+        replacementModule: replacement.modules.includes(binding.module) ? binding.module : '@santi020k/lumen-core',
+        typeOnly: replacement.typeOnly === true
+      }
+    ]
+  }
+
+  return []
 }
 
+/** Finds Lumen 6 removed public surfaces used by one consumer source file. */
 export const findLumen6Removals = (source: string, file: string): Lumen6Removal[] => {
   if (file.endsWith('.css')) return []
 
   const bindings = readModuleBindings(source, file)
-  const icons = bindings.flatMap(iconRemovals)
-  const targets = { cards: componentLocals(bindings, 'Card'), phones: componentLocals(bindings, 'PhoneInput') }
+  const exports = bindings.flatMap(bindingRemovals)
+
+  const targets = {
+    cards: componentLocals(bindings, 'Card'),
+    components: lumenComponentLocals(bindings),
+    icons: componentLocals(bindings, 'Icon'),
+    phones: componentLocals(bindings, 'PhoneInput')
+  }
+
   const markup = source.includes('<') ? markupRemovals(source, file, targets) : []
 
-  return [...icons, ...markup]
+  return [...exports, ...markup]
 }

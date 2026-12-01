@@ -110,18 +110,25 @@ try {
       name: 'lumen_get_migration'
     })
 
-    assert.equal(migration.structuredContent?.targetVersion, data.migrationV5.targetVersion)
+    assert.equal(migration.structuredContent?.targetVersion, data.migrationV6.targetVersion)
 
-    assert.equal(migration.structuredContent?.contractSource, 'registry/lumen-5-contract.json')
+    assert.equal(migration.structuredContent?.contractSource, 'registry/lumen-6-contract.json')
 
-    const historicalMigration = await client.callTool({
+    const previousMigration = await client.callTool({
+      arguments: { targetVersion: '5.0.0' },
+      name: 'lumen_get_migration'
+    })
+
+    assert.equal(previousMigration.structuredContent?.targetVersion, '5.0.0')
+
+    assert.equal(previousMigration.structuredContent?.contractSource, 'registry/lumen-5-contract.json')
+
+    const retiredMigration = await client.callTool({
       arguments: { targetVersion: '4.0.0' },
       name: 'lumen_get_migration'
     })
 
-    assert.equal(historicalMigration.structuredContent?.targetVersion, '4.0.0')
-
-    assert.equal(historicalMigration.structuredContent?.contractSource, 'registry/lumen-4-contract.json')
+    assert.equal(retiredMigration.isError, true)
 
     const diagnostics = await client.callTool({
       arguments: {},

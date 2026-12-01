@@ -45,7 +45,10 @@ export default definePolicy({
     'maps/world-map.source.json',
     'registry/swift-api-baseline.json',
     // The MCP catalog snapshot is generated (pnpm --filter @santi020k/lumen-mcp run generate) and several megabytes.
-    'packages/mcp/data/lumen-data.json'
+    'packages/mcp/data/lumen-data.json',
+    // The Dioxus bundle is a generated subset of the linted packages/lumen/styles.css and is over Biome's size limit;
+    // scripts/generate-dioxus-css.mjs formats it.
+    'packages/dioxus/assets/lumen.css'
   ],
   rules: {
     // Lumen ships its own `ui-*` classes, which Tailwind's class list doesn't know.
@@ -76,9 +79,9 @@ export default definePolicy({
       }
     },
     {
-      // Critical and Dioxus CSS are ordered subsets of the linted packages/lumen/styles.css; their generators
+      // Critical CSS files are ordered subsets of the linted packages/lumen/styles.css; their generators
       // drop the comments that carry its reviewed cascade exceptions.
-      files: ['packages/*/styles/critical.css', 'packages/dioxus/assets/lumen.css'],
+      files: ['packages/*/styles/critical.css'],
       rules: { 'biome:style/noDescendingSpecificity': 'off' }
     },
     {
@@ -107,6 +110,11 @@ export default definePolicy({
       // The Figma plugin runtime provides the `figma` and `__html__` globals, declared by
       // @figma/plugin-typings; TypeScript already rejects any truly undeclared identifier here.
       files: ['apps/figma-plugin/src/**/*.ts'],
+      rules: { 'no-undef': 'off' }
+    },
+    {
+      // React Native declares `__DEV__` as an ambient global in its typings; TypeScript checks this app's identifiers.
+      files: ['apps/playground-react-native/**/*.{ts,tsx}'],
       rules: { 'no-undef': 'off' }
     },
     {

@@ -4,16 +4,22 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/scroll-reveal.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
-import { normalizeLumenRevealThreshold } from '@santi020k/lumen-core/reveal'
+import { type LumenMotionDuration, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenRevealAnimation,
+  type LumenRevealDistance,
+  normalizeLumenRevealThreshold
+} from '@santi020k/lumen-core/reveal'
 
 interface Props extends HTMLAttributes<'div'> {
-  animation?: 'fade' | 'slide-up' | 'scale'
+  animation?: LumenRevealAnimation
   as?: 'article' | 'div' | 'section'
   class?: string | null
   className?: string
   delay?: number
-  duration?: 'fast' | 'standard' | 'slow'
+  /** Travel for slide-up reveals. */
+  distance?: LumenRevealDistance
+  duration?: LumenMotionDuration
   once?: boolean
   threshold?: number
 }
@@ -24,6 +30,7 @@ const {
   class: classProp = '',
   className = '',
   delay = 0,
+  distance = 'md',
   duration = 'slow',
   once = true,
   style,
@@ -40,7 +47,12 @@ const motionStyle = [typeof style === 'string' ? style : '', `--ui-reveal-delay:
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
-  ['ui-scroll-reveal', `ui-scroll-reveal-${animation}`, `ui-motion-duration-${duration}`],
+  [
+    'ui-scroll-reveal',
+    `ui-scroll-reveal-${animation}`,
+    `ui-motion-duration-${duration}`,
+    `ui-reveal-distance-${distance}`
+  ],
   classProp,
   className
 )

@@ -295,6 +295,20 @@ test('accepts the complete initial mixed-version v5 publication', async () => {
   assert.equal(result.status, 0, result.stderr)
 })
 
+test('reads the publication contract of the release major unless --contract overrides it', async () => {
+  const defaulted = await withV5Manifest(manifestPath => runChecker(manifestPath, v5Packages, '5.0.0'))
+
+  assert.equal(defaulted.status, 0, defaulted.stderr)
+
+  const mismatched = await withV5Manifest(manifestPath =>
+    runChecker(manifestPath, v5Packages, '5.0.0', ['--contract', 'registry/lumen-6-contract.json'])
+  )
+
+  assert.equal(mismatched.status, 1)
+
+  assert.match(mismatched.stderr, /The publication contract must match the release version/)
+})
+
 for (const invalidVersion of [undefined, '5.0.0']) {
   test(`rejects a missing or wrong v5 companion version ${invalidVersion}`, async () => {
     await withV5Manifest(async manifestPath => {

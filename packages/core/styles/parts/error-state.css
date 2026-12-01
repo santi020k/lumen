@@ -7,9 +7,10 @@
     min-width: 0;
     place-items: center;
     gap: 1.25rem;
-    border: 1px solid hsl(var(--ui-error-state-tone) / 0.28);
+    /* A neutral surface keeps recovery calm; the tone lives on the graphic, not the whole panel. */
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius-lg);
-    background: hsl(var(--ui-error-state-tone) / 0.055);
+    background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
     padding: clamp(1.5rem, 5vw, 3rem);
     text-align: center;
@@ -77,6 +78,8 @@
     margin: 0;
     color: hsl(var(--ink));
     font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
     line-height: 1.25;
   }
 }
@@ -86,6 +89,8 @@
     margin: 0;
     color: hsl(var(--ink));
     font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
     line-height: 1.25;
   }
 }

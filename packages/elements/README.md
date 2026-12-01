@@ -77,15 +77,16 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 ```bash
 pnpm add @santi020k/lumen-elements
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash
@@ -103,7 +104,7 @@ import '@santi020k/lumen-elements/styles/components/button.css'
 import '@santi020k/lumen-elements/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -413,14 +414,15 @@ Add `ui-image--invert-dark` only to monochrome artwork that needs inversion on d
 
 Elements emit the same `ui-*` classes and `data-ui-*` attributes as the Astro primitives. Astro
 remains the reference package, and the Web Components adapter now carries matching light-DOM
-behavior for DataTable, Dialog, Popover, DropdownMenu, ContextMenu, Tabs, Select, ThemeBuilder,
-Toast, Tooltip, forms, Calendar, InputOTP, DateRangePicker, RichTextEditor, Schedule, Resizable,
-VirtualList, FileUpload, Tour, Anchor, CopyButton, Progress, Transfer, Mentions, Cascader, and TreeSelect: selection,
-validation, calendar grids, OTP segmentation, date range syncing, rich text command, context menu,
-schedule and file drag/drop, anchored tours, scroll spy, collection transfer, mention insertion,
-hierarchical selection, resizable pane sizing, theme, and range events, ARIA state, keyboard
-navigation, Escape/outside dismissal, focus return/trapping, native form participation, and the
-document-level toast controller events.
+behavior for DataTable, Dialog, Drawer, Sheet, Popover, DropdownMenu, ContextMenu, Tabs, Select,
+ThemeBuilder, Toast, Tooltip, forms, Calendar, InputOTP, DateRangePicker, RichTextEditor, Schedule,
+Resizable, VirtualList, FileUpload, Tour, Anchor, CopyButton, Progress, Transfer, Mentions,
+Cascader, TreeSelect, and SpeedDial: selection, validation, calendar grids, OTP segmentation, date
+range syncing, rich text command, context menu, schedule and file drag/drop, anchored tours, scroll
+spy, collection transfer, mention insertion, hierarchical selection, speed dial action menus,
+resizable pane sizing, theme, and range events, ARIA state, keyboard navigation, Escape/outside
+dismissal, focus return/trapping, native form participation, and the document-level toast
+controller events.
 
 ## Interactive behavior
 
@@ -440,6 +442,16 @@ uncanceled form resets clear generated errors while preserving explicit applicat
 `role` values are kept. `lumen-skeleton` and `lumen-progress` render as blocks. Skeleton
 `shape`, `width`, `height`, and `animation` attributes update and reset when changed or removed.
 A `loading` `lumen-button` also sets `aria-busy="true"`.
+
+`lumen-cascader` supports Arrow Up, Arrow Down, Home, and End within each column. Arrow Right
+opens a branch and focuses its first available option. Arrow Left returns to the parent column.
+Navigation skips disabled controls and hidden or inert options. An `aria-disabled="true"` option
+can receive focus, but selection is unavailable. Selecting a leaf updates the label and input,
+closes the panel, and returns panel focus to the trigger before emitting `ui:cascader-change`.
+Resetting the hidden input’s form restores the input value, label, column visibility, and selected
+path captured when the picker connected. A picker without a hidden input follows its enclosing
+form. The defaults survive reconnecting the same controls. A canceled reset keeps the current
+selection, and resetting emits no selection change.
 
 Mentions keeps suggestion navigation on the textarea through `aria-activedescendant`; suggestion
 buttons are excluded from the Tab sequence while Enter and pointer selection still insert a mention.
@@ -462,12 +474,23 @@ Astro runtime's data event, validation, calendar grids, OTP segmentation, date r
 text command, context menu, schedule drag/drop, resizable pane sizing, theme export, ARIA,
 keyboard, Escape, dismissal, and toast controller semantics while keeping markup declarative and
 Declarative-Shadow-DOM friendly.
+`<lumen-data-table layout="records">` stacks labelled records on narrow screens. A
+`[data-ui-datatable-expand]` button in a record row reveals the `[data-ui-datatable-detail]` row
+after it. The detail stays visible until registration and moves with its record during sorting.
 Calendar attribute updates preserve the focused day in the owning document after iframe adoption.
 Calendar form resets restore the latest configured `value` attribute; interactive date selections
 do not replace that reset baseline. Form error summaries can focus associated native controls
 outside the form subtree when their `form` attribute names that form.
-FileUpload, Tour, Anchor, CopyButton, Progress, ScrollProgress, Transfer, Mentions, Cascader, and TreeSelect also run directly through
-their registered custom elements; no Astro runtime or host controller is required.
+FileUpload, Tour, Anchor, CopyButton, Progress, ScrollProgress, Transfer, Mentions, Cascader,
+TreeSelect, Drawer, Sheet, and SpeedDial also run directly through their registered custom elements;
+no Astro runtime or host controller is required.
+
+`lumen-speed-dial` manages `data-state="open" | "closed"` and `aria-expanded` on its owned
+`[data-ui-speed-dial-trigger]` and `[data-ui-speed-dial-actions]` controls. Arrow keys on the
+trigger open the menu and focus the first or last available action, while Arrow keys, `Home`, and
+`End` inside the action list loop across enabled items (retaining `aria-disabled="true"` items in
+focus order while suppressing activation). Clicking an enabled action, pressing `Escape`, or
+pressing outside closes the menu and restores trigger focus where appropriate.
 Rich text controls may provide `data-ui-editor-value` for commands such as `formatBlock` and
 `createLink`; editable surfaces emit `ui:editor-change` with both HTML and plain text, support common
 formatting shortcuts, and keep toggle controls synchronized through `aria-pressed`.
@@ -573,6 +596,8 @@ The plus morph and the optional motion stylesheet's open and close animation res
 The elements adapter exposes the same motion vocabulary as Astro and React. Use
 `lumen-scroll-reveal` for one entrance, `lumen-reveal-group` for a short staggered sequence, and
 `lumen-animated-number` for meaningful metric changes. They honor reduced-motion preferences.
+`duration` accepts `fast`, `standard`, `slow`, `entrance`, or `scene`; reveals also accept
+`animation="curtain"` or `animation="rule"` and `distance="sm" | "md" | "lg"` for slide-up travel.
 
 ```html
 <lumen-reveal-group animation="slide-up" stagger="80">
@@ -592,6 +617,32 @@ accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger
 <h1><lumen-split-text text="Ship calm interfaces" trigger="load"></lumen-split-text></h1>
 ```
 
+`lumen-parallax` and `lumen-view-progress` follow the scroll position with CSS scroll-driven
+animations; the elements only turn their attributes into classes and clamped custom properties.
+Both stay static where scroll-driven animations are unsupported, under reduced motion, and inside a
+`data-ui-motion="reduce"` ancestor.
+
+`lumen-parallax` moves its direct children with the individual `translate` and `scale` properties
+while it crosses the viewport. `from` and `to` (defaults `-6` and `6`) are percentages of each
+child's height, clamped to -50–50; `zoom` (1–1.5) keeps an image covering its frame when the
+boolean `clip` attribute is set, so use at least 1 + 2 × the largest offset. Wrap a child that
+already sets `translate`, `scale`, or its own animation. `lumen-view-progress`
+runs a registered, non-inherited `--ui-view-progress` number from 0 to 1 on itself across its
+`range` (`cover`, `contain`, `entry`, or `exit`); style it through `class` with `calc()` and make 1
+the intended static appearance.
+
+```html
+<lumen-parallax clip from="-3" to="3" zoom="1.08">
+  <lumen-image>
+    <img alt="Team planning around a whiteboard" height="800" src="/team.jpg" width="1200">
+  </lumen-image>
+</lumen-parallax>
+
+<lumen-view-progress class="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</lumen-view-progress>
+```
+
 ### Elements labels and dialogs
 
 `lumen-input` owns an internal native control. Name that control using `aria-labelledby` pointing
@@ -604,8 +655,10 @@ For article reading, `lumen-scroll-progress target-id="article-id"` measures onl
 element. Omit the attribute for document progress. Missing targets retain document progress, and
 resize or content reflow refreshes the measurement.
 
-Use `lumen-dialog` as the behavior owner. Its public methods are `show(trigger?)` and `close()`,
-not `showModal()` on the custom host. A native `dialog` child is its documented modal contract:
+Use `lumen-dialog`, `lumen-drawer`, or `lumen-sheet` as the behavior owner (with matching
+`data-ui-dialog-*`, `data-ui-drawer-*`, and `data-ui-sheet-*` trigger and close attributes). Their
+public methods are `show(trigger?)` and `close()`, not `showModal()` on the custom host. A native
+`dialog` child is their documented modal contract:
 
 ```html
 <lumen-button data-ui-dialog-trigger="profile-dialog">Edit profile</lumen-button>
@@ -621,10 +674,12 @@ not `showModal()` on the custom host. A native `dialog` child is its documented 
 </lumen-dialog>
 ```
 
-Register `Button`, `Dialog`, `Field`, `Input`, and `Label` through `defineLumenElements` before use.
-The dialog behavior focuses its first focusable control, handles Escape, traps focus, and returns
-focus to its trigger. Keep draft state in the form control or application; closing does not reset it.
-Do not replace this behavior with a parallel native-dialog controller.
+Register `Button`, `Dialog` (or `Drawer` / `Sheet`), `Field`, `Input`, and `Label` through
+`defineLumenElements` before use. The dialog behavior preserves any `[autofocus]` target before
+falling back to the first focusable control, handles Escape and backdrop/outside dismissal, traps
+focus, ignores disabled or canceled triggers and close controls, and returns focus to the initial
+opener. Keep draft state in the form control or application; closing does not reset it. Do not
+replace this behavior with a parallel native-dialog controller.
 
 ## DatePicker accessibility
 
@@ -1188,3 +1243,53 @@ The host accepts `variant="outline"` (default) or `variant="soft"`. An optional 
 `span data-slot="selection-card-icon" aria-hidden="true"` goes between the input and content.
 Keep label contents non-interactive. The original native input remains the form control;
 registration does not clone it or maintain a second checked state.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application. In Elements, use the `tone` attribute on
+`<lumen-button>`; changing or removing it updates the treatment.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
+
+## Popconfirm actions
+
+Register `lumen-popconfirm` through `defineLumenElements()`. Provide a native button inside
+`data-ui-trigger`, a `data-ui-panel`, and buttons marked `data-ui-popconfirm-confirm` and
+`data-ui-popconfirm-cancel`. A `.ui-popconfirm__message` supplies the dialog's accessible name;
+an explicit `aria-label` or `aria-labelledby` on the panel takes precedence.
+
+The root emits bubbling, cancelable `ui:popconfirm-confirm` and `ui:popconfirm-cancel`
+events with `null` detail. Handle the operation in the confirm listener. Calling
+`event.preventDefault()` synchronously keeps the panel open; otherwise the action closes it
+and restores focus when focus was inside the panel. Escape and outside dismissal close the
+panel without emitting an action event. Disabled triggers and actions do not activate.
+
+## Hover card interaction
+
+`defineLumenElements()` registers `lumen-hover-card` with pointer and keyboard behavior. Supply
+an interactive `data-ui-trigger` and a panel referenced by its `aria-controls` (or its next
+sibling). The host opens on pointer entry or focus entry and closes when focus leaves. Pointer
+exit waits 150 ms so the pointer can cross the panel gap; entering again cancels that close.
+It keeps the card open while focus is inside. Disabled and `aria-disabled="true"` triggers
+do not open it.
+
+```html
+<lumen-hover-card>
+  <button data-ui-trigger aria-controls="profile-preview" aria-expanded="false">Preview profile</button>
+  <div id="profile-preview" data-ui-panel hidden>
+    <a href="/profile">View profile</a>
+  </div>
+</lumen-hover-card>
+```
+
+Arrow Down, Enter, or Space on the trigger opens the panel and focuses its first focusable
+child. Escape from the panel closes it and returns focus to the trigger; an outside pointer
+press also closes it. Pending close timers and listeners are removed on disconnect and rebound when the element is
+reinserted. The panel may be elsewhere in the same document or shadow root when connected
+through `aria-controls`.

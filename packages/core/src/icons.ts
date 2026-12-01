@@ -33,10 +33,6 @@ const createLumenIconEntries = () => {
     if (icon.name) {
       entries.push([icon.name, icon])
     }
-
-    for (const alias of icon.aliases ?? []) {
-      entries.push([toKebabCase(alias), icon])
-    }
   }
 
   return entries

@@ -1,7 +1,7 @@
 import { lumenDurations, lumenMotion } from './tokens.js'
 
 export type LumenMotionPreset = 'fade' | 'slide-up' | 'scale'
-export type LumenMotionDuration = 'fast' | 'standard' | 'slow'
+export type LumenMotionDuration = 'fast' | 'standard' | 'slow' | 'entrance' | 'scene'
 export type LumenMotionResult = 'finished' | 'cancelled' | 'skipped'
 
 export interface LumenPresenceOptions {

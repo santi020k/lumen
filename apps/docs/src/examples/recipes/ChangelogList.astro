@@ -1,0 +1,63 @@
+---
+import { Badge, FormattedDate, Link, Stack, Timeline, TimelineItem, Typography } from '@santi020k/lumen-astro'
+
+type ChangeKind = 'added' | 'breaking' | 'fixed'
+
+interface Release {
+  date: string
+  notes: { kind: ChangeKind; text: string }[]
+  version: string
+}
+
+// Newest first. The first release gets the "Latest" marker.
+const releases: Release[] = [
+  {
+    date: '2026-12-01',
+    notes: [
+      { kind: 'added', text: 'Segmented Meter for seat and quota limits.' },
+      { kind: 'breaking', text: 'Removed the deprecated glass Card variant.' }
+    ],
+    version: '6.0.0'
+  },
+  {
+    date: '2026-10-14',
+    notes: [{ kind: 'fixed', text: 'PhoneInput keeps the selected country when the list changes.' }],
+    version: '5.4.1'
+  }
+]
+
+// Visible text for each kind; the Badge variant is decoration, so the word carries the meaning.
+const kinds = {
+  added: { label: 'Added', variant: 'success' },
+  breaking: { label: 'Breaking', variant: 'destructive' },
+  fixed: { label: 'Fixed', variant: 'secondary' }
+} as const
+
+const dateFormatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
+const anchor = (version: string) => `changelog-v${version.replaceAll('.', '-')}`
+---
+
+<Timeline aria-label="Release history">
+  {releases.map((release, index) => (
+    <TimelineItem aria-labelledby={anchor(release.version)}>
+      <Stack gap="sm">
+        <Stack align="center" direction="horizontal" gap="sm" wrap>
+          <h3 id={anchor(release.version)}>
+            <Link href={`#${anchor(release.version)}`}>Version {release.version}</Link>
+          </h3>
+          {index === 0 && <Badge variant="outline">Latest</Badge>}
+        </Stack>
+        <FormattedDate datetime={release.date}>{dateFormatter.format(new Date(`${release.date}T00:00:00Z`))}</FormattedDate>
+        <Typography>
+          <ul>
+            {release.notes.map(note => (
+              <li>
+                <Badge variant={kinds[note.kind].variant}>{kinds[note.kind].label}</Badge> {note.text}
+              </li>
+            ))}
+          </ul>
+        </Typography>
+      </Stack>
+    </TimelineItem>
+  ))}
+</Timeline>

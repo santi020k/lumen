@@ -12,16 +12,14 @@ const bindPasswordFields = (root: HTMLElement): void => {
 
   const showLabel = toggle.dataset.showLabel ?? 'Show password'
   const hideLabel = toggle.dataset.hideLabel ?? 'Hide password'
-  const visibleLabel = toggle.querySelector<HTMLElement>('[data-ui-password-toggle-label]')
 
+  // CSS swaps the eye and eye-off icons from aria-pressed, so only state is written here.
   const setVisible = (visible: boolean): void => {
     input.type = visible ? 'text' : 'password'
 
     toggle.setAttribute('aria-label', visible ? hideLabel : showLabel)
 
     toggle.setAttribute('aria-pressed', String(visible))
-
-    if (visibleLabel) visibleLabel.textContent = visible ? hideLabel : showLabel
   }
 
   toggle.addEventListener('click', () => {

@@ -48,8 +48,8 @@ describe('platform documentation', () => {
     const guide = getPlatformGuide('android')
     const examples = guide.codeExamples.map(example => example.code).join('\n')
 
-    expect(examples).toContain('com.santi020k:lumen-compose:4.2.0')
-    expect(examples).toContain('com.santi020k:lumen-compose-wear:4.2.0')
+    expect(examples).toContain('com.santi020k:lumen-compose:5.0.0')
+    expect(examples).toContain('com.santi020k:lumen-compose-wear:5.0.0')
     expect(guide.installNote).toContain('only to a Wear OS module')
     expect(guide.prerequisites).toContain('Android Studio with JDK 21 or newer')
   })
@@ -107,7 +107,7 @@ describe('platform documentation', () => {
       )
     }
 
-    expect(getPlatformGuide('react-native').components).toHaveLength(103)
+    expect(getPlatformGuide('react-native').components).toHaveLength(106)
     expect(getPlatformGuide('android').components).toHaveLength(113)
     expect(getPlatformGuide('apple').components).toHaveLength(114)
   })

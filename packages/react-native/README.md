@@ -59,6 +59,28 @@
 > [migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) before upgrading.
 > Use the adapter version in the release manifest; playground store delivery has separate gates.
 
+## Action hierarchy and semantic tone
+
+Solid success actions now choose readable black or white ink when the default on-brand color
+fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
+
+`LumenButton` and `LumenIconButton` accept optional `tone="danger" | "success"` independently
+of `intent`. Choose `primary`, `secondary`, or `quiet` for prominence; tone supplies meaning.
+A quiet action keeps its transparent container, while a secondary action keeps its muted surface
+and gains a semantic border and label. Named theme status-text and on-success overrides still apply.
+
+```tsx
+// Show confirmation before invoking the page-level delete.
+<LumenButton intent="primary" tone="danger" onPress={openDeleteConfirmation}>Delete workspace</LumenButton>
+<LumenButton intent="quiet" tone="danger" onPress={removeDevice}>Remove device</LumenButton>
+<LumenButton intent="primary" tone="success" onPress={connect}>Connect</LumenButton>
+```
+
+Migration is opt-in: omitted tone preserves existing hierarchy, including filled `danger`
+and `success` intents. Explicit tone wins if paired with either legacy semantic intent; those
+intents retain primary prominence. Accessible labels, button roles, disabled/loading behavior,
+and touch targets are unchanged. Color does not replace an action label or confirmation flow.
+
 ## Install
 
 Install the package and its required SVG peer in an existing Expo or React Native application:
@@ -145,6 +167,21 @@ const productTheme: LumenTheme = {
 <LumenProvider theme={productTheme}>{children}</LumenProvider>
 ```
 
+## Divider orientation
+
+`LumenDivider` is horizontal by default. Use `orientation="vertical"` inside a row to
+stretch a one-point separator to the row's height; give the row a defined height or
+content that determines its height. Dividers remain decorative for screen readers.
+Pass `style` to override the separator's height, width, or color when needed.
+
+```tsx
+;<View style={{ flexDirection: 'row', alignItems: 'center', height: 44 }}>
+  <LumenText>Overview</LumenText>
+  <LumenDivider orientation="vertical" style={{ marginHorizontal: 12 }} />
+  <LumenText>Details</LumenText>
+</View>
+```
+
 ## Component catalog
 
 React Native foundations and primitives for Lumen UI. The package exposes canonical light and dark
@@ -169,6 +206,14 @@ heights. `dismissible={false}` guards backdrop and platform dismissal while the 
 Pass `initialFocusRef` and `returnFocusRef` when an accessible application-owned control should
 receive focus after presentation or closing. Both refs must point to mounted native controls;
 Lumen leaves the choice of field and trigger to the application.
+`LumenAdaptiveModal` composes the sheet as a bottom sheet on compact windows and a centered dialog
+from 768 points. It avoids the keyboard by default, focuses its heading on open, and reuses the alert
+dialog's cancel, confirm, loading, and destructive props; dismissal waits while `confirmLoading` is set.
+`LumenScreen` is an app-structure scaffold: themed canvas, application-supplied safe-area insets,
+keyboard avoidance, optional scrolling and pull-to-refresh, a centered 720-point readable width on
+tablets (`maxContentWidth={null}` opts out), and pinned header and footer slots. `LumenEntrance`
+fades and rises content once with React Native `Animated`, staggers lists through `index`, and renders
+the final state immediately when reduce motion is on. None of them add a runtime dependency.
 `LumenFieldGroup.requiredLabel` and `LumenTabs.panelAccessibilityLabel` accept translated spoken
 text. A tab panel otherwise uses its selected tab's visible label without an English suffix.
 Text fields inherit the field group's label only when no explicit native or ARIA label is supplied.
@@ -332,9 +377,10 @@ for application events such as destination changes or completing a refresh.
 The package intentionally uses native numeric dimensions and hexadecimal colors instead of CSS
 values. Components use native accessibility roles, states, touch targets, and refs without depending
 on the DOM or the Lumen web runtime. `LumenIcon` and `LumenIconButton` accept every canonical Lucide
-name, such as `search`, `settings`, and `circle-alert`, plus namespaced Font Awesome Free brands such
-as `brand:github`. These render the same Lumen-managed geometry as the SwiftUI, Compose, and web
-adapters. The exported `lumenIconNames` array contains the complete 2,433-entry native catalog.
+name, such as `search`, `settings`, and `circle-exclamation-point`, plus namespaced Font Awesome Free
+brands such as `brand:github`. These render the same Lumen-managed geometry as the SwiftUI, Compose,
+and web adapters. The exported `lumenIconNames` array contains the complete 2,723-entry native
+catalog. Former Lucide names such as `trash-2` and `triangle-alert` were removed in 6.0.
 Applications can still pass any graphic component with `color`, `size`, and `strokeWidth` props
 through `icon`; Lucide React Native components work directly. Standalone icons are decorative unless
 given a label, while every `LumenIconButton` requires an accessible label. See
@@ -372,6 +418,36 @@ Attach the refresh control to a native scroll container without replacing its sc
 >
   {content}
 </ScrollView>
+```
+
+Compose a product screen from the scaffold, staggered entrances, and an adaptive modal:
+
+```tsx
+;<LumenScreen
+  footer={<LumenButton onPress={() => setRenaming(true)}>Rename</LumenButton>}
+  header={<LumenText variant="title">Projects</LumenText>}
+  refreshAccessibilityLabel="Refresh projects"
+  refreshing={refreshing}
+  safeAreaInsets={insets}
+  onRefresh={refreshProjects}
+>
+  {projects.map((project, index) => (
+    <LumenEntrance key={project.id} index={index}>
+      <ProjectCard project={project} />
+    </LumenEntrance>
+  ))}
+  <LumenAdaptiveModal
+    confirmLabel="Rename"
+    confirmLoading={saving}
+    onConfirm={renameProject}
+    onDismiss={() => setRenaming(false)}
+    safeAreaInsets={insets}
+    title="Rename project"
+    visible={renaming}
+  >
+    <LumenTextField accessibilityLabel="Project name" value={name} onChangeText={setName} />
+  </LumenAdaptiveModal>
+</LumenScreen>
 ```
 
 See the [native component reference](https://github.com/santi020k/lumen/blob/main/docs/native-components.md) for the complete API matrix,
@@ -418,6 +494,13 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+### Classic
+
+Import `classicTheme` from `/themes/classic` to keep the Lumen 5 default look: warm paper neutrals,
+a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic keeps the default
+rounded controls, flat surfaces and comfortable density. Register its bundled Montserrat font as
+described below, or set `typography: null` to keep system fonts.
+
 ### Luminous, Voltage, Signal and KinJar
 
 Import `luminousTheme`, `voltageTheme`, `signalTheme` and `kinjarTheme` from `/themes/luminous`,
@@ -447,8 +530,8 @@ render themed text. To keep system fonts everywhere, set `typography: null`, as 
 **Android keeps the system font by default.** Each bundled font is one variable TrueType file.
 React Native Android reads asset fonts only as `fonts/<family>.ttf` for regular text and
 `fonts/<family>_bold.ttf` for weights from 700. It does not set the variable weight axis. With these
-files, body text would use the file's default instance (Manrope ExtraLight, Bricolage Grotesque
-ExtraBold) and headings would fall back to the system font. Heading weight and tracking still
+files, body text would use the file's default instance (Manrope ExtraLight, Montserrat Thin,
+Bricolage Grotesque ExtraBold) and headings would fall back to the system font. Heading weight and tracking still
 apply on Android.
 
 To use a theme font on Android, register static weights under your own family name. For example, use
@@ -901,3 +984,12 @@ After publication, repeat the native proof against the exact npm artifact with
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+### Default v6 typography
+
+The default theme uses Inter on iOS. Register `lumenThemeFonts.inter.source` from
+`@santi020k/lumen-react-native/fonts` under the family `Inter` before rendering, for example
+with Expo Font. The optional font entrypoint keeps registration under app control.
+Android retains the system-font fallback unless the app registers static Inter weights and
+sets `appearance.androidFontFamily` to that registered family; the variable font limitations
+above still apply. Named theme typography and explicit appearance overrides remain unchanged.

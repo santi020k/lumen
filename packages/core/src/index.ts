@@ -39,6 +39,33 @@ export {
   handleLumenCalendarPointerFocus,
   hasLumenCalendarLostFocus
 } from './calendar-focus.js'
+export {
+  addLumenDescribedBy,
+  countLumenCharacters,
+  createLumenCharacterCountController,
+  formatLumenCharacterCountTemplate,
+  getLumenCharacterCountAnnouncement,
+  getLumenCharacterCountLiveText,
+  getLumenCharacterCountSnapshot,
+  type LumenCharacterCountConfig,
+  type LumenCharacterCountControl,
+  type LumenCharacterCountController,
+  type LumenCharacterCountControllerOptions,
+  type LumenCharacterCountOptions,
+  type LumenCharacterCountPluralTemplate,
+  type LumenCharacterCountSnapshot,
+  type LumenCharacterCountState,
+  type LumenCharacterCountTemplate,
+  lumenCharacterCountDefaultOverLabel,
+  lumenCharacterCountDefaultRemainingLabel,
+  lumenCharacterCountDefaultThresholds,
+  removeLumenDescribedBy,
+  resolveLumenCharacterCountConfig,
+  resolveLumenCharacterCountControl,
+  resolveLumenCharacterCountMax,
+  resolveLumenCharacterCountTemplate,
+  resolveLumenCharacterCountThresholds
+} from './character-count.js'
 export * from './chart-interaction.js'
 export * from './chart-models.js'
 export * from './chart-motion.js'
@@ -162,6 +189,20 @@ export {
   lumenStylingContracts
 } from './components.js'
 export {
+  isLumenStepsMarkerHidden,
+  type LumenFeatureGridColumns,
+  type LumenFeatureGridVariant,
+  type LumenStepsLayout,
+  lumenFeatureGridColumns,
+  lumenFeatureGridVariants,
+  lumenStepsLayouts,
+  resolveLumenFeatureGridColumns,
+  resolveLumenFeatureGridVariant,
+  resolveLumenStepsCounterOffset,
+  resolveLumenStepsLayout,
+  resolveLumenStepsStart
+} from './content-lists.js'
+export {
   type LumenActiveFilter,
   type LumenChangeSummaryItem,
   readLumenActiveFilters,
@@ -194,14 +235,23 @@ export {
   unpinDataViewColumn
 } from './data.js'
 export {
+  appendLumenDataTableRecords,
+  createLumenDataTableExpansionController,
+  getLumenDataTableDetailRow,
+  getLumenDataTableRecordRows,
+  getLumenDataTableRowValue,
+  type LumenDataTableExpansionChangeDetail,
+  type LumenDataTableExpansionController,
+  lumenDataTableDetailSelector,
+  lumenDataTableExpandSelector,
+  widenLumenDataTableDetailRows
+} from './data-table-expansion.js'
+export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
   type LumenDateLabels,
-  type LumenDateLocale,
-  lumenDateLocales,
   parseLumenDate,
-  resolveLumenDateLabels,
-  resolveLumenDateLocale
+  resolveLumenDateLabels
 } from './dates.js'
 export {
   type LumenDeviceFrameColor,
@@ -227,7 +277,6 @@ export * from './extended-charts.js'
 export {
   createFigmaVariableName,
   exportThemeDesignTokens,
-  exportThemeFigmaVariables,
   hslTokenToFigmaColor,
   hslTokenToHexColor,
   type LumenDesignToken,
@@ -257,9 +306,31 @@ export {
   type LumenFormResult,
   type LumenFormStatus,
   type LumenFormSuccess,
+  type LumenSchemaIssue,
+  type LumenSchemaIssuePathSegment,
   lumenFormStatuses,
-  normalizeLumenFormErrors
+  normalizeLumenFormErrors,
+  normalizeLumenSchemaIssues
 } from './forms.js'
+export {
+  type LumenHeadingLevel,
+  type LumenHeroLayout,
+  lumenHeadingLevels,
+  lumenHeroLayouts,
+  resolveLumenHeadingLevel,
+  resolveLumenHeroLayout
+} from './headers.js'
+export {
+  enhanceLumenHeadingAnchor,
+  formatLumenHeadingAnchorLabel,
+  type LumenHeadingAnchorEnhanceOptions,
+  type LumenHeadingAnchorLevel,
+  lumenHeadingAnchorDefaults,
+  lumenHeadingAnchorTextFromHtml,
+  normalizeLumenHeadingAnchorLevel,
+  resolveLumenHeadingAnchorHref,
+  resolveLumenHeadingAnchorUrl
+} from './heading-anchor.js'
 export {
   getLumenIcon,
   getLumenIconPack,
@@ -306,6 +377,29 @@ export {
   lumenDefaultLocales,
   normalizeLumenLocales
 } from './language.js'
+export {
+  createLumenLoadMoreController,
+  focusLumenLoadMoreItem,
+  type LumenLoadMoreAnnouncementOptions,
+  type LumenLoadMoreAttribute,
+  type LumenLoadMoreController,
+  type LumenLoadMoreControllerOptions,
+  type LumenLoadMoreDetail,
+  type LumenLoadMoreLabels,
+  type LumenLoadMoreSentinelObserver,
+  type LumenLoadMoreSentinelOptions,
+  type LumenLoadMoreState,
+  type LumenLoadMoreStatus,
+  lumenLoadMoreAddedLabelAttributes,
+  lumenLoadMoreAnnounceDelay,
+  lumenLoadMoreDefaults,
+  observeLumenLoadMoreSentinel,
+  readLumenLoadMoreAddedLabel,
+  resolveLumenLoadMoreAnnouncement,
+  resolveLumenLoadMoreButtonText,
+  resolveLumenLoadMoreErrorMessage,
+  resolveLumenLoadMoreState
+} from './load-more.js'
 export {
   type LumenLoadingSemantics,
   type LumenLoadingSemanticsInput,
@@ -364,6 +458,11 @@ export {
   type LumenMessageScrollState
 } from './message-scroller.js'
 export {
+  formatLumenMessageTemplate,
+  type LumenMessageTemplateValues,
+  resolveLumenMessageOverrides
+} from './message-template.js'
+export {
   animateLumenPresence,
   type LumenMotionDuration,
   type LumenMotionPreset,
@@ -382,6 +481,14 @@ export {
   parseLumenDecimalDraft,
   stepLumenDecimalDraft
 } from './native-input.js'
+export {
+  type LumenPageNavLabels,
+  type LumenPageNavLink,
+  type LumenPageNavResolvedLabels,
+  lumenPageNavDefaults,
+  resolveLumenPageNavLabels,
+  resolveLumenPageNavLink
+} from './page-nav.js'
 export * from './pagination.js'
 export {
   createEmptyLumenPhoneNumber,
@@ -404,6 +511,27 @@ export {
   resolveLumenGlass
 } from './props.js'
 export {
+  createLumenReorderableListController,
+  createLumenReorderDetail,
+  formatLumenReorderMessage,
+  type LumenReorderableItem,
+  type LumenReorderableListController,
+  type LumenReorderableListControllerOptions,
+  type LumenReorderableListLabels,
+  type LumenReorderableListMessage,
+  type LumenReorderDetail,
+  type LumenReorderKeyAction,
+  lumenReorderableListIcons,
+  lumenReorderableListLabelAttributes,
+  lumenReorderableListLabels,
+  lumenReorderDragThreshold,
+  moveLumenReorderableItem,
+  resolveLumenReorderableListLabels,
+  resolveLumenReorderKey,
+  resolveLumenReorderKeyTarget,
+  resolveLumenReorderPointerIndex
+} from './reorderable-list.js'
+export {
   executeLumenRichTextCommand,
   getLumenRichTextShortcut,
   isLumenRichTextToggleCommand,
@@ -415,6 +543,18 @@ export {
   type LumenRichTextToggleCommand,
   lumenRichTextToggleCommands
 } from './rich-text.js'
+export {
+  createLumenRouteProgressController,
+  type LumenRouteProgressController,
+  type LumenRouteProgressControllerOptions,
+  type LumenRouteProgressStartOptions,
+  type LumenRouteProgressState,
+  lumenRouteProgressDefaults,
+  lumenRouteProgressMaxValue,
+  lumenRouteProgressStartValue,
+  nextLumenRouteProgressValue,
+  resolveLumenRouteProgressDelay
+} from './route-progress.js'
 export {
   canPlaceScheduleEvent,
   createScheduleSlots,
@@ -440,6 +580,21 @@ export {
   serializeScheduleEvents
 } from './schedule.js'
 export {
+  type LumenParallaxModel,
+  type LumenParallaxOptions,
+  type LumenViewProgressRange,
+  lumenParallaxDefaultFrom,
+  lumenParallaxDefaultTo,
+  lumenParallaxMaxOffset,
+  lumenParallaxMaxZoom,
+  lumenParallaxStyleProperties,
+  lumenViewProgressRanges,
+  normalizeLumenParallaxOffset,
+  normalizeLumenParallaxZoom,
+  normalizeLumenViewProgressRange,
+  resolveLumenParallax
+} from './scroll-motion.js'
+export {
   createLumenSecretValueController,
   createLumenSecretValueMask,
   getLumenSecretValueCopyLabel,
@@ -454,6 +609,27 @@ export {
   resolveLumenSecretValueAutoHide,
   resolveLumenSecretValueLabels
 } from './secret-value.js'
+export {
+  createLumenSelectionBarController,
+  createLumenThrottledAnnouncer,
+  formatLumenSelectionCount,
+  type LumenPluralCategory,
+  type LumenSelectionBarController,
+  type LumenSelectionBarControllerOptions,
+  type LumenSelectionBarPlacement,
+  type LumenSelectionCountLabel,
+  type LumenThrottledAnnouncer,
+  lumenSelectionBarAnnounceDelay,
+  lumenSelectionBarDefaults,
+  normalizeLumenSelectionCount,
+  readLumenSelectionCountLabel,
+  resolveLumenSelectionAnnouncement
+} from './selection-bar.js'
+export {
+  type LumenSettingsRowIds,
+  normalizeLumenElementId,
+  resolveLumenSettingsRowIds
+} from './settings-row.js'
 export {
   canLumenShareNatively,
   createLumenShareHref,
@@ -473,6 +649,18 @@ export {
   resolveLumenShareUrl
 } from './share.js'
 export {
+  type LumenSidebarItemLinkAttributes,
+  type LumenSidebarItemState,
+  resolveLumenSidebarItemBadge,
+  resolveLumenSidebarItemLink
+} from './sidebar-item.js'
+export {
+  createLumenSiteHeaderController,
+  isLumenSiteHeaderScrolled,
+  type LumenSiteHeaderController,
+  lumenSiteHeaderScrollThreshold
+} from './site-header.js'
+export {
   type LumenSplitTextBy,
   type LumenSplitTextItem,
   type LumenSplitTextOptions,
@@ -485,12 +673,87 @@ export {
   splitLumenText
 } from './split-text.js'
 export { getLumenStatToneClassName, type LumenStatTone, lumenStatTones } from './stat.js'
+export {
+  formatLumenNumber,
+  type LumenCurrencyDisplay,
+  type LumenCurrencyNameMode,
+  type LumenFormattedNumber,
+  type LumenMeterRange,
+  type LumenMeterValueTextOptions,
+  type LumenNumberFormat,
+  type LumenNumberFormatInput,
+  type LumenNumberFormatOptions,
+  type LumenNumberNotation,
+  type LumenNumberSignDisplay,
+  type LumenUnitDisplay,
+  lumenCurrencyDisplays,
+  lumenCurrencyNameModes,
+  lumenFormattedNumberFallback,
+  lumenMeterDefaultValueLabel,
+  lumenMeterMaxSegments,
+  lumenNumberFormats,
+  lumenNumberNotations,
+  lumenNumberSignDisplays,
+  lumenUnitDisplays,
+  parseLumenNumber,
+  resolveLumenMeterRange,
+  resolveLumenMeterSegments,
+  resolveLumenMeterValueText,
+  resolveLumenNumberFormatOptions,
+  resolveLumenNumberLocale
+} from './status-display.js'
+export {
+  createLumenSwipeCardVelocityTracker,
+  getLumenSwipeCardCommitDistance,
+  getLumenSwipeCardCueOpacity,
+  getLumenSwipeCardPhysicalSign,
+  getLumenSwipeCardProgress,
+  getLumenSwipeCardRotation,
+  isLumenSwipeCardDirection,
+  isLumenSwipeCardTone,
+  type LumenSwipeCardAction,
+  type LumenSwipeCardDirection,
+  type LumenSwipeCardReleaseInput,
+  type LumenSwipeCardTone,
+  lumenSwipeCardAxisSlop,
+  lumenSwipeCardDirections,
+  lumenSwipeCardDistanceRatio,
+  lumenSwipeCardFlickDistance,
+  lumenSwipeCardMinDistance,
+  lumenSwipeCardTones,
+  lumenSwipeCardVelocityThreshold,
+  resolveLumenSwipeCardAxis,
+  resolveLumenSwipeCardDirection,
+  resolveLumenSwipeCardKeyDirection,
+  resolveLumenSwipeCardRelease,
+  resolveLumenSwipeCardTone
+} from './swipe-card.js'
+export {
+  createLumenSwipeCardController,
+  type LumenSwipeCardController,
+  type LumenSwipeCardSwipeDetail,
+  lumenSwipeCardEventName
+} from './swipe-card-controller.js'
 export * from './tab-indicator.js'
 export {
   type LumenTabsChangeDetail,
   type LumenTabsChangeEvent,
   scrollLumenTabIntoView
 } from './tabs.js'
+export {
+  getLumenTerminalCopyValue,
+  getLumenTerminalLineClassName,
+  type LumenTerminalLine,
+  type LumenTerminalLineKind,
+  type LumenTerminalLineTone,
+  lumenTerminalDefaultPrompt,
+  lumenTerminalLineKinds,
+  lumenTerminalLineTones,
+  parseLumenTerminalLines,
+  resolveLumenTerminalLineKind,
+  resolveLumenTerminalLineTone
+} from './terminal.js'
+export { resolveLumenOptionalText } from './text.js'
 export {
   countLumenTextRollGlyphs,
   type LumenTextRollGlyph,
@@ -585,14 +848,46 @@ export {
   type LumenThemePackNativeTarget
 } from './theme-pack-native.js'
 export {
+  createLumenTimerController,
+  createLumenTimerFormatter,
+  createLumenTimerTicker,
+  formatLumenTimerIsoDuration,
+  getLumenTimerAnnouncement,
+  getLumenTimerSeconds,
+  getLumenTimerSnapshot,
+  getLumenTimerTickDelay,
+  isLumenTimerCompletion,
+  type LumenTimerAnnounce,
+  type LumenTimerConfig,
+  type LumenTimerController,
+  type LumenTimerFormat,
+  type LumenTimerFormatter,
+  type LumenTimerMode,
+  type LumenTimerOptions,
+  type LumenTimerParts,
+  type LumenTimerSnapshot,
+  type LumenTimerState,
+  type LumenTimerTicker,
+  type LumenTimerUnit,
+  lumenTimerCompleteEvent,
+  lumenTimerDefaultCompleteLabel,
+  lumenTimerPlaceholder,
+  lumenTimerUnits,
+  parseLumenTimerInstant,
+  resolveLumenTimerAnnounce,
+  resolveLumenTimerConfig,
+  resolveLumenTimerFormat,
+  resolveLumenTimerMode,
+  resolveLumenTimerUnits,
+  splitLumenTimerDuration
+} from './timer.js'
+export {
   composeClassName,
   type LumenColorScheme,
   type LumenSemanticColor,
-  lumenChart,
-  lumenColors,
+  lumenChartCssColorTokens,
   lumenColorTokens,
   lumenCssColorTokens,
-  lumenDarkColors,
   lumenDarkTheme,
   lumenDurations,
   lumenEasings,

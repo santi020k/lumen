@@ -34,6 +34,9 @@ test('generates the default migration metadata without a codemod for a current p
         name: '@santi020k/lumen',
         version: '6.0.0'
       }),
+      writeJson(resolve(temporaryRoot, 'registry', 'lumen-6-contract.json'), {
+        removedExports: ['@santi020k/lumen-core#lumenDarkColors', '@santi020k/lumen-core#lumenColors', 7]
+      }),
       writeFile(resolve(temporaryRoot, 'scripts', 'generate-release-manifest.mjs'), generatorSource),
       // The fixture root has no Biome install or configuration; formatting is covered by format-generated.test.mjs.
       writeFile(
@@ -62,9 +65,12 @@ test('generates the default migration metadata without a codemod for a current p
 
     assert.equal(generated.migration.codemod, null)
 
-    assert.deepEqual(generated.migration.deprecatedExports, [])
+    assert.equal(Object.hasOwn(generated.migration, 'deprecatedExports'), false)
 
-    assert.deepEqual(generated.migration.removedExports, [])
+    assert.deepEqual(generated.migration.removedExports, [
+      '@santi020k/lumen-core#lumenColors',
+      '@santi020k/lumen-core#lumenDarkColors'
+    ])
 
     assert.deepEqual(Object.keys(generated.migration.runtime).sort(), ['astro', 'elements', 'react'])
   } finally {

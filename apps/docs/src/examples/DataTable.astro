@@ -15,18 +15,21 @@ const columns: {
 const rows = [
   {
     downloads: { label: '24,800', sortValue: 24800 },
+    notes: 'Reference adapter with the complete component catalog and progressive runtime.',
     package: '@santi020k/lumen-astro',
     rowValue: 'astro',
     target: 'Astro'
   },
   {
     downloads: { label: '8,450', sortValue: 8450 },
+    notes: 'Client components with controlled sorting, selection and expansion.',
     package: '@santi020k/lumen-react',
     rowValue: 'react',
     target: 'React'
   },
   {
     downloads: { label: '5,120', sortValue: 5120 },
+    notes: 'Standards-based custom elements for any HTML page.',
     package: '@santi020k/lumen-elements',
     rowValue: 'elements',
     target: 'Custom elements'
@@ -39,7 +42,17 @@ const rows = [
     <strong data-selected-count>0</strong> selected
   </p>
 
-  <DataTable id="ex-datatable" columns={columns} name="packages" rows={rows} selectable />
+  <DataTable
+    id="ex-datatable"
+    columns={columns}
+    detailsKey="notes"
+    detailsLabel="Package notes"
+    expandLabel="Show notes"
+    collapseLabel="Hide notes"
+    name="packages"
+    rows={rows}
+    selectable
+  />
 </div>
 
 <script>

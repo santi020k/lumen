@@ -30,9 +30,13 @@
     cursor: pointer;
     font: inherit;
     font-size: 0.875rem;
-    font-weight: 600;
-    padding: var(--ui-navigation-menu-item-padding);
+    font-weight: 500;
+    line-height: 1.25rem;
+    padding: var(--ui-navigation-menu-item-padding, 0.5rem 0.7rem);
     text-decoration: none;
+    transition:
+      background-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+      color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
   }
 }
 
@@ -44,9 +48,24 @@
 }
 
 @layer lumen.components {
+  .ui-navigation-menu :where(a, button)[aria-expanded="true"] {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
   .ui-navigation-menu :where(a, button)[aria-current="page"] {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
+  }
+}
+
+@layer lumen.components {
+  .ui-context-navigation > .ui-navigation-menu:not(.ui-navigation-menu--unstyled) {
+    border: 0;
+    background: transparent;
+    padding: 0;
   }
 }
 

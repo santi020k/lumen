@@ -1,19 +1,57 @@
-import { type LumenData, loadLumenData } from './data.js'
+import { type LumenData, type LumenMigrationContract, loadLumenData } from './data.js'
 import type { LumenToolResult } from './tools.js'
 
-const supportedMigrationTarget = (targetVersion: string): '4.0.0' | '5.0.0' => {
-  if (targetVersion !== '4.0.0' && targetVersion !== '5.0.0') {
-    throw new Error(`Unsupported migration target ${targetVersion}; available contracts are 4.0.0 and 5.0.0.`)
+export const lumenMigrationTargets = ['5.0.0', '6.0.0'] as const
+
+export type LumenMigrationTarget = (typeof lumenMigrationTargets)[number]
+
+const latestMigrationTarget: LumenMigrationTarget = '6.0.0'
+
+const isMigrationTarget = (value: string): value is LumenMigrationTarget => {
+  const targets: readonly string[] = lumenMigrationTargets
+
+  return targets.includes(value)
+}
+
+const supportedMigrationTarget = (targetVersion: string): LumenMigrationTarget => {
+  if (!isMigrationTarget(targetVersion)) {
+    const available = lumenMigrationTargets.join(' and ')
+
+    throw new Error(`Unsupported migration target ${targetVersion}; available contracts are ${available}.`)
   }
 
   return targetVersion
 }
 
+interface MigrationSource {
+  contract: LumenMigrationContract
+  contractSource: string
+  guidance: string
+}
+
+const migrationSource = (targetVersion: LumenMigrationTarget, data: LumenData): MigrationSource => {
+  if (targetVersion === '5.0.0') {
+    return {
+      contract: data.migrationV5,
+      contractSource: 'registry/lumen-5-contract.json',
+      guidance:
+        'Preview lumen migrate v5 --dry-run --json in the consumer. Review application-specific behavior and dependency versions before applying changes.'
+    }
+  }
+
+  return {
+    contract: data.migrationV6,
+    contractSource: 'registry/lumen-6-contract.json',
+    guidance:
+      'Upgrade from Lumen 5 first, then run lumen doctor in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 run npx @santi020k/lumen@5 migrate before upgrading. Review application-specific behavior and dependency versions before applying changes.'
+  }
+}
+
 export const getMigration = (
-  args: { packageName?: string | undefined; targetVersion?: '4.0.0' | '5.0.0' | undefined } = {},
+  args: { packageName?: string | undefined; targetVersion?: LumenMigrationTarget | undefined } = {},
   data: LumenData = loadLumenData()
 ): LumenToolResult<{
-  changes: (LumenData['migration']['changes'][number] & {
+  changes: (LumenMigrationContract['changes'][number] & {
     classification: 'compatibility-review' | 'adoption-opportunity'
   })[]
   contractSource: string
@@ -21,11 +59,8 @@ export const getMigration = (
   status: string
   targetVersion: string
 }> => {
-  const targetVersion = supportedMigrationTarget(args.targetVersion ?? data.migrationV5.targetVersion)
-  const v5 = targetVersion === '5.0.0'
-  const commandVersion = v5 ? 'v5' : 'v4'
-  const contract = v5 ? data.migrationV5 : data.migration
-  const contractSource = v5 ? 'registry/lumen-5-contract.json' : 'registry/lumen-4-contract.json'
+  const targetVersion = supportedMigrationTarget(args.targetVersion ?? latestMigrationTarget)
+  const { contract, contractSource, guidance } = migrationSource(targetVersion, data)
 
   const changes = contract.changes
     .filter(change => !args.packageName || change.packages.includes(args.packageName))
@@ -49,7 +84,7 @@ export const getMigration = (
     },
     text: [
       `Lumen ${contract.targetVersion} migration (${contract.status}).`,
-      `Preview lumen migrate ${commandVersion} --dry-run --json in the consumer. Review application-specific behavior and dependency versions before applying changes.`,
+      guidance,
       ...(contract.publication
         ? [
             `Publication: ${contract.publication}. Bundled contract evidence does not establish registry availability or consumer compatibility.`

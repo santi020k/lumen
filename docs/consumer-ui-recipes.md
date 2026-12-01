@@ -150,6 +150,9 @@ lumen add validated-form --target react
 lumen add operational-records --target react
 ```
 
+For schema validation, forms inside dialogs, captcha widgets, and character limits, see
+[form recipes](form-recipes.md) and the `schema-form`, `form-dialog`, and `captcha-field` recipes.
+
 `ValidatedFormRecipe` combines native validity with the host's `validate` callback. Return field
 errors with `controlId` matching the visible control. Submission errors retain drafts; duplicate
 submit events are guarded while the request is pending. The host owns requests, server validation,
@@ -323,12 +326,13 @@ active-filter buttons and a polite status region inside `<lumen-filter-bar aria-
 Use the public Lumen controls in both adapters. Give each removal action a name containing both
 criterion and value. Keep active criteria visible outside the collapsed controls.
 
-React `DataTable` now supports `layout="records"`, `column.render(cell, row)`, and
+React `DataTable` supports `layout="records"`, `column.render(cell, row)`, and
 `renderDetails(row)`. Sorting still reads the original cell or its explicit `sortValue`, never a
 badge's rendered text. Use stable `rowValue`/`id` values; expanded IDs must not depend on page order.
-`expandedRowIds` plus `onExpandedRowIdsChange` controls expansion across paging. Customize
-`expandLabel`, `collapseLabel`, and `detailsLabel` for the current language. Details travel with
-their record during sorting. The renderer owns links/actions and should label them by record.
+`expandedRowIds` plus `onExpandedRowIdsChange` controls expansion across paging, and
+`defaultExpandedRowIds` starts it uncontrolled. Customize `expandLabel`, `collapseLabel`, and
+`detailsLabel` for the current language. Details travel with their record during sorting. The
+renderer owns links/actions and should label them by record.
 
 ```tsx
 const [sort, setSort] = useState<DataTableSort | null>(null)
@@ -346,9 +350,94 @@ The toolbar and headers share one sort state. `sortMode="manual"` preserves the 
 order. Astro supports the same mode; Elements uses `sort-mode="manual"`. Both dispatch
 `ui:data-table-sort-change` with `{ key, columnIndex, direction }`. Annotate authored headers with
 `data-ui-datatable-sort-key` to identify server fields. `direction="none"` requests default order.
-Use authored Table children for rich Astro/Elements cells, with native details inside a cell so the
-record and its disclosure remain one row. Responsive records use the documented `ui-table__label`
-child contract and retain keyboard access to sortable headers.
+Responsive records use the documented `ui-table__label` child contract and retain keyboard access to
+sortable headers.
+
+### Expandable records in Astro and Elements
+
+Astro's data-driven DataTable renders a detail row when `detailsKey` names a row field. The
+disclosure button sits in the first cell and the detail spans every column, including in
+`layout="records"` cards. `expandedRowIds` lists the row values that start open. For rich details,
+author the same contract inside Astro's default slot or `<lumen-data-table>`:
+
+```html
+<lumen-data-table layout="records" aria-label="Invoices">
+  <table role="table">
+    <thead role="rowgroup"><tr role="row"><th scope="col">Invoice</th><th scope="col">Total</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row" data-value="1042">
+        <td role="cell"><span class="ui-table__label" aria-hidden="true">Invoice</span>
+          <div class="ui-table__value">
+            <lumen-button variant="ghost" size="icon" class="ui-data-table__expand" data-ui-datatable-expand
+              aria-expanded="false" aria-controls="invoice-1042-details" aria-label="Expand record: Invoice 1042"
+              data-ui-datatable-expand-label="Expand record: Invoice 1042"
+              data-ui-datatable-collapse-label="Collapse record: Invoice 1042" hidden>…</lumen-button>
+            Invoice 1042
+          </div>
+        </td>
+        <td role="cell"><span class="ui-table__label" aria-hidden="true">Total</span>COP 25,000</td>
+      </tr>
+      <tr role="row" data-ui-datatable-detail>
+        <td role="cell" colspan="2" class="ui-table__cell--wide">
+          <section id="invoice-1042-details" aria-label="Record details: Invoice 1042">…</section>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</lumen-data-table>
+```
+
+The disclosure must be a native `button` (Lumen Button). Without JavaScript the button stays
+hidden and every detail row remains visible. The runtime then reveals the buttons and hides closed
+details. It swaps between the optional expand and collapse labels, and keeps each detail row after its record during sorting.
+A selection column widens detail rows by one column. Each toggle dispatches
+`ui:data-table-expansion-change` with `{ value, expanded, values }` from the root.
+
+### Row actions
+
+Put row actions in their own column with the existing DropdownMenu. Name each trigger after its
+record, for example "Actions for Invoice 1042", so a list of triggers stays distinguishable. In
+React, render the menu from `column.render`. Use `getRowLabel` so disclosure, selection and action
+names share one record label:
+
+```tsx
+const invoiceLabel = (row: DataTableRow) => `Invoice ${String(row.number)}`
+const actions: DataTableColumn = {
+  key: 'actions', header: 'Actions', wide: true,
+  render: (_cell, row) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-label={`Actions for ${invoiceLabel(row)}`}>Actions</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onClick={() => openInvoice(row)}>Open</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => requestVoid(row)}>Void…</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+<DataTable columns={[...columns, actions]} rows={invoices} getRowLabel={invoiceLabel} selectable />
+```
+
+In Astro and Elements, place the DropdownMenu inside an authored cell. Each control in a record is a separate Tab stop.
+DataTable adds no row click handler, so menu, selection and disclosure activation never compete. If
+the application makes a whole row clickable, ignore events from interactive descendants:
+`if (event.target instanceof Element && event.target.closest('button, a, input, select, textarea, [role="menu"]')) return`.
+Keep a visible link or button for the same destination; a clickable row is not keyboard reachable.
+
+### Multi-column sorting and selection in React
+
+Pass ordered `sorting` with `onSortingChange`, or `defaultSorting`, for multiple criteria. The first
+entry is primary: it alone sets `aria-sort` and reaches `onSortChange`. With `multiSort`,
+Shift+click or Shift+Enter on a header appends a criterion or reverses an existing one. Each header
+then names its priority through `sortPriorityLabel(priority, direction)`. Plain activation resets
+to one criterion. Shift is not available on touch: give touch users an explicit control that updates
+`sorting`. In manual mode, send the complete ordered criteria to the server.
+
+`selectable` renders a leading checkbox column. Use `selectedRowIds` with
+`onSelectedRowIdsChange`, or `defaultSelectedRowIds`. Select-all toggles only the rendered rows and
+shows a mixed state; IDs from other server pages remain selected. With `name`, row checkboxes submit
+their row values with a form. Localize `selectAllLabel` and `selectRowLabel`; row names add the
+record label. `DataTableView` remains the companion for search, filters, pagination, eligibility and
+batch actions over a page of records.
 
 ## Review proposed changes
 
@@ -434,6 +523,63 @@ Logical start/end follows text direction; `offset` and `collisionPadding` adjust
 `positioning="none"` opts out for specialized application layout. The fixed-position fallback cannot
 escape every transformed ancestor in older browsers. Cleanup restores styles and owned focus;
 focus moved into a newly opened dialog is retained.
+
+## Changelog list
+
+Compose `Timeline` for release order, one `TimelineItem` per version, a heading with a stable id
+that links to itself, `FormattedDate` for the release date, and `Badge` for change kinds and the
+"Latest" marker. Keep releases newest first and mark only the first one as latest. Badges show
+words such as Added, Fixed, and Breaking; color only repeats them. Format the date in the host
+with a fixed time zone and keep the ISO date in `datetime` so server and client agree.
+
+```astro
+<Timeline aria-label="Release history">
+  <TimelineItem aria-labelledby="changelog-v6-0-0">
+    <Stack gap="sm">
+      <Stack align="center" direction="horizontal" gap="sm" wrap>
+        <h3 id="changelog-v6-0-0"><Link href="#changelog-v6-0-0">Version 6.0.0</Link></h3>
+        <Badge variant="outline">Latest</Badge>
+      </Stack>
+      <FormattedDate datetime="2026-12-01">December 1, 2026</FormattedDate>
+      <Typography><ul><li><Badge variant="success">Added</Badge> Segmented Meter for quotas.</li></ul></Typography>
+    </Stack>
+  </TimelineItem>
+</Timeline>
+```
+
+`ChangeSummary` reviews before-and-after field values and is not a release-notes list. Lumen ships
+no `ReleaseList` component: Timeline and Stack already provide the layout, so a component would
+only add API surface. The live example is in the web docs under Changelog and notifications.
+
+## Notification bell
+
+Compose `Popover` with a `PopoverTrigger` that holds a decorative bell `Icon` and a
+`FloatingBadge`, and a `PopoverPanel` with a heading, a list of notification links, and a "See all"
+link. Put the unread count in the trigger name, such as "Notifications, 2 unread", and set
+`aria-hidden="true"` on the badge so the count is read once. Cap the visible badge at "9+" and keep
+the exact count in the name; omit the badge while the count is zero or unknown. Set
+`aria-haspopup="dialog"` on the trigger and `role="dialog"` with `aria-labelledby` on the panel,
+because the panel holds links rather than menu items.
+
+```astro
+<Popover>
+  <PopoverTrigger aria-haspopup="dialog" aria-label="Notifications, 2 unread" style="position: relative;">
+    <Icon name="bell" decorative />
+    <FloatingBadge aria-hidden="true" style="position: absolute; inset-block-start: -0.5rem; inset-inline-end: -0.5rem;">2</FloatingBadge>
+  </PopoverTrigger>
+  <PopoverPanel aria-labelledby="notifications-title" role="dialog">
+    <h3 id="notifications-title">Notifications</h3>
+    <ul role="list"><li><Link href="/invites/42">Ana invited you to Billing</Link> <Badge>Unread</Badge></li></ul>
+    <Link href="/notifications">See all notifications</Link>
+  </PopoverPanel>
+</Popover>
+<VisuallyHidden aria-live="polite"></VisuallyHidden>
+```
+
+Announce new arrivals once through the separate polite live region instead of relying on the
+changed button name, which screen readers do not announce reliably. Show read state as text and
+mark items read with an explicit action. Paging, empty history, failures, and read cursors follow
+the activity inbox guidance above and stay in the host.
 
 ## Persistent Kanban moves
 

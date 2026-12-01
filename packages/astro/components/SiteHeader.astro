@@ -1,0 +1,80 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/site-header.css'
+
+import { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'
+
+import { createLumenAstroRenderId } from '../internal/render-id'
+
+interface Props extends HTMLAttributes<'header'> {
+  class?: string | null
+  className?: string
+  /** Accessible name of the collapsed-menu toggle. */
+  menuLabel?: string
+  /** Accessible name of the primary navigation landmark. */
+  navLabel?: string
+  /** Keep the header pinned to the top of the viewport while the page scrolls. */
+  sticky?: boolean
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  id,
+  menuLabel = 'Menu',
+  navLabel = 'Main',
+  sticky = true,
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-site-header', sticky && 'ui-site-header--sticky'],
+  classProp,
+  className
+)
+
+const panelId = `${id || createLumenAstroRenderId(Astro.request, 'ui-site-header')}-panel`
+const hasActions = Astro.slots.has('actions')
+---
+
+<header
+  id={id}
+  data-slot="site-header"
+  data-sticky={sticky ? 'true' : 'false'}
+  data-ui-site-header
+  class:list={classList}
+  {...passthrough}
+>
+  <div class="ui-site-header__inner" data-slot="site-header-inner">
+    {Astro.slots.has('brand') && (
+      <div class="ui-site-header__brand" data-slot="site-header-brand">
+        <slot name="brand" />
+      </div>
+    )}
+    <button
+      type="button"
+      class="ui-site-header__toggle"
+      data-slot="site-header-toggle"
+      data-ui-site-header-toggle
+      aria-controls={panelId}
+      aria-expanded="false"
+      hidden
+    >
+      <span class="ui-site-header__toggle-icon" aria-hidden="true"></span>
+      <span class="ui-site-header__toggle-label">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>
+    </button>
+    <div class="ui-site-header__panel" id={panelId} data-slot="site-header-panel">
+      <nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'} data-slot="site-header-nav">
+        <slot />
+      </nav>
+      {hasActions && (
+        <div class="ui-site-header__actions" data-slot="site-header-actions">
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+  </div>
+</header>

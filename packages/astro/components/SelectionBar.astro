@@ -1,0 +1,93 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/selection-bar.css'
+
+import {
+  formatLumenSelectionCount,
+  type LumenSelectionBarPlacement,
+  type LumenSelectionCountLabel,
+  lumenSelectionBarDefaults,
+  normalizeLumenSelectionCount,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+import Button from './Button.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Shows a clear button that dispatches `ui:selection-clear`. */
+  clearable?: boolean
+  /** Accessible name and text of the clear button. */
+  clearLabel?: string
+  /** Announced when the count returns to 0. */
+  clearedLabel?: string
+  /** Escape inside the bar dispatches `ui:selection-clear`. */
+  clearOnEscape?: boolean
+  /** Selected item count. The bar is hidden, and removed from the accessibility tree, at 0. */
+  count: number
+  /** Count text. Pass an object keyed by plural category, such as `{ one, other }`, to pluralize. */
+  label?: LumenSelectionCountLabel
+  /** Locale used for plural rules and number formatting. Defaults to the document language. */
+  locale?: string
+  /** `container` sticks to the bottom of the scroll container; `viewport` pins to the screen. */
+  placement?: LumenSelectionBarPlacement
+  /** Accessible name of the action group. */
+  regionLabel?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  clearable = true,
+  clearLabel = lumenSelectionBarDefaults.clearLabel,
+  clearedLabel,
+  clearOnEscape = false,
+  count,
+  label = lumenSelectionBarDefaults.countLabel,
+  locale,
+  placement = 'container',
+  regionLabel = lumenSelectionBarDefaults.regionLabel,
+  ...rest
+} = Astro.props
+
+const value = normalizeLumenSelectionCount(count)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-selection-bar'], classProp, className)
+const forms = typeof label === 'string' ? {} : label
+
+const labelAttributes = Object.fromEntries(
+  Object.entries(forms).flatMap(([category, form]) =>
+    typeof form === 'string' && form.trim() ? [[`data-label-${category}`, form]] : []
+  )
+)
+---
+
+<div
+  data-slot="selection-bar"
+  data-ui-selection-bar
+  data-count={String(value)}
+  data-placement={placement === 'viewport' ? 'viewport' : 'container'}
+  data-state={value === 0 ? 'closed' : 'open'}
+  data-label={typeof label === 'string' ? label : undefined}
+  data-cleared-label={clearedLabel}
+  data-clear-on-escape={clearOnEscape ? '' : undefined}
+  data-locale={locale}
+  class:list={classList}
+  {...labelAttributes}
+  {...passthrough}
+>
+  <div class="ui-selection-bar__panel" data-slot="selection-bar-panel" role="group" aria-label={regionLabel} hidden={value === 0}>
+    <p class="ui-selection-bar__count" data-slot="selection-bar-count">{formatLumenSelectionCount(value, label, locale)}</p>
+    {Astro.slots.has('default') && (
+      <div class="ui-selection-bar__actions" data-slot="selection-bar-actions">
+        <slot />
+      </div>
+    )}
+    {clearable && (
+      <Button class="ui-selection-bar__clear" data-slot="selection-bar-clear" size="sm" variant="ghost">{clearLabel}</Button>
+    )}
+  </div>
+  <span class="ui-selection-bar__status" data-slot="selection-bar-status" role="status" aria-live="polite" aria-atomic="true"></span>
+</div>

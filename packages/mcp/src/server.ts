@@ -9,7 +9,7 @@ import {
   recipeOutputSchema
 } from './contracts.js'
 import { type LumenNativePlatform, loadLumenData, lumenNativePlatforms } from './data.js'
-import { getMigration } from './migration.js'
+import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
 import {
   diagnose,
@@ -27,6 +27,7 @@ import {
   resolveNativeComponent,
   search
 } from './tools.js'
+import { maxValidationCodeLength, validateCode } from './validate.js'
 
 const readOnlyAnnotations = {
   destructiveHint: false,
@@ -218,6 +219,30 @@ const diagnosticsOutputSchema = z.strictObject({
   status: z.enum(['healthy', 'issues'])
 })
 
+const validationOutputSchema = z.strictObject({
+  catalogVersion: z.string().trim(),
+  componentsChecked: z.array(z.string().trim()),
+  framework: z.enum(['astro', 'elements', 'react']),
+  issues: z.array(
+    z.strictObject({
+      column: z.int().min(1),
+      component: z.string().trim().optional(),
+      line: z.int().min(1),
+      message: z.string().trim(),
+      ruleId: z.string().trim(),
+      severity: z.enum(['error', 'info', 'warning']),
+      suggestion: z.string().trim()
+    })
+  ),
+  summary: z.strictObject({
+    errors: z.int().min(0),
+    infos: z.int().min(0),
+    warnings: z.int().min(0)
+  }),
+  truncated: z.boolean(),
+  valid: z.boolean()
+})
+
 const structuredData = (data: unknown): Record<string, unknown> =>
   typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : { value: data }
 
@@ -285,7 +310,8 @@ export const createLumenServer = (): McpServer => {
     {
       instructions:
         'Compare resolved installed versions with lumen_check_compatibility. On mismatch use installed public types or a matching catalog. Read lumen://meta, lumen://diagnostics, and lumen://rules before generating Lumen code. Search or list the catalog, ' +
-        'then inspect the selected web or native component for the target framework or platform at usage detail before requesting source.'
+        'then inspect the selected web or native component for the target framework or platform at usage detail before requesting source. ' +
+        'Check generated web code with lumen_validate and fix reported errors.'
     }
   )
 
@@ -466,10 +492,10 @@ export const createLumenServer = (): McpServer => {
     {
       annotations: { ...readOnlyAnnotations, title: 'Read Lumen migration guidance' },
       description:
-        'Read the explicit v4 or v5 target contract, affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
+        'Read the v5 or v6 target contract (default: the latest, 6.0.0), affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
       inputSchema: z.strictObject({
         packageName: z.string().trim().min(1).max(160).optional(),
-        targetVersion: z.enum(['4.0.0', '5.0.0']).optional()
+        targetVersion: z.enum(lumenMigrationTargets).optional()
       }),
       outputSchema: z.strictObject({
         changes: z.array(
@@ -561,6 +587,29 @@ export const createLumenServer = (): McpServer => {
       outputSchema: tokensOutputSchema
     },
     () => toMcpResult(getTokens())
+  )
+
+  server.registerTool(
+    'lumen_validate',
+    {
+      annotations: { ...readOnlyAnnotations, title: 'Validate Lumen code' },
+      description:
+        'Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts: ' +
+        'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
+        'raw colors, wrong-framework imports and missing runtime setup. Run it on generated code before handing it off. ' +
+        'Does not read files, render markup, or prove installed-version compatibility.',
+      inputSchema: z.strictObject({
+        code: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxValidationCodeLength)
+          .meta({ description: 'The component, page or snippet source to check.' }),
+        framework: z.enum(['astro', 'react', 'elements']).meta({ description: 'Target framework of the snippet.' })
+      }),
+      outputSchema: validationOutputSchema
+    },
+    args => toMcpResult(validateCode(args))
   )
 
   server.registerTool(

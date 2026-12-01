@@ -98,7 +98,7 @@ export const LumenBreadcrumb = ({
                       opacity: locked ? 0.52 : 1
                     }}
                   >
-                    <Text style={{ color: theme.colors.brandSolid }}>{item.label}</Text>
+                    <Text style={{ color: theme.colors.brand }}>{item.label}</Text>
                   </Pressable>
                 )}
               </View>

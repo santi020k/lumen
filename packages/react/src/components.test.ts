@@ -855,6 +855,22 @@ describe('@santi020k/lumen-react components', () => {
     }
   })
 
+  it('renders fewer compact category labels while keeping every bar and table row', () => {
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    const chart = BarChart({
+      series: [{ id: 'daily', label: 'Daily', data: labels.map((x, index) => ({ x, y: index })) }]
+    })
+    const descendants = descendantsOf(chart)
+    const regular = descendants.find(element => propsOf(element).className === 'ui-chart__category-labels--regular')
+    const compact = descendants.find(element => propsOf(element).className === 'ui-chart__category-labels--compact')
+
+    expect(descendantsOf(compact).filter(element => element.type === 'text').length).toBeLessThan(
+      descendantsOf(regular).filter(element => element.type === 'text').length
+    )
+    expect(descendants.filter(element => element.type === 'rect')).toHaveLength(7)
+    expect(descendants.filter(element => element.type === 'th' && propsOf(element).scope === 'row')).toHaveLength(7)
+  })
+
   it('formats bar category and value axes without colliding repeated label keys', () => {
     const series = [
       {
@@ -874,7 +890,9 @@ describe('@santi020k/lumen-react components', () => {
     const labels = descendantsOf(chart).filter(element => element.type === 'text')
     const html = renderToStaticMarkup(chart)
 
-    expect(labels.filter(element => propsOf(element).children === 'Same')).toHaveLength(2)
+    expect(labels.filter(element => propsOf(element).children === 'Same')).toHaveLength(4)
+    expect(html).toContain('ui-chart__category-labels--regular')
+    expect(html).toContain('ui-chart__category-labels--compact')
     expect(labels.some(element => String(propsOf(element).children).startsWith('$ '))).toBe(true)
     expect(html).toContain('<title>Full a · Money: $ -3000000</title>')
     expect(html).toContain('<th scope="row">Full b</th>')

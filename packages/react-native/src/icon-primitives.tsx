@@ -2,7 +2,7 @@ import { type ComponentType, createElement, type ReactElement } from 'react'
 import { type ColorValue, Pressable, type PressableProps, View, type ViewProps } from 'react-native'
 
 import { useLumenControlContentColor } from './control-content-context.js'
-import type { LumenButtonIntent, LumenControlSize, LumenIconSize } from './foundation-primitives.js'
+import type { LumenButtonIntent, LumenButtonTone, LumenControlSize, LumenIconSize } from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import {
   resolveLumenButtonColors,
@@ -84,6 +84,7 @@ interface LumenIconButtonBaseProps extends Omit<PressableProps, 'children'> {
   ref?: LumenViewRef
   size?: LumenControlSize
   strokeWidth?: number
+  tone?: LumenButtonTone
 }
 
 export type LumenStaticIconButtonProps = LumenIconButtonBaseProps & { icon: LumenIconGraphic }
@@ -98,11 +99,12 @@ export const LumenStaticIconButton = ({
   size = 'md',
   strokeWidth = 2,
   style,
+  tone,
   ...props
 }: LumenStaticIconButtonProps): ReactElement => {
   const theme = useLumenTheme()
   const isDisabled = disabled
-  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance)
+  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance, tone)
   const metrics = resolveLumenIconButtonSize(size)
 
   return (

@@ -164,6 +164,7 @@ export type {
   LumenGraphicSize,
   LumenIllustrationSize
 } from './content-recipes.js'
+export { LumenEntrance, type LumenEntranceProps } from './entrance-components.js'
 export {
   LumenSearchField,
   type LumenSearchFieldProps,
@@ -230,6 +231,8 @@ export {
 } from './mentions-recipes.js'
 export { LumenMultiSelect, type LumenMultiSelectProps } from './multi-select-components.js'
 export {
+  LumenAdaptiveModal,
+  type LumenAdaptiveModalProps,
   LumenAlertDialog,
   type LumenAlertDialogProps,
   LumenMenu,
@@ -282,6 +285,7 @@ export {
   LumenButton,
   type LumenButtonIntent,
   type LumenButtonProps,
+  type LumenButtonTone,
   type LumenControlSize,
   LumenDivider,
   type LumenDividerProps,
@@ -318,6 +322,7 @@ export { LumenRating, type LumenRatingProps } from './rating-components.js'
 export { resolveLumenRating } from './rating-recipes.js'
 export { LumenSchedule, type LumenScheduleProps } from './schedule-components.js'
 export { type LumenScheduleDay, type LumenSchedulePlacement, lumenScheduleLayout } from './schedule-recipes.js'
+export { LumenScreen, type LumenScreenProps } from './screen-components.js'
 export {
   LumenCheckbox,
   type LumenCheckboxProps,
@@ -373,6 +378,13 @@ export type {
   LumenErrorStateLayout,
   LumenMetricTone
 } from './structured-recipes.js'
+export {
+  LumenSwipeCard,
+  type LumenSwipeCardAction,
+  type LumenSwipeCardDirection,
+  type LumenSwipeCardProps,
+  type LumenSwipeCardTone
+} from './swipe-card-components.js'
 export {
   LumenDataTable,
   type LumenDataTableProps,

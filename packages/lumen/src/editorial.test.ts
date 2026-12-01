@@ -13,6 +13,9 @@ describe('editorial recipe installation', () => {
       const result = await addLumenRegistryItem('editorial', { cwd, target: 'astro' })
       const files = [
         'EDITORIAL.md',
+        'assets/journal-study.svg',
+        'assets/parcel-study.svg',
+        'assets/studio-study.svg',
         'editorial-card.astro',
         'editorial-contact-panel.astro',
         'editorial-cover-spread.astro',

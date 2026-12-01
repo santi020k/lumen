@@ -81,8 +81,8 @@ on blur. The adapters use this helper; most applications should use `Anchor`.
 
 Most consumers should install a framework package such as `@santi020k/lumen-astro`, `@santi020k/lumen-react`, or `@santi020k/lumen-elements`.
 
-The package exports `lumenColors` and `lumenGlass` for consumers that need to mirror Lumen theme
-tokens outside the shared stylesheet.
+The package exports `lumenCssColorTokens`, `lumenChartCssColorTokens`, and `lumenGlass` for
+consumers that need to mirror Lumen theme tokens outside the shared stylesheet.
 
 It also publishes shared web behavior contracts such as `LumenTabsChangeDetail` and
 `LumenTabsChangeEvent`. Import them from the root or `@santi020k/lumen-core/tabs` when application
@@ -97,8 +97,8 @@ adapters must preserve explicit consumer ARIA attributes when applying those def
 
 Cross-platform foundations originate in `tokens/lumen.tokens.json` and are published as
 `@santi020k/lumen-tokens`. Core also exports generated hexadecimal light/dark palettes and native
-numeric spacing, radius, typography, duration, easing, and elevation values. The legacy
-`lumenColors` export retains CSS-ready HSL values.
+numeric spacing, radius, typography, duration, easing, and elevation values.
+`lumenCssColorTokens.light` and `lumenCssColorTokens.dark` carry CSS-ready HSL values.
 
 ## Install
 
@@ -118,7 +118,7 @@ Image-comparison helpers use `/image-comparison`; DOM windowing uses
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -130,12 +130,13 @@ then run `pnpm run generate:component-css`; generated files are never edited dir
 Read semantic foundations through the focused token entry:
 
 ```ts
-import { lumenColors } from '@santi020k/lumen-core/tokens'
+import { lumenCssColorTokens } from '@santi020k/lumen-core/tokens'
 
-const brandChannels = lumenColors.brand
+const brandChannels = lumenCssColorTokens.light.brand
 ```
 
-`lumenColors` contains CSS-ready HSL channels. For portable JSON and native generated palettes,
+`lumenCssColorTokens` contains CSS-ready HSL channels for the `light` and `dark` schemes, and
+`lumenChartCssColorTokens` does the same for chart series. For portable JSON and native generated palettes,
 use the [design tokens package](https://github.com/santi020k/lumen/blob/main/packages/tokens/README.md).
 
 ## Data view state
@@ -198,11 +199,11 @@ const label = formatLumenLanguageLabel('Change language from {current} to {next}
 Calendar adapters share `parseLumenDate`, `isLumenDateBoundsValid`, and
 `isLumenDateRangeValid` from the core root entry. They accept complete Gregorian
 `YYYY-MM-DD` dates in years 0001–9999, reject overflow dates, and require ordered,
-inclusive bounds. `resolveLumenDateLocale` normalizes an explicit locale or the
+inclusive bounds. `resolveLumenLocale` normalizes an explicit locale or the
 browser locale, falling back to English for invalid locale tags.
 `resolveLumenDateLabels` supplies English, Spanish, French, Portuguese and Arabic navigation,
 picker, and invalid-range defaults through the `LumenDateLabels` contract. Regional locale tags
-select their language pack; unsupported languages fall back to English. `lumenDateLocales` lists
+select their language pack; unsupported languages fall back to English. `lumenLocales` lists
 the bundled languages. Pass an optional second argument with nonempty product-specific label
 overrides, or use each component's existing `labels` API. Returned labels are independent copies.
 Pass an explicit locale during SSR and set `dir="rtl"` on Arabic interfaces. These message packs
@@ -346,21 +347,19 @@ exportThemeBuilderValue(theme.tokens, theme.scheme, 'css')
 Use the Figma helpers when a design workflow needs the same semantic colors as Lumen's CSS tokens.
 
 ```ts
-import { createThemePalette, exportThemeDesignTokens, exportThemeFigmaVariables } from '@santi020k/lumen-core'
+import { createThemePalette, exportThemeDesignTokens, hslTokenToFigmaColor } from '@santi020k/lumen-core'
 
 const theme = createThemePalette('221 83% 53%', '168 76% 36%')
 
-exportThemeFigmaVariables(theme, {
-  collectionName: 'Acme theme',
-  modeName: 'Light'
-})
-
+hslTokenToFigmaColor(theme.brand ?? '0 0% 0%')
 exportThemeDesignTokens(theme)
 ```
 
-`exportThemeFigmaVariables` returns Figma variable-friendly color values (`r`, `g`, `b`, `a`) and
-hierarchical names such as `color/surface/muted`. `exportThemeDesignTokens` returns standard design
-token JSON that importers can map into Figma variables or other design tools.
+`hslTokenToFigmaColor` returns Figma variable-friendly color values (`r`, `g`, `b`, `a`), and
+`createFigmaVariableName` produces hierarchical names such as `color/surface/muted`.
+`exportThemeDesignTokens` returns standard design token JSON that importers can map into Figma
+variables or other design tools. For a complete Figma variable collection, export a theme pack with
+`exportLumenThemePackFigma`; the single-mode `exportThemeFigmaVariables` helper was removed in 6.0.
 
 Color export accepts three finite HSL channels, with optional percent suffixes on saturation and
 lightness, and an optional finite numeric alpha after `/`. Hue wraps, saturation/lightness clamp
@@ -406,7 +405,6 @@ and `data-lumen-theme-pack="dark"` boundaries; the application selects the schem
 Figma export includes two modes with matching semantic names, numeric `FLOAT` dimensions resolved
 using `rootFontSize`, and `STRING` variables for CSS-only values. A STRING shadow or font stack
 still needs a design-tool mapping; it is not automatically a Figma effect or typography style.
-The original single-mode `exportThemeFigmaVariables` contract remains color-only.
 
 Import a reviewed collection with `importLumenThemePackFigma(JSON.parse(collectionJson))`. The
 collection retains `rootFontSize` and original `cssValue` metadata. Unchanged values preserve the
@@ -618,8 +616,9 @@ if (result !== 'cancelled') element.remove()
 else element.inert = false
 ```
 
-Presets are `fade`, `slide-up`, and `scale`. Durations are `fast`, `standard`, and `slow`; the helper
-reads the matching `--ui-duration-fast`, `--ui-duration`, or `--ui-duration-slow` and
+Presets are `fade`, `slide-up`, and `scale`. Durations are `fast`, `standard`, `slow`, `entrance`,
+and `scene`; the helper reads the matching `--ui-duration-fast`, `--ui-duration`, `--ui-duration-slow`,
+`--ui-duration-entrance`, or `--ui-duration-scene` and
 `--ui-ease-emphasized` CSS tokens, with shared-token fallbacks. Existing transforms and opacity are
 preserved. Use a wrapper when another animation already owns those properties.
 
@@ -691,5 +690,15 @@ outside the root entry so native consumers do not traverse browser behavior.
 ThemeBuilder accepts `fontFamily: 'sans' | 'serif' | 'mono'` for safe system font stacks and
 `elevation: 'flat' | 'default'` to remove shadows or preserve the preset. Omit either to retain
 existing typography and elevation. Both are included in CSS and design-token JSON exports.
-The legacy `exportThemeFigmaVariables` export remains color-only; `exportLumenThemePackFigma`
-also preserves typography and elevation as appearance variables for paired round trips.
+`exportLumenThemePackFigma` also preserves typography and elevation as appearance variables for paired round trips.
+
+### Responsive chart category labels
+
+`getLumenChartCategoryTicks(labels, { start, end, positions, fontSize })` selects axis labels
+without changing source observations. `fontSize` is the rendered SVG font size in user units
+(default `11`); use it when a responsive chart increases label size. Long labels are bounded,
+and invalid font sizes use the default. Preserve full category labels in chart descriptions,
+mark titles, and the accessible data table even when the visible axis abbreviates or omits labels.
+
+The web BarChart adapters render regular and compact category-label groups. Container queries
+select the compact group below 480px, matching the larger mobile label style without JavaScript.

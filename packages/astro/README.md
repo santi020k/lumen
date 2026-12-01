@@ -45,6 +45,7 @@
 - [Optimized images](#optimized-images)
 - [Kanban boards](#kanban-boards)
 - [Motion](#motion)
+- [Scroll-linked motion](#scroll-linked-motion)
 - [Glass surfaces](#glass-surfaces)
 - [Semantic stat roots](#semantic-stat-roots)
 - [Consumer composition recipes](#consumer-composition-recipes)
@@ -75,8 +76,9 @@ including options inside a disabled `optgroup`, for pointer selection and keyboa
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 Requires Astro 5 or newer in the consuming application.
@@ -85,7 +87,7 @@ Requires Astro 5 or newer in the consuming application.
 pnpm add @santi020k/lumen-astro
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash
@@ -94,7 +96,7 @@ pnpm exec lumen show Tabs
 pnpm exec lumen doctor
 ```
 
-Astro components import their own styles and shared foundations automatically in v5. Mount
+Astro components import their own styles and shared foundations automatically. Mount
 `UIPrimitives` once in the app shell if you
 use interactive components such as dialogs, menus, popovers, tabs, carousels, toggles, command
 lists, or toasts. Do not add `UIPrimitives` beside each component instance; one root include
@@ -105,7 +107,7 @@ it. The loader shares in-flight module requests, initializes controllers in depe
 cleans up navigation-sensitive controllers before an Astro page swap. Cold button clicks and
 navigation keys wait for the required feature; native inputs and links retain their browser fallback.
 
-Enhancement is asynchronous in v5. After inserting new markup, await
+Enhancement is asynchronous. After inserting new markup, await
 `window.LumenInitUiPrimitives(container)` in browser code before reading enhanced state. A successful
 initialization also dispatches `ui:ready` on `document`, with the initialized `scope` in its detail.
 The scope includes a matching root and its descendants. It can be an element, document fragment,
@@ -124,7 +126,7 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -600,10 +602,17 @@ The plus morph and the optional motion stylesheet's open and close animation res
 
 ## Motion
 
-Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives.
-`ScrollReveal` handles one entrance, `RevealGroup` staggers direct children, and `AnimatedNumber`
-animates a formatted metric while preserving a stable accessible value. All three keep their final
-content readable without JavaScript and honor reduced-motion preferences.
+Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives, and
+`entrance` or `scene` for editorial entrances. `ScrollReveal` handles one entrance, `RevealGroup`
+staggers direct children, and `AnimatedNumber` animates a formatted metric while preserving a stable
+accessible value. All three keep their final content readable without JavaScript and honor
+reduced-motion preferences.
+
+Reveals take `animation="fade"`, `"slide-up"`, `"scale"`, `"curtain"`, or `"rule"`. A curtain
+uncovers the content from its bottom edge while direct `img`, `picture`, `video`, or `svg` children
+settle from a slight zoom; a rule draws a divider from the start edge. Both clip only while they
+animate, so focus rings and shadows return once revealed, and keyboard focus reveals them at once.
+`distance="sm" | "md" | "lg"` sets slide-up travel.
 
 ```astro
 <ScrollReveal animation="slide-up" as="section" duration="slow">
@@ -617,6 +626,10 @@ content readable without JavaScript and honor reduced-motion preferences.
 </RevealGroup>
 
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
+
+<ScrollReveal animation="curtain" duration="scene">
+  <Image alt="Release dashboard" height={720} src={dashboard} width={1280} />
+</ScrollReveal>
 ```
 
 `SplitText` splits a string during render into masked word or character spans for a staggered
@@ -647,6 +660,55 @@ ownership of state, focus, and DOM removal. Set `data-ui-motion="reduce"` on a c
 reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
+
+## Scroll-linked motion
+
+`Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations only, so
+they do not need `UIPrimitives`. Both stay static where scroll-driven animations are unsupported,
+under the system reduced-motion preference, and inside a `data-ui-motion="reduce"` ancestor. They
+are decorative: content order, reading order, and focus never change.
+
+`Parallax` moves its direct children while the root crosses the viewport. The root names a view
+timeline and never moves; each child uses the individual `translate` and `scale` properties and an
+animation, so wrap a child that already sets them or runs its own animation, such as a
+`ScrollReveal`. A `figcaption` or a nested `Parallax` root stays put. `from` and `to` (defaults `-6`
+and `6`) are vertical offsets as a percentage of each child's own height, clamped to -50–50. `zoom`
+(1–1.5) is a constant scale, and `clip` clips the children to the root for framed images. Choose a
+zoom of at least 1 + 2 × the largest offset so the image always covers its frame, which caps clipped
+offsets at ±25. Keep unclipped drift modest: a moving child paints above its neighbors and can
+cover their links. Children must be block or replaced boxes (give a `picture` `display: block`),
+and an `overflow: hidden` ancestor becomes the scroll container that drives the timeline. `as`
+accepts `div`, `figure`, or `section`.
+
+```astro
+<Parallax as="figure" clip from={-3} to={3} zoom={1.08}>
+  <Image alt="Team planning around a whiteboard" src={cover} />
+</Parallax>
+
+<Parallax from={0} to={-20}>
+  <Card>Notes that drift past the copy</Card>
+</Parallax>
+```
+
+`ViewProgress` exposes a registered, non-inherited `<number>` custom property,
+`--ui-view-progress`, that runs from 0 to 1 on its own root while the root crosses the viewport.
+Style the root through `class` with `calc()`; a descendant opts in with
+`--ui-view-progress: inherit`. `range` (`cover`, `contain`, `entry`, or `exit`) selects the part of
+the pass that maps to 0–1. The property rests at 1 without scroll-driven animations or with reduced
+motion, so make 1 the intended static appearance.
+
+```astro
+<ViewProgress as="section" class="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</ViewProgress>
+```
+
+```css
+.arc-sheet {
+  border-start-start-radius: calc((1 - var(--ui-view-progress)) * 4rem);
+  border-start-end-radius: calc((1 - var(--ui-view-progress)) * 4rem);
+}
+```
 
 ## Marquee
 
@@ -1164,3 +1226,15 @@ Associate an external error with `aria-describedby`. The `class`/`className` sty
 hidden from assistive technology, and the default slot contains non-interactive metadata.
 Keep links, buttons and other controls outside the card label. New selection cards currently
 link to the Figma library overview; exact component design nodes are not yet published.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.

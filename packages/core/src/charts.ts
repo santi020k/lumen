@@ -624,6 +624,8 @@ export interface LumenChartCategoryTick {
 
 export interface LumenChartCategoryTickOptions {
   end: number
+  /** SVG label font size in user units; defaults to the regular 11px chart label. */
+  fontSize?: number
   minimumGap?: number
   positions?: readonly number[]
   start: number
@@ -657,7 +659,8 @@ const getLumenChartTickAnchor = (index: number, count: number): LumenChartCatego
 
 const selectLumenChartCategoryTicks = (
   candidates: readonly LumenChartCategoryTick[],
-  gap: number
+  gap: number,
+  fontScale: number
 ): LumenChartCategoryTick[] => {
   const first = candidates[0]
   const last = candidates.at(-1)
@@ -666,12 +669,12 @@ const selectLumenChartCategoryTicks = (
 
   if (candidates.length === 1) return [first]
 
-  const lastStart = last.position - estimateLumenChartAxisLabelWidth(last.label)
+  const lastStart = last.position - estimateLumenChartAxisLabelWidth(last.label) * fontScale
   const ticks = [first]
-  let previousEnd = first.position + estimateLumenChartAxisLabelWidth(first.label)
+  let previousEnd = first.position + estimateLumenChartAxisLabelWidth(first.label) * fontScale
 
   for (const candidate of candidates.slice(1, -1)) {
-    const halfWidth = estimateLumenChartAxisLabelWidth(candidate.label) / 2
+    const halfWidth = (estimateLumenChartAxisLabelWidth(candidate.label) * fontScale) / 2
     const labelStart = candidate.position - halfWidth
     const labelEnd = candidate.position + halfWidth
 
@@ -705,13 +708,16 @@ const resolveLumenChartTickPositions = (
   return Array.from({ length: count }, (_, index) => start + (count === 1 ? 0.5 : index / (count - 1)) * (end - start))
 }
 
+const chartLabelFontScale = (fontSize = 11): number => (Number.isFinite(fontSize) && fontSize > 0 ? fontSize / 11 : 1)
+
 /** Selects readable axis labels without changing or downsampling the underlying chart data. */
 export const getLumenChartCategoryTicks = (
   labels: readonly string[],
-  { end, minimumGap = 16, positions, start }: LumenChartCategoryTickOptions
+  { end, fontSize, minimumGap = 16, positions, start }: LumenChartCategoryTickOptions
 ): LumenChartCategoryTick[] => {
   if (labels.length === 0 || !Number.isFinite(start) || !Number.isFinite(end) || end < start) return []
 
+  const fontScale = chartLabelFontScale(fontSize)
   const gap = Number.isFinite(minimumGap) ? Math.max(0, minimumGap) : 16
   const resolvedPositions = resolveLumenChartTickPositions(labels.length, end, positions, start)
   const span = (resolvedPositions.at(-1) ?? end) - (resolvedPositions[0] ?? start)
@@ -720,13 +726,13 @@ export const getLumenChartCategoryTicks = (
   const candidates = labels.map(
     (label, index): LumenChartCategoryTick => ({
       index,
-      label: fitLumenChartLabel(label, maximumWidth),
+      label: fitLumenChartLabel(label, maximumWidth / fontScale),
       position: resolvedPositions[index] ?? start,
       textAnchor: getLumenChartTickAnchor(index, labels.length)
     })
   )
 
-  return selectLumenChartCategoryTicks(candidates, gap)
+  return selectLumenChartCategoryTicks(candidates, gap, fontScale)
 }
 
 /** Axis labels prefer xLabel; detail labels prefer an explicitly supplied full formatter. */

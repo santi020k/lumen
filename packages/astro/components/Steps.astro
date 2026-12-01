@@ -1,0 +1,55 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/steps.css'
+
+import {
+  type LumenStepsLayout,
+  resolveLumenAstroProps,
+  resolveLumenStepsCounterOffset,
+  resolveLumenStepsLayout,
+  resolveLumenStepsStart
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'ol'>, 'start'> {
+  class?: string | null
+  className?: string
+  /** `list` stacks numbered steps; `rail` adds a vertical connector between markers. */
+  layout?: LumenStepsLayout
+  /** First number shown. Maps to the native `start` attribute and the visual markers. */
+  start?: number
+}
+
+const { class: classProp = '', className = '', layout, start, style, ...rest } = Astro.props
+
+const resolvedLayout = resolveLumenStepsLayout(layout)
+const resolvedStart = resolveLumenStepsStart(start)
+const counterOffset = resolveLumenStepsCounterOffset(start)
+
+const stepsStyle = [
+  typeof style === 'string' ? style : '',
+  counterOffset === undefined ? '' : `--ui-steps-offset:${counterOffset}`
+]
+  .filter(Boolean)
+  .join(';')
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-steps', `ui-steps--${resolvedLayout}`],
+  classProp,
+  className
+)
+---
+
+<ol
+  class:list={classList}
+  data-layout={resolvedLayout}
+  data-slot="steps"
+  role="list"
+  start={resolvedStart === 1 ? undefined : resolvedStart}
+  style={stepsStyle || undefined}
+  {...passthrough}
+>
+  <slot />
+</ol>

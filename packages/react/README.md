@@ -38,6 +38,7 @@
 - [Appearance presets](#appearance-presets)
 - [Usage](#usage)
 - [Dropdown menus](#dropdown-menus)
+- [Tree selection](#tree-selection)
 - [Language selection](#language-selection)
 - [Forms](#forms)
 - [Error states](#error-states)
@@ -84,8 +85,9 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v4? Follow the [v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for runtime changes and the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+and run `lumen doctor`. Coming from v4, start with the
+[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
 for optional component CSS, imports and editable recipes.
 
 Requires React 19 or newer in the consuming application.
@@ -94,7 +96,7 @@ Requires React 19 or newer in the consuming application.
 pnpm add @santi020k/lumen-react
 ```
 
-The v5 adapter contains runtime code and styles. Install the optional CLI separately for discovery,
+The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
 editable recipes, and diagnostics:
 
 ```bash
@@ -112,7 +114,7 @@ import '@santi020k/lumen-react/styles/components/button.css'
 import '@santi020k/lumen-react/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -248,6 +250,91 @@ import {
   </DropdownMenuContent>
 </DropdownMenu>
 ```
+
+## Confirmation popovers
+
+`Popconfirm` accepts one trigger element (including a single-child fragment) or a text label.
+Text and noninteractive intrinsic elements are wrapped in a native button.
+Custom trigger components must forward their ref and DOM event/ARIA props to the actual control.
+It opens a named dialog, initially focuses Cancel, and restores trigger focus after dismissal
+when focus was inside the panel. Disabled triggers do not open it. Escape and outside presses
+close without invoking either action callback.
+
+```tsx
+;<Popconfirm title="Delete this record?" onConfirm={() => deleteRecord()}>
+  <Button variant="destructive">Delete</Button>
+</Popconfirm>
+```
+
+Use `defaultOpen` for an initial uncontrolled state or `open` and `onOpenChange` for controlled
+state. `onConfirm` and `onCancel` receive a React button mouse event; call `event.preventDefault()`
+to keep the confirmation open (for example, while application-owned validation fails). A callback
+requesting closure does not override a controlled `open` value. Supply translated `title`,
+`confirmLabel`, and `cancelLabel` text. `onCancel` handles the Cancel action; it is no longer
+forwarded as a generic root DOM cancellation handler.
+
+## Transfer lists
+
+`Transfer` moves checked items between labeled source and target lists using native checkboxes
+and buttons. `items` and `targetItems` supply the item catalog; keys must be unique across both
+arrays. If duplicate keys are supplied, the first item wins. Missing target keys are ignored.
+Set an item's `disabled` flag to prevent moving it, or disable the whole transfer with `disabled`.
+
+```tsx
+;<Transfer
+  items={[
+    { key: 'read', label: 'Read' },
+    { key: 'write', label: 'Write' }
+  ]}
+  name="permissions"
+  onValueChange={setSelectedPermissions}
+  value={selectedPermissions}
+/>
+```
+
+Without `value`, membership is local state initialized by `defaultValue`, or by `targetItems`
+keys when `defaultValue` is omitted. Changing those initial keys deliberately resets membership;
+recreating arrays with the same keys preserves moves. Updating item labels or availability
+updates the rendered catalog. With `value`, the application owns the target keys and receives
+requested membership through `onValueChange`; target membership never changes until the
+owner updates `value`. Checked rows are temporary move selections and clear after an accepted move. A controlled
+request that the owner declines keeps the checks and focused action available. Accepted keyboard
+moves focus a moved checkbox unless application code has moved focus elsewhere.
+
+`name` submits one hidden form field per target key. A disabled transfer submits no fields.
+Form reset restores uncontrolled initial membership and clears checks, respecting a canceled
+reset; controlled membership stays application-owned. Supply translated `sourceTitle` and
+`targetTitle` labels; move buttons use the same `Move to …` naming convention as Astro.
+
+## Tree selection
+
+Use `TreeSelect` for a single choice from a hierarchy. Give each node a unique string `value`,
+a `label` and optional `children`. Parents and leaves are selectable. Setting `disabled` on a
+node disables its descendants. The control's `disabled` prop also excludes it from form submission.
+
+```tsx
+;<TreeSelect
+  defaultValue="drafts"
+  name="destination"
+  placeholder="Choose destination"
+  treeData={[
+    { value: 'projects', label: 'Projects', children: [{ value: 'drafts', label: 'Drafts' }] },
+    { value: 'archive', label: 'Archive' }
+  ]}
+/>
+```
+
+Opening the tree focuses the selected or first enabled node. Up/Down and Home/End move focus.
+Branches start expanded. Left collapses a branch or moves to its parent. Right expands a
+branch or moves to its first enabled child. Enter or Space selects the focused node.
+Escape returns focus to the trigger. Pass
+`aria-label` or `aria-labelledby` to give the control a persistent accessible name.
+
+Use `value` and `onValueChange(value)` for controlled selection. Activating an option also emits
+a bubbling `ui:tree-select-change` event with `{ value }` in its detail. The trigger and named
+form field reflect the accepted value. When its node is absent, the trigger displays the
+placeholder and the form submits an empty string. Resetting the form restores the uncontrolled
+default and closes the tree. A canceled reset preserves both selection and disclosure.
 
 ## Language selection
 
@@ -703,7 +790,11 @@ columns and card-shaped `Skeleton` blocks while loading.
 
 Use `ScrollReveal` for one entrance, `RevealGroup` for tokenized child staggering, and
 `AnimatedNumber` for meaningful metric changes. Their `duration` prop uses the shared `fast`,
-`standard`, and `slow` vocabulary, and every primitive honors reduced-motion preferences.
+`standard`, and `slow` vocabulary, plus `entrance` and `scene` for editorial entrances, and every
+primitive honors reduced-motion preferences. Reveals accept `animation="curtain"`, which uncovers
+content from its bottom edge while direct media settles, and `animation="rule"`, which draws a
+divider from the start edge; neither stays clipped once revealed. `distance="sm" | "md" | "lg"`
+sets slide-up travel.
 `ScrollReveal` and `RevealGroup` use the latest visibility update when the browser delivers a
 batch. They stop observing after that update reveals the content by default; use `once={false}`
 to repeat the entrance as the content leaves and enters the viewport.
@@ -725,6 +816,35 @@ element and `offset` continues a stagger across several runs.
 
 ```tsx
 ;<SplitText as="h1" stagger={50} text="Ship calm interfaces" trigger="load" />
+```
+
+`Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations; they
+use no hooks, effects, or scroll listeners. Both stay static where scroll-driven animations are
+unsupported, under reduced motion, and inside a `data-ui-motion="reduce"` ancestor.
+Their roots are `div` elements. With selective styles, import
+`@santi020k/lumen-react/styles/components/parallax.css` and `.../view-progress.css`.
+
+`Parallax` moves its direct children with the individual `translate` and `scale` properties while
+the root crosses the viewport. `from` and `to` (defaults `-6` and `6`) are percentages of each
+child's height, clamped to -50–50; `zoom` (1–1.5) keeps an image covering its frame when `clip`
+is set, so use at least 1 + 2 × the largest offset. A `style` prop is merged with the generated
+`--ui-parallax-*` properties. Lumen owns `translate`, `scale`, and `animation` on the direct
+children, so wrap a child that already sets them, and keep unclipped drift modest because a moving
+child paints above its neighbors.
+
+`ViewProgress` runs a registered, non-inherited `--ui-view-progress` number from 0 to 1 on its own
+root across the `range` (`cover`, `contain`, `entry`, or `exit`). Style the root through
+`className` with `calc()`, make 1 the intended static appearance, and opt a descendant in with
+`--ui-view-progress: inherit`.
+
+```tsx
+<Parallax clip from={-3} to={3} zoom={1.08}>
+  <Image alt="Team planning around a whiteboard" height={800} src="/team.jpg" width={1200} />
+</Parallax>
+
+<ViewProgress className="arc-sheet" range="entry">
+  <h2>Release notes</h2>
+</ViewProgress>
 ```
 
 ## Glass surfaces
@@ -1116,6 +1236,14 @@ the column headers remain available. Client sorting only applies to columns mark
 Rows without an explicit `rowValue`, `value`, or `id` use their original input index as identity
 during client sorting, preserving expanded details and local edits. Supply stable IDs when replacing,
 filtering, or paginating the input rows.
+`selectable` renders a checkbox column controlled by `selectedRowIds`/`onSelectedRowIdsChange`
+or started with `defaultSelectedRowIds`. Ordered `sorting`/`onSortingChange` criteria sort by several
+columns, and `multiSort` adds criteria with Shift+click or Shift+Enter. Multi-sort needs `sorting` or
+`defaultSorting`: a controlled `sort` holds a single criterion, so Shift additions collapse back to the
+primary column. Selected rows carry `data-state="selected"`; the table has no `aria-selected` because
+it is a static table, not a grid. `getRowLabel` names the
+disclosure, selection and row-action controls after the record. Put row actions in a
+`column.render` DropdownMenu whose trigger is labelled “Actions for {record}”.
 
 Popover and DropdownMenu support anchored top-layer placement, viewport collision handling, logical
 start/end alignment, and focus handoff in their owning document, including iframes.
@@ -1490,3 +1618,41 @@ capabilities preserve host ownership of data, revisions, authorization and persi
 entry points are `/components/record-editor`, `/components/data-table-layout` and
 `/collection-movement`. See the [complete workbench recipes](../../docs/workbench-recipes.md) for
 installation, runnable examples and the provider-neutral AI conversation workflow.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
+
+## Hover card previews
+
+Use `HoverCard` with the existing `PopoverTrigger` and `PopoverPanel` components to enable
+pointer and keyboard previews. Raw children remain supported as static content; they are not
+cloned or automatically bound as triggers.
+
+```tsx
+;<HoverCard>
+  <PopoverTrigger>Preview profile</PopoverTrigger>
+  <PopoverPanel>
+    <a href="/profile">View profile</a>
+  </PopoverPanel>
+</HoverCard>
+```
+
+Import these components from `@santi020k/lumen-react`, plus the foundation, hover-card,
+button, and popover component styles. The panel opens on pointer or focus entry and stays open
+while focus moves within the card. Pointer departure waits 150 ms so the pointer can cross the
+panel gap; re-entry cancels that timer. Escape closes it and returns focus to the trigger; outside
+pointer presses and focus departure close it. Disabled triggers do not open previews on hover
+or focus. Root mouse/focus handlers compose with this behavior and can prevent it.
+
+`open` and `onOpenChange` provide controlled state; `defaultOpen` initializes local state.
+Floating placement options match `Popover`. Existing `glass`, class names, aside attributes,
+and static children keep their previous behavior.

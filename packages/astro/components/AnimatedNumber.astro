@@ -4,13 +4,13 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/animated-number.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { type LumenMotionDuration, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends Omit<HTMLAttributes<'span'>, 'prefix'> {
   class?: string | null
   className?: string
   decimals?: number
-  duration?: 'fast' | 'standard' | 'slow'
+  duration?: LumenMotionDuration
   from?: number
   locale?: string
   prefix?: string

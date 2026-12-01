@@ -20,7 +20,6 @@ describe('Lumen brand icons', () => {
         'linkedin',
         'medium',
         'whatsapp',
-        'x',
         'x-twitter',
         'youtube'
       ])
@@ -41,9 +40,11 @@ describe('Lumen brand icons', () => {
     expect(getLumenIcon('brand:whatsapp')).toBe(lumenBrandIcons.whatsapp)
     expect(getLumenIcon('brand:youtube')).toBe(lumenBrandIcons.youtube)
 
-    const svg = renderLumenIconSvg('brand:x')
+    expect(lumenBrandIconNames).not.toContain('x')
 
-    expect(svg).toContain('class="ui-icon__svg brand-x"')
+    const svg = renderLumenIconSvg('brand:x-twitter')
+
+    expect(svg).toContain('class="ui-icon__svg brand-x-twitter"')
     expect(svg).toContain('fill="currentColor"')
     expect(svg).toContain('stroke="none"')
     expect(svg).toContain('viewBox="0 0 448 512"')

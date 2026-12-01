@@ -10,7 +10,7 @@ import {
   parseLumenDate,
   resolveLumenAstroProps,
   resolveLumenDateLabels,
-  resolveLumenDateLocale
+  resolveLumenLocale
 } from '@santi020k/lumen-core'
 
 interface Props extends Omit<HTMLAttributes<'div'>, 'value'> {
@@ -63,7 +63,7 @@ const {
 } = Astro.props
 
 const disabled = requestedDisabled || !isLumenDateBoundsValid(min, max)
-const resolvedLocale = resolveLumenDateLocale(locale)
+const resolvedLocale = resolveLumenLocale(locale)
 const resolvedLabels = { ...resolveLumenDateLabels(resolvedLocale), ...labels }
 const weekdayFormatter = new Intl.DateTimeFormat(resolvedLocale, { timeZone: 'UTC', weekday: 'short' })
 const monthFormatter = new Intl.DateTimeFormat(resolvedLocale, { month: 'long', timeZone: 'UTC', year: 'numeric' })

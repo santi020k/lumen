@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/meter.css'
 
-import { composeClassName } from '@santi020k/lumen-core'
+import { composeClassName, resolveLumenMeterSegments, resolveLumenMeterValueText } from '@santi020k/lumen-core'
 
 export interface Props extends HTMLAttributes<'meter'> {
   value: number
@@ -13,17 +13,53 @@ export interface Props extends HTMLAttributes<'meter'> {
   low?: number
   high?: number
   optimum?: number
+  /** Locale for the numbers in the value text. Defaults to `en`. */
+  locale?: string
+  /**
+   * Draws one mark per slot, such as 5 for "3 of 5 seats". Use whole counts from 2 to 24, normally
+   * `max - min`; other values render the continuous bar.
+   */
+  segments?: number
+  /**
+   * Accessible value text with `{value}`, `{min}`, and `{max}` placeholders. Segmented meters
+   * default to "{value} of {max}" counted from `min` (value − min of max − min); an explicit `aria-valuetext` wins.
+   */
+  valueLabel?: string
 }
 
-const { class: className, value, min = 0, max = 100, ...props } = Astro.props
+const { class: className, value, min = 0, max = 100, locale, segments, style, valueLabel, ...props } = Astro.props
+
+const resolvedSegments = resolveLumenMeterSegments(segments)
+
+const valueText = resolveLumenMeterValueText({
+  locale,
+  max,
+  min,
+  segmented: resolvedSegments !== undefined,
+  value,
+  valueLabel
+})
+
+const resolveMeterStyle = () => {
+  if (resolvedSegments === undefined) return style
+
+  if (typeof style === 'object' && style !== null) return { ...style, '--ui-meter-segments': String(resolvedSegments) }
+
+  return [style, `--ui-meter-segments:${resolvedSegments}`].filter(Boolean).join(';')
+}
+
+const meterStyle = resolveMeterStyle()
 ---
 
 <meter
-  class={composeClassName('ui-meter', className)}
+  class={composeClassName('ui-meter', resolvedSegments !== undefined && 'ui-meter--segmented', className)}
   value={value}
   min={min}
   max={max}
+  aria-valuetext={valueText}
+  data-segments={resolvedSegments}
+  style={meterStyle}
   {...props}
 >
-  <slot>{value}</slot>
+  <slot>{valueText ?? value}</slot>
 </meter>

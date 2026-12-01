@@ -2,7 +2,7 @@ import {
   isLumenDateBoundsValid,
   parseLumenDate as parseCalendarDate,
   resolveLumenDateLabels,
-  resolveLumenDateLocale
+  resolveLumenLocale
 } from '@santi020k/lumen-core'
 
 const createCalendarDate = (year: number, month: number, day: number): Date => {
@@ -40,7 +40,7 @@ export const compareCalendarDates = (date: Date, other: Date | null): number =>
   other ? Math.sign(date.getTime() - other.getTime()) : 0
 
 export const getCalendarLocale = (root: HTMLElement): string =>
-  resolveLumenDateLocale(
+  resolveLumenLocale(
     root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined
   )
 

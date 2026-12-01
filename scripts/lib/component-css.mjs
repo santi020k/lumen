@@ -2,7 +2,11 @@ import { findCssGroupEnd, readCssNodes, skipCssLiteral, splitCssSelectors } from
 
 const cssFamily = name => name.split('__')[0].split('--')[0]
 
-// Structural siblings that intentionally share classes on the same rendered element.
+const motionVariantAliases = (family, variants) =>
+  Object.fromEntries(variants.map(variant => [`${family}-${variant}`, family]))
+
+// Structural siblings that intentionally share classes on the same rendered element. Motion
+// modifiers are single-hyphen classes, so they would otherwise become parts no component loads.
 export const cssFamilyAliases = {
   'button-link': 'button',
   'code-tabs': 'tabs',
@@ -10,7 +14,11 @@ export const cssFamilyAliases = {
   'dialog-footer': 'dialog',
   'input-otp-field': 'input-otp',
   'select-field': 'select',
-  'table-wrap': 'table'
+  'table-wrap': 'table',
+  ...motionVariantAliases('motion-duration', ['fast', 'standard', 'slow', 'entrance', 'scene']),
+  ...Object.fromEntries(['sm', 'md', 'lg'].map(size => [`reveal-distance-${size}`, 'reveal-motion'])),
+  ...motionVariantAliases('reveal-group', ['fade', 'slide-up', 'scale', 'curtain', 'rule']),
+  ...motionVariantAliases('scroll-reveal', ['fade', 'slide-up', 'scale', 'curtain', 'rule'])
 }
 
 export const normalizeCssFamily = name => cssFamilyAliases[cssFamily(name)] ?? cssFamily(name)
@@ -118,6 +126,14 @@ const keyframeFamily = header => {
   if (header === '@keyframes ui-split-text-rise') return 'split-text'
 
   if (/^@keyframes ui-marquee-scroll(?:-rtl|-y)?$/u.test(header)) return 'marquee'
+
+  // ScrollReveal and RevealGroup share the distance classes and clipping keyframes.
+  if (/^@keyframes ui-reveal-(?:curtain|rule|rule-rtl)$/u.test(header)) return 'reveal-motion'
+
+  if (header === '@keyframes ui-parallax') return 'parallax'
+
+  // The registration travels with the only component that animates the property.
+  if (header === '@keyframes ui-view-progress' || header === '@property --ui-view-progress') return 'view-progress'
 }
 
 const partitionTokens = (source, foundation, appearances, ancestors) => {

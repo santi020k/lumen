@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { mapSanti020kSiteColors, readSanti020kSiteColors } from './santi020k-site-colors.mjs'
 
-const readingNames = ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar']
+const readingNames = ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic']
 const controlShapes = ['rounded', 'pill']
 const elevations = ['soft', 'ring', 'offset']
 const densities = ['comfortable', 'compact']
@@ -90,6 +90,21 @@ const nativeColors = (roles, palette, name) => {
   return Object.fromEntries(roles.map(role => [camel(role), toHex(palette[role], `${name}.${role}`)]))
 }
 
+// A theme can set a native success-button label per scheme where white fails contrast. Both schemes are required.
+const resolveOnSuccess = (name, values) => {
+  if (values === undefined) return null
+
+  if (
+    !values ||
+    Object.keys(values).length !== schemes.length ||
+    schemes.some(scheme => !Object.hasOwn(values, scheme))
+  ) {
+    throw new Error(`Expected ${name} on-success colors for light and dark`)
+  }
+
+  return Object.fromEntries(schemes.map(scheme => [scheme, toHex(values[scheme], `${name}.onSuccess.${scheme}`)]))
+}
+
 export const resolveNamedThemes = (source, site, fonts = null) => {
   const roles = Object.keys(source.color.light).filter(role => !role.startsWith('$'))
   const readings = source.$extensions['com.santi020k.lumen'].readingThemes
@@ -117,12 +132,14 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
       schemes.map(scheme => {
         const palette = recipe[scheme]
 
-        if (!palette || Object.hasOwn(palette, 'brand'))
-          throw new Error(`Expected ${name}.${scheme} colors with brand derived from brand-solid`)
+        if (!palette) throw new Error(`Expected ${name}.${scheme} colors`)
 
-        return [scheme, nativeColors(roles, { ...palette, brand: palette['brand-solid'] }, `${name}.${scheme}`)]
+        // Brand follows brand-solid unless a theme keeps a distinct text and accent brand.
+        return [scheme, nativeColors(roles, { brand: palette['brand-solid'], ...palette }, `${name}.${scheme}`)]
       })
     )
+
+    const onSuccess = resolveOnSuccess(name, recipe.onSuccess)
 
     themes[name] = {
       ...colors,
@@ -130,7 +147,7 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
       serifHeadings,
       inkActions: false,
       chartBrand: null,
-      onSuccess: null,
+      onSuccess,
       statusText: null,
       ...resolveStyle(name, recipe, fonts)
     }
@@ -150,7 +167,7 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
           roles,
           {
             ...palette,
-            'on-brand': source.color[scheme]['on-brand'].$extensions['com.santi020k.lumen'].cssValue,
+            'on-brand': '0 0% 100%',
             'on-danger': scheme === 'dark' ? palette.canvas : '0 0% 100%'
           },
           `santi020k.${scheme}`

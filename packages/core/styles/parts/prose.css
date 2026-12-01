@@ -23,6 +23,38 @@
 }
 
 @layer lumen.components {
+  .ui-prose :where(ul:not([class])) {
+    list-style: disc;
+    padding-inline-start: 1.25rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-prose :where(ol:not([class])) {
+    list-style: decimal;
+    padding-inline-start: 1.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-prose :where(li ul:not([class])) {
+    list-style: circle;
+  }
+}
+
+@layer lumen.components {
+  .ui-prose :where(ul:not([class]), ol:not([class])) > :where(li)::marker {
+    color: hsl(var(--ink-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-prose :where(ul:not([class]), ol:not([class])) > :where(li + li) {
+    margin-block-start: 0.375em;
+  }
+}
+
+@layer lumen.components {
   :where(.ui-prose) :where(a:not(.ui-link, .ui-button)) {
     color: hsl(var(--brand));
     text-decoration: underline;
@@ -395,7 +427,10 @@
 @layer lumen.components {
   .ui-prose :where(h1, h2, h3, h4, h5, h6) {
     color: hsl(var(--ink));
-    line-height: 1.25;
+    font-weight: var(--ui-heading-weight, 700);
+    letter-spacing: var(--ui-heading-tracking, -0.025em);
+    line-height: 1.2;
+    text-wrap: balance;
     margin-block: 1.5em 0.5em;
   }
 }

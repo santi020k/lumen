@@ -69,6 +69,7 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
     'lumen_diff_catalog',
     'lumen_diagnose',
     'lumen_get_tokens',
+    'lumen_validate',
     'lumen_get_rules'
   ]) {
     assert.ok(names.includes(name), `Hosted catalog is missing ${name}`)

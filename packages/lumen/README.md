@@ -38,12 +38,11 @@
 - [Typography](#typography)
 - [Web density and control states](#web-density-and-control-states)
 - [Commands](#commands)
-- [Version migration previews](#version-migration-previews)
+- [Version migrations](#version-migrations)
 - [Coordinated consumer rollout](#coordinated-consumer-rollout)
 - [Consumer upgrade and theme audits](#consumer-upgrade-and-theme-audits)
 - [Content flow](#content-flow)
 - [Appearance presets](#appearance-presets)
-- [Preview a v4 migration](#preview-a-v4-migration)
 - [Dashboard header recipes](#dashboard-header-recipes)
 - [Visual interactions and product blocks](#visual-interactions-and-product-blocks)
 - [Presence motion](#presence-motion)
@@ -160,7 +159,6 @@ lumen doctor-native --json
 lumen init --framework astro --tailwind
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
 lumen create --framework react-native --theme studio --cwd ./my-native-app --dry-run
-lumen migrate v4 --dry-run
 lumen migrate v5 --dry-run
 ```
 
@@ -178,7 +176,7 @@ Lumen 5 wrappers use verified selective component entries and their required CSS
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback
 comment. See [selective installation](../../docs/selective-installation.md) for automatic Astro CSS,
 manual markup setup, source doctor version evidence, and the full stylesheet convenience option.
-For selective styles, add Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
+For selective styles, add Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Classic, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
 
 Use `lumen add <component>` for a local Astro wrapper, `--target react` for a React wrapper, or
 `--target elements` for a custom-elements starter. Recipe availability varies by family; the editorial family supports Astro. With `--fail-on-conflict`, existing target files are checked before any recipe
@@ -243,18 +241,33 @@ and `task-progress` for Astro, React, and Elements. They include scoped styles, 
 states, and application-owned callbacks. Preview them in the
 [product recipes workbench](https://lumen.santi020k.com/docs/visual-playground/recipes).
 
-## Version migration previews
+## Version migrations
 
-Run `lumen migrate v4` for the v3-to-v4 source preview. Literal Stack/Grid gaps preserve v3 spacing (`md` → `group`, `lg` → `xl`,
-`xl` → `2xl`); dynamic values, spreads, product CSS, charts, dialogs and native contracts need review.
-Aliases are resolved from actual Lumen imports; unrelated components and source examples stay intact.
+### Upgrading from Lumen 5 to 6
 
-Both `v4` and `v5` preview by default and accept `--cwd`, `--json`, and `--apply`. Add `--dependencies`
-to include the existing coordinated pnpm rollout: v4 targets `4.0.0`. Dependency
-apply retains rollout's exact package-manager and dirty-worktree guards; `--allow-dirty` is explicit.
-Installs run before source rewrites; a failed dependency command stops source apply. Run the
-consumer's completion gate after both phases. Source-only migration works without a package manifest
-or package-manager requirement. Native Swift/Maven pins remain application-owned.
+Lumen 6 has no `migrate v6` command. Run `lumen doctor --json` after upgrading; it reports each
+removed surface with its replacement:
+
+| Doctor id                    | Finds                                                 |
+| ---------------------------- | ----------------------------------------------------- |
+| `removed-icon-export`        | Static icon imports renamed to current Lucide names   |
+| `removed-icon-name`          | String icon names that no longer resolve              |
+| `removed-core-export`        | Imports of removed core aliases such as `lumenColors` |
+| `removed-card-glass-variant` | Card `variant="glass"`                                |
+| `removed-phone-countries`    | PhoneInput `countries`                                |
+
+The Lumen 1.x and 2.x checks `removed-surface-glass`, `removed-datatable-event` and
+`removed-root-export` no longer run. See the
+[v5-to-v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
+for every replacement, including native icon renames.
+
+### Upgrading from Lumen 4 to 5
+
+`lumen migrate v5` previews by default and accepts `--cwd`, `--json`, and `--apply`. Add
+`--dependencies` to include the coordinated pnpm rollout. Dependency apply retains rollout's exact
+package-manager and dirty-worktree guards; `--allow-dirty` is explicit. Source-only review works
+without a package manifest or package-manager requirement. Native Swift/Maven pins remain
+application-owned.
 
 Run `lumen migrate v5` to review the v4-to-v5 contract without automatic source rewrites. With
 `--dependencies`, the bundled release manifest supplies each npm package's own target version;
@@ -264,26 +277,19 @@ An explicit v5 target must match the bundled manifest; native Swift/Maven pins r
 See the [v4-to-v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
 for the upgrade sequence, asynchronous Astro initialization, optional selective delivery and recovery.
 
-V4 apply records output fingerprints in `.lumen/migrations-v4.json`. Commit that ledger with the
-source changes: repeated applies skip migrated files, and later edits to them require manual review.
-Migration writers verify final-component regular single-link file identity and expected content
-before writing source files or the v4 ledger.
-The pure `migrateLumenVersionSource` API assumes v3 input and does not maintain that filesystem ledger.
-Markup migrations preserve literal slash-star text; script comments and regex literals remain
-excluded from rewrites. The umbrella package includes TypeScript as a runtime dependency so
-the migration scanner can distinguish regex literals from division using compiler grammar.
-Files that exceed the parser nesting limit remain unchanged and receive a manual-review finding.
 Dependency inventory recognizes root and nested manifests using platform-native paths.
 Review the actual application at mobile and desktop widths after applying a migration.
 
 ### Earlier migrations
 
-Lumen 6 removed the `lumen migrate v2` and `lumen migrate v3` automated migrations. To upgrade a project that
-is still on Lumen 1.x or 2.x, run those migrations with the Lumen 5 CLI first, for example
-`npx @santi020k/lumen@5 migrate v2 --dry-run` or `npx @santi020k/lumen@5 migrate v3 --dry-run`,
-then continue with `lumen migrate v4` and `lumen migrate v5`. The
-[v1-to-v2](https://github.com/santi020k/lumen/blob/main/docs/migrating-v1-to-v2.md) and
-[v2-to-v3](https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md) guides remain
+Lumen 6 removed the `lumen migrate v2`, `lumen migrate v3` and `lumen migrate v4` automated
+migrations, along with the v4 `.lumen/migrations-v4.json` ledger. To upgrade a project that is still
+on Lumen 1.x, 2.x or 3.x, run those migrations with the Lumen 5 CLI first, for example
+`npx @santi020k/lumen@5 migrate v2 --dry-run`, `npx @santi020k/lumen@5 migrate v3 --dry-run` or
+`npx @santi020k/lumen@5 migrate v4 --dry-run`, then continue with `lumen migrate v5`. The
+[v1-to-v2](https://github.com/santi020k/lumen/blob/main/docs/migrating-v1-to-v2.md),
+[v2-to-v3](https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md) and
+[v3-to-v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md) guides remain
 available as manual references.
 
 ## Coordinated consumer rollout
@@ -388,26 +394,6 @@ ThemeBuilder controls and native fallbacks. The Studio preset uses PostLens as i
 For the santi020k website’s editorial cards and ink-colored actions, import
 `styles/themes/santi020k.css` and select `santi020k-light` or `santi020k-dark` on the document root.
 Select `santi020k-mono-light` or `santi020k-mono-dark` for the monochrome palette.
-
-## Preview a v4 migration
-
-```bash
-pnpm exec lumen migrate v4 --dry-run --json
-pnpm exec lumen migrate v4 --apply
-```
-
-The default is a preview. Deterministic edits cover four known static MCP SDK v1 import paths in
-`.ts`, `.js`, and `.mjs` files. The report inventories resolved installed versions and lists v4
-UI/native review triggers. SDK dependency manifests, comments, examples, dynamic imports, JSX, Astro,
-and native SDK imports remain review tasks. Review triggers are not proof of a defect. Consumers older than
-v3 should first run the v2 and v3 migrations with the Lumen 5 CLI (`npx @santi020k/lumen@5 migrate v2`).
-
-The integrated `lumen migrate v4` command also retains the release's web spacing migrations and
-optional coordinated dependency workflow. SDK edits compose into that command's source transform,
-so its apply ledger fingerprints the final source and repeat runs do not rewrite spacing twice.
-SDK import edits remain limited to `.ts`, `.js`, and `.mjs`; this restriction does not disable the
-separate documented JSX/Astro spacing migration. The JSON report includes installed package
-versions and explicit SDK dependency-review findings.
 
 ## Rendered route audit
 

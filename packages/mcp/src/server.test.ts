@@ -65,6 +65,22 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
+  it('validates generated code through the tool contract', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({
+        arguments: { code: '<button className="ui-button">Save</button>', framework: 'react' },
+        name: 'lumen_validate'
+      })
+
+      expect(result.isError).toBe(false)
+      expect(result.structuredContent).toMatchObject({
+        framework: 'react',
+        summary: { errors: 1 },
+        valid: false
+      })
+    })
+  })
+
   it('registers the complete read-only tool surface with unique display titles', async () => {
     await withClient(async client => {
       const response = await client.listTools()
@@ -83,6 +99,7 @@ describe('Lumen MCP protocol server', () => {
         'lumen_diff_catalog',
         'lumen_diagnose',
         'lumen_get_tokens',
+        'lumen_validate',
         'lumen_get_rules'
       ])
 
@@ -215,6 +232,10 @@ describe('Lumen MCP protocol server', () => {
     {
       arguments: { limit: 101, query: 'button' },
       name: 'lumen_search'
+    },
+    {
+      arguments: { targetVersion: '4.0.0' },
+      name: 'lumen_get_migration'
     }
   ])('rejects invalid arguments for $name', async ({ arguments: args, name }) => {
     await withClient(async client => {
