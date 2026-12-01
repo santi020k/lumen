@@ -341,12 +341,22 @@ jobs:
             exit 0
           fi
 
+          if [[ "$crate_status" != "404" ]]; then
+            echo "crates.io answered HTTP ${crate_status} for lumen-dioxus ${DIOXUS_VERSION}; rerun once it is reachable." >&2
+            exit 1
+          fi
+
           crate_name_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
             "https://crates.io/api/v1/crates/lumen-dioxus")"
 
+          if [[ "$crate_name_status" != "200" && "$crate_name_status" != "404" ]]; then
+            echo "crates.io answered HTTP ${crate_name_status} for lumen-dioxus; rerun once it is reachable." >&2
+            exit 1
+          fi
+
           # Trusted Publishing only works for an existing crate; the first upload is a manual bootstrap.
-          if [[ "$crate_name_status" != "200" ]]; then
+          if [[ "$crate_name_status" == "404" ]]; then
             echo "lumen-dioxus is not on crates.io yet; follow docs/dioxus-release.md for the initial publication." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi

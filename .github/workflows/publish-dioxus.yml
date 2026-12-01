@@ -18,13 +18,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Verify and publish lumen-dioxus
+  verify:
+    name: Verify lumen-dioxus
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # No OIDC permission here: build scripts and proc macros run before any registry credential exists.
     permissions:
       contents: read
-      id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,6 +34,7 @@ jobs:
           persist-credentials: false
 
       - name: Resolve and validate version
+        id: version
         run: |
           LUMEN_DIOXUS_VERSION="$(node scripts/sync-dioxus-version.mjs --print)"
           if [[ ! "$LUMEN_DIOXUS_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
@@ -48,7 +51,7 @@ jobs:
             exit 1
           fi
 
-          echo "LUMEN_DIOXUS_VERSION=$LUMEN_DIOXUS_VERSION" >> "$GITHUB_ENV"
+          echo "version=$LUMEN_DIOXUS_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Verify approved release candidate
         run: |
@@ -83,18 +86,45 @@ jobs:
           cargo test --locked --features brand-icons
           cargo package --locked
 
+  publish:
+    name: Publish lumen-dioxus
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      LUMEN_DIOXUS_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
       - name: Check for an existing crates.io release
         id: registry
         run: |
           status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
             "https://crates.io/api/v1/crates/lumen-dioxus/${LUMEN_DIOXUS_VERSION}")"
-          if [[ "$status" == "200" ]]; then
-            echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "lumen-dioxus ${LUMEN_DIOXUS_VERSION} is already on crates.io; keeping the immutable release." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          fi
+          case "$status" in
+            200)
+              echo "published=true" >> "$GITHUB_OUTPUT"
+              echo "lumen-dioxus ${LUMEN_DIOXUS_VERSION} is already on crates.io; keeping the immutable release." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            404)
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "crates.io answered HTTP $status; retry the workflow once the registry is reachable." >&2
+              exit 1
+              ;;
+          esac
 
       - name: Authenticate with crates.io Trusted Publishing
         if: steps.registry.outputs.published == 'false'

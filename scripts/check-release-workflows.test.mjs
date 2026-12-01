@@ -714,6 +714,12 @@ test('Dioxus publication verifies the approved release commit before crates.io c
 
   assert.match(dioxusWorkflow, /id-token: write/u, 'Trusted Publishing needs an OIDC token')
 
+  const verifyJob = dioxusWorkflow.slice(dioxusWorkflow.indexOf('  verify:'), dioxusWorkflow.indexOf('  publish:'))
+
+  assert.ok(verifyJob.includes('cargo test --locked'), 'the verify job must run the crate tests')
+  assert.ok(!verifyJob.includes('id-token'), 'build scripts and tests must run without an OIDC token')
+  assert.ok(dioxusWorkflow.includes('crates.io answered HTTP'), 'unexpected registry answers must fail the publication')
+
   assert.ok(!dioxusWorkflow.includes('secrets.'), 'Dioxus publication must not use long-lived registry secrets')
 
   assert.ok(!dioxusWorkflow.includes('pnpm run'), 'Dioxus publication must not invoke pnpm before installing it')
@@ -728,6 +734,7 @@ test('npm releases launch the Dioxus release from the tagged release commit', ()
     `DIOXUS_TAG="dioxus-v\${DIOXUS_VERSION}"`,
     `"https://crates.io/api/v1/crates/lumen-dioxus/\${DIOXUS_VERSION}"`,
     'is already on crates.io; keeping its immutable tag and crate.',
+    'crates.io answered HTTP',
     'follow docs/dioxus-release.md for the initial publication',
     'git diff --quiet "$DIOXUS_TAG" "$GITHUB_SHA" -- packages/dioxus',
     'git tag -a "$DIOXUS_TAG"',
