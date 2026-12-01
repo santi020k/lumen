@@ -14,7 +14,8 @@
   `formatLumenV2Migration` and `LumenV2*` exports; `LumenMigrationVersion` is now `'v4' | 'v5'`.
   Projects still on Lumen 1.x or 2.x should run `npx @santi020k/lumen@5 migrate v2` (then `v3`) first.
   The doctor findings `deprecated-surface-glass` and `deprecated-datatable-event` are renamed
-  `removed-surface-glass` and `removed-datatable-event`.
+  `removed-surface-glass` and `removed-datatable-event`. New `removed-icon-export`,
+  `removed-card-glass-variant` and `removed-phone-countries` findings flag the other v6 removals.
 
 - Remove the Card `variant="glass"` alias. Use `glass`, `glass="subtle"` or `glass="strong"`
   instead; `Stat variant="glass"` is unchanged.

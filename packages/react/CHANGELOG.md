@@ -9,7 +9,8 @@
 
 - Remove the legacy PhoneInput `countries` picker. Pass `countryOptions` (`LumenPhoneCountry[]`, for
   example from `getLumenPhoneCountry`) to restrict or reorder countries; per-option `disabled` is no
-  longer supported.
+  longer supported. When `countryOptions` drops the selected country, PhoneInput falls back to the
+  default country, else the first option, and reports it through `onValueChange`.
 
 - Remove the 48 renamed Lucide icon re-exports (for example `CircleAlert`, `Trash2`, `Bold`) from the
   static web icon exports. Import the current names (`CircleExclamationPoint`, `Trash`, `LetterB`);
