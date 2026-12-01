@@ -2489,7 +2489,7 @@
   }
 
 .ui-selection-card > label > input {
-    accent-color: hsl(var(--brand-solid));
+    accent-color: hsl(var(--brand));
     block-size: 1.125rem;
     flex: 0 0 auto;
     inline-size: 1.125rem;
@@ -2549,6 +2549,7 @@
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
+    opacity: 0.6;
   }
 
 @media (hover: hover) {
@@ -5461,6 +5462,30 @@
     background-repeat: no-repeat;
   }
 
+.ui-combobox > .ui-input[role="combobox"] {
+    padding-inline-end: 2.4rem;
+    background-image:
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      ),
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      );
+    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-size:
+      0.3rem 0.3rem,
+      0.3rem 0.3rem;
+    background-repeat: no-repeat;
+  }
+
 [dir="rtl"] {
     --_ui-select-chevron: 0.75rem 50%, 1.05rem 50%;
   }
@@ -6041,6 +6066,11 @@ lumen-date-picker.ui-date-picker-field {
     border-color: hsl(var(--brand-solid));
     background: hsl(var(--on-brand));
     box-shadow: inset 0 0 0 0.25rem hsl(var(--brand-solid));
+  }
+
+.ui-selection-card > label > input[type="radio"]:checked {
+    border-color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
   }
 
 .ui-radio-group input[type="radio"]:focus-visible {
@@ -12969,19 +12999,31 @@ lumen-dialog-close {
     grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
     align-items: center;
     gap: 0.375rem;
-    padding: 0.375rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
   }
 
 .ui-date-range-picker::before {
-    content: "→";
-    display: grid;
-    min-width: 2rem;
+    inline-size: 1rem;
+    block-size: 1rem;
     grid-column: 2;
     grid-row: 1;
-    place-items: center;
-    color: hsl(var(--ink-muted));
-    font-size: 1rem;
-    font-weight: 700;
+    justify-self: center;
+    background: hsl(var(--ink-muted));
+    content: "";
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+.ui-date-range-picker:dir(rtl)::before {
+    transform: scaleX(-1);
   }
 
 .ui-date-range-picker > [data-range-part="start"] {
@@ -13004,7 +13046,7 @@ lumen-dialog-close {
   }
 
 .ui-date-range-picker[data-range-state="selecting-end"]::before {
-    color: hsl(var(--brand));
+    background: hsl(var(--brand));
   }
 
 @media (max-width: 40rem) {
@@ -13012,11 +13054,11 @@ lumen-dialog-close {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .ui-date-range-picker::before {
-      content: "↓";
+    .ui-date-range-picker::before,
+    .ui-date-range-picker:dir(rtl)::before {
       grid-column: 1;
       grid-row: 2;
-      min-height: 1.25rem;
+      transform: rotate(90deg);
     }
 
     .ui-date-range-picker > [data-range-part="start"] {
@@ -13027,6 +13069,13 @@ lumen-dialog-close {
     .ui-date-range-picker > [data-range-part="end"] {
       grid-column: 1;
       grid-row: 3;
+    }
+  }
+
+@media (forced-colors: active) {
+    .ui-date-range-picker::before {
+      forced-color-adjust: none;
+      background: CanvasText;
     }
   }
 

@@ -1140,8 +1140,9 @@
   .ui-selection-card--soft > label {
     background: hsl(var(--surface-muted));
   }
+  /* The control shares the selected card's violet, so a selection reads as one color. */
   .ui-selection-card > label > input {
-    accent-color: hsl(var(--brand-solid));
+    accent-color: hsl(var(--brand));
     block-size: 1.125rem;
     flex: 0 0 auto;
     inline-size: 1.125rem;
@@ -1188,10 +1189,12 @@
     border-color: hsl(var(--danger));
     box-shadow: inset 0 0 0 1px hsl(var(--danger));
   }
+  /* Disabled cards dim as a whole; the muted fill alone matched the soft variant's resting card. */
   .ui-selection-card:has(> label > input:disabled) > label {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
+    opacity: 0.6;
   }
   @media (hover: hover) {
     .ui-selection-card:has(> label > input:enabled:not([aria-invalid="true"], :user-invalid)) > label:hover {
@@ -4133,6 +4136,31 @@
     background-repeat: no-repeat;
   }
 
+  /* A combobox reads as a picker: it reuses the Select chevron (token-colored, RTL-aware). */
+  .ui-combobox > .ui-input[role="combobox"] {
+    padding-inline-end: 2.4rem;
+    background-image:
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      ),
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      );
+    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-size:
+      0.3rem 0.3rem,
+      0.3rem 0.3rem;
+    background-repeat: no-repeat;
+  }
+
   /*
  * Keep the chevron inside the inline-end padding. The private property inherits from the nearest
  * explicit `dir` attribute, so nested LTR regions inside RTL work and consumer CSS pipelines that
@@ -4703,6 +4731,12 @@
     border-color: hsl(var(--brand-solid));
     background: hsl(var(--on-brand));
     box-shadow: inset 0 0 0 0.25rem hsl(var(--brand-solid));
+  }
+
+  /* Inside a selected card the dot shares the card's violet, so the selection is one color. */
+  .ui-selection-card > label > input[type="radio"]:checked {
+    border-color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
   }
 
   .ui-radio-group input[type="radio"]:focus-visible {
@@ -11805,25 +11839,38 @@
     margin: 0.625rem 0.25rem 0;
   }
 
+  /* The two date fields are the only bordered layer: the range itself draws no outer frame. */
   .ui-date-range-picker {
     display: grid;
     width: min(100%, 44rem);
     grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
     align-items: center;
     gap: 0.375rem;
-    padding: 0.375rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
   }
 
   .ui-date-range-picker::before {
-    content: "→";
-    display: grid;
-    min-width: 2rem;
+    inline-size: 1rem;
+    block-size: 1rem;
     grid-column: 2;
     grid-row: 1;
-    place-items: center;
-    color: hsl(var(--ink-muted));
-    font-size: 1rem;
-    font-weight: 700;
+    justify-self: center;
+    background: hsl(var(--ink-muted));
+    content: "";
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .ui-date-range-picker:dir(rtl)::before {
+    transform: scaleX(-1);
   }
 
   .ui-date-range-picker > [data-range-part="start"] {
@@ -11848,7 +11895,7 @@
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
   .ui-date-range-picker[data-range-state="selecting-end"]::before {
-    color: hsl(var(--brand));
+    background: hsl(var(--brand));
   }
 
   @media (max-width: 40rem) {
@@ -11856,11 +11903,11 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .ui-date-range-picker::before {
-      content: "↓";
+    .ui-date-range-picker::before,
+    .ui-date-range-picker:dir(rtl)::before {
       grid-column: 1;
       grid-row: 2;
-      min-height: 1.25rem;
+      transform: rotate(90deg);
     }
 
     .ui-date-range-picker > [data-range-part="start"] {
@@ -11871,6 +11918,13 @@
     .ui-date-range-picker > [data-range-part="end"] {
       grid-column: 1;
       grid-row: 3;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-date-range-picker::before {
+      forced-color-adjust: none;
+      background: CanvasText;
     }
   }
 

@@ -8,14 +8,14 @@ const photos = ['Harbor at dawn', 'Market street', 'Summit trail', 'Night ferry'
   <Stack gap="related">
     {photos.map((photo, index) => (
       <Label for={`demo-photo-${index}`}>
-        <Checkbox id={`demo-photo-${index}`} name="photos" value={photo} />
+        <Checkbox checked={index < 2} id={`demo-photo-${index}`} name="photos" value={photo} />
         {photo}
       </Label>
     ))}
   </Stack>
   <SelectionBar
     id="demo-selection-bar"
-    count={0}
+    count={2}
     clearOnEscape
     label={{ one: '{count} photo selected', other: '{count} photos selected' }}
   >
