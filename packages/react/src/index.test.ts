@@ -413,6 +413,24 @@ describe('@santi020k/lumen-react', () => {
     expect(dialog.props['data-surface']).toBe('glass')
   })
 
+  test('opts dialogs into the responsive bottom-drawer layout', () => {
+    const dialog = withHookDispatcher(
+      () => Dialog({ layout: 'responsive' }) as ReactElement<DialogProps & { 'data-layout': string }>
+    )
+
+    expect(dialog.props.className).toBe('ui-dialog ui-dialog--responsive')
+    expect(dialog.props['data-layout']).toBe('responsive')
+  })
+
+  test('keeps the centered layout by default', () => {
+    const dialog = withHookDispatcher(
+      () => Dialog({}) as ReactElement<DialogProps & { 'data-layout': string }>
+    )
+
+    expect(dialog.props.className).toBe('ui-dialog')
+    expect(dialog.props['data-layout']).toBe('centered')
+  })
+
   test('supports glass on structural surfaces', () => {
     const alert = Alert({
       className: 'custom-alert',

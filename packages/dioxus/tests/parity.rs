@@ -259,8 +259,8 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         (
-            "card-glass-variant",
-            rsx! { Card { variant: CardVariant::Glass, "Glass" } },
+            "card-glass",
+            rsx! { Card { glass: Glass::On, "Glass" } },
         ),
         (
             "card-muted-compact",

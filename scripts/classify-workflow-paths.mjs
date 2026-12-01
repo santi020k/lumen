@@ -165,7 +165,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^apps\/playground-(android|apple|react-native)\//u,
     /^packages\/(arkui|compose|core|react-native|swift|swift-widget|tokens)\//u,
     /^tokens\//u,
-    /^registry\/(compose-api-classification|lumen-[34]-contract|native-api-baseline|native-components|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
+    /^registry\/(compose-api-classification|lumen-4-contract|native-api-baseline|native-components|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
     /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
     /^scripts\/(check-compose-api-classification|check-wear-api-classification|check-(native|swift)-api-baseline|generate-platform-tokens)\.mjs$/u,
     /^Package\.swift$/u,
@@ -177,7 +177,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^apps\/playground-apple\//u,
     /^packages\/(swift|swift-widget|tokens)\//u,
     /^tokens\//u,
-    /^registry\/(lumen-[34]-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline)\.json$/u,
+    /^registry\/(lumen-4-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline)\.json$/u,
     /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
     /^scripts\/(check-(native|swift)-api-baseline|check-playground-apple-release(?:\.test)?|generate-platform-tokens)\.mjs$/u,
     /^\.github\/scripts\/monitor-xcode-cloud(?:\.test)?\.mjs$/u,
@@ -264,8 +264,8 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|react-native|templates|tokens)\//u,
     /^apps\/(docs|next-smoke|playground-react-native|templates)\//u,
     /^docs\/(native-compatibility|native-device-validation|playgrounds|web-consumer-validation)\.md$/u,
-    /^registry\/(compose-api-classification|lumen-[2345]-contract|native-api-baseline|release-manifest|swift-api-baseline|swift-widget-api-baseline|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
-    /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-graduated-release-revision(?:\.test)?|check-lumen-[234]-contract(?:\.test)?|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-v2-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package|sync-coordinated-v2-versions(?:\.test)?)\.mjs$/u,
+    /^registry\/(compose-api-classification|lumen-[45]-contract|native-api-baseline|release-manifest|swift-api-baseline|swift-widget-api-baseline|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
+    /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-lumen-4-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package)\.mjs$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
     /^scripts\/generate-v5-migration\.mjs$/u,
     /^\.github\/workflows\/(publish-compose|release|release-canary|verify-native-release)\.yml$/u,
@@ -279,8 +279,8 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^apps\/docs\/src\/data\/platforms\.ts$/u,
     /^docs\/(ai-usage|native-components|playgrounds)\.md$/u,
     /^tokens\//u,
-    /^registry\/(lumen-[34]-contract|swift-api-baseline|swift-widget-api-baseline|release-manifest)\.json$/u,
-    /^scripts\/(check-lumen-[34]-contract(?:\.test)?|check-playground-apple-release(?:\.test)?|check-swift-api-baseline|check-swift-source-compatibility(?:\.test)?|generate-platform-tokens|generate-release-manifest|smoke-react-native-native-package|smoke-swift-package-candidate|sync-coordinated-v2-versions(?:\.test)?|sync-swift-version(?:\.test)?)\.mjs$/u,
+    /^registry\/(lumen-4-contract|swift-api-baseline|swift-widget-api-baseline|release-manifest)\.json$/u,
+    /^scripts\/(check-lumen-4-contract(?:\.test)?|contract-approval|check-playground-apple-release(?:\.test)?|check-swift-api-baseline|check-swift-source-compatibility(?:\.test)?|generate-platform-tokens|generate-release-manifest|smoke-react-native-native-package|smoke-swift-package-candidate|sync-swift-version(?:\.test)?)\.mjs$/u,
     /^\.github\/scripts\/monitor-xcode-cloud(?:\.test)?\.mjs$/u,
     /^\.github\/workflows\/(monitor-playground-(apple|macos)|release-canary|release-playground-(apple|macos)|verify-native-release)\.yml$/u,
     sharedConfiguration
@@ -291,7 +291,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^apps\/playground-android\//u,
     /^tokens\//u,
     /^registry\/(compose-api-classification|wear-api-classification|release-manifest)\.json$/u,
-    /^scripts\/(check-approved-release-revision(?:\.test)?|check-compose-api-classification|check-coordinated-release-revision(?:\.test)?|check-graduated-release-revision(?:\.test)?|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-wear-api-classification|generate-platform-tokens|generate-release-manifest|smoke-react-native-native-package|sync-coordinated-v2-versions(?:\.test)?)\.mjs$/u,
+    /^scripts\/(check-approved-release-revision(?:\.test)?|check-compose-api-classification|check-coordinated-release-revision(?:\.test)?|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-wear-api-classification|generate-platform-tokens|generate-release-manifest|smoke-react-native-native-package)\.mjs$/u,
     /^\.github\/workflows\/(release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
   ])
@@ -327,7 +327,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^apps\/playground-(android|apple|react-native)\//u,
     /^packages\/(compose|core|react-native|swift|swift-widget|tokens)\//u,
     /^tokens\//u,
-    /^registry\/(compose-api-classification|lumen-[34]-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
+    /^registry\/(compose-api-classification|lumen-4-contract|native-api-baseline|swift-api-baseline|swift-widget-api-baseline|wear-api-classification)\.json$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
     sharedConfiguration
   ])

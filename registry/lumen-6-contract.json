@@ -26,6 +26,11 @@
       "area": "experimental adapters",
       "description": "Include the experimental Dioxus adapter without asserting full framework parity or crate publication.",
       "migration": "Consult the adapter README for its supported surface and renderer limitations."
+    },
+    {
+      "area": "removed compatibility surfaces",
+      "description": "Remove the Card variant=\"glass\" alias, the legacy PhoneInput countries picker, the 48 renamed Lucide static web icon re-exports, the hidden Compose 4.1 LumenNamedTheme binary overloads, and the lumen migrate v2/v3 commands with their migrateLumenV2* exports.",
+      "migration": "Use Card glass, PhoneInput countryOptions and the current Lucide icon names. Recompile Compose consumers built against 4.1. Run npx @santi020k/lumen@5 migrate v2 and v3 before upgrading Lumen 1.x or 2.x projects. See docs/releases/v6.0.0.md for the full icon rename table."
     }
   ],
   "documentation": ["docs/releases/v6.0.0.md", "CONTRIBUTING.md"],

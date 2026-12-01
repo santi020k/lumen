@@ -116,7 +116,7 @@ const v2Inputs = [
   ".github/workflows/release.yml",
   ".github/workflows/verify-native-release.yml",
   "registry/compose-api-classification.json",
-  "registry/lumen-2-contract.json",
+  "registry/lumen-4-contract.json",
   "registry/native-api-baseline.json",
   "registry/swift-api-baseline.json",
   "registry/swift-widget-api-baseline.json",
@@ -131,13 +131,10 @@ const v2Inputs = [
   "scripts/check-approved-release-revision.test.mjs",
   "scripts/check-coordinated-release-revision.mjs",
   "scripts/check-coordinated-release-revision.test.mjs",
-  "scripts/check-graduated-release-revision.mjs",
-  "scripts/check-graduated-release-revision.test.mjs",
   "scripts/generate-release-manifest.test.mjs",
-  "scripts/sync-coordinated-v2-versions.mjs",
-  "scripts/sync-coordinated-v2-versions.test.mjs",
-  "scripts/check-lumen-2-contract.mjs",
-  "scripts/check-lumen-2-contract.test.mjs",
+  "scripts/contract-approval.mjs",
+  "scripts/check-lumen-4-contract.mjs",
+  "scripts/check-lumen-4-contract.test.mjs",
   "scripts/check-maven-release-artifacts.mjs",
   "scripts/check-maven-release-artifacts.test.mjs",
   "scripts/check-maven-pom-metadata.mjs",
@@ -205,12 +202,11 @@ test("the web canary executes every v2 release gate", () => {
     "pnpm run test:web-api-baseline",
     "pnpm run check:web-consumer-evidence",
     "pnpm run test:web-consumer-evidence",
-    "pnpm run check:lumen-2-contract",
-    "pnpm run test:lumen-2-contract",
+    "pnpm run test:swift-source-compatibility",
+    "pnpm run check:lumen-4-contract",
+    "pnpm run test:lumen-4-contract",
     "pnpm run test:approved-release-revision",
     "pnpm run test:coordinated-release-revision",
-    "pnpm run check:graduated-release-revision",
-    "pnpm run test:graduated-release-revision",
     "pnpm run test:maven-release-artifacts",
     "pnpm run test:npm-release-provenance",
     "pnpm run test:published-package-family",
@@ -484,23 +480,8 @@ test("coordinated revision checks select both release decision canaries", () => 
     "scripts/check-approved-release-revision.test.mjs",
     "scripts/check-coordinated-release-revision.mjs",
     "scripts/check-coordinated-release-revision.test.mjs",
-    "scripts/check-graduated-release-revision.mjs",
-    "scripts/check-graduated-release-revision.test.mjs",
   ]) {
     assertSelectsCanary(input, "web");
-
-    assertSelectsCanary(input, "compose");
-  }
-});
-
-test("coordinated version preparation selects every release canary", () => {
-  for (const input of [
-    "scripts/sync-coordinated-v2-versions.mjs",
-    "scripts/sync-coordinated-v2-versions.test.mjs",
-  ]) {
-    assertSelectsCanary(input, "web");
-
-    assertSelectsCanary(input, "swift");
 
     assertSelectsCanary(input, "compose");
   }
@@ -571,9 +552,6 @@ test("npm publication validates the contract and current stability ledger", () =
 
   assertOrderedCommands(npmWorkflow, "npm publication", [
     "node scripts/check-approved-release-revision.mjs",
-    "node scripts/check-graduated-release-revision.mjs",
-    "node scripts/check-lumen-2-contract.mjs",
-    "pnpm run check:lumen-3-contract -- --require-approved",
     "node scripts/check-lumen-4-contract.mjs --require-approved",
     "pnpm run check:web-consumer-evidence",
   ]);
@@ -712,11 +690,19 @@ test("initial npm publication verifies the complete family before tagging", () =
 
 test("Compose publication validates approved release contracts", () => {
   assertOrderedCommands(composeWorkflow, "Compose publication", [
-    "node scripts/check-graduated-release-revision.mjs",
-    "node scripts/check-lumen-2-contract.mjs",
-    "node scripts/check-lumen-3-contract.mjs --require-approved",
+    "node scripts/check-approved-release-revision.mjs",
     "node scripts/check-lumen-4-contract.mjs --require-approved",
   ]);
+
+  for (const retired of [
+    "check-graduated-release-revision",
+    "check-lumen-2-contract",
+    "check-lumen-3-contract",
+  ]) {
+    assert.ok(!composeWorkflow.includes(retired), `Compose publication must not run ${retired}`);
+
+    assert.ok(!npmWorkflow.includes(retired), `npm publication must not run ${retired}`);
+  }
 
   assert.ok(
     !composeWorkflow.includes("pnpm run"),
@@ -741,21 +727,19 @@ test("initial Compose publication verifies the shared release commit before cred
     "node scripts/check-approved-release-revision.mjs",
     "refs/tags/v5.0.0^{commit}",
     '--require-current-approval --candidate-ref "$GITHUB_SHA"',
-    "name: Verify graduated Lumen 2 release",
-    "node scripts/check-graduated-release-revision.mjs",
     "name: Validate publication credentials",
     "name: Upload to Maven Central",
   ]);
 });
 
-test("canonical package commands enforce graduation identity before publication", async () => {
+test("canonical package commands enforce release gates before publication", async () => {
   const packageManifest = JSON.parse(
     await readFile(resolve(repositoryRoot, "package.json"), "utf8"),
   );
 
   assertOrderedCommands(packageManifest.scripts["validate:repo"], "validation", [
-    "pnpm run check:graduated-release-revision",
-    "pnpm run test:graduated-release-revision",
+    "pnpm run test:approved-release-revision",
+    "pnpm run test:coordinated-release-revision",
     "pnpm run test:maven-release-artifacts",
     "pnpm run test:npm-release-provenance",
     "pnpm run test:published-package-family",
@@ -770,7 +754,6 @@ test("canonical package commands enforce graduation identity before publication"
 
   assertOrderedCommands(versionPackagesSource, "npm version preparation", [
     "['changeset', 'version']",
-    "['run', 'sync:coordinated-v2-versions']",
     "['run', 'sync:compose-version']",
     "['install', '--lockfile-only']",
     "['run', 'generate:release-manifest']",

@@ -24,7 +24,8 @@ A qualifying consumer must:
 The product owner must confirm active application status. Local source presence or a successful
 build does not by itself establish that the application is active or shipped.
 
-`registry/native-consumer-evidence.json` preserves the historical qualification ledger.
+The historical qualification ledger was retired in Lumen 6; it remains available at the
+[`v5.4.0` tag](https://github.com/santi020k/lumen/blob/v5.4.0/registry/native-consumer-evidence.json).
 
 For a Complete record, the checker requires an external HTTPS repository, an immutable revision
 URL containing the exact lowercase 40-character consumer upgrade commit, and a permanent workflow,

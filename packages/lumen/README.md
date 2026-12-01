@@ -161,8 +161,6 @@ lumen doctor-native --json
 lumen init --framework astro --tailwind
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
 lumen create --framework react-native --theme studio --cwd ./my-native-app --dry-run
-lumen migrate v2 --dry-run
-lumen migrate v3 --dry-run
 lumen migrate v4 --dry-run
 lumen migrate v5 --dry-run
 ```
@@ -248,14 +246,12 @@ states, and application-owned callbacks. Preview them in the
 
 ## Version migration previews
 
-Run `lumen migrate v3` for the v2-to-v3 review: no web source rewrites are needed. It reports
-native rebuild and exhaustive Swift icon-switch boundaries. Run `lumen migrate v4` for the
-v3-to-v4 source preview. Literal Stack/Grid gaps preserve v3 spacing (`md` → `group`, `lg` → `xl`,
+Run `lumen migrate v4` for the v3-to-v4 source preview. Literal Stack/Grid gaps preserve v3 spacing (`md` → `group`, `lg` → `xl`,
 `xl` → `2xl`); dynamic values, spreads, product CSS, charts, dialogs and native contracts need review.
 Aliases are resolved from actual Lumen imports; unrelated components and source examples stay intact.
 
-Both commands preview by default and accept `--cwd`, `--json`, and `--apply`. Add `--dependencies`
-to include the existing coordinated pnpm rollout: v3 targets `3.0.1`, v4 targets `4.0.0`. Dependency
+Both `v4` and `v5` preview by default and accept `--cwd`, `--json`, and `--apply`. Add `--dependencies`
+to include the existing coordinated pnpm rollout: v4 targets `4.0.0`. Dependency
 apply retains rollout's exact package-manager and dirty-worktree guards; `--allow-dirty` is explicit.
 Installs run before source rewrites; a failed dependency command stops source apply. Run the
 consumer's completion gate after both phases. Source-only migration works without a package manifest
@@ -281,32 +277,15 @@ Files that exceed the parser nesting limit remain unchanged and receive a manual
 Dependency inventory recognizes root and nested manifests using platform-native paths.
 Review the actual application at mobile and desktop widths after applying a migration.
 
-### Lumen v2 migration
+### Earlier migrations
 
-Run `lumen migrate v2 [--cwd <path>]` to preview the candidate v2 source migrations. Previewing is
-the safe default; `--dry-run` makes that intent explicit, and `--json` emits a machine-readable
-report. The migrator currently:
-
-- moves `UIPrimitives` from the `@santi020k/lumen-astro` root barrel to the default export from
-  `@santi020k/lumen-astro/runtime`, including mixed and aliased named imports;
-- renames literal `sm`, `default`, and `lg` visual `size` aliases to `visualSize` on imported Astro
-  `Input` and `NativeSelect` components, and to `visual-size` on `lumen-input` and
-  `lumen-native-select` elements; and
-- rewrites `Sonner` and `SonnerProps` imports to the precise `ToastViewport` contract while
-  preserving local aliases, and renames `lumen-sonner` to `lumen-toast-viewport` without changing
-  placement, stack limits, or children;
-- moves React Native date-field imports to `@santi020k/lumen-react-native/datetime`, preserving
-  aliases and type-only imports; and
-- preserves numeric native `size` values while reporting dynamic, conflicting, and otherwise
-  ambiguous values for manual review.
-
-After reviewing the report and committing a recoverable baseline, write the deterministic changes:
-
-```bash
-lumen migrate v2 --apply
-```
-
-The transform is idempotent. Re-running it after a successful apply produces no further changes.
+Lumen 6 removed the `lumen migrate v2` and `lumen migrate v3` automated migrations. To upgrade a project that
+is still on Lumen 1.x or 2.x, run those migrations with the Lumen 5 CLI first, for example
+`npx @santi020k/lumen@5 migrate v2 --dry-run` or `npx @santi020k/lumen@5 migrate v3 --dry-run`,
+then continue with `lumen migrate v4` and `lumen migrate v5`. The
+[v1-to-v2](https://github.com/santi020k/lumen/blob/main/docs/migrating-v1-to-v2.md) and
+[v2-to-v3](https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md) guides remain
+available as manual references.
 
 ## Coordinated consumer rollout
 
@@ -421,8 +400,8 @@ pnpm exec lumen migrate v4 --apply
 The default is a preview. Deterministic edits cover four known static MCP SDK v1 import paths in
 `.ts`, `.js`, and `.mjs` files. The report inventories resolved installed versions and lists v4
 UI/native review triggers. SDK dependency manifests, comments, examples, dynamic imports, JSX, Astro,
-and native SDK imports remain review tasks. Review triggers are not proof of a defect. The v2 migration
-command remains available separately for older consumers.
+and native SDK imports remain review tasks. Review triggers are not proof of a defect. Consumers older than
+v3 should first run the v2 and v3 migrations with the Lumen 5 CLI (`npx @santi020k/lumen@5 migrate v2`).
 
 The integrated `lumen migrate v4` command also retains the release's web spacing migrations and
 optional coordinated dependency workflow. SDK edits compose into that command's source transform,

@@ -4181,7 +4181,6 @@ export interface PhoneInputProps extends Omit<
   ComponentPropsWithoutRef<'div'>,
   'defaultValue'
 > {
-  countries?: SelectOption[]
   countryOptions?: readonly LumenPhoneCountry[]
   disabled?: boolean
   readOnly?: boolean
@@ -4217,7 +4216,7 @@ const phoneInputSizeModifiers = (visualSize: LumenControlVisualSize) => {
   return { inputClass: undefined, selectClass: undefined }
 }
 
-interface ResolvedMetadataPhoneInputProps extends Omit<PhoneInputProps, 'countries'> {
+interface ResolvedMetadataPhoneInputProps extends PhoneInputProps {
   countryLabel: string
   countryName: string
   defaultCountryValue: string
@@ -4551,163 +4550,19 @@ const MetadataPhoneInput = ({
   )
 }
 
-const resolveLegacyPhoneAttributes = (
-  inputProps: NonNullable<PhoneInputProps['inputProps']>,
-  props: {
-    disabled: boolean | undefined
-    readOnly: boolean | undefined
-    required: boolean | undefined
-    id: string | undefined
-  }
-) => ({
-  autoComplete: inputProps.autoComplete ?? 'tel-national',
-  disabled: props.disabled ?? inputProps.disabled,
-  id: props.id ?? inputProps.id,
-  readOnly: props.readOnly ?? inputProps.readOnly,
-  required: props.required ?? inputProps.required
-})
-
-const resolveLegacyPhoneCountry = (
-  options: ReturnType<typeof normalizeOption>[], value: string | undefined
-): string => options.find(option => option.value === value)?.value ??
-  options.find(option => !option.disabled)?.value ?? ''
-
-const useLegacyPhoneCountry = (
-  countries: SelectOption[], defaultCountryValue: string | undefined, form: string | undefined
-) => {
-  const options = countries.map(normalizeOption)
-  const [countryValue, setCountryValue] = useState(() => resolveLegacyPhoneCountry(options, defaultCountryValue))
-  const submissionCountry = resolveLegacyPhoneCountry(options, countryValue)
-  const countryRef = useRef<HTMLSelectElement>(null)
-
-  useEffect(() => {
-    const form = countryRef.current?.form
-    let active = true
-
-    queueMicrotask(() => {
-      if (active) setCountryValue(countryRef.current?.value ?? '')
-    })
-
-    const reset = (event: Event): void => {
-      queueMicrotask(() => {
-        if (active && !event.defaultPrevented) setCountryValue(countryRef.current?.value ?? '')
-      })
-    }
-
-    form?.addEventListener('reset', reset)
-
-    return () => {
-      active = false
-
-      form?.removeEventListener('reset', reset)
-    }
-  }, [countries, defaultCountryValue, form])
-
-  return { countryRef, options, setCountryValue, submissionCountry }
-}
-
-const LegacyPhoneInput = ({
-  className,
-  countries,
-  countryOptions: _countryOptions,
-  disabled,
-  readOnly,
-  required,
-  errorMessage: _errorMessage,
-  id,
-  inputProps = emptyPhoneInputProps,
-  inputRef,
-  countryLabel = 'Country code',
-  countryName = 'country',
-  defaultCountryValue,
-  defaultValue,
-  invalidNumberMessage: _invalidNumberMessage,
-  locale: _locale,
-  name = 'phone',
-  onValueChange: _onValueChange,
-  placeholder = 'Phone number',
-  showValidationError: _showValidationError,
-  visualSize = 'default',
-  value: _value,
-  ...props
-}: PhoneInputProps & { countries: SelectOption[] }) => {
-  const { inputClass, selectClass } = phoneInputSizeModifiers(visualSize)
-  const numberAttributes = resolveLegacyPhoneAttributes(inputProps, { disabled, readOnly, required, id })
-
-  const { countryRef, options, setCountryValue, submissionCountry } = useLegacyPhoneCountry(
-    countries, defaultCountryValue, inputProps.form
-  )
-
-  return (
-    <div
-      className={composeClassName('ui-phone-input ui-input-group', className)}
-      {...props}
-      data-disabled={getBooleanAttribute([disabled, inputProps.disabled].some(Boolean))}
-      data-readonly={getBooleanAttribute([readOnly, inputProps.readOnly].some(Boolean))}
-      data-size={visualSize}
-      data-slot="phone-input"
-    >
-      <span className="ui-phone-input__picker">
-        <select
-          aria-label={countryLabel}
-          className={composeClassName('ui-select ui-phone-input__country', selectClass)}
-          defaultValue={defaultCountryValue}
-          disabled={[disabled, readOnly, inputProps.disabled, inputProps.readOnly].some(Boolean)}
-          form={inputProps.form}
-          name={countryName}
-          onChange={event => {
-            setCountryValue(event.currentTarget.value)
-          }}
-          ref={countryRef}
-        >
-          {options.map(option => (
-            <option disabled={option.disabled} key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </span>
-      <input
-        {...inputProps}
-        {...numberAttributes}
-        ref={inputRef}
-        className={composeClassName('ui-input ui-phone-input__number', inputClass)}
-        defaultValue={defaultValue}
-        inputMode="tel"
-        name={name}
-        placeholder={placeholder}
-        type="tel"
-      />
-      <PhoneCountryValue
-        disabled={[disabled, inputProps.disabled].some(Boolean)}
-        form={inputProps.form}
-        name={countryName}
-        readOnly={[readOnly, inputProps.readOnly].some(Boolean)}
-        value={submissionCountry}
-      />
-    </div>
-  )
-}
-
-export const PhoneInput = (props: PhoneInputProps) => {
-  if (props.countries) {
-    return <LegacyPhoneInput {...props} countries={props.countries} />
-  }
-
-  return (
-    <MetadataPhoneInput
-      {...props}
-      countryLabel={props.countryLabel ?? 'Country code'}
-      countryName={props.countryName ?? 'country'}
-      defaultCountryValue={props.defaultCountryValue ?? 'US'}
-      invalidNumberMessage={props.invalidNumberMessage ?? 'Enter a complete phone number.'}
-      name={props.name ?? 'phone'}
-      placeholder={props.placeholder ?? 'Phone number'}
-      showValidationError={props.showValidationError ?? true}
-      visualSize={props.visualSize ?? 'default'}
-    />
-  )
-}
+export const PhoneInput = (props: PhoneInputProps) => (
+  <MetadataPhoneInput
+    {...props}
+    countryLabel={props.countryLabel ?? 'Country code'}
+    countryName={props.countryName ?? 'country'}
+    defaultCountryValue={props.defaultCountryValue ?? 'US'}
+    invalidNumberMessage={props.invalidNumberMessage ?? 'Enter a complete phone number.'}
+    name={props.name ?? 'phone'}
+    placeholder={props.placeholder ?? 'Phone number'}
+    showValidationError={props.showValidationError ?? true}
+    visualSize={props.visualSize ?? 'default'}
+  />
+)
 
 export interface NavigationMenuProps
   extends ComponentPropsWithoutRef<'nav'>, SurfaceProps {

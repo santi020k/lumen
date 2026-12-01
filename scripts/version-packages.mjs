@@ -12,11 +12,7 @@ import {
 export const planVersionPackageCommands = names => {
   const classification = classifyReleasePackages(names)
   const includesUmbrella = names.includes('@santi020k/lumen')
-
-  const commands = [
-    ['pnpm', ['changeset', 'version']],
-    ['pnpm', ['run', 'sync:coordinated-v2-versions']]
-  ]
+  const commands = [['pnpm', ['changeset', 'version']]]
 
   if (classification.native) commands.push(['pnpm', ['run', 'sync:compose-version']])
 

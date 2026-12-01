@@ -473,6 +473,32 @@ describe('Lumen integration diagnostics', () => {
 
       expect(report.healthy).toBe(false)
       expect(removedRootExport?.remediation).toContain('@santi020k/lumen-astro/runtime')
+      expect(removedRootExport?.remediation).not.toContain('lumen migrate')
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  })
+
+  test('reports the surface glass and data table event aliases removed in Lumen 1.0', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-removed-aliases-'))
+
+    try {
+      await mkdir(join(root, 'src'), { recursive: true })
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(
+        join(root, 'src', 'page.astro'),
+        '<lumen-card surface="glass"></lumen-card>\n<script>addEventListener(\'ui:datatable-selection-change\', () => {})</script>\n'
+      )
+
+      const { findings } = await inspectLumenIntegration(root)
+      const glass = findings.find(item => item.rule === 'removed-surface-glass')
+      const event = findings.find(item => item.rule === 'removed-datatable-event')
+
+      expect(glass).toMatchObject({ file: 'src/page.astro', severity: 'advisory' })
+      expect(glass?.message).toContain('removed in Lumen 1.0')
+      expect(event?.message).toContain('removed in Lumen 1.0')
+      expect(event?.remediation).toContain('ui:data-table-selection-change')
+      expect(findings.map(item => item.rule)).not.toContain('deprecated-surface-glass')
     } finally {
       await rm(root, { force: true, recursive: true })
     }

@@ -49,8 +49,8 @@ rewrites, and a failed dependency command stops the source phase. Native pins re
 
 Commit `.lumen/migrations-v4.json` with applied source changes. It prevents repeated gap rewrites;
 later edits to migrated files require manual review. The command does not replace the checklist
-below or the consumer's diagnostics, build, and interaction tests. `lumen migrate v2` continues to
-handle only the earlier v1 → v2 contracts.
+below or the consumer's diagnostics, build, and interaction tests. The earlier v1 → v2 codemod was
+removed in Lumen 6; run it with `npx @santi020k/lumen@5 migrate v2` when needed.
 
 
 ## Form control visual sizing

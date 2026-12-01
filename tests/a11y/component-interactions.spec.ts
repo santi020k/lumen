@@ -1498,8 +1498,13 @@ test('PhoneInput keeps external editable and readonly form submission and reset 
   const readonlyCountry = page.locator('#readonly-external-phone').locator('..').locator('select')
   await expect(country).toHaveAttribute('form', 'phone-owner')
   await expect(readonlyCountry).toHaveAttribute('form', 'readonly-phone-owner')
+  await expect(country.locator('option')).toHaveText([/^United States \(\+1\)$/, /^Colombia \(\+57\)$/])
+  await expect(country).toHaveValue('US')
+  const initialPhone = await page.locator('#external-phone').inputValue()
+  const readonlyPhone = await page.locator('#readonly-external-phone').inputValue()
   await country.selectOption('CO')
   await page.locator('#external-phone').fill('999')
+  const editedPhone = await page.locator('#external-phone').inputValue()
   const submitted = await page.evaluate(() => {
     const owner = document.getElementById('phone-owner')
     const readonlyOwner = document.getElementById('readonly-phone-owner')
@@ -1510,13 +1515,15 @@ test('PhoneInput keeps external editable and readonly form submission and reset 
       readonly: Object.fromEntries(new FormData(readonlyOwner))
     }
   })
+  expect(editedPhone.replaceAll(/\D/gu, '')).toBe('999')
+  expect(readonlyPhone.replaceAll(/\D/gu, '')).toBe('5550123')
   expect(submitted).toEqual({
-    editable: { 'phone-country': 'CO', 'external-phone': '999' },
-    readonly: { 'readonly-country': 'US', 'readonly-phone': '5550123' }
+    editable: { 'phone-country': 'CO', 'external-phone': editedPhone },
+    readonly: { 'readonly-country': 'US', 'readonly-phone': readonlyPhone }
   })
   await page.getByRole('button', { name: 'Reset external phone' }).click()
   await expect(country).toHaveValue('US')
-  await expect(page.locator('#external-phone')).toHaveValue('5550123')
+  await expect(page.locator('#external-phone')).toHaveValue(initialPhone)
 })
 
 test('PhoneInput synchronizes enhanced metadata after a real reset-button click', async ({ page }) => {

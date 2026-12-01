@@ -2,17 +2,18 @@
 
 Lumen 3 is a coordinated release across web and native adapters. Its intentional source break is
 Swift's expanded `LumenIconName` enum: 70 new cases relative to `v2.1.0`. Existing icon cases,
-raw values, and component signatures remain available. The [approved v3 contract](../registry/lumen-3-contract.json)
+raw values, and component signatures remain available. The [approved v3 contract][v3-contract]
 is the complete list of new cases and reviewed diagnostics.
 
 This guide covers v2 → v3. A v1 application must first apply the
-[v1 → v2 contract changes](migrating-v1-to-v2.md). The command
-`lumen migrate v2` handles that earlier transition; it does not migrate v2 → v3.
+[v1 → v2 contract changes](migrating-v1-to-v2.md). The Lumen 5 CLI command
+`npx @santi020k/lumen@5 migrate v2` handles that earlier transition; it does not migrate v2 → v3.
 
-The v4 umbrella CLI also provides a v3 migration review:
+> **Note:** Lumen 6 removed the automated `lumen migrate v3` review from the `lumen` CLI. This
+> guide remains as a manual reference. To run the review, use the Lumen 5 CLI:
 
 ```sh
-lumen migrate v3 --dry-run
+npx @santi020k/lumen@5 migrate v3 --dry-run
 ```
 
 It reports native rebuild and exhaustive icon-switch review points without rewriting web source.
@@ -139,3 +140,5 @@ this UI update with an unrelated data migration that would prevent a straightfor
 
 When the v3 application passes, continue with [v3 → v4](migrating-v3-to-v4.md) if evaluating the
 v4 candidate. For initial adoption, return to [Migrating to Lumen](migrating-to-lumen.md).
+
+[v3-contract]: https://github.com/santi020k/lumen/blob/v3.0.0/registry/lumen-3-contract.json

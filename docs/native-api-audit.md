@@ -109,12 +109,10 @@ The native contract-freeze gate remains In progress until:
 - the approved baselines remain free of unapproved breakage through two consecutive ordinary
   stability iterations.
 
-The machine-readable soak record is `registry/native-stability-soak.json`.
-`pnpm run check:native-stability-soak` verifies that its recorded hashes still match every reviewed
-API baseline and the Wear classification registry. `pnpm run check:native-stability-readiness`
-passes after two chronological release iterations recorded their full revision, native artifact
-versions, baseline hashes, and immutable release and active-consumer evidence URLs. Consumer
-completeness and device readiness remain separate gates.
+The stability-soak ledger and its checkers were retired with the
+[current release policy](native-release-runbook.md#current-release-policy); the last recorded soak
+ledger is available at the
+[`v5.4.0` tag](https://github.com/santi020k/lumen/blob/v5.4.0/registry/native-stability-soak.json).
 
 Studio adds Supported controlled media viewport, thumbnail and filmstrip contracts with focused
 behavior tests. Native device captures and consuming application qualification remain separate

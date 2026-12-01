@@ -97,9 +97,11 @@ Use the guide for your starting version:
 - [Lumen 4 → 5](migrating-v4-to-v5.md): runtime-only adapters, async Astro readiness,
   modular delivery, and editable recipes. Verify target availability in your configured registry.
 
-When skipping major versions, complete and verify each step in order. The `lumen migrate v2`
-command migrates v1 contracts to v2. The v3/v4 commands have their own supported transforms;
-`lumen migrate v5` reports review and adoption guidance without rewriting source.
+When skipping major versions, complete and verify each step in order. Lumen 6 removed the
+`lumen migrate v2` and `lumen migrate v3` automated migrations; run them with the Lumen 5 CLI
+(`npx @santi020k/lumen@5 migrate v2`, then `migrate v3`) before continuing. `lumen migrate v4` has
+its own supported transforms, and `lumen migrate v5` reports review and adoption guidance without
+rewriting source.
 
 ### Migrating from version 3 to version 4
 

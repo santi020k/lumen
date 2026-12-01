@@ -2,7 +2,18 @@
 
 ## 6.0.0
 
+### Major Changes
+
+- Remove the 48 renamed Lucide icon re-exports (for example `CircleAlert`, `Trash2`, `Bold`) from the
+  static web icon exports. Import the current names (`CircleExclamationPoint`, `Trash`, `LetterB`);
+  `docs/releases/v6.0.0.md` lists every rename. Native icon names are unchanged.
+
 ### Minor Changes
+
+- Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
+  a full-width bottom drawer at 40rem and below, sliding up from the lower edge with its padding clear
+  of the home indicator. It stays the same dialog element, so typed values survive a rotation.
+  `centered` remains the default.
 
 - Add cycle-safe collection movement, optional table width/order/pinning controls, and reviewed record
   editing with retained drafts and uncertain-outcome reconciliation. Ship complete React record,

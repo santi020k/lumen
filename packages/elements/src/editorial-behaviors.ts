@@ -990,7 +990,7 @@ export const lumenDialogElementConfig = {
       subtle: 'ui-dialog--glass ui-glass-subtle',
       true: 'ui-dialog--glass'
     },
-    layout: { fullscreen: 'ui-dialog--fullscreen' }
+    layout: { fullscreen: 'ui-dialog--fullscreen', responsive: 'ui-dialog--responsive' }
   },
   baseClassName: 'ui-dialog',
   defaults: { 'data-ui-dialog': '', layout: 'centered' },

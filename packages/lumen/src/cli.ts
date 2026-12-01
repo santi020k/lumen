@@ -30,7 +30,6 @@ import {
   type LumenRegistryEntry
 } from './registry.js'
 import { auditLumenTokenCss, type LumenTokenAuditFinding } from './token-audit.js'
-import { formatLumenV2Migration, migrateLumenV2 } from './v2-migration.js'
 import { formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
 
 const args = process.argv.slice(2)
@@ -217,8 +216,8 @@ const help = [
   '  lumen init             Print canonical framework setup without changing files',
   '  lumen create           Create a web app, Expo app, Swift package, or Compose screen',
   '  lumen rollout [version] [repositories...]  Inventory or upgrade pnpm consumers',
-  '  lumen migrate v2|v3|v4|v5 Preview source migrations and manual review findings',
-  '  --dependencies        Include coordinated pnpm upgrades for v3/v4/v5 migrations',
+  '  lumen migrate v4|v5    Preview source migrations and manual review findings',
+  '  --dependencies        Include coordinated pnpm upgrades for v4/v5 migrations',
   '',
   'Options:',
   '  --cwd <path>           Target directory for lumen add',
@@ -400,30 +399,21 @@ const run = async () => {
     }
 
     case 'migrate': {
-      if (name !== 'v2' && name !== 'v3' && name !== 'v4' && name !== 'v5') throw new Error('Missing or invalid migration. Use lumen migrate v2, v3, v4 or v5.')
+      if (name === 'v2' || name === 'v3') {
+        throw new Error(`lumen migrate ${name} was removed in Lumen 6. Run it with the Lumen 5 CLI first: npx @santi020k/lumen@5 migrate ${name} --dry-run`)
+      }
+
+      if (name !== 'v4' && name !== 'v5') throw new Error('Missing or invalid migration. Use lumen migrate v4 or v5.')
 
       if (applyRollout && dryRun) throw new Error('Choose either --dry-run or --apply for lumen migrate.')
 
-      if (name !== 'v2') {
-        const report = await migrateLumenVersion({
-          allowDirty, apply: applyRollout, ...(cwd ? { cwd } : {}), dependencies, version: name
-        })
-
-        output = json ? JSON.stringify(report, undefined, 2) : formatLumenVersionMigration(report)
-
-        if (report.dependencies && !consumerRolloutSucceeded(report.dependencies)) process.exitCode = 1
-
-        break
-      }
-
-      if (dependencies) throw new Error('For v2 dependencies, use lumen rollout separately.')
-
-      const report = await migrateLumenV2({
-        apply: applyRollout,
-        cwd: cwd ?? process.cwd()
+      const report = await migrateLumenVersion({
+        allowDirty, apply: applyRollout, ...(cwd ? { cwd } : {}), dependencies, version: name
       })
 
-      output = json ? JSON.stringify(report, undefined, 2) : formatLumenV2Migration(report)
+      output = json ? JSON.stringify(report, undefined, 2) : formatLumenVersionMigration(report)
+
+      if (report.dependencies && !consumerRolloutSucceeded(report.dependencies)) process.exitCode = 1
 
       break
     }

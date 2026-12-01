@@ -18,7 +18,6 @@ export const lumenCardElementConfig = {
       true: 'ui-card--glass'
     },
     variant: {
-      glass: 'ui-card--glass',
       interactive: 'ui-card--interactive',
       muted: 'ui-card--muted',
       unstyled: 'ui-card--unstyled'

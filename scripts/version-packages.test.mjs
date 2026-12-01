@@ -10,7 +10,6 @@ test('a core and MCP release regenerates native catalogs and the plugin package 
 
   assert.deepEqual(steps, [
     'changeset version',
-    'run sync:coordinated-v2-versions',
     'run sync:compose-version',
     'install --lockfile-only',
     'run generate:release-manifest',

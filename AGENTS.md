@@ -87,8 +87,21 @@ swift test
 (cd packages/compose && ./gradlew test lint)
 ```
 
-For narrow checks, prefer the smallest command that covers the edited surface. Run `pnpm run validate`
-before release-oriented work or broad cross-package changes.
+### Agent validation budget
+
+Checks in this repository are slow, so agents defer them to the push boundary. This section overrides
+any broader instruction to validate during development, at handoff, or after local integration.
+
+- While implementing, do not run build, typecheck, lint, test, `check:affected`, or `validate`.
+  Still write or update the tests the change needs, and still run the required `generate:*` scripts,
+  because their output is committed source.
+- Local commits and local merges into the release branch need no extra checks. The `pre-commit`
+  hook already runs `lint-staged` on the staged files; fix what it reports instead of bypassing it.
+- Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision.
+  The `pre-push` hook then runs `pnpm run check:affected`; with a warm Turbo cache that's quick.
+- Run a narrow check earlier only when the user asks for it, or to diagnose a failure you can't
+  resolve by reading the code. Prefer one test file, such as `pnpm exec vitest run <file>`.
+- In the handoff, say which checks were deferred. Never claim a check passed unless it ran.
 
 ## Implementation Notes
 

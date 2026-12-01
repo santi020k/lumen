@@ -111,7 +111,7 @@ tabs, checkboxes, and switches need the newer Blitz that ships with Dioxus 0.8. 
   `aria-checked`, because Blitz ignores `appearance: none` on native inputs. A named, checked
   control also renders a hidden input so forms still submit its value.
 - **Placeholders** do not show in Blitz yet.
-- **Glass** (`glass`, `CardVariant::Glass`) needs `backdrop-filter`, which Blitz draws only with
+- **Glass** (`glass`) needs `backdrop-filter`, which Blitz draws only with
   its Skia renderer.
 - **Text truncation** clips without an ellipsis.
 
