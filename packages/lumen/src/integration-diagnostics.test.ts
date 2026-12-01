@@ -892,7 +892,8 @@ describe('Lumen 6 removed surfaces', () => {
     ['view.tsx', 'import { Icon as Glyph } from \'@santi020k/lumen-react\'\nexport const View = () => <Glyph name={\'alarm-check\'} />\n', 'Glyph', 'name', 'alarm-check', 'alarm-clock-check'],
     ['view.tsx', 'import { Button } from \'@santi020k/lumen-react\'\nexport const View = () => <Button icon="AlertCircle" />\n', 'Button', 'icon', 'alert-circle', 'circle-exclamation-point'],
     ['index.html', '<lumen-icon name="trash-2" label="Delete"></lumen-icon>\n', 'lumen-icon', 'name', 'trash-2', 'trash'],
-    ['index.html', '<lumen-button icon=\'alarm-check\'>Wake</lumen-button>\n', 'lumen-button', 'icon', 'alarm-check', 'alarm-clock-check']
+    ['index.html', '<lumen-button icon=\'alarm-check\'>Wake</lumen-button>\n', 'lumen-button', 'icon', 'alarm-check', 'alarm-clock-check'],
+    ['page.astro', '---\nimport { Icon } from \'@santi020k/lumen-astro\'\n---\n<Icon name="brand:x" />\n', 'Icon', 'name', 'brand:x', 'brand:x-twitter']
   ])('flags removed icon alias names in %s', async (name, source, tag, attribute, removed, replacement) => {
     const findings = (await inspectFile(name, source)).filter(item => item.rule === 'removed-icon-name')
 
@@ -904,7 +905,7 @@ describe('Lumen 6 removed surfaces', () => {
 
   test('does not flag canonical, prefixed, dynamic or non-Lumen icon names', async () => {
     const astro = '---\nimport { Icon, Button } from \'@santi020k/lumen-astro\'\nimport Other from \'./Other.astro\'\nconst glyph = \'trash-2\'\n---\n' +
-      '<Icon name="trash" /><Icon name="brand:x" /><Icon name={glyph} /><Button name="trash-2" />\n' +
+      '<Icon name="trash" /><Icon name="brand:x-twitter" /><Icon name="brand:github" /><Icon name={glyph} /><Button name="trash-2" />\n' +
       '<Other icon="trash-2" /><span icon="trash-2"></span><lumen-button name="trash-2"></lumen-button>\n' +
       '<!-- <Icon name="trash-2" /> -->\n'
     const react = 'import { Icon } from \'@santi020k/lumen-react\'\nexport const View = () => <><Icon name={`trash-${2}`} /><Icon name={"x"} /></>\n'

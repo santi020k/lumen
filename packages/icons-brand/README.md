@@ -63,7 +63,7 @@ import { Icon } from '@santi020k/lumen-astro'
 
 The package includes the complete Font Awesome Free brand catalog: more than 570 marks such as
 `apple`, `discord`, `figma`, `github`, `linkedin`, `medium`, `whatsapp`, `x-twitter`, and
-`youtube`. `brand:x` is also available as a convenient alias for `brand:x-twitter`.
+`youtube`. Use `brand:x-twitter` for the X mark; the former `brand:x` alias was removed in 6.0.
 
 Brand icons inherit `currentColor`, Lumen sizing, alignment, and the existing accessibility
 contract. Their recognizable filled paths are preserved rather than redrawn in Lucide's outline

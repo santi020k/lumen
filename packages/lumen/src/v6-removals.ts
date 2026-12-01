@@ -306,8 +306,13 @@ const staticStringValue = ({ value, valueKind }: MarkupAttribute): string | unde
 const removedIconName = (attribute: MarkupAttribute): Pick<Lumen6IconNameRemoval, 'removed' | 'replacement'> | undefined => {
   const value = staticStringValue(attribute)
 
-  // Prefixed names resolve through registered icon packs, which keep their own names.
-  if (value === undefined || value.includes(':')) return undefined
+  if (value === undefined) return undefined
+
+  // Lumen 6 also removed the `brand:x` alias from @santi020k/lumen-icons-brand.
+  if (value.trim().toLowerCase() === 'brand:x') return { removed: 'brand:x', replacement: 'brand:x-twitter' }
+
+  // Other prefixed names resolve through registered icon packs, which keep their own names.
+  if (value.includes(':')) return undefined
 
   const removed = toIconKey(value)
   const replacement = Object.hasOwn(lumen6RemovedIconNames, removed) ? lumen6RemovedIconNames[removed] : undefined

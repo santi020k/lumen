@@ -30,12 +30,6 @@ const createBrandCatalog = () => {
     }
   }
 
-  const xTwitter = icons.get('x-twitter')
-
-  if (xTwitter) {
-    icons.set('x', { ...xTwitter, name: 'x' })
-  }
-
   return Object.fromEntries(
     [...icons.entries()].sort(([a], [b]) => a.localeCompare(b))
   )
