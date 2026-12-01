@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 use dioxus::prelude::*;
 
-use super::format::{js_number, js_to_fixed};
+use super::format::{js_equals, js_number, js_to_fixed};
 use super::model::{ChartBounds, ChartDatum, ChartDomain, ChartSeries, ChartTone, ChartX};
 use super::scale::{
     CategoryTick, CategoryTickOptions, LabelContext, align_series, axis_padding, category_label,
@@ -1486,7 +1486,7 @@ pub(crate) fn heatmap_color(
         return "hsl(var(--surface-muted))".to_string();
     };
     let ratio = |start: f64, end: f64| {
-        if end == start {
+        if js_equals(end, start) {
             0.5
         } else {
             value_ratio(value, ChartDomain::new(start, end))
@@ -1771,7 +1771,7 @@ pub(crate) struct LineChartModelOptions<'a> {
 fn same_value_zero(a: &ChartX, b: &ChartX) -> bool {
     match (a, b) {
         (ChartX::Number(left), ChartX::Number(right)) => {
-            left == right || (left.is_nan() && right.is_nan())
+            js_equals(*left, *right) || (left.is_nan() && right.is_nan())
         }
         _ => a == b,
     }
@@ -2018,11 +2018,7 @@ mod tests {
             },
         );
         assert!((horizontal.margin.left - 112.0).abs() < 1e-9);
-        assert!(
-            bar_geometry(&[], &BarGeometryOptions::default())
-                .marks
-                .is_empty()
-        );
+        assert_eq!(bar_geometry(&[], &BarGeometryOptions::default()).marks, []);
     }
 
     #[test]
@@ -2046,7 +2042,7 @@ mod tests {
             full.slices[0].path,
             "M 160.000 12.000 A 148.000 148.000 0 1 1 160.000 308.000 A 148.000 148.000 0 1 1 160.000 12.000 Z"
         );
-        assert!(pie_geometry(&[], PieChartVariant::Pie).slices.is_empty());
+        assert_eq!(pie_geometry(&[], PieChartVariant::Pie).slices, []);
     }
 
     #[test]
@@ -2117,7 +2113,7 @@ mod tests {
             0.0,
             None,
         );
-        assert!(invalid.cells.is_empty());
+        assert_eq!(invalid.cells, []);
     }
 
     #[test]
@@ -2130,7 +2126,7 @@ mod tests {
         let geometry = range_geometry(&data);
         assert_eq!(geometry.points.len(), 2);
         assert_eq!(geometry.area_path.matches('Z').count(), 2);
-        assert!(range_geometry(&[]).area_path.is_empty());
+        assert_eq!(range_geometry(&[]).area_path, "");
     }
 
     #[test]

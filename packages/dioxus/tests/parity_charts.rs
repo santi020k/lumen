@@ -243,6 +243,34 @@ fn ScatterChartActivation() -> Element {
 fn series_cases() -> Vec<(&'static str, Element)> {
     vec![
         (
+            "chart",
+            rsx! {
+                Chart {
+                    description: "Last 30 days",
+                    heading: "Active users",
+                    id: "users",
+                    summary: "Up 12 percent.",
+                    value: "4,210",
+                    Sparkline { values: vec![2.0, 4.0, 3.0, 6.0] }
+                }
+            },
+        ),
+        (
+            "chart-bare-glass",
+            rsx! {
+                Chart {
+                    class: "extra",
+                    glass: Glass::Subtle,
+                    presentation: ChartPresentation::Bare,
+                    "Body"
+                }
+            },
+        ),
+        (
+            "chart-empty-heading",
+            rsx! { Chart { description: "Only a description", heading: "", "Body" } },
+        ),
+        (
             "combo-chart",
             rsx! { ComboChart { heading: "Revenue and margin", series: combo() } },
         ),

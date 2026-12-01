@@ -221,6 +221,9 @@ pub(crate) fn table_value(
     }
 }
 
+/// A data table row: its key, its category label, and one `(series id, text)` cell per series.
+type TableRow = (String, String, Vec<(String, String)>);
+
 /// The collapsible `ui-chart__data` table with one row per category and one column per series.
 pub(crate) fn chart_data_table(
     categories: &[ChartX],
@@ -233,7 +236,7 @@ pub(crate) fn chart_data_table(
         .iter()
         .map(|item| align_series(item, categories))
         .collect();
-    let rows: Vec<(String, String, Vec<(String, String)>)> = categories
+    let rows: Vec<TableRow> = categories
         .iter()
         .map(|category| {
             let cells = aligned

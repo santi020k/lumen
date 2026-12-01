@@ -1,7 +1,7 @@
 //! Domains, linear scales, nice ticks, axis padding, and category tick selection, ported from
 //! `charts.ts` in lumen-core with the same defaults and clamping rules.
 
-use super::format::js_round_to_precision;
+use super::format::{js_equals, js_round_to_precision};
 use super::model::{ChartBounds, ChartDomain, ChartSeries, ChartX};
 use dioxus::prelude::*;
 
@@ -32,7 +32,7 @@ pub(crate) fn chart_domain(
         max = max.max(0.0);
     }
 
-    if min == max {
+    if js_equals(min, max) {
         let base = if min == 0.0 { 1.0 } else { min };
         let offset = f64::from_bits(1).max(base.abs() * 0.1);
         min = (-f64::MAX).max(min - offset);
@@ -462,8 +462,7 @@ pub(crate) fn category_ticks<S: AsRef<str>>(
     };
     let gap = match minimum_gap {
         Some(gap) if gap.is_finite() => gap.max(0.0),
-        Some(_) => 16.0,
-        None => 16.0,
+        _ => 16.0,
     };
     let resolved = tick_positions(labels.len(), end, positions, start);
     let span = resolved.last().copied().unwrap_or(end) - resolved.first().copied().unwrap_or(start);
@@ -493,8 +492,7 @@ pub(crate) fn fitted_label(label: &str, end: f64) -> String {
     category_ticks(&[label], CategoryTickOptions::new(0.0, end))
         .into_iter()
         .next()
-        .map(|tick| tick.label)
-        .unwrap_or_default()
+        .map_or_else(String::new, |tick| tick.label)
 }
 
 /// `getLumenChartCategories`: unique x values in first-seen order.
@@ -686,9 +684,15 @@ mod tests {
         assert_eq!(single[0].anchor, TextAnchor::Middle);
         assert!((single[0].position - 50.0).abs() < 1e-12);
         assert_eq!(fitted_label("A very long category label", 40.0), "A ve…");
-        assert!(category_ticks(&["a"], CategoryTickOptions::new(10.0, 0.0)).is_empty());
+        assert_eq!(
+            category_ticks(&["a"], CategoryTickOptions::new(10.0, 0.0)),
+            []
+        );
         let empty: [&str; 0] = [];
-        assert!(category_ticks(&empty, CategoryTickOptions::new(0.0, 10.0)).is_empty());
+        assert_eq!(
+            category_ticks(&empty, CategoryTickOptions::new(0.0, 10.0)),
+            []
+        );
         let long = "y".repeat(50_000);
         assert!(fitted_label(&long, 100.0).chars().count() < 20);
     }

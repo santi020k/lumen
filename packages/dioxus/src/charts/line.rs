@@ -177,10 +177,13 @@ struct AnnotationText {
     value: String,
 }
 
+/// Builds the screen reader announcement for an inspected x identity.
+type Announcer = Rc<dyn Fn(Option<&ChartX>) -> String>;
+
 /// Values the effects need from the latest render (effect closures are created once).
 #[derive(Clone)]
 struct Latest {
-    announce: Rc<dyn Fn(Option<&ChartX>) -> String>,
+    announce: Announcer,
     sync_group: Option<String>,
     interactive: bool,
     controlled: bool,

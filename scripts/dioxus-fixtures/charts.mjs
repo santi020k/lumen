@@ -239,6 +239,13 @@ export default ({ h, L }) => ({
     bins: [{ count: 10, end: 5, start: 0 }, { count: 6, end: 20, start: 5 }],
     valueLabel: 'Requests'
   }),
+  chart: h(
+    L.Chart,
+    { description: 'Last 30 days', heading: 'Active users', id: 'users', summary: 'Up 12 percent.', value: '4,210' },
+    h(L.Sparkline, { values: [2, 4, 3, 6] })
+  ),
+  'chart-bare-glass': h(L.Chart, { className: 'extra', glass: 'subtle', presentation: 'bare' }, 'Body'),
+  'chart-empty-heading': h(L.Chart, { description: 'Only a description', heading: '' }, 'Body'),
   'combo-chart': h(L.ComboChart, { heading: 'Revenue and margin', series: combo }),
   'combo-chart-activation': h(L.ComboChart, { onDatumActivate: noop, series: combo }),
   'combo-chart-empty': h(L.ComboChart),

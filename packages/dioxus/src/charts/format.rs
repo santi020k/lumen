@@ -18,6 +18,11 @@ fn shortest_digits(magnitude: f64) -> (String, i32) {
     (digits, exponent + 1)
 }
 
+/// `a === b` for JavaScript numbers: exact equality, where `-0 === 0` and `NaN !== NaN`.
+pub(crate) fn js_equals(a: f64, b: f64) -> bool {
+    a.partial_cmp(&b) == Some(std::cmp::Ordering::Equal)
+}
+
 /// `String(value)` in JavaScript.
 pub(crate) fn js_number(value: f64) -> String {
     if value.is_nan() {
@@ -90,7 +95,8 @@ pub(crate) fn js_to_fixed(value: f64, digits: usize) -> String {
     // A tie (the exact value is halfway between two outputs) happens only when the value is an odd
     // multiple of 2^-(digits + 1). Rust rounds ties to even; JavaScript picks the larger magnitude.
     let doubled = magnitude * 2f64.powi(digits_i32 + 1);
-    let is_tie = doubled.fract() == 0.0 && doubled < 9.0e15 && doubled.rem_euclid(2.0) == 1.0;
+    let is_tie =
+        doubled.fract() == 0.0 && doubled < 9.0e15 && js_equals(doubled.rem_euclid(2.0), 1.0);
 
     if is_tie {
         let scaled = magnitude * 10f64.powi(digits_i32);
@@ -220,7 +226,7 @@ pub(crate) fn format_chart_percentage(ratio: f64) -> String {
         return "0%".to_string();
     }
 
-    let fraction_len: usize = if ratio < 0.01 { 1 } else { 0 };
+    let fraction_len = usize::from(ratio < 0.01);
     // Intl rounds the shortest decimal representation, scaled by 100, half away from zero.
     let (digits, n) = shortest_digits(ratio.abs());
     let point = n + 2;
