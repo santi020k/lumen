@@ -7,15 +7,19 @@ use std::time::Duration;
 /// chunks. Tokio also panics when an instant overflows, which chunking avoids.
 const MAX_CHUNK: Duration = Duration::from_millis(2_147_483_647);
 
-/// The chunks a wait is split into: full chunks first, then the remainder.
+/// The chunks a wait is split into: full chunks first, then the remainder. A zero wait is one
+/// zero step, so `sleep(Duration::ZERO)` still yields to the event loop once, which components
+/// use to let a render reach the screen before moving focus.
 fn chunks(duration: Duration) -> impl Iterator<Item = Duration> {
     let mut remaining = duration;
+    let mut first = true;
 
     std::iter::from_fn(move || {
-        if remaining.is_zero() {
+        if remaining.is_zero() && !first {
             return None;
         }
 
+        first = false;
         let step = remaining.min(MAX_CHUNK);
         remaining -= step;
         Some(step)
@@ -25,8 +29,8 @@ fn chunks(duration: Duration) -> impl Iterator<Item = Duration> {
 /// Waits for `duration` on any Dioxus renderer.
 ///
 /// Uses Tokio on desktop, mobile, and Dioxus Native, which run inside a Tokio runtime, and
-/// browser timers on the web. Waits longer than about 24.8 days run in several steps, so they
-/// neither fire early nor overflow.
+/// browser timers on the web. A zero wait still yields once, like `setTimeout(0)`. Waits longer
+/// than about 24.8 days run in several steps, so they neither fire early nor overflow.
 pub async fn sleep(duration: Duration) {
     for step in chunks(duration) {
         #[cfg(not(target_family = "wasm"))]
@@ -48,7 +52,10 @@ mod tests {
         let steps: Vec<Duration> = chunks(MAX_CHUNK * 2 + Duration::from_millis(5)).collect();
 
         assert_eq!(steps, vec![MAX_CHUNK, MAX_CHUNK, Duration::from_millis(5)]);
-        assert_eq!(chunks(Duration::ZERO).count(), 0);
+        assert_eq!(
+            chunks(Duration::ZERO).collect::<Vec<_>>(),
+            vec![Duration::ZERO]
+        );
         assert_eq!(
             chunks(Duration::from_millis(250)).collect::<Vec<_>>(),
             vec![Duration::from_millis(250)]

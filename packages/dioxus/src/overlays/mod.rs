@@ -44,7 +44,8 @@ pub use states::{
     SkeletonShape, SkeletonSize, StatusDot, StatusDotProps, StatusDotTone,
 };
 pub use toast::{
-    Toast, ToastAction, ToastApi, ToastDetail, ToastPlacement, ToastProps, ToastProvider,
-    ToastProviderProps, ToastRecord, ToastVariant, ToastViewport, ToastViewportProps, use_toast,
+    Toast, ToastAction, ToastActionHandler, ToastApi, ToastDetail, ToastPlacement, ToastProps,
+    ToastProvider, ToastProviderProps, ToastRecord, ToastVariant, ToastViewport,
+    ToastViewportProps, use_toast,
 };
 pub use tour::{Tour, TourProps, TourStep};
