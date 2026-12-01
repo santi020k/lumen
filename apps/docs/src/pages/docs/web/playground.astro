@@ -22,6 +22,7 @@ import {
 import CommunityFeedback from '../../../components/CommunityFeedback.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import FigmaCommunityCover from '../../../components/FigmaCommunityCover.astro'
+import { documentedComponentCount } from '../../../data/site-metadata'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 
 const playgrounds = [
@@ -63,9 +64,9 @@ const playgrounds = [
     title="Less imagining. More trying."
     description="Click it. Customize it. Make it yours. Explore real Lumen components in your browser, then bring what works into your next project."
     stats={[
-      { label: 'Web frameworks', value: '3' },
-      { label: 'Real components', value: 'Live' },
-      { label: 'Your starting point', value: 'Open source' }
+      { label: 'Web frameworks', value: 3 },
+      { label: 'Live components', value: documentedComponentCount },
+      { label: 'Installs to try', value: 0 }
     ]}
   >
     <Fragment slot="actions">
