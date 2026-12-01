@@ -67,6 +67,8 @@ describe('lumen-hero', () => {
 
     expect(hero.classList.contains('ui-hero--centered')).toBe(false)
     expect(hero.classList.contains('ui-hero')).toBe(true)
+    expect(hero.classList.contains('ui-hero--split')).toBe(true)
+    expect(hero.dataset.layout).toBe('split')
   })
 
   test('exposes a region labelled by the hero title', () => {

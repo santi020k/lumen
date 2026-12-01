@@ -1,3 +1,5 @@
+import { resolveLumenHeroLayout } from '@santi020k/lumen-core'
+
 import {
   createLumenElementClass,
   defineLumenElement,
@@ -60,6 +62,8 @@ export class LumenHeroElement extends LumenElement {
   override connectedCallback() {
     super.connectedCallback()
 
+    this.#syncLayout()
+
     this.#syncLabel()
 
     this.#observer?.disconnect()
@@ -71,10 +75,31 @@ export class LumenHeroElement extends LumenElement {
     this.#observer.observe(this, { childList: true, subtree: true })
   }
 
+  override attributeChangedCallback(
+    name?: string,
+    previousValue?: string | null,
+    value?: string | null
+  ) {
+    super.attributeChangedCallback(name, previousValue, value)
+
+    this.#syncLayout()
+  }
+
   override disconnectedCallback() {
     this.#observer?.disconnect()
 
     this.#observer = undefined
+  }
+
+  /** Unknown layouts fall back to `split`, matching the Astro and React adapters. */
+  #syncLayout() {
+    const layout = resolveLumenHeroLayout(this.getAttribute('layout'))
+
+    this.classList.toggle('ui-hero--split', layout === 'split')
+
+    this.classList.toggle('ui-hero--centered', layout === 'centered')
+
+    this.dataset.layout = layout
   }
 
   #syncLabel() {
