@@ -48,7 +48,7 @@ const auditCommands = [
 ]
 ---
 
-<BaseLayout title={guide.title} description={guide.description} article={{ author: guide.author, publishedAt: guide.publishedAt }}>
+<BaseLayout title={`${guide.title} — Lumen UI`} description={guide.description} article={{ author: guide.author, publishedAt: guide.publishedAt }}>
   <main class="article-guide">
     <header class="article-guide__header">
       <Link href="/guides">All guides</Link>
@@ -57,8 +57,8 @@ const auditCommands = [
         switch its package-manager examples, and scroll the comparison table with your keyboard.</p>
       <p class="article-guide__context">Inspired by the reading experience on{' '}
         <Link href="https://santi020k.com">santi020k.com v5</Link>. This example uses original instructional content.</p>
-      <Alert>This guide demonstrates the Lumen 5 candidate. Check registry availability before installing.
-        Use the matching package versions and CLI when following the examples.</Alert>
+      <Alert>Install <code>@santi020k/lumen-astro</code> and the <code>@santi020k/lumen</code> CLI at the same major
+        version, so <code>lumen add</code> copies a recipe that matches your components.</Alert>
     </header>
     <ArticleReading articleId="editorial-story" chapters={chapters}>
       <Prose appearance="editorial">
