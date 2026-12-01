@@ -124,6 +124,12 @@ import {
   lumenComboboxElementConfig
 } from './components/combobox.js'
 import {
+  LumenFeatureGridElement as GranularLumenFeatureGridElement,
+  lumenFeatureGridElementConfig,
+  LumenStepsElement as GranularLumenStepsElement,
+  lumenStepsElementConfig
+} from './components/content-lists.js'
+import {
   LumenChangeSummaryElement as GranularLumenChangeSummaryElement,
   lumenChangeSummaryElementConfig,
   LumenFilterBarElement as GranularLumenFilterBarElement,
@@ -709,6 +715,7 @@ const elementConfigs = {
     defaults: { 'data-ui-field-error': '' },
     tagName: 'lumen-field-error'
   },
+  FeatureGrid: lumenFeatureGridElementConfig,
   FloatingBadge: {
     baseClassName: 'ui-floating-badge',
     tagName: 'lumen-floating-badge'
@@ -1398,6 +1405,7 @@ const elementConfigs = {
     defaults: { orientation: 'horizontal' },
     tagName: 'lumen-stepper'
   },
+  Steps: lumenStepsElementConfig,
   FileUpload: {
     baseClassName: 'ui-file-upload',
     defaults: { 'data-ui-file-upload': '' },
@@ -12266,8 +12274,10 @@ const granularElementClasses: Partial<
   Container: GranularLumenContainerElement,
   Direction: GranularLumenDirectionElement,
   Grid: GranularLumenGridElement,
+  FeatureGrid: GranularLumenFeatureGridElement,
   Hero: GranularLumenHeroElement,
   PageHeader: GranularLumenPageHeaderElement,
+  Steps: GranularLumenStepsElement,
   SectionHeader: GranularLumenSectionHeaderElement,
   ScatterChart: LumenScatterChartRegisteredElement,
   DeviceFrame: GranularLumenDeviceFrameElement,
@@ -12653,6 +12663,8 @@ export { GranularLumenSecretValueElement as LumenSecretValueElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
 export { GranularLumenTimerElement as LumenTimerElement }
 export { GranularLumenHeroElement as LumenHeroElement }
+export { GranularLumenFeatureGridElement as LumenFeatureGridElement }
+export { GranularLumenStepsElement as LumenStepsElement }
 export { GranularLumenPageHeaderElement as LumenPageHeaderElement }
 export { GranularLumenSectionHeaderElement as LumenSectionHeaderElement }
 export { GranularLumenAppHeaderElement as LumenAppHeaderElement }

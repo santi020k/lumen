@@ -742,6 +742,28 @@ const elementsExampleOverrides = {
 </lumen-app-header>`,
   InstallCommand: '<lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command>',
   Terminal: '<lumen-terminal terminal-title="Setup" copy lines=\'[{"text":"pnpm add @santi020k/lumen"},{"kind":"output","text":"Done","tone":"success"}]\'></lumen-terminal>',
+  FeatureGrid: `<lumen-feature-grid columns="3" variant="card">
+  <li data-slot="feature-grid-item">
+    <span aria-hidden="true" data-slot="feature-grid-index">01</span>
+    <h3 data-slot="feature-grid-title"><a data-slot="feature-grid-link" href="/docs/tokens">Shared tokens</a></h3>
+    <p data-slot="feature-grid-description">One token document drives every adapter.</p>
+  </li>
+  <li data-slot="feature-grid-item">
+    <span aria-hidden="true" data-slot="feature-grid-index">02</span>
+    <h3 data-slot="feature-grid-title">Accessible by default</h3>
+    <p data-slot="feature-grid-description">Keyboard paths, focus states, and semantic markup.</p>
+  </li>
+</lumen-feature-grid>`,
+  Steps: `<lumen-steps layout="rail">
+  <li>
+    <h3 data-slot="steps-title">Install the package</h3>
+    <div data-slot="steps-body"><lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command></div>
+  </li>
+  <li>
+    <h3 data-slot="steps-title">Import the styles</h3>
+    <div data-slot="steps-body"><p>Load the stylesheet once in your root layout.</p></div>
+  </li>
+</lumen-steps>`,
   DeviceFrame: '<lumen-device-frame device="iphone"><iframe src="/demo" title="Mobile application demo" loading="lazy"></iframe></lumen-device-frame>',
 
   WorldMap: '<lumen-world-map label="Sample destinations" highlighted-countries=\'["CO", "JP"]\'></lumen-world-map>',
@@ -1038,6 +1060,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/status-dot.ts')),
     await readIfExists(p('packages/elements/src/components/timer.ts')),
     await readIfExists(p('packages/elements/src/components/headers.ts')),
+    await readIfExists(p('packages/elements/src/components/content-lists.ts')),
     await readIfExists(p('packages/elements/src/components/site-chrome.ts')),
     await readIfExists(p('packages/elements/src/components/install-command.ts')),
     await readIfExists(p('packages/elements/src/components/terminal.ts')),

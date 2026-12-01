@@ -1992,6 +1992,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'FeatureGrid',
+      type: 'component',
+      description: 'Lists product features in a responsive grid with an optional icon or index, a title, a description, and a link.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/content-lists.ts',
+        'packages/astro/components/FeatureGrid.astro',
+        'packages/astro/components/FeatureGridItem.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'Field',
       type: 'component',
       description: 'Groups labels, controls, descriptions, and errors.',
@@ -3655,6 +3670,21 @@ export const lumenRegistry = {
       files: [
         'packages/astro/components/Stepper.astro',
         'packages/react/src/components.tsx'
+      ]
+    },
+    {
+      name: 'Steps',
+      type: 'component',
+      description: 'Numbers documentation or quick-start steps in an ordered list, with an optional rail between markers.',
+      category: 'Layout',
+      files: [
+        'packages/core/src/content-lists.ts',
+        'packages/astro/components/Steps.astro',
+        'packages/astro/components/StepsItem.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
       ]
     },
     {

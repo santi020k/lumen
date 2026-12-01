@@ -572,6 +572,18 @@
       ],
       "dependencies": []
     },
+    "FeatureGrid": {
+      "parts": [
+        "feature-grid"
+      ],
+      "dependencies": []
+    },
+    "FeatureGridItem": {
+      "parts": [
+        "feature-grid"
+      ],
+      "dependencies": []
+    },
     "Field": {
       "parts": [
         "field"
@@ -1284,6 +1296,18 @@
     "Stepper": {
       "parts": [
         "stepper"
+      ],
+      "dependencies": []
+    },
+    "Steps": {
+      "parts": [
+        "steps"
+      ],
+      "dependencies": []
+    },
+    "StepsItem": {
+      "parts": [
+        "steps"
       ],
       "dependencies": []
     },

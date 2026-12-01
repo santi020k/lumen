@@ -382,6 +382,7 @@ const figmaNodeIdByComponent = {
   ErrorState: '610:3245',
   ErrorSummary: '509:5',
   Eyebrow: '253:6',
+  FeatureGrid: undefined,
   Field: '14:22',
   FieldError: '508:5',
   FileUpload: '290:22',
@@ -483,6 +484,7 @@ const figmaNodeIdByComponent = {
   StatTrend: '513:151',
   StatValue: '513:137',
   Stepper: '292:76',
+  Steps: undefined,
   StreamMessage: '608:231',
   Switch: '15:11',
   Table: '44:39',
@@ -1917,6 +1919,17 @@ const apiReferenceByComponent = {
       'children', 'phrasing content', 'required', 'Provides the short category or context label that precedes a heading.'
     )
   ],
+  FeatureGrid: [
+    apiRow('columns', '2 | 3 | 4', '3', 'Sets the most columns on wide containers. The grid drops to fewer columns as it narrows, down to one.'),
+    apiRow('variant', '"plain" | "card"', '"plain"', 'plain lays features on the page. card frames each feature in a bordered surface.'),
+    apiRow('children', 'FeatureGridItem elements', 'required', 'Provides the features. The grid renders a list, so each item is a list item.'),
+    apiRow('FeatureGridItem title', 'string | ReactNode / title slot', 'required', 'Names the feature in a heading element.'),
+    apiRow('FeatureGridItem description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
+    apiRow('FeatureGridItem icon', 'ReactNode / icon slot', '-', 'Adds a decorative icon tile above the title. It is hidden from screen readers.'),
+    apiRow('FeatureGridItem index', 'string', '-', 'Adds a decorative index such as "01" when there is no icon. It is hidden from screen readers.'),
+    apiRow('FeatureGridItem href', 'string', '-', 'Turns the title into a link. In the card variant the whole card becomes the click target.'),
+    apiRow('FeatureGridItem headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '3', 'Chooses the title heading element. Values outside 1 to 6 are clamped.')
+  ],
   FloatingBadge: [
     apiRow(
       'children', 'number | short text', 'required', 'Provides the compact overlaid notification value.'
@@ -3074,6 +3087,16 @@ const apiReferenceByComponent = {
       'orientation', '"horizontal" | "vertical"', '"horizontal"', 'Controls the step layout direction.'
     )
   ],
+  Steps: [
+    apiRow('start', 'number', '1', 'Sets the first number shown. It maps to the native ol start attribute and the visual markers.'),
+    apiRow('layout', '"list" | "rail"', '"list"', 'list stacks the steps. rail draws a vertical line between the markers.'),
+    apiRow('children', 'StepsItem elements', 'required', 'Provides the steps in order.'),
+    apiRow('StepsItem title', 'string | ReactNode / title slot', 'required', 'Names the step in a heading element.'),
+    apiRow('StepsItem children', 'default slot', '-', 'Adds the step body: text, a Code block, an InstallCommand, or links.'),
+    apiRow('StepsItem marker', 'string | ReactNode / marker slot', 'step number', 'Replaces the number with "01", a letter, or an icon. Markers are hidden from screen readers, which already announce the list position.'),
+    apiRow('StepsItem announceMarker', 'boolean', 'false', 'Exposes a custom marker to screen readers when it carries meaning the position does not.'),
+    apiRow('StepsItem headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '3', 'Chooses the title heading element. Values outside 1 to 6 are clamped.')
+  ],
   FileUpload: [
     apiRow(
       'selectedFilesLabel', 'string', '"{count} files selected"', 'Localizes the multiple-file announcement. Use {count} for the count; Elements uses selected-files-label.'
@@ -3591,6 +3614,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'It styles a paragraph and does not replace a semantic heading or act as a status Badge.'
   },
+  FeatureGrid: {
+    when: 'Use on landing and overview pages to list three to twelve product features, each with a title, a short description, and an optional icon, index, or link.',
+    distinction: 'Use Grid for arbitrary layouts and Card for a single framed surface. FeatureGrid adds list semantics, feature anatomy, and a column cap that collapses on narrow containers.'
+  },
   Field: {
     when: 'Use to group a form control with its label, description, and validation errors. Field owns their related spacing; associate labels and descriptions with the control.',
     distinction:
@@ -3755,6 +3782,14 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use to pair one prominent metric with its concise label.',
     distinction:
       'Use as="article" when the metric and its supporting content stand alone. Use variant="accent" for a featured metric and variant="glass" on a selective translucent surface. Use Chart when the trend or relationship matters, or Descriptions for several equally weighted key–value facts.'
+  },
+  Stepper: {
+    when: 'Use to show where a person is in a multi-step task, such as checkout or onboarding, with complete, current, and upcoming states.',
+    distinction: 'Use Steps for static numbered instructions in documentation or a quick start. Stepper tracks task progress; Steps has no current step.'
+  },
+  Steps: {
+    when: 'Use for numbered instructions a reader follows in order, such as install and setup steps, where each step has a title and a body with text, code, or links.',
+    distinction: 'Use Stepper for progress through a multi-step task. Steps is a plain ordered list with no state, and Timeline is for dated events.'
   },
   Switch: {
     when: 'Use for a setting that takes effect immediately when turned on or off.',
@@ -4277,6 +4312,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Introduces or categorizes the heading that immediately follows it.',
       '<header><Eyebrow>Framework guide</Eyebrow><h2>Build with Astro</h2></header>'
+    ],
+    [
+      'FeatureGrid',
+      'Layout',
+      'Lists product features in a responsive grid with an optional icon or index, a title, a description, and a link.',
+      '<FeatureGrid columns={3} variant="card"><FeatureGridItem index="01" title="Shared tokens" description="One token document drives every adapter." /><FeatureGridItem index="02" title="Accessible by default" description="Keyboard paths, focus states, and semantic markup." /></FeatureGrid>'
     ],
     [
       'Field',
@@ -4926,6 +4967,12 @@ export const componentDocs: ComponentDoc[] = (
       'Navigation',
       'Shows a person’s current position and progress through an ordered multi-step flow.',
       '<Stepper steps={["Account", "Workspace", "Review"]} currentStep={1} />'
+    ],
+    [
+      'Steps',
+      'Layout',
+      'Numbers documentation or quick-start steps in an ordered list, with an optional rail between markers.',
+      '<Steps layout="rail"><StepsItem title="Install the package"><InstallCommand command="pnpm add @santi020k/lumen" label="Install Lumen" /></StepsItem><StepsItem title="Import the styles">Load the stylesheet once in your root layout.</StepsItem></Steps>'
     ],
     [
       'FileUpload',
