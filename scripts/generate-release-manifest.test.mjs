@@ -64,7 +64,7 @@ test('generates the default migration metadata without a codemod for a current p
 
     assert.equal(generated.migration.codemod, null)
 
-    assert.deepEqual(generated.migration.deprecatedExports, [])
+    assert.equal(Object.hasOwn(generated.migration, 'deprecatedExports'), false)
 
     assert.deepEqual(generated.migration.removedExports, [])
 

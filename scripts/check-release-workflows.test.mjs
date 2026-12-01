@@ -116,7 +116,8 @@ const v2Inputs = [
   ".github/workflows/release.yml",
   ".github/workflows/verify-native-release.yml",
   "registry/compose-api-classification.json",
-  "registry/lumen-4-contract.json",
+  "registry/lumen-5-contract.json",
+  "registry/lumen-6-contract.json",
   "registry/native-api-baseline.json",
   "registry/swift-api-baseline.json",
   "registry/swift-widget-api-baseline.json",
@@ -133,8 +134,8 @@ const v2Inputs = [
   "scripts/check-coordinated-release-revision.test.mjs",
   "scripts/generate-release-manifest.test.mjs",
   "scripts/contract-approval.mjs",
-  "scripts/check-lumen-4-contract.mjs",
-  "scripts/check-lumen-4-contract.test.mjs",
+  "scripts/check-release-contract.mjs",
+  "scripts/check-release-contract.test.mjs",
   "scripts/check-maven-release-artifacts.mjs",
   "scripts/check-maven-release-artifacts.test.mjs",
   "scripts/check-maven-pom-metadata.mjs",
@@ -203,8 +204,8 @@ test("the web canary executes every v2 release gate", () => {
     "pnpm run check:web-consumer-evidence",
     "pnpm run test:web-consumer-evidence",
     "pnpm run test:swift-source-compatibility",
-    "pnpm run check:lumen-4-contract",
-    "pnpm run test:lumen-4-contract",
+    "pnpm run check:release-contract",
+    "pnpm run test:release-contract",
     "pnpm run test:approved-release-revision",
     "pnpm run test:coordinated-release-revision",
     "pnpm run test:maven-release-artifacts",
@@ -552,38 +553,46 @@ test("npm publication validates the contract and current stability ledger", () =
 
   assertOrderedCommands(npmWorkflow, "npm publication", [
     "node scripts/check-approved-release-revision.mjs",
-    "node scripts/check-lumen-4-contract.mjs --require-approved",
+    "node scripts/check-release-contract.mjs --require-approved",
     "pnpm run check:web-consumer-evidence",
   ]);
 
 });
 
-test('v4 contract changes trigger canaries and are checked before publication', async () => {
+test('major release contract changes trigger canaries and are checked before publication', async () => {
   const packageManifest = JSON.parse(await readFile(resolve(repositoryRoot, 'package.json'), 'utf8'));
 
   for (const path of [
-    'registry/lumen-4-contract.json',
-    'scripts/check-lumen-4-contract.mjs',
-    'scripts/check-lumen-4-contract.test.mjs',
+    'registry/lumen-6-contract.json',
+    'scripts/check-release-contract.mjs',
+    'scripts/check-release-contract.test.mjs',
   ]) {
     assert.ok(canaryWorkflow.includes(`      - "${path}"`), `${path} must trigger the canary`);
 
     assertSelectsCanary(path, 'web');
   }
 
-  for (const command of ['pnpm run check:lumen-4-contract', 'pnpm run test:lumen-4-contract']) {
+  for (const command of ['pnpm run check:release-contract', 'pnpm run test:release-contract']) {
     assert.ok(packageManifest.scripts['validate:repo'].includes(command));
 
     assert.ok(canaryWorkflow.includes(command));
   }
 
-  assertOrderedCommands(npmWorkflow, 'v4 npm publication', [
-    'node scripts/check-lumen-4-contract.mjs --require-approved',
+  for (const retired of ['check-lumen-4-contract', 'check:lumen-4-contract', 'v4-migration']) {
+    assert.ok(!JSON.stringify(packageManifest.scripts).includes(retired), `package scripts must not run ${retired}`);
+
+    for (const [name, workflow] of [['npm', npmWorkflow], ['Compose', composeWorkflow], ['canary', canaryWorkflow]]) {
+      assert.ok(!workflow.includes(retired), `${name} workflow must not run ${retired}`);
+    }
+  }
+
+  assertOrderedCommands(npmWorkflow, 'npm publication', [
+    'node scripts/check-release-contract.mjs --require-approved',
     'name: Create release pull request or publish',
   ]);
 
-  assertOrderedCommands(composeWorkflow, 'v4 Compose publication', [
-    'node scripts/check-lumen-4-contract.mjs --require-approved',
+  assertOrderedCommands(composeWorkflow, 'Compose publication', [
+    'node scripts/check-release-contract.mjs --require-approved',
     'name: Validate publication credentials',
     'name: Upload to Maven Central',
   ]);
@@ -691,7 +700,7 @@ test("initial npm publication verifies the complete family before tagging", () =
 test("Compose publication validates approved release contracts", () => {
   assertOrderedCommands(composeWorkflow, "Compose publication", [
     "node scripts/check-approved-release-revision.mjs",
-    "node scripts/check-lumen-4-contract.mjs --require-approved",
+    "node scripts/check-release-contract.mjs --require-approved",
   ]);
 
   for (const retired of [
@@ -725,7 +734,7 @@ test("initial Compose publication verifies the shared release commit before cred
     ' --candidate-ref "$GITHUB_SHA"',
     "name: Verify approved release candidate",
     "node scripts/check-approved-release-revision.mjs",
-    "refs/tags/v5.0.0^{commit}",
+    'refs/tags/v${umbrella_version}^{commit}',
     '--require-current-approval --candidate-ref "$GITHUB_SHA"',
     "name: Validate publication credentials",
     "name: Upload to Maven Central",

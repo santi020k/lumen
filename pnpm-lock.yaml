@@ -513,7 +513,6 @@ overrides:
   jscodeshift@0.9.0>micromatch: 4.0.8
   ajv@>=8.0.0 <8.18.0: 8.20.0
   body-parser@>=2.0.0 <2.4.0: 2.4.0
-  brace-expansion@>=2.0.0 <2.1.7: 2.1.7
   brace-expansion@>=1.0.0 <1.1.21: 1.1.21
   brace-expansion@>=4.0.0 <5.0.12: 5.0.12
   eslint-plugin-tsdoc>@typescript-eslint/utils: 8.71.0
@@ -533,10 +532,7 @@ overrides:
   katex@<0.19.1: 0.19.1
   launch-editor@<2.14.2: 2.14.2
   undici@>=8.0.0 <8.12.4: 8.12.4
-  uuid@<11.1.1: 11.1.1
   yaml@>=2.0.0 <2.8.3: 2.8.3
-
-packageExtensionsChecksum: sha256-31EpAjdX60TJ77A9ANPbSg0f/I85msQuQIXsPOXt2So=
 
 patchedDependencies:
   '@react-native-oh/react-native-harmony-cli@0.86.1': 6507beebaa607b70e86ca14ee9b711729a27c45f50aa45409b8d35129a7b0dd6

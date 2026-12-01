@@ -42,7 +42,6 @@ if (!umbrellaVersion) throw new Error('Unable to resolve the @santi020k/lumen re
 
 const migration = {
   codemod: null,
-  deprecatedExports: [],
   removedExports: [],
   runtime: {
     astro: 'Mount UIPrimitives once when an imported component declares the ui-primitives runtime.',
@@ -83,7 +82,6 @@ const manifest = {
       elements: '@santi020k/lumen-elements/styles.css',
       react: '@santi020k/lumen-react/styles.css'
     },
-    deprecatedExports: migration.deprecatedExports,
     removedExports: migration.removedExports,
     runtime: migration.runtime
   }
