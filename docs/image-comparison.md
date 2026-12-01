@@ -1,8 +1,9 @@
 # Image comparison
 
 `ImageComparison` reveals two versions of the same media without changing their framing. It is
-available in Astro, React, and Web Components. The native range control works with keyboard,
-touch, and assistive technology; the reveal follows the document's writing direction.
+available in Astro, React, and Web Components, and as `LumenImageComparison` in the native
+adapters. The native range control works with keyboard, touch, and assistive technology; the reveal
+follows the document's writing direction.
 
 Use matching crops and dimensions. Lumen clips a full-size overlay instead of resizing it as the
 control moves. Supply meaningful image alternative text, a visible control label, and localized
@@ -90,6 +91,34 @@ DOM nodes are preserved during enhancement. The numeric `value` property and the
 stay synchronized; `ui:image-comparison-change` bubbles with `{ value: number }` for user changes.
 Set or remove the boolean `disabled` attribute to control interaction. Without registration, the
 original media children remain readable.
+
+## Native adapters
+
+React Native, SwiftUI, and Compose export `LumenImageComparison`. Use it instead of a hand-built
+clip-and-drag view. The native `value` is the visible after-image fraction from 0 to 1 rather than
+a percentage. Non-finite input falls back to 0.5, and the reveal edge mirrors in right-to-left
+layouts. React Native takes image sources, SwiftUI takes `before` and `after` view builders, and
+Compose takes painters. `LumenImageComparisonMode` adds side-by-side, before, and after modes; only
+reveal mode exposes the adjustable slider. Supply the label and localized before/after labels the
+same way as on the web.
+
+```tsx
+import { LumenImageComparison } from '@santi020k/lumen-react-native'
+
+const [position, setPosition] = useState(0.5)
+
+<LumenImageComparison
+  label="Compare edits"
+  before={require('./before.png')}
+  after={require('./after.png')}
+  value={position}
+  onValueChange={setPosition}
+  beforeLabel="Before"
+  afterLabel="After"
+/>
+```
+
+See [native components](native-components.md) for the SwiftUI and Compose signatures.
 
 ## Shared contract
 
