@@ -311,6 +311,7 @@
   max-width: 16ch;
   margin: 0.6rem 0 0;
   font-size: clamp(2rem, 4vw, 3.4rem);
+  font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.04em;
 }
@@ -445,6 +446,7 @@
 .template-gallery-card h2 {
   margin: 0.3rem 0 0.55rem;
   font-size: 1.35rem;
+  font-weight: 700;
 }
 
 .template-gallery-card p {
