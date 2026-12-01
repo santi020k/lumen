@@ -150,7 +150,7 @@ With Tailwind CSS v4, keep the Lumen imports in the same shared CSS entry. The o
 ```css
 @import "@santi020k/lumen-astro/layers.css";
 @import "tailwindcss";
-@import "@santi020k/lumen-astro/styles.css";
+@import "@santi020k/lumen-astro/styles/foundation.css";
 @import "@santi020k/lumen-astro/tailwind.css";
 ```
 

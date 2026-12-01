@@ -14,6 +14,7 @@ const excludedSections = [
   '[data-chart-demo]',
   '.docs-preview',
   '.component-doc-preview',
+  '.ui-error-summary',
   '.framework-example',
   '.ui-chart',
   'figure',

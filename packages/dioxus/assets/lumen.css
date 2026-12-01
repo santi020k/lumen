@@ -15250,9 +15250,12 @@ a.ui-pill:focus-visible {
     outline-offset: 2px;
   }
 
+  /* Set the weight explicitly: CSS resets such as Tailwind preflight make headings inherit 400,
+     which left the title lighter than the linked errors below it. */
   .ui-error-summary > :where(h2, h3) {
     margin: 0;
     font-size: 1rem;
+    font-weight: var(--ui-heading-weight, 700);
   }
 
   .ui-error-summary ul {

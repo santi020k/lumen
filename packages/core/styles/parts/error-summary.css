@@ -24,6 +24,7 @@
   .ui-error-summary > :where(h2, h3) {
     margin: 0;
     font-size: 1rem;
+    font-weight: var(--ui-heading-weight, 700);
   }
 }
 
