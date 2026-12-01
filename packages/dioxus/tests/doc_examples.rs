@@ -490,6 +490,708 @@ mod examples {
         }
     }
 
+    mod data_stat {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Stat { r#as: StatAs::Article, tone: StatTone::Success,
+                    StatLabel { "Revenue" }
+                    StatValue { "$12,400" }
+                    StatTrend { tone: StatTrendTone::Success, "+8%" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Stat example rendered nothing");
+        }
+    }
+
+    mod data_stat_label {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Stat {
+                    StatLabel { "Active users" }
+                    StatValue { "1,204" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the StatLabel example rendered nothing");
+        }
+    }
+
+    mod data_stat_value {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Stat {
+                    StatLabel { "Uptime" }
+                    StatValue { "99.98%" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the StatValue example rendered nothing");
+        }
+    }
+
+    mod data_stat_description {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Stat {
+                    StatLabel { "Churn" }
+                    StatValue { "1.2%" }
+                    StatDescription { "Down from 1.9% last quarter" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the StatDescription example rendered nothing");
+        }
+    }
+
+    mod data_stat_icon {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Stat { tone: StatTone::Brand,
+                    StatIcon { Icon { icon: &icons::lucide::USERS } }
+                    StatLabel { "Seats" }
+                    StatValue { "42" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the StatIcon example rendered nothing");
+        }
+    }
+
+    mod data_stat_trend {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                StatTrend { tone: StatTrendTone::Danger, "-3%" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the StatTrend example rendered nothing");
+        }
+    }
+
+    mod data_stat_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                StatGroup { aria_label: "Usage", dividers: true,
+                    Stat { label: "Seats", value: "12" }
+                    Stat { label: "Projects", value: "38" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the StatGroup example rendered nothing");
+        }
+    }
+
+    mod data_meter {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Meter { aria_label: "Seats", max: 5.0, min: 0.0, segments: 5, value: 3.0 }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Meter example rendered nothing");
+        }
+    }
+
+    mod data_rating {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut rating = use_signal(|| 3.0);
+
+            rsx! {
+                Rating { value: rating(), on_value_change: move |next| rating.set(next) }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Rating example rendered nothing");
+        }
+    }
+
+    mod data_timeline {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Timeline {
+                    TimelineItem { dot: rsx! { "1" }, "Account created" }
+                    TimelineItem { "First deploy" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Timeline example rendered nothing");
+        }
+    }
+
+    mod data_timer {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Timer { announce: TimerAnnounce::Complete, to: "2030-01-01T00:00:00Z" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Timer example rendered nothing");
+        }
+    }
+
+    mod data_descriptions {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Descriptions {
+                    columns: 2,
+                    items: vec![DescriptionsItem::new("Plan", "Pro"), DescriptionsItem::new("Seats", "12")],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Descriptions example rendered nothing");
+        }
+    }
+
+    mod data_description_item {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Descriptions {
+                    DescriptionItem {
+                        DescriptionTerm { "Owner" }
+                        DescriptionDetail { Badge { "Admin" } }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DescriptionItem example rendered nothing");
+        }
+    }
+
+    mod data_description_term {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Descriptions {
+                    DescriptionItem {
+                        DescriptionTerm { "Region" }
+                        DescriptionDetail { "eu-west-1" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DescriptionTerm example rendered nothing");
+        }
+    }
+
+    mod data_description_detail {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Descriptions {
+                    DescriptionItem {
+                        DescriptionTerm { "Created" }
+                        DescriptionDetail { "2 December 2026" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DescriptionDetail example rendered nothing");
+        }
+    }
+
+    mod data_table {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Table {
+                    table {
+                        thead { tr { th { scope: "col", "Plan" } th { scope: "col", "Price" } } }
+                        tbody { tr { td { "Pro" } td { "$24" } } }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Table example rendered nothing");
+        }
+    }
+
+    mod data_data_table {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let columns = vec![
+                DataTableColumn::new("name", "Name").sortable_text(),
+                DataTableColumn::new("seats", "Seats").sortable(DataTableSortType::Number),
+            ];
+            let rows = vec![
+                DataTableRow::new("ada").cell("name", "Ada").cell("seats", 12),
+                DataTableRow::new("grace").cell("name", "Grace").cell("seats", DataTableCell::new("1,200").with_sort_value("1200")),
+            ];
+
+            rsx! {
+                DataTable { aria_label: "Members", columns, rows, selectable: true, default_sort: DataTableSort::descending("seats") }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DataTable example rendered nothing");
+        }
+    }
+
+    mod data_tree {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let nodes = vec![
+                TreeNode::new("src", "src").with_children(vec![TreeNode::new("lib", "lib.rs")]),
+                TreeNode::new("readme", "README.md"),
+            ];
+
+            rsx! {
+                Tree { aria_label: "Files", default_expanded: vec!["src".to_string()], nodes }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Tree example rendered nothing");
+        }
+    }
+
+    mod data_tree_grid {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let rows = vec![
+                TreeGridRow::new("packages", ["packages", "—"]).with_children(vec![TreeGridRow::new("astro", ["astro", "Ready"])]),
+            ];
+
+            rsx! {
+                TreeGrid {
+                    aria_label: "Project status",
+                    columns: vec!["Package".to_string(), "Status".to_string()],
+                    default_expanded: vec!["packages".to_string()],
+                    rows,
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the TreeGrid example rendered nothing");
+        }
+    }
+
+    mod data_virtual_list {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let names: Vec<String> = (1..=500).map(|n| format!("Record {n}")).collect();
+
+            rsx! {
+                VirtualList {
+                    aria_label: "Records",
+                    item_count: names.len(),
+                    item_size: 40.0,
+                    render_item: move |index: usize| rsx! { span { "{names[index]}" } },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the VirtualList example rendered nothing");
+        }
+    }
+
+    mod data_reorderable_list {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ReorderableList {
+                    default_items: vec![
+                        ReorderableListItem::new("draft", "Draft").with_description("Due today"),
+                        ReorderableListItem::new("review", "Review"),
+                    ],
+                    label: "Release steps",
+                    move_buttons: true,
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ReorderableList example rendered nothing");
+        }
+    }
+
+    mod data_change_summary {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ChangeSummary {
+                    items: vec![ChangeSummaryItem::new("plan", "Plan", "Free", "Pro", true)],
+                    summary: "1 field changed",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ChangeSummary example rendered nothing");
+        }
+    }
+
+    mod data_filter_bar {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut filters = use_signal(|| vec![FilterBarFilter::new("status", "Status", "Open")]);
+
+            rsx! {
+                FilterBar {
+                    filters: filters(),
+                    on_remove_filter: move |id: String| filters.write().retain(|filter| filter.id != id),
+                    result_label: "12 results",
+                    Input { aria_label: "Search", r#type: "search" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FilterBar example rendered nothing");
+        }
+    }
+
+    mod data_theme_builder {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ThemeBuilderEditor { title: "Brand theme",
+                    Button { "Preview" }
+                    Badge { variant: BadgeVariant::Success, "Ready" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ThemeBuilder example rendered nothing");
+        }
+    }
+
+    mod data_world_map {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                WorldMap {
+                    countries: world_map_countries().to_vec(),
+                    highlighted_countries: vec!["CO".to_string(), "BR".to_string()],
+                    label: "Offices",
+                    markers: vec![WorldMapMarker { id: "bog".into(), label: "Bogotá".into(), latitude: 4.7, longitude: -74.1 }],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the WorldMap example rendered nothing");
+        }
+    }
+
+    mod data_approval_card {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut status = use_signal(ApprovalCardStatus::default);
+
+            rsx! {
+                ApprovalCard {
+                    label: "Delete 3 files",
+                    request_id: "req-1",
+                    status: status(),
+                    status_label: "Waiting for a decision",
+                    on_response: move |detail: ApprovalCardResponseDetail| {
+                        status.set(match detail.response {
+                            ApprovalCardResponse::Approve => ApprovalCardStatus::Approved,
+                            ApprovalCardResponse::Reject => ApprovalCardStatus::Rejected,
+                        });
+                    },
+                    p { "The agent wants to remove generated files." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ApprovalCard example rendered nothing");
+        }
+    }
+
+    mod data_prompt_composer {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut pending = use_signal(|| false);
+
+            rsx! {
+                PromptComposer {
+                    pending: pending(),
+                    submit_on_enter: true,
+                    on_prompt_submit: move |_| pending.set(true),
+                    on_stop: move |()| pending.set(false),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the PromptComposer example rendered nothing");
+        }
+    }
+
+    mod data_source_citation {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SourceCitation { href: "https://example.com/report", label: "Annual report", " (p. 4)" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SourceCitation example rendered nothing");
+        }
+    }
+
+    mod data_stream_message {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                StreamMessage {
+                    status: StreamMessageStatus::Streaming,
+                    status_label: "Writing a reply",
+                    sources: rsx! { SourceCitation { href: "/docs", label: "Docs" } },
+                    p { "Here is the summary" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the StreamMessage example rendered nothing");
+        }
+    }
+
+    mod data_tool_activity {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ToolActivity { label: "Search the web", status: ToolActivityStatus::Running, status_label: "Searching",
+                    p { "3 sources found" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ToolActivity example rendered nothing");
+        }
+    }
+
     mod foundation_button {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

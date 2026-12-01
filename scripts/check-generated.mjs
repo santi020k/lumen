@@ -23,6 +23,7 @@ export const generatedChecks = [
   ['Dioxus icons', 'scripts/generate-dioxus-icons.mjs'],
   ['Dioxus docs', 'scripts/generate-dioxus-docs.mjs'],
   ['Dioxus illustrations', 'scripts/generate-dioxus-motion-illustrations.mjs'],
+  ['Dioxus world map', 'scripts/generate-dioxus-data-world-map.mjs'],
   ['native playground catalogs', 'scripts/generate-native-playground-catalogs.mjs'],
   ['native CLI registry', 'scripts/sync-native-cli-registry.mjs'],
   ['registry', 'scripts/sync-registry.mjs'],

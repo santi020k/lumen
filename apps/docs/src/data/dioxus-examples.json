@@ -71,6 +71,126 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut visits = use_signal(|| 1200.0);\n\n    rsx! {\n        ChartMotion {\n            FunnelChart {\n                data: vec![\n                    FunnelChartDatum::new(\"visits\", \"Visits\", visits()),\n                    FunnelChartDatum::new(\"paid\", \"Paid\", 45.0),\n                ],\n            }\n        }\n        Button { onclick: move |_| visits += 100.0, \"Add visits\" }\n    }\n}",
     "group": "charts"
   },
+  "Stat": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Stat { r#as: StatAs::Article, tone: StatTone::Success,\n            StatLabel { \"Revenue\" }\n            StatValue { \"$12,400\" }\n            StatTrend { tone: StatTrendTone::Success, \"+8%\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "StatLabel": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Stat {\n            StatLabel { \"Active users\" }\n            StatValue { \"1,204\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "StatValue": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Stat {\n            StatLabel { \"Uptime\" }\n            StatValue { \"99.98%\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "StatDescription": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Stat {\n            StatLabel { \"Churn\" }\n            StatValue { \"1.2%\" }\n            StatDescription { \"Down from 1.9% last quarter\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "StatIcon": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Stat { tone: StatTone::Brand,\n            StatIcon { Icon { icon: &icons::lucide::USERS } }\n            StatLabel { \"Seats\" }\n            StatValue { \"42\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "StatTrend": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        StatTrend { tone: StatTrendTone::Danger, \"-3%\" }\n    }\n}",
+    "group": "data"
+  },
+  "StatGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        StatGroup { aria_label: \"Usage\", dividers: true,\n            Stat { label: \"Seats\", value: \"12\" }\n            Stat { label: \"Projects\", value: \"38\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "Meter": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Meter { aria_label: \"Seats\", max: 5.0, min: 0.0, segments: 5, value: 3.0 }\n    }\n}",
+    "group": "data"
+  },
+  "Rating": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut rating = use_signal(|| 3.0);\n\n    rsx! {\n        Rating { value: rating(), on_value_change: move |next| rating.set(next) }\n    }\n}",
+    "group": "data"
+  },
+  "Timeline": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Timeline {\n            TimelineItem { dot: rsx! { \"1\" }, \"Account created\" }\n            TimelineItem { \"First deploy\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "Timer": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Timer { announce: TimerAnnounce::Complete, to: \"2030-01-01T00:00:00Z\" }\n    }\n}",
+    "group": "data"
+  },
+  "Descriptions": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Descriptions {\n            columns: 2,\n            items: vec![DescriptionsItem::new(\"Plan\", \"Pro\"), DescriptionsItem::new(\"Seats\", \"12\")],\n        }\n    }\n}",
+    "group": "data"
+  },
+  "DescriptionItem": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Descriptions {\n            DescriptionItem {\n                DescriptionTerm { \"Owner\" }\n                DescriptionDetail { Badge { \"Admin\" } }\n            }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "DescriptionTerm": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Descriptions {\n            DescriptionItem {\n                DescriptionTerm { \"Region\" }\n                DescriptionDetail { \"eu-west-1\" }\n            }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "DescriptionDetail": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Descriptions {\n            DescriptionItem {\n                DescriptionTerm { \"Created\" }\n                DescriptionDetail { \"2 December 2026\" }\n            }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "Table": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Table {\n            table {\n                thead { tr { th { scope: \"col\", \"Plan\" } th { scope: \"col\", \"Price\" } } }\n                tbody { tr { td { \"Pro\" } td { \"$24\" } } }\n            }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "DataTable": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let columns = vec![\n        DataTableColumn::new(\"name\", \"Name\").sortable_text(),\n        DataTableColumn::new(\"seats\", \"Seats\").sortable(DataTableSortType::Number),\n    ];\n    let rows = vec![\n        DataTableRow::new(\"ada\").cell(\"name\", \"Ada\").cell(\"seats\", 12),\n        DataTableRow::new(\"grace\").cell(\"name\", \"Grace\").cell(\"seats\", DataTableCell::new(\"1,200\").with_sort_value(\"1200\")),\n    ];\n\n    rsx! {\n        DataTable { aria_label: \"Members\", columns, rows, selectable: true, default_sort: DataTableSort::descending(\"seats\") }\n    }\n}",
+    "group": "data"
+  },
+  "Tree": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let nodes = vec![\n        TreeNode::new(\"src\", \"src\").with_children(vec![TreeNode::new(\"lib\", \"lib.rs\")]),\n        TreeNode::new(\"readme\", \"README.md\"),\n    ];\n\n    rsx! {\n        Tree { aria_label: \"Files\", default_expanded: vec![\"src\".to_string()], nodes }\n    }\n}",
+    "group": "data"
+  },
+  "TreeGrid": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let rows = vec![\n        TreeGridRow::new(\"packages\", [\"packages\", \"—\"]).with_children(vec![TreeGridRow::new(\"astro\", [\"astro\", \"Ready\"])]),\n    ];\n\n    rsx! {\n        TreeGrid {\n            aria_label: \"Project status\",\n            columns: vec![\"Package\".to_string(), \"Status\".to_string()],\n            default_expanded: vec![\"packages\".to_string()],\n            rows,\n        }\n    }\n}",
+    "group": "data"
+  },
+  "VirtualList": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let names: Vec<String> = (1..=500).map(|n| format!(\"Record {n}\")).collect();\n\n    rsx! {\n        VirtualList {\n            aria_label: \"Records\",\n            item_count: names.len(),\n            item_size: 40.0,\n            render_item: move |index: usize| rsx! { span { \"{names[index]}\" } },\n        }\n    }\n}",
+    "group": "data"
+  },
+  "ReorderableList": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ReorderableList {\n            default_items: vec![\n                ReorderableListItem::new(\"draft\", \"Draft\").with_description(\"Due today\"),\n                ReorderableListItem::new(\"review\", \"Review\"),\n            ],\n            label: \"Release steps\",\n            move_buttons: true,\n        }\n    }\n}",
+    "group": "data"
+  },
+  "ChangeSummary": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ChangeSummary {\n            items: vec![ChangeSummaryItem::new(\"plan\", \"Plan\", \"Free\", \"Pro\", true)],\n            summary: \"1 field changed\",\n        }\n    }\n}",
+    "group": "data"
+  },
+  "FilterBar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut filters = use_signal(|| vec![FilterBarFilter::new(\"status\", \"Status\", \"Open\")]);\n\n    rsx! {\n        FilterBar {\n            filters: filters(),\n            on_remove_filter: move |id: String| filters.write().retain(|filter| filter.id != id),\n            result_label: \"12 results\",\n            Input { aria_label: \"Search\", r#type: \"search\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "ThemeBuilder": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ThemeBuilderEditor { title: \"Brand theme\",\n            Button { \"Preview\" }\n            Badge { variant: BadgeVariant::Success, \"Ready\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "WorldMap": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WorldMap {\n            countries: world_map_countries().to_vec(),\n            highlighted_countries: vec![\"CO\".to_string(), \"BR\".to_string()],\n            label: \"Offices\",\n            markers: vec![WorldMapMarker { id: \"bog\".into(), label: \"Bogotá\".into(), latitude: 4.7, longitude: -74.1 }],\n        }\n    }\n}",
+    "group": "data"
+  },
+  "ApprovalCard": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(ApprovalCardStatus::default);\n\n    rsx! {\n        ApprovalCard {\n            label: \"Delete 3 files\",\n            request_id: \"req-1\",\n            status: status(),\n            status_label: \"Waiting for a decision\",\n            on_response: move |detail: ApprovalCardResponseDetail| {\n                status.set(match detail.response {\n                    ApprovalCardResponse::Approve => ApprovalCardStatus::Approved,\n                    ApprovalCardResponse::Reject => ApprovalCardStatus::Rejected,\n                });\n            },\n            p { \"The agent wants to remove generated files.\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "PromptComposer": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut pending = use_signal(|| false);\n\n    rsx! {\n        PromptComposer {\n            pending: pending(),\n            submit_on_enter: true,\n            on_prompt_submit: move |_| pending.set(true),\n            on_stop: move |()| pending.set(false),\n        }\n    }\n}",
+    "group": "data"
+  },
+  "SourceCitation": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SourceCitation { href: \"https://example.com/report\", label: \"Annual report\", \" (p. 4)\" }\n    }\n}",
+    "group": "data"
+  },
+  "StreamMessage": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        StreamMessage {\n            status: StreamMessageStatus::Streaming,\n            status_label: \"Writing a reply\",\n            sources: rsx! { SourceCitation { href: \"/docs\", label: \"Docs\" } },\n            p { \"Here is the summary\" }\n        }\n    }\n}",
+    "group": "data"
+  },
+  "ToolActivity": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ToolActivity { label: \"Search the web\", status: ToolActivityStatus::Running, status_label: \"Searching\",\n            p { \"3 sources found\" }\n        }\n    }\n}",
+    "group": "data"
+  },
   "Button": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut saved = use_signal(|| false);\n\n    rsx! {\n        Button { onclick: move |_| saved.set(true), if saved() { \"Saved\" } else { \"Save\" } }\n        Button { variant: ButtonVariant::Ghost, tone: ButtonTone::Danger, \"Delete\" }\n    }\n}",
     "group": "foundation"

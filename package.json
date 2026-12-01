@@ -69,6 +69,7 @@
     "check:dioxus-fixtures": "node scripts/generate-dioxus-fixtures.mjs --check",
     "generate:dioxus-icons": "node scripts/generate-dioxus-icons.mjs",
     "generate:dioxus-motion-illustrations": "node scripts/generate-dioxus-motion-illustrations.mjs",
+    "generate:dioxus-data-world-map": "node scripts/generate-dioxus-data-world-map.mjs",
     "check:dioxus-icons": "node scripts/generate-dioxus-icons.mjs --check",
     "check:dioxus-coverage": "node scripts/check-dioxus-coverage.mjs",
     "generate:dioxus-docs": "node scripts/generate-dioxus-docs.mjs",

@@ -11,6 +11,9 @@ words:
   - clippy
   - Dioxus
   - gloo
+  - fieldset
+  - rowgroup
+  - columnheader
   - figcaption
   - srgb
   - MSRV
@@ -850,6 +853,9 @@ ignorePaths:
   - packages/dioxus/assets/lumen.css
   - packages/dioxus/target/**
   - packages/dioxus/tests/fixtures/**
+  # Generated from packages/dioxus/docs/components, which is spell-checked.
+  - apps/docs/src/data/dioxus-examples.json
+  - packages/dioxus/tests/doc_examples.rs
   - packages/compose/src/main/res/drawable/lumen_icon_*.xml
   - packages/compose/api/**
   - packages/compose/wear/api/**
