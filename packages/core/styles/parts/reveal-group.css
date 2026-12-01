@@ -126,7 +126,7 @@
   @media (prefers-reduced-motion: reduce) {
     :is(.ui-reveal-group-curtain, .ui-reveal-group-rule)[data-ui-scroll-reveal-bound="true"] > * {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -135,7 +135,7 @@
   @media (prefers-reduced-motion: reduce) {
     :is(.ui-reveal-group-curtain, .ui-reveal-group-rule)[data-ui-scroll-reveal-bound="true"].is-revealed > * {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -144,7 +144,7 @@
   @media (prefers-reduced-motion: reduce) {
     .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) > * {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -153,7 +153,7 @@
   @media (prefers-reduced-motion: reduce) {
     .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) > * {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }

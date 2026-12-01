@@ -3521,7 +3521,7 @@
       transition: none;
     }
 
-    /* Only the clipping variants own clip-path; consumer clipping elsewhere stays intact. */
+    /* Only the masking variants own mask; consumer masks elsewhere stay intact. */
     :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule)[data-ui-scroll-reveal-bound="true"],
     :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule)[data-ui-scroll-reveal-bound="true"].is-revealed,
     .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl),
@@ -3531,7 +3531,7 @@
     .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) > *,
     .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) > * {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 

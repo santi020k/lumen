@@ -12,15 +12,20 @@ export interface LumenRevealOptions {
 export const normalizeLumenRevealThreshold = (value: number | undefined): number =>
   value === undefined || !Number.isFinite(value) ? 0.15 : Math.min(1, Math.max(0, value))
 
-/** An upper bound: a clipped container cannot expose more than its available area. */
-const maximumVisibleRatio = (root: HTMLElement, view: Window): number => {
+/**
+ * Whether a reveal can ever reach its threshold: by the share of the element a clipped container
+ * can expose, or, for a tall element, by the share of the viewport its visible part can fill.
+ * `undefined` while its bounds can't be read yet (an empty box or a skipped content-visibility
+ * subtree), so the check runs again once the observers report rendered geometry.
+ */
+const canReachThreshold = (root: HTMLElement, view: Window, threshold: number): boolean | undefined => {
   // Reading bounds inside a skipped content-visibility subtree forces its layout.
-  // Recheck when intersection or resize observers report its rendered geometry.
-  if (typeof root.checkVisibility === 'function' && !root.checkVisibility({ contentVisibilityAuto: true })) return 1
+  if (typeof root.checkVisibility === 'function' && !root.checkVisibility({ contentVisibilityAuto: true }))
+    return undefined
 
   const rectangle = root.getBoundingClientRect()
 
-  if (rectangle.width <= 0 || rectangle.height <= 0) return 1
+  if (rectangle.width <= 0 || rectangle.height <= 0) return undefined
 
   let width = view.innerWidth
   let height = view.innerHeight
@@ -33,7 +38,11 @@ const maximumVisibleRatio = (root: HTMLElement, view: Window): number => {
     if (['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowY)) height = Math.min(height, parent.clientHeight)
   }
 
-  return (Math.min(width, rectangle.width) * Math.min(height, rectangle.height)) / (rectangle.width * rectangle.height)
+  const visibleWidth = Math.min(width, rectangle.width)
+  const visibleHeight = Math.min(height, rectangle.height)
+  const ratio = (visibleWidth * visibleHeight) / (rectangle.width * rectangle.height)
+
+  return ratio + Number.EPSILON >= threshold || visibleHeight + Number.EPSILON >= view.innerHeight * threshold
 }
 
 /**
@@ -109,15 +118,29 @@ export const createLumenRevealController = (
     stopObserving()
   }
 
+  // Geometry is read once its bounds are known and again after each resize, not on every
+  // observer step: a reveal reports up to a hundred steps, and each read walks the ancestors.
+  let geometryKnown = false
+
   const checkGeometry = (): boolean => {
     if (finished || !view) return finished
 
-    if (maximumVisibleRatio(root, view) + Number.EPSILON < threshold) showWithoutAnimation()
+    if (geometryKnown) return false
+
+    const reachable = canReachThreshold(root, view, threshold)
+
+    if (reachable === undefined) return false
+
+    geometryKnown = true
+
+    if (!reachable) showWithoutAnimation()
 
     return finished
   }
 
   const onResize = (): void => {
+    geometryKnown = false
+
     checkGeometry()
   }
 

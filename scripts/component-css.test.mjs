@@ -474,6 +474,9 @@ test('curtain and rule reveals hide with a mask that IntersectionObserver ignore
 
   assert.match(reveals, /mask: linear-gradient\(#000 0 0\) bottom \/ 100% 0% no-repeat;/u)
 
+  // Reduced motion clears the masks, not a clip-path the reveals no longer set.
+  assert.match(css, /\.is-revealed:dir\(rtl\) > \* \{\s*animation: none;\s*mask: none;/u)
+
   assert.match(
     await read('packages/lumen/styles/motion.css'),
     /\[data-ui-motion="reduce"\] \.ui-split-text \.ui-split-text__item/u

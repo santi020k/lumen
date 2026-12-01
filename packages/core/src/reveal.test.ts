@@ -120,9 +120,36 @@ test('a tall element reveals once its visible part fills the threshold share of 
   expect(root.classList.contains('is-revealed')).toBe(true)
 })
 
+test('reads geometry once per layout rather than on every observer step', () => {
+  const root = fixture(4000)
+  const styles = vi.spyOn(window, 'getComputedStyle')
+
+  cleanup.push(createLumenRevealController(root, { threshold: 0.15 }).destroy)
+
+  const record = records.at(-1)
+
+  if (!record) throw new Error('Expected active reveal observer')
+
+  const reads = styles.mock.calls.length
+
+  for (const ratio of [0.01, 0.02, 0.03]) deliver(root, ratio)
+
+  expect(styles.mock.calls).toHaveLength(reads)
+
+  window.dispatchEvent(new Event('resize'))
+
+  expect(styles.mock.calls.length).toBeGreaterThan(reads)
+})
+
 test('unreachable tall groups stay visible without lowering the requested threshold', () => {
+  const parent = document.createElement('div')
   const root = fixture(10_000)
 
+  // A clipping container keeps the group from either the ratio or the viewport share.
+  document.body.append(parent)
+  parent.append(root)
+  parent.style.overflowY = 'hidden'
+  vi.spyOn(parent, 'clientHeight', 'get').mockReturnValue(100)
   root.dataset.uiRevealThreshold = '0.8'
   cleanup.push(createLumenRevealController(root, { threshold: 0.8 }).destroy)
   expect(records).toHaveLength(0)
@@ -132,7 +159,13 @@ test('unreachable tall groups stay visible without lowering the requested thresh
 })
 
 test('defers bounds reads inside skipped content and checks the threshold when it renders', () => {
+  const parent = document.createElement('div')
   const root = fixture(4000)
+
+  document.body.append(parent)
+  parent.append(root)
+  parent.style.overflowY = 'hidden'
+  vi.spyOn(parent, 'clientHeight', 'get').mockReturnValue(100)
   const checkVisibility = vi.fn(() => false)
   const readBounds = vi.spyOn(root, 'getBoundingClientRect')
 

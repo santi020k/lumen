@@ -130,7 +130,7 @@
   @media (prefers-reduced-motion: reduce) {
     :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule)[data-ui-scroll-reveal-bound="true"] {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -139,7 +139,7 @@
   @media (prefers-reduced-motion: reduce) {
     :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule)[data-ui-scroll-reveal-bound="true"].is-revealed {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -148,7 +148,7 @@
   @media (prefers-reduced-motion: reduce) {
     .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -157,7 +157,7 @@
   @media (prefers-reduced-motion: reduce) {
     .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
