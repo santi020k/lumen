@@ -1,0 +1,390 @@
+//! Markup parity with `@santi020k/lumen-react` for feedback states, progress bars, toasts,
+//! dialogs, menus, popovers, tooltips, tours, and confirmation popovers. Open states and
+//! `RouteProgress` are checked in `overlays_behavior.rs`. See `tests/support/mod.rs` for the
+//! normalization rules.
+
+mod support;
+
+use dioxus::prelude::*;
+use lumen_dioxus::prelude::*;
+
+const FIXTURES: &str = include_str!("fixtures/overlays.json");
+
+#[test]
+fn dioxus_markup_matches_lumen_react() {
+    support::assert_group(FIXTURES, cases());
+}
+
+/// `useDialog` + `Sheet` with a `Button {...triggerProps}` in lumen-react.
+#[component]
+fn SheetCase() -> Element {
+    let sheet = use_dialog();
+
+    rsx! {
+        div {
+            DialogTrigger { dialog: sheet, variant: ButtonVariant::Outline, "Open details" }
+            Sheet { dialog: sheet, aria_labelledby: "details-title",
+                h2 { id: "details-title", "Details" }
+            }
+        }
+    }
+}
+
+#[component]
+fn DrawerCase() -> Element {
+    let drawer = use_dialog();
+
+    rsx! {
+        Drawer { dialog: drawer, glass: Glass::Subtle, "Filters" }
+    }
+}
+
+/// `useContextMenu` with `Button {...triggerProps}` and `ContextMenu {...menuProps}`.
+#[component]
+fn ContextMenuCase() -> Element {
+    let menu = use_context_menu();
+
+    rsx! {
+        div {
+            ContextMenuTrigger { menu, variant: ButtonVariant::Outline, "Project actions" }
+            ContextMenu { menu, aria_label: "Project actions",
+                button { role: "menuitem", r#type: "button", "Duplicate" }
+                button { role: "menuitem", r#type: "button", "Rename" }
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_lines)]
+fn cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "alert-dialog-closed",
+            rsx! {
+                AlertDialog { aria_describedby: "confirm-body", aria_labelledby: "confirm-title",
+                    h2 { id: "confirm-title", "Delete project?" }
+                    p { id: "confirm-body", "This cannot be undone." }
+                }
+            },
+        ),
+        (
+            "alert-dialog-glass",
+            rsx! { AlertDialog { class: "extra", glass: Glass::Strong, "Confirm" } },
+        ),
+        (
+            "callout-default",
+            rsx! { Callout { "Read the migration guide first." } },
+        ),
+        (
+            "callout-labelled",
+            rsx! { Callout { aria_label: "Tip", class: "extra", "Tip" } },
+        ),
+        ("context-menu-controlled", rsx! { ContextMenuCase {} }),
+        (
+            "context-menu-glass",
+            rsx! {
+                ContextMenu { aria_label: "Actions", glass: Glass::Subtle,
+                    button { role: "menuitem", r#type: "button", "Copy" }
+                }
+            },
+        ),
+        (
+            "context-menu-static",
+            rsx! {
+                ContextMenu { aria_label: "Project actions", id: "project-menu",
+                    button { role: "menuitem", r#type: "button", "Duplicate" }
+                    button { role: "menuitem", r#type: "button", "Delete" }
+                }
+            },
+        ),
+        (
+            "dialog-alert-responsive",
+            rsx! { Dialog { alert: true, layout: DialogLayout::Responsive, "Alert" } },
+        ),
+        (
+            "dialog-closed",
+            rsx! {
+                Dialog { aria_labelledby: "profile-title",
+                    DialogHeader {
+                        DialogTitle { id: "profile-title", "Edit profile" }
+                    }
+                    DialogBody { "Update your display name." }
+                    DialogFooter {
+                        DialogClose { variant: ButtonVariant::Secondary, "Close" }
+                    }
+                }
+            },
+        ),
+        (
+            "dialog-fullscreen-glass",
+            rsx! { Dialog { class: "extra", glass: true, layout: DialogLayout::Fullscreen, "Full" } },
+        ),
+        (
+            "dialog-title-h3",
+            rsx! { DialogTitle { class: "extra", level: DialogTitleLevel::H3, "Section" } },
+        ),
+        ("drawer-dialog", rsx! { DrawerCase {} }),
+        (
+            "dropdown-menu-closed",
+            rsx! {
+                DropdownMenu {
+                    DropdownMenuTrigger { class: "ui-button ui-button--outline", "Actions" }
+                    DropdownMenuContent { aria_label: "Project actions",
+                        DropdownMenuItem { "Edit" }
+                        DropdownMenuItem { status: "Ctrl+D", "Duplicate" }
+                        DropdownMenuSeparator {}
+                        DropdownMenuItem { disabled: true, "Delete" }
+                    }
+                }
+            },
+        ),
+        (
+            "dropdown-menu-glass",
+            rsx! {
+                DropdownMenu { class: "extra", glass: Glass::Strong,
+                    DropdownMenuTrigger { "More" }
+                    DropdownMenuContent {
+                        DropdownMenuItem { "Archive" }
+                    }
+                }
+            },
+        ),
+        (
+            "empty-compact-glass",
+            rsx! {
+                Empty { glass: Glass::Subtle, variant: EmptyVariant::Compact,
+                    p { "Nothing yet." }
+                }
+            },
+        ),
+        (
+            "empty-default",
+            rsx! {
+                Empty {
+                    h3 { "No results" }
+                    p { "Try another search." }
+                }
+            },
+        ),
+        (
+            "error-state-assertive",
+            rsx! {
+                ErrorState {
+                    announce: ErrorStateAnnounce::Assertive,
+                    hide_graphic: true,
+                    heading_level: 3,
+                    title: "Payment failed",
+                }
+            },
+        ),
+        (
+            "error-state-default",
+            rsx! { ErrorState { title: "Something went wrong" } },
+        ),
+        (
+            "error-state-full",
+            rsx! {
+                ErrorState {
+                    actions: rsx! { Button { "Retry" } },
+                    description: "Check your connection and try again.",
+                    id: "sync-error",
+                    kind: ErrorStateKind::Offline,
+                    layout: ErrorStateLayout::Compact,
+                    reference: "ERR-42",
+                    reference_label: "Request",
+                    title: "You are offline",
+                    p { "Changes are saved locally." }
+                }
+            },
+        ),
+        (
+            "error-state-polite-page",
+            rsx! {
+                ErrorState {
+                    announce: ErrorStateAnnounce::Polite,
+                    class: "extra",
+                    graphic: rsx! { span { "!" } },
+                    heading_level: 1,
+                    layout: ErrorStateLayout::Page,
+                    title: "Page unavailable",
+                }
+            },
+        ),
+        (
+            "hover-card-closed",
+            rsx! {
+                HoverCard {
+                    PopoverTrigger { variant: ButtonVariant::Link, "@santi020k" }
+                    PopoverPanel { "Design systems and tooling." }
+                }
+            },
+        ),
+        (
+            "hover-card-glass",
+            rsx! {
+                HoverCard { glass: true,
+                    PopoverTrigger { "Preview" }
+                }
+            },
+        ),
+        ("popconfirm-closed", rsx! { Popconfirm { "Delete" } }),
+        (
+            "popconfirm-custom",
+            rsx! {
+                Popconfirm {
+                    cancel_label: "Keep",
+                    class: "extra",
+                    confirm_label: "Remove",
+                    disabled: true,
+                    title: "Remove this member?",
+                    "Remove member"
+                }
+            },
+        ),
+        (
+            "popover-closed",
+            rsx! {
+                Popover {
+                    PopoverTrigger { variant: ButtonVariant::Outline, "Open details" }
+                    PopoverPanel { aria_label: "Details", "Panel content" }
+                }
+            },
+        ),
+        (
+            "popover-glass",
+            rsx! {
+                Popover { class: "extra", glass: Glass::Subtle,
+                    PopoverTrigger { "Glass" }
+                }
+            },
+        ),
+        (
+            "scroll-progress-bottom-tone",
+            rsx! {
+                ScrollProgress {
+                    aria_label: "Article progress",
+                    position: ScrollProgressPosition::Bottom,
+                    target_id: "article",
+                    tone: ScrollProgressTone::Success,
+                }
+            },
+        ),
+        ("scroll-progress-default", rsx! { ScrollProgress {} }),
+        ("sheet-dialog", rsx! { SheetCase {} }),
+        (
+            "skeleton-circle-named",
+            rsx! {
+                Skeleton {
+                    aria_label: "Loading avatar",
+                    animation: SkeletonAnimation::None,
+                    height: 48,
+                    shape: SkeletonShape::Circle,
+                    width: 48,
+                }
+            },
+        ),
+        ("skeleton-default", rsx! { Skeleton {} }),
+        (
+            "skeleton-text-pulse",
+            rsx! {
+                Skeleton {
+                    animation: SkeletonAnimation::Pulse,
+                    class: "extra",
+                    height: "0.75rem",
+                    shape: SkeletonShape::Text,
+                    width: "60%",
+                }
+            },
+        ),
+        (
+            "skeleton-unsafe-size",
+            rsx! { Skeleton { height: "url(x)", width: "1rem; color: red" } },
+        ),
+        (
+            "status-dot-blank-label",
+            rsx! { StatusDot { label: "   ", tone: StatusDotTone::Danger } },
+        ),
+        ("status-dot-default", rsx! { StatusDot {} }),
+        (
+            "status-dot-labelled",
+            rsx! {
+                StatusDot { class: "extra", label: "Online", pulse: true, tone: StatusDotTone::Success }
+            },
+        ),
+        (
+            "toast-default",
+            rsx! {
+                Toast {
+                    strong { "Saved" }
+                    p { "Your changes are live." }
+                }
+            },
+        ),
+        (
+            "toast-destructive-glass",
+            rsx! { Toast { glass: true, variant: ToastVariant::Destructive, "Build failed" } },
+        ),
+        (
+            "toast-overrides",
+            rsx! {
+                Toast { aria_live: "off", class: "extra", role: "log", variant: ToastVariant::Success, "Synced" }
+            },
+        ),
+        (
+            "toast-provider-empty",
+            rsx! {
+                ToastProvider {
+                    p { "App" }
+                }
+            },
+        ),
+        (
+            "toast-provider-top-left",
+            rsx! { ToastProvider { max_count: 2, placement: ToastPlacement::TopLeft, "App" } },
+        ),
+        (
+            "toast-viewport-custom",
+            rsx! { ToastViewport { aria_label: "Alerts", max_count: 2, placement: ToastPlacement::TopLeft } },
+        ),
+        ("toast-viewport-default", rsx! { ToastViewport {} }),
+        (
+            "tooltip-closed",
+            rsx! {
+                Tooltip {
+                    Button {
+                        aria_label: "Copy",
+                        size: ButtonSize::Icon,
+                        variant: ButtonVariant::Ghost,
+                        "C"
+                    }
+                    TooltipContent { class: "extra", "Copy to clipboard" }
+                }
+            },
+        ),
+        (
+            "tour-hidden",
+            rsx! {
+                Tour {
+                    steps: vec![
+                        TourStep::new("#search", "Search every component.").with_title("Search"),
+                        TourStep::new("#theme", "Switch themes here."),
+                    ],
+                }
+            },
+        ),
+        (
+            "tour-open-labels",
+            rsx! {
+                Tour {
+                    class: "extra",
+                    close_label: "Skip",
+                    default_open: true,
+                    id: "welcome-tour",
+                    next_label: "Continue",
+                    steps: vec![TourStep::new("#only", "Only step.").with_title("Welcome")],
+                    p { "Extra" }
+                }
+            },
+        ),
+    ]
+}
