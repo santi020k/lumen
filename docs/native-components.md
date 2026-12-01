@@ -311,6 +311,9 @@ They use Lumen tokens and accessibility rules without promising artificial API p
 | `LumenRefreshControl`             | React Native | iOS, Android | Pull-to-refresh state with semantic native indicator colors            |
 | `LumenCollapsibleNavigationBar`   | React Native | iOS, Android | Threshold-based animated navigation visibility for scroll containers   |
 | `LumenNavigationAccessory`        | React Native | iOS, Android | Compact status or actions above bottom navigation                      |
+| `LumenScreen`                     | React Native | iOS, Android | Safe-area, keyboard-aware screen with readable width and pinned slots  |
+| `LumenAdaptiveModal`              | React Native | iOS, Android | Bottom sheet on compact windows and centered dialog from 768 points    |
+| `LumenEntrance`                   | React Native | iOS, Android | Fade and rise entrance with staggering that honors reduced motion      |
 | `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening          |
 | `lumenTabBarMinimizeBehavior`     | SwiftUI      | iOS          | Native iPhone tab minimization with an iOS 16-compatible fallback      |
 | `LumenTabAccessory`               | SwiftUI      | iOS          | Expanded and compact content for native tab-bar accessory placement    |
@@ -502,6 +505,54 @@ React Native sheets additionally support opt-in scrolling bodies, keyboard avoid
 insets, and adaptive centered presentation. Their title names the modal; `accessibilityLabel` names
 a sheet without a title. See [consumer UI recipes](consumer-ui-recipes.md#react-native-sheets) for the
 complete composition and dismissal contract.
+
+`LumenAdaptiveModal` composes the same sheet for app flows that need confirmation actions. It
+presents a bottom sheet on compact windows and a centered dialog from 768 points, avoids the
+keyboard by default, moves focus to its heading, and reuses the alert dialog's `cancelLabel`,
+`confirmLabel`, `confirmLoading`, `confirmDisabled`, and `destructive` props. Platform back and
+Escape requests call `onDismiss` unless the confirm action is loading or `dismissible` is false:
+
+```tsx
+<LumenAdaptiveModal
+  confirmLabel="Rename"
+  confirmLoading={saving}
+  onConfirm={renameProject}
+  onDismiss={() => setRenaming(false)}
+  safeAreaInsets={insets}
+  title="Rename project"
+  visible={renaming}
+>
+  <LumenTextField accessibilityLabel="Project name" value={name} onChangeText={setName} />
+</LumenAdaptiveModal>
+```
+
+### React Native screen scaffold and entrance motion
+
+`LumenScreen` paints the theme canvas, applies insets from the application's safe-area provider,
+avoids the keyboard, and centers content at a readable 720-point width on tablets. The header and
+footer stay outside the scroll region; the footer sits above the home indicator. Pull-to-refresh
+uses `LumenRefreshControl` when `onRefresh` is supplied, and `scroll={false}` renders a static body:
+
+```tsx
+<LumenScreen
+  footer={<LumenButton onPress={save}>Save</LumenButton>}
+  header={<LumenText variant="title">Projects</LumenText>}
+  refreshAccessibilityLabel="Refresh projects"
+  refreshing={refreshing}
+  safeAreaInsets={insets}
+  onRefresh={refreshProjects}
+>
+  {projects.map((project, index) => (
+    <LumenEntrance key={project.id} index={index}>
+      <ProjectCard project={project} />
+    </LumenEntrance>
+  ))}
+</LumenScreen>
+```
+
+`LumenEntrance` fades and rises its content once on mount with React Native `Animated`. `delay`
+offsets the start and `index` adds a `stagger` step (40 milliseconds by default) for lists. When
+the platform reduce-motion setting is on, the final state renders without animation.
 
 ### Platform-native actions and input
 

@@ -2272,6 +2272,16 @@
       "width": 720
     },
     {
+      "alt": "Adaptive modal rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 633,
+      "platform": "react-native",
+      "sha256": "047ae282fd9bfe08cb42e692e3b050bb1faf29a2a13a499c7bddc0dea3f65de7",
+      "slug": "adaptive-modal",
+      "src": "/native-components/react-native/adaptive-modal.webp",
+      "width": 900
+    },
+    {
       "alt": "Agenda rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 847,
@@ -2589,6 +2599,16 @@
       "sha256": "3b3e8977ad14626ee6c18b972fc07017a3a2ec36c8039a6cf4eeb6e5f05e6939",
       "slug": "empty-state",
       "src": "/native-components/react-native/empty-state.webp",
+      "width": 900
+    },
+    {
+      "alt": "Entrance rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 633,
+      "platform": "react-native",
+      "sha256": "f748617480b56a3101bc7f921906798808aaa8c5c5818f092ff2d1f09742952e",
+      "slug": "entrance",
+      "src": "/native-components/react-native/entrance.webp",
       "width": 900
     },
     {
@@ -2990,6 +3010,16 @@
       "slug": "schedule",
       "src": "/native-components/react-native/schedule.webp",
       "width": 358
+    },
+    {
+      "alt": "Screen rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "height": 633,
+      "platform": "react-native",
+      "sha256": "03c7dac028ff8e5e822bf019b3195c9096dd196b081347eaec0bd7127e9f9981",
+      "slug": "screen",
+      "src": "/native-components/react-native/screen.webp",
+      "width": 900
     },
     {
       "alt": "Search field rendered in the Expo web renderer Lumen playground",
