@@ -220,7 +220,13 @@
 }
 
 @layer lumen.components {
-  .ui-dialog:has(> [data-slot="dialog-body"]) > * + * {
+  .ui-dialog > [data-slot="dialog-body"] {
+    margin-block-start: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog > [data-slot="dialog-body"] ~ * {
     margin-block-start: 0;
   }
 }

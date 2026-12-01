@@ -439,3 +439,16 @@ test('standalone foundation ships the default font with resolvable package URLs'
     }
   }
 })
+
+test('compound dialogs reset child spacing without a page-wide :has() subject', async () => {
+  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/dialog.css']) {
+    const css = await read(path)
+
+    assert.doesNotMatch(css, /:has\(> \[data-slot="dialog-body"\]\) > \* \+ \*/u)
+
+    // The part generator splits selector lists into one rule per selector.
+    assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\][,\s{]/u)
+
+    assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\] ~ \* \{/u)
+  }
+})
