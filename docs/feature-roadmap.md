@@ -237,13 +237,14 @@ of existing primitives covers the need.
   `LumenAdaptiveModal`, and `LumenEntrance` now cover the scaffold, the adaptive modal, and entrance
   motion. Check what remains against the React Native collapsible navigation bar and the Compose
   adaptive navigation scaffold before adding anything.
-- **P3: Smaller web gaps.** Each comes from one or two projects:
-  - Forms and input: character counter (pairs with the SwiftUI character-limit item above), a
-    Turnstile-style captcha slot, schema-validated form and form-in-dialog recipes.
-  - Data and navigation: DataTable expandable rows and per-row menus, load-more feed,
-    prev/next pager, heading permalink, top route-progress bar.
-  - Status and display: segmented quota meter, money display, stat strip container,
-    changelog list, notification bell.
+- **P3: Follow-ups from the smaller web gaps.** `CharacterCount`, `PageNav`, `HeadingAnchor`,
+  `RouteProgress`, `LoadMore`, `FormattedNumber`, `StatGroup`, segmented `Meter`, DataTable
+  expandable records, and the form, captcha, changelog, and notification recipes now cover the
+  original list. What remains:
+  - DataTable multi-sort is React only; the Astro and Web Components runtime still sorts by one
+    column.
+  - Native `gauge` has no segmented mode to match the web `Meter`.
+  - The changelog and notification bell recipes have no `lumen add` starter templates.
 - **P3: Web Kanban announcements.** The Astro and Web Components move announcement is English
   only and reports the request, not the outcome. React `useKanban` adds no live region. Native
   boards report moves only as the full next column set. Consider localized announcement copy and a
