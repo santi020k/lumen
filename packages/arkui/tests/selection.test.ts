@@ -1,12 +1,18 @@
 import { describe, expect, test } from 'vitest'
 
-import { LumenSelectionKind, lumenSelectionMetrics, lumenSelectionShouldNotify } from '../src/main/ets/components/Selection'
+import {
+  lumenRadioGroupName,
+  lumenRadioShouldSelect,
+  LumenSelectionKind,
+  lumenSelectionMetrics,
+  lumenSelectionShouldNotify
+} from '../src/main/ets/components/Selection'
 import { LumenControlSize } from '../src/main/ets/components/Styles'
 
 describe('selection control layout', () => {
   test.each([LumenControlSize.Sm, LumenControlSize.Md, LumenControlSize.Lg])(
     'reserves the complete centered touch target at density %s', size => {
-      for (const kind of [LumenSelectionKind.Checkbox, LumenSelectionKind.Toggle]) {
+      for (const kind of [LumenSelectionKind.Checkbox, LumenSelectionKind.Radio, LumenSelectionKind.Toggle]) {
         const metrics = lumenSelectionMetrics(size, kind)
 
         expect(metrics.targetSize).toBeGreaterThanOrEqual(44)
@@ -17,6 +23,18 @@ describe('selection control layout', () => {
       }
     }
   )
+
+  test('keeps radio geometry square with 44/52-vp touch targets', () => {
+    const compact = lumenSelectionMetrics(LumenControlSize.Sm, LumenSelectionKind.Radio)
+    const medium = lumenSelectionMetrics(LumenControlSize.Md, LumenSelectionKind.Radio)
+    const large = lumenSelectionMetrics(LumenControlSize.Lg, LumenSelectionKind.Radio)
+
+    expect(compact.width).toBe(24)
+    expect(compact.height).toBe(24)
+    expect(compact.targetSize).toBe(44)
+    expect(medium.targetSize).toBe(44)
+    expect(large.targetSize).toBe(52)
+  })
 
   test('keeps switch geometry wider than a checkbox without shrinking compact targets', () => {
     const checkbox = lumenSelectionMetrics(LumenControlSize.Sm, LumenSelectionKind.Checkbox)
@@ -44,5 +62,26 @@ describe('selection change notification', () => {
         expect(lumenSelectionShouldNotify(current, current, disabled)).toBe(false)
       }
     }
+  })
+})
+
+describe('radio selection notification', () => {
+  test('notifies only when an enabled option transitions to selected', () => {
+    expect(lumenRadioShouldSelect('compact', 'comfortable', true, false, false)).toBe(true)
+    expect(lumenRadioShouldSelect('compact', 'compact', true, false, false)).toBe(false)
+    expect(lumenRadioShouldSelect('compact', 'comfortable', false, false, false)).toBe(false)
+    expect(lumenRadioShouldSelect('compact', 'comfortable', true, true, false)).toBe(false)
+    expect(lumenRadioShouldSelect('compact', 'comfortable', true, false, true)).toBe(false)
+  })
+})
+
+describe('radio group naming', () => {
+  test('prefers explicit groupName, then label, then a stable fallback', () => {
+    expect(lumenRadioGroupName('density', 'Density')).toBe('density')
+    expect(lumenRadioGroupName('  density  ', 'Density')).toBe('density')
+    expect(lumenRadioGroupName('', 'Density')).toBe('Density')
+    expect(lumenRadioGroupName('   ', '  Density  ')).toBe('Density')
+    expect(lumenRadioGroupName('', '')).toBe('lumen-radio-group')
+    expect(lumenRadioGroupName(' ', '\t')).toBe('lumen-radio-group')
   })
 })

@@ -1,11 +1,23 @@
+export { LumenAlert } from './src/main/ets/components/LumenAlert'
+export { LumenAlertPalette, LumenAlertVariant, lumenAlertPalette } from './src/main/ets/components/Alert'
 export { LumenCheckbox } from './src/main/ets/components/LumenCheckbox'
+export { LumenRadioGroup } from './src/main/ets/components/LumenRadioGroup'
 export { LumenToggle } from './src/main/ets/components/LumenToggle'
 export {
+  LumenRadioOption,
   LumenSelectionKind,
   LumenSelectionMetrics,
+  lumenRadioGroupName,
+  lumenRadioShouldSelect,
   lumenSelectionMetrics,
   lumenSelectionShouldNotify
 } from './src/main/ets/components/Selection'
+export { LumenTextarea } from './src/main/ets/components/LumenTextarea'
+export {
+  lumenTextareaDescription,
+  lumenTextareaMinHeight,
+  lumenTextareaSupportingText
+} from './src/main/ets/components/Textarea'
 export { LumenBadge } from './src/main/ets/components/LumenBadge'
 export { LumenDivider } from './src/main/ets/components/LumenDivider'
 export { LumenSpinner } from './src/main/ets/components/LumenSpinner'

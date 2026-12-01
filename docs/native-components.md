@@ -216,9 +216,9 @@ owned.
 ### ArkUI (pilot)
 
 The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is a pilot. It covers
-`LumenTheme`, `LumenText`, `LumenSurface`, `LumenButton`, `LumenTextField`, `LumenCard`,
-`LumenBadge`, `LumenDivider`, `LumenSkeleton`, `LumenSpinner`, `LumenCheckbox`, `LumenToggle`,
-and `LumenProgress`.
+`LumenTheme`, `LumenText`, `LumenSurface`, `LumenButton`, `LumenTextField`, `LumenTextarea`,
+`LumenCard`, `LumenAlert`, `LumenBadge`, `LumenDivider`, `LumenSkeleton`, `LumenSpinner`,
+`LumenCheckbox`, `LumenRadioGroup`, `LumenToggle`, and `LumenProgress`.
 It is unpublished and has not been compiled with DevEco Studio yet. The tables below describe the React
 Native, SwiftUI, and Compose adapters; [HarmonyOS NEXT (preview)](harmonyos.md) tracks the pilot.
 

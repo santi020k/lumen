@@ -4,7 +4,15 @@ import { lumenControlMetrics, type LumenControlSize } from './Styles'
 
 export enum LumenSelectionKind {
   Checkbox,
+  Radio,
   Toggle
+}
+
+export interface LumenRadioOption {
+  readonly value: string
+  readonly label: string
+  readonly description?: string
+  readonly disabled?: boolean
 }
 
 export interface LumenSelectionMetrics {
@@ -39,3 +47,23 @@ export const lumenSelectionShouldNotify = (
   next: boolean,
   disabled: boolean
 ): boolean => !disabled && current !== next
+
+/** Notify only when an enabled radio option becomes newly selected. */
+export const lumenRadioShouldSelect = (
+  currentValue: string,
+  optionValue: string,
+  isChecked: boolean,
+  groupDisabled: boolean,
+  optionDisabled: boolean
+): boolean => !groupDisabled && !optionDisabled && isChecked && currentValue !== optionValue
+
+/** Resolve a non-empty ArkUI radio group name from explicit `groupName` or visible `label`. */
+export const lumenRadioGroupName = (groupName: string, label: string): string => {
+  const explicit = groupName.trim()
+
+  if (explicit.length > 0) return explicit
+
+  const fallback = label.trim()
+
+  return fallback.length > 0 ? fallback : 'lumen-radio-group'
+}
