@@ -27,10 +27,12 @@ const tableColumns = [
 ]
 
 export default ({ h, L }) => ({
-  'approval-card-approved': h(
-    L.ApprovalCard,
-    { label: 'Deploy to production', requestId: 'req-2', status: 'approved', statusLabel: 'Approved by Ada' }
-  ),
+  'approval-card-approved': h(L.ApprovalCard, {
+    label: 'Deploy to production',
+    requestId: 'req-2',
+    status: 'approved',
+    statusLabel: 'Approved by Ada'
+  }),
   'approval-card-pending': h(
     L.ApprovalCard,
     { label: 'Delete 3 files', requestId: 'req-1', statusLabel: 'Waiting for a decision' },
@@ -50,7 +52,11 @@ export default ({ h, L }) => ({
     items: [{ after: '20', before: '10', changed: true, id: 'seats', label: 'Seats' }],
     label: 'Review'
   }),
-  'data-table-children': h(L.DataTable, null, h('table', null, h('tbody', null, h('tr', null, h('td', null, 'Static'))))),
+  'data-table-children': h(
+    L.DataTable,
+    null,
+    h('table', null, h('tbody', null, h('tr', null, h('td', null, 'Static'))))
+  ),
   'data-table-saved-views': h(L.DataTableSavedViews, {
     activeId: 'mine',
     onApply: () => undefined,
@@ -59,7 +65,10 @@ export default ({ h, L }) => ({
     onUpdate: () => undefined,
     resetState: viewState,
     state: viewState,
-    views: [{ id: 'mine', label: 'My records', state: viewState }, { id: 'open', label: 'Open', state: viewState }]
+    views: [
+      { id: 'mine', label: 'My records', state: viewState },
+      { id: 'open', label: 'Open', state: viewState }
+    ]
   }),
   'data-table-saved-views-disabled': h(L.DataTableSavedViews, {
     disabled: true,
@@ -93,7 +102,10 @@ export default ({ h, L }) => ({
   ),
   'descriptions-items': h(L.Descriptions, {
     columns: 2,
-    items: [{ label: 'Plan', value: 'Pro' }, { label: 'Seats', value: '12' }]
+    items: [
+      { label: 'Plan', value: 'Pro' },
+      { label: 'Seats', value: '12' }
+    ]
   }),
   'filter-bar-plain': h(L.FilterBar, {
     filters: [{ id: 'status', label: 'Status', value: 'Open' }],
@@ -102,7 +114,10 @@ export default ({ h, L }) => ({
   'filter-bar-removable': h(
     L.FilterBar,
     {
-      filters: [{ id: 'status', label: 'Status', value: 'Open' }, { id: 'owner', label: 'Owner', value: 'Ada' }],
+      filters: [
+        { id: 'status', label: 'Status', value: 'Open' },
+        { id: 'owner', label: 'Owner', value: 'Ada' }
+      ],
       onRemoveFilter: () => undefined,
       onReset: () => undefined,
       pending: true,
@@ -128,11 +143,7 @@ export default ({ h, L }) => ({
     h(L.StatDescription, null, 'Since last month')
   ),
   'stat-default': h(L.Stat, { label: 'Users', value: '1,204' }),
-  'stat-group': h(
-    L.StatGroup,
-    { 'aria-label': 'Usage', dividers: true },
-    h(L.Stat, { label: 'Seats', value: '12' })
-  ),
+  'stat-group': h(L.StatGroup, { 'aria-label': 'Usage', dividers: true }, h(L.Stat, { label: 'Seats', value: '12' })),
   'stat-group-plain': h(L.StatGroup, null, 'Stats'),
   'stat-trend-default': h(L.StatTrend, null, '0%'),
   'stream-message-streaming': h(
@@ -161,11 +172,7 @@ export default ({ h, L }) => ({
     h('p', null, '3 sources found')
   ),
   'tool-activity-default': h(L.ToolActivity, { label: 'Read file', open: true, statusLabel: 'Queued' }),
-  tree: h(
-    L.Tree,
-    { 'aria-label': 'Files' },
-    h('div', { 'aria-level': 1, role: 'treeitem' }, 'src')
-  ),
+  tree: h(L.Tree, { 'aria-label': 'Files' }, h('div', { 'aria-level': 1, role: 'treeitem' }, 'src')),
   'tree-grid': h(L.TreeGrid, { 'aria-label': 'Packages', glass: 'subtle' }, h('div', { role: 'row' }, 'Row')),
   'virtual-list-children': h(L.VirtualList, { 'aria-label': 'Logs', itemSize: 32 }, h('div', null, 'Line')),
   'virtual-list-data': h(L.VirtualList, {

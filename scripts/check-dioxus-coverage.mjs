@@ -14,13 +14,15 @@ const sourceDirectory = join(root, 'packages/dioxus/src')
 const rustFiles = async directory => {
   const entries = await readdir(directory, { withFileTypes: true })
 
-  const nested = await Promise.all(entries.map(entry => {
-    const path = join(directory, entry.name)
+  const nested = await Promise.all(
+    entries.map(entry => {
+      const path = join(directory, entry.name)
 
-    if (entry.isDirectory()) return rustFiles(path)
+      if (entry.isDirectory()) return rustFiles(path)
 
-    return entry.name.endsWith('.rs') ? [path] : []
-  }))
+      return entry.name.endsWith('.rs') ? [path] : []
+    })
+  )
 
   return nested.flat()
 }
@@ -91,13 +93,15 @@ const missing = registryNames.filter(name => !exported.has(name))
 const covered = registryNames.length - missing.length
 
 if (report) {
-  console.log(`lumen-dioxus covers ${covered} of ${registryNames.length} registry components.`)
+  process.stdout.write(`lumen-dioxus covers ${covered} of ${registryNames.length} registry components.\n`)
 
-  if (missing.length) console.log(`Missing: ${missing.join(', ')}`)
+  if (missing.length) process.stdout.write(`Missing: ${missing.join(', ')}\n`)
 } else if (missing.length) {
-  console.error(`lumen-dioxus is missing ${missing.length} of ${registryNames.length} registry components: ${missing.join(', ')}`)
+  process.stderr.write(
+    `lumen-dioxus is missing ${missing.length} of ${registryNames.length} registry components: ${missing.join(', ')}\n`
+  )
 
   process.exitCode = 1
 } else {
-  console.log(`lumen-dioxus covers all ${registryNames.length} registry components.`)
+  process.stdout.write(`lumen-dioxus covers all ${registryNames.length} registry components.\n`)
 }

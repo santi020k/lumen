@@ -1,3 +1,4 @@
+import releaseManifest from '../../../../registry/release-manifest.json'
 import { toSlug } from '../lib/routes'
 
 import dioxusExampleData from './dioxus-examples.json'
@@ -47,12 +48,15 @@ interface RegistryComponentSummary {
   name: string
 }
 
+/** Cargo's default caret requirement for the released crate, such as `1.0` for 1.0.3. */
+const crateRequirement = releaseManifest.release.dioxus.version.split('.').slice(0, 2).join('.')
+
 export const dioxusCrate = {
   dioxusMinimum: '0.7.10',
   dioxusVersion: '0.7',
   msrv: '1.88',
   name: 'lumen-dioxus',
-  requirement: '1.0'
+  requirement: crateRequirement
 } as const
 
 export const dioxusGuideHref = '/docs/frameworks/dioxus'
@@ -222,7 +226,8 @@ export const dioxusRendererNotes: DioxusRendererNote[] = [
     title: 'Checkbox and Switch'
   },
   {
-    description: 'Input and Textarea placeholders do not show on Dioxus Native yet. Keep a visible Label on every field.',
+    description:
+      'Input and Textarea placeholders do not show on Dioxus Native yet. Keep a visible Label on every field.',
     title: 'Placeholders'
   },
   {
@@ -280,9 +285,7 @@ const dioxusExamples: ReadonlyMap<string, DioxusExample> = new Map(Object.entrie
 export const getDioxusExample = (name: string): string | undefined => dioxusExamples.get(name)?.code
 
 /** Groups registry components by their registry category, both sorted by name. */
-export const groupDioxusCoverage = (
-  components: readonly RegistryComponentSummary[]
-): DioxusCoverageGroup[] => {
+export const groupDioxusCoverage = (components: readonly RegistryComponentSummary[]): DioxusCoverageGroup[] => {
   const groups = new Map<string, DioxusCoverageComponent[]>()
 
   for (const component of components) {

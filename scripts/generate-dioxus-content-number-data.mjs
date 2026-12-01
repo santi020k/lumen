@@ -35,20 +35,27 @@ const compareText = (left, right) => {
 }
 
 // Control, spacing, and other invisible characters, which the Rust source writes as escapes.
-const invisibleRanges = [[0x00, 0x1f], [0x7f, 0xa0], [0x2000, 0x200f], [0x2028, 0x202f], [0x205f, 0x206f], [0xfeff, 0xfeff]]
+const invisibleRanges = [
+  [0x00, 0x1f],
+  [0x7f, 0xa0],
+  [0x2000, 0x200f],
+  [0x2028, 0x202f],
+  [0x205f, 0x206f],
+  [0xfeff, 0xfeff]
+]
 
 const rustCharacter = character => {
   const code = character.codePointAt(0)
 
   if (character === '"' || character === '\\') return `\\${character}`
 
-  return invisibleRanges.some(([first, last]) => code >= first && code <= last) ?
-    `\\u{${code.toString(16)}}` :
-    character
+  return invisibleRanges.some(([first, last]) => code >= first && code <= last)
+    ? `\\u{${code.toString(16)}}`
+    : character
 }
 
 const rustString = text => `"${[...text].map(rustCharacter).join('')}"`
-const parts =(options, value) => new Intl.NumberFormat(locale, options).formatToParts(value)
+const parts = (options, value) => new Intl.NumberFormat(locale, options).formatToParts(value)
 
 // ---------------------------------------------------------------------------------------------
 // Currencies
@@ -68,10 +75,14 @@ const currencyPrefix = (code, currencyDisplay) => {
 }
 
 const currencyName = (code, value) => {
-  const formatted = parts({ currency: code, currencyDisplay: 'name', maximumFractionDigits: 0, style: 'currency' }, value)
+  const formatted = parts(
+    { currency: code, currencyDisplay: 'name', maximumFractionDigits: 0, style: 'currency' },
+    value
+  )
   const layout = formatted.map(part => part.type).join(',')
 
-  if (layout !== 'integer,literal,currency' || formatted[1].value !== ' ') fail(`${code}: unexpected name layout ${layout}`)
+  if (layout !== 'integer,literal,currency' || formatted[1].value !== ' ')
+    fail(`${code}: unexpected name layout ${layout}`)
 
   return formatted[2].value
 }
@@ -82,7 +93,8 @@ for (const first of letters) {
   for (const second of letters) {
     for (const third of letters) {
       const code = first + second + third
-      const digits = new Intl.NumberFormat(locale, { currency: code, style: 'currency' }).resolvedOptions().maximumFractionDigits
+      const digits = new Intl.NumberFormat(locale, { currency: code, style: 'currency' }).resolvedOptions()
+        .maximumFractionDigits
       const symbol = currencyPrefix(code, 'symbol')
       const narrow = currencyPrefix(code, 'narrowSymbol')
       const codeDisplay = currencyPrefix(code, 'code')
@@ -91,10 +103,14 @@ for (const first of letters) {
 
       if (codeDisplay.symbol !== code || !codeDisplay.spaced) fail(`${code}: unexpected code display`)
 
-      const isDefault = digits === 2 &&
-        symbol.symbol === code && symbol.spaced &&
-        narrow.symbol === code && narrow.spaced &&
-        one === code && other === code
+      const isDefault =
+        digits === 2 &&
+        symbol.symbol === code &&
+        symbol.spaced &&
+        narrow.symbol === code &&
+        narrow.spaced &&
+        one === code &&
+        other === code
 
       if (!isDefault) currencies.push({ code, digits, narrow, one, other, symbol })
     }
@@ -122,7 +138,8 @@ const checkPercentPattern = unit => {
       const usesPercentPattern = unitDisplay !== 'long' && (unit === 'percent' || unit.startsWith('percent-per-'))
       const expected = usesPercentPattern ? '{0}%' : unitPattern(unit, unitDisplay, value)
 
-      if (unitPattern(unit, unitDisplay, value, 'standard') !== expected) fail(`${unit} ${unitDisplay}: unexpected standard pattern`)
+      if (unitPattern(unit, unitDisplay, value, 'standard') !== expected)
+        fail(`${unit} ${unitDisplay}: unexpected standard pattern`)
     }
   }
 }
@@ -159,7 +176,7 @@ for (const numerator of simpleUnits) {
 const perCandidate = (actual, numeratorPattern) => {
   const index = actual.indexOf(numeratorPattern)
 
-  return index < 0 ? undefined : actual.slice(0, index) + '{0}' + actual.slice(index + numeratorPattern.length)
+  return index < 0 ? undefined : `${actual.slice(0, index)}{0}${actual.slice(index + numeratorPattern.length)}`
 }
 
 // The denominator pattern ICU applies to most numerators: the most common one wins, and every
@@ -191,11 +208,12 @@ for (const denominator of simpleUnits) {
   perPatterns.set(denominator, perWidth)
 }
 
-const composed = (numerator, denominator) => widths.map((_, widthIndex) => {
-  const per = perPatterns.get(denominator)[widthIndex]
+const composed = (numerator, denominator) =>
+  widths.map((_, widthIndex) => {
+    const per = perPatterns.get(denominator)[widthIndex]
 
-  return simplePatterns.get(numerator)[widthIndex].map(pattern => per.replace('{0}', () => pattern))
-})
+    return simplePatterns.get(numerator)[widthIndex].map(pattern => per.replace('{0}', () => pattern))
+  })
 
 const compoundExceptions = []
 
@@ -226,16 +244,17 @@ const compactSuffix = (compactDisplay, exponent, options = {}) => {
   return literal + formatted[index].value
 }
 
-const compactSuffixes = compactDisplay => [3, 6, 9, 12].map(exponent => {
-  const suffix = compactSuffix(compactDisplay, exponent)
+const compactSuffixes = compactDisplay =>
+  [3, 6, 9, 12].map(exponent => {
+    const suffix = compactSuffix(compactDisplay, exponent)
 
-  // Each suffix covers three magnitudes, and the largest one also covers every magnitude above it.
-  for (const shift of [1, 2]) {
-    if (compactSuffix(compactDisplay, exponent + shift) !== suffix) fail(`10^${exponent + shift}: unexpected suffix`)
-  }
+    // Each suffix covers three magnitudes, and the largest one also covers every magnitude above it.
+    for (const shift of [1, 2]) {
+      if (compactSuffix(compactDisplay, exponent + shift) !== suffix) fail(`10^${exponent + shift}: unexpected suffix`)
+    }
 
-  return suffix
-})
+    return suffix
+  })
 
 const compactShort = compactSuffixes('short')
 const compactLong = compactSuffixes('long')
@@ -266,39 +285,39 @@ const lines = [
   '/// itself, with two fraction digits.',
   'pub(super) struct Currency {',
   '    /// Uppercase ISO 4217 code. `CURRENCIES` is sorted by it.',
-  '    pub(super) code: &\'static str,',
+  "    pub(super) code: &'static str,",
   '    /// Default fraction digits.',
   '    pub(super) digits: u8,',
   '    /// Text for the `symbol` display.',
-  '    pub(super) symbol: &\'static str,',
+  "    pub(super) symbol: &'static str,",
   '    /// Whether a no-break space separates `symbol` from the number.',
   '    pub(super) symbol_spaced: bool,',
   '    /// Text for the `narrowSymbol` display.',
-  '    pub(super) narrow: &\'static str,',
+  "    pub(super) narrow: &'static str,",
   '    /// Whether a no-break space separates `narrow` from the number.',
   '    pub(super) narrow_spaced: bool,',
   '    /// Name for the plural category `one`, as in "1 US dollar".',
-  '    pub(super) one: &\'static str,',
+  "    pub(super) one: &'static str,",
   '    /// Name for the plural category `other`, as in "2 US dollars".',
-  '    pub(super) other: &\'static str,',
+  "    pub(super) other: &'static str,",
   '}',
   '',
   '/// A sanctioned simple unit.',
   'pub(super) struct Unit {',
   '    /// Unit identifier. `UNITS` is sorted by it.',
-  '    pub(super) id: &\'static str,',
+  "    pub(super) id: &'static str,",
   '    /// `[one, other]` patterns for the short, narrow, and long displays; `{0}` marks the number.',
-  '    pub(super) patterns: [[&\'static str; 2]; 3],',
+  "    pub(super) patterns: [[&'static str; 2]; 3],",
   '    /// Short, narrow, and long patterns for `X-per-<id>`; `{0}` marks the pattern of `X`.',
-  '    pub(super) per: [&\'static str; 3],',
+  "    pub(super) per: [&'static str; 3],",
   '}',
   '',
   '/// An `X-per-Y` unit whose CLDR patterns differ from composing `X` with the `per` pattern of `Y`.',
   'pub(super) struct CompoundUnit {',
   '    /// Unit identifier. `COMPOUND_UNITS` is sorted by it.',
-  '    pub(super) id: &\'static str,',
+  "    pub(super) id: &'static str,",
   '    /// `[one, other]` patterns for the short, narrow, and long displays; `{0}` marks the number.',
-  '    pub(super) patterns: [[&\'static str; 2]; 3],',
+  "    pub(super) patterns: [[&'static str; 2]; 3],",
   '}',
   '',
   '/// Compact short suffixes for thousands, millions, billions, and trillions.',
@@ -309,20 +328,22 @@ const lines = [
   '',
   '/// Currencies whose display differs from the bare code with two fraction digits.',
   'pub(super) static CURRENCIES: &[Currency] = &[',
-  ...currencies.map(currency => (
-    `    Currency { code: ${rustString(currency.code)}, digits: ${currency.digits}, ` +
-    `symbol: ${rustString(currency.symbol.symbol)}, symbol_spaced: ${currency.symbol.spaced}, ` +
-    `narrow: ${rustString(currency.narrow.symbol)}, narrow_spaced: ${currency.narrow.spaced}, ` +
-    `one: ${rustString(currency.one)}, other: ${rustString(currency.other)} },`
-  )),
+  ...currencies.map(
+    currency =>
+      `    Currency { code: ${rustString(currency.code)}, digits: ${currency.digits}, ` +
+      `symbol: ${rustString(currency.symbol.symbol)}, symbol_spaced: ${currency.symbol.spaced}, ` +
+      `narrow: ${rustString(currency.narrow.symbol)}, narrow_spaced: ${currency.narrow.spaced}, ` +
+      `one: ${rustString(currency.one)}, other: ${rustString(currency.other)} },`
+  ),
   '];',
   '',
   '/// Every sanctioned simple unit.',
   'pub(super) static UNITS: &[Unit] = &[',
-  ...simpleUnits.map(unit => (
-    `    Unit { id: ${rustString(unit)}, patterns: ${patternTable(simplePatterns.get(unit))}, ` +
-    `per: [${perPatterns.get(unit).map(rustString).join(', ')}] },`
-  )),
+  ...simpleUnits.map(
+    unit =>
+      `    Unit { id: ${rustString(unit)}, patterns: ${patternTable(simplePatterns.get(unit))}, ` +
+      `per: [${perPatterns.get(unit).map(rustString).join(', ')}] },`
+  ),
   '];',
   '',
   '/// `X-per-Y` units with their own CLDR patterns.',
@@ -341,20 +362,24 @@ const output = lines.join('\n')
 if (check) {
   const current = await readFile(outputPath, 'utf8').catch(() => '')
 
-  if (current !== output) {
-    console.error(`${outputPath} is stale. Run \`pnpm run generate:dioxus-content-number-data\` with Node 22.`)
+  if (current === output) {
+    process.stdout.write(
+      `Checked ${currencies.length} currencies, ${simpleUnits.length} units, ${compoundExceptions.length} compound units.\n`
+    )
+  } else {
+    process.stderr.write(`${outputPath} is stale. Run \`pnpm run generate:dioxus-content-number-data\` with Node 22.\n`)
 
     process.exitCode = 1
-  } else {
-    console.log(`Checked ${currencies.length} currencies, ${simpleUnits.length} units, ${compoundExceptions.length} compound units.`)
   }
 } else {
   await mkdir(dirname(outputPath), { recursive: true })
 
   await writeFile(outputPath, output)
 
-  console.log(
-    `Wrote ${outputPath}: ${currencies.length} currencies, ${simpleUnits.length} units, ` +
-    `${compoundExceptions.length} compound units.`
+  process.stdout.write(
+    `${
+      `Wrote ${outputPath}: ${currencies.length} currencies, ${simpleUnits.length} units, ` +
+      `${compoundExceptions.length} compound units.`
+    }\n`
   )
 }

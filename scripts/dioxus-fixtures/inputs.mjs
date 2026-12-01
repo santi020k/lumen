@@ -22,12 +22,13 @@ const selectPlans = ['Free', 'Pro', { disabled: true, label: 'Team', value: 'tea
 const comboboxFrameworks = ['Astro', 'React', 'Web Components']
 const mentionsPeople = ['alice', 'bob', 'carol']
 
-const tagGroupRemovable = (h, value, label) => h(
-  'span',
-  { 'data-ui-tag': true, 'data-value': value, role: 'listitem' },
-  label,
-  h('button', { 'aria-label': `Remove ${label}`, 'data-ui-tag-remove': true, type: 'button' }, 'Remove')
-)
+const tagGroupRemovable = (h, value, label) =>
+  h(
+    'span',
+    { 'data-ui-tag': true, 'data-value': value, role: 'listitem' },
+    label,
+    h('button', { 'aria-label': `Remove ${label}`, 'data-ui-tag-remove': true, type: 'button' }, 'Remove')
+  )
 
 const characterCountLocale = 'en'
 const settingsRowControl = h => control => h('input', { ...control, type: 'checkbox' })
@@ -83,7 +84,11 @@ export default ({ h, L }) => ({
   }),
   'character-count-invalid-max': h(L.CharacterCount, { locale: characterCountLocale, max: 0, value: 'abc' }),
   'character-count-near': h(L.CharacterCount, { locale: characterCountLocale, max: 30, value: 'a'.repeat(12) }),
-  'character-count-over-graphemes': h(L.CharacterCount, { locale: characterCountLocale, max: 3, value: '👍🏽é👨‍👩‍👧!' }),
+  'character-count-over-graphemes': h(L.CharacterCount, {
+    locale: characterCountLocale,
+    max: 3,
+    value: '👍🏽é👨‍👩‍👧!'
+  }),
   'character-count-thousands': h(L.CharacterCount, { locale: characterCountLocale, max: 2000, value: 'a' }),
   'character-count-within': h(L.CharacterCount, { locale: characterCountLocale, max: 10, value: 'hello' }),
   'checkbox-group-default': h(
@@ -92,14 +97,22 @@ export default ({ h, L }) => ({
     h('label', null, h('input', { name: 'alerts', type: 'checkbox', value: 'product' }), ' Product alerts'),
     h('label', null, h('input', { name: 'alerts', type: 'checkbox', value: 'billing' }), ' Billing updates')
   ),
-  'checkbox-group-disabled': h(L.CheckboxGroup, { disabled: true, legend: 'Locked' }, h('span', null, 'Managed by an admin')),
+  'checkbox-group-disabled': h(
+    L.CheckboxGroup,
+    { disabled: true, legend: 'Locked' },
+    h('span', null, 'Managed by an admin')
+  ),
   'checkbox-group-horizontal-invalid': h(
     L.CheckboxGroup,
     { 'aria-label': 'Days', className: 'extra', invalid: true, orientation: 'horizontal' },
     h('span', null, 'Monday')
   ),
   'checkbox-group-no-legend': h(L.CheckboxGroup, { legend: '' }, 'Choices'),
-  'combobox-aria-label': h(L.Combobox, { 'aria-label': 'Framework', list: 'framework-aria', options: comboboxFrameworks }),
+  'combobox-aria-label': h(L.Combobox, {
+    'aria-label': 'Framework',
+    list: 'framework-aria',
+    options: comboboxFrameworks
+  }),
   'combobox-aria-labelledby': h(L.Combobox, {
     'aria-labelledby': 'framework-heading',
     label: 'Framework',
@@ -286,13 +299,13 @@ export default ({ h, L }) => ({
     placeholder: 'Choose a status'
   }),
   'native-select-placeholder-value': h(L.NativeSelect, {
-    onChange: () => {},
+    onChange: () => undefined,
     options: nativeSelectStatus,
     placeholder: 'Choose a status',
     value: 'Draft'
   }),
   'native-select-value-sm': h(L.NativeSelect, {
-    onChange: () => {},
+    onChange: () => undefined,
     options: nativeSelectStatus,
     value: 'published',
     visualSize: 'sm'

@@ -12,14 +12,16 @@ const manifestPath = join(root, 'packages/dioxus/Cargo.toml')
 
 export const documentationPaths = [
   'README.md',
-  'apps/docs/src/data/dioxus.ts',
+  'apps/docs/src/data/dioxus.test.ts',
   'docs/ai-usage.md',
   'docs/dioxus-release.md',
   'packages/dioxus/README.md',
+  'packages/dioxus/docs/components/content.md',
+  'packages/dioxus/examples/shared/sections/content.rs',
   'packages/dioxus/src/lib.rs'
 ]
 
-const requirementPrefix = 'lumen-dioxus = "'
+const requirementPrefix = 'lumen-dioxus = '
 
 /** Reads `version = "x.y.z"` from the `[package]` table with a line scan. */
 export const readCrateVersion = manifest => {
@@ -69,13 +71,24 @@ export const syncRequirements = (source, requirement) => {
 
     if (start < 0) break
 
-    const valueStart = start + requirementPrefix.length
-    const valueEnd = source.indexOf('"', valueStart)
+    const afterPrefix = start + requirementPrefix.length
+    // Rust string literals in docs escape the quotes: lumen-dioxus = \"1.0\".
+    const escaped = source.startsWith('\\"', afterPrefix)
+    const quote = escaped ? '\\"' : '"'
+
+    if (!source.startsWith(quote, afterPrefix)) {
+      output += source.slice(cursor, afterPrefix)
+      cursor = afterPrefix
+
+      continue
+    }
+
+    const valueStart = afterPrefix + quote.length
+    const valueEnd = source.indexOf(quote, valueStart)
 
     if (valueEnd < 0) break
 
     output += `${source.slice(cursor, valueStart)}${requirement}`
-
     cursor = valueEnd
   }
 
@@ -116,14 +129,16 @@ const main = async () => {
   }
 
   if (stale.length) {
-    console.error(`These files document a stale lumen-dioxus version (expected "${requirement}"): ${stale.join(', ')}. Run \`node scripts/sync-dioxus-version.mjs\`.`)
+    process.stderr.write(
+      `These files document a stale lumen-dioxus version (expected "${requirement}"): ${stale.join(', ')}. Run \`node scripts/sync-dioxus-version.mjs\`.\n`
+    )
 
     process.exitCode = 1
 
     return
   }
 
-  console.log(`${check ? 'Checked' : 'Synced'} lumen-dioxus ${requirement} in the documentation.`)
+  process.stdout.write(`${check ? 'Checked' : 'Synced'} lumen-dioxus ${requirement} in the documentation.\n`)
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main()

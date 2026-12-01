@@ -276,7 +276,10 @@ const validateTemplate = (template, groups, context) => {
   assert.match(template.replaceAll(/\$\d/gu, ''), templateShape, `${context}: unsupported template ${template}`)
 
   for (const reference of template.matchAll(/\$(\d)/gu)) {
-    assert.ok(Number(reference[1]) >= 1 && Number(reference[1]) <= groups, `${context}: ${template} references a missing group`)
+    assert.ok(
+      Number(reference[1]) >= 1 && Number(reference[1]) <= groups,
+      `${context}: ${template} references a missing group`
+    )
   }
 }
 
@@ -299,7 +302,11 @@ const describeFormat = (format, formatContext) => {
   if (internationalFormat) validateTemplate(internationalFormat, groups, formatContext)
 
   if (nationalPrefixFormattingRule) {
-    assert.match(nationalPrefixFormattingRule, /^[\d ()-]*\$1[\d ()-]*$/u, `${formatContext}: unsupported national prefix formatting rule`)
+    assert.match(
+      nationalPrefixFormattingRule,
+      /^[\d ()-]*\$1[\d ()-]*$/u,
+      `${formatContext}: unsupported national prefix formatting rule`
+    )
   }
 
   for (const leadingPattern of leadingDigits) analyzePattern(leadingPattern, formatContext)
@@ -319,7 +326,10 @@ const describeFormat = (format, formatContext) => {
 const validateRegionFormats = (regionCode, data, context) => {
   const ownFormats = data[field.formats]
 
-  assert.ok(!data[field.nationalPrefixFormattingRule], `${context}: region-wide national prefix formatting rules are not supported`)
+  assert.ok(
+    !data[field.nationalPrefixFormattingRule],
+    `${context}: region-wide national prefix formatting rules are not supported`
+  )
 
   assert.ok(!data[field.nationalPrefixOptional], `${context}: region-wide optional national prefixes are not supported`)
 
@@ -329,7 +339,10 @@ const validateRegionFormats = (regionCode, data, context) => {
 
   const mainRegion = metadata.country_calling_codes[data[field.callingCode]]?.[0]
 
-  assert.ok(regionCode === '001' || mainRegion === regionCode, `${context}: only the main region of a calling code may define formats`)
+  assert.ok(
+    regionCode === '001' || mainRegion === regionCode,
+    `${context}: only the main region of a calling code may define formats`
+  )
 
   return ownFormats.map((format, index) => describeFormat(format, `${context} format ${index}`))
 }
@@ -346,7 +359,10 @@ const describeTypes = (data, possibleLengths, context) => {
       assert.ok(Array.isArray(allowedLengths) && allowedLengths.length > 0, `${context}: empty type lengths`)
 
       for (const length of lengths) {
-        assert.ok(allowedLengths.includes(length), `${context}: type pattern ${pattern} matches ${length} digits outside its possible lengths`)
+        assert.ok(
+          allowedLengths.includes(length),
+          `${context}: type pattern ${pattern} matches ${length} digits outside its possible lengths`
+        )
       }
 
       return pattern
@@ -410,12 +426,15 @@ const nonGeographicRegions = nonGeographicEntries.map(([callingCode, data]) => {
   return describeRegion('001', data)
 })
 
-const callingCodes = Object.entries(metadata.country_calling_codes)
-  .sort(([left], [right]) => (left < right ? -1 : 1))
+const callingCodes = Object.entries(metadata.country_calling_codes).sort(([left], [right]) => (left < right ? -1 : 1))
 
 for (const [callingCode, regionCodes] of callingCodes) {
   for (const regionCode of regionCodes) {
-    assert.equal(metadata.countries[regionCode]?.[field.callingCode], callingCode, `Calling code ${callingCode} lists ${regionCode}`)
+    assert.equal(
+      metadata.countries[regionCode]?.[field.callingCode],
+      callingCode,
+      `Calling code ${callingCode} lists ${regionCode}`
+    )
   }
 }
 
@@ -431,7 +450,7 @@ const countries = regions
   .sort((left, right) => collator.compare(left.displayName, right.displayName))
 
 // Rust literal helpers. Patterns become raw strings; everything else is a plain string.
-const isControlCharacter = character => character.codePointAt(0) < 0x20 || character.codePointAt(0) === 0x7F
+const isControlCharacter = character => character.codePointAt(0) < 0x20 || character.codePointAt(0) === 0x7f
 
 const rustString = value => {
   assert.ok(![...value].some(isControlCharacter), `Unsupported control character in ${value}`)
@@ -462,31 +481,28 @@ for (const region of [...regions, ...nonGeographicRegions]) {
 }
 
 const sharedPatterns = new Map(
-  [...patternUses]
-    .filter(([, uses]) => uses > 1)
-    .map(([pattern], index) => [pattern, `P${index}`])
+  [...patternUses].filter(([, uses]) => uses > 1).map(([pattern], index) => [pattern, `P${index}`])
 )
 
 const patternLiteral = pattern => sharedPatterns.get(pattern) ?? rustPattern(pattern)
 const lengthsLiteral = lengths => `&[${lengths.join(', ')}]`
 
-const formatLiteral = format => [
-  'F(',
+const formatLiteral = format =>
   [
-    rustPattern(format.pattern),
-    rustString(format.template),
-    `&[${format.leadingDigits.map(rustPattern).join(', ')}]`,
-    rustString(format.nationalPrefixFormattingRule),
-    String(format.nationalPrefixOptional),
-    rustString(format.internationalFormat)
-  ].join(', '),
-  ')'
-].join('')
+    'F(',
+    [
+      rustPattern(format.pattern),
+      rustString(format.template),
+      `&[${format.leadingDigits.map(rustPattern).join(', ')}]`,
+      rustString(format.nationalPrefixFormattingRule),
+      String(format.nationalPrefixOptional),
+      rustString(format.internationalFormat)
+    ].join(', '),
+    ')'
+  ].join('')
 
 const regionLiteral = region => {
-  const formats = region.formats.length
-    ? `&[\n    ${region.formats.map(formatLiteral).join(',\n    ')},\n]`
-    : '&[]'
+  const formats = region.formats.length ? `&[\n    ${region.formats.map(formatLiteral).join(',\n    ')},\n]` : '&[]'
 
   const types = `&[${region.types.map(patternLiteral).join(', ')}]`
 
@@ -512,17 +528,18 @@ const lines = [
   '',
   'use super::phone_engine::{PhoneFormat as F, PhoneInputCountry, PhoneRegion as R};',
   '',
-  'const fn c(region_code: &\'static str, calling_code: &\'static str, display_name: &\'static str) -> PhoneInputCountry {',
+  "const fn c(region_code: &'static str, calling_code: &'static str, display_name: &'static str) -> PhoneInputCountry {",
   '    PhoneInputCountry { region_code, calling_code, display_name }',
   '}',
   '',
-  '/// Every supported country in picker order: English display names sorted with `Intl.Collator(\'en\')`.',
+  "/// Every supported country in picker order: English display names sorted with `Intl.Collator('en')`.",
   'pub(crate) static COUNTRIES: &[PhoneInputCountry] = &[',
-  ...countries.map(country => `    c(${[
-    rustString(country.regionCode),
-    rustString(country.callingCode),
-    rustString(country.displayName)
-  ].join(', ')}),`),
+  ...countries.map(
+    country =>
+      `    c(${[rustString(country.regionCode), rustString(country.callingCode), rustString(country.displayName)].join(
+        ', '
+      )}),`
+  ),
   '];',
   '',
   ...[...sharedPatterns].map(([pattern, name]) => `const ${name}: &str = ${rustPattern(pattern)};`),
@@ -540,7 +557,9 @@ const lines = [
   '',
   '/// Regions for each geographic calling code, sorted by calling code. The first region is the main one.',
   'pub(crate) static CALLING_CODES: &[(&str, &[&str])] = &[',
-  ...callingCodes.map(([callingCode, regionCodes]) => `    (${rustString(callingCode)}, &[${regionCodes.map(rustString).join(', ')}]),`),
+  ...callingCodes.map(
+    ([callingCode, regionCodes]) => `    (${rustString(callingCode)}, &[${regionCodes.map(rustString).join(', ')}]),`
+  ),
   '];',
   ''
 ]
@@ -551,7 +570,7 @@ if (check) {
   const current = await readFile(outputPath, 'utf8').catch(() => '')
 
   if (current !== content) {
-    console.error(`${outputPath.slice(root.length)} is stale. Run \`pnpm run generate:dioxus-pickers-phone\`.`)
+    process.stderr.write(`${outputPath.slice(root.length)} is stale. Run \`pnpm run generate:dioxus-pickers-phone\`.\n`)
 
     process.exitCode = 1
   }
@@ -559,4 +578,6 @@ if (check) {
   await writeFile(outputPath, content)
 }
 
-process.stdout.write(`${check ? 'Checked' : 'Generated'} Dioxus phone data for ${countries.length} countries (${Buffer.byteLength(content)} bytes).\n`)
+process.stdout.write(
+  `${check ? 'Checked' : 'Generated'} Dioxus phone data for ${countries.length} countries (${Buffer.byteLength(content)} bytes).\n`
+)

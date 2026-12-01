@@ -24,10 +24,7 @@ test('documents the caret requirement for the major and minor version', () => {
 test('rewrites every crate requirement and leaves other text alone', () => {
   const source = 'lumen-dioxus = "0.1"\nother = "0.1"\n[deps]\nlumen-dioxus = "0.9.2"\n'
 
-  assert.equal(
-    syncRequirements(source, '1.0'),
-    'lumen-dioxus = "1.0"\nother = "0.1"\n[deps]\nlumen-dioxus = "1.0"\n'
-  )
+  assert.equal(syncRequirements(source, '1.0'), 'lumen-dioxus = "1.0"\nother = "0.1"\n[deps]\nlumen-dioxus = "1.0"\n')
 })
 
 test('handles unterminated and adversarially long input in linear time', () => {
@@ -39,4 +36,14 @@ test('handles unterminated and adversarially long input in linear time', () => {
   syncRequirements(long, '1.0')
 
   assert.ok(performance.now() - started < 1000)
+})
+
+test('rewrites escaped requirements inside Rust string literals', () => {
+  const source = 'CodeTabsItem::new("toml", "lumen-dioxus = \\"0.1\\"")'
+
+  assert.equal(syncRequirements(source, '1.0'), 'CodeTabsItem::new("toml", "lumen-dioxus = \\"1.0\\"")')
+})
+
+test('leaves unquoted mentions alone', () => {
+  assert.equal(syncRequirements('lumen-dioxus = { version = "1.0" }', '2.0'), 'lumen-dioxus = { version = "1.0" }')
 })

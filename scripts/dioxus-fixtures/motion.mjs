@@ -19,7 +19,11 @@ export default ({ h, L }) => ({
   }),
   'animated-portrait': h(L.AnimatedPortrait, { className: 'extra' }, h('img', { alt: 'Portrait', src: 'p.png' })),
   'backdrop-default': h(L.Backdrop, null, 'Content'),
-  'backdrop-options': h(L.Backdrop, { className: 'extra', intensity: 'strong', tone: 'neutral', variant: 'rays' }, 'Rays'),
+  'backdrop-options': h(
+    L.Backdrop,
+    { className: 'extra', intensity: 'strong', tone: 'neutral', variant: 'rays' },
+    'Rays'
+  ),
   'graphic-default': h(L.Graphic, null, 'G'),
   'graphic-labelled': h(L.Graphic, { label: 'Logo', size: 'lg', tone: 'accent', variant: 'grid' }, 'G'),
   'illustration-default': h(L.Illustration),
@@ -54,33 +58,45 @@ export default ({ h, L }) => ({
   }),
   'motion-group': h(L.MotionGroup, { className: 'list' }, h('div', { 'data-ui-motion-key': 'a' }, 'A')),
   'motion-group-options': h(L.MotionGroup, { duration: 'slow', enterExit: false }, 'B'),
-  'parallax-clip-zoom': h(L.Parallax, { clip: true, from: -80, style: { color: 'red' }, to: 12.345, zoom: 1.2 }, 'Frame'),
+  'parallax-clip-zoom': h(
+    L.Parallax,
+    { clip: true, from: -80, style: { color: 'red' }, to: 12.345, zoom: 1.2 },
+    'Frame'
+  ),
   'parallax-default': h(L.Parallax, null, h('img', { alt: '', src: 'a.png' })),
   'particles-default': h(L.Particles),
   'particles-high-children': h(L.Particles, { className: 'extra', density: 'high' }, h('span', null, 'Hero')),
   'reveal-group-default': h(L.RevealGroup, null, h('p', null, 'One'), h('p', null, 'Two')),
-  'reveal-group-options': h(L.RevealGroup, {
-    animation: 'scale',
-    className: 'extra',
-    delay: 40,
-    distance: 'sm',
-    duration: 'fast',
-    once: false,
-    stagger: 120,
-    threshold: 0.5
-  }, h('p', null, 'One')),
+  'reveal-group-options': h(
+    L.RevealGroup,
+    {
+      animation: 'scale',
+      className: 'extra',
+      delay: 40,
+      distance: 'sm',
+      duration: 'fast',
+      once: false,
+      stagger: 120,
+      threshold: 0.5
+    },
+    h('p', null, 'One')
+  ),
   'scroll-reveal-default': h(L.ScrollReveal, null, 'Content'),
   'scroll-reveal-negative-delay': h(L.ScrollReveal, { animation: 'rule', delay: -20, threshold: 0.4 }, 'Rule'),
-  'scroll-reveal-options': h(L.ScrollReveal, {
-    animation: 'curtain',
-    className: 'extra',
-    delay: 120,
-    distance: 'lg',
-    duration: 'entrance',
-    once: false,
-    style: { color: 'red' },
-    threshold: 2
-  }, 'Curtain'),
+  'scroll-reveal-options': h(
+    L.ScrollReveal,
+    {
+      animation: 'curtain',
+      className: 'extra',
+      delay: 120,
+      distance: 'lg',
+      duration: 'entrance',
+      once: false,
+      style: { color: 'red' },
+      threshold: 2
+    },
+    'Curtain'
+  ),
   'split-text-chars-h2': h(L.SplitText, {
     as: 'h2',
     by: 'char',
@@ -96,17 +112,27 @@ export default ({ h, L }) => ({
   'split-text-spaces': h(L.SplitText, { as: 'p', stagger: 0, style: { color: 'red' }, text: ' Ship it  now ' }),
   'text-roll-blank-chars': h(L.TextRoll, { mode: 'chars', text: '   ' }),
   'text-roll-chars': h(L.TextRoll, { mode: 'chars', stagger: 24.5, text: 'Go on' }),
-  'text-roll-chars-style': h(L.TextRoll, { className: 'extra', mode: 'chars', stagger: 99, style: { color: 'red' }, text: 'Hi' }),
+  'text-roll-chars-style': h(L.TextRoll, {
+    className: 'extra',
+    mode: 'chars',
+    stagger: 99,
+    style: { color: 'red' },
+    text: 'Hi'
+  }),
   'text-roll-line': h(L.TextRoll, { text: 'Read more' }),
   'view-progress-default': h(L.ViewProgress, null, 'Bar'),
   'view-progress-exit': h(L.ViewProgress, { className: 'extra', range: 'exit' }, 'Bar'),
   'visual-effect-default': h(L.VisualEffect, null, 'Hero'),
   'visual-effect-grain-invalid': h(L.VisualEffect, { intensity: Number.NaN, variant: 'grain' }),
-  'visual-effect-spotlight': h(L.VisualEffect, {
-    animated: true,
-    className: 'extra',
-    intensity: 2,
-    style: { minHeight: '10rem' },
-    variant: 'spotlight'
-  }, 'Spot')
+  'visual-effect-spotlight': h(
+    L.VisualEffect,
+    {
+      animated: true,
+      className: 'extra',
+      intensity: 2,
+      style: { minHeight: '10rem' },
+      variant: 'spotlight'
+    },
+    'Spot'
+  )
 })

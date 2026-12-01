@@ -71,7 +71,15 @@ const bubbles = [
     id: 'north',
     label: 'North'
   },
-  { data: [{ size: null, x: 2, y: 2 }, { x: 5, y: 11 }], id: 'south', label: 'South', tone: 'warning' }
+  {
+    data: [
+      { size: null, x: 2, y: 2 },
+      { x: 5, y: 11 }
+    ],
+    id: 'south',
+    label: 'South',
+    tone: 'warning'
+  }
 ]
 
 const heat = [
@@ -94,7 +102,12 @@ const ranges = [
 const combo = [
   { ...revenue, mark: 'bar' },
   { ...costs, mark: 'bar' },
-  { data: months.map((x, index) => ({ x, y: [12, 20, 7, 34, 27, 41][index] })), id: 'margin', label: 'Margin', mark: 'line' }
+  {
+    data: months.map((x, index) => ({ x, y: [12, 20, 7, 34, 27, 41][index] })),
+    id: 'margin',
+    label: 'Margin',
+    mark: 'line'
+  }
 ]
 
 export default ({ h, L }) => ({
@@ -110,22 +123,42 @@ export default ({ h, L }) => ({
   'bar-chart-grouped': h(L.BarChart, { series: [revenue, costs], value: '$420k' }),
   'bar-chart-horizontal': h(L.BarChart, {
     orientation: 'horizontal',
-    series: [{
-      data: [
-        { x: 'ops', xLabel: 'Customer success and onboarding', y: 12 },
-        { x: 'eng', xLabel: 'Engineering', y: 31 },
-        { x: 'mkt', xLabel: 'Marketing', y: -4 }
-      ],
-      id: 'headcount',
-      label: 'Headcount'
-    }],
+    series: [
+      {
+        data: [
+          { x: 'ops', xLabel: 'Customer success and onboarding', y: 12 },
+          { x: 'eng', xLabel: 'Engineering', y: 31 },
+          { x: 'mkt', xLabel: 'Marketing', y: -4 }
+        ],
+        id: 'headcount',
+        label: 'Headcount'
+      }
+    ],
     showLegend: true
   }),
   'bar-chart-stacked': h(L.BarChart, {
     layout: 'stacked',
     series: [
-      { data: [{ x: 1, y: 5 }, { x: 2, y: -3 }, { x: 3, y: 8 }], id: 'a', label: 'A', tone: 'success' },
-      { data: [{ x: 1, y: 2 }, { x: 2, y: -6 }, { x: 3, y: 1.5 }], id: 'b', label: 'B', tone: 'danger' }
+      {
+        data: [
+          { x: 1, y: 5 },
+          { x: 2, y: -3 },
+          { x: 3, y: 8 }
+        ],
+        id: 'a',
+        label: 'A',
+        tone: 'success'
+      },
+      {
+        data: [
+          { x: 1, y: 2 },
+          { x: 2, y: -6 },
+          { x: 3, y: 1.5 }
+        ],
+        id: 'b',
+        label: 'B',
+        tone: 'danger'
+      }
     ],
     showTable: false
   }),
@@ -215,7 +248,10 @@ export default ({ h, L }) => ({
   'funnel-chart-empty': h(L.FunnelChart, { data: [] }),
   'funnel-chart-invalid': h(L.FunnelChart, { data: [{ id: 'a', label: 'A', value: -1 }] }),
   'funnel-chart-zero': h(L.FunnelChart, {
-    data: [{ id: 'a', label: 'A', value: 0 }, { id: 'b', label: 'B', value: 0 }],
+    data: [
+      { id: 'a', label: 'A', value: 0 },
+      { id: 'b', label: 'B', value: 0 }
+    ],
     formatValue: currency,
     showTable: false
   }),
@@ -229,14 +265,20 @@ export default ({ h, L }) => ({
     heading: 'Response times'
   }),
   'histogram-density': h(L.Histogram, {
-    bins: [{ count: 10, end: 5, start: 0 }, { count: 6, end: 20, start: 5 }],
+    bins: [
+      { count: 10, end: 5, start: 0 },
+      { count: 6, end: 20, start: 5 }
+    ],
     formatBoundary: value => `${value}ms`,
     frequency: 'density',
     tone: 'accent'
   }),
   'histogram-empty': h(L.Histogram, { bins: [] }),
   'histogram-invalid': h(L.Histogram, {
-    bins: [{ count: 10, end: 5, start: 0 }, { count: 6, end: 20, start: 5 }],
+    bins: [
+      { count: 10, end: 5, start: 0 },
+      { count: 6, end: 20, start: 5 }
+    ],
     valueLabel: 'Requests'
   }),
   chart: h(
@@ -293,34 +335,46 @@ export default ({ h, L }) => ({
   'line-chart-linear': h(L.LineChart, {
     domain: { max: 100, min: 0 },
     markers: false,
-    series: [{
-      data: [{ x: 10, y: 20 }, { x: '2.5', y: 40 }, { x: 40, y: null }, { x: 'bad', y: 5 }, { x: 30, y: 80 }],
-      id: 'linear',
-      label: 'Linear'
-    }],
+    series: [
+      {
+        data: [
+          { x: 10, y: 20 },
+          { x: '2.5', y: 40 },
+          { x: 40, y: null },
+          { x: 'bad', y: 5 },
+          { x: 30, y: 80 }
+        ],
+        id: 'linear',
+        label: 'Linear'
+      }
+    ],
     xScale: 'linear'
   }),
   'line-chart-many': h(L.LineChart, {
-    series: [{
-      data: Array.from({ length: 30 }, (_, index) => ({ x: index + 1, y: (index * 7) % 11 })),
-      id: 'days',
-      label: 'Days'
-    }],
+    series: [
+      {
+        data: Array.from({ length: 30 }, (_, index) => ({ x: index + 1, y: (index * 7) % 11 })),
+        id: 'days',
+        label: 'Days'
+      }
+    ],
     showTable: false
   }),
   'line-chart-time': h(L.LineChart, {
     height: 300,
     markers: 3,
-    series: [{
-      data: [
-        { x: '2024-01-01', y: 3 },
-        { x: '2024-01-15', y: 9 },
-        { x: '2024-02-01', y: -2 },
-        { x: '2024-03-01', y: 6 }
-      ],
-      id: 'time',
-      label: 'Sign-ups'
-    }],
+    series: [
+      {
+        data: [
+          { x: '2024-01-01', y: 3 },
+          { x: '2024-01-15', y: 9 },
+          { x: '2024-02-01', y: -2 },
+          { x: '2024-03-01', y: 6 }
+        ],
+        id: 'time',
+        label: 'Sign-ups'
+      }
+    ],
     width: 800,
     xScale: 'time'
   }),
@@ -328,14 +382,31 @@ export default ({ h, L }) => ({
   'lollipop-chart-empty': h(L.LollipopChart, { data: [] }),
   'lollipop-chart-negative': h(L.LollipopChart, {
     'aria-label': 'Change',
-    data: [{ id: 'a', label: 'Alpha', value: -12.5 }, { id: 'b', label: 'Beta', value: 30 }],
+    data: [
+      { id: 'a', label: 'Alpha', value: -12.5 },
+      { id: 'b', label: 'Beta', value: 30 }
+    ],
     showTable: false
   }),
-  'lollipop-chart-invalid': h(L.LollipopChart, { data: [{ id: 'a', label: 'A', value: 1 }, { id: 'a', label: 'B', value: 2 }] }),
+  'lollipop-chart-invalid': h(L.LollipopChart, {
+    data: [
+      { id: 'a', label: 'A', value: 1 },
+      { id: 'a', label: 'B', value: 2 }
+    ]
+  }),
   'waterfall-chart': h(L.WaterfallChart, { data: waterfallData, heading: 'Cash flow' }),
-  'waterfall-chart-currency': h(L.WaterfallChart, { data: waterfallData.slice(0, 3), formatValue: currency, showTable: false }),
+  'waterfall-chart-currency': h(L.WaterfallChart, {
+    data: waterfallData.slice(0, 3),
+    formatValue: currency,
+    showTable: false
+  }),
   'waterfall-chart-empty': h(L.WaterfallChart, { data: [] }),
-  'waterfall-chart-invalid': h(L.WaterfallChart, { data: [{ id: 'a', label: 'A', value: 1 }, { id: 'a', label: 'B', value: 2 }] }),
+  'waterfall-chart-invalid': h(L.WaterfallChart, {
+    data: [
+      { id: 'a', label: 'A', value: 1 },
+      { id: 'a', label: 'B', value: 2 }
+    ]
+  }),
   'pie-chart': h(L.PieChart, { centerLabel: 'Visits', centerValue: '79.4k', heading: 'Traffic', series: share }),
   'pie-chart-activation': h(L.PieChart, { onDatumActivate: noop, series: share }),
   'pie-chart-empty': h(L.PieChart),
@@ -361,12 +432,28 @@ export default ({ h, L }) => ({
   'scatter-chart-empty': h(L.ScatterChart),
   'scatter-chart-log': h(L.ScatterChart, {
     domain: { max: 20, min: 0 },
-    series: [{ data: [{ x: 1, y: 3 }, { x: 10, y: 5 }, { x: 1000, y: 15 }, { x: -5, y: 1 }], id: 'log', label: 'Log' }],
+    series: [
+      {
+        data: [
+          { x: 1, y: 3 },
+          { x: 10, y: 5 },
+          { x: 1000, y: 15 },
+          { x: -5, y: 1 }
+        ],
+        id: 'log',
+        label: 'Log'
+      }
+    ],
     showTable: false,
     xScale: 'log'
   }),
   sparkline: h(L.Sparkline, { values: [3, 7, 4, 9, 6] }),
-  'sparkline-area-tone': h(L.Sparkline, { area: true, label: 'Revenue', tone: 'success', values: [1, Number.NaN, 4, 2, 8] }),
+  'sparkline-area-tone': h(L.Sparkline, {
+    area: true,
+    label: 'Revenue',
+    tone: 'success',
+    values: [1, Number.NaN, 4, 2, 8]
+  }),
   'sparkline-empty': h(L.Sparkline),
   'sparkline-no-endpoint': h(L.Sparkline, { className: 'extra', showEndpoint: false, values: [-2, -5, -1] })
 })

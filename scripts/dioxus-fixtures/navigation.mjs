@@ -9,7 +9,12 @@
 const pageHref = page => `?page=${String(page)}`
 
 export default ({ h, L }) => ({
-  'anchor-default': h(L.Anchor, { items: [{ href: '#install', label: 'Install' }, { depth: 2, href: '#usage', label: 'Usage' }] }),
+  'anchor-default': h(L.Anchor, {
+    items: [
+      { href: '#install', label: 'Install' },
+      { depth: 2, href: '#usage', label: 'Usage' }
+    ]
+  }),
   'anchor-details': h(
     L.Anchor,
     {
@@ -25,15 +30,28 @@ export default ({ h, L }) => ({
   'back-to-top-plain': h(L.BackToTop, { 'aria-label': 'Back to top' }, 'Top'),
   'back-to-top-reveal': h(L.BackToTop, { className: 'extra', revealAfter: 300 }, 'Top'),
   'breadcrumb-items': h(L.Breadcrumb, {
-    items: [{ href: '/', label: 'Home' }, { href: '/docs', label: 'Docs' }, { href: '/docs/nav', label: 'Navigation' }]
+    items: [
+      { href: '/', label: 'Home' },
+      { href: '/docs', label: 'Docs' },
+      { href: '/docs/nav', label: 'Navigation' }
+    ]
   }),
   'breadcrumb-marked-current': h(L.Breadcrumb, {
     'aria-label': 'You are here',
     items: [{ href: '/', label: 'Home' }, { current: true, href: '/docs', label: 'Docs' }, { label: 'Draft' }]
   }),
-  'breadcrumb-slot': h(L.Breadcrumb, { className: 'extra' }, h('ol', null, h('li', null, h('a', { href: '/' }, 'Home')))),
+  'breadcrumb-slot': h(
+    L.Breadcrumb,
+    { className: 'extra' },
+    h('ol', null, h('li', null, h('a', { href: '/' }, 'Home')))
+  ),
   'breadcrumb-empty-items': h(L.Breadcrumb, { items: [] }),
-  'button-group': h(L.ButtonGroup, { 'aria-label': 'Alignment', role: 'group' }, h(L.Button, null, 'Left'), h(L.Button, null, 'Right')),
+  'button-group': h(
+    L.ButtonGroup,
+    { 'aria-label': 'Alignment', role: 'group' },
+    h(L.Button, null, 'Left'),
+    h(L.Button, null, 'Right')
+  ),
   'button-link-ghost-icon': h(L.ButtonLink, { 'aria-label': 'Home', href: '/', shape: 'icon', variant: 'ghost' }, 'H'),
   'button-link-inline-icon': h(L.ButtonLink, { href: '/', shape: 'icon', variant: 'inline' }, 'Inline'),
   'button-link-primary': h(L.ButtonLink, { href: '/start' }, 'Get started'),
@@ -43,16 +61,23 @@ export default ({ h, L }) => ({
     L.Command,
     null,
     h(L.Input, { 'aria-label': 'Command search', placeholder: 'Type a command...', type: 'search' }),
-    h('div', { 'data-slot': 'command-list' },
+    h(
+      'div',
+      { 'data-slot': 'command-list' },
       h('button', { 'data-ui-command-item': true, type: 'button' }, 'Open documentation'),
-      h('button', { 'data-ui-command-item': true, disabled: true, type: 'button' }, 'Toggle theme')),
+      h('button', { 'data-ui-command-item': true, disabled: true, type: 'button' }, 'Toggle theme')
+    ),
     h('p', { 'data-slot': 'command-empty', hidden: true, role: 'status' }, 'No results')
   ),
   'command-glass': h(L.Command, { className: 'extra', glass: 'strong' }, 'Body'),
   'context-navigation': h(
     L.ContextNavigation,
     { context: h('span', null, 'Web') },
-    h(L.NavigationMenu, { 'aria-label': 'Web documentation' }, h('a', { 'aria-current': 'page', href: '/docs' }, 'Overview'))
+    h(
+      L.NavigationMenu,
+      { 'aria-label': 'Web documentation' },
+      h('a', { 'aria-current': 'page', href: '/docs' }, 'Overview')
+    )
   ),
   'context-navigation-unstyled': h(L.ContextNavigation, { variant: 'unstyled' }, 'Links'),
   'copy-button-custom': h(
@@ -63,18 +88,30 @@ export default ({ h, L }) => ({
   'copy-button-default': h(L.CopyButton, { value: 'npm install' }),
   'copy-button-recovery': h(L.CopyButton, { recoveryLabel: 'Copy manually', value: 'abc' }),
   'heading-anchor-default': h(L.HeadingAnchor, { id: 'install' }, 'Install'),
-  'heading-anchor-level-label': h(L.HeadingAnchor, { id: 'a b', label: 'Usage notes', level: 3, linkLabel: 'Permalink: {heading}' }, 'Usage'),
+  'heading-anchor-level-label': h(
+    L.HeadingAnchor,
+    { id: 'a b', label: 'Usage notes', level: 3, linkLabel: 'Permalink: {heading}' },
+    'Usage'
+  ),
   'heading-anchor-no-copy': h(L.HeadingAnchor, { copy: false, id: 'api', level: 4 }, 'API'),
   'heading-anchor-no-id': h(L.HeadingAnchor, { id: '  ' }, 'Untitled'),
   'language-toggle-default': h(L.LanguageToggle),
   'language-toggle-locales': h(L.LanguageToggle, {
     defaultValue: 'fr',
     labelTemplate: 'Switch to {next}',
-    locales: [{ label: 'English', value: 'en' }, { label: 'Français', value: 'fr' }, { label: 'Español', value: 'es' }]
+    locales: [
+      { label: 'English', value: 'en' },
+      { label: 'Français', value: 'fr' },
+      { label: 'Español', value: 'es' }
+    ]
   }),
   'language-toggle-custom': h(L.LanguageToggle, { value: 'es' }, 'Idioma'),
   'link-default': h(L.Link, { href: '/docs' }, 'Docs'),
-  'link-inherit-new-tab': h(L.Link, { href: 'https://example.com', newTab: true, rel: 'me', variant: 'inherit' }, 'Site'),
+  'link-inherit-new-tab': h(
+    L.Link,
+    { href: 'https://example.com', newTab: true, rel: 'me', variant: 'inherit' },
+    'Site'
+  ),
   'link-target': h(L.Link, { className: 'extra', href: '/a', rel: 'next', target: '_self' }, 'Next'),
   'load-more-default': h(L.LoadMore, { target: 'feed' }),
   'load-more-done': h(L.LoadMore, { doneLabel: 'All caught up', hasMore: false }),
@@ -94,7 +131,11 @@ export default ({ h, L }) => ({
     h('a', { 'aria-current': 'page', href: '/docs' }, 'Docs'),
     h('a', { href: '/components' }, 'Components')
   ),
-  'navigation-menu-unstyled-glass': h(L.NavigationMenu, { glass: true, variant: 'unstyled' }, h('a', { href: '/' }, 'Home')),
+  'navigation-menu-unstyled-glass': h(
+    L.NavigationMenu,
+    { glass: true, variant: 'unstyled' },
+    h('a', { href: '/' }, 'Home')
+  ),
   'page-nav-both': h(L.PageNav, {
     next: { href: '/b', title: 'Buttons' },
     position: 'Part 2 of 5',
@@ -117,7 +158,11 @@ export default ({ h, L }) => ({
   'pagination-data': h(L.Pagination, { current: 5, href: pageHref, total: 10 }),
   'pagination-first': h(L.Pagination, { current: 1, href: pageHref, total: 3 }),
   'pagination-slot': h(L.Pagination, { className: 'extra' }, h('a', { href: '?page=2' }, 'Next')),
-  'pagination-unsafe': h(L.Pagination, { current: 3, href: page => (page === 3 ? 'javascript:x' : `/blog/${String(page)}`), total: 3 }),
+  'pagination-unsafe': h(L.Pagination, {
+    current: 3,
+    href: page => (page === 3 ? 'javascript:x' : `/blog/${String(page)}`),
+    total: 3
+  }),
   'selection-bar-closed': h(L.SelectionBar, { count: 0 }),
   'selection-bar-open': h(L.SelectionBar, { count: 3, onClear: () => undefined }, h(L.Button, null, 'Archive')),
   'selection-bar-plural': h(L.SelectionBar, {
@@ -138,7 +183,11 @@ export default ({ h, L }) => ({
     variant: 'stacked'
   }),
   'share-links-default': h(L.ShareLinks, { title: 'Lumen', url: 'https://127.0.0.1/Docs' }),
-  'share-links-native': h(L.ShareLinks, { 'aria-label': 'Share this page', nativeShare: true, url: 'https://127.0.0.1' }),
+  'share-links-native': h(L.ShareLinks, {
+    'aria-label': 'Share this page',
+    nativeShare: true,
+    url: 'https://127.0.0.1'
+  }),
   'share-links-unsafe': h(L.ShareLinks, { url: '/relative' }),
   'sidebar-default': h(L.Sidebar, { 'aria-label': 'Workspace' }, h('nav', null, 'Links')),
   'sidebar-glass-unstyled': h(L.Sidebar, { className: 'extra', glass: 'strong', variant: 'unstyled' }, 'Links'),
@@ -159,12 +208,23 @@ export default ({ h, L }) => ({
     h('div', { 'data-slot': 'site-footer-group' }, h('h2', null, 'Docs'))
   ),
   'site-header-default': h(L.SiteHeader, { actions: 'Theme', brand: 'Lumen' }, h('a', { href: '/' }, 'Home')),
-  'site-header-id': h(L.SiteHeader, { id: 'top', menuLabel: 'Open menu', navLabel: 'Primary', sticky: false }, h('a', { href: '/' }, 'Home')),
+  'site-header-id': h(
+    L.SiteHeader,
+    { id: 'top', menuLabel: 'Open menu', navLabel: 'Primary', sticky: false },
+    h('a', { href: '/' }, 'Home')
+  ),
   'skip-link': h(L.SkipLink, { className: 'extra', href: '#main' }, 'Skip to content'),
   'speed-dial-default': h(L.SpeedDial, {
-    actions: [{ icon: 'pencil', label: 'Edit' }, { label: 'Share', value: 'share' }]
+    actions: [
+      { icon: 'pencil', label: 'Edit' },
+      { label: 'Share', value: 'share' }
+    ]
   }),
-  'speed-dial-open': h(L.SpeedDial, { className: 'extra', defaultOpen: true, direction: 'left', label: 'Create' }, h('li', null, 'More')),
+  'speed-dial-open': h(
+    L.SpeedDial,
+    { className: 'extra', defaultOpen: true, direction: 'left', label: 'Create' },
+    h('li', null, 'More')
+  ),
   'stepper-default': h(L.Stepper, { 'aria-label': 'Checkout', steps: ['Cart', 'Shipping', 'Payment'] }),
   'stepper-vertical': h(
     L.Stepper,

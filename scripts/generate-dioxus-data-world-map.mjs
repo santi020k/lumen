@@ -31,10 +31,14 @@ const buildCountry = country => {
 
   if (!label) throw new Error(`${sourceFile}: country ${country.id} has no projected label coordinate.`)
 
-  const rings = country.polygons.flatMap(polygon => polygon.map(ring => projectRing(ring, {
-    decimals: COORDINATE_DECIMALS,
-    tolerance: SIMPLIFY_TOLERANCE
-  })))
+  const rings = country.polygons.flatMap(polygon =>
+    polygon.map(ring =>
+      projectRing(ring, {
+        decimals: COORDINATE_DECIMALS,
+        tolerance: SIMPLIFY_TOLERANCE
+      })
+    )
+  )
 
   const path = ringsToPathData(rings)
 
@@ -102,7 +106,8 @@ const createReader = (text, context) => {
 const parseNumber = (text, context) => {
   const value = Number(text)
 
-  if (text.trim() === '' || !Number.isFinite(value)) throw new Error(`${context}: expected a number, found ${JSON.stringify(text)}.`)
+  if (text.trim() === '' || !Number.isFinite(value))
+    throw new Error(`${context}: expected a number, found ${JSON.stringify(text)}.`)
 
   return value
 }
@@ -123,20 +128,24 @@ const parseCoreCountry = (line, lineNumber) => {
   const path = reader.until("' }")
   const rest = reader.rest()
 
-  if (rest !== '' && rest !== ',') throw new Error(`${context}: unexpected text ${JSON.stringify(rest)} after the country.`)
+  if (rest !== '' && rest !== ',')
+    throw new Error(`${context}: unexpected text ${JSON.stringify(rest)} after the country.`)
 
   return { id, labelX, labelY, name, path }
 }
 
-const parseCoreCountries = text => text
-  .split('\n')
-  .map((line, index) => ({ line, lineNumber: index + 1 }))
-  .filter(({ line }) => line.startsWith('  { id: '))
-  .map(({ line, lineNumber }) => parseCoreCountry(line, lineNumber))
+const parseCoreCountries = text =>
+  text
+    .split('\n')
+    .map((line, index) => ({ line, lineNumber: index + 1 }))
+    .filter(({ line }) => line.startsWith('  { id: '))
+    .map(({ line, lineNumber }) => parseCoreCountry(line, lineNumber))
 
 const assertSameCountries = (built, core) => {
   if (built.length !== core.length) {
-    throw new Error(`${coreFile} has ${core.length} countries but ${sourceFile} builds ${built.length}. Run 'pnpm run generate:world-map-data'.`)
+    throw new Error(
+      `${coreFile} has ${core.length} countries but ${sourceFile} builds ${built.length}. Run 'pnpm run generate:world-map-data'.`
+    )
   }
 
   for (const [index, country] of built.entries()) {
@@ -144,7 +153,9 @@ const assertSameCountries = (built, core) => {
 
     for (const field of ['id', 'name', 'labelX', 'labelY', 'path']) {
       if (country[field] !== coreCountry[field]) {
-        throw new Error(`${coreFile} entry ${index + 1} (${coreCountry.id}) has a different ${field} than ${sourceFile} builds. Run 'pnpm run generate:world-map-data'.`)
+        throw new Error(
+          `${coreFile} entry ${index + 1} (${coreCountry.id}) has a different ${field} than ${sourceFile} builds. Run 'pnpm run generate:world-map-data'.`
+        )
       }
     }
   }
@@ -158,10 +169,10 @@ const pathBounds = (path, id) => {
     throw new Error(`Country ${id}: ${message} at path offset ${index}.`)
   }
 
-  let minX = Infinity
-  let minY = Infinity
-  let maxX = -Infinity
-  let maxY = -Infinity
+  let minX = Number.POSITIVE_INFINITY
+  let minY = Number.POSITIVE_INFINITY
+  let maxX = Number.NEGATIVE_INFINITY
+  let maxY = Number.NEGATIVE_INFINITY
   let index = 0
 
   if (!path.startsWith('M')) fail('path must start with M', 0)
@@ -169,7 +180,8 @@ const pathBounds = (path, id) => {
   while (index < path.length) {
     const command = path[index]
 
-    if (!isPathCommand(command)) fail(`unsupported path command ${JSON.stringify(command)}; expected absolute M, L, or Z`, index)
+    if (!isPathCommand(command))
+      fail(`unsupported path command ${JSON.stringify(command)}; expected absolute M, L, or Z`, index)
 
     if (command === 'Z') {
       index += 1
@@ -307,7 +319,7 @@ const main = async () => {
     const current = await readFile(outputPath, 'utf8').catch(() => '')
 
     if (current !== output) {
-      console.error(`${outputFile} is stale. Run \`node scripts/generate-dioxus-data-world-map.mjs\`.`)
+      process.stderr.write(`${outputFile} is stale. Run \`node scripts/generate-dioxus-data-world-map.mjs\`.\n`)
 
       process.exitCode = 1
 
@@ -319,7 +331,7 @@ const main = async () => {
     await writeFile(outputPath, output)
   }
 
-  console.log(`${check ? 'Checked' : 'Wrote'} ${countries.length} lumen-dioxus world map countries.`)
+  process.stdout.write(`${check ? 'Checked' : 'Wrote'} ${countries.length} lumen-dioxus world map countries.\n`)
 }
 
 await main()

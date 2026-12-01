@@ -12,6 +12,7 @@ export default ({ h, L }) => {
     h(L.DialogFooter, { key: 'footer' }, h(L.DialogClose, { variant: 'secondary' }, 'Close'))
   ]
 
+  // biome-ignore lint/correctness/noComponentHookFactories: fixture modules receive React's `h` and the lumen-react build at runtime, so cases that call hooks are defined inside the factory.
   const SheetCase = () => {
     const sheet = L.useDialog()
 
@@ -19,16 +20,22 @@ export default ({ h, L }) => {
       'div',
       null,
       h(L.Button, { ...sheet.triggerProps, variant: 'outline' }, 'Open details'),
-      h(L.Sheet, { ...sheet.dialogProps, 'aria-labelledby': 'details-title' }, h('h2', { id: 'details-title' }, 'Details'))
+      h(
+        L.Sheet,
+        { ...sheet.dialogProps, 'aria-labelledby': 'details-title' },
+        h('h2', { id: 'details-title' }, 'Details')
+      )
     )
   }
 
+  // biome-ignore lint/correctness/noComponentHookFactories: fixture modules receive React's `h` and the lumen-react build at runtime, so cases that call hooks are defined inside the factory.
   const DrawerCase = () => {
     const drawer = L.useDialog()
 
     return h(L.Drawer, { ...drawer.dialogProps, glass: 'subtle' }, 'Filters')
   }
 
+  // biome-ignore lint/correctness/noComponentHookFactories: fixture modules receive React's `h` and the lumen-react build at runtime, so cases that call hooks are defined inside the factory.
   const ContextMenuCase = () => {
     const menu = L.useContextMenu()
 
@@ -63,7 +70,11 @@ export default ({ h, L }) => {
     'callout-default': h(L.Callout, null, 'Read the migration guide first.'),
     'callout-labelled': h(L.Callout, { 'aria-label': 'Tip', className: 'extra' }, 'Tip'),
     'context-menu-controlled': h(ContextMenuCase),
-    'context-menu-glass': h(L.ContextMenu, { 'aria-label': 'Actions', glass: 'subtle' }, h('button', { role: 'menuitem', type: 'button' }, 'Copy')),
+    'context-menu-glass': h(
+      L.ContextMenu,
+      { 'aria-label': 'Actions', glass: 'subtle' },
+      h('button', { role: 'menuitem', type: 'button' }, 'Copy')
+    ),
     'context-menu-static': h(
       L.ContextMenu,
       { 'aria-label': 'Project actions', id: 'project-menu' },
@@ -89,7 +100,12 @@ export default ({ h, L }) => {
     ),
     'empty-compact-glass': h(L.Empty, { glass: 'subtle', variant: 'compact' }, h('p', null, 'Nothing yet.')),
     'empty-default': h(L.Empty, null, h('h3', null, 'No results'), h('p', null, 'Try another search.')),
-    'error-state-assertive': h(L.ErrorState, { announce: 'assertive', graphic: false, headingLevel: 3, title: 'Payment failed' }),
+    'error-state-assertive': h(L.ErrorState, {
+      announce: 'assertive',
+      graphic: false,
+      headingLevel: 3,
+      title: 'Payment failed'
+    }),
     'error-state-default': h(L.ErrorState, { title: 'Something went wrong' }),
     'error-state-full': h(
       L.ErrorState,
@@ -141,16 +157,32 @@ export default ({ h, L }) => {
     }),
     'scroll-progress-default': h(L.ScrollProgress),
     'sheet-dialog': h(SheetCase),
-    'skeleton-circle-named': h(L.Skeleton, { 'aria-label': 'Loading avatar', animation: 'none', height: 48, shape: 'circle', width: 48 }),
+    'skeleton-circle-named': h(L.Skeleton, {
+      'aria-label': 'Loading avatar',
+      animation: 'none',
+      height: 48,
+      shape: 'circle',
+      width: 48
+    }),
     'skeleton-default': h(L.Skeleton),
-    'skeleton-text-pulse': h(L.Skeleton, { animation: 'pulse', className: 'extra', height: '0.75rem', shape: 'text', width: '60%' }),
+    'skeleton-text-pulse': h(L.Skeleton, {
+      animation: 'pulse',
+      className: 'extra',
+      height: '0.75rem',
+      shape: 'text',
+      width: '60%'
+    }),
     'skeleton-unsafe-size': h(L.Skeleton, { height: 'url(x)', width: '1rem; color: red' }),
     'status-dot-blank-label': h(L.StatusDot, { label: '   ', tone: 'danger' }),
     'status-dot-default': h(L.StatusDot),
     'status-dot-labelled': h(L.StatusDot, { className: 'extra', label: 'Online', pulse: true, tone: 'success' }),
     'toast-default': h(L.Toast, null, h('strong', null, 'Saved'), h('p', null, 'Your changes are live.')),
     'toast-destructive-glass': h(L.Toast, { glass: true, variant: 'destructive' }, 'Build failed'),
-    'toast-overrides': h(L.Toast, { 'aria-live': 'off', className: 'extra', role: 'log', variant: 'success' }, 'Synced'),
+    'toast-overrides': h(
+      L.Toast,
+      { 'aria-live': 'off', className: 'extra', role: 'log', variant: 'success' },
+      'Synced'
+    ),
     'toast-provider-empty': h(L.ToastProvider, null, h('p', null, 'App')),
     'toast-provider-top-left': h(L.ToastProvider, { maxCount: 2, placement: 'top-left' }, 'App'),
     'toast-viewport-custom': h(L.ToastViewport, { 'aria-label': 'Alerts', maxCount: 2, placement: 'top-left' }),
