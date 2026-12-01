@@ -798,15 +798,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -814,6 +805,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -37810,15 +37810,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -37826,6 +37817,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -74665,15 +74665,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -74681,6 +74672,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -108240,15 +108240,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -108256,6 +108247,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
@@ -145095,15 +145095,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
-          "declaration": "static let classic: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "classic"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
-        },
-        {
           "declaration": "static let signal: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -145111,6 +145102,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let classic: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "classic"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV7classicACvpZ"
         },
         {
           "declaration": "static let voltage: LumenNamedTheme",
