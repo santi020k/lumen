@@ -128,6 +128,42 @@ export type LumenButtonTone = 'danger' | 'success'
 export type LumenControlSize = 'lg' | 'md' | 'sm'
 export type LumenIconSize = 'lg' | 'md' | 'sm'
 
+export interface LumenSpinnerProps extends ActivityIndicatorProps {
+  decorative?: boolean
+  ref?: LumenActivityIndicatorRef
+}
+
+const hiddenSpinnerAccessibility = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  accessibilityLabel: undefined,
+  accessibilityRole: undefined,
+  importantForAccessibility: 'no'
+} satisfies ActivityIndicatorProps
+
+export const LumenSpinner = ({
+  accessibilityLabel = 'Loading',
+  accessibilityRole = 'progressbar',
+  color,
+  decorative = false,
+  ref,
+  ...props
+}: LumenSpinnerProps): ReactElement => {
+  const theme = useLumenTheme()
+  const contentColor = useLumenControlContentColor()
+
+  return (
+    <ActivityIndicator
+      ref={ref}
+      {...props}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
+      {...(decorative && hiddenSpinnerAccessibility)}
+      color={color ?? contentColor ?? theme.colors.brand}
+    />
+  )
+}
+
 export interface LumenButtonProps extends Omit<PressableProps, 'children'> {
   children: ReactNode
   intent?: LumenButtonIntent
@@ -184,7 +220,7 @@ export const LumenButton = ({
         resolveLumenPressableStyle(style, state)
       ]}
     >
-      {loading ? <ActivityIndicator color={colors.color} size="small" /> : null}
+      {loading ? <LumenSpinner decorative color={colors.color} size="small" /> : null}
       <Text
         style={[
           {
@@ -393,27 +429,6 @@ export const LumenDivider = ({
         orientation === 'vertical' ? { alignSelf: 'stretch', flexShrink: 0, width: 1 } : { height: 1 },
         style
       ]}
-    />
-  )
-}
-
-export interface LumenSpinnerProps extends ActivityIndicatorProps {
-  ref?: LumenActivityIndicatorRef
-}
-
-export const LumenSpinner = ({
-  color,
-  ref,
-  ...props
-}: LumenSpinnerProps): ReactElement => {
-  const theme = useLumenTheme()
-
-  return (
-    <ActivityIndicator
-      ref={ref}
-      accessibilityRole="progressbar"
-      color={color ?? theme.colors.brand}
-      {...props}
     />
   )
 }
