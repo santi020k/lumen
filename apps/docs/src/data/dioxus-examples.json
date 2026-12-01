@@ -327,6 +327,26 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardHeader {\n                CardTitle { \"Workspace plan\" }\n                CardDescription { \"Shared libraries and audit logs.\" }\n            }\n            CardContent { \"Billed yearly. Cancel anytime.\" }\n            CardFooter {\n                Button { variant: ButtonVariant::Secondary, \"Compare plans\" }\n                Button { \"Upgrade\" }\n            }\n        }\n    }\n}",
     "group": "foundation"
   },
+  "CardHeader": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardHeader {\n                CardTitle { \"Usage\" }\n                CardDescription { \"Resets on the first of each month.\" }\n            }\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "CardTitle": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardHeader { CardTitle { \"Billing\" } }\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "CardDescription": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardHeader {\n                CardTitle { \"Team members\" }\n                CardDescription { \"Invite people to collaborate on this workspace.\" }\n            }\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "CardContent": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardContent { \"Billed yearly. Cancel anytime.\" }\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "CardFooter": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Card {\n            CardContent { \"Your trial ends in 3 days.\" }\n            CardFooter {\n                Button { variant: ButtonVariant::Secondary, \"Later\" }\n                Button { \"Upgrade\" }\n            }\n        }\n    }\n}",
+    "group": "foundation"
+  },
   "Badge": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Badge { variant: BadgeVariant::Success, \"Paid\" }\n    }\n}",
     "group": "foundation"
@@ -365,6 +385,10 @@
   },
   "Field": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut name = use_signal(String::new);\n    let invalid = name().trim().is_empty();\n\n    rsx! {\n        Field { control_id: \"name\", invalid,\n            Label { r#for: \"name\", \"Name\" }\n            Input { id: \"name\", value: name(), oninput: move |event: FormEvent| name.set(event.value()) }\n            FieldError { message: invalid.then(|| \"Enter your name.\".to_string()) }\n        }\n    }\n}",
+    "group": "foundation"
+  },
+  "FieldError": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Field { control_id: \"username\", invalid: true,\n            Label { r#for: \"username\", \"Username\" }\n            Input { id: \"username\", value: \"a\" }\n            FieldError { message: \"Use at least 3 characters.\" }\n        }\n    }\n}",
     "group": "foundation"
   },
   "Checkbox": {

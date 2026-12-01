@@ -43,15 +43,15 @@ Renderer notes that apply to every SVG chart:
 A captioned figure that frames a visualization with a heading, description, headline value, a
 screen reader summary, and a caption.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `heading` | `Option<String>` | none | Rendered as an `h3`. |
-| `description` | `Option<String>` | none | Text under the heading. |
-| `value` | `Option<String>` | none | A headline value beside the heading. |
-| `summary` | `Option<String>` | none | Screen reader only. |
-| `caption` | `Option<String>` | none | A visible caption, such as the data source. |
-| `presentation` | `ChartPresentation` | `Default` | `Bare` removes the card chrome. |
-| `glass` | `Glass` | `Off` | Needs a renderer with `backdrop-filter`. |
+| Prop           | Type                | Default   | Notes                                       |
+| -------------- | ------------------- | --------- | ------------------------------------------- |
+| `heading`      | `Option<String>`    | none      | Rendered as an `h3`.                        |
+| `description`  | `Option<String>`    | none      | Text under the heading.                     |
+| `value`        | `Option<String>`    | none      | A headline value beside the heading.        |
+| `summary`      | `Option<String>`    | none      | Screen reader only.                         |
+| `caption`      | `Option<String>`    | none      | A visible caption, such as the data source. |
+| `presentation` | `ChartPresentation` | `Default` | `Bare` removes the card chrome.             |
+| `glass`        | `Glass`             | `Off`     | Needs a renderer with `backdrop-filter`.    |
 
 ```rust
 rsx! {
@@ -71,13 +71,13 @@ Renderer notes: plain HTML, identical on every renderer.
 
 A compact 120 × 40 trend line for tables, stats, and inline text.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `values` | `Vec<f64>` | empty | Non-finite values break the line. |
-| `area` | `bool` | `false` | Fills under the line. |
-| `label` | `String` | `"Trend"` | Accessible name, also read as text. |
-| `show_endpoint` | `bool` | `true` | A dot at the last point. |
-| `tone` | `Option<ChartTone>` | `Series1` | Line color. |
+| Prop            | Type                | Default   | Notes                               |
+| --------------- | ------------------- | --------- | ----------------------------------- |
+| `values`        | `Vec<f64>`          | empty     | Non-finite values break the line.   |
+| `area`          | `bool`              | `false`   | Fills under the line.               |
+| `label`         | `String`            | `"Trend"` | Accessible name, also read as text. |
+| `show_endpoint` | `bool`              | `true`    | A dot at the last point.            |
+| `tone`          | `Option<ChartTone>` | `Series1` | Line color.                         |
 
 ```rust
 rsx! {
@@ -93,17 +93,17 @@ endpoint dot is HTML and keeps its tone.
 Grouped or stacked bars, vertical or horizontal, with a legend, a data table, and optional datum
 activation.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `series` | `Vec<ChartSeries>` | empty | Categories come from every series, in first-seen order. |
-| `layout` | `BarChartLayout` | `Grouped` | `Stacked` stacks positive values up and negative values down. |
-| `orientation` | `BarChartOrientation` | `Vertical` | `Horizontal` puts categories on the left. |
-| `category_width` | `Option<f64>` | `160` | Label column of horizontal bars, 64 to 240. |
-| `format_value`, `format_category` | `Option<Callback<…>>` | `String(x)` | Axis, tooltip, and table text. |
-| `empty_label` | `Option<String>` | `labels.empty` | Shown without data. |
-| `show_legend` | `Option<bool>` | more than one series | |
-| `show_table` | `bool` | `true` | Collapsible data table. |
-| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none | Click a bar or use the action menu. |
+| Prop                              | Type                                         | Default              | Notes                                                         |
+| --------------------------------- | -------------------------------------------- | -------------------- | ------------------------------------------------------------- |
+| `series`                          | `Vec<ChartSeries>`                           | empty                | Categories come from every series, in first-seen order.       |
+| `layout`                          | `BarChartLayout`                             | `Grouped`            | `Stacked` stacks positive values up and negative values down. |
+| `orientation`                     | `BarChartOrientation`                        | `Vertical`           | `Horizontal` puts categories on the left.                     |
+| `category_width`                  | `Option<f64>`                                | `160`                | Label column of horizontal bars, 64 to 240.                   |
+| `format_value`, `format_category` | `Option<Callback<…>>`                        | `String(x)`          | Axis, tooltip, and table text.                                |
+| `empty_label`                     | `Option<String>`                             | `labels.empty`       | Shown without data.                                           |
+| `show_legend`                     | `Option<bool>`                               | more than one series |                                                               |
+| `show_table`                      | `bool`                                       | `true`               | Collapsible data table.                                       |
+| `on_datum_activate`               | `Option<EventHandler<ChartDatumActivation>>` | none                 | Click a bar or use the action menu.                           |
 
 ```rust
 let mut picked = use_signal(String::new);
@@ -129,21 +129,21 @@ Renderer notes: see the shared notes for SVG on Dioxus Native and the activation
 Lines and areas over categories, numbers, or dates, with optional keyboard and pointer
 inspection.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `series` | `Vec<ChartSeries>` | empty | Missing values break the line. |
-| `area` | `bool` | `false` | Fills under each line. |
-| `markers` | `LineChartMarkers` | `Auto` | `All`, `None`, `Every(n)`, or `true`/`false`. |
-| `x_scale` | `LineChartScale` | `Categorical` | `Linear` for numbers, `Time` for ISO dates or timestamps. |
-| `domain`, `x_domain` | `Option<ChartBounds>` | from the data | |
-| `width`, `height` | `Option<f64>` | 640 × 240 | `viewBox` size, at least 240. |
-| `reference_value` | `Option<f64>` | none | A dashed reference line. |
-| `annotations` | `Vec<LineChartAnnotation>` | empty | `LineChartAnnotation::y(id, label, value)` or `::x(id, label, x)`. |
-| `interactive` | `bool` | `false` | Inspection panel, crosshair, live announcements, and series toggles. |
-| `sync_group` | `Option<String>` | none | Charts in a group move their cursor together. |
-| `cursor` | `Option<LineChartCursor>` | uncontrolled | `At(x)` or `Cleared` controls the cursor. |
-| `on_cursor_change` | `Option<EventHandler<Option<ChartX>>>` | none | Called on every inspection move. |
-| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none | |
+| Prop                 | Type                                         | Default       | Notes                                                                |
+| -------------------- | -------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| `series`             | `Vec<ChartSeries>`                           | empty         | Missing values break the line.                                       |
+| `area`               | `bool`                                       | `false`       | Fills under each line.                                               |
+| `markers`            | `LineChartMarkers`                           | `Auto`        | `All`, `None`, `Every(n)`, or `true`/`false`.                        |
+| `x_scale`            | `LineChartScale`                             | `Categorical` | `Linear` for numbers, `Time` for ISO dates or timestamps.            |
+| `domain`, `x_domain` | `Option<ChartBounds>`                        | from the data |                                                                      |
+| `width`, `height`    | `Option<f64>`                                | 640 × 240     | `viewBox` size, at least 240.                                        |
+| `reference_value`    | `Option<f64>`                                | none          | A dashed reference line.                                             |
+| `annotations`        | `Vec<LineChartAnnotation>`                   | empty         | `LineChartAnnotation::y(id, label, value)` or `::x(id, label, x)`.   |
+| `interactive`        | `bool`                                       | `false`       | Inspection panel, crosshair, live announcements, and series toggles. |
+| `sync_group`         | `Option<String>`                             | none          | Charts in a group move their cursor together.                        |
+| `cursor`             | `Option<LineChartCursor>`                    | uncontrolled  | `At(x)` or `Cleared` controls the cursor.                            |
+| `on_cursor_change`   | `Option<EventHandler<Option<ChartX>>>`       | none          | Called on every inspection move.                                     |
+| `on_datum_activate`  | `Option<EventHandler<ChartDatumActivation>>` | none          |                                                                      |
 
 ```rust
 let mut inspected = use_signal(|| None::<ChartX>);
@@ -179,14 +179,14 @@ the client mounts, like lumen-react's progressive enhancement.
 
 Shares of a whole as a donut or a pie, with a legend and a share table.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `series` | `ChartSeries` | empty `"pie"` series | Only finite, positive values are drawn. |
-| `variant` | `PieChartVariant` | `Donut` | `Pie` fills the circle. |
-| `center_value`, `center_label` | `Option<String>` | none | Donut center text, also read by screen readers. |
-| `value_formatter` | `Option<Callback<f64, String>>` | `String(value)` | |
-| `show_legend`, `show_table` | `bool` | `true` | |
-| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none | |
+| Prop                           | Type                                         | Default              | Notes                                           |
+| ------------------------------ | -------------------------------------------- | -------------------- | ----------------------------------------------- |
+| `series`                       | `ChartSeries`                                | empty `"pie"` series | Only finite, positive values are drawn.         |
+| `variant`                      | `PieChartVariant`                            | `Donut`              | `Pie` fills the circle.                         |
+| `center_value`, `center_label` | `Option<String>`                             | none                 | Donut center text, also read by screen readers. |
+| `value_formatter`              | `Option<Callback<f64, String>>`              | `String(value)`      |                                                 |
+| `show_legend`, `show_table`    | `bool`                                       | `true`               |                                                 |
+| `on_datum_activate`            | `Option<EventHandler<ChartDatumActivation>>` | none                 |                                                 |
 
 ```rust
 rsx! {
@@ -210,15 +210,15 @@ Renderer notes: shares are formatted like `Intl.NumberFormat('en-US', { style: '
 
 Points and bubbles on two numeric axes, with reference lines and regions.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `series` | `Vec<ChartSeries>` | empty | `x` is numeric (or an ISO date on `Time`); `size` draws bubbles. |
-| `x_scale` | `ScatterChartScale` | `Linear` | `Log` skips non-positive x values. |
-| `domain`, `x_domain` | `Option<ChartBounds>` | padded data extent | Explicit bounds crop exactly. |
-| `references` | `Vec<ScatterChartReference>` | empty | `x` or `y` draws a line; `x_end` and `y_end` make a region. |
-| `format_value`, `format_y` | `Option<Callback<f64, String>>` | `String(value)` | `format_y` defaults to `format_value`. |
-| `format_x` | `Option<Callback<ChartX, String>>` | `String(x)` | |
-| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none | |
+| Prop                       | Type                                         | Default            | Notes                                                            |
+| -------------------------- | -------------------------------------------- | ------------------ | ---------------------------------------------------------------- |
+| `series`                   | `Vec<ChartSeries>`                           | empty              | `x` is numeric (or an ISO date on `Time`); `size` draws bubbles. |
+| `x_scale`                  | `ScatterChartScale`                          | `Linear`           | `Log` skips non-positive x values.                               |
+| `domain`, `x_domain`       | `Option<ChartBounds>`                        | padded data extent | Explicit bounds crop exactly.                                    |
+| `references`               | `Vec<ScatterChartReference>`                 | empty              | `x` or `y` draws a line; `x_end` and `y_end` make a region.      |
+| `format_value`, `format_y` | `Option<Callback<f64, String>>`              | `String(value)`    | `format_y` defaults to `format_value`.                           |
+| `format_x`                 | `Option<Callback<ChartX, String>>`           | `String(x)`        |                                                                  |
+| `on_datum_activate`        | `Option<EventHandler<ChartDatumActivation>>` | none               |                                                                  |
 
 ```rust
 rsx! {
@@ -245,14 +245,14 @@ Renderer notes: an invalid domain renders the invalid-data status (lumen-react t
 
 A grid of values colored on a sequential or diverging scale, with a color legend.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `data` | `Vec<HeatmapDatum>` | empty | `HeatmapDatum::new(x, y, value)`; the first cell wins per coordinate. |
-| `color_scale` | `HeatmapColorScale` | `Sequential` | `Diverging` centers on `midpoint`. |
-| `midpoint` | `f64` | `0` | |
-| `domain` | `Option<ChartBounds>` | from the data | |
-| `show_legend`, `show_table` | `bool` | `true` | |
-| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none | Available cells only. |
+| Prop                        | Type                                         | Default       | Notes                                                                 |
+| --------------------------- | -------------------------------------------- | ------------- | --------------------------------------------------------------------- |
+| `data`                      | `Vec<HeatmapDatum>`                          | empty         | `HeatmapDatum::new(x, y, value)`; the first cell wins per coordinate. |
+| `color_scale`               | `HeatmapColorScale`                          | `Sequential`  | `Diverging` centers on `midpoint`.                                    |
+| `midpoint`                  | `f64`                                        | `0`           |                                                                       |
+| `domain`                    | `Option<ChartBounds>`                        | from the data |                                                                       |
+| `show_legend`, `show_table` | `bool`                                       | `true`        |                                                                       |
+| `on_datum_activate`         | `Option<EventHandler<ChartDatumActivation>>` | none          | Available cells only.                                                 |
 
 ```rust
 rsx! {
@@ -275,13 +275,13 @@ supports it; missing cells are marked with `×`.
 
 Low-to-high intervals across categories, joined into a band.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `data` | `Vec<RangeChartDatum>` | empty | `RangeChartDatum::new(x, low, high)`; a missing bound breaks the band. |
-| `tone` | `ChartTone` | `Series1` | Band color. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | |
-| `show_table` | `bool` | `true` | Lists every row, including incomplete ones. |
-| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none | |
+| Prop                | Type                                         | Default         | Notes                                                                  |
+| ------------------- | -------------------------------------------- | --------------- | ---------------------------------------------------------------------- |
+| `data`              | `Vec<RangeChartDatum>`                       | empty           | `RangeChartDatum::new(x, low, high)`; a missing bound breaks the band. |
+| `tone`              | `ChartTone`                                  | `Series1`       | Band color.                                                            |
+| `format_value`      | `Option<Callback<f64, String>>`              | `String(value)` |                                                                        |
+| `show_table`        | `bool`                                       | `true`          | Lists every row, including incomplete ones.                            |
+| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none            |                                                                        |
 
 ```rust
 rsx! {
@@ -301,12 +301,12 @@ rsx! {
 
 Bars, lines, and areas on one shared value scale.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `series` | `Vec<ComboChartSeries>` | empty | `ComboChartSeries::bar(series)`, `::line(series)`, or `::area(series)`. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | |
-| `show_legend`, `show_table` | `bool` | `true` | |
-| `on_datum_activate` | `Option<EventHandler<ChartDatumActivation>>` | none | |
+| Prop                        | Type                                         | Default         | Notes                                                                   |
+| --------------------------- | -------------------------------------------- | --------------- | ----------------------------------------------------------------------- |
+| `series`                    | `Vec<ComboChartSeries>`                      | empty           | `ComboChartSeries::bar(series)`, `::line(series)`, or `::area(series)`. |
+| `format_value`              | `Option<Callback<f64, String>>`              | `String(value)` |                                                                         |
+| `show_legend`, `show_table` | `bool`                                       | `true`          |                                                                         |
+| `on_datum_activate`         | `Option<EventHandler<ChartDatumActivation>>` | none            |                                                                         |
 
 ```rust
 rsx! {
@@ -324,16 +324,16 @@ rsx! {
 
 A grid of days between two ISO dates, grouped into week columns and shaded by value.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `data` | `Vec<CalendarHeatmapDatum>` | empty | One entry per day; each date must fall in the range, once. |
-| `start_date`, `end_date` | `String` | required | Strict `YYYY-MM-DD`; at most 3,660 days. |
-| `week_starts_on` | `CalendarHeatmapWeekStart` | `Sunday` | `Monday` starts columns on Monday. |
-| `domain` | `Option<ChartDomain>` | data extent | Must enclose every value. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values in tooltips, legend, and table. |
-| `format_date` | `Option<Callback<String, String>>` | the ISO date | Formats dates in the range, tooltips, and table. |
-| `weekday_labels` | `Option<Vec<String>>` | `Sun`…`Sat` | Seven labels indexed Sunday through Saturday. |
-| `show_table` | `bool` | `true` | When `false`, a screen reader list carries the values. |
+| Prop                     | Type                               | Default         | Notes                                                      |
+| ------------------------ | ---------------------------------- | --------------- | ---------------------------------------------------------- |
+| `data`                   | `Vec<CalendarHeatmapDatum>`        | empty           | One entry per day; each date must fall in the range, once. |
+| `start_date`, `end_date` | `String`                           | required        | Strict `YYYY-MM-DD`; at most 3,660 days.                   |
+| `week_starts_on`         | `CalendarHeatmapWeekStart`         | `Sunday`        | `Monday` starts columns on Monday.                         |
+| `domain`                 | `Option<ChartDomain>`              | data extent     | Must enclose every value.                                  |
+| `format_value`           | `Option<Callback<f64, String>>`    | `String(value)` | Formats values in tooltips, legend, and table.             |
+| `format_date`            | `Option<Callback<String, String>>` | the ISO date    | Formats dates in the range, tooltips, and table.           |
+| `weekday_labels`         | `Option<Vec<String>>`              | `Sun`…`Sat`     | Seven labels indexed Sunday through Saturday.              |
+| `show_table`             | `bool`                             | `true`          | When `false`, a screen reader list carries the values.     |
 
 ```rust
 rsx! {
@@ -361,12 +361,12 @@ calendar days in UTC, independent of the device time zone.
 
 Stage-by-stage drop-off, with bars sized relative to the largest stage.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `data` | `Vec<FunnelChartDatum>` | empty | Non-blank unique ids and labels; values are zero or more, or `None`. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats stage values. |
-| `labels` | `Option<ChartLabels>` | English | Empty, invalid, and table text. |
-| `show_table` | `bool` | `true` | The collapsible data table. |
+| Prop           | Type                            | Default         | Notes                                                                |
+| -------------- | ------------------------------- | --------------- | -------------------------------------------------------------------- |
+| `data`         | `Vec<FunnelChartDatum>`         | empty           | Non-blank unique ids and labels; values are zero or more, or `None`. |
+| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats stage values.                                                |
+| `labels`       | `Option<ChartLabels>`           | English         | Empty, invalid, and table text.                                      |
+| `show_table`   | `bool`                          | `true`          | The collapsible data table.                                          |
 
 ```rust
 rsx! {
@@ -388,13 +388,13 @@ and Dioxus Native. Unknown stages show "Not available" without a bar.
 
 Distributions side by side: whiskers, quartile box, median, and outliers on one shared scale.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `data` | `Vec<BoxPlotDatum>` | empty | All five statistics in order, or none (`BoxPlotDatum::missing`). |
-| `domain` | `Option<ChartDomain>` | data extent | Must enclose every statistic and outlier. |
-| `statistic_labels` | `Option<BoxPlotStatisticLabels>` | English | Override names with struct update syntax. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats statistics and ticks. |
-| `show_table` | `bool` | `true` | When `false`, a screen reader list carries the exact values. |
+| Prop               | Type                             | Default         | Notes                                                            |
+| ------------------ | -------------------------------- | --------------- | ---------------------------------------------------------------- |
+| `data`             | `Vec<BoxPlotDatum>`              | empty           | All five statistics in order, or none (`BoxPlotDatum::missing`). |
+| `domain`           | `Option<ChartDomain>`            | data extent     | Must enclose every statistic and outlier.                        |
+| `statistic_labels` | `Option<BoxPlotStatisticLabels>` | English         | Override names with struct update syntax.                        |
+| `format_value`     | `Option<Callback<f64, String>>`  | `String(value)` | Formats statistics and ticks.                                    |
+| `show_table`       | `bool`                           | `true`          | When `false`, a screen reader list carries the exact values.     |
 
 ```rust
 rsx! {
@@ -416,15 +416,15 @@ Partial or unordered statistics mark the whole chart invalid rather than droppin
 
 Progress toward a goal: the actual value as a bar, the target as a marker, and optional bands.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `Option<f64>` | `None` | The actual value; `None` reads "Not available". |
-| `target` | `f64` | required | The goal. |
-| `ranges` | `Vec<BulletChartRange>` | empty | Qualitative bands, sorted by their end. |
-| `domain` | `Option<ChartDomain>` | zero through the largest value | Must include zero and every value. |
-| `value_label`, `target_label` | `String` | `Value`, `Target` | Visible names. |
-| `tone` | `ChartTone` | `Series1` | The bar color. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values, ticks, and bands. |
+| Prop                          | Type                            | Default                        | Notes                                           |
+| ----------------------------- | ------------------------------- | ------------------------------ | ----------------------------------------------- |
+| `value`                       | `Option<f64>`                   | `None`                         | The actual value; `None` reads "Not available". |
+| `target`                      | `f64`                           | required                       | The goal.                                       |
+| `ranges`                      | `Vec<BulletChartRange>`         | empty                          | Qualitative bands, sorted by their end.         |
+| `domain`                      | `Option<ChartDomain>`           | zero through the largest value | Must include zero and every value.              |
+| `value_label`, `target_label` | `String`                        | `Value`, `Target`              | Visible names.                                  |
+| `tone`                        | `ChartTone`                     | `Series1`                      | The bar color.                                  |
+| `format_value`                | `Option<Callback<f64, String>>` | `String(value)`                | Formats values, ticks, and bands.               |
 
 ```rust
 rsx! {
@@ -449,13 +449,13 @@ status.
 
 A ranking of single values: each row draws a stem from zero to a dot.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `data` | `Vec<ChartComparisonDatum>` | empty | Unique non-blank ids and labels; values may be `None`. |
-| `domain` | `Option<ChartDomain>` | zero through the data extent | Must enclose every value. |
-| `value_label` | `Option<String>` | `Value` | The value column name. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values and ticks. |
-| `show_table` | `bool` | `true` | The collapsible data table. |
+| Prop           | Type                            | Default                      | Notes                                                  |
+| -------------- | ------------------------------- | ---------------------------- | ------------------------------------------------------ |
+| `data`         | `Vec<ChartComparisonDatum>`     | empty                        | Unique non-blank ids and labels; values may be `None`. |
+| `domain`       | `Option<ChartDomain>`           | zero through the data extent | Must enclose every value.                              |
+| `value_label`  | `Option<String>`                | `Value`                      | The value column name.                                 |
+| `format_value` | `Option<Callback<f64, String>>` | `String(value)`              | Formats values and ticks.                              |
+| `show_table`   | `bool`                          | `true`                       | The collapsible data table.                            |
 
 ```rust
 rsx! {
@@ -477,13 +477,13 @@ when the heading is not enough. `reference` values are ignored.
 
 Before-and-after pairs: each row connects a reference dot to the current value.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `data` | `Vec<ChartComparisonDatum>` | empty | Set `reference` with `with_reference`. |
-| `domain` | `Option<ChartDomain>` | zero through values and references | Must enclose both. |
-| `reference_label` | `String` | `Before` | The reference column name. |
-| `value_label` | `Option<String>` | `Value` | The value column name. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values and ticks. |
+| Prop              | Type                            | Default                            | Notes                                  |
+| ----------------- | ------------------------------- | ---------------------------------- | -------------------------------------- |
+| `data`            | `Vec<ChartComparisonDatum>`     | empty                              | Set `reference` with `with_reference`. |
+| `domain`          | `Option<ChartDomain>`           | zero through values and references | Must enclose both.                     |
+| `reference_label` | `String`                        | `Before`                           | The reference column name.             |
+| `value_label`     | `Option<String>`                | `Value`                            | The value column name.                 |
+| `format_value`    | `Option<Callback<f64, String>>` | `String(value)`                    | Formats values and ticks.              |
 
 ```rust
 rsx! {
@@ -505,14 +505,14 @@ known dot. The markup matches lumen-react on every renderer.
 
 A distribution over application-supplied bins; bar widths follow the bin boundaries.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `bins` | `Vec<HistogramBin>` | empty | Sorted by start; must not overlap. |
-| `frequency` | `HistogramFrequency` | `Count` | `Density` divides by the bin width and allows unequal widths. |
-| `tone` | `ChartTone` | `Series1` | The bar color. |
-| `value_label` | `Option<String>` | `Count` or `Frequency density` | The value axis title. |
-| `format_boundary` | `Option<Callback<f64, String>>` | `String(value)` | Formats bin boundaries. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values and ticks. |
+| Prop              | Type                            | Default                        | Notes                                                         |
+| ----------------- | ------------------------------- | ------------------------------ | ------------------------------------------------------------- |
+| `bins`            | `Vec<HistogramBin>`             | empty                          | Sorted by start; must not overlap.                            |
+| `frequency`       | `HistogramFrequency`            | `Count`                        | `Density` divides by the bin width and allows unequal widths. |
+| `tone`            | `ChartTone`                     | `Series1`                      | The bar color.                                                |
+| `value_label`     | `Option<String>`                | `Count` or `Frequency density` | The value axis title.                                         |
+| `format_boundary` | `Option<Callback<f64, String>>` | `String(value)`                | Formats bin boundaries.                                       |
+| `format_value`    | `Option<Callback<f64, String>>` | `String(value)`                | Formats values and ticks.                                     |
 
 ```rust
 rsx! {
@@ -536,12 +536,12 @@ the data.
 
 Running totals: each step spans from the previous balance to the new one, with connectors.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `data` | `Vec<WaterfallChartDatum>` | empty | `WaterfallChartDatum::delta` changes the balance; `total` resets it. |
-| `value_label` | `Option<String>` | `Value` | The value axis title. |
-| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values, ticks, and boundaries. |
-| `show_table` | `bool` | `true` | The collapsible data table. |
+| Prop           | Type                            | Default         | Notes                                                                |
+| -------------- | ------------------------------- | --------------- | -------------------------------------------------------------------- |
+| `data`         | `Vec<WaterfallChartDatum>`      | empty           | `WaterfallChartDatum::delta` changes the balance; `total` resets it. |
+| `value_label`  | `Option<String>`                | `Value`         | The value axis title.                                                |
+| `format_value` | `Option<Callback<f64, String>>` | `String(value)` | Formats values, ticks, and boundaries.                               |
+| `show_table`   | `bool`                          | `true`          | The collapsible data table.                                          |
 
 ```rust
 rsx! {
@@ -567,11 +567,11 @@ the data.
 
 A wrapper that marks a chart for motion between data updates.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
+| Prop       | Type                  | Default    | Notes                                       |
+| ---------- | --------------------- | ---------- | ------------------------------------------- |
 | `duration` | `ChartMotionDuration` | `Standard` | `Fast`, `Standard`, or `Slow` motion token. |
-| `class` | `Option<String>` | none | Classes for the wrapper `div`. |
-| `children` | `Element` | none | The chart to wrap. |
+| `class`    | `Option<String>`      | none       | Classes for the wrapper `div`.              |
+| `children` | `Element`             | none       | The chart to wrap.                          |
 
 ```rust
 let mut visits = use_signal(|| 1200.0);

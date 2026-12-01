@@ -1964,6 +1964,121 @@ mod examples {
         }
     }
 
+    mod foundation_card_header {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Card {
+                    CardHeader {
+                        CardTitle { "Usage" }
+                        CardDescription { "Resets on the first of each month." }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CardHeader example rendered nothing");
+        }
+    }
+
+    mod foundation_card_title {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Card {
+                    CardHeader { CardTitle { "Billing" } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CardTitle example rendered nothing");
+        }
+    }
+
+    mod foundation_card_description {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Card {
+                    CardHeader {
+                        CardTitle { "Team members" }
+                        CardDescription { "Invite people to collaborate on this workspace." }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CardDescription example rendered nothing");
+        }
+    }
+
+    mod foundation_card_content {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Card {
+                    CardContent { "Billed yearly. Cancel anytime." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CardContent example rendered nothing");
+        }
+    }
+
+    mod foundation_card_footer {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Card {
+                    CardContent { "Your trial ends in 3 days." }
+                    CardFooter {
+                        Button { variant: ButtonVariant::Secondary, "Later" }
+                        Button { "Upgrade" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CardFooter example rendered nothing");
+        }
+    }
+
     mod foundation_badge {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
@@ -2169,6 +2284,29 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the Field example rendered nothing");
+        }
+    }
+
+    mod foundation_field_error {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Field { control_id: "username", invalid: true,
+                    Label { r#for: "username", "Username" }
+                    Input { id: "username", value: "a" }
+                    FieldError { message: "Use at least 3 characters." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FieldError example rendered nothing");
         }
     }
 

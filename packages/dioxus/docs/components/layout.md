@@ -17,15 +17,15 @@ A stack of `details` disclosures with single or multiple open items. Compose it 
 `AccordionItem`, `AccordionTrigger` (the `summary`), and `AccordionContent`. A `Collapsible` with a
 `value` also joins the accordion's state.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `AccordionVariant` | `Default` | `Default`, `Flush`, or `Hairline` |
-| `icon` | `AccordionIcon` | `Chevron` | `Chevron`, `None`, or `Plus` for every item |
-| `r#type` | `AccordionType` | `Multiple` | `Single` keeps at most one item open |
-| `collapsible` | `bool` | `true` | In single mode, whether the open item can close |
-| `value` | `Option<Vec<String>>` | `None` | Open item values; makes the accordion controlled |
-| `default_value` | `Vec<String>` | `[]` | Initially open values when uncontrolled |
-| `on_value_change` | `EventHandler<Vec<String>>` | | Called with the next open values |
+| Prop              | Type                        | Default    | Description                                      |
+| ----------------- | --------------------------- | ---------- | ------------------------------------------------ |
+| `variant`         | `AccordionVariant`          | `Default`  | `Default`, `Flush`, or `Hairline`                |
+| `icon`            | `AccordionIcon`             | `Chevron`  | `Chevron`, `None`, or `Plus` for every item      |
+| `r#type`          | `AccordionType`             | `Multiple` | `Single` keeps at most one item open             |
+| `collapsible`     | `bool`                      | `true`     | In single mode, whether the open item can close  |
+| `value`           | `Option<Vec<String>>`       | `None`     | Open item values; makes the accordion controlled |
+| `default_value`   | `Vec<String>`               | `[]`       | Initially open values when uncontrolled          |
+| `on_value_change` | `EventHandler<Vec<String>>` |            | Called with the next open values                 |
 
 `AccordionItem` takes a required `value`. `AccordionTrigger` and `AccordionContent` take `class`
 and global attributes.
@@ -61,10 +61,10 @@ the browser's native behavior on the web only.
 
 Keeps content at a fixed width-to-height ratio.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `ratio` | `String` | `"16 / 9"` | CSS `aspect-ratio` value |
-| `style` | `Option<String>` | `None` | Appended after the ratio |
+| Prop    | Type             | Default    | Description              |
+| ------- | ---------------- | ---------- | ------------------------ |
+| `ratio` | `String`         | `"16 / 9"` | CSS `aspect-ratio` value |
+| `style` | `Option<String>` | `None`     | Appended after the ratio |
 
 ```rust
 rsx! {
@@ -80,13 +80,13 @@ Renderer notes: identical on every renderer.
 
 A single `details` disclosure. Compose it with `CollapsibleTrigger` and `CollapsibleContent`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `open` | `Option<bool>` | `None` | Open state; makes it controlled |
-| `default_open` | `bool` | `false` | Initial state when uncontrolled |
-| `on_open_change` | `EventHandler<bool>` | | Called with the next state |
-| `icon` | `Option<CollapsibleIcon>` | `None` | `Chevron`, `None`, or `Plus`; unset inherits the accordion icon |
-| `value` | `Option<String>` | `None` | Joins the surrounding `Accordion` under this value |
+| Prop             | Type                      | Default | Description                                                     |
+| ---------------- | ------------------------- | ------- | --------------------------------------------------------------- |
+| `open`           | `Option<bool>`            | `None`  | Open state; makes it controlled                                 |
+| `default_open`   | `bool`                    | `false` | Initial state when uncontrolled                                 |
+| `on_open_change` | `EventHandler<bool>`      |         | Called with the next state                                      |
+| `icon`           | `Option<CollapsibleIcon>` | `None`  | `Chevron`, `None`, or `Plus`; unset inherits the accordion icon |
+| `value`          | `Option<String>`          | `None`  | Joins the surrounding `Accordion` under this value              |
 
 ```rust
 let mut open = use_signal(|| false);
@@ -105,10 +105,10 @@ Renderer notes: same as `Accordion`.
 
 Centers page content and caps its width.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `size` | `ContainerSize` | `Lg` | `Sm`, `Md`, `Lg`, or `Full` |
-| `r#as` | `ContainerElement` | `Div` | The rendered element, like the React `as` prop |
+| Prop   | Type               | Default | Description                                    |
+| ------ | ------------------ | ------- | ---------------------------------------------- |
+| `size` | `ContainerSize`    | `Lg`    | `Sm`, `Md`, `Lg`, or `Full`                    |
+| `r#as` | `ContainerElement` | `Div`   | The rendered element, like the React `as` prop |
 
 ```rust
 rsx! {
@@ -126,9 +126,9 @@ Renderer notes: identical on every renderer. `r#as` offers `Div`, `Section`, `Ma
 Sets `dir` on a wrapper and shares the direction with descendants through `use_direction()`.
 `Resizable`, `KanbanBoard`, and `Carousel` read it to flip horizontal arrow keys.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dir` | `DirectionValue` | `Ltr` | `Ltr`, `Rtl`, or `Auto` |
+| Prop  | Type             | Default | Description             |
+| ----- | ---------------- | ------- | ----------------------- |
+| `dir` | `DirectionValue` | `Ltr`   | `Ltr`, `Rtl`, or `Auto` |
 
 ```rust
 rsx! {
@@ -146,10 +146,10 @@ elsewhere does not flip the keys.
 
 A responsive list of product features. Compose it with `FeatureGridItem`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `columns` | `u8` | `3` | Most columns on wide containers; clamps to 2-4 |
-| `variant` | `FeatureGridVariant` | `Plain` | `Plain` or `Card` |
+| Prop      | Type                 | Default | Description                                    |
+| --------- | -------------------- | ------- | ---------------------------------------------- |
+| `columns` | `u8`                 | `3`     | Most columns on wide containers; clamps to 2-4 |
+| `variant` | `FeatureGridVariant` | `Plain` | `Plain` or `Card`                              |
 
 `FeatureGridItem` takes `title: Element` and optional `description`, `href`, `icon`, `index`, and
 `heading_level` (default 3).
@@ -173,13 +173,13 @@ Renderer notes: identical on every renderer.
 
 A landing hero labelled by its own heading.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `Element` | required | The title; its id names the section |
-| `eyebrow`, `description`, `actions`, `footnote`, `aside` | `Option<Element>` | `None` | Optional parts |
-| `layout` | `HeroLayout` | `Split` | `Split` or `Centered` |
-| `heading_level` | `Option<i64>` | `1` | Clamps to 1-6 |
-| `id` | `Option<String>` | generated | Section id; the title id is `{id}-title` |
+| Prop                                                     | Type              | Default   | Description                              |
+| -------------------------------------------------------- | ----------------- | --------- | ---------------------------------------- |
+| `title`                                                  | `Element`         | required  | The title; its id names the section      |
+| `eyebrow`, `description`, `actions`, `footnote`, `aside` | `Option<Element>` | `None`    | Optional parts                           |
+| `layout`                                                 | `HeroLayout`      | `Split`   | `Split` or `Centered`                    |
+| `heading_level`                                          | `Option<i64>`     | `1`       | Clamps to 1-6                            |
+| `id`                                                     | `Option<String>`  | generated | Section id; the title id is `{id}-title` |
 
 ```rust
 rsx! {
@@ -199,11 +199,11 @@ Renderer notes: identical on every renderer.
 The top of a page or app view: eyebrow, title, description, actions, and a leading tile. Children
 render in a body row under the header.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `Element` | required | The page title |
-| `eyebrow`, `description`, `actions`, `leading` | `Option<Element>` | `None` | Optional parts |
-| `heading_level` | `Option<i64>` | `1` | Clamps to 1-6 |
+| Prop                                           | Type              | Default  | Description    |
+| ---------------------------------------------- | ----------------- | -------- | -------------- |
+| `title`                                        | `Element`         | required | The page title |
+| `eyebrow`, `description`, `actions`, `leading` | `Option<Element>` | `None`   | Optional parts |
+| `heading_level`                                | `Option<i64>`     | `1`      | Clamps to 1-6  |
 
 ```rust
 rsx! {
@@ -221,8 +221,8 @@ Renderer notes: identical on every renderer.
 
 Styles plain HTML content such as rendered Markdown.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop         | Type              | Default   | Description              |
+| ------------ | ----------------- | --------- | ------------------------ |
 | `appearance` | `ProseAppearance` | `Default` | `Default` or `Editorial` |
 
 ```rust
@@ -240,12 +240,12 @@ Renderer notes: identical on every renderer.
 
 A heading row for a section, with an optional neutral count read as "Title (count)".
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `Element` | required | The section title |
-| `count` | `Option<String>` | `None` | Count after the title; blank values are ignored |
-| `eyebrow`, `description`, `actions`, `leading` | `Option<Element>` | `None` | Optional parts |
-| `heading_level` | `Option<i64>` | `2` | Clamps to 1-6 |
+| Prop                                           | Type              | Default  | Description                                     |
+| ---------------------------------------------- | ----------------- | -------- | ----------------------------------------------- |
+| `title`                                        | `Element`         | required | The section title                               |
+| `count`                                        | `Option<String>`  | `None`   | Count after the title; blank values are ignored |
+| `eyebrow`, `description`, `actions`, `leading` | `Option<Element>` | `None`   | Optional parts                                  |
+| `heading_level`                                | `Option<i64>`     | `2`      | Clamps to 1-6                                   |
 
 ```rust
 rsx! {
@@ -263,14 +263,14 @@ Renderer notes: identical on every renderer.
 
 A one-dimensional flex layout on Lumen's spacing scale.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `direction` | `Orientation` | `Vertical` | Main axis |
-| `gap` | `StackGap` | `Group` | `None`, `Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xl2`, `Xl3`, `Related`, `Group`, or `Section` |
-| `align` | `StackAlign` | `Stretch` | `Start`, `Center`, `End`, or `Stretch` |
-| `justify` | `StackJustify` | `Start` | `Start`, `Center`, `End`, or `Between` |
-| `wrap` | `bool` | `false` | Wraps children |
-| `r#as` | `StackElement` | `Div` | The rendered element |
+| Prop        | Type           | Default    | Description                                                                          |
+| ----------- | -------------- | ---------- | ------------------------------------------------------------------------------------ |
+| `direction` | `Orientation`  | `Vertical` | Main axis                                                                            |
+| `gap`       | `StackGap`     | `Group`    | `None`, `Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xl2`, `Xl3`, `Related`, `Group`, or `Section` |
+| `align`     | `StackAlign`   | `Stretch`  | `Start`, `Center`, `End`, or `Stretch`                                               |
+| `justify`   | `StackJustify` | `Start`    | `Start`, `Center`, `End`, or `Between`                                               |
+| `wrap`      | `bool`         | `false`    | Wraps children                                                                       |
+| `r#as`      | `StackElement` | `Div`      | The rendered element                                                                 |
 
 ```rust
 rsx! {
@@ -287,12 +287,12 @@ Renderer notes: identical on every renderer.
 
 A responsive CSS grid on Lumen's spacing scale.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `columns` | `GridColumns` | `Auto` | `One`, `Two`, `Three`, `Four`, `Six`, `Twelve`, or `Auto` |
-| `gap` | `GridGap` | `Group` | Same scale as `Stack` |
-| `min_item_width` | `Option<String>` | `None` | Minimum item width for automatic columns |
-| `r#as` | `GridElement` | `Div` | The rendered element |
+| Prop             | Type             | Default | Description                                               |
+| ---------------- | ---------------- | ------- | --------------------------------------------------------- |
+| `columns`        | `GridColumns`    | `Auto`  | `One`, `Two`, `Three`, `Four`, `Six`, `Twelve`, or `Auto` |
+| `gap`            | `GridGap`        | `Group` | Same scale as `Stack`                                     |
+| `min_item_width` | `Option<String>` | `None`  | Minimum item width for automatic columns                  |
+| `r#as`           | `GridElement`    | `Div`   | The rendered element                                      |
 
 ```rust
 rsx! {
@@ -310,10 +310,10 @@ Renderer notes: identical on every renderer.
 
 Numbered documentation or quick-start steps. Compose it with `StepsItem`. Numbering is CSS only.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `layout` | `StepsLayout` | `List` | `List` or `Rail` |
-| `start` | `Option<i64>` | `1` | First number; values beyond one million in either direction use 1 |
+| Prop     | Type          | Default | Description                                                       |
+| -------- | ------------- | ------- | ----------------------------------------------------------------- |
+| `layout` | `StepsLayout` | `List`  | `List` or `Rail`                                                  |
+| `start`  | `Option<i64>` | `1`     | First number; values beyond one million in either direction use 1 |
 
 `StepsItem` takes `title: Element`, an optional `marker`, `announce_marker` (exposes a custom
 marker to screen readers), and `heading_level` (default 3).
@@ -333,9 +333,9 @@ Renderer notes: identical on every renderer.
 
 A labelled group of controls with the `toolbar` role.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `aria_label` | `String` | `"Toolbar"` | Accessible name |
+| Prop          | Type          | Default      | Description      |
+| ------------- | ------------- | ------------ | ---------------- |
+| `aria_label`  | `String`      | `"Toolbar"`  | Accessible name  |
 | `orientation` | `Orientation` | `Horizontal` | Layout direction |
 
 ```rust
@@ -354,8 +354,8 @@ movement between controls.
 
 Hides content visually while keeping it available to assistive technology.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop        | Type   | Default | Description                                          |
+| ----------- | ------ | ------- | ---------------------------------------------------- |
 | `focusable` | `bool` | `false` | Shows the content while it has focus, for skip links |
 
 ```rust
@@ -370,12 +370,12 @@ Renderer notes: identical on every renderer.
 
 Tiles rotated text over its content through a non-interactive overlay.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `content` | `Option<String>` | `None` | Watermark text; takes precedence over `text` |
-| `text` | `String` | `"Confidential"` | Text when `content` is unset |
-| `gap` | `f64` | `120.0` | Tile size in pixels; values below 1 use 1 |
-| `rotate` | `f64` | `-22.0` | Rotation in degrees |
+| Prop      | Type             | Default          | Description                                  |
+| --------- | ---------------- | ---------------- | -------------------------------------------- |
+| `content` | `Option<String>` | `None`           | Watermark text; takes precedence over `text` |
+| `text`    | `String`         | `"Confidential"` | Text when `content` is unset                 |
+| `gap`     | `f64`            | `120.0`          | Tile size in pixels; values below 1 use 1    |
+| `rotate`  | `f64`            | `-22.0`          | Rotation in degrees                          |
 
 ```rust
 rsx! {
@@ -392,12 +392,12 @@ such as current Blitz, show the content without the tiled text.
 
 Keeps content stuck to an edge of its scroll container with `position: sticky`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `offset` | `f64` | `0.0` | Distance in pixels when no edge offset is set |
-| `offset_top` | `Option<f64>` | `None` | Distance from the top |
-| `offset_bottom` | `Option<f64>` | `None` | Distance from the bottom; sticks to the bottom |
-| `position` | `Option<AffixPosition>` | derived | `Top` or `Bottom` |
+| Prop            | Type                    | Default | Description                                    |
+| --------------- | ----------------------- | ------- | ---------------------------------------------- |
+| `offset`        | `f64`                   | `0.0`   | Distance in pixels when no edge offset is set  |
+| `offset_top`    | `Option<f64>`           | `None`  | Distance from the top                          |
+| `offset_bottom` | `Option<f64>`           | `None`  | Distance from the bottom; sticks to the bottom |
+| `position`      | `Option<AffixPosition>` | derived | `Top` or `Bottom`                              |
 
 ```rust
 rsx! {
@@ -414,9 +414,9 @@ relative positioning until it supports sticky.
 
 A bordered region that scrolls overflowing content.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `glass` | `Glass` | `Off` | `On`, `Subtle`, or `Strong` |
+| Prop    | Type    | Default | Description                 |
+| ------- | ------- | ------- | --------------------------- |
+| `glass` | `Glass` | `Off`   | `On`, `Subtle`, or `Strong` |
 
 ```rust
 rsx! {
@@ -434,15 +434,15 @@ Renderer notes: scrolling is the renderer's own; Blitz scrolls overflow containe
 Panes split by window-splitter handles. Compose it with `ResizablePanel`; a handle is inserted
 before every panel after the first.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `direction` | `ResizableDirection` | `Horizontal` | `Horizontal` or `Vertical` |
-| `default_sizes` | `Vec<f64>` | even split | Initial sizes in percent, normalized to 100 |
-| `min_size`, `max_size` | `Vec<f64>` | `12`, `88` | Per-pane limits; one value applies to all |
-| `panel_count` | `Option<usize>` | derived | Number of panels; set it or `default_sizes` for correct server-rendered sizes |
-| `reset_on_double_click` | `bool` | `true` | Two presses on a handle restore the default sizes |
-| `drag_extent` | `Option<f64>` | `800` | Pixels per 100 percent when the container cannot be measured |
-| `on_sizes_change` | `EventHandler<Vec<f64>>` | | Called after every resize or reset |
+| Prop                    | Type                     | Default      | Description                                                                   |
+| ----------------------- | ------------------------ | ------------ | ----------------------------------------------------------------------------- |
+| `direction`             | `ResizableDirection`     | `Horizontal` | `Horizontal` or `Vertical`                                                    |
+| `default_sizes`         | `Vec<f64>`               | even split   | Initial sizes in percent, normalized to 100                                   |
+| `min_size`, `max_size`  | `Vec<f64>`               | `12`, `88`   | Per-pane limits; one value applies to all                                     |
+| `panel_count`           | `Option<usize>`          | derived      | Number of panels; set it or `default_sizes` for correct server-rendered sizes |
+| `reset_on_double_click` | `bool`                   | `true`       | Two presses on a handle restore the default sizes                             |
+| `drag_extent`           | `Option<f64>`            | `800`        | Pixels per 100 percent when the container cannot be measured                  |
+| `on_sizes_change`       | `EventHandler<Vec<f64>>` |              | Called after every resize or reset                                            |
 
 `ResizablePanel` takes `r#as` (`ContainerElement`), `style`, and `class`.
 
@@ -487,9 +487,9 @@ utility classes, so it shows only where those utilities are available.
 A horizontally scrolling row of slides. Compose it with `CarouselViewport`, `CarouselItem`
 (`article` slides), `CarouselPrevious`, and `CarouselNext`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `glass` | `Glass` | `Off` | `On`, `Subtle`, or `Strong` |
+| Prop    | Type    | Default | Description                 |
+| ------- | ------- | ------- | --------------------------- |
+| `glass` | `Glass` | `Off`   | `On`, `Subtle`, or `Strong` |
 
 `CarouselPrevious` and `CarouselNext` take `variant` (default `Outline`), `size` (default `Sm`),
 and an optional label (default "Previous" and "Next").
@@ -524,10 +524,10 @@ A horizontally scrolling board that reports move requests. Compose it with `Kanb
 `KanbanItem` (`article[data-ui-kanban-item]`), and `KanbanHandle`. The app owns the data and
 applies each `KanbanMoveDetail`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `on_move_request` | `EventHandler<KanbanMoveDetail>` | | Called with `item_id`, `from_column`, `to_column`, and `input` |
-| `tabindex` | `String` | `"0"` | Tab order of the scrollable board |
+| Prop              | Type                             | Default | Description                                                    |
+| ----------------- | -------------------------------- | ------- | -------------------------------------------------------------- |
+| `on_move_request` | `EventHandler<KanbanMoveDetail>` |         | Called with `item_id`, `from_column`, `to_column`, and `input` |
+| `tabindex`        | `String`                         | `"0"`   | Tab order of the scrollable board                              |
 
 `KanbanItem` takes `item_id`, `busy` (sets `aria-busy` and ignores moves), and `id` (defaults to
 `item_id`). `KanbanHandle` renders a ghost, small button with
@@ -566,8 +566,8 @@ every renderer instead of HTML drag and drop, which Blitz lacks. The handle ther
 
 One column of a `KanbanBoard`, highlighted as a drop target while an item is dragged over it.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop    | Type     | Default  | Description                                 |
+| ------- | -------- | -------- | ------------------------------------------- |
 | `value` | `String` | required | Column identifier reported in move requests |
 
 ```rust
@@ -586,12 +586,12 @@ Renderer notes: same as `KanbanBoard`.
 A scrolling conversation that can keep the newest message in view. `MessageScrollerJump` renders a
 button that appears when the reader scrolls away and returns to the newest message.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `auto_scroll` | `bool` | `false` | Follows new messages while the reader is at the end |
-| `scroll_threshold` | `f64` | `32.0` | Pixels from the end that still count as the end |
-| `on_at_end_change` | `EventHandler<bool>` | | Called when the reader reaches or leaves the end |
-| `glass` | `Glass` | `Off` | `On`, `Subtle`, or `Strong` |
+| Prop               | Type                 | Default | Description                                         |
+| ------------------ | -------------------- | ------- | --------------------------------------------------- |
+| `auto_scroll`      | `bool`               | `false` | Follows new messages while the reader is at the end |
+| `scroll_threshold` | `f64`                | `32.0`  | Pixels from the end that still count as the end     |
+| `on_at_end_change` | `EventHandler<bool>` |         | Called when the reader reaches or leaves the end    |
+| `glass`            | `Glass`              | `Off`   | `On`, `Subtle`, or `Strong`                         |
 
 ```rust
 let mut messages = use_signal(|| vec!["Hello".to_string()]);

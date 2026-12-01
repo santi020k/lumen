@@ -37,13 +37,13 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `leading` | `Option<Element>` | none | Usually the sidebar trigger. |
-| `status` | `Option<Element>` | none | Badges or metadata. |
-| `actions` | `Option<Element>` | none | Trailing controls. |
-| `sticky` | `bool` | `false` | Pins the bar to its scroll container. |
-| `children` | `Element` | | The title or a breadcrumb. |
+| Prop       | Type              | Default | Notes                                 |
+| ---------- | ----------------- | ------- | ------------------------------------- |
+| `leading`  | `Option<Element>` | none    | Usually the sidebar trigger.          |
+| `status`   | `Option<Element>` | none    | Badges or metadata.                   |
+| `actions`  | `Option<Element>` | none    | Trailing controls.                    |
+| `sticky`   | `bool`            | `false` | Pins the bar to its scroll container. |
+| `children` | `Element`         |         | The title or a breadcrumb.            |
 
 Renders identically on every renderer.
 
@@ -57,11 +57,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `reveal_after` | `Option<f64>` | none | Hidden and inert until the page scrolls this far. |
-| `focus_target` | `Option<String>` | none | CSS selector focused after activation. |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | none | Called before scrolling. |
+| Prop           | Type                               | Default | Notes                                             |
+| -------------- | ---------------------------------- | ------- | ------------------------------------------------- |
+| `reveal_after` | `Option<f64>`                      | none    | Hidden and inert until the page scrolls this far. |
+| `focus_target` | `Option<String>`                   | none    | CSS selector focused after activation.            |
+| `onclick`      | `Option<EventHandler<MouseEvent>>` | none    | Called before scrolling.                          |
 
 With `reveal_after` or `focus_target` set, activation scrolls the window to the top (smoothly
 unless the user prefers reduced motion) and focuses the target on web and desktop. Dioxus Native
@@ -84,11 +84,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `items` | `Option<Vec<BreadcrumbItem>>` | none | Data mode. The first item marked `current`, or the last, is the current page and never links. |
-| `aria_label` | `String` | `Breadcrumb` | Landmark name. |
-| `children` | `Element` | | Slot mode, used when `items` is unset. |
+| Prop         | Type                          | Default      | Notes                                                                                         |
+| ------------ | ----------------------------- | ------------ | --------------------------------------------------------------------------------------------- |
+| `items`      | `Option<Vec<BreadcrumbItem>>` | none         | Data mode. The first item marked `current`, or the last, is the current page and never links. |
+| `aria_label` | `String`                      | `Breadcrumb` | Landmark name.                                                                                |
+| `children`   | `Element`                     |              | Slot mode, used when `items` is unset.                                                        |
 
 `breadcrumb_items` exposes the current-page resolution.
 
@@ -105,9 +105,9 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `children` | `Element` | | The buttons. Name the group with `role` and `aria_label`. |
+| Prop       | Type      | Default | Notes                                                     |
+| ---------- | --------- | ------- | --------------------------------------------------------- |
+| `children` | `Element` |         | The buttons. Name the group with `role` and `aria_label`. |
 
 ## ButtonLink
 
@@ -120,11 +120,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `variant` | `ButtonLinkVariant` | `Primary` | `Primary`, `Secondary`, `Ghost`, `Inline`, `Unstyled`. |
-| `shape` | `ButtonLinkShape` | `Default` | `Icon` for icon-only links; give them an `aria_label`. |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | none | Call `prevent_default` to route inside the app. |
+| Prop      | Type                               | Default   | Notes                                                  |
+| --------- | ---------------------------------- | --------- | ------------------------------------------------------ |
+| `variant` | `ButtonLinkVariant`                | `Primary` | `Primary`, `Secondary`, `Ghost`, `Inline`, `Unstyled`. |
+| `shape`   | `ButtonLinkShape`                  | `Default` | `Icon` for icon-only links; give them an `aria_label`. |
+| `onclick` | `Option<EventHandler<MouseEvent>>` | none      | Call `prevent_default` to route inside the app.        |
 
 lumen-react's `asChild` has no Dioxus equivalent.
 
@@ -147,13 +147,13 @@ rsx! {
 }
 ```
 
-| Part | Key props | Notes |
-| --- | --- | --- |
-| `Command` | `glass` | The `ui-command` surface. |
-| `CommandInput` | `on_value_change` | A `ui-input` of type `search`; the query filters the items. |
-| `CommandList` | | Optional wrapper (`data-slot="command-list"`). |
-| `CommandItem` | `value`, `disabled`, `onclick` | Hidden while the trimmed, case-insensitive query is not part of `value` (default: the item's own text). |
-| `CommandEmpty` | | Shown while a query matches nothing. |
+| Part           | Key props                      | Notes                                                                                                   |
+| -------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `Command`      | `glass`                        | The `ui-command` surface.                                                                               |
+| `CommandInput` | `on_value_change`              | A `ui-input` of type `search`; the query filters the items.                                             |
+| `CommandList`  |                                | Optional wrapper (`data-slot="command-list"`).                                                          |
+| `CommandItem`  | `value`, `disabled`, `onclick` | Hidden while the trimmed, case-insensitive query is not part of `value` (default: the item's own text). |
+| `CommandEmpty` |                                | Shown while a query matches nothing.                                                                    |
 
 `ArrowDown` and `ArrowUp` move from the field into the visible items and between them, `Home` and
 `End` jump to the ends, and `Escape` returns to the field. lumen-react's `Command` is only the
@@ -176,9 +176,9 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `context` | `Option<Element>` | none | The switcher, such as a select. |
+| Prop      | Type                | Default   | Notes                            |
+| --------- | ------------------- | --------- | -------------------------------- |
+| `context` | `Option<Element>`   | none      | The switcher, such as a select.  |
 | `variant` | `NavigationVariant` | `Default` | `Unstyled` keeps only the hooks. |
 
 ## CopyButton
@@ -191,17 +191,17 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `Option<String>` | none | The text to copy. |
-| `target` | `Option<String>` | none | CSS selector read when `value` is unset (web and desktop). |
-| `on_copy` | `Option<Callback<String, bool>>` | none | Copies through the app; return whether it succeeded. |
-| `label`, `copied_label`, `error_label` | `String` | English copy | Accessible names for each state. |
-| `copied_content`, `error_content` | `Option<Element>` | the labels | Visible feedback. |
-| `recovery_label` | `Option<String>` | none | After a failure, shows a read-only field with the text. |
-| `reset_after` | `u64` | `2000` | Milliseconds before returning to idle. |
-| `variant`, `size` | `ButtonVariant`, `ButtonSize` | `Outline`, `Default` | Button styling. |
-| `on_state_change` | `Option<EventHandler<CopyButtonState>>` | none | Reports `Copied` or `Error`. |
+| Prop                                   | Type                                    | Default              | Notes                                                      |
+| -------------------------------------- | --------------------------------------- | -------------------- | ---------------------------------------------------------- |
+| `value`                                | `Option<String>`                        | none                 | The text to copy.                                          |
+| `target`                               | `Option<String>`                        | none                 | CSS selector read when `value` is unset (web and desktop). |
+| `on_copy`                              | `Option<Callback<String, bool>>`        | none                 | Copies through the app; return whether it succeeded.       |
+| `label`, `copied_label`, `error_label` | `String`                                | English copy         | Accessible names for each state.                           |
+| `copied_content`, `error_content`      | `Option<Element>`                       | the labels           | Visible feedback.                                          |
+| `recovery_label`                       | `Option<String>`                        | none                 | After a failure, shows a read-only field with the text.    |
+| `reset_after`                          | `u64`                                   | `2000`               | Milliseconds before returning to idle.                     |
+| `variant`, `size`                      | `ButtonVariant`, `ButtonSize`           | `Outline`, `Default` | Button styling.                                            |
+| `on_state_change`                      | `Option<EventHandler<CopyButtonState>>` | none                 | Reports `Copied` or `Error`.                               |
 
 Web and desktop use `navigator.clipboard`. Dioxus Native has no clipboard API: without `on_copy`
 a copy reports an error there. Supply `on_copy`, for example backed by a platform clipboard
@@ -218,14 +218,14 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `id` | `String` | | Heading id and permalink fragment. Blank ids render no permalink. |
-| `level` | `HeadingAnchorLevel` | `H2` | `H2` to `H6`. |
-| `label` | `Option<String>` | the children's text | Section name in accessible names. |
-| `copy` | `bool` | `true` | Shows the copy-link button once the page location is known. |
-| `link_label`, `copy_label` | `Option<String>` | English templates | `{heading}` is the section name. |
-| `copied_label`, `error_label` | `Option<String>` | English copy | Copy feedback. |
+| Prop                          | Type                 | Default             | Notes                                                             |
+| ----------------------------- | -------------------- | ------------------- | ----------------------------------------------------------------- |
+| `id`                          | `String`             |                     | Heading id and permalink fragment. Blank ids render no permalink. |
+| `level`                       | `HeadingAnchorLevel` | `H2`                | `H2` to `H6`.                                                     |
+| `label`                       | `Option<String>`     | the children's text | Section name in accessible names.                                 |
+| `copy`                        | `bool`               | `true`              | Shows the copy-link button once the page location is known.       |
+| `link_label`, `copy_label`    | `Option<String>`     | English templates   | `{heading}` is the section name.                                  |
+| `copied_label`, `error_label` | `Option<String>`     | English copy        | Copy feedback.                                                    |
 
 The section name is read from the static and formatted text of `children`; text rendered by
 nested components is not visible to it, so pass `label` in that case. The copy button stays hidden
@@ -244,13 +244,13 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` / `default_value` | `Option<String>` | first locale | Controlled or initial language tag. |
-| `on_value_change` | `Option<EventHandler<String>>` | none | Called with the next tag. |
-| `locales` | `Vec<LanguageToggleLocale>` | English, Spanish | Blank and duplicate entries are dropped. |
-| `label_template` | `String` | `Change language from {current} to {next}` | Accessible name. |
-| `apply_to_root` | `bool` | `false` | Also sets the document `lang` (web and desktop). |
+| Prop                      | Type                           | Default                                    | Notes                                            |
+| ------------------------- | ------------------------------ | ------------------------------------------ | ------------------------------------------------ |
+| `value` / `default_value` | `Option<String>`               | first locale                               | Controlled or initial language tag.              |
+| `on_value_change`         | `Option<EventHandler<String>>` | none                                       | Called with the next tag.                        |
+| `locales`                 | `Vec<LanguageToggleLocale>`    | English, Spanish                           | Blank and duplicate entries are dropped.         |
+| `label_template`          | `String`                       | `Change language from {current} to {next}` | Accessible name.                                 |
+| `apply_to_root`           | `bool`                         | `false`                                    | Also sets the document `lang` (web and desktop). |
 
 Native apps apply the language themselves, for example with `lang: language()` on their root
 element. lumen-react's `storageKey` persistence is not ported; persist the value in the app.
@@ -266,12 +266,12 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `new_tab` | `bool` | `false` | Sets `target="_blank"` and adds `noopener noreferrer`. |
-| `variant` | `LinkVariant` | `Default` | `Inherit` follows the text color. |
-| `rel`, `target` | `Option<String>` | none | Passed through. |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | none | Call `prevent_default` to route inside the app. |
+| Prop            | Type                               | Default   | Notes                                                  |
+| --------------- | ---------------------------------- | --------- | ------------------------------------------------------ |
+| `new_tab`       | `bool`                             | `false`   | Sets `target="_blank"` and adds `noopener noreferrer`. |
+| `variant`       | `LinkVariant`                      | `Default` | `Inherit` follows the text color.                      |
+| `rel`, `target` | `Option<String>`                   | none      | Passed through.                                        |
+| `onclick`       | `Option<EventHandler<MouseEvent>>` | none      | Call `prevent_default` to route inside the app.        |
 
 ## LoadMore
 
@@ -295,18 +295,18 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `on_load_more` | `Option<EventHandler<LoadMoreRequest>>` | none | `retry` is true after an error. |
-| `loading`, `has_more`, `error` | `bool` | `false`, `true`, `false` | The app's state. |
-| `error_message` | `Option<String>` | none | Custom error copy; also marks an error. |
-| `item_count` | `Option<u64>` | none | Feed length; the added count is announced after each load. |
-| `target` | `Option<String>` | none | Feed id; marked busy while loading (web and desktop). |
-| `focus_new_items` | `bool` | `false` | Focuses the first new feed child (web and desktop). |
-| `auto` | `bool` | `false` | Loads when the end of the feed scrolls into view (web and desktop). |
-| `href` | `Option<String>` | none | Renders a link for server-rendered pages without JavaScript. |
-| label props | `Option<String>` | English copy | `label`, `loading_label`, `retry_label`, `done_label`, `error_label`, `loaded_label`. |
-| `added_label` | `SelectionBarCountLabel` | `{count} item(s) added` | Pluralized announcement. |
+| Prop                           | Type                                    | Default                  | Notes                                                                                 |
+| ------------------------------ | --------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `on_load_more`                 | `Option<EventHandler<LoadMoreRequest>>` | none                     | `retry` is true after an error.                                                       |
+| `loading`, `has_more`, `error` | `bool`                                  | `false`, `true`, `false` | The app's state.                                                                      |
+| `error_message`                | `Option<String>`                        | none                     | Custom error copy; also marks an error.                                               |
+| `item_count`                   | `Option<u64>`                           | none                     | Feed length; the added count is announced after each load.                            |
+| `target`                       | `Option<String>`                        | none                     | Feed id; marked busy while loading (web and desktop).                                 |
+| `focus_new_items`              | `bool`                                  | `false`                  | Focuses the first new feed child (web and desktop).                                   |
+| `auto`                         | `bool`                                  | `false`                  | Loads when the end of the feed scrolls into view (web and desktop).                   |
+| `href`                         | `Option<String>`                        | none                     | Renders a link for server-rendered pages without JavaScript.                          |
+| label props                    | `Option<String>`                        | English copy             | `label`, `loading_label`, `retry_label`, `done_label`, `error_label`, `loaded_label`. |
+| `added_label`                  | `SelectionBarCountLabel`                | `{count} item(s) added`  | Pluralized announcement.                                                              |
 
 lumen-react counts the feed's DOM children; Dioxus reads `item_count` instead. With `auto`, the
 sentinel gets an `id` so the observer can find it. On Dioxus Native, `auto`, the busy marker, and
@@ -328,9 +328,9 @@ rsx! {
 }
 ```
 
-| Part | Key props | Notes |
-| --- | --- | --- |
-| `Menubar` | `glass` | The `nav` landmark. |
+| Part          | Key props             | Notes                              |
+| ------------- | --------------------- | ---------------------------------- |
+| `Menubar`     | `glass`               | The `nav` landmark.                |
 | `MenubarItem` | `disabled`, `onclick` | A `button` with `role="menuitem"`. |
 
 Arrow keys, `Home`, and `End` move focus between items and skip disabled ones, like Lumen's roving
@@ -351,9 +351,9 @@ rsx! {
 }
 ```
 
-| Part | Key props | Notes |
-| --- | --- | --- |
-| `NavigationMenu` | `variant`, `glass` | The `nav` landmark. |
+| Part                 | Key props            | Notes                                         |
+| -------------------- | -------------------- | --------------------------------------------- |
+| `NavigationMenu`     | `variant`, `glass`   | The `nav` landmark.                           |
 | `NavigationMenuLink` | `current`, `onclick` | A link; `current` sets `aria-current="page"`. |
 
 Every link stays in the tab order; arrow keys, `Home`, and `End` also move between
@@ -373,11 +373,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `previous`, `next` | `Option<PageNavLink>` | none | Unsafe destinations or blank titles are omitted. |
-| `position` | `Option<String>` | none | Such as "Part 2 of 5". |
-| `labels` | `PageNavLabels` | English | `label`, `next`, `previous`. |
+| Prop               | Type                  | Default | Notes                                            |
+| ------------------ | --------------------- | ------- | ------------------------------------------------ |
+| `previous`, `next` | `Option<PageNavLink>` | none    | Unsafe destinations or blank titles are omitted. |
+| `position`         | `Option<String>`      | none    | Such as "Part 2 of 5".                           |
+| `labels`           | `PageNavLabels`       | English | `label`, `next`, `previous`.                     |
 
 Destinations follow the pagination rules: relative references and credential-free `http(s)` URLs.
 
@@ -393,13 +393,13 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `current`, `total` | `Option<u64>` | none | Set both for data mode; otherwise `children` render. |
-| `href` | `Option<Callback<u64, String>>` | `?page={page}` | Unsafe results render as disabled entries. |
-| `on_page_change` | `Option<EventHandler<u64>>` | none | Intercepts link activation for in-app state. |
-| `siblings`, `boundaries` | `u32` | `1`, `1` | Clamped to 0–100. |
-| `labels` | `PaginationLabels` | English | `navigation`, `previous`, `next`, `page` (`{page}` template). |
+| Prop                     | Type                            | Default        | Notes                                                         |
+| ------------------------ | ------------------------------- | -------------- | ------------------------------------------------------------- |
+| `current`, `total`       | `Option<u64>`                   | none           | Set both for data mode; otherwise `children` render.          |
+| `href`                   | `Option<Callback<u64, String>>` | `?page={page}` | Unsafe results render as disabled entries.                    |
+| `on_page_change`         | `Option<EventHandler<u64>>`     | none           | Intercepts link activation for in-app state.                  |
+| `siblings`, `boundaries` | `u32`                           | `1`, `1`       | Clamped to 0–100.                                             |
+| `labels`                 | `PaginationLabels`              | English        | `navigation`, `previous`, `next`, `page` (`{page}` template). |
 
 `pagination_items` exposes the page window, ported from lumen-core with the same clamping.
 
@@ -420,14 +420,14 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `count` | `u64` | `0` | Hidden at 0. |
-| `label` | `SelectionBarCountLabel` | `{count} selected` | Plural forms; strings convert with `into`. |
-| `locale` | `String` | `en` | Plural rules and digit grouping. |
-| `on_clear` | `Option<EventHandler<()>>` | none | Renders the clear button. |
-| `clear_on_escape` | `bool` | `false` | Escape inside the bar clears. |
-| `placement` | `SelectionBarPlacement` | `Container` | `Viewport` pins to the screen. |
+| Prop              | Type                       | Default            | Notes                                      |
+| ----------------- | -------------------------- | ------------------ | ------------------------------------------ |
+| `count`           | `u64`                      | `0`                | Hidden at 0.                               |
+| `label`           | `SelectionBarCountLabel`   | `{count} selected` | Plural forms; strings convert with `into`. |
+| `locale`          | `String`                   | `en`               | Plural rules and digit grouping.           |
+| `on_clear`        | `Option<EventHandler<()>>` | none               | Renders the clear button.                  |
+| `clear_on_escape` | `bool`                     | `false`            | Escape inside the bar clears.              |
+| `placement`       | `SelectionBarPlacement`    | `Container`        | `Viewport` pins to the screen.             |
 
 Count changes are announced politely after `announce_delay` (750 ms). Plural rules and number
 grouping cover common languages (English rules otherwise) instead of `Intl`. lumen-react returns
@@ -443,15 +443,15 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `url` | `String` | | Absolute `http(s)` URL; anything else renders nothing. |
-| `title`, `text` | `Option<String>` | none | Used by the intents. |
-| `targets` | `Vec<ShareLinksTarget>` | LinkedIn, X, email | Duplicates are dropped. |
-| `labels` | `ShareLinksLabels` | English | Per-target labels. |
-| `copy` | `bool` | `true` | Shows a `CopyButton`; `on_copy` is passed to it. |
-| `native_share` | `bool` | `false` | Shows the share-sheet button where the browser supports it. |
-| `variant` | `ShareLinksVariant` | `Inline` | `Stacked` for a column. |
+| Prop            | Type                    | Default            | Notes                                                       |
+| --------------- | ----------------------- | ------------------ | ----------------------------------------------------------- |
+| `url`           | `String`                |                    | Absolute `http(s)` URL; anything else renders nothing.      |
+| `title`, `text` | `Option<String>`        | none               | Used by the intents.                                        |
+| `targets`       | `Vec<ShareLinksTarget>` | LinkedIn, X, email | Duplicates are dropped.                                     |
+| `labels`        | `ShareLinksLabels`      | English            | Per-target labels.                                          |
+| `copy`          | `bool`                  | `true`             | Shows a `CopyButton`; `on_copy` is passed to it.            |
+| `native_share`  | `bool`                  | `false`            | Shows the share-sheet button where the browser supports it. |
+| `variant`       | `ShareLinksVariant`     | `Inline`           | `Stacked` for a column.                                     |
 
 URLs are normalized with a small parser (lowercase scheme and host, default port dropped, empty
 path becomes `/`) instead of the WHATWG URL parser. The native share button needs the Web Share
@@ -472,10 +472,10 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
+| Prop      | Type                | Default   | Notes                            |
+| --------- | ------------------- | --------- | -------------------------------- |
 | `variant` | `NavigationVariant` | `Default` | `Unstyled` keeps only the hooks. |
-| `glass` | `Glass` | `Off` | Glass intensity. |
+| `glass`   | `Glass`             | `Off`     | Glass intensity.                 |
 
 ## SidebarItem
 
@@ -488,15 +488,15 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `String` | | Visible text. |
-| `href` | `Option<String>` | none | Unsafe destinations are dropped. |
-| `description` | `Option<String>` | none | Second line. |
-| `icon` | `Option<Element>` | none | Hidden from assistive technology. |
-| `badge` | `Option<String>` | none | Read as "Label (badge)"; blank values render nothing. |
-| `current`, `disabled` | `bool` | `false` | `disabled` drops `href` and sets `aria-disabled`. |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | none | Not called while disabled. |
+| Prop                  | Type                               | Default | Notes                                                 |
+| --------------------- | ---------------------------------- | ------- | ----------------------------------------------------- |
+| `label`               | `String`                           |         | Visible text.                                         |
+| `href`                | `Option<String>`                   | none    | Unsafe destinations are dropped.                      |
+| `description`         | `Option<String>`                   | none    | Second line.                                          |
+| `icon`                | `Option<Element>`                  | none    | Hidden from assistive technology.                     |
+| `badge`               | `Option<String>`                   | none    | Read as "Label (badge)"; blank values render nothing. |
+| `current`, `disabled` | `bool`                             | `false` | `disabled` drops `href` and sets `aria-disabled`.     |
+| `onclick`             | `Option<EventHandler<MouseEvent>>` | none    | Not called while disabled.                            |
 
 ## SiteFooter
 
@@ -517,11 +517,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `brand`, `legal` | `Option<Element>` | none | Optional rows. |
-| `nav_label` | `String` | `Footer` | Name of the navigation landmark. |
-| `children` | `Element` | | Navigation groups. |
+| Prop             | Type              | Default  | Notes                            |
+| ---------------- | ----------------- | -------- | -------------------------------- |
+| `brand`, `legal` | `Option<Element>` | none     | Optional rows.                   |
+| `nav_label`      | `String`          | `Footer` | Name of the navigation landmark. |
+| `children`       | `Element`         |          | Navigation groups.               |
 
 ## SiteHeader
 
@@ -540,12 +540,12 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `brand`, `actions` | `Option<Element>` | none | Logo and trailing controls. |
-| `menu_label`, `nav_label` | `String` | `Menu`, `Main` | Accessible names. |
-| `sticky` | `bool` | `true` | Pins the header while the page scrolls. |
-| `id` | `Option<String>` | generated | The panel id is `{id}-panel`. |
+| Prop                      | Type              | Default        | Notes                                   |
+| ------------------------- | ----------------- | -------------- | --------------------------------------- |
+| `brand`, `actions`        | `Option<Element>` | none           | Logo and trailing controls.             |
+| `menu_label`, `nav_label` | `String`          | `Menu`, `Main` | Accessible names.                       |
+| `sticky`                  | `bool`            | `true`         | Pins the header while the page scrolls. |
+| `id`                      | `Option<String>`  | generated      | The panel id is `{id}-panel`.           |
 
 Server rendering keeps the navigation visible with the toggle hidden; once mounted the toggle
 appears. Escape closes the menu and returns focus to the toggle, and clicking inside the
@@ -563,9 +563,9 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `children` | `Element` | | Link text. Point `href` at the main content. |
+| Prop       | Type      | Default | Notes                                        |
+| ---------- | --------- | ------- | -------------------------------------------- |
+| `children` | `Element` |         | Link text. Point `href` at the main content. |
 
 ## SpeedDial
 
@@ -582,13 +582,13 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `actions` | `Vec<SpeedDialAction>` | empty | Label, Lucide icon name, and value. |
-| `on_action` | `Option<EventHandler<String>>` | none | Called with the value (default: the label). |
-| `default_open`, `on_open_change` | `bool`, handler | `false`, none | Initial state and change reports. |
-| `direction` | `SpeedDialDirection` | `Up` | `Up`, `Down`, `Left`, `Right`. |
-| `label` | `String` | `Actions` | Name of the trigger and the menu. |
+| Prop                             | Type                           | Default       | Notes                                       |
+| -------------------------------- | ------------------------------ | ------------- | ------------------------------------------- |
+| `actions`                        | `Vec<SpeedDialAction>`         | empty         | Label, Lucide icon name, and value.         |
+| `on_action`                      | `Option<EventHandler<String>>` | none          | Called with the value (default: the label). |
+| `default_open`, `on_open_change` | `bool`, handler                | `false`, none | Initial state and change reports.           |
+| `direction`                      | `SpeedDialDirection`           | `Up`          | `Up`, `Down`, `Left`, `Right`.              |
+| `label`                          | `String`                       | `Actions`     | Name of the trigger and the menu.           |
 
 `ArrowDown` or `ArrowRight` on the trigger opens the menu and focuses the first action; `ArrowUp`
 or `ArrowLeft` focuses the last. Inside the menu, arrows, `Home`, and `End` move, `Escape` closes
@@ -608,11 +608,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `steps` | `Vec<StepperStep>` | empty | `&str` converts with `into`. |
-| `current_step` | `i64` | `0` | Earlier steps are complete; negative values leave all upcoming. |
-| `orientation` | `Orientation` | `Horizontal` | Layout direction. |
+| Prop           | Type               | Default      | Notes                                                           |
+| -------------- | ------------------ | ------------ | --------------------------------------------------------------- |
+| `steps`        | `Vec<StepperStep>` | empty        | `&str` converts with `into`.                                    |
+| `current_step` | `i64`              | `0`          | Earlier steps are complete; negative values leave all upcoming. |
+| `orientation`  | `Orientation`      | `Horizontal` | Layout direction.                                               |
 
 ## Anchor
 
@@ -630,12 +630,12 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `items` | `Vec<AnchorLink>` | empty | `href`, `label`, `description`, `depth`, `index`. |
-| `value` / `on_value_change` | `Option<String>`, handler | first link | Active link by `href`. |
-| `activation_offset` | `f64` | `96` | Pixels from the top where a section becomes active. |
-| `aria_label` | `String` | `On this page` | Landmark name. |
+| Prop                        | Type                      | Default        | Notes                                               |
+| --------------------------- | ------------------------- | -------------- | --------------------------------------------------- |
+| `items`                     | `Vec<AnchorLink>`         | empty          | `href`, `label`, `description`, `depth`, `index`.   |
+| `value` / `on_value_change` | `Option<String>`, handler | first link     | Active link by `href`.                              |
+| `activation_offset`         | `f64`                     | `96`           | Pixels from the top where a section becomes active. |
+| `aria_label`                | `String`                  | `On this page` | Landmark name.                                      |
 
 Activating a link marks it active and, on web and desktop, focuses its section. While the page
 scrolls, the section under the activation line becomes active (web and desktop). Dioxus Native has
@@ -659,12 +659,12 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `start_action`, `end_action` | `SwipeCardAction` | `Skip`, `Save` | Label, announcement, and tone. |
-| `on_swipe` | `Option<EventHandler<SwipeCardDirection>>` | none | Called once per committed swipe, button, or arrow key. |
-| `hint` | `String` | English hint | Screen-reader instructions. |
-| `label` | `Option<String>` | none | Name of the card group. |
+| Prop                         | Type                                       | Default        | Notes                                                  |
+| ---------------------------- | ------------------------------------------ | -------------- | ------------------------------------------------------ |
+| `start_action`, `end_action` | `SwipeCardAction`                          | `Skip`, `Save` | Label, announcement, and tone.                         |
+| `on_swipe`                   | `Option<EventHandler<SwipeCardDirection>>` | none           | Called once per committed swipe, button, or arrow key. |
+| `hint`                       | `String`                                   | English hint   | Screen-reader instructions.                            |
+| `label`                      | `Option<String>`                           | none           | Name of the card group.                                |
 
 A swiped card stays dismissed; render the next item with a new `key`. Pointer drags lock to the
 horizontal axis after 8 px and commit past 35% of the card width (at least 48 px) or on a flick;
@@ -688,13 +688,13 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` / `default_value` | `Option<String>` | `light_theme` | Controlled or initial theme name. |
-| `on_value_change` | `Option<EventHandler<String>>` | none | Called with the next theme. |
-| `light_theme`, `dark_theme` | `String` | `light`, `dark` | The two themes it switches between. |
-| `apply_to_root` | `bool` | `false` | Also sets `data-theme` and the `dark` class on the document root (web and desktop). |
-| `label` | `String` | `Toggle color theme` | Screen-reader name. |
+| Prop                        | Type                           | Default              | Notes                                                                               |
+| --------------------------- | ------------------------------ | -------------------- | ----------------------------------------------------------------------------------- |
+| `value` / `default_value`   | `Option<String>`               | `light_theme`        | Controlled or initial theme name.                                                   |
+| `on_value_change`           | `Option<EventHandler<String>>` | none                 | Called with the next theme.                                                         |
+| `light_theme`, `dark_theme` | `String`                       | `light`, `dark`      | The two themes it switches between.                                                 |
+| `apply_to_root`             | `bool`                         | `false`              | Also sets `data-theme` and the `dark` class on the document root (web and desktop). |
+| `label`                     | `String`                       | `Toggle color theme` | Screen-reader name.                                                                 |
 
 Unlike lumen-react's presentational button, it renders `aria-pressed` (true while the dark theme,
 or any `*-dark` preset, is active). Lumen's theme selectors match `data-theme` on any ancestor, so
@@ -713,11 +713,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `pressed` / `default_pressed` | `Option<bool>`, `bool` | `false` | Setting `pressed` also renders `data-ui-controlled`, like lumen-react's `controlled`. |
-| `on_pressed_change` | `Option<EventHandler<bool>>` | none | Called with the next state. |
-| `disabled` | `bool` | `false` | Disables the toggle. |
+| Prop                          | Type                         | Default | Notes                                                                                 |
+| ----------------------------- | ---------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `pressed` / `default_pressed` | `Option<bool>`, `bool`       | `false` | Setting `pressed` also renders `data-ui-controlled`, like lumen-react's `controlled`. |
+| `on_pressed_change`           | `Option<EventHandler<bool>>` | none    | Called with the next state.                                                           |
+| `disabled`                    | `bool`                       | `false` | Disables the toggle.                                                                  |
 
 ## ToggleGroup
 
@@ -733,9 +733,9 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `children` | `Element` | | The `Toggle`s; each keeps its own pressed state. |
+| Prop       | Type      | Default | Notes                                            |
+| ---------- | --------- | ------- | ------------------------------------------------ |
+| `children` | `Element` |         | The `Toggle`s; each keeps its own pressed state. |
 
 Once mounted, the first enabled toggle (or the last focused one) has `tabindex="0"`, and arrow
 keys, `Home`, and `End` move between toggles, skipping disabled ones.

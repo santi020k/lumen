@@ -23,20 +23,20 @@ from the system clock in UTC; pass `today` to pin it.
 
 A month grid for one date, following the WAI-ARIA date grid pattern.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `Option<String>` | `None` | Selected date; makes the calendar controlled |
-| `default_value` | `Option<String>` | `None` | Initial date when uncontrolled |
-| `on_value_change` | `EventHandler<String>` | | Called with the picked date |
-| `min`, `max` | `Option<String>` | `0001-01-01`, `9999-12-31` | Selectable range; reversed or invalid bounds disable the calendar |
-| `month` | `Option<String>` | | Pins the visible month (`YYYY-MM`) |
-| `disabled`, `read_only` | `bool` | `false` | Disable everything, or keep navigation but block picking |
-| `name` | `Option<String>` | | Submits the value through a hidden input |
-| `labels` | `Option<CalendarLabels>` | | Navigation labels and month and weekday names |
-| `locale` | `Option<String>` | `en` | Language of the built-in navigation labels |
-| `today` | `Option<String>` | platform date | Overrides today's date |
-| `autofocus` | `bool` | `false` | Focuses the roving day on mount |
-| `glass` | `Glass` | `Off` | Glass treatment |
+| Prop                    | Type                     | Default                    | Description                                                       |
+| ----------------------- | ------------------------ | -------------------------- | ----------------------------------------------------------------- |
+| `value`                 | `Option<String>`         | `None`                     | Selected date; makes the calendar controlled                      |
+| `default_value`         | `Option<String>`         | `None`                     | Initial date when uncontrolled                                    |
+| `on_value_change`       | `EventHandler<String>`   |                            | Called with the picked date                                       |
+| `min`, `max`            | `Option<String>`         | `0001-01-01`, `9999-12-31` | Selectable range; reversed or invalid bounds disable the calendar |
+| `month`                 | `Option<String>`         |                            | Pins the visible month (`YYYY-MM`)                                |
+| `disabled`, `read_only` | `bool`                   | `false`                    | Disable everything, or keep navigation but block picking          |
+| `name`                  | `Option<String>`         |                            | Submits the value through a hidden input                          |
+| `labels`                | `Option<CalendarLabels>` |                            | Navigation labels and month and weekday names                     |
+| `locale`                | `Option<String>`         | `en`                       | Language of the built-in navigation labels                        |
+| `today`                 | `Option<String>`         | platform date              | Overrides today's date                                            |
+| `autofocus`             | `bool`                   | `false`                    | Focuses the roving day on mount                                   |
+| `glass`                 | `Glass`                  | `Off`                      | Glass treatment                                                   |
 
 ```rust
 let mut due = use_signal(|| "2024-03-12".to_string());
@@ -61,12 +61,12 @@ document listeners. Deviation: the root has `data-ui-owner="dioxus"`.
 
 A native color input for swatches and color tokens.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `Option<String>` | | `#rgb`, `#rrggbb`, `rgb()`, and `hsl()` become lowercase `#rrggbb` |
-| `on_value_change` | `EventHandler<String>` | | Called with the picked color as `#rrggbb` |
-| `oninput`, `onchange` | `EventHandler<FormEvent>` | | Raw input events |
-| `r#type` | `String` | `color` | Native input type |
+| Prop                  | Type                      | Default | Description                                                        |
+| --------------------- | ------------------------- | ------- | ------------------------------------------------------------------ |
+| `value`               | `Option<String>`          |         | `#rgb`, `#rrggbb`, `rgb()`, and `hsl()` become lowercase `#rrggbb` |
+| `on_value_change`     | `EventHandler<String>`    |         | Called with the picked color as `#rrggbb`                          |
+| `oninput`, `onchange` | `EventHandler<FormEvent>` |         | Raw input events                                                   |
+| `r#type`              | `String`                  | `color` | Native input type                                                  |
 
 ```rust
 let mut brand = use_signal(|| "#3366ff".to_string());
@@ -89,18 +89,18 @@ that rejects malformed or overlong input.
 A trigger that shows the date and opens a `Calendar` dialog, plus a hidden native
 `<input type="date">` that submits the value.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value`, `default_value` | `Option<String>` | | Controlled or initial date |
-| `on_value_change` | `EventHandler<String>` | | Called with the picked date |
-| `format_date` | `Callback<String, String>` | en-US medium date | Text of the trigger, such as `Mar 12, 2024` |
-| `placeholder` | `Option<String>` | `Choose date` | Trigger text without a value |
-| `labels`, `locale` | | | Shared with the calendar |
-| `id` | `Option<String>` | generated | Trigger id; the native input and dialog derive theirs |
-| `name`, `min`, `max`, `required` | | | Native input constraints |
-| `disabled`, `read_only` | `bool` | `false` | Block opening and picking |
-| `onchange` | `EventHandler<FormEvent>` | | Changes of the hidden native input |
-| `glass` | `Glass` | `Off` | Glass treatment |
+| Prop                             | Type                       | Default           | Description                                           |
+| -------------------------------- | -------------------------- | ----------------- | ----------------------------------------------------- |
+| `value`, `default_value`         | `Option<String>`           |                   | Controlled or initial date                            |
+| `on_value_change`                | `EventHandler<String>`     |                   | Called with the picked date                           |
+| `format_date`                    | `Callback<String, String>` | en-US medium date | Text of the trigger, such as `Mar 12, 2024`           |
+| `placeholder`                    | `Option<String>`           | `Choose date`     | Trigger text without a value                          |
+| `labels`, `locale`               |                            |                   | Shared with the calendar                              |
+| `id`                             | `Option<String>`           | generated         | Trigger id; the native input and dialog derive theirs |
+| `name`, `min`, `max`, `required` |                            |                   | Native input constraints                              |
+| `disabled`, `read_only`          | `bool`                     | `false`           | Block opening and picking                             |
+| `onchange`                       | `EventHandler<FormEvent>`  |                   | Changes of the hidden native input                    |
+| `glass`                          | `Glass`                    | `Off`             | Glass treatment                                       |
 
 Other attributes land on the hidden native input, like lumen-react; `aria_label`,
 `aria_labelledby`, `aria_describedby`, `aria_errormessage`, and `aria_invalid` are copied to the
@@ -128,9 +128,9 @@ not reproduced; the root has `data-ui-owner="dioxus"`.
 
 Groups a start and an end `DatePicker`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `on_range_change` | `EventHandler<DateRangePickerValue>` | | Called when the user changes either date |
+| Prop              | Type                                 | Default | Description                              |
+| ----------------- | ------------------------------------ | ------- | ---------------------------------------- |
+| `on_range_change` | `EventHandler<DateRangePickerValue>` |         | Called when the user changes either date |
 
 `DateRangePickerValue` has `start` and `end` (`Option<String>`) and `state()` (`empty`,
 `selecting-end`, or `complete`).
@@ -155,10 +155,10 @@ native input are bounded by the other date (lumen-react bounds only the native i
 
 A native time input with Lumen's input styles.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `r#type` | `String` | `time` | Native input type |
-| `oninput`, `onchange` | `EventHandler<FormEvent>` | | Input events |
+| Prop                  | Type                      | Default | Description       |
+| --------------------- | ------------------------- | ------- | ----------------- |
+| `r#type`              | `String`                  | `time`  | Native input type |
+| `oninput`, `onchange` | `EventHandler<FormEvent>` |         | Input events      |
 
 ```rust
 let mut start = use_signal(|| "09:30".to_string());
@@ -181,15 +181,15 @@ validate the `HH:MM` value on Dioxus Native.
 
 A drop zone around a native file input.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `String` | `Choose a file or drag it here` | Prompt without children |
-| `hint` | `Option<String>` | | Secondary text |
-| `selected_files_label` | `String` | `{count} files selected` | Text for several files |
-| `input_class` | `Option<String>` | | Classes of the input |
-| `on_files_change` | `EventHandler<Vec<String>>` | | Names of the selected or dropped files |
-| `onchange` | `EventHandler<FormEvent>` | | Read files with `event.files()` |
-| `ondrop` | `EventHandler<DragEvent>` | | Read files with `event.data_transfer().files()` |
+| Prop                   | Type                        | Default                         | Description                                     |
+| ---------------------- | --------------------------- | ------------------------------- | ----------------------------------------------- |
+| `label`                | `String`                    | `Choose a file or drag it here` | Prompt without children                         |
+| `hint`                 | `Option<String>`            |                                 | Secondary text                                  |
+| `selected_files_label` | `String`                    | `{count} files selected`        | Text for several files                          |
+| `input_class`          | `Option<String>`            |                                 | Classes of the input                            |
+| `on_files_change`      | `EventHandler<Vec<String>>` |                                 | Names of the selected or dropped files          |
+| `onchange`             | `EventHandler<FormEvent>`   |                                 | Read files with `event.files()`                 |
+| `ondrop`               | `EventHandler<DragEvent>`   |                                 | Read files with `event.data_transfer().files()` |
 
 Other attributes (`accept`, `multiple`, `name`, `disabled`) land on the input, like lumen-react.
 
@@ -215,15 +215,15 @@ has no drag-and-drop.
 
 Two checkable lists with buttons that move the checked items.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `items` | `Vec<TransferItem>` | `[]` | Items that start in the source list |
-| `target_items` | `Vec<TransferItem>` | `[]` | Items that start in the target list |
-| `value`, `default_value` | `Option<Vec<String>>` | target item keys | Target keys |
-| `on_value_change` | `EventHandler<Vec<String>>` | | Called with the new target keys |
-| `disabled` | `bool` | `false` | Disables everything |
-| `name` | `Option<String>` | | Submits each target key |
-| `source_title`, `target_title` | `String` | `Available`, `Selected` | List headings |
+| Prop                           | Type                        | Default                 | Description                         |
+| ------------------------------ | --------------------------- | ----------------------- | ----------------------------------- |
+| `items`                        | `Vec<TransferItem>`         | `[]`                    | Items that start in the source list |
+| `target_items`                 | `Vec<TransferItem>`         | `[]`                    | Items that start in the target list |
+| `value`, `default_value`       | `Option<Vec<String>>`       | target item keys        | Target keys                         |
+| `on_value_change`              | `EventHandler<Vec<String>>` |                         | Called with the new target keys     |
+| `disabled`                     | `bool`                      | `false`                 | Disables everything                 |
+| `name`                         | `Option<String>`            |                         | Submits each target key             |
+| `source_title`, `target_title` | `String`                    | `Available`, `Selected` | List headings                       |
 
 ```rust
 rsx! {
@@ -244,13 +244,13 @@ when the move button had focus. Deviation: the checkboxes are `button[role="chec
 
 A select whose options open further columns.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options` | `Vec<CascaderOption>` | `[]` | The option tree |
-| `on_value_change` | `EventHandler<String>` | | Called with the final option's value |
-| `name` | `Option<String>` | | Submits the final value |
-| `placeholder` | `String` | `Select…` | Trigger text before a pick |
-| `id` | `Option<String>` | generated | Root id; column and panel ids derive from it |
+| Prop              | Type                   | Default   | Description                                  |
+| ----------------- | ---------------------- | --------- | -------------------------------------------- |
+| `options`         | `Vec<CascaderOption>`  | `[]`      | The option tree                              |
+| `on_value_change` | `EventHandler<String>` |           | Called with the final option's value         |
+| `name`            | `Option<String>`       |           | Submits the final value                      |
+| `placeholder`     | `String`               | `Select…` | Trigger text before a pick                   |
+| `id`              | `Option<String>`       | generated | Root id; column and panel ids derive from it |
 
 ```rust
 rsx! {
@@ -277,14 +277,14 @@ clears the selected state of the option that opened the column.
 
 A select backed by a collapsible tree.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `tree_data` | `Vec<TreeSelectNode>` | `[]` | The tree; duplicate values are skipped |
-| `value`, `default_value` | `Option<String>` | | Selected value |
-| `on_value_change` | `EventHandler<String>` | | Called with the picked value |
-| `disabled` | `bool` | `false` | Disables the trigger and nodes |
-| `name` | `Option<String>` | | Submits the value |
-| `placeholder` | `String` | `Select…` | Trigger text and tree name without a value |
+| Prop                     | Type                   | Default   | Description                                |
+| ------------------------ | ---------------------- | --------- | ------------------------------------------ |
+| `tree_data`              | `Vec<TreeSelectNode>`  | `[]`      | The tree; duplicate values are skipped     |
+| `value`, `default_value` | `Option<String>`       |           | Selected value                             |
+| `on_value_change`        | `EventHandler<String>` |           | Called with the picked value               |
+| `disabled`               | `bool`                 | `false`   | Disables the trigger and nodes             |
+| `name`                   | `Option<String>`       |           | Submits the value                          |
+| `placeholder`            | `String`               | `Select…` | Trigger text and tree name without a value |
 
 ```rust
 rsx! {
@@ -311,20 +311,20 @@ Escape closes. Disabled nodes disable their descendants. Deviation: the root has
 A country select with calling codes and flags, and a number field that formats as you type,
 validates, and reports an E.164 value. Its sub-parts are `CountryFlag` and `PhoneNumber`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `Option<PhoneInputNumber>` | | Controlled value |
-| `default_value` | `Option<String>` | | Initial number text; `+` numbers pick their country |
-| `on_value_change` | `EventHandler<PhoneInputNumber>` | | Called with every parsed value |
-| `country_options` | `Option<Vec<PhoneInputCountry>>` | all 245 | Offered countries |
-| `default_country_value` | `String` | `US` | Region or calling code |
-| `name`, `country_name` | `String` | `phone`, `country` | Field names |
-| `placeholder` | `String` | `Phone number` | Placeholder and fallback name |
-| `error_message` | `Option<String>` | | App error that replaces validation |
-| `show_validation_error` | `bool` | `true` | Shows `invalid_number_message` for invalid input |
-| `visual_size` | `ControlSize` | `Default` | Control height |
-| `disabled`, `read_only`, `required` | | | Field state |
-| `flag_source` | `Callback<String, Option<String>>` | | Flag artwork per region code |
+| Prop                                | Type                               | Default            | Description                                         |
+| ----------------------------------- | ---------------------------------- | ------------------ | --------------------------------------------------- |
+| `value`                             | `Option<PhoneInputNumber>`         |                    | Controlled value                                    |
+| `default_value`                     | `Option<String>`                   |                    | Initial number text; `+` numbers pick their country |
+| `on_value_change`                   | `EventHandler<PhoneInputNumber>`   |                    | Called with every parsed value                      |
+| `country_options`                   | `Option<Vec<PhoneInputCountry>>`   | all 245            | Offered countries                                   |
+| `default_country_value`             | `String`                           | `US`               | Region or calling code                              |
+| `name`, `country_name`              | `String`                           | `phone`, `country` | Field names                                         |
+| `placeholder`                       | `String`                           | `Phone number`     | Placeholder and fallback name                       |
+| `error_message`                     | `Option<String>`                   |                    | App error that replaces validation                  |
+| `show_validation_error`             | `bool`                             | `true`             | Shows `invalid_number_message` for invalid input    |
+| `visual_size`                       | `ControlSize`                      | `Default`          | Control height                                      |
+| `disabled`, `read_only`, `required` |                                    |                    | Field state                                         |
+| `flag_source`                       | `Callback<String, Option<String>>` |                    | Flag artwork per region code                        |
 
 `PhoneInputNumber` has `country`, `e164`, `is_valid`, and `national_number`, plus
 `PhoneInputNumber::resolve(country, text)` and `display()`. `PhoneInputCountry::all()` and
@@ -357,13 +357,13 @@ without artwork. On Dioxus Native the country picker depends on Blitz's `select`
 A rich text frame composed from `RichTextEditorToolbar`, `RichTextEditorCommand`, and
 `RichTextEditorContent`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `mode` | `RichTextEditorMode` | `Auto` | `Auto`, `Rich`, or `Plain` |
-| `on_change` | `EventHandler<RichTextEditorChange>` | | Content after edits and commands (`html`, `text`) |
-| `on_command` | `EventHandler<RichTextEditorCommandDetail>` | | Each command and whether it ran |
-| `command_handler` | `Callback<RichTextEditorCommandDetail, bool>` | | Runs commands with your own engine |
-| `glass` | `Glass` | `Off` | Glass treatment |
+| Prop              | Type                                          | Default | Description                                       |
+| ----------------- | --------------------------------------------- | ------- | ------------------------------------------------- |
+| `mode`            | `RichTextEditorMode`                          | `Auto`  | `Auto`, `Rich`, or `Plain`                        |
+| `on_change`       | `EventHandler<RichTextEditorChange>`          |         | Content after edits and commands (`html`, `text`) |
+| `on_command`      | `EventHandler<RichTextEditorCommandDetail>`   |         | Each command and whether it ran                   |
+| `command_handler` | `Callback<RichTextEditorCommandDetail, bool>` |         | Runs commands with your own engine                |
+| `glass`           | `Glass`                                       | `Off`   | Glass treatment                                   |
 
 `RichTextEditorCommand` takes `command` (an `execCommand` name) and an optional `value`.
 `RichTextEditorContent` takes initial rich children and `default_text` for plain mode.

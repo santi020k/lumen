@@ -7,15 +7,15 @@ Buttons, surfaces, feedback, form basics, tabs, and icons. Every example below c
 
 Runs an action. Defaults to `type="button"`, so it never submits a form by accident.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `ButtonVariant` | `Default` | `Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link` |
-| `tone` | `Option<ButtonTone>` | `None` | `Danger` or `Success`, independent of the variant |
-| `size` | `ButtonSize` | `Default` | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`) |
-| `disabled` | `bool` | `false` | Disables the button |
-| `loading` | `bool` | `false` | Shows a spinner, sets `aria-busy`, and disables the button |
-| `r#type` | `String` | `"button"` | The native button type |
-| `onclick` | `EventHandler<MouseEvent>` | | Click handler |
+| Prop       | Type                       | Default    | Description                                                          |
+| ---------- | -------------------------- | ---------- | -------------------------------------------------------------------- |
+| `variant`  | `ButtonVariant`            | `Default`  | `Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link` |
+| `tone`     | `Option<ButtonTone>`       | `None`     | `Danger` or `Success`, independent of the variant                    |
+| `size`     | `ButtonSize`               | `Default`  | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`) |
+| `disabled` | `bool`                     | `false`    | Disables the button                                                  |
+| `loading`  | `bool`                     | `false`    | Shows a spinner, sets `aria-busy`, and disables the button           |
+| `r#type`   | `String`                   | `"button"` | The native button type                                               |
+| `onclick`  | `EventHandler<MouseEvent>` |            | Click handler                                                        |
 
 ```rust
 let mut saved = use_signal(|| false);
@@ -33,11 +33,11 @@ Renderer notes: identical on every renderer.
 Groups related content on a surface. Compose it with `CardHeader`, `CardTitle`, `CardDescription`,
 `CardContent`, and `CardFooter`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `CardVariant` | `Default` | `Default`, `Interactive`, `Muted`, or `Unstyled` |
-| `density` | `CardDensity` | `Comfortable` | `Comfortable`, `Compact`, or `Spacious` |
-| `glass` | `Glass` | `Off` | `On`, `Subtle`, or `Strong`; also accepts `true` |
+| Prop      | Type          | Default       | Description                                      |
+| --------- | ------------- | ------------- | ------------------------------------------------ |
+| `variant` | `CardVariant` | `Default`     | `Default`, `Interactive`, `Muted`, or `Unstyled` |
+| `density` | `CardDensity` | `Comfortable` | `Comfortable`, `Compact`, or `Spacious`          |
+| `glass`   | `Glass`       | `Off`         | `On`, `Subtle`, or `Strong`; also accepts `true` |
 
 ```rust
 rsx! {
@@ -60,30 +60,80 @@ renderer.
 
 ## CardHeader
 
-The title area of a `Card`. See the `Card` example.
+The title area of a `Card`. See also the `Card` example.
+
+```rust
+rsx! {
+    Card {
+        CardHeader {
+            CardTitle { "Usage" }
+            CardDescription { "Resets on the first of each month." }
+        }
+    }
+}
+```
 
 ## CardTitle
 
-The heading of a `Card`. See the `Card` example.
+The heading of a `Card`. See also the `Card` example.
+
+```rust
+rsx! {
+    Card {
+        CardHeader { CardTitle { "Billing" } }
+    }
+}
+```
 
 ## CardDescription
 
-Supporting text under a `CardTitle`. See the `Card` example.
+Supporting text under a `CardTitle`. See also the `Card` example.
+
+```rust
+rsx! {
+    Card {
+        CardHeader {
+            CardTitle { "Team members" }
+            CardDescription { "Invite people to collaborate on this workspace." }
+        }
+    }
+}
+```
 
 ## CardContent
 
-The body of a `Card`. See the `Card` example.
+The body of a `Card`. See also the `Card` example.
+
+```rust
+rsx! {
+    Card {
+        CardContent { "Billed yearly. Cancel anytime." }
+    }
+}
+```
 
 ## CardFooter
 
-The action row of a `Card`. See the `Card` example.
+The action row of a `Card`. See also the `Card` example.
+
+```rust
+rsx! {
+    Card {
+        CardContent { "Your trial ends in 3 days." }
+        CardFooter {
+            Button { variant: ButtonVariant::Secondary, "Later" }
+            Button { "Upgrade" }
+        }
+    }
+}
+```
 
 ## Badge
 
 Labels a status or category.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop      | Type           | Default   | Description                                                               |
+| --------- | -------------- | --------- | ------------------------------------------------------------------------- |
 | `variant` | `BadgeVariant` | `Default` | `Default`, `Secondary`, `Outline`, `Success`, `Warning`, or `Destructive` |
 
 ```rust
@@ -96,10 +146,10 @@ rsx! {
 
 Shows a prominent message.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop      | Type           | Default   | Description                                       |
+| --------- | -------------- | --------- | ------------------------------------------------- |
 | `variant` | `AlertVariant` | `Default` | `Default`, `Success`, `Warning`, or `Destructive` |
-| `glass` | `Glass` | `Off` | Glass intensity |
+| `glass`   | `Glass`        | `Off`     | Glass intensity                                   |
 
 ```rust
 rsx! {
@@ -114,10 +164,10 @@ rsx! {
 
 A determinate progress bar. Values are clamped like every Lumen adapter (`normalize_progress`).
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `f64` | `0.0` | Current value |
-| `max` | `f64` | `100.0` | Maximum; invalid values fall back to 100 |
+| Prop    | Type  | Default | Description                              |
+| ------- | ----- | ------- | ---------------------------------------- |
+| `value` | `f64` | `0.0`   | Current value                            |
+| `max`   | `f64` | `100.0` | Maximum; invalid values fall back to 100 |
 
 ```rust
 rsx! {
@@ -140,11 +190,11 @@ rsx! {
 
 A person or entity image with a text fallback.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `src` | `Option<String>` | `None` | Image URL; without it the fallback renders |
-| `alt` | `String` | `""` | Image description |
-| `fallback` | `String` | `""` | Text shown without an image, usually initials |
+| Prop       | Type             | Default | Description                                   |
+| ---------- | ---------------- | ------- | --------------------------------------------- |
+| `src`      | `Option<String>` | `None`  | Image URL; without it the fallback renders    |
+| `alt`      | `String`         | `""`    | Image description                             |
+| `fallback` | `String`         | `""`    | Text shown without an image, usually initials |
 
 ```rust
 rsx! {
@@ -156,8 +206,8 @@ rsx! {
 
 A thematic break between groups of content.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop          | Type          | Default      | Description                |
+| ------------- | ------------- | ------------ | -------------------------- |
 | `orientation` | `Orientation` | `Horizontal` | `Horizontal` or `Vertical` |
 
 ```rust
@@ -181,11 +231,11 @@ rsx! {
 
 A single-line text input. Accepts every `<input>` attribute.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `r#type` | `String` | `"text"` | Native input type |
-| `visual_size` | `ControlSize` | `Default` | `Default`, `Sm`, or `Lg` |
-| `oninput` / `onchange` | `EventHandler<FormEvent>` | | Edit and commit handlers |
+| Prop                   | Type                      | Default   | Description              |
+| ---------------------- | ------------------------- | --------- | ------------------------ |
+| `r#type`               | `String`                  | `"text"`  | Native input type        |
+| `visual_size`          | `ControlSize`             | `Default` | `Default`, `Sm`, or `Lg` |
+| `oninput` / `onchange` | `EventHandler<FormEvent>` |           | Edit and commit handlers |
 
 ```rust
 let mut email = use_signal(String::new);
@@ -206,9 +256,9 @@ Renderer notes: placeholders do not show on Dioxus Native yet.
 
 A multi-line text input.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `rows` | `u32` | `4` | Visible rows |
+| Prop   | Type  | Default | Description  |
+| ------ | ----- | ------- | ------------ |
+| `rows` | `u32` | `4`     | Visible rows |
 
 ```rust
 rsx! {
@@ -221,12 +271,12 @@ rsx! {
 Groups a label, a control, and its validation message. An invalid field sets `aria-invalid` on its
 control and links the `FieldError` with `aria-describedby`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `control_id` | `Option<String>` | `None` | Id of the control the field labels and validates |
-| `invalid` | `bool` | `false` | Marks the field and its control as invalid |
-| `described_by` | `Option<String>` | `None` | Extra description ids |
-| `glass` | `Glass` | `Off` | Glass intensity |
+| Prop           | Type             | Default | Description                                      |
+| -------------- | ---------------- | ------- | ------------------------------------------------ |
+| `control_id`   | `Option<String>` | `None`  | Id of the control the field labels and validates |
+| `invalid`      | `bool`           | `false` | Marks the field and its control as invalid       |
+| `described_by` | `Option<String>` | `None`  | Extra description ids                            |
+| `glass`        | `Glass`          | `Off`   | Glass intensity                                  |
 
 ```rust
 let mut name = use_signal(String::new);
@@ -243,20 +293,30 @@ rsx! {
 
 ## FieldError
 
-The validation message of a `Field`; hidden while there is no message. See the `Field` example.
+The validation message of a `Field`; hidden while there is no message. See also the `Field` example.
+
+```rust
+rsx! {
+    Field { control_id: "username", invalid: true,
+        Label { r#for: "username", "Username" }
+        Input { id: "username", value: "a" }
+        FieldError { message: "Use at least 3 characters." }
+    }
+}
+```
 
 ## Checkbox
 
 A checkbox, controlled (`checked`) or uncontrolled (`default_checked`), with an `indeterminate`
 mixed state. `onchange` receives the new state.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `checked` | `Option<bool>` | `None` | Controlled state |
-| `default_checked` | `bool` | `false` | Initial uncontrolled state |
-| `indeterminate` | `bool` | `false` | Shows the mixed state |
-| `name` / `value` | `Option<String>` / `String` | `None` / `"on"` | Submits a hidden input while checked |
-| `onchange` | `EventHandler<bool>` | | Receives the new state |
+| Prop              | Type                        | Default         | Description                          |
+| ----------------- | --------------------------- | --------------- | ------------------------------------ |
+| `checked`         | `Option<bool>`              | `None`          | Controlled state                     |
+| `default_checked` | `bool`                      | `false`         | Initial uncontrolled state           |
+| `indeterminate`   | `bool`                      | `false`         | Shows the mixed state                |
+| `name` / `value`  | `Option<String>` / `String` | `None` / `"on"` | Submits a hidden input while checked |
+| `onchange`        | `EventHandler<bool>`        |                 | Receives the new state               |
 
 ```rust
 let mut remember = use_signal(|| true);
@@ -295,12 +355,12 @@ Renderer notes: renders `<button role="switch">`, for the same reason as `Checkb
 Tabs with roving focus. Arrow keys, Home, and End move the selection; disabled tabs are skipped.
 Compose it with `TabsList`, `TabsTrigger`, and `TabsPanel`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `default_value` | `String` | `""` | Initially selected tab |
-| `on_value_change` | `EventHandler<String>` | | Called with the new value |
-| `orientation` | `Orientation` | `Horizontal` | Arrow-key direction |
-| `glass` | `Glass` | `Off` | Glass intensity |
+| Prop              | Type                   | Default      | Description               |
+| ----------------- | ---------------------- | ------------ | ------------------------- |
+| `default_value`   | `String`               | `""`         | Initially selected tab    |
+| `on_value_change` | `EventHandler<String>` |              | Called with the new value |
+| `orientation`     | `Orientation`          | `Horizontal` | Arrow-key direction       |
+| `glass`           | `Glass`                | `Off`        | Glass intensity           |
 
 ```rust
 rsx! {
@@ -321,12 +381,12 @@ An inline icon that follows the text color. Pass a constant from `icons::lucide`
 you use reach the binary, or resolve a name at runtime with `name`. Brand icons (`brand:github`)
 need the `brand-icons` feature.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `icon` | `Option<&'static IconData>` | `None` | Artwork, such as `&icons::lucide::TRASH` |
-| `name` | `Option<String>` | `None` | Runtime name, such as `"trash"` |
-| `label` | `Option<String>` | `None` | Accessible name; unnamed icons are decorative |
-| `size` | `IconSize` | `Default` | `Default`, `Sm`, `Lg`, or `Xl` |
+| Prop    | Type                        | Default   | Description                                   |
+| ------- | --------------------------- | --------- | --------------------------------------------- |
+| `icon`  | `Option<&'static IconData>` | `None`    | Artwork, such as `&icons::lucide::TRASH`      |
+| `name`  | `Option<String>`            | `None`    | Runtime name, such as `"trash"`               |
+| `label` | `Option<String>`            | `None`    | Accessible name; unnamed icons are decorative |
+| `size`  | `IconSize`                  | `Default` | `Default`, `Sm`, `Lg`, or `Xl`                |
 
 ```rust
 rsx! {
@@ -343,9 +403,9 @@ and font. Lumen's stylesheet reads the same `data-theme`, `data-lumen-scheme`, a
 or nest it to theme one section. This component is specific to lumen-dioxus; on the web, other
 adapters set the same attributes on `<html>`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `scheme` | `LumenScheme` | `Light` | `Light` or `Dark` |
+| Prop     | Type          | Default   | Description                                                                                            |
+| -------- | ------------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `scheme` | `LumenScheme` | `Light`   | `Light` or `Dark`                                                                                      |
 | `preset` | `LumenPreset` | `Default` | `Default`, `Classic`, `Paper`, `Field`, `Clay`, `Luminous`, `Voltage`, `Signal`, `KinJar`, or `Studio` |
 
 ```rust

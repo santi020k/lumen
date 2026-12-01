@@ -41,8 +41,8 @@ Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobi
 `lumen-dioxus` only depends on Dioxus's component, HTML, signal, hook, and document APIs, so it
 works with any of them. Optional features:
 
-| Feature | What it adds |
-| --- | --- |
+| Feature       | What it adds                                              |
+| ------------- | --------------------------------------------------------- |
 | `brand-icons` | Font Awesome Free brand icons, resolved as `brand:<name>` |
 
 ## Quick start
@@ -98,13 +98,13 @@ snake case: `default_value`, `on_value_change`, and so on.
 
 ## Renderers
 
-| Renderer | Your `dioxus` features | Run | Notes |
-| --- | --- | --- | --- |
-| Web | `["web"]` | `dx serve --platform web` | Full support |
-| Desktop | `["desktop"]` | `dx serve --platform desktop` | System webview; full support |
-| Mobile | `["mobile"]` | `dx serve --platform ios` or `android` | System webview; full support |
-| Dioxus Native | `["native"]` | `dx serve --platform native` or `cargo run` | Blitz engine; see [Dioxus Native support](#dioxus-native-support) |
-| Server rendering | `dioxus-ssr` | `dioxus_ssr::render_element(...)` | Static HTML, for sites and emails |
+| Renderer         | Your `dioxus` features | Run                                         | Notes                                                             |
+| ---------------- | ---------------------- | ------------------------------------------- | ----------------------------------------------------------------- |
+| Web              | `["web"]`              | `dx serve --platform web`                   | Full support                                                      |
+| Desktop          | `["desktop"]`          | `dx serve --platform desktop`               | System webview; full support                                      |
+| Mobile           | `["mobile"]`           | `dx serve --platform ios` or `android`      | System webview; full support                                      |
+| Dioxus Native    | `["native"]`           | `dx serve --platform native` or `cargo run` | Blitz engine; see [Dioxus Native support](#dioxus-native-support) |
+| Server rendering | `dioxus-ssr`           | `dioxus_ssr::render_element(...)`           | Static HTML, for sites and emails                                 |
 
 The crate ships runnable examples that share one gallery page with every component:
 

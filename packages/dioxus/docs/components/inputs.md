@@ -22,22 +22,22 @@ Renderer notes that apply to the whole group:
 A localized money amount: the visible input shows grouped, localized text (`1.234,50` in `es-CO`),
 and a hidden input submits the exact ASCII decimal (`1234.50`) under `name`.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `Option<String>` | `None` | Controlled ASCII draft, such as `"1234.50"`. |
-| `default_value` | `String` | `""` | Initial ASCII draft when uncontrolled. |
-| `locale` | `String` | `"en-US"` | Separators, minus sign, and digits. |
-| `fraction_digits` | `u8` | `2` | 0 to 20. |
-| `allow_negative` | `bool` | `false` | Accepts negative amounts. |
-| `min`, `max` | `Option<String>` | `None` | Inclusive bounds as complete ASCII decimals. |
-| `invalid_message` | `Option<String>` | `None` | Message for incomplete or invalid amounts. |
-| `range_underflow_message` | `Option<String>` | `None` | `{min}` is replaced with the formatted bound. |
-| `range_overflow_message` | `Option<String>` | `None` | `{max}` is replaced with the formatted bound. |
-| `on_value_change` | `Option<EventHandler<AmountFieldChange>>` | `None` | `draft` and complete `value` after accepted edits. |
-| `name`, `form` | `Option<String>` | `None` | `name` goes on the hidden input only. |
-| `disabled` | `bool` | `false` | A disabled amount is not submitted. |
-| `class` | `Option<String>` | `None` | Classes for the visible input. |
-| `attributes` | `<input>` attributes | | For the visible input; `required` is mirrored on the hidden input. |
+| Prop                      | Type                                      | Default   | Notes                                                              |
+| ------------------------- | ----------------------------------------- | --------- | ------------------------------------------------------------------ |
+| `value`                   | `Option<String>`                          | `None`    | Controlled ASCII draft, such as `"1234.50"`.                       |
+| `default_value`           | `String`                                  | `""`      | Initial ASCII draft when uncontrolled.                             |
+| `locale`                  | `String`                                  | `"en-US"` | Separators, minus sign, and digits.                                |
+| `fraction_digits`         | `u8`                                      | `2`       | 0 to 20.                                                           |
+| `allow_negative`          | `bool`                                    | `false`   | Accepts negative amounts.                                          |
+| `min`, `max`              | `Option<String>`                          | `None`    | Inclusive bounds as complete ASCII decimals.                       |
+| `invalid_message`         | `Option<String>`                          | `None`    | Message for incomplete or invalid amounts.                         |
+| `range_underflow_message` | `Option<String>`                          | `None`    | `{min}` is replaced with the formatted bound.                      |
+| `range_overflow_message`  | `Option<String>`                          | `None`    | `{max}` is replaced with the formatted bound.                      |
+| `on_value_change`         | `Option<EventHandler<AmountFieldChange>>` | `None`    | `draft` and complete `value` after accepted edits.                 |
+| `name`, `form`            | `Option<String>`                          | `None`    | `name` goes on the hidden input only.                              |
+| `disabled`                | `bool`                                    | `false`   | A disabled amount is not submitted.                                |
+| `class`                   | `Option<String>`                          | `None`    | Classes for the visible input.                                     |
+| `attributes`              | `<input>` attributes                      |           | For the visible input; `required` is mirrored on the hidden input. |
 
 ```rust
 let mut amount = use_signal(|| None::<String>);
@@ -86,14 +86,14 @@ Renderer notes:
 
 A search input with `role="combobox"` that suggests values from a `<datalist>`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `list` | `String` | required | Id of the `<datalist>` with the suggestions |
-| `options` | `Vec<SelectOption>` | `[]` | Renders that datalist after the input; leave empty to supply your own |
-| `r#type` | `String` | `"search"` | The native input type |
-| `oninput` | `EventHandler<FormEvent>` | | Fires on every edit |
-| `onchange` | `EventHandler<FormEvent>` | | Fires when the value is committed |
-| `class` | `Option<String>` | | Extra classes after `ui-input ui-autocomplete` |
+| Prop       | Type                      | Default    | Description                                                           |
+| ---------- | ------------------------- | ---------- | --------------------------------------------------------------------- |
+| `list`     | `String`                  | required   | Id of the `<datalist>` with the suggestions                           |
+| `options`  | `Vec<SelectOption>`       | `[]`       | Renders that datalist after the input; leave empty to supply your own |
+| `r#type`   | `String`                  | `"search"` | The native input type                                                 |
+| `oninput`  | `EventHandler<FormEvent>` |            | Fires on every edit                                                   |
+| `onchange` | `EventHandler<FormEvent>` |            | Fires when the value is committed                                     |
+| `class`    | `Option<String>`          |            | Extra classes after `ui-input ui-autocomplete`                        |
 
 Other `<input>` attributes, such as `value`, `name`, and `placeholder`, pass through to the input.
 
@@ -138,15 +138,15 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `max` | `u32` | required | 1 to one billion; other values render no text. |
-| `value` | `String` | `""` | The paired control's current value. |
-| `announce_at` | `Option<Vec<u32>>` | 20, 10, 0 | Remaining counts that announce. At most 12 are kept. |
-| `remaining_label` | `CharacterCountTemplate` | `{count} characters left` | Singular form via `.one(...)`. |
-| `over_label` | `CharacterCountTemplate` | `{count} characters over the limit` | Singular form via `.one(...)`. |
-| `composing` | `bool` | `false` | Holds announcements while an input method composes text. |
-| `value_id` | `Option<String>` | generated | Id of the count text; add it to the control's `aria-describedby`. |
+| Prop              | Type                     | Default                             | Notes                                                             |
+| ----------------- | ------------------------ | ----------------------------------- | ----------------------------------------------------------------- |
+| `max`             | `u32`                    | required                            | 1 to one billion; other values render no text.                    |
+| `value`           | `String`                 | `""`                                | The paired control's current value.                               |
+| `announce_at`     | `Option<Vec<u32>>`       | 20, 10, 0                           | Remaining counts that announce. At most 12 are kept.              |
+| `remaining_label` | `CharacterCountTemplate` | `{count} characters left`           | Singular form via `.one(...)`.                                    |
+| `over_label`      | `CharacterCountTemplate` | `{count} characters over the limit` | Singular form via `.one(...)`.                                    |
+| `composing`       | `bool`                   | `false`                             | Holds announcements while an input method composes text.          |
+| `value_id`        | `Option<String>`         | generated                           | Id of the count text; add it to the control's `aria-describedby`. |
 
 The root carries `data-state` (`within`, `near`, or `over`, also `CharacterCountState`). Counts are
 user-perceived characters (extended grapheme clusters), so an emoji with modifiers, a flag, or a
@@ -171,19 +171,19 @@ Deviations from lumen-react:
 
 A descriptive checkbox choice drawn as a card: label, optional description, icon, and metadata.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `String` | required | Visible label; names the control unless `aria_label` or `aria_labelledby` is set |
-| `description` | `Option<String>` | `None` | Added to the control's `aria-describedby` |
-| `icon` | `Option<Element>` | `None` | Decorative, rendered with `aria-hidden="true"` |
-| `children` | `Element` | empty | Non-interactive metadata below the description |
-| `variant` | `CheckboxCardVariant` | `Outline` | `Outline` or `Soft` |
-| `checked` / `default_checked` | `Option<bool>` / `bool` | `None` / `false` | Controlled or uncontrolled state |
-| `onchange` | `Option<EventHandler<bool>>` | `None` | Receives the new state |
-| `name` / `value` | `Option<String>` / `String` | `None` / `"on"` | A named, checked, enabled card renders a hidden input |
-| `disabled` / `invalid` | `bool` | `false` | `invalid` sets `aria-invalid="true"` |
-| `id` | `Option<String>` | generated | The label and description ids derive from it |
-| `aria_label` / `aria_labelledby` / `aria_describedby` | `Option<String>` | `None` | Merged like lumen-react; external descriptions come first |
+| Prop                                                  | Type                         | Default          | Notes                                                                            |
+| ----------------------------------------------------- | ---------------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `label`                                               | `String`                     | required         | Visible label; names the control unless `aria_label` or `aria_labelledby` is set |
+| `description`                                         | `Option<String>`             | `None`           | Added to the control's `aria-describedby`                                        |
+| `icon`                                                | `Option<Element>`            | `None`           | Decorative, rendered with `aria-hidden="true"`                                   |
+| `children`                                            | `Element`                    | empty            | Non-interactive metadata below the description                                   |
+| `variant`                                             | `CheckboxCardVariant`        | `Outline`        | `Outline` or `Soft`                                                              |
+| `checked` / `default_checked`                         | `Option<bool>` / `bool`      | `None` / `false` | Controlled or uncontrolled state                                                 |
+| `onchange`                                            | `Option<EventHandler<bool>>` | `None`           | Receives the new state                                                           |
+| `name` / `value`                                      | `Option<String>` / `String`  | `None` / `"on"`  | A named, checked, enabled card renders a hidden input                            |
+| `disabled` / `invalid`                                | `bool`                       | `false`          | `invalid` sets `aria-invalid="true"`                                             |
+| `id`                                                  | `Option<String>`             | generated        | The label and description ids derive from it                                     |
+| `aria_label` / `aria_labelledby` / `aria_describedby` | `Option<String>`             | `None`           | Merged like lumen-react; external descriptions come first                        |
 
 ```rust
 let mut updates = use_signal(|| true);
@@ -219,23 +219,23 @@ group's `disabled` prop (not a raw `disabled` attribute) to disable it with the 
 
 A fieldset without a frame that groups related checkboxes under one legend.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `legend` | `Option<String>` | `None` | Rendered as `<legend>`; empty strings are skipped |
-| `orientation` | `Orientation` | `Vertical` | Adds `ui-checkbox-group--{orientation}` and `data-orientation` |
-| `invalid` | `bool` | `false` | Sets `aria-invalid` and `data-invalid` |
-| `disabled` | `bool` | `false` | Disables the fieldset and the items and cards inside it |
+| Prop          | Type             | Default    | Notes                                                          |
+| ------------- | ---------------- | ---------- | -------------------------------------------------------------- |
+| `legend`      | `Option<String>` | `None`     | Rendered as `<legend>`; empty strings are skipped              |
+| `orientation` | `Orientation`    | `Vertical` | Adds `ui-checkbox-group--{orientation}` and `data-orientation` |
+| `invalid`     | `bool`           | `false`    | Sets `aria-invalid` and `data-invalid`                         |
+| `disabled`    | `bool`           | `false`    | Disables the fieldset and the items and cards inside it        |
 
 `CheckboxGroupItem` is a labelled checkbox row for the group:
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `children` | `Element` | empty | The visible label |
-| `checked` / `default_checked` | `Option<bool>` / `bool` | `None` / `false` | Controlled or uncontrolled state |
-| `indeterminate` | `bool` | `false` | `aria-checked="mixed"`; activating it reports `true` |
-| `onchange` | `Option<EventHandler<bool>>` | `None` | Receives the new state |
-| `name` / `value` | `Option<String>` / `String` | `None` / `"on"` | A named, checked, enabled item renders a hidden input |
-| `disabled` | `bool` | `false` | Also disabled by a disabled group |
+| Prop                          | Type                         | Default          | Notes                                                 |
+| ----------------------------- | ---------------------------- | ---------------- | ----------------------------------------------------- |
+| `children`                    | `Element`                    | empty            | The visible label                                     |
+| `checked` / `default_checked` | `Option<bool>` / `bool`      | `None` / `false` | Controlled or uncontrolled state                      |
+| `indeterminate`               | `bool`                       | `false`          | `aria-checked="mixed"`; activating it reports `true`  |
+| `onchange`                    | `Option<EventHandler<bool>>` | `None`           | Receives the new state                                |
+| `name` / `value`              | `Option<String>` / `String`  | `None` / `"on"`  | A named, checked, enabled item renders a hidden input |
+| `disabled`                    | `bool`                       | `false`          | Also disabled by a disabled group                     |
 
 ```rust
 let mut product = use_signal(|| true);
@@ -267,24 +267,24 @@ click anywhere on the row and Space toggle it on every renderer, which a `Checkb
 A text input with a list of suggestions that filters as you type. Lumen's default for searchable
 choices.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `list` | `String` | required | Id of the list; options get `{list}-option-{index}` |
-| `label` | `Option<String>` | | Visible label; it also names the list |
-| `options` | `Vec<SelectOption>` | `[]` | Suggestions, matched by label or value |
-| `value` | `Option<String>` | | Controlled text |
-| `default_value` | `String` | `""` | Initial text when uncontrolled |
-| `on_value_change` | `EventHandler<String>` | | New text after an edit or a choice |
-| `id` | `Option<String>` | `{list}-input` | Id of the input |
-| `r#type` | `String` | `"text"` | The native input type |
-| `disabled` | `bool` | `false` | Disables the input and keeps the list closed |
-| `readonly` | `bool` | `false` | Makes the input read-only and keeps the list closed |
-| `aria_label` | `Option<String>` | | Names the input and the list without a visible label |
-| `aria_labelledby` | `Option<String>` | | Names the input and the list from another element |
-| `onkeydown` | `EventHandler<KeyboardEvent>` | | Runs first; `prevent_default` skips the combobox's handling |
-| `onfocus`, `onblur` | `EventHandler<FocusEvent>` | | Focus handlers for the input |
-| `class` | `Option<String>` | | Extra classes on the input (lumen-react `className`) |
-| `wrapper_class` | `Option<String>` | | Extra classes on the wrapper (lumen-react `wrapperClassName`) |
+| Prop                | Type                          | Default        | Description                                                   |
+| ------------------- | ----------------------------- | -------------- | ------------------------------------------------------------- |
+| `list`              | `String`                      | required       | Id of the list; options get `{list}-option-{index}`           |
+| `label`             | `Option<String>`              |                | Visible label; it also names the list                         |
+| `options`           | `Vec<SelectOption>`           | `[]`           | Suggestions, matched by label or value                        |
+| `value`             | `Option<String>`              |                | Controlled text                                               |
+| `default_value`     | `String`                      | `""`           | Initial text when uncontrolled                                |
+| `on_value_change`   | `EventHandler<String>`        |                | New text after an edit or a choice                            |
+| `id`                | `Option<String>`              | `{list}-input` | Id of the input                                               |
+| `r#type`            | `String`                      | `"text"`       | The native input type                                         |
+| `disabled`          | `bool`                        | `false`        | Disables the input and keeps the list closed                  |
+| `readonly`          | `bool`                        | `false`        | Makes the input read-only and keeps the list closed           |
+| `aria_label`        | `Option<String>`              |                | Names the input and the list without a visible label          |
+| `aria_labelledby`   | `Option<String>`              |                | Names the input and the list from another element             |
+| `onkeydown`         | `EventHandler<KeyboardEvent>` |                | Runs first; `prevent_default` skips the combobox's handling   |
+| `onfocus`, `onblur` | `EventHandler<FocusEvent>`    |                | Focus handlers for the input                                  |
+| `class`             | `Option<String>`              |                | Extra classes on the input (lumen-react `className`)          |
+| `wrapper_class`     | `Option<String>`              |                | Extra classes on the wrapper (lumen-react `wrapperClassName`) |
 
 Other `<input>` attributes, such as `name`, `placeholder`, and `form`, pass through to the input,
 as in lumen-react. With `name`, the input submits its text with the form.
@@ -345,11 +345,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `errors` | `FormErrors` | empty | Form messages first, then field messages. Hidden while empty. |
-| `heading` | `String` | `There is a problem` | Rendered in an `h2` named `{id}-heading`. |
-| `id` | `Option<String>` | `ui-error-summary` | Give each summary on a page its own id. |
+| Prop      | Type             | Default              | Notes                                                         |
+| --------- | ---------------- | -------------------- | ------------------------------------------------------------- |
+| `errors`  | `FormErrors`     | empty                | Form messages first, then field messages. Hidden while empty. |
+| `heading` | `String`         | `There is a problem` | Rendered in an `h2` named `{id}-heading`.                     |
+| `id`      | `Option<String>` | `ui-error-summary`   | Give each summary on a page its own id.                       |
 
 `FormErrors` converts from `Vec<FormFieldError>` and from `(name, message)` pairs, where the names
 `form` and `root` hold form-level messages and pairs never link to a control, like lumen-core's
@@ -380,12 +380,12 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `status` | `FormStatus` | `Idle` | `data-status`; `Submitting` also sets `aria-busy="true"`. |
-| `enhance` | `bool` | `false` | Adds `data-ui-form` for Lumen's web runtime. |
-| `aria_busy` | `Option<bool>` | from `status` | Overrides the implied `aria-busy`. |
-| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>` | none | Call `prevent_default` in `onsubmit` to handle it in the app. |
+| Prop                                         | Type                      | Default       | Notes                                                         |
+| -------------------------------------------- | ------------------------- | ------------- | ------------------------------------------------------------- |
+| `status`                                     | `FormStatus`              | `Idle`        | `data-status`; `Submitting` also sets `aria-busy="true"`.     |
+| `enhance`                                    | `bool`                    | `false`       | Adds `data-ui-form` for Lumen's web runtime.                  |
+| `aria_busy`                                  | `Option<bool>`            | from `status` | Overrides the implied `aria-busy`.                            |
+| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>` | none          | Call `prevent_default` in `onsubmit` to handle it in the app. |
 
 Other `<form>` attributes, such as `action`, `method`, and `novalidate`, pass through. A
 `PasswordField` inside the form hides its text again when the form is reset or its status changes
@@ -409,10 +409,10 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `class` | `Option<String>` | none | Appended after `ui-input-group`. |
-| `children` | `Element` | none | The control plus `span`, `strong`, icons, or buttons. |
+| Prop       | Type             | Default | Notes                                                 |
+| ---------- | ---------------- | ------- | ----------------------------------------------------- |
+| `class`    | `Option<String>` | none    | Appended after `ui-input-group`.                      |
+| `children` | `Element`        | none    | The control plus `span`, `strong`, icons, or buttons. |
 
 The read-only, invalid, and focus-visible styles use `:has()`, and the focus ring uses
 `:focus-within`; Dioxus Native supports neither yet, so the group keeps its resting border there.
@@ -424,19 +424,19 @@ buttons show its characters.
 
 <!-- cspell:words usize -->
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `length` | `usize` | `6` | Segments and code length; 0 also means 6. |
-| `max_length` | `Option<usize>` | `length` | The real input's `maxlength`. |
-| `value` | `Option<String>` | `None` | Controlled code. |
-| `default_value` | `Option<String>` | `None` | Initial code when uncontrolled. |
-| `on_value_change` | `Option<EventHandler<String>>` | `None` | The sanitized code after every edit or paste. |
-| `disabled` | `bool` | `false` | Disables the input and segments. |
-| `input_mode` | `InputOTPInputMode` | `Numeric` | Numeric codes keep ASCII digits only. |
-| `pattern` | `String` | `"[0-9]*"` | The default pattern also keeps digits only. |
-| `input_class` | `Option<String>` | `None` | Classes for the real input. |
-| `class` | `Option<String>` | `None` | Classes for the root element. |
-| `attributes` | `<input>` attributes | | For the real input: `name`, `aria_label`, `aria_invalid: "true"`, and others. |
+| Prop              | Type                           | Default    | Notes                                                                         |
+| ----------------- | ------------------------------ | ---------- | ----------------------------------------------------------------------------- |
+| `length`          | `usize`                        | `6`        | Segments and code length; 0 also means 6.                                     |
+| `max_length`      | `Option<usize>`                | `length`   | The real input's `maxlength`.                                                 |
+| `value`           | `Option<String>`               | `None`     | Controlled code.                                                              |
+| `default_value`   | `Option<String>`               | `None`     | Initial code when uncontrolled.                                               |
+| `on_value_change` | `Option<EventHandler<String>>` | `None`     | The sanitized code after every edit or paste.                                 |
+| `disabled`        | `bool`                         | `false`    | Disables the input and segments.                                              |
+| `input_mode`      | `InputOTPInputMode`            | `Numeric`  | Numeric codes keep ASCII digits only.                                         |
+| `pattern`         | `String`                       | `"[0-9]*"` | The default pattern also keeps digits only.                                   |
+| `input_class`     | `Option<String>`               | `None`     | Classes for the real input.                                                   |
+| `class`           | `Option<String>`               | `None`     | Classes for the root element.                                                 |
+| `attributes`      | `<input>` attributes           |            | For the real input: `name`, `aria_label`, `aria_invalid: "true"`, and others. |
 
 ```rust
 let mut code = use_signal(String::new);
@@ -470,20 +470,20 @@ Renderer notes:
 An always-visible list for single or multiple selection. The list is one focus stop and
 `aria-activedescendant` marks the active option, following the WAI-ARIA listbox pattern.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options` | `Vec<SelectOption>` | `[]` | Options without a section heading, shown first |
-| `groups` | `Vec<ListBoxGroup>` | `[]` | Options under section headings, shown after `options` |
-| `value` | `Option<Vec<String>>` | `None` | Controlled selection; leave unset for an uncontrolled list |
-| `default_value` | `Vec<String>` | `[]` | Initial selection when uncontrolled |
-| `on_value_change` | `EventHandler<Vec<String>>` | | Called with the whole selection after every change |
-| `multiple` | `bool` | `false` | Activating an option toggles it instead of replacing the selection |
-| `selection_follows_focus` | `bool` | `false` | Arrow keys, Home, End, and typeahead also select |
-| `label` | `Option<String>` | `None` | Visible label that names the list |
-| `disabled` / `loading` / `required` | `bool` | `false` | Block selection, show `loading_message`, or require a value |
-| `empty_message` / `loading_message` | `Option<String>` | English defaults | Text for an empty or loading list |
-| `name` / `form` | `Option<String>` | `None` | Form field name and owner form |
-| `aria_label`, `aria_labelledby`, `aria_describedby`, `aria_invalid`, `aria_errormessage` | `Option<String>` | `None` | Naming and error semantics of the list |
+| Prop                                                                                     | Type                        | Default          | Description                                                        |
+| ---------------------------------------------------------------------------------------- | --------------------------- | ---------------- | ------------------------------------------------------------------ |
+| `options`                                                                                | `Vec<SelectOption>`         | `[]`             | Options without a section heading, shown first                     |
+| `groups`                                                                                 | `Vec<ListBoxGroup>`         | `[]`             | Options under section headings, shown after `options`              |
+| `value`                                                                                  | `Option<Vec<String>>`       | `None`           | Controlled selection; leave unset for an uncontrolled list         |
+| `default_value`                                                                          | `Vec<String>`               | `[]`             | Initial selection when uncontrolled                                |
+| `on_value_change`                                                                        | `EventHandler<Vec<String>>` |                  | Called with the whole selection after every change                 |
+| `multiple`                                                                               | `bool`                      | `false`          | Activating an option toggles it instead of replacing the selection |
+| `selection_follows_focus`                                                                | `bool`                      | `false`          | Arrow keys, Home, End, and typeahead also select                   |
+| `label`                                                                                  | `Option<String>`            | `None`           | Visible label that names the list                                  |
+| `disabled` / `loading` / `required`                                                      | `bool`                      | `false`          | Block selection, show `loading_message`, or require a value        |
+| `empty_message` / `loading_message`                                                      | `Option<String>`            | English defaults | Text for an empty or loading list                                  |
+| `name` / `form`                                                                          | `Option<String>`            | `None`           | Form field name and owner form                                     |
+| `aria_label`, `aria_labelledby`, `aria_describedby`, `aria_invalid`, `aria_errormessage` | `Option<String>`            | `None`           | Naming and error semantics of the list                             |
 
 ```rust
 let mut reviewers = use_signal(|| vec!["bruno".to_string()]);
@@ -531,17 +531,17 @@ Renderer notes and deviations from lumen-react:
 
 A textarea that suggests people or things after a trigger such as `@`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options` | `Vec<SelectOption>` | `[]` | Suggestions; a value that starts with the query is shown |
-| `trigger` | `String` | `"@"` | The text that starts a mention |
-| `value` | `Option<String>` | | Controlled text |
-| `default_value` | `String` | `""` | Initial text when uncontrolled |
-| `on_value_change` | `EventHandler<String>` | | New text after an edit or an insertion |
-| `label` | `String` | `"Mentions"` | Accessible name of the textarea |
-| `name` | `Option<String>` | | Form field name of the textarea |
-| `placeholder` | `Option<String>` | | Placeholder of the textarea |
-| `class` | `Option<String>` | | Extra classes after `ui-mentions` |
+| Prop              | Type                   | Default      | Description                                              |
+| ----------------- | ---------------------- | ------------ | -------------------------------------------------------- |
+| `options`         | `Vec<SelectOption>`    | `[]`         | Suggestions; a value that starts with the query is shown |
+| `trigger`         | `String`               | `"@"`        | The text that starts a mention                           |
+| `value`           | `Option<String>`       |              | Controlled text                                          |
+| `default_value`   | `String`               | `""`         | Initial text when uncontrolled                           |
+| `on_value_change` | `EventHandler<String>` |              | New text after an edit or an insertion                   |
+| `label`           | `String`               | `"Mentions"` | Accessible name of the textarea                          |
+| `name`            | `Option<String>`       |              | Form field name of the textarea                          |
+| `placeholder`     | `Option<String>`       |              | Placeholder of the textarea                              |
+| `class`           | `Option<String>`       |              | Extra classes after `ui-mentions`                        |
 
 Other `<div>` attributes, such as `id`, pass through to the wrapper.
 
@@ -588,15 +588,15 @@ Renderer notes and deviations:
 The platform's own `<select>`, styled by Lumen. Prefer `Select`, which also works on Dioxus Native;
 use `NativeSelect` when the platform picker is a requirement.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options` | `Vec<SelectOption>` | `[]` | Generated options, rendered after `children` |
-| `placeholder` | `Option<String>` | `None` | A first, disabled empty option; selected while no value is set |
-| `value` | `Option<String>` | `None` | Controlled value |
-| `default_value` | `Option<String>` | `None` | Initial value when uncontrolled |
-| `visual_size` | `ControlSize` | `Default` | `Default`, `Sm`, or `Lg` |
-| `onchange` / `oninput` | `EventHandler<FormEvent>` | | Change handlers; `event.value()` is the new value |
-| `children` | `Element` | | Extra `option` or `optgroup` elements |
+| Prop                   | Type                      | Default   | Description                                                    |
+| ---------------------- | ------------------------- | --------- | -------------------------------------------------------------- |
+| `options`              | `Vec<SelectOption>`       | `[]`      | Generated options, rendered after `children`                   |
+| `placeholder`          | `Option<String>`          | `None`    | A first, disabled empty option; selected while no value is set |
+| `value`                | `Option<String>`          | `None`    | Controlled value                                               |
+| `default_value`        | `Option<String>`          | `None`    | Initial value when uncontrolled                                |
+| `visual_size`          | `ControlSize`             | `Default` | `Default`, `Sm`, or `Lg`                                       |
+| `onchange` / `oninput` | `EventHandler<FormEvent>` |           | Change handlers; `event.value()` is the new value              |
+| `children`             | `Element`                 |           | Extra `option` or `optgroup` elements                          |
 
 Any other `<select>` attribute, such as `id`, `name`, `disabled`, or `required`, goes to the
 element.
@@ -629,17 +629,17 @@ Renderer notes and deviations from lumen-react:
 
 A number input, `<input type="number" class="ui-input ui-number-field">`, like lumen-react.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `Option<String>` | `None` | Controlled value. |
-| `default_value` | `Option<String>` | `None` | Initial value when uncontrolled. |
-| `min`, `max` | `Option<String>` | `None` | Inclusive bounds as ASCII decimals such as `"0.5"`. |
-| `step` | `Option<String>` | `None` (1) | Arrow-key step size. |
-| `r#type` | `String` | `"number"` | The native input type. |
-| `on_value_change` | `Option<EventHandler<String>>` | `None` | The input's text after every edit or step. |
-| `oninput`, `onchange` | `Option<EventHandler<FormEvent>>` | `None` | Raw form events. |
-| `class` | `Option<String>` | `None` | Appended after the Lumen classes. |
-| `attributes` | `<input>` attributes | | `id`, `name`, `aria_label`, `readonly`, `disabled`, and others. |
+| Prop                  | Type                              | Default    | Notes                                                           |
+| --------------------- | --------------------------------- | ---------- | --------------------------------------------------------------- |
+| `value`               | `Option<String>`                  | `None`     | Controlled value.                                               |
+| `default_value`       | `Option<String>`                  | `None`     | Initial value when uncontrolled.                                |
+| `min`, `max`          | `Option<String>`                  | `None`     | Inclusive bounds as ASCII decimals such as `"0.5"`.             |
+| `step`                | `Option<String>`                  | `None` (1) | Arrow-key step size.                                            |
+| `r#type`              | `String`                          | `"number"` | The native input type.                                          |
+| `on_value_change`     | `Option<EventHandler<String>>`    | `None`     | The input's text after every edit or step.                      |
+| `oninput`, `onchange` | `Option<EventHandler<FormEvent>>` | `None`     | Raw form events.                                                |
+| `class`               | `Option<String>`                  | `None`     | Appended after the Lumen classes.                               |
+| `attributes`          | `<input>` attributes              |            | `id`, `name`, `aria_label`, `readonly`, `disabled`, and others. |
 
 ```rust
 let mut guests = use_signal(|| "2".to_string());
@@ -687,16 +687,16 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `String` | `Password` | Visible label. |
-| `hint` | `Option<String>` | none | `{id}-hint`, linked with `aria-describedby`. |
-| `error` | `Option<String>` | none | Marks the field invalid; `{id}-error`. |
-| `show_label`, `hide_label` | `String` | `Show password`, `Hide password` | Accessible names of the toggle. |
-| `id` | `Option<String>` | `ui-password-` plus a generated id | Id of the input. |
-| `name` | `Option<String>` | none | Form field name. |
-| `aria_describedby` | `Option<String>` | none | Listed before the hint and error. |
-| `oninput`, `onchange` | `EventHandler<FormEvent>` | none | Input events. |
+| Prop                       | Type                      | Default                            | Notes                                        |
+| -------------------------- | ------------------------- | ---------------------------------- | -------------------------------------------- |
+| `label`                    | `String`                  | `Password`                         | Visible label.                               |
+| `hint`                     | `Option<String>`          | none                               | `{id}-hint`, linked with `aria-describedby`. |
+| `error`                    | `Option<String>`          | none                               | Marks the field invalid; `{id}-error`.       |
+| `show_label`, `hide_label` | `String`                  | `Show password`, `Hide password`   | Accessible names of the toggle.              |
+| `id`                       | `Option<String>`          | `ui-password-` plus a generated id | Id of the input.                             |
+| `name`                     | `Option<String>`          | none                               | Form field name.                             |
+| `aria_describedby`         | `Option<String>`          | none                               | Listed before the hint and error.            |
+| `oninput`, `onchange`      | `EventHandler<FormEvent>` | none                               | Input events.                                |
 
 `class` goes on the `ui-field ui-password-field` wrapper and every other attribute (`value`,
 `autocomplete`, `required`) goes on the input, like lumen-react. The toggle switches the input
@@ -741,20 +741,20 @@ without any group; these cards need a `RadioGroup` (or app state) for that.
 
 A fieldset without a frame for one choice among several, with native-safe radios.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` / `default_value` | `Option<String>` | `None` | Controlled or uncontrolled selection |
-| `on_value_change` | `Option<EventHandler<String>>` | `None` | Receives the value the user selects |
-| `name` | `Option<String>` | `None` | A hidden input submits the selected value |
-| `disabled` | `bool` | `false` | Disables the fieldset and every radio in it |
+| Prop                      | Type                           | Default | Notes                                       |
+| ------------------------- | ------------------------------ | ------- | ------------------------------------------- |
+| `value` / `default_value` | `Option<String>`               | `None`  | Controlled or uncontrolled selection        |
+| `on_value_change`         | `Option<EventHandler<String>>` | `None`  | Receives the value the user selects         |
+| `name`                    | `Option<String>`               | `None`  | A hidden input submits the selected value   |
+| `disabled`                | `bool`                         | `false` | Disables the fieldset and every radio in it |
 
 `RadioGroupItem` is one labelled radio:
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `String` | required | The value this radio selects |
-| `disabled` | `bool` | `false` | Skipped by keyboard navigation |
-| `children` | `Element` | empty | The visible label |
+| Prop       | Type      | Default  | Notes                          |
+| ---------- | --------- | -------- | ------------------------------ |
+| `value`    | `String`  | required | The value this radio selects   |
+| `disabled` | `bool`    | `false`  | Skipped by keyboard navigation |
+| `children` | `Element` | empty    | The visible label              |
 
 ```rust
 rsx! {
@@ -797,11 +797,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `r#type` | `String` | `search` | The native input type. |
-| `oninput`, `onchange` | `EventHandler<FormEvent>` | none | Input events. |
-| `onkeydown` | `EventHandler<KeyboardEvent>` | none | For example, clear the query on Escape. |
+| Prop                  | Type                          | Default  | Notes                                   |
+| --------------------- | ----------------------------- | -------- | --------------------------------------- |
+| `r#type`              | `String`                      | `search` | The native input type.                  |
+| `oninput`, `onchange` | `EventHandler<FormEvent>`     | none     | Input events.                           |
+| `onkeydown`           | `EventHandler<KeyboardEvent>` | none     | For example, clear the query on Escape. |
 
 Name it with a `Label`, `aria_label`, or `aria_labelledby`. Wrap it in an element with
 `role: "search"` or a `Form` when it filters or submits a whole page.
@@ -810,14 +810,14 @@ Name it with a `Label`, `aria_label`, or `aria_labelledby`. Wrap it in an elemen
 
 A compact single-choice control drawn as a segmented button.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `options` | `Vec<SelectOption>` | empty | Disabled options are skipped |
-| `value` / `default_value` | `Option<String>` | `None` | Controlled or uncontrolled selection |
-| `on_value_change` | `Option<EventHandler<String>>` | `None` | Receives the value the user selects |
-| `name` | `String` | `"segmented"` | Name of the hidden input that submits the selection |
-| `visual_size` | `ControlSize` | `Default` | `Sm` and `Lg` add the size classes |
-| `children` | `Element` | empty | Extra content after the options |
+| Prop                      | Type                           | Default       | Notes                                               |
+| ------------------------- | ------------------------------ | ------------- | --------------------------------------------------- |
+| `options`                 | `Vec<SelectOption>`            | empty         | Disabled options are skipped                        |
+| `value` / `default_value` | `Option<String>`               | `None`        | Controlled or uncontrolled selection                |
+| `on_value_change`         | `Option<EventHandler<String>>` | `None`        | Receives the value the user selects                 |
+| `name`                    | `String`                       | `"segmented"` | Name of the hidden input that submits the selection |
+| `visual_size`             | `ControlSize`                  | `Default`     | `Sm` and `Lg` add the size classes                  |
+| `children`                | `Element`                      | empty         | Extra content after the options                     |
 
 ```rust
 let mut range = use_signal(|| "Week".to_string());
@@ -848,20 +848,20 @@ rule. Dioxus Native cannot move focus, so arrow keys continue from the last sele
 Lumen's default option list: a `combobox` trigger that opens a `listbox` of options, with a hidden
 native `<select>` for labels and validation.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options` | `Vec<SelectOption>` | `[]` | The choices; a first option with an empty value is a selectable placeholder choice |
-| `value` | `Option<String>` | `None` | Controlled value |
-| `default_value` | `String` | `""` | Initial value when uncontrolled |
-| `on_value_change` | `EventHandler<String>` | | Called with the value each time the person picks an option |
-| `placeholder` | `Option<String>` | `None` | Trigger text while nothing is selected (default "Select an option") |
-| `empty_message` | `Option<String>` | `None` | Listbox text without options (default "No options available") |
-| `disabled` / `required` | `bool` | `false` | Disable the select or require a value |
-| `id` | `Option<String>` | generated | Native control id; the trigger is `{id}-trigger`, the list `{id}-listbox` |
-| `name` / `form` | `Option<String>` | `None` | Form field name and owner form |
-| `visual_size` | `ControlSize` | `Default` | `Default`, `Sm`, or `Lg` |
-| `glass` | `Glass` | `Off` | `On`, `Subtle`, or `Strong`; also accepts `true` |
-| `aria_label`, `aria_labelledby`, `aria_describedby`, `aria_invalid`, `aria_errormessage` | `Option<String>` | `None` | Naming and error semantics of the trigger |
+| Prop                                                                                     | Type                   | Default   | Description                                                                        |
+| ---------------------------------------------------------------------------------------- | ---------------------- | --------- | ---------------------------------------------------------------------------------- |
+| `options`                                                                                | `Vec<SelectOption>`    | `[]`      | The choices; a first option with an empty value is a selectable placeholder choice |
+| `value`                                                                                  | `Option<String>`       | `None`    | Controlled value                                                                   |
+| `default_value`                                                                          | `String`               | `""`      | Initial value when uncontrolled                                                    |
+| `on_value_change`                                                                        | `EventHandler<String>` |           | Called with the value each time the person picks an option                         |
+| `placeholder`                                                                            | `Option<String>`       | `None`    | Trigger text while nothing is selected (default "Select an option")                |
+| `empty_message`                                                                          | `Option<String>`       | `None`    | Listbox text without options (default "No options available")                      |
+| `disabled` / `required`                                                                  | `bool`                 | `false`   | Disable the select or require a value                                              |
+| `id`                                                                                     | `Option<String>`       | generated | Native control id; the trigger is `{id}-trigger`, the list `{id}-listbox`          |
+| `name` / `form`                                                                          | `Option<String>`       | `None`    | Form field name and owner form                                                     |
+| `visual_size`                                                                            | `ControlSize`          | `Default` | `Default`, `Sm`, or `Lg`                                                           |
+| `glass`                                                                                  | `Glass`                | `Off`     | `On`, `Subtle`, or `Strong`; also accepts `true`                                   |
+| `aria_label`, `aria_labelledby`, `aria_describedby`, `aria_invalid`, `aria_errormessage` | `Option<String>`       | `None`    | Naming and error semantics of the trigger                                          |
 
 Other `<select>` attributes, such as `autocomplete`, go to the hidden native control, like
 lumen-react's rest props.
@@ -936,15 +936,15 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `String` | required | Visible label and accessible name of the control. |
-| `description` | `Option<String>` | none | `{prefix}-description`; blank text renders nothing. |
-| `control_id` | `Option<String>` | none | The label points at it; ids derive from it. |
-| `id` | `Option<String>` | none | Row id and the id prefix without a `control_id`. |
-| `leading` | `Option<Element>` | none | Icon or graphic before the text. |
-| `control` | `Callback<SettingsRowControlProps, Element>` | none | Render function that receives `id`, `aria_labelledby`, and `aria_describedby`. |
-| `children` | `Element` | none | The control when `control` is not used. |
+| Prop          | Type                                         | Default  | Notes                                                                          |
+| ------------- | -------------------------------------------- | -------- | ------------------------------------------------------------------------------ |
+| `label`       | `String`                                     | required | Visible label and accessible name of the control.                              |
+| `description` | `Option<String>`                             | none     | `{prefix}-description`; blank text renders nothing.                            |
+| `control_id`  | `Option<String>`                             | none     | The label points at it; ids derive from it.                                    |
+| `id`          | `Option<String>`                             | none     | Row id and the id prefix without a `control_id`.                               |
+| `leading`     | `Option<Element>`                            | none     | Icon or graphic before the text.                                               |
+| `control`     | `Callback<SettingsRowControlProps, Element>` | none     | Render function that receives `id`, `aria_labelledby`, and `aria_describedby`. |
+| `children`    | `Element`                                    | none     | The control when `control` is not used.                                        |
 
 Without `control` or `control_id`, the label is a `span`. With `control` and no `control_id`, the
 control id is `{id}-control` (or a generated prefix). Ids are normalized like lumen-core: trimmed,
@@ -956,16 +956,16 @@ container query, which Dioxus Native does not evaluate yet, so rows stay stacked
 
 A range slider, `<input type="range" class="ui-slider">`, like lumen-react.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `Option<f64>` | `None` | Controlled value. |
-| `default_value` | `Option<f64>` | `None` | Initial value; the browser default is the midpoint. |
-| `min`, `max`, `step` | `Option<f64>` | `None` (0, 100, 1) | Rendered only when set. |
-| `disabled` | `bool` | `false` | Disables the slider. |
-| `name` | `Option<String>` | `None` | Form field name. |
-| `on_value_change` | `Option<EventHandler<f64>>` | `None` | Called while the user drags or presses keys. |
-| `class` | `Option<String>` | `None` | Appended after the Lumen class. |
-| `attributes` | `<input>` attributes | | `id`, `aria_label`, `aria_valuetext`, and others. |
+| Prop                 | Type                        | Default            | Notes                                               |
+| -------------------- | --------------------------- | ------------------ | --------------------------------------------------- |
+| `value`              | `Option<f64>`               | `None`             | Controlled value.                                   |
+| `default_value`      | `Option<f64>`               | `None`             | Initial value; the browser default is the midpoint. |
+| `min`, `max`, `step` | `Option<f64>`               | `None` (0, 100, 1) | Rendered only when set.                             |
+| `disabled`           | `bool`                      | `false`            | Disables the slider.                                |
+| `name`               | `Option<String>`            | `None`             | Form field name.                                    |
+| `on_value_change`    | `Option<EventHandler<f64>>` | `None`             | Called while the user drags or presses keys.        |
+| `class`              | `Option<String>`            | `None`             | Appended after the Lumen class.                     |
+| `attributes`         | `<input>` attributes        |                    | `id`, `aria_label`, `aria_valuetext`, and others.   |
 
 ```rust
 let mut volume = use_signal(|| 40.0);
@@ -998,20 +998,20 @@ Renderer notes:
 
 A wrapping list of tags, such as selected filters, with optional remove buttons.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `role` | `String` | `"list"` | Override for non-list groupings |
-| `on_remove` | `Option<EventHandler<String>>` | `None` | Receives a removed tag's value, like the web runtime's `ui:tag-remove` |
+| Prop        | Type                           | Default  | Notes                                                                  |
+| ----------- | ------------------------------ | -------- | ---------------------------------------------------------------------- |
+| `role`      | `String`                       | `"list"` | Override for non-list groupings                                        |
+| `on_remove` | `Option<EventHandler<String>>` | `None`   | Receives a removed tag's value, like the web runtime's `ui:tag-remove` |
 
 `TagGroupItem` is one `role="listitem"` tag:
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `Option<String>` | `None` | Rendered as `data-value` and reported on removal (empty without one) |
-| `removable` | `bool` | `false` | Shows the remove button for group-level handling |
-| `on_remove` | `Option<EventHandler<String>>` | `None` | Shows the remove button and receives the value |
-| `remove_label` | `Option<String>` | `Remove {value}` | The remove button's accessible name |
-| `children` | `Element` | empty | The tag text |
+| Prop           | Type                           | Default          | Notes                                                                |
+| -------------- | ------------------------------ | ---------------- | -------------------------------------------------------------------- |
+| `value`        | `Option<String>`               | `None`           | Rendered as `data-value` and reported on removal (empty without one) |
+| `removable`    | `bool`                         | `false`          | Shows the remove button for group-level handling                     |
+| `on_remove`    | `Option<EventHandler<String>>` | `None`           | Shows the remove button and receives the value                       |
+| `remove_label` | `Option<String>`               | `Remove {value}` | The remove button's accessible name                                  |
+| `children`     | `Element`                      | empty            | The tag text                                                         |
 
 ```rust
 let mut tags = use_signal(|| vec!["Design".to_string(), "Rust".to_string()]);

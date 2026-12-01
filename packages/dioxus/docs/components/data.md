@@ -20,13 +20,13 @@ A single metric: a label, a prominent value, and optional icon, trend, and descr
 `label` and `value` for the short form, or compose `StatIcon`, `StatLabel`, `StatValue`,
 `StatTrend`, and `StatDescription`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `r#as` | `StatAs` | `Div` | `Div`, `Article`, or `Section` root |
-| `label` | `Option<String>` | `None` | Shorthand label |
-| `value` | `Option<String>` | `None` | Shorthand value |
-| `variant` | `StatVariant` | `Default` | `Default`, `Accent`, `Bare`, or `Glass` |
-| `tone` | `StatTone` | `Default` | Colors the value and icon: `Success`, `Warning`, `Danger`, `Brand` |
+| Prop      | Type             | Default   | Description                                                        |
+| --------- | ---------------- | --------- | ------------------------------------------------------------------ |
+| `r#as`    | `StatAs`         | `Div`     | `Div`, `Article`, or `Section` root                                |
+| `label`   | `Option<String>` | `None`    | Shorthand label                                                    |
+| `value`   | `Option<String>` | `None`    | Shorthand value                                                    |
+| `variant` | `StatVariant`    | `Default` | `Default`, `Accent`, `Bare`, or `Glass`                            |
+| `tone`    | `StatTone`       | `Default` | Colors the value and icon: `Success`, `Warning`, `Danger`, `Brand` |
 
 ```rust
 rsx! {
@@ -106,8 +106,8 @@ Renderer notes: identical on every renderer.
 
 A metric delta with a semantic tone.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop   | Type            | Default   | Description                                  |
+| ------ | --------------- | --------- | -------------------------------------------- |
 | `tone` | `StatTrendTone` | `Neutral` | `Neutral`, `Success`, `Warning`, or `Danger` |
 
 ```rust
@@ -122,8 +122,8 @@ Renderer notes: identical on every renderer.
 
 A responsive row of stats that wraps on narrow widths, as a named `group`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop       | Type   | Default | Description                                         |
+| ---------- | ------ | ------- | --------------------------------------------------- |
 | `dividers` | `bool` | `false` | Joins the stats into one framed strip with dividers |
 
 ```rust
@@ -141,13 +141,13 @@ Renderer notes: identical on every renderer.
 
 A native `<meter>` for a measurement in a known range, with optional quota segments.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `f64` | `0` | Current value |
-| `min` / `max` | `Option<f64>` | `0` / `100` | Range, clamped like the native element |
-| `segments` | `Option<u32>` | `None` | 2 to 24 slots, such as `5` for "3 of 5 seats" |
-| `value_label` | `Option<String>` | `None` | Value text with `{value}`, `{min}`, and `{max}` |
-| `aria_valuetext` | `Option<String>` | `None` | Explicit value text; wins over the computed one |
+| Prop             | Type             | Default     | Description                                     |
+| ---------------- | ---------------- | ----------- | ----------------------------------------------- |
+| `value`          | `f64`            | `0`         | Current value                                   |
+| `min` / `max`    | `Option<f64>`    | `0` / `100` | Range, clamped like the native element          |
+| `segments`       | `Option<u32>`    | `None`      | 2 to 24 slots, such as `5` for "3 of 5 seats"   |
+| `value_label`    | `Option<String>` | `None`      | Value text with `{value}`, `{min}`, and `{max}` |
+| `aria_valuetext` | `Option<String>` | `None`      | Explicit value text; wins over the computed one |
 
 ```rust
 rsx! {
@@ -163,13 +163,13 @@ fallback bar of other renderers can differ.
 
 A row of star buttons named `Rate {star} out of {max}`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `Option<f64>` | `None` | Controlled rating |
-| `default_value` | `f64` | `0` | Initial rating when uncontrolled |
-| `max` | `u32` | `5` | Number of stars |
-| `readonly` | `bool` | `false` | Disables the stars |
-| `on_value_change` | `EventHandler<f64>` | | Called with the picked star |
+| Prop              | Type                | Default | Description                      |
+| ----------------- | ------------------- | ------- | -------------------------------- |
+| `value`           | `Option<f64>`       | `None`  | Controlled rating                |
+| `default_value`   | `f64`               | `0`     | Initial rating when uncontrolled |
+| `max`             | `u32`               | `5`     | Number of stars                  |
+| `readonly`        | `bool`              | `false` | Disables the stars               |
+| `on_value_change` | `EventHandler<f64>` |         | Called with the picked star      |
 
 ```rust
 let mut rating = use_signal(|| 3.0);
@@ -201,15 +201,15 @@ Renderer notes: identical on every renderer.
 
 A live countdown or elapsed time that ticks each second without announcing every tick.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `mode` | `TimerMode` | `Countdown` | `Countdown` or `Elapsed` |
-| `to` / `from` | `TimerInstant` | none | ISO 8601 text with `Z` or an offset, or epoch milliseconds |
-| `format` | `TimerFormat` | `Clock` | `Clock` (`01:02:03`) or `Units` (`1h 2m 3s`) |
-| `announce` | `TimerAnnounce` | `Off` | `Minute` or `Complete` polite announcements |
-| `units` | `Vec<TimerUnit>` | all | Displayed units, largest first |
-| `now` | `Option<i64>` | system clock | Clock of the first render, for server rendering and tests |
-| `on_complete` | `EventHandler<()>` | | Called once when a running countdown reaches zero |
+| Prop          | Type               | Default      | Description                                                |
+| ------------- | ------------------ | ------------ | ---------------------------------------------------------- |
+| `mode`        | `TimerMode`        | `Countdown`  | `Countdown` or `Elapsed`                                   |
+| `to` / `from` | `TimerInstant`     | none         | ISO 8601 text with `Z` or an offset, or epoch milliseconds |
+| `format`      | `TimerFormat`      | `Clock`      | `Clock` (`01:02:03`) or `Units` (`1h 2m 3s`)               |
+| `announce`    | `TimerAnnounce`    | `Off`        | `Minute` or `Complete` polite announcements                |
+| `units`       | `Vec<TimerUnit>`   | all          | Displayed units, largest first                             |
+| `now`         | `Option<i64>`      | system clock | Clock of the first render, for server rendering and tests  |
+| `on_complete` | `EventHandler<()>` |              | Called once when a running countdown reaches zero          |
 
 ```rust
 rsx! {
@@ -227,10 +227,10 @@ lumen-react: the root carries `data-ui-owner="dioxus"`.
 
 A key-value description list laid out in columns, from plain `items` or composed rows.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `columns` | `u32` | `1` | Number of columns |
-| `items` | `Vec<DescriptionsItem>` | `[]` | Plain-text rows rendered first |
+| Prop      | Type                    | Default | Description                    |
+| --------- | ----------------------- | ------- | ------------------------------ |
+| `columns` | `u32`                   | `1`     | Number of columns              |
+| `items`   | `Vec<DescriptionsItem>` | `[]`    | Plain-text rows rendered first |
 
 ```rust
 rsx! {
@@ -298,11 +298,11 @@ Renderer notes: identical on every renderer.
 
 Styles a native `table` for records and comparisons.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `layout` | `TableLayout` | `Scroll` | `Records` stacks rows into labelled records on narrow widths |
-| `sticky_first_column` | `bool` | `false` | Keeps the first column visible while scrolling |
-| `glass` | `Glass` | `Off` | Glass intensity |
+| Prop                  | Type          | Default  | Description                                                  |
+| --------------------- | ------------- | -------- | ------------------------------------------------------------ |
+| `layout`              | `TableLayout` | `Scroll` | `Records` stacks rows into labelled records on narrow widths |
+| `sticky_first_column` | `bool`        | `false`  | Keeps the first column visible while scrolling               |
+| `glass`               | `Glass`       | `Off`    | Glass intensity                                              |
 
 ```rust
 rsx! {
@@ -323,19 +323,19 @@ Renderer notes: identical on every renderer. In records layout give each `td` a
 Dense tabular data with sortable headers (optionally multi-sort), row selection, expandable
 record details, and a records layout. Cells carry display text and an optional sort value.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `columns` | `Vec<DataTableColumn>` | `[]` | Unique keys; invalid columns render the children instead |
-| `rows` | `Vec<DataTableRow>` | `[]` | Records with unique ids |
-| `sorting` / `default_sorting` | `Vec<DataTableSort>` | `[]` | Criteria in priority order |
-| `default_sort` | `Option<DataTableSort>` | `None` | Single initial criterion |
-| `on_sorting_change` / `on_sort_change` | `EventHandler` | | Criteria, or the primary criterion |
-| `sort_mode` | `DataTableSortMode` | `Client` | `Manual` leaves sorting to the application |
-| `multi_sort` | `bool` | `false` | Shift+click or Shift+Enter adds a criterion |
-| `selectable` | `bool` | `false` | Leading checkbox column |
-| `selected_row_ids` / `default_selected_row_ids` | `Vec<String>` | `[]` | Selection |
-| `render_details` | `Callback<DataTableRow, Element>` | | Expandable details row |
-| `layout` | `TableLayout` | `Scroll` | `Records` for narrow widths |
+| Prop                                            | Type                              | Default  | Description                                              |
+| ----------------------------------------------- | --------------------------------- | -------- | -------------------------------------------------------- |
+| `columns`                                       | `Vec<DataTableColumn>`            | `[]`     | Unique keys; invalid columns render the children instead |
+| `rows`                                          | `Vec<DataTableRow>`               | `[]`     | Records with unique ids                                  |
+| `sorting` / `default_sorting`                   | `Vec<DataTableSort>`              | `[]`     | Criteria in priority order                               |
+| `default_sort`                                  | `Option<DataTableSort>`           | `None`   | Single initial criterion                                 |
+| `on_sorting_change` / `on_sort_change`          | `EventHandler`                    |          | Criteria, or the primary criterion                       |
+| `sort_mode`                                     | `DataTableSortMode`               | `Client` | `Manual` leaves sorting to the application               |
+| `multi_sort`                                    | `bool`                            | `false`  | Shift+click or Shift+Enter adds a criterion              |
+| `selectable`                                    | `bool`                            | `false`  | Leading checkbox column                                  |
+| `selected_row_ids` / `default_selected_row_ids` | `Vec<String>`                     | `[]`     | Selection                                                |
+| `render_details`                                | `Callback<DataTableRow, Element>` |          | Expandable details row                                   |
+| `layout`                                        | `TableLayout`                     | `Scroll` | `Records` for narrow widths                              |
 
 `DataTableSortControls` offers the same sort as a select and a direction button for toolbars.
 
@@ -389,13 +389,13 @@ popup yet.
 Hierarchical items such as files or navigation. Pass `nodes` for rendering and the WAI-ARIA
 tree keyboard, or write `treeitem` and `group` markup as children.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `nodes` | `Vec<TreeNode>` | `[]` | Data items |
-| `expanded` / `default_expanded` | `Vec<String>` | `[]` | Open branch ids |
-| `selected` / `default_selected` | `Option<String>` | `None` | Selected id |
-| `on_select` / `on_expanded_change` | `EventHandler` | | Selection and expansion changes |
-| `glass` | `Glass` | `Off` | Glass intensity |
+| Prop                               | Type             | Default | Description                     |
+| ---------------------------------- | ---------------- | ------- | ------------------------------- |
+| `nodes`                            | `Vec<TreeNode>`  | `[]`    | Data items                      |
+| `expanded` / `default_expanded`    | `Vec<String>`    | `[]`    | Open branch ids                 |
+| `selected` / `default_selected`    | `Option<String>` | `None`  | Selected id                     |
+| `on_select` / `on_expanded_change` | `EventHandler`   |         | Selection and expansion changes |
+| `glass`                            | `Glass`          | `Off`   | Glass intensity                 |
 
 ```rust
 let nodes = vec![
@@ -441,15 +441,15 @@ Renderer notes: as for `Tree`.
 
 A scrollable list that renders only the rows near the scroll offset.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `item_count` | `Option<usize>` | `None` | Number of rows; turns on data mode with `render_item` |
-| `render_item` | `Callback<usize, Element>` | | Renders a row |
-| `item_key` | `Callback<usize, String>` | index | Stable row keys |
-| `item_size` | `Option<f64>` | `44` | Row height in pixels |
-| `overscan` | `Option<usize>` | `4` | Extra rows on each side |
-| `windowing` | `bool` | `true` | `false` renders every row (fixed-height fallback) |
-| `on_range_change` | `EventHandler<VirtualListRange>` | | Rendered range changes |
+| Prop              | Type                             | Default | Description                                           |
+| ----------------- | -------------------------------- | ------- | ----------------------------------------------------- |
+| `item_count`      | `Option<usize>`                  | `None`  | Number of rows; turns on data mode with `render_item` |
+| `render_item`     | `Callback<usize, Element>`       |         | Renders a row                                         |
+| `item_key`        | `Callback<usize, String>`        | index   | Stable row keys                                       |
+| `item_size`       | `Option<f64>`                    | `44`    | Row height in pixels                                  |
+| `overscan`        | `Option<usize>`                  | `4`     | Extra rows on each side                               |
+| `windowing`       | `bool`                           | `true`  | `false` renders every row (fixed-height fallback)     |
+| `on_range_change` | `EventHandler<VirtualListRange>` |         | Rendered range changes                                |
 
 ```rust
 let names: Vec<String> = (1..=500).map(|n| format!("Record {n}")).collect();
@@ -475,13 +475,13 @@ A vertical list reordered by keyboard (Space or Enter on a handle to grab, arrow
 to move, Space or Enter to drop, Escape to cancel), Move up and Move down buttons, or dragging a
 handle, with polite announcements.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `items` / `default_items` | `Vec<ReorderableListItem>` | `[]` | Items in display order |
-| `label` | `Option<String>` | `None` | Accessible name of the list |
-| `labels` | `ReorderableListLabels` | English | Copy with `{item}`, `{position}`, `{count}` |
-| `move_buttons` | `bool` | `false` | Shows Move up and Move down buttons |
-| `on_reorder` | `EventHandler<ReorderableListDetail>` | | Called after a committed move |
+| Prop                      | Type                                  | Default | Description                                 |
+| ------------------------- | ------------------------------------- | ------- | ------------------------------------------- |
+| `items` / `default_items` | `Vec<ReorderableListItem>`            | `[]`    | Items in display order                      |
+| `label`                   | `Option<String>`                      | `None`  | Accessible name of the list                 |
+| `labels`                  | `ReorderableListLabels`               | English | Copy with `{item}`, `{position}`, `{count}` |
+| `move_buttons`            | `bool`                                | `false` | Shows Move up and Move down buttons         |
+| `on_reorder`              | `EventHandler<ReorderableListDetail>` |         | Called after a committed move               |
 
 ```rust
 rsx! {
@@ -506,12 +506,12 @@ carries `data-ui-owner="dioxus"`.
 
 Compares current and proposed values with a visible changed state per field.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `items` | `Vec<ChangeSummaryItem>` | `[]` | Compared fields |
-| `label` | `String` | `Changes` | Heading and accessible name |
-| `summary` | `Option<String>` | `None` | Localized count text |
-| `before_label` / `after_label` | `String` | `Before` / `After` | Value labels |
+| Prop                           | Type                     | Default            | Description                 |
+| ------------------------------ | ------------------------ | ------------------ | --------------------------- |
+| `items`                        | `Vec<ChangeSummaryItem>` | `[]`               | Compared fields             |
+| `label`                        | `String`                 | `Changes`          | Heading and accessible name |
+| `summary`                      | `Option<String>`         | `None`             | Localized count text        |
+| `before_label` / `after_label` | `String`                 | `Before` / `After` | Value labels                |
 
 ```rust
 rsx! {
@@ -528,14 +528,14 @@ Renderer notes: identical on every renderer.
 
 Groups application-owned filters, the active criteria as chips, and a result announcement.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `filters` | `Vec<FilterBarFilter>` | `[]` | Active criteria |
-| `on_remove_filter` | `EventHandler<String>` | | Makes chips remove buttons |
-| `on_reset` | `EventHandler<()>` | | Shows a reset button while filters are active |
-| `result_label` | `Option<String>` | `None` | Complete localized result message |
-| `pending` | `bool` | `false` | Marks results as updating |
-| `open` / `default_open` | `bool` | `true` | Disclosure of the controls |
+| Prop                    | Type                   | Default | Description                                   |
+| ----------------------- | ---------------------- | ------- | --------------------------------------------- |
+| `filters`               | `Vec<FilterBarFilter>` | `[]`    | Active criteria                               |
+| `on_remove_filter`      | `EventHandler<String>` |         | Makes chips remove buttons                    |
+| `on_reset`              | `EventHandler<()>`     |         | Shows a reset button while filters are active |
+| `result_label`          | `Option<String>`       | `None`  | Complete localized result message             |
+| `pending`               | `bool`                 | `false` | Marks results as updating                     |
+| `open` / `default_open` | `bool`                 | `true`  | Disclosure of the controls                    |
 
 ```rust
 let mut filters = use_signal(|| vec![FilterBarFilter::new("status", "Status", "Open")]);
@@ -559,9 +559,9 @@ Frames token previews and theme export controls, like lumen-react. `ThemeBuilder
 complete editor, and the model functions such as `create_theme_builder_tokens` and
 `export_theme_builder_css` generate tokens from hues and appearance choices.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `glass` | `Glass` | `Off` | Glass intensity of the frame |
+| Prop    | Type    | Default | Description                  |
+| ------- | ------- | ------- | ---------------------------- |
+| `glass` | `Glass` | `Off`   | Glass intensity of the frame |
 
 ```rust
 rsx! {
@@ -590,16 +590,16 @@ An interactive dotted or solid world map with highlighted countries, markers, co
 zoom, and pan. Country data from Natural Earth is bundled and returned by
 `world_map_countries()`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `String` | required | Accessible name |
-| `countries` | `Vec<WorldMapCountry>` | required | Geometry, usually `world_map_countries().to_vec()` |
-| `highlighted_countries` | `Vec<String>` | `[]` | Highlighted ids, case-insensitive |
-| `markers` | `Vec<WorldMapMarker>` | `[]` | Points of interest |
-| `variant` | `WorldMapVariant` | `Dotted` | `Dotted` or `Solid` |
-| `interactive` / `zoomable` | `bool` | `true` | Selection and zoom |
-| `selected_country` / `default_selected_country` | `Option<String>` | `None` | Selection |
-| `on_country_select` | `EventHandler<WorldMapSelectDetail>` | | A new selection |
+| Prop                                            | Type                                 | Default  | Description                                        |
+| ----------------------------------------------- | ------------------------------------ | -------- | -------------------------------------------------- |
+| `label`                                         | `String`                             | required | Accessible name                                    |
+| `countries`                                     | `Vec<WorldMapCountry>`               | required | Geometry, usually `world_map_countries().to_vec()` |
+| `highlighted_countries`                         | `Vec<String>`                        | `[]`     | Highlighted ids, case-insensitive                  |
+| `markers`                                       | `Vec<WorldMapMarker>`                | `[]`     | Points of interest                                 |
+| `variant`                                       | `WorldMapVariant`                    | `Dotted` | `Dotted` or `Solid`                                |
+| `interactive` / `zoomable`                      | `bool`                               | `true`   | Selection and zoom                                 |
+| `selected_country` / `default_selected_country` | `Option<String>`                     | `None`   | Selection                                          |
+| `on_country_select`                             | `EventHandler<WorldMapSelectDetail>` |          | A new selection                                    |
 
 ```rust
 rsx! {
@@ -623,13 +623,13 @@ buttons stay disabled until the map is mounted.
 Collects an explicit decision for an application-owned pending request. The application must
 still authorize the operation.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `String` | required | Heading and accessible name |
-| `request_id` | `String` | required | Pending request id |
-| `status` | `ApprovalCardStatus` | `Pending` | Only pending requests accept a decision |
-| `status_label` | `String` | required | Concise status |
-| `on_response` | `EventHandler<ApprovalCardResponseDetail>` | | The decision |
+| Prop           | Type                                       | Default   | Description                             |
+| -------------- | ------------------------------------------ | --------- | --------------------------------------- |
+| `label`        | `String`                                   | required  | Heading and accessible name             |
+| `request_id`   | `String`                                   | required  | Pending request id                      |
+| `status`       | `ApprovalCardStatus`                       | `Pending` | Only pending requests accept a decision |
+| `status_label` | `String`                                   | required  | Concise status                          |
+| `on_response`  | `EventHandler<ApprovalCardResponseDetail>` |           | The decision                            |
 
 ```rust
 let mut status = use_signal(ApprovalCardStatus::default);
@@ -657,14 +657,14 @@ Renderer notes: identical on every renderer.
 
 An accessible prompt input with send and stop requests.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` / `default_value` | `String` | `""` | Prompt text |
-| `on_prompt_submit` | `EventHandler<PromptComposerSubmitDetail>` | | The trimmed prompt |
-| `on_stop` | `EventHandler<()>` | | Stop request while pending |
-| `pending` | `bool` | `false` | Disables sending and shows Stop |
-| `submit_on_enter` | `bool` | `false` | Enter sends; Shift+Enter adds a line |
-| `max_length` | `Option<u32>` | `4000` | Limit in UTF-16 code units |
+| Prop                      | Type                                       | Default | Description                          |
+| ------------------------- | ------------------------------------------ | ------- | ------------------------------------ |
+| `value` / `default_value` | `String`                                   | `""`    | Prompt text                          |
+| `on_prompt_submit`        | `EventHandler<PromptComposerSubmitDetail>` |         | The trimmed prompt                   |
+| `on_stop`                 | `EventHandler<()>`                         |         | Stop request while pending           |
+| `pending`                 | `bool`                                     | `false` | Disables sending and shows Stop      |
+| `submit_on_enter`         | `bool`                                     | `false` | Enter sends; Shift+Enter adds a line |
+| `max_length`              | `Option<u32>`                              | `4000`  | Limit in UTF-16 code units           |
 
 ```rust
 let mut pending = use_signal(|| false);
@@ -719,12 +719,12 @@ Renderer notes: identical on every renderer.
 
 A disclosure of application-owned tool progress and results.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `String` | required | Summary text |
-| `status` | `ToolActivityStatus` | `Queued` | `Queued`, `Running`, `Success`, `Error`, `Canceled` |
-| `status_label` | `String` | required | Concise status |
-| `open` / `default_open` | `bool` | `false` | Disclosure state |
+| Prop                    | Type                 | Default  | Description                                         |
+| ----------------------- | -------------------- | -------- | --------------------------------------------------- |
+| `label`                 | `String`             | required | Summary text                                        |
+| `status`                | `ToolActivityStatus` | `Queued` | `Queued`, `Running`, `Success`, `Error`, `Canceled` |
+| `status_label`          | `String`             | required | Concise status                                      |
+| `open` / `default_open` | `bool`               | `false`  | Disclosure state                                    |
 
 ```rust
 rsx! {

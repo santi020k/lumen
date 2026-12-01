@@ -38,10 +38,10 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `glass` | `Glass` | `Off` | Glass intensity. |
-| `children` | `Element` | | A `header` and an `ol` or `ul`. |
+| Prop       | Type      | Default | Notes                           |
+| ---------- | --------- | ------- | ------------------------------- |
+| `glass`    | `Glass`   | `Off`   | Glass intensity.                |
+| `children` | `Element` |         | A `header` and an `ol` or `ul`. |
 
 Renders identically on every renderer.
 
@@ -55,10 +55,10 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `href` | `Option<String>` | none | Renders an `<a>` instead of an `<article>`. |
-| `glass` | `Glass` | `Off` | Glass intensity. |
+| Prop    | Type             | Default | Notes                                       |
+| ------- | ---------------- | ------- | ------------------------------------------- |
+| `href`  | `Option<String>` | none    | Renders an `<a>` instead of an `<article>`. |
+| `glass` | `Glass`          | `Off`   | Glass intensity.                            |
 
 Renders identically on every renderer.
 
@@ -75,9 +75,9 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `children` | `Element` | | `li` elements. |
+| Prop       | Type      | Default | Notes          |
+| ---------- | --------- | ------- | -------------- |
+| `children` | `Element` |         | `li` elements. |
 
 Renders identically on every renderer.
 
@@ -96,16 +96,16 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `alt` | `String` | | Alternative text. |
-| `src` | `Option<String>` | none | Image URL. Missing or blank shows the unavailable message. |
-| `content_type` | `Option<String>` | none | Non-image MIME types show the unavailable message. |
-| `state` | `Option<AttachmentPreviewState>` | none | Forces `Loading`, `Error`, or `Unavailable`. |
-| `labels` | `AttachmentPreviewLabels` | English | Status messages. |
-| `retry_key` | `Option<String>` | none | Change it to retry a failed image. |
-| `on_state_change` | `Option<EventHandler<AttachmentPreviewState>>` | none | Called when the state changes. |
-| `caption`, `actions` | `Option<Element>` | none | Caption and action row. |
+| Prop                 | Type                                           | Default | Notes                                                      |
+| -------------------- | ---------------------------------------------- | ------- | ---------------------------------------------------------- |
+| `alt`                | `String`                                       |         | Alternative text.                                          |
+| `src`                | `Option<String>`                               | none    | Image URL. Missing or blank shows the unavailable message. |
+| `content_type`       | `Option<String>`                               | none    | Non-image MIME types show the unavailable message.         |
+| `state`              | `Option<AttachmentPreviewState>`               | none    | Forces `Loading`, `Error`, or `Unavailable`.               |
+| `labels`             | `AttachmentPreviewLabels`                      | English | Status messages.                                           |
+| `retry_key`          | `Option<String>`                               | none    | Change it to retry a failed image.                         |
+| `on_state_change`    | `Option<EventHandler<AttachmentPreviewState>>` | none    | Called when the state changes.                             |
+| `caption`, `actions` | `Option<Element>`                              | none    | Caption and action row.                                    |
 
 A failed image load switches to the error state on the web and desktop. Dioxus Native does not
 report image errors, so set `state` yourself there.
@@ -120,10 +120,10 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `from` | `MessageFrom` | `Assistant` | `User` aligns to the inline end. |
-| `glass` | `Glass` | `Off` | Glass intensity. |
+| Prop    | Type          | Default     | Notes                            |
+| ------- | ------------- | ----------- | -------------------------------- |
+| `from`  | `MessageFrom` | `Assistant` | `User` aligns to the inline end. |
+| `glass` | `Glass`       | `Off`       | Glass intensity.                 |
 
 Renders identically on every renderer.
 
@@ -143,20 +143,20 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `variant` | `CodeVariant` | `Inline` | `Block` renders a `<figure>` with a `<pre>`. |
-| `code` | `Option<String>` | none | Source text. Blocks highlight it; otherwise `children` render as is. |
-| `language` | `Option<String>` | none | Highlighting language, also shown in the header. |
-| `label` | `Option<String>` | none | Header text, such as a file name. |
-| `copy` | `bool` | `false` | Adds a copy button. |
-| `appearance` | `CodeAppearance` | `Default` | `Editorial` shows a code symbol and a labelled copy button. |
-| `theme` | `CodeTheme` | `Auto` | Syntax colors. |
-| `wrap` | `bool` | `false` | Wraps lines instead of scrolling; drops the focusable region. |
-| `highlighted` | `bool` | `false` | Renders prebuilt highlighted `children`. |
-| `code_label`, `copy_label`, `copied_label`, `error_label` | `Option<String>` | English | Region and copy names. |
-| `recovery_label` | `Option<String>` | none | Shows the code in a read-only text area after a failed copy. |
-| `on_copy` | `Option<Callback<String, bool>>` | none | Copies through the app, for Dioxus Native. |
+| Prop                                                      | Type                             | Default   | Notes                                                                |
+| --------------------------------------------------------- | -------------------------------- | --------- | -------------------------------------------------------------------- |
+| `variant`                                                 | `CodeVariant`                    | `Inline`  | `Block` renders a `<figure>` with a `<pre>`.                         |
+| `code`                                                    | `Option<String>`                 | none      | Source text. Blocks highlight it; otherwise `children` render as is. |
+| `language`                                                | `Option<String>`                 | none      | Highlighting language, also shown in the header.                     |
+| `label`                                                   | `Option<String>`                 | none      | Header text, such as a file name.                                    |
+| `copy`                                                    | `bool`                           | `false`   | Adds a copy button.                                                  |
+| `appearance`                                              | `CodeAppearance`                 | `Default` | `Editorial` shows a code symbol and a labelled copy button.          |
+| `theme`                                                   | `CodeTheme`                      | `Auto`    | Syntax colors.                                                       |
+| `wrap`                                                    | `bool`                           | `false`   | Wraps lines instead of scrolling; drops the focusable region.        |
+| `highlighted`                                             | `bool`                           | `false`   | Renders prebuilt highlighted `children`.                             |
+| `code_label`, `copy_label`, `copied_label`, `error_label` | `Option<String>`                 | English   | Region and copy names.                                               |
+| `recovery_label`                                          | `Option<String>`                 | none      | Shows the code in a read-only text area after a failed copy.         |
+| `on_copy`                                                 | `Option<Callback<String, bool>>` | none      | Copies through the app, for Dioxus Native.                           |
 
 Highlighting is a linear-time port of `lumen-core`'s tokenizer (JavaScript and TypeScript, JSON,
 Bash, Lua, Markdown, HTML and other markup, SQL, and YAML), so it needs no JavaScript. Without
@@ -180,15 +180,15 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `items` | `Vec<CodeTabsItem>` | empty | `value`, `label`, `code`, and `language`. |
-| `initial_value` | `Option<String>` | first item | Tab selected first. |
-| `storage_key` | `Option<String>` | none | Keeps every `CodeTabs` with the key on the same tab. |
-| `aria_label` | `String` | `"Code examples"` | Name of the tab list. |
-| `copy` | `bool` | `true` | Copy button in every panel. |
-| `wrap` | `bool` | `true` | Wraps long lines. |
-| `on_value_change` | `Option<EventHandler<String>>` | none | Called with the selected value. |
+| Prop              | Type                           | Default           | Notes                                                |
+| ----------------- | ------------------------------ | ----------------- | ---------------------------------------------------- |
+| `items`           | `Vec<CodeTabsItem>`            | empty             | `value`, `label`, `code`, and `language`.            |
+| `initial_value`   | `Option<String>`               | first item        | Tab selected first.                                  |
+| `storage_key`     | `Option<String>`               | none              | Keeps every `CodeTabs` with the key on the same tab. |
+| `aria_label`      | `String`                       | `"Code examples"` | Name of the tab list.                                |
+| `copy`            | `bool`                         | `true`            | Copy button in every panel.                          |
+| `wrap`            | `bool`                         | `true`            | Wraps long lines.                                    |
+| `on_value_change` | `Option<EventHandler<String>>` | none              | Called with the selected value.                      |
 
 Tabs that share a `storage_key` follow each other inside the app on every renderer. On the web and
 desktop the choice is also written to `localStorage`; lumen-react also reads it back on load, which
@@ -206,9 +206,9 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `hover` | `bool` | `false` | Zooms slightly on hover. |
+| Prop                   | Type   | Default | Notes                              |
+| ---------------------- | ------ | ------- | ---------------------------------- |
+| `hover`                | `bool` | `false` | Zooms slightly on hover.           |
 | `show_bottom_gradient` | `bool` | `false` | Adds a gradient for overlaid text. |
 
 Renders identically on every renderer.
@@ -225,14 +225,14 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `device` | `DeviceFrameDevice` | `Laptop` | Sets the default screen size. |
-| `orientation` | `Option<DeviceFrameOrientation>` | none | Swaps the sides to match. |
-| `tone` | `DeviceFrameTone` | `Dark` | Hardware finish. |
-| `color` | `Option<String>` | none | `white`, `black`, or a hex color; anything else is dropped. |
-| `screen_width`, `screen_height` | `Option<f64>` | device size | 1 to 16384 pixels. |
-| `scroll` | `bool` | `true` | Lets the screen scroll. |
+| Prop                            | Type                             | Default     | Notes                                                       |
+| ------------------------------- | -------------------------------- | ----------- | ----------------------------------------------------------- |
+| `device`                        | `DeviceFrameDevice`              | `Laptop`    | Sets the default screen size.                               |
+| `orientation`                   | `Option<DeviceFrameOrientation>` | none        | Swaps the sides to match.                                   |
+| `tone`                          | `DeviceFrameTone`                | `Dark`      | Hardware finish.                                            |
+| `color`                         | `Option<String>`                 | none        | `white`, `black`, or a hex color; anything else is dropped. |
+| `screen_width`, `screen_height` | `Option<f64>`                    | device size | 1 to 16384 pixels.                                          |
+| `scroll`                        | `bool`                           | `true`      | Lets the screen scroll.                                     |
 
 On the web and desktop the screen measures itself and scales `iframe` content to the device width.
 Dioxus Native has no resize events and no iframes.
@@ -274,12 +274,12 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `date_time` | `Option<String>` | none | The `datetime` attribute. |
-| `date_style` | `Option<FormattedDateStyle>` | none | Formats `date_time` instead of rendering children. |
-| `time_style` | `Option<FormattedDateTimeStyle>` | none | Adds the time of day, in UTC. |
-| `children` | `Element` | | Text shown without a style, or when the date does not parse. |
+| Prop         | Type                             | Default | Notes                                                        |
+| ------------ | -------------------------------- | ------- | ------------------------------------------------------------ |
+| `date_time`  | `Option<String>`                 | none    | The `datetime` attribute.                                    |
+| `date_style` | `Option<FormattedDateStyle>`     | none    | Formats `date_time` instead of rendering children.           |
+| `time_style` | `Option<FormattedDateTimeStyle>` | none    | Adds the time of day, in UTC.                                |
+| `children`   | `Element`                        |         | Text shown without a style, or when the date does not parse. |
 
 Like lumen-react, it renders its children by default. The styles are a Rust convenience: the text
 matches `Intl.DateTimeFormat('en-US', { dateStyle, timeStyle, timeZone: 'UTC' })`. It accepts
@@ -301,20 +301,20 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `FormattedNumberValue` | | A number, or a decimal string such as `"2e3"`. |
-| `format` | `FormattedNumberFormat` | `Decimal` | `Currency` needs `currency`; `Unit` needs `unit`. |
-| `currency` | `Option<String>` | none | ISO 4217 code. |
-| `currency_display` | `FormattedNumberCurrencyDisplay` | `Symbol` | Symbol, narrow symbol, code, or name. |
-| `currency_name` | `FormattedNumberCurrencyName` | `Auto` | When to read the full currency name. |
-| `unit` | `Option<String>` | none | An `Intl` unit such as `kilobyte`, or `X-per-Y`. |
-| `unit_display` | `FormattedNumberUnitDisplay` | `Short` | Short, narrow, or long. |
-| `notation` | `FormattedNumberNotation` | `Standard` | Standard, scientific, engineering, or compact. |
-| `sign_display` | `FormattedNumberSignDisplay` | `Auto` | When to show the sign. |
-| `minimum_fraction_digits`, `maximum_fraction_digits` | `Option<f64>` | per style | Clamped to 0 through 20. |
-| `locale` | `Option<String>` | `en` | Accepted for parity; every locale formats as `en`. |
-| `fallback` | `String` | `"—"` | Shown for invalid input, in a `<span data-invalid>`. |
+| Prop                                                 | Type                             | Default    | Notes                                                |
+| ---------------------------------------------------- | -------------------------------- | ---------- | ---------------------------------------------------- |
+| `value`                                              | `FormattedNumberValue`           |            | A number, or a decimal string such as `"2e3"`.       |
+| `format`                                             | `FormattedNumberFormat`          | `Decimal`  | `Currency` needs `currency`; `Unit` needs `unit`.    |
+| `currency`                                           | `Option<String>`                 | none       | ISO 4217 code.                                       |
+| `currency_display`                                   | `FormattedNumberCurrencyDisplay` | `Symbol`   | Symbol, narrow symbol, code, or name.                |
+| `currency_name`                                      | `FormattedNumberCurrencyName`    | `Auto`     | When to read the full currency name.                 |
+| `unit`                                               | `Option<String>`                 | none       | An `Intl` unit such as `kilobyte`, or `X-per-Y`.     |
+| `unit_display`                                       | `FormattedNumberUnitDisplay`     | `Short`    | Short, narrow, or long.                              |
+| `notation`                                           | `FormattedNumberNotation`        | `Standard` | Standard, scientific, engineering, or compact.       |
+| `sign_display`                                       | `FormattedNumberSignDisplay`     | `Auto`     | When to show the sign.                               |
+| `minimum_fraction_digits`, `maximum_fraction_digits` | `Option<f64>`                    | per style  | Clamped to 0 through 20.                             |
+| `locale`                                             | `Option<String>`                 | `en`       | Accepted for parity; every locale formats as `en`.   |
+| `fallback`                                           | `String`                         | `"—"`      | Shown for invalid input, in a `<span data-invalid>`. |
 
 Compact numbers, units, and ambiguous currency symbols add a screen-reader reading, such as
 "1.2 thousand US dollars" for "$1.2K". The English tables are generated from Node's ICU data by
@@ -330,15 +330,15 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `src`, `alt` | `String` | | Required. |
-| `fit` | `ImageFit` | `Cover` | Cover or contain. |
-| `radius` | `ImageRadius` | `Lg` | Corner radius. |
-| `loading` | `ImageLoading` | `Lazy` | Lazy or eager. |
-| `invert_on_dark` | `bool` | `false` | Inverts black line art in dark themes. |
-| `width`, `height` | `Option<String>` | none | Intrinsic size attributes. |
-| `onload`, `onerror` | `Option<EventHandler<ImageEvent>>` | none | Not reported on Dioxus Native. |
+| Prop                | Type                               | Default | Notes                                  |
+| ------------------- | ---------------------------------- | ------- | -------------------------------------- |
+| `src`, `alt`        | `String`                           |         | Required.                              |
+| `fit`               | `ImageFit`                         | `Cover` | Cover or contain.                      |
+| `radius`            | `ImageRadius`                      | `Lg`    | Corner radius.                         |
+| `loading`           | `ImageLoading`                     | `Lazy`  | Lazy or eager.                         |
+| `invert_on_dark`    | `bool`                             | `false` | Inverts black line art in dark themes. |
+| `width`, `height`   | `Option<String>`                   | none    | Intrinsic size attributes.             |
+| `onload`, `onerror` | `Option<EventHandler<ImageEvent>>` | none    | Not reported on Dioxus Native.         |
 
 lumen-react's `as` prop, which swaps in another element such as a framework image component, has no
 Dioxus equivalent; wrap that component in your own instead.
@@ -361,17 +361,17 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `before`, `after` | `Element` | | The two images. |
-| `label` | `String` | | Name of the slider. |
-| `before_label`, `after_label` | `String` | `"Before"`, `"After"` | Image labels. |
-| `value`, `default_value` | `Option<f64>`, `f64` | none, `50` | Position from 0 to 100, rounded to whole steps. |
-| `on_value_change` | `Option<EventHandler<f64>>` | none | Called with the new position. |
-| `mode` | `ImageComparisonMode` | `Reveal` | Reveal, side by side, before only, or after only. |
-| `fit` | `ImageFit` | `Cover` | How the images fill the frame. |
-| `ratio` | `f64` | `16 / 9` | Frame aspect ratio. |
-| `drag_extent` | `f64` | `640` | Frame width assumed for drags on Dioxus Native. |
+| Prop                          | Type                        | Default               | Notes                                             |
+| ----------------------------- | --------------------------- | --------------------- | ------------------------------------------------- |
+| `before`, `after`             | `Element`                   |                       | The two images.                                   |
+| `label`                       | `String`                    |                       | Name of the slider.                               |
+| `before_label`, `after_label` | `String`                    | `"Before"`, `"After"` | Image labels.                                     |
+| `value`, `default_value`      | `Option<f64>`, `f64`        | none, `50`            | Position from 0 to 100, rounded to whole steps.   |
+| `on_value_change`             | `Option<EventHandler<f64>>` | none                  | Called with the new position.                     |
+| `mode`                        | `ImageComparisonMode`       | `Reveal`              | Reveal, side by side, before only, or after only. |
+| `fit`                         | `ImageFit`                  | `Cover`               | How the images fill the frame.                    |
+| `ratio`                       | `f64`                       | `16 / 9`              | Frame aspect ratio.                               |
+| `drag_extent`                 | `f64`                       | `640`                 | Frame width assumed for drags on Dioxus Native.   |
 
 The divider follows the range input, a drag on the frame, and the arrow, Page Up, Page Down, Home,
 and End keys on the focused slider. On the web and desktop a drag places the divider under the
@@ -388,13 +388,13 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `command` | `String` | | The exact text shown and copied. |
-| `label` | `Option<String>` | `"Install command"` | Name of the group and the scroll region. |
-| `prompt` | `String` | `"$"` | Decorative prompt; empty hides it. |
-| `copy_label`, `copied_label`, `error_label` | `Option<String>` | English | Copy names and feedback. |
-| `on_copy` | `Option<Callback<String, bool>>` | none | Copies through the app, for Dioxus Native. |
+| Prop                                        | Type                             | Default             | Notes                                      |
+| ------------------------------------------- | -------------------------------- | ------------------- | ------------------------------------------ |
+| `command`                                   | `String`                         |                     | The exact text shown and copied.           |
+| `label`                                     | `Option<String>`                 | `"Install command"` | Name of the group and the scroll region.   |
+| `prompt`                                    | `String`                         | `"$"`               | Decorative prompt; empty hides it.         |
+| `copy_label`, `copied_label`, `error_label` | `Option<String>`                 | English             | Copy names and feedback.                   |
+| `on_copy`                                   | `Option<Callback<String, bool>>` | none                | Copies through the app, for Dioxus Native. |
 
 ## Item
 
@@ -409,10 +409,10 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `as` | `ItemElement` | `Div` | `Div`, `Article`, `Li`, or `Section`. |
-| `glass` | `Glass` | `Off` | Glass intensity. |
+| Prop    | Type          | Default | Notes                                 |
+| ------- | ------------- | ------- | ------------------------------------- |
+| `as`    | `ItemElement` | `Div`   | `Div`, `Article`, `Li`, or `Section`. |
+| `glass` | `Glass`       | `Off`   | Glass intensity.                      |
 
 Renders identically on every renderer.
 
@@ -438,8 +438,8 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
+| Prop      | Type            | Default   | Notes                                 |
+| --------- | --------------- | --------- | ------------------------------------- |
 | `variant` | `MarkerVariant` | `Default` | Default, success, warning, or danger. |
 
 Renders identically on every renderer.
@@ -466,11 +466,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `String` | | Region name and heading. |
-| `selection_label` | `String` | | Announced status, such as "2 selected". |
-| `children` | `Element` | | `li` elements with a `MediaThumbnail`. |
+| Prop              | Type      | Default | Notes                                   |
+| ----------------- | --------- | ------- | --------------------------------------- |
+| `label`           | `String`  |         | Region name and heading.                |
+| `selection_label` | `String`  |         | Announced status, such as "2 selected". |
+| `children`        | `Element` |         | `li` elements with a `MediaThumbnail`.  |
 
 ## MediaThumbnail
 
@@ -484,15 +484,15 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `String` | | Visible name. |
-| `selected` | `bool` | `false` | Sets `aria-pressed`. |
-| `order` | `Option<u32>` | none | Position badge; zero hides it. |
-| `state` | `MediaThumbnailState` | `Ready` | Loading and error thumbnails are disabled. |
-| `state_label` | `Option<String>` | `"Loading"`, `"Unavailable"` | State text. |
-| `media_id` | `Option<String>` | none | Written to `data-media-id`. |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | none | Toggle the selection here. |
+| Prop          | Type                               | Default                      | Notes                                      |
+| ------------- | ---------------------------------- | ---------------------------- | ------------------------------------------ |
+| `label`       | `String`                           |                              | Visible name.                              |
+| `selected`    | `bool`                             | `false`                      | Sets `aria-pressed`.                       |
+| `order`       | `Option<u32>`                      | none                         | Position badge; zero hides it.             |
+| `state`       | `MediaThumbnailState`              | `Ready`                      | Loading and error thumbnails are disabled. |
+| `state_label` | `Option<String>`                   | `"Loading"`, `"Unavailable"` | State text.                                |
+| `media_id`    | `Option<String>`                   | none                         | Written to `data-media-id`.                |
+| `onclick`     | `Option<EventHandler<MouseEvent>>` | none                         | Toggle the selection here.                 |
 
 ## MediaViewport
 
@@ -511,16 +511,16 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `String` | | Names the stage and toolbar. |
-| `value`, `default_value` | `Option<MediaViewportValue>`, `MediaViewportValue` | fit | `zoom` from 1; `x` and `y` from -1 to 1. |
-| `on_value_change` | `Option<EventHandler<MediaViewportValue>>` | none | Called with the requested value. |
-| `max_zoom` | `f64` | `4` | Clamped to 1 through 16. |
-| `ratio` | `f64` | `16 / 9` | Stage aspect ratio, 0.1 to 10. |
-| `labels` | `MediaViewportLabels` | English | Toolbar labels. |
-| `disabled` | `bool` | `false` | Disables zoom and pan. |
-| `drag_extent` | `f64` | `640` | Stage width assumed for drags on Dioxus Native. |
+| Prop                     | Type                                               | Default  | Notes                                           |
+| ------------------------ | -------------------------------------------------- | -------- | ----------------------------------------------- |
+| `label`                  | `String`                                           |          | Names the stage and toolbar.                    |
+| `value`, `default_value` | `Option<MediaViewportValue>`, `MediaViewportValue` | fit      | `zoom` from 1; `x` and `y` from -1 to 1.        |
+| `on_value_change`        | `Option<EventHandler<MediaViewportValue>>`         | none     | Called with the requested value.                |
+| `max_zoom`               | `f64`                                              | `4`      | Clamped to 1 through 16.                        |
+| `ratio`                  | `f64`                                              | `16 / 9` | Stage aspect ratio, 0.1 to 10.                  |
+| `labels`                 | `MediaViewportLabels`                              | English  | Toolbar labels.                                 |
+| `disabled`               | `bool`                                             | `false`  | Disables zoom and pan.                          |
+| `drag_extent`            | `f64`                                              | `640`    | Stage width assumed for drags on Dioxus Native. |
 
 The focused stage pans with the arrow keys, zooms with `+`, `=`, and `-`, and fits with Home.
 Dragging pans while zoomed in. Toolbar buttons disable when their action would not change the view.
@@ -539,8 +539,8 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
+| Prop   | Type          | Default     | Notes   |
+| ------ | ------------- | ----------- | ------- |
 | `from` | `MessageFrom` | `Assistant` | Author. |
 
 Renders identically on every renderer.
@@ -555,10 +555,10 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `Option<String>` | none | Shown above the content. |
-| `border_position` | `NoteBorderPosition` | `Left` | Left, right, or none. |
+| Prop              | Type                 | Default | Notes                    |
+| ----------------- | -------------------- | ------- | ------------------------ |
+| `label`           | `Option<String>`     | none    | Shown above the content. |
+| `border_position` | `NoteBorderPosition` | `Left`  | Left, right, or none.    |
 
 Renders identically on every renderer.
 
@@ -572,11 +572,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `variant` | `PillVariant` | `Neutral` | Neutral, brand, or outline. |
-| `count` | `Option<String>` | none | Shown after the label. |
-| `href` | `Option<String>` | none | Renders a link. |
+| Prop      | Type             | Default   | Notes                       |
+| --------- | ---------------- | --------- | --------------------------- |
+| `variant` | `PillVariant`    | `Neutral` | Neutral, brand, or outline. |
+| `count`   | `Option<String>` | none      | Shown after the label.      |
+| `href`    | `Option<String>` | none      | Renders a link.             |
 
 A pill is not a button; wrap it in a `button` for filter chips. Renders identically on every
 renderer.
@@ -591,12 +591,12 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | `Option<String>` | none | Encoded text, also the caption and `alt`. |
-| `src` | `Option<String>` | none | A prebuilt image instead of encoding `value`. |
-| `size` | `u32` | `160` | Pixels. |
-| `children` | `Element` | | Shown when there is no image. |
+| Prop       | Type             | Default | Notes                                         |
+| ---------- | ---------------- | ------- | --------------------------------------------- |
+| `value`    | `Option<String>` | none    | Encoded text, also the caption and `alt`.     |
+| `src`      | `Option<String>` | none    | A prebuilt image instead of encoding `value`. |
+| `size`     | `u32`            | `160`   | Pixels.                                       |
+| `children` | `Element`        |         | Shown when there is no image.                 |
 
 The code is encoded in Rust by a port of `uqr`, so it renders the same
 SVG `data:` URL as lumen-react on every renderer. `qr_code_data_url` returns it for other uses. A
@@ -631,10 +631,10 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `glass` | `Glass` | `Off` | Glass intensity. |
-| `children` | `Element` | | Grid, slots, and events marked with the `data-ui-schedule-*` attributes. |
+| Prop       | Type      | Default | Notes                                                                    |
+| ---------- | --------- | ------- | ------------------------------------------------------------------------ |
+| `glass`    | `Glass`   | `Off`   | Glass intensity.                                                         |
+| `children` | `Element` |         | Grid, slots, and events marked with the `data-ui-schedule-*` attributes. |
 
 The model functions mirror `lumen-core`: `create_schedule_slots`, `move_schedule_event`,
 `expand_recurring_schedule_event`, `schedule_events_overlap`, `schedule_conflicts`,
@@ -653,19 +653,19 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `label` | `String` | | Names the group. |
-| `value` | `Option<String>` | none | Rendered only while revealed. |
-| `load_value` | `Option<Callback<(), SecretValueFuture>>` | none | Loads the value on reveal; return `Box::pin(async move { ... })`. |
-| `cache_on_hide` | `bool` | `false` | Keeps a loaded value after hiding. |
-| `copy` | `bool` | `true` | Copy action while revealed. |
-| `auto_hide_after` | `Option<f64>` | none | Milliseconds before hiding again. |
-| `mask`, `mask_length` | `Option<String>`, `Option<u32>` | 8 dots | Fixed mask that does not reveal the length. |
-| `labels` | `SecretValueLabels` | English | Action and status text. |
-| `on_load_error` | `Option<EventHandler<String>>` | none | Receives load errors; Lumen never logs them. |
-| `on_state_change` | `Option<EventHandler<SecretValueState>>` | none | Hidden, loading, revealed, or error. |
-| `on_copy` | `Option<Callback<String, bool>>` | none | Copies through the app, for Dioxus Native. |
+| Prop                  | Type                                      | Default | Notes                                                             |
+| --------------------- | ----------------------------------------- | ------- | ----------------------------------------------------------------- |
+| `label`               | `String`                                  |         | Names the group.                                                  |
+| `value`               | `Option<String>`                          | none    | Rendered only while revealed.                                     |
+| `load_value`          | `Option<Callback<(), SecretValueFuture>>` | none    | Loads the value on reveal; return `Box::pin(async move { ... })`. |
+| `cache_on_hide`       | `bool`                                    | `false` | Keeps a loaded value after hiding.                                |
+| `copy`                | `bool`                                    | `true`  | Copy action while revealed.                                       |
+| `auto_hide_after`     | `Option<f64>`                             | none    | Milliseconds before hiding again.                                 |
+| `mask`, `mask_length` | `Option<String>`, `Option<u32>`           | 8 dots  | Fixed mask that does not reveal the length.                       |
+| `labels`              | `SecretValueLabels`                       | English | Action and status text.                                           |
+| `on_load_error`       | `Option<EventHandler<String>>`            | none    | Receives load errors; Lumen never logs them.                      |
+| `on_state_change`     | `Option<EventHandler<SecretValueState>>`  | none    | Hidden, loading, revealed, or error.                              |
+| `on_copy`             | `Option<Callback<String, bool>>`          | none    | Copies through the app, for Dioxus Native.                        |
 
 ```rust
 rsx! {
@@ -698,16 +698,16 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `lines` | `Vec<TerminalLine>` | empty | Without lines, `children` render in the body. |
-| `title` | `Option<String>` | none | Window caption. |
-| `label` | `Option<String>` | title, then `"Terminal"` | Name of the scroll region. |
-| `prompt` | `String` | `"$"` | Decorative prompt before commands. |
-| `copy` | `bool` | `false` | Copies the command lines, without prompts. |
-| `copy_value` | `Option<String>` | command lines | Text to copy instead. |
-| `copy_label`, `copied_label`, `error_label` | `Option<String>` | English | Copy names and feedback. |
-| `on_copy` | `Option<Callback<String, bool>>` | none | Copies through the app, for Dioxus Native. |
+| Prop                                        | Type                             | Default                  | Notes                                         |
+| ------------------------------------------- | -------------------------------- | ------------------------ | --------------------------------------------- |
+| `lines`                                     | `Vec<TerminalLine>`              | empty                    | Without lines, `children` render in the body. |
+| `title`                                     | `Option<String>`                 | none                     | Window caption.                               |
+| `label`                                     | `Option<String>`                 | title, then `"Terminal"` | Name of the scroll region.                    |
+| `prompt`                                    | `String`                         | `"$"`                    | Decorative prompt before commands.            |
+| `copy`                                      | `bool`                           | `false`                  | Copies the command lines, without prompts.    |
+| `copy_value`                                | `Option<String>`                 | command lines            | Text to copy instead.                         |
+| `copy_label`, `copied_label`, `error_label` | `Option<String>`                 | English                  | Copy names and feedback.                      |
+| `on_copy`                                   | `Option<Callback<String, bool>>` | none                     | Copies through the app, for Dioxus Native.    |
 
 `terminal_copy_value` returns the text the copy action writes.
 
@@ -727,14 +727,14 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `author` | `String` | | Always shown. |
-| `author_role`, `context` | `Option<String>` | none | Title and relationship. |
-| `avatar_src`, `initials` | `Option<String>` | none | Decorative avatar. |
-| `cite` | `Option<String>` | none | `http`/`https` or root-relative; unsafe values are dropped. |
-| `quote_lang` | `Option<String>` | none | Language of the quote. |
-| `featured` | `bool` | `false` | Larger editorial type. |
+| Prop                     | Type             | Default | Notes                                                       |
+| ------------------------ | ---------------- | ------- | ----------------------------------------------------------- |
+| `author`                 | `String`         |         | Always shown.                                               |
+| `author_role`, `context` | `Option<String>` | none    | Title and relationship.                                     |
+| `avatar_src`, `initials` | `Option<String>` | none    | Decorative avatar.                                          |
+| `cite`                   | `Option<String>` | none    | `http`/`https` or root-relative; unsafe values are dropped. |
+| `quote_lang`             | `Option<String>` | none    | Language of the quote.                                      |
+| `featured`               | `bool`           | `false` | Larger editorial type.                                      |
 
 lumen-react names the quote language `lang`; here it is `quote_lang`, because `lang` already sets
 the language of the figure. `cite` URLs are normalized like `URL.href`; hosts that need international domain or IPv6
@@ -756,11 +756,11 @@ rsx! {
 }
 ```
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `items` | `Option<Vec<TestimonialGroupItem>>` | none | Data items; without them, `children` render. |
-| `label` | `Option<String>` | none | Makes the group a named region. |
-| `layout` | `TestimonialGroupLayout` | `Spotlight` | Spotlight features the first item. |
+| Prop     | Type                                | Default     | Notes                                        |
+| -------- | ----------------------------------- | ----------- | -------------------------------------------- |
+| `items`  | `Option<Vec<TestimonialGroupItem>>` | none        | Data items; without them, `children` render. |
+| `label`  | `Option<String>`                    | none        | Makes the group a named region.              |
+| `layout` | `TestimonialGroupLayout`            | `Spotlight` | Spotlight features the first item.           |
 
 Item quotes are plain text in a paragraph; use children for rich quotes.
 
