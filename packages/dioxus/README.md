@@ -180,9 +180,12 @@ every [component page](https://lumen.santi020k.com/docs/components) of the docum
 - **Controlled or uncontrolled.** Stateful components accept a controlled value (`value`, `checked`,
   `open`) or a default (`default_value`, `default_checked`, `default_open`) and report changes
   through `on_value_change`-style handlers, like the React adapter.
-- **Keyboard and focus.** Tabs, menus, listboxes, grids, sliders, and trees follow the WAI-ARIA
-  patterns: arrow keys, Home and End, typeahead where Lumen web has it, Escape to dismiss, and focus
-  that returns to the trigger.
+- **Keyboard.** Tabs, menus, listboxes, grids, sliders, and trees follow the WAI-ARIA patterns:
+  arrow keys, Home and End, typeahead where Lumen web has it, and Escape to dismiss. Keyboard paths
+  run in Rust on every renderer.
+- **Focus.** On web, desktop, and mobile, roving focus moves DOM focus and dialogs and menus move
+  focus in and back to their trigger. Dioxus Native does not report mounted elements yet, so there
+  the roving tab stop updates but DOM focus stays where the user put it.
 - **Ids.** Components that link labels, descriptions, and panels generate stable ids with
   `hooks::use_unique_id`; pass your own `id` to control them.
 - **Forms.** Custom controls render hidden inputs for their `name` and `value`, so native form
@@ -197,22 +200,32 @@ Building your own components? `lumen_dioxus::hooks` (`use_unique_id`, `use_contr
 
 ## Dioxus Native support
 
-Dioxus Native renders Lumen's HTML and CSS with Blitz. Everything renders and every Rust-driven
-interaction works; these differences remain because of current Blitz limits:
+Dioxus Native renders Lumen's HTML and CSS with Blitz, without a webview. Every component renders,
+and clicks, keys, and text input drive the same Rust state as on the web. Blitz 0.2, which ships
+with Dioxus Native 0.7, has these limits:
 
-- **Checkbox, Switch, and other check controls** render as `<button role="checkbox">` and
-  `<button role="switch">` with `aria-checked` on every renderer, because Blitz ignores
-  `appearance: none` on native inputs. A named, checked control renders a hidden input so forms
-  still submit its value.
-- **Placeholders** do not show in Blitz yet.
-- **Glass** (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer.
-- **Text truncation** clips without an ellipsis.
-- **Web platform APIs** have no Native equivalent. Copy buttons, scroll-linked effects, rich text
-  editing, and other features that need the clipboard, scroll observers, `contenteditable`, or
-  Rive animations use `dioxus::document::eval` on web, desktop, and mobile, and fall back to a
-  documented state on Native. Each component's reference lists its renderer notes.
-- **Blitz versions.** Dioxus Native 0.7 ships Blitz 0.2, which misses tab list borders, checkbox
-  check marks, and switch thumbs; the newer Blitz on the Dioxus 0.8 line draws them.
+- **Events.** Blitz reports click, mouse, keyboard, and input events only: no pointer, hover,
+  scroll, wheel, resize, double-click, submit, or mounted events. Hover cards and tooltips open on
+  click, focus, or a controlled `open` prop; drags (Resizable, Kanban, WorldMap, SwipeCard) use
+  mouse events with approximate sizes, because elements cannot be measured; scroll-linked
+  components (ScrollProgress, BackToTop, Anchor, Parallax, ViewProgress, MessageScroller, and
+  VirtualList windowing) take controlled values or settle in a static state.
+- **SVG.** Blitz draws inline SVG as an image, so Lumen's CSS does not reach it. Icons and chart
+  marks keep their default colors and cannot be clicked. Chart legends, data tables, and the
+  HTML-based charts (FunnelChart, BoxPlot, BulletChart, LollipopChart, DumbbellChart) work fully.
+- **Check controls.** Checkbox, Switch, and the controls built on them render as
+  `<button role="checkbox">` and `<button role="switch">` with `aria-checked` on every renderer,
+  because Blitz ignores `appearance: none` on native inputs. A named, checked control renders a
+  hidden input so forms still submit its value.
+- **Web platform APIs.** The clipboard, scroll observers, `contenteditable`, and Rive animations
+  have no Native equivalent. Components that need them use `dioxus::document::eval` on web,
+  desktop, and mobile, and fall back to a documented state on Native: for example, CopyButton calls
+  your `on_copy` handler instead.
+- **Rendering.** Placeholders do not show, text truncation clips without an ellipsis, glass
+  (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer, and tab list
+  borders, checkbox marks, and switch thumbs need the newer Blitz on the Dioxus 0.8 line.
+
+Each component's reference lists its renderer notes.
 
 ## Versioning
 

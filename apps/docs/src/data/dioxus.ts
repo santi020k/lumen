@@ -208,6 +208,16 @@ ${dioxusCrate.name} = { version = "${dioxusCrate.requirement}", features = ["bra
 export const dioxusRendererNotes: DioxusRendererNote[] = [
   {
     description:
+      'Dioxus Native reports click, mouse, keyboard, and input events, but no pointer, hover, scroll, wheel, resize, double-click, submit, or mounted events yet. Hover cards and tooltips open on click, focus, or a controlled open prop; drags use mouse events; scroll-linked components take controlled values; and roving focus updates the tab stop without moving DOM focus.',
+    title: 'Events and focus'
+  },
+  {
+    description:
+      'Blitz draws inline SVG as an image, so Lumen CSS does not reach it: icons and chart marks keep their default colors and cannot be clicked. Chart legends, data tables, and the HTML-based charts work fully.',
+    title: 'SVG icons and charts'
+  },
+  {
+    description:
       'Checkbox and Switch render as <button role="checkbox"> and <button role="switch"> with aria-checked on every renderer, because Blitz ignores appearance: none on native inputs. A named, checked control also renders a hidden input, so forms still submit its value.',
     title: 'Checkbox and Switch'
   },

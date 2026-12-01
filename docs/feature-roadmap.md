@@ -144,6 +144,11 @@ for captured browser/native evidence and its limits.
   switch thumbs that Dioxus Native 0.7 misses. This is a major crate release.
 - **P2: Native checkbox and switch.** Return `Checkbox` and `Switch` to `<input>` elements and drop
   the generated `[aria-checked]` aliases once Blitz supports `appearance: none`.
+- **P1: Color SVG on Dioxus Native.** Blitz draws inline SVG as an image without Lumen's CSS, so
+  icons and chart marks keep default colors. Resolve `currentColor` and chart tones to explicit
+  colors on Native, or adopt a Blitz release that styles inline SVG.
+- **P2: Native focus and pointer events.** Move DOM focus, hover, scroll, and drag sizing to the
+  real events once Blitz reports mounted, pointer, and scroll events.
 - **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the
   gallery into a CI check with a per-component threshold.
 
