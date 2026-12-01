@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { bindLumenMotionGroup, createLumenMotionGroupController, getLumenWorkflowTiming, runLumenViewTransition } from './motion-workflows.js'
+import {
+  bindLumenMotionGroup,
+  createLumenMotionGroupController,
+  getLumenWorkflowTiming,
+  resolveLumenMotionGroupStagger,
+  runLumenViewTransition
+} from './motion-workflows.js'
 
 const preference = {
   addEventListener: vi.fn(),
@@ -190,4 +196,109 @@ test('view transition rendering failure preserves successful updates and applica
   await expect(runLumenViewTransition(document, () => {
     throw new Error('Application error')
   })).rejects.toThrow('Application error')
+})
+
+test('entering items stagger in document order, hold their first frame, and cap at maxDelay', () => {
+  const root = fixture()
+  const controller = createLumenMotionGroupController(root, { maxDelay: 80, stagger: 40 })
+
+  controller.update(() => {
+    for (const key of ['three', 'four', 'five', 'six']) {
+      const item = document.createElement('button')
+
+      item.dataset.uiMotionKey = key
+
+      root.append(item)
+    }
+  })
+
+  const calls: readonly unknown[][] = animate.mock.calls
+  const timings = calls.filter(call => JSON.stringify(call[0]).includes('"opacity":0')).map(call => call[1])
+
+  expect(timings).toEqual([
+    expect.objectContaining({ duration: 160 }),
+    expect.objectContaining({ delay: 40, fill: 'backwards' }),
+    expect.objectContaining({ delay: 80, fill: 'backwards' }),
+    expect.objectContaining({ delay: 80, fill: 'backwards' })
+  ])
+  expect(timings[0]).not.toHaveProperty('delay')
+
+  controller.destroy()
+})
+
+test('stagger timing clamps untrusted input and defaults the cap to eight staggers', () => {
+  expect(resolveLumenMotionGroupStagger(undefined, undefined)).toEqual({ maxDelay: 0, stagger: 0 })
+  expect(resolveLumenMotionGroupStagger('40', '320')).toEqual({ maxDelay: 320, stagger: 40 })
+  expect(resolveLumenMotionGroupStagger('40', undefined)).toEqual({ maxDelay: 320, stagger: 40 })
+  expect(resolveLumenMotionGroupStagger(-5, 'soon')).toEqual({ maxDelay: 0, stagger: 0 })
+  expect(resolveLumenMotionGroupStagger(1e9, 1e9)).toEqual({ maxDelay: 2000, stagger: 1000 })
+  expect(resolveLumenMotionGroupStagger(1000, undefined)).toEqual({ maxDelay: 2000, stagger: 1000 })
+})
+
+const appendKeyed = (root: HTMLElement, keys: readonly string[]): void => {
+  for (const key of keys) {
+    const item = document.createElement('button')
+
+    item.dataset.uiMotionKey = key
+
+    root.append(item)
+  }
+}
+
+const enteringDelays = (): unknown[] => {
+  const calls: readonly unknown[][] = animate.mock.calls
+
+  return calls.filter(call => JSON.stringify(call[0]).includes('"opacity":0')).map(call => {
+    const timing = call[1]
+
+    return typeof timing === 'object' && timing !== null && 'delay' in timing ? timing.delay : 0
+  })
+}
+
+test('running entrances do not interrupt the next update, which staggers its own new items', () => {
+  const root = fixture()
+  const controller = createLumenMotionGroupController(root, { stagger: 40 })
+
+  controller.update(() => {
+    appendKeyed(root, ['three', 'four'])
+  })
+
+  expect(enteringDelays()).toEqual([0, 40])
+
+  animate.mockClear()
+
+  controller.update(() => {
+    appendKeyed(root, ['five', 'six'])
+  })
+
+  // The first entrances were committed before measuring, and the new items still rise in turn.
+  expect(animations.slice(0, 2).every(animation => animation.cancel.mock.calls.length === 1)).toBe(true)
+  expect(enteringDelays()).toEqual([0, 40])
+
+  controller.destroy()
+})
+
+test('focusing an item that is still waiting to enter shows it at once', () => {
+  const root = fixture()
+  const finish = vi.fn()
+
+  animate.mockImplementationOnce(() => {
+    const animation = { cancel: vi.fn(), finish, finished: new Promise<void>(() => undefined) }
+
+    animations.push(animation)
+
+    return animation
+  })
+
+  const controller = createLumenMotionGroupController(root, { stagger: 40 })
+
+  controller.update(() => {
+    appendKeyed(root, ['three'])
+  })
+
+  root.querySelector<HTMLElement>('[data-ui-motion-key="three"]')?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+  expect(finish).toHaveBeenCalledOnce()
+
+  controller.destroy()
 })

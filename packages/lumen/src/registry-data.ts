@@ -4408,7 +4408,7 @@ export const lumenRegistry = {
       name: 'MotionGroup',
       type: 'component',
       category: 'Interaction',
-      description: 'Animates stable keyed children while preserving application ownership of order.',
+      description: 'Animates stable keyed children while preserving application ownership of order, with an optional capped stagger for entering items.',
       files: [
         'packages/astro/components/MotionGroup.astro',
         'packages/react/src/visual-interactions.tsx',
