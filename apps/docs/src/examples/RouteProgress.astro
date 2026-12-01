@@ -1,0 +1,21 @@
+---
+import { Button, RouteProgress, Stack } from '@santi020k/lumen-astro'
+---
+
+<RouteProgress astroTransitions={false} id="demo-route-progress" label="Loading demo page" />
+<Stack direction="horizontal" gap="related">
+  <Button data-demo-route-progress="start" variant="outline">Start loading</Button>
+  <Button data-demo-route-progress="done" variant="ghost">Finish</Button>
+</Stack>
+
+<script>
+  const bar = document.getElementById('demo-route-progress')
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-demo-route-progress]')) {
+    button.addEventListener('click', () => {
+      const action = button.dataset.demoRouteProgress === 'start' ? 'start' : 'done'
+
+      bar?.dispatchEvent(new CustomEvent(`ui:route-progress-${action}`, { bubbles: true }))
+    })
+  }
+</script>

@@ -198,6 +198,8 @@ export {
   type LabelProps,
   PageHeader,
   type PageHeaderProps,
+  PageNav,
+  type PageNavProps,
   Progress,
   type ProgressProps,
   SectionHeader,

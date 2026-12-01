@@ -2093,6 +2093,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'HeadingAnchor',
+      type: 'component',
+      description: 'Adds a permalink and copy-link control beside a section heading.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/HeadingAnchor.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'Hero',
       type: 'component',
       description: 'Opens a landing page with an eyebrow, title, description, actions, footnote, and optional media.',
@@ -2175,6 +2190,21 @@ export const lumenRegistry = {
       ],
       dependencies: [
         'styles'
+      ]
+    },
+    {
+      name: 'LoadMore',
+      type: 'component',
+      description: 'Requests the next page of a feed with a button or infinite scroll, and announces what was added.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/LoadMore.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
       ]
     },
     {
@@ -2551,6 +2581,19 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'PageNav',
+      type: 'component',
+      description: 'Links to the previous and next pages of a series, with optional position text.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/PageNav.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'Pagination',
       type: 'component',
       description: 'Moves through paginated records or result sets.',
@@ -2750,6 +2793,21 @@ export const lumenRegistry = {
       dependencies: [
         'Button',
         'ButtonGroup',
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'RouteProgress',
+      type: 'component',
+      description: 'Shows a thin top loading bar during page transitions without flashing on fast page loads.',
+      category: 'Feedback',
+      files: [
+        'packages/astro/components/RouteProgress.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
         'styles',
         'runtime'
       ]

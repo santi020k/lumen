@@ -774,6 +774,10 @@ const elementsExampleOverrides = {
   <lumen-button size="sm" variant="outline">Download</lumen-button>
   <lumen-button size="sm" variant="destructive">Delete</lumen-button>
 </lumen-selection-bar>`,
+  HeadingAnchor: '<lumen-heading-anchor><h2 id="install">Install</h2></lumen-heading-anchor>',
+  LoadMore: '<lumen-load-more target="posts" added-label-one="{count} post added" added-label-other="{count} posts added"></lumen-load-more>',
+  PageNav: '<lumen-page-nav previous-href="/docs/install/" previous-title="Install" next-href="/docs/theming/" next-title="Theming" position="Part 2 of 5"></lumen-page-nav>',
+  RouteProgress: '<lumen-route-progress label="Loading page" delay="150"></lumen-route-progress>',
   InstallCommand: '<lumen-install-command command="pnpm add @santi020k/lumen" label="Install Lumen"></lumen-install-command>',
   Terminal: '<lumen-terminal terminal-title="Setup" copy lines=\'[{"text":"pnpm add @santi020k/lumen"},{"kind":"output","text":"Done","tone":"success"}]\'></lumen-terminal>',
   FeatureGrid: `<lumen-feature-grid columns="3" variant="card">
@@ -1102,6 +1106,10 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/install-command.ts')),
     await readIfExists(p('packages/elements/src/components/reorderable-list.ts')),
     await readIfExists(p('packages/elements/src/components/selection-bar.ts')),
+    await readIfExists(p('packages/elements/src/components/heading-anchor.ts')),
+    await readIfExists(p('packages/elements/src/components/load-more.ts')),
+    await readIfExists(p('packages/elements/src/components/page-nav.ts')),
+    await readIfExists(p('packages/elements/src/components/route-progress.ts')),
     await readIfExists(p('packages/elements/src/components/terminal.ts')),
     await readIfExists(p('packages/elements/src/components/combobox.ts')),
     await readIfExists(p('packages/elements/src/components/device-frame.ts')),
@@ -1132,6 +1140,9 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/install-command.tsx')),
     await readIfExists(p('packages/react/src/reorderable-list.tsx')),
     await readIfExists(p('packages/react/src/selection-bar.tsx')),
+    await readIfExists(p('packages/react/src/heading-anchor.tsx')),
+    await readIfExists(p('packages/react/src/load-more.tsx')),
+    await readIfExists(p('packages/react/src/route-progress.tsx')),
     await readIfExists(p('packages/react/src/terminal.tsx')),
     await readIfExists(p('packages/react/src/selection-card.tsx')),
     await readIfExists(p('packages/react/src/split-text.tsx')),

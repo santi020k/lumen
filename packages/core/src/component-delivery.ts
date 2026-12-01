@@ -124,6 +124,7 @@ export const reactServerComponents: readonly string[] = [
   'Input',
   'Label',
   'PageHeader',
+  'PageNav',
   'Progress',
   'SectionHeader',
   'Separator',

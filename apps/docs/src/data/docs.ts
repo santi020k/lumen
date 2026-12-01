@@ -394,6 +394,7 @@ const figmaNodeIdByComponent = {
   GradientDivider: '250:7',
   Graphic: '610:1670',
   Grid: '513:350',
+  HeadingAnchor: undefined,
   Heatmap: '610:3764',
   Hero: undefined,
   Histogram: '610:6338',
@@ -415,6 +416,7 @@ const figmaNodeIdByComponent = {
   LineChart: '493:67',
   Link: '256:15',
   ListBox: '513:98',
+  LoadMore: undefined,
   LollipopChart: '610:6156',
   Marker: '41:20',
   Marquee: undefined,
@@ -432,6 +434,7 @@ const figmaNodeIdByComponent = {
   Note: '282:23',
   NumberField: '42:11',
   PageHeader: undefined,
+  PageNav: undefined,
   Pagination: '67:75',
   Particles: '284:74',
   PasswordField: '513:55',
@@ -452,6 +455,7 @@ const figmaNodeIdByComponent = {
   Resizable: '51:118',
   RevealGroup: '439:179',
   RichTextEditor: '53:114',
+  RouteProgress: undefined,
   ScatterChart: '610:3484',
   Schedule: '53:91',
   ScrollArea: '44:17',
@@ -925,6 +929,8 @@ const keyboardInteractionsByComponent: Partial<
   RangeChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   SwipeCard: keyboardRows(['ArrowLeft, ArrowRight on the focused card', 'Choose the action on that side. Start and end follow the writing direction, so ArrowLeft chooses the end action in RTL.'], ['Tab', 'Move to the visible action buttons below the card.'], ['Enter, Space on an action button', 'Choose that action, the same as swiping.']),
   SiteHeader: keyboardRows(['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'], ['Escape in header', 'Close the open menu and return focus to the toggle.'], ['Enter on a menu link', 'Follow the link and close the menu.']),
+  HeadingAnchor: keyboardRows(['Tab', 'Reach the permalink, then the copy button; both stay visible while focused.'], ['Enter on the permalink', 'Follow the fragment link to the section.'], ['Enter, Space on copy', 'Copy the absolute section URL and announce the result.']),
+  LoadMore: keyboardRows(['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'], ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']),
   WorldMap: keyboardRows(['Tab', 'Focus the native country chooser.'], ['Arrow keys', 'Choose a country using the native select.']),
   MediaViewport: keyboardRows(['+ / -', 'Zoom in or out while the viewport is focused.'], ['Arrow keys', 'Pan the zoomed media.'], ['Home', 'Fit the media and reset pan.']),
   MediaThumbnail: keyboardRows(['Enter / Space', 'Request selection using the named native button.']),
@@ -1266,6 +1272,11 @@ const runtimeEventsByComponent: Partial<
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
   ReorderableList: [{ name: 'ui:reorder', target: 'ReorderableList root ([data-ui-reorderable-list])', detail: '{ id: string, from: number, to: number, order: string[] }', when: 'An item is dropped at a new position or moved with a Move up or Move down button. Call preventDefault to put the previous order back.' }],
+  LoadMore: [{ name: 'ui:load-more', target: 'LoadMore root ([data-ui-load-more])', detail: '{ retry: boolean }', when: 'The button is pressed, or the sentinel nears the viewport in auto mode. The root is already marked loading; append items, then clear data-loading and set data-has-more="false" or data-error. Call preventDefault to cancel the request.' }],
+  RouteProgress: [
+    { name: 'ui:route-progress-start', target: 'RouteProgress root ([data-ui-route-progress]) or document', detail: 'none', when: 'Dispatch to start the bar for loading that does not use the Astro router. On a bar it drives only that bar; on document it drives every bar.' },
+    { name: 'ui:route-progress-done', target: 'RouteProgress root ([data-ui-route-progress]) or document', detail: 'none', when: 'Dispatch to complete the bar, or to cancel it silently before it shows.' }
+  ],
   SelectionBar: [{ name: 'ui:selection-clear', target: 'SelectionBar root ([data-ui-selection-bar])', detail: '{ count: number }', when: 'The clear button is pressed, or Escape is pressed inside the bar with clear-on-escape. Clear your selection and set the count to 0.' }],
   DataTable: runtimeEvents.filter(
     event => event.name === 'ui:data-table-selection-change'
@@ -1967,6 +1978,16 @@ const apiReferenceByComponent = {
       'label', 'string', '-', 'Exposes the complete composition as one named image; without it the graphic is decorative.'
     )
   ],
+  HeadingAnchor: [
+    apiRow('id', 'string', '-', 'Heading id and the fragment the permalink points to. Elements read it from the authored heading.'),
+    apiRow('children / default slot', 'heading content', '-', 'Heading text. Elements wrap an authored h2–h6 instead.'),
+    apiRow('level', '2 | 3 | 4 | 5 | 6', '2', 'Heading level. Invalid values fall back to 2.'),
+    apiRow('label', 'string', 'heading text', 'Section name used in the link and copy accessible names.'),
+    apiRow('linkLabel', 'string', '"Link to section: {heading}"', 'Accessible name of the permalink. Elements use link-label.'),
+    apiRow('copyLabel', 'string', '"Copy link to section: {heading}"', 'Accessible name of the copy button. Elements use copy-label.'),
+    apiRow('copiedLabel / errorLabel', 'string', '"Link copied" / "Could not copy the link"', 'CopyButton feedback. Elements use copied-label and error-label.'),
+    apiRow('copy', 'boolean', 'true', 'Shows the copy button once script runs. Without script only the fragment link renders. Elements use no-copy to omit it.')
+  ],
   Heatmap: [
     apiRow('colorScale, midpoint', '"sequential" | "diverging", number', '"sequential", 0', 'Uses semantic color scales with an explicit midpoint for diverging values.'),
     apiRow('showLegend', 'boolean', 'true', 'Shows scale endpoints and the distinct missing-data marker.'),
@@ -2213,6 +2234,22 @@ const apiReferenceByComponent = {
       'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
     )
   ],
+  LoadMore: [
+    apiRow('onLoadMore / ui:load-more', '(detail: { retry: boolean }) => void | CustomEvent', '-', 'Requests the next page. LoadMore never fetches: the consumer appends items, then updates loading, hasMore, and error. Astro and Elements set loading first and dispatch a bubbling, cancelable ui:load-more event on the root; canceling it leaves the state idle.'),
+    apiRow('loading', 'boolean', 'false', 'Shows the loading copy and marks the root and target aria-busy. The button stays focusable with aria-disabled instead of disabled. Astro uses data-loading at runtime.'),
+    apiRow('hasMore', 'boolean', 'true', 'Set to false when the feed ends: the button hides and the done message shows. Astro uses data-has-more="false"; Elements has-more="false".'),
+    apiRow('error', 'boolean | string', 'false', 'Shows the error copy (or the string) and turns the button into a retry; the retry request reports retry: true. Automatic loading never retries.'),
+    apiRow('target', 'string', '-', 'Id of the feed container. Its children are counted to announce how many items were added and to focus the first new one.'),
+    apiRow('auto', 'boolean', 'false', 'Infinite mode: requests when a sentinel nears the viewport through IntersectionObserver. The button remains as the fallback.'),
+    apiRow('rootMargin', 'string', '"0px 0px 200px 0px"', 'IntersectionObserver margin for auto. Elements use root-margin.'),
+    apiRow('focusNewItems', 'boolean', 'false', 'Moves focus to the first new item after a load. Otherwise focus stays on the button, or moves to the done message when the button hides.'),
+    apiRow('href', 'string', '-', 'No-script fallback: renders the control as a link to the next page; with script the click is intercepted. Unsafe URLs fall back to a button. Astro and React only.'),
+    apiRow('label / loadingLabel / retryLabel', 'string', '"Load more" / "Loading…" / "Try again"', 'Button copy for idle, loading, and error.'),
+    apiRow('errorLabel / doneLabel', 'string', '"Could not load more items." / "No more items"', 'Message copy for error and the end of the feed.'),
+    apiRow('addedLabel', 'string | { zero?, one?, two?, few?, many?, other? }', '{ one: "{count} item added", other: "{count} items added" }', 'Polite announcement after a load, pluralized with Intl.PluralRules. Elements use added-label and added-label-one, and so on.'),
+    apiRow('loadedLabel', 'string', '"More items loaded"', 'Announced after a load when there is no target to count.'),
+    apiRow('locale', 'string', 'document language', 'Locale for plural rules and number formatting.')
+  ],
   Link: [
     apiRow('href', 'string', 'required', 'Sets the native anchor destination.'),
     apiRow(
@@ -2387,6 +2424,12 @@ const apiReferenceByComponent = {
     apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
     apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.'),
     apiRow('heading, eyebrow, description, heading-level (Elements)', 'attributes', '-', 'lumen-page-header generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
+  ],
+  PageNav: [
+    apiRow('previous', '{ href: string, title: string }', '-', 'Preceding page in the series. Elements use previous-href and previous-title. A side with an unsafe destination or an empty title is omitted.'),
+    apiRow('next', '{ href: string, title: string }', '-', 'Following page in the series. Elements use next-href and next-title. Next stays aligned to the inline end when previous is missing.'),
+    apiRow('position', 'string', '-', 'Optional position text, such as "Part 2 of 5", shown above the links.'),
+    apiRow('labels', '{ label?: string, previous?: string, next?: string }', '{ label: "Previous and next pages", previous: "Previous", next: "Next" }', 'Localizes the landmark name and the direction labels. Elements use label, previous-label, and next-label. aria-label overrides labels.label.')
   ],
   Pagination: [
     apiRow(
@@ -2581,6 +2624,14 @@ const apiReferenceByComponent = {
     apiRow(
       'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every point.'
     )
+  ],
+  RouteProgress: [
+    apiRow('label', 'string', '"Loading page"', 'Accessible name of the progressbar while it is visible. Idle, the bar is hidden from assistive technology and has no role.'),
+    apiRow('delay', 'number', '150', 'Milliseconds before the bar shows, so page loads that finish sooner never flash it.'),
+    apiRow('astroTransitions', 'boolean', 'true', 'Astro only. Starts on astro:before-preparation and finishes on astro:page-load. Add transition:persist so the bar survives the swap.'),
+    apiRow('active', 'boolean', '-', 'React (required) and Elements. Shows the bar while true and completes it when it turns false.'),
+    apiRow('start(options?) / done()', 'methods', '-', 'Elements methods. start({ immediate: true }) skips the delay; done() completes the bar, or cancels it silently before it shows.'),
+    apiRow('data-state', '"idle" | "pending" | "loading" | "complete"', '"idle"', 'Set by the script on the root. The value from 0 to 1 is written to --ui-route-progress-value; recolor with --ui-route-progress-color. With reduced motion the bar stays static instead of trickling.')
   ],
   ScrollArea: [
     apiRow(
@@ -3813,6 +3864,22 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle.',
     distinction: 'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Without script the navigation stays visible and wraps; with script it collapses behind a menu toggle on narrow widths.'
   },
+  HeadingAnchor: {
+    when: 'Use on h2–h6 section headings in documentation and long articles so readers can link to or copy a section URL.',
+    distinction: 'Without script it is a plain fragment link; with script a CopyButton copies the absolute URL. Use Anchor for an on-page table of contents and CopyButton for copying arbitrary values.'
+  },
+  LoadMore: {
+    when: 'Use below a feed, search results, or a gallery to append the next page in place, with an optional infinite mode for casual browsing.',
+    distinction: 'Use Pagination when people need stable page URLs or to jump to a specific page. LoadMore only requests; your code fetches and appends items. Keep the button in infinite mode so keyboard and screen reader users can still reach the footer.'
+  },
+  PageNav: {
+    when: 'Use at the end of a docs page, article, or case study to move to the previous or next page of a series.',
+    distinction: 'Pure layout with no script. Use Pagination for numbered result pages and Anchor for in-page section navigation. Arrows flip in right-to-left layouts.'
+  },
+  RouteProgress: {
+    when: 'Use as a thin top bar while a page transition or route change loads, such as Astro View Transitions or a client router.',
+    distinction: 'Use ScrollProgress for reading position and Progress for a measured task. RouteProgress is indeterminate: it trickles toward the end until the navigation finishes, and it stays a static bar when the user prefers reduced motion.'
+  },
   SkipLink: {
     when: 'Place it as the first focusable element in your root layout, before repeated header, menu, or sidebar navigation. It stays visually hidden until focused. The label wraps in narrow viewports and the shortcut appears immediately with reduced motion.',
     distinction:
@@ -4444,6 +4511,12 @@ export const componentDocs: ComponentDoc[] = (
       '<Graphic size="lg" tone="accent" variant="orbit"><Icon name="sparkles" decorative size="xl" /></Graphic>'
     ],
     [
+      'HeadingAnchor',
+      'Navigation',
+      'Adds a permalink and copy-link control beside a section heading.',
+      '<HeadingAnchor id="install" level={2}>Install</HeadingAnchor>'
+    ],
+    [
       'Hero',
       'Layout',
       'Opens a landing page with an eyebrow, title, description, actions, footnote, and optional media.',
@@ -4577,6 +4650,12 @@ export const componentDocs: ComponentDoc[] = (
       '<ListBox label="Team members" multiple options={["Amina", "Theo", "Luca"]} value={["Amina"]} />'
     ],
     [
+      'LoadMore',
+      'Navigation',
+      'Requests the next page of a feed with a button or infinite scroll, and announces what was added.',
+      '<ul id="posts"><li>Post 1</li></ul><LoadMore target="posts" href="?page=2" />'
+    ],
+    [
       'Marker',
       'Data display',
       'Highlights status, position, or annotations.',
@@ -4629,6 +4708,12 @@ export const componentDocs: ComponentDoc[] = (
       'Layout',
       'Heads a page or app view with an eyebrow, title, description, actions, and optional leading tile.',
       '<PageHeader eyebrow="Workspace" title="Projects" description="Track every active project in one place."><Button slot="actions">New project</Button></PageHeader>'
+    ],
+    [
+      'PageNav',
+      'Navigation',
+      'Links to the previous and next pages of a series, with optional position text.',
+      '<PageNav previous={{ href: "/docs/install/", title: "Install" }} next={{ href: "/docs/theming/", title: "Theming" }} position="Part 2 of 5" />'
     ],
     [
       'Pagination',
@@ -4707,6 +4792,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Frames rich text toolbar and editing compositions.',
       '<RichTextEditor><div role="toolbar"><ButtonGroup><Button data-ui-editor-command="bold">B</Button><Button data-ui-editor-command="italic">I</Button></ButtonGroup></div><div contenteditable="true">Draft release notes...</div></RichTextEditor>'
+    ],
+    [
+      'RouteProgress',
+      'Feedback',
+      'Shows a thin top loading bar during page transitions without flashing on fast page loads.',
+      '<RouteProgress transition:persist label="Loading page" />'
     ],
     [
       'ScrollArea',
