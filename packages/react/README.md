@@ -38,6 +38,7 @@
 - [Appearance presets](#appearance-presets)
 - [Usage](#usage)
 - [Dropdown menus](#dropdown-menus)
+- [Tree selection](#tree-selection)
 - [Language selection](#language-selection)
 - [Forms](#forms)
 - [Error states](#error-states)
@@ -300,6 +301,36 @@ moves focus a moved checkbox unless application code has moved focus elsewhere.
 Form reset restores uncontrolled initial membership and clears checks, respecting a canceled
 reset; controlled membership stays application-owned. Supply translated `sourceTitle` and
 `targetTitle` labels; move buttons use the same `Move to …` naming convention as Astro.
+
+## Tree selection
+
+Use `TreeSelect` for a single choice from a hierarchy. Give each node a unique string `value`,
+a `label` and optional `children`. Parents and leaves are selectable. Setting `disabled` on a
+node disables its descendants. The control's `disabled` prop also excludes it from form submission.
+
+```tsx
+<TreeSelect
+  defaultValue="drafts"
+  name="destination"
+  placeholder="Choose destination"
+  treeData={[
+    { value: "projects", label: "Projects", children: [{ value: "drafts", label: "Drafts" }] },
+    { value: "archive", label: "Archive" },
+  ]}
+/>
+```
+
+Opening the tree focuses the selected or first enabled node. Up/Down and Home/End move focus.
+Branches start expanded. Left collapses a branch or moves to its parent. Right expands a
+branch or moves to its first enabled child. Enter or Space selects the focused node.
+Escape returns focus to the trigger. Pass
+`aria-label` or `aria-labelledby` to give the control a persistent accessible name.
+
+Use `value` and `onValueChange(value)` for controlled selection. Activating an option also emits
+a bubbling `ui:tree-select-change` event with `{ value }` in its detail. The trigger and named
+form field reflect the accepted value. When its node is absent, the trigger displays the
+placeholder and the form submits an empty string. Resetting the form restores the uncontrolled
+default and closes the tree. A canceled reset preserves both selection and disclosure.
 
 ## Language selection
 
@@ -1160,6 +1191,14 @@ the column headers remain available. Client sorting only applies to columns mark
 Rows without an explicit `rowValue`, `value`, or `id` use their original input index as identity
 during client sorting, preserving expanded details and local edits. Supply stable IDs when replacing,
 filtering, or paginating the input rows.
+`selectable` renders a checkbox column controlled by `selectedRowIds`/`onSelectedRowIdsChange`
+or started with `defaultSelectedRowIds`. Ordered `sorting`/`onSortingChange` criteria sort by several
+columns, and `multiSort` adds criteria with Shift+click or Shift+Enter. Multi-sort needs `sorting` or
+`defaultSorting`: a controlled `sort` holds a single criterion, so Shift additions collapse back to the
+primary column. Selected rows carry `data-state="selected"`; the table has no `aria-selected` because
+it is a static table, not a grid. `getRowLabel` names the
+disclosure, selection and row-action controls after the record. Put row actions in a
+`column.render` DropdownMenu whose trigger is labelled “Actions for {record}”.
 
 Popover and DropdownMenu support anchored top-layer placement, viewport collision handling, logical
 start/end alignment, and focus handoff in their owning document, including iframes.

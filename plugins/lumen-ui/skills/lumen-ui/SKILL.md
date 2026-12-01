@@ -54,7 +54,10 @@ Treat Astro as the reference surface, while following the user's existing stack.
 7. Customize through Lumen tokens and public props. Read
    [references/design-system.md](references/design-system.md) when theming, polishing, or reviewing
    visual quality.
-8. Verify the edited surface with the project's relevant typecheck, tests, zero-warning lint,
+8. When Lumen MCP is connected, pass each generated Astro, React, or Elements file to
+   `lumen_validate` with its framework and fix reported errors before handing off. Treat warnings
+   as review prompts; the check is static and does not replace rendered verification.
+9. Verify the edited surface with the project's relevant typecheck, tests, zero-warning lint,
    and build. Read [references/verification.md](references/verification.md) for interaction
    and rendered checks; apply only the checks relevant to the changed behavior.
 

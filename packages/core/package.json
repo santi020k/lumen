@@ -74,6 +74,10 @@
       "types": "./dist/image-comparison.d.ts",
       "import": "./dist/image-comparison.js"
     },
+    "./swipe-card": {
+      "types": "./dist/swipe-card.d.ts",
+      "import": "./dist/swipe-card.js"
+    },
     "./virtual-list": {
       "types": "./dist/virtual-list.d.ts",
       "import": "./dist/virtual-list.js"

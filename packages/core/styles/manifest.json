@@ -69,6 +69,13 @@
     ],
     "dependencies": []
   },
+  "AppHeader": {
+    "stylesheet": "styles/components/app-header.css",
+    "parts": [
+      "app-header"
+    ],
+    "dependencies": []
+  },
   "ApprovalCard": {
     "stylesheet": "styles/components/approval-card.css",
     "parts": [
@@ -313,6 +320,13 @@
     ],
     "dependencies": []
   },
+  "CharacterCount": {
+    "stylesheet": "styles/components/character-count.css",
+    "parts": [
+      "character-count"
+    ],
+    "dependencies": []
+  },
   "Chart": {
     "stylesheet": "styles/components/chart.css",
     "parts": [
@@ -477,10 +491,18 @@
   "DataTable": {
     "stylesheet": "styles/components/data-table.css",
     "parts": [
+      "button",
+      "spinner",
+      "icon",
+      "checkbox",
       "table",
       "data-table"
     ],
-    "dependencies": []
+    "dependencies": [
+      "Button",
+      "Checkbox",
+      "Icon"
+    ]
   },
   "DatePicker": {
     "stylesheet": "styles/components/date-picker.css",
@@ -674,6 +696,20 @@
     ],
     "dependencies": []
   },
+  "FeatureGrid": {
+    "stylesheet": "styles/components/feature-grid.css",
+    "parts": [
+      "feature-grid"
+    ],
+    "dependencies": []
+  },
+  "FeatureGridItem": {
+    "stylesheet": "styles/components/feature-grid-item.css",
+    "parts": [
+      "feature-grid"
+    ],
+    "dependencies": []
+  },
   "Field": {
     "stylesheet": "styles/components/field.css",
     "parts": [
@@ -723,6 +759,13 @@
     ],
     "dependencies": []
   },
+  "FormattedNumber": {
+    "stylesheet": "styles/components/formatted-number.css",
+    "parts": [
+      "formatted-number"
+    ],
+    "dependencies": []
+  },
   "FunnelChart": {
     "stylesheet": "styles/components/funnel-chart.css",
     "parts": [
@@ -755,6 +798,18 @@
     ],
     "dependencies": []
   },
+  "HeadingAnchor": {
+    "stylesheet": "styles/components/heading-anchor.css",
+    "parts": [
+      "button",
+      "input",
+      "copy-button",
+      "heading-anchor"
+    ],
+    "dependencies": [
+      "CopyButton"
+    ]
+  },
   "Heatmap": {
     "stylesheet": "styles/components/heatmap.css",
     "parts": [
@@ -767,6 +822,16 @@
     "dependencies": [
       "Chart",
       "ChartDatumActions"
+    ]
+  },
+  "Hero": {
+    "stylesheet": "styles/components/hero.css",
+    "parts": [
+      "eyebrow",
+      "hero"
+    ],
+    "dependencies": [
+      "Eyebrow"
     ]
   },
   "Histogram": {
@@ -837,6 +902,18 @@
       "input"
     ],
     "dependencies": []
+  },
+  "InstallCommand": {
+    "stylesheet": "styles/components/install-command.css",
+    "parts": [
+      "button",
+      "input",
+      "copy-button",
+      "install-command"
+    ],
+    "dependencies": [
+      "CopyButton"
+    ]
   },
   "Item": {
     "stylesheet": "styles/components/item.css",
@@ -915,6 +992,18 @@
       "list-box"
     ],
     "dependencies": []
+  },
+  "LoadMore": {
+    "stylesheet": "styles/components/load-more.css",
+    "parts": [
+      "button",
+      "spinner",
+      "load-more"
+    ],
+    "dependencies": [
+      "Button",
+      "Spinner"
+    ]
   },
   "LollipopChart": {
     "stylesheet": "styles/components/lollipop-chart.css",
@@ -1040,6 +1129,23 @@
     "parts": [
       "input",
       "number-field"
+    ],
+    "dependencies": []
+  },
+  "PageHeader": {
+    "stylesheet": "styles/components/page-header.css",
+    "parts": [
+      "eyebrow",
+      "page-header"
+    ],
+    "dependencies": [
+      "Eyebrow"
+    ]
+  },
+  "PageNav": {
+    "stylesheet": "styles/components/page-nav.css",
+    "parts": [
+      "page-nav"
     ],
     "dependencies": []
   },
@@ -1226,6 +1332,13 @@
       "Icon"
     ]
   },
+  "ReorderableList": {
+    "stylesheet": "styles/components/reorderable-list.css",
+    "parts": [
+      "reorderable-list"
+    ],
+    "dependencies": []
+  },
   "Resizable": {
     "stylesheet": "styles/components/resizable.css",
     "parts": [
@@ -1244,6 +1357,13 @@
     "stylesheet": "styles/components/rich-text-editor.css",
     "parts": [
       "rich-text-editor"
+    ],
+    "dependencies": []
+  },
+  "RouteProgress": {
+    "stylesheet": "styles/components/route-progress.css",
+    "parts": [
+      "route-progress"
     ],
     "dependencies": []
   },
@@ -1312,6 +1432,16 @@
       "Spinner"
     ]
   },
+  "SectionHeader": {
+    "stylesheet": "styles/components/section-header.css",
+    "parts": [
+      "eyebrow",
+      "section-header"
+    ],
+    "dependencies": [
+      "Eyebrow"
+    ]
+  },
   "Segmented": {
     "stylesheet": "styles/components/segmented.css",
     "parts": [
@@ -1326,10 +1456,28 @@
     ],
     "dependencies": []
   },
+  "SelectionBar": {
+    "stylesheet": "styles/components/selection-bar.css",
+    "parts": [
+      "button",
+      "spinner",
+      "selection-bar"
+    ],
+    "dependencies": [
+      "Button"
+    ]
+  },
   "Separator": {
     "stylesheet": "styles/components/separator.css",
     "parts": [
       "separator"
+    ],
+    "dependencies": []
+  },
+  "SettingsRow": {
+    "stylesheet": "styles/components/settings-row.css",
+    "parts": [
+      "settings-row"
     ],
     "dependencies": []
   },
@@ -1358,6 +1506,27 @@
     "stylesheet": "styles/components/sidebar.css",
     "parts": [
       "sidebar"
+    ],
+    "dependencies": []
+  },
+  "SidebarItem": {
+    "stylesheet": "styles/components/sidebar-item.css",
+    "parts": [
+      "sidebar-item"
+    ],
+    "dependencies": []
+  },
+  "SiteFooter": {
+    "stylesheet": "styles/components/site-footer.css",
+    "parts": [
+      "site-footer"
+    ],
+    "dependencies": []
+  },
+  "SiteHeader": {
+    "stylesheet": "styles/components/site-header.css",
+    "parts": [
+      "site-header"
     ],
     "dependencies": []
   },
@@ -1447,6 +1616,13 @@
     ],
     "dependencies": []
   },
+  "StatGroup": {
+    "stylesheet": "styles/components/stat-group.css",
+    "parts": [
+      "stat-group"
+    ],
+    "dependencies": []
+  },
   "StatIcon": {
     "stylesheet": "styles/components/stat-icon.css",
     "parts": [
@@ -1475,10 +1651,31 @@
     ],
     "dependencies": []
   },
+  "StatusDot": {
+    "stylesheet": "styles/components/status-dot.css",
+    "parts": [
+      "status-dot"
+    ],
+    "dependencies": []
+  },
   "Stepper": {
     "stylesheet": "styles/components/stepper.css",
     "parts": [
       "stepper"
+    ],
+    "dependencies": []
+  },
+  "Steps": {
+    "stylesheet": "styles/components/steps.css",
+    "parts": [
+      "steps"
+    ],
+    "dependencies": []
+  },
+  "StepsItem": {
+    "stylesheet": "styles/components/steps-item.css",
+    "parts": [
+      "steps"
     ],
     "dependencies": []
   },
@@ -1494,6 +1691,17 @@
       "Message",
       "Prose",
       "Stack"
+    ]
+  },
+  "SwipeCard": {
+    "stylesheet": "styles/components/swipe-card.css",
+    "parts": [
+      "button",
+      "spinner",
+      "swipe-card"
+    ],
+    "dependencies": [
+      "Button"
     ]
   },
   "Switch": {
@@ -1553,6 +1761,18 @@
       "tag-group"
     ],
     "dependencies": []
+  },
+  "Terminal": {
+    "stylesheet": "styles/components/terminal.css",
+    "parts": [
+      "button",
+      "input",
+      "copy-button",
+      "terminal"
+    ],
+    "dependencies": [
+      "CopyButton"
+    ]
   },
   "Testimonial": {
     "stylesheet": "styles/components/testimonial.css",
@@ -1628,6 +1848,13 @@
     "stylesheet": "styles/components/timeline-item.css",
     "parts": [
       "timeline-item"
+    ],
+    "dependencies": []
+  },
+  "Timer": {
+    "stylesheet": "styles/components/timer.css",
+    "parts": [
+      "timer"
     ],
     "dependencies": []
   },

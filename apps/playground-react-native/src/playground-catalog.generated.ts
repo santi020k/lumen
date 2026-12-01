@@ -24,7 +24,9 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Graphic",
       "Backdrop",
       "Illustration",
-      "Image"
+      "Image",
+      "Screen",
+      "Entrance"
     ],
     value: 'foundations'
   },
@@ -153,7 +155,8 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Breadcrumb",
       "Tour",
       "Navigation accessory",
-      "Collapsible navigation bar"
+      "Collapsible navigation bar",
+      "Adaptive modal"
     ],
     value: 'navigation'
   }

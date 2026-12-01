@@ -312,6 +312,7 @@ const figmaNodeIdByComponent = {
   AnimatedLogo: '286:33',
   AnimatedNumber: '438:72',
   AnimatedPortrait: '300:36',
+  AppHeader: undefined,
   ApprovalCard: '608:118',
   AspectRatio: '41:51',
   Attachment: '41:68',
@@ -342,6 +343,7 @@ const figmaNodeIdByComponent = {
   Carousel: '53:56',
   Cascader: '304:48',
   ChangeSummary: '610:3391',
+  CharacterCount: undefined,
   Chart: '53:53',
   ChartMotion: '610:6634',
   Checkbox: '15:6',
@@ -381,6 +383,7 @@ const figmaNodeIdByComponent = {
   ErrorState: '610:3245',
   ErrorSummary: '509:5',
   Eyebrow: '253:6',
+  FeatureGrid: undefined,
   Field: '14:22',
   FieldError: '508:5',
   FileUpload: '290:22',
@@ -388,11 +391,14 @@ const figmaNodeIdByComponent = {
   FloatingBadge: '272:39',
   Form: '513:30',
   FormattedDate: '259:6',
+  FormattedNumber: undefined,
   FunnelChart: '610:5903',
   GradientDivider: '250:7',
   Graphic: '610:1670',
   Grid: '513:350',
+  HeadingAnchor: undefined,
   Heatmap: '610:3764',
+  Hero: undefined,
   Histogram: '610:6338',
   HoverCard: '45:67',
   Icon: '236:21',
@@ -402,6 +408,7 @@ const figmaNodeIdByComponent = {
   Input: '14:21',
   InputGroup: '42:6',
   InputOTP: '40:76',
+  InstallCommand: undefined,
   Item: '44:12',
   KanbanBoard: '610:3249',
   KanbanColumn: '610:3287',
@@ -411,6 +418,7 @@ const figmaNodeIdByComponent = {
   LineChart: '493:67',
   Link: '256:15',
   ListBox: '513:98',
+  LoadMore: undefined,
   LollipopChart: '610:6156',
   Marker: '41:20',
   Marquee: undefined,
@@ -427,6 +435,8 @@ const figmaNodeIdByComponent = {
   NavigationMenu: '45:109',
   Note: '282:23',
   NumberField: '42:11',
+  PageHeader: undefined,
+  PageNav: undefined,
   Pagination: '67:75',
   Particles: '284:74',
   PasswordField: '513:55',
@@ -443,9 +453,11 @@ const figmaNodeIdByComponent = {
   RadioGroup: '48:284',
   RangeChart: '610:4321',
   Rating: '269:72',
+  ReorderableList: undefined,
   Resizable: '51:118',
   RevealGroup: '439:179',
   RichTextEditor: '53:114',
+  RouteProgress: undefined,
   ScatterChart: '610:3484',
   Schedule: '53:91',
   ScrollArea: '44:17',
@@ -453,12 +465,18 @@ const figmaNodeIdByComponent = {
   ScrollReveal: '285:44',
   SearchField: '40:18',
   SecretValue: undefined,
+  SectionHeader: undefined,
   Segmented: '291:28',
   Select: '48:24',
+  SelectionBar: undefined,
   Separator: '69:15',
+  SettingsRow: undefined,
   ShareLinks: undefined,
   Sheet: '45:45',
   Sidebar: '51:99',
+  SidebarItem: undefined,
+  SiteFooter: undefined,
+  SiteHeader: undefined,
   Skeleton: '69:36',
   SkipLink: '276:13',
   Slider: '42:17',
@@ -466,20 +484,25 @@ const figmaNodeIdByComponent = {
   Sparkline: '490:46',
   SpeedDial: '294:84',
   Spinner: '69:64',
+  StatusDot: undefined,
+  SwipeCard: undefined,
   SplitText: undefined,
   Stack: '513:303',
   Stat: '513:161',
   StatDescription: '513:139',
+  StatGroup: undefined,
   StatIcon: '513:141',
   StatLabel: '513:135',
   StatTrend: '513:151',
   StatValue: '513:137',
   Stepper: '292:76',
+  Steps: undefined,
   StreamMessage: '608:231',
   Switch: '15:11',
   Table: '44:39',
   Tabs: '355:43',
   TagGroup: '48:298',
+  Terminal: undefined,
   Testimonial: undefined,
   TestimonialGroup: undefined,
   TextRoll: undefined,
@@ -488,6 +511,7 @@ const figmaNodeIdByComponent = {
   ThemeToggle: '278:33',
   TimeField: '42:13',
   Timeline: '296:4',
+  Timer: undefined,
   Toast: '51:30',
   ToastViewport: '610:3312',
   Toggle: '40:11',
@@ -642,7 +666,9 @@ export const componentCollections: ComponentCollection[] = [
       'Match compact metrics, custom plots, categorical comparisons, ordered trends, relationships, matrices, ranges, mixed marks, and part-to-whole breakdowns to the question.',
     names: [
       'Stat',
+      'StatGroup',
       'Meter',
+      'FormattedNumber',
       'Sparkline',
       'Chart',
       'BarChart',
@@ -906,6 +932,11 @@ const keyboardInteractionsByComponent: Partial<
   ComboChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   Heatmap: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
   RangeChart: keyboardRows(['Tab', 'Focus the actions disclosure and its native buttons in document order.'], ['Enter, Space', 'Toggle the disclosure or activate the focused datum button. Actions remain available when the data table is hidden.']),
+  DataTable: keyboardRows(['Enter, Space on a sortable header', 'Sort by that column, cycling ascending, descending, and the original order.'], ['Shift+Enter, Shift+click on a sortable header', 'With React multiSort, add the column as the next sort criterion or reverse it while keeping earlier criteria. Requires sorting or defaultSorting.'], ['Space on a row checkbox', 'Select or clear that record when the table is selectable.']),
+  SwipeCard: keyboardRows(['ArrowLeft, ArrowRight on the focused card', 'Choose the action on that side. Start and end follow the writing direction, so ArrowLeft chooses the end action in RTL.'], ['Tab', 'Move to the visible action buttons below the card.'], ['Enter, Space on an action button', 'Choose that action, the same as swiping.']),
+  SiteHeader: keyboardRows(['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'], ['Escape in header', 'Close the open menu and return focus to the toggle.'], ['Enter on a menu link', 'Follow the link and close the menu.']),
+  HeadingAnchor: keyboardRows(['Tab', 'Reach the permalink, then the copy button; both stay visible while focused.'], ['Enter on the permalink', 'Follow the fragment link to the section.'], ['Enter, Space on copy', 'Copy the absolute section URL and announce the result.']),
+  LoadMore: keyboardRows(['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'], ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']),
   WorldMap: keyboardRows(['Tab', 'Focus the native country chooser.'], ['Arrow keys', 'Choose a country using the native select.']),
   MediaViewport: keyboardRows(['+ / -', 'Zoom in or out while the viewport is focused.'], ['Arrow keys', 'Pan the zoomed media.'], ['Home', 'Fit the media and reset pan.']),
   MediaThumbnail: keyboardRows(['Enter / Space', 'Request selection using the named native button.']),
@@ -1002,6 +1033,8 @@ const keyboardInteractionsByComponent: Partial<
   SecretValue: keyboardRows(['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'], ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']),
   RadioCard: keyboardRows(['Tab', 'Enter or leave the native radio group.'], ['Arrow keys', 'Move and select within enabled choices sharing a name.'], ['Space', 'Select the focused choice.']),
   RadioGroup: rovingGroupKeyboardInteractions,
+  ReorderableList: keyboardRows(['Enter, Space on a handle', 'Grab the item, or drop a grabbed item at its current position.'], ['Arrow Up, Arrow Down', 'Move the grabbed item one position. Home and End move it to the first or last position.'], ['Escape', 'Cancel the move and return the item to where it started.'], ['Enter, Space on Move up or Move down', 'Move the item one position immediately when move buttons are shown.']),
+  SelectionBar: keyboardRows(['Tab', 'Move through the actions and the clear button.'], ['Escape in the bar', 'Clear the selection when clearOnEscape is set.']),
   Resizable: keyboardRows(
     [
       'ArrowLeft, ArrowRight on a horizontal handle',
@@ -1126,6 +1159,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:data-table-selection-change',
     target: 'DataTable root ([data-ui-datatable])',
     when: 'Fires after a selectable DataTable row checkbox, select-all checkbox, or form reset changes the selected row values.'
+  },
+  {
+    detail: '{ value: string, expanded: boolean, values: string[] }',
+    name: 'ui:data-table-expansion-change',
+    target: 'DataTable root ([data-ui-datatable])',
+    when: 'Fires after a DataTable disclosure button shows or hides its detail row.'
   },
   {
     detail: '{ eventId: string | undefined, slot: string | undefined }',
@@ -1257,8 +1296,15 @@ const runtimeEventsByComponent: Partial<
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
   Popconfirm: runtimeEvents.filter(event => event.name.startsWith('ui:popconfirm-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
+  ReorderableList: [{ name: 'ui:reorder', target: 'ReorderableList root ([data-ui-reorderable-list])', detail: '{ id: string, from: number, to: number, order: string[] }', when: 'An item is dropped at a new position or moved with a Move up or Move down button. Call preventDefault to put the previous order back.' }],
+  LoadMore: [{ name: 'ui:load-more', target: 'LoadMore root ([data-ui-load-more])', detail: '{ retry: boolean }', when: 'The button is pressed, or the sentinel nears the viewport in auto mode. The root is already marked loading; append items, then clear data-loading and set data-has-more="false" or data-error. Call preventDefault to cancel the request.' }],
+  RouteProgress: [
+    { name: 'ui:route-progress-start', target: 'RouteProgress root ([data-ui-route-progress]) or document', detail: 'none', when: 'Dispatch to start the bar for loading that does not use the Astro router. On a bar it drives only that bar; on document it drives every bar.' },
+    { name: 'ui:route-progress-done', target: 'RouteProgress root ([data-ui-route-progress]) or document', detail: 'none', when: 'Dispatch to complete the bar, or to cancel it silently before it shows.' }
+  ],
+  SelectionBar: [{ name: 'ui:selection-clear', target: 'SelectionBar root ([data-ui-selection-bar])', detail: '{ count: number }', when: 'The clear button is pressed, or Escape is pressed inside the bar with clear-on-escape. Clear your selection and set the count to 0.' }],
   DataTable: runtimeEvents.filter(
-    event => event.name === 'ui:data-table-selection-change'
+    event => event.name === 'ui:data-table-selection-change' || event.name === 'ui:data-table-expansion-change'
   ),
   Field: runtimeEvents.filter(
     event => event.name === 'ui:validate' ||
@@ -1329,6 +1375,14 @@ const apiReferenceByComponent = {
     )
   ],
   AlertDialog: [...dialogTriggerApiRows('alert-dialog')],
+  AppHeader: [
+    apiRow('children / default slot', 'Astro slot | ReactNode | child nodes', '-', 'Title or context, such as a heading or Breadcrumb. Long titles truncate with an ellipsis.'),
+    apiRow('leading', 'Astro slot | ReactNode | data-slot="app-header-leading"', '-', 'Leading control, usually the sidebar trigger.'),
+    apiRow('status', 'Astro slot | ReactNode | data-slot="app-header-status"', '-', 'Badges, StatusDot, or metadata. Wraps below the title when the bar is narrower than 40rem.'),
+    apiRow('actions', 'Astro slot | ReactNode | data-slot="app-header-actions"', '-', 'Trailing controls such as search, notifications, or the account menu.'),
+    apiRow('sticky', 'boolean', 'false', 'Pins the bar to the top of its scroll container.'),
+    apiRow('role (Elements)', '"banner" | none', 'banner outside sectioning content', 'Like a native header, lumen-app-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.')
+  ],
   AspectRatio: [
     apiRow('children / default slot', 'media content', '-', 'Frames image, picture, or video content and owns its corner clipping. Keep interactive cards outside the clipped frame.'),
     apiRow(
@@ -1589,6 +1643,15 @@ const apiReferenceByComponent = {
       'children', 'phrasing or flow content', 'required', 'Provides the emphasized explanation, caveat, or instruction.'
     )
   ],
+  CharacterCount: [
+    apiRow('max', 'number', 'required', 'Maximum user-perceived characters (grapheme clusters; code points without Intl.Segmenter). Input is never truncated: validate the limit in the form. A missing or invalid limit renders no text.'),
+    apiRow('controlId', 'string', 'enclosing Field control', 'ID of the paired input or textarea. Elements uses for. The counter adds its text to the control\'s aria-describedby and removes it on unmount.'),
+    apiRow('remainingLabel, overLabel', 'string | { one?, few?, many?, other, ... }', '"{count} characters left", "{count} characters over the limit"', 'Templates with {count}, picked by Intl.PluralRules. Elements uses remaining-label and over-label and accepts a JSON object for plural forms.'),
+    apiRow('announceAt', 'number[]', '[20, 10, 0]', 'Remaining counts that update a polite live region when typing crosses them. Going over or back within the limit also announces; other keystrokes stay silent. Elements uses announce-at="20 10 0".'),
+    apiRow('locale', 'string', 'runtime default', 'Formats the count and selects plural forms through Intl. Malformed tags fall back to the default.'),
+    apiRow('value', 'string', '""', 'Astro and React: the server-rendered or controlled value. Without it React reads the control on mount and on input.'),
+    apiRow('data-state', '"within" | "near" | "over"', '-', 'near starts at the highest announceAt value below max; over adds data-ui-character-count-over="true" to the control for styling.')
+  ],
   Carousel: [
     apiRow(
       'data-ui-carousel-viewport', 'boolean attribute', '-', 'Marks the scrollable slide viewport.'
@@ -1799,7 +1862,14 @@ const apiReferenceByComponent = {
     apiRow('layout', '"records" | "scroll"', '"scroll"', 'Opt-in responsive record labels; rich authored Table children remain available.'),
     apiRow('sortMode', '"client" | "manual"', '"client"', 'Manual mode requests host sorting and preserves supplied server order.'),
     apiRow('column.render, renderDetails', 'React render callbacks', '-', 'Renders rich cells and stable record details without changing sort values.', ['react']),
-    apiRow('expandedRowIds, onExpandedRowIdsChange', 'controlled React expansion', '-', 'Preserves expansion by stable record ID across pages.', ['react']),
+    apiRow('expandedRowIds, onExpandedRowIdsChange', 'controlled React expansion', '-', 'Preserves expansion by stable record ID across pages. defaultExpandedRowIds starts uncontrolled expansion.', ['react']),
+    apiRow('detailsKey, expandedRowIds', 'row field, string[]', '-', 'Astro: renders that field as a full-width detail row behind a disclosure button. Without JavaScript every detail stays visible.', ['astro']),
+    apiRow('expandLabel, collapseLabel, detailsLabel', 'string', '"Expand record", "Collapse record", "Record details"', 'Localized disclosure and detail-region names; each is followed by the record label.', ['astro', 'react']),
+    apiRow('data-ui-datatable-expand, data-ui-datatable-detail', 'authored markup', '-', 'A button in a record row reveals the following full-width detail row, which moves with its record during sorting.', ['astro', 'elements']),
+    apiRow('sorting, defaultSorting, onSortingChange', 'DataTableSort[]', '-', 'Ordered multi-column criteria; the first entry is primary and also reaches onSortChange.', ['react']),
+    apiRow('multiSort, sortPriorityLabel', 'boolean, (priority, direction) => string', 'false', 'Shift+click or Shift+Enter on a header adds or reverses a secondary criterion with a named priority. Pair it with sorting or defaultSorting: a controlled sort holds one criterion, so Shift additions collapse back to the primary column.', ['react']),
+    apiRow('selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange', 'string[]', '-', 'Controlled or uncontrolled selection for the selectable checkbox column, by stable row value.', ['react']),
+    apiRow('selectAllLabel, selectRowLabel, getRowLabel', 'string, string, (row) => string', '"Select all rows", "Select row", first column', 'Names the select-all, row checkbox and disclosure controls after the record.', ['react']),
     apiRow('DataTableSortControls', 'React component', '-', 'Shares controlled sort state with headers for a visible mobile sort path.', ['react']),
     apiRow(
       'columns', 'DataTableColumn[]', '[]', 'Generates table headers and maps row cells by column key when rows are provided.'
@@ -1811,7 +1881,7 @@ const apiReferenceByComponent = {
       'name', 'string', '-', 'Scopes selectable row checkbox names for form submission and runtime selection state.'
     ),
     apiRow(
-      'selectable', 'boolean', 'false', 'Enables selectable row behavior for the UIPrimitives runtime.'
+      'selectable', 'boolean', 'false', 'Adds a leading checkbox column: rendered by React, or inserted by the Astro and Elements runtime.'
     )
   ],
   DateRangePicker: [
@@ -1914,6 +1984,17 @@ const apiReferenceByComponent = {
       'children', 'phrasing content', 'required', 'Provides the short category or context label that precedes a heading.'
     )
   ],
+  FeatureGrid: [
+    apiRow('columns', '2 | 3 | 4', '3', 'Sets the most columns on wide containers. The grid drops to fewer columns as it narrows, down to one.'),
+    apiRow('variant', '"plain" | "card"', '"plain"', 'plain lays features on the page. card frames each feature in a bordered surface.'),
+    apiRow('children', 'FeatureGridItem elements', 'required', 'Provides the features. The grid renders a list, so each item is a list item.'),
+    apiRow('FeatureGridItem title', 'string | ReactNode / title slot', 'required', 'Names the feature in a heading element.'),
+    apiRow('FeatureGridItem description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
+    apiRow('FeatureGridItem icon', 'ReactNode / icon slot', '-', 'Adds a decorative icon tile above the title. It is hidden from screen readers.'),
+    apiRow('FeatureGridItem index', 'string', '-', 'Adds a decorative index such as "01" when there is no icon. It is hidden from screen readers.'),
+    apiRow('FeatureGridItem href', 'string', '-', 'Turns the title into a link. In the card variant the whole card becomes the click target.'),
+    apiRow('FeatureGridItem headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '3', 'Chooses the title heading element. Values outside 1 to 6 are clamped.')
+  ],
   FloatingBadge: [
     apiRow(
       'children', 'number | short text', 'required', 'Provides the compact overlaid notification value.'
@@ -1926,6 +2007,19 @@ const apiReferenceByComponent = {
     apiRow(
       'children', 'human-readable date text', 'required', 'Provides the localized text shown to people.'
     )
+  ],
+  FormattedNumber: [
+    apiRow('value', 'number | numeric string', 'required', 'The number. It becomes the value attribute of the rendered data element. Anything that is not a finite number renders the fallback.'),
+    apiRow('format', '"decimal" | "currency" | "percent" | "unit"', '"decimal"', 'The Intl.NumberFormat style. Named format because style is the CSS attribute. Percent expects a ratio, so 0.25 shows 25%.'),
+    apiRow('locale', 'BCP 47 string', '"en"', 'Formats for this locale. Invalid or unsupported tags fall back to en, so server and client output match.'),
+    apiRow('currency', 'ISO 4217 code', '-', 'Required for the currency format; without a valid three-letter code the number renders as a decimal.'),
+    apiRow('currencyDisplay', '"symbol" | "narrowSymbol" | "code" | "name"', '"symbol"', 'How the visible text shows the currency.'),
+    apiRow('currencyName', '"auto" | "always" | "never"', '"auto"', 'When to read the full currency name to assistive technology. auto names symbols that several currencies share, such as $, ¥, £, and kr.'),
+    apiRow('unit, unitDisplay', 'Intl unit, "short" | "narrow" | "long"', '-, "short"', 'Required for the unit format, such as kilobyte. Unknown units render a plain decimal.'),
+    apiRow('notation', '"standard" | "scientific" | "engineering" | "compact"', '"standard"', 'Compact shows 1.3M and reads "1.3 million" to assistive technology.'),
+    apiRow('signDisplay', '"auto" | "always" | "exceptZero" | "never"', '"auto"', 'Controls the plus and minus signs, for example always for deltas.'),
+    apiRow('minimumFractionDigits, maximumFractionDigits', 'number', 'Intl default', 'Clamped to 0-20. A maximum below the minimum is raised to the minimum.'),
+    apiRow('fallback', 'string', '"—"', 'Text shown for invalid input. The root becomes a span with data-invalid.')
   ],
   Graphic: [
     apiRow(
@@ -1941,6 +2035,16 @@ const apiReferenceByComponent = {
       'label', 'string', '-', 'Exposes the complete composition as one named image; without it the graphic is decorative.'
     )
   ],
+  HeadingAnchor: [
+    apiRow('id', 'string', '-', 'Heading id and the fragment the permalink points to. Elements read it from the authored heading.'),
+    apiRow('children / default slot', 'heading content', '-', 'Heading text. Elements wrap an authored h2–h6 instead.'),
+    apiRow('level', '2 | 3 | 4 | 5 | 6', '2', 'Heading level. Invalid values fall back to 2.'),
+    apiRow('label', 'string', 'heading text', 'Section name used in the link and copy accessible names.'),
+    apiRow('linkLabel', 'string', '"Link to section: {heading}"', 'Accessible name of the permalink. Elements use link-label.'),
+    apiRow('copyLabel', 'string', '"Copy link to section: {heading}"', 'Accessible name of the copy button. Elements use copy-label.'),
+    apiRow('copiedLabel / errorLabel', 'string', '"Link copied" / "Could not copy the link"', 'CopyButton feedback. Elements use copied-label and error-label.'),
+    apiRow('copy', 'boolean', 'true', 'Shows the copy button once script runs. Without script only the fragment link renders. Elements use no-copy to omit it.')
+  ],
   Heatmap: [
     apiRow('colorScale, midpoint', '"sequential" | "diverging", number', '"sequential", 0', 'Uses semantic color scales with an explicit midpoint for diverging values.'),
     apiRow('showLegend', 'boolean', 'true', 'Shows scale endpoints and the distinct missing-data marker.'),
@@ -1954,6 +2058,18 @@ const apiReferenceByComponent = {
     apiRow(
       'showTable', 'boolean', 'true', 'Provides a revealable semantic table for every heatmap cell.'
     )
+  ],
+  Hero: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the hero. The section is labelled by this heading.'),
+    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds the supporting paragraph under the title, like PageHeader and SectionHeader.'),
+    apiRow('layout', '"split" | "centered"', '"split"', 'split puts the aside beside the copy on wide containers and below it on narrow ones. centered stacks everything in the middle.'),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '1', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
+    apiRow('actions', 'ReactNode / actions slot', '-', 'Places the main calls to action under the description.'),
+    apiRow('footnote', 'string | ReactNode / footnote slot', '-', 'Adds a small block under the actions, rendered in a div so it can hold an InstallCommand.'),
+    apiRow('aside', 'ReactNode / aside slot', '-', 'Adds media or a visual next to or under the copy.'),
+    apiRow('children', 'default slot', '-', 'Adds extra content under the copy.'),
+    apiRow('heading, eyebrow, description, heading-level (Elements)', 'attributes', '-', 'lumen-hero generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
   ],
   HoverCard: [
     disclosureTriggerApiRow,
@@ -2183,6 +2299,22 @@ const apiReferenceByComponent = {
       'type', '"button" | "submit" | "reset"', '"button"', 'Sets the native button type.'
     )
   ],
+  LoadMore: [
+    apiRow('onLoadMore / ui:load-more', '(detail: { retry: boolean }) => void | CustomEvent', '-', 'Requests the next page. LoadMore never fetches: the consumer appends items, then updates loading, hasMore, and error. Astro and Elements set loading first and dispatch a bubbling, cancelable ui:load-more event on the root; canceling it leaves the state idle.'),
+    apiRow('loading', 'boolean', 'false', 'Shows the loading copy and marks the root and target aria-busy. The button stays focusable with aria-disabled instead of disabled. Astro uses data-loading at runtime.'),
+    apiRow('hasMore', 'boolean', 'true', 'Set to false when the feed ends: the button hides and the done message shows. Astro uses data-has-more="false"; Elements has-more="false".'),
+    apiRow('error', 'boolean | string', 'false', 'Shows the error copy (or the string) and turns the button into a retry; the retry request reports retry: true. Automatic loading never retries.'),
+    apiRow('target', 'string', '-', 'Id of the feed container. Its children are counted to announce how many items were added and to focus the first new one.'),
+    apiRow('auto', 'boolean', 'false', 'Infinite mode: requests when a sentinel nears the viewport through IntersectionObserver. The button remains as the fallback.'),
+    apiRow('rootMargin', 'string', '"0px 0px 200px 0px"', 'IntersectionObserver margin for auto. Elements use root-margin.'),
+    apiRow('focusNewItems', 'boolean', 'false', 'Moves focus to the first new item after a load. Otherwise focus stays on the button, or moves to the done message when the button hides.'),
+    apiRow('href', 'string', '-', 'No-script fallback: renders the control as a link to the next page; with script the click is intercepted. Unsafe URLs fall back to a button. Astro and React only.'),
+    apiRow('label / loadingLabel / retryLabel', 'string', '"Load more" / "Loading…" / "Try again"', 'Button copy for idle, loading, and error.'),
+    apiRow('errorLabel / doneLabel', 'string', '"Could not load more items." / "No more items"', 'Message copy for error and the end of the feed.'),
+    apiRow('addedLabel', 'string | { zero?, one?, two?, few?, many?, other? }', '{ one: "{count} item added", other: "{count} items added" }', 'Polite announcement after a load, pluralized with Intl.PluralRules. Elements use added-label and added-label-one, and so on.'),
+    apiRow('loadedLabel', 'string', '"More items loaded"', 'Announced after a load when there is no target to count.'),
+    apiRow('locale', 'string', 'document language', 'Locale for plural rules and number formatting.')
+  ],
   Link: [
     apiRow('href', 'string', 'required', 'Sets the native anchor destination.'),
     apiRow(
@@ -2348,6 +2480,22 @@ const apiReferenceByComponent = {
       'type', 'HTML input type', '"number"', 'Sets the native input type.'
     )
   ],
+  PageHeader: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the page in the heading element.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '1', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
+    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
+    apiRow('actions', 'ReactNode / actions slot', '-', 'Places buttons or links at the end on wide containers and under the text on narrow ones.'),
+    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
+    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.'),
+    apiRow('heading, eyebrow, description, heading-level (Elements)', 'attributes', '-', 'lumen-page-header generates the title, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
+  ],
+  PageNav: [
+    apiRow('previous', '{ href: string, title: string }', '-', 'Preceding page in the series. Elements use previous-href and previous-title. A side with an unsafe destination or an empty title is omitted.'),
+    apiRow('next', '{ href: string, title: string }', '-', 'Following page in the series. Elements use next-href and next-title. Next stays aligned to the inline end when previous is missing.'),
+    apiRow('position', 'string', '-', 'Optional position text, such as "Part 2 of 5", shown above the links.'),
+    apiRow('labels', '{ label?: string, previous?: string, next?: string }', '{ label: "Previous and next pages", previous: "Previous", next: "Next" }', 'Localizes the landmark name and the direction labels. Elements use label, previous-label, and next-label. aria-label overrides labels.label.')
+  ],
   Pagination: [
     apiRow(
       'aria-label', 'string', '"Pagination"', 'Sets the accessible name of the pagination navigation landmark; overrides labels.navigation.'
@@ -2477,6 +2625,24 @@ const apiReferenceByComponent = {
       'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every range.'
     )
   ],
+  ReorderableList: [
+    apiRow('items', 'Array<{ id: string; label: string; description?: string; disabled?: boolean }>', '[]', 'Items in display order. In React, pass items with onReorder to control the order, or defaultItems for an uncontrolled list. Elements and Astro default-slot items are data-slot="reorderable-list-item" (or li) children with a stable data-value and an optional data-label.'),
+    apiRow('label', 'string', '-', 'Names the list.'),
+    apiRow('onReorder', '(detail: { id, from, to, order }, items) => void', '-', 'React callback after a committed move. Astro and Elements dispatch a cancelable ui:reorder event with the same detail and reorder the DOM themselves.', ['react']),
+    apiRow('moveButtons', 'boolean', 'false', 'Shows Move up and Move down buttons beside each item, a one-step alternative to dragging. Elements use move-buttons.'),
+    apiRow('labels', 'Partial<{ handle, moveUp, moveDown, grabbed, moved, dropped, canceled, instructions }>', 'English copy', 'Localizes control names and announcements. {item}, {position}, and {count} are replaced; for example, moved defaults to "Moved {item} to position {position} of {count}." Elements use handle-label, moved-label, and so on.'),
+    apiRow('renderItem', '(item) => ReactNode', 'label and description', 'Renders custom item content. Keep label as plain text for the controls and announcements.', ['react'])
+  ],
+  SelectionBar: [
+    apiRow('count', 'number', '0', 'Number of selected items. At 0 the bar is hidden with the hidden attribute, so it leaves the accessibility tree. In Astro, update data-count on the root from your script.'),
+    apiRow('label', 'string | { zero?, one?, two?, few?, many?, other }', '"{count} selected"', 'Count text. An object picks the form with Intl.PluralRules for the locale. {count} is the formatted count. Elements use label, label-one, label-other, and so on.'),
+    apiRow('children / default slot', 'actions', '-', 'Bulk actions, usually small Buttons.'),
+    apiRow('onClear / clearable', '() => void | boolean', '- / true', 'React shows the clear button when onClear is set. Astro and Elements show it unless clearable is false, and dispatch ui:selection-clear.'),
+    apiRow('clearOnEscape', 'boolean', 'false', 'Escape inside the bar clears the selection. Elements use clear-on-escape.'),
+    apiRow('placement', '"container" | "viewport"', '"container"', 'container sticks to the bottom of the nearest scroll container. viewport pins the bar to the screen and reserves its own height in the flow, so place it after the list and the last items scroll clear of it. Both respect the bottom safe-area inset.'),
+    apiRow('clearLabel, clearedLabel, regionLabel', 'string', '"Clear selection", "Selection cleared", "Selection actions"', 'Clear button text, the announcement when the count returns to 0, and the action group name.'),
+    apiRow('locale', 'string', 'document language', 'Locale for plural rules and number formatting.')
+  ],
   Resizable: [
     apiRow(
       'defaultSizes', 'number[]', '-', 'Sets initial pane sizes as percentages, serialized for the runtime.'
@@ -2524,6 +2690,14 @@ const apiReferenceByComponent = {
       'showTable', 'boolean', 'true', 'Provides a revealable semantic table containing every point.'
     )
   ],
+  RouteProgress: [
+    apiRow('label', 'string', '"Loading page"', 'Accessible name of the progressbar while it is visible. Idle, the bar is hidden from assistive technology and has no role.'),
+    apiRow('delay', 'number', '150', 'Milliseconds before the bar shows, so page loads that finish sooner never flash it.'),
+    apiRow('astroTransitions', 'boolean', 'true', 'Astro only. Starts on astro:before-preparation and finishes on astro:page-load. Add transition:persist so the bar survives the swap.'),
+    apiRow('active', 'boolean', '-', 'React (required) and Elements. Shows the bar while true and completes it when it turns false.'),
+    apiRow('start(options?) / done()', 'methods', '-', 'Elements methods. start({ immediate: true }) skips the delay; done() completes the bar, or cancels it silently before it shows.'),
+    apiRow('data-state', '"idle" | "pending" | "loading" | "complete"', '"idle"', 'Set by the script on the root. The value from 0 to 1 is written to --ui-route-progress-value; recolor with --ui-route-progress-color. With reduced motion the bar stays static instead of trickling.')
+  ],
   ScrollArea: [
     apiRow(
       'children', 'scrollable flow content', 'required', 'Provides the content inside the styled overflow container.'
@@ -2539,6 +2713,17 @@ const apiReferenceByComponent = {
     apiRow(
       'aria-label', 'string', '"Reading progress"', 'Names the live document-progress indicator for assistive technology.'
     )
+  ],
+  SectionHeader: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the section in the heading element.'),
+    apiRow('count', 'number | string', '-', 'Shows a neutral count after the title. Screen readers hear it in parentheses as part of the heading.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '2', 'Chooses the heading element. Values outside 1 to 6 are clamped.'),
+    apiRow('eyebrow', 'string | ReactNode / eyebrow slot', '-', 'Adds a short context label above the title. It uses the Eyebrow style.'),
+    apiRow('actions', 'ReactNode / actions slot', '-', 'Places buttons or links at the end on wide containers and under the text on narrow ones.'),
+    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
+    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.'),
+    apiRow('heading, eyebrow, description, count, heading-level (Elements)', 'attributes', '-', 'lumen-section-header generates the title, count, eyebrow, and description parts from these attributes when you do not author them as data-slot children.')
   ],
   Select: [
     apiRow(
@@ -2587,11 +2772,44 @@ const apiReferenceByComponent = {
       'data-ui-rich-text-editable', 'data attribute', '-', 'Marks the editable content surface for shortcuts, state syncing, and ui:editor-change events.'
     )
   ],
+  SettingsRow: [
+    apiRow('label', 'string | ReactNode / label slot', 'required', 'Visible label. With controlId it renders a label element pointing at the control, so it becomes the control’s accessible name.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Supporting sentence under the label. Its id is the controlId followed by -description; reference it from the control’s aria-describedby.'),
+    apiRow('controlId', 'string', '-', 'Id of the control. The label id is the controlId followed by -label, and the description id is the controlId followed by -description.'),
+    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or graphic before the text. Mark decorative icons as hidden.'),
+    apiRow('children', 'control | default slot | (control: SettingsRowControlProps) => ReactNode', '-', 'The control at the end of the row. In React, pass a function to receive id, aria-labelledby, and aria-describedby and spread them on the control, so the row wires it without controlId.')
+  ],
   Sheet: [...dialogTriggerApiRows('sheet')],
   Sidebar: [
     apiRow(
       'variant', '"default" | "unstyled"', '"default"', 'Keeps aside semantics while removing Lumen layout and presentation.'
     )
+  ],
+  SidebarItem: [
+    apiRow('label', 'string | ReactNode / label slot', 'required', 'Visible link text.'),
+    apiRow('href', 'string', '-', 'Destination. It is dropped when the item is disabled.'),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Secondary line under the label.'),
+    apiRow('icon', 'ReactNode / icon slot', '-', 'Leading icon. It is hidden from assistive technology because the label names the link.'),
+    apiRow('badge', 'number | string / badge slot', '-', 'Trailing count or short status. Screen readers hear it in parentheses after the label. Zero is shown; blank text is not.'),
+    apiRow('current', 'boolean', 'false', 'Sets aria-current="page" and the selected style. Elements set it on the host and it is applied to the link child.'),
+    apiRow('disabled', 'boolean', 'false', 'Removes href and sets role="link" with aria-disabled="true", so the item cannot navigate or take focus. Elements restore the href when the attribute is removed.')
+  ],
+  SiteFooter: [
+    apiRow('brand', 'Astro slot | ReactNode | data-slot="site-footer-brand"', '-', 'Logo lockup and a short description shown before the navigation groups.'),
+    apiRow('children / default slot', 'navigation groups', '-', 'Each group is an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'),
+    apiRow('legal', 'Astro slot | ReactNode | data-slot="site-footer-legal"', '-', 'Bottom row for the copyright notice and attribution links.'),
+    apiRow('navLabel', 'string', '"Footer"', 'Names the footer navigation landmark. Elements use nav-label.'),
+    apiRow('role (Elements)', '"contentinfo" | none', 'contentinfo outside sectioning content', 'Like a native footer, lumen-site-footer is a contentinfo landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.')
+  ],
+  SiteHeader: [
+    apiRow('brand', 'Astro slot | ReactNode | data-slot="site-header-brand"', '-', 'Logo lockup, usually a link to the home page.'),
+    apiRow('children / default slot', 'links', '-', 'Primary navigation links, rendered inside a nav landmark. Mark the current page with aria-current="page".'),
+    apiRow('actions', 'Astro slot | ReactNode | data-slot="site-header-actions"', '-', 'Theme toggle, repository link, or call to action. Collapses with the navigation.'),
+    apiRow('navLabel', 'string', '"Main"', 'Names the primary navigation landmark. Elements use nav-label.'),
+    apiRow('menuLabel', 'string', '"Menu"', 'Names the menu toggle shown on narrow widths. Elements use menu-label.'),
+    apiRow('sticky', 'boolean', 'true', 'Pins the header to the top of the viewport. Once the page scrolls past 8px every header gets data-scrolled, which adds a border; a sticky header also shrinks.'),
+    apiRow('role (Elements)', '"banner" | none', 'banner outside sectioning content', 'Like a native header, lumen-site-header is a banner landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.'),
+    apiRow('data-state', '"open" | "closed"', '-', 'Set by the script on the root to reflect the collapsed menu. Without script the toggle stays hidden and the navigation wraps below the brand.')
   ],
   Slider: [
     apiRow('type', 'HTML input type', '"range"', 'Sets the native input type.')
@@ -2620,6 +2838,34 @@ const apiReferenceByComponent = {
     apiRow(
       'href', 'fragment URL', 'required', 'Points to the content ID that receives focus. Give a non-interactive target tabindex="-1" so it can receive native fragment focus.'
     )
+  ],
+  InstallCommand: [
+    apiRow('command', 'string', 'required', 'The exact text that is shown and copied. An empty command shows no copy button. Elements also reads the authored text when command is omitted.'),
+    apiRow('prompt', 'string', '"$"', 'Decorative prompt before the command. It is hidden from assistive technology, cannot be selected, and is never copied. Pass "" to omit it.'),
+    apiRow('label', 'string', '"Install command"', 'Names the group and its keyboard-scrollable command region. Empty or whitespace values use the default. The copy button becomes "Copy {label}" unless copyLabel is set.'),
+    apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback. Elements uses copy-label, copied-label, and error-label.')
+  ],
+  Terminal: [
+    apiRow('lines', 'Array<{ kind?: "command" | "output" | "comment"; text: string; tone?: "default" | "muted" | "success" | "warning" | "danger" | "brand" }>', '[]', 'Lines to render. kind defaults to command. Omit it to pass custom content as children. Elements reads a JSON lines attribute.'),
+    apiRow('prompt', 'string', '"$"', 'Decorative prompt before command lines. It is hidden from assistive technology, cannot be selected, and is never copied.'),
+    apiRow('title', 'string', '-', 'Window title, rendered as the figure caption. Elements uses terminal-title because the global title attribute adds a tooltip.'),
+    apiRow('copy', 'boolean', 'false', 'Adds a CopyButton that copies only the command lines, joined by newlines.'),
+    apiRow('copyValue', 'string', '-', 'Text to copy in children mode, or to override the joined command lines. Elements uses copy-value.'),
+    apiRow('label', 'string', 'title, then "Terminal"', 'Names the scrollable terminal body region. Empty or whitespace values use the fallback.'),
+    apiRow('copyLabel, copiedLabel, errorLabel', 'string', 'localized defaults', 'Sets the copy button name and its success and failure feedback.')
+  ],
+  SwipeCard: [
+    apiRow('startAction, endAction', '{ label: string; tone?: "neutral" | "brand" | "success" | "warning" | "danger"; announcement?: string }', '{ label: "Skip" }, { label: "Save" }', 'The two choices; pass localized labels. start is chosen by swiping toward the inline start (left in LTR); end by swiping toward the inline end. label names the button and the cue; announcement is read after the commit and defaults to label. Elements use start-label, start-tone, start-announcement and the end-* equivalents.'),
+    apiRow('children / default slot', 'card content', '-', 'The content of the draggable card.'),
+    apiRow('label', 'string', '-', 'Names the card group.'),
+    apiRow('hint', 'string', 'gesture and keyboard hint', 'Visually hidden description of the swipe, arrow keys, and buttons, attached to the card.'),
+    apiRow('onSwipe / ui:swipe', '(direction: "start" | "end") => void | CustomEvent<{ direction; source }>', '-', 'Fires once per commit from a swipe, arrow key, or button. Astro and Elements dispatch a bubbling ui:swipe event; React calls onSwipe. The card then stays dismissed: it becomes inert, leaving the tab order and the accessibility tree, and its action buttons get aria-disabled="true" while staying focusable. Move focus in the handler to the next card (or a heading or summary when none remain). In React, render the next item with a new key so it mounts fresh, then focus its card part from an effect; in Astro and Elements, replace the markup or call reset() on the element, which makes the card reachable again.'),
+    apiRow('data-state', '"idle" | "dragging" | "swiped"', '-', 'Set by the script on the root. A drag commits past 35% of the card width or on a quick flick, otherwise it springs back. Reduced motion commits without the fly-out.')
+  ],
+  StatusDot: [
+    apiRow('tone', '"current" | "neutral" | "brand" | "success" | "warning" | "danger"', '"current"', 'Sets the dot color. current follows the surrounding text, and inside a Badge it matches the badge variant.'),
+    apiRow('pulse', 'boolean', 'false', 'Adds a soft animated ring for live state. The ring is not drawn when the user prefers reduced motion.'),
+    apiRow('label', 'string', '-', 'Names the dot with role="img". Without it, or when it is empty, the dot is hidden from assistive technology, so keep the status in nearby text. Elements keeps an authored aria-label or aria-labelledby.')
   ],
   Spinner: [
     apiRow(
@@ -2923,6 +3169,13 @@ const apiReferenceByComponent = {
       'value', 'string', '-', 'The numeric or text value of the statistic.'
     )
   ],
+  StatGroup: [
+    apiRow('dividers', 'boolean', 'false', 'Joins the Stats into one framed strip with dividers between them. Dividers follow wrapped rows.'),
+    apiRow('children', 'Stat elements', 'required', 'Provides the metrics. The group wraps into as many columns as fit, down to one.'),
+    apiRow('aria-label, aria-labelledby', 'string', '-', 'Names the role="group" root, such as "Workspace usage".'),
+    apiRow('--ui-stat-group-min-width', 'CSS length', '10rem', 'Sets the narrowest column before the row wraps.'),
+    apiRow('--ui-stat-group-gap', 'CSS length', '1rem', 'Sets the space between Stats. The dividers variant sets it to 0.')
+  ],
   StatDescription: [
     apiRow(
       'as', '"div" | "p"', '"div"', 'Uses a paragraph only when the supporting content is phrasing content.'
@@ -2970,7 +3223,10 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'low, high, optimum', 'number', '-', 'Defines qualitative ranges for the native meter element.'
-    )
+    ),
+    apiRow('segments', 'number', '-', 'Draws one mark per slot, such as 5 for "3 of 5 seats". Use whole counts from 2 to 24, normally max - min; other values render the continuous bar.'),
+    apiRow('valueLabel', 'string', '"{value} of {max}" when segmented', 'Sets aria-valuetext with raw {value}, {min}, and {max} placeholders. The segmented default counts from min (value − min of max − min), so a 10 to 20 meter at 15 reads "5 of 10". An explicit aria-valuetext wins.'),
+    apiRow('locale', 'BCP 47 string', '"en"', 'Formats the numbers in the value text.')
   ],
   Rating: [
     apiRow('value', 'number', '0', 'Sets the selected or displayed score.'),
@@ -2983,6 +3239,17 @@ const apiReferenceByComponent = {
     apiRow(
       'children', 'TimelineItem elements', 'required', 'Provides chronologically ordered milestones or activity events.'
     )
+  ],
+  Timer: [
+    apiRow('mode', '"countdown" | "elapsed"', '"countdown"', 'Counts down to to, or up from from. A countdown stops at zero; elapsed time keeps counting.'),
+    apiRow('to, from', 'string | number | Date', '-', 'ISO 8601 date-time with Z or an offset, a calendar date (UTC), or epoch milliseconds. Invalid or offset-less date-times render --:-- and never throw.'),
+    apiRow('units', 'Array<"days" | "hours" | "minutes" | "seconds">', 'countdown: all four; elapsed: hours, minutes, seconds', 'Units shown, largest first. The largest unit absorbs the rest, so 36 hours stay 36 hours without days. Elements takes a space or comma separated list.'),
+    apiRow('format', '"clock" | "units"', '"clock"', 'clock shows 01:02:03 and drops a zero days field; units shows localized 1h 2m 3s.'),
+    apiRow('locale', 'string', 'runtime default', 'Localizes digits and unit labels through Intl. Malformed tags fall back to the default.'),
+    apiRow('announce', '"off" | "minute" | "complete"', '"off"', 'Updates a visually hidden polite live region at most once per minute plus completion, only at completion, or never. Ticks are never announced.'),
+    apiRow('completeLabel', 'string', '"Timer complete"', 'Text announced when a countdown reaches zero. Elements uses complete-label.'),
+    apiRow('now', 'number', 'Date.now()', 'Clock for the server render in epoch milliseconds. React uses it for the first render too, so pass the same value on server and client.'),
+    apiRow('onComplete', '() => void', '-', 'React: called once when a running countdown reaches zero. Astro and Elements dispatch the bubbling ui:timer-complete event instead.')
   ],
   GradientDivider: [
     apiRow(
@@ -2997,6 +3264,16 @@ const apiReferenceByComponent = {
     apiRow(
       'orientation', '"horizontal" | "vertical"', '"horizontal"', 'Controls the step layout direction.'
     )
+  ],
+  Steps: [
+    apiRow('start', 'number', '1', 'Sets the first number shown. It maps to the native ol start attribute and the visual markers.'),
+    apiRow('layout', '"list" | "rail"', '"list"', 'list stacks the steps. rail draws a vertical line between the markers.'),
+    apiRow('children', 'StepsItem elements', 'required', 'Provides the steps in order.'),
+    apiRow('StepsItem title', 'string | ReactNode / title slot', 'required', 'Names the step in a heading element.'),
+    apiRow('StepsItem children', 'default slot', '-', 'Adds the step body: text, a Code block, an InstallCommand, or links.'),
+    apiRow('StepsItem marker', 'string | ReactNode / marker slot', 'step number', 'Replaces the number with "01", a letter, or an icon. Markers are hidden from screen readers, which already announce the list position.'),
+    apiRow('StepsItem announceMarker', 'boolean', 'false', 'Exposes a custom marker to screen readers when it carries meaning the position does not.'),
+    apiRow('StepsItem headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '3', 'Chooses the title heading element. Values outside 1 to 6 are clamped.')
   ],
   FileUpload: [
     apiRow(
@@ -3101,10 +3378,16 @@ const apiReferenceByComponent = {
     )
   ],
   TreeSelect: [
-    apiRow('treeData', 'TreeNode[]', '[]', 'Defines the selectable hierarchy.'),
+    apiRow('treeData', 'TreeSelectNode[] (React), TreeNode[] (Astro)', '[]', 'Defines the selectable hierarchy.'),
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
     apiRow(
       'placeholder', 'string', '"Select"', 'Sets the trigger text before a node is selected.'
+    ),
+    apiRow(
+      'value, defaultValue, onValueChange', 'React string selection state', 'unselected', 'React supports controlled or uncontrolled node selection, keyboard navigation, and named form submission.'
+    ),
+    apiRow(
+      'disabled, treeData[].disabled', 'boolean (React)', 'false', 'Disables the control or a node and its descendants. Disabled controls do not submit a form value.'
     )
   ],
   Mentions: [
@@ -3405,6 +3688,14 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  ReorderableList: {
+    when: 'Use when people set the order of a short list, such as photos in a gallery, steps, or priorities. Every item gets a drag handle that also works by keyboard, and moveButtons adds one-step buttons for people who cannot drag.',
+    distinction: 'Use KanbanBoard to move cards between columns and VirtualList for long lists. Persist the new order yourself from onReorder or ui:reorder.'
+  },
+  SelectionBar: {
+    when: 'Use with a multi-select list, table, or grid to show how many items are selected and offer bulk actions such as Download or Delete.',
+    distinction: 'Use Toolbar for actions that are always available. The page owns the selection: clear it on onClear or ui:selection-clear and pass the new count. Keep the bar after the list so it never hides the last items.'
+  },
   SecretValue: {
     when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
     distinction: 'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
@@ -3523,12 +3814,16 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   ErrorState: {
     when: 'Use when a page or region cannot show its primary content and needs a visible recovery path.',
     distinction:
-      'Use FieldError or ErrorSummary for validation, Alert when content remains available, Toast for brief non-blocking feedback, and Empty for a successful result with no data.'
+      'Use FieldError or ErrorSummary for validation, Alert when content remains available, Toast for brief non-blocking feedback, and Empty for a successful result with no data. In React, use ErrorBoundary instead of a hand-written class boundary to show it for render errors.'
   },
   Eyebrow: {
     when: 'Use as a short contextual label immediately above a heading.',
     distinction:
       'It styles a paragraph and does not replace a semantic heading or act as a status Badge.'
+  },
+  FeatureGrid: {
+    when: 'Use on landing and overview pages to list three to twelve product features, each with a title, a short description, and an optional icon, index, or link.',
+    distinction: 'Use Grid for arbitrary layouts and Card for a single framed surface. FeatureGrid adds list semantics, feature anatomy, and a column cap that collapses on narrow containers.'
   },
   Field: {
     when: 'Use to group a form control with its label, description, and validation errors. Field owns their related spacing; associate labels and descriptions with the control.',
@@ -3539,6 +3834,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use for a high-emphasis count or notification positioned over an icon, avatar, or control.',
     distinction:
       'Unlike Badge, it has notification styling and is intended for overlay placement; the parent layout controls its position.'
+  },
+  Hero: {
+    when: 'Use once at the top of a landing or marketing page to state the offer and its main call to action.',
+    distinction: 'Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark.'
   },
   HoverCard: {
     when: 'Use to preview richer information about a person, link, or object on hover and keyboard focus.',
@@ -3620,6 +3919,14 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Progress for task completion supplied by application state. ScrollProgress derives its value from the document scroll position.'
   },
+  PageHeader: {
+    when: 'Use at the top of an app or docs view for the title, a short description, and page-level actions.',
+    distinction: 'Use SectionHeader inside the page and Hero for a landing page. In Astro and React PageHeader renders a header element with one heading; lumen-page-header has no landmark role, so wrap it in a header when it heads the page.'
+  },
+  SectionHeader: {
+    when: 'Use above a group of content inside a page, such as a list, table, or settings group, with an optional count and actions.',
+    distinction: 'It defaults to an h2 and a smaller title than PageHeader. Use Eyebrow alone when you only need a label above your own heading.'
+  },
   Segmented: {
     when: 'Use for a small set of mutually exclusive views or values that should remain visible at once.',
     distinction:
@@ -3630,15 +3937,77 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use NativeSelect for platform-native behavior and Combobox when the option list needs text search.'
   },
+  SettingsRow: {
+    when: 'Use for one preference in a settings page: a label and description on the start side and a Switch, Select, NativeSelect, Button, or Segmented control on the end side.',
+    distinction:
+      'Use Field for form inputs that stack a label above the control. For a titled group, place rows inside a Card under a SectionHeader; consecutive rows draw a separator between them.'
+  },
   Sheet: {
     when: 'Use for secondary details or workflows that stay visually connected to the current page.',
     distinction:
       'Use Drawer for navigation or filters that slide in, and Dialog for a centered task that demands focus.'
   },
+  SidebarItem: {
+    when: 'Use for each destination in a Sidebar navigation, with an optional icon, a secondary line, and a count.',
+    distinction:
+      'Place items inside a nav element in the Sidebar. On narrow screens, hide the Sidebar and render the same items inside a Sheet opened from the AppHeader leading button.'
+  },
+  SiteFooter: {
+    when: 'Use as the footer of a public website or documentation site, with link groups, a brand column, and a copyright row.',
+    distinction: 'Pure layout with no script. Use Separator and plain text for a short page footer inside an app.'
+  },
+  SiteHeader: {
+    when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle.',
+    distinction: 'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Without script the navigation stays visible and wraps; with script it collapses behind a menu toggle on narrow widths.'
+  },
+  HeadingAnchor: {
+    when: 'Use on h2–h6 section headings in documentation and long articles so readers can link to or copy a section URL.',
+    distinction: 'Without script it is a plain fragment link; with script a CopyButton copies the absolute URL. Use Anchor for an on-page table of contents and CopyButton for copying arbitrary values.'
+  },
+  LoadMore: {
+    when: 'Use below a feed, search results, or a gallery to append the next page in place, with an optional infinite mode for casual browsing.',
+    distinction: 'Use Pagination when people need stable page URLs or to jump to a specific page. LoadMore only requests; your code fetches and appends items. Keep the button in infinite mode so keyboard and screen reader users can still reach the footer.'
+  },
+  PageNav: {
+    when: 'Use at the end of a docs page, article, or case study to move to the previous or next page of a series.',
+    distinction: 'Pure layout with no script. Use Pagination for numbered result pages and Anchor for in-page section navigation. Arrows flip in right-to-left layouts.'
+  },
+  RouteProgress: {
+    when: 'Use as a thin top bar while a page transition or route change loads, such as Astro View Transitions or a client router.',
+    distinction: 'Use ScrollProgress for reading position and Progress for a measured task. RouteProgress is indeterminate: it trickles toward the end until the navigation finishes, and it stays a static bar when the user prefers reduced motion.'
+  },
   SkipLink: {
     when: 'Place it as the first focusable element in your root layout, before repeated header, menu, or sidebar navigation. It stays visually hidden until focused. The label wraps in narrow viewports and the shortcut appears immediately with reduced motion.',
     distinction:
       'This is an accessibility shortcut, not visible navigation. Point its href to the main content target; the first Tab reveals the link, and activating it moves focus past the repeated navigation.'
+  },
+  AppHeader: {
+    when: 'Use as the top bar of an application shell, beside a Sidebar, with a sidebar trigger, a title or Breadcrumb, status, and actions.',
+    distinction: 'Pure layout with no script. Use SiteHeader for a public website header with collapsible navigation.'
+  },
+  InstallCommand: {
+    when: 'Use for a single install or setup command on a landing page, README-style section, or getting-started step.',
+    distinction: 'Use CodeTabs when the command differs per package manager, Terminal for several commands with output, and Code for source code.'
+  },
+  Terminal: {
+    when: 'Use to show a short shell session: commands, their output, and comments, in a terminal window.',
+    distinction: 'Use InstallCommand for one copyable command, CodeTabs for package-manager variants, and Code for source files. Color never carries meaning alone; keep the status in the line text.'
+  },
+  SwipeCard: {
+    when: 'Use to triage one item at a time with two choices, such as skip or save, in a deck or a review queue.',
+    distinction: 'Every swipe is also a visible button and an arrow key, so the gesture is never the only path. Use ApprovalCard for an explicit approve or reject decision and Button groups when the choices are not about the card itself.'
+  },
+  StatusDot: {
+    when: 'Use to mark live, healthy, pending, or failing state beside text, inside a Badge, or in a sidebar row.',
+    distinction: 'Color alone never carries the status: keep visible text nearby or pass label. Use Spinner for an in-progress wait and Badge for a status that needs words.'
+  },
+  CharacterCount: {
+    when: 'Use under an input or textarea with a soft length limit, such as a bio, review, or message, so people see how much room is left before they submit.',
+    distinction: 'It counts and announces only. Keep the limit in form validation and show the failure with FieldError. Avoid the native maxlength attribute when you want to show an over-limit state: it silently truncates pasted text and counts UTF-16 code units.'
+  },
+  Timer: {
+    when: 'Use for a live countdown to a deadline or launch, or for time elapsed since a session, call, or job started.',
+    distinction: 'Use FormattedDate for a fixed date, AnimatedNumber for a one-off count-up, and Progress when the remaining work, not time, matters. Give the timer an aria-label so the running value has context.'
   },
   Spinner: {
     when: 'Use for a short wait when progress cannot be measured.',
@@ -3650,10 +4019,26 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use LineChart when axes, multiple series, thresholds, exact values, or a data table are important.'
   },
+  StatGroup: {
+    when: 'Use for a row of two to six related metrics, such as a dashboard summary, that should wrap on narrow screens.',
+    distinction: 'Use Grid for arbitrary layouts and Descriptions for many equally weighted facts. StatGroup only arranges Stats; it is a named group, not a list, because each Stat is a label and value pair.'
+  },
+  FormattedNumber: {
+    when: 'Use to show a number, amount, percentage, compact count, or measurement formatted for the reader’s locale without client JavaScript.',
+    distinction: 'Use AnimatedNumber for a one-off count-up, AmountField to edit an amount, and FormattedDate for dates. FormattedNumber never parses localized text; pass the raw number.'
+  },
   Stat: {
     when: 'Use to pair one prominent metric with its concise label.',
     distinction:
       'Use as="article" when the metric and its supporting content stand alone. Use variant="accent" for a featured metric and variant="glass" on a selective translucent surface. Use Chart when the trend or relationship matters, or Descriptions for several equally weighted key–value facts.'
+  },
+  Stepper: {
+    when: 'Use to show where a person is in a multi-step task, such as checkout or onboarding, with complete, current, and upcoming states.',
+    distinction: 'Use Steps for static numbered instructions in documentation or a quick start. Stepper tracks task progress; Steps has no current step.'
+  },
+  Steps: {
+    when: 'Use for numbered instructions a reader follows in order, such as install and setup steps, where each step has a title and a body with text, code, or links.',
+    distinction: 'Use Stepper for progress through a multi-step task. Steps is a plain ordered list with no state, and Timeline is for dated events.'
   },
   Switch: {
     when: 'Use for a setting that takes effect immediately when turned on or off.',
@@ -3706,6 +4091,10 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     framework: 'React',
     text: 'The React example demonstrates data rendering and sortable columns. The selection-count listener in the Astro demo is tied to Astro runtime events and is omitted from the React example.'
   }],
+  ErrorState: [{
+    framework: 'React',
+    text: 'Wrap a region in ErrorBoundary from @santi020k/lumen-react to render this ErrorState with a retry Button when a child throws during render. Pass title, description, and retryLabel copy, report through onError, and reset with resetKeys; event handler, async, and server errors stay in your data layer.'
+  }],
   KanbanBoard: [{
     framework: 'React',
     text: 'Connect useKanban to the board, columns, cards, and handles. Your application owns persistence and decides whether a requested move is accepted.'
@@ -3741,6 +4130,20 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   Sheet: [{
     framework: 'React',
     text: 'Use useDialog to connect triggerProps, dialogProps, and closeProps. The hook owns modal behavior while Sheet supplies the surface.'
+  }],
+  SettingsRow: [
+    {
+      framework: 'React',
+      text: 'Pass the control as a function child, for example {control => <Switch {...control} />}, and the row supplies id, aria-labelledby, and aria-describedby.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Author the parts with data-slot. Give the label for and id, give the description an id, and set id and aria-describedby on the control yourself.'
+    }
+  ],
+  SidebarItem: [{
+    framework: 'Elements',
+    text: 'Wrap one <a data-slot="sidebar-item-link"> in lumen-sidebar-item. The host has no box of its own; current and disabled on the host update the link.'
   }],
   AnimatedPortrait: [{
     framework: 'React',
@@ -3852,6 +4255,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Lists upcoming appointments, tasks, or dated events.',
       '<Agenda><header><h2>Today</h2></header><ol><li><strong>Design review</strong><span>10:00</span></li></ol></Agenda>'
+    ],
+    [
+      'AppHeader',
+      'Navigation',
+      'Frames an application top bar with a sidebar trigger, title, status, and actions.',
+      '<AppHeader sticky><Button slot="leading" variant="ghost">Sidebar</Button><h1>Billing</h1><Badge slot="status" variant="success">Live</Badge><Button slot="actions">Invite</Button></AppHeader>'
     ],
     [
       'AspectRatio',
@@ -3990,6 +4399,12 @@ export const componentDocs: ComponentDoc[] = (
       'Layout',
       'Displays a horizontal sequence of slides.',
       '<Carousel aria-label="Featured templates"><article>Dashboard</article><article>Portfolio</article></Carousel>'
+    ],
+    [
+      'CharacterCount',
+      'Forms',
+      'Shows the characters left for an input or textarea and announces politely only at thresholds.',
+      '<Field><Label for="bio">Bio</Label><Textarea id="bio" name="bio" /><CharacterCount controlId="bio" max={160} /></Field>'
     ],
     [
       'Chart',
@@ -4172,6 +4587,12 @@ export const componentDocs: ComponentDoc[] = (
       '<header><Eyebrow>Framework guide</Eyebrow><h2>Build with Astro</h2></header>'
     ],
     [
+      'FeatureGrid',
+      'Layout',
+      'Lists product features in a responsive grid with an optional icon or index, a title, a description, and a link.',
+      '<FeatureGrid columns={3} variant="card"><FeatureGridItem index="01" title="Shared tokens" description="One token document drives every adapter." /><FeatureGridItem index="02" title="Accessible by default" description="Keyboard paths, focus states, and semantic markup." /></FeatureGrid>'
+    ],
+    [
       'Field',
       'Forms',
       'Groups labels, controls, descriptions, and errors.',
@@ -4202,10 +4623,28 @@ export const componentDocs: ComponentDoc[] = (
       '<FormattedDate datetime="2026-07-23">July 23, 2026</FormattedDate>'
     ],
     [
+      'FormattedNumber',
+      'Data display',
+      'Formats a number, amount, percentage, or measurement with Intl.NumberFormat and keeps the raw value machine-readable.',
+      '<FormattedNumber value={1234.5} format="currency" currency="USD" locale="en-US" />'
+    ],
+    [
       'Graphic',
       'Brand',
       'Frames product-owned artwork with portable glow, grid, or orbit treatments.',
       '<Graphic size="lg" tone="accent" variant="orbit"><Icon name="sparkles" decorative size="xl" /></Graphic>'
+    ],
+    [
+      'HeadingAnchor',
+      'Navigation',
+      'Adds a permalink and copy-link control beside a section heading.',
+      '<HeadingAnchor id="install" level={2}>Install</HeadingAnchor>'
+    ],
+    [
+      'Hero',
+      'Layout',
+      'Opens a landing page with an eyebrow, title, description, actions, footnote, and optional media.',
+      '<Hero eyebrow="Open source" title="Build interfaces that ship" description="Accessible primitives for Astro, React, and Web Components." footnote="pnpm add @santi020k/lumen"><ButtonLink slot="actions" href="/docs">Get started</ButtonLink></Hero>'
     ],
     [
       'HoverCard',
@@ -4281,6 +4720,12 @@ export const componentDocs: ComponentDoc[] = (
       '<InputOTP name="code" length={6} inputmode="numeric" />'
     ],
     [
+      'InstallCommand',
+      'Data display',
+      'Shows a one-line install or setup command with a copy action that copies the command without its prompt.',
+      '<InstallCommand command="pnpm add @santi020k/lumen-astro" label="Install Lumen for Astro" />'
+    ],
+    [
       'Item',
       'Data display',
       'Aligns primary content, supporting metadata, and optional actions in a compact row.',
@@ -4329,6 +4774,12 @@ export const componentDocs: ComponentDoc[] = (
       '<ListBox label="Team members" multiple options={["Amina", "Theo", "Luca"]} value={["Amina"]} />'
     ],
     [
+      'LoadMore',
+      'Navigation',
+      'Requests the next page of a feed with a button or infinite scroll, and announces what was added.',
+      '<ul id="posts"><li>Post 1</li></ul><LoadMore target="posts" href="?page=2" />'
+    ],
+    [
       'Marker',
       'Data display',
       'Highlights status, position, or annotations.',
@@ -4375,6 +4826,18 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Captures constrained numeric values.',
       '<NumberField min="1" max="10" step="1" aria-label="Seats" />'
+    ],
+    [
+      'PageHeader',
+      'Layout',
+      'Heads a page or app view with an eyebrow, title, description, actions, and optional leading tile.',
+      '<PageHeader eyebrow="Workspace" title="Projects" description="Track every active project in one place."><Button slot="actions">New project</Button></PageHeader>'
+    ],
+    [
+      'PageNav',
+      'Navigation',
+      'Links to the previous and next pages of a series, with optional position text.',
+      '<PageNav previous={{ href: "/docs/install/", title: "Install" }} next={{ href: "/docs/theming/", title: "Theming" }} position="Part 2 of 5" />'
     ],
     [
       'Pagination',
@@ -4437,6 +4900,12 @@ export const componentDocs: ComponentDoc[] = (
       '<RadioGroup><label><input type="radio" name="theme" value="light" /> Light</label><label><input type="radio" name="theme" value="dark" /> Dark</label></RadioGroup>'
     ],
     [
+      'ReorderableList',
+      'Data display',
+      'Reorders a vertical list by drag handle, keyboard, or Move up and Move down buttons, with announcements.',
+      '<ReorderableList label="Photos" moveButtons items={[{ id: "p1", label: "Photo 1" }, { id: "p2", label: "Photo 2" }, { id: "p3", label: "Photo 3" }]} />'
+    ],
+    [
       'Resizable',
       'Layout',
       'Frames panes that can be resized.',
@@ -4447,6 +4916,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Frames rich text toolbar and editing compositions.',
       '<RichTextEditor><div role="toolbar"><ButtonGroup><Button data-ui-editor-command="bold">B</Button><Button data-ui-editor-command="italic">I</Button></ButtonGroup></div><div contenteditable="true">Draft release notes...</div></RichTextEditor>'
+    ],
+    [
+      'RouteProgress',
+      'Feedback',
+      'Shows a thin top loading bar during page transitions without flashing on fast page loads.',
+      '<RouteProgress transition:persist label="Loading page" />'
     ],
     [
       'ScrollArea',
@@ -4473,16 +4948,34 @@ export const componentDocs: ComponentDoc[] = (
       '<SearchField name="q" placeholder="Search docs" />'
     ],
     [
+      'SectionHeader',
+      'Layout',
+      'Heads a section with a title, optional count, description, and actions.',
+      '<SectionHeader title="Members" count={12}><Button slot="actions" size="sm" variant="secondary">Invite</Button></SectionHeader>'
+    ],
+    [
       'Select',
       'Forms',
       'Provides an enhanced single-choice list when text search is not needed.',
       '<Select name="framework" options={["Astro", "React", "Web Components"]} placeholder="Choose a framework" />'
     ],
     [
+      'SelectionBar',
+      'Actions',
+      'Floats a bulk-action bar with a pluralized selected count, actions, and a clear button over a multi-select list.',
+      '<SelectionBar count={3} label={{ one: "{count} photo selected", other: "{count} photos selected" }}><Button size="sm" variant="outline">Download</Button></SelectionBar>'
+    ],
+    [
       'Separator',
       'Layout',
       'Creates a semantic visual boundary between adjacent content groups.',
       '<section>Account settings</section><Separator /><section>Danger zone</section>'
+    ],
+    [
+      'SettingsRow',
+      'Forms',
+      'Pairs a label and description with a control at the end of the row, stacking in narrow containers.',
+      '<SettingsRow controlId="sync-cellular" label="Sync over cellular" description="Uses mobile data when Wi-Fi is unavailable."><Switch id="sync-cellular" aria-describedby="sync-cellular-description" /></SettingsRow>'
     ],
     [
       'Sheet',
@@ -4495,6 +4988,24 @@ export const componentDocs: ComponentDoc[] = (
       'Navigation',
       'Builds persistent app navigation.',
       '<Sidebar><a href="/dashboard">Dashboard</a><a href="/settings">Settings</a></Sidebar>'
+    ],
+    [
+      'SidebarItem',
+      'Navigation',
+      'Links a Sidebar destination with an icon, a two-line label, a count, and current or disabled states.',
+      '<Sidebar><nav aria-label="Workspace"><SidebarItem href="/inbox" label="Inbox" description="Messages and mentions" badge={12} current><Icon slot="icon" name="inbox" /></SidebarItem><SidebarItem href="/billing" label="Billing" disabled /></nav></Sidebar>'
+    ],
+    [
+      'SiteFooter',
+      'Navigation',
+      'Lays out a website footer with brand, navigation groups, and a legal row.',
+      '<SiteFooter><a slot="brand" href="/">Acme</a><div data-slot="site-footer-group"><h2>Product</h2><ul><li><a href="/docs">Docs</a></li></ul></div><p slot="legal">© 2026 Acme</p></SiteFooter>'
+    ],
+    [
+      'SiteHeader',
+      'Navigation',
+      'Builds a public website header whose navigation collapses behind a menu on narrow widths.',
+      '<SiteHeader><a slot="brand" href="/">Acme</a><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a><ThemeToggle slot="actions" /></SiteHeader>'
     ],
     [
       'Skeleton',
@@ -4527,6 +5038,18 @@ export const componentDocs: ComponentDoc[] = (
       '<Spinner aria-label="Saving" />'
     ],
     [
+      'StatusDot',
+      'Feedback',
+      'Marks live, healthy, pending, or failing status with a small colored dot.',
+      '<Badge variant="success"><StatusDot pulse />Operational</Badge>'
+    ],
+    [
+      'SwipeCard',
+      'Actions',
+      'Lets people swipe a card toward the start or end to choose one of two actions, with matching buttons and arrow keys.',
+      '<SwipeCard label="Suggested article" startAction={{ label: "Skip" }} endAction={{ label: "Save", tone: "brand" }}><h3>Designing for reduced motion</h3><p>Keep feedback without the motion.</p></SwipeCard>'
+    ],
+    [
       'Switch',
       'Forms',
       'Toggles a single setting on or off.',
@@ -4549,6 +5072,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Groups removable or selectable tags.',
       '<TagGroup><span data-ui-tag role="listitem">Astro</span><span data-ui-tag role="listitem">Accessible</span></TagGroup>'
+    ],
+    [
+      'Terminal',
+      'Data display',
+      'Shows commands and their output in a terminal window, with a decorative prompt and an optional copy action for the commands.',
+      '<Terminal title="Setup" copy lines={[{ text: "pnpm add @santi020k/lumen-astro" }, { kind: "output", text: "Done in 1.4s", tone: "success" }, { kind: "comment", text: "# start the docs" }, { text: "pnpm dev" }]} />'
     ],
     [
       'Textarea',
@@ -4677,6 +5206,12 @@ export const componentDocs: ComponentDoc[] = (
       '<Stat><StatDescription>Across all workspaces</StatDescription></Stat>'
     ],
     [
+      'StatGroup',
+      'Data display',
+      'Arranges related Stats in a responsive row that wraps on narrow widths, with optional dividers.',
+      '<StatGroup aria-label="Workspace usage" dividers><Stat label="Seats" value="3 of 5" /><Stat label="Storage" value="64%" /></StatGroup>'
+    ],
+    [
       'StatIcon',
       'Data display',
       'Provides an icon region for a composed statistic.',
@@ -4709,8 +5244,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Meter',
       'Data display',
-      'Displays a scalar value within a known range.',
-      '<Meter aria-label="Storage used" value={64} min={0} max={100}>64%</Meter>'
+      'Displays a scalar value within a known range, optionally as one segment per slot for quotas.',
+      '<Meter aria-label="Seats used" value={3} max={5} segments={5} />'
     ],
     [
       'Note',
@@ -4729,6 +5264,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Orders milestones or activity events along a chronological track.',
       '<Timeline><TimelineItem><strong>10:00</strong> Design approved</TimelineItem><TimelineItem><strong>14:30</strong> Release deployed</TimelineItem></Timeline>'
+    ],
+    [
+      'Timer',
+      'Data display',
+      'Shows a live countdown or elapsed time that ticks each second without announcing every tick.',
+      '<Timer to="2026-12-31T23:59:59Z" format="units" announce="complete" aria-label="Offer ends in" />'
     ],
     [
       'AnimatedLogo',
@@ -4765,6 +5306,12 @@ export const componentDocs: ComponentDoc[] = (
       'Navigation',
       'Shows a person’s current position and progress through an ordered multi-step flow.',
       '<Stepper steps={["Account", "Workspace", "Review"]} currentStep={1} />'
+    ],
+    [
+      'Steps',
+      'Layout',
+      'Numbers documentation or quick-start steps in an ordered list, with an optional rail between markers.',
+      '<Steps layout="rail"><StepsItem title="Install the package"><InstallCommand command="pnpm add @santi020k/lumen" label="Install Lumen" /></StepsItem><StepsItem title="Import the styles">Load the stylesheet once in your root layout.</StepsItem></Steps>'
     ],
     [
       'FileUpload',

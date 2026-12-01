@@ -1,27 +1,29 @@
 ---
-import { Badge, Callout, Card, CodeTabs } from '@santi020k/lumen-astro'
+import { Badge, Callout, Card, CodeTabs, Link } from '@santi020k/lumen-astro'
 
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import McpGuideLayout from '../../../components/McpGuideLayout.astro'
-import { claudeConfig, claudePluginGuideUrl, claudePluginInstall, codexConfig, cursorConfig, genericConfig, httpCommand, packageName, pluginUrl } from '../../../data/mcp-guides'
+import { claudePluginGuideUrl, claudePluginInstall, cursorInstallLinks, genericConfig, hostedEndpoint, httpCommand, mcpClients, packageName, pluginUrl, skillInstallUrl } from '../../../data/mcp-guides'
 
-const clientConfigurations = [
-  { value: 'codex', label: 'Codex', language: 'toml', code: codexConfig },
-  { value: 'claude', label: 'Claude Desktop', language: 'json', code: claudeConfig },
-  { value: 'cursor', label: 'Cursor', language: 'json', code: cursorConfig },
+const localConfigurations = [
+  ...mcpClients.map(client => ({ value: client.id, label: client.label, language: client.language, code: client.local })),
   { value: 'stdio', label: 'Any stdio client', language: 'json', code: genericConfig },
-  { value: 'http', label: 'Streamable HTTP', language: 'bash', code: httpCommand }
+  { value: 'http', label: 'Self-hosted HTTP', language: 'bash', code: httpCommand }
 ]
+
+const hostedConfigurations = mcpClients.flatMap(client => client.hosted === null ? [] : [{ value: `${client.id}-hosted`, label: client.label, language: client.language, code: client.hosted }])
 ---
 
 <McpGuideLayout
   title="MCP client setup and plugins — Lumen UI"
-  description="Connect Lumen to Codex, Claude Desktop, Cursor, or any stdio or HTTP MCP client. Copy working configurations or install the bundled Lumen UI plugin."
+  description="Connect Lumen to Codex, Claude, Cursor, VS Code, Devin Desktop, Zed, Gemini CLI, Cline, Continue, or any stdio or HTTP MCP client. Copy working configurations or install the bundled Lumen UI plugin."
   pageNavigation={[
     { id: 'claude-connector-title', label: 'Claude connector' },
-    { id: 'setup-title', label: 'Client configuration' },
+    { id: 'setup-title', label: 'Local server' },
+    { id: 'hosted-title', label: 'Hosted catalog' },
+    { id: 'skills-title', label: 'Agent skills' },
     { id: 'plugin-title', label: 'ChatGPT and Codex plugin' },
     { id: 'claude-plugin-title', label: 'Claude Code plugin' }
   ]}
@@ -57,9 +59,18 @@ const clientConfigurations = [
       <div><p>Local server</p><h2 id="setup-title">Run with npx over stdio or HTTP</h2></div>
       <p>The server ships a self-contained snapshot of the catalog, so no repository checkout is required. With Node.js 20.20 or newer, point your MCP client at <code>npx -y {packageName}</code>.</p>
     </div>
-    <CodeTabs ariaLabel="MCP client configuration" items={clientConfigurations} />
+    <CodeTabs ariaLabel="Local MCP client configuration" items={localConfigurations} />
     <div class="mcp-client-notes">
-      <p>Save the configuration in <code>.codex/config.toml</code> for Codex, <code>claude_desktop_config.json</code> for Claude Desktop, or <code>.cursor/mcp.json</code> for Cursor. For another stdio client, adapt the generic configuration to its server settings.</p>
+      <p>Save the configuration where your client reads MCP servers:</p>
+      <ul>
+        {mcpClients.map(client => (
+          <li>
+            <strong>{client.label}</strong>: <code>{client.location}</code> (<Link href={client.docsUrl} newTab aria-label={`${client.label} MCP documentation (opens in a new tab)`}>client docs</Link>)
+          </li>
+        ))}
+      </ul>
+      <p>For another stdio client, adapt the generic configuration to its server settings. The server name, command, and arguments stay the same.</p>
+      <p>In Cursor, you can also <Link href={cursorInstallLinks.local}>add the local server with one click</Link>.</p>
       <p>Codex also supports the command <code>codex mcp add lumen -- npx -y {packageName}</code>.</p>
       <p>These unpinned commands use the latest published catalog. Read <code>lumen_get_meta</code> and check installed package versions with <code>lumen_check_compatibility</code> before applying its contracts. Migration guidance defaults to the catalog's bundled release. Request <code>lumen_get_migration</code> with <code>targetVersion: "5.0.0"</code> or <code>targetVersion: "4.0.0"</code> to select a supported major explicitly.</p>
       <Callout title="Hosting the HTTP transport">
@@ -67,6 +78,31 @@ const clientConfigurations = [
       </Callout>
     </div>
   </section>
+
+  <section class="mcp-section" aria-labelledby="hosted-title">
+    <div class="mcp-section__heading">
+      <div><p>Hosted catalog</p><h2 id="hosted-title">Connect without installing Node.js</h2></div>
+      <p>Clients that support Streamable HTTP can use the public, read-only catalog at <code>{hostedEndpoint}</code>. It needs no Lumen account or API key, and it always serves the latest published catalog. Tool arguments are sent to the hosted service, so keep credentials, personal data, and private source out of them.</p>
+    </div>
+    <CodeTabs ariaLabel="Hosted MCP client configuration" items={hostedConfigurations} />
+    <div class="mcp-client-notes">
+      <p>Claude uses the published connector instead of a configuration file. In Cursor, you can <Link href={cursorInstallLinks.hosted}>add the hosted catalog with one click</Link>.</p>
+      <p>Pin a local package version instead when a project must stay on a specific catalog release.</p>
+    </div>
+  </section>
+
+  <Card as="section" class="mcp-file-card" aria-labelledby="skills-title" glass="subtle">
+    <div>
+      <Badge>Agent Skills</Badge>
+      <h2 id="skills-title">Add the build, review, and migration skills</h2>
+      <p>
+        The MCP server gives agents the catalog; the skills teach them the Lumen workflow. Most
+        coding agents now read <code>SKILL.md</code> folders, commonly from <code>.agents/skills/</code>.
+        Install them once from the repository and pair them with any configuration above.
+      </p>
+    </div>
+    <DocsActionLink href={skillInstallUrl} variant="outline">Install the Lumen skills</DocsActionLink>
+  </Card>
 
     <Card as="section" class="mcp-file-card" aria-labelledby="plugin-title" glass="subtle">
       <div>

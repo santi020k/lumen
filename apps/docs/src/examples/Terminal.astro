@@ -1,0 +1,16 @@
+---
+import { Terminal } from '@santi020k/lumen-astro'
+---
+
+<Terminal
+  title="Getting started"
+  copy
+  lines={[
+    { kind: 'comment', text: '# Install the Astro adapter' },
+    { text: 'pnpm add @santi020k/lumen-astro' },
+    { kind: 'output', text: 'Packages: +1', tone: 'muted' },
+    { kind: 'output', text: 'Done in 1.4s', tone: 'success' },
+    { text: 'pnpm dev' },
+    { kind: 'output', text: 'Local: http://localhost:4321/', tone: 'brand' }
+  ]}
+/>

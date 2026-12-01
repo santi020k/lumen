@@ -21,7 +21,7 @@ const mockHosted = (overrides = {}) => {
       ['lumen_list_components', 'lumen_get_component', 'lumen_list_native_components',
         'lumen_get_native_component', 'lumen_get_recipe', 'lumen_search', 'lumen_check_compatibility',
         'lumen_get_migration', 'lumen_get_meta', 'lumen_get_catalog_manifest', 'lumen_diff_catalog',
-        'lumen_diagnose', 'lumen_get_tokens', 'lumen_get_rules']
+        'lumen_diagnose', 'lumen_get_tokens', 'lumen_validate', 'lumen_get_rules']
         .filter(name => name !== overrides.missingTool).map(name => ({ name }))
     } })
 

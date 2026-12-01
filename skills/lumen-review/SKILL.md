@@ -22,7 +22,9 @@ For v5, check component CSS coverage, await Astro enhancement, and account for l
 interactions and navigation cleanup. Full stylesheet usage is supported, not automatically a defect.
 Keep source-only setup findings separate from measured route requests.
 Look for duplicate primitive implementations, incorrect compound children, raw palettes,
-application CSS that breaks public slots, and unsupported adapter APIs.
+application CSS that breaks public slots, and unsupported adapter APIs. When MCP is connected and
+the catalog matches the installed versions, run `lumen_validate` on reviewed web files as a first
+pass, then confirm each reported issue in context before listing it as a finding.
 
 Review actual interactions and states: keyboard/focus and dismissal, accessible names, validation,
 loading/error/empty feedback, touch targets, reduced motion, and phone/desktop layout. Use existing

@@ -103,6 +103,7 @@ export {
   type LumenGraphicSize,
   type LumenIllustrationSize
 } from './content-recipes.js'
+export { LumenEntrance, type LumenEntranceProps } from './entrance-components.js'
 export {
   LumenSearchField,
   type LumenSearchFieldProps,
@@ -156,6 +157,8 @@ export { LumenMentions, type LumenMentionsLabels, type LumenMentionsProps } from
 export { filterLumenMentionOptions, insertLumenMention, isLumenMentionsSelectionValid, type LumenMentionOption, type LumenMentionQuery, type LumenMentionsSelection, type LumenMentionsValue, resolveLumenMentionQuery } from './mentions-recipes.js'
 export { LumenMultiSelect, type LumenMultiSelectProps } from './multi-select-components.js'
 export {
+  LumenAdaptiveModal,
+  type LumenAdaptiveModalProps,
   LumenAlertDialog,
   type LumenAlertDialogProps,
   LumenMenu,
@@ -239,6 +242,7 @@ export { LumenRating, type LumenRatingProps } from './rating-components.js'
 export { resolveLumenRating } from './rating-recipes.js'
 export { LumenSchedule, type LumenScheduleProps } from './schedule-components.js'
 export { type LumenScheduleDay, lumenScheduleLayout, type LumenSchedulePlacement } from './schedule-recipes.js'
+export { LumenScreen, type LumenScreenProps } from './screen-components.js'
 export {
   LumenCheckbox,
   type LumenCheckboxProps,
@@ -293,6 +297,12 @@ export {
   type LumenErrorStateLayout,
   type LumenMetricTone
 } from './structured-recipes.js'
+export {
+  LumenSwipeCard,
+  type LumenSwipeCardAction,
+  type LumenSwipeCardDirection,
+  type LumenSwipeCardProps,
+  type LumenSwipeCardTone } from './swipe-card-components.js'
 export {
   LumenDataTable, type LumenDataTableProps, LumenTable, type LumenTableProps
 } from './table-components.js'

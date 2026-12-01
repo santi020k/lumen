@@ -247,39 +247,30 @@ in several of them. The count in each item is how many projects build their own 
 each item against the current catalog before starting, and prefer a recipe when a composition
 of existing primitives covers the need.
 
-- **P1: Site header, site footer, and app top bar (web).** 11 projects. Brand lockup,
-  navigation, theme toggle, CTA, a mobile menu, and an optional shrink on scroll. The app bar
-  adds a sidebar trigger, a context path, status, and actions. Today this means composing
-  NavigationMenu, ThemeToggle, and Collapsible.
-- **P1: PageHeader, SectionHeader, and Hero (web).** 12 projects. Eyebrow, title, lede, and an
-  actions slot. Native `section-header` exists; web has only Eyebrow and Typography.
-- **P1: Status dot.** 8 projects. A pulsing or static dot inside Badge and Eyebrow, plus a
-  standalone dot for widgets. Add a dot variant to Badge before considering a new primitive.
-- **P1: Terminal block and install one-liner.** 6 projects each. A window with terminal chrome,
-  prompt lines, and toned output, and an inline `$ pnpm add …` command with a copy button.
-  Code, CodeTabs, CopyButton, and DeviceFrame cover parts of this.
-- **P2: Feature grid and numbered docs steps.** 7 projects each. These are likely recipes over
-  Grid, Card, and an ordered list. Stepper targets wizard progress, not documentation steps.
-- **P2: Settings row and sidebar nav item (web).** 6 projects. A label and description beside a
-  control, and a sidebar link with an icon, two-line label, and `aria-current`. Native
-  `settings-row` exists. Also consider a responsive Sidebar that collapses into a Sheet.
-- **P2: Countdown and live elapsed timer.** 2 projects, one of them on three platforms. Must
-  announce updates politely and respect reduced motion.
-- **P2: Swipe card and swipe actions.** 2 projects, web and React Native.
-- **P2: Reorderable list and floating selection or bulk-action bar.** 2 projects each.
-- **P2: Native app scaffolding.** Screen scaffold (safe areas, keyboard, readable width), a
-  general modal that adapts between sheet and dialog, bottom tab bar and navigation rail, and
-  entrance motion. 4 projects.
-- **P3: Smaller web gaps.** Each comes from one or two projects:
-  - Forms and input: character counter (pairs with the SwiftUI character-limit item above), a
-    Turnstile-style captcha slot, schema-validated form and form-in-dialog recipes.
-  - Data and navigation: DataTable expandable rows and per-row menus, load-more feed,
-    prev/next pager, heading permalink, top route-progress bar.
-  - Status and display: segmented quota meter, money display, stat strip container,
-    changelog list, notification bell.
-- **P3: Catalog and adoption gaps.** Consumers rebuilt React `ErrorBoundary`,
-  KanbanBoard (check keyboard moves and column counts), native
-  image comparison, and TextRoll, which suggests discoverability or contract gaps.
+- **P2: Responsive sidebar.** Consider a Sidebar that collapses into a Sheet on narrow screens.
+  It came up with the settings row and sidebar item (6 projects), which `SettingsRow` and
+  `SidebarItem` now cover.
+- **P2: Native countdown and elapsed timer.** One project needs it on three platforms. Web `Timer`
+  covers the browser; React Native, SwiftUI, and Compose have no equivalent. It must announce
+  updates politely and respect reduced motion.
+- **P2: React Native swipe card registration.** `LumenSwipeCard` is exported but not yet listed
+  in `registry/native-components.json`, because its registration needs a device capture.
+- **P2: Native bottom tab bar and navigation rail.** 4 projects. `LumenScreen`,
+  `LumenAdaptiveModal`, and `LumenEntrance` now cover the scaffold, the adaptive modal, and entrance
+  motion. Check what remains against the React Native collapsible navigation bar and the Compose
+  adaptive navigation scaffold before adding anything.
+- **P3: Follow-ups from the smaller web gaps.** `CharacterCount`, `PageNav`, `HeadingAnchor`,
+  `RouteProgress`, `LoadMore`, `FormattedNumber`, `StatGroup`, segmented `Meter`, DataTable
+  expandable records, and the form, captcha, changelog, and notification recipes now cover the
+  original list. What remains:
+  - DataTable multi-sort is React only; the Astro and Web Components runtime still sorts by one
+    column.
+  - Native `gauge` has no segmented mode to match the web `Meter`.
+  - The changelog and notification bell recipes have no `lumen add` starter templates.
+- **P3: Web Kanban announcements.** The Astro and Web Components move announcement is English
+  only and reports the request, not the outcome. React `useKanban` adds no live region. Native
+  boards report moves only as the full next column set. Consider localized announcement copy and a
+  native move callback with the card, target column, and position.
 
 ### Web delivery
 

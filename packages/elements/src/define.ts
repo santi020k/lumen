@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 import {
   alignLumenChartSeries,
+  appendLumenDataTableRecords,
   bindLumenCalendarPointerFocus,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
@@ -12,6 +13,7 @@ import {
   createLumenBarGeometry,
   createLumenChartDatumActivation,
   createLumenChartInteractionController,
+  createLumenDataTableExpansionController,
   createLumenHeatmapDatumActivation,
   createLumenHeatmapModel,
   createLumenHistogramGeometry,
@@ -35,6 +37,7 @@ import {
   getLumenChartDomain,
   getLumenChartMotionKey,
   getLumenChartTicks,
+  getLumenDataTableRecordRows,
   getLumenDirectionalKey,
   getLumenHeatmapColor,
   getLumenLocalePair,
@@ -91,7 +94,8 @@ import {
   scaleLumenChartValue,
   scoreThemeContrast,
   scrollLumenTabIntoView,
-  tuneThemeContrast
+  tuneThemeContrast,
+  widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 
@@ -120,9 +124,19 @@ import {
   lumenCardElementConfig
 } from './components/card.js'
 import {
+  LumenCharacterCountElement as GranularLumenCharacterCountElement,
+  lumenCharacterCountElementConfig
+} from './components/character-count.js'
+import {
   LumenComboboxElement as GranularLumenComboboxElement,
   lumenComboboxElementConfig
 } from './components/combobox.js'
+import {
+  LumenFeatureGridElement as GranularLumenFeatureGridElement,
+  lumenFeatureGridElementConfig,
+  LumenStepsElement as GranularLumenStepsElement,
+  lumenStepsElementConfig
+} from './components/content-lists.js'
 import {
   LumenChangeSummaryElement as GranularLumenChangeSummaryElement,
   lumenChangeSummaryElementConfig,
@@ -163,14 +177,29 @@ import {
   lumenVisuallyHiddenElementConfig
 } from './components/foundations.js'
 import {
+  LumenHeroElement as GranularLumenHeroElement,
+  lumenHeroElementConfig,
+  LumenPageHeaderElement as GranularLumenPageHeaderElement,
+  lumenPageHeaderElementConfig,
+  LumenSectionHeaderElement as GranularLumenSectionHeaderElement,
+  lumenSectionHeaderElementConfig
+} from './components/headers.js'
+import { LumenHeadingAnchorElement as GranularLumenHeadingAnchorElement, lumenHeadingAnchorElementConfig } from './components/heading-anchor.js'
+import {
   LumenImageComparisonElement as GranularLumenImageComparisonElement,
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
 import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig } from './components/input.js'
+import { LumenInstallCommandElement as GranularLumenInstallCommandElement, lumenInstallCommandElementConfig } from './components/install-command.js'
+import { LumenLoadMoreElement as GranularLumenLoadMoreElement, lumenLoadMoreElementConfig } from './components/load-more.js'
 import { LumenMarqueeElement as GranularLumenMarqueeElement, lumenMarqueeElementConfig } from './components/marquee.js'
 import { LumenMediaFilmstripElement as GranularLumenMediaFilmstripElement, lumenMediaFilmstripElementConfig, LumenMediaThumbnailElement as GranularLumenMediaThumbnailElement, lumenMediaThumbnailElementConfig } from './components/media-selection.js'
 import { LumenMediaViewportElement as GranularLumenMediaViewportElement, lumenMediaViewportElementConfig } from './components/media-viewport.js'
+import { LumenPageNavElement as GranularLumenPageNavElement, lumenPageNavElementConfig } from './components/page-nav.js'
+import { LumenReorderableListElement as GranularLumenReorderableListElement, lumenReorderableListElementConfig } from './components/reorderable-list.js'
+import { LumenRouteProgressElement as GranularLumenRouteProgressElement, lumenRouteProgressElementConfig } from './components/route-progress.js'
 import { LumenSecretValueElement as GranularLumenSecretValueElement, lumenSecretValueElementConfig } from './components/secret-value.js'
+import { LumenSelectionBarElement as GranularLumenSelectionBarElement, lumenSelectionBarElementConfig } from './components/selection-bar.js'
 import {
   defineLumenCheckboxCard,
   defineLumenRadioCard,
@@ -179,8 +208,29 @@ import {
   LumenRadioCardElement,
   lumenRadioCardElementConfig
 } from './components/selection-card.js'
+import { LumenSettingsRowElement as GranularLumenSettingsRowElement, lumenSettingsRowElementConfig } from './components/settings-row.js'
 import { LumenShareLinksElement as GranularLumenShareLinksElement, lumenShareLinksElementConfig } from './components/share-links.js'
+import { LumenSidebarItemElement as GranularLumenSidebarItemElement, lumenSidebarItemElementConfig } from './components/sidebar-item.js'
+import {
+  LumenAppHeaderElement as GranularLumenAppHeaderElement,
+  lumenAppHeaderElementConfig,
+  LumenSiteFooterElement as GranularLumenSiteFooterElement,
+  lumenSiteFooterElementConfig,
+  LumenSiteHeaderElement as GranularLumenSiteHeaderElement,
+  lumenSiteHeaderElementConfig
+} from './components/site-chrome.js'
 import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
+import {
+  LumenFormattedNumberElement as GranularLumenFormattedNumberElement,
+  lumenFormattedNumberElementConfig,
+  LumenMeterElement as GranularLumenMeterElement,
+  lumenMeterElementConfig,
+  LumenStatGroupElement as GranularLumenStatGroupElement,
+  lumenStatGroupElementConfig
+} from './components/status-display.js'
+import { LumenStatusDotElement as GranularLumenStatusDotElement, lumenStatusDotElementConfig } from './components/status-dot.js'
+import { LumenSwipeCardElement as GranularLumenSwipeCardElement, lumenSwipeCardElementConfig } from './components/swipe-card.js'
+import { LumenTerminalElement as GranularLumenTerminalElement, lumenTerminalElementConfig } from './components/terminal.js'
 import {
   LumenTestimonialElement as GranularLumenTestimonialElement,
   lumenTestimonialElementConfig,
@@ -189,6 +239,7 @@ import {
 } from './components/testimonial.js'
 import { LumenTextRollElement as GranularLumenTextRollElement, lumenTextRollElementConfig } from './components/text-roll.js'
 import { LumenTimelineElement as GranularLumenTimelineElement, lumenTimelineElementConfig } from './components/timeline.js'
+import { LumenTimerElement as GranularLumenTimerElement, lumenTimerElementConfig } from './components/timer.js'
 import {
   LumenVirtualListElement as GranularLumenVirtualListElement,
   lumenVirtualListElementConfig
@@ -354,6 +405,7 @@ const glassAttributeClasses = (className: string) => ({
 
 const elementConfigs = {
   ApprovalCard: lumenApprovalCardElementConfig,
+  AppHeader: lumenAppHeaderElementConfig,
   PromptComposer: lumenPromptComposerElementConfig,
   SourceCitation: lumenSourceCitationElementConfig,
   StreamMessage: lumenStreamMessageElementConfig,
@@ -480,6 +532,7 @@ const elementConfigs = {
     defaults: { 'data-ui-carousel': '' },
     tagName: 'lumen-carousel'
   },
+  CharacterCount: lumenCharacterCountElementConfig,
   Chart: {
     attributeClasses: {
       ...glassAttributeClasses('ui-chart--glass'),
@@ -603,7 +656,10 @@ const elementConfigs = {
     tagName: 'lumen-context-menu'
   },
   DataTable: {
-    attributeClasses: glassAttributeClasses('ui-data-table--glass'),
+    attributeClasses: {
+      ...glassAttributeClasses('ui-data-table--glass'),
+      layout: { records: 'ui-table-wrap--records' }
+    },
     baseClassName: 'ui-data-table',
     defaults: { 'data-ui-datatable': '' },
     tagName: 'lumen-data-table'
@@ -688,6 +744,7 @@ const elementConfigs = {
     defaults: { 'data-ui-field-error': '' },
     tagName: 'lumen-field-error'
   },
+  FeatureGrid: lumenFeatureGridElementConfig,
   FloatingBadge: {
     baseClassName: 'ui-floating-badge',
     tagName: 'lumen-floating-badge'
@@ -701,7 +758,9 @@ const elementConfigs = {
     baseClassName: 'ui-formatted-date',
     tagName: 'lumen-formatted-date'
   },
+  FormattedNumber: lumenFormattedNumberElementConfig,
   Grid: lumenGridElementConfig,
+  Hero: lumenHeroElementConfig,
   HoverCard: {
     attributeClasses: {
       glass: {
@@ -893,6 +952,7 @@ const elementConfigs = {
     },
     tagName: 'lumen-navigation-menu'
   },
+  PageHeader: lumenPageHeaderElementConfig,
   Pagination: {
     baseClassName: 'ui-pagination',
     defaults: { 'aria-label': 'Pagination' },
@@ -960,6 +1020,7 @@ const elementConfigs = {
     role: 'figure',
     tagName: 'lumen-range-chart'
   },
+  ReorderableList: lumenReorderableListElementConfig,
   Resizable: {
     attributeClasses: {
       'data-orientation': { vertical: 'ui-resizable--vertical' }
@@ -992,6 +1053,8 @@ const elementConfigs = {
   },
   SearchField: lumenSearchFieldElementConfig,
   SecretValue: lumenSecretValueElementConfig,
+  SelectionBar: lumenSelectionBarElementConfig,
+  SectionHeader: lumenSectionHeaderElementConfig,
   Select: {
     attributeClasses: glassAttributeClasses('ui-select-field--glass'),
     observedAttributes: ['glass', 'size', 'visual-size'],
@@ -999,6 +1062,7 @@ const elementConfigs = {
     tagName: 'lumen-select'
   },
   Separator: lumenSeparatorElementConfig,
+  SettingsRow: lumenSettingsRowElementConfig,
   Sheet: {
     attributeClasses: {
       glass: {
@@ -1024,6 +1088,9 @@ const elementConfigs = {
     defaults: { 'data-slot': 'sidebar' },
     tagName: 'lumen-sidebar'
   },
+  SidebarItem: lumenSidebarItemElementConfig,
+  SiteFooter: lumenSiteFooterElementConfig,
+  SiteHeader: lumenSiteHeaderElementConfig,
   Skeleton: lumenSkeletonElementConfig,
   SkipLink: lumenSkipLinkElementConfig,
   Slider: {
@@ -1033,6 +1100,14 @@ const elementConfigs = {
   },
   Sparkline: { baseClassName: 'ui-sparkline', tagName: 'lumen-sparkline' },
   Spinner: lumenSpinnerElementConfig,
+  StatusDot: lumenStatusDotElementConfig,
+  SwipeCard: lumenSwipeCardElementConfig,
+  Terminal: lumenTerminalElementConfig,
+  InstallCommand: lumenInstallCommandElementConfig,
+  HeadingAnchor: lumenHeadingAnchorElementConfig,
+  LoadMore: lumenLoadMoreElementConfig,
+  PageNav: lumenPageNavElementConfig,
+  RouteProgress: lumenRouteProgressElementConfig,
   Switch: {
     baseClassName: 'ui-switch',
     defaults: { role: 'switch', type: 'checkbox' },
@@ -1216,6 +1291,7 @@ const elementConfigs = {
     defaults: { 'data-slot': 'stat', variant: 'default' },
     tagName: 'lumen-stat'
   },
+  StatGroup: lumenStatGroupElementConfig,
   StatDescription: {
     baseClassName: 'ui-stat-description',
     defaults: { 'data-slot': 'stat-description' },
@@ -1250,7 +1326,7 @@ const elementConfigs = {
     tagName: 'lumen-stat-value'
   },
   Stack: lumenStackElementConfig,
-  Meter: { baseClassName: 'ui-meter', tagName: 'lumen-meter' },
+  Meter: lumenMeterElementConfig,
   Note: {
     attributeClasses: {
       'border-position': {
@@ -1269,6 +1345,7 @@ const elementConfigs = {
     tagName: 'lumen-rating'
   },
   Timeline: lumenTimelineElementConfig,
+  Timer: lumenTimerElementConfig,
   AnimatedLogo: {
     baseClassName: 'ui-animated-logo',
     tagName: 'lumen-animated-logo'
@@ -1370,6 +1447,7 @@ const elementConfigs = {
     defaults: { orientation: 'horizontal' },
     tagName: 'lumen-stepper'
   },
+  Steps: lumenStepsElementConfig,
   FileUpload: {
     baseClassName: 'ui-file-upload',
     defaults: { 'data-ui-file-upload': '' },
@@ -4866,9 +4944,7 @@ const compareDataTableValues = (
   })
 }
 
-const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => [
-  ...(table.tBodies[0]?.rows ?? [])
-]
+const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => getLumenDataTableRecordRows(table)
 
 const getDataTableRowValue = (
   row: HTMLTableRowElement,
@@ -7949,6 +8025,12 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.#setupSelection(table, signal)
 
     this.#setupSorting(table, signal)
+
+    const expansion = createLumenDataTableExpansionController(this, table)
+
+    signal.addEventListener('abort', () => {
+      expansion.destroy()
+    }, { once: true })
   }
 
   #setupSorting(table: HTMLTableElement, signal: AbortSignal): void {
@@ -7956,7 +8038,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!body) return
 
-    for (const [index, row] of [...body.rows].entries()) {
+    for (const [index, row] of getDataTableRows(table).entries()) {
       row.dataset.uiDatatableIndex =
         row.dataset.uiDatatableIndex ?? String(index)
     }
@@ -8063,7 +8145,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!body) return
 
-    const rows = [...body.rows]
+    const rows = getDataTableRows(table)
     const sortType = header.dataset.uiDatatableSortType
 
     rows.sort((row, other) => {
@@ -8085,9 +8167,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
       )
     })
 
-    for (const row of rows) {
-      body.append(row)
-    }
+    appendLumenDataTableRecords(body, rows)
   }
 
   #setupSelection(table: HTMLTableElement, signal: AbortSignal): void {
@@ -8102,7 +8182,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     if (!headRow || !body) return
 
-    const selectAll = this.#ensureSelectAll(headRow)
+    const selectAll = this.#ensureSelectAll(table, headRow)
 
     for (const [index, row] of getDataTableRows(table).entries()) {
       const checkbox = this.#ensureRowSelect(row, index)
@@ -8141,7 +8221,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.#syncSelection(table, selectAll)
   }
 
-  #ensureSelectAll(headRow: HTMLTableRowElement): HTMLInputElement {
+  #ensureSelectAll(table: HTMLTableElement, headRow: HTMLTableRowElement): HTMLInputElement {
     const existing = headRow.querySelector<HTMLInputElement>(
       '[data-ui-datatable-select-all]'
     )
@@ -8167,6 +8247,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     headRow.prepend(headerCell)
 
+    widenLumenDataTableDetailRows(table)
+
     return selectAll
   }
 
@@ -8187,6 +8269,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     const cell = document.createElement('td')
     const checkbox = document.createElement('input')
 
+    // Authored aria-selected is still read as a legacy seed, then removed by the first sync.
     const selected =
       row.dataset.state === 'selected' ||
       row.getAttribute('aria-selected') === 'true'
@@ -8203,7 +8286,12 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     checkbox.defaultChecked = selected
 
-    checkbox.setAttribute('aria-label', `Select row ${index + 1}`)
+    const label = row.dataset.uiDatatableRowLabel?.trim()
+
+    checkbox.setAttribute(
+      'aria-label',
+      label ? `Select row: ${label}` : `Select row ${String(index + 1)}`
+    )
 
     cell.append(checkbox)
 
@@ -8227,7 +8315,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
       const selected = checkbox?.checked === true
 
-      row.setAttribute('aria-selected', String(selected))
+      // aria-selected is only valid on grid rows; this is a static table, so data-state carries selection.
+      row.removeAttribute('aria-selected')
 
       if (selected) {
         row.dataset.state = 'selected'
@@ -10205,10 +10294,11 @@ const setupSelectionDisclosure = (
   signal: AbortSignal,
   rovingPanel = true
 ):
-  | { close: () => void, panel: HTMLElement, trigger: HTMLElement } |
+  | { close: () => void, owns: (element: Element) => boolean, panel: HTMLElement, trigger: HTMLElement } |
   undefined => {
-  const trigger = root.querySelector<HTMLElement>('[data-ui-trigger]')
-  const panel = root.querySelector<HTMLElement>('[data-ui-panel]')
+  const owns = (element: Element): boolean => element.closest('lumen-cascader, [data-ui-cascader], lumen-tree-select, [data-ui-tree-select]') === root
+  const trigger = [...root.querySelectorAll<HTMLElement>('[data-ui-trigger]')].find(owns)
+  const panel = [...root.querySelectorAll<HTMLElement>('[data-ui-panel]')].find(owns)
 
   if (!trigger || !panel) return undefined
 
@@ -10221,7 +10311,9 @@ const setupSelectionDisclosure = (
   )
 
   trigger.addEventListener(
-    'click', () => {
+    'click', event => {
+      if (event.defaultPrevented || trigger.matches(':disabled, [aria-disabled="true"]')) return
+
       setDisclosureOpen(
         trigger, panel, trigger.getAttribute('aria-expanded') !== 'true'
       )
@@ -10230,7 +10322,7 @@ const setupSelectionDisclosure = (
 
   trigger.addEventListener(
     'keydown', event => {
-      if (event.defaultPrevented || event.isComposing) return
+      if (shouldIgnoreKeydown(event) || trigger.matches(':disabled, [aria-disabled="true"]')) return
 
       if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
         event.preventDefault()
@@ -10246,13 +10338,15 @@ const setupSelectionDisclosure = (
 
       setDisclosureOpen(trigger, panel, true)
 
-      getFocusable(panel)[0]?.focus()
+      getFocusable(panel).find(owns)?.focus()
     }, { signal }
   )
 
   panel.addEventListener(
     'keydown', event => {
-      if (event.defaultPrevented || event.isComposing) return
+      if (shouldIgnoreKeydown(event)) return
+
+      if (event.target instanceof Element && !owns(event.target)) return
 
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -10270,7 +10364,7 @@ const setupSelectionDisclosure = (
       )
         return
 
-      const items = getFocusable(panel)
+      const items = getFocusable(panel).filter(owns)
 
       if (!items.length) return
 
@@ -10286,7 +10380,7 @@ const setupSelectionDisclosure = (
     }, { signal }
   )
 
-  document.addEventListener(
+  root.ownerDocument.addEventListener(
     'pointerdown', event => {
       const target = getOwnedTarget(event)
 
@@ -10296,11 +10390,30 @@ const setupSelectionDisclosure = (
     }, { signal }
   )
 
-  return { close, panel, trigger }
+  return { close, owns, panel, trigger }
 }
+
+const captureCascaderDefaults = (
+  panel: HTMLElement,
+  input: HTMLInputElement | undefined,
+  label: HTMLElement | undefined,
+  columns: HTMLElement[],
+  owns: (element: Element) => boolean
+) => ({
+  panel,
+  input,
+  label,
+  value: input?.value ?? '',
+  labelNodes: [...(label?.childNodes ?? [])],
+  columns: new WeakMap(columns.map(column => [column, column.hidden] as const)),
+  options: new WeakMap([...panel.querySelectorAll<HTMLElement>('[data-ui-cascader-option]')].filter(owns).map(option => [
+    option, { active: option.getAttribute('data-active'), selected: option.getAttribute('aria-selected') }
+  ] as const))
+})
 
 class LumenCascaderBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
+  private resetDefaults: ReturnType<typeof captureCascaderDefaults> | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -10315,144 +10428,184 @@ class LumenCascaderBehaviorElement extends LumenElement {
 
     if (!disclosure) return
 
-    const valueLabel = this.querySelector<HTMLElement>(
-      '[data-ui-cascader-value]'
-    )
+    const { owns } = disclosure
+    const valueLabel = [...this.querySelectorAll<HTMLElement>('[data-ui-cascader-value]')].find(owns)
+    const input = [...this.querySelectorAll<HTMLInputElement>('[data-ui-cascader-input]')].find(owns)
+    const getColumns = (): HTMLElement[] => [...disclosure.panel.querySelectorAll<HTMLElement>('.ui-cascader__column')].filter(owns)
 
-    const input = this.querySelector<HTMLInputElement>(
-      '[data-ui-cascader-input]'
-    )
+    const optionsIn = (column: HTMLElement): HTMLButtonElement[] => [
+      ...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')
+    ].filter(owns)
 
-    const columns = [
-      ...this.querySelectorAll<HTMLElement>('.ui-cascader__column')
-    ]
+    const available = (option: HTMLButtonElement): boolean => !option.matches(':disabled') && !option.closest('[hidden], [inert]')
 
-    for (const option of this.querySelectorAll<HTMLButtonElement>(
-      '[data-ui-cascader-option]'
-    )) {
-      option.addEventListener(
-        'click', () => {
-          const column = option.closest<HTMLElement>('.ui-cascader__column')
+    const nextColumn = (selector: string): HTMLElement | undefined => {
+      try {
+        const match = this.querySelector<HTMLElement>(selector)
 
-          if (column) {
-            const columnIndex = columns.indexOf(column)
-
-            for (const descendant of columns.slice(columnIndex + 1)) {
-              descendant.hidden = true
-
-              for (const descendantOption of descendant.querySelectorAll<HTMLElement>(
-                '[data-ui-cascader-option]'
-              )) {
-                descendantOption.dataset.active = 'false'
-
-                descendantOption.setAttribute('aria-selected', 'false')
-              }
-            }
-
-            for (const sibling of column.querySelectorAll<HTMLElement>(
-              '[data-ui-cascader-option]'
-            )) {
-              sibling.dataset.active = 'false'
-
-              sibling.setAttribute('aria-selected', 'false')
-            }
-          }
-
-          option.dataset.active = 'true'
-
-          option.setAttribute('aria-selected', 'true')
-
-          const next = option.dataset.uiCascaderNext ?
-            this.querySelector<HTMLElement>(option.dataset.uiCascaderNext) :
-            null
-
-          if (next) {
-            next.hidden = false
-
-            return
-          }
-
-          const value = option.dataset.value ?? option.textContent.trim()
-
-          if (valueLabel)
-            valueLabel.textContent =
-              option.dataset.label ?? option.textContent.trim()
-
-          if (input) input.value = value
-
-          disclosure.close()
-
-          this.dispatchEvent(
-            new CustomEvent('ui:cascader-change', {
-              bubbles: true,
-              detail: { value }
-            })
-          )
-        }, { signal: this.abortController.signal }
-      )
+        return match && getColumns().includes(match) ? match : undefined
+      } catch {
+        return undefined
+      }
     }
 
-    disclosure.panel.addEventListener(
-      'keydown', event => {
-        const target = event.target
+    const { signal } = this.abortController
+    const { panel, trigger } = disclosure
 
-        if (!(target instanceof HTMLElement)) return
+    if (
+      this.resetDefaults?.panel !== panel ||
+      this.resetDefaults.input !== input ||
+      this.resetDefaults.label !== valueLabel
+    ) {
+      this.resetDefaults = captureCascaderDefaults(panel, input, valueLabel, getColumns(), owns)
+    }
 
-        const option = target.closest<HTMLButtonElement>(
-          '[data-ui-cascader-option]'
-        )
+    const defaults = this.resetDefaults
+    const formOwner = (): HTMLFormElement | null => input ? input.form : this.closest('form')
 
-        const column = option?.closest<HTMLElement>('.ui-cascader__column')
+    this.getRootNode().addEventListener('reset', event => {
+      const form = formOwner()
 
-        if (!option || !column) return
+      if (!form || event.target !== form) return
 
-        const columnIndex = columns.indexOf(column)
+      queueMicrotask(() => {
+        if (signal.aborted || event.defaultPrevented || form !== formOwner()) return
 
-        const options = [
-          ...column.querySelectorAll<HTMLButtonElement>(
-            '[data-ui-cascader-option]'
-          )
-        ]
+        const restoreFocus = panel.contains(getScopeActiveElement(panel))
 
-        if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-          event.preventDefault()
+        if (input) input.value = defaults.value
 
-          options[
-            getLoopedIndex(event.key, options.indexOf(option), options.length, [
-              'ArrowDown'
-            ])
-          ]?.focus()
-        } else if (event.key === 'ArrowRight') {
-          const next = option.dataset.uiCascaderNext ?
-            this.querySelector<HTMLElement>(option.dataset.uiCascaderNext) :
-            null
+        if (valueLabel) valueLabel.replaceChildren(...defaults.labelNodes)
 
-          if (next) {
-            event.preventDefault()
+        for (const column of getColumns()) {
+          const hidden = defaults.columns.get(column)
 
-            option.click()
-
-            next
-              .querySelector<HTMLElement>('[data-ui-cascader-option]')
-              ?.focus()
-          }
-        } else if (event.key === 'ArrowLeft' && columnIndex > 0) {
-          event.preventDefault()
-
-          for (const descendant of columns.slice(columnIndex))
-            descendant.hidden = true
-
-          columns
-            .slice(0, columnIndex)
-            .reverse()
-            .find(candidate => !candidate.hidden)
-            ?.querySelector<HTMLElement>(
-              '[data-ui-cascader-option][data-active="true"]'
-            )
-            ?.focus()
+          if (hidden !== undefined) column.hidden = hidden
         }
-      }, { signal: this.abortController.signal }
-    )
+
+        for (const option of optionsIn(panel)) {
+          const state = defaults.options.get(option)
+
+          setOptionalAttribute(option, 'data-active', state?.active ?? null)
+
+          setOptionalAttribute(option, 'aria-selected', state?.selected ?? null)
+        }
+
+        disclosure.close()
+
+        if (restoreFocus) trigger.focus({ preventScroll: true })
+      })
+    }, { capture: true, signal })
+
+    disclosure.panel.addEventListener('click', event => {
+      if (event.defaultPrevented) return
+
+      if (!(event.target instanceof Element)) return
+
+      const option = event.target.closest<HTMLButtonElement>('[data-ui-cascader-option]')
+
+      if (!option || !owns(option) || !available(option) || option.getAttribute('aria-disabled') === 'true') return
+
+      const selector = option.dataset.uiCascaderNext
+      const next = selector ? nextColumn(selector) : undefined
+
+      if (selector && !next) return
+
+      const column = option.closest<HTMLElement>('.ui-cascader__column')
+
+      if (column) {
+        const columns = getColumns()
+
+        for (const candidate of columns.slice(columns.indexOf(column))) {
+          if (candidate !== column) candidate.hidden = true
+
+          for (const sibling of optionsIn(candidate)) {
+            sibling.dataset.active = 'false'
+
+            sibling.setAttribute('aria-selected', 'false')
+          }
+        }
+      }
+
+      option.dataset.active = 'true'
+
+      option.setAttribute('aria-selected', 'true')
+
+      if (next) {
+        next.hidden = false
+
+        return
+      }
+
+      const value = option.dataset.value ?? option.textContent.trim()
+
+      if (valueLabel) valueLabel.textContent = option.dataset.label ?? option.textContent.trim()
+
+      if (input) input.value = value
+
+      const restoreFocus = shouldRestorePanelFocus(disclosure.panel)
+
+      disclosure.close()
+
+      if (restoreFocus) disclosure.trigger.focus({ preventScroll: true })
+
+      this.dispatchEvent(new CustomEvent('ui:cascader-change', { bubbles: true, detail: { value } }))
+    }, { signal })
+
+    disclosure.panel.addEventListener('keydown', event => {
+      if (shouldIgnoreKeydown(event)) return
+
+      if (!(event.target instanceof Element)) return
+
+      const option = event.target.closest<HTMLButtonElement>('[data-ui-cascader-option]')
+      const column = option?.closest<HTMLElement>('.ui-cascader__column')
+
+      if (!option || !column || !owns(option) || !available(option)) return
+
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault()
+
+        const options = optionsIn(column).filter(available)
+
+        options[getLoopedIndex(event.key, options.indexOf(option), options.length, ['ArrowDown'])]?.focus()
+
+        return
+      }
+
+      if (event.key === 'ArrowRight' && option.dataset.uiCascaderNext && option.getAttribute('aria-disabled') !== 'true') {
+        const next = nextColumn(option.dataset.uiCascaderNext)
+
+        if (!next) return
+
+        event.preventDefault()
+
+        const accepted = option.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }))
+
+        if (accepted && !next.hidden) optionsIn(next).find(available)?.focus()
+
+        return
+      }
+
+      if (event.key !== 'ArrowLeft') return
+
+      const columns = getColumns()
+      const index = columns.indexOf(column)
+
+      if (index <= 0) return
+
+      event.preventDefault()
+
+      for (const descendant of columns.slice(index)) descendant.hidden = true
+
+      const previous = columns.slice(0, index).reverse().find(candidate => !candidate.hidden)
+
+      if (previous) {
+        const options = optionsIn(previous).filter(available)
+        const parent = options.find(candidate => candidate.dataset.active === 'true') ?? options[0]
+
+        parent?.focus()
+      }
+    }, { signal })
   }
 
   override disconnectedCallback() {
@@ -10478,15 +10631,9 @@ class LumenTreeSelectBehaviorElement extends LumenElement {
 
     if (!disclosure) return
 
-    const valueLabel = this.querySelector<HTMLElement>(
-      '[data-ui-tree-select-value]'
-    )
-
-    const input = this.querySelector<HTMLInputElement>(
-      '[data-ui-tree-select-input]'
-    )
-
-    const items = [...this.querySelectorAll<HTMLElement>('[data-ui-panel] [data-value]')]
+    const valueLabel = [...this.querySelectorAll<HTMLElement>('[data-ui-tree-select-value]')].find(disclosure.owns)
+    const input = [...this.querySelectorAll<HTMLInputElement>('[data-ui-tree-select-input]')].find(disclosure.owns)
+    const items = [...disclosure.panel.querySelectorAll<HTMLElement>('[data-value]')].filter(disclosure.owns)
 
     for (const item of items) {
       item.addEventListener(
@@ -12543,6 +12690,11 @@ const granularElementClasses: Partial<
   CheckboxCard: LumenCheckboxCardElement,
   RadioCard: LumenRadioCardElement,
   Timeline: GranularLumenTimelineElement,
+  Timer: GranularLumenTimerElement,
+  CharacterCount: GranularLumenCharacterCountElement,
+  FormattedNumber: GranularLumenFormattedNumberElement,
+  Meter: GranularLumenMeterElement,
+  StatGroup: GranularLumenStatGroupElement,
   CardContent: GranularLumenCardContentElement,
   CardDescription: GranularLumenCardDescriptionElement,
   CardFooter: GranularLumenCardFooterElement,
@@ -12559,6 +12711,8 @@ const granularElementClasses: Partial<
   ScrollProgress: LumenScrollProgressElement,
   SearchField: LumenSearchFieldElement,
   SecretValue: GranularLumenSecretValueElement,
+  ReorderableList: GranularLumenReorderableListElement,
+  SelectionBar: GranularLumenSelectionBarElement,
   Collapsible: LumenCollapsibleElement,
   Empty: LumenEmptyElement,
   Kbd: LumenKbdElement,
@@ -12567,6 +12721,11 @@ const granularElementClasses: Partial<
   Container: GranularLumenContainerElement,
   Direction: GranularLumenDirectionElement,
   Grid: GranularLumenGridElement,
+  FeatureGrid: GranularLumenFeatureGridElement,
+  Hero: GranularLumenHeroElement,
+  PageHeader: GranularLumenPageHeaderElement,
+  Steps: GranularLumenStepsElement,
+  SectionHeader: GranularLumenSectionHeaderElement,
   ScatterChart: LumenScatterChartRegisteredElement,
   DeviceFrame: GranularLumenDeviceFrameElement,
   SplitText: GranularLumenSplitTextElement,
@@ -12584,8 +12743,18 @@ const granularElementClasses: Partial<
   Input: GranularLumenInputElement,
   Label: GranularLumenLabelElement,
   Separator: GranularLumenSeparatorElement,
+  SettingsRow: GranularLumenSettingsRowElement,
+  SidebarItem: GranularLumenSidebarItemElement,
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
+  StatusDot: GranularLumenStatusDotElement,
+  SwipeCard: GranularLumenSwipeCardElement,
+  Terminal: GranularLumenTerminalElement,
+  InstallCommand: GranularLumenInstallCommandElement,
+  HeadingAnchor: GranularLumenHeadingAnchorElement,
+  LoadMore: GranularLumenLoadMoreElement,
+  PageNav: GranularLumenPageNavElement,
+  RouteProgress: GranularLumenRouteProgressElement,
   Stack: GranularLumenStackElement,
   Typography: GranularLumenTypographyElement,
   VisuallyHidden: GranularLumenVisuallyHiddenElement,
@@ -12594,6 +12763,9 @@ const granularElementClasses: Partial<
   MotionGroup: GranularLumenMotionGroupElement,
   VisualEffect: GranularLumenVisualEffectElement,
   ApprovalCard: GranularLumenApprovalCardElement,
+  AppHeader: GranularLumenAppHeaderElement,
+  SiteFooter: GranularLumenSiteFooterElement,
+  SiteHeader: GranularLumenSiteHeaderElement,
   PromptComposer: GranularLumenPromptComposerElement,
   SourceCitation: GranularLumenSourceCitationElement,
   StreamMessage: GranularLumenStreamMessageElement,
@@ -12662,7 +12834,10 @@ export const enhanceLumenElements = (scope: ParentNode = document): void => {
 
 // Components whose rendered markup contains other Lumen custom elements.
 const elementDependencies: Partial<Record<LumenComponentName, readonly LumenComponentName[]>> = {
+  HeadingAnchor: ['CopyButton'],
+  InstallCommand: ['CopyButton'],
   ShareLinks: ['CopyButton'],
+  Terminal: ['CopyButton'],
   TestimonialGroup: ['Testimonial']
 }
 
@@ -12940,6 +13115,30 @@ export const LumenFilterBarElement = GranularLumenFilterBarElement
 export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
 export { GranularLumenSecretValueElement as LumenSecretValueElement }
+export { GranularLumenReorderableListElement as LumenReorderableListElement }
+export { GranularLumenSelectionBarElement as LumenSelectionBarElement }
+export { GranularLumenStatusDotElement as LumenStatusDotElement }
+export { GranularLumenTimerElement as LumenTimerElement }
+export { GranularLumenCharacterCountElement as LumenCharacterCountElement }
+export { GranularLumenFormattedNumberElement as LumenFormattedNumberElement }
+export { GranularLumenStatGroupElement as LumenStatGroupElement }
+export { GranularLumenSettingsRowElement as LumenSettingsRowElement }
+export { GranularLumenSidebarItemElement as LumenSidebarItemElement }
+export { GranularLumenSwipeCardElement as LumenSwipeCardElement }
+export { GranularLumenHeroElement as LumenHeroElement }
+export { GranularLumenFeatureGridElement as LumenFeatureGridElement }
+export { GranularLumenStepsElement as LumenStepsElement }
+export { GranularLumenPageHeaderElement as LumenPageHeaderElement }
+export { GranularLumenSectionHeaderElement as LumenSectionHeaderElement }
+export { GranularLumenAppHeaderElement as LumenAppHeaderElement }
+export { GranularLumenSiteFooterElement as LumenSiteFooterElement }
+export { GranularLumenSiteHeaderElement as LumenSiteHeaderElement }
+export { GranularLumenInstallCommandElement as LumenInstallCommandElement }
+export { GranularLumenTerminalElement as LumenTerminalElement }
+export { GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement }
+export { GranularLumenLoadMoreElement as LumenLoadMoreElement }
+export { GranularLumenPageNavElement as LumenPageNavElement }
+export { GranularLumenRouteProgressElement as LumenRouteProgressElement }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
 export type { LumenShareResultDetail } from './components/share-links.js'

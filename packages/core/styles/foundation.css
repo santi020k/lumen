@@ -222,6 +222,18 @@ color-scheme: dark;
   }
 }
 
+@keyframes ui-status-dot-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
 @keyframes ui-spin {
   to {
     transform: rotate(360deg);
@@ -292,6 +304,7 @@ color-scheme: dark;
   .ui-agenda,
   .ui-animated-logo,
   .ui-animated-number,
+  .ui-app-header,
   .ui-aspect-ratio,
   .ui-attachment,
   .ui-autocomplete,
@@ -305,6 +318,7 @@ color-scheme: dark;
   .ui-calendar,
   .ui-card,
   .ui-carousel,
+  .ui-character-count,
   .ui-chart,
   .ui-checkbox,
   .ui-collapsible,
@@ -320,16 +334,21 @@ color-scheme: dark;
   .ui-empty,
   .ui-error-state,
   .ui-eyebrow,
+  .ui-feature-grid,
   .ui-field,
   .ui-floating-badge,
   .ui-formatted-date,
+  .ui-formatted-number,
   .ui-gradient-divider,
   .ui-graphic,
+  .ui-heading-anchor,
+  .ui-hero,
   .ui-icon,
   .ui-input,
   .ui-input-group,
   .ui-input-otp-field,
   .ui-input-otp,
+  .ui-install-command,
   .ui-image,
   .ui-illustration,
   .ui-item,
@@ -337,12 +356,15 @@ color-scheme: dark;
   .ui-label,
   .ui-language-toggle,
   .ui-link,
+  .ui-load-more,
   .ui-marquee,
   .ui-menu,
   .ui-menubar,
   .ui-message,
   .ui-message-scroller,
   .ui-navigation-menu,
+  .ui-page-header,
+  .ui-page-nav,
   .ui-pagination,
   .ui-particles,
   .ui-pill,
@@ -350,35 +372,48 @@ color-scheme: dark;
   .ui-progress,
   .ui-prose,
   .ui-radio-group,
+  .ui-reorderable-list,
   .ui-resizable,
   .ui-rich-text-editor,
+  .ui-route-progress,
   .ui-scroll-area,
   .ui-scroll-reveal,
   .ui-reveal-group,
   .ui-schedule,
   .ui-search-field,
+  .ui-section-header,
   .ui-select,
   .ui-select-field,
+  .ui-selection-bar,
   .ui-separator,
+  .ui-settings-row,
   .ui-share-links,
   .ui-sheet,
   .ui-sidebar,
+  .ui-sidebar-item,
+  .ui-site-footer,
+  .ui-site-header,
   .ui-skip-link,
   .ui-skeleton,
   .ui-slider,
   .ui-tvp,
   .ui-sparkline,
   .ui-spinner,
+  .ui-status-dot,
+  .ui-steps,
+  .ui-swipe-card,
   .ui-switch,
   .ui-table-wrap,
   .ui-tabs,
   .ui-tag-group,
+  .ui-terminal,
   .ui-testimonial,
   .ui-testimonial-group,
   .ui-textarea,
   .ui-text-roll,
   .ui-theme-builder,
   .ui-time-field,
+  .ui-timer,
   .ui-toast,
   .ui-toggle,
   .ui-toggle-group,
@@ -393,7 +428,7 @@ color-scheme: dark;
   font-family: var(--ui-font);
 }
 
-:where(.ui-button, .ui-back-to-top, .ui-code__copy, .ui-input, .ui-input-otp, .ui-language-toggle, .ui-link, .ui-select, .ui-skip-link, .ui-textarea, .ui-checkbox, .ui-switch, .ui-toggle, .ui-theme-toggle, .ui-slider, .ui-color-picker, .ui-resizable__handle):focus-visible {
+:where(.ui-button, .ui-back-to-top, .ui-code__copy, .ui-input, .ui-input-otp, .ui-language-toggle, .ui-link, .ui-select, .ui-skip-link, .ui-textarea, .ui-checkbox, .ui-switch, .ui-toggle, .ui-theme-toggle, .ui-slider, .ui-color-picker, .ui-resizable__handle, .ui-sidebar-item:where(a), .ui-sidebar-item > [data-slot="sidebar-item-link"]):focus-visible {
   outline: 2px solid hsl(var(--brand));
   outline-offset: 2px;
 }
@@ -531,7 +566,7 @@ color-scheme: dark;
 
 @layer lumen.components {
 @container ui-sidebar (max-width: 13rem) {
-a {
+a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)) {
       padding: 0.45rem 0.5rem;
       font-size: 0.8125rem;
     }

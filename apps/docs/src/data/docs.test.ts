@@ -102,6 +102,13 @@ describe('component docs snippets', () => {
       .toContain('array containing its series')
   })
 
+  test('points React ErrorState readers at ErrorBoundary', () => {
+    const errorState = componentDocs.find(entry => entry.name === 'ErrorState')
+
+    expect(errorState?.adapterNotes?.find(note => note.framework === 'React')?.text).toContain('ErrorBoundary')
+    expect(errorState?.guidance?.distinction).toContain('ErrorBoundary')
+  })
+
   test('group similar components into valid comparison collections', () => {
     const documentedNames = new Set(componentDocs.map(component => component.name))
 
@@ -128,7 +135,7 @@ describe('component docs snippets', () => {
     expect(new Set(componentDocs.map(component => component.name))).toEqual(new Set(lumenComponentNames))
     const mappedComponents = componentDocs.filter(component => component.figmaNodeId !== undefined)
     expect(new Set(mappedComponents.map(component => component.figmaNodeId)).size).toBe(mappedComponents.length)
-    expect(componentDocs.filter(component => component.figmaNodeId === undefined).map(component => component.name).sort()).toEqual(['CheckboxCard', 'Marquee', 'RadioCard', 'SecretValue', 'ShareLinks', 'SplitText', 'Testimonial', 'TestimonialGroup', 'TextRoll'])
+    expect(componentDocs.filter(component => component.figmaNodeId === undefined).map(component => component.name).sort()).toEqual(['AppHeader', 'CharacterCount', 'CheckboxCard', 'FeatureGrid', 'FormattedNumber', 'HeadingAnchor', 'Hero', 'InstallCommand', 'LoadMore', 'Marquee', 'PageHeader', 'PageNav', 'RadioCard', 'ReorderableList', 'RouteProgress', 'SecretValue', 'SectionHeader', 'SelectionBar', 'SettingsRow', 'ShareLinks', 'SidebarItem', 'SiteFooter', 'SiteHeader', 'SplitText', 'StatGroup', 'StatusDot', 'Steps', 'SwipeCard', 'Terminal', 'Testimonial', 'TestimonialGroup', 'TextRoll', 'Timer'])
 
     for (const { figmaNodeId } of mappedComponents) {
       if (figmaNodeId === undefined) throw new Error('Expected a mapped Figma component')

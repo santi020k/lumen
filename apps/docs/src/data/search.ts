@@ -296,6 +296,17 @@ const recipeItems: DocsSearchItem[] = [
   {
     category: 'AI integration',
     description:
+      'Connect the Lumen MCP catalog to Codex, Claude, Cursor, VS Code, Devin Desktop, Zed, Gemini CLI, Cline, or Continue, locally or through the hosted endpoint.',
+    href: '/docs/mcp/clients#setup-title',
+    keywords: normalizeKeywords(
+      'mcp client setup configuration cursor vscode visual studio code copilot windsurf devin zed gemini cline continue hosted endpoint streamable http one click install'
+    ),
+    title: 'Connect Lumen to your coding agent',
+    type: 'Recipe'
+  },
+  {
+    category: 'AI integration',
+    description:
       'Install Lumen UI in ChatGPT or Codex to use the workflow skill and hosted, read-only component catalog.',
     href: '/docs/mcp/clients#plugin-title',
     keywords: normalizeKeywords(
@@ -529,6 +540,7 @@ export const docsSearchIndex: DocsSearchItem[] = [
   { category: 'Getting started', type: 'Recipe', href: '/create', title: 'Create a Lumen project', description: 'Choose a framework, theme and starter.', keywords: 'create init expo native setup starter' },
   { category: 'Theming', type: 'Recipe', href: '/docs/theme-packs', title: 'Portable theme packs', description: 'Validate paired modes and export web, Figma and native configuration.', keywords: 'theme pack figma swift compose react native export' },
   { category: 'Accessibility', type: 'Recipe', href: '/docs/accessibility-evidence', title: 'Accessibility evidence', description: 'Verification scope and reproducible assistive technology observations.', keywords: 'keyboard VoiceOver NVDA TalkBack testing evidence' },
+  { category: 'Workflows', type: 'Recipe', href: '/docs/web/changelog-and-notifications', title: 'Changelog and notification recipes', description: 'Release history with Timeline and a notification bell with Popover.', keywords: 'changelog release notes version history notification bell unread count inbox' },
   { category: 'Workflows', type: 'Recipe', href: '/docs/web/workbenches', title: 'Product workbenches', description: 'Editable records, AI conversations and collection movement.', keywords: 'editing records ai chat workbench collection reorder' },
   ...componentItems,
   ...nativeComponentItems,
