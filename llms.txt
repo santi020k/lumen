@@ -11,6 +11,8 @@ Use these files first when generating, reviewing, or migrating apps that use Lum
 - docs/product-workflow-recipes.md: editable video, code and sharing compositions with application-owned content.
 - docs/interactive-editorial-recipes.md: portable reading, search and image-viewer recipes.
 - docs/rendered-audit.md: explicit local browser diagnostics with caller-owned Playwright.
+- docs/graphics.md: Graphic, Backdrop and Illustration primitives generated from one artwork catalog for web and native.
+- docs/image-performance.md: keep the framework or CDN image optimizer and apply Lumen at the rendered img.
 - docs/figma.md: v5 Community design files, theme controls, Code Connect and the local Figma export plugin.
 - docs/figma-design-to-code.md: translate design semantics into verified Lumen contracts and framework setup.
 - docs/claude-code-plugin.md: build, review and migration skills with a version-pinned read-only MCP catalog.

@@ -80,7 +80,7 @@ surface; React and Web Components expose the same class and data contracts.
 
 The local v5.3 candidate connects configuration, native starter paths, paired theme interchange,
 reviewed record editing, AI conversations, collection movement and adaptive overlay recipes.
-See [entry points, contracts and recovery](competitive-improvements.md) and
+See [entry points, contracts and recovery](archive/competitive-improvements.md) and
 [complete React workbenches](workbench-recipes.md). These additions retain the existing primitives
 and application-owned persistence. Candidate source and local verification do not establish
 published-package availability or production adoption.

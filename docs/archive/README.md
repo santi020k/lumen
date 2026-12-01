@@ -22,3 +22,4 @@ links rather than leaving it next to the guides.
 | [visual-interactions-work.md](visual-interactions-work.md), [consumer-chart-implementation-learnings.md](consumer-chart-implementation-learnings.md) | Visual interaction and chart implementation notes |
 | [migration-improvements.md](migration-improvements.md), [astro-doctor-migration-improvements.md](astro-doctor-migration-improvements.md), [lumen-improvements-from-sibling-usage.md](lumen-improvements-from-sibling-usage.md) | Migration tooling and sibling-project feedback |
 | [documentation-navigation-audit.md](documentation-navigation-audit.md) | The documentation navigation audit |
+| [competitive-improvements.md](competitive-improvements.md) | The v5.3 competitor-review workflow plan, consolidated into Lumen 6 |
