@@ -5,12 +5,18 @@
 //! `ToolActivity`.
 
 mod display;
+mod reorderable_list;
 mod stat;
 mod table;
+mod tree;
+mod virtual_list;
 
 pub use display::*;
+pub use reorderable_list::*;
 pub use stat::*;
 pub use table::*;
+pub use tree::*;
+pub use virtual_list::*;
 
 use dioxus::core::{DynamicNode, TemplateNode};
 use dioxus::prelude::*;
