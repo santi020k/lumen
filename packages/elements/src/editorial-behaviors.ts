@@ -1,7 +1,16 @@
-import { activateLumenAnchor, decodeLumenAnchorFragment, getLumenActiveAnchorIndex, getLumenScrollProgress  } from '@santi020k/lumen-core/anchor'
-
-import { LumenElement } from './element-base.js'
-import { createLumenElementClass, defineLumenElement, type LumenCustomElementRegistry, type LumenElementConfig } from './element-base.js'
+import {
+  activateLumenAnchor,
+  decodeLumenAnchorFragment,
+  getLumenActiveAnchorIndex,
+  getLumenScrollProgress
+} from '@santi020k/lumen-core/anchor'
+import {
+  createLumenElementClass,
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from './element-base.js'
 import { observedAttributeNames, scalarControlAttributes, scalarObservedAttributeNames } from './observed-attributes.js'
 
 const focusableSelector = [
@@ -16,10 +25,7 @@ const focusableSelector = [
 export const hasDocument = (): boolean => typeof document !== 'undefined'
 
 export const createId = (prefix: string): string => {
-  if (
-    typeof crypto !== 'undefined' &&
-    typeof crypto.randomUUID === 'function'
-  ) {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return `${prefix}-${crypto.randomUUID()}`
   }
 
@@ -46,7 +52,7 @@ export const getFocusable = (root: ParentNode | null): HTMLElement[] => {
   )
 }
 
-export const getOwnedTarget = (event: Event): Node | null => event.target instanceof Node ? event.target : null
+export const getOwnedTarget = (event: Event): Node | null => (event.target instanceof Node ? event.target : null)
 
 export type LumenScalarNativeControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
@@ -80,10 +86,7 @@ export class LumenScalarFormControlElement extends LumenElement {
     if (typeof this.attachInternals === 'function') {
       const internals = this.attachInternals()
 
-      if (
-        typeof internals.setFormValue === 'function' &&
-        typeof internals.setValidity === 'function'
-      ) {
+      if (typeof internals.setFormValue === 'function' && typeof internals.setValidity === 'function') {
         this.internals = internals
       }
     }
@@ -150,8 +153,7 @@ export class LumenScalarFormControlElement extends LumenElement {
   }
 
   get type(): string {
-    if (this.control instanceof HTMLInputElement ||
-      this.control instanceof HTMLSelectElement) return this.control.type
+    if (this.control instanceof HTMLInputElement || this.control instanceof HTMLSelectElement) return this.control.type
 
     return 'textarea'
   }
@@ -163,17 +165,11 @@ export class LumenScalarFormControlElement extends LumenElement {
   }
 
   get validationMessage(): string {
-    return (
-      this.internals?.validationMessage ?? this.control?.validationMessage ?? ''
-    )
+    return this.internals?.validationMessage ?? this.control?.validationMessage ?? ''
   }
 
   get validity(): ValidityState {
-    return (
-      this.internals?.validity ??
-      this.control?.validity ??
-      this.ownerDocument.createElement('input').validity
-    )
+    return this.internals?.validity ?? this.control?.validity ?? this.ownerDocument.createElement('input').validity
   }
 
   get value(): string {
@@ -201,20 +197,19 @@ export class LumenScalarFormControlElement extends LumenElement {
 
     if (!hasDocument()) return
 
-    const Constructor = this
-      .constructor as typeof LumenScalarFormControlElement
+    const Constructor = this.constructor as typeof LumenScalarFormControlElement
 
     if (!this.control) {
-      this.defaultValueState = this.getAttribute('value') ??
-        (Constructor.nativeTagName === 'textarea' ? this.textContent : '')
+      this.defaultValueState =
+        this.getAttribute('value') ?? (Constructor.nativeTagName === 'textarea' ? this.textContent : '')
 
       this.defaultCheckedState = this.hasAttribute('checked')
     }
 
     this.#ensureControl()
 
-    if (this.control instanceof HTMLSelectElement &&
-      !this.hasAttribute('value')) this.defaultValueState = this.control.value
+    if (this.control instanceof HTMLSelectElement && !this.hasAttribute('value'))
+      this.defaultValueState = this.control.value
 
     this.#syncControlAttributes()
 
@@ -229,11 +224,7 @@ export class LumenScalarFormControlElement extends LumenElement {
     this.eventController = undefined
   }
 
-  override attributeChangedCallback(
-    name: string,
-    previousValue: string | null,
-    value: string | null
-  ) {
+  override attributeChangedCallback(name: string, previousValue: string | null, value: string | null) {
     super.attributeChangedCallback()
 
     if (previousValue === value || !this.control) return
@@ -317,9 +308,7 @@ export class LumenScalarFormControlElement extends LumenElement {
   }
 
   #ensureControl(): void {
-    const existingControl = this.querySelector<LumenScalarNativeControl>(
-      '[data-ui-element-control]'
-    )
+    const existingControl = this.querySelector<LumenScalarNativeControl>('[data-ui-element-control]')
 
     if (existingControl) {
       this.control = existingControl
@@ -327,8 +316,7 @@ export class LumenScalarFormControlElement extends LumenElement {
       return
     }
 
-    const Constructor = this
-      .constructor as typeof LumenScalarFormControlElement
+    const Constructor = this.constructor as typeof LumenScalarFormControlElement
 
     const control = document.createElement(Constructor.nativeTagName)
 
@@ -336,16 +324,18 @@ export class LumenScalarFormControlElement extends LumenElement {
 
     control.className = this.className
 
-    if (control instanceof HTMLInputElement ||
-      control instanceof HTMLTextAreaElement) {
+    if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) {
       control.defaultValue = this.defaultValueState
     }
 
     if (control instanceof HTMLSelectElement) {
       control.multiple = this.hasAttribute('multiple')
 
-      control.append(...[...this.children].filter(child => child instanceof HTMLOptionElement ||
-        child instanceof HTMLOptGroupElement))
+      control.append(
+        ...[...this.children].filter(
+          child => child instanceof HTMLOptionElement || child instanceof HTMLOptGroupElement
+        )
+      )
     }
 
     if (this.defaultValueState) control.value = this.defaultValueState
@@ -374,15 +364,15 @@ export class LumenScalarFormControlElement extends LumenElement {
 
     for (const eventName of ['change', 'input'] as const) {
       control.addEventListener(
-        eventName, event => {
+        eventName,
+        event => {
           event.stopPropagation()
 
           this.#syncFormState()
 
-          this.dispatchEvent(
-            new Event(eventName, { bubbles: true, composed: true })
-          )
-        }, { signal: this.eventController.signal }
+          this.dispatchEvent(new Event(eventName, { bubbles: true, composed: true }))
+        },
+        { signal: this.eventController.signal }
       )
     }
   }
@@ -409,8 +399,7 @@ export class LumenScalarFormControlElement extends LumenElement {
     this.#forwardControlAttributes(control)
 
     if (control instanceof HTMLInputElement) {
-      control.type =
-        this.getAttribute('type') ?? this.config.defaults?.type ?? 'text'
+      control.type = this.getAttribute('type') ?? this.config.defaults?.type ?? 'text'
     }
 
     control.disabled = this.disabled || this.formDisabledState
@@ -442,9 +431,7 @@ export class LumenScalarFormControlElement extends LumenElement {
       if (control.validity.valid) {
         this.internals.setValidity({})
       } else {
-        this.internals.setValidity(
-          getValidityFlags(control.validity), control.validationMessage, control
-        )
+        this.internals.setValidity(getValidityFlags(control.validity), control.validationMessage, control)
       }
     }
 
@@ -471,10 +458,12 @@ export class LumenScalarFormControlElement extends LumenElement {
     return values
   }
 
-  #submittedValue(
-    control: LumenScalarNativeControl
-  ): FormData | string | null {
-    if (control.disabled || (control instanceof HTMLInputElement && ['checkbox', 'radio'].includes(control.type) && !control.checked)) return null
+  #submittedValue(control: LumenScalarNativeControl): FormData | string | null {
+    if (
+      control.disabled ||
+      (control instanceof HTMLInputElement && ['checkbox', 'radio'].includes(control.type) && !control.checked)
+    )
+      return null
 
     if (control instanceof HTMLSelectElement && control.multiple) return this.#multipleValue(control)
 
@@ -498,17 +487,13 @@ const dialogCloseSelector = [
   '[data-ui-sheet-close]'
 ].join(', ')
 
-const getDialogTriggerTargetId = (trigger: HTMLElement): string | undefined => (
+const getDialogTriggerTargetId = (trigger: HTMLElement): string | undefined =>
   trigger.dataset.uiDialogTrigger ??
   trigger.dataset.uiAlertDialogTrigger ??
   trigger.dataset.uiDrawerTrigger ??
   trigger.dataset.uiSheetTrigger
-)
 
-const isDialogControlDisabled = (
-  control: Element,
-  nativeButton: HTMLButtonElement | null
-): boolean => {
+const isDialogControlDisabled = (control: Element, nativeButton: HTMLButtonElement | null): boolean => {
   const resolvedButton = nativeButton ?? control.querySelector('button')
 
   return (
@@ -517,18 +502,17 @@ const isDialogControlDisabled = (
   )
 }
 
-const isNativeBackdropPoint = (
-  dialog: HTMLDialogElement | null,
-  event: MouseEvent
-): boolean => {
+const isNativeBackdropPoint = (dialog: HTMLDialogElement | null, event: MouseEvent): boolean => {
   if (!dialog || event.target !== dialog) return false
 
   const bounds = dialog.getBoundingClientRect()
 
-  return event.clientX < bounds.left ||
+  return (
+    event.clientX < bounds.left ||
     event.clientX >= bounds.right ||
     event.clientY < bounds.top ||
     event.clientY >= bounds.bottom
+  )
 }
 
 const isEligibleAutofocusTarget = (element: HTMLElement): boolean => {
@@ -582,10 +566,7 @@ export class LumenDialogBehaviorElement extends LumenElement {
   }
 
   get #isAlertDialog(): boolean {
-    return (
-      this.hasAttribute('data-ui-alert-dialog') ||
-      this.tagName.toLowerCase() === 'lumen-alert-dialog'
-    )
+    return this.hasAttribute('data-ui-alert-dialog') || this.tagName.toLowerCase() === 'lumen-alert-dialog'
   }
 
   get #nativeDialog(): HTMLDialogElement | null {
@@ -601,8 +582,7 @@ export class LumenDialogBehaviorElement extends LumenElement {
   #setupDialog(signal: AbortSignal): void {
     const dialog = this.#dialogRoot
 
-    const initiallyOpen =
-      this.hasAttribute('open') || this.#nativeDialog?.open === true
+    const initiallyOpen = this.hasAttribute('open') || this.#nativeDialog?.open === true
 
     dialog.setAttribute('aria-modal', 'true')
 
@@ -629,52 +609,67 @@ export class LumenDialogBehaviorElement extends LumenElement {
     let pressStartedOutside = false
 
     nativeDialog.addEventListener(
-      'pointerdown', event => {
+      'pointerdown',
+      event => {
         pressStartedOutside = !event.defaultPrevented && isNativeBackdropPoint(nativeDialog, event)
-      }, { signal }
+      },
+      { signal }
     )
 
     nativeDialog.addEventListener(
-      'pointercancel', () => {
+      'pointercancel',
+      () => {
         pressStartedOutside = false
-      }, { signal }
+      },
+      { signal }
     )
 
     nativeDialog.addEventListener(
-      'click', event => {
-        const dismiss = pressStartedOutside && event.detail > 0 &&
-          !event.defaultPrevented && isNativeBackdropPoint(nativeDialog, event)
+      'click',
+      event => {
+        const dismiss =
+          pressStartedOutside &&
+          event.detail > 0 &&
+          !event.defaultPrevented &&
+          isNativeBackdropPoint(nativeDialog, event)
 
         pressStartedOutside = false
 
         if (dismiss && !this.#isAlertDialog) {
           this.#closeDialog()
         }
-      }, { signal }
+      },
+      { signal }
     )
 
     nativeDialog.addEventListener(
-      'close', () => {
+      'close',
+      () => {
         pressStartedOutside = false
 
         if (nativeDialog.open) return
 
         this.#returnFocus()
-      }, { signal }
+      },
+      { signal }
     )
   }
 
   #bindDialogDismiss(signal: AbortSignal): void {
     this.addEventListener(
-      'click', event => {
+      'click',
+      event => {
         this.#handleCloseClick(event)
-      }, { signal }
+      },
+      { signal }
     )
 
     this.addEventListener(
-      'keydown', event => {
+      'keydown',
+      event => {
         this.#handleDialogKeydown(event)
-      }, { signal }
+      },
+      { signal }
     )
   }
 
@@ -718,25 +713,31 @@ export class LumenDialogBehaviorElement extends LumenElement {
     const handledPointerDowns = new WeakSet<Event>()
 
     this.addEventListener(
-      'pointerdown', event => {
+      'pointerdown',
+      event => {
         handledPointerDowns.add(event)
-      }, { capture: true, signal }
+      },
+      { capture: true, signal }
     )
 
     triggerRoot.addEventListener(
-      'click', event => {
+      'click',
+      event => {
         this.#handleTriggerClick(event)
-      }, { signal }
+      },
+      { signal }
     )
 
     document.addEventListener(
-      'pointerdown', event => {
+      'pointerdown',
+      event => {
         if (!this.#isOpen() || this.#isAlertDialog) return
 
         if (handledPointerDowns.has(event) || event.composedPath().includes(this)) return
 
         this.#closeDialog()
-      }, { signal }
+      },
+      { signal }
     )
   }
 
@@ -757,11 +758,7 @@ export class LumenDialogBehaviorElement extends LumenElement {
   }
 
   #isOpen(): boolean {
-    return (
-      this.#nativeDialog?.open === true ||
-      this.hasAttribute('open') ||
-      this.dataset.state === 'open'
-    )
+    return this.#nativeDialog?.open === true || this.hasAttribute('open') || this.dataset.state === 'open'
   }
 
   #presentDialog(): void {
@@ -882,7 +879,7 @@ export class LumenAnchorBehaviorElement extends LumenElement {
 
     const signal = this.abortController.signal
     const links = [...this.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
-    const targets: { link: HTMLAnchorElement, target: HTMLElement }[] = []
+    const targets: { link: HTMLAnchorElement; target: HTMLElement }[] = []
 
     for (const link of links) {
       const id = decodeLumenAnchorFragment(link.getAttribute('href')?.slice(1) ?? '')
@@ -914,9 +911,7 @@ export class LumenAnchorBehaviorElement extends LumenElement {
     const update = () => {
       this.frame = 0
 
-      const offset = Number(
-        this.getAttribute('activation-offset') ?? this.dataset.uiAnchorOffset
-      )
+      const offset = Number(this.getAttribute('activation-offset') ?? this.dataset.uiAnchorOffset)
 
       const index = getLumenActiveAnchorIndex(headings, offset)
       const active = targets[index]?.link
@@ -931,13 +926,17 @@ export class LumenAnchorBehaviorElement extends LumenElement {
     }
 
     for (const { link } of targets) {
-      link.addEventListener('click', event => {
-        view.setTimeout(() => {
-          if (!signal.aborted && activateLumenAnchor(link, event)) setActive(link)
-        })
-      }, {
-        signal: this.abortController.signal
-      })
+      link.addEventListener(
+        'click',
+        event => {
+          view.setTimeout(() => {
+            if (!signal.aborted && activateLumenAnchor(link, event)) setActive(link)
+          })
+        },
+        {
+          signal: this.abortController.signal
+        }
+      )
     }
 
     view.addEventListener('resize', requestUpdate, {
@@ -978,14 +977,12 @@ export class LumenScrollProgressBehaviorElement extends LumenElement {
   private update = () => {
     this.frame = 0
 
-    const scrollingElement =
-      document.scrollingElement ?? document.documentElement
+    const scrollingElement = document.scrollingElement ?? document.documentElement
 
     const targetId = this.getAttribute('target-id')
 
-    const percentage = getLumenScrollProgress(
-      scrollingElement, targetId ? this.ownerDocument.getElementById(targetId) : null
-    ) * 100
+    const percentage =
+      getLumenScrollProgress(scrollingElement, targetId ? this.ownerDocument.getElementById(targetId) : null) * 100
 
     let bar = this.querySelector<HTMLElement>('.ui-scroll-progress__bar')
 
@@ -1175,7 +1172,11 @@ export const defineLumenCollapsible = (registry: LumenCustomElementRegistry = cu
 
 export const lumenEmptyElementConfig = {
   attributeClasses: {
-    glass: { strong: 'ui-empty--glass ui-glass-strong', subtle: 'ui-empty--glass ui-glass-subtle', true: 'ui-empty--glass' },
+    glass: {
+      strong: 'ui-empty--glass ui-glass-strong',
+      subtle: 'ui-empty--glass ui-glass-subtle',
+      true: 'ui-empty--glass'
+    },
     variant: { compact: 'ui-empty--compact' }
   },
   baseClassName: 'ui-empty',
@@ -1187,7 +1188,10 @@ export const defineLumenEmpty = (registry: LumenCustomElementRegistry = customEl
   defineLumenElement(lumenEmptyElementConfig, LumenEmptyElement, registry)
 }
 
-export const lumenKbdElementConfig = { baseClassName: 'ui-kbd', tagName: 'lumen-kbd' } as const satisfies LumenElementConfig
+export const lumenKbdElementConfig = {
+  baseClassName: 'ui-kbd',
+  tagName: 'lumen-kbd'
+} as const satisfies LumenElementConfig
 export const LumenKbdElement = createLumenElementClass(lumenKbdElementConfig)
 export const defineLumenKbd = (registry: LumenCustomElementRegistry = customElements): void => {
   defineLumenElement(lumenKbdElementConfig, LumenKbdElement, registry)
@@ -1204,7 +1208,10 @@ export const defineLumenLink = (registry: LumenCustomElementRegistry = customEle
   defineLumenElement(lumenLinkElementConfig, LumenLinkElement, registry)
 }
 
-export const lumenSkipLinkElementConfig = { baseClassName: 'ui-skip-link', tagName: 'lumen-skip-link' } as const satisfies LumenElementConfig
+export const lumenSkipLinkElementConfig = {
+  baseClassName: 'ui-skip-link',
+  tagName: 'lumen-skip-link'
+} as const satisfies LumenElementConfig
 export const LumenSkipLinkElement = createLumenElementClass(lumenSkipLinkElementConfig)
 export const defineLumenSkipLink = (registry: LumenCustomElementRegistry = customElements): void => {
   defineLumenElement(lumenSkipLinkElementConfig, LumenSkipLinkElement, registry)

@@ -39,11 +39,13 @@ for (const width of [390, 1440]) {
     const chart = page.locator('.ui-scatter-chart')
 
     await expect(chart.locator('.ui-chart__legend li')).toHaveCount(3)
-    const bubbles = await chart.locator('.ui-scatter-chart__marks circle').evaluateAll(elements => elements.map(element => ({
-      x: Number(element.getAttribute('cx')),
-      y: Number(element.getAttribute('cy')),
-      radius: Number(element.getAttribute('r'))
-    })))
+    const bubbles = await chart.locator('.ui-scatter-chart__marks circle').evaluateAll(elements =>
+      elements.map(element => ({
+        x: Number(element.getAttribute('cx')),
+        y: Number(element.getAttribute('cy')),
+        radius: Number(element.getAttribute('r'))
+      }))
+    )
 
     expect(bubbles).toHaveLength(22)
     for (const bubble of bubbles) {

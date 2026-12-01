@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { SwipeCard } from './index.js'
 
@@ -36,7 +36,13 @@ const query = (selector: string): HTMLElement => {
 
 const pointer = (target: Element, type: string, x: number, time: number): void => {
   const event = new PointerEvent(type, {
-    bubbles: true, button: 0, cancelable: true, clientX: x, clientY: 0, isPrimary: true, pointerId: 1
+    bubbles: true,
+    button: 0,
+    cancelable: true,
+    clientX: x,
+    clientY: 0,
+    isPrimary: true,
+    pointerId: 1
   })
 
   Object.defineProperty(event, 'timeStamp', { value: time })
@@ -60,7 +66,7 @@ const renderCard = (onSwipe: (direction: 'end' | 'start') => void): void => {
 }
 
 describe('SwipeCard', () => {
-  test('server-renders the shared markup contract with visible buttons and a polite status', () => {
+  it('server-renders the shared markup contract with visible buttons and a polite status', () => {
     const html = renderToStaticMarkup(
       <SwipeCard endAction={{ label: 'Save' }} label="Article" startAction={{ label: 'Skip', tone: 'danger' }}>
         Body
@@ -80,7 +86,7 @@ describe('SwipeCard', () => {
     expect(html).toContain('Swipe the card, press the left or right arrow key, or use the buttons below.')
   })
 
-  test('calls onSwipe once per commit from buttons, keys, and drags', () => {
+  it('calls onSwipe once per commit from buttons, keys, and drags', () => {
     const onSwipe = vi.fn<(direction: 'end' | 'start') => void>()
 
     renderCard(onSwipe)
@@ -97,7 +103,7 @@ describe('SwipeCard', () => {
     expect(query('[data-slot="swipe-card-status"]').textContent).toBe('Saved for later')
   })
 
-  test('commits from the arrow keys on the focused card', () => {
+  it('commits from the arrow keys on the focused card', () => {
     const onSwipe = vi.fn<(direction: 'end' | 'start') => void>()
 
     renderCard(onSwipe)
@@ -113,7 +119,7 @@ describe('SwipeCard', () => {
     expect(onSwipe).toHaveBeenCalledWith('start')
   })
 
-  test('commits a pointer drag past the threshold', () => {
+  it('commits a pointer drag past the threshold', () => {
     const onSwipe = vi.fn<(direction: 'end' | 'start') => void>()
 
     renderCard(onSwipe)
@@ -133,7 +139,7 @@ describe('SwipeCard', () => {
     expect(query('.ui-swipe-card').dataset.state).toBe('swiped')
   })
 
-  test('uses the latest onSwipe and releases the controller on unmount', () => {
+  it('uses the latest onSwipe and releases the controller on unmount', () => {
     const first = vi.fn<(direction: 'end' | 'start') => void>()
     const second = vi.fn<(direction: 'end' | 'start') => void>()
 

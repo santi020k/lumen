@@ -32,15 +32,15 @@ Link to the root README or package README when the reader needs setup context.
 
 The shared token vocabulary is the brand contract:
 
-| Role | Tokens |
-| --- | --- |
-| Base surfaces | `canvas`, `surface`, `surface-muted`, `surface-strong` |
-| Text | `ink`, `ink-soft`, `ink-muted` |
-| Borders | `line` |
-| Action color | `brand`, `brand-solid`, `brand-soft` |
-| On-color foregrounds | `on-brand`, `on-danger` |
-| Secondary accent | `accent` |
-| Status | `success`, `warning`, `danger` |
+| Role                 | Tokens                                                 |
+| -------------------- | ------------------------------------------------------ |
+| Base surfaces        | `canvas`, `surface`, `surface-muted`, `surface-strong` |
+| Text                 | `ink`, `ink-soft`, `ink-muted`                         |
+| Borders              | `line`                                                 |
+| Action color         | `brand`, `brand-solid`, `brand-soft`                   |
+| On-color foregrounds | `on-brand`, `on-danger`                                |
+| Secondary accent     | `accent`                                               |
+| Status               | `success`, `warning`, `danger`                         |
 
 Default Lumen 6 uses cool near-white surfaces in light mode and graphite surfaces in dark mode.
 Primary actions use flat ink fills with a contrasting foreground; violet identifies links, focus,
@@ -49,6 +49,9 @@ its semantic red independently of prominence. Inter is self-hosted from the shar
 Controls use compact rounded rectangles; larger content surfaces use more generous corners.
 Establish separation with spacing and tonal grouping first, then fine borders where an edge
 explains containment or interaction. Avoid gradients and permanent shadows on ordinary controls.
+
+Lumen Classic is the opt-in previous identity: warm paper, deep cyan/teal actions, Montserrat,
+and 6/10/12px corners. Use `data-lumen-preset="classic"` to retain that appearance.
 
 These are the default foundations, not a docs-only preset. The same semantic palette and font
 mapping reach the web and native adapters. Paper, Field, Clay, Luminous, Voltage, Signal, Kinjar,
@@ -106,11 +109,11 @@ provide pause controls, and honor reduced motion. See the [integration guide](ht
 These are curated uses of existing themes, not additional theme names or new component APIs.
 The default Lumen identity stays precise, tactile, and editorial across all three directions.
 
-| Direction | Starting theme | Composition | Interaction |
-| --- | --- | --- | --- |
-| Product | Voltage or Lumen | Compact controls, open metric strips, grouped rows, one focal work area | Immediate feedback, quiet secondary actions |
-| Editorial | Paper | Confident headings, generous reading rhythm, image-led features, unboxed lists | Subtle disclosures and purposeful navigation |
-| Expressive | Signal | Selective color and shape emphasis, bold focal content, restrained supporting regions | Tactile press feedback and short state transitions |
+| Direction  | Starting theme   | Composition                                                                           | Interaction                                        |
+| ---------- | ---------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Product    | Voltage or Lumen | Compact controls, open metric strips, grouped rows, one focal work area               | Immediate feedback, quiet secondary actions        |
+| Editorial  | Paper            | Confident headings, generous reading rhythm, image-led features, unboxed lists        | Subtle disclosures and purposeful navigation       |
+| Expressive | Signal           | Selective color and shape emphasis, bold focal content, restrained supporting regions | Tactile press feedback and short state transitions |
 
 Choose a direction for the whole screen before styling individual components. Compare the same
 content at phone and desktop widths in both schemes; a theme must not change information order or
@@ -118,13 +121,13 @@ application state. Use the workspace, commerce, and editorial templates as compo
 
 ### Materials by purpose
 
-| Material | Use | Avoid |
-| --- | --- | --- |
-| Canvas / open layout | Reading flow, metric summaries, adjacent sections | An enclosing card around every section |
-| Tonal surface | Supporting groups; `Card variant="muted"` | Treating a quiet group as a raised interactive object |
-| Contained surface | Independent content; default Card | Repeated borders on nested children |
-| Interactive surface | A genuinely interactive card with an accessible action | Hover elevation suggesting an action on static content |
-| Translucent surface | Selected floating navigation and transient controls with the public glass prop | Dense forms, long reading, or nested glass layers |
+| Material             | Use                                                                            | Avoid                                                  |
+| -------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Canvas / open layout | Reading flow, metric summaries, adjacent sections                              | An enclosing card around every section                 |
+| Tonal surface        | Supporting groups; `Card variant="muted"`                                      | Treating a quiet group as a raised interactive object  |
+| Contained surface    | Independent content; default Card                                              | Repeated borders on nested children                    |
+| Interactive surface  | A genuinely interactive card with an accessible action                         | Hover elevation suggesting an action on static content |
+| Translucent surface  | Selected floating navigation and transient controls with the public glass prop | Dense forms, long reading, or nested glass layers      |
 
 Keep content behind translucent controls readable, use opaque fallbacks where needed, and leave
 focus rings unclipped. Glass is an optional material, not the default v6 identity.
@@ -158,13 +161,13 @@ It should never compete with the content.
 
 ### Interaction roles
 
-| Role | Treatment | Reduced motion |
-| --- | --- | --- |
-| Press | Brief tactile feedback only on enabled controls | Color/state feedback without movement |
-| Selection | A clearly filled or outlined active item; do not rely on animation to identify it | Active state changes immediately |
-| Disclosure | Short open/close feedback without moving unrelated content | Immediate visibility change |
-| Overlay | Establish the foreground layer and retain focus/dismissal behavior | Immediate presentation with the same focus behavior |
-| Async action | Reserve label/spinner space, prevent duplicate submission, announce the outcome | Static progress text and the same outcome announcement |
+| Role         | Treatment                                                                         | Reduced motion                                         |
+| ------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Press        | Brief tactile feedback only on enabled controls                                   | Color/state feedback without movement                  |
+| Selection    | A clearly filled or outlined active item; do not rely on animation to identify it | Active state changes immediately                       |
+| Disclosure   | Short open/close feedback without moving unrelated content                        | Immediate visibility change                            |
+| Overlay      | Establish the foreground layer and retain focus/dismissal behavior                | Immediate presentation with the same focus behavior    |
+| Async action | Reserve label/spinner space, prevent duplicate submission, announce the outcome   | Static progress text and the same outcome announcement |
 
 Use existing durations and easing. Do not animate all properties or add springs to every control.
 The application owns request cancellation, retries, success messages, and persistence; styling

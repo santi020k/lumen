@@ -21,15 +21,15 @@ export const lumenReorderableListLabels: Readonly<LumenReorderableListLabels> = 
   dropped: 'Dropped {item} at position {position} of {count}.',
   grabbed: 'Grabbed {item}. Position {position} of {count}.',
   handle: 'Reorder {item}',
-  instructions: 'Press Space or Enter on a reorder handle to grab an item. Use the up and down arrow keys to move it, Space or Enter to drop it, and Escape to cancel.',
+  instructions:
+    'Press Space or Enter on a reorder handle to grab an item. Use the up and down arrow keys to move it, Space or Enter to drop it, and Escape to cancel.',
   moveDown: 'Move {item} down',
   moveUp: 'Move {item} up',
   moved: 'Moved {item} to position {position} of {count}.'
 }
 
-export const resolveLumenReorderableListLabels = (overrides?: unknown): LumenReorderableListLabels => (
+export const resolveLumenReorderableListLabels = (overrides?: unknown): LumenReorderableListLabels =>
   resolveLumenMessageOverrides({ ...lumenReorderableListLabels }, overrides)
-)
 
 export type LumenReorderableListMessage = Exclude<keyof LumenReorderableListLabels, 'instructions'>
 
@@ -91,17 +91,23 @@ export type LumenReorderKeyAction = 'cancel' | 'first' | 'last' | 'next' | 'prev
 /** Maps a key pressed while an item is grabbed. Space and Enter drop through native button activation. */
 export const resolveLumenReorderKey = (key: string): LumenReorderKeyAction | undefined => {
   switch (key) {
-    case 'ArrowUp': return 'previous'
+    case 'ArrowUp':
+      return 'previous'
 
-    case 'ArrowDown': return 'next'
+    case 'ArrowDown':
+      return 'next'
 
-    case 'Home': return 'first'
+    case 'Home':
+      return 'first'
 
-    case 'End': return 'last'
+    case 'End':
+      return 'last'
 
-    case 'Escape': return 'cancel'
+    case 'Escape':
+      return 'cancel'
 
-    default: return undefined
+    default:
+      return undefined
   }
 }
 
@@ -114,13 +120,17 @@ export const resolveLumenReorderKeyTarget = (
   const last = Math.max(0, count - 1)
 
   switch (action) {
-    case 'first': return 0
+    case 'first':
+      return 0
 
-    case 'last': return last
+    case 'last':
+      return last
 
-    case 'previous': return Math.max(0, index - 1)
+    case 'previous':
+      return Math.max(0, index - 1)
 
-    case 'next': return Math.min(last, index + 1)
+    case 'next':
+      return Math.min(last, index + 1)
   }
 }
 
@@ -266,25 +276,29 @@ export const createLumenReorderableListController = (
   let moving = false
   let observer: MutationObserver | undefined
 
-  const labels = (): LumenReorderableListLabels => resolveLumenReorderableListLabels(
-    options.getLabels ? options.getLabels() : readAttributeLabels(root)
-  )
+  const labels = (): LumenReorderableListLabels =>
+    resolveLumenReorderableListLabels(options.getLabels ? options.getLabels() : readAttributeLabels(root))
 
   const owns = (element: Element | null): boolean => element?.closest('[data-ui-reorderable-list]') === root
 
-  const list = (): HTMLElement | undefined => Array.from(root.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-items"]'))
-    .find(owns)
+  const list = (): HTMLElement | undefined =>
+    Array.from(root.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-items"]')).find(owns)
 
   const items = (): HTMLElement[] => {
     const container = list()
 
-    return container ?
-      Array.from(container.children).filter((child): child is HTMLElement => child instanceof HTMLElement && child.dataset.slot === 'reorderable-list-item') :
-      []
+    return container
+      ? Array.from(container.children).filter(
+          (child): child is HTMLElement =>
+            child instanceof HTMLElement && child.dataset.slot === 'reorderable-list-item'
+        )
+      : []
   }
 
-  const part = (item: HTMLElement, slot: string): HTMLElement | undefined => Array.from(item.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`))
-    .find(element => element.closest('[data-slot="reorderable-list-item"]') === item)
+  const part = (item: HTMLElement, slot: string): HTMLElement | undefined =>
+    Array.from(item.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`)).find(
+      element => element.closest('[data-slot="reorderable-list-item"]') === item
+    )
 
   const itemId = (item: HTMLElement): string => {
     const value = item.dataset.value?.trim()
@@ -298,11 +312,11 @@ export const createLumenReorderableListController = (
     return item.dataset.value
   }
 
-  const itemLabel = (item: HTMLElement): string => (
+  const itemLabel = (item: HTMLElement): string =>
     item.dataset.label?.trim() || part(item, 'reorderable-list-content')?.textContent.trim() || itemId(item)
-  )
 
-  const isDisabled = (item: HTMLElement): boolean => item.hasAttribute('data-disabled') || item.getAttribute('aria-disabled') === 'true'
+  const isDisabled = (item: HTMLElement): boolean =>
+    item.hasAttribute('data-disabled') || item.getAttribute('aria-disabled') === 'true'
 
   const status = (): HTMLElement => {
     const existing = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-status"]')).find(owns)
@@ -355,7 +369,12 @@ export const createLumenReorderableListController = (
     let handle = part(item, 'reorderable-list-handle')
 
     if (!handle) {
-      handle = createControl(document, 'ui-reorderable-list__handle', 'reorderable-list-handle', lumenReorderableListIcons.handle)
+      handle = createControl(
+        document,
+        'ui-reorderable-list__handle',
+        'reorderable-list-handle',
+        lumenReorderableListIcons.handle
+      )
 
       generated.add(handle)
 
@@ -373,7 +392,12 @@ export const createLumenReorderableListController = (
 
       moves.append(
         createControl(document, 'ui-reorderable-list__move', 'reorderable-list-move-up', lumenReorderableListIcons.up),
-        createControl(document, 'ui-reorderable-list__move', 'reorderable-list-move-down', lumenReorderableListIcons.down)
+        createControl(
+          document,
+          'ui-reorderable-list__move',
+          'reorderable-list-move-down',
+          lumenReorderableListIcons.down
+        )
       )
 
       generated.add(moves)
@@ -383,7 +407,9 @@ export const createLumenReorderableListController = (
   }
 
   const instructionsId = (): string => {
-    const existing = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-instructions"]')).find(owns)
+    const existing = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="reorderable-list-instructions"]')).find(
+      owns
+    )
     const instructions = existing ?? document.createElement('p')
 
     if (!existing) {
@@ -536,7 +562,9 @@ export const createLumenReorderableListController = (
 
     if (!detail) return true
 
-    const accepted = root.dispatchEvent(new CustomEvent<LumenReorderDetail>('ui:reorder', { bubbles: true, cancelable: true, detail }))
+    const accepted = root.dispatchEvent(
+      new CustomEvent<LumenReorderDetail>('ui:reorder', { bubbles: true, cancelable: true, detail })
+    )
 
     if (!accepted) restore(originalOrder)
 
@@ -632,107 +660,127 @@ export const createLumenReorderableListController = (
     moveBy(item, up ? -1 : 1)
   }
 
-  root.addEventListener('click', event => {
-    const handle = controlFor(event.target, 'reorderable-list-handle')
+  root.addEventListener(
+    'click',
+    event => {
+      const handle = controlFor(event.target, 'reorderable-list-handle')
 
-    if (handle) toggleGrab(handle)
-    else activateMoveButton(event.target)
-  }, { signal })
+      if (handle) toggleGrab(handle)
+      else activateMoveButton(event.target)
+    },
+    { signal }
+  )
 
-  root.addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.isComposing) return
+  root.addEventListener(
+    'keydown',
+    event => {
+      if (event.defaultPrevented || event.isComposing) return
 
-    const active = session
+      const active = session
 
-    if (!active) return
+      if (!active) return
 
-    const action = resolveLumenReorderKey(event.key)
+      const action = resolveLumenReorderKey(event.key)
 
-    if (!action) return
+      if (!action) return
 
-    event.preventDefault()
+      event.preventDefault()
 
-    if (action === 'cancel') {
-      cancel()
+      if (action === 'cancel') {
+        cancel()
 
-      return
-    }
-
-    if (active.input !== 'keyboard') return
-
-    const current = items()
-    const target = resolveLumenReorderKeyTarget(action, current.indexOf(active.item), current.length)
-
-    if (target === current.indexOf(active.item)) return
-
-    place(active.item, target)
-
-    sync()
-
-    announce('moved', active.item)
-  }, { signal })
-
-  root.addEventListener('focusout', event => {
-    const active = session
-
-    if (moving || active?.input !== 'keyboard') return
-
-    const next = event.relatedTarget
-
-    if (next instanceof Node && active.item.contains(next)) return
-
-    cancel()
-  }, { signal })
-
-  root.addEventListener('pointerdown', event => {
-    const handle = controlFor(event.target, 'reorderable-list-handle')
-    const item = itemFor(handle ?? null)
-
-    if (!handle || !item || isDisabled(item) || (event.pointerType === 'mouse' && event.button !== 0)) return
-
-    pointer = { active: false, handle, item, pointerId: event.pointerId, startY: event.clientY }
-  }, { signal })
-
-  root.addEventListener('pointermove', event => {
-    const state = pointer
-
-    if (state?.pointerId !== event.pointerId) return
-
-    if (!state.active) {
-      if (Math.abs(event.clientY - state.startY) < lumenReorderDragThreshold) return
-
-      state.active = true
-
-      if (session) cancel()
-
-      pointer = state
-
-      if (typeof state.handle.setPointerCapture === 'function') {
-        try {
-          state.handle.setPointerCapture(event.pointerId)
-        } catch {
-          // The pointer may already be released; the drag still follows bubbling move events.
-        }
+        return
       }
 
-      begin(state.item, 'pointer')
-    }
+      if (active.input !== 'keyboard') return
 
-    event.preventDefault()
+      const current = items()
+      const target = resolveLumenReorderKeyTarget(action, current.indexOf(active.item), current.length)
 
-    const others = items().filter(candidate => candidate !== state.item)
+      if (target === current.indexOf(active.item)) return
 
-    const midpoints = others.map(candidate => {
-      const rect = candidate.getBoundingClientRect()
+      place(active.item, target)
 
-      return rect.top + (rect.height / 2)
-    })
+      sync()
 
-    const current = items().indexOf(state.item)
-    const target = resolveLumenReorderPointerIndex(midpoints, event.clientY, current)
+      announce('moved', active.item)
+    },
+    { signal }
+  )
 
-    if (target !== current) place(state.item, target)
-  }, { signal })
+  root.addEventListener(
+    'focusout',
+    event => {
+      const active = session
+
+      if (moving || active?.input !== 'keyboard') return
+
+      const next = event.relatedTarget
+
+      if (next instanceof Node && active.item.contains(next)) return
+
+      cancel()
+    },
+    { signal }
+  )
+
+  root.addEventListener(
+    'pointerdown',
+    event => {
+      const handle = controlFor(event.target, 'reorderable-list-handle')
+      const item = itemFor(handle ?? null)
+
+      if (!handle || !item || isDisabled(item) || (event.pointerType === 'mouse' && event.button !== 0)) return
+
+      pointer = { active: false, handle, item, pointerId: event.pointerId, startY: event.clientY }
+    },
+    { signal }
+  )
+
+  root.addEventListener(
+    'pointermove',
+    event => {
+      const state = pointer
+
+      if (state?.pointerId !== event.pointerId) return
+
+      if (!state.active) {
+        if (Math.abs(event.clientY - state.startY) < lumenReorderDragThreshold) return
+
+        state.active = true
+
+        if (session) cancel()
+
+        pointer = state
+
+        if (typeof state.handle.setPointerCapture === 'function') {
+          try {
+            state.handle.setPointerCapture(event.pointerId)
+          } catch {
+            // The pointer may already be released; the drag still follows bubbling move events.
+          }
+        }
+
+        begin(state.item, 'pointer')
+      }
+
+      event.preventDefault()
+
+      const others = items().filter(candidate => candidate !== state.item)
+
+      const midpoints = others.map(candidate => {
+        const rect = candidate.getBoundingClientRect()
+
+        return rect.top + rect.height / 2
+      })
+
+      const current = items().indexOf(state.item)
+      const target = resolveLumenReorderPointerIndex(midpoints, event.clientY, current)
+
+      if (target !== current) place(state.item, target)
+    },
+    { signal }
+  )
 
   const finishPointer = (event: PointerEvent, commitMove: boolean): void => {
     const state = pointer
@@ -749,13 +797,21 @@ export const createLumenReorderableListController = (
     else cancel()
   }
 
-  root.addEventListener('pointerup', event => {
-    finishPointer(event, true)
-  }, { signal })
+  root.addEventListener(
+    'pointerup',
+    event => {
+      finishPointer(event, true)
+    },
+    { signal }
+  )
 
-  root.addEventListener('pointercancel', event => {
-    finishPointer(event, false)
-  }, { signal })
+  root.addEventListener(
+    'pointercancel',
+    event => {
+      finishPointer(event, false)
+    },
+    { signal }
+  )
 
   sync()
 

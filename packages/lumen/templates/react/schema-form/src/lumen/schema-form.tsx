@@ -1,6 +1,3 @@
-import type { ReactNode, SyntheticEvent } from 'react'
-import { useLayoutEffect, useRef, useState } from 'react'
-
 import {
   type LumenFormErrorInput,
   type LumenFormErrors,
@@ -9,10 +6,12 @@ import {
   normalizeLumenSchemaIssues
 } from '@santi020k/lumen-core'
 import { Alert, ErrorSummary, Form } from '@santi020k/lumen-react'
+import type { ReactNode, SyntheticEvent } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 type SchemaResult<Output> =
-  | { readonly issues?: undefined, readonly value: Output } |
-  { readonly issues: readonly LumenSchemaIssue[] }
+  | { readonly issues?: undefined; readonly value: Output }
+  | { readonly issues: readonly LumenSchemaIssue[] }
 
 /**
  * The Standard Schema surface this recipe reads. Zod, Valibot and ArkType schemas implement it, so
@@ -48,9 +47,8 @@ export interface SchemaFormRecipeProps<Output> {
 
 const emptyErrors: LumenFormErrors = { fields: [], form: [] }
 
-const defaultInput = (form: HTMLFormElement): Record<string, FormDataEntryValue> => (
+const defaultInput = (form: HTMLFormElement): Record<string, FormDataEntryValue> =>
   Object.fromEntries(new FormData(form))
-)
 
 // Links a schema path such as `email` to the control with that name, so summary links and focus work.
 const controlIdFor = (form: HTMLFormElement, name: string): string | undefined => {
@@ -61,7 +59,16 @@ const controlIdFor = (form: HTMLFormElement, name: string): string | undefined =
 
 /** Schema rules, requests, authorization and idempotency stay in the supplied schema and callbacks. */
 export const SchemaFormRecipe = <Output,>({
-  children, failureMessage, id, label, schema, submit, successMessage, summaryHeading, toInput = defaultInput, onFailure
+  children,
+  failureMessage,
+  id,
+  label,
+  schema,
+  submit,
+  successMessage,
+  summaryHeading,
+  toInput = defaultInput,
+  onFailure
 }: SchemaFormRecipeProps<Output>) => {
   const formRef = useRef<HTMLFormElement>(null)
   const activeRef = useRef(false)
@@ -89,13 +96,11 @@ export const SchemaFormRecipe = <Output,>({
   }, [errors, focusErrors])
 
   // Standard Schema validators may answer synchronously or asynchronously.
-  const validate = (form: HTMLFormElement): Promise<SchemaResult<Output>> => (
+  const validate = (form: HTMLFormElement): Promise<SchemaResult<Output>> =>
     Promise.resolve(schema['~standard'].validate(toInput(form)))
-  )
 
-  const toErrors = (form: HTMLFormElement, issues: readonly LumenSchemaIssue[]): LumenFormErrors => (
+  const toErrors = (form: HTMLFormElement, issues: readonly LumenSchemaIssue[]): LumenFormErrors =>
     normalizeLumenSchemaIssues(issues, name => controlIdFor(form, name))
-  )
 
   // After the first attempt, edits re-run the schema so fixed fields clear without another submit.
   // A validator that throws or rejects becomes a form-level message instead of an unhandled rejection.
@@ -188,10 +193,10 @@ export const SchemaFormRecipe = <Output,>({
       noValidate
       status={pending ? 'submitting' : 'idle'}
       onSubmit={event => {
-        void handleSubmit(event)
+        handleSubmit(event).catch(reportError)
       }}
       onChange={event => {
-        void revalidate(event.currentTarget)
+        revalidate(event.currentTarget).catch(reportError)
       }}
       onReset={event => {
         if (activeRef.current) {

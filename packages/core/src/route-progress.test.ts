@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   createLumenRouteProgressController,
@@ -35,13 +35,13 @@ afterEach(() => {
 })
 
 describe('nextLumenRouteProgressValue', () => {
-  test('starts non-finite or low values at the start value', () => {
+  it('starts non-finite or low values at the start value', () => {
     expect(nextLumenRouteProgressValue(Number.NaN)).toBe(lumenRouteProgressStartValue)
     expect(nextLumenRouteProgressValue(Number.POSITIVE_INFINITY)).toBe(lumenRouteProgressStartValue)
     expect(nextLumenRouteProgressValue(-1)).toBe(lumenRouteProgressStartValue)
   })
 
-  test('slows down as it approaches the cap and never passes it', () => {
+  it('slows down as it approaches the cap and never passes it', () => {
     const early = nextLumenRouteProgressValue(0.1) - 0.1
     const late = nextLumenRouteProgressValue(0.9) - 0.9
     let current = 0
@@ -56,7 +56,7 @@ describe('nextLumenRouteProgressValue', () => {
 })
 
 describe('resolveLumenRouteProgressDelay', () => {
-  test('accepts nonnegative numbers and numeric strings, otherwise the default', () => {
+  it('accepts nonnegative numbers and numeric strings, otherwise the default', () => {
     expect(resolveLumenRouteProgressDelay('0')).toBe(0)
     expect(resolveLumenRouteProgressDelay(300)).toBe(300)
     expect(resolveLumenRouteProgressDelay('-5')).toBe(lumenRouteProgressDefaults.delay)
@@ -66,7 +66,7 @@ describe('resolveLumenRouteProgressDelay', () => {
 })
 
 describe('createLumenRouteProgressController', () => {
-  test('stays hidden from assistive technology while idle', () => {
+  it('stays hidden from assistive technology while idle', () => {
     const root = createRoot()
     const controller = createLumenRouteProgressController(root, { reducedMotion: false })
 
@@ -76,7 +76,7 @@ describe('createLumenRouteProgressController', () => {
     expect(root.hasAttribute('role')).toBe(false)
   })
 
-  test('waits out the delay so fast page loads never flash the bar', () => {
+  it('waits out the delay so fast page loads never flash the bar', () => {
     const root = createRoot()
     const controller = createLumenRouteProgressController(root, { reducedMotion: false })
 
@@ -96,7 +96,7 @@ describe('createLumenRouteProgressController', () => {
     expect(root.hasAttribute('role')).toBe(false)
   })
 
-  test('shows a named progressbar that trickles, then completes and hides', () => {
+  it('shows a named progressbar that trickles, then completes and hides', () => {
     const root = createRoot()
     const controller = createLumenRouteProgressController(root, { label: 'Loading docs', reducedMotion: false })
 
@@ -130,7 +130,7 @@ describe('createLumenRouteProgressController', () => {
     expect(root.hasAttribute('role')).toBe(false)
   })
 
-  test('reads the label from data-label and restarts from the complete phase', () => {
+  it('reads the label from data-label and restarts from the complete phase', () => {
     const root = createRoot()
 
     root.dataset.label = 'Cargando'
@@ -152,7 +152,7 @@ describe('createLumenRouteProgressController', () => {
     expect(controller.state).toBe('loading')
   })
 
-  test('shows a static bar without trickling when motion is reduced', () => {
+  it('shows a static bar without trickling when motion is reduced', () => {
     const root = createRoot()
     const controller = createLumenRouteProgressController(root, { reducedMotion: () => true })
 
@@ -171,7 +171,7 @@ describe('createLumenRouteProgressController', () => {
     expect(controller.state).toBe('idle')
   })
 
-  test('follows prefers-reduced-motion by default', () => {
+  it('follows prefers-reduced-motion by default', () => {
     const matchMedia = vi.fn((query: string) => ({ matches: query.includes('reduce') }))
 
     const view = document.defaultView
@@ -195,7 +195,7 @@ describe('createLumenRouteProgressController', () => {
     Reflect.deleteProperty(view, 'matchMedia')
   })
 
-  test('destroy clears pending timers and returns to idle', () => {
+  it('destroy clears pending timers and returns to idle', () => {
     const root = createRoot()
     const controller = createLumenRouteProgressController(root, { reducedMotion: false })
 

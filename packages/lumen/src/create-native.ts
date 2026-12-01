@@ -21,13 +21,16 @@ export const lumenStarterToolchains = {
   vite: '^8.4.0'
 } as const
 
-const json = (value: unknown): string => JSON.stringify(value, null, 2) + '\n'
+const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 
-const nativeTheme = (config: LumenCreateConfig): { imports: string, props: string } => {
+const nativeTheme = (config: LumenCreateConfig): { imports: string; props: string } => {
   const { theme, scheme } = config
 
   if (theme === 'paper' || theme === 'field' || theme === 'santi020k') {
-    return { imports: `import { ${theme}Theme } from '@santi020k/lumen-react-native/themes/${theme}'\n`, props: `scheme="${scheme}" definition={${theme}Theme}` }
+    return {
+      imports: `import { ${theme}Theme } from '@santi020k/lumen-react-native/themes/${theme}'\n`,
+      props: `scheme="${scheme}" definition={${theme}Theme}`
+    }
   }
 
   const preset = theme === 'studio' || theme === 'glass' ? ` preset="${theme}"` : ''
@@ -39,7 +42,8 @@ const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lum
   const theme = nativeTheme(config)
 
   return [
-    { path: 'package.json',
+    {
+      path: 'package.json',
       source: json({
         name: 'my-lumen-app',
         version: '0.0.0',
@@ -54,12 +58,28 @@ const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lum
           'react-native-svg': lumenStarterToolchains.svg,
           'react-native-safe-area-context': lumenStarterToolchains.safeArea
         },
-        devDependencies: { '@types/react': lumenStarterToolchains.reactTypes, typescript: lumenStarterToolchains.typescript }
-      }) },
-    { path: 'app.json', source: json({ expo: { name: 'My Lumen App', slug: 'my-lumen-app', version: '1.0.0', userInterfaceStyle: 'automatic' } }) },
-    { path: 'tsconfig.json', source: json({ extends: 'expo/tsconfig.base', compilerOptions: { strict: true, noEmit: true } }) },
-    { path: 'index.ts', source: 'import { registerRootComponent } from \'expo\'\nimport App from \'./App\'\n\nregisterRootComponent(App)\n' },
-    { path: 'App.tsx',
+        devDependencies: {
+          '@types/react': lumenStarterToolchains.reactTypes,
+          typescript: lumenStarterToolchains.typescript
+        }
+      })
+    },
+    {
+      path: 'app.json',
+      source: json({
+        expo: { name: 'My Lumen App', slug: 'my-lumen-app', version: '1.0.0', userInterfaceStyle: 'automatic' }
+      })
+    },
+    {
+      path: 'tsconfig.json',
+      source: json({ extends: 'expo/tsconfig.base', compilerOptions: { strict: true, noEmit: true } })
+    },
+    {
+      path: 'index.ts',
+      source: "import { registerRootComponent } from 'expo'\nimport App from './App'\n\nregisterRootComponent(App)\n"
+    },
+    {
+      path: 'App.tsx',
       source: `import { useState } from 'react'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { LumenButton, LumenProvider, LumenSurface, LumenText } from '@santi020k/lumen-react-native'
@@ -81,7 +101,8 @@ export default function App() {
     </SafeAreaProvider>
   )
 }
-` }
+`
+    }
   ]
 }
 
@@ -89,12 +110,14 @@ const swiftFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lu
   const { theme, scheme } = config
   const preset = theme === 'studio' || theme === 'glass' ? theme : 'default'
 
-  const modifier = theme === 'paper' || theme === 'field' || theme === 'santi020k' ?
-    `.lumenThemeScope(.${theme}, scheme: .${scheme})` :
-    `.lumenTheme(LumenTheme(preset: .${preset}, scheme: .${scheme}))`
+  const modifier =
+    theme === 'paper' || theme === 'field' || theme === 'santi020k'
+      ? `.lumenThemeScope(.${theme}, scheme: .${scheme})`
+      : `.lumenTheme(LumenTheme(preset: .${preset}, scheme: .${scheme}))`
 
   return [
-    { path: 'Package.swift',
+    {
+      path: 'Package.swift',
       source: `// swift-tools-version: 6.0
 import PackageDescription
 
@@ -105,8 +128,10 @@ let package = Package(
     dependencies: [.package(url: "https://github.com/santi020k/lumen", exact: "${release.swiftVersion}")],
     targets: [.target(name: "LumenStarter", dependencies: [.product(name: "LumenUI", package: "lumen")])]
 )
-` },
-    { path: 'Sources/LumenStarter/StarterView.swift',
+`
+    },
+    {
+      path: 'Sources/LumenStarter/StarterView.swift',
       source: `import SwiftUI
 import LumenUI
 
@@ -127,21 +152,31 @@ public struct StarterView: View {
         ${modifier}
     }
 }
-` }
+`
+    }
   ]
 }
 
 const composeFiles = (config: LumenCreateConfig, release: LumenStarterRelease): LumenRegistryFile[] => {
   const { theme, scheme } = config
-  const named = new Map([['paper', 'Paper'], ['field', 'Field'], ['santi020k', 'Santi020k']]).get(theme)
-  const preset = new Map([['studio', 'Studio'], ['glass', 'Glass']]).get(theme) ?? 'Default'
+  const named = new Map([
+    ['paper', 'Paper'],
+    ['field', 'Field'],
+    ['santi020k', 'Santi020k']
+  ]).get(theme)
+  const preset =
+    new Map([
+      ['studio', 'Studio'],
+      ['glass', 'Glass']
+    ]).get(theme) ?? 'Default'
 
-  const wrapper = named ?
-    `LumenThemeScope(LumenNamedThemes.${named}, darkTheme = ${scheme === 'dark'})` :
-    `LumenTheme(darkTheme = ${scheme === 'dark'}, preset = LumenThemePreset.${preset})`
+  const wrapper = named
+    ? `LumenThemeScope(LumenNamedThemes.${named}, darkTheme = ${scheme === 'dark'})`
+    : `LumenTheme(darkTheme = ${scheme === 'dark'}, preset = LumenThemePreset.${preset})`
 
   return [
-    { path: 'LumenStarter.kt',
+    {
+      path: 'LumenStarter.kt',
       source: `package com.example.lumen.starter
 
 import androidx.compose.foundation.layout.Column
@@ -173,19 +208,23 @@ fun LumenStarter() {
         }
     }
 }
-` },
-    { path: 'lumen-dependency.gradle.kts',
+`
+    },
+    {
+      path: 'lumen-dependency.gradle.kts',
       source: `// Add this dependency to the existing Compose application's dependencies block.
 dependencies {
     implementation("com.santi020k:lumen-compose:${release.composeVersion}")
 }
 // Keep mavenCentral() in the application's dependencyResolutionManagement repositories.
-` }
+`
+    }
   ]
 }
 
 export const createNativeStarterFiles = (
-  config: LumenCreateConfig, release: LumenStarterRelease
+  config: LumenCreateConfig,
+  release: LumenStarterRelease
 ): LumenRegistryFile[] => {
   if (config.framework === 'react-native') return expoFiles(config, release)
 

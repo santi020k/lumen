@@ -31,67 +31,91 @@ export const initLumenWorldMapPan = (viewport: HTMLElement, signal: AbortSignal)
     }, 0)
   }
 
-  viewport.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || event.pointerType === 'touch' || viewport.dataset.panEnabled !== 'true') return
+  viewport.addEventListener(
+    'pointerdown',
+    event => {
+      if (event.button !== 0 || event.pointerType === 'touch' || viewport.dataset.panEnabled !== 'true') return
 
-    drag = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      left: viewport.scrollLeft,
-      top: viewport.scrollTop,
-      moved: false
-    }
-  }, { signal })
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        left: viewport.scrollLeft,
+        top: viewport.scrollTop,
+        moved: false
+      }
+    },
+    { signal }
+  )
 
-  viewport.addEventListener('pointerleave', () => {
-    if (!drag?.moved) drag = undefined
-  }, { signal })
+  viewport.addEventListener(
+    'pointerleave',
+    () => {
+      if (!drag?.moved) drag = undefined
+    },
+    { signal }
+  )
 
-  viewport.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return
+  viewport.addEventListener(
+    'pointermove',
+    event => {
+      if (drag?.id !== event.pointerId) return
 
-    const x = event.clientX - drag.x
-    const y = event.clientY - drag.y
+      const x = event.clientX - drag.x
+      const y = event.clientY - drag.y
 
-    if (!drag.moved && Math.hypot(x, y) < 4) return
+      if (!drag.moved && Math.hypot(x, y) < 4) return
 
-    drag.moved = true
+      drag.moved = true
 
-    viewport.setPointerCapture(drag.id)
+      viewport.setPointerCapture(drag.id)
 
-    viewport.dataset.panning = ''
+      viewport.dataset.panning = ''
 
-    viewport.scrollLeft = drag.left - x
+      viewport.scrollLeft = drag.left - x
 
-    viewport.scrollTop = drag.top - y
+      viewport.scrollTop = drag.top - y
 
-    event.preventDefault()
-  }, { signal })
+      event.preventDefault()
+    },
+    { signal }
+  )
 
   viewport.addEventListener('pointerup', end, { signal })
 
   viewport.addEventListener('pointercancel', end, { signal })
 
-  viewport.addEventListener('lostpointercapture', () => {
-    drag = undefined
+  viewport.addEventListener(
+    'lostpointercapture',
+    () => {
+      drag = undefined
 
-    viewport.removeAttribute('data-panning')
-  }, { signal })
+      viewport.removeAttribute('data-panning')
+    },
+    { signal }
+  )
 
-  viewport.addEventListener('click', event => {
-    if (!suppressClick) return
+  viewport.addEventListener(
+    'click',
+    event => {
+      if (!suppressClick) return
 
-    event.preventDefault()
+      event.preventDefault()
 
-    event.stopImmediatePropagation()
+      event.stopImmediatePropagation()
 
-    suppressClick = false
-  }, { capture: true, signal })
+      suppressClick = false
+    },
+    { capture: true, signal }
+  )
 
-  signal.addEventListener('abort', () => {
-    end()
+  signal.addEventListener(
+    'abort',
+    () => {
+      end()
 
-    clearTimeout(clickTimer)
-  }, { once: true })
+      clearTimeout(clickTimer)
+    },
+    { once: true }
+  )
 }

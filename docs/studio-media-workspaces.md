@@ -34,7 +34,11 @@ Native adapters expose `LumenMediaThumbnail` and `LumenMediaFilmstrip` using vie
 controlled selection callbacks.
 
 ```ts
-import { moveLumenMediaItem, resolveLumenMediaSelection, toggleLumenMediaSelection } from '@santi020k/lumen-core/media-workspace'
+import {
+  moveLumenMediaItem,
+  resolveLumenMediaSelection,
+  toggleLumenMediaSelection
+} from '@santi020k/lumen-core/media-workspace'
 
 const selected = resolveLumenMediaSelection(items, selectedIds)
 const nextSelection = toggleLumenMediaSelection(items, selected, requestedId)

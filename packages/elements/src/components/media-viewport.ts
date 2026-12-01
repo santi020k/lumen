@@ -1,13 +1,18 @@
 import {
   bindLumenMediaViewport,
-  lumenMediaViewportActions,
   type LumenMediaViewportLabels,
+  lumenMediaViewportActions,
   lumenMediaViewportLabels,
   syncLumenMediaViewport
 } from '@santi020k/lumen-core/media-viewport'
 import { type LumenMediaViewportValue, normalizeLumenMediaViewport } from '@santi020k/lumen-core/media-workspace'
 
-import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
+import {
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from '../element-base.js'
 
 export const lumenMediaViewportElementConfig = {
   baseClassName: 'ui-media-viewport',
@@ -22,7 +27,14 @@ export class LumenMediaViewportElement extends LumenElement {
   private copy: LumenMediaViewportLabels = lumenMediaViewportLabels
 
   get value(): LumenMediaViewportValue {
-    return normalizeLumenMediaViewport({ zoom: Number(this.getAttribute('zoom') ?? 1), x: Number(this.getAttribute('pan-x') ?? 0), y: Number(this.getAttribute('pan-y') ?? 0) }, this.maxZoom)
+    return normalizeLumenMediaViewport(
+      {
+        zoom: Number(this.getAttribute('zoom') ?? 1),
+        x: Number(this.getAttribute('pan-x') ?? 0),
+        y: Number(this.getAttribute('pan-y') ?? 0)
+      },
+      this.maxZoom
+    )
   }
 
   set value(value: LumenMediaViewportValue) {
@@ -59,7 +71,9 @@ export class LumenMediaViewportElement extends LumenElement {
       onValueChange: value => {
         this.value = value
 
-        this.dispatchEvent(new CustomEvent<LumenMediaViewportValue>('ui:media-viewport-change', { bubbles: true, detail: value }))
+        this.dispatchEvent(
+          new CustomEvent<LumenMediaViewportValue>('ui:media-viewport-change', { bubbles: true, detail: value })
+        )
       }
     })
 

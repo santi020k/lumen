@@ -46,9 +46,7 @@
   "definitions": {
     "recipeSetup": {
       "type": "object",
-      "required": [
-        "instructions"
-      ],
+      "required": ["instructions"],
       "additionalProperties": false,
       "properties": {
         "dependencies": {

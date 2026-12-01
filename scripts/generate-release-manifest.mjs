@@ -1,7 +1,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
+import { formatGenerated } from './format-generated.mjs'
 import { readCrateVersion } from './sync-dioxus-version.mjs'
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -43,16 +43,17 @@ const umbrellaVersion = packages['@santi020k/lumen']?.version
 if (!umbrellaVersion) throw new Error('Unable to resolve the @santi020k/lumen release version.')
 
 // The release contract for the umbrella major lists the public exports it removes, as module#name.
-const releaseContract = await readJson(join(repositoryRoot, 'registry', `lumen-${umbrellaVersion.split('.')[0]}-contract.json`))
-  .catch(error => {
-    if (error?.code === 'ENOENT') return {}
+const releaseContract = await readJson(
+  join(repositoryRoot, 'registry', `lumen-${umbrellaVersion.split('.')[0]}-contract.json`)
+).catch(error => {
+  if (error?.code === 'ENOENT') return {}
 
-    throw error
-  })
+  throw error
+})
 
-const removedExports = Array.isArray(releaseContract.removedExports) ?
-  releaseContract.removedExports.filter(name => typeof name === 'string').sort() :
-  []
+const removedExports = Array.isArray(releaseContract.removedExports)
+  ? releaseContract.removedExports.filter(name => typeof name === 'string').sort()
+  : []
 
 const migration = {
   codemod: null,
@@ -75,10 +76,7 @@ const manifest = {
   schemaVersion: 1,
   release: {
     compose: {
-      artifacts: [
-        'com.santi020k:lumen-compose',
-        'com.santi020k:lumen-compose-wear'
-      ],
+      artifacts: ['com.santi020k:lumen-compose', 'com.santi020k:lumen-compose-wear'],
       version: composeVersion
     },
     dioxus: {
@@ -113,10 +111,10 @@ if (check) {
   for (const outputPath of outputPaths) {
     const current = await readFile(outputPath, 'utf8').catch(() => '')
 
-    if (current !== desired) {
+    if (current !== formatGenerated(outputPath, desired)) {
       throw new Error(`${relative(repositoryRoot, outputPath)} is stale. Run pnpm run generate:release-manifest.`)
     }
   }
 } else {
-  await Promise.all(outputPaths.map(outputPath => writeFile(outputPath, desired)))
+  await Promise.all(outputPaths.map(outputPath => writeFile(outputPath, formatGenerated(outputPath, desired))))
 }

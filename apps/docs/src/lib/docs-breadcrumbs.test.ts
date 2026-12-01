@@ -33,16 +33,20 @@ test('includes platform and component ancestors for native references', () => {
   const breadcrumbs = getDocsBreadcrumbs('/docs/apple/components/button', 'Button for SwiftUI - Lumen UI')
 
   expect(breadcrumbs.map(item => item.href)).toEqual([
-    '/docs', '/docs/apple', '/docs/apple/components', '/docs/apple/components/button'
+    '/docs',
+    '/docs/apple',
+    '/docs/apple/components',
+    '/docs/apple/components/button'
   ])
   expect(breadcrumbs.at(-1)?.label).toBe('Button for SwiftUI')
 })
 
 test('reuses the visualization directory as the parent of focused chart guides', () => {
-  expect(getDocsBreadcrumbs('/docs/web/data-visualization/accessibility', 'Accessible charts — Lumen UI')
-    .map(item => item.href)).toEqual([
-    '/docs', '/docs/web', '/docs/web/data-visualization', '/docs/web/data-visualization/accessibility'
-  ])
+  expect(
+    getDocsBreadcrumbs('/docs/web/data-visualization/accessibility', 'Accessible charts — Lumen UI').map(
+      item => item.href
+    )
+  ).toEqual(['/docs', '/docs/web', '/docs/web/data-visualization', '/docs/web/data-visualization/accessibility'])
 })
 
 test('keeps shared documentation routes independent of platform routes', () => {
@@ -51,7 +55,5 @@ test('keeps shared documentation routes independent of platform routes', () => {
     { href: '/docs/migrations', label: 'Migration guides' },
     { href: '/docs/migrations/v3-to-v4', label: 'Lumen 3 to Lumen 4 migration' }
   ])
-  expect(getDocsBreadcrumbs('/docs', 'Documentation - Lumen UI')).toEqual([
-    { href: '/docs', label: 'Documentation' }
-  ])
+  expect(getDocsBreadcrumbs('/docs', 'Documentation - Lumen UI')).toEqual([{ href: '/docs', label: 'Documentation' }])
 })

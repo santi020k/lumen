@@ -6,7 +6,9 @@ for (const theme of ['light', 'dark']) {
       await page.setViewportSize({ width, height: 1000 })
       await page.goto('/internal/content-flow')
       await expect(page.locator('#elements-card')).toHaveClass(/ui-card/u)
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
 
       for (const id of ['astro-card', 'react-card', 'elements-card']) {
         expect(await page.locator(`#${id}`).evaluate(card => getComputedStyle(card).overflow)).toBe('visible')
@@ -62,14 +64,34 @@ test('canonical gaps, density, overrides and long text remain usable', async ({ 
   await page.goto('/internal/content-flow')
   await expect(page.locator('#elements-card')).toHaveClass(/ui-card/u)
 
-  for (const [gap, expected] of Object.entries({ none: 0, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, '2xl': 32, '3xl': 48, related: 8, group: 16, section: 32 })) {
-    await page.locator('#elements-stack').evaluate((stack, value) => { stack.setAttribute('gap', value) }, gap)
-    await expect.poll(() => page.locator('#elements-stack').evaluate(stack => Number.parseFloat(getComputedStyle(stack).gap))).toBe(expected)
+  for (const [gap, expected] of Object.entries({
+    none: 0,
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    '2xl': 32,
+    '3xl': 48,
+    related: 8,
+    group: 16,
+    section: 32
+  })) {
+    await page.locator('#elements-stack').evaluate((stack, value) => {
+      stack.setAttribute('gap', value)
+    }, gap)
+    await expect
+      .poll(() => page.locator('#elements-stack').evaluate(stack => Number.parseFloat(getComputedStyle(stack).gap)))
+      .toBe(expected)
   }
 
   for (const [density, inset] of Object.entries({ compact: 16, comfortable: 24, spacious: 32 })) {
-    await page.locator('#elements-card').evaluate((card, value) => { card.setAttribute('density', value) }, density)
-    await expect.poll(() => page.locator('#elements-card').evaluate(card => Number.parseFloat(getComputedStyle(card).paddingTop))).toBe(inset)
+    await page.locator('#elements-card').evaluate((card, value) => {
+      card.setAttribute('density', value)
+    }, density)
+    await expect
+      .poll(() => page.locator('#elements-card').evaluate(card => Number.parseFloat(getComputedStyle(card).paddingTop)))
+      .toBe(inset)
   }
 
   await page.evaluate(() => {
@@ -81,7 +103,9 @@ test('canonical gaps, density, overrides and long text remain usable', async ({ 
   await page.locator('#astro-card [data-slot="card-title"]').evaluate(title => {
     title.textContent = 'Preferencias de comunicación y permisos para las personas del espacio compartido'
   })
-  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
 
   const footer = page.locator('#form-card [data-slot="card-footer"]')

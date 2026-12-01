@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { Button } from './editorial-controls.js'
 
@@ -8,9 +8,13 @@ const variants = ['default', 'secondary', 'outline', 'ghost', 'link', 'destructi
 const tones = ['danger', 'success'] as const
 
 describe('Button semantic tone', () => {
-  test.each(variants)('keeps %s prominence independent of semantic color', variant => {
+  it.each(variants)('keeps %s prominence independent of semantic color', variant => {
     for (const tone of tones) {
-      const html = renderToStaticMarkup(<Button tone={tone} variant={variant}>Review request</Button>)
+      const html = renderToStaticMarkup(
+        <Button tone={tone} variant={variant}>
+          Review request
+        </Button>
+      )
 
       expect(html).toContain(`ui-button--${variant}`)
       expect(html).toContain(`ui-button--tone-${tone}`)
@@ -19,24 +23,30 @@ describe('Button semantic tone', () => {
     }
   })
 
-  test('preserves legacy destructive styling when tone is omitted', () => {
+  it('preserves legacy destructive styling when tone is omitted', () => {
     const html = renderToStaticMarkup(<Button variant="destructive">Delete</Button>)
 
     expect(html).toContain('ui-button--destructive')
     expect(html).not.toContain('ui-button--tone-')
   })
 
-  test('preserves pending semantics on a quiet semantic action', () => {
-    const html = renderToStaticMarkup(<Button loading tone="danger" variant="ghost">Removing</Button>)
+  it('preserves pending semantics on a quiet semantic action', () => {
+    const html = renderToStaticMarkup(
+      <Button loading tone="danger" variant="ghost">
+        Removing
+      </Button>
+    )
 
     expect(html).toContain('aria-busy="true"')
     expect(html).toContain('disabled=""')
     expect(html).toContain('ui-button--tone-danger')
   })
 
-  test('supports slotted actions without leaking the tone prop', () => {
+  it('supports slotted actions without leaking the tone prop', () => {
     const html = renderToStaticMarkup(
-      <Button asChild tone="success" variant="outline"><a href="/review">Review</a></Button>
+      <Button asChild tone="success" variant="outline">
+        <a href="/review">Review</a>
+      </Button>
     )
 
     expect(html).toContain('href="/review"')

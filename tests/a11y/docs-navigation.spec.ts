@@ -7,7 +7,9 @@ import { chartTopics } from '../../apps/docs/src/data/chart-topics.js'
 import { mcpGuideTopics } from '../../apps/docs/src/data/mcp-guides.js'
 import { nativeGuideTopics } from '../../apps/docs/src/data/native-guide-topics.js'
 
-const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve('axe-core/axe.min.js')
+const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
+  'axe-core/axe.min.js'
+)
 
 const expectNoOverflow = async (page: Page): Promise<void> => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
@@ -18,28 +20,34 @@ for (const width of [390, 1024, 1200]) {
   for (const theme of ['lumen-light', 'lumen-dark']) {
     test(`section navigation groups its arrow with the section label at ${width}px in ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 })
-      await page.addInitScript(value => { localStorage.setItem('lumen-theme', value); }, theme)
+      await page.addInitScript(value => {
+        localStorage.setItem('lumen-theme', value)
+      }, theme)
       await page.goto('/docs/components/box-plot')
       const summary = page.locator('[data-docs-page-navigation] summary')
       const disclosure = page.locator('[data-docs-page-navigation] details')
       for (const open of [false, true]) {
         if (open) await summary.press('Enter')
         await expect(disclosure).toHaveJSProperty('open', open)
-        await expect.poll(async () => summary.evaluate(element => {
-          const background = getComputedStyle(element, '::before')
-          const arrow = element.querySelector('.docs-page-navigation__chevron')
-          const bounds = element.getBoundingClientRect()
-          const current = element.querySelector('[data-docs-page-current]')
-          if (!current || !arrow) throw new Error('Missing section label or arrow')
-          const arrowBounds = arrow.getBoundingClientRect()
-          const gap = arrowBounds.left - current.getBoundingClientRect().right
-          return {
-            backgroundHidden: background.content === 'none',
-            arrowFollowsLabel: gap >= 8 && gap <= 12,
-            arrowCentered: Math.abs(arrowBounds.y + arrowBounds.height / 2 - bounds.y - bounds.height / 2) < 1,
-            touchTarget: bounds.height >= 44
-          }
-        })).toEqual({ backgroundHidden: true, arrowFollowsLabel: true, arrowCentered: true, touchTarget: true })
+        await expect
+          .poll(async () =>
+            summary.evaluate(element => {
+              const background = getComputedStyle(element, '::before')
+              const arrow = element.querySelector('.docs-page-navigation__chevron')
+              const bounds = element.getBoundingClientRect()
+              const current = element.querySelector('[data-docs-page-current]')
+              if (!current || !arrow) throw new Error('Missing section label or arrow')
+              const arrowBounds = arrow.getBoundingClientRect()
+              const gap = arrowBounds.left - current.getBoundingClientRect().right
+              return {
+                backgroundHidden: background.content === 'none',
+                arrowFollowsLabel: gap >= 8 && gap <= 12,
+                arrowCentered: Math.abs(arrowBounds.y + arrowBounds.height / 2 - bounds.y - bounds.height / 2) < 1,
+                touchTarget: bounds.height >= 44
+              }
+            })
+          )
+          .toEqual({ backgroundHidden: true, arrowFollowsLabel: true, arrowCentered: true, touchTarget: true })
       }
       await summary.press('Escape')
       await expect(disclosure).toHaveJSProperty('open', false)
@@ -75,7 +83,13 @@ for (const width of [390, 1024, 1200]) {
 
   test(`section navigation keeps headings visible and focused at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
-    for (const route of ['/docs/components/box-plot', '/docs/frameworks/react/hooks/use-dialog', '/docs/mcp/reference', '/docs/migrations/v3-to-v4', '/docs/react-native/hooks']) {
+    for (const route of [
+      '/docs/components/box-plot',
+      '/docs/frameworks/react/hooks/use-dialog',
+      '/docs/mcp/reference',
+      '/docs/migrations/v3-to-v4',
+      '/docs/react-native/hooks'
+    ]) {
       await page.goto(route)
       const summary = page.locator('[data-docs-page-navigation] summary')
       await summary.press('Enter')
@@ -92,11 +106,18 @@ for (const width of [390, 1024, 1200]) {
       await expect(navigation).toBeHidden()
       const heading = page.locator(`[id="${href.slice(1)}"]`)
       await expect(heading).toBeFocused()
-      await expect.poll(async () => heading.evaluate(element => {
-        const bottom = Math.max(...Array.from(document.querySelectorAll('.docs-site-header, .docs-mobile-navigation-bar'))
-          .map(header => header.getBoundingClientRect().bottom))
-        return element.getBoundingClientRect().top >= bottom - 1
-      })).toBe(true)
+      await expect
+        .poll(async () =>
+          heading.evaluate(element => {
+            const bottom = Math.max(
+              ...Array.from(document.querySelectorAll('.docs-site-header, .docs-mobile-navigation-bar')).map(
+                header => header.getBoundingClientRect().bottom
+              )
+            )
+            return element.getBoundingClientRect().top >= bottom - 1
+          })
+        )
+        .toBe(true)
       await expectNoOverflow(page)
     }
   })
@@ -109,14 +130,18 @@ for (const width of [320, 390, 626, 1200]) {
     const summary = page.locator('[data-docs-page-navigation] summary')
     const current = page.locator('[data-docs-page-current]')
     // Exercise a long heading without depending on the page's current scroll position.
-    await current.evaluate(element => { element.textContent = 'Help improve DeviceFrame and its responsive previews' })
+    await current.evaluate(element => {
+      element.textContent = 'Help improve DeviceFrame and its responsive previews'
+    })
     const chevron = summary.locator('.docs-page-navigation__chevron')
     const summaryBounds = await summary.boundingBox()
     const chevronBounds = await chevron.boundingBox()
     const currentBounds = await current.boundingBox()
     if (!summaryBounds || !chevronBounds || !currentBounds) throw new Error('Missing section navigation layout')
     expect(summaryBounds.height).toBeGreaterThanOrEqual(44)
-    expect(Math.abs(chevronBounds.y + chevronBounds.height / 2 - summaryBounds.y - summaryBounds.height / 2)).toBeLessThan(1)
+    expect(
+      Math.abs(chevronBounds.y + chevronBounds.height / 2 - summaryBounds.y - summaryBounds.height / 2)
+    ).toBeLessThan(1)
     expect(chevronBounds.x - currentBounds.x - currentBounds.width).toBeGreaterThanOrEqual(8)
     await expectNoOverflow(page)
     await summary.press('Enter')
@@ -140,7 +165,9 @@ for (const guide of chartGuides) {
     for (const name of ['Astro', 'React', 'Elements']) {
       await tabs.getByRole('tab', { name, exact: true }).click()
       await expect(code.getByRole('tabpanel').filter({ visible: true })).toContainText(guide.name)
-      await expect(code.getByRole('button', { name: 'Copy code to clipboard', exact: true }).filter({ visible: true })).toBeVisible()
+      await expect(
+        code.getByRole('button', { name: 'Copy code to clipboard', exact: true }).filter({ visible: true })
+      ).toBeVisible()
     }
     await code.locator('summary').press('Space')
     await expect(tabs).toBeHidden()
@@ -155,12 +182,19 @@ for (const guide of chartGuides) {
 test('all new guides have unique metadata, canonical URLs, and structured breadcrumbs', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/docs/frameworks/react/hooks')
-  const hookLinks = await page.locator('.hook-catalog__link').evaluateAll(links => links.map(link => ({
-    href: link.getAttribute('href') ?? ''
-  })))
+  const hookLinks = await page.locator('.hook-catalog__link').evaluateAll(links =>
+    links.map(link => ({
+      href: link.getAttribute('href') ?? ''
+    }))
+  )
   expect(hookLinks).toHaveLength(19)
-  const routes = [...chartTopics.slice(1), ...mcpGuideTopics.slice(1), ...nativeGuideTopics, ...hookLinks,
-    { href: '/docs/frameworks/react/hooks' }]
+  const routes = [
+    ...chartTopics.slice(1),
+    ...mcpGuideTopics.slice(1),
+    ...nativeGuideTopics,
+    ...hookLinks,
+    { href: '/docs/frameworks/react/hooks' }
+  ]
   const titles = new Set<string>()
   for (const { href } of routes) {
     const response = await page.goto(href)
@@ -212,7 +246,10 @@ test('split guide links remain usable without JavaScript', async ({ browser }) =
 })
 
 test('component customization exposes one named landmark for its reference table', async ({ page }) => {
-  for (const [slug, name] of [['box-plot', 'BoxPlot'], ['button', 'Button']] as const) {
+  for (const [slug, name] of [
+    ['box-plot', 'BoxPlot'],
+    ['button', 'Button']
+  ] as const) {
     await page.goto(`/docs/components/${slug}`)
     const region = page.getByRole('region', { name: `Customize ${name}`, exact: true })
 
@@ -234,9 +271,21 @@ test('hook references expose one Options landmark with or without a table', asyn
 })
 
 for (const theme of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi020k-dark']) {
-  for (const route of ['/docs/web/data-visualization', '/docs/components/box-plot', '/docs/frameworks/react/hooks', '/docs/react-native', '/docs/mcp/clients', '/docs/web/data-visualization/data', '/docs/web/data-visualization/accessibility', '/docs/migrations/v4-to-v5', '/docs/web']) {
+  for (const route of [
+    '/docs/web/data-visualization',
+    '/docs/components/box-plot',
+    '/docs/frameworks/react/hooks',
+    '/docs/react-native',
+    '/docs/mcp/clients',
+    '/docs/web/data-visualization/data',
+    '/docs/web/data-visualization/accessibility',
+    '/docs/migrations/v4-to-v5',
+    '/docs/web'
+  ]) {
     test(`visual guides remain accessible in ${theme} on ${route}`, async ({ page }) => {
-      await page.addInitScript(value => { localStorage.setItem('lumen-theme', value); }, theme)
+      await page.addInitScript(value => {
+        localStorage.setItem('lumen-theme', value)
+      }, theme)
       await page.goto(route)
       if (route === '/docs/components/box-plot') await page.locator('.framework-example__code > summary').press('Enter')
       await page.addScriptTag({ path: axePath })

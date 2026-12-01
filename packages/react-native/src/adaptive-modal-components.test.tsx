@@ -1,5 +1,6 @@
 import { act, createElement, type ReactElement, type Ref, useImperativeHandle } from 'react'
 
+import { Text } from 'react-native'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -14,7 +15,10 @@ const native = vi.hoisted(() => ({
 }))
 
 vi.mock('react-native', () => {
-  const host = (name: string) => (props: Record<string, unknown>): ReactElement => createElement(name, props)
+  const host =
+    (name: string) =>
+    (props: Record<string, unknown>): ReactElement =>
+      createElement(name, props)
 
   const Text = ({ ref, ...props }: Record<string, unknown> & { ref?: Ref<{ focus: () => void }> }): ReactElement => {
     useImperativeHandle(ref, () => ({ focus: native.focus }))
@@ -67,7 +71,7 @@ afterEach(() => {
   native.accessibilityEvent.mockClear()
 })
 
-const render = (props: Partial<LumenAdaptiveModalProps> = {}): { onDismiss: ReturnType<typeof vi.fn>, root: Root } => {
+const render = (props: Partial<LumenAdaptiveModalProps> = {}): { onDismiss: ReturnType<typeof vi.fn>; root: Root } => {
   const root = createRoot()
   const onDismiss = vi.fn()
 
@@ -76,7 +80,7 @@ const render = (props: Partial<LumenAdaptiveModalProps> = {}): { onDismiss: Retu
   act(() => {
     root.render(
       <LumenAdaptiveModal title="Rename project" visible onDismiss={onDismiss} {...props}>
-        Body
+        <Text>Body</Text>
       </LumenAdaptiveModal>
     )
   })
@@ -113,9 +117,8 @@ const button = (root: Root, label: string): TestInstance => {
   return match
 }
 
-const flatten = (style: unknown): Record<string, unknown> => (
+const flatten = (style: unknown): Record<string, unknown> =>
   style && typeof style === 'object' && !Array.isArray(style) ? { ...style } : {}
-)
 
 test('presents a bottom sheet on compact windows', () => {
   const { root } = render()
@@ -187,7 +190,12 @@ test('renders destructive confirmation consistent with the alert dialog', () => 
 })
 
 test('blocks dismissal while the confirm action is loading', () => {
-  const { onDismiss, root } = render({ confirmDisabled: true, confirmLabel: 'Save', confirmLoading: true, onConfirm: vi.fn() })
+  const { onDismiss, root } = render({
+    confirmDisabled: true,
+    confirmLabel: 'Save',
+    confirmLoading: true,
+    onConfirm: vi.fn()
+  })
 
   invoke(one(root, 'Modal'), 'onRequestClose')
 

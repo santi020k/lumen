@@ -46,7 +46,6 @@ pub fn Autocomplete(props: AutocompleteProps) -> Element {
             aria_autocomplete: "list",
             class,
             list: list.clone(),
-            role: "combobox",
             r#type: props.r#type,
             oninput: move |event| {
                 if let Some(handler) = oninput {

@@ -8,7 +8,8 @@ afterEach(() => {
 })
 
 test('RTL zoom keeps the center and modified-wheel pointer in logical map coordinates', () => {
-  document.body.innerHTML = '<figure><div data-ui-world-map-viewport style="direction:rtl"></div><button data-ui-world-map-zoom="in"></button></figure>'
+  document.body.innerHTML =
+    '<figure><div data-ui-world-map-viewport style="direction:rtl"></div><button data-ui-world-map-zoom="in"></button></figure>'
   const root = document.querySelector('figure')
   const viewport = root?.querySelector<HTMLElement>('[data-ui-world-map-viewport]')
   const button = root?.querySelector('button')
@@ -29,7 +30,13 @@ test('RTL zoom keeps the center and modified-wheel pointer in logical map coordi
   abort.abort()
 })
 
-test.each([[0, 1], [1.5, 1.5], [10, 8], [NaN, 1], [Infinity, 1]])('clamps zoom %s to %s', (value, expected) => {
+test.each([
+  [0, 1],
+  [1.5, 1.5],
+  [10, 8],
+  [Number.NaN, 1],
+  [Number.POSITIVE_INFINITY, 1]
+])('clamps zoom %s to %s', (value, expected) => {
   expect(normalizeLumenWorldMapZoom(value)).toBe(expected)
 })
 

@@ -5,7 +5,8 @@ import { bindLumenChartMotion, getLumenChartMotionKey } from './chart-motion.js'
 
 const rootFixture = () => {
   const root = document.createElement('div')
-  root.innerHTML = '<svg aria-hidden="true"><circle data-ui-chart-motion-key="point" cx="10" cy="20" r="3"></circle></svg><p role="status">Current value: 20</p>'
+  root.innerHTML =
+    '<svg aria-hidden="true"><circle data-ui-chart-motion-key="point" cx="10" cy="20" r="3"></circle></svg><p role="status">Current value: 20</p>'
   root.style.setProperty('--ui-duration', '240ms')
   document.body.append(root)
   const circle = root.querySelector('circle')
@@ -23,7 +24,9 @@ afterEach(() => {
 })
 
 test('stable chart identities distinguish explicit IDs, categories, and series', () => {
-  expect(getLumenChartMotionKey('one', { id: 'stable', x: 1 })).toBe(getLumenChartMotionKey('one', { id: 'stable', x: 2 }))
+  expect(getLumenChartMotionKey('one', { id: 'stable', x: 1 })).toBe(
+    getLumenChartMotionKey('one', { id: 'stable', x: 2 })
+  )
   expect(getLumenChartMotionKey('one', { x: 1 })).not.toBe(getLumenChartMotionKey('one', { x: '1' }))
   expect(getLumenChartMotionKey('one', { x: 'a' })).not.toBe(getLumenChartMotionKey('two', { x: 'a' }))
 })
@@ -36,7 +39,13 @@ test('only decorative geometry animates while accessible content updates immedia
   if (!status) throw new Error('Expected accessible value')
   status.textContent = 'Current value: 40'
   await Promise.resolve()
-  expect(animate).toHaveBeenCalledWith([{ cx: '10px', cy: '20px', r: '3px' }, { cx: '10px', cy: '40px', r: '3px' }], expect.objectContaining({ duration: 240 }))
+  expect(animate).toHaveBeenCalledWith(
+    [
+      { cx: '10px', cy: '20px', r: '3px' },
+      { cx: '10px', cy: '40px', r: '3px' }
+    ],
+    expect.objectContaining({ duration: 240 })
+  )
   expect(status.textContent).toBe('Current value: 40')
   cleanup()
   circle.setAttribute('cy', '60')

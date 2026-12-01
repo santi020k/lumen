@@ -1,10 +1,18 @@
 import {
+  bindLumenMarqueeVelocity,
+  type LumenMarqueeVelocity,
   normalizeLumenMarqueeDirection,
   normalizeLumenMarqueeGap,
+  normalizeLumenMarqueeVelocity,
   resolveLumenMarqueeDuration
 } from '@santi020k/lumen-core'
 
-import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
+import {
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from '../element-base.js'
 
 export type { LumenMarqueeDirection } from '@santi020k/lumen-core'
 export type LumenMarqueeSpeed = 'slow' | 'normal' | 'fast'
@@ -25,7 +33,8 @@ export const lumenMarqueeElementConfig = {
     'pause-label',
     'pause-on-hover',
     'separator',
-    'speed'
+    'speed',
+    'velocity'
   ],
   tagName: 'lumen-marquee'
 } as const satisfies LumenElementConfig
@@ -64,7 +73,8 @@ const booleanAttribute = (root: HTMLElement, name: string, fallback: boolean): b
   return root.getAttribute(name) !== 'false'
 }
 
-const resolveSpeed = (value: string | null): LumenMarqueeSpeed => value === 'slow' || value === 'fast' ? value : 'normal'
+const resolveSpeed = (value: string | null): LumenMarqueeSpeed =>
+  value === 'slow' || value === 'fast' ? value : 'normal'
 
 /** Keeps authored `<li>` children and wraps any other element or non-blank text in one. */
 const toListItem = (document: Document, node: ChildNode): HTMLLIElement | undefined => {
@@ -111,6 +121,10 @@ export class LumenMarqueeElement extends LumenElement {
 
   private childObserver: MutationObserver | undefined
 
+  private velocityCleanup: (() => void) | undefined
+
+  private velocityMode: LumenMarqueeVelocity = 'none'
+
   /** Top-level nodes this element rendered, so they are never read back as authored children. */
   private readonly ownedNodes = new WeakSet<Node>()
 
@@ -132,6 +146,12 @@ export class LumenMarqueeElement extends LumenElement {
 
   override disconnectedCallback(): void {
     this.stopObservingChildren()
+
+    this.velocityCleanup?.()
+
+    this.velocityCleanup = undefined
+
+    this.velocityMode = 'none'
 
     super.disconnectedCallback()
   }
@@ -185,7 +205,22 @@ export class LumenMarqueeElement extends LumenElement {
 
     this.renderContent()
 
+    this.syncVelocity()
+
     this.observeChildren()
+  }
+
+  /** Rebinds only when the mode changes; the binding finds the current track on every frame. */
+  private syncVelocity(): void {
+    const mode = this.hidden ? 'none' : normalizeLumenMarqueeVelocity(this.getAttribute('velocity'))
+
+    if (mode === this.velocityMode) return
+
+    this.velocityCleanup?.()
+
+    this.velocityMode = mode
+
+    this.velocityCleanup = mode === 'none' ? undefined : bindLumenMarqueeVelocity(this, mode)
   }
 
   private renderContent(): void {
@@ -323,6 +358,11 @@ export class LumenMarqueeElement extends LumenElement {
     this.dataset.outline = outline
 
     this.toggleAttribute('data-pause-on-hover', booleanAttribute(this, 'pause-on-hover', true))
+
+    const velocity = normalizeLumenMarqueeVelocity(this.getAttribute('velocity'))
+
+    if (velocity === 'none') delete this.dataset.velocity
+    else this.dataset.velocity = velocity
   }
 
   private applyAccessibility(decorative: boolean): void {
@@ -359,7 +399,10 @@ export class LumenMarqueeElement extends LumenElement {
   }
 
   private createSet(
-    items: readonly string[], outline: LumenMarqueeOutline, separator: string, duplicate: boolean
+    items: readonly string[],
+    outline: LumenMarqueeOutline,
+    separator: string,
+    duplicate: boolean
   ): HTMLDivElement {
     const document = this.ownerDocument
     const set = document.createElement('div')

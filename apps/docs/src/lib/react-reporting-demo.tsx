@@ -1,5 +1,3 @@
-import { useState } from 'react'
-
 import {
   Button,
   type CalendarRange,
@@ -12,12 +10,15 @@ import {
   Dialog,
   LineChart
 } from '@santi020k/lumen-react'
+import { useState } from 'react'
 
 const initialRange = { start: '2026-09-01', end: '2026-09-30' }
 
-const fullDate = (value: string | number) => new Intl.DateTimeFormat('en', {
-  dateStyle: 'long', timeZone: 'UTC'
-}).format(new Date(String(value)))
+const fullDate = (value: string | number) =>
+  new Intl.DateTimeFormat('en', {
+    dateStyle: 'long',
+    timeZone: 'UTC'
+  }).format(new Date(String(value)))
 
 const observations = Array.from({ length: 30 }, (_, index) => ({
   x: `2026-09-${String(index + 1).padStart(2, '0')}`,
@@ -37,9 +38,13 @@ export const ReactReportingDemo = () => {
       onValueChange={setRange}
       min="2026-09-01"
       max="2026-09-30"
-      formatDate={value => new Intl.DateTimeFormat('en', {
-        month: 'short', day: 'numeric', timeZone: 'UTC'
-      }).format(new Date(value))}
+      formatDate={value =>
+        new Intl.DateTimeFormat('en', {
+          month: 'short',
+          day: 'numeric',
+          timeZone: 'UTC'
+        }).format(new Date(value))
+      }
       labels={{ start: 'From', end: 'To', presets: 'Quick ranges', apply: 'Apply period', cancel: 'Cancel' }}
       presets={[
         { label: 'September', value: initialRange },
@@ -77,7 +82,13 @@ export const ReactReportingDemo = () => {
           <LineChart
             presentation="bare"
             aria-label="Completed items per day"
-            series={[{ id: 'completed', label: 'Completed items', data: observations.filter(point => point.x >= range.start && point.x <= range.end) }]}
+            series={[
+              {
+                id: 'completed',
+                label: 'Completed items',
+                data: observations.filter(point => point.x >= range.start && point.x <= range.end)
+              }
+            ]}
             formatCategory={fullDate}
             formatValue={value => `${value} items`}
           />

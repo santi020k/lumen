@@ -25,11 +25,7 @@ const size = instance.getEnum('Size', {
 const loading = instance.getBoolean('Loading')
 const disabled = instance.getBoolean('Disabled')
 const icon = instance.getInstanceSwap('Icon')
-let iconCode
-
-if (icon?.type === 'INSTANCE') {
-  iconCode = icon.executeTemplate().example
-}
+const iconCode = icon?.type === 'INSTANCE' ? icon.executeTemplate().example : undefined
 
 export default {
   example: figma.code`

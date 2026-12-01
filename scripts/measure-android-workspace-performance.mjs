@@ -6,17 +6,25 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs, promisify } from 'node:util'
 
-import { parseAndroidFrames, parseAndroidLaunch, parseAndroidUptimeUpperBound, readAndroidUiNodes, summarizeSamples } from './lib/android-runtime-metrics.mjs'
+import {
+  parseAndroidFrames,
+  parseAndroidLaunch,
+  parseAndroidUptimeUpperBound,
+  readAndroidUiNodes,
+  summarizeSamples
+} from './lib/android-runtime-metrics.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 
-const { values } = parseArgs({ options: {
-  serial: { type: 'string' },
-  iterations: { type: 'string', default: '5' },
-  swipes: { type: 'string', default: '6' },
-  output: { type: 'string', default: '.build/android-workspace-performance' },
-  'build-tools': { type: 'string', default: '37.0.0' }
-} })
+const { values } = parseArgs({
+  options: {
+    serial: { type: 'string' },
+    iterations: { type: 'string', default: '5' },
+    swipes: { type: 'string', default: '6' },
+    output: { type: 'string', default: '.build/android-workspace-performance' },
+    'build-tools': { type: 'string', default: '37.0.0' }
+  }
+})
 
 const iterations = Number(values.iterations)
 const swipes = Number(values.swipes)
@@ -31,7 +39,8 @@ assert.ok(Number.isInteger(iterations) && iterations >= 3 && iterations <= 20, '
 assert.ok(Number.isInteger(swipes) && swipes >= 3 && swipes <= 20, 'Use 3 to 20 workspace swipes')
 
 const execute = promisify(execFile)
-const run = async (command, args, env = process.env) => (await execute(command, args, { cwd: root, env, maxBuffer: 32 * 1024 * 1024, timeout: 600000 })).stdout
+const run = async (command, args, env = process.env) =>
+  (await execute(command, args, { cwd: root, env, maxBuffer: 32 * 1024 * 1024, timeout: 600000 })).stdout
 const adbPath = join(sdk, 'platform-tools', 'adb')
 const adb = (...args) => run(adbPath, ['-s', values.serial, ...args])
 const shell = (...args) => adb('shell', ...args)
@@ -48,15 +57,33 @@ await mkdir(output, { recursive: true })
 // Build the release variant locally with upload signing disabled; use the development certificate.
 const buildEnvironment = { ...process.env }
 
-for (const name of ['LUMEN_PLAYGROUND_KEYSTORE_PATH', 'LUMEN_PLAYGROUND_KEYSTORE_PASSWORD', 'LUMEN_PLAYGROUND_KEY_ALIAS', 'LUMEN_PLAYGROUND_KEY_PASSWORD']) delete buildEnvironment[name]
+for (const name of [
+  'LUMEN_PLAYGROUND_KEYSTORE_PATH',
+  'LUMEN_PLAYGROUND_KEYSTORE_PASSWORD',
+  'LUMEN_PLAYGROUND_KEY_ALIAS',
+  'LUMEN_PLAYGROUND_KEY_PASSWORD'
+])
+  delete buildEnvironment[name]
 
-const buildLog = await run(join(root, 'packages/compose/gradlew'), ['-p', 'apps/playground-android', ':app:assembleRelease'], buildEnvironment)
+const buildLog = await run(
+  join(root, 'packages/compose/gradlew'),
+  ['-p', 'apps/playground-android', ':app:assembleRelease'],
+  buildEnvironment
+)
 
 await writeFile(join(output, 'build.log'), buildLog)
 
-assert.equal((await run('git', ['-c', 'core.fsmonitor=false', 'rev-parse', 'HEAD'])).trim(), revision, 'Source revision changed during the build')
+assert.equal(
+  (await run('git', ['-c', 'core.fsmonitor=false', 'rev-parse', 'HEAD'])).trim(),
+  revision,
+  'Source revision changed during the build'
+)
 
-assert.equal((await run('git', ['-c', 'core.fsmonitor=false', 'status', '--porcelain'])).trim(), '', 'Source changed during the build')
+assert.equal(
+  (await run('git', ['-c', 'core.fsmonitor=false', 'status', '--porcelain'])).trim(),
+  '',
+  'Source changed during the build'
+)
 
 const unsignedApk = join(root, 'apps/playground-android/app/build/outputs/apk/release/app-release-unsigned.apk')
 const signedApk = join(output, 'workspace-release-development-signed.apk')
@@ -65,20 +92,42 @@ assert.ok(/^\d+\.\d+\.\d+$/.test(values['build-tools']), 'Expected a stable inst
 
 const buildTools = join(sdk, 'build-tools', values['build-tools'])
 
-await run(join(buildTools, 'apksigner'), ['sign', '--ks', join(homedir(), '.android/debug.keystore'), '--ks-key-alias', 'androiddebugkey', '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', signedApk, unsignedApk])
+await run(join(buildTools, 'apksigner'), [
+  'sign',
+  '--ks',
+  join(homedir(), '.android/debug.keystore'),
+  '--ks-key-alias',
+  'androiddebugkey',
+  '--ks-pass',
+  'pass:android',
+  '--key-pass',
+  'pass:android',
+  '--out',
+  signedApk,
+  unsignedApk
+])
 
 await run(join(buildTools, 'apksigner'), ['verify', signedApk])
 
-const apkSha256 = createHash('sha256').update(await readFile(signedApk)).digest('hex')
+const apkSha256 = createHash('sha256')
+  .update(await readFile(signedApk))
+  .digest('hex')
 
 await adb('install', '-r', signedApk)
 
 const verifyInstalledArtifact = async () => {
   const installedPath = (await shell('pm', 'path', packageName)).trim().slice('package:'.length)
 
-  assert.ok(installedPath.startsWith('/data/app/') && installedPath.endsWith('/base.apk'), 'Expected one installed playground APK')
+  assert.ok(
+    installedPath.startsWith('/data/app/') && installedPath.endsWith('/base.apk'),
+    'Expected one installed playground APK'
+  )
 
-  assert.equal((await shell('sha256sum', installedPath)).split(' ')[0], apkSha256, 'Installed APK differs from the measured artifact; another run may have replaced it')
+  assert.equal(
+    (await shell('sha256sum', installedPath)).split(' ')[0],
+    apkSha256,
+    'Installed APK differs from the measured artifact; another run may have replaced it'
+  )
 }
 
 await verifyInstalledArtifact()
@@ -110,16 +159,30 @@ const workspace = nodes.find(node => node.package === packageName && node.text =
 
 assert.ok(workspace, 'Expected the Workspace example tab')
 
-await shell('input', 'tap', String(Math.round((workspace.left + workspace.right) / 2)), String(Math.round((workspace.top + workspace.bottom) / 2)))
+await shell(
+  'input',
+  'tap',
+  String(Math.round((workspace.left + workspace.right) / 2)),
+  String(Math.round((workspace.top + workspace.bottom) / 2))
+)
 
 const before = await hierarchy()
-const recordNames = entries => entries.filter(node => node.package === packageName && /^Lumen \d+$/.test(node.text)).map(node => node.text)
+const recordNames = entries =>
+  entries.filter(node => node.package === packageName && /^Lumen \d+$/.test(node.text)).map(node => node.text)
 const beforeRecords = recordNames(before)
 const list = before.find(node => node.package === packageName && node.scrollable)
 
 assert.ok(beforeRecords.length > 0 && list, 'Expected the populated, scrollable workspace list')
 
-await writeFile(join(output, 'before.png'), (await execute(adbPath, ['-s', values.serial, 'exec-out', 'screencap', '-p'], { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 })).stdout)
+await writeFile(
+  join(output, 'before.png'),
+  (
+    await execute(adbPath, ['-s', values.serial, 'exec-out', 'screencap', '-p'], {
+      encoding: 'buffer',
+      maxBuffer: 16 * 1024 * 1024
+    })
+  ).stdout
+)
 
 await shell('dumpsys', 'gfxinfo', packageName, 'reset')
 
@@ -141,9 +204,20 @@ for (let swipe = 0; swipe < swipes; swipe += 1) {
 
 const afterRecords = recordNames(await hierarchy())
 
-assert.ok(afterRecords.length > 0 && JSON.stringify(afterRecords) !== JSON.stringify(beforeRecords), 'The measured gestures did not move the workspace list')
+assert.ok(
+  afterRecords.length > 0 && JSON.stringify(afterRecords) !== JSON.stringify(beforeRecords),
+  'The measured gestures did not move the workspace list'
+)
 
-await writeFile(join(output, 'after.png'), (await execute(adbPath, ['-s', values.serial, 'exec-out', 'screencap', '-p'], { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 })).stdout)
+await writeFile(
+  join(output, 'after.png'),
+  (
+    await execute(adbPath, ['-s', values.serial, 'exec-out', 'screencap', '-p'], {
+      encoding: 'buffer',
+      maxBuffer: 16 * 1024 * 1024
+    })
+  ).stdout
+)
 
 const finalFrames = await shell('dumpsys', 'gfxinfo', packageName, 'framestats')
 
@@ -176,9 +250,30 @@ const report = {
     fontScale: (await shell('settings', 'get', 'system', 'font_scale')).trim(),
     listBounds: { left: list.left, top: list.top, right: list.right, bottom: list.bottom }
   },
-  startup: { method: 'am start -W, force-stopped process, cleared synthetic playground task', totalTimeMs: summarizeSamples(startup), samples: startup },
-  scrolling: { method: 'gfxinfo FrameCompleted - IntendedVsync, Flags=0, completed samples only', excludedFutureCompletions: parsed.excludedFutureCompletions, quality: parsed.excludedFutureCompletions ? 'partial-invalid-completion-timestamps' : 'completed-timestamps-validated', gestures: swipes, beforeRecords, afterRecords, durationMs: summarizeSamples(samples.map(frame => frame.durationMs)), missedDeadlines: missed, missedDeadlinePercent: 100 * missed / samples.length },
-  limitations: ['Local runtime baseline; not a physical-device qualification or stability iteration.', 'Activity-manager launch timing does not prove the full workspace is interactive.', 'gfxinfo includes observed frames around gestures; it is not a complete Perfetto trace.', 'Compare only with the same device, build mode, display and host workload.']
+  startup: {
+    method: 'am start -W, force-stopped process, cleared synthetic playground task',
+    totalTimeMs: summarizeSamples(startup),
+    samples: startup
+  },
+  scrolling: {
+    method: 'gfxinfo FrameCompleted - IntendedVsync, Flags=0, completed samples only',
+    excludedFutureCompletions: parsed.excludedFutureCompletions,
+    quality: parsed.excludedFutureCompletions
+      ? 'partial-invalid-completion-timestamps'
+      : 'completed-timestamps-validated',
+    gestures: swipes,
+    beforeRecords,
+    afterRecords,
+    durationMs: summarizeSamples(samples.map(frame => frame.durationMs)),
+    missedDeadlines: missed,
+    missedDeadlinePercent: (100 * missed) / samples.length
+  },
+  limitations: [
+    'Local runtime baseline; not a physical-device qualification or stability iteration.',
+    'Activity-manager launch timing does not prove the full workspace is interactive.',
+    'gfxinfo includes observed frames around gestures; it is not a complete Perfetto trace.',
+    'Compare only with the same device, build mode, display and host workload.'
+  ]
 }
 
 await writeFile(join(output, 'report.json'), `${JSON.stringify(report, null, 2)}\n`)

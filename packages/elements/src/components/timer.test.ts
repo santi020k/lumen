@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { lumenTimerCompleteEvent, lumenTimerPlaceholder } from '@santi020k/lumen-core'
-import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenTimer, LumenTimerElement } from './timer.js'
 
@@ -49,7 +49,7 @@ afterEach(() => {
 })
 
 describe('lumen-timer', () => {
-  test('renders timer semantics with a machine-readable duration', () => {
+  it('renders timer semantics with a machine-readable duration', () => {
     const timer = mount(`<lumen-timer to="${start + 3_723_000}" units="hours minutes seconds">Loading</lumen-timer>`)
     const value = part(timer, 'timer-value')
 
@@ -65,7 +65,7 @@ describe('lumen-timer', () => {
     expect(timer.state).toBe('running')
   })
 
-  test('ticks and fires ui:timer-complete exactly once', () => {
+  it('ticks and fires ui:timer-complete exactly once', () => {
     const timer = mount('<lumen-timer to="2026-01-01T12:00:02Z" format="units"></lumen-timer>')
     const onComplete = vi.fn()
 
@@ -88,7 +88,7 @@ describe('lumen-timer', () => {
     expect(onComplete).toHaveBeenCalledTimes(1)
   })
 
-  test('pauses while hidden and resyncs on visibility', () => {
+  it('pauses while hidden and resyncs on visibility', () => {
     const timer = mount(`<lumen-timer mode="elapsed" from="${start}"></lumen-timer>`)
 
     setHidden(true)
@@ -103,8 +103,10 @@ describe('lumen-timer', () => {
     expect(part(timer, 'timer-value').textContent).toBe('01:00:00')
   })
 
-  test('throttles minute announcements', () => {
-    const timer = mount(`<lumen-timer mode="elapsed" from="${start}" announce="minute" units="minutes seconds"></lumen-timer>`)
+  it('throttles minute announcements', () => {
+    const timer = mount(
+      `<lumen-timer mode="elapsed" from="${start}" announce="minute" units="minutes seconds"></lumen-timer>`
+    )
     const announcer = part(timer, 'timer-announcer')
 
     vi.advanceTimersByTime(59_000)
@@ -122,7 +124,7 @@ describe('lumen-timer', () => {
     expect(announcer.textContent).toBe('')
   })
 
-  test('reacts to attribute changes and stops on disconnect', () => {
+  it('reacts to attribute changes and stops on disconnect', () => {
     const timer = mount('<lumen-timer to="tomorrow"></lumen-timer>')
 
     expect(part(timer, 'timer-value').textContent).toBe(lumenTimerPlaceholder)

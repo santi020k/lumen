@@ -8,7 +8,7 @@ export interface LumenShadcnRegistryItem {
   title: string
   description: string
   dependencies: string[]
-  files: { path: string, target: string, type: 'registry:file', content: string }[]
+  files: { path: string; target: string; type: 'registry:file'; content: string }[]
 }
 
 /** Adapt canonical React recipes without copying or replacing maintained primitives. */
@@ -34,6 +34,7 @@ export const createLumenShadcnRegistryItem = async (name: string): Promise<Lumen
   }
 }
 
-export const listLumenShadcnRecipes = (): string[] => (lumenRegistry as LumenRegistry).items
-  .filter(item => item.type === 'recipe' && item.setup?.react)
-  .map(item => item.name)
+export const listLumenShadcnRecipes = (): string[] =>
+  (lumenRegistry as LumenRegistry).items
+    .filter(item => item.type === 'recipe' && item.setup?.react)
+    .map(item => item.name)

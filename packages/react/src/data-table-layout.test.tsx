@@ -5,7 +5,11 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { DataTableLayoutControls } from './data-table-layout.js'
-import { type DataTableLayoutOptions, parseDataTableLayoutState, useDataTableLayout } from './data-table-layout-state.js'
+import {
+  type DataTableLayoutOptions,
+  parseDataTableLayoutState,
+  useDataTableLayout
+} from './data-table-layout-state.js'
 
 let root: Root
 let container: HTMLDivElement
@@ -15,7 +19,7 @@ const get = () => {
   return layout
 }
 const defaultKeys = ['a', 'b', 'c']
-const View = ({ options, keys = defaultKeys }: { options?: DataTableLayoutOptions, keys?: string[] }) => {
+const View = ({ options, keys = defaultKeys }: { options?: DataTableLayoutOptions; keys?: string[] }) => {
   const result = useDataTableLayout(keys, options)
   useLayoutEffect(() => {
     layout = result
@@ -84,7 +88,7 @@ test('controlled preferences request changes and reject malformed saved input', 
   })
   expect(get().style('a').width).toBe(180)
   expect(onChange).toHaveBeenLastCalledWith({ ...state, widths: { a: 300 } })
-  expect(() => parseDataTableLayoutState({ ...state, widths: { a: Infinity } })).toThrow()
+  expect(() => parseDataTableLayoutState({ ...state, widths: { a: Number.POSITIVE_INFINITY } })).toThrow()
   expect(() => parseDataTableLayoutState({ ...state, order: ['a', 'a'] })).toThrow()
   expect(() => parseDataTableLayoutState({ ...state, pinned: { a: 'left' } })).toThrow()
 })

@@ -7,19 +7,22 @@ const observed: Element[] = []
 const stubBrowser = (reduced: boolean): void => {
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: reduced }))
 
-  vi.stubGlobal('IntersectionObserver', class implements IntersectionObserver {
-    root = null
-    rootMargin = '0px'
-    scrollMargin = '0px'
-    thresholds = [0]
-    disconnect = vi.fn<() => void>()
-    observe = (element: Element): void => {
-      observed.push(element)
-    }
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class implements IntersectionObserver {
+      root = null
+      rootMargin = '0px'
+      scrollMargin = '0px'
+      thresholds = [0]
+      disconnect = vi.fn<() => void>()
+      observe = (element: Element): void => {
+        observed.push(element)
+      }
 
-    unobserve = vi.fn<(element: Element) => void>()
-    takeRecords = (): IntersectionObserverEntry[] => []
-  })
+      unobserve = vi.fn<(element: Element) => void>()
+      takeRecords = (): IntersectionObserverEntry[] => []
+    }
+  )
 }
 
 const render = (html: string): HTMLElement => {
@@ -32,8 +35,10 @@ const render = (html: string): HTMLElement => {
   return element
 }
 
-const indexes = (element: HTMLElement): string[] => [...element.querySelectorAll<HTMLElement>('.ui-split-text__item')]
-  .map(item => item.style.getPropertyValue('--ui-split-index'))
+const indexes = (element: HTMLElement): string[] =>
+  [...element.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item =>
+    item.style.getPropertyValue('--ui-split-index')
+  )
 
 beforeAll(() => {
   defineLumenElements()
@@ -66,7 +71,9 @@ test('upgrades initial text into one accessible copy and aria-hidden masks', () 
 test('re-renders from attributes and continues the stagger from offset', () => {
   stubBrowser(false)
 
-  const element = render('<lumen-split-text by="char" offset="2" stagger="30" text="Hi" trigger="none"></lumen-split-text>')
+  const element = render(
+    '<lumen-split-text by="char" offset="2" stagger="30" text="Hi" trigger="none"></lumen-split-text>'
+  )
 
   expect(indexes(element)).toEqual(['2', '3'])
   expect(element.style.getPropertyValue('--ui-split-stagger')).toBe('30ms')
@@ -142,4 +149,33 @@ test('falls back to the authored text when the text attribute is removed', () =>
 
   expect(bare.querySelector('.ui-split-text__label')?.textContent).toBe('')
   expect(bare.textContent).toBe('')
+})
+
+test('writes max-delay and the last stagger index, and drops max-delay when removed', () => {
+  const element = render(
+    '<lumen-split-text by="char" max-delay="500" stagger="20" text="Lumen" trigger="load"></lumen-split-text>'
+  )
+
+  expect(element.style.getPropertyValue('--ui-split-stagger')).toBe('20ms')
+  expect(element.style.getPropertyValue('--ui-split-last')).toBe('4')
+  expect(element.style.getPropertyValue('--ui-split-max-delay')).toBe('500ms')
+
+  element.removeAttribute('max-delay')
+
+  expect(element.style.getPropertyValue('--ui-split-max-delay')).toBe('')
+})
+
+test('line mode groups words by line and word mode restores word indices', () => {
+  // jsdom lays every word out at the origin, so all of them share the first line.
+  const element = render(
+    '<lumen-split-text by="line" offset="2" text="Ship calm interfaces" trigger="load"></lumen-split-text>'
+  )
+
+  expect(element.dataset.by).toBe('line')
+  expect(indexes(element)).toEqual(['2', '2', '2'])
+  expect(element.style.getPropertyValue('--ui-split-last')).toBe('2')
+
+  element.setAttribute('by', 'word')
+
+  expect(indexes(element)).toEqual(['2', '3', '4'])
 })

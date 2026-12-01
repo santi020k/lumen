@@ -21,10 +21,10 @@ Durations shared by `ScrollReveal`, `RevealGroup`, `SplitText`, and `AnimatedNum
 
 A decorative field of drifting particles, hidden from assistive technology.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `density` | `ParticlesDensity` | `Medium` | `Low` (15), `Medium` (25), or `High` (40) particles |
-| `children` | `Element` | | Content placed in the field before the particles |
+| Prop       | Type               | Default  | Description                                         |
+| ---------- | ------------------ | -------- | --------------------------------------------------- |
+| `density`  | `ParticlesDensity` | `Medium` | `Low` (15), `Medium` (25), or `High` (40) particles |
+| `children` | `Element`          |          | Content placed in the field before the particles    |
 
 ```rust
 rsx! {
@@ -42,15 +42,15 @@ and Lumen's CSS hides them under `prefers-reduced-motion`.
 
 Fades or slides its content in when it scrolls into view.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `animation` | `RevealAnimation` | `Fade` | `Fade`, `SlideUp`, `Scale`, `Curtain`, or `Rule` |
-| `delay` | `f64` | `0` | Milliseconds before the entrance; negative values become 0 |
-| `distance` | `RevealDistance` | `Md` | Slide-up travel: `Sm`, `Md`, or `Lg` |
-| `duration` | `MotionDuration` | `Slow` | Transition length |
-| `once` | `bool` | `true` | When false, hides again after leaving the viewport |
-| `threshold` | `f64` | `0.15` | Clamped to 0..=1 and written to `data-ui-reveal-threshold` |
-| `style` | `Option<String>` | | Inline style; the delay property is appended |
+| Prop        | Type              | Default | Description                                                |
+| ----------- | ----------------- | ------- | ---------------------------------------------------------- |
+| `animation` | `RevealAnimation` | `Fade`  | `Fade`, `SlideUp`, `Scale`, `Curtain`, or `Rule`           |
+| `delay`     | `f64`             | `0`     | Milliseconds before the entrance; negative values become 0 |
+| `distance`  | `RevealDistance`  | `Md`    | Slide-up travel: `Sm`, `Md`, or `Lg`                       |
+| `duration`  | `MotionDuration`  | `Slow`  | Transition length                                          |
+| `once`      | `bool`            | `true`  | When false, hides again after leaving the viewport         |
+| `threshold` | `f64`             | `0.15`  | Clamped to 0..=1 and written to `data-ui-reveal-threshold` |
+| `style`     | `Option<String>`  |         | Inline style; the delay property is appended               |
 
 ```rust
 rsx! {
@@ -71,12 +71,12 @@ than at `threshold`. On Native, under reduced motion, and without `IntersectionO
 
 Reveals its direct children one after another when the group scrolls into view.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `animation` | `RevealAnimation` | `SlideUp` | Entrance of every child |
-| `stagger` | `f64` | `80` | Milliseconds between children; negative values become 0 |
-| `delay` | `f64` | `0` | Milliseconds before the first child |
-| `distance`, `duration`, `once`, `threshold`, `style` | | | As in `ScrollReveal` |
+| Prop                                                 | Type              | Default   | Description                                             |
+| ---------------------------------------------------- | ----------------- | --------- | ------------------------------------------------------- |
+| `animation`                                          | `RevealAnimation` | `SlideUp` | Entrance of every child                                 |
+| `stagger`                                            | `f64`             | `80`      | Milliseconds between children; negative values become 0 |
+| `delay`                                              | `f64`             | `0`       | Milliseconds before the first child                     |
+| `distance`, `duration`, `once`, `threshold`, `style` |                   |           | As in `ScrollReveal`                                    |
 
 ```rust
 rsx! {
@@ -96,12 +96,12 @@ later keep index 0.
 
 A decorative effect layer behind its content.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `VisualEffectVariant` | `Mesh` | `Mesh`, `Aurora`, `Spotlight`, `Grain`, `Border`, `Draw`, or `Depth` |
-| `animated` | `bool` | `false` | Runs the effect's ambient animation |
-| `intensity` | `f64` | `0.5` | Clamped to 0..=1; non-finite values use 0.5 |
-| `style` | `Option<String>` | | Inline style; the intensity is appended |
+| Prop        | Type                  | Default | Description                                                          |
+| ----------- | --------------------- | ------- | -------------------------------------------------------------------- |
+| `variant`   | `VisualEffectVariant` | `Mesh`  | `Mesh`, `Aurora`, `Spotlight`, `Grain`, `Border`, `Draw`, or `Depth` |
+| `animated`  | `bool`                | `false` | Runs the effect's ambient animation                                  |
+| `intensity` | `f64`                 | `0.5`   | Clamped to 0..=1; non-finite values use 0.5                          |
+| `style`     | `Option<String>`      |         | Inline style; the intensity is appended                              |
 
 ```rust
 rsx! {
@@ -123,22 +123,22 @@ events yet, so its spotlight rests in the center.
 
 A looping band of short items such as logos, tags, or announcements.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `items` | `Vec<String>` | `[]` | Short text items, trimmed; blank ones are dropped |
-| `children` | `Element` | | `li` items, used when `items` is empty |
-| `decorative` | `Option<bool>` | `true` for items, `false` for children | Hides the band from assistive technology |
-| `label` | `Option<String>` | | Accessible group name when not decorative |
-| `direction` | `MarqueeDirection` | `Start` | `Start`, `End`, `Up`, or `Down` |
-| `speed` | `MarqueeSpeed` | `Normal` | `Slow`, `Normal`, or `Fast` |
-| `duration` | `Option<f64>` | | Seconds per loop, clamped to 2..=600; overrides `speed` |
-| `gap` | `Option<MarqueeGap>` | | `Sm`, `Md`, `Lg`, or `Xl` |
-| `outline` | `MarqueeOutline` | `None` | `Alternate` outlines every second text item |
-| `separator` | `String` | `"•"` | Drawn after each text item; empty for none |
-| `fade` | `bool` | `false` | Masks both travel edges |
-| `pause_control` | `bool` | `true` | Renders a native checkbox that pauses the band |
-| `pause_label` | `Option<String>` | `"Pause animation"` | Text of the pause control |
-| `pause_on_hover` | `bool` | `true` | Pauses while hovered |
+| Prop             | Type                 | Default                                | Description                                             |
+| ---------------- | -------------------- | -------------------------------------- | ------------------------------------------------------- |
+| `items`          | `Vec<String>`        | `[]`                                   | Short text items, trimmed; blank ones are dropped       |
+| `children`       | `Element`            |                                        | `li` items, used when `items` is empty                  |
+| `decorative`     | `Option<bool>`       | `true` for items, `false` for children | Hides the band from assistive technology                |
+| `label`          | `Option<String>`     |                                        | Accessible group name when not decorative               |
+| `direction`      | `MarqueeDirection`   | `Start`                                | `Start`, `End`, `Up`, or `Down`                         |
+| `speed`          | `MarqueeSpeed`       | `Normal`                               | `Slow`, `Normal`, or `Fast`                             |
+| `duration`       | `Option<f64>`        |                                        | Seconds per loop, clamped to 2..=600; overrides `speed` |
+| `gap`            | `Option<MarqueeGap>` |                                        | `Sm`, `Md`, `Lg`, or `Xl`                               |
+| `outline`        | `MarqueeOutline`     | `None`                                 | `Alternate` outlines every second text item             |
+| `separator`      | `String`             | `"•"`                                  | Drawn after each text item; empty for none              |
+| `fade`           | `bool`               | `false`                                | Masks both travel edges                                 |
+| `pause_control`  | `bool`               | `true`                                 | Renders a native checkbox that pauses the band          |
+| `pause_label`    | `Option<String>`     | `"Pause animation"`                    | Text of the pause control                               |
+| `pause_on_hover` | `bool`               | `true`                                 | Pauses while hovered                                    |
 
 ```rust
 rsx! {
@@ -163,13 +163,13 @@ children.
 
 Moves its direct children while the root crosses the viewport, with a CSS scroll-driven animation.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `from` | `Option<f64>` | `-6` | Start offset in percent of each child's height, clamped to -50..=50 |
-| `to` | `Option<f64>` | `6` | End offset in percent, clamped to -50..=50 |
-| `zoom` | `Option<f64>` | `1` | Constant scale, clamped to 1..=1.5 |
-| `clip` | `bool` | `false` | Clips the moving children to the root's box |
-| `style` | `Option<String>` | | Inline style; the parallax properties are appended |
+| Prop    | Type             | Default | Description                                                         |
+| ------- | ---------------- | ------- | ------------------------------------------------------------------- |
+| `from`  | `Option<f64>`    | `-6`    | Start offset in percent of each child's height, clamped to -50..=50 |
+| `to`    | `Option<f64>`    | `6`     | End offset in percent, clamped to -50..=50                          |
+| `zoom`  | `Option<f64>`    | `1`     | Constant scale, clamped to 1..=1.5                                  |
+| `clip`  | `bool`           | `false` | Clips the moving children to the root's box                         |
+| `style` | `Option<String>` |         | Inline style; the parallax properties are appended                  |
 
 ```rust
 rsx! {
@@ -187,8 +187,8 @@ unsupported, which includes Dioxus Native today, and under reduced motion.
 Scrubs the registered `--ui-view-progress` number from 0 to 1 on its root while it crosses the
 viewport, for content styled from that property.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop    | Type                | Default | Description                            |
+| ------- | ------------------- | ------- | -------------------------------------- |
 | `range` | `ViewProgressRange` | `Cover` | `Cover`, `Contain`, `Entry`, or `Exit` |
 
 ```rust
@@ -206,10 +206,10 @@ includes Dioxus Native today, and under reduced motion.
 
 A container whose keyed children (`data-ui-motion-key`) keep their identity across updates.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `duration` | `MotionGroupDuration` | `Standard` | `Fast`, `Standard`, or `Slow` in lumen-react's browser runtime |
-| `enter_exit` | `bool` | `true` | Fades children in and out in lumen-react's browser runtime |
+| Prop         | Type                  | Default    | Description                                                    |
+| ------------ | --------------------- | ---------- | -------------------------------------------------------------- |
+| `duration`   | `MotionGroupDuration` | `Standard` | `Fast`, `Standard`, or `Slow` in lumen-react's browser runtime |
+| `enter_exit` | `bool`                | `true`     | Fades children in and out in lumen-react's browser runtime     |
 
 ```rust
 let mut releases = use_signal(|| vec!["v6.0", "v5.4", "v5.3"]);
@@ -234,12 +234,12 @@ reduced motion. `duration` and `enter_exit` are kept for API parity.
 A short label inside a link or button that rolls upward when its nearest interactive ancestor is
 hovered or focused. Assistive technology reads the label once.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `text` | `String` | | The label |
-| `mode` | `TextRollMode` | `Line` | `Line` or `Chars` (per-character stagger) |
-| `stagger` | `Option<f64>` | `18` | Milliseconds between glyphs, rounded and clamped to 0..=60 |
-| `style` | `Option<String>` | | Inline style; the stagger is appended |
+| Prop      | Type             | Default | Description                                                |
+| --------- | ---------------- | ------- | ---------------------------------------------------------- |
+| `text`    | `String`         |         | The label                                                  |
+| `mode`    | `TextRollMode`   | `Line`  | `Line` or `Chars` (per-character stagger)                  |
+| `stagger` | `Option<f64>`    | `18`    | Milliseconds between glyphs, rounded and clamped to 0..=60 |
+| `style`   | `Option<String>` |         | Inline style; the stagger is appended                      |
 
 ```rust
 rsx! {
@@ -259,16 +259,17 @@ split differently.
 Splits text into masked words or characters that rise in sequence; assistive technology reads one
 visually hidden copy.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `text` | `String` | | The text to split |
-| `element` | `SplitTextElement` | `Span` | Root element, lumen-react's `as`: `Div`, `H1` to `H6`, `P`, or `Span` |
-| `by` | `SplitTextBy` | `Word` | `Word` or `Char` (grapheme clusters) |
-| `trigger` | `SplitTextTrigger` | `Visible` | `Visible`, `Load` (CSS on first paint), or `None` (an ancestor reveal drives it) |
-| `duration` | `MotionDuration` | `Slow` | Transition length of each item |
-| `offset` | `Option<u32>` | `0` | First stagger index, to continue a sequence across runs |
-| `stagger` | `Option<u32>` | `40` | Milliseconds between items; zero also uses 40 |
-| `style` | `Option<String>` | | Inline style; the stagger is appended |
+| Prop        | Type               | Default   | Description                                                                                                    |
+| ----------- | ------------------ | --------- | -------------------------------------------------------------------------------------------------------------- |
+| `text`      | `String`           |           | The text to split                                                                                              |
+| `element`   | `SplitTextElement` | `Span`    | Root element, lumen-react's `as`: `Div`, `H1` to `H6`, `P`, or `Span`                                          |
+| `by`        | `SplitTextBy`      | `Word`    | `Word`, `Char` (grapheme clusters), or `Line` (words animate individually; line grouping needs browser layout) |
+| `trigger`   | `SplitTextTrigger` | `Visible` | `Visible`, `Load` (CSS on first paint), or `None` (an ancestor reveal drives it)                               |
+| `duration`  | `MotionDuration`   | `Slow`    | Transition length of each item                                                                                 |
+| `offset`    | `Option<u32>`      | `0`       | First stagger index, to continue a sequence across runs                                                        |
+| `stagger`   | `Option<u32>`      | `40`      | Milliseconds between items; zero also uses 40                                                                  |
+| `max_delay` | `Option<u32>`      | `None`    | Longest wait before the last item starts; long runs shorten the step                                           |
+| `style`     | `Option<String>`   |           | Inline style; the stagger is appended                                                                          |
 
 ```rust
 rsx! {
@@ -290,14 +291,14 @@ reduced motion. Only breaking whitespace splits words; no-break spaces stay insi
 A number that counts from `from` to `value` when it scrolls into view. Assistive technology reads
 the final value once.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `f64` | | The final value |
-| `from` | `f64` | `0` | The value the count starts from |
-| `decimals` | `u32` | `0` | Fraction digits, clamped to 0..=20 |
-| `locale` | `Option<String>` | en-US | BCP 47 locale for separators |
-| `prefix`, `suffix` | `String` | `""` | Text around the number |
-| `duration` | `MotionDuration` | `Slow` | Count length, using the token's default milliseconds |
+| Prop               | Type             | Default | Description                                          |
+| ------------------ | ---------------- | ------- | ---------------------------------------------------- |
+| `value`            | `f64`            |         | The final value                                      |
+| `from`             | `f64`            | `0`     | The value the count starts from                      |
+| `decimals`         | `u32`            | `0`     | Fraction digits, clamped to 0..=20                   |
+| `locale`           | `Option<String>` | en-US   | BCP 47 locale for separators                         |
+| `prefix`, `suffix` | `String`         | `""`    | Text around the number                               |
+| `duration`         | `MotionDuration` | `Slow`  | Count length, using the token's default milliseconds |
 
 ```rust
 let mut revenue = use_signal(|| 12_480.0);
@@ -321,11 +322,11 @@ digit systems are not used.
 
 A decorative pattern behind a section's content.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `BackdropVariant` | `Aurora` | `Aurora`, `Dots`, `Grid`, or `Rays` |
-| `tone` | `BackdropTone` | `Brand` | `Accent`, `Brand`, or `Neutral` |
-| `intensity` | `BackdropIntensity` | `Medium` | `Subtle`, `Medium`, or `Strong` |
+| Prop        | Type                | Default  | Description                         |
+| ----------- | ------------------- | -------- | ----------------------------------- |
+| `variant`   | `BackdropVariant`   | `Aurora` | `Aurora`, `Dots`, `Grid`, or `Rays` |
+| `tone`      | `BackdropTone`      | `Brand`  | `Accent`, `Brand`, or `Neutral`     |
+| `intensity` | `BackdropIntensity` | `Medium` | `Subtle`, `Medium`, or `Strong`     |
 
 ```rust
 rsx! {
@@ -341,12 +342,12 @@ Renderer notes: identical on every renderer.
 
 A decorative frame around an icon or mark.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `Option<String>` | | Accessible name; with it the graphic is `role="img"`, without it hidden |
-| `variant` | `GraphicVariant` | `Orbit` | `Glow`, `Grid`, or `Orbit` |
-| `tone` | `GraphicTone` | `Brand` | `Accent`, `Brand`, or `Neutral` |
-| `size` | `GraphicSize` | `Md` | `Sm`, `Md`, or `Lg` |
+| Prop      | Type             | Default | Description                                                             |
+| --------- | ---------------- | ------- | ----------------------------------------------------------------------- |
+| `label`   | `Option<String>` |         | Accessible name; with it the graphic is `role="img"`, without it hidden |
+| `variant` | `GraphicVariant` | `Orbit` | `Glow`, `Grid`, or `Orbit`                                              |
+| `tone`    | `GraphicTone`    | `Brand` | `Accent`, `Brand`, or `Neutral`                                         |
+| `size`    | `GraphicSize`    | `Md`    | `Sm`, `Md`, or `Lg`                                                     |
 
 ```rust
 rsx! {
@@ -362,8 +363,8 @@ Renderer notes: identical on every renderer.
 
 A wrapper that animates a logo mark in with CSS.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
+| Prop        | Type                    | Default  | Description            |
+| ----------- | ----------------------- | -------- | ---------------------- |
 | `animation` | `AnimatedLogoAnimation` | `Reveal` | `Reveal` or `Sequence` |
 
 ```rust
@@ -400,12 +401,12 @@ consumer's Tailwind build.
 
 Line artwork for empty, success, error, and offline states, drawn from Lumen's graphics catalog.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `IllustrationVariant` | `Empty` | `Empty`, `Success`, `Error`, or `Offline` |
-| `tone` | `IllustrationTone` | `Auto` | `Accent`, `Auto` (the artwork's own tone), `Brand`, or `Neutral` |
-| `size` | `IllustrationSize` | `Md` | `Sm`, `Md`, or `Lg` |
-| `label` | `Option<String>` | | Accessible name; with it the artwork is `role="img"`, without it hidden |
+| Prop      | Type                  | Default | Description                                                             |
+| --------- | --------------------- | ------- | ----------------------------------------------------------------------- |
+| `variant` | `IllustrationVariant` | `Empty` | `Empty`, `Success`, `Error`, or `Offline`                               |
+| `tone`    | `IllustrationTone`    | `Auto`  | `Accent`, `Auto` (the artwork's own tone), `Brand`, or `Neutral`        |
+| `size`    | `IllustrationSize`    | `Md`    | `Sm`, `Md`, or `Lg`                                                     |
+| `label`   | `Option<String>`      |         | Accessible name; with it the artwork is `role="img"`, without it hidden |
 
 ```rust
 rsx! {

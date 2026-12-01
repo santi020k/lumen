@@ -1,12 +1,6 @@
-export const lumenFormStatuses = [
-  'idle',
-  'validating',
-  'submitting',
-  'success',
-  'error'
-] as const
+export const lumenFormStatuses = ['idle', 'validating', 'submitting', 'success', 'error'] as const
 
-export type LumenFormStatus = typeof lumenFormStatuses[number]
+export type LumenFormStatus = (typeof lumenFormStatuses)[number]
 
 export interface LumenFieldError {
   code?: string
@@ -35,16 +29,14 @@ export interface LumenFormFailure {
 export type LumenFormResult<Data = unknown> = LumenFormFailure | LumenFormSuccess<Data>
 
 export type LumenFormErrorInput =
-  | LumenFormErrors |
-  Record<string, readonly string[] | string | null | undefined> |
-  readonly LumenFieldError[] |
-  null |
-  undefined
+  | LumenFormErrors
+  | Record<string, readonly string[] | string | null | undefined>
+  | readonly LumenFieldError[]
+  | null
+  | undefined
 
-const isStringArray = (
-  value: unknown
-): value is readonly string[] => Array.isArray(value) &&
-  value.every((message: unknown) => typeof message === 'string')
+const isStringArray = (value: unknown): value is readonly string[] =>
+  Array.isArray(value) && value.every((message: unknown) => typeof message === 'string')
 
 const isOptionalString = (value: unknown): boolean => value === undefined || typeof value === 'string'
 
@@ -60,13 +52,10 @@ const isLumenFieldError = (value: unknown): value is LumenFieldError => {
   return !('controlId' in value) || isOptionalString(value.controlId)
 }
 
-const isLumenFieldErrorArray = (
-  value: unknown
-): value is readonly LumenFieldError[] => Array.isArray(value) && value.every(isLumenFieldError)
+const isLumenFieldErrorArray = (value: unknown): value is readonly LumenFieldError[] =>
+  Array.isArray(value) && value.every(isLumenFieldError)
 
-const compactMessages = (
-  value: readonly string[] | string | null | undefined
-): string[] => {
+const compactMessages = (value: readonly string[] | string | null | undefined): string[] => {
   if (typeof value === 'string') {
     const message = value.trim()
 
@@ -75,20 +64,19 @@ const compactMessages = (
 
   if (!isStringArray(value)) return []
 
-  return value
-    .map(message => message.trim())
-    .filter(Boolean)
+  return value.map(message => message.trim()).filter(Boolean)
 }
 
-const isLumenFormErrors = (value: LumenFormErrorInput): value is LumenFormErrors => Boolean(
-  value &&
-  !Array.isArray(value) &&
-  'fields' in value &&
-  isLumenFieldErrorArray(value.fields) &&
-  'form' in value &&
-  isStringArray(value.form) &&
-  (value.fields.length > 0 || Object.keys(value).every(name => name === 'fields' || name === 'form'))
-)
+const isLumenFormErrors = (value: LumenFormErrorInput): value is LumenFormErrors =>
+  Boolean(
+    value &&
+      !Array.isArray(value) &&
+      'fields' in value &&
+      isLumenFieldErrorArray(value.fields) &&
+      'form' in value &&
+      isStringArray(value.form) &&
+      (value.fields.length > 0 || Object.keys(value).every(name => name === 'fields' || name === 'form'))
+  )
 
 const normalizeFieldError = (error: LumenFieldError): LumenFieldError | undefined => {
   const message = error.message.trim()
@@ -104,25 +92,19 @@ const normalizeFieldError = (error: LumenFieldError): LumenFieldError | undefine
   }
 }
 
-export const normalizeLumenFormErrors = (
-  input: LumenFormErrorInput
-): LumenFormErrors => {
+export const normalizeLumenFormErrors = (input: LumenFormErrorInput): LumenFormErrors => {
   if (!input) return { fields: [], form: [] }
 
   if (isLumenFieldErrorArray(input)) {
     return {
-      fields: input
-        .map(normalizeFieldError)
-        .filter((error): error is LumenFieldError => Boolean(error)),
+      fields: input.map(normalizeFieldError).filter((error): error is LumenFieldError => Boolean(error)),
       form: []
     }
   }
 
   if (isLumenFormErrors(input)) {
     return {
-      fields: input.fields
-        .map(normalizeFieldError)
-        .filter((error): error is LumenFieldError => Boolean(error)),
+      fields: input.fields.map(normalizeFieldError).filter((error): error is LumenFieldError => Boolean(error)),
       form: compactMessages(input.form)
     }
   }
@@ -149,18 +131,12 @@ export const normalizeLumenFormErrors = (
   return { fields, form }
 }
 
-export const getLumenFieldErrors = (
-  errors: LumenFormErrors,
-  name: string
-): LumenFieldError[] => errors.fields.filter(error => error.name === name)
+export const getLumenFieldErrors = (errors: LumenFormErrors, name: string): LumenFieldError[] =>
+  errors.fields.filter(error => error.name === name)
 
-export const createLumenFormSuccess = <Data>(
-  data: Data
-): LumenFormSuccess<Data> => ({ data, success: true })
+export const createLumenFormSuccess = <Data>(data: Data): LumenFormSuccess<Data> => ({ data, success: true })
 
-export const createLumenFormFailure = (
-  errors: LumenFormErrorInput
-): LumenFormFailure => ({
+export const createLumenFormFailure = (errors: LumenFormErrorInput): LumenFormFailure => ({
   errors: normalizeLumenFormErrors(errors),
   success: false
 })

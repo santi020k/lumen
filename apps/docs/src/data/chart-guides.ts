@@ -1,9 +1,22 @@
 type ChartGuideCategory = 'Activity' | 'Comparison' | 'Composition' | 'Distribution' | 'Relationship' | 'Trend'
 
 type ChartGuideName =
-  | 'BarChart' | 'BoxPlot' | 'BulletChart' | 'CalendarHeatmap' | 'ComboChart' | 'DumbbellChart' |
-  'FunnelChart' | 'Heatmap' | 'Histogram' | 'LineChart' | 'LollipopChart' | 'PieChart' |
-  'RangeChart' | 'ScatterChart' | 'Sparkline' | 'WaterfallChart'
+  | 'BarChart'
+  | 'BoxPlot'
+  | 'BulletChart'
+  | 'CalendarHeatmap'
+  | 'ComboChart'
+  | 'DumbbellChart'
+  | 'FunnelChart'
+  | 'Heatmap'
+  | 'Histogram'
+  | 'LineChart'
+  | 'LollipopChart'
+  | 'PieChart'
+  | 'RangeChart'
+  | 'ScatterChart'
+  | 'Sparkline'
+  | 'WaterfallChart'
 
 export interface ChartGuide {
   readonly name: ChartGuideName
@@ -25,7 +38,8 @@ export const chartGuides: readonly ChartGuide[] = [
     slug: 'line-chart',
     category: 'Trend',
     question: 'How does a measure change over time?',
-    description: 'Follow one or more ordered series, reveal missing observations, and inspect exact values along a shared axis.',
+    description:
+      'Follow one or more ordered series, reveal missing observations, and inspect exact values along a shared axis.',
     when: 'Use a line when the order and movement between observations matter: traffic, temperature, balances, or recurring measurements.',
     dataShape: `import type { LumenChartSeries } from '@santi020k/lumen-core'
 
@@ -82,7 +96,8 @@ const label = 'Weekly downloads increased from 42 to 91'`,
     slug: 'range-chart',
     category: 'Trend',
     question: 'How does an interval change across observations?',
-    description: 'Show low and high bounds as intervals joined by a band, with exact endpoints available in the data table.',
+    description:
+      'Show low and high bounds as intervals joined by a band, with exact endpoints available in the data table.',
     when: 'Use for forecast bounds, daily temperature ranges, or another ordered sequence where both limits are meaningful.',
     dataShape: `import type { LumenRangeDatum } from '@santi020k/lumen-core'
 
@@ -259,7 +274,8 @@ const bins = [
     slug: 'box-plot',
     category: 'Distribution',
     question: 'How do distributions differ between groups?',
-    description: 'Compare precomputed quartiles, medians, whiskers, and optional outliers without reducing a group to its average.',
+    description:
+      'Compare precomputed quartiles, medians, whiskers, and optional outliers without reducing a group to its average.',
     when: 'Use to compare the spread and center of several populations when the underlying summary statistics are already available.',
     dataShape: `import type { LumenBoxPlotDatum } from '@santi020k/lumen-core'
 
@@ -293,7 +309,8 @@ const data = [{
     slug: 'pie-chart',
     category: 'Composition',
     question: 'How is a whole divided into parts?',
-    description: 'Show a small set of positive contributions as a donut or a traditional pie, with exact values and shares.',
+    description:
+      'Show a small set of positive contributions as a donut or a traditional pie, with exact values and shares.',
     when: 'Use when categories form one meaningful whole and readers need a broad sense of contribution rather than precise ranking.',
     dataShape: `import type { LumenChartSeries } from '@santi020k/lumen-core'
 
@@ -418,7 +435,8 @@ const series = [
     slug: 'scatter-chart',
     category: 'Relationship',
     question: 'How are two numeric measures related?',
-    description: 'Position observations on independent numeric axes and optionally encode a third measure with bubble size.',
+    description:
+      'Position observations on independent numeric axes and optionally encode a third measure with bubble size.',
     when: 'Use to explore relationships, clusters, and outliers across observations with both X and Y measurements.',
     dataShape: `import type { LumenChartSeries } from '@santi020k/lumen-core'
 
@@ -450,7 +468,8 @@ const series = [{
     slug: 'heatmap',
     category: 'Activity',
     question: 'Where are the strongest patterns across two categories?',
-    description: 'Encode a labeled row/column matrix with a sequential or diverging scale and an explicit missing-data marker.',
+    description:
+      'Encode a labeled row/column matrix with a sequential or diverging scale and an explicit missing-data marker.',
     when: 'Use for a matrix such as weekday by hour, region by product, or another pair of categorical dimensions.',
     dataShape: `import type { LumenHeatmapDatum } from '@santi020k/lumen-core'
 
@@ -480,7 +499,8 @@ const data = [
     slug: 'calendar-heatmap',
     category: 'Activity',
     question: 'When does daily activity happen?',
-    description: 'Arrange observations by calendar day so weekly rhythms, quiet periods, and missing dates remain visible.',
+    description:
+      'Arrange observations by calendar day so weekly rhythms, quiet periods, and missing dates remain visible.',
     when: 'Use for daily activity, contributions, attendance, or another measure with one observation per calendar date.',
     dataShape: `import type { LumenCalendarHeatmapDatum } from '@santi020k/lumen-core'
 
@@ -500,7 +520,7 @@ const data = [
     readingNotes: [
       'Each cell represents a day; color represents magnitude. A measured zero remains distinct from a missing date.',
       'Use formatDate and formatValue for localized output. A supplied domain must be increasing and enclose every observed value.',
-      'When formatting date-only identities with Intl.DateTimeFormat, specify timeZone: \'UTC\' so local time zones do not shift the calendar day.'
+      "When formatting date-only identities with Intl.DateTimeFormat, specify timeZone: 'UTC' so local time zones do not shift the calendar day."
     ],
     pitfalls: [
       'Do not pass timestamp strings in place of date-only identities. Convert events into the intended reporting date and aggregate them before rendering.',

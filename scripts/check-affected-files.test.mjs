@@ -43,7 +43,7 @@ test('ignores committed affected files that were deleted during local version pr
       TURBO_SCM_BASE: 'HEAD^'
     })
 
-    assert.match(output, /No affected files require repository-level linting/u)
+    assert.match(output, /No affected files require linting or spelling checks/u)
   } finally {
     rmSync(repository, { force: true, recursive: true })
   }

@@ -12,36 +12,21 @@
   "dialog": {
     "javascriptGzip": 6400,
     "cssGzip": 9300,
-    "controllers": [
-      "controllers/dialogs.ts"
-    ]
+    "controllers": ["controllers/dialogs.ts"]
   },
   "code": {
     "javascriptGzip": 11000,
     "cssGzip": 8700,
-    "controllers": [
-      "controllers/scroll-cue.ts",
-      "features/code.ts",
-      "features/shared.ts",
-      "features/tabs.ts"
-    ]
+    "controllers": ["controllers/scroll-cue.ts", "features/code.ts", "features/shared.ts", "features/tabs.ts"]
   },
   "forms": {
     "javascriptGzip": 10400,
     "cssGzip": 7000,
-    "controllers": [
-      "features/forms.ts",
-      "features/select.ts",
-      "features/shared.ts"
-    ]
+    "controllers": ["features/forms.ts", "features/select.ts", "features/shared.ts"]
   },
   "calendar": {
     "javascriptGzip": 10000,
     "cssGzip": 6600,
-    "controllers": [
-      "features/calendar-shared.ts",
-      "features/calendar.ts",
-      "features/shared.ts"
-    ]
+    "controllers": ["features/calendar-shared.ts", "features/calendar.ts", "features/shared.ts"]
   }
 }

@@ -11,12 +11,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const main = page.getByRole('main')
 
       await expect(main.getByRole('heading', { level: 1 })).toHaveText('Feedback & support')
-      await expect(main.getByRole('link', { name: 'Suggest an improvement', exact: true }))
-        .toHaveAttribute('href', `${repository}/discussions/categories/ideas`)
-      await expect(main.getByRole('link', { name: 'Ask a question', exact: true }))
-        .toHaveAttribute('href', `${repository}/discussions/categories/q-a`)
-      await expect(main.getByRole('link', { name: 'Report a bug', exact: true }))
-        .toHaveAttribute('href', `${repository}/issues/new?template=bug-report.yml`)
+      await expect(main.getByRole('link', { name: 'Suggest an improvement', exact: true })).toHaveAttribute(
+        'href',
+        `${repository}/discussions/categories/ideas`
+      )
+      await expect(main.getByRole('link', { name: 'Ask a question', exact: true })).toHaveAttribute(
+        'href',
+        `${repository}/discussions/categories/q-a`
+      )
+      await expect(main.getByRole('link', { name: 'Report a bug', exact: true })).toHaveAttribute(
+        'href',
+        `${repository}/issues/new?template=bug-report.yml`
+      )
 
       const roadmap = main.getByRole('link', { name: 'Follow progress', exact: true })
 
@@ -27,11 +33,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(main.getByRole('heading', { name: 'From an idea to a release' })).toBeInViewport()
 
       const shipped = main.getByRole('link', { name: 'View shipped work' })
-      const shippedUrl = new URL(await shipped.getAttribute('href') ?? '')
+      const shippedUrl = new URL((await shipped.getAttribute('href')) ?? '')
 
       expect(shippedUrl.searchParams.get('q')).toBe('is:issue is:closed label:roadmap label:shipped')
-      await expect(main.getByRole('link', { name: 'Report a vulnerability privately' }))
-        .toHaveAttribute('href', `${repository}/security/advisories/new`)
+      await expect(main.getByRole('link', { name: 'Report a vulnerability privately' })).toHaveAttribute(
+        'href',
+        `${repository}/security/advisories/new`
+      )
       await expect(main).toContainText('sign in to post, vote, or subscribe')
 
       for (const link of await main.locator('a[target="_blank"]').all()) {
@@ -66,7 +74,7 @@ for (const { path, subject } of references) {
 
     await bug.scrollIntoViewIfNeeded()
     await expect(bug).toBeVisible()
-    const url = new URL(await bug.getAttribute('href') ?? '')
+    const url = new URL((await bug.getAttribute('href')) ?? '')
 
     expect(`${url.origin}${url.pathname}`).toBe(`${repository}/issues/new`)
     expect(url.searchParams.get('template')).toBe('bug-report.yml')

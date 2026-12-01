@@ -8,7 +8,10 @@ import { Select } from './components.js'
 
 let container: HTMLDivElement
 let root: Root
-const options = [{ label: 'Draft', value: 'draft' }, { label: 'Published', value: 'published' }]
+const options = [
+  { label: 'Draft', value: 'draft' },
+  { label: 'Published', value: 'published' }
+]
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -42,7 +45,14 @@ const render = (props: Parameters<typeof Select>[0]) => {
 test('Select forwards accessible descriptions and emits both public callbacks once for option activation', () => {
   const onChange = vi.fn<NonNullable<Parameters<typeof Select>[0]['onChange']>>()
   const onValueChange = vi.fn<(value: string) => void>()
-  const { trigger, option, form } = render({ 'aria-label': 'Publication state', 'aria-describedby': 'state-help', defaultValue: 'draft', name: 'state', onChange, onValueChange })
+  const { trigger, option, form } = render({
+    'aria-label': 'Publication state',
+    'aria-describedby': 'state-help',
+    defaultValue: 'draft',
+    name: 'state',
+    onChange,
+    onValueChange
+  })
 
   expect(trigger.getAttribute('aria-label')).toBe('Publication state')
   expect(trigger.getAttribute('aria-describedby')).toBe('state-help')
@@ -107,7 +117,13 @@ test('controlled select retains owner state through rejected selections and acce
   vi.useFakeTimers()
   const onChange = vi.fn<NonNullable<Parameters<typeof Select>[0]['onChange']>>()
   const onValueChange = vi.fn<(value: string) => void>()
-  const { trigger, option, form, native } = render({ defaultValue: 'draft', value: 'draft', name: 'state', onChange, onValueChange })
+  const { trigger, option, form, native } = render({
+    defaultValue: 'draft',
+    value: 'draft',
+    name: 'state',
+    onChange,
+    onValueChange
+  })
 
   act(() => {
     trigger.click()

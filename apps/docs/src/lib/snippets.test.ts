@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 import ts from 'typescript'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import dioxusExamples from '../data/dioxus-examples.json'
 import { reactHooksReference } from '../data/docs'
@@ -19,28 +19,31 @@ import { Button, Field, Input, Label } from '@santi020k/lumen-astro'
 </Field>`
 
 describe('framework snippets', () => {
-  test('builds Astro, React, Elements, and Dioxus usage from one canonical example', () => {
+  it('builds Astro, React, Elements, and Dioxus usage from one canonical example', () => {
     const snippets = buildSnippets('Field', example)
 
     expect(snippets.map(snippet => snippet.label)).toEqual(['Astro', 'React', 'Elements', 'Dioxus'])
     expect(snippets.map(snippet => snippet.lang)).toEqual(['astro', 'tsx', 'html', 'rust'])
   })
 
-  test('adds the compiled Dioxus example only when the crate documents the component', () => {
+  it('adds the compiled Dioxus example only when the crate documents the component', () => {
     const button = buildSnippets('Button', '<Button>Save</Button>')
 
     expect(button.at(-1)).toEqual({ code: dioxusExamples.Button.code, label: 'Dioxus', lang: 'rust' })
-    expect(buildSnippets('WorldMapRegions', '<WorldMap />').map(snippet => snippet.label))
-      .toEqual(['Astro', 'React', 'Elements'])
+    expect(buildSnippets('WorldMapRegions', '<WorldMap />').map(snippet => snippet.label)).toEqual([
+      'Astro',
+      'React',
+      'Elements'
+    ])
   })
 
-  test('omits the Dioxus tab for variant examples that differ from the documented one', () => {
+  it('omits the Dioxus tab for variant examples that differ from the documented one', () => {
     const labels = buildSnippets('Card', '<Card glass>Glass</Card>', { dioxus: false }).map(snippet => snippet.label)
 
     expect(labels).toEqual(['Astro', 'React', 'Elements'])
   })
 
-  test('adds a Dioxus tab for every documented Dioxus example', () => {
+  it('adds a Dioxus tab for every documented Dioxus example', () => {
     for (const [name, { code }] of Object.entries(dioxusExamples)) {
       const dioxus = buildSnippets(name, '').find(snippet => snippet.label === 'Dioxus')
 
@@ -49,17 +52,17 @@ describe('framework snippets', () => {
     }
   })
 
-  test('translates native and framework-specific attributes for React', () => {
+  it('translates native and framework-specific attributes for React', () => {
     const react = buildSnippets('Field', example)[1]?.code
 
-    expect(react).toContain('from \'@santi020k/lumen-react\'')
+    expect(react).toContain("from '@santi020k/lumen-react'")
     expect(react).toContain('className="signup-field"')
     expect(react).toContain('htmlFor="email"')
     expect(react).toContain('defaultValue="hello@example.com"')
     expect(react).not.toContain('@santi020k/lumen-astro')
   })
 
-  test('translates catalog components to registered custom element tags', () => {
+  it('translates catalog components to registered custom element tags', () => {
     const elements = buildSnippets('Field', example)[2]?.code
 
     expect(elements).toContain('defineLumenElements()')
@@ -69,7 +72,7 @@ describe('framework snippets', () => {
     expect(elements).toContain('<lumen-button disabled>Save</lumen-button>')
   })
 
-  test('keeps Form as a native Elements submission boundary', () => {
+  it('keeps Form as a native Elements submission boundary', () => {
     const formExample = `---
 import { Button, Form } from '@santi020k/lumen-astro'
 ---
@@ -82,20 +85,26 @@ import { Button, Form } from '@santi020k/lumen-astro'
     expect(elements).not.toContain('<lumen-form')
   })
 
-  test('preserves acronym boundaries and converts property names for Elements', () => {
-    const elements = buildSnippets('Field', `
+  it('preserves acronym boundaries and converts property names for Elements', () => {
+    const elements = buildSnippets(
+      'Field',
+      `
 <QRCode value="https://example.com" size={160} />
 <Input defaultValue="Ready" ariaLabel="Name" />
-<Button data-label="defaultValue={example}">Save</Button>`)[2]?.code
+<Button data-label="defaultValue={example}">Save</Button>`
+    )[2]?.code
 
     expect(elements).toContain('<lumen-qr-code value="https://example.com" size="160"></lumen-qr-code>')
     expect(elements).toContain('<lumen-input value="Ready" aria-label="Name"></lumen-input>')
     expect(elements).toContain('data-label="defaultValue={example}"')
   })
 
-  test('keeps nested Form boundaries native without changing their content', () => {
-    const elements = buildSnippets('Field', `
-<Form method="post"><Field><Input name="email" /><Button type="submit">Join</Button></Field></Form>`)[2]?.code
+  it('keeps nested Form boundaries native without changing their content', () => {
+    const elements = buildSnippets(
+      'Field',
+      `
+<Form method="post"><Field><Input name="email" /><Button type="submit">Join</Button></Field></Form>`
+    )[2]?.code
 
     expect(elements).toContain('<form data-ui-form method="post"><lumen-field>')
     expect(elements).toContain('<lumen-input name="email"></lumen-input>')
@@ -103,7 +112,7 @@ import { Button, Form } from '@santi020k/lumen-astro'
     expect(elements).not.toContain('lumen-form')
   })
 
-  test('removes embedded Astro scripts and styles while preserving surrounding markup', () => {
+  it('removes embedded Astro scripts and styles while preserving surrounding markup', () => {
     const raw = `<Button title="Keep <script> as text">Before</Button>
 <script data-label="1 > 0">document.querySelector('button')</script>
 <style data-label="1 > 0">button { color: red; }</style>
@@ -120,7 +129,7 @@ import { Button, Form } from '@santi020k/lumen-astro'
     expect(elements?.code).not.toContain('color: red')
   })
 
-  test('keeps expression values intact when they require a framework-specific example', () => {
+  it('keeps expression values intact when they require a framework-specific example', () => {
     const quoted = JSON.stringify('escaped"quote')
     const source = `<Button label={{ message: "} >", nested: { count: 2 } }}>Save</Button>
 <Input value={getValue(/* } */ ${quoted})} />`
@@ -132,15 +141,18 @@ import { Button, Form } from '@santi020k/lumen-astro'
     expect(elements).toContain('</lumen-input>')
   })
 
-  test('preserves comments without treating their tag examples as live markup', () => {
-    const elements = buildSnippets('Button', `<!-- <script>Example</script> -->
-<Button>Continue</Button>`)[2]?.code
+  it('preserves comments without treating their tag examples as live markup', () => {
+    const elements = buildSnippets(
+      'Button',
+      `<!-- <script>Example</script> -->
+<Button>Continue</Button>`
+    )[2]?.code
 
     expect(elements).toContain('<!-- <script>Example</script> -->')
     expect(elements).toContain('<lumen-button>Continue</lumen-button>')
   })
 
-  test('terminates for long unfinished expressions and embedded blocks', () => {
+  it('terminates for long unfinished expressions and embedded blocks', () => {
     const malformed = `<Input value={${'{'.repeat(20_000)}"} >"`
     const scripts = `<Button>Before</Button><script>${'</scripture>'.repeat(20_000)}`
 
@@ -149,7 +161,7 @@ import { Button, Form } from '@santi020k/lumen-astro'
     expect(buildSnippets('Button', scripts)[2]?.code).not.toContain('</scripture>')
   })
 
-  test('uses framework-native ErrorState recovery composition', () => {
+  it('uses framework-native ErrorState recovery composition', () => {
     const example = `---
 import { Button, ErrorState } from '@santi020k/lumen-astro'
 ---
@@ -165,7 +177,7 @@ import { Button, ErrorState } from '@santi020k/lumen-astro'
     expect(elements).not.toContain('title="Could not load projects"')
   })
 
-  test('uses the canonical vector logo dimensions in framework examples', () => {
+  it('uses the canonical vector logo dimensions in framework examples', () => {
     const snippets = buildSnippets('Image', '<img src="/logo.svg" alt="Lumen UI logo" />')
     const react = snippets[1]?.code
     const elements = snippets[2]?.code
@@ -185,7 +197,7 @@ describe('catalog React snippet syntax', () => {
   const directory = new URL('../examples/', import.meta.url)
 
   for (const fileName of readdirSync(directory).filter(name => name.endsWith('.astro'))) {
-    test(`generates valid JSX for ${fileName}`, () => {
+    it(`generates valid JSX for ${fileName}`, () => {
       const source = readFileSync(new URL(fileName, directory), 'utf8')
       const code = buildSnippets(fileName.slice(0, -6), source)[1]?.code ?? ''
       const result = ts.transpileModule(code, {
@@ -193,9 +205,8 @@ describe('catalog React snippet syntax', () => {
         fileName: 'Example.tsx',
         reportDiagnostics: true
       })
-      const errors = result.diagnostics?.map(diagnostic => ts.flattenDiagnosticMessageText(
-        diagnostic.messageText, '\n'
-      )) ?? []
+      const errors =
+        result.diagnostics?.map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')) ?? []
 
       expect(errors).toEqual([])
     })
@@ -203,7 +214,7 @@ describe('catalog React snippet syntax', () => {
 })
 
 describe('data-driven snippets', () => {
-  test('keeps declarations and core type imports in React examples', () => {
+  it('keeps declarations and core type imports in React examples', () => {
     const raw = readFileSync(new URL('../examples/ComboChart.astro', import.meta.url), 'utf8')
     const code = buildSnippets('ComboChart', raw)[1]?.code
 
@@ -213,8 +224,9 @@ describe('data-driven snippets', () => {
     expect(code).not.toContain('@santi020k/lumen-astro')
   })
 
-  test.each(['BarChart', 'ComboChart', 'Heatmap', 'LineChart', 'PieChart', 'RangeChart', 'ScatterChart'])(
-    'binds %s data through JSON attributes in Elements', name => {
+  it.each(['BarChart', 'ComboChart', 'Heatmap', 'LineChart', 'PieChart', 'RangeChart', 'ScatterChart'])(
+    'binds %s data through JSON attributes in Elements',
+    name => {
       const raw = readFileSync(new URL(`../examples/${name}.astro`, import.meta.url), 'utf8')
       const code = buildSnippets(name, raw)[2]?.code
       const attribute = name === 'Heatmap' || name === 'RangeChart' ? 'data' : 'series'
@@ -227,22 +239,22 @@ describe('data-driven snippets', () => {
     }
   )
 
-  test('quotes CSS custom properties and values without corrupting JSX', () => {
+  it('quotes CSS custom properties and values without corrupting JSX', () => {
     const code = buildSnippets('Stack', '<Stack style="--ui-gap: 1rem; font-family: \'Example\';" />')[1]?.code
 
     expect(code).toContain('"--ui-gap": "1rem"')
     expect(code).toContain('"fontFamily": "\'Example\'"')
   })
 
-  test('binds explicit and inline chart expressions without retaining Astro attributes', () => {
+  it('binds explicit and inline chart expressions without retaining Astro attributes', () => {
     const code = buildSnippets('Sparkline', '<Sparkline label="A small trend" values={[1, 3, 2]} area />')[2]?.code
 
-    expect(code).toContain('setAttribute(\'values\', JSON.stringify([1, 3, 2]))')
+    expect(code).toContain("setAttribute('values', JSON.stringify([1, 3, 2]))")
     expect(code).toContain('label="A small trend"')
     expect(code).not.toContain('values={')
   })
 
-  test('advances through unfinished chart bindings without backtracking', () => {
+  it('advances through unfinished chart bindings without backtracking', () => {
     const source = `<Sparkline values={${'{'.repeat(20_000)}"unfinished"`
     const code = buildSnippets('Sparkline', source)[2]?.code
 
@@ -257,7 +269,7 @@ test('retains public compound imports alongside their root component', () => {
   expect(code).toContain('  CardHeader,')
   expect(code).toContain('  CardContent,')
   expect(code).toContain('  CardTitle')
-  expect(code).toContain('from \'@santi020k/lumen-react\'')
+  expect(code).toContain("from '@santi020k/lumen-react'")
 })
 
 test('uses an uncontrolled value for React textarea content', () => {
@@ -267,7 +279,10 @@ test('uses an uncontrolled value for React textarea content', () => {
 })
 
 test('preserves read-only phone models beside uncontrolled phone inputs', () => {
-  const code = buildSnippets('PhoneInput', '<PhoneInput countryValue="CO" value="6015550123" /><PhoneNumber value={contact} link />')[1]?.code
+  const code = buildSnippets(
+    'PhoneInput',
+    '<PhoneInput countryValue="CO" value="6015550123" /><PhoneNumber value={contact} link />'
+  )[1]?.code
 
   expect(code).toContain('<PhoneInput defaultCountryValue="CO" defaultValue="6015550123" />')
   expect(code).toContain('<PhoneNumber value={contact} link />')

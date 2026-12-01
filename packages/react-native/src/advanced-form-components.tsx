@@ -1,7 +1,13 @@
+import {
+  isLumenDecimalInBounds,
+  type LumenDecimalDraft,
+  type LumenDecimalOptions,
+  normalizeLumenNumericOTP,
+  parseLumenDecimalDraft,
+  stepLumenDecimalDraft
+} from '@santi020k/lumen-core/native-input'
 import { type ReactElement, useState } from 'react'
 import { ScrollView, type TextInputProps, View } from 'react-native'
-
-import { isLumenDecimalInBounds, type LumenDecimalDraft, type LumenDecimalOptions, normalizeLumenNumericOTP, parseLumenDecimalDraft, stepLumenDecimalDraft } from '@santi020k/lumen-core/native-input'
 
 import { LumenFieldGroup } from './additional-components.js'
 import { LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
@@ -27,16 +33,27 @@ const fieldGroupProps = (label: string, description?: string, errorMessage?: str
   label
 })
 
-export interface LumenPasswordFieldProps extends Omit<ControlledFieldProps, 'secureTextEntry' | 'textContentType' | 'autoComplete'> {
+export interface LumenPasswordFieldProps
+  extends Omit<ControlledFieldProps, 'secureTextEntry' | 'textContentType' | 'autoComplete'> {
   hideLabel?: string
   newPassword?: boolean
   showLabel?: string
 }
 
 const LumenPasswordFieldControl = ({
-  description, enabled, errorMessage, hideLabel = 'Hide password', label,
-  newPassword = false, onBlur, onValueChange, readOnly, ref,
-  showLabel = 'Show password', value, ...props
+  description,
+  enabled,
+  errorMessage,
+  hideLabel = 'Hide password',
+  label,
+  newPassword = false,
+  onBlur,
+  onValueChange,
+  readOnly,
+  ref,
+  showLabel = 'Show password',
+  value,
+  ...props
 }: LumenPasswordFieldProps): ReactElement => {
   const [revealed, setRevealed] = useState(false)
   const editable = isEditable(enabled, readOnly)
@@ -81,17 +98,32 @@ export const LumenPasswordField = (props: LumenPasswordFieldProps): ReactElement
   <LumenPasswordFieldControl key={`${props.enabled ?? true}-${props.readOnly ?? false}`} {...props} />
 )
 
-export interface LumenInputOTPProps extends Omit<ControlledFieldProps, 'autoComplete' | 'keyboardType' | 'maxLength' | 'secureTextEntry' | 'textContentType'> {
+export interface LumenInputOTPProps
+  extends Omit<
+    ControlledFieldProps,
+    'autoComplete' | 'keyboardType' | 'maxLength' | 'secureTextEntry' | 'textContentType'
+  > {
   length?: number
   masked?: boolean
   onComplete?: (value: string) => void
 }
 
 export const LumenInputOTP = ({
-  description, enabled, errorMessage, label, length = 6, masked = false,
-  onComplete, onValueChange, readOnly, ref, value, ...props
+  description,
+  enabled,
+  errorMessage,
+  label,
+  length = 6,
+  masked = false,
+  onComplete,
+  onValueChange,
+  readOnly,
+  ref,
+  value,
+  ...props
 }: LumenInputOTPProps): ReactElement => {
-  if (normalizeLumenNumericOTP(value, length) !== value) throw new RangeError('OTP value must contain at most length ASCII digits.')
+  if (normalizeLumenNumericOTP(value, length) !== value)
+    throw new RangeError('OTP value must contain at most length ASCII digits.')
 
   const editable = isEditable(enabled, readOnly)
 
@@ -136,7 +168,10 @@ export interface LumenNumberFieldProps extends ControlledFieldProps {
 }
 
 const numberLabels = (
-  decrementLabel?: string, incrementLabel?: string, invalidNumberLabel?: string, outOfRangeLabel?: string
+  decrementLabel?: string,
+  incrementLabel?: string,
+  invalidNumberLabel?: string,
+  outOfRangeLabel?: string
 ) => ({
   decrement: decrementLabel ?? 'Decrease value',
   increment: incrementLabel ?? 'Increase value',
@@ -152,7 +187,9 @@ const numberOptions = (locale?: string, max?: string, min?: string, step?: strin
 })
 
 const numberValidation = (
-  draft: LumenDecimalDraft, inBounds: boolean, labels: ReturnType<typeof numberLabels>
+  draft: LumenDecimalDraft,
+  inBounds: boolean,
+  labels: ReturnType<typeof numberLabels>
 ): string | undefined => {
   if (draft.kind === 'empty') return undefined
 
@@ -162,10 +199,24 @@ const numberValidation = (
 }
 
 export const LumenNumberField = ({
-  decrementLabel, description, enabled, errorMessage,
-  incrementLabel, invalidNumberLabel,
-  label, locale, max, min, onValueChange, outOfRangeLabel,
-  readOnly, ref, showStepper = true, step, value, ...props
+  decrementLabel,
+  description,
+  enabled,
+  errorMessage,
+  incrementLabel,
+  invalidNumberLabel,
+  label,
+  locale,
+  max,
+  min,
+  onValueChange,
+  outOfRangeLabel,
+  readOnly,
+  ref,
+  showStepper = true,
+  step,
+  value,
+  ...props
 }: LumenNumberFieldProps): ReactElement => {
   const theme = useLumenTheme()
   const options = numberOptions(locale, max, min, step)
@@ -185,8 +236,10 @@ export const LumenNumberField = ({
 
     const next = parseLumenDecimalDraft(proposal, locale)
 
-    return next.kind === 'valid' &&
+    return (
+      next.kind === 'valid' &&
       next.coefficient * 10n ** BigInt(draft.scale) !== draft.coefficient * 10n ** BigInt(next.scale)
+    )
   }
 
   return (
@@ -201,32 +254,30 @@ export const LumenNumberField = ({
         }}
         value={value}
       />
-      {showStepper ?
-        (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-            <LumenButton
-              disabled={!editable || !canStep(decrease)}
-              intent="quiet"
-              accessibilityLabel={labels.decrement}
-              onPress={() => {
-                if (editable && decrease !== null) onValueChange(decrease)
-              }}
-            >
-              {labels.decrement}
-            </LumenButton>
-            <LumenButton
-              disabled={!editable || !canStep(increase)}
-              intent="quiet"
-              accessibilityLabel={labels.increment}
-              onPress={() => {
-                if (editable && increase !== null) onValueChange(increase)
-              }}
-            >
-              {labels.increment}
-            </LumenButton>
-          </View>
-        ) :
-        null}
+      {showStepper ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+          <LumenButton
+            disabled={!editable || !canStep(decrease)}
+            intent="quiet"
+            accessibilityLabel={labels.decrement}
+            onPress={() => {
+              if (editable && decrease !== null) onValueChange(decrease)
+            }}
+          >
+            {labels.decrement}
+          </LumenButton>
+          <LumenButton
+            disabled={!editable || !canStep(increase)}
+            intent="quiet"
+            accessibilityLabel={labels.increment}
+            onPress={() => {
+              if (editable && increase !== null) onValueChange(increase)
+            }}
+          >
+            {labels.increment}
+          </LumenButton>
+        </View>
+      ) : null}
     </LumenFieldGroup>
   )
 }
@@ -255,10 +306,19 @@ export interface LumenAutocompleteProps extends Omit<ControlledFieldProps, 'onVa
 
 const defaultCopy = (value: string | undefined, fallback: string): string => value ?? fallback
 
-interface AutocompleteLabels { dismiss: string, empty: string, loading: string, retry: string }
+interface AutocompleteLabels {
+  dismiss: string
+  empty: string
+  loading: string
+  retry: string
+}
 
-const autocompleteStatus = (loading: boolean | undefined, error: string | undefined, count: number,
-  labels: AutocompleteLabels): string | undefined => {
+const autocompleteStatus = (
+  loading: boolean | undefined,
+  error: string | undefined,
+  count: number,
+  labels: AutocompleteLabels
+): string | undefined => {
   if (loading) return labels.loading
 
   if (error !== undefined) return error
@@ -267,16 +327,33 @@ const autocompleteStatus = (loading: boolean | undefined, error: string | undefi
 }
 
 const LumenAutocompleteControl = ({
-  description, dismissLabel, emptyLabel, enabled,
-  errorMessage, label, loading, loadingLabel, onFocus,
-  onQueryChange, onRetry, onValueChange, options, query, readOnly, ref,
-  resultsErrorMessage, retryLabel, value, ...props
+  description,
+  dismissLabel,
+  emptyLabel,
+  enabled,
+  errorMessage,
+  label,
+  loading,
+  loadingLabel,
+  onFocus,
+  onQueryChange,
+  onRetry,
+  onValueChange,
+  options,
+  query,
+  readOnly,
+  ref,
+  resultsErrorMessage,
+  retryLabel,
+  value,
+  ...props
 }: LumenAutocompleteProps): ReactElement => {
   const theme = useLumenTheme()
   const [expanded, setExpanded] = useState(false)
   const editable = isEditable(enabled, readOnly)
 
-  if (new Set(options.map(option => option.value)).size !== options.length) throw new RangeError('Autocomplete option values must be unique.')
+  if (new Set(options.map(option => option.value)).size !== options.length)
+    throw new RangeError('Autocomplete option values must be unique.')
 
   const labels = {
     dismiss: defaultCopy(dismissLabel, 'Close results'),
@@ -309,62 +386,56 @@ const LumenAutocompleteControl = ({
         }}
         value={query}
       />
-      {expanded && editable ?
-        (
-          <View style={{ gap: theme.spacing.sm }}>
-            {status ? <LumenText accessibilityLiveRegion="polite">{status}</LumenText> : null}
-            {!loading && resultsErrorMessage && onRetry ?
-              (
-                <LumenButton
-                  intent="quiet"
-                  accessibilityLabel={labels.retry}
-                  onPress={() => {
-                    onRetry()
-                  }}
-                >
-                  {labels.retry}
-                </LumenButton>
-              ) :
-              null}
-            {!status ?
-              (
-                <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 240 }}>
-                  {options.map(option => (
-                    <LumenButton
-                      accessibilityHint={option.description}
-                      accessibilityState={{ selected: option.value === value }}
-                      disabled={option.disabled}
-                      intent="quiet"
-                      key={option.value}
-                      accessibilityLabel={option.label}
-                      onPress={() => {
-                        if (option.disabled) return
-
-                        onQueryChange(option.label)
-
-                        onValueChange(option.value)
-
-                        setExpanded(false)
-                      }}
-                    >
-                      {option.label}
-                    </LumenButton>
-                  ))}
-                </ScrollView>
-              ) :
-              null}
+      {expanded && editable ? (
+        <View style={{ gap: theme.spacing.sm }}>
+          {status ? <LumenText accessibilityLiveRegion="polite">{status}</LumenText> : null}
+          {!loading && resultsErrorMessage && onRetry ? (
             <LumenButton
               intent="quiet"
-              accessibilityLabel={labels.dismiss}
+              accessibilityLabel={labels.retry}
               onPress={() => {
-                setExpanded(false)
+                onRetry()
               }}
             >
-              {labels.dismiss}
+              {labels.retry}
             </LumenButton>
-          </View>
-        ) :
-        null}
+          ) : null}
+          {status ? null : (
+            <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 240 }}>
+              {options.map(option => (
+                <LumenButton
+                  accessibilityHint={option.description}
+                  accessibilityState={{ selected: option.value === value }}
+                  disabled={option.disabled}
+                  intent="quiet"
+                  key={option.value}
+                  accessibilityLabel={option.label}
+                  onPress={() => {
+                    if (option.disabled) return
+
+                    onQueryChange(option.label)
+
+                    onValueChange(option.value)
+
+                    setExpanded(false)
+                  }}
+                >
+                  {option.label}
+                </LumenButton>
+              ))}
+            </ScrollView>
+          )}
+          <LumenButton
+            intent="quiet"
+            accessibilityLabel={labels.dismiss}
+            onPress={() => {
+              setExpanded(false)
+            }}
+          >
+            {labels.dismiss}
+          </LumenButton>
+        </View>
+      ) : null}
     </LumenFieldGroup>
   )
 }

@@ -5,17 +5,17 @@ Lumen package boundaries and editable application recipes.
 
 ## Entry points
 
-| Workflow | Entry point |
-| --- | --- |
-| Configure a project | `/create`, `lumen create --dry-run` |
-| Paired themes | `/docs/theme-packs`, Core theme-pack functions |
-| Reviewed row/cell edits | `/docs/web/workbenches`, `lumen add records-workbench --target react` |
-| AI conversations | `/docs/web/workbenches`, `lumen add ai-workbench --target react` |
-| Collection movement | `/docs/web/workbenches`, `lumen add collection-movement --target react` |
-| Adaptive dialog/sheet | `/docs/web/adaptive-overlay`, `lumen add adaptive-overlay --target astro` |
-| Customization | Each component page's Customize section |
-| Verification scope | `/docs/accessibility-evidence` |
-| React registry interoperability | `/r/registry.json`, `docs/shadcn-interoperability.md` |
+| Workflow                        | Entry point                                                               |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| Configure a project             | `/create`, `lumen create --dry-run`                                       |
+| Paired themes                   | `/docs/theme-packs`, Core theme-pack functions                            |
+| Reviewed row/cell edits         | `/docs/web/workbenches`, `lumen add records-workbench --target react`     |
+| AI conversations                | `/docs/web/workbenches`, `lumen add ai-workbench --target react`          |
+| Collection movement             | `/docs/web/workbenches`, `lumen add collection-movement --target react`   |
+| Adaptive dialog/sheet           | `/docs/web/adaptive-overlay`, `lumen add adaptive-overlay --target astro` |
+| Customization                   | Each component page's Customize section                                   |
+| Verification scope              | `/docs/accessibility-evidence`                                            |
+| React registry interoperability | `/r/registry.json`, `docs/shadcn-interoperability.md`                     |
 
 ## Contracts
 

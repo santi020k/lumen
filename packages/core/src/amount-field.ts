@@ -69,7 +69,8 @@ export const getLumenAmountValue = (draft: string): string | undefined => {
 }
 
 export const formatLumenAmountDraft = (draft: string, options: LumenAmountOptions = {}): string => {
-  if (!validDraft(draft, options)) throw new RangeError('Amount value must be an ASCII decimal draft within the configured precision.')
+  if (!validDraft(draft, options))
+    throw new RangeError('Amount value must be an ASCII decimal draft within the configured precision.')
 
   if (draft === '') return ''
 
@@ -81,7 +82,7 @@ export const formatLumenAmountDraft = (draft: string, options: LumenAmountOption
   const localizedFraction = Array.from(fraction ?? '', digit => digits[Number(digit)] ?? digit).join('')
 
   // Use an unsigned formatter so intermediate negative drafts never acquire a rounded sign.
-  return `${negative ? minus : ''}${formattedInteger}${fraction !== undefined ? decimal + localizedFraction : ''}`
+  return `${negative ? minus : ''}${formattedInteger}${fraction === undefined ? '' : decimal + localizedFraction}`
 }
 
 /** Strict grouping for paste; ordinary editing can temporarily disturb existing group separators. */
@@ -128,11 +129,7 @@ const translateAmountCharacters = (source: string, options: LumenAmountOptions):
   return draft
 }
 
-const normalizeGroupingInteger = (
-  integer: string,
-  minus: string,
-  digits: readonly string[]
-): string => {
+const normalizeGroupingInteger = (integer: string, minus: string, digits: readonly string[]): string => {
   let normalized = ''
 
   for (const character of integer) {
@@ -162,7 +159,9 @@ const validGrouping = (source: string, draft: string, options: LumenAmountOption
 }
 
 export const parseLumenAmountDraft = (
-  source: string, options: LumenAmountOptions = {}, strictGrouping = true
+  source: string,
+  options: LumenAmountOptions = {},
+  strictGrouping = true
 ): string | undefined => {
   if (source.length > amountLimit) return undefined
 
@@ -219,14 +218,14 @@ const compareAmounts = (left: string, right: string): number => {
 
   if (a.integer.length !== b.integer.length) {
     magnitude = a.integer.length < b.integer.length ? -1 : 1
-  } else if (a.integer !== b.integer) {
-    magnitude = a.integer < b.integer ? -1 : 1
-  } else {
+  } else if (a.integer === b.integer) {
     const length = Math.max(a.fraction.length, b.fraction.length)
     const aFraction = a.fraction.padEnd(length, '0')
     const bFraction = b.fraction.padEnd(length, '0')
 
     if (aFraction !== bFraction) magnitude = aFraction < bFraction ? -1 : 1
+  } else {
+    magnitude = a.integer < b.integer ? -1 : 1
   }
 
   return a.negative ? -magnitude : magnitude
@@ -235,7 +234,8 @@ const compareAmounts = (left: string, right: string): number => {
 const amountBound = (bound: string | undefined, name: 'min' | 'max'): string | undefined => {
   if (bound === undefined || bound === '') return undefined
 
-  if (getLumenAmountValue(bound) === undefined) throw new RangeError(`Amount ${name} must be a complete ASCII decimal string.`)
+  if (getLumenAmountValue(bound) === undefined)
+    throw new RangeError(`Amount ${name} must be a complete ASCII decimal string.`)
 
   return bound
 }
@@ -245,7 +245,8 @@ const amountBound = (bound: string | undefined, name: 'min' | 'max'): string | u
  * Throws RangeError when a bound is not a complete ASCII decimal string.
  */
 export const getLumenAmountRangeState = (
-  value: string | undefined, range: LumenAmountRange = {}
+  value: string | undefined,
+  range: LumenAmountRange = {}
 ): LumenAmountRangeState | undefined => {
   const min = amountBound(range.min, 'min')
   const max = amountBound(range.max, 'max')
@@ -313,8 +314,10 @@ const displayCaret = (formatted: string, index: number, characters: ReadonlyMap<
   return formatted.length
 }
 
-const eventInputType = (event: Event): string => 'inputType' in event && typeof event.inputType === 'string' ? event.inputType : ''
-const eventData = (event: Event): string | undefined => 'data' in event && typeof event.data === 'string' ? event.data : undefined
+const eventInputType = (event: Event): string =>
+  'inputType' in event && typeof event.inputType === 'string' ? event.inputType : ''
+const eventData = (event: Event): string | undefined =>
+  'data' in event && typeof event.data === 'string' ? event.data : undefined
 const replaceToken = (message: string, token: string, value: string): string => message.split(token).join(value)
 
 interface AmountEdit {
@@ -324,7 +327,8 @@ interface AmountEdit {
 }
 
 export const createLumenAmountFieldController = (
-  root: HTMLElement, onChange?: (detail: LumenAmountChangeDetail) => void
+  root: HTMLElement,
+  onChange?: (detail: LumenAmountChangeDetail) => void
 ): LumenAmountFieldController => {
   const input = root.querySelector<HTMLInputElement>('[data-ui-amount-input]')
   const submission = root.querySelector<HTMLInputElement>('[data-ui-amount-value]')
@@ -373,11 +377,19 @@ export const createLumenAmountFieldController = (
     const state = getLumenAmountRangeState(value, range)
 
     if (state === 'rangeUnderflow' && range.min !== undefined) {
-      return replaceToken(root.getAttribute('range-underflow-message') ?? 'Enter an amount of at least {min}.', '{min}', displayBound(range.min))
+      return replaceToken(
+        root.getAttribute('range-underflow-message') ?? 'Enter an amount of at least {min}.',
+        '{min}',
+        displayBound(range.min)
+      )
     }
 
     if (state === 'rangeOverflow' && range.max !== undefined) {
-      return replaceToken(root.getAttribute('range-overflow-message') ?? 'Enter an amount of at most {max}.', '{max}', displayBound(range.max))
+      return replaceToken(
+        root.getAttribute('range-overflow-message') ?? 'Enter an amount of at most {max}.',
+        '{max}',
+        displayBound(range.max)
+      )
     }
 
     return ''
@@ -386,7 +398,10 @@ export const createLumenAmountFieldController = (
   const mirrorConstraints = () => {
     submission.required = input.required
 
-    for (const [name, bound] of [['min', range.min], ['max', range.max]] as const) {
+    for (const [name, bound] of [
+      ['min', range.min],
+      ['max', range.max]
+    ] as const) {
       if (bound === undefined) submission.removeAttribute(name)
       else submission.setAttribute(name, bound)
     }
@@ -414,7 +429,8 @@ export const createLumenAmountFieldController = (
     const detail: LumenAmountChangeDetail = { draft, value: getLumenAmountValue(draft) }
     const EventType = root.ownerDocument.defaultView?.CustomEvent
 
-    if (EventType) root.dispatchEvent(new EventType<LumenAmountChangeDetail>('ui:amount-change', { bubbles: true, detail }))
+    if (EventType)
+      root.dispatchEvent(new EventType<LumenAmountChangeDetail>('ui:amount-change', { bubbles: true, detail }))
 
     onChange?.(detail)
   }
@@ -426,7 +442,12 @@ export const createLumenAmountFieldController = (
     sync()
 
     // A repeated decimal separator moves past the existing one instead of reporting an error.
-    if (eventInputType(event) === 'insertText' && eventData(event) === decimal && draft.includes('.') && decimalAt !== -1) {
+    if (
+      eventInputType(event) === 'insertText' &&
+      eventData(event) === decimal &&
+      draft.includes('.') &&
+      decimalAt !== -1
+    ) {
       const position = decimalAt + decimal.length
 
       input.setSelectionRange(position, position)
@@ -438,7 +459,9 @@ export const createLumenAmountFieldController = (
 
     input.setSelectionRange(restored, restored)
 
-    input.setCustomValidity(root.getAttribute('invalid-message') ?? 'Enter a valid amount using the displayed locale and precision.')
+    input.setCustomValidity(
+      root.getAttribute('invalid-message') ?? 'Enter a valid amount using the displayed locale and precision.'
+    )
   }
 
   /** Deleting only a group separator removes the adjacent digit, matching the visible intent of the keypress. */
@@ -447,9 +470,9 @@ export const createLumenAmountFieldController = (
 
     if ((!backward && inputType !== 'deleteContentForward') || raw.length >= rendered.length) return undefined
 
-    const next = backward ?
-      draft.slice(0, Math.max(0, index - 1)) + draft.slice(index) :
-      draft.slice(0, index) + draft.slice(index + 1)
+    const next = backward
+      ? draft.slice(0, Math.max(0, index - 1)) + draft.slice(index)
+      : draft.slice(0, index) + draft.slice(index + 1)
 
     if (next === draft || !validDraft(next, options)) return undefined
 

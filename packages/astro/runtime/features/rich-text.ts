@@ -1,4 +1,10 @@
-import { executeLumenRichTextCommand, getLumenRichTextShortcut, isLumenRichTextToggleCommand, type LumenRichTextChangeDetail, type LumenRichTextCommandDetail } from '@santi020k/lumen-core'
+import {
+  executeLumenRichTextCommand,
+  getLumenRichTextShortcut,
+  isLumenRichTextToggleCommand,
+  type LumenRichTextChangeDetail,
+  type LumenRichTextCommandDetail
+} from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
@@ -17,7 +23,8 @@ const getRichTextCommandValue = (control: HTMLElement): string | undefined => {
     control instanceof HTMLInputElement ||
     control instanceof HTMLSelectElement ||
     control instanceof HTMLTextAreaElement
-  ) return control.value
+  )
+    return control.value
 
   return undefined
 }
@@ -33,9 +40,7 @@ const syncRichTextControl = (control: HTMLElement): void => {
 
     control.setAttribute('aria-pressed', String(active))
   } else if (command === 'formatBlock' && value) {
-    const currentValue = commandDocument.queryCommandValue?.(command)
-      .replaceAll(/[<>]/g, '')
-      .toLowerCase()
+    const currentValue = commandDocument.queryCommandValue?.(command).replaceAll(/[<>]/g, '').toLowerCase()
 
     active = currentValue === value.replaceAll(/[<>]/g, '').toLowerCase()
   }
@@ -59,17 +64,15 @@ const dispatchRichTextChange = (root: HTMLElement): void => {
     text: editable.textContent
   }
 
-  root.dispatchEvent(new CustomEvent<LumenRichTextChangeDetail>('ui:editor-change', {
-    bubbles: true,
-    detail
-  }))
+  root.dispatchEvent(
+    new CustomEvent<LumenRichTextChangeDetail>('ui:editor-change', {
+      bubbles: true,
+      detail
+    })
+  )
 }
 
-const executeRichTextCommand = (
-  root: HTMLElement,
-  command: string,
-  value?: string
-): boolean => {
+const executeRichTextCommand = (root: HTMLElement, command: string, value?: string): boolean => {
   if (!command) return false
 
   const commandDocument: RichTextCommandDocument = document
@@ -77,9 +80,9 @@ const executeRichTextCommand = (
   const executed = executeLumenRichTextCommand(root, { command, ...(value === undefined ? {} : { value }) }, () => {
     if (typeof commandDocument.execCommand !== 'function') return false
 
-    return value === undefined ?
-      commandDocument.execCommand(command) :
-      commandDocument.execCommand(command, false, value)
+    return value === undefined
+      ? commandDocument.execCommand(command)
+      : commandDocument.execCommand(command, false, value)
   })
 
   const detail: LumenRichTextCommandDetail = {
@@ -88,10 +91,12 @@ const executeRichTextCommand = (
     ...(value === undefined ? {} : { value })
   }
 
-  root.dispatchEvent(new CustomEvent<LumenRichTextCommandDetail>('ui:editor-command', {
-    bubbles: true,
-    detail
-  }))
+  root.dispatchEvent(
+    new CustomEvent<LumenRichTextCommandDetail>('ui:editor-command', {
+      bubbles: true,
+      detail
+    })
+  )
 
   syncRichTextCommandStates(root)
 
@@ -107,9 +112,7 @@ const bindRichTextEditors = (root: HTMLElement): void => {
 
   for (const control of root.querySelectorAll<HTMLElement>('[data-ui-editor-command]')) {
     const execute = () => {
-      executeRichTextCommand(
-        root, control.dataset.uiEditorCommand ?? '', getRichTextCommandValue(control)
-      )
+      executeRichTextCommand(root, control.dataset.uiEditorCommand ?? '', getRichTextCommandValue(control))
     }
 
     if (control instanceof HTMLSelectElement) control.addEventListener('change', execute)
@@ -117,8 +120,7 @@ const bindRichTextEditors = (root: HTMLElement): void => {
   }
 
   root.addEventListener('keydown', event => {
-    if (!(event.target instanceof HTMLElement) ||
-      !event.target.closest(richTextEditorContentSelector)) return
+    if (!(event.target instanceof HTMLElement) || !event.target.closest(richTextEditorContentSelector)) return
 
     const command = getLumenRichTextShortcut(event)
 
@@ -130,8 +132,7 @@ const bindRichTextEditors = (root: HTMLElement): void => {
   })
 
   root.addEventListener('input', event => {
-    if (!(event.target instanceof HTMLElement) ||
-      !event.target.closest(richTextEditorContentSelector)) return
+    if (!(event.target instanceof HTMLElement) || !event.target.closest(richTextEditorContentSelector)) return
 
     syncRichTextCommandStates(root)
 

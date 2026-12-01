@@ -1,30 +1,28 @@
 'use client'
 
-import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode } from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-
 import { composeClassName } from '@santi020k/lumen-core'
+import {
+  type ComponentPropsWithoutRef,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 
 const emptyOptions: string[] = []
-const isOptions = (value: unknown): value is string[] => Array.isArray(value) && Array.from(value).every(option => typeof option === 'string')
+const isOptions = (value: unknown): value is string[] =>
+  Array.isArray(value) && Array.from(value).every(option => typeof option === 'string')
 
-const ignoresComboboxKeyboard = (
-  event: KeyboardEvent,
-  composing: boolean
-): boolean => event.defaultPrevented || event.nativeEvent.isComposing || composing ||
-  event.altKey || event.ctrlKey || event.metaKey
+const ignoresComboboxKeyboard = (event: KeyboardEvent, composing: boolean): boolean =>
+  event.defaultPrevented || event.nativeEvent.isComposing || composing || event.altKey || event.ctrlKey || event.metaKey
 
-const comboboxActiveId = (
-  list: string,
-  expanded: boolean,
-  index: number
-): string | undefined => expanded && index >= 0 ? `${list}-option-${index}` : undefined
+const comboboxActiveId = (list: string, expanded: boolean, index: number): string | undefined =>
+  expanded && index >= 0 ? `${list}-option-${index}` : undefined
 
-const comboboxIsExpanded = (
-  open: boolean,
-  disabled?: boolean,
-  readOnly?: boolean
-): boolean => open && !disabled && !readOnly
+const comboboxIsExpanded = (open: boolean, disabled?: boolean, readOnly?: boolean): boolean =>
+  open && !disabled && !readOnly
 
 export interface ComboboxProps extends ComponentPropsWithoutRef<'input'> {
   label?: ReactNode
@@ -63,9 +61,8 @@ export const Combobox = ({
   const query = String(renderedValue).trim().toLowerCase()
 
   const visibleOptions = useMemo(
-    () => options.filter(
-      option => !query || option.toLowerCase().includes(query)
-    ), [options, query]
+    () => options.filter(option => !query || option.toLowerCase().includes(query)),
+    [options, query]
   )
 
   const activeIndex = activeValue === undefined ? -1 : visibleOptions.indexOf(activeValue)
@@ -162,6 +159,7 @@ export const Combobox = ({
     if (typeof option?.scrollIntoView === 'function') option.scrollIntoView({ block: 'nearest' })
   }, [activeId])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the input.
   useEffect(() => {
     const input = rootRef.current?.querySelector('input')
     const owner = input?.form
@@ -194,6 +192,7 @@ export const Combobox = ({
   }, [defaultValue, form, valueProp])
 
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/noStaticElementInteractions: the wrapper handles focus leaving its input and listbox; it is not itself interactive.
     <div
       className={composeClassName('ui-combobox', wrapperClassName)}
       data-ui-combobox

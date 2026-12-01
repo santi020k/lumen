@@ -4,24 +4,17 @@
     "reactNative": {
       "package": "@santi020k/lumen-react-native",
       "sourceDirectory": "packages/react-native/src",
-      "publicEntrypoints": [
-        "index.ts",
-        "datetime.ts"
-      ]
+      "publicEntrypoints": ["index.ts", "datetime.ts"]
     },
     "swiftUI": {
       "package": "LumenUI",
       "sourceDirectory": "packages/swift/Sources/LumenUI",
-      "additionalSourceDirectories": [
-        "packages/swift-widget/Sources/LumenWidgetUI"
-      ]
+      "additionalSourceDirectories": ["packages/swift-widget/Sources/LumenWidgetUI"]
     },
     "compose": {
       "package": "com.santi020k:lumen-compose",
       "sourceDirectory": "packages/compose/src/main/kotlin/com/santi020k/lumen",
-      "additionalSourceDirectories": [
-        "packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear"
-      ],
+      "additionalSourceDirectories": ["packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear"],
       "toolchain": {
         "androidGradlePlugin": "9.5.0",
         "compileSdk": 37,
@@ -35,9 +28,7 @@
     "arkUI": {
       "package": "@santi020k/lumen-arkui",
       "sourceDirectory": "packages/arkui/src/main/ets/components",
-      "additionalSourceDirectories": [
-        "packages/arkui/src/main/ets/theme"
-      ],
+      "additionalSourceDirectories": ["packages/arkui/src/main/ets/theme"],
       "maturity": "pilot"
     }
   },
@@ -80,8 +71,8 @@
     {
       "id": "icon-button",
       "tier": "universal",
-      "contract": "Shared intent and native touch target; SwiftUI supports semantic roles and loading",
-      "accessibility": "Requires an action label; SwiftUI loading preserves the name and disables repeat activation",
+      "contract": "Shared intent and native touch target; React Native and SwiftUI support loading",
+      "accessibility": "Requires an action label; React Native and SwiftUI loading preserve the name and disable repeat activation",
       "symbols": {
         "reactNative": "LumenIconButton",
         "swiftUI": "LumenIconButton",
@@ -1218,9 +1209,7 @@
     {
       "id": "shortcut-recorder",
       "adapter": "swiftUI",
-      "platforms": [
-        "macOS"
-      ],
+      "platforms": ["macOS"],
       "contract": "Keyboard shortcut capture, validation, clear, and cancel states",
       "accessibility": "Displays the current shortcut and exposes labeled controls",
       "symbol": "LumenShortcutRecorder"
@@ -1228,9 +1217,7 @@
     {
       "id": "symbol-picker",
       "adapter": "swiftUI",
-      "platforms": [
-        "macOS"
-      ],
+      "platforms": ["macOS"],
       "contract": "Searchable and categorized SF Symbols selection",
       "accessibility": "Labels every symbol and exposes selected state",
       "symbol": "LumenSymbolPicker"
@@ -1238,11 +1225,7 @@
     {
       "id": "link",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "visionOS"
-      ],
+      "platforms": ["iOS", "macOS", "visionOS"],
       "contract": "Token-aware URL action backed by SwiftUI native link opening",
       "accessibility": "Preserves the native link role, visible label, focus behavior, and disabled state",
       "symbol": "LumenLink"
@@ -1250,9 +1233,7 @@
     {
       "id": "tab-bar-minimization",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS"
-      ],
+      "platforms": ["iOS"],
       "contract": "Availability-safe native tab-bar minimization with automatic, never, and scroll-direction policies",
       "accessibility": "Delegates motion, safe-area, focus, and reduced-motion behavior to the native SwiftUI tab bar",
       "symbol": "lumenTabBarMinimizeBehavior"
@@ -1260,9 +1241,7 @@
     {
       "id": "tab-accessory",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS"
-      ],
+      "platforms": ["iOS"],
       "contract": "Adaptive expanded and compact content above or inline with a native tab bar",
       "accessibility": "Preserves the semantics of application-owned accessory content across native placements",
       "symbol": "LumenTabAccessory"
@@ -1270,10 +1249,7 @@
     {
       "id": "refresh-control",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "Native pull-to-refresh state with semantic indicator colors",
       "accessibility": "Preserves native refresh gestures and exposes the application-provided loading label",
       "symbol": "LumenRefreshControl"
@@ -1281,10 +1257,7 @@
     {
       "id": "collapsible-navigation-bar",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "Animated bottom navigation that hides after forward scroll travel and reveals on reverse travel or at the top",
       "accessibility": "Removes hidden destinations from interaction and the accessibility tree while preserving native list ownership",
       "symbol": "LumenCollapsibleNavigationBar"
@@ -1292,10 +1265,7 @@
     {
       "id": "navigation-accessory",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "Compact status or action content above a React Native bottom navigation bar",
       "accessibility": "Preserves the semantics of application-owned accessory content and collapses with hidden navigation",
       "symbol": "LumenNavigationAccessory"
@@ -1303,10 +1273,7 @@
     {
       "id": "screen",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "Themed screen scaffold with application-provided safe-area insets, keyboard avoidance, optional scrolling and pull-to-refresh, a centered readable content width, and pinned header and footer slots",
       "accessibility": "Keeps content clear of system bars and the software keyboard while preserving native scroll, refresh, and child semantics",
       "symbol": "LumenScreen"
@@ -1314,10 +1281,7 @@
     {
       "id": "adaptive-modal",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "Controlled modal that presents a bottom sheet on compact windows and a centered dialog at 768 points, with keyboard avoidance, safe areas, and cancel and confirm actions",
       "accessibility": "Contains focus in a modal named by its heading, moves focus to the heading on open, and closes through the platform back or Escape request unless loading",
       "symbol": "LumenAdaptiveModal"
@@ -1325,10 +1289,7 @@
     {
       "id": "entrance",
       "adapter": "reactNative",
-      "platforms": [
-        "iOS",
-        "Android"
-      ],
+      "platforms": ["iOS", "Android"],
       "contract": "One-time fade and rise entrance with delay and index-based staggering built on React Native Animated",
       "accessibility": "Renders the final state immediately when reduced motion is enabled and never hides content from assistive technology",
       "symbol": "LumenEntrance"
@@ -1336,9 +1297,7 @@
     {
       "id": "navigation-bar-scroll-behavior",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Threshold-based nested-scroll visibility state for a Material navigation bar",
       "accessibility": "Stops exposing the navigation bar after its exit transition without consuming descendant scroll input",
       "symbol": "LumenNavigationBarScrollState"
@@ -1346,9 +1305,7 @@
     {
       "id": "navigation-bar-accessory",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Compact token-aware content above Material bottom navigation coordinated with its scroll visibility",
       "accessibility": "Preserves application-owned child semantics and exits the layout with hidden navigation",
       "symbol": "LumenNavigationBarAccessory"
@@ -1356,9 +1313,7 @@
     {
       "id": "adaptive-navigation-scaffold",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material adaptive navigation that switches between bottom bar and rail from window size and device posture",
       "accessibility": "Uses Material navigation semantics while preserving application-owned destination content and routing",
       "symbol": "LumenAdaptiveNavigationScaffold"
@@ -1366,9 +1321,7 @@
     {
       "id": "floating-action-button",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material-native floating action with semantic intent, sizing, and optional hide or follow-navigation behavior",
       "accessibility": "Requires a readable icon action description and preserves native button semantics",
       "symbol": "LumenFloatingActionButton"
@@ -1376,11 +1329,7 @@
     {
       "id": "widget-text",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "watchOS"
-      ],
+      "platforms": ["iOS", "macOS", "watchOS"],
       "contract": "WidgetKit-safe semantic text with native Dynamic Type and rendering-mode adaptation",
       "accessibility": "Preserves localized or verbatim text and native text scaling",
       "symbol": "LumenWidgetText"
@@ -1388,11 +1337,7 @@
     {
       "id": "widget-icon",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "watchOS"
-      ],
+      "platforms": ["iOS", "macOS", "watchOS"],
       "contract": "WidgetKit-safe SF Symbol treatment with semantic tone and optional label",
       "accessibility": "Decorative by default and labeled when it conveys meaning",
       "symbol": "LumenWidgetIcon"
@@ -1400,11 +1345,7 @@
     {
       "id": "widget-badge",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "watchOS"
-      ],
+      "platforms": ["iOS", "macOS", "watchOS"],
       "contract": "Compact rendering-mode-aware status badge with optional symbol",
       "accessibility": "Combines the icon and text into one concise status value",
       "symbol": "LumenWidgetBadge"
@@ -1412,11 +1353,7 @@
     {
       "id": "widget-compact-stat",
       "adapter": "swiftUI",
-      "platforms": [
-        "iOS",
-        "macOS",
-        "watchOS"
-      ],
+      "platforms": ["iOS", "macOS", "watchOS"],
       "contract": "Compact WidgetKit label and metric treatment with optional semantic icon",
       "accessibility": "Combines the label and value while preserving large-text scaling",
       "symbol": "LumenWidgetCompactStat"
@@ -1424,9 +1361,7 @@
     {
       "id": "pull-to-refresh",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material refresh gesture with host-owned progress and request lifecycle around existing scrollable content",
       "accessibility": "Adds a named refresh accessibility action, announces progress, and removes refresh actions while disabled or refreshing",
       "symbol": "LumenPullToRefresh"
@@ -1434,9 +1369,7 @@
     {
       "id": "top-app-bar",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material app bar with named navigation and actions plus pinned or collapsing scroll behavior",
       "accessibility": "Heading semantics, native window insets, and application-owned navigation",
       "symbol": "LumenTopAppBar"
@@ -1444,9 +1377,7 @@
     {
       "id": "swipe-actions",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Logical start and end list actions with transient gesture state and application-owned operations",
       "accessibility": "RTL-aware gestures, named custom accessibility actions, visible keyboard buttons, and disabled states",
       "symbol": "LumenSwipeActions"
@@ -1454,9 +1385,7 @@
     {
       "id": "adaptive-list-detail-scaffold",
       "adapter": "compose",
-      "platforms": [
-        "Android"
-      ],
+      "platforms": ["Android"],
       "contract": "Material full-window list/detail panes adapting to window size and separating hinges",
       "accessibility": "Named panes, compact back action, and application-owned selection and system back handling",
       "symbol": "LumenAdaptiveListDetailScaffold"

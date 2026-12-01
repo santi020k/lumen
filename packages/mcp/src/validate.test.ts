@@ -1,27 +1,30 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import type { LumenFramework } from './data.js'
-import { validateCode, type ValidationRuleId } from './validate.js'
+import { type ValidationRuleId, validateCode } from './validate.js'
 
 const validate = (code: string, framework: LumenFramework = 'react') => validateCode({ code, framework }).data
 
-const ruleIds = (code: string, framework: LumenFramework = 'react'): ValidationRuleId[] => validate(code, framework).issues.map(issue => issue.ruleId)
+const ruleIds = (code: string, framework: LumenFramework = 'react'): ValidationRuleId[] =>
+  validate(code, framework).issues.map(issue => issue.ruleId)
 
-const reactButton = 'import { Button } from \'@santi020k/lumen-react\'\n'
+const reactButton = "import { Button } from '@santi020k/lumen-react'\n"
 
 describe('validateCode', () => {
-  test('accepts idiomatic React code without issues', () => {
-    const report = validate([
-      'import { Button, Card, Input, Label } from \'@santi020k/lumen-react\'',
-      '',
-      'export const Signup = () => (',
-      '  <Card className="text-ink bg-surface">',
-      '    <Label htmlFor="email">Email</Label>',
-      '    <Input id="email" type="email" />',
-      '    <Button variant={\'ghost\'} size="sm">Subscribe</Button>',
-      '  </Card>',
-      ')'
-    ].join('\n'))
+  it('accepts idiomatic React code without issues', () => {
+    const report = validate(
+      [
+        "import { Button, Card, Input, Label } from '@santi020k/lumen-react'",
+        '',
+        'export const Signup = () => (',
+        '  <Card className="text-ink bg-surface">',
+        '    <Label htmlFor="email">Email</Label>',
+        '    <Input id="email" type="email" />',
+        '    <Button variant={\'ghost\'} size="sm">Subscribe</Button>',
+        '  </Card>',
+        ')'
+      ].join('\n')
+    )
 
     expect(report.issues).toEqual([])
     expect(report.valid).toBe(true)
@@ -29,7 +32,7 @@ describe('validateCode', () => {
     expect(report.framework).toBe('react')
   })
 
-  test('reports recreated components without a duplicate native-element warning', () => {
+  it('reports recreated components without a duplicate native-element warning', () => {
     const report = validate('<button className="ui-button ui-button--ghost">Save</button>')
 
     expect(report.issues.map(issue => issue.ruleId)).toEqual(['hand-rolled-component'])
@@ -37,17 +40,17 @@ describe('validateCode', () => {
     expect(report.valid).toBe(false)
   })
 
-  test('ignores documented ui-* part classes', () => {
+  it('ignores documented ui-* part classes', () => {
     expect(ruleIds('<span className="ui-button__content">Save</span>')).toEqual([])
   })
 
-  test('suggests the custom element for Web Components', () => {
+  it('suggests the custom element for Web Components', () => {
     const [issue] = validate('<div class="ui-card">Body</div>', 'elements').issues
 
     expect(issue?.suggestion).toContain('<lumen-card>')
   })
 
-  test('rejects unsupported literal prop values with the allowed list', () => {
+  it('rejects unsupported literal prop values with the allowed list', () => {
     const [issue] = validate(`${reactButton}<Button variant="primary">Save</Button>`).issues
 
     expect(issue).toMatchObject({ column: 9, line: 2, ruleId: 'invalid-prop-value', severity: 'error' })
@@ -55,28 +58,30 @@ describe('validateCode', () => {
     expect(issue?.suggestion).toContain('"ghost"')
   })
 
-  test('skips dynamic prop values', () => {
+  it('skips dynamic prop values', () => {
     expect(ruleIds(`${reactButton}<Button variant={variant}>Save</Button>`)).toEqual([])
   })
 
-  test('resolves aliased and namespace imports', () => {
-    expect(ruleIds('import { Button as Action } from \'@santi020k/lumen-react\'\n<Action size="huge">Go</Action>'))
-      .toEqual(['invalid-prop-value'])
+  it('resolves aliased and namespace imports', () => {
+    expect(
+      ruleIds('import { Button as Action } from \'@santi020k/lumen-react\'\n<Action size="huge">Go</Action>')
+    ).toEqual(['invalid-prop-value'])
 
-    expect(ruleIds('import * as Lumen from \'@santi020k/lumen-react\'\n<Lumen.Button variant="primary">Go</Lumen.Button>'))
-      .toEqual(['invalid-prop-value'])
+    expect(
+      ruleIds('import * as Lumen from \'@santi020k/lumen-react\'\n<Lumen.Button variant="primary">Go</Lumen.Button>')
+    ).toEqual(['invalid-prop-value'])
   })
 
-  test('ignores application components that share a Lumen name', () => {
+  it('ignores application components that share a Lumen name', () => {
     expect(ruleIds('import { Button } from \'./button\'\n<Button variant="primary" />')).toEqual([])
   })
 
-  test('warns about imports that are not in the catalog', () => {
-    expect(ruleIds('import { Gizmo } from \'@santi020k/lumen-react\'\n<Gizmo />')).toEqual(['unknown-component'])
+  it('warns about imports that are not in the catalog', () => {
+    expect(ruleIds("import { Gizmo } from '@santi020k/lumen-react'\n<Gizmo />")).toEqual(['unknown-component'])
   })
 
-  test('reports missing required props unless props are spread', () => {
-    const imports = '---\nimport { Sparkline } from \'@santi020k/lumen-astro\'\n---\n'
+  it('reports missing required props unless props are spread', () => {
+    const imports = "---\nimport { Sparkline } from '@santi020k/lumen-astro'\n---\n"
 
     const report = validate(`${imports}<Sparkline values={[1, 2]} />`, 'astro')
 
@@ -87,27 +92,31 @@ describe('validateCode', () => {
     expect(ruleIds(`${imports}<Sparkline label="Visits" values={[1, 2]} />`, 'astro')).toEqual([])
   })
 
-  test('requires alt text on images', () => {
+  it('requires alt text on images', () => {
     expect(ruleIds('<img src="/a.png" />')).toEqual(['missing-alt'])
     expect(ruleIds('<img src="/a.png" alt="" />')).toEqual([])
     expect(ruleIds('import { Image } from \'@santi020k/lumen-react\'\n<Image src="/a.png" />')).toContain('missing-alt')
   })
 
-  test('requires accessible names on icon-only buttons', () => {
+  it('requires accessible names on icon-only buttons', () => {
     const icon = `${reactButton}import { Icon } from '@santi020k/lumen-react'\n`
 
     expect(ruleIds(`${icon}<Button size="icon"><Icon name="x" /></Button>`)).toEqual(['missing-accessible-name'])
     expect(ruleIds(`${icon}<Button size="icon" aria-label="Close"><Icon name="x" /></Button>`)).toEqual([])
     expect(ruleIds(`${icon}<Button>{label}</Button>`)).toEqual([])
-    expect(ruleIds('<button type="button" aria-label="Close" className="ui-button" />')).toEqual(['hand-rolled-component'])
+    expect(ruleIds('<button type="button" aria-label="Close" className="ui-button" />')).toEqual([
+      'hand-rolled-component'
+    ])
   })
 
-  test('reports palette utilities and raw colors but accepts token values', () => {
-    const report = validate([
-      '<div className="text-gray-500 hover:bg-white/50 bg-[#fff]" style={{ color: \'#ff0000\', background: \'hsl(var(--ui-brand))\' }}>',
-      '  <style>{`.note { border-color: rgb(0 0 0); color: hsl(var(--ui-ink)); }`}</style>',
-      '</div>'
-    ].join('\n'))
+  it('reports palette utilities and raw colors but accepts token values', () => {
+    const report = validate(
+      [
+        "<div className=\"text-gray-500 hover:bg-white/50 bg-[#fff]\" style={{ color: '#ff0000', background: 'hsl(var(--ui-brand))' }}>",
+        '  <style>{`.note { border-color: rgb(0 0 0); color: hsl(var(--ui-ink)); }`}</style>',
+        '</div>'
+      ].join('\n')
+    )
 
     expect(report.issues.map(issue => issue.ruleId)).toEqual([
       'palette-class',
@@ -119,24 +128,27 @@ describe('validateCode', () => {
     expect(report.valid).toBe(true)
   })
 
-  test('does not treat anchors or ids as colors', () => {
+  it('does not treat anchors or ids as colors', () => {
     expect(ruleIds('<a href="#add" className="text-ink">Add</a>')).toEqual([])
   })
 
-  test('flags adapters for another framework', () => {
-    const [issue] = validate('import { Button } from \'@santi020k/lumen-astro\'').issues
+  it('flags adapters for another framework', () => {
+    const [issue] = validate("import { Button } from '@santi020k/lumen-astro'").issues
 
     expect(issue).toMatchObject({ ruleId: 'framework-package-mismatch', severity: 'error' })
     expect(issue?.suggestion).toContain('@santi020k/lumen-react')
   })
 
-  test('reports the removed glass surface alias', () => {
-    expect(ruleIds('import { Dialog } from \'@santi020k/lumen-react\'\n<Dialog surface="glass">Body</Dialog>'))
-      .toContain('removed-api')
+  it('reports the removed glass surface alias', () => {
+    expect(
+      ruleIds('import { Dialog } from \'@santi020k/lumen-react\'\n<Dialog surface="glass">Body</Dialog>')
+    ).toContain('removed-api')
   })
 
-  test('suggests Lumen equivalents for native controls', () => {
-    const report = validate('<select name="plan"><option>A</option></select>\n<input type="checkbox" />\n<input type="hidden" />')
+  it('suggests Lumen equivalents for native controls', () => {
+    const report = validate(
+      '<select name="plan"><option>A</option></select>\n<input type="checkbox" />\n<input type="hidden" />'
+    )
 
     expect(report.issues.map(issue => [issue.ruleId, issue.component])).toEqual([
       ['native-element', 'Select'],
@@ -144,30 +156,32 @@ describe('validateCode', () => {
     ])
   })
 
-  test('notes missing Astro runtime and Elements registration', () => {
-    const astro = '---\nimport { Dialog } from \'@santi020k/lumen-astro\'\n---\n<Dialog>Body</Dialog>'
+  it('notes missing Astro runtime and Elements registration', () => {
+    const astro = "---\nimport { Dialog } from '@santi020k/lumen-astro'\n---\n<Dialog>Body</Dialog>"
 
     expect(ruleIds(astro, 'astro')).toEqual(['astro-runtime'])
     expect(ruleIds(`${astro}\n<UIPrimitives />`, 'astro')).toEqual([])
 
     expect(ruleIds('<lumen-button variant="ghost">Save</lumen-button>', 'elements')).toEqual(['elements-registration'])
     expect(ruleIds('defineLumenElements()\n<lumen-button variant="ghost">Save</lumen-button>', 'elements')).toEqual([])
-    expect(ruleIds('defineLumenElements()\n<lumen-button variant="loud">Save</lumen-button>', 'elements')).toEqual(['invalid-prop-value'])
+    expect(ruleIds('defineLumenElements()\n<lumen-button variant="loud">Save</lumen-button>', 'elements')).toEqual([
+      'invalid-prop-value'
+    ])
     expect(ruleIds('defineLumenElements()\n<lumen-gizmo />', 'elements')).toEqual(['unknown-component'])
   })
 
-  test('does not parse TypeScript generics or comparisons as markup', () => {
+  it('does not parse TypeScript generics or comparisons as markup', () => {
     expect(ruleIds(`${reactButton}const ref = useRef<Button>(null)\nconst ok = a<b && c > d`)).toEqual([])
   })
 
-  test('caps the number of reported issues', () => {
+  it('caps the number of reported issues', () => {
     const report = validate('<img src="/a.png" />\n'.repeat(300))
 
     expect(report.issues).toHaveLength(200)
     expect(report.truncated).toBe(true)
   })
 
-  test('stays linear on adversarial input', () => {
+  it('stays linear on adversarial input', () => {
     const inputs = [
       '<a '.repeat(60_000),
       'import '.repeat(25_000),
@@ -189,7 +203,7 @@ describe('validateCode', () => {
     }
   })
 
-  test('returns readable text with a scope disclaimer', () => {
+  it('returns readable text with a scope disclaimer', () => {
     const result = validateCode({ code: '<img src="/a.png" />', framework: 'react' })
 
     expect(result.text).toContain('1 errors')

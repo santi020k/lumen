@@ -131,19 +131,19 @@ illustrative data is not a persistence or authorization implementation.
 
 Use the framework requested by the user. Every adapter shares the same Lumen foundation.
 
-| App Target                 | Install                                                                | Import Components From                       | Style setup                       |
-| -------------------------- | ---------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
-| Astro                      | `@santi020k/lumen-astro`                                               | `@santi020k/lumen-astro`                     | Automatic component CSS since v5 |
-| React                      | `@santi020k/lumen-react`                                               | `@santi020k/lumen-react`                     | Foundation + component CSS, or full `styles.css`    |
-| React Hook Form composites | `@santi020k/lumen-react-hook-form`                                     | `@santi020k/lumen-react-hook-form`           | Uses React styles                      |
-| Web Components             | `@santi020k/lumen-elements`                                            | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
-| React Native / Expo        | `@santi020k/lumen-react-native`                                        | `@santi020k/lumen-react-native`              | Not applicable                         |
-| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.0.0`  | `LumenUI`                                    | Not applicable                         |
-| Android / Compose          | Maven Central `com.santi020k:lumen-compose:5.0.0`                       | `com.santi020k.lumen`                        | Not applicable                         |
-| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:5.0.0`                  | `com.santi020k.lumen`                        | Not applicable                         |
-| Rust / Dioxus              | crates.io `lumen-dioxus = "1.0"`                                       | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root       |
-| Package metadata           | `@santi020k/lumen-core`                                                | `@santi020k/lumen-core`                      | Not applicable                         |
-| Optional web brand icons   | `@santi020k/lumen-icons-brand`                                         | Register once, then use the framework `Icon` | Uses framework styles                  |
+| App Target                 | Install                                                               | Import Components From                       | Style setup                                      |
+| -------------------------- | --------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
+| Astro                      | `@santi020k/lumen-astro`                                              | `@santi020k/lumen-astro`                     | Automatic component CSS since v5                 |
+| React                      | `@santi020k/lumen-react`                                              | `@santi020k/lumen-react`                     | Foundation + component CSS, or full `styles.css` |
+| React Hook Form composites | `@santi020k/lumen-react-hook-form`                                    | `@santi020k/lumen-react-hook-form`           | Uses React styles                                |
+| Web Components             | `@santi020k/lumen-elements`                                           | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
+| React Native / Expo        | `@santi020k/lumen-react-native`                                       | `@santi020k/lumen-react-native`              | Not applicable                                   |
+| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen`, pinned to `6.0.0` | `LumenUI`                                    | Not applicable                                   |
+| Android / Compose          | Maven Central `com.santi020k:lumen-compose:5.0.0`                     | `com.santi020k.lumen`                        | Not applicable                                   |
+| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:5.0.0`                | `com.santi020k.lumen`                        | Not applicable                                   |
+| Rust / Dioxus              | crates.io `lumen-dioxus = "1.0"`                                      | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
+| Package metadata           | `@santi020k/lumen-core`                                               | `@santi020k/lumen-core`                      | Not applicable                                   |
+| Optional web brand icons   | `@santi020k/lumen-icons-brand`                                        | Register once, then use the framework `Icon` | Uses framework styles                            |
 
 Each framework package includes the shared foundation. Install `@santi020k/lumen` separately only
 as a development dependency when you need its framework-neutral CLI or registry metadata. Web
@@ -171,9 +171,9 @@ Brand marks are intentionally excluded from the default web Lucide bundle. In As
 Components, install and register the optional pack once before rendering a namespaced icon:
 
 ```ts
-import { registerLumenBrandIcons } from "@santi020k/lumen-icons-brand";
+import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 
-registerLumenBrandIcons();
+registerLumenBrandIcons()
 ```
 
 Then use any canonical Font Awesome Free brand name, such as `brand:github`, `brand:discord`,
@@ -435,8 +435,8 @@ or `visual-size` in Elements, for presentation.
 `Stat as` and `variant` follow the same semantic-root and visual guidance as the Astro component.
 
 ```tsx
-import "@santi020k/lumen-react/styles.css";
-import { Button, Card, Input, Label } from "@santi020k/lumen-react";
+import '@santi020k/lumen-react/styles.css'
+import { Button, Card, Input, Label } from '@santi020k/lumen-react'
 
 export function SubscribeForm() {
   return (
@@ -445,7 +445,7 @@ export function SubscribeForm() {
       <Input id="email" type="email" placeholder="you@example.com" />
       <Button type="submit">Subscribe</Button>
     </Card>
-  );
+  )
 }
 ```
 
@@ -457,16 +457,16 @@ through `onError`, and reset with `resetKeys` or the retry action. A `fallback` 
 handler, async, and server errors stay in the data layer or router.
 
 ```tsx
-import { ErrorBoundary } from "@santi020k/lumen-react";
+import { ErrorBoundary } from '@santi020k/lumen-react'
 
-<ErrorBoundary
+;<ErrorBoundary
   onError={(error, info) => reportError(error, info.componentStack)}
   resetKeys={[projectId]}
   retryLabel="Try again"
   title="Could not load projects"
 >
   <ProjectList projectId={projectId} />
-</ErrorBoundary>;
+</ErrorBoundary>
 ```
 
 For React Hook Form, spread `register()` directly onto native-backed controls. Install
@@ -738,17 +738,17 @@ uses these CustomEvents:
 | Event                            | Target                                                   | Detail                                                                                                                         | Fires When                                                                                                |
 | -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `ui:data-table-selection-change` | `DataTable` root `[data-ui-datatable]`                   | `{ values: string[] }`                                                                                                         | Selectable row checkboxes, the select-all checkbox, or form reset changes selected row values.            |
-| `ui:data-table-expansion-change` | `DataTable` root `[data-ui-datatable]` | `{ value: string, expanded: boolean, values: string[] }` | A `[data-ui-datatable-expand]` button shows or hides its detail row. |
+| `ui:data-table-expansion-change` | `DataTable` root `[data-ui-datatable]`                   | `{ value: string, expanded: boolean, values: string[] }`                                                                       | A `[data-ui-datatable-expand]` button shows or hides its detail row.                                      |
 | `ui:schedule-change`             | `Schedule` root `[data-ui-schedule]`                     | `{ eventId?: string, slot?: string }`                                                                                          | A draggable schedule event is dropped on a `[data-ui-schedule-slot]`.                                     |
 | `ui:virtual-list-range`          | `VirtualList` root `[data-ui-virtual-list]`              | `{ startIndex: number, endIndex: number }`                                                                                     | The virtual list calculates its visible range on init or scroll.                                          |
 | `ui:kanban-move-request`         | `KanbanBoard` root `[data-ui-kanban]`                    | `{ itemId: string, fromColumn: string, toColumn: string, beforeId?: string, input: 'keyboard' \| 'pointer' }`                  | A handle requests a controlled move; the event is cancellable and never moves data or DOM.                |
 | `ui:tag-remove`                  | `TagGroup` root `.ui-tag-group` or `[data-ui-tag-group]` | `{ value?: string }`                                                                                                           | A `[data-ui-tag-remove]` control removes its closest tag or list item.                                    |
-| `ui:editor-command-request` | `RichTextEditor` root `[data-ui-rich-text-editor]` | `{ command: string, executed: boolean, value?: string }` | Cancel before execution and set executed for external engine ownership. |
+| `ui:editor-command-request`      | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ command: string, executed: boolean, value?: string }`                                                                       | Cancel before execution and set executed for external engine ownership.                                   |
 | `ui:editor-command`              | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ command: string, executed: boolean, value?: string }`                                                                       | A toolbar control or keyboard shortcut runs an editor command.                                            |
 | `ui:editor-change`               | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ html: string, text: string }`                                                                                               | Editable content changes or an editor command runs.                                                       |
 | `ui:theme-change`                | `ThemeBuilder` root `[data-ui-theme-builder]`            | `{ hue: number, accentHue: number, mode: 'generated' \| 'manual', scheme: 'dark' \| 'light', tokens: Record<string, string> }` | Hue, manual color, mode, or scheme controls update generated tokens.                                      |
 | `ui:theme-export`                | `ThemeBuilder` root `[data-ui-theme-builder]`            | `{ css?: string, format: 'css' \| 'figma' \| 'tokens', tokens: Record<string, string> \| null, value: string }`                | A `[data-ui-theme-export]` control writes the selected export to the output and clipboard when available. |
-| `ui:language-change`             | `LanguageToggle` control                                 | `{ previousValue: string, value: string }`                                                                                      | Requests or applies the next configured locale.                                                           |
+| `ui:language-change`             | `LanguageToggle` control                                 | `{ previousValue: string, value: string }`                                                                                     | Requests or applies the next configured locale.                                                           |
 | `ui:validate`                    | Form `[data-ui-form]`                                    | `{ control, form, value }`                                                                                                     | Before validation state is read, so custom code can call `control.setCustomValidity(message)`.            |
 | `ui:invalid`                     | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds invalid controls. Failed submits focus the first invalid control.         |
 | `ui:valid`                       | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds the checked control or form valid.                                        |
@@ -921,7 +921,6 @@ shared requirement for a locale-aware draft parser. Applications needing decimal
 lossless monetary drafts or currency rules should retain their explicit parsing and validation
 policy; Lumen must not infer currency units or precision from locale.
 
-
 ## Combobox keyboard behavior in v4
 
 Combobox keeps DOM focus in its input while Arrow Up/Down changes the active option through
@@ -987,7 +986,6 @@ SDK import edits remain limited to `.ts`, `.js`, and `.mjs`; this restriction do
 separate documented JSX/Astro spacing migration. The JSON report includes installed package
 versions and explicit SDK dependency-review findings.
 
-
 ## Login examples and Auth
 
 Use the `auth-onboarding` recipe for visual email-code sign-in, code verification, and passkey
@@ -995,6 +993,7 @@ recovery states in Astro, React, or Elements. The preview controls are disabled 
 Lumen supplies the UI; the optional `@santi020k/auth-client` supplies protocol operations.
 See the [login integration reference](../packages/templates/README.md#login-examples-and-auth)
 for helper calls, safe result handling, and the application-owned server and session requirements.
+
 ## Complex React forms
 
 Use the optional `@santi020k/lumen-react/forms` hooks with public form primitives for dependent

@@ -38,6 +38,9 @@ pub enum SplitTextBy {
     /// One masked item per word.
     #[default]
     Word,
+    /// Words grouped into rendered lines. Grouping needs browser layout, so lumen-dioxus animates
+    /// each word, like lumen-react before its layout pass.
+    Line,
 }
 
 impl SplitTextBy {
@@ -46,6 +49,7 @@ impl SplitTextBy {
         match self {
             Self::Char => "char",
             Self::Word => "word",
+            Self::Line => "line",
         }
     }
 }
@@ -114,7 +118,7 @@ fn push_run<'a>(
 
     let pieces = match by {
         SplitTextBy::Char => graphemes(run),
-        SplitTextBy::Word => vec![run],
+        SplitTextBy::Word | SplitTextBy::Line => vec![run],
     };
     let items = pieces
         .into_iter()
@@ -174,6 +178,20 @@ fn positive_or(value: Option<u32>, fallback: u32) -> u32 {
     value.filter(|count| *count > 0).unwrap_or(fallback)
 }
 
+/// The custom properties every adapter writes, like `lumenSplitTextStyleProperties`:
+/// `--ui-split-last` is the last stagger index, and `--ui-split-max-delay` caps the total wait.
+fn split_style(stagger: Option<u32>, max_delay: Option<u32>, offset: u32, count: u32) -> String {
+    let last = (offset + count).saturating_sub(1).max(1);
+    let stagger = positive_or(stagger, 40);
+
+    match max_delay {
+        Some(max_delay) => format!(
+            "--ui-split-stagger: {stagger}ms; --ui-split-last: {last}; --ui-split-max-delay: {max_delay}ms"
+        ),
+        None => format!("--ui-split-stagger: {stagger}ms; --ui-split-last: {last}"),
+    }
+}
+
 /// Props for [`SplitText`].
 #[derive(Props, Clone, PartialEq)]
 pub struct SplitTextProps {
@@ -195,6 +213,9 @@ pub struct SplitTextProps {
     /// Milliseconds between items. Defaults to 40; zero also uses the default.
     #[props(into)]
     pub stagger: Option<u32>,
+    /// Longest wait, in milliseconds, before the last item starts; longer runs shorten the step.
+    #[props(into)]
+    pub max_delay: Option<u32>,
     /// When the items animate.
     #[props(default)]
     pub trigger: SplitTextTrigger,
@@ -260,7 +281,8 @@ macro_rules! split_root {
 #[component]
 pub fn SplitText(props: SplitTextProps) -> Element {
     let reveal = use_reveal(true, props.trigger == SplitTextTrigger::Visible, None);
-    let (parts, _) = split_text(&props.text, props.by, positive_or(props.offset, 0));
+    let offset = positive_or(props.offset, 0);
+    let (parts, count) = split_text(&props.text, props.by, offset);
     let duration = props.duration.class();
     let class = compose([
         Some("ui-split-text"),
@@ -270,7 +292,7 @@ pub fn SplitText(props: SplitTextProps) -> Element {
     ]);
     let style = merge_style(
         props.style.as_deref(),
-        &format!("--ui-split-stagger: {}ms", positive_or(props.stagger, 40)),
+        &split_style(props.stagger, props.max_delay, offset, count),
     );
     let label = props.text.clone();
     let content = rsx! {

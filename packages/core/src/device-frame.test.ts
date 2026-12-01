@@ -7,7 +7,19 @@ test.each(['white', 'black', '#abc', '#abcd', '#A1b2C3', '#a1b2c3dd'])('accepts 
   expect(resolveLumenDeviceFrameColor(color)).toBe(color)
 })
 
-test.each([undefined, null, 12, '', 'red', '#12', '#12345', '#1234567', '#gggggg', '#fff;background:red', '#'.repeat(100_000)])('rejects unsupported hardware colors without creating CSS declarations', color => {
+test.each([
+  undefined,
+  null,
+  12,
+  '',
+  'red',
+  '#12',
+  '#12345',
+  '#1234567',
+  '#gggggg',
+  '#fff;background:red',
+  '#'.repeat(100_000)
+])('rejects unsupported hardware colors without creating CSS declarations', color => {
   expect(resolveLumenDeviceFrameColor(color)).toBeUndefined()
 })
 
@@ -17,16 +29,19 @@ test('uses each screen preset and orders custom dimensions for orientation', () 
   expect(resolveLumenDeviceFrame('laptop', 'portrait', 1200, 700)).toEqual({ height: 1200, width: 700 })
 })
 
-test.each(['constructor', 'toString', 'valueOf', '__proto__'])('unknown runtime device %s uses the laptop fallback', device => {
-  // JavaScript callers can supply names outside the public TypeScript union.
-  const dimensions: unknown = Reflect.apply(resolveLumenDeviceFrame, undefined, [device])
-  const landscape: unknown = Reflect.apply(resolveLumenDeviceFrame, undefined, [device, 'landscape'])
+test.each(['constructor', 'toString', 'valueOf', '__proto__'])(
+  'unknown runtime device %s uses the laptop fallback',
+  device => {
+    // JavaScript callers can supply names outside the public TypeScript union.
+    const dimensions: unknown = Reflect.apply(resolveLumenDeviceFrame, undefined, [device])
+    const landscape: unknown = Reflect.apply(resolveLumenDeviceFrame, undefined, [device, 'landscape'])
 
-  expect(dimensions).toEqual({ height: 800, width: 1280 })
-  expect(landscape).toEqual({ height: 800, width: 1280 })
-})
+    expect(dimensions).toEqual({ height: 800, width: 1280 })
+    expect(landscape).toEqual({ height: 800, width: 1280 })
+  }
+)
 
-test.each([NaN, Infinity, 0, -1, 16385])('rejects invalid screen dimension %s', value => {
+test.each([Number.NaN, Number.POSITIVE_INFINITY, 0, -1, 16385])('rejects invalid screen dimension %s', value => {
   expect(resolveLumenDeviceFrame('laptop', undefined, value, value)).toEqual({ height: 800, width: 1280 })
 })
 
@@ -71,5 +86,8 @@ test.each([
   ['ipad-pro', 834, 1194]
 ] as const)('resolves the %s demonstration viewport in both orientations', (device, width, height) => {
   expect(resolveLumenDeviceFrame(device)).toEqual({ height, width })
-  expect(resolveLumenDeviceFrame(device, 'landscape')).toEqual({ height: Math.min(width, height), width: Math.max(width, height) })
+  expect(resolveLumenDeviceFrame(device, 'landscape')).toEqual({
+    height: Math.min(width, height),
+    width: Math.max(width, height)
+  })
 })

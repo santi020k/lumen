@@ -311,7 +311,6 @@ TalkBack, font scaling, contrast, focus order, and reduced motion on hardware.
 
 Use `LumenTheme(preset = LumenThemePreset.Studio)` or customize `LumenThemeValues.preset(...)`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for dimensions, precedence and the solid material fallback.
 
-
 Choose a named theme at the root or a local screen boundary. The root follows Android's
 appearance setting. A nested scope inherits its parent's resolved scheme. Pass
 `darkTheme = true` or `false` to pin a subtree, including dialogs and sheets opened inside it.
@@ -755,13 +754,13 @@ approved GitHub workflow; local verification does not publish an artifact.
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                                | What you will find                                  |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | [Native component reference](https://github.com/santi020k/lumen/blob/main/docs/native-components.md) | Component coverage and native API responsibilities. |
-| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md) | Supported operating systems, peers, and toolchains. |
-| [Wear OS package](https://github.com/santi020k/lumen/blob/main/packages/compose/wear/README.md) | Wear OS package guidance and examples. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md)    | Supported operating systems, peers, and toolchains. |
+| [Wear OS package](https://github.com/santi020k/lumen/blob/main/packages/compose/wear/README.md)      | Wear OS package guidance and examples.              |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                         | Setup, checks, and contribution workflow.           |
+| [Release history](https://github.com/santi020k/lumen/releases)                                       | Published releases and version notes.               |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -769,3 +768,12 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 ### Default v6 typography
 
 The v6 default scope uses bundled Inter when it inherits typography on Android 8.0 or later. Explicitly supplied typography keeps its font families, and earlier Android versions keep the inherited system family. Named themes retain their existing typography; Studio and Glass do not opt into the default font.
+
+## Lumen Classic
+
+Use `LumenThemeScope(LumenNamedThemes.Classic) { ... }` for the previous warm neutrals, teal actions, Montserrat,
+and 6/10/12px radii. The existing bundled-font registration and platform fallback rules apply.
+The redesigned default remains unchanged. Native charts use the existing named-theme teal
+scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
+Status colors use the v6 accessible values, so status text meets AA
+contrast. Classic preserves appearance, not old runtime behavior.

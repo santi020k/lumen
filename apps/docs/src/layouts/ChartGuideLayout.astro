@@ -5,7 +5,10 @@ import ChartGuideNavigation from '../components/ChartGuideNavigation.astro'
 
 import DocsLayout from './DocsLayout.astro'
 
-interface Props { title: string, description: string }
+interface Props {
+  title: string
+  description: string
+}
 
 const { title, description } = Astro.props
 ---
@@ -21,8 +24,8 @@ const { title, description } = Astro.props
   .chart-topic { display: grid; gap: 2rem; min-width: 0; }
   .chart-topic > header, .chart-topic > :global(section) { display: grid; gap: 1rem; min-width: 0; }
   .chart-topic h1 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.05em; line-height: 1.1; }
-  .chart-topic :global(h2) { margin: 0; font-size: 1.5rem; letter-spacing: -0.03em; }
-  .chart-topic :global(h3) { margin: 0; font-size: 1.125rem; }
+  .chart-topic :global(h2) { margin: 0; color: hsl(var(--ink)); font-size: clamp(1.4rem, 3vw, 1.75rem); font-weight: 850; letter-spacing: -0.025em; }
+  .chart-topic :global(h3) { margin: 0; color: hsl(var(--ink)); font-size: 1.125rem; font-weight: 700; }
   .chart-topic :global(p), .chart-topic :global(.chart-guide-list > li) { color: hsl(var(--ink-soft)); font-size: .875rem; line-height: 1.8; }
   .chart-topic :global(p) { margin: 0; }
   .chart-topic .chart-topic-eyebrow { color: hsl(var(--brand)); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }

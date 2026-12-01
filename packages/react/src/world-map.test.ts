@@ -30,8 +30,9 @@ afterEach(() => {
 
 const path = (id: string): SVGPathElement => {
   const expectedPath = countries.find(country => country.id === id)?.path
-  const match = Array.from(container.querySelectorAll<SVGPathElement>('.ui-world-map__country'))
-    .find(candidate => candidate.getAttribute('d') === expectedPath)
+  const match = Array.from(container.querySelectorAll<SVGPathElement>('.ui-world-map__country')).find(
+    candidate => candidate.getAttribute('d') === expectedPath
+  )
 
   if (!match) throw new Error(`Expected a rendered path for country ${id}`)
 
@@ -78,9 +79,14 @@ test('a controlled selection persists through re-render and source updates', () 
   const onCountrySelect = vi.fn()
 
   act(() => {
-    root.render(createElement(WorldMap, {
-      countries, label: 'World map', onCountrySelect, selectedCountry: 'CO'
-    }))
+    root.render(
+      createElement(WorldMap, {
+        countries,
+        label: 'World map',
+        onCountrySelect,
+        selectedCountry: 'CO'
+      })
+    )
   })
   expect(path('CO').classList.contains('ui-world-map__country--selected')).toBe(true)
 
@@ -93,9 +99,14 @@ test('a controlled selection persists through re-render and source updates', () 
   expect(path('CO').classList.contains('ui-world-map__country--selected')).toBe(true)
 
   act(() => {
-    root.render(createElement(WorldMap, {
-      countries, label: 'World map', onCountrySelect, selectedCountry: 'JP'
-    }))
+    root.render(
+      createElement(WorldMap, {
+        countries,
+        label: 'World map',
+        onCountrySelect,
+        selectedCountry: 'JP'
+      })
+    )
   })
   expect(path('JP').classList.contains('ui-world-map__country--selected')).toBe(true)
   expect(path('CO').classList.contains('ui-world-map__country--selected')).toBe(false)
@@ -140,7 +151,9 @@ test('uncontrolled clearing notifies the host and removes the selected country',
   const onSelectedCountryChange = vi.fn<(countryId: string) => void>()
 
   act(() => {
-    root.render(createElement(WorldMap, { countries, label: 'Map', defaultSelectedCountry: 'CO', onSelectedCountryChange }))
+    root.render(
+      createElement(WorldMap, { countries, label: 'Map', defaultSelectedCountry: 'CO', onSelectedCountryChange })
+    )
   })
   const select = container.querySelector('select')
   if (!select) throw new Error('Expected a select control')
@@ -165,9 +178,13 @@ test('marks highlighted countries, separate from selection, and lists their name
 
 test('renders markers at projected coordinates', () => {
   act(() => {
-    root.render(createElement(WorldMap, {
-      countries, label: 'World map', markers: [{ id: 'bogota', label: 'Bogotá', latitude: 4.711, longitude: -74.072 }]
-    }))
+    root.render(
+      createElement(WorldMap, {
+        countries,
+        label: 'World map',
+        markers: [{ id: 'bogota', label: 'Bogotá', latitude: 4.711, longitude: -74.072 }]
+      })
+    )
   })
   const marker = container.querySelector('.ui-world-map__marker')
 
@@ -213,7 +230,9 @@ test('normalizes selected country codes and clears stale selection after geometr
   expect(path('JP').classList.contains('ui-world-map__country--selected')).toBe(true)
   expect(container.querySelector('select')?.value).toBe('JP')
   act(() => {
-    root.render(createElement(WorldMap, { countries: countries.filter(country => country.id === 'CO'), label: 'World map' }))
+    root.render(
+      createElement(WorldMap, { countries: countries.filter(country => country.id === 'CO'), label: 'World map' })
+    )
   })
   expect(container.querySelector('.ui-world-map__country--selected')).toBeNull()
   expect(container.querySelector('select')?.value).toBe('')
@@ -239,16 +258,28 @@ test('enhances zoom controls and keeps zoom through country selection', () => {
     root.render(createElement(WorldMap, { countries, label: 'Map', zoomable: false }))
   })
   expect(container.querySelector('[data-ui-world-map-zoom]')).toBeNull()
-  expect(container.querySelector<HTMLElement>('[data-ui-world-map-viewport]')?.style.getPropertyValue('--ui-world-map-zoom')).toBe('1')
+  expect(
+    container.querySelector<HTMLElement>('[data-ui-world-map-viewport]')?.style.getPropertyValue('--ui-world-map-zoom')
+  ).toBe('1')
 })
 
 test('regional initial view fits highlighted geometry when navigation is enabled', () => {
   act(() => {
-    root.render(createElement(WorldMap, { countries, label: 'Region', highlightedCountries: ['CO'], initialView: 'highlighted', zoomable: false }))
+    root.render(
+      createElement(WorldMap, {
+        countries,
+        label: 'Region',
+        highlightedCountries: ['CO'],
+        initialView: 'highlighted',
+        zoomable: false
+      })
+    )
   })
   path('CO').getBBox = () => new DOMRect(100, 100, 10, 10)
   act(() => {
-    root.render(createElement(WorldMap, { countries, label: 'Region', highlightedCountries: ['CO'], initialView: 'highlighted' }))
+    root.render(
+      createElement(WorldMap, { countries, label: 'Region', highlightedCountries: ['CO'], initialView: 'highlighted' })
+    )
   })
   expect(container.querySelector('output')?.textContent).toBe('800%')
   const reset = container.querySelector<HTMLButtonElement>('[data-ui-world-map-zoom="reset"]')

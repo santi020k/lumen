@@ -65,12 +65,13 @@ const campaigns = {
   ]
 }
 
-const escapeHtml = value => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('\'', '&#39;')
+const escapeHtml = value =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
 const wrapText = (value, maxLineLength) => {
   const lines = []
@@ -93,8 +94,10 @@ const wrapText = (value, maxLineLength) => {
   return lines
 }
 
-const renderLines = (lines, { fontSize, fontWeight, lineHeight, y }) => lines
-  .map((line, index) => `
+const renderLines = (lines, { fontSize, fontWeight, lineHeight, y }) =>
+  lines
+    .map(
+      (line, index) => `
     <text
       x="72"
       y="${y + index * lineHeight}"
@@ -103,8 +106,9 @@ const renderLines = (lines, { fontSize, fontWeight, lineHeight, y }) => lines
       font-size="${fontSize}"
       font-weight="${fontWeight}"
     >${escapeHtml(line)}</text>
-  `)
-  .join('')
+  `
+    )
+    .join('')
 
 const logoDataUrl = `data:image/svg+xml;base64,${(
   await fs.readFile(new URL('../public/logo.svg', import.meta.url))
@@ -168,23 +172,20 @@ const renderVerticalCard = ({ description, title, type }) => {
 
 await fs.mkdir(outputDirectory, { recursive: true })
 
-await Promise.all(Object.entries(campaigns).flatMap(([campaign, cards]) => (
-  cards.map(async (props, index) => {
-    const outputPath = path.join(outputDirectory, `${campaign}-${index + 1}.webp`)
+await Promise.all(
+  Object.entries(campaigns).flatMap(([campaign, cards]) =>
+    cards.map(async (props, index) => {
+      const outputPath = path.join(outputDirectory, `${campaign}-${index + 1}.webp`)
 
-    const verticalOutputPath = path.join(
-      outputDirectory, `${campaign}-${index + 1}-vertical.webp`
-    )
+      const verticalOutputPath = path.join(outputDirectory, `${campaign}-${index + 1}-vertical.webp`)
 
-    const buffer = await renderOgCard(props)
+      const buffer = await renderOgCard(props)
 
-    const verticalBuffer = await sharp(Buffer.from(renderVerticalCard(props).trim()))
-      .webp({ effort: 0, quality: 84 })
-      .toBuffer()
+      const verticalBuffer = await sharp(Buffer.from(renderVerticalCard(props).trim()))
+        .webp({ effort: 0, quality: 84 })
+        .toBuffer()
 
-    await Promise.all([
-      fs.writeFile(outputPath, buffer),
-      fs.writeFile(verticalOutputPath, verticalBuffer)
-    ])
-  })
-)))
+      await Promise.all([fs.writeFile(outputPath, buffer), fs.writeFile(verticalOutputPath, verticalBuffer)])
+    })
+  )
+)

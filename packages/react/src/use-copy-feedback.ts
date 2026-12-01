@@ -1,7 +1,7 @@
-import type { MouseEvent } from 'react'
-import { use, useEffect, useRef, useState } from 'react'
+import { type MouseEvent, use, useEffect, useRef, useState } from 'react'
 
 import type { ToastApi, ToastDetail } from './hooks.js'
+import { reportLumenError } from './report-error.js'
 import { ToastContext } from './toast-context.js'
 
 type CopyState = 'copied' | 'error' | 'idle'
@@ -13,8 +13,10 @@ interface CopyFeedbackState {
 }
 
 const recoveryValueFor = (
-  state: CopyState, label: string | undefined, value: string | undefined
-): string | undefined => state === 'error' && label ? value : undefined
+  state: CopyState,
+  label: string | undefined,
+  value: string | undefined
+): string | undefined => (state === 'error' && label ? value : undefined)
 
 interface CopyFeedbackOptions {
   copiedLabel: string
@@ -28,7 +30,7 @@ interface CopyFeedbackOptions {
   toast?: boolean
 }
 
-const normalizedResetAfter = (value: number): number => Number.isFinite(value) ? Math.max(0, value) : 2000
+const normalizedResetAfter = (value: number): number => (Number.isFinite(value) ? Math.max(0, value) : 2000)
 
 // Embedded editors such as Figma can permit a user-initiated copy event while
 // withholding the async Clipboard API. Supply plain text without moving focus.
@@ -62,7 +64,11 @@ const copyInFrame = (doc: Document, value: string): boolean => {
 }
 
 const publishCopyToast = (
-  button: HTMLButtonElement, api: ToastApi | null, copied: boolean, copiedLabel: string, errorLabel: string
+  button: HTMLButtonElement,
+  api: ToastApi | null,
+  copied: boolean,
+  copiedLabel: string,
+  errorLabel: string
 ): void => {
   const detail: ToastDetail = { title: copied ? copiedLabel : errorLabel, variant: copied ? 'success' : 'destructive' }
 
@@ -91,7 +97,9 @@ export const useCopyFeedback = ({
   const toastApi = use(ToastContext)
 
   const [feedback, setFeedback] = useState<CopyFeedbackState>(() => ({
-    key: recoveryKey, recoveryValue: undefined, state: 'idle'
+    key: recoveryKey,
+    recoveryValue: undefined,
+    state: 'idle'
   }))
 
   const state = feedback.key === recoveryKey ? feedback.state : 'idle'
@@ -107,13 +115,16 @@ export const useCopyFeedback = ({
     globalThis.clearTimeout(resetTimerRef.current)
   }, [recoveryKey])
 
-  useEffect(() => () => {
-    operationRef.current = undefined
+  useEffect(
+    () => () => {
+      operationRef.current = undefined
 
-    globalThis.clearTimeout(resetTimerRef.current)
-  }, [])
+      globalThis.clearTimeout(resetTimerRef.current)
+    },
+    []
+  )
 
-  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+  const copyFromClick = async (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event)
 
     if (event.defaultPrevented) return
@@ -147,14 +158,24 @@ export const useCopyFeedback = ({
     }
 
     setFeedback({
-      key: recoveryKey, state: nextState, recoveryValue: recoveryValueFor(nextState, recoveryLabel, value)
+      key: recoveryKey,
+      state: nextState,
+      recoveryValue: recoveryValueFor(nextState, recoveryLabel, value)
     })
 
     if (toast) publishCopyToast(button, toastApi, nextState === 'copied', copiedLabel, errorLabel)
 
     resetTimerRef.current = globalThis.setTimeout(() => {
-      setFeedback(current => current.key === recoveryKey ? { ...current, state: 'idle' } : current)
+      setFeedback(current => (current.key === recoveryKey ? { ...current, state: 'idle' } : current))
     }, normalizedResetAfter(resetAfter))
+  }
+
+  const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {
+    const { ownerDocument } = event.currentTarget
+
+    copyFromClick(event).catch((error: unknown) => {
+      reportLumenError(error, ownerDocument)
+    })
   }
 
   const accessibleLabel = { copied: copiedLabel, error: errorLabel, idle: label }[state]

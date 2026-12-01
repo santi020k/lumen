@@ -17,9 +17,9 @@ vi.mock('./primitives.js', () => ({
 vi.mock('./selection-components.js', () => ({
   LumenCheckbox: (props: Record<string, unknown>): ReactElement => createElement('Checkbox', props)
 }))
-vi.mock('./theme-context.js', () => ({ useLumenTheme: () => ({ spacing: { xs: 4, sm: 8, md: 16 },
-  radii: { md: 8 },
-  colors: { line: '#888' } }) }))
+vi.mock('./theme-context.js', () => ({
+  useLumenTheme: () => ({ spacing: { xs: 4, sm: 8, md: 16 }, radii: { md: 8 }, colors: { line: '#888' } })
+}))
 const roots: Root[] = []
 const columns = [{ key: 'amount', label: 'Amount', sortable: true }]
 const rows = [
@@ -34,7 +34,9 @@ afterEach(() => {
   roots.length = 0
 })
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
-const render = (props: Partial<LumenDataTableProps> = {}): {
+const render = (
+  props: Partial<LumenDataTableProps> = {}
+): {
   root: Root
   selection: ReturnType<typeof vi.fn>
   sort: ReturnType<typeof vi.fn>
@@ -61,7 +63,9 @@ const render = (props: Partial<LumenDataTableProps> = {}): {
   return { root, selection, sort }
 }
 const find = (root: Root, type: string, label: string): TestInstance => {
-  const item = root.container.queryAll(instance => instance.type === type && read(instance, 'accessibilityLabel') === label)[0]
+  const item = root.container.queryAll(
+    instance => instance.type === type && read(instance, 'accessibilityLabel') === label
+  )[0]
 
   if (!item) throw new Error(`Missing ${label}`)
 
@@ -75,20 +79,28 @@ const invoke = (instance: TestInstance, key: string, args: readonly unknown[] = 
     Reflect.apply(handler, undefined, args)
   })
 }
-const order = (root: Root): readonly unknown[] => root.container.queryAll(item => item.type === 'Checkbox').map(item => read(item, 'label'))
+const order = (root: Root): readonly unknown[] =>
+  root.container.queryAll(item => item.type === 'Checkbox').map(item => read(item, 'label'))
 
-test.each([null, [], ['small'], {}, new Set([42])])('malformed controlled selection renders invalid feedback (%#)', selectedIds => {
-  const props: Partial<LumenDataTableProps> = { onSelectionChange: undefined, invalidLabel: 'Invalid selection' }
-  Reflect.set(props, 'selectedIds', selectedIds)
-  const { root } = render(props)
-  expect(root.container.queryAll(item => item.type === 'Text').some(item => item.children.includes('Invalid selection'))).toBe(true)
-  expect(root.container.queryAll(item => item.type === 'Checkbox')).toHaveLength(0)
-})
+test.each([null, [], ['small'], {}, new Set([42])])(
+  'malformed controlled selection renders invalid feedback (%#)',
+  selectedIds => {
+    const props: Partial<LumenDataTableProps> = { onSelectionChange: undefined, invalidLabel: 'Invalid selection' }
+    Reflect.set(props, 'selectedIds', selectedIds)
+    const { root } = render(props)
+    expect(
+      root.container.queryAll(item => item.type === 'Text').some(item => item.children.includes('Invalid selection'))
+    ).toBe(true)
+    expect(root.container.queryAll(item => item.type === 'Checkbox')).toHaveLength(0)
+  }
+)
 
 test('client sorting changes displayed stable rows, localizes status and proposes controlled next sort', () => {
-  const { root, sort } = render({ sortMode: 'client',
+  const { root, sort } = render({
+    sortMode: 'client',
     sort: { key: 'amount', direction: 'ascending' },
-    formatSort: value => value?.direction === 'ascending' ? 'Increasing' : 'Decreasing' })
+    formatSort: value => (value?.direction === 'ascending' ? 'Increasing' : 'Decreasing')
+  })
 
   expect(order(root)).toEqual(['Small', 'Large', 'Locked'])
   expect(find(root, 'Button', 'Amount, Increasing')).toBeDefined()
@@ -118,7 +130,10 @@ test('bulk and individual selection preserve hidden and disabled IDs without mut
   invoke(find(root, 'Checkbox', 'Locked'), 'onCheckedChange', [false])
   expect(selection).toHaveBeenCalledTimes(2)
   expect(ids).toEqual(new Set(['hidden', 'locked']))
-  const selected = render({ selectedIds: new Set(['hidden', 'locked', 'large', 'small']), deselectAllLabel: 'Clear visible' })
+  const selected = render({
+    selectedIds: new Set(['hidden', 'locked', 'large', 'small']),
+    deselectAllLabel: 'Clear visible'
+  })
 
   invoke(find(selected.root, 'Button', 'Clear visible'), 'onPress')
   expect(selected.selection).toHaveBeenCalledWith(ids)
@@ -138,7 +153,12 @@ test('disabled and readOnly block sort and selection proposals even for retained
 })
 
 test('loading, even an empty error, invalid IDs and empty data replace stale controls', () => {
-  for (const props of [{ loading: true }, { error: '' }, { rows: [rows[0], rows[0]].filter(row => row !== undefined) }, { rows: [] }]) {
+  for (const props of [
+    { loading: true },
+    { error: '' },
+    { rows: [rows[0], rows[0]].filter(row => row !== undefined) },
+    { rows: [] }
+  ]) {
     const { root, selection, sort } = render(props)
 
     expect(root.container.queryAll(item => item.type === 'Button' || item.type === 'Checkbox')).toHaveLength(0)
@@ -149,7 +169,12 @@ test('loading, even an empty error, invalid IDs and empty data replace stale con
 
 test('localized error recovery remains host-owned and disabled retry stays disabled', () => {
   const retry = vi.fn()
-  const { root } = render({ error: 'Unavailable data', retryLabel: 'Try records again', onRetry: retry, disabled: true })
+  const { root } = render({
+    error: 'Unavailable data',
+    retryLabel: 'Try records again',
+    onRetry: retry,
+    disabled: true
+  })
 
   expect(read(find(root, 'Button', 'Try records again'), 'disabled')).toBe(true)
   expect(retry).not.toHaveBeenCalled()
@@ -160,12 +185,18 @@ test('localized error recovery remains host-owned and disabled retry stays disab
 })
 
 test('horizontal layout retains sort controls and inherited prototype cells use the missing label', () => {
-  const { root } = render({ layout: 'scroll',
+  const { root } = render({
+    layout: 'scroll',
     columns: [{ key: 'toString', label: 'Prototype name', sortable: true }],
     rows: [{ id: 'one', label: 'One', cells: {} }],
-    missingLabel: 'No cell value' })
+    missingLabel: 'No cell value'
+  })
 
-  expect(root.container.queryAll(item => item.type === 'ScrollView' && read(item, 'horizontal') === true)).toHaveLength(1)
+  expect(root.container.queryAll(item => item.type === 'ScrollView' && read(item, 'horizontal') === true)).toHaveLength(
+    1
+  )
   expect(find(root, 'Button', 'Prototype name')).toBeDefined()
-  expect(root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === 'No cell value')).toHaveLength(1)
+  expect(
+    root.container.queryAll(item => item.type === 'Text' && read(item, 'children') === 'No cell value')
+  ).toHaveLength(1)
 })

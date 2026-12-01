@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 
+import { Button, Input } from '@santi020k/lumen-react'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-
-import { Button, Input } from '@santi020k/lumen-react'
 import { expect, test, vi } from 'vitest'
 
-import { ValidatedFormRecipe, type ValidatedFormRecipeProps } from '../../../../packages/lumen/templates/react/validated-form/src/lumen/validated-form'
+import {
+  ValidatedFormRecipe,
+  type ValidatedFormRecipeProps
+} from '../../../../packages/lumen/templates/react/validated-form/src/lumen/validated-form'
 
 test('consumer form blocks invalid and duplicate submissions, retains failures and clears reset feedback', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -35,7 +37,19 @@ test('consumer form blocks invalid and duplicate submissions, retains failures a
 
         return [{ controlId: 'fixture-name', name: 'name', message: 'Use another synthetic name.' }]
       },
-      children: ({ pending: busy }) => createElement('div', {}, createElement(Input, { id: 'fixture-name', name: 'name', 'aria-label': 'Name', required: true, disabled: busy }), createElement(Button, { type: 'submit', loading: busy }, 'Save'))
+      children: ({ pending: busy }) =>
+        createElement(
+          'div',
+          {},
+          createElement(Input, {
+            id: 'fixture-name',
+            name: 'name',
+            'aria-label': 'Name',
+            required: true,
+            disabled: busy
+          }),
+          createElement(Button, { type: 'submit', loading: busy }, 'Save')
+        )
     }
 
     act(() => {

@@ -8,9 +8,11 @@ export interface LumenManagedFieldState {
 }
 
 export interface LumenFieldStateInput {
-  error?: {
-    message?: unknown
-  } | undefined
+  error?:
+    | {
+        message?: unknown
+      }
+    | undefined
   invalid: boolean
 }
 
@@ -21,14 +23,11 @@ export const getLumenManagedFieldState = (
 ): LumenManagedFieldState => {
   const errorId = `${controlId}-error`
 
-  const errorMessage = typeof fieldState.error?.message === 'string' ?
-    fieldState.error.message :
-    undefined
+  const errorMessage = typeof fieldState.error?.message === 'string' ? fieldState.error.message : undefined
 
-  const descriptionIds = [
-    describedBy,
-    fieldState.invalid ? errorId : undefined
-  ].filter((value): value is string => Boolean(value))
+  const descriptionIds = [describedBy, fieldState.invalid ? errorId : undefined].filter((value): value is string =>
+    Boolean(value)
+  )
 
   return {
     'aria-describedby': descriptionIds.length ? descriptionIds.join(' ') : undefined,

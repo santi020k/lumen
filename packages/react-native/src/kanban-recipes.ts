@@ -12,7 +12,8 @@ export interface LumenKanbanColumnData {
   disabled?: boolean | undefined
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 const optionalBoolean = (value: unknown): boolean => value === undefined || typeof value === 'boolean'
 
 const validCard = (value: unknown): value is LumenKanbanCard => {
@@ -22,9 +23,16 @@ const validCard = (value: unknown): value is LumenKanbanCard => {
 }
 
 const validColumn = (value: unknown): value is LumenKanbanColumnData => {
-  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.label !== 'string' || !Array.isArray(value.cards)) return false
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    typeof value.label !== 'string' ||
+    !Array.isArray(value.cards)
+  )
+    return false
 
-  if (!optionalBoolean(value.disabled) || (value.capacity !== undefined && typeof value.capacity !== 'number')) return false
+  if (!optionalBoolean(value.disabled) || (value.capacity !== undefined && typeof value.capacity !== 'number'))
+    return false
 
   for (const card of value.cards as readonly unknown[]) if (!validCard(card)) return false
 
@@ -63,9 +71,11 @@ export class LumenKanbanModel {
 
       columnIds.add(column.id)
 
-      if (column.capacity !== undefined) {
-        if (!Number.isSafeInteger(column.capacity) || column.capacity < column.cards.length) return false
-      }
+      if (
+        column.capacity !== undefined &&
+        (!Number.isSafeInteger(column.capacity) || column.capacity < column.cards.length)
+      )
+        return false
 
       return column.cards.every((card: LumenKanbanCard) => {
         if (!card.id.trim() || cardIds.has(card.id)) return false
@@ -77,7 +87,10 @@ export class LumenKanbanModel {
     })
   }
 
-  private destination(cardId: string, toColumnId: string): {
+  private destination(
+    cardId: string,
+    toColumnId: string
+  ): {
     source: LumenKanbanColumnData
     target: LumenKanbanColumnData
     card: LumenKanbanCard

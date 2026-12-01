@@ -7,7 +7,8 @@ test('ships a standalone source project with all four routes and reproducible de
   const archive = unzipSync(buildAstroStarterArchive())
   const prefix = 'lumen-astro-starter/'
 
-  for (const file of ['LICENSE',
+  for (const file of [
+    'LICENSE',
     'README.md',
     'package.json',
     'pnpm-lock.yaml',
@@ -17,7 +18,8 @@ test('ships a standalone source project with all four routes and reproducible de
     'src/pages/index.astro',
     'src/pages/ecommerce.astro',
     'src/pages/dashboard.astro',
-    'src/pages/portfolio.astro']) {
+    'src/pages/portfolio.astro'
+  ]) {
     expect(archive[`${prefix}${file}`]?.length).toBeGreaterThan(0)
   }
 

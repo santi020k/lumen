@@ -1,13 +1,10 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
-import {
-  resolveLumenImageAspectRatio,
-  resolveLumenImageRadius
-} from './media-recipes.js'
+import { resolveLumenImageAspectRatio, resolveLumenImageRadius } from './media-recipes.js'
 import { lumenRadii } from './tokens.generated.js'
 
 describe('LumenImage recipes', () => {
-  test('accepts only positive finite aspect ratios', () => {
+  it('accepts only positive finite aspect ratios', () => {
     expect(resolveLumenImageAspectRatio(16 / 9)).toBe(16 / 9)
     expect(resolveLumenImageAspectRatio(0)).toBeUndefined()
     expect(resolveLumenImageAspectRatio(-1)).toBeUndefined()
@@ -16,7 +13,7 @@ describe('LumenImage recipes', () => {
     expect(resolveLumenImageAspectRatio(undefined)).toBeUndefined()
   })
 
-  test('maps image radii to canonical tokens', () => {
+  it('maps image radii to canonical tokens', () => {
     expect(resolveLumenImageRadius(lumenRadii, 'none')).toBe(0)
     expect(resolveLumenImageRadius(lumenRadii, 'sm')).toBe(lumenRadii.sm)
     expect(resolveLumenImageRadius(lumenRadii, 'md')).toBe(lumenRadii.md)

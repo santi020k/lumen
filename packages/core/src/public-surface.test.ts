@@ -1,11 +1,11 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import * as lumenCoreFigma from './figma.js'
 import * as lumenCore from './index.js'
 import * as lumenCoreTokens from './tokens.js'
 
 describe('lumen core v6 public surface', () => {
-  test.each([
+  it.each([
     'exportThemeFigmaVariables',
     'lumenChart',
     'lumenColors',
@@ -19,7 +19,7 @@ describe('lumen core v6 public surface', () => {
     expect(Object.hasOwn(lumenCoreTokens, name)).toBe(false)
   })
 
-  test('keeps the canonical replacements for removed aliases', () => {
+  it('keeps the canonical replacements for removed aliases', () => {
     expect(lumenCore.lumenCssColorTokens.light.brand).toBeTruthy()
     expect(lumenCore.lumenCssColorTokens.dark.brand).toBeTruthy()
     expect(lumenCore.lumenChartCssColorTokens.light.series1).toBeTruthy()

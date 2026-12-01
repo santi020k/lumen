@@ -14,7 +14,8 @@ const element = (selector: string): HTMLElement => {
 }
 
 const fixture = () => {
-  document.body.innerHTML = '<div role="tree"><div hidden><div role="treeitem">Hidden</div></div><div id="first" role="treeitem" aria-expanded="false">First</div><div inert><div role="treeitem">Inert</div></div><button role="treeitem" disabled>Native disabled</button><div id="locked" role="treeitem" aria-disabled="true" aria-expanded="false">Locked</div><div id="last" role="treeitem">Last</div></div>'
+  document.body.innerHTML =
+    '<div role="tree"><div hidden><div role="treeitem">Hidden</div></div><div id="first" role="treeitem" aria-expanded="false">First</div><div inert><div role="treeitem">Inert</div></div><button role="treeitem" disabled>Native disabled</button><div id="locked" role="treeitem" aria-disabled="true" aria-expanded="false">Locked</div><div id="last" role="treeitem">Last</div></div>'
   initTreeCollections(document)
   return { first: element('#first'), locked: element('#locked'), last: element('#last') }
 }
@@ -40,20 +41,28 @@ test('tree skips hidden, inert and native disabled items while preserving ARIA-d
   expect(document.activeElement).toBe(first)
 })
 
-test.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { isComposing: true }])('tree leaves modified activation alone: %o', options => {
-  const { first } = fixture()
-  expect(press(first, 'ArrowRight', options).defaultPrevented).toBe(false)
-  expect(first.getAttribute('aria-expanded')).toBe('false')
-})
+test.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { isComposing: true }])(
+  'tree leaves modified activation alone: %o',
+  options => {
+    const { first } = fixture()
+    expect(press(first, 'ArrowRight', options).defaultPrevented).toBe(false)
+    expect(first.getAttribute('aria-expanded')).toBe('false')
+  }
+)
 
 test('tree honors canceled activation and isolates nested collections', () => {
   const { first } = fixture()
-  first.addEventListener('keydown', event => {
-    event.preventDefault()
-  }, { capture: true, once: true })
+  first.addEventListener(
+    'keydown',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true, once: true }
+  )
   press(first, 'ArrowRight')
   expect(first.getAttribute('aria-expanded')).toBe('false')
-  first.innerHTML = '<div role="tree"><div id="inner-first" role="treeitem">One</div><div id="inner-last" role="treeitem">Two</div></div>'
+  first.innerHTML =
+    '<div role="tree"><div id="inner-first" role="treeitem">One</div><div id="inner-last" role="treeitem">Two</div></div>'
   initTreeCollections(first)
   const innerFirst = element('#inner-first')
   const innerLast = element('#inner-last')

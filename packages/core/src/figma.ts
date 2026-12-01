@@ -1,11 +1,9 @@
 import { lumenTokenDescriptions } from './figma-token-descriptions.js'
-import type {
-  LumenColorTokenName,
-  LumenGlassEffectTokenName,
-  LumenStructureTokenName,
-  LumenThemeTokens
-} from './theme.js'
 import {
+  type LumenColorTokenName,
+  type LumenGlassEffectTokenName,
+  type LumenStructureTokenName,
+  type LumenThemeTokens,
   lumenColorTokenNames,
   lumenGlassEffectTokenNames,
   lumenStructureTokenNames
@@ -43,13 +41,13 @@ export interface LumenFigmaVariableExportOptions {
 }
 
 export type LumenDesignTokenType =
-  | 'color' |
-  'cubicBezier' |
-  'dimension' |
-  'duration' |
-  'fontFamily' |
-  'number' |
-  'shadow'
+  | 'color'
+  | 'cubicBezier'
+  | 'dimension'
+  | 'duration'
+  | 'fontFamily'
+  | 'number'
+  | 'shadow'
 
 export interface LumenDesignToken {
   $description: string
@@ -80,7 +78,7 @@ const clamp = (value: number, min: number, max: number): number => Math.min(Math
 const parseHslNumber = (value: string, allowPercent = false): number => {
   const number = allowPercent && value.endsWith('%') ? value.slice(0, -1) : value
 
-  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu.test(number) ? Number(number) : NaN
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu.test(number) ? Number(number) : Number.NaN
 }
 
 const parseHslToken = (value: string) => {
@@ -88,15 +86,13 @@ const parseHslToken = (value: string) => {
   const [color = '', alpha = '1'] = parts
   const channels = color.split(/\s+/)
 
-  const [hue = NaN, saturation = NaN, lightness = NaN] = channels
-    .map((channel, index) => parseHslNumber(channel, index > 0))
+  const [hue = Number.NaN, saturation = Number.NaN, lightness = Number.NaN] = channels.map((channel, index) =>
+    parseHslNumber(channel, index > 0)
+  )
 
   const opacity = parseHslNumber(alpha)
 
-  if (
-    parts.length > 2 || channels.length !== 3 ||
-    ![hue, saturation, lightness, opacity].every(Number.isFinite)
-  ) {
+  if (parts.length > 2 || channels.length !== 3 || ![hue, saturation, lightness, opacity].every(Number.isFinite)) {
     throw new Error(`Expected an HSL token value, received "${value}".`)
   }
 
@@ -154,14 +150,10 @@ export const hslTokenToHexColor = (value: string): string => {
   return alpha < 1 ? `${hex}${channelToHex(alpha * 255)}` : hex
 }
 
-export const createFigmaVariableName = (
-  token: LumenColorTokenName,
-  prefix = 'color'
-): string => `${prefix}/${token.replaceAll('-', '/')}`
+export const createFigmaVariableName = (token: LumenColorTokenName, prefix = 'color'): string =>
+  `${prefix}/${token.replaceAll('-', '/')}`
 
-const getEffectDesignTokenType = (
-  token: LumenGlassEffectTokenName
-): Exclude<LumenDesignTokenType, 'color'> => {
+const getEffectDesignTokenType = (token: LumenGlassEffectTokenName): Exclude<LumenDesignTokenType, 'color'> => {
   if (token === 'glass-blur') return 'dimension'
 
   if (token === 'glass-shadow') return 'shadow'
@@ -169,10 +161,7 @@ const getEffectDesignTokenType = (
   return 'number'
 }
 
-const getEffectDesignTokenValue = (
-  token: LumenGlassEffectTokenName,
-  value: string
-): number | string => {
+const getEffectDesignTokenValue = (token: LumenGlassEffectTokenName, value: string): number | string => {
   if (token === 'glass-saturate' || token === 'glass-brightness') {
     const number = Number(value)
 
@@ -182,9 +171,7 @@ const getEffectDesignTokenValue = (
   return value
 }
 
-const getStructureDesignTokenType = (
-  token: LumenStructureTokenName
-): Exclude<LumenDesignTokenType, 'color'> => {
+const getStructureDesignTokenType = (token: LumenStructureTokenName): Exclude<LumenDesignTokenType, 'color'> => {
   if (token === 'ui-font') return 'fontFamily'
 
   if (token.startsWith('ui-radius') || token.startsWith('ui-space') || token === 'ui-border-width') return 'dimension'
@@ -196,9 +183,7 @@ const getStructureDesignTokenType = (
   return 'cubicBezier'
 }
 
-export const exportThemeDesignTokens = (
-  tokens: LumenThemeTokens
-): LumenDesignTokenExport => ({
+export const exportThemeDesignTokens = (tokens: LumenThemeTokens): LumenDesignTokenExport => ({
   color: Object.fromEntries(
     lumenColorTokenNames
       .filter(token => tokens[token])

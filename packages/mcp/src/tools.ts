@@ -1,15 +1,16 @@
-import type {
-  LumenCatalogManifest,
-  LumenComponentSnapshot,
-  LumenData,
-  LumenFramework,
-  LumenFrameworkSnapshot,
-  LumenNativeComponentSnapshot,
-  LumenNativeImplementationSnapshot,
-  LumenNativePlatform,
-  LumenRecipeSnapshot
+import {
+  type LumenCatalogManifest,
+  type LumenComponentSnapshot,
+  type LumenData,
+  type LumenFramework,
+  type LumenFrameworkSnapshot,
+  type LumenNativeComponentSnapshot,
+  type LumenNativeImplementationSnapshot,
+  type LumenNativePlatform,
+  type LumenRecipeSnapshot,
+  loadLumenData,
+  lumenNativePlatforms
 } from './data.js'
-import { loadLumenData, lumenNativePlatforms } from './data.js'
 import { normalize } from './normalize.js'
 
 export interface CatalogChanges {
@@ -60,9 +61,10 @@ export interface SearchResult {
   score: number
 }
 
-const tokenize = (value: string): string[] => normalize(value)
-  .split(/[^a-z0-9]+/)
-  .filter(Boolean)
+const tokenize = (value: string): string[] =>
+  normalize(value)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
 
 const searchStopWords = new Set([
   'a',
@@ -134,15 +136,12 @@ const meaningfulSearchTerms = (value: string): string[] => {
   return meaningful.length > 0 ? meaningful : terms
 }
 
-const availableFrameworks = (
-  component: LumenComponentSnapshot
-): LumenFramework[] => (Object.entries(component.frameworks) as [LumenFramework, boolean][])
-  .filter(([, available]) => available)
-  .map(([framework]) => framework)
+const availableFrameworks = (component: LumenComponentSnapshot): LumenFramework[] =>
+  (Object.entries(component.frameworks) as [LumenFramework, boolean][])
+    .filter(([, available]) => available)
+    .map(([framework]) => framework)
 
-const componentSummary = (
-  component: LumenComponentSnapshot
-): ComponentSummary => ({
+const componentSummary = (component: LumenComponentSnapshot): ComponentSummary => ({
   category: component.category,
   collections: component.collections,
   description: component.description,
@@ -160,13 +159,10 @@ const nativePlatformLabels: Record<LumenNativePlatform, string> = {
   swiftui: 'SwiftUI'
 }
 
-const availableNativePlatforms = (
-  component: LumenNativeComponentSnapshot
-): LumenNativePlatform[] => Object.keys(component.implementations) as LumenNativePlatform[]
+const availableNativePlatforms = (component: LumenNativeComponentSnapshot): LumenNativePlatform[] =>
+  Object.keys(component.implementations) as LumenNativePlatform[]
 
-const nativeComponentSummary = (
-  component: LumenNativeComponentSnapshot
-): NativeComponentSummary => ({
+const nativeComponentSummary = (component: LumenNativeComponentSnapshot): NativeComponentSummary => ({
   accessibility: component.accessibility,
   category: component.category,
   id: component.id,
@@ -189,10 +185,7 @@ export const resolveComponent = (
   )
 }
 
-export const resolveRecipe = (
-  name: string,
-  data: LumenData = loadLumenData()
-): LumenRecipeSnapshot | undefined => {
+export const resolveRecipe = (name: string, data: LumenData = loadLumenData()): LumenRecipeSnapshot | undefined => {
   const target = normalize(name)
 
   return data.recipes.find(recipe => normalize(recipe.name) === target)
@@ -204,20 +197,18 @@ export const resolveNativeComponent = (
 ): LumenNativeComponentSnapshot | undefined => {
   const target = normalize(name)
 
-  return data.nativeComponents.find(component => (
-    component.name === name ||
-    normalize(component.name) === target ||
-    normalize(component.id) === target ||
-    Object.values(component.implementations).some(implementation => (
-      normalize(implementation.exportName) === target ||
-      normalize(implementation.symbol) === target
-    ))
-  ))
+  return data.nativeComponents.find(
+    component =>
+      component.name === name ||
+      normalize(component.name) === target ||
+      normalize(component.id) === target ||
+      Object.values(component.implementations).some(
+        implementation => normalize(implementation.exportName) === target || normalize(implementation.symbol) === target
+      )
+  )
 }
 
-const frameworkBehaviorSearchText = (
-  behavior: LumenFrameworkSnapshot['behavior']
-) => [
+const frameworkBehaviorSearchText = (behavior: LumenFrameworkSnapshot['behavior']) => [
   behavior?.description ?? '',
   behavior?.hook ?? '',
   behavior?.mode ?? '',
@@ -234,86 +225,69 @@ const frameworkDetailsSearchText = (framework: LumenFrameworkSnapshot) => [
   framework.tagName ?? ''
 ]
 
-const frameworkSearchText = (
-  component: LumenComponentSnapshot,
-  framework?: LumenFramework
-) => (framework ?
-  [Reflect.get(component.frameworkDetails, framework)] :
-  Object.values(component.frameworkDetails)
-)
-  .flatMap(frameworkDetailsSearchText)
-  .join(' ')
+const frameworkSearchText = (component: LumenComponentSnapshot, framework?: LumenFramework) =>
+  (framework ? [Reflect.get(component.frameworkDetails, framework)] : Object.values(component.frameworkDetails))
+    .flatMap(frameworkDetailsSearchText)
+    .join(' ')
 
-const apiReferenceForFramework = (
-  component: LumenComponentSnapshot,
-  framework?: LumenFramework
-) => component.apiReference.filter(row => !framework || !row.frameworks || row.frameworks.includes(framework))
+const apiReferenceForFramework = (component: LumenComponentSnapshot, framework?: LumenFramework) =>
+  component.apiReference.filter(row => !framework || !row.frameworks || row.frameworks.includes(framework))
 
-const componentSearchText = (
-  component: LumenComponentSnapshot,
-  framework?: LumenFramework
-) => [
-  component.name,
-  component.kebab,
-  component.description,
-  component.category,
-  component.collections.join(' '),
-  component.recipes.map(recipe => recipe.name).join(' '),
-  component.keywords.join(' '),
-  component.dependencies.join(' '),
-  component.guidance?.when ?? '',
-  component.guidance?.distinction ?? '',
-  apiReferenceForFramework(component, framework)
-    .map(row => `${row.attribute} ${row.values} ${row.description}`)
-    .join(' '),
-  frameworkSearchText(component, framework)
-].join(' ')
+const componentSearchText = (component: LumenComponentSnapshot, framework?: LumenFramework) =>
+  [
+    component.name,
+    component.kebab,
+    component.description,
+    component.category,
+    component.collections.join(' '),
+    component.recipes.map(recipe => recipe.name).join(' '),
+    component.keywords.join(' '),
+    component.dependencies.join(' '),
+    component.guidance?.when ?? '',
+    component.guidance?.distinction ?? '',
+    apiReferenceForFramework(component, framework)
+      .map(row => `${row.attribute} ${row.values} ${row.description}`)
+      .join(' '),
+    frameworkSearchText(component, framework)
+  ].join(' ')
 
-const nativeImplementationSearchText = (
-  implementation: LumenNativeImplementationSnapshot
-) => [
-  implementation.exportName,
-  implementation.symbol,
-  implementation.packageName,
-  implementation.importStatement,
-  implementation.api.map(row => (
-    `${row.name} ${row.values} ${row.description}`
-  )).join(' '),
-  implementation.example
-].join(' ')
+const nativeImplementationSearchText = (implementation: LumenNativeImplementationSnapshot) =>
+  [
+    implementation.exportName,
+    implementation.symbol,
+    implementation.packageName,
+    implementation.importStatement,
+    implementation.api.map(row => `${row.name} ${row.values} ${row.description}`).join(' '),
+    implementation.example
+  ].join(' ')
 
-const nativeComponentSearchText = (
-  component: LumenNativeComponentSnapshot,
-  platform?: LumenNativePlatform
-) => [
-  component.name,
-  component.id,
-  component.summary,
-  component.category,
-  component.contract,
-  component.guidance,
-  component.accessibility,
-  component.tier,
-  platform ?? '',
-  ...(platform ?
-    [component.implementations[platform]].filter(
-      (implementation): implementation is LumenNativeImplementationSnapshot => Boolean(implementation)
-    ) :
-    Object.values(component.implementations)
-  ).map(nativeImplementationSearchText)
-].join(' ')
+const nativeComponentSearchText = (component: LumenNativeComponentSnapshot, platform?: LumenNativePlatform) =>
+  [
+    component.name,
+    component.id,
+    component.summary,
+    component.category,
+    component.contract,
+    component.guidance,
+    component.accessibility,
+    component.tier,
+    platform ?? '',
+    ...(platform
+      ? [component.implementations[platform]].filter(
+          (implementation): implementation is LumenNativeImplementationSnapshot => Boolean(implementation)
+        )
+      : Object.values(component.implementations)
+    ).map(nativeImplementationSearchText)
+  ].join(' ')
 
-const scoreCandidate = (
-  query: string,
-  terms: string[],
-  searchableText: string,
-  primaryName = ''
-) => {
+const scoreCandidate = (terms: string[], searchableText: string, primaryName = '') => {
   const normalizedText = normalize(searchableText)
 
-  const matchedTerms = terms.filter(term => (
-    (Object.hasOwn(searchTermAliases, term) ? searchTermAliases[term] : undefined) ?? [term]
-  ).some(candidate => normalizedText.includes(candidate)))
+  const matchedTerms = terms.filter(term =>
+    ((Object.hasOwn(searchTermAliases, term) ? searchTermAliases[term] : undefined) ?? [term]).some(candidate =>
+      normalizedText.includes(candidate)
+    )
+  )
 
   if (matchedTerms.length === 0) return { matchedTerms, score: 0 }
 
@@ -322,12 +296,14 @@ const scoreCandidate = (
   const coverage = matchedTerms.length / terms.length
 
   let score = matchedTerms.reduce(
-    (total, term) => total +
-      ((
-        (Object.hasOwn(searchTermAliases, term) ? searchTermAliases[term] : undefined) ?? [term]
-      ).some(candidate => normalizedName.includes(candidate)) ?
-        20 :
-        5), 0
+    (total, term) =>
+      total +
+      (((Object.hasOwn(searchTermAliases, term) ? searchTermAliases[term] : undefined) ?? [term]).some(candidate =>
+        normalizedName.includes(candidate)
+      )
+        ? 20
+        : 5),
+    0
   )
 
   score += Math.round(coverage * 80)
@@ -335,9 +311,11 @@ const scoreCandidate = (
   score -= (terms.length - matchedTerms.length) * 3
 
   if (
-    terms.some(term => (
-      (Object.hasOwn(searchTermAliases, term) ? searchTermAliases[term] : undefined) ?? [term]
-    ).includes(normalizedName))
+    terms.some(term =>
+      ((Object.hasOwn(searchTermAliases, term) ? searchTermAliases[term] : undefined) ?? [term]).includes(
+        normalizedName
+      )
+    )
   )
     score += 150
 
@@ -351,14 +329,11 @@ const scoreCandidate = (
 const appendSearchResult = (
   results: SearchResult[],
   candidate: Omit<SearchResult, 'matchedTerms' | 'score'>,
-  query: string,
   terms: string[],
   searchableText: string,
   scoreAdjustment = 0
 ) => {
-  const match = scoreCandidate(
-    query, terms, searchableText, candidate.kind === 'rule' ? '' : candidate.name
-  )
+  const match = scoreCandidate(terms, searchableText, candidate.kind === 'rule' ? '' : candidate.name)
 
   if (match.score > 0) {
     results.push({
@@ -371,7 +346,6 @@ const appendSearchResult = (
 
 const appendNativeComponentSearchResults = (
   results: SearchResult[],
-  query: string,
   terms: string[],
   data: LumenData,
   platform?: LumenNativePlatform
@@ -380,19 +354,21 @@ const appendNativeComponentSearchResults = (
     if (platform && !component.implementations[platform]) continue
 
     appendSearchResult(
-      results, {
+      results,
+      {
         category: component.category,
         description: component.summary,
         kind: 'native-component',
         name: component.name,
         platforms: availableNativePlatforms(component)
-      }, query, terms, nativeComponentSearchText(component, platform)
+      },
+      terms,
+      nativeComponentSearchText(component, platform)
     )
   }
 }
 
 const collectComponentSearchResults = (
-  query: string,
   terms: string[],
   data: LumenData,
   framework?: LumenFramework,
@@ -407,19 +383,22 @@ const collectComponentSearchResults = (
       if (framework && !Reflect.get(component.frameworks, framework)) continue
 
       appendSearchResult(
-        results, {
+        results,
+        {
           category: component.category,
           description: component.description,
           frameworks: availableFrameworks(component),
           kind: 'component',
           name: component.name
-        }, query, terms, componentSearchText(component, framework)
+        },
+        terms,
+        componentSearchText(component, framework)
       )
     }
   }
 
   if (!framework && (Boolean(platform) || kind === 'native-component')) {
-    appendNativeComponentSearchResults(results, query, terms, data, platform)
+    appendNativeComponentSearchResults(results, terms, data, platform)
   }
 
   return results
@@ -433,31 +412,33 @@ const spacingValue = (tokens: LumenData['tokens'], token: string): number => {
   return value
 }
 
-const collectReferenceSearchResults = (
-  query: string,
-  terms: string[],
-  data: LumenData
-): SearchResult[] => {
+const collectReferenceSearchResults = (terms: string[], data: LumenData): SearchResult[] => {
   const results: SearchResult[] = []
 
   for (const recipe of data.recipes) {
     appendSearchResult(
-      results, {
+      results,
+      {
         category: recipe.categories.join(', '),
         description: recipe.description,
         kind: 'recipe',
         name: recipe.name
-      }, query, terms, `${recipe.name} ${recipe.description} ${recipe.categories.join(' ')} ${(recipe.components ?? []).join(' ')}`
+      },
+      terms,
+      `${recipe.name} ${recipe.description} ${recipe.categories.join(' ')} ${(recipe.components ?? []).join(' ')}`
     )
   }
 
   for (const token of data.tokens.semantic) {
     appendSearchResult(
-      results, {
+      results,
+      {
         description: 'Lumen semantic design token.',
         kind: 'token',
         name: token
-      }, query, terms, token
+      },
+      terms,
+      token
     )
   }
 
@@ -465,17 +446,23 @@ const collectReferenceSearchResults = (
     const description = `Content flow spacing role ${role}: ${spacingValue(data.tokens, token)}px; CSS --ui-space-${role}.`
 
     appendSearchResult(
-      results, { description, kind: 'token', name: role }, query, terms, `${description} layout gap padding rhythm`
+      results,
+      { description, kind: 'token', name: role },
+      terms,
+      `${description} layout gap padding rhythm`
     )
   }
 
   for (const line of data.rules.split('\n').filter(rule => rule.trim())) {
     appendSearchResult(
-      results, {
+      results,
+      {
         description: line.trim(),
         kind: 'rule',
         name: line.trim()
-      }, query, terms, line
+      },
+      terms,
+      line
     )
   }
 
@@ -483,15 +470,14 @@ const collectReferenceSearchResults = (
 }
 
 const collectSearchResults = (
-  query: string,
   terms: string[],
   data: LumenData,
   framework?: LumenFramework,
   platform?: LumenNativePlatform,
   kind?: SearchResult['kind']
 ): SearchResult[] => [
-  ...collectComponentSearchResults(query, terms, data, framework, platform, kind),
-  ...(platform ? [] : collectReferenceSearchResults(query, terms, data))
+  ...collectComponentSearchResults(terms, data, framework, platform, kind),
+  ...(platform ? [] : collectReferenceSearchResults(terms, data))
 ]
 
 export const listComponents = (
@@ -501,31 +487,20 @@ export const listComponents = (
     recipe?: string | undefined
   } = {},
   data: LumenData = loadLumenData()
-): LumenToolResult<{ components: ComponentSummary[], count: number }> => {
+): LumenToolResult<{ components: ComponentSummary[]; count: number }> => {
   const query = args.query?.trim()
   const queryTerms = query ? meaningfulSearchTerms(query) : []
   const recipe = args.recipe ? resolveRecipe(args.recipe, data) : undefined
 
-  const recipeName =
-    recipe?.name ?? (args.recipe ? normalize(args.recipe) : undefined)
+  const recipeName = recipe?.name ?? (args.recipe ? normalize(args.recipe) : undefined)
 
   const matches = data.components.filter(component => {
     if (args.framework && !component.frameworks[args.framework]) return false
 
-    if (
-      recipeName &&
-      !component.recipes.some(
-        componentRecipe => normalize(componentRecipe.name) === recipeName
-      )
-    )
+    if (recipeName && !component.recipes.some(componentRecipe => normalize(componentRecipe.name) === recipeName))
       return false
 
-    if (
-      query &&
-      scoreCandidate(
-        query, queryTerms, componentSearchText(component, args.framework), component.name
-      ).score === 0
-    )
+    if (query && scoreCandidate(queryTerms, componentSearchText(component, args.framework), component.name).score === 0)
       return false
 
     return true
@@ -541,10 +516,7 @@ export const listComponents = (
   }
 
   const lines = summaries.map(component => {
-    const recipeNote =
-      component.recipes.length > 0 ?
-        ` [recipes: ${component.recipes.join(', ')}]` :
-        ''
+    const recipeNote = component.recipes.length > 0 ? ` [recipes: ${component.recipes.join(', ')}]` : ''
 
     return `${component.name} (${component.kebab}) — ${component.description} — ${component.frameworks.join(', ')}${recipeNote}`
   })
@@ -572,10 +544,7 @@ const getFrameworkDetail = (
   return details.react
 }
 
-const getRecipeInstall = (
-  install: Record<LumenFramework, string>,
-  framework: LumenFramework
-): string => {
+const getRecipeInstall = (install: Record<LumenFramework, string>, framework: LumenFramework): string => {
   if (framework === 'astro') return install.astro
 
   if (framework === 'elements') return install.elements
@@ -588,9 +557,7 @@ const componentDetail = (
   framework: LumenFramework,
   detail: ComponentDetailLevel
 ) => {
-  const selectedFramework = getFrameworkDetail(
-    component.frameworkDetails, framework
-  )
+  const selectedFramework = getFrameworkDetail(component.frameworkDetails, framework)
 
   const summary = componentSummary(component)
 
@@ -618,9 +585,7 @@ const componentDetail = (
     runtimeEvents: component.runtimeEvents
   }
 
-  return detail === 'source' ?
-    { ...usage, framework: selectedFramework } :
-    usage
+  return detail === 'source' ? { ...usage, framework: selectedFramework } : usage
 }
 
 const formatProps = (framework: LumenFrameworkSnapshot): string => {
@@ -629,18 +594,14 @@ const formatProps = (framework: LumenFrameworkSnapshot): string => {
   }
 
   if (framework.props.length === 0) {
-    return framework.propsExtends ?
-      `Props extend ${framework.propsExtends}; no additional local props were detected.` :
-      'No typed props detected.'
+    return framework.propsExtends
+      ? `Props extend ${framework.propsExtends}; no additional local props were detected.`
+      : 'No typed props detected.'
   }
 
-  const lines = framework.props.map(
-    prop => `- ${prop.name}${prop.optional ? '?' : ''}: ${prop.type}`
-  )
+  const lines = framework.props.map(prop => `- ${prop.name}${prop.optional ? '?' : ''}: ${prop.type}`)
 
-  const header = framework.propsExtends ?
-    `Props (extends ${framework.propsExtends}):` :
-    'Props:'
+  const header = framework.propsExtends ? `Props (extends ${framework.propsExtends}):` : 'Props:'
 
   return `${header}\n${lines.join('\n')}`
 }
@@ -649,24 +610,22 @@ const buildSummarySections = (
   component: LumenComponentSnapshot,
   frameworkName: LumenFramework,
   framework: LumenFrameworkSnapshot
-) => [
-  `# ${component.name}`,
-  component.description,
-  `Category: ${component.category}`,
-  `Framework: ${frameworkName}`,
-  `Package: ${framework.packageName}`,
-  `Import: ${framework.importStatement}`,
-  `Styles: ${framework.styleImport}`,
-  framework.tagName ? `Custom element: <${framework.tagName}>` : '',
-  component.recipes.length > 0 ?
-    `Recipes: ${component.recipes.map(recipe => recipe.name).join(', ')}` :
-    'Recipes: none'
-].filter(Boolean)
+) =>
+  [
+    `# ${component.name}`,
+    component.description,
+    `Category: ${component.category}`,
+    `Framework: ${frameworkName}`,
+    `Package: ${framework.packageName}`,
+    `Import: ${framework.importStatement}`,
+    `Styles: ${framework.styleImport}`,
+    framework.tagName ? `Custom element: <${framework.tagName}>` : '',
+    component.recipes.length > 0
+      ? `Recipes: ${component.recipes.map(recipe => recipe.name).join(', ')}`
+      : 'Recipes: none'
+  ].filter(Boolean)
 
-const appendBehaviorSections = (
-  sections: string[],
-  behavior: LumenFrameworkSnapshot['behavior']
-) => {
+const appendBehaviorSections = (sections: string[], behavior: LumenFrameworkSnapshot['behavior']) => {
   if (!behavior) return
 
   sections.push('', '## Framework behavior', behavior.setup)
@@ -677,60 +636,44 @@ const appendBehaviorSections = (
 
   if (behavior.options && behavior.options.length > 0) {
     sections.push(
-      '', 'Hook options:', ...behavior.options.map(
-        option => `- ${option.name}: ${option.type} — ${option.description}`
-      )
+      '',
+      'Hook options:',
+      ...behavior.options.map(option => `- ${option.name}: ${option.type} — ${option.description}`)
     )
   }
 
   if (behavior.controller && behavior.controller.length > 0) {
     sections.push(
-      '', 'Controller values:', ...behavior.controller.map(
-        value => `- ${value.name}: ${value.type} — ${value.description}`
-      )
+      '',
+      'Controller values:',
+      ...behavior.controller.map(value => `- ${value.name}: ${value.type} — ${value.description}`)
     )
   }
 }
 
-const appendGuidanceSections = (
-  sections: string[],
-  component: LumenComponentSnapshot
-) => {
+const appendGuidanceSections = (sections: string[], component: LumenComponentSnapshot) => {
   if (component.guidance) {
     sections.push('', '## Guidance', component.guidance.when)
 
-    if (component.guidance.distinction)
-      sections.push(component.guidance.distinction)
+    if (component.guidance.distinction) sections.push(component.guidance.distinction)
   }
 
   if (component.keyboardInteractions.length > 0) {
     sections.push('', '## Keyboard interactions')
 
-    sections.push(
-      ...component.keyboardInteractions.map(
-        interaction => `- ${interaction.key}: ${interaction.action}`
-      )
-    )
+    sections.push(...component.keyboardInteractions.map(interaction => `- ${interaction.key}: ${interaction.action}`))
   }
 
   if (component.apiReference.length > 0) {
     sections.push('', '## API reference')
 
-    sections.push(
-      ...component.apiReference.map(
-        row => `- \`${row.attribute}\` ${row.values} — ${row.description}`
-      )
-    )
+    sections.push(...component.apiReference.map(row => `- \`${row.attribute}\` ${row.values} — ${row.description}`))
   }
 
   if (component.runtimeEvents.length > 0) {
     sections.push('', '## Runtime events')
 
-    sections.push(
-      ...component.runtimeEvents.map(
-        event => `- ${event.name}: ${event.when}`
-      )
-    )
+    sections.push(...component.runtimeEvents.map(event => `- ${event.name}: ${event.when}`))
   }
 }
 
@@ -739,17 +682,13 @@ const formatComponentUsage = (
   frameworkName: LumenFramework,
   detail: ComponentDetailLevel
 ) => {
-  const framework = getFrameworkDetail(
-    component.frameworkDetails, frameworkName
-  )
+  const framework = getFrameworkDetail(component.frameworkDetails, frameworkName)
 
   const sections = buildSummarySections(component, frameworkName, framework)
 
   if (detail === 'summary') return sections.join('\n')
 
-  sections.push(
-    '', formatProps(framework), '', '## Example', `\`\`\`${framework.language}`, framework.example, '```'
-  )
+  sections.push('', formatProps(framework), '', '## Example', `\`\`\`${framework.language}`, framework.example, '```')
 
   appendBehaviorSections(sections, framework.behavior)
 
@@ -757,7 +696,11 @@ const formatComponentUsage = (
 
   if (detail === 'source') {
     sections.push(
-      '', `## ${frameworkName} reference source`, `\`\`\`${framework.language}`, framework.source.trimEnd(), '```'
+      '',
+      `## ${frameworkName} reference source`,
+      `\`\`\`${framework.language}`,
+      framework.source.trimEnd(),
+      '```'
     )
   }
 
@@ -792,9 +735,7 @@ export const getComponent = (
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? (args.includeSource ? 'source' : 'usage')
 
-  const selectedFramework = getFrameworkDetail(
-    component.frameworkDetails, framework
-  )
+  const selectedFramework = getFrameworkDetail(component.frameworkDetails, framework)
 
   if (!selectedFramework.available) {
     const message = `${component.name} is not available for ${framework}.`
@@ -826,27 +767,24 @@ export const listNativeComponents = (
     query?: string | undefined
   } = {},
   data: LumenData = loadLumenData()
-): LumenToolResult<{ components: NativeComponentSummary[], count: number }> => {
+): LumenToolResult<{ components: NativeComponentSummary[]; count: number }> => {
   const query = args.query?.trim()
   const terms = query ? meaningfulSearchTerms(query) : []
 
-  const components = data.nativeComponents.filter(component => (
-    (!args.platform || Boolean(component.implementations[args.platform])) &&
-    (!query || scoreCandidate(
-      query,
-      terms,
-      nativeComponentSearchText(component, args.platform),
-      component.name
-    ).score > 0)
-  )).map(nativeComponentSummary)
+  const components = data.nativeComponents
+    .filter(
+      component =>
+        (!args.platform || Boolean(component.implementations[args.platform])) &&
+        (!query || scoreCandidate(terms, nativeComponentSearchText(component, args.platform), component.name).score > 0)
+    )
+    .map(nativeComponentSummary)
 
   return {
     data: { components, count: components.length },
-    text: components.length === 0 ?
-      'No native components matched the given filters.' :
-      `${components.length} native component(s):\n\n${components.map(component => (
-        `${component.name} (${component.id}) — ${component.summary} — ${component.platforms.join(', ')}`
-      )).join('\n')}`
+    text:
+      components.length === 0
+        ? 'No native components matched the given filters.'
+        : `${components.length} native component(s):\n\n${components.map(component => `${component.name} (${component.id}) — ${component.summary} — ${component.platforms.join(', ')}`).join('\n')}`
   }
 }
 
@@ -858,7 +796,7 @@ const nativeComponentDetail = (
 ) => {
   const implementation = component.implementations[platform]
 
-  if (!implementation) return undefined
+  if (!implementation) return
 
   const common = {
     ...nativeComponentSummary(component),
@@ -880,12 +818,12 @@ const nativeComponentDetail = (
 
   const usage = { ...common, implementation }
 
-  return detail === 'source' ?
-    {
-      ...usage,
-      source: data.nativeSources[platform][implementation.sourceFile]
-    } :
-    usage
+  return detail === 'source'
+    ? {
+        ...usage,
+        source: data.nativeSources[platform][implementation.sourceFile]
+      }
+    : usage
 }
 
 const formatNativeComponent = (
@@ -924,9 +862,13 @@ const formatNativeComponent = (
   if (detail === 'summary') return sections.join('\n')
 
   if (implementation.api.length > 0) {
-    sections.push('', '## API', ...implementation.api.map(row => (
-      `- \`${row.name}\` ${row.values} (default: ${row.defaultValue}) — ${row.description}`
-    )))
+    sections.push(
+      '',
+      '## API',
+      ...implementation.api.map(
+        row => `- \`${row.name}\` ${row.values} (default: ${row.defaultValue}) — ${row.description}`
+      )
+    )
   }
 
   sections.push('', '## Example', `\`\`\`${implementation.language}`, implementation.example, '```')
@@ -1008,14 +950,14 @@ const recipeSetupLines = (recipe: LumenRecipeSnapshot, framework: LumenFramework
   return [
     '',
     '## Setup',
-    'Dependencies: ' + (setup.dependencies ?? recipe.dependencies ?? []).join(', '),
-    ...(setup.runtime ? ['Runtime: ' + setup.runtime] : []),
-    ...setup.instructions.map(instruction => '- ' + instruction)
+    `Dependencies: ${(setup.dependencies ?? recipe.dependencies ?? []).join(', ')}`,
+    ...(setup.runtime ? [`Runtime: ${setup.runtime}`] : []),
+    ...setup.instructions.map(instruction => `- ${instruction}`)
   ]
 }
 
 export const getRecipe = (
-  args: { framework?: FrameworkFilter | undefined, name: string },
+  args: { framework?: FrameworkFilter | undefined; name: string },
   data: LumenData = loadLumenData()
 ): LumenToolResult<{
   found: boolean
@@ -1045,9 +987,7 @@ export const getRecipe = (
   const componentLines = (recipe.components ?? []).map(name => {
     const component = resolveComponent(name, data)
 
-    return component ?
-      `- ${component.name}: ${component.description}` :
-      `- ${name}`
+    return component ? `- ${component.name}: ${component.description}` : `- ${name}`
   })
 
   return {
@@ -1094,7 +1034,11 @@ export const search = (
   const limit = Math.max(1, Math.min(args.limit ?? 20, 100))
 
   const results = collectSearchResults(
-    query, meaningfulSearchTerms(query), data, args.framework, args.platform, args.kind
+    meaningfulSearchTerms(query),
+    data,
+    args.framework,
+    args.platform,
+    args.kind
   ).filter(result => {
     if (args.kind && result.kind !== args.kind) return false
 
@@ -1114,7 +1058,8 @@ export const search = (
   }
 
   results.sort(
-    (left, right) => right.score - left.score ||
+    (left, right) =>
+      right.score - left.score ||
       kindPriority[left.kind] - kindPriority[right.kind] ||
       left.name.localeCompare(right.name)
   )
@@ -1136,9 +1081,7 @@ export const search = (
   }
 }
 
-export const getMeta = (
-  data: LumenData = loadLumenData()
-): LumenToolResult<{ meta: LumenData['meta'] }> => ({
+export const getMeta = (data: LumenData = loadLumenData()): LumenToolResult<{ meta: LumenData['meta'] }> => ({
   data: { meta: data.meta },
   text: [
     '# Lumen MCP snapshot',
@@ -1149,43 +1092,26 @@ export const getMeta = (
     `Native components: ${data.meta.nativeComponentCount}`,
     '',
     '## Package versions',
-    ...Object.entries(data.meta.packageVersions).map(
-      ([name, version]) => `- ${name}: ${version}`
-    )
+    ...Object.entries(data.meta.packageVersions).map(([name, version]) => `- ${name}: ${version}`)
   ].join('\n')
 })
 
-const ownRecordEntries = (
-  record: Record<string, string>
-): Map<string, string> => new Map(Object.entries(record))
+const ownRecordEntries = (record: Record<string, string>): Map<string, string> => new Map(Object.entries(record))
 
-const diffManifestSection = (
-  current: Record<string, string>,
-  baseline: Record<string, string>
-): CatalogChanges => {
+const diffManifestSection = (current: Record<string, string>, baseline: Record<string, string>): CatalogChanges => {
   const currentEntries = ownRecordEntries(current)
   const baselineEntries = ownRecordEntries(baseline)
   const currentNames = [...currentEntries.keys()]
   const baselineNames = [...baselineEntries.keys()]
 
   return {
-    added: currentNames
-      .filter(name => !baselineEntries.has(name))
-      .sort(),
+    added: currentNames.filter(name => !baselineEntries.has(name)).sort(),
     changed: currentNames
-      .filter(
-        name => baselineEntries.has(name) &&
-          baselineEntries.get(name) !== currentEntries.get(name)
-      )
+      .filter(name => baselineEntries.has(name) && baselineEntries.get(name) !== currentEntries.get(name))
       .sort(),
-    removed: baselineNames
-      .filter(name => !currentEntries.has(name))
-      .sort(),
+    removed: baselineNames.filter(name => !currentEntries.has(name)).sort(),
     unchanged: currentNames
-      .filter(
-        name => baselineEntries.has(name) &&
-          baselineEntries.get(name) === currentEntries.get(name)
-      )
+      .filter(name => baselineEntries.has(name) && baselineEntries.get(name) === currentEntries.get(name))
       .sort()
   }
 }
@@ -1226,13 +1152,9 @@ export const diffCatalog = (
   recipes: CatalogChanges
   unchanged: boolean
 }> => {
-  const components = diffManifestSection(
-    data.catalogManifest.components, args.baseline.components
-  )
+  const components = diffManifestSection(data.catalogManifest.components, args.baseline.components)
 
-  const recipes = diffManifestSection(
-    data.catalogManifest.recipes, args.baseline.recipes
-  )
+  const recipes = diffManifestSection(data.catalogManifest.recipes, args.baseline.recipes)
 
   const nativeComponents = diffManifestSection(
     data.catalogManifest.nativeComponents ?? {},
@@ -1252,9 +1174,7 @@ export const diffCatalog = (
   ].length
 
   const unchanged =
-    changedCount === 0 &&
-    (args.baselineCatalogHash === undefined ||
-      args.baselineCatalogHash === data.meta.catalogHash)
+    changedCount === 0 && (args.baselineCatalogHash === undefined || args.baselineCatalogHash === data.meta.catalogHash)
 
   return {
     data: {
@@ -1264,19 +1184,19 @@ export const diffCatalog = (
       recipes,
       unchanged
     },
-    text: unchanged ?
-      `The Lumen catalog is unchanged (${data.meta.catalogHash}).` :
-      [
-        '# Lumen catalog changes',
-        `Current catalog hash: ${data.meta.catalogHash}`,
-        `Changed entries: ${changedCount}`,
-        `Components — added: ${components.added.length}, changed: ${components.changed.length}, ` +
-        `removed: ${components.removed.length}`,
-        `Native components — added: ${nativeComponents.added.length}, changed: ${nativeComponents.changed.length}, ` +
-        `removed: ${nativeComponents.removed.length}`,
-        `Recipes — added: ${recipes.added.length}, changed: ${recipes.changed.length}, ` +
-        `removed: ${recipes.removed.length}`
-      ].join('\n')
+    text: unchanged
+      ? `The Lumen catalog is unchanged (${data.meta.catalogHash}).`
+      : [
+          '# Lumen catalog changes',
+          `Current catalog hash: ${data.meta.catalogHash}`,
+          `Changed entries: ${changedCount}`,
+          `Components — added: ${components.added.length}, changed: ${components.changed.length}, ` +
+            `removed: ${components.removed.length}`,
+          `Native components — added: ${nativeComponents.added.length}, changed: ${nativeComponents.changed.length}, ` +
+            `removed: ${nativeComponents.removed.length}`,
+          `Recipes — added: ${recipes.added.length}, changed: ${recipes.changed.length}, ` +
+            `removed: ${recipes.removed.length}`
+        ].join('\n')
   }
 }
 
@@ -1294,40 +1214,32 @@ const webDiagnosticChecks = (data: LumenData): DiagnosticCheck[] => {
     {
       message: `${data.components.length} component records match metadata.`,
       name: 'component-count',
-      status:
-        data.components.length === data.meta.componentCount ? 'pass' : 'fail'
+      status: data.components.length === data.meta.componentCount ? 'pass' : 'fail'
     },
     {
       message: 'Component names are unique.',
       name: 'unique-components',
-      status:
-        new Set(componentNames).size === componentNames.length ?
-          'pass' :
-          'fail'
+      status: new Set(componentNames).size === componentNames.length ? 'pass' : 'fail'
     },
     {
       message: 'Every component has a manifest fingerprint.',
       name: 'component-manifest',
-      status: componentNames.every(name => Boolean(componentManifest.get(name))) ?
-        'pass' :
-        'fail'
+      status: componentNames.every(name => Boolean(componentManifest.get(name))) ? 'pass' : 'fail'
     },
     {
-      message:
-        'Every available framework contract has an example and import statement.',
+      message: 'Every available framework contract has an example and import statement.',
       name: 'framework-contracts',
-      status: data.components.every(component => (
-        Object.entries(component.frameworks) as [LumenFramework, boolean][]
-      ).every(([framework, available]) => {
-        if (!available) return true
+      status: data.components.every(component =>
+        (Object.entries(component.frameworks) as [LumenFramework, boolean][]).every(([framework, available]) => {
+          if (!available) return true
 
-        const details = Reflect.get(component.frameworkDetails, framework) as
-            LumenFrameworkSnapshot | undefined
+          const details = Reflect.get(component.frameworkDetails, framework) as LumenFrameworkSnapshot | undefined
 
-        return Boolean(details?.example.trim()) && Boolean(details?.importStatement.trim())
-      })) ?
-        'pass' :
-        'fail'
+          return Boolean(details?.example.trim()) && Boolean(details?.importStatement.trim())
+        })
+      )
+        ? 'pass'
+        : 'fail'
     }
   ]
 }
@@ -1340,38 +1252,35 @@ const nativeDiagnosticChecks = (data: LumenData): DiagnosticCheck[] => {
     {
       message: `${data.nativeComponents.length} native component records match metadata.`,
       name: 'native-component-count',
-      status: data.nativeComponents.length === data.meta.nativeComponentCount ?
-        'pass' :
-        'fail'
+      status: data.nativeComponents.length === data.meta.nativeComponentCount ? 'pass' : 'fail'
     },
     {
       message: 'Native component names and ids are unique.',
       name: 'unique-native-components',
       status:
         new Set(nativeComponentNames).size === nativeComponentNames.length &&
-          new Set(data.nativeComponents.map(component => component.id)).size === data.nativeComponents.length ?
-          'pass' :
-          'fail'
+        new Set(data.nativeComponents.map(component => component.id)).size === data.nativeComponents.length
+          ? 'pass'
+          : 'fail'
     },
     {
       message: 'Every native component has a manifest fingerprint.',
       name: 'native-component-manifest',
-      status: nativeComponentNames.every(name => Boolean(nativeManifest.get(name))) ?
-        'pass' :
-        'fail'
+      status: nativeComponentNames.every(name => Boolean(nativeManifest.get(name))) ? 'pass' : 'fail'
     },
     {
       message: 'Every native implementation has usage, import, and bundled reference source.',
       name: 'native-contracts',
-      status: data.nativeComponents.every(component => (
-        Object.entries(component.implementations).every(([platform, implementation]) => (
-          Boolean(implementation.example.trim()) &&
-          Boolean(implementation.importStatement.trim()) &&
-          Boolean(data.nativeSources[platform as LumenNativePlatform][implementation.sourceFile]?.trim())
-        ))
-      )) ?
-        'pass' :
-        'fail'
+      status: data.nativeComponents.every(component =>
+        Object.entries(component.implementations).every(
+          ([platform, implementation]) =>
+            Boolean(implementation.example.trim()) &&
+            Boolean(implementation.importStatement.trim()) &&
+            Boolean(data.nativeSources[platform as LumenNativePlatform][implementation.sourceFile]?.trim())
+        )
+      )
+        ? 'pass'
+        : 'fail'
     }
   ]
 }
@@ -1385,13 +1294,9 @@ export const diagnose = (
   status: 'healthy' | 'issues'
 }> => {
   const frameworkCoverage = {
-    astro: data.components.filter(component => component.frameworks.astro)
-      .length,
-    elements: data.components.filter(
-      component => component.frameworks.elements
-    ).length,
-    react: data.components.filter(component => component.frameworks.react)
-      .length
+    astro: data.components.filter(component => component.frameworks.astro).length,
+    elements: data.components.filter(component => component.frameworks.elements).length,
+    react: data.components.filter(component => component.frameworks.react).length
   }
 
   const nativeCoverage = {
@@ -1403,9 +1308,7 @@ export const diagnose = (
 
   const checks = [...webDiagnosticChecks(data), ...nativeDiagnosticChecks(data)]
 
-  const status = checks.every(check => check.status === 'pass') ?
-    'healthy' :
-    'issues'
+  const status = checks.every(check => check.status === 'pass') ? 'healthy' : 'issues'
 
   return {
     data: { checks, frameworkCoverage, nativeCoverage, status },
@@ -1414,34 +1317,22 @@ export const diagnose = (
       `# Lumen MCP diagnostics: ${status}`,
       `Catalog hash: ${data.meta.catalogHash}`,
       `Framework coverage — Astro: ${frameworkCoverage.astro}, ` +
-      `React: ${frameworkCoverage.react}, Elements: ${frameworkCoverage.elements}`,
-      `Native coverage — ${lumenNativePlatforms.map(platform => (
-        `${nativePlatformLabels[platform]}: ${nativeCoverage[platform]}`
-      )).join(', ')}`,
+        `React: ${frameworkCoverage.react}, Elements: ${frameworkCoverage.elements}`,
+      `Native coverage — ${lumenNativePlatforms.map(platform => `${nativePlatformLabels[platform]}: ${nativeCoverage[platform]}`).join(', ')}`,
       '',
-      ...checks.map(
-        check => `- ${check.status.toUpperCase()} ${check.name}: ${check.message}`
-      )
+      ...checks.map(check => `- ${check.status.toUpperCase()} ${check.name}: ${check.message}`)
     ].join('\n')
   }
 }
 
-export const getTokens = (
-  data: LumenData = loadLumenData()
-): LumenToolResult<{ tokens: LumenData['tokens'] }> => {
+export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ tokens: LumenData['tokens'] }> => {
   const { tokens } = data
 
-  const chartLines = Object.entries(tokens.chart).map(
-    ([name, value]) => `- ${name}: ${value}`
-  )
+  const chartLines = Object.entries(tokens.chart).map(([name, value]) => `- ${name}: ${value}`)
 
-  const colorLines = Object.entries(tokens.colors).map(
-    ([name, value]) => `- ${name}: hsl(${value})`
-  )
+  const colorLines = Object.entries(tokens.colors).map(([name, value]) => `- ${name}: hsl(${value})`)
 
-  const glassLines = Object.entries(tokens.glass).map(
-    ([name, value]) => `- ${name}: ${value}`
-  )
+  const glassLines = Object.entries(tokens.glass).map(([name, value]) => `- ${name}: ${value}`)
 
   const text = [
     '# Lumen design tokens',
@@ -1450,10 +1341,14 @@ export const getTokens = (
     'Studio follows the neutral PostLens appearance. Glass is explicit on supporting surfaces; native adapters use platform materials or opaque fallbacks.',
     '',
     '## Spacing scale (px at the default 16px root; CSS uses rem)',
-    Object.entries(tokens.spacing).map(([name, value]) => `- ${name}: ${value}px; --ui-space-${name}`).join('\n'),
+    Object.entries(tokens.spacing)
+      .map(([name, value]) => `- ${name}: ${value}px; --ui-space-${name}`)
+      .join('\n'),
     '',
     '## Content flow roles',
-    Object.entries(tokens.spacingRoles).map(([role, token]) => `- ${role}: ${token} (${spacingValue(tokens, token)}px); --ui-space-${role}`).join('\n'),
+    Object.entries(tokens.spacingRoles)
+      .map(([role, token]) => `- ${role}: ${token} (${spacingValue(tokens, token)}px); --ui-space-${role}`)
+      .join('\n'),
     'Stack and Grid own sibling gaps; surfaces own padding; Field owns control feedback spacing.',
     'Use related, group or section for Stack/Grid gap. Use inset for surface padding, not a gap prop.',
     '',
@@ -1473,9 +1368,7 @@ export const getTokens = (
   return { data: { tokens }, text }
 }
 
-export const getRules = (
-  data: LumenData = loadLumenData()
-): LumenToolResult<{ rules: string }> => {
+export const getRules = (data: LumenData = loadLumenData()): LumenToolResult<{ rules: string }> => {
   if (!data.rules) {
     return {
       data: { rules: '' },

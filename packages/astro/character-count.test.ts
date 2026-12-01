@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
-
-import { runtimeFeatures } from './runtime/features.js'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 import { cleanupCharacterCounts, initCharacterCounts } from './runtime/features/character-count.js'
+import { runtimeFeatures } from './runtime/features.js'
 
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
 
@@ -46,7 +45,7 @@ afterEach(() => {
 })
 
 describe('CharacterCount', () => {
-  test('server-renders the count, a separate polite announcer, and serialized options', async () => {
+  it('server-renders the count, a separate polite announcer, and serialized options', async () => {
     const source = await read('./components/CharacterCount.astro')
 
     expect(source).toContain('data-ui-character-count\n')
@@ -55,20 +54,20 @@ describe('CharacterCount', () => {
     expect(source).toContain('aria-live="polite" aria-atomic="true"')
     expect(source).toContain('data-ui-character-count-control={controlId}')
     expect(source).toContain('data-ui-character-count-max={config.max}')
-    expect(source).toContain('import \'../styles/components/character-count.css\'')
+    expect(source).toContain("import '../styles/components/character-count.css'")
     expect(source).not.toContain('maxlength')
   })
 
-  test('registers a runtime feature with cleanup', () => {
+  it('registers a runtime feature with cleanup', () => {
     const feature = runtimeFeatures.find(candidate => candidate.name === 'character-count')
 
     expect(feature?.selector).toBe('[data-ui-character-count]')
   })
 
-  test('counts, links the description, and announces only at thresholds', () => {
-    document.body.innerHTML = `<textarea id="bio" aria-describedby="bio-hint"></textarea><p id="bio-hint">Shown on your profile.</p>${
-      renderedCount('data-ui-character-count-control="bio" data-ui-character-count-max="25" data-ui-character-count-announce-at="20 10 0"')
-    }`
+  it('counts, links the description, and announces only at thresholds', () => {
+    document.body.innerHTML = `<textarea id="bio" aria-describedby="bio-hint"></textarea><p id="bio-hint">Shown on your profile.</p>${renderedCount(
+      'data-ui-character-count-control="bio" data-ui-character-count-max="25" data-ui-character-count-announce-at="20 10 0"'
+    )}`
 
     const control = queryRequiredOf('#bio', HTMLTextAreaElement)
     const root = queryRequired('[data-ui-character-count]')
@@ -109,20 +108,20 @@ describe('CharacterCount', () => {
     expect(control.dataset.uiCharacterCountOver).toBeUndefined()
   })
 
-  test('pairs with the enclosing Field control when no control ID is given', () => {
-    document.body.innerHTML = `<div class="ui-field" data-ui-field><textarea id="note">Hello</textarea>${
-      renderedCount('data-ui-character-count-max="10"')
-    }</div>`
+  it('pairs with the enclosing Field control when no control ID is given', () => {
+    document.body.innerHTML = `<div class="ui-field" data-ui-field><textarea id="note">Hello</textarea>${renderedCount(
+      'data-ui-character-count-max="10"'
+    )}</div>`
 
     initCharacterCounts(document)
 
     expect(queryRequired('[data-slot="character-count-value"]').textContent).toBe('5 characters left')
   })
 
-  test('holds announcements during IME composition', () => {
-    document.body.innerHTML = `<textarea id="msg"></textarea>${
-      renderedCount('data-ui-character-count-control="msg" data-ui-character-count-max="12" data-ui-character-count-announce-at="10"')
-    }`
+  it('holds announcements during IME composition', () => {
+    document.body.innerHTML = `<textarea id="msg"></textarea>${renderedCount(
+      'data-ui-character-count-control="msg" data-ui-character-count-max="12" data-ui-character-count-announce-at="10"'
+    )}`
 
     const control = queryRequiredOf('#msg', HTMLTextAreaElement)
     const announcer = queryRequired('[data-slot="character-count-announcer"]')
@@ -141,12 +140,12 @@ describe('CharacterCount', () => {
     expect(announcer.textContent).toBe('8 characters left')
   })
 
-  test('recounts after a form reset and unlinks on cleanup', () => {
+  it('recounts after a form reset and unlinks on cleanup', () => {
     vi.useFakeTimers()
 
-    document.body.innerHTML = `<form><textarea id="summary">Draft</textarea>${
-      renderedCount('data-ui-character-count-control="summary" data-ui-character-count-max="40"')
-    }</form>`
+    document.body.innerHTML = `<form><textarea id="summary">Draft</textarea>${renderedCount(
+      'data-ui-character-count-control="summary" data-ui-character-count-max="40"'
+    )}</form>`
 
     const form = queryRequiredOf('form', HTMLFormElement)
     const control = queryRequiredOf('#summary', HTMLTextAreaElement)

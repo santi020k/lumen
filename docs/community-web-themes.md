@@ -2,6 +2,36 @@
 
 A Lumen web theme can be one CSS file. Give it an ID, import it once, and put the ID on the page or section you want to style. The examples use the Lumen 5 web adapters for Astro, React, and Web Components. You can keep the file private or give a versioned copy to another project.
 
+## Choose a built-in theme
+
+Open **Choose theme** in the docs header or template toolbar to browse every available web
+family. Each choice shows its main colors for the current light or dark mode, a short description,
+and a selected indicator. Search by name or description; changing families keeps the color mode.
+The choice persists across reloads and docs navigation when browser storage is available.
+Harbor is clearly identified as an example theme rather than a built-in package preset.
+
+### Keep the previous Lumen appearance
+
+Select **Lumen Classic** for the warm paper surfaces, teal actions, Montserrat typography,
+and compact corners used before the v6 default redesign. Lumen remains the new default;
+Classic is an explicit choice and includes light and dark palettes.
+
+With the full `@santi020k/lumen/styles.css` import, Classic is already available. With selective
+adapter imports, load its stylesheet once alongside your component styles:
+
+```astro
+---
+import '@santi020k/lumen-astro/styles/themes/classic.css'
+---
+<html lang="en" data-theme="light" data-lumen-preset="classic">
+  <body><slot /></body>
+</html>
+```
+
+React and Elements use the matching adapter's `styles/themes/classic.css` export and the same
+attributes. Classic restores the visual theme; it does not restore removed APIs or older runtime
+behavior. Remove `data-lumen-preset` to return to the new Lumen default.
+
 ## Try Harbor in your project
 
 Choose **Harbor** in the docs header to preview the example across the site. Use the adjacent light/dark toggle to see both palettes.
@@ -59,12 +89,12 @@ With this two-block version, set both attributes on each theme boundary. For a t
 
 ## Use several themes and switch between them
 
-| What the visitor needs | What the application sets |
-| --- | --- |
-| One theme throughout the site | Put the preset ID and the current `data-theme="light"` or `"dark"` on `<html>`. |
-| A route or section with its own identity | Put its preset ID on the route layout or section. Harbor resolves the nearest light or dark scheme when it enters that boundary. |
-| A light preview inside a dark page | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance. |
-| A visitor-selectable theme | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
+| What the visitor needs                   | What the application sets                                                                                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One theme throughout the site            | Put the preset ID and the current `data-theme="light"` or `"dark"` on `<html>`.                                                                                         |
+| A route or section with its own identity | Put its preset ID on the route layout or section. Harbor resolves the nearest light or dark scheme when it enters that boundary.                                        |
+| A light preview inside a dark page       | Set both `data-lumen-preset="example-harbor"` and `data-lumen-scheme="light"` on the preview. Its siblings keep their own appearance.                                   |
+| A visitor-selectable theme               | Import the offered stylesheets. Use a labeled Lumen `Select` to change the preset ID on the intended boundary. The light/dark toggle controls the scheme independently. |
 
 For example, a picker offering Harbor and Studio can call this handler with its selected value:
 

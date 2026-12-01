@@ -33,11 +33,12 @@ const watermarkXmlEntities: Record<string, string> = {
   '<': '&lt;',
   '>': '&gt;',
   '"': '&quot;',
-  '\'': '&apos;'
+  "'": '&apos;'
 }
 
 const escapedWatermarkText = watermarkText.replaceAll(
-  /[&<>"']/g, character => watermarkXmlEntities[character] ?? character
+  /[&<>"']/g,
+  character => watermarkXmlEntities[character] ?? character
 )
 
 const watermarkSvg = [
@@ -51,9 +52,7 @@ const watermarkSvg = [
 
 const watermarkImage = `url("data:image/svg+xml,${encodeURIComponent(watermarkSvg)}")`
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-watermark'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-watermark'], classProp, className)
 ---
 
 <div

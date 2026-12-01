@@ -2,13 +2,15 @@ import type { LumenChartDatum, LumenHeatmapDatum, LumenRangeDatum } from './char
 
 /** Data identities and values, never pixel coordinates or application navigation. */
 export type LumenChartDatumActivationDetail =
-  | { datumId?: string, kind: 'series', seriesId: string, x: number | string, y: number } |
-  { datumId?: string, kind: 'heatmap', value: number, x: number | string, y: number | string } |
-  { datumId?: string, high: number, kind: 'range', low: number, x: number | string }
+  | { datumId?: string; kind: 'series'; seriesId: string; x: number | string; y: number }
+  | { datumId?: string; kind: 'heatmap'; value: number; x: number | string; y: number | string }
+  | { datumId?: string; high: number; kind: 'range'; low: number; x: number | string }
 
-const isAxisValue = (value: unknown): value is number | string => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))
+const isAxisValue = (value: unknown): value is number | string =>
+  typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))
 const isFiniteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const parseSeries = (value: Record<string, unknown>): LumenChartDatumActivationDetail | null => {
   if (typeof value.seriesId !== 'string' || !isAxisValue(value.x) || !isFiniteNumber(value.y)) return null
@@ -23,21 +25,25 @@ const parseHeatmap = (value: Record<string, unknown>): LumenChartDatumActivation
 }
 
 const parseRange = (value: Record<string, unknown>): LumenChartDatumActivationDetail | null => {
-  if (!isAxisValue(value.x) || !isFiniteNumber(value.low) || !isFiniteNumber(value.high) ||
-    value.low > value.high) return null
+  if (!isAxisValue(value.x) || !isFiniteNumber(value.low) || !isFiniteNumber(value.high) || value.low > value.high)
+    return null
 
   return { high: value.high, kind: 'range', low: value.low, x: value.x }
 }
 
 const parseDatum = (value: Record<string, unknown>): LumenChartDatumActivationDetail | null => {
   switch (value.kind) {
-    case 'series': return parseSeries(value)
+    case 'series':
+      return parseSeries(value)
 
-    case 'heatmap': return parseHeatmap(value)
+    case 'heatmap':
+      return parseHeatmap(value)
 
-    case 'range': return parseRange(value)
+    case 'range':
+      return parseRange(value)
 
-    default: return null
+    default:
+      return null
   }
 }
 
@@ -57,33 +63,32 @@ export const parseLumenChartDatumActivation = (value: unknown): LumenChartDatumA
 export const createLumenChartDatumActivation = (
   seriesId: string,
   datum: LumenChartDatum
-): LumenChartDatumActivationDetail | null => parseLumenChartDatumActivation({
-  ...(datum.id === undefined ? {} : { datumId: datum.id }),
-  kind: 'series',
-  seriesId,
-  x: datum.x,
-  y: datum.y
-})
+): LumenChartDatumActivationDetail | null =>
+  parseLumenChartDatumActivation({
+    ...(datum.id === undefined ? {} : { datumId: datum.id }),
+    kind: 'series',
+    seriesId,
+    x: datum.x,
+    y: datum.y
+  })
 
-export const createLumenHeatmapDatumActivation = (
-  datum: LumenHeatmapDatum
-): LumenChartDatumActivationDetail | null => parseLumenChartDatumActivation({
-  ...(datum.id === undefined ? {} : { datumId: datum.id }),
-  kind: 'heatmap',
-  value: datum.value,
-  x: datum.x,
-  y: datum.y
-})
+export const createLumenHeatmapDatumActivation = (datum: LumenHeatmapDatum): LumenChartDatumActivationDetail | null =>
+  parseLumenChartDatumActivation({
+    ...(datum.id === undefined ? {} : { datumId: datum.id }),
+    kind: 'heatmap',
+    value: datum.value,
+    x: datum.x,
+    y: datum.y
+  })
 
-export const createLumenRangeDatumActivation = (
-  datum: LumenRangeDatum
-): LumenChartDatumActivationDetail | null => parseLumenChartDatumActivation({
-  ...(datum.id === undefined ? {} : { datumId: datum.id }),
-  high: datum.high,
-  kind: 'range',
-  low: datum.low,
-  x: datum.x
-})
+export const createLumenRangeDatumActivation = (datum: LumenRangeDatum): LumenChartDatumActivationDetail | null =>
+  parseLumenChartDatumActivation({
+    ...(datum.id === undefined ? {} : { datumId: datum.id }),
+    high: datum.high,
+    kind: 'range',
+    low: datum.low,
+    x: datum.x
+  })
 
 export interface LumenChartActivationController {
   destroy: () => void
@@ -125,14 +130,21 @@ export const createLumenChartActivationController = (root: HTMLElement): LumenCh
 
     const detail = parseSerializedDatum(serialized)
 
-    if (detail) root.dispatchEvent(new CustomEvent<LumenChartDatumActivationDetail>(
-      'ui:chart-datum-activate', { bubbles: true, composed: true, detail }
-    ))
+    if (detail)
+      root.dispatchEvent(
+        new CustomEvent<LumenChartDatumActivationDetail>('ui:chart-datum-activate', {
+          bubbles: true,
+          composed: true,
+          detail
+        })
+      )
   }
 
   root.addEventListener('click', activate)
 
-  return { destroy: () => {
-    root.removeEventListener('click', activate)
-  } }
+  return {
+    destroy: () => {
+      root.removeEventListener('click', activate)
+    }
+  }
 }

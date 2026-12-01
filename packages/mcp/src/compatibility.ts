@@ -1,5 +1,4 @@
-import type { LumenData } from './data.js'
-import { loadLumenData } from './data.js'
+import { type LumenData, loadLumenData } from './data.js'
 import type { LumenToolResult } from './tools.js'
 
 export interface LumenVersionCheck {
@@ -26,11 +25,12 @@ export const checkCompatibility = (
   args: { packageVersions: Readonly<Record<string, string>> },
   data: LumenData = loadLumenData()
 ): LumenToolResult<LumenCompatibilityReport> => {
-  const checks = Object.entries(args.packageVersions).sort(([left], [right]) => left.localeCompare(right))
+  const checks = Object.entries(args.packageVersions)
+    .sort(([left], [right]) => left.localeCompare(right))
     .map(([packageName, installedVersion]): LumenVersionCheck => {
-      const catalogVersion = Object.hasOwn(data.meta.packageVersions, packageName) ?
-        data.meta.packageVersions[packageName] ?? null :
-        null
+      const catalogVersion = Object.hasOwn(data.meta.packageVersions, packageName)
+        ? (data.meta.packageVersions[packageName] ?? null)
+        : null
 
       return {
         catalogVersion,
@@ -42,13 +42,19 @@ export const checkCompatibility = (
 
   const compatible = checks.length > 0 && checks.every(check => check.status === 'match')
 
-  const guidance = compatible ?
-    'Resolved package versions match this catalog. Retrieve the target framework or platform usage contract.' :
-    'Use a catalog for the resolved installed version, or inspect installed public types and documentation. ' +
-    'Do not apply this snapshot as the installed API or upgrade dependencies without the requested migration scope.'
+  const guidance = compatible
+    ? 'Resolved package versions match this catalog. Retrieve the target framework or platform usage contract.'
+    : 'Use a catalog for the resolved installed version, or inspect installed public types and documentation. ' +
+      'Do not apply this snapshot as the installed API or upgrade dependencies without the requested migration scope.'
 
   return {
     data: { checks, compatible, guidance },
-    text: [guidance, ...checks.map(check => `${check.packageName}: installed ${check.installedVersion}; catalog ${check.catalogVersion ?? 'unknown'} (${check.status})`)].join('\n')
+    text: [
+      guidance,
+      ...checks.map(
+        check =>
+          `${check.packageName}: installed ${check.installedVersion}; catalog ${check.catalogVersion ?? 'unknown'} (${check.status})`
+      )
+    ].join('\n')
   }
 }

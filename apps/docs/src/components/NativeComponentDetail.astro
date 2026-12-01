@@ -1,13 +1,5 @@
 ---
-import {
-  Badge,
-  Breadcrumb,
-  Card,
-  CodeTabs,
-  Icon,
-  Link,
-  Pagination
-} from '@santi020k/lumen-astro'
+import { Badge, Breadcrumb, Card, CodeTabs, Icon, Link, Pagination } from '@santi020k/lumen-astro'
 
 import { getNativeComponentCapture } from '../data/native-component-captures'
 import {
@@ -31,9 +23,8 @@ const { component, guide } = Astro.props
 const implementation = component.implementations[guide.id]
 const capture = getNativeComponentCapture(guide.id, component.slug)
 
-const captureClass = capture.width >= capture.height ?
-  'native-detail-capture native-detail-capture--compact' :
-  'native-detail-capture'
+const captureClass =
+  capture.width >= capture.height ? 'native-detail-capture native-detail-capture--compact' : 'native-detail-capture'
 
 if (!implementation) {
   throw new Error(`${component.name} is not available for ${guide.label}`)
@@ -44,8 +35,9 @@ const componentIndex = platformComponents.findIndex(item => item.slug === compon
 const previous = componentIndex > 0 ? platformComponents[componentIndex - 1] : undefined
 const next = componentIndex < platformComponents.length - 1 ? platformComponents[componentIndex + 1] : undefined
 
-const otherPlatforms = (['react-native', 'apple', 'android'] as const)
-  .filter(platform => platform !== guide.id && component.implementations[platform])
+const otherPlatforms = (['react-native', 'apple', 'android'] as const).filter(
+  platform => platform !== guide.id && component.implementations[platform]
+)
 
 const platformLabels: Record<NativePlatformId, string> = {
   android: 'Android / Compose',
@@ -55,15 +47,17 @@ const platformLabels: Record<NativePlatformId, string> = {
 
 const isIconComponent = component.slug === 'icon' || component.slug === 'icon-button'
 
-const hasLivePreview = guide.id === 'react-native' &&
-  component.implementations['react-native'] !== undefined
+const hasLivePreview = guide.id === 'react-native' && component.implementations['react-native'] !== undefined
 
-const iconPlatformGuidance: Record<NativePlatformId, {
-  brandName: string
-  customSource: string
-  interfaceName: string
-  nameCollection: string
-}> = {
+const iconPlatformGuidance: Record<
+  NativePlatformId,
+  {
+    brandName: string
+    customSource: string
+    interfaceName: string
+    nameCollection: string
+  }
+> = {
   android: {
     brandName: 'LumenIconName.BrandGithub',
     customSource: 'imageVector = Icons.Default.Search',

@@ -23,10 +23,20 @@ const View = (props: LumenRecordEditorOptions) => {
   })
   return null
 }
-const render = (submit: LumenRecordEditorOptions['submit'], overrides: Partial<LumenRecordEditorOptions> = {}) => act(async () => {
-  await Promise.resolve()
-  root.render(<View record={base} fields={fields} submit={submit} uncertainMessage="Check outcome" conflictMessage="Conflict" {...overrides} />)
-})
+const render = (submit: LumenRecordEditorOptions['submit'], overrides: Partial<LumenRecordEditorOptions> = {}) =>
+  act(async () => {
+    await Promise.resolve()
+    root.render(
+      <View
+        record={base}
+        fields={fields}
+        submit={submit}
+        uncertainMessage="Check outcome"
+        conflictMessage="Conflict"
+        {...overrides}
+      />
+    )
+  })
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   container = document.createElement('div')
@@ -70,7 +80,7 @@ test('reviews an immutable allowlist, saves it once and preserves the source', a
 
 test('invalid drafts, edits after review and remote conflicts cannot commit stale values', async () => {
   const submit = vi.fn(() => Promise.resolve({ status: 'success' } satisfies LumenReviewResult))
-  const validate = (values: Readonly<Record<string, string>>) => values.name === 'bad' ? { name: 'Invalid name' } : {}
+  const validate = (values: Readonly<Record<string, string>>) => (values.name === 'bad' ? { name: 'Invalid name' } : {})
   await render(submit, { validate })
   await act(async () => {
     await Promise.resolve()

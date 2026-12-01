@@ -15,7 +15,7 @@ interface Props {
   url: string
   title: string
   text?: string
-  destinations?: readonly { label: string, href: string, newTab?: boolean }[]
+  destinations?: readonly { label: string; href: string; newTab?: boolean }[]
   labels?: Partial<{
     open: string
     close: string

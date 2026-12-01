@@ -1,4 +1,10 @@
-import { createLumenConfig, isLumenCreateWeb, lumenCreateCommand, type LumenCreateConfig, lumenCreateQuery } from '@santi020k/lumen/create'
+import {
+  createLumenConfig,
+  isLumenCreateWeb,
+  type LumenCreateConfig,
+  lumenCreateCommand,
+  lumenCreateQuery
+} from '@santi020k/lumen/create'
 import { createThemeFromHue } from '@santi020k/lumen-core'
 
 const initialized = new WeakSet<HTMLElement>()
@@ -34,7 +40,12 @@ const updateAppearance = (root: HTMLElement, config: LumenCreateConfig): void =>
 }
 
 const updateTemplate = (root: HTMLElement, config: LumenCreateConfig): void => {
-  const titles = { blank: 'Your next idea starts here.', 'analytics-dashboard': 'Your growth, in focus.', 'saas-admin': 'A workspace for your team.', 'auth-onboarding': 'Make yourself at home.' }
+  const titles = {
+    blank: 'Your next idea starts here.',
+    'analytics-dashboard': 'Your growth, in focus.',
+    'saas-admin': 'A workspace for your team.',
+    'auth-onboarding': 'Make yourself at home.'
+  }
 
   text(root, '[data-create-title]', titles[config.template])
 
@@ -60,7 +71,13 @@ const updatePreview = (root: HTMLElement, config: LumenCreateConfig): void => {
 
   text(root, '[data-create-preview-label]', native ? 'Shared theme preview' : 'Web preview')
 
-  text(root, '[data-create-platform-note]', native ? 'This web preview shows shared colors. Your native starter uses platform controls; verify its layout and behavior on a device.' : 'This preview uses the same Lumen web primitives and semantic tokens as your starter.')
+  text(
+    root,
+    '[data-create-platform-note]',
+    native
+      ? 'This web preview shows shared colors. Your native starter uses platform controls; verify its layout and behavior on a device.'
+      : 'This preview uses the same Lumen web primitives and semantic tokens as your starter.'
+  )
 
   const descriptions: Partial<Record<LumenCreateConfig['framework'], string>> = {
     swiftui: 'You receive an editable Swift package with StarterView. Add it to your Xcode application.',
@@ -68,7 +85,12 @@ const updatePreview = (root: HTMLElement, config: LumenCreateConfig): void => {
     'react-native': 'You receive an Expo app with LumenProvider, safe areas, pinned dependencies, and a working screen.'
   }
 
-  text(root, '[data-create-output-note]', descriptions[config.framework] ?? 'Your editable app includes framework setup, the selected theme, and a working screen.')
+  text(
+    root,
+    '[data-create-output-note]',
+    descriptions[config.framework] ??
+      'Your editable app includes framework setup, the selected theme, and a working screen.'
+  )
 }
 
 const copyText = async (root: HTMLElement, value: string): Promise<void> => {
@@ -98,7 +120,9 @@ const copyText = async (root: HTMLElement, value: string): Promise<void> => {
 }
 
 const downloadConfig = (config: LumenCreateConfig): void => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ schemaVersion: 1, ...config }, null, 2) + '\n'], { type: 'application/json' }))
+  const url = URL.createObjectURL(
+    new Blob([`${JSON.stringify({ schemaVersion: 1, ...config }, null, 2)}\n`], { type: 'application/json' })
+  )
   const link = document.createElement('a')
 
   link.href = url
@@ -172,41 +196,65 @@ export const initializeLumenCreate = (): void => {
 
   restoreForm(form)
 
-  form.addEventListener('submit', event => {
-    event.preventDefault()
+  form.addEventListener(
+    'submit',
+    event => {
+      event.preventDefault()
 
-    update()
-  }, { signal: controller.signal })
+      update()
+    },
+    { signal: controller.signal }
+  )
 
   form.addEventListener('input', update, { signal: controller.signal })
 
   form.addEventListener('change', update, { signal: controller.signal })
 
-  root.querySelector('[data-create-copy]')?.addEventListener('click', () => {
-    if (config) void copyText(root, lumenCreateCommand(config))
-  }, { signal: controller.signal })
+  root.querySelector('[data-create-copy]')?.addEventListener(
+    'click',
+    () => {
+      if (config) copyText(root, lumenCreateCommand(config)).catch(reportError)
+    },
+    { signal: controller.signal }
+  )
 
-  root.querySelector('[data-create-share]')?.addEventListener('click', () => {
-    if (config) void copyText(root, `${location.origin}/create?${lumenCreateQuery(config)}`)
-  }, { signal: controller.signal })
+  root.querySelector('[data-create-share]')?.addEventListener(
+    'click',
+    () => {
+      if (config) copyText(root, `${location.origin}/create?${lumenCreateQuery(config)}`).catch(reportError)
+    },
+    { signal: controller.signal }
+  )
 
-  root.querySelector('[data-create-download]')?.addEventListener('click', () => {
-    if (config) {
-      downloadConfig(config)
+  root.querySelector('[data-create-download]')?.addEventListener(
+    'click',
+    () => {
+      if (config) {
+        downloadConfig(config)
 
-      status('Configuration downloaded.')
-    }
-  }, { signal: controller.signal })
+        status('Configuration downloaded.')
+      }
+    },
+    { signal: controller.signal }
+  )
 
-  root.querySelector('[data-create-preview-action]')?.addEventListener('click', () => {
-    text(root, '[data-create-preview-status]', 'Your preview is ready. Use the command below to create your project.')
-  }, { signal: controller.signal })
+  root.querySelector('[data-create-preview-action]')?.addEventListener(
+    'click',
+    () => {
+      text(root, '[data-create-preview-status]', 'Your preview is ready. Use the command below to create your project.')
+    },
+    { signal: controller.signal }
+  )
 
-  document.addEventListener('astro:before-swap', () => {
-    controller.abort()
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      controller.abort()
 
-    initialized.delete(root)
-  }, { once: true })
+      initialized.delete(root)
+    },
+    { once: true }
+  )
 
   update()
 }

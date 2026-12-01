@@ -5,12 +5,14 @@ import { RenderedAuditConfigurationError, type RenderedAuditOptions } from './re
 
 type BuildReport = Map<string, string[][]>
 
-const invalidReport = () => new RenderedAuditConfigurationError(
-  'invalid-build-report', 'Expected a local Lumen build report with schemaVersion 1 and origin-relative asset paths.'
-)
+const invalidReportMessage = 'Expected a local Lumen build report with schemaVersion 1 and origin-relative asset paths.'
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
-const isImportChain = (value: unknown): value is string[] => Array.isArray(value) && value.length > 0 && value.every(label => typeof label === 'string' && label.length > 0)
+const invalidReport = () => new RenderedAuditConfigurationError('invalid-build-report', invalidReportMessage)
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const isImportChain = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.length > 0 && value.every(label => typeof label === 'string' && label.length > 0)
 
 const readAsset = (value: unknown, origin: string): [string, string[][]] => {
   if (!isRecord(value) || typeof value.path !== 'string' || !value.path.startsWith('/')) throw invalidReport()
@@ -33,8 +35,8 @@ export const loadBuildReport = async (options: RenderedAuditOptions): Promise<Bu
 
   try {
     value = JSON.parse(await readFile(resolve(options.cwd, options.buildReportPath), 'utf8'))
-  } catch {
-    throw invalidReport()
+  } catch (error) {
+    throw RenderedAuditConfigurationError.fromCause('invalid-build-report', invalidReportMessage, error)
   }
 
   if (!isRecord(value) || value.schemaVersion !== 1 || !Array.isArray(value.assets)) throw invalidReport()

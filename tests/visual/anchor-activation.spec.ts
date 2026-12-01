@@ -8,7 +8,9 @@ for (const width of [390, 1440]) {
       await expect(page.locator('#astro-example [data-ui-anchor]')).toHaveAttribute('data-ui-bound', 'true')
       await expect(page.locator('lumen-anchor')).toHaveAttribute('data-ui-anchor', '')
       await expect(page.locator('#react-anchor nav')).toHaveAttribute('data-ui-owner', 'react')
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       for (const adapter of ['astro', 'react', 'elements']) {
         const link = page.locator(`a[href="#${adapter}-usage"]`)
         const destination = page.locator(`#${adapter}-usage`)
@@ -31,7 +33,9 @@ test('Anchor respects canceled navigation and passive scrolling never takes focu
   await expect(page.locator('#astro-example [data-ui-anchor]')).toHaveAttribute('data-ui-bound', 'true')
   await expect(page.locator('lumen-anchor')).toHaveAttribute('data-ui-anchor', '')
   await page.evaluate(() => {
-    document.body.addEventListener('click', event => { event.preventDefault(); })
+    document.body.addEventListener('click', event => {
+      event.preventDefault()
+    })
   })
   for (const adapter of ['astro', 'react', 'elements']) {
     const link = page.locator(`a[href="#${adapter}-usage"]`)
@@ -39,7 +43,9 @@ test('Anchor respects canceled navigation and passive scrolling never takes focu
     await link.press('Enter')
     await expect(link).toBeFocused()
     await expect(page.locator(`#${adapter}-usage`)).not.toHaveAttribute('tabindex')
-    await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); })
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight)
+    })
     await expect(link).toBeFocused()
   }
 })

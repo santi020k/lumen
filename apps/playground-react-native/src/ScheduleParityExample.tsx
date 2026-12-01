@@ -1,7 +1,14 @@
+import {
+  addLumenCalendarDays,
+  type LumenAgendaEvent,
+  type LumenCalendarDay,
+  LumenCheckbox,
+  LumenSchedule,
+  LumenText,
+  lumenCalendarOrdinal
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
-
-import { addLumenCalendarDays, type LumenAgendaEvent, type LumenCalendarDay, lumenCalendarOrdinal, LumenCheckbox, LumenSchedule, LumenText } from '@santi020k/lumen-react-native'
 
 const startDay = { year: 2026, month: 3, day: 8 }
 
@@ -10,7 +17,11 @@ const initialEvents: LumenAgendaEvent[] = [
   { event: { id: 'review', label: 'Review', startDay }, startMinute: 630, endMinute: 720 },
   { event: { id: 'ship', label: 'Ship', startDay }, startMinute: 840, endMinute: 845 },
   { event: { id: 'launch', label: 'Launch week', startDay, endDay: { ...startDay, day: 10 } } },
-  { event: { id: 'handoff', label: 'Overnight handoff', startDay, endDay: { ...startDay, day: 9 } }, startMinute: 1020, endMinute: 570 }
+  {
+    event: { id: 'handoff', label: 'Overnight handoff', startDay, endDay: { ...startDay, day: 9 } },
+    startMinute: 1020,
+    endMinute: 570
+  }
 ]
 
 export const ScheduleParityExample = (): ReactElement => {
@@ -30,9 +41,11 @@ export const ScheduleParityExample = (): ReactElement => {
 
     if (!endDay) return
 
-    setEvents(current => current.map(item => item.event.id === input.event.id ?
-      { ...item, event: { ...item.event, startDay: targetDay, endDay } } :
-      item))
+    setEvents(current =>
+      current.map(item =>
+        item.event.id === input.event.id ? { ...item, event: { ...item.event, startDay: targetDay, endDay } } : item
+      )
+    )
 
     setMessage(`Moved ${input.event.label} to ${targetDay.day}`)
   }

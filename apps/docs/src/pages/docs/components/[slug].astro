@@ -1,18 +1,8 @@
 ---
-import type { InferGetStaticPropsType } from 'astro'
-
 import { getLumenRegistryItem } from '@santi020k/lumen/registry'
-import {
-  Badge,
-  Breadcrumb,
-  Icon,
-  Link,
-  Note,
-  Pagination,
-  Separator,
-  Tabs
-} from '@santi020k/lumen-astro'
+import { Badge, Breadcrumb, Icon, Link, Note, Pagination, Separator, Tabs } from '@santi020k/lumen-astro'
 import { lumenComponentBehavior } from '@santi020k/lumen-core'
+import type { InferGetStaticPropsType } from 'astro'
 
 import ChartUsageDetails from '../../../components/ChartUsageDetails.astro'
 import CodeBlock from '../../../components/CodeBlock.astro'
@@ -23,21 +13,18 @@ import DocsReferenceTable from '../../../components/DocsReferenceTable.astro'
 import FrameworkExample from '../../../components/FrameworkExample.astro'
 import { chartGuides, getChartGuide } from '../../../data/chart-guides'
 import { deviceFrameQuickStart } from '../../../data/device-frame'
-import {
-  componentCollections,
-  componentDocs,
-  frameworkSetups,
-  getFigmaComponentUrl
-} from '../../../data/docs'
+import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../../../data/docs'
+import { astroImageOptimizationExample } from '../../../data/snippets/component-image'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 import { getExample, getGlassExample } from '../../../lib/examples'
 import { toSlug } from '../../../lib/routes'
 import { buildSnippets } from '../../../lib/snippets'
 
-export const getStaticPaths = () => componentDocs.map(component => ({
-  params: { slug: toSlug(component.name) },
-  props: { component }
-}))
+export const getStaticPaths = () =>
+  componentDocs.map(component => ({
+    params: { slug: toSlug(component.name) },
+    props: { component }
+  }))
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
@@ -53,14 +40,15 @@ const snippetFrameworks = snippets.map(snippet => snippet.label)
 const frameworkChoices = new Intl.ListFormat('en', { type: 'disjunction' }).format(snippetFrameworks)
 const registryEntry = getLumenRegistryItem(component.name)
 const customizationContract = registryEntry?.type === 'component' ? registryEntry.contract : undefined
-const customizationRows = component.apiReference.filter(row => row.attribute.includes('CSS') || row.attribute.includes('data-') || row.attribute.includes('class'))
+const customizationRows = component.apiReference.filter(
+  row => row.attribute.includes('CSS') || row.attribute.includes('data-') || row.attribute.includes('class')
+)
 const registryCommand = `lumen add ${component.name}`
 
 const packageInstallSetups = frameworkSetups.map(setup => ({
-  addCommand: setup.id === 'astro' ?
-    registryCommand :
-    `${registryCommand} --target ${setup.id}`,
-  command: setup.installCommands.find(install => install.label === 'pnpm')?.command ?? setup.installCommands[0]?.command ?? '',
+  addCommand: setup.id === 'astro' ? registryCommand : `${registryCommand} --target ${setup.id}`,
+  command:
+    setup.installCommands.find(install => install.label === 'pnpm')?.command ?? setup.installCommands[0]?.command ?? '',
   id: setup.id,
   label: setup.label,
   packageName: setup.packageName
@@ -73,9 +61,7 @@ const paginationComponents = chartGuide ? chartGuides : componentDocs
 const index = paginationComponents.findIndex(entry => entry.name === component.name)
 const previous = index > 0 ? paginationComponents[index - 1] : undefined
 
-const next = index >= 0 && index < paginationComponents.length - 1 ?
-  paginationComponents[index + 1] :
-  undefined
+const next = index >= 0 && index < paginationComponents.length - 1 ? paginationComponents[index + 1] : undefined
 
 const requiresAstroRuntime = Object.entries(lumenComponentBehavior).some(
   ([name, behavior]) => name === component.name && behavior.astro === 'ui-primitives'
@@ -83,28 +69,15 @@ const requiresAstroRuntime = Object.entries(lumenComponentBehavior).some(
 
 const relatedCollection = componentCollections.find(collection => collection.names.includes(component.name))
 
-const relatedComponents = relatedCollection?.names
-  .filter(name => name !== component.name)
-  .map(name => componentDocs.find(entry => entry.name === name))
-  .filter(entry => entry !== undefined) ??
-  []
+const relatedComponents =
+  relatedCollection?.names
+    .filter(name => name !== component.name)
+    .map(name => componentDocs.find(entry => entry.name === name))
+    .filter(entry => entry !== undefined) ?? []
 
 const figmaUrl = getFigmaComponentUrl(component.figmaNodeId)
 const componentNameParts = component.name.split(/(?<=[a-z])(?=[A-Z])/)
 const isImage = component.name === 'Image'
-
-const astroImageOptimizationExample = `---
-import { Image } from '@santi020k/lumen-astro'
-import hero from '../assets/hero.jpg'
----
-
-<Image
-  alt="Mountain valley at sunrise"
-  layout="full-width"
-  priority
-  quality={80}
-  src={hero}
-/>`
 
 const nextImageOptimizationExample = `import NextImage from 'next/image'
 import { Image as LumenImage } from '@santi020k/lumen-react'

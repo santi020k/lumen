@@ -45,7 +45,10 @@ export const classicTheme = {
   },
   "serifHeadings": false,
   "inkActions": false,
-  "chartBrand": null,
+  "chartBrand": {
+    "light": "#0E6077",
+    "dark": "#90D9E0"
+  },
   "onSuccess": {
     "light": "#FFFFFF",
     "dark": "#121617"

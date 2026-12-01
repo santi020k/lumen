@@ -9,7 +9,11 @@ import type { LumenToolStatus } from '@santi020k/lumen-core'
 import Collapsible from './Collapsible.astro'
 import Stack from './Stack.astro'
 
-interface Props extends HTMLAttributes<'details'> { label: string, status?: LumenToolStatus, statusLabel: string }
+interface Props extends HTMLAttributes<'details'> {
+  label: string
+  status?: LumenToolStatus
+  statusLabel: string
+}
 
 const { class: className, label, status = 'queued', statusLabel, ...rest } = Astro.props
 ---

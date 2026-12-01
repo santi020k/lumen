@@ -6,7 +6,10 @@ import '../styles/components/chart-motion.css'
 
 import { type LumenWorkflowDuration, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
-interface Props extends HTMLAttributes<'div'> { duration?: LumenWorkflowDuration, className?: string }
+interface Props extends HTMLAttributes<'div'> {
+  duration?: LumenWorkflowDuration
+  className?: string
+}
 
 const { duration = 'standard', class: classProp = '', className = '', ...rest } = Astro.props
 const { classList, passthrough } = resolveLumenAstroProps(rest, [], classProp, className)

@@ -13,17 +13,65 @@ import DocsReferenceTable from '../../components/DocsReferenceTable.astro'
 const columns = ['Package', 'Platform', 'Support', 'Notes']
 
 const rows = [
-  ['Astro', 'Server-rendered web interfaces', 'Progressive enhancement', 'Keep native HTML and keyboard paths available.'],
-  ['React', 'Interactive web applications', 'Component-owned behavior', 'Share the same table styling and semantic roles.'],
-  ['Elements', 'Framework-neutral interfaces', 'Native custom elements', 'Register only the elements used by the application.']
+  [
+    'Astro',
+    'Server-rendered web interfaces',
+    'Progressive enhancement',
+    'Keep native HTML and keyboard paths available.'
+  ],
+  [
+    'React',
+    'Interactive web applications',
+    'Component-owned behavior',
+    'Share the same table styling and semantic roles.'
+  ],
+  [
+    'Elements',
+    'Framework-neutral interfaces',
+    'Native custom elements',
+    'Register only the elements used by the application.'
+  ]
 ]
 
 const tableChildren = [
-  createElement('thead', { key: 'head' }, createElement('tr', null, columns.map(column => createElement('th', { key: column, scope: 'col' }, column)))),
-  createElement('tbody', { key: 'body' }, rows.map(row => createElement('tr', { key: row[0] }, row.map((cell, index) => createElement(index === 0 ? 'th' : 'td', { key: cell, ...(index === 0 ? { scope: 'row' } : {}) }, cell)))))
+  createElement(
+    'thead',
+    { key: 'head' },
+    createElement(
+      'tr',
+      null,
+      columns.map(column => createElement('th', { key: column, scope: 'col' }, column))
+    )
+  ),
+  createElement(
+    'tbody',
+    { key: 'body' },
+    rows.map(row =>
+      createElement(
+        'tr',
+        { key: row[0] },
+        row.map((cell, index) =>
+          createElement(index === 0 ? 'th' : 'td', { key: cell, ...(index === 0 ? { scope: 'row' } : {}) }, cell)
+        )
+      )
+    )
+  )
 ]
 
-const reactTable = renderToStaticMarkup(createElement(ReactTable, { 'aria-label': 'React comparison', className: 'reading-table', id: 'react-table', role: 'region', stickyFirstColumn: true, tabIndex: 0 }, createElement('table', null, tableChildren)))
+const reactTable = renderToStaticMarkup(
+  createElement(
+    ReactTable,
+    {
+      'aria-label': 'React comparison',
+      className: 'reading-table',
+      id: 'react-table',
+      role: 'region',
+      stickyFirstColumn: true,
+      tabIndex: 0
+    },
+    createElement('table', null, tableChildren)
+  )
+)
 ---
 
 <!doctype html>

@@ -8,14 +8,7 @@ import '@santi020k/lumen-astro/styles/effects/glass.css'
 import './styles/harbor.css'
 import './styles/starter.css'
 
-import {
-  Badge,
-  ButtonLink,
-  Label,
-  Link,
-  Select,
-  ThemeToggle
-} from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, Label, Link, Select, ThemeToggle } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 
 import lumenIcon from './assets/lumen-icon.svg?url'
@@ -34,11 +27,15 @@ interface Props {
 }
 
 const {
-  page = 'landing', basePath = '', showStarterLinks = false, socialImage,
-  socialImageWidth = 1200, socialImageHeight = 630
+  page = 'landing',
+  basePath = '',
+  showStarterLinks = false,
+  socialImage,
+  socialImageWidth = 1200,
+  socialImageHeight = 630
 } = Astro.props
 
-const route = (name: string) => name === 'landing' ? basePath || '/' : `${basePath}/${name}`
+const route = (name: string) => (name === 'landing' ? basePath || '/' : `${basePath}/${name}`)
 
 const pages = [
   { id: 'landing', label: 'Landing' },
@@ -65,7 +62,8 @@ const titles = {
 }
 
 const title = `${titles[page]} · Lumen Astro Starter`
-const description = 'Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in seven themes.'
+const description =
+  'Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in seven themes.'
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
 const imageAlt = `${title} social preview`
 

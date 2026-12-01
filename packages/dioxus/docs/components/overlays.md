@@ -20,9 +20,9 @@ dispatch hover, focus, `contextmenu`, or scroll events yet; each section says wh
 
 A highlighted note set apart from the surrounding content.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `children` | `Element` | | Callout content |
+| Prop       | Type      | Default | Description     |
+| ---------- | --------- | ------- | --------------- |
+| `children` | `Element` |         | Callout content |
 
 ```rust
 rsx! {
@@ -39,11 +39,11 @@ Renderer notes: identical markup to lumen-react on every renderer.
 
 An empty state for lists, searches, and panels with nothing to show yet.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `EmptyVariant` | `Default` | `Default` or `Compact` (tighter spacing for panels and table bodies) |
-| `glass` | `Glass` | `Off` | `Off`, `On`, `Subtle`, or `Strong`; also accepts a `bool` |
-| `children` | `Element` | | Heading, description, and actions |
+| Prop       | Type           | Default   | Description                                                          |
+| ---------- | -------------- | --------- | -------------------------------------------------------------------- |
+| `variant`  | `EmptyVariant` | `Default` | `Default` or `Compact` (tighter spacing for panels and table bodies) |
+| `glass`    | `Glass`        | `Off`     | `Off`, `On`, `Subtle`, or `Strong`; also accepts a `bool`            |
+| `children` | `Element`      |           | Heading, description, and actions                                    |
 
 ```rust
 rsx! {
@@ -63,22 +63,22 @@ Renderer notes: identical markup to lumen-react on every renderer. Glass needs a
 A recoverable failure: an illustration, a titled explanation, an optional reference, and recovery
 actions.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `String` | required | Heading, and the section's accessible name |
-| `description` | `Option<String>` | | Supporting sentence under the title |
-| `kind` | `ErrorStateKind` | `Error` | `Error` or `Offline`; picks the default illustration |
-| `layout` | `ErrorStateLayout` | `Default` | `Compact`, `Default`, or `Page` |
-| `announce` | `ErrorStateAnnounce` | `Off` | `Off`, `Polite` (`role="status"`), or `Assertive` (`role="alert"`) |
-| `heading_level` | `u8` | `2` | Title heading level, clamped to 1..=6 |
-| `id` | `Option<String>` | | Section id; the title gets `{id}-title` and labels the section |
-| `reference` | `Option<String>` | | A support reference, such as a request id |
-| `reference_label` | `String` | `"Reference"` | Label before the reference |
-| `actions` | `Option<Element>` | | Recovery actions, usually buttons |
-| `graphic` | `Option<Element>` | | Artwork in place of the default illustration |
-| `hide_graphic` | `bool` | `false` | Hides the illustration |
-| `aria_live`, `role` | `Option<String>` | | Override the values `announce` sets |
-| `children` | `Element` | | Extra details under the description |
+| Prop                | Type                 | Default       | Description                                                        |
+| ------------------- | -------------------- | ------------- | ------------------------------------------------------------------ |
+| `title`             | `String`             | required      | Heading, and the section's accessible name                         |
+| `description`       | `Option<String>`     |               | Supporting sentence under the title                                |
+| `kind`              | `ErrorStateKind`     | `Error`       | `Error` or `Offline`; picks the default illustration               |
+| `layout`            | `ErrorStateLayout`   | `Default`     | `Compact`, `Default`, or `Page`                                    |
+| `announce`          | `ErrorStateAnnounce` | `Off`         | `Off`, `Polite` (`role="status"`), or `Assertive` (`role="alert"`) |
+| `heading_level`     | `u8`                 | `2`           | Title heading level, clamped to 1..=6                              |
+| `id`                | `Option<String>`     |               | Section id; the title gets `{id}-title` and labels the section     |
+| `reference`         | `Option<String>`     |               | A support reference, such as a request id                          |
+| `reference_label`   | `String`             | `"Reference"` | Label before the reference                                         |
+| `actions`           | `Option<Element>`    |               | Recovery actions, usually buttons                                  |
+| `graphic`           | `Option<Element>`    |               | Artwork in place of the default illustration                       |
+| `hide_graphic`      | `bool`               | `false`       | Hides the illustration                                             |
+| `aria_live`, `role` | `Option<String>`     |               | Override the values `announce` sets                                |
+| `children`          | `Element`            |               | Extra details under the description                                |
 
 ```rust
 rsx! {
@@ -103,11 +103,11 @@ Renderer notes: identical on every renderer. Differences from lumen-react: `grap
 
 A small colored dot for presence and health. It is decorative unless it has a `label`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `tone` | `StatusDotTone` | `Current` | `Brand`, `Current` (follows the text color), `Danger`, `Neutral`, `Success`, or `Warning` |
-| `label` | `Option<String>` | | Accessible name; omit it when nearby text states the status |
-| `pulse` | `bool` | `false` | Animates a soft ring, suppressed under reduced motion |
+| Prop    | Type             | Default   | Description                                                                               |
+| ------- | ---------------- | --------- | ----------------------------------------------------------------------------------------- |
+| `tone`  | `StatusDotTone`  | `Current` | `Brand`, `Current` (follows the text color), `Danger`, `Neutral`, `Success`, or `Warning` |
+| `label` | `Option<String>` |           | Accessible name; omit it when nearby text states the status                               |
+| `pulse` | `bool`           | `false`   | Animates a soft ring, suppressed under reduced motion                                     |
 
 ```rust
 rsx! {
@@ -126,15 +126,15 @@ Renderer notes: identical markup to lumen-react on every renderer. A labeled dot
 
 A placeholder block shown while content loads. It is decorative unless named.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `shape` | `SkeletonShape` | `Rectangle` | `Rectangle`, `Text`, or `Circle` |
-| `animation` | `SkeletonAnimation` | `Shimmer` | `Shimmer`, `Pulse`, or `None` |
-| `width`, `height` | `SkeletonSize` | `Auto` | Pixels (`48`) or a CSS length (`"60%"`) |
-| `aria_label` | `Option<String>` | | Accessible name; a named skeleton becomes a `status` region |
-| `aria_labelledby` | `Option<String>` | | Id of the element that names the skeleton |
-| `aria_hidden` | `Option<bool>` | | Overrides the computed `aria-hidden` |
-| `role` | `Option<String>` | | Overrides the computed role |
+| Prop              | Type                | Default     | Description                                                 |
+| ----------------- | ------------------- | ----------- | ----------------------------------------------------------- |
+| `shape`           | `SkeletonShape`     | `Rectangle` | `Rectangle`, `Text`, or `Circle`                            |
+| `animation`       | `SkeletonAnimation` | `Shimmer`   | `Shimmer`, `Pulse`, or `None`                               |
+| `width`, `height` | `SkeletonSize`      | `Auto`      | Pixels (`48`) or a CSS length (`"60%"`)                     |
+| `aria_label`      | `Option<String>`    |             | Accessible name; a named skeleton becomes a `status` region |
+| `aria_labelledby` | `Option<String>`    |             | Id of the element that names the skeleton                   |
+| `aria_hidden`     | `Option<bool>`      |             | Overrides the computed `aria-hidden`                        |
+| `role`            | `Option<String>`    |             | Overrides the computed role                                 |
 
 ```rust
 rsx! {
@@ -166,11 +166,11 @@ style.
 
 A thin loading bar fixed to the top of the viewport for page transitions.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `active` | `bool` | required | Shows the bar while true and completes it when it turns false |
-| `delay` | `Option<Duration>` | 150 ms | Wait before showing the bar, so fast transitions never flash it |
-| `label` | `Option<String>` | `"Loading page"` | Accessible name while the bar is visible |
+| Prop     | Type               | Default          | Description                                                     |
+| -------- | ------------------ | ---------------- | --------------------------------------------------------------- |
+| `active` | `bool`             | required         | Shows the bar while true and completes it when it turns false   |
+| `delay`  | `Option<Duration>` | 150 ms           | Wait before showing the bar, so fast transitions never flash it |
+| `label`  | `Option<String>`   | `"Loading page"` | Accessible name while the bar is visible                        |
 
 ```rust
 let mut loading = use_signal(|| false);
@@ -204,13 +204,13 @@ not animate, but the trickle timer still runs.
 
 A reading progress bar fixed to the top or bottom of the viewport.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `Option<f64>` | | Progress from 0 to 1; set it to drive the bar yourself (required on Dioxus Native) |
-| `target_id` | `Option<String>` | | Measures progress through this element instead of the whole page |
-| `position` | `ScrollProgressPosition` | `Top` | `Top` or `Bottom` |
-| `tone` | `ScrollProgressTone` | `Brand` | `Brand`, `Accent`, `Success`, `Warning`, `Danger`, or `Ink` |
-| `aria_label` | `String` | `"Reading progress"` | Accessible name |
+| Prop         | Type                     | Default              | Description                                                                        |
+| ------------ | ------------------------ | -------------------- | ---------------------------------------------------------------------------------- |
+| `value`      | `Option<f64>`            |                      | Progress from 0 to 1; set it to drive the bar yourself (required on Dioxus Native) |
+| `target_id`  | `Option<String>`         |                      | Measures progress through this element instead of the whole page                   |
+| `position`   | `ScrollProgressPosition` | `Top`                | `Top` or `Bottom`                                                                  |
+| `tone`       | `ScrollProgressTone`     | `Brand`              | `Brand`, `Accent`, `Success`, `Warning`, `Danger`, or `Ink`                        |
+| `aria_label` | `String`                 | `"Reading progress"` | Accessible name                                                                    |
 
 ```rust
 rsx! {
@@ -254,13 +254,13 @@ sent to the script as data, never interpolated into it. Dioxus Native runs no Ja
 A notification surface. Use it statically inside a `ToastViewport`, or create timed toasts with
 `ToastProvider` and `use_toast`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `ToastVariant` | `Default` | `Default`, `Success`, `Warning`, or `Destructive` |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `role` | `Option<String>` | `alert` for destructive, otherwise `status` | Overrides the role |
-| `aria_live` | `Option<String>` | `assertive` for destructive, otherwise `polite` | Overrides the politeness |
-| `children` | `Element` | | Usually a `strong` title and a short paragraph |
+| Prop        | Type             | Default                                         | Description                                       |
+| ----------- | ---------------- | ----------------------------------------------- | ------------------------------------------------- |
+| `variant`   | `ToastVariant`   | `Default`                                       | `Default`, `Success`, `Warning`, or `Destructive` |
+| `glass`     | `Glass`          | `Off`                                           | Glass intensity                                   |
+| `role`      | `Option<String>` | `alert` for destructive, otherwise `status`     | Overrides the role                                |
+| `aria_live` | `Option<String>` | `assertive` for destructive, otherwise `polite` | Overrides the politeness                          |
+| `children`  | `Element`        |                                                 | Usually a `strong` title and a short paragraph    |
 
 ```rust
 rsx! {
@@ -312,12 +312,12 @@ fn ArchiveButton() -> Element {
 
 `use_toast()` returns a `Copy` `ToastApi`:
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `create(detail)` | `String` | Shows a toast and returns its id; creating an existing id replaces that toast |
-| `update(&id, detail)` | `()` | Changes a toast and reopens it if it was closing |
-| `dismiss(Some(&id))` or `dismiss(None)` | `()` | Closes that toast, or the newest open one |
-| `toasts()` | `Vec<ToastRecord>` | The current toasts, oldest first; reading subscribes the component |
+| Method                                  | Returns            | Description                                                                   |
+| --------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `create(detail)`                        | `String`           | Shows a toast and returns its id; creating an existing id replaces that toast |
+| `update(&id, detail)`                   | `()`               | Changes a toast and reopens it if it was closing                              |
+| `dismiss(Some(&id))` or `dismiss(None)` | `()`               | Closes that toast, or the newest open one                                     |
+| `toasts()`                              | `Vec<ToastRecord>` | The current toasts, oldest first; reading subscribes the component            |
 
 `ToastDetail::new(title)` builds the detail; chain `with_description`, `with_variant`,
 `with_duration`, `with_placement`, `with_action`, and `with_id`, or set the public `max` field to
@@ -337,14 +337,14 @@ dispatched. `use_toast()` panics outside a `ToastProvider`.
 
 A fixed live region that stacks static `Toast`s. `ToastProvider` renders its own.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `placement` | `ToastPlacement` | `BottomRight` | `TopLeft`, `TopCenter`, `TopRight`, `BottomLeft`, `BottomCenter`, or `BottomRight` |
-| `max_count` | `usize` | `3` | Written to `data-ui-toast-max` |
-| `aria_label` | `String` | `"Notifications"` | Accessible name |
-| `aria_live` | `String` | `"polite"` | Live-region politeness |
-| `aria_atomic` | `String` | `"false"` | Whether the region is read as a whole |
-| `children` | `Element` | | Static `Toast`s |
+| Prop          | Type             | Default           | Description                                                                        |
+| ------------- | ---------------- | ----------------- | ---------------------------------------------------------------------------------- |
+| `placement`   | `ToastPlacement` | `BottomRight`     | `TopLeft`, `TopCenter`, `TopRight`, `BottomLeft`, `BottomCenter`, or `BottomRight` |
+| `max_count`   | `usize`          | `3`               | Written to `data-ui-toast-max`                                                     |
+| `aria_label`  | `String`         | `"Notifications"` | Accessible name                                                                    |
+| `aria_live`   | `String`         | `"polite"`        | Live-region politeness                                                             |
+| `aria_atomic` | `String`         | `"false"`         | Whether the region is read as a whole                                              |
+| `children`    | `Element`        |                   | Static `Toast`s                                                                    |
 
 ```rust
 rsx! {
@@ -368,18 +368,18 @@ Renderer notes: identical markup to lumen-react on every renderer. `max_count` i
 
 A modal dialog with Lumen's dialog surface.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dialog` | `Option<DialogController>` | | A controller from `use_dialog()`; it owns the open state and gives focus back to its `DialogTrigger` |
-| `open` | `Option<bool>` | | Controlled open state |
-| `default_open` | `bool` | `false` | Initial open state when uncontrolled |
-| `on_open_change` | `Option<EventHandler<bool>>` | | Called with the requested open state |
-| `alert` | `bool` | `false` | Uses the `alertdialog` role and ignores outside clicks by default |
-| `dismiss_on_escape` | `bool` | `true` | Closes on Escape |
-| `dismiss_on_outside_press` | `Option<bool>` | `true`, or `false` for alerts | Closes on a click outside the dialog |
-| `layout` | `DialogLayout` | `Centered` | `Centered`, `Fullscreen`, or `Responsive` (a bottom sheet on narrow screens) |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `children` | `Element` | | `DialogHeader`, `DialogBody`, `DialogFooter`, or any content |
+| Prop                       | Type                         | Default                       | Description                                                                                          |
+| -------------------------- | ---------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `dialog`                   | `Option<DialogController>`   |                               | A controller from `use_dialog()`; it owns the open state and gives focus back to its `DialogTrigger` |
+| `open`                     | `Option<bool>`               |                               | Controlled open state                                                                                |
+| `default_open`             | `bool`                       | `false`                       | Initial open state when uncontrolled                                                                 |
+| `on_open_change`           | `Option<EventHandler<bool>>` |                               | Called with the requested open state                                                                 |
+| `alert`                    | `bool`                       | `false`                       | Uses the `alertdialog` role and ignores outside clicks by default                                    |
+| `dismiss_on_escape`        | `bool`                       | `true`                        | Closes on Escape                                                                                     |
+| `dismiss_on_outside_press` | `Option<bool>`               | `true`, or `false` for alerts | Closes on a click outside the dialog                                                                 |
+| `layout`                   | `DialogLayout`               | `Centered`                    | `Centered`, `Fullscreen`, or `Responsive` (a bottom sheet on narrow screens)                         |
+| `glass`                    | `Glass`                      | `Off`                         | Glass intensity                                                                                      |
+| `children`                 | `Element`                    |                               | `DialogHeader`, `DialogBody`, `DialogFooter`, or any content                                         |
 
 `DialogTrigger` is a Lumen button that opens the dialog of its `dialog` controller. It takes
 `dialog` (required), `variant`, `size`, `disabled`, and `onclick`; call `prevent_default()` in
@@ -432,9 +432,9 @@ precedence over `open`.
 
 The `<header>` of a dialog, usually a `DialogTitle` and a short description.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `children` | `Element` | | Title and description |
+| Prop       | Type      | Default | Description           |
+| ---------- | --------- | ------- | --------------------- |
+| `children` | `Element` |         | Title and description |
 
 ```rust
 let dialog = use_dialog();
@@ -456,10 +456,10 @@ Renderer notes: identical markup to lumen-react on every renderer.
 
 The title of a dialog. Give it an `id` and point the dialog's `aria_labelledby` at it.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `level` | `DialogTitleLevel` | `H2` | `H2`, `H3`, or `H4` |
-| `children` | `Element` | | Title text |
+| Prop       | Type               | Default | Description         |
+| ---------- | ------------------ | ------- | ------------------- |
+| `level`    | `DialogTitleLevel` | `H2`    | `H2`, `H3`, or `H4` |
+| `children` | `Element`          |         | Title text          |
 
 ```rust
 let dialog = use_dialog();
@@ -480,9 +480,9 @@ Renderer notes: identical markup on every renderer. `level` replaces lumen-react
 
 The main content of a dialog.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `children` | `Element` | | Content |
+| Prop       | Type      | Default | Description |
+| ---------- | --------- | ------- | ----------- |
+| `children` | `Element` |         | Content     |
 
 ```rust
 let dialog = use_dialog();
@@ -507,9 +507,9 @@ Renderer notes: identical markup to lumen-react on every renderer.
 
 The `<footer>` of a dialog, usually its actions.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `children` | `Element` | | Actions |
+| Prop       | Type      | Default | Description |
+| ---------- | --------- | ------- | ----------- |
+| `children` | `Element` |         | Actions     |
 
 ```rust
 let dialog = use_dialog();
@@ -532,13 +532,13 @@ Renderer notes: identical markup to lumen-react on every renderer.
 
 A Lumen button that closes the dialog it is in.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `ButtonVariant` | `Default` | Visual treatment |
-| `size` | `ButtonSize` | `Default` | Control size |
-| `disabled` | `bool` | `false` | Disables the button |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | | Runs first; call `prevent_default()` to keep the dialog open |
-| `children` | `Element` | | Button label |
+| Prop       | Type                               | Default   | Description                                                  |
+| ---------- | ---------------------------------- | --------- | ------------------------------------------------------------ |
+| `variant`  | `ButtonVariant`                    | `Default` | Visual treatment                                             |
+| `size`     | `ButtonSize`                       | `Default` | Control size                                                 |
+| `disabled` | `bool`                             | `false`   | Disables the button                                          |
+| `onclick`  | `Option<EventHandler<MouseEvent>>` |           | Runs first; call `prevent_default()` to keep the dialog open |
+| `children` | `Element`                          |           | Button label                                                 |
 
 ```rust
 let dialog = use_dialog();
@@ -575,16 +575,16 @@ nothing.
 
 A confirmation dialog with the `alertdialog` role. Outside clicks do not close it.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dialog` | `Option<DialogController>` | | A controller from `use_dialog()` |
-| `open` | `Option<bool>` | | Controlled open state |
-| `default_open` | `bool` | `false` | Initial open state when uncontrolled |
-| `on_open_change` | `Option<EventHandler<bool>>` | | Called with the requested open state |
-| `dismiss_on_escape` | `bool` | `true` | Closes on Escape |
-| `dismiss_on_outside_press` | `Option<bool>` | `false` | Closes on a click outside |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `children` | `Element` | | Dialog content |
+| Prop                       | Type                         | Default | Description                          |
+| -------------------------- | ---------------------------- | ------- | ------------------------------------ |
+| `dialog`                   | `Option<DialogController>`   |         | A controller from `use_dialog()`     |
+| `open`                     | `Option<bool>`               |         | Controlled open state                |
+| `default_open`             | `bool`                       | `false` | Initial open state when uncontrolled |
+| `on_open_change`           | `Option<EventHandler<bool>>` |         | Called with the requested open state |
+| `dismiss_on_escape`        | `bool`                       | `true`  | Closes on Escape                     |
+| `dismiss_on_outside_press` | `Option<bool>`               | `false` | Closes on a click outside            |
+| `glass`                    | `Glass`                      | `Off`   | Glass intensity                      |
+| `children`                 | `Element`                    |         | Dialog content                       |
 
 ```rust
 let dialog = use_dialog();
@@ -619,13 +619,13 @@ Renderer notes: as `Dialog`. `AlertDialogProps` is an alias of `DialogSurfacePro
 
 A modal panel that slides in from the inline end, for details and settings.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dialog`, `open`, `default_open`, `on_open_change` | | | As in `AlertDialog` |
-| `dismiss_on_escape` | `bool` | `true` | Closes on Escape |
-| `dismiss_on_outside_press` | `Option<bool>` | `true` | Closes on a click outside |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `children` | `Element` | | Panel content |
+| Prop                                               | Type           | Default | Description               |
+| -------------------------------------------------- | -------------- | ------- | ------------------------- |
+| `dialog`, `open`, `default_open`, `on_open_change` |                |         | As in `AlertDialog`       |
+| `dismiss_on_escape`                                | `bool`         | `true`  | Closes on Escape          |
+| `dismiss_on_outside_press`                         | `Option<bool>` | `true`  | Closes on a click outside |
+| `glass`                                            | `Glass`        | `Off`   | Glass intensity           |
+| `children`                                         | `Element`      |         | Panel content             |
 
 ```rust
 let sheet = use_dialog();
@@ -654,13 +654,13 @@ its dismiss layer. `SheetProps` is an alias of `DialogSurfaceProps`.
 
 A modal panel that slides up from the bottom, for filters and quick actions.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `dialog`, `open`, `default_open`, `on_open_change` | | | As in `AlertDialog` |
-| `dismiss_on_escape` | `bool` | `true` | Closes on Escape |
-| `dismiss_on_outside_press` | `Option<bool>` | `true` | Closes on a click outside |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `children` | `Element` | | Panel content |
+| Prop                                               | Type           | Default | Description               |
+| -------------------------------------------------- | -------------- | ------- | ------------------------- |
+| `dialog`, `open`, `default_open`, `on_open_change` |                |         | As in `AlertDialog`       |
+| `dismiss_on_escape`                                | `bool`         | `true`  | Closes on Escape          |
+| `dismiss_on_outside_press`                         | `Option<bool>` | `true`  | Closes on a click outside |
+| `glass`                                            | `Glass`        | `Off`   | Glass intensity           |
+| `children`                                         | `Element`      |         | Panel content             |
 
 ```rust
 let drawer = use_dialog();
@@ -691,23 +691,23 @@ its dismiss layer. `DrawerProps` is an alias of `DialogSurfaceProps`.
 A button that opens a menu of actions. Compose it from `DropdownMenuTrigger`,
 `DropdownMenuContent`, `DropdownMenuItem`, and `DropdownMenuSeparator`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `open` | `Option<bool>` | | Controlled open state |
-| `default_open` | `bool` | `false` | Initial open state when uncontrolled |
-| `on_open_change` | `Option<EventHandler<bool>>` | | Called with the requested open state |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `children` | `Element` | | A `DropdownMenuTrigger` and a `DropdownMenuContent` |
+| Prop             | Type                         | Default | Description                                         |
+| ---------------- | ---------------------------- | ------- | --------------------------------------------------- |
+| `open`           | `Option<bool>`               |         | Controlled open state                               |
+| `default_open`   | `bool`                       | `false` | Initial open state when uncontrolled                |
+| `on_open_change` | `Option<EventHandler<bool>>` |         | Called with the requested open state                |
+| `glass`          | `Glass`                      | `Off`   | Glass intensity                                     |
+| `children`       | `Element`                    |         | A `DropdownMenuTrigger` and a `DropdownMenuContent` |
 
 `DropdownMenuItem` (also used by `ContextMenuItem`):
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `disabled` | `bool` | `false` | Disables the item and skips it during keyboard navigation |
-| `status` | `Option<String>` | | Trailing text, such as a shortcut |
-| `text_value` | `Option<String>` | plain text of the children | Text matched by typeahead |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | | Runs first; the menu closes unless it calls `prevent_default()` |
-| `children` | `Element` | | Item label |
+| Prop         | Type                               | Default                    | Description                                                     |
+| ------------ | ---------------------------------- | -------------------------- | --------------------------------------------------------------- |
+| `disabled`   | `bool`                             | `false`                    | Disables the item and skips it during keyboard navigation       |
+| `status`     | `Option<String>`                   |                            | Trailing text, such as a shortcut                               |
+| `text_value` | `Option<String>`                   | plain text of the children | Text matched by typeahead                                       |
+| `onclick`    | `Option<EventHandler<MouseEvent>>` |                            | Runs first; the menu closes unless it calls `prevent_default()` |
+| `children`   | `Element`                          |                            | Item label                                                      |
 
 `DropdownMenuTrigger` takes `onclick` and `children`; `DropdownMenuContent` takes `children` and is
 named with `aria_label`; `DropdownMenuSeparator` takes no children.
@@ -744,11 +744,11 @@ supported, and the panel uses Lumen's CSS absolute-positioning fallback.
 
 A menu of actions for an element, opened at the pointer by a `ContextMenuTrigger`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `menu` | `Option<ContextMenuController>` | | The controller from `use_context_menu()`; without it the menu is static and always shown |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `children` | `Element` | | `ContextMenuItem`s and `DropdownMenuSeparator`s |
+| Prop       | Type                            | Default | Description                                                                              |
+| ---------- | ------------------------------- | ------- | ---------------------------------------------------------------------------------------- |
+| `menu`     | `Option<ContextMenuController>` |         | The controller from `use_context_menu()`; without it the menu is static and always shown |
+| `glass`    | `Glass`                         | `Off`   | Glass intensity                                                                          |
+| `children` | `Element`                       |         | `ContextMenuItem`s and `DropdownMenuSeparator`s                                          |
 
 `ContextMenuTrigger` is a Lumen button that takes `menu` (required), `variant`, `size`, and
 `disabled`. `ContextMenuItem` takes the `DropdownMenuItem` props. The controller is `Copy` and has
@@ -793,13 +793,13 @@ viewport. Keyboard handling, focus return, and outside clicks work as in `Dropdo
 A button that toggles a floating panel of rich content. Compose it from `PopoverTrigger` and
 `PopoverPanel`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `open` | `Option<bool>` | | Controlled open state |
-| `default_open` | `bool` | `false` | Initial open state when uncontrolled |
-| `on_open_change` | `Option<EventHandler<bool>>` | | Called with the requested open state |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `children` | `Element` | | A `PopoverTrigger` and a `PopoverPanel` |
+| Prop             | Type                         | Default | Description                             |
+| ---------------- | ---------------------------- | ------- | --------------------------------------- |
+| `open`           | `Option<bool>`               |         | Controlled open state                   |
+| `default_open`   | `bool`                       | `false` | Initial open state when uncontrolled    |
+| `on_open_change` | `Option<EventHandler<bool>>` |         | Called with the requested open state    |
+| `glass`          | `Glass`                      | `Off`   | Glass intensity                         |
+| `children`       | `Element`                    |         | A `PopoverTrigger` and a `PopoverPanel` |
 
 `PopoverTrigger` is a Lumen button with `variant`, `size`, `disabled`, and `onclick` (call
 `prevent_default()` to keep the panel as it is). `PopoverPanel` takes `children`.
@@ -827,13 +827,13 @@ uses Lumen's CSS absolute-positioning fallback. It works the same on Dioxus Nati
 A preview card that opens while the pointer or focus is on its trigger. It uses `PopoverTrigger`
 and `PopoverPanel`.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `open` | `Option<bool>` | | Controlled open state |
-| `default_open` | `bool` | `false` | Initial open state when uncontrolled |
-| `on_open_change` | `Option<EventHandler<bool>>` | | Called with the requested open state |
-| `glass` | `Glass` | `Off` | Glass intensity |
-| `children` | `Element` | | A `PopoverTrigger` and a `PopoverPanel` |
+| Prop             | Type                         | Default | Description                             |
+| ---------------- | ---------------------------- | ------- | --------------------------------------- |
+| `open`           | `Option<bool>`               |         | Controlled open state                   |
+| `default_open`   | `bool`                       | `false` | Initial open state when uncontrolled    |
+| `on_open_change` | `Option<EventHandler<bool>>` |         | Called with the requested open state    |
+| `glass`          | `Glass`                      | `Off`   | Glass intensity                         |
+| `children`       | `Element`                    |         | A `PopoverTrigger` and a `PopoverPanel` |
 
 ```rust
 rsx! {
@@ -859,13 +859,13 @@ no outside-click dismissal.
 A short label shown while the pointer or focus is on a control. Put the control and a
 `TooltipContent` inside it.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `open` | `Option<bool>` | | Controlled open state |
-| `default_open` | `bool` | `false` | Initial open state when uncontrolled |
-| `on_open_change` | `Option<EventHandler<bool>>` | | Called with the requested open state |
-| `delay` | `Option<Duration>` | 250 ms | Hover delay before opening; focus opens it at once |
-| `children` | `Element` | | The described control and a `TooltipContent` |
+| Prop             | Type                         | Default | Description                                        |
+| ---------------- | ---------------------------- | ------- | -------------------------------------------------- |
+| `open`           | `Option<bool>`               |         | Controlled open state                              |
+| `default_open`   | `bool`                       | `false` | Initial open state when uncontrolled               |
+| `on_open_change` | `Option<EventHandler<bool>>` |         | Called with the requested open state               |
+| `delay`          | `Option<Duration>`           | 250 ms  | Hover delay before opening; focus opens it at once |
+| `children`       | `Element`                    |         | The described control and a `TooltipContent`       |
 
 ```rust
 rsx! {
@@ -886,18 +886,18 @@ styles it. Dioxus Native reports no hover or focus events, so a tooltip stays cl
 
 A trigger button with a small confirmation panel, for actions that need a second click.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `String` | `"Are you sure?"` | The question in the panel |
-| `cancel_label` | `String` | `"Cancel"` | Cancel button label |
-| `confirm_label` | `String` | `"Confirm"` | Confirm button label |
-| `disabled` | `bool` | `false` | Disables the trigger |
-| `on_confirm` | `Option<EventHandler<MouseEvent>>` | | Called on Confirm; the panel closes unless it calls `prevent_default()` |
-| `on_cancel` | `Option<EventHandler<MouseEvent>>` | | Called on Cancel; the panel closes unless it calls `prevent_default()` |
-| `open` | `Option<bool>` | | Controlled open state |
-| `default_open` | `bool` | `false` | Initial open state when uncontrolled |
-| `on_open_change` | `Option<EventHandler<bool>>` | | Called with the requested open state |
-| `children` | `Element` | | The trigger label |
+| Prop             | Type                               | Default           | Description                                                             |
+| ---------------- | ---------------------------------- | ----------------- | ----------------------------------------------------------------------- |
+| `title`          | `String`                           | `"Are you sure?"` | The question in the panel                                               |
+| `cancel_label`   | `String`                           | `"Cancel"`        | Cancel button label                                                     |
+| `confirm_label`  | `String`                           | `"Confirm"`       | Confirm button label                                                    |
+| `disabled`       | `bool`                             | `false`           | Disables the trigger                                                    |
+| `on_confirm`     | `Option<EventHandler<MouseEvent>>` |                   | Called on Confirm; the panel closes unless it calls `prevent_default()` |
+| `on_cancel`      | `Option<EventHandler<MouseEvent>>` |                   | Called on Cancel; the panel closes unless it calls `prevent_default()`  |
+| `open`           | `Option<bool>`                     |                   | Controlled open state                                                   |
+| `default_open`   | `bool`                             | `false`           | Initial open state when uncontrolled                                    |
+| `on_open_change` | `Option<EventHandler<bool>>`       |                   | Called with the requested open state                                    |
+| `children`       | `Element`                          |                   | The trigger label                                                       |
 
 ```rust
 let mut removed = use_signal(|| 0_u32);
@@ -924,16 +924,18 @@ while open. Differences from lumen-react: the children are the trigger's label r
 
 A guided walkthrough: a backdrop and a panel that steps through tips anchored to page elements.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `steps` | `Vec<TourStep>` | `[]` | The steps, in order |
-| `open` | `Option<bool>` | | Controlled open state |
-| `default_open` | `bool` | `false` | Initial open state when uncontrolled |
-| `on_open_change` | `Option<EventHandler<bool>>` | | Called with the requested open state |
-| `on_step_change` | `Option<EventHandler<usize>>` | | Called with the index of the step that becomes current |
-| `close_label` | `String` | `"Done"` | Close button label |
-| `next_label` | `String` | `"Next"` | Next button label |
-| `children` | `Element` | | Extra content at the end of the panel |
+| Prop             | Type                          | Default         | Description                                                      |
+| ---------------- | ----------------------------- | --------------- | ---------------------------------------------------------------- |
+| `steps`          | `Vec<TourStep>`               | `[]`            | The steps, in order                                              |
+| `open`           | `Option<bool>`                |                 | Controlled open state                                            |
+| `default_open`   | `bool`                        | `false`         | Initial open state when uncontrolled                             |
+| `on_open_change` | `Option<EventHandler<bool>>`  |                 | Called with the requested open state                             |
+| `on_step_change` | `Option<EventHandler<usize>>` |                 | Called with the index of the step that becomes current           |
+| `close_label`    | `String`                      | `"Done"`        | Close button label                                               |
+| `next_label`     | `String`                      | `"Next"`        | Next button label                                                |
+| `prev_label`     | `Option<String>`              | `None`          | Back button label; steps after the first show Back only when set |
+| `label`          | `String`                      | `"Guided tour"` | Accessible name of the tour panel                                |
+| `children`       | `Element`                     |                 | Extra content at the end of the panel                            |
 
 Build steps with `TourStep::new(target, content)`, where `target` is a CSS selector such as
 `"#search"`, and add a heading with `.with_title(title)`.

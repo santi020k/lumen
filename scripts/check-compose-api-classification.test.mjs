@@ -8,11 +8,7 @@ import test from 'node:test'
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const checkerPath = resolve(repositoryRoot, 'scripts', 'check-compose-api-classification.mjs')
 
-const sourceClassificationPath = resolve(
-  repositoryRoot,
-  'registry',
-  'compose-api-classification.json'
-)
+const sourceClassificationPath = resolve(repositoryRoot, 'registry', 'compose-api-classification.json')
 
 const sourcePhonePath = resolve(
   repositoryRoot,
@@ -46,13 +42,7 @@ const runClassification = async (mutate, mutateSource) => {
 
     return spawnSync(
       process.execPath,
-      [
-        checkerPath,
-        '--classification',
-        classificationPath,
-        '--phone-source',
-        phoneSourcePath
-      ],
+      [checkerPath, '--classification', classificationPath, '--phone-source', phoneSourcePath],
       { cwd: repositoryRoot, encoding: 'utf8', timeout: 2_000 }
     )
   } finally {
@@ -61,7 +51,7 @@ const runClassification = async (mutate, mutateSource) => {
 }
 
 test('accepts the reviewed Compose API maturity classification', async () => {
-  const result = await runClassification(() => {})
+  const result = await runClassification(() => undefined)
 
   assert.equal(result.status, 0, result.stderr)
 
@@ -80,7 +70,7 @@ test('rejects an unclassified Compose declaration', async () => {
 
 test('rejects the obsolete experimental phone opt-in after graduation', async () => {
   const result = await runClassification(
-    () => {},
+    () => undefined,
     source => `${source}\nannotation class ExperimentalLumenPhoneApi\n`
   )
 

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   getCurrentDocsContextLink,
@@ -8,11 +8,11 @@ import {
 } from './docs-context-navigation'
 
 describe('documentation context navigation', () => {
-  test('links the Tailwind guide from web documentation', () => {
+  it('links the Tailwind guide from web documentation', () => {
     expect(getCurrentDocsContextLink(getDocsContextLinks('web'), '/docs/web/tailwind')?.label).toBe('Tailwind CSS')
   })
 
-  test('links the Dioxus guide beside the other web framework guides', () => {
+  it('links the Dioxus guide beside the other web framework guides', () => {
     const links = getDocsContextLinks('web')
     const labels = links.map(link => link.label)
 
@@ -20,7 +20,7 @@ describe('documentation context navigation', () => {
     expect(labels.indexOf('Dioxus')).toBe(labels.indexOf('Elements') + 1)
   })
 
-  test('marks the migration collection current on every version guide', () => {
+  it('marks the migration collection current on every version guide', () => {
     const links = getDocsContextLinks(undefined)
 
     const routes = [
@@ -37,12 +37,12 @@ describe('documentation context navigation', () => {
     }
   })
 
-  test('links the Lumen Classic guide from shared documentation', () => {
+  it('links the Lumen Classic guide from shared documentation', () => {
     expect(getCurrentDocsContextLink(getDocsContextLinks(undefined), '/docs/classic')?.label).toBe('Lumen Classic')
     expect(sharedDocumentationLinks.some(link => link.href === '/docs/classic')).toBe(true)
   })
 
-  test('gives every platform a focused overview and deeper navigation', () => {
+  it('gives every platform a focused overview and deeper navigation', () => {
     for (const platform of ['web', 'react-native', 'apple', 'android', 'foundations'] as const) {
       const links = getDocsContextLinks(platform)
 
@@ -51,7 +51,7 @@ describe('documentation context navigation', () => {
     }
   })
 
-  test('keeps the project overview and shared foundations visible as global documentation', () => {
+  it('keeps the project overview and shared foundations visible as global documentation', () => {
     expect(sharedDocumentationLinks.slice(0, 2)).toEqual([
       { href: '/docs', label: 'Project overview' },
       { href: '/docs/foundations', label: 'Shared foundations' }
@@ -63,7 +63,7 @@ describe('documentation context navigation', () => {
     ])
   })
 
-  test('keeps component detail routes within their platform section', () => {
+  it('keeps component detail routes within their platform section', () => {
     const webComponents = getDocsContextLinks('web').find(link => link.label === 'Components')
     const appleComponents = getDocsContextLinks('apple').find(link => link.label === 'Components')
 
@@ -71,7 +71,7 @@ describe('documentation context navigation', () => {
     expect(appleComponents && isDocsContextLinkCurrent(appleComponents, '/docs/apple/components/button')).toBe(true)
   })
 
-  test('links every platform to its dedicated playground route', () => {
+  it('links every platform to its dedicated playground route', () => {
     for (const platform of ['web', 'react-native', 'apple', 'android'] as const) {
       const playground = getDocsContextLinks(platform).find(link => link.label === 'Playground')
 
@@ -79,13 +79,13 @@ describe('documentation context navigation', () => {
     }
   })
 
-  test('does not mark anchor destinations as the current page', () => {
+  it('does not mark anchor destinations as the current page', () => {
     const install = getDocsContextLinks('react-native').find(link => link.label === 'Install')
 
     expect(install && isDocsContextLinkCurrent(install, '/docs/react-native')).toBe(false)
   })
 
-  test('links React Native to its native hook reference', () => {
+  it('links React Native to its native hook reference', () => {
     const hooks = getDocsContextLinks('react-native').find(link => link.label === 'Hooks')
 
     expect(hooks?.href).toBe('/docs/react-native/hooks')
@@ -95,7 +95,7 @@ describe('documentation context navigation', () => {
 })
 
 describe('current documentation destination', () => {
-  test.each([
+  it.each([
     ['', 'Overview'],
     ['#tokens-in-use', 'Color roles'],
     ['#composition-in-use', 'Composition'],
@@ -109,7 +109,7 @@ describe('current documentation destination', () => {
     expect(getCurrentDocsContextLink(getDocsContextLinks('foundations'), '/docs/foundations/', hash)?.label).toBe(label)
   })
 
-  test('selects dedicated native guides without leaking their state into component pages', () => {
+  it('selects dedicated native guides without leaking their state into component pages', () => {
     const links = getDocsContextLinks('apple')
 
     expect(getCurrentDocsContextLink(links, '/docs/apple/installation')?.label).toBe('Install')
@@ -117,7 +117,7 @@ describe('current documentation destination', () => {
     expect(getCurrentDocsContextLink(links, '/docs/apple/components/button', '#theme')?.label).toBe('Components')
   })
 
-  test('preserves prefix sections for child routes and rejects partial path matches', () => {
+  it('preserves prefix sections for child routes and rejects partial path matches', () => {
     const links = getDocsContextLinks('web')
 
     expect(getCurrentDocsContextLink(links, '/docs/components/button', '#api')?.label).toBe('Components')

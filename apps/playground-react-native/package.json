@@ -13,12 +13,11 @@
     "dev": "expo start",
     "generate:assets": "./scripts/generate-app-assets.sh",
     "ios": "expo start --ios",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
     "publish:expo-go": "pnpm dlx eas-cli@27.5.0 update --branch expo-go --environment production --platform all",
     "test": "vitest run --config vitest.config.mts",
+    "test:a11y:web": "node scripts/test-component-accessibility.mjs",
     "test:appearance:web": "node scripts/test-appearance.mjs",
     "test:motion:web": "node scripts/test-motion.mjs",
-    "test:a11y:web": "node scripts/test-component-accessibility.mjs",
     "typecheck": "tsc --noEmit && tsc --project plugins/tsconfig.json --noEmit",
     "web": "expo start --web"
   },
@@ -40,6 +39,7 @@
     "react-native-web": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@types/react": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

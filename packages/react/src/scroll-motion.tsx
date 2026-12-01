@@ -1,12 +1,11 @@
-import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
-
 import {
   composeClassName,
-  lumenParallaxStyleProperties,
   type LumenViewProgressRange,
+  lumenParallaxStyleProperties,
   normalizeLumenViewProgressRange,
   resolveLumenParallax
 } from '@santi020k/lumen-core'
+import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 
 type ParallaxStyle = CSSProperties & Record<`--ui-parallax-${string}`, string>
 
@@ -30,7 +29,13 @@ export const Parallax = ({ className, clip = false, from, style, to, zoom, ...pr
   const properties = lumenParallaxStyleProperties(resolveLumenParallax({ from, to, zoom }))
   const rootStyle: ParallaxStyle = { ...style, ...properties }
 
-  return <div {...props} className={composeClassName('ui-parallax', clip && 'ui-parallax--clip', className)} style={rootStyle} />
+  return (
+    <div
+      {...props}
+      className={composeClassName('ui-parallax', clip && 'ui-parallax--clip', className)}
+      style={rootStyle}
+    />
+  )
 }
 
 export interface ViewProgressProps extends ComponentPropsWithoutRef<'div'> {
@@ -46,6 +51,10 @@ export interface ViewProgressProps extends ComponentPropsWithoutRef<'div'> {
 export const ViewProgress = ({ className, range, ...props }: ViewProgressProps) => (
   <div
     {...props}
-    className={composeClassName('ui-view-progress', `ui-view-progress--${normalizeLumenViewProgressRange(range)}`, className)}
+    className={composeClassName(
+      'ui-view-progress',
+      `ui-view-progress--${normalizeLumenViewProgressRange(range)}`,
+      className
+    )}
   />
 )

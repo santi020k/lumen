@@ -8,23 +8,17 @@ export type NativePlatformId = 'android' | 'apple' | 'react-native'
 export type NativeCatalogPlatformId = NativePlatformId | 'harmonyos'
 
 export type NativeComponentCategory =
-  | 'Actions' |
-  'Data display' |
-  'Feedback' |
-  'Forms' |
-  'Foundations' |
-  'Layout' |
-  'Navigation' |
-  'WidgetKit' |
-  'macOS utilities'
+  | 'Actions'
+  | 'Data display'
+  | 'Feedback'
+  | 'Forms'
+  | 'Foundations'
+  | 'Layout'
+  | 'Navigation'
+  | 'WidgetKit'
+  | 'macOS utilities'
 
-type AppleEcosystemTargetId =
-  | 'ios' |
-  'ipad' |
-  'macos' |
-  'tvos' |
-  'visionos' |
-  'watchos'
+type AppleEcosystemTargetId = 'ios' | 'ipad' | 'macos' | 'tvos' | 'visionos' | 'watchos'
 
 interface AppleEcosystemTarget {
   id: AppleEcosystemTargetId
@@ -56,9 +50,7 @@ export interface NativeComponentDoc {
   accessibility: string
   category: NativeComponentCategory
   guidance: string
-  implementations: Partial<
-    Record<NativeCatalogPlatformId, NativeComponentImplementation>
-  >
+  implementations: Partial<Record<NativeCatalogPlatformId, NativeComponentImplementation>>
   name: string
   slug: string
   summary: string
@@ -87,10 +79,7 @@ interface ComponentDefinition {
   summary: string
 }
 
-const platformLanguages: Record<
-  NativeCatalogPlatformId,
-  NativeComponentImplementation['language']
-> = {
+const platformLanguages: Record<NativeCatalogPlatformId, NativeComponentImplementation['language']> = {
   android: 'kotlin',
   apple: 'swift',
   harmonyos: 'arkts',
@@ -105,10 +94,7 @@ const platformDefaultMaturity: Record<NativeCatalogPlatformId, NativeComponentMa
   'react-native': 'Supported'
 }
 
-const appleEcosystemTargets: Record<
-  AppleEcosystemTargetId,
-  AppleEcosystemTarget
-> = {
+const appleEcosystemTargets: Record<AppleEcosystemTargetId, AppleEcosystemTarget> = {
   ios: { id: 'ios', label: 'iPhone', minimumVersion: 'iOS 16+' },
   ipad: { id: 'ipad', label: 'iPad', minimumVersion: 'iPadOS 16+' },
   macos: { id: 'macos', label: 'Mac', minimumVersion: 'macOS 13+' },
@@ -133,10 +119,7 @@ const applePhoneTabletAndMacTargets = [
   appleEcosystemTargets.visionos
 ]
 
-const applePhoneAndTabletTargets = [
-  appleEcosystemTargets.ios,
-  appleEcosystemTargets.ipad
-]
+const applePhoneAndTabletTargets = [appleEcosystemTargets.ios, appleEcosystemTargets.ipad]
 
 const applePhoneTabletAndMacOnlySlugs = new Set([
   'backdrop',
@@ -196,12 +179,7 @@ const applePhoneTabletAndMacOnlySlugs = new Set([
 const appleMacOnlySlugs = new Set(['shortcut-recorder', 'symbol-picker'])
 const applePhoneOnlySlugs = new Set(['tab-accessory', 'tab-bar-minimization'])
 
-const appleWidgetSlugs = new Set([
-  'widget-badge',
-  'widget-compact-stat',
-  'widget-icon',
-  'widget-text'
-])
+const appleWidgetSlugs = new Set(['widget-badge', 'widget-compact-stat', 'widget-icon', 'widget-text'])
 
 const getAppleAvailability = (slug: string): AppleEcosystemTarget[] => {
   if (slug === 'mentions') {
@@ -234,26 +212,18 @@ const getAppleAvailability = (slug: string): AppleEcosystemTarget[] => {
   }
 
   if (slug === 'menu') {
-    return [
-      ...applePhoneTabletAndMacTargets,
-      { ...appleEcosystemTargets.tvos, minimumVersion: 'tvOS 17+' }
-    ]
+    return [...applePhoneTabletAndMacTargets, { ...appleEcosystemTargets.tvos, minimumVersion: 'tvOS 17+' }]
   }
 
   if (slug === 'share-button') {
-    return [
-      ...applePhoneTabletAndMacTargets,
-      appleEcosystemTargets.watchos
-    ]
+    return [...applePhoneTabletAndMacTargets, appleEcosystemTargets.watchos]
   }
 
   return appleApplicationTargets
 }
 
-const platformValue = (
-  value: PlatformValue,
-  platform: NativeCatalogPlatformId
-): string => (typeof value === 'string' ? value : (value[platform] ?? '—'))
+const platformValue = (value: PlatformValue, platform: NativeCatalogPlatformId): string =>
+  typeof value === 'string' ? value : (value[platform] ?? '—')
 
 const property = (
   name: PlatformValue,
@@ -262,9 +232,7 @@ const property = (
   description: string
 ): ComponentProperty => ({ defaultValue, description, name, values })
 
-const createComponent = (
-  definition: ComponentDefinition
-): NativeComponentDoc => {
+const createComponent = (definition: ComponentDefinition): NativeComponentDoc => {
   const implementations: NativeComponentDoc['implementations'] = {}
 
   for (const platform of ['react-native', 'apple', 'android', 'harmonyos'] as const) {
@@ -273,15 +241,12 @@ const createComponent = (
 
     if (!example || !exportName) continue
 
-    let appleFields: Required<Pick<
-      NativeComponentImplementation,
-      'appleAvailability' | 'packageName'
-    >> | Record<string, never> = {}
+    let appleFields:
+      | Required<Pick<NativeComponentImplementation, 'appleAvailability' | 'packageName'>>
+      | Record<string, never> = {}
 
     if (platform === 'apple') {
-      const packageName = appleWidgetSlugs.has(definition.slug) ?
-        'LumenWidgetUI' :
-        'LumenUI'
+      const packageName = appleWidgetSlugs.has(definition.slug) ? 'LumenWidgetUI' : 'LumenUI'
 
       appleFields = {
         appleAvailability: getAppleAvailability(definition.slug),
@@ -346,12 +311,7 @@ const chartDefinition = (
       'Use canonical visualization tokens and keep the application data model explicit. Provide a concise factual label, and retain the readable native fallback supplied by the component.',
     name,
     properties: [
-      property(
-        'label',
-        'String',
-        'Required',
-        'Provides the concise accessible name for the visualization.'
-      ),
+      property('label', 'String', 'Required', 'Provides the concise accessible name for the visualization.'),
       property(
         dataName,
         'Typed native chart data',
@@ -419,7 +379,8 @@ const chartDefinitions: ComponentDefinition[] = [
     category: 'Data display',
     summary: 'Rank categories using a dot and a zero-based stem.',
     accessibility: 'Keeps category labels and exact values available independently of the decorative stems and dots.',
-    guidance: 'Preserve missing measurements as null and provide a zero-inclusive domain. The application owns row ordering.',
+    guidance:
+      'Preserve missing measurements as null and provide a zero-inclusive domain. The application owns row ordering.',
     exports: { android: 'LumenLollipopChart', apple: 'LumenLollipopChart', 'react-native': 'LumenLollipopChart' },
     examples: {
       android: `LumenLollipopChart(
@@ -445,11 +406,36 @@ const chartDefinitions: ComponentDefinition[] = [
 />`
     },
     properties: [
-      property('data', 'LumenComparisonDatum[]', 'Required', 'Unique id, category label, nullable finite value, optional reference and tone. Input order is preserved.'),
-      property('label, heading, description', 'String', 'label required', 'Provides the accessible name and optional visible context.'),
-      property('domain', 'Finite numeric range', 'Automatic', 'Includes zero and all displayed measurements. React Native uses { min, max }; SwiftUI and Compose use closed ranges.'),
-      property('valueLabel, labels', 'Localized chart labels', 'English', 'Names the measure and localizes empty, missing, invalid, and disclosure text.'),
-      property('formatValue / labels.formatValue', 'Number formatter', 'Platform default', 'React Native accepts formatValue; SwiftUI and Compose use labels.formatValue.'),
+      property(
+        'data',
+        'LumenComparisonDatum[]',
+        'Required',
+        'Unique id, category label, nullable finite value, optional reference and tone. Input order is preserved.'
+      ),
+      property(
+        'label, heading, description',
+        'String',
+        'label required',
+        'Provides the accessible name and optional visible context.'
+      ),
+      property(
+        'domain',
+        'Finite numeric range',
+        'Automatic',
+        'Includes zero and all displayed measurements. React Native uses { min, max }; SwiftUI and Compose use closed ranges.'
+      ),
+      property(
+        'valueLabel, labels',
+        'Localized chart labels',
+        'English',
+        'Names the measure and localizes empty, missing, invalid, and disclosure text.'
+      ),
+      property(
+        'formatValue / labels.formatValue',
+        'Number formatter',
+        'Platform default',
+        'React Native accepts formatValue; SwiftUI and Compose use labels.formatValue.'
+      ),
       property('showData', 'Boolean', 'true', 'Provides the expandable exact values.')
     ]
   },
@@ -459,7 +445,8 @@ const chartDefinitions: ComponentDefinition[] = [
     category: 'Data display',
     summary: 'Compare two measurements per category with connected dots.',
     accessibility: 'Keeps exact values available and uses filled and outlined dots for paired measurements.',
-    guidance: 'Preserve missing measurements as null and provide a zero-inclusive domain. The application owns row ordering.',
+    guidance:
+      'Preserve missing measurements as null and provide a zero-inclusive domain. The application owns row ordering.',
     exports: { android: 'LumenDumbbellChart', apple: 'LumenDumbbellChart', 'react-native': 'LumenDumbbellChart' },
     examples: {
       android: `LumenDumbbellChart(
@@ -497,11 +484,36 @@ const chartDefinitions: ComponentDefinition[] = [
 />`
     },
     properties: [
-      property('data', 'LumenComparisonDatum[]', 'Required', 'Unique id, category label, nullable finite value, optional reference and tone. Input order is preserved.'),
-      property('label, heading, description', 'String', 'label required', 'Provides the accessible name and optional visible context.'),
-      property('domain', 'Finite numeric range', 'Automatic', 'Includes zero and all displayed measurements. React Native uses { min, max }; SwiftUI and Compose use closed ranges.'),
-      property('valueLabel, labels', 'Localized chart labels', 'English', 'Names the measure and localizes empty, missing, invalid, and disclosure text. DumbbellChart also accepts referenceLabel (Before).'),
-      property('formatValue / labels.formatValue', 'Number formatter', 'Platform default', 'React Native accepts formatValue; SwiftUI and Compose use labels.formatValue.'),
+      property(
+        'data',
+        'LumenComparisonDatum[]',
+        'Required',
+        'Unique id, category label, nullable finite value, optional reference and tone. Input order is preserved.'
+      ),
+      property(
+        'label, heading, description',
+        'String',
+        'label required',
+        'Provides the accessible name and optional visible context.'
+      ),
+      property(
+        'domain',
+        'Finite numeric range',
+        'Automatic',
+        'Includes zero and all displayed measurements. React Native uses { min, max }; SwiftUI and Compose use closed ranges.'
+      ),
+      property(
+        'valueLabel, labels',
+        'Localized chart labels',
+        'English',
+        'Names the measure and localizes empty, missing, invalid, and disclosure text. DumbbellChart also accepts referenceLabel (Before).'
+      ),
+      property(
+        'formatValue / labels.formatValue',
+        'Number formatter',
+        'Platform default',
+        'React Native accepts formatValue; SwiftUI and Compose use labels.formatValue.'
+      ),
       property('showData', 'Boolean', 'true', 'Provides the expandable exact values.')
     ]
   },
@@ -511,18 +523,32 @@ const chartDefinitions: ComponentDefinition[] = [
     category: 'Data display',
     summary: 'Shows daily activity with explicit missing dates and a numeric intensity legend.',
     accessibility: 'Retains exact date and value facts, including when the visible data list is hidden.',
-    guidance: 'Use Gregorian date-only identities and an inclusive range of at most 3660 days. Missing days stay distinct from zero.',
+    guidance:
+      'Use Gregorian date-only identities and an inclusive range of at most 3660 days. Missing days stay distinct from zero.',
     exports: { android: 'LumenCalendarHeatmap', apple: 'LumenCalendarHeatmap', 'react-native': 'LumenCalendarHeatmap' },
     examples: {
-      android: 'LumenCalendarHeatmap(data = listOf(LumenCalendarHeatmapDatum("2026-08-01", 3.0)), label = "Daily activity", startDate = "2026-08-01", endDate = "2026-08-28")',
-      apple: 'LumenCalendarHeatmap(data: [.init(date: "2026-08-01", value: 3)], label: "Daily activity", startDate: "2026-08-01", endDate: "2026-08-28")',
-      'react-native': '<LumenCalendarHeatmap label="Daily activity" startDate="2026-08-01" endDate="2026-08-28" data={[{ date: "2026-08-01", value: 3 }]} />'
+      android:
+        'LumenCalendarHeatmap(data = listOf(LumenCalendarHeatmapDatum("2026-08-01", 3.0)), label = "Daily activity", startDate = "2026-08-01", endDate = "2026-08-28")',
+      apple:
+        'LumenCalendarHeatmap(data: [.init(date: "2026-08-01", value: 3)], label: "Daily activity", startDate: "2026-08-01", endDate: "2026-08-28")',
+      'react-native':
+        '<LumenCalendarHeatmap label="Daily activity" startDate="2026-08-01" endDate="2026-08-28" data={[{ date: "2026-08-01", value: 3 }]} />'
     },
     properties: [
       property('data', 'LumenCalendarHeatmapDatum[]', 'Required', 'Date-only identity and nullable finite value.'),
-      property('startDate, endDate', 'YYYY-MM-DD', 'Required', 'Inclusive range. Duplicate, invalid or out-of-range dates fail closed.'),
+      property(
+        'startDate, endDate',
+        'YYYY-MM-DD',
+        'Required',
+        'Inclusive range. Duplicate, invalid or out-of-range dates fail closed.'
+      ),
       property('weekStartsOn', '0 or 1', '0', 'Sunday or Monday. weekdayLabels is always Sunday-indexed.'),
-      property('formatDate, labels', 'Localized formatters and labels', 'Platform defaults', 'Formats dates and exact measurements consistently.'),
+      property(
+        'formatDate, labels',
+        'Localized formatters and labels',
+        'Platform defaults',
+        'Formats dates and exact measurements consistently.'
+      ),
       property('showData', 'Boolean', 'true', 'Provides the visible expandable exact values.')
     ]
   },
@@ -535,11 +561,22 @@ const chartDefinitions: ComponentDefinition[] = [
     guidance: 'Preserve input order and use aligned cohorts. Applications own conversion percentages and aggregation.',
     exports: { android: 'LumenFunnelChart', apple: 'LumenFunnelChart', 'react-native': 'LumenFunnelChart' },
     examples: {
-      android: 'LumenFunnelChart(data = listOf(LumenFunnelDatum("visits", "Visits", 4800.0)), label = "Activation funnel")',
+      android:
+        'LumenFunnelChart(data = listOf(LumenFunnelDatum("visits", "Visits", 4800.0)), label = "Activation funnel")',
       apple: 'LumenFunnelChart(data: [.init(id: "visits", label: "Visits", value: 4800)], label: "Activation funnel")',
-      'react-native': '<LumenFunnelChart label="Activation funnel" data={[{ id: "visits", label: "Visits", value: 4800 }]} />'
+      'react-native':
+        '<LumenFunnelChart label="Activation funnel" data={[{ id: "visits", label: "Visits", value: 4800 }]} />'
     },
-    properties: [property('data', 'LumenFunnelDatum[]', 'Required', 'Unique nonempty IDs, labels, nullable nonnegative finite values, and optional tone.'), property('labels', 'Localized chart labels', 'English', 'Formats exact values and empty/invalid/missing states.'), property('showData', 'Boolean', 'true', 'Provides the visible expandable exact values.')]
+    properties: [
+      property(
+        'data',
+        'LumenFunnelDatum[]',
+        'Required',
+        'Unique nonempty IDs, labels, nullable nonnegative finite values, and optional tone.'
+      ),
+      property('labels', 'Localized chart labels', 'English', 'Formats exact values and empty/invalid/missing states.'),
+      property('showData', 'Boolean', 'true', 'Provides the visible expandable exact values.')
+    ]
   },
   {
     name: 'Box plot',
@@ -547,14 +584,33 @@ const chartDefinitions: ComponentDefinition[] = [
     category: 'Data display',
     summary: 'Shows precomputed quartiles, whiskers and outliers on one numeric scale.',
     accessibility: 'Provides exact statistics with a contrasting median and outlined outliers.',
-    guidance: 'Supply ordered statistics or five null values for a missing summary. Applications own statistical methods.',
+    guidance:
+      'Supply ordered statistics or five null values for a missing summary. Applications own statistical methods.',
     exports: { android: 'LumenBoxPlot', apple: 'LumenBoxPlot', 'react-native': 'LumenBoxPlot' },
     examples: {
-      android: 'LumenBoxPlot(data = listOf(LumenBoxPlotDatum("north", "North", 12.0, 22.0, 31.0, 44.0, 61.0)), label = "Response distribution")',
-      apple: 'LumenBoxPlot(data: [.init(id: "north", label: "North", min: 12, q1: 22, median: 31, q3: 44, max: 61)], label: "Response distribution")',
-      'react-native': '<LumenBoxPlot label="Response distribution" data={[{ id: "north", label: "North", min: 12, q1: 22, median: 31, q3: 44, max: 61 }]} />'
+      android:
+        'LumenBoxPlot(data = listOf(LumenBoxPlotDatum("north", "North", 12.0, 22.0, 31.0, 44.0, 61.0)), label = "Response distribution")',
+      apple:
+        'LumenBoxPlot(data: [.init(id: "north", label: "North", min: 12, q1: 22, median: 31, q3: 44, max: 61)], label: "Response distribution")',
+      'react-native':
+        '<LumenBoxPlot label="Response distribution" data={[{ id: "north", label: "North", min: 12, q1: 22, median: 31, q3: 44, max: 61 }]} />'
     },
-    properties: [property('data', 'LumenBoxPlotDatum[]', 'Required', 'Precomputed min/q1/median/q3/max plus optional finite outliers. min/max are whisker bounds.'), property('domain', 'Finite numeric range', 'Automatic', 'Encloses every statistic and outlier.'), property('statisticLabels, labels', 'Localized statistic names and formatting', 'English', 'Names quartiles, median, whiskers and outliers.'), property('showData', 'Boolean', 'true', 'Provides the visible expandable exact statistics.')]
+    properties: [
+      property(
+        'data',
+        'LumenBoxPlotDatum[]',
+        'Required',
+        'Precomputed min/q1/median/q3/max plus optional finite outliers. min/max are whisker bounds.'
+      ),
+      property('domain', 'Finite numeric range', 'Automatic', 'Encloses every statistic and outlier.'),
+      property(
+        'statisticLabels, labels',
+        'Localized statistic names and formatting',
+        'English',
+        'Names quartiles, median, whiskers and outliers.'
+      ),
+      property('showData', 'Boolean', 'true', 'Provides the visible expandable exact statistics.')
+    ]
   },
   {
     name: 'Bullet chart',
@@ -562,18 +618,40 @@ const chartDefinitions: ComponentDefinition[] = [
     category: 'Data display',
     summary: 'Compare an actual value with a target and labeled performance ranges.',
     accessibility: 'Exposes exact actual, target, and range values; missing values remain distinct from zero.',
-    guidance: 'Use a domain that includes zero and every supplied measurement. Localize targetLabel and labels for the application.',
+    guidance:
+      'Use a domain that includes zero and every supplied measurement. Localize targetLabel and labels for the application.',
     exports: { android: 'LumenBulletChart', apple: 'LumenBulletChart', 'react-native': 'LumenBulletChart' },
     examples: {
       android: 'LumenBulletChart(value = 86.0, target = 95.0, label = "On-time delivery", domain = 0.0..100.0)',
       apple: 'LumenBulletChart(label: "On-time delivery", value: 86, target: 95, domain: 0...100)',
-      'react-native': '<LumenBulletChart label="On-time delivery" value={86} target={95} domain={{ min: 0, max: 100 }} />'
+      'react-native':
+        '<LumenBulletChart label="On-time delivery" value={86} target={95} domain={{ min: 0, max: 100 }} />'
     },
     properties: [
-      property('value, target', 'Nullable measurement, finite target', 'Required', 'Null is unavailable; zero is a measured value.'),
-      property('ranges', 'LumenBulletRange[]', '[]', 'Uses labeled finite range ends sorted without changing the source data.'),
-      property('domain', 'Finite numeric range', 'Automatic', 'Includes zero, target, actual, and all ranges; invalid input fails closed.'),
-      property('labels, targetLabel, valueLabel', 'Localized chart labels', 'English', 'Labels the summary, visible measurements, and exact data list.'),
+      property(
+        'value, target',
+        'Nullable measurement, finite target',
+        'Required',
+        'Null is unavailable; zero is a measured value.'
+      ),
+      property(
+        'ranges',
+        'LumenBulletRange[]',
+        '[]',
+        'Uses labeled finite range ends sorted without changing the source data.'
+      ),
+      property(
+        'domain',
+        'Finite numeric range',
+        'Automatic',
+        'Includes zero, target, actual, and all ranges; invalid input fails closed.'
+      ),
+      property(
+        'labels, targetLabel, valueLabel',
+        'Localized chart labels',
+        'English',
+        'Labels the summary, visible measurements, and exact data list.'
+      ),
       property('showData', 'Boolean', 'true', 'Provides the expandable actual, target, and range boundaries.')
     ]
   },
@@ -673,24 +751,14 @@ const sharedDefinitions: ComponentDefinition[] = [
           'LumenColorSchemePreference.System',
           'Follows the system color mode or forces light or dark.'
         ),
-        property(
-          'fillsParent',
-          'boolean',
-          'true',
-          'Fills the parent; pass false to hug the content.'
-        ),
+        property('fillsParent', 'boolean', 'true', 'Fills the parent; pass false to hug the content.'),
         property(
           'lightColors / darkColors',
           'LumenColorPalette',
           'LumenColors.light / LumenColors.dark',
           'Replaces the semantic palette for a color mode. Read once, when the theme appears.'
         ),
-        property(
-          'content',
-          'Trailing closure',
-          'Required',
-          'Provides Lumen theme values to the descendant tree.'
-        )
+        property('content', 'Trailing closure', 'Required', 'Provides Lumen theme values to the descendant tree.')
       ]
     },
     slug: 'theme',
@@ -739,12 +807,7 @@ const sharedDefinitions: ComponentDefinition[] = [
         'Required',
         'The text content.'
       ),
-      property(
-        'variant',
-        'body · caption · label · title',
-        'body',
-        'Selects the shared typography role.'
-      ),
+      property('variant', 'body · caption · label · title', 'body', 'Selects the shared typography role.'),
       property(
         'tone',
         'default · soft · muted · success · warning · danger',
@@ -764,12 +827,7 @@ const sharedDefinitions: ComponentDefinition[] = [
     ],
     platformProperties: {
       harmonyos: [
-        property(
-          'text',
-          'ResourceStr',
-          'Empty string',
-          'The text content.'
-        ),
+        property('text', 'ResourceStr', 'Empty string', 'The text content.'),
         property(
           'variant',
           'LumenTextVariant.Body · Caption · Label · Title',
@@ -785,8 +843,7 @@ const sharedDefinitions: ComponentDefinition[] = [
       ]
     },
     slug: 'text',
-    summary:
-      'Render native text with shared typography variants and semantic color tones.'
+    summary: 'Render native text with shared typography variants and semantic color tones.'
   },
   {
     accessibility:
@@ -821,24 +878,9 @@ const sharedDefinitions: ComponentDefinition[] = [
       'Use surfaces to express hierarchy through semantic canvas, surface, muted, and strong roles. Do not hardcode a parallel set of background colors.',
     name: 'Surface',
     properties: [
-      property(
-        'tone',
-        'canvas · surface · muted · strong',
-        'surface',
-        'Selects the semantic background role.'
-      ),
-      property(
-        'padding',
-        'none · sm · md · lg',
-        'md',
-        'Applies generated platform spacing.'
-      ),
-      property(
-        'radius',
-        'none · sm · md · lg',
-        'md',
-        'Applies a generated corner radius.'
-      ),
+      property('tone', 'canvas · surface · muted · strong', 'surface', 'Selects the semantic background role.'),
+      property('padding', 'none · sm · md · lg', 'md', 'Applies generated platform spacing.'),
+      property('radius', 'none · sm · md · lg', 'md', 'Applies a generated corner radius.'),
       property(
         { android: 'modifier', apple: 'content', 'react-native': 'style' },
         'Native composition API',
@@ -872,17 +914,11 @@ const sharedDefinitions: ComponentDefinition[] = [
           'false',
           'Fills the parent width. ArkUI ignores universal attributes on a trailing-closure component.'
         ),
-        property(
-          'content',
-          'Trailing closure',
-          'Empty',
-          'Composes the surface body.'
-        )
+        property('content', 'Trailing closure', 'Empty', 'Composes the surface body.')
       ]
     },
     slug: 'surface',
-    summary:
-      'Compose content on semantic native backgrounds with shared padding and radius roles.'
+    summary: 'Compose content on semantic native backgrounds with shared padding and radius roles.'
   },
   {
     accessibility:
@@ -947,12 +983,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'nil',
         'Names a meaningful icon for assistive technology.'
       ),
-      property(
-        'size',
-        'sm · md · lg',
-        'md',
-        'Uses a 16, 20, or 24 unit icon size.'
-      ),
+      property('size', 'sm · md · lg', 'md', 'Uses a 16, 20, or 24 unit icon size.'),
       property(
         { android: 'tint', apple: 'color', 'react-native': 'color' },
         'Native color',
@@ -961,8 +992,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       )
     ],
     slug: 'icon',
-    summary:
-      'Display the complete shared interface and brand catalog, with platform-native escape hatches.'
+    summary: 'Display the complete shared interface and brand catalog, with platform-native escape hatches.'
   },
   {
     accessibility:
@@ -1024,18 +1054,8 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Required',
         'Runs the action.'
       ),
-      property(
-        'intent',
-        'primary · secondary · quiet · danger',
-        'quiet',
-        'Selects the semantic action treatment.'
-      ),
-      property(
-        'size',
-        'sm · md · lg',
-        'md',
-        'Selects shared icon and control metrics.'
-      ),
+      property('intent', 'primary · secondary · quiet · danger', 'quiet', 'Selects the semantic action treatment.'),
+      property('size', 'sm · md · lg', 'md', 'Selects shared icon and control metrics.'),
       property(
         {
           android: 'enabled',
@@ -1048,8 +1068,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       )
     ],
     slug: 'icon-button',
-    summary:
-      'Trigger a native action with a required accessible label and platform icon.'
+    summary: 'Trigger a native action with a required accessible label and platform icon.'
   },
   {
     accessibility:
@@ -1102,24 +1121,9 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Required',
         'Runs the button action.'
       ),
-      property(
-        'intent',
-        'primary · secondary · quiet · danger',
-        'primary',
-        'Selects semantic emphasis.'
-      ),
-      property(
-        'size',
-        'sm · md · lg',
-        'md',
-        'Selects shared control height and padding.'
-      ),
-      property(
-        'loading',
-        'Boolean',
-        'false',
-        'Shows native progress and prevents activation.'
-      ),
+      property('intent', 'primary · secondary · quiet · danger', 'primary', 'Selects semantic emphasis.'),
+      property('size', 'sm · md · lg', 'md', 'Selects shared control height and padding.'),
+      property('loading', 'Boolean', 'false', 'Shows native progress and prevents activation.'),
       property(
         {
           android: 'enabled',
@@ -1139,18 +1143,8 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     ],
     platformProperties: {
       harmonyos: [
-        property(
-          'label',
-          'ResourceStr',
-          'Empty string',
-          'Provides the visible button label.'
-        ),
-        property(
-          'onPress',
-          '() => void',
-          'No action',
-          'Runs the button action.'
-        ),
+        property('label', 'ResourceStr', 'Empty string', 'Provides the visible button label.'),
+        property('onPress', '() => void', 'No action', 'Runs the button action.'),
         property(
           'intent',
           'LumenButtonIntent.Primary · Secondary · Quiet · Success · Danger',
@@ -1169,17 +1163,11 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
           'false / "Loading"',
           'Shows native progress, announces the loading label, and prevents activation.'
         ),
-        property(
-          'isDisabled',
-          'boolean',
-          'false',
-          'Controls native disabled state.'
-        )
+        property('isDisabled', 'boolean', 'false', 'Controls native disabled state.')
       ]
     },
     slug: 'button',
-    summary:
-      'Run native actions with shared intent, size, loading, and disabled contracts.'
+    summary: 'Run native actions with shared intent, size, loading, and disabled contracts.'
   },
   {
     accessibility:
@@ -1249,12 +1237,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Names the field.'
       ),
       property('size', 'sm · md · lg', 'md', 'Selects shared control metrics.'),
-      property(
-        'error',
-        'Boolean',
-        'false',
-        'Applies the semantic invalid treatment.'
-      ),
+      property('error', 'Boolean', 'false', 'Applies the semantic invalid treatment.'),
       property(
         {
           android: 'enabled',
@@ -1268,18 +1251,8 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     ],
     platformProperties: {
       harmonyos: [
-        property(
-          'value',
-          'string',
-          'Empty string',
-          'Stores the current native input value.'
-        ),
-        property(
-          'onValueChange',
-          '(value: string) => void',
-          'No action',
-          'Updates application state.'
-        ),
+        property('value', 'string', 'Empty string', 'Stores the current native input value.'),
+        property('onValueChange', '(value: string) => void', 'No action', 'Updates application state.'),
         property(
           'label / placeholder',
           'string / string',
@@ -1298,27 +1271,15 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
           'false / empty string',
           'Applies the semantic invalid treatment and adds the error text to the input description.'
         ),
-        property(
-          'isDisabled',
-          'boolean',
-          'false',
-          'Controls native editing state.'
-        ),
-        property(
-          'inputType',
-          'ArkUI InputType',
-          'InputType.Normal',
-          'Selects the native keyboard and input behavior.'
-        )
+        property('isDisabled', 'boolean', 'false', 'Controls native editing state.'),
+        property('inputType', 'ArkUI InputType', 'InputType.Normal', 'Selects the native keyboard and input behavior.')
       ]
     },
     slug: 'text-field',
-    summary:
-      'Collect a single line of text using each platform’s native input and focus behavior.'
+    summary: 'Collect a single line of text using each platform’s native input and focus behavior.'
   },
   {
-    accessibility:
-      'Badge text remains available to assistive technology. Do not encode status only through tone.',
+    accessibility: 'Badge text remains available to assistive technology. Do not encode status only through tone.',
     category: 'Data display',
     examples: {
       android: `LumenBadge(
@@ -1326,11 +1287,15 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     tone = LumenBadgeTone.Success
 )`,
       apple: 'LumenBadge("Active", tone: .success)',
+      harmonyos: `LumenTheme() {
+  LumenBadge({ label: 'Active', tone: LumenBadgeTone.Success })
+}`,
       'react-native': '<LumenBadge tone="success">Active</LumenBadge>'
     },
     exports: {
       android: 'LumenBadge',
       apple: 'LumenBadge',
+      harmonyos: 'LumenBadge',
       'react-native': 'LumenBadge'
     },
     guidance:
@@ -1360,26 +1325,34 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Adds platform-native layout adjustments.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('label', 'ResourceStr', 'Empty string', 'Provides the visible status text.'),
+        property('tone', 'LumenBadgeTone', 'LumenBadgeTone.Neutral', 'Selects the semantic foreground and background.')
+      ]
+    },
     slug: 'badge',
-    summary:
-      'Display compact native status and classification labels using semantic tones.'
+    summary: 'Display compact native status and classification labels using semantic tones.'
   },
   {
-    accessibility:
-      'The divider is decorative and is hidden from assistive technology.',
+    accessibility: 'The divider is decorative and is hidden from assistive technology.',
     category: 'Layout',
     examples: {
       android: 'LumenDivider()',
       apple: 'LumenDivider()',
+      harmonyos: `LumenTheme() {
+  LumenDivider()
+}`,
       'react-native': '<LumenDivider />'
     },
     exports: {
       android: 'LumenDivider',
       apple: 'LumenDivider',
+      harmonyos: 'LumenDivider',
       'react-native': 'LumenDivider'
     },
     guidance:
-      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native supports orientation="vertical" inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI and Compose currently expose horizontal dividers. Avoid creating dense grids of lines.',
+      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native supports orientation="vertical" inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI, Compose, and ArkUI expose horizontal dividers. The ArkUI divider fills its parent width and uses the theme line color. Avoid creating dense grids of lines.',
     name: 'Divider',
     properties: [
       property(
@@ -1392,33 +1365,30 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         '—',
         'Controls placement and length.'
       ),
-      property(
-        'color',
-        'Semantic line role',
-        'line',
-        'Uses the generated divider color.'
-      )
+      property('color', 'Semantic line role', 'line', 'Uses the generated divider color.')
     ],
+    platformProperties: { harmonyos: [] },
     slug: 'divider',
-    summary:
-      'Separate related native content with the shared semantic line role.'
+    summary: 'Separate related native content with the shared semantic line role.'
   },
   {
-    accessibility:
-      'The spinner exposes a native progress role and an accessible loading label.',
+    accessibility: 'The spinner exposes a native progress role and an accessible loading label.',
     category: 'Feedback',
     examples: {
       android: 'LumenSpinner(label = "Loading projects")',
       apple: 'LumenSpinner(label: "Loading projects")',
+      harmonyos: `LumenTheme() {
+  LumenSpinner({ label: 'Loading projects' })
+}`,
       'react-native': '<LumenSpinner accessibilityLabel="Loading projects" />'
     },
     exports: {
       android: 'LumenSpinner',
       apple: 'LumenSpinner',
+      harmonyos: 'LumenSpinner',
       'react-native': 'LumenSpinner'
     },
-    guidance:
-      'Use for indeterminate waits. If progress can be measured, prefer Progress and report the current value.',
+    guidance: 'Use for indeterminate waits. If progress can be measured, prefer Progress and report the current value.',
     name: 'Spinner',
     properties: [
       property(
@@ -1431,12 +1401,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Loading',
         'Names the operation for assistive technology.'
       ),
-      property(
-        'color',
-        'Native color',
-        'brand',
-        'Overrides the semantic progress color.'
-      ),
+      property('color', 'Native color', 'brand', 'Overrides the semantic progress color.'),
       property(
         {
           android: 'modifier',
@@ -1448,9 +1413,21 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Adjusts native size or layout.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('label', 'string', 'Loading', 'Names the operation for assistive technology.'),
+        property(
+          'decorative',
+          'boolean',
+          'false',
+          'Hides the spinner from assistive technology when another element describes loading.'
+        ),
+        property('indicatorSize', 'number', 'LumenSpacing.xl', 'Sets the indicator diameter in vp.'),
+        property('tint', 'string', 'Empty string', 'Overrides the brand color.')
+      ]
+    },
     slug: 'spinner',
-    summary:
-      'Communicate an indeterminate native loading state with a semantic brand treatment.'
+    summary: 'Communicate an indeterminate native loading state with a semantic brand treatment.'
   },
   {
     accessibility:
@@ -1543,17 +1520,11 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
           'undefined / false',
           'Makes the whole card a native button and controls its disabled state.'
         ),
-        property(
-          'content',
-          'Trailing closure',
-          'Empty',
-          'Composes the card body.'
-        )
+        property('content', 'Trailing closure', 'Empty', 'Composes the card body.')
       ]
     },
     slug: 'card',
-    summary:
-      'Group related native content on a bordered semantic surface with optional card-level action.'
+    summary: 'Group related native content on a bordered semantic surface with optional card-level action.'
   },
   {
     accessibility:
@@ -1566,6 +1537,13 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       apple: `LumenAlert(variant: .success) {
     Text("Profile synced")
 }`,
+      harmonyos: `LumenTheme() {
+  LumenAlert({
+    variant: LumenAlertVariant.Success,
+    title: 'Profile synced',
+    description: 'Available offline.'
+  })
+}`,
       'react-native': `<LumenAlert variant="success">
   <LumenAlertTitle>Profile synced</LumenAlertTitle>
   <LumenAlertDescription>Available offline.</LumenAlertDescription>
@@ -1574,6 +1552,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     exports: {
       android: 'LumenAlert',
       apple: 'LumenAlert',
+      harmonyos: 'LumenAlert',
       'react-native': 'LumenAlert'
     },
     guidance:
@@ -1613,9 +1592,26 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'React Native uses explicit text roles because View does not inherit text color.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property(
+          'title / description',
+          'string / string',
+          'Empty strings',
+          'Provides the heading and supporting text.'
+        ),
+        property(
+          'variant',
+          'LumenAlertVariant',
+          'LumenAlertVariant.Default',
+          'Selects the neutral, destructive, success, or warning treatment.'
+        ),
+        property('fillsWidth', 'boolean', 'true', 'Sets the minimum width to the parent width.'),
+        property('content', '@BuilderParam () => void', 'Empty builder', 'Adds native content below the message.')
+      ]
+    },
     slug: 'alert',
-    summary:
-      'Present inline native feedback using shared neutral, destructive, success, and warning treatments.'
+    summary: 'Present inline native feedback using shared neutral, destructive, success, and warning treatments.'
   },
   {
     accessibility:
@@ -1630,6 +1626,9 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     value: 72,
     label: "Profile completion"
 )`,
+      harmonyos: `LumenTheme() {
+  LumenProgress({ value: 72, max: 100, label: 'Profile completion' })
+}`,
       'react-native': `<LumenProgress
   value={72}
   label="Profile completion"
@@ -1638,6 +1637,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     exports: {
       android: 'LumenProgress',
       apple: 'LumenProgress',
+      harmonyos: 'LumenProgress',
       'react-native': 'LumenProgress'
     },
     guidance:
@@ -1668,9 +1668,15 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Adjusts native layout or optional indicator color.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('value', 'number', '0', 'Sets the current value within the range from zero to max.'),
+        property('max', 'number', '100', 'Sets a finite positive maximum.'),
+        property('label', 'string', 'Progress', 'Names the measured operation.')
+      ]
+    },
     slug: 'progress',
-    summary:
-      'Show normalized determinate progress with native accessibility semantics.'
+    summary: 'Show normalized determinate progress with native accessibility semantics.'
   },
   {
     accessibility:
@@ -1685,6 +1691,9 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     height: 16,
     label: "Loading profile"
 )`,
+      harmonyos: `LumenTheme() {
+  LumenSkeleton({ blockHeight: 16, label: 'Loading profile' })
+}`,
       'react-native': `<LumenSkeleton
   height={16}
   label="Loading profile"
@@ -1693,18 +1702,14 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     exports: {
       android: 'LumenSkeleton',
       apple: 'LumenSkeleton',
+      harmonyos: 'LumenSkeleton',
       'react-native': 'LumenSkeleton'
     },
     guidance:
       'Use several decorative shapes inside one labeled loading region, or label a single skeleton when it is the only loading indicator. Do not announce every placeholder line.',
     name: 'Skeleton',
     properties: [
-      property(
-        'shape',
-        'text · rectangle · circle',
-        'text',
-        'Selects the placeholder geometry.'
-      ),
+      property('shape', 'text · rectangle · circle', 'text', 'Selects the placeholder geometry.'),
       property(
         'width',
         { android: 'Dp?', apple: 'CGFloat?', 'react-native': 'DimensionValue' },
@@ -1717,16 +1722,32 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         '16',
         'Provides a positive finite height; invalid values normalize to 16.'
       ),
-      property(
-        'label',
-        'String?',
-        'nil',
-        'Exposes an indeterminate loading state instead of decorative content.'
-      )
+      property('label', 'String?', 'nil', 'Exposes an indeterminate loading state instead of decorative content.')
     ],
+    platformProperties: {
+      harmonyos: [
+        property(
+          'shape',
+          'LumenSkeletonShape',
+          'LumenSkeletonShape.Text',
+          'Selects text, rectangle, or circle geometry.'
+        ),
+        property(
+          'blockWidth / blockHeight',
+          'number / number',
+          '0 / 16',
+          'Sets dimensions in vp. Zero width fills the parent. Circles use their height for both dimensions.'
+        ),
+        property(
+          'label / loadingLabel',
+          'string / string',
+          'Empty string / Loading',
+          'A nonblank label exposes the placeholder with its loading description.'
+        )
+      ]
+    },
     slug: 'skeleton',
-    summary:
-      'Represent loading text, rectangles, and circles with quiet semantic placeholders.'
+    summary: 'Represent loading text, rectangles, and circles with quiet semantic placeholders.'
   },
   {
     accessibility:
@@ -1788,12 +1809,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Required',
         'Updates the controlled state.'
       ),
-      property(
-        'description',
-        'String?',
-        'nil',
-        'Adds concise supporting copy to the trigger.'
-      ),
+      property('description', 'String?', 'nil', 'Adds concise supporting copy to the trigger.'),
       property(
         { android: 'enabled', apple: 'isEnabled', 'react-native': 'disabled' },
         'Boolean',
@@ -1808,8 +1824,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       )
     ],
     slug: 'disclosure',
-    summary:
-      'Reveal optional native content through a controlled, accessible disclosure trigger.'
+    summary: 'Reveal optional native content through a controlled, accessible disclosure trigger.'
   },
   {
     accessibility:
@@ -1837,8 +1852,7 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       apple: 'LumenAvatar',
       'react-native': 'LumenAvatar'
     },
-    guidance:
-      'Keep image sources native to the platform. Use initials or a short fallback when no image is available.',
+    guidance: 'Keep image sources native to the platform. Use initials or a short fallback when no image is available.',
     name: 'Avatar',
     properties: [
       property(
@@ -1851,23 +1865,12 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'nil',
         'Provides the platform-native image source.'
       ),
-      property(
-        'fallback',
-        'String',
-        '?',
-        'Provides fallback text, normally initials.'
-      ),
-      property(
-        'size',
-        'sm · md · lg',
-        'md',
-        'Uses a 32, 40, or 56 unit diameter.'
-      ),
+      property('fallback', 'String', '?', 'Provides fallback text, normally initials.'),
+      property('size', 'sm · md · lg', 'md', 'Uses a 32, 40, or 56 unit diameter.'),
       property('label', 'String?', 'nil', 'Names an identity-bearing avatar.')
     ],
     slug: 'avatar',
-    summary:
-      'Display a native image or fallback identity at shared avatar sizes.'
+    summary: 'Display a native image or fallback identity at shared avatar sizes.'
   },
   {
     accessibility:
@@ -1885,6 +1888,16 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     text: $notes,
     description: "Summarize the visible changes."
 )`,
+      harmonyos: `LumenTheme() {
+  LumenTextarea({
+    value: this.notes,
+    label: 'Release notes',
+    description: 'Summarize the visible changes.',
+    onValueChange: (value: string) => {
+      this.notes = value
+    }
+  })
+}`,
       'react-native': `<LumenTextarea
   label="Release notes"
   value={notes}
@@ -1895,18 +1908,14 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     exports: {
       android: 'LumenTextarea',
       apple: 'LumenTextarea',
+      harmonyos: 'LumenTextarea',
       'react-native': 'LumenTextarea'
     },
     guidance:
       'Use for multi-line freeform input. Prefer Text field for short single-line values and keep validation messages concise.',
     name: 'Textarea',
     properties: [
-      property(
-        'label',
-        'String',
-        'Required',
-        'Provides the visible and accessible label.'
-      ),
+      property('label', 'String', 'Required', 'Provides the visible and accessible label.'),
       property(
         { android: 'value', apple: 'text', 'react-native': 'value' },
         {
@@ -1927,22 +1936,32 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'Required',
         'Updates the controlled text value.'
       ),
-      property(
-        'description',
-        'String?',
-        'nil',
-        'Adds supporting input guidance.'
-      ),
-      property(
-        'errorMessage',
-        'String?',
-        'nil',
-        'Marks and explains an invalid value.'
-      )
+      property('description', 'String?', 'nil', 'Adds supporting input guidance.'),
+      property('errorMessage', 'String?', 'nil', 'Marks and explains an invalid value.')
     ],
+    platformProperties: {
+      harmonyos: [
+        property('value', 'string', 'Empty string', 'Stores the controlled multiline text.'),
+        property('onValueChange', '(value: string) => void', 'No action', 'Reports edits to the parent.'),
+        property(
+          'label / placeholder',
+          'string / string',
+          'Empty strings',
+          'Names the editor and supplies a hint for an empty value.'
+        ),
+        property(
+          'description / errorMessage',
+          'string / string',
+          'Empty strings',
+          'Provides supporting text. A validation message takes precedence.'
+        ),
+        property('invalid', 'boolean', 'false', 'Applies the invalid border treatment.'),
+        property('lines', 'number', '4', 'Sets the minimum editor height using two to twelve lines.'),
+        property('isDisabled', 'boolean', 'false', 'Disables native interaction.')
+      ]
+    },
     slug: 'textarea',
-    summary:
-      'Capture multiline native text with shared labeling, supporting copy, and error treatment.'
+    summary: 'Capture multiline native text with shared labeling, supporting copy, and error treatment.'
   },
   {
     accessibility:
@@ -1980,46 +1999,20 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'Use when several controls share one label or validation message. Do not use it to duplicate a label already owned by one Text field or Textarea.',
     name: 'Field group',
     properties: [
-      property(
-        'label',
-        'String',
-        'Required',
-        'Names the grouped field controls.'
-      ),
-      property(
-        'description',
-        'String?',
-        'nil',
-        'Adds shared supporting guidance.'
-      ),
-      property(
-        'errorMessage',
-        'String?',
-        'nil',
-        'Adds a shared validation message.'
-      ),
-      property(
-        'required',
-        'Boolean',
-        'false',
-        'Shows that the grouped answer is required.'
-      ),
+      property('label', 'String', 'Required', 'Names the grouped field controls.'),
+      property('description', 'String?', 'nil', 'Adds shared supporting guidance.'),
+      property('errorMessage', 'String?', 'nil', 'Adds a shared validation message.'),
+      property('required', 'Boolean', 'false', 'Shows that the grouped answer is required.'),
       property(
         { android: 'requiredLabel', 'react-native': 'requiredLabel' },
         'String',
         'required',
         'Localizes the spoken required-field description. SwiftUI resolves the Required key through application localization.'
       ),
-      property(
-        'content',
-        'Native content',
-        'Required',
-        'Provides independently accessible controls.'
-      )
+      property('content', 'Native content', 'Required', 'Provides independently accessible controls.')
     ],
     slug: 'field-group',
-    summary:
-      'Compose related native controls under one label, description, required state, and validation message.'
+    summary: 'Compose related native controls under one label, description, required state, and validation message.'
   },
   {
     accessibility:
@@ -2063,22 +2056,11 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'nil',
         'Makes the chip selectable or actionable.'
       ),
-      property(
-        'onRemove',
-        'Callback?',
-        'nil',
-        'Adds a separate removal action.'
-      ),
-      property(
-        'removeLabel',
-        'String',
-        'Remove label',
-        'Names the removal action.'
-      )
+      property('onRemove', 'Callback?', 'nil', 'Adds a separate removal action.'),
+      property('removeLabel', 'String', 'Remove label', 'Names the removal action.')
     ],
     slug: 'chip',
-    summary:
-      'Represent compact selected, actionable, or removable values with native interaction semantics.'
+    summary: 'Represent compact selected, actionable, or removable values with native interaction semantics.'
   },
   {
     accessibility:
@@ -2113,16 +2095,10 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         'horizontal',
         'Prefers horizontal or vertical actions. Horizontal groups wrap or stack when space or accessibility text requires it.'
       ),
-      property(
-        'content',
-        'Native buttons',
-        'Required',
-        'Provides independently operable actions.'
-      )
+      property('content', 'Native buttons', 'Required', 'Provides independently operable actions.')
     ],
     slug: 'button-group',
-    summary:
-      'Lay out a small set of related native actions horizontally or vertically.'
+    summary: 'Lay out a small set of related native actions horizontally or vertically.'
   },
   {
     accessibility:
@@ -2158,41 +2134,19 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     name: 'Toast',
     properties: [
       property('title', 'String', 'Required', 'Provides concise feedback.'),
-      property(
-        'description',
-        'String?',
-        'nil',
-        'Adds short supporting context.'
-      ),
-      property(
-        'variant',
-        'default · destructive · success · warning',
-        'default',
-        'Selects semantic feedback tone.'
-      ),
-      property(
-        'action',
-        'Native action content',
-        'nil',
-        'Provides one optional recovery action.'
-      ),
-      property(
-        'onDismiss',
-        'Callback?',
-        'nil',
-        'Adds a labeled dismissal action.'
-      )
+      property('description', 'String?', 'nil', 'Adds short supporting context.'),
+      property('variant', 'default · destructive · success · warning', 'default', 'Selects semantic feedback tone.'),
+      property('action', 'Native action content', 'nil', 'Provides one optional recovery action.'),
+      property('onDismiss', 'Callback?', 'nil', 'Adds a labeled dismissal action.')
     ],
     slug: 'toast',
-    summary:
-      'Present app-controlled transient native feedback with semantic tone and optional actions.'
+    summary: 'Present app-controlled transient native feedback with semantic tone and optional actions.'
   }
 ]
 
 const additionalDefinitions: ComponentDefinition[] = [
   {
-    accessibility:
-      'The visible label and native switch expose standard platform state and activation behavior.',
+    accessibility: 'The visible label and native switch expose standard platform state and activation behavior.',
     category: 'Forms',
     examples: {
       android: `LumenToggle(
@@ -2201,6 +2155,15 @@ const additionalDefinitions: ComponentDefinition[] = [
     onCheckedChange = ::setAutomaticUpdates
 )`,
       apple: 'LumenToggle("Automatic updates", isOn: $automaticUpdates)',
+      harmonyos: `LumenTheme() {
+  LumenToggle({
+    label: 'Automatic updates',
+    value: this.automaticUpdates,
+    onValueChange: (value: boolean) => {
+      this.automaticUpdates = value
+    }
+  })
+}`,
       'react-native': `<LumenToggle
   label="Automatic updates"
   value={automaticUpdates}
@@ -2210,6 +2173,7 @@ const additionalDefinitions: ComponentDefinition[] = [
     exports: {
       android: 'LumenToggle',
       apple: 'LumenToggle',
+      harmonyos: 'LumenToggle',
       'react-native': 'LumenToggle'
     },
     guidance:
@@ -2258,6 +2222,25 @@ const additionalDefinitions: ComponentDefinition[] = [
       ),
       property('enabled', 'Boolean', 'true', 'Controls native disabled state.')
     ],
+    platformProperties: {
+      harmonyos: [
+        property('value', 'boolean', 'false', 'Stores the controlled switch state.'),
+        property('onValueChange', '(value: boolean) => void', 'No action', 'Reports a change to the parent.'),
+        property(
+          'label / description',
+          'string / string',
+          'Empty strings',
+          'Names the control and supplies optional supporting text.'
+        ),
+        property(
+          'controlSize',
+          'LumenControlSize.Sm · Md · Lg',
+          'LumenControlSize.Md',
+          'Sets the control density while preserving a 44 vp minimum target.'
+        ),
+        property('isDisabled', 'boolean', 'false', 'Disables native interaction.')
+      ]
+    },
     slug: 'toggle',
     summary: 'Present a labeled native switch with Lumen brand tint.'
   },
@@ -2350,8 +2333,7 @@ const additionalDefinitions: ComponentDefinition[] = [
       )
     ],
     slug: 'settings-row',
-    summary:
-      'Align a setting title and explanation with an optional graphic and trailing native control.'
+    summary: 'Align a setting title and explanation with an optional graphic and trailing native control.'
   },
   {
     accessibility:
@@ -2426,8 +2408,7 @@ const additionalDefinitions: ComponentDefinition[] = [
       )
     ],
     slug: 'picker',
-    summary:
-      'Choose one controlled value through native or accessible menu presentation.'
+    summary: 'Choose one controlled value through native or accessible menu presentation.'
   },
   {
     accessibility:
@@ -2498,12 +2479,10 @@ const additionalDefinitions: ComponentDefinition[] = [
       )
     ],
     slug: 'slider',
-    summary:
-      'Adjust a continuous or stepped numeric value with a visible formatted label.'
+    summary: 'Adjust a continuous or stepped numeric value with a visible formatted label.'
   },
   {
-    accessibility:
-      'The field uses native text input and provides a labeled clear button whenever text is present.',
+    accessibility: 'The field uses native text input and provides a labeled clear button whenever text is present.',
     category: 'Forms',
     examples: {
       android: `LumenSearchField(
@@ -2527,12 +2506,7 @@ const additionalDefinitions: ComponentDefinition[] = [
       'Use for filtering an existing collection. Keep search results and empty states close to the field so focus changes remain understandable.',
     name: 'Search field',
     properties: [
-      property(
-        'prompt',
-        'String',
-        'Search',
-        'Provides placeholder and field context.'
-      ),
+      property('prompt', 'String', 'Search', 'Provides placeholder and field context.'),
       property(
         { android: 'value', apple: 'text', 'react-native': 'value' },
         {
@@ -2559,16 +2533,10 @@ const additionalDefinitions: ComponentDefinition[] = [
         'true',
         'Controls native disabled presentation.'
       ),
-      property(
-        'clearLabel',
-        'String',
-        'Clear search',
-        'Names the clear action.'
-      )
+      property('clearLabel', 'String', 'Clear search', 'Names the clear action.')
     ],
     slug: 'search-field',
-    summary:
-      'Filter native content with a density-aware search field and clear action.'
+    summary: 'Filter native content with a density-aware search field and clear action.'
   },
   {
     accessibility:
@@ -2665,12 +2633,7 @@ const [phone, setPhone] = useState(() =>
         'true',
         'Lets the application defer invalid-number feedback until its chosen interaction boundary.'
       ),
-      property(
-        'enabled / required',
-        'Boolean',
-        'true / false',
-        'Controls native disabled and required presentation.'
-      )
+      property('enabled / required', 'Boolean', 'true / false', 'Controls native disabled and required presentation.')
     ],
     slug: 'phone-input',
     summary:
@@ -2678,7 +2641,7 @@ const [phone, setPhone] = useState(() =>
   },
   {
     accessibility:
-      'The full labeled row is a native checkbox target and exposes checked and disabled state without duplicating the visual indicator.',
+      'The native checkbox exposes its label, checked state, and disabled state. ArkUI reserves a minimum 44 vp control target next to the label.',
     category: 'Forms',
     examples: {
       android: `LumenCheckbox(
@@ -2690,6 +2653,15 @@ const [phone, setPhone] = useState(() =>
     "Share analytics",
     isChecked: $sharesAnalytics
 )`,
+      harmonyos: `LumenTheme() {
+  LumenCheckbox({
+    label: 'Share analytics',
+    checked: this.sharesAnalytics,
+    onCheckedChange: (value: boolean) => {
+      this.sharesAnalytics = value
+    }
+  })
+}`,
       'react-native': `<LumenCheckbox
   label="Share analytics"
   checked={sharesAnalytics}
@@ -2699,18 +2671,14 @@ const [phone, setPhone] = useState(() =>
     exports: {
       android: 'LumenCheckbox',
       apple: 'LumenCheckbox',
+      harmonyos: 'LumenCheckbox',
       'react-native': 'LumenCheckbox'
     },
     guidance:
       'Use for an independently selectable Boolean choice. Prefer Toggle when changing the value applies immediately as a setting.',
     name: 'Checkbox',
     properties: [
-      property(
-        'label',
-        'String',
-        'Required',
-        'Provides the visible and accessible label.'
-      ),
+      property('label', 'String', 'Required', 'Provides the visible and accessible label.'),
       property(
         { android: 'checked', apple: 'isChecked', 'react-native': 'checked' },
         {
@@ -2731,12 +2699,7 @@ const [phone, setPhone] = useState(() =>
         'Required',
         'Updates the controlled state.'
       ),
-      property(
-        'description',
-        'String?',
-        'nil',
-        'Adds optional supporting text.'
-      ),
+      property('description', 'String?', 'nil', 'Adds optional supporting text.'),
       property(
         {
           android: 'enabled',
@@ -2748,9 +2711,27 @@ const [phone, setPhone] = useState(() =>
         'Controls native disabled state.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('checked', 'boolean', 'false', 'Stores the controlled checkbox state.'),
+        property('onCheckedChange', '(value: boolean) => void', 'No action', 'Reports a change to the parent.'),
+        property(
+          'label / description',
+          'string / string',
+          'Empty strings',
+          'Names the control and supplies optional supporting text.'
+        ),
+        property(
+          'controlSize',
+          'LumenControlSize.Sm · Md · Lg',
+          'LumenControlSize.Md',
+          'Sets the control density while preserving a 44 vp minimum target.'
+        ),
+        property('isDisabled', 'boolean', 'false', 'Disables native interaction.')
+      ]
+    },
     slug: 'checkbox',
-    summary:
-      'Capture a controlled Boolean choice with a generous native target and supporting text.'
+    summary: 'Capture a controlled Boolean choice with a generous native target and supporting text.'
   },
   {
     accessibility:
@@ -2768,6 +2749,19 @@ const [phone, setPhone] = useState(() =>
     selection: $density,
     options: densityOptions
 )`,
+      harmonyos: `LumenTheme() {
+  LumenRadioGroup({
+    label: 'Density',
+    options: [
+      { label: 'Comfortable', value: 'comfortable' },
+      { label: 'Compact', value: 'compact' }
+    ],
+    value: this.density,
+    onValueChange: (value: string) => {
+      this.density = value
+    }
+  })
+}`,
       'react-native': `<LumenRadioGroup
   label="Density"
   options={densityOptions}
@@ -2778,18 +2772,14 @@ const [phone, setPhone] = useState(() =>
     exports: {
       android: 'LumenRadioGroup',
       apple: 'LumenRadioGroup',
+      harmonyos: 'LumenRadioGroup',
       'react-native': 'LumenRadioGroup'
     },
     guidance:
       'Use when every option should remain visible and supporting descriptions help the decision. Use Segmented control for a small compact peer set.',
     name: 'Radio group',
     properties: [
-      property(
-        'label',
-        'String',
-        'Required',
-        'Names the single-selection group.'
-      ),
+      property('label', 'String', 'Required', 'Names the single-selection group.'),
       property(
         'options',
         {
@@ -2821,9 +2811,34 @@ const [phone, setPhone] = useState(() =>
         'Updates the selected value.'
       )
     ],
+    platformProperties: {
+      harmonyos: [
+        property('label', 'string', 'Empty string', 'Displays the group heading.'),
+        property(
+          'groupName',
+          'string',
+          'Unique per instance',
+          'Names the native radio group. A blank value uses the instance fallback.'
+        ),
+        property(
+          'options',
+          'LumenRadioOption[]',
+          '[]',
+          'Supplies unique values and labels with optional description and disabled state.'
+        ),
+        property('value', 'string', 'Empty string', 'Identifies the selected option.'),
+        property('onValueChange', '(value: string) => void', 'No action', 'Reports a newly selected enabled option.'),
+        property(
+          'controlSize',
+          'LumenControlSize.Sm · Md · Lg',
+          'LumenControlSize.Md',
+          'Sets the control density while preserving a 44 vp minimum target.'
+        ),
+        property('isDisabled', 'boolean', 'false', 'Disables native interaction.')
+      ]
+    },
     slug: 'radio-group',
-    summary:
-      'Choose one value from a visible, labeled group of native radio options.'
+    summary: 'Choose one value from a visible, labeled group of native radio options.'
   },
   {
     accessibility:
@@ -2857,12 +2872,7 @@ const [phone, setPhone] = useState(() =>
       'Use for two to four short peer options that fit comfortably on one row. Use Radio group for longer labels, descriptions, or larger sets.',
     name: 'Segmented control',
     properties: [
-      property(
-        'label',
-        'String',
-        'Required',
-        'Names the single-selection group.'
-      ),
+      property('label', 'String', 'Required', 'Names the single-selection group.'),
       property(
         'options',
         {
@@ -3076,12 +3086,10 @@ const [phone, setPhone] = useState(() =>
       )
     ],
     slug: 'navigation-bar',
-    summary:
-      'Select among peer application destinations with native visuals and controlled state.'
+    summary: 'Select among peer application destinations with native visuals and controlled state.'
   },
   {
-    accessibility:
-      'The title, description, optional graphic, and recovery actions remain in a readable native order.',
+    accessibility: 'The title, description, optional graphic, and recovery actions remain in a readable native order.',
     category: 'Feedback',
     examples: {
       android: `LumenEmptyState(
@@ -3153,8 +3161,7 @@ const [phone, setPhone] = useState(() =>
       )
     ],
     slug: 'empty-state',
-    summary:
-      'Explain missing content with supporting copy, an optional graphic, and a recovery action.'
+    summary: 'Explain missing content with supporting copy, an optional graphic, and a recovery action.'
   },
   {
     accessibility:
@@ -3245,8 +3252,7 @@ const [phone, setPhone] = useState(() =>
       )
     ],
     slug: 'error-state',
-    summary:
-      'Explain an unavailable region or page and offer application-owned recovery.'
+    summary: 'Explain an unavailable region or page and offer application-owned recovery.'
   },
   {
     accessibility:
@@ -3314,8 +3320,7 @@ const [phone, setPhone] = useState(() =>
       )
     ],
     slug: 'list-row',
-    summary:
-      'Compose a flexible native row with leading identity, content, and trailing actions.'
+    summary: 'Compose a flexible native row with leading identity, content, and trailing actions.'
   },
   {
     accessibility:
@@ -3396,8 +3401,7 @@ const [phone, setPhone] = useState(() =>
       )
     ],
     slug: 'banner',
-    summary:
-      'Present a structured semantic notice with optional actions and dismissal.'
+    summary: 'Present a structured semantic notice with optional actions and dismissal.'
   },
   {
     accessibility:
@@ -3443,12 +3447,7 @@ const [phone, setPhone] = useState(() =>
         'Required',
         'Names the metric.'
       ),
-      property(
-        'value',
-        'String',
-        'Required',
-        'Provides the formatted metric value.'
-      ),
+      property('value', 'String', 'Required', 'Provides the formatted metric value.'),
       property(
         'detail',
         {
@@ -3469,16 +3468,10 @@ const [phone, setPhone] = useState(() =>
         { android: 'null', apple: 'nil', 'react-native': 'undefined' },
         'Adds an optional semantic graphic.'
       ),
-      property(
-        'tone',
-        'neutral · brand · accent · success · warning · danger',
-        'brand',
-        'Selects semantic emphasis.'
-      )
+      property('tone', 'neutral · brand · accent · success · warning · danger', 'brand', 'Selects semantic emphasis.')
     ],
     slug: 'stat',
-    summary:
-      'Display a compact product metric with semantic tone and optional supporting context.'
+    summary: 'Display a compact product metric with semantic tone and optional supporting context.'
   },
   {
     accessibility:
@@ -3538,16 +3531,10 @@ const [phone, setPhone] = useState(() =>
         'Required',
         'Provides the visible and accessible formatted value.'
       ),
-      property(
-        'tone',
-        'neutral · brand · accent · success · warning · danger',
-        'brand',
-        'Selects semantic emphasis.'
-      )
+      property('tone', 'neutral · brand · accent · success · warning · danger', 'brand', 'Selects semantic emphasis.')
     ],
     slug: 'gauge',
-    summary:
-      'Show a normalized circular native metric with a formatted accessible value.'
+    summary: 'Show a normalized circular native metric with a formatted accessible value.'
   },
   {
     accessibility:
@@ -3577,8 +3564,7 @@ const [phone, setPhone] = useState(() =>
       apple: 'LumenSectionHeader',
       'react-native': 'LumenSectionHeader'
     },
-    guidance:
-      'Use above a native section or collection. Keep actions compact and directly related to the section.',
+    guidance: 'Use above a native section or collection. Keep actions compact and directly related to the section.',
     name: 'Section header',
     properties: [
       property(
@@ -3619,8 +3605,7 @@ const [phone, setPhone] = useState(() =>
       )
     ],
     slug: 'section-header',
-    summary:
-      'Identify a native section with optional supporting copy, count, and trailing actions.'
+    summary: 'Identify a native section with optional supporting copy, count, and trailing actions.'
   },
   {
     accessibility:
@@ -3645,8 +3630,7 @@ const [phone, setPhone] = useState(() =>
       apple: 'LumenStatusBar',
       'react-native': 'LumenStatusBar'
     },
-    guidance:
-      'Use for compact persistent application status. Do not replace system status bars or navigation chrome.',
+    guidance: 'Use for compact persistent application status. Do not replace system status bars or navigation chrome.',
     name: 'Status bar',
     properties: [
       property(
@@ -3677,8 +3661,7 @@ const [phone, setPhone] = useState(() =>
       )
     ],
     slug: 'status-bar',
-    summary:
-      'Present compact textual application status with optional trailing content.'
+    summary: 'Present compact textual application status with optional trailing content.'
   },
   {
     accessibility:
@@ -3705,30 +3688,10 @@ const [phone, setPhone] = useState(() =>
       'Use with the visibility hook when more content space is valuable during deliberate vertical scrolling. Keep safe areas, virtualization, and routing in application code.',
     name: 'Collapsible navigation bar',
     properties: [
-      property(
-        'visible',
-        'boolean',
-        'Required',
-        'Controls the animated expanded or collapsed state.'
-      ),
-      property(
-        'items',
-        'readonly LumenNavigationItem[]',
-        'Required',
-        'Defines peer destinations.'
-      ),
-      property(
-        'value',
-        'string',
-        'Required',
-        'Identifies the selected destination.'
-      ),
-      property(
-        'onValueChange',
-        '(value: string) => void',
-        'Required',
-        'Requests destination selection.'
-      ),
+      property('visible', 'boolean', 'Required', 'Controls the animated expanded or collapsed state.'),
+      property('items', 'readonly LumenNavigationItem[]', 'Required', 'Defines peer destinations.'),
+      property('value', 'string', 'Required', 'Identifies the selected destination.'),
+      property('onValueChange', '(value: string) => void', 'Required', 'Requests destination selection.'),
       property(
         'containerStyle',
         'StyleProp<ViewStyle>',
@@ -3743,8 +3706,7 @@ const [phone, setPhone] = useState(() =>
       )
     ],
     slug: 'collapsible-navigation-bar',
-    summary:
-      'Animate a React Native destination bar in response to native vertical scroll travel.'
+    summary: 'Animate a React Native destination bar in response to native vertical scroll travel.'
   },
   {
     accessibility:
@@ -3766,18 +3728,8 @@ const [phone, setPhone] = useState(() =>
       'Use for one compact persistent activity such as playback, upload, recording, or an active call. Keep safe-area padding and domain state in the application.',
     name: 'Navigation accessory',
     properties: [
-      property(
-        'children',
-        'ReactNode',
-        'Required',
-        'Provides compact status or independently accessible actions.'
-      ),
-      property(
-        'style',
-        'StyleProp<ViewStyle>',
-        'undefined',
-        'Extends the fixed compact native container.'
-      )
+      property('children', 'ReactNode', 'Required', 'Provides compact status or independently accessible actions.'),
+      property('style', 'StyleProp<ViewStyle>', 'undefined', 'Extends the fixed compact native container.')
     ],
     slug: 'navigation-accessory',
     summary: 'Place compact application status or actions above React Native bottom navigation.'
@@ -3809,12 +3761,7 @@ const [phone, setPhone] = useState(() =>
         '{}',
         'Keeps the header, body, and footer clear of system bars and the home indicator.'
       ),
-      property(
-        'scroll',
-        'boolean',
-        'true',
-        'Scrolls the body between the pinned header and footer.'
-      ),
+      property('scroll', 'boolean', 'true', 'Scrolls the body between the pinned header and footer.'),
       property(
         'maxContentWidth',
         'number · null',
@@ -3827,22 +3774,11 @@ const [phone, setPhone] = useState(() =>
         'undefined',
         'Adds a Lumen pull-to-refresh indicator to the scrolling body.'
       ),
-      property(
-        'header / footer',
-        'ReactNode',
-        'undefined',
-        'Pins content above and below the body.'
-      ),
-      property(
-        'avoidKeyboard',
-        'boolean',
-        'true',
-        'Keeps focused fields and the footer above the software keyboard.'
-      )
+      property('header / footer', 'ReactNode', 'undefined', 'Pins content above and below the body.'),
+      property('avoidKeyboard', 'boolean', 'true', 'Keeps focused fields and the footer above the software keyboard.')
     ],
     slug: 'screen',
-    summary:
-      'Scaffold a themed React Native screen with safe areas, keyboard avoidance, refresh, and pinned slots.'
+    summary: 'Scaffold a themed React Native screen with safe areas, keyboard avoidance, refresh, and pinned slots.'
   },
   {
     accessibility:
@@ -3866,12 +3802,7 @@ const [phone, setPhone] = useState(() =>
       'Use for short tasks that need confirmation on every window size. Use LumenAlertDialog for a confirmation without content and LumenSheet for sheet-only presentation.',
     name: 'Adaptive modal',
     properties: [
-      property(
-        'title',
-        'string',
-        'Required',
-        'Names the modal and receives focus when it opens.'
-      ),
+      property('title', 'string', 'Required', 'Names the modal and receives focus when it opens.'),
       property(
         'visible / onDismiss',
         'boolean · () => void',
@@ -3884,28 +3815,12 @@ const [phone, setPhone] = useState(() =>
         'undefined',
         'Adds a primary or destructive confirm action beside cancel.'
       ),
-      property(
-        'confirmLoading',
-        'boolean',
-        'false',
-        'Shows progress and blocks dismissal until the work settles.'
-      ),
-      property(
-        'destructive',
-        'boolean',
-        'false',
-        'Uses danger styling for the confirm action.'
-      ),
-      property(
-        'avoidKeyboard',
-        'boolean',
-        'true',
-        'Keeps editable content above the software keyboard.'
-      )
+      property('confirmLoading', 'boolean', 'false', 'Shows progress and blocks dismissal until the work settles.'),
+      property('destructive', 'boolean', 'false', 'Uses danger styling for the confirm action.'),
+      property('avoidKeyboard', 'boolean', 'true', 'Keeps editable content above the software keyboard.')
     ],
     slug: 'adaptive-modal',
-    summary:
-      'Present a bottom sheet on compact windows and a centered dialog from 768 points.'
+    summary: 'Present a bottom sheet on compact windows and a centered dialog from 768 points.'
   },
   {
     accessibility:
@@ -3923,24 +3838,9 @@ const [phone, setPhone] = useState(() =>
       'Use once when a screen or list first appears. Do not wrap content that updates often or animate information the user is waiting to read.',
     name: 'Entrance',
     properties: [
-      property(
-        'index',
-        'number',
-        '0',
-        'Adds one stagger step of delay per position in a list.'
-      ),
-      property(
-        'stagger',
-        'number',
-        '40',
-        'Sets milliseconds added for each index step.'
-      ),
-      property(
-        'delay',
-        'number',
-        '0',
-        'Waits before the entrance starts.'
-      ),
+      property('index', 'number', '0', 'Adds one stagger step of delay per position in a list.'),
+      property('stagger', 'number', '40', 'Sets milliseconds added for each index step.'),
+      property('delay', 'number', '0', 'Waits before the entrance starts.'),
       property(
         'duration / distance',
         'number',
@@ -3977,34 +3877,13 @@ Scaffold(
       'Attach the modifier above a vertical lazy or scrollable child and pass the same state to the bottom bar. Keep Scaffold, navigation, and collection state application-owned.',
     name: 'Navigation bar scroll behavior',
     properties: [
-      property(
-        'initiallyVisible',
-        'Boolean',
-        'true',
-        'Sets the remembered initial visibility.'
-      ),
-      property(
-        'threshold',
-        'Dp',
-        '16.dp',
-        'Sets deliberate travel required before visibility changes.'
-      ),
-      property(
-        'show()',
-        'function',
-        'Available',
-        'Reveals navigation for application-owned events.'
-      ),
-      property(
-        'hide()',
-        'function',
-        'Available',
-        'Hides navigation for application-owned events.'
-      )
+      property('initiallyVisible', 'Boolean', 'true', 'Sets the remembered initial visibility.'),
+      property('threshold', 'Dp', '16.dp', 'Sets deliberate travel required before visibility changes.'),
+      property('show()', 'function', 'Available', 'Reveals navigation for application-owned events.'),
+      property('hide()', 'function', 'Available', 'Hides navigation for application-owned events.')
     ],
     slug: 'navigation-bar-scroll-behavior',
-    summary:
-      'Coordinate Material bottom navigation visibility through the Compose nested-scroll chain.'
+    summary: 'Coordinate Material bottom navigation visibility through the Compose nested-scroll chain.'
   },
   {
     accessibility:
@@ -4061,12 +3940,7 @@ Scaffold(
         'Required',
         'Provides controlled destinations, badges, icons, and disabled state.'
       ),
-      property(
-        'selectedValue',
-        'Value',
-        'Required',
-        'Identifies the active application-owned destination.'
-      ),
+      property('selectedValue', 'Value', 'Required', 'Identifies the active application-owned destination.'),
       property(
         'onValueChange / onReselect',
         'callbacks',
@@ -4105,34 +3979,13 @@ Scaffold(
       'Attach to a React Native ScrollView or compatible list. Keep refresh state and completion in application code.',
     name: 'Refresh control',
     properties: [
-      property(
-        'refreshing',
-        'boolean',
-        'Required',
-        'Reports whether the native indicator is active.'
-      ),
-      property(
-        'onRefresh',
-        '() => void',
-        'Required',
-        'Starts the application refresh operation.'
-      ),
-      property(
-        'indicatorTone',
-        'brand · accent · neutral',
-        'brand',
-        'Selects the semantic native indicator color.'
-      ),
-      property(
-        'accessibilityLabel',
-        'string',
-        'Application-provided',
-        'Names the content refreshed by the gesture.'
-      )
+      property('refreshing', 'boolean', 'Required', 'Reports whether the native indicator is active.'),
+      property('onRefresh', '() => void', 'Required', 'Starts the application refresh operation.'),
+      property('indicatorTone', 'brand · accent · neutral', 'brand', 'Selects the semantic native indicator color.'),
+      property('accessibilityLabel', 'string', 'Application-provided', 'Names the content refreshed by the gesture.')
     ],
     slug: 'refresh-control',
-    summary:
-      'Apply Lumen semantic colors to React Native pull-to-refresh behavior.'
+    summary: 'Apply Lumen semantic colors to React Native pull-to-refresh behavior.'
   },
   {
     accessibility:
@@ -4206,8 +4059,7 @@ Scaffold(
       )
     ],
     slug: 'date-field',
-    summary:
-      'Select a native date with bounds and validation context.'
+    summary: 'Select a native date with bounds and validation context.'
   },
   {
     accessibility:
@@ -4279,8 +4131,7 @@ Scaffold(
       )
     ],
     slug: 'date-range-field',
-    summary:
-      'Select an inclusive native date range with coordinated bounds and validation context.'
+    summary: 'Select an inclusive native date range with coordinated bounds and validation context.'
   },
   {
     accessibility:
@@ -4300,36 +4151,11 @@ Scaffold(
       'Use for one prominent Material screen action. Keep navigation bars and scaffold placement in application code.',
     name: 'Floating action button',
     properties: [
-      property(
-        'imageVector',
-        'ImageVector',
-        'Required',
-        'Renders the native action glyph.'
-      ),
-      property(
-        'contentDescription',
-        'String',
-        'Required',
-        'Names the icon-only action.'
-      ),
-      property(
-        'onClick',
-        '() -> Unit',
-        'Required',
-        'Runs the primary screen action.'
-      ),
-      property(
-        'intent',
-        'brand · accent · danger',
-        'brand',
-        'Selects a semantic action palette.'
-      ),
-      property(
-        'size',
-        'regular · small',
-        'regular',
-        'Selects Material-native FAB geometry.'
-      ),
+      property('imageVector', 'ImageVector', 'Required', 'Renders the native action glyph.'),
+      property('contentDescription', 'String', 'Required', 'Names the icon-only action.'),
+      property('onClick', '() -> Unit', 'Required', 'Runs the primary screen action.'),
+      property('intent', 'brand · accent · danger', 'brand', 'Selects a semantic action palette.'),
+      property('size', 'regular · small', 'regular', 'Selects Material-native FAB geometry.'),
       property(
         'navigationBehavior',
         'alwaysVisible · hideWithNavigation · followNavigation',
@@ -4344,8 +4170,7 @@ Scaffold(
       )
     ],
     slug: 'floating-action-button',
-    summary:
-      'Present a prominent Material-native action using Lumen semantic intent.'
+    summary: 'Present a prominent Material-native action using Lumen semantic intent.'
   },
   {
     accessibility:
@@ -4365,7 +4190,12 @@ Scaffold(
     properties: [
       property('content', 'LumenWidgetTextContent', 'Required', 'Preserves localized or verbatim text.'),
       property('style', 'body · caption · label · metric · title', 'body', 'Uses a native semantic font.'),
-      property('tone', 'primary · secondary · accent · success · warning · danger', 'primary', 'Adapts color to the WidgetKit rendering mode.')
+      property(
+        'tone',
+        'primary · secondary · accent · success · warning · danger',
+        'primary',
+        'Adapts color to the WidgetKit rendering mode.'
+      )
     ],
     slug: 'widget-text',
     summary: 'Render focused WidgetKit text with native scaling and semantic rendering-mode color.'
@@ -4382,8 +4212,7 @@ Scaffold(
 )`
     },
     exports: { apple: 'LumenWidgetIcon' },
-    guidance:
-      'Use for compact WidgetKit SF Symbols. Keep product artwork and asset catalogs in the application.',
+    guidance: 'Use for compact WidgetKit SF Symbols. Keep product artwork and asset catalogs in the application.',
     name: 'Widget icon',
     properties: [
       property('systemName', 'String', 'Required', 'Selects an application-approved SF Symbol.'),
@@ -4457,18 +4286,8 @@ Scaffold(
       'Use for external or system URL actions that need Lumen semantic treatment. Keep in-app routing and URL policy in application code.',
     name: 'Link',
     properties: [
-      property(
-        'label',
-        'LocalizedStringKey or custom View',
-        'Required',
-        'Provides visible link content.'
-      ),
-      property(
-        'destination',
-        'URL',
-        'Required',
-        'Provides the native URL destination.'
-      ),
+      property('label', 'LocalizedStringKey or custom View', 'Required', 'Provides visible link content.'),
+      property('destination', 'URL', 'Required', 'Provides the native URL destination.'),
       property(
         'showsExternalIndicator',
         'Bool',
@@ -4477,8 +4296,7 @@ Scaffold(
       )
     ],
     slug: 'link',
-    summary:
-      'Open an Apple URL using native SwiftUI behavior and Lumen semantic styling.'
+    summary: 'Open an Apple URL using native SwiftUI behavior and Lumen semantic styling.'
   },
   {
     accessibility:
@@ -4510,8 +4328,7 @@ Scaffold(
       )
     ],
     slug: 'tab-bar-minimization',
-    summary:
-      'Let an iPhone native tab bar minimize and expand in response to scrolling.'
+    summary: 'Let an iPhone native tab bar minimize and expand in response to scrolling.'
   },
   {
     accessibility:
@@ -4546,16 +4363,10 @@ Scaffold(
         'Required',
         'Provides reduced content displayed inline with a minimized tab bar.'
       ),
-      property(
-        'isEnabled',
-        'Bool',
-        'true',
-        'Controls whether the surrounding tab accessory modifier presents content.'
-      )
+      property('isEnabled', 'Bool', 'true', 'Controls whether the surrounding tab accessory modifier presents content.')
     ],
     slug: 'tab-accessory',
-    summary:
-      'Adapt application-owned accessory content to expanded and inline tab-bar placement.'
+    summary: 'Adapt application-owned accessory content to expanded and inline tab-bar placement.'
   },
   {
     accessibility:
@@ -4574,34 +4385,13 @@ Scaffold(
       'Use only on macOS. Applications own conflict validation and command registration; Lumen handles capture and presentation.',
     name: 'Shortcut recorder',
     properties: [
-      property(
-        'label',
-        'LocalizedStringKey',
-        'Required',
-        'Names the command being configured.'
-      ),
-      property(
-        'shortcut',
-        'Binding<LumenShortcut?>',
-        'Required',
-        'Stores the current keyboard shortcut.'
-      ),
-      property(
-        'validation',
-        '((LumenShortcut) -> String?)?',
-        'nil',
-        'Returns an application conflict message or nil.'
-      ),
-      property(
-        'platform',
-        'macOS',
-        'Required',
-        'Uses NSEvent keyboard capture and macOS modifier glyphs.'
-      )
+      property('label', 'LocalizedStringKey', 'Required', 'Names the command being configured.'),
+      property('shortcut', 'Binding<LumenShortcut?>', 'Required', 'Stores the current keyboard shortcut.'),
+      property('validation', '((LumenShortcut) -> String?)?', 'nil', 'Returns an application conflict message or nil.'),
+      property('platform', 'macOS', 'Required', 'Uses NSEvent keyboard capture and macOS modifier glyphs.')
     ],
     slug: 'shortcut-recorder',
-    summary:
-      'Capture, validate, change, and clear native macOS keyboard shortcuts.'
+    summary: 'Capture, validate, change, and clear native macOS keyboard shortcuts.'
   },
   {
     accessibility:
@@ -4618,24 +4408,9 @@ Scaffold(
       'Use only on macOS. Supply product-specific symbol options when the built-in common set is broader than the task requires.',
     name: 'Symbol picker',
     properties: [
-      property(
-        'title / label',
-        'LocalizedStringKey',
-        'Choose a symbol',
-        'Names the picker or popover trigger.'
-      ),
-      property(
-        'selectedName',
-        'Binding<String>',
-        'Required',
-        'Stores the selected SF Symbol name.'
-      ),
-      property(
-        'options',
-        '[LumenSymbolOption]',
-        '.common',
-        'Provides labeled, categorized symbol choices.'
-      ),
+      property('title / label', 'LocalizedStringKey', 'Choose a symbol', 'Names the picker or popover trigger.'),
+      property('selectedName', 'Binding<String>', 'Required', 'Stores the selected SF Symbol name.'),
+      property('options', '[LumenSymbolOption]', '.common', 'Provides labeled, categorized symbol choices.'),
       property(
         'presentation',
         'Inline picker / popover button',
@@ -4644,8 +4419,7 @@ Scaffold(
       )
     ],
     slug: 'symbol-picker',
-    summary:
-      'Search and choose from labeled, categorized SF Symbols in a native macOS picker.'
+    summary: 'Search and choose from labeled, categorized SF Symbols in a native macOS picker.'
   },
   {
     accessibility:
@@ -4677,24 +4451,9 @@ Scaffold(
       'Use to frame meaningful application artwork with a restrained token-aware preset. Leave the label absent when the surrounding content already communicates the same meaning.',
     name: 'Graphic',
     properties: [
-      property(
-        'variant',
-        'glow · grid · orbit',
-        'orbit',
-        'Selects the decorative composition.'
-      ),
-      property(
-        'size',
-        'sm · md · lg',
-        'md',
-        'Selects a shared native dimension.'
-      ),
-      property(
-        'tone',
-        'brand · accent · neutral',
-        'brand',
-        'Selects the semantic decoration color.'
-      ),
+      property('variant', 'glow · grid · orbit', 'orbit', 'Selects the decorative composition.'),
+      property('size', 'sm · md · lg', 'md', 'Selects a shared native dimension.'),
+      property('tone', 'brand · accent · neutral', 'brand', 'Selects the semantic decoration color.'),
       property(
         'label',
         {
@@ -4707,8 +4466,7 @@ Scaffold(
       )
     ],
     slug: 'graphic',
-    summary:
-      'Frame application-provided artwork with token-aware glow, grid, or orbit decoration.'
+    summary: 'Frame application-provided artwork with token-aware glow, grid, or orbit decoration.'
   },
   {
     accessibility:
@@ -4740,34 +4498,13 @@ Scaffold(
       'Use behind meaningful hero, empty-state, or highlighted content. Keep child surfaces and text on semantic tokens so contrast does not depend on the decoration.',
     name: 'Backdrop',
     properties: [
-      property(
-        'variant',
-        'aurora · dots · grid · rays',
-        'aurora',
-        'Selects the ambient pattern.'
-      ),
-      property(
-        'tone',
-        'brand · accent · neutral',
-        'brand',
-        'Selects the semantic decoration color.'
-      ),
-      property(
-        'intensity',
-        'subtle · medium · strong',
-        'medium',
-        'Controls only the decoration opacity.'
-      ),
-      property(
-        'content',
-        'Native view content',
-        'Required',
-        'Renders meaningful content above the decorative layer.'
-      )
+      property('variant', 'aurora · dots · grid · rays', 'aurora', 'Selects the ambient pattern.'),
+      property('tone', 'brand · accent · neutral', 'brand', 'Selects the semantic decoration color.'),
+      property('intensity', 'subtle · medium · strong', 'medium', 'Controls only the decoration opacity.'),
+      property('content', 'Native view content', 'Required', 'Renders meaningful content above the decorative layer.')
     ],
     slug: 'backdrop',
-    summary:
-      'Place a token-aware ambient pattern behind native application content.'
+    summary: 'Place a token-aware ambient pattern behind native application content.'
   },
   {
     accessibility:
@@ -4796,24 +4533,14 @@ Scaffold(
       'Use the built-in scene when its state matches the product message. Keep it decorative when the adjacent heading and description already communicate the same status.',
     name: 'Illustration',
     properties: [
-      property(
-        'variant',
-        'empty · success · error · offline',
-        'empty',
-        'Selects the semantic scene.'
-      ),
+      property('variant', 'empty · success · error · offline', 'empty', 'Selects the semantic scene.'),
       property(
         'tone',
         'auto · brand · accent · neutral',
         'auto',
         'Uses the state color automatically or an explicit portable tone.'
       ),
-      property(
-        'size',
-        'sm · md · lg',
-        'md',
-        'Selects the shared 96, 128, or 176 unit dimension.'
-      ),
+      property('size', 'sm · md · lg', 'md', 'Selects the shared 96, 128, or 176 unit dimension.'),
       property(
         { android: 'label', apple: 'label', 'react-native': 'label' },
         { android: 'String?', apple: 'String?', 'react-native': 'string' },
@@ -4822,8 +4549,7 @@ Scaffold(
       )
     ],
     slug: 'illustration',
-    summary:
-      'Render a built-in empty, success, error, or offline semantic scene.'
+    summary: 'Render a built-in empty, success, error, or offline semantic scene.'
   },
   {
     accessibility:
@@ -4879,7 +4605,11 @@ Scaffold(
       ),
       property(
         'radius',
-        { android: 'None · Sm · Md · Lg · Full', apple: 'none · sm · md · lg · full', 'react-native': 'none · sm · md · lg · full' },
+        {
+          android: 'None · Sm · Md · Lg · Full',
+          apple: 'none · sm · md · lg · full',
+          'react-native': 'none · sm · md · lg · full'
+        },
         'lg',
         'Clips the image with a shared semantic corner radius.'
       ),
@@ -4891,8 +4621,7 @@ Scaffold(
       )
     ],
     slug: 'image',
-    summary:
-      'Present native images with shared fit, ratio, radius, and accessibility behavior.'
+    summary: 'Present native images with shared fit, ratio, radius, and accessibility behavior.'
   },
   {
     accessibility:
@@ -4942,18 +4671,8 @@ Scaffold(
         'Required',
         'Controls native modal presentation.'
       ),
-      property(
-        'title / description',
-        'Native localized text',
-        'Description optional',
-        'Explains the decision.'
-      ),
-      property(
-        'confirmLabel / cancelLabel',
-        'Native localized text',
-        'Cancel label: Cancel',
-        'Names both actions.'
-      ),
+      property('title / description', 'Native localized text', 'Description optional', 'Explains the decision.'),
+      property('confirmLabel / cancelLabel', 'Native localized text', 'Cancel label: Cancel', 'Names both actions.'),
       property(
         {
           android: 'destructive',
@@ -4982,8 +4701,7 @@ Scaffold(
       )
     ],
     slug: 'alert-dialog',
-    summary:
-      'Request a controlled native confirmation with explicit cancel and confirm states.'
+    summary: 'Request a controlled native confirmation with explicit cancel and confirm states.'
   },
   {
     accessibility:
@@ -5020,8 +4738,18 @@ Scaffold(
       'Use for supplemental editing or detail that should not replace the current screen. Keep form state and dismissal decisions application-owned.',
     name: 'Sheet',
     properties: [
-      property('dismissible', 'Boolean', 'true', 'Allows platform gestures, back actions, and backdrop dismissal. Set false while application work requires the sheet to remain open.'),
-      property('scrollable', 'Boolean', 'true', 'Scrolls content with reachable actions. Short windows and accessibility text sizes may scroll the complete sheet; set false for application-owned lazy or virtualized containers.'),
+      property(
+        'dismissible',
+        'Boolean',
+        'true',
+        'Allows platform gestures, back actions, and backdrop dismissal. Set false while application work requires the sheet to remain open.'
+      ),
+      property(
+        'scrollable',
+        'Boolean',
+        'true',
+        'Scrolls content with reachable actions. Short windows and accessibility text sizes may scroll the complete sheet; set false for application-owned lazy or virtualized containers.'
+      ),
       property(
         { 'react-native': 'initialFocusRef / returnFocusRef' },
         'RefObject<HostInstance | null>',
@@ -5038,18 +4766,8 @@ Scaffold(
         'Required',
         'Controls native sheet presentation.'
       ),
-      property(
-        'title / description',
-        'Native localized text',
-        'nil / undefined',
-        'Provides optional heading context.'
-      ),
-      property(
-        'onDismiss',
-        '() -> Void',
-        'Required',
-        'Returns presentation ownership to the application.'
-      ),
+      property('title / description', 'Native localized text', 'nil / undefined', 'Provides optional heading context.'),
+      property('onDismiss', '() -> Void', 'Required', 'Returns presentation ownership to the application.'),
       property(
         'content / actions',
         'Native view slots',
@@ -5058,8 +4776,7 @@ Scaffold(
       )
     ],
     slug: 'sheet',
-    summary:
-      'Present supplemental application content in a controlled native sheet.'
+    summary: 'Present supplemental application content in a controlled native sheet.'
   },
   {
     accessibility:
@@ -5086,15 +4803,10 @@ Scaffold(
       'react-native': 'LumenMenu'
     },
     guidance:
-      'Use for a short set of contextual actions. Keep labels unique and concise, and do not hide a screen\'s only primary action inside a menu.',
+      "Use for a short set of contextual actions. Keep labels unique and concise, and do not hide a screen's only primary action inside a menu.",
     name: 'Menu',
     properties: [
-      property(
-        'items',
-        'Native Lumen menu item collection',
-        'Required',
-        'Provides labeled actions and states.'
-      ),
+      property('items', 'Native Lumen menu item collection', 'Required', 'Provides labeled actions and states.'),
       property(
         {
           android: 'expanded',
@@ -5105,12 +4817,7 @@ Scaffold(
         'Collapsed',
         'Controls or reports native menu presentation.'
       ),
-      property(
-        'disabled',
-        'Boolean',
-        'false',
-        'Keeps an unavailable item readable but inactive.'
-      ),
+      property('disabled', 'Boolean', 'false', 'Keeps an unavailable item readable but inactive.'),
       property(
         'destructive / role',
         'Destructive action role',
@@ -5119,8 +4826,7 @@ Scaffold(
       )
     ],
     slug: 'menu',
-    summary:
-      'Present a native anchored action menu with shared item-state semantics.'
+    summary: 'Present a native anchored action menu with shared item-state semantics.'
   },
   {
     accessibility:
@@ -5174,12 +4880,7 @@ Scaffold(
         },
         'Configures the native share presentation.'
       ),
-      property(
-        'label',
-        'Native localized text',
-        'Share',
-        'Names the trigger action.'
-      ),
+      property('label', 'Native localized text', 'Share', 'Names the trigger action.'),
       property(
         {
           android: 'onFailure',
@@ -5192,8 +4893,7 @@ Scaffold(
       )
     ],
     slug: 'share-button',
-    summary:
-      'Open the operating system share surface from a token-aware native action.'
+    summary: 'Open the operating system share surface from a token-aware native action.'
   },
   {
     accessibility:
@@ -5216,40 +4916,14 @@ Scaffold(
       'Use for one essential wrist action. Keep haptics, health or safety policy, synchronization, and command handling in the application.',
     name: 'Wearable action',
     properties: [
-      property(
-        'accessibilityLabel',
-        'Native localized text',
-        'Required',
-        'Names the essential action.'
-      ),
-      property(
-        { android: 'onClick', apple: 'action' },
-        '() -> Unit',
-        'Required',
-        'Runs application-owned behavior.'
-      ),
-      property(
-        'tone',
-        'brand · accent · success · warning · danger · neutral',
-        'brand',
-        'Applies semantic intent.'
-      ),
-      property(
-        'dimension',
-        'Native display units',
-        '120',
-        'Clamps the round target to wearable-safe bounds.'
-      ),
-      property(
-        'enabled',
-        'Boolean',
-        'true',
-        'Controls action and disabled presentation.'
-      )
+      property('accessibilityLabel', 'Native localized text', 'Required', 'Names the essential action.'),
+      property({ android: 'onClick', apple: 'action' }, '() -> Unit', 'Required', 'Runs application-owned behavior.'),
+      property('tone', 'brand · accent · success · warning · danger · neutral', 'brand', 'Applies semantic intent.'),
+      property('dimension', 'Native display units', '120', 'Clamps the round target to wearable-safe bounds.'),
+      property('enabled', 'Boolean', 'true', 'Controls action and disabled presentation.')
     ],
     slug: 'wearable-action',
-    summary:
-      'Present one at-a-glance, round primary action on watchOS or Wear OS.'
+    summary: 'Present one at-a-glance, round primary action on watchOS or Wear OS.'
   },
   {
     accessibility:
@@ -5271,50 +4945,26 @@ Scaffold(
       'Use for short at-a-glance progress. Keep long-running background work, Always On policy, and timeline updates application-owned.',
     name: 'Wearable progress',
     properties: [
-      property(
-        'value',
-        'Finite numeric value',
-        'Required',
-        'Provides current progress.'
-      ),
-      property(
-        'maximum',
-        'Positive numeric value',
-        '1',
-        'Defines the upper bound.'
-      ),
+      property('value', 'Finite numeric value', 'Required', 'Provides current progress.'),
+      property('maximum', 'Positive numeric value', '1', 'Defines the upper bound.'),
       property(
         'tone',
         'brand · accent · success · warning · danger · neutral',
         'brand',
         'Applies semantic progress color.'
       ),
-      property(
-        'lineWidth',
-        'Native display units',
-        '4',
-        'Controls the clamped ring stroke.'
-      ),
-      property(
-        'content',
-        'Native view slot',
-        'Required',
-        'Provides application-owned center content.'
-      )
+      property('lineWidth', 'Native display units', '4', 'Controls the clamped ring stroke.'),
+      property('content', 'Native view slot', 'Required', 'Provides application-owned center content.')
     ],
     slug: 'wearable-progress',
-    summary:
-      'Surround wearable content with clamped semantic circular progress.'
+    summary: 'Surround wearable content with clamped semantic circular progress.'
   },
   {
-    accessibility:
-      'Keeps status meaning in concise text instead of relying on semantic color alone.',
+    accessibility: 'Keeps status meaning in concise text instead of relying on semantic color alone.',
     category: 'Feedback',
     examples: {
-      android:
-        'LumenWearStatus(text = "Phone unavailable", tone = LumenWearTone.Warning)',
-      apple:
-        'LumenWatchStatus("5-1-1", systemName: "cross.case.fill", tone: .danger)'
+      android: 'LumenWearStatus(text = "Phone unavailable", tone = LumenWearTone.Warning)',
+      apple: 'LumenWatchStatus("5-1-1", systemName: "cross.case.fill", tone: .danger)'
     },
     exports: { android: 'LumenWearStatus', apple: 'LumenWatchStatus' },
     guidance:
@@ -5344,8 +4994,7 @@ Scaffold(
     summary: 'Show a compact, text-first semantic status on the wrist.'
   },
   {
-    accessibility:
-      'Combines label, value, and optional detail into one concise readable metric.',
+    accessibility: 'Combines label, value, and optional detail into one concise readable metric.',
     category: 'Data display',
     examples: {
       android: `@Composable
@@ -5360,19 +5009,9 @@ fun DurationMetric(elapsed: String) {
     maturity: { android: 'Supported' },
     name: 'Wearable metric',
     properties: [
-      property(
-        'label',
-        'Native localized text',
-        'Required',
-        'Names the metric.'
-      ),
+      property('label', 'Native localized text', 'Required', 'Names the metric.'),
       property('value', 'String', 'Required', 'Provides the formatted value.'),
-      property(
-        'detail',
-        'Optional native localized text',
-        'nil',
-        'Adds brief supporting context.'
-      ),
+      property('detail', 'Optional native localized text', 'nil', 'Adds brief supporting context.'),
       property(
         'tone',
         'brand · accent · success · warning · danger · neutral',
@@ -5381,8 +5020,7 @@ fun DurationMetric(elapsed: String) {
       )
     ],
     slug: 'wearable-metric',
-    summary:
-      'Present one at-a-glance wearable label, value, and optional detail.'
+    summary: 'Present one at-a-glance wearable label, value, and optional detail.'
   },
   {
     accessibility:
@@ -5401,24 +5039,9 @@ fun TimerHistoryRow() {
     maturity: { android: 'Supported' },
     name: 'Wearable list row',
     properties: [
-      property(
-        'leading',
-        'Optional native view slot',
-        'nil / EmptyView',
-        'Provides compact identity.'
-      ),
-      property(
-        'content',
-        'Native view slot',
-        'Required',
-        'Provides primary row content.'
-      ),
-      property(
-        'trailing',
-        'Optional native view slot',
-        'nil / EmptyView',
-        'Provides short status or actions.'
-      )
+      property('leading', 'Optional native view slot', 'nil / EmptyView', 'Provides compact identity.'),
+      property('content', 'Native view slot', 'Required', 'Provides primary row content.'),
+      property('trailing', 'Optional native view slot', 'nil / EmptyView', 'Provides short status or actions.')
     ],
     slug: 'wearable-list-row',
     summary: 'Compose a compact wearable row with flexible content slots.'
@@ -5427,7 +5050,8 @@ fun TimerHistoryRow() {
 
 const advancedInputDefinitions: ComponentDefinition[] = [
   {
-    accessibility: 'Names the selected time and native dialog actions; confirmation publishes the draft, cancellation preserves the value, and disabled or read-only fields cannot open selection.',
+    accessibility:
+      'Names the selected time and native dialog actions; confirmation publishes the draft, cancellation preserves the value, and disabled or read-only fields cannot open selection.',
     category: 'Forms',
     examples: {
       'react-native': `import { useState } from 'react'
@@ -5456,49 +5080,132 @@ struct MeetingTime: View {
     onValueChange = { meetingTime = it },
     minTime = LumenTimeSelection(8, 30),
     maxTime = LumenTimeSelection(17, 0)
-)` },
+)`
+    },
     exports: { android: 'LumenTimeField', apple: 'LumenTimeField', 'react-native': 'LumenTimeField' },
-    guidance: 'Use a local wall-clock value rather than an epoch timestamp. Keep dates, time zones, overnight scheduling, and translated labels in the application.',
+    guidance:
+      'Use a local wall-clock value rather than an epoch timestamp. Keep dates, time zones, overnight scheduling, and translated labels in the application.',
     name: 'Time field',
     platformProperties: {
       'react-native': [
         property('label', 'string', 'Required', 'Names the time field.'),
-        property('value / onValueChange', 'LumenTimeSelection | null / (LumenTimeSelection) => void', 'Required', 'Controls confirmed local hour and minute.'),
-        property('minTime / maxTime', 'LumenTimeSelection', 'undefined', 'Inclusive same-day bounds; minimum must not exceed maximum.'),
-        property('is24Hour / locale', 'boolean / string', 'System preference / undefined', 'Formats the selected time.'),
-        property('placeholder / confirmLabel / dismissLabel / rangeErrorLabel', 'string', 'Choose a time / Confirm / Cancel / Choose a time within the allowed range', 'Localizes empty, confirmation, cancellation and validation copy.'),
-        property('safeAreaInsets', 'LumenSafeAreaInsets', 'Zero insets', 'Supplies application safe-area insets for the iOS sheet.'),
-        property('description / errorMessage', 'string', 'undefined', 'Provides localized supporting copy or host validation.'),
+        property(
+          'value / onValueChange',
+          'LumenTimeSelection | null / (LumenTimeSelection) => void',
+          'Required',
+          'Controls confirmed local hour and minute.'
+        ),
+        property(
+          'minTime / maxTime',
+          'LumenTimeSelection',
+          'undefined',
+          'Inclusive same-day bounds; minimum must not exceed maximum.'
+        ),
+        property(
+          'is24Hour / locale',
+          'boolean / string',
+          'System preference / undefined',
+          'Formats the selected time.'
+        ),
+        property(
+          'placeholder / confirmLabel / dismissLabel / rangeErrorLabel',
+          'string',
+          'Choose a time / Confirm / Cancel / Choose a time within the allowed range',
+          'Localizes empty, confirmation, cancellation and validation copy.'
+        ),
+        property(
+          'safeAreaInsets',
+          'LumenSafeAreaInsets',
+          'Zero insets',
+          'Supplies application safe-area insets for the iOS sheet.'
+        ),
+        property(
+          'description / errorMessage',
+          'string',
+          'undefined',
+          'Provides localized supporting copy or host validation.'
+        ),
         property('enabled / readOnly', 'boolean', 'true / false', 'Blocks changes without clearing controlled state.')
       ],
       apple: [
         property('_ label', 'String', 'Required', 'Names the time field.'),
         property('selection', 'Binding<LumenTimeSelection?>', 'Required', 'Controls confirmed hour and minute.'),
-        property('minTime / maxTime', 'LumenTimeSelection?', 'nil', 'Inclusive same-day bounds; minimum must not exceed maximum.'),
-        property('placeholder / confirmLabel / dismissLabel / rangeErrorLabel', 'String', 'Choose a time / Confirm / Cancel / Choose a time within the allowed range', 'Localizes empty, confirmation, cancellation and validation copy.'),
-        property('.environment(\\.locale, ...)', 'Locale', 'Environment', 'Formats the selected time with the native locale.'),
-        property('description / errorMessage', 'String?', 'nil', 'Provides localized supporting copy or host validation.'),
-        property('readOnly / .disabled(...)', 'Bool', 'false', 'Blocks editing; disabled state comes from the SwiftUI environment.')
+        property(
+          'minTime / maxTime',
+          'LumenTimeSelection?',
+          'nil',
+          'Inclusive same-day bounds; minimum must not exceed maximum.'
+        ),
+        property(
+          'placeholder / confirmLabel / dismissLabel / rangeErrorLabel',
+          'String',
+          'Choose a time / Confirm / Cancel / Choose a time within the allowed range',
+          'Localizes empty, confirmation, cancellation and validation copy.'
+        ),
+        property(
+          '.environment(\\.locale, ...)',
+          'Locale',
+          'Environment',
+          'Formats the selected time with the native locale.'
+        ),
+        property(
+          'description / errorMessage',
+          'String?',
+          'nil',
+          'Provides localized supporting copy or host validation.'
+        ),
+        property(
+          'readOnly / .disabled(...)',
+          'Bool',
+          'false',
+          'Blocks editing; disabled state comes from the SwiftUI environment.'
+        )
       ]
     },
     properties: [
       property('label', 'String', 'Required', 'Names the field and selection dialog.'),
-      property('value / onValueChange', 'LumenTimeSelection? / (LumenTimeSelection) -> Unit', 'Required', 'Controls the confirmed local hour and minute.'),
+      property(
+        'value / onValueChange',
+        'LumenTimeSelection? / (LumenTimeSelection) -> Unit',
+        'Required',
+        'Controls the confirmed local hour and minute.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies layout and semantics to the field group.'),
-      property('minTime / maxTime', 'LumenTimeSelection?', 'null', 'Inclusive same-day bounds; minimum must not exceed maximum.'),
+      property(
+        'minTime / maxTime',
+        'LumenTimeSelection?',
+        'null',
+        'Inclusive same-day bounds; minimum must not exceed maximum.'
+      ),
       property('is24Hour', 'Boolean?', 'null', 'Follows the system preference unless explicitly set.'),
       property('description / errorMessage', 'String?', 'null', 'Shows supporting context or host validation.'),
       property('placeholder', 'String', 'Choose a time', 'Displays the empty state.'),
-      property('confirmLabel / dismissLabel', 'String', 'Confirm / Cancel', 'Names the native confirmation and cancellation actions.'),
+      property(
+        'confirmLabel / dismissLabel',
+        'String',
+        'Confirm / Cancel',
+        'Names the native confirmation and cancellation actions.'
+      ),
       property('inputLabel / dialLabel', 'String', 'Use keyboard / Use clock', 'Names the input mode switch.'),
-      property('rangeErrorLabel', 'String', 'Choose a time within the allowed range', 'Explains invalid draft selection.'),
-      property('enabled / readOnly', 'Boolean', 'true / false', 'Controls editing and dismisses open selection when editing becomes unavailable.')
+      property(
+        'rangeErrorLabel',
+        'String',
+        'Choose a time within the allowed range',
+        'Explains invalid draft selection.'
+      ),
+      property(
+        'enabled / readOnly',
+        'Boolean',
+        'true / false',
+        'Controls editing and dismisses open selection when editing becomes unavailable.'
+      )
     ],
     slug: 'time-field',
     summary: 'Choose a local time with native clock or keyboard input and explicit confirmation.'
   },
   {
-    accessibility: 'Preserves native editable dropdown focus, selected and disabled option semantics, and announced loading, empty, and recovery states.',
+    accessibility:
+      'Preserves native editable dropdown focus, selected and disabled option semantics, and announced loading, empty, and recovery states.',
     category: 'Forms',
     examples: {
       'react-native': `import { useState } from 'react'
@@ -5538,49 +5245,142 @@ struct ProjectSearch: View {
     loading = searching,
     resultsErrorMessage = searchError,
     onRetry = ::retrySearch
-)` },
+)`
+    },
     exports: { android: 'LumenAutocomplete', apple: 'LumenAutocomplete', 'react-native': 'LumenAutocomplete' },
-    guidance: 'The application supplies filtered results with unique non-null values, owns request cancellation, and clears stale selection after query edits. React Native and Compose selection emit the option label before the selected value; SwiftUI updates bindings directly.',
+    guidance:
+      'The application supplies filtered results with unique non-null values, owns request cancellation, and clears stale selection after query edits. React Native and Compose selection emit the option label before the selected value; SwiftUI updates bindings directly.',
     name: 'Autocomplete',
     platformProperties: {
       'react-native': [
         property('label', 'string', 'Required', 'Names the search field.'),
-        property('query / onQueryChange', 'string / (string) => void', 'Required', 'Controls query text; the host filters results.'),
-        property('value / onValueChange', 'string | undefined / (string) => void', 'undefined / Required', 'Controls selection; clear stale selection in the query handler.'),
-        property('options', 'readonly LumenAutocompleteOption[]', 'Required', 'Unique string values with label, description and disabled state.'),
-        property('loading / resultsErrorMessage / onRetry', 'boolean / string / () => void', 'false / undefined / undefined', 'Hides stale results and offers application-owned recovery.'),
-        property('loadingLabel / emptyLabel / retryLabel / dismissLabel', 'string', 'Loading results / No results / Retry / Close results', 'Localizes status and result dismissal.'),
-        property('ref / TextInput props', 'LumenTextInputRef / TextInputProps', 'undefined', 'Forwards native input focus and supported input options.'),
-        property('description / errorMessage', 'string', 'undefined', 'Provides localized supporting copy or host validation.'),
+        property(
+          'query / onQueryChange',
+          'string / (string) => void',
+          'Required',
+          'Controls query text; the host filters results.'
+        ),
+        property(
+          'value / onValueChange',
+          'string | undefined / (string) => void',
+          'undefined / Required',
+          'Controls selection; clear stale selection in the query handler.'
+        ),
+        property(
+          'options',
+          'readonly LumenAutocompleteOption[]',
+          'Required',
+          'Unique string values with label, description and disabled state.'
+        ),
+        property(
+          'loading / resultsErrorMessage / onRetry',
+          'boolean / string / () => void',
+          'false / undefined / undefined',
+          'Hides stale results and offers application-owned recovery.'
+        ),
+        property(
+          'loadingLabel / emptyLabel / retryLabel / dismissLabel',
+          'string',
+          'Loading results / No results / Retry / Close results',
+          'Localizes status and result dismissal.'
+        ),
+        property(
+          'ref / TextInput props',
+          'LumenTextInputRef / TextInputProps',
+          'undefined',
+          'Forwards native input focus and supported input options.'
+        ),
+        property(
+          'description / errorMessage',
+          'string',
+          'undefined',
+          'Provides localized supporting copy or host validation.'
+        ),
         property('enabled / readOnly', 'boolean', 'true / false', 'Blocks changes without clearing controlled state.')
       ],
       apple: [
         property('_ label', 'String', 'Required', 'Names the editable search field.'),
-        property('query / selection', 'Binding<String> / Binding<Value?>', 'Required', 'Controls query and selected identity; the component clears selection on query edits.'),
-        property('options', '[LumenAutocompleteOption<Value>]', 'Required', 'Unique Hashable values with label, description and disabled state.'),
-        property('loading / resultsErrorMessage / onRetry', 'Bool / String? / (() -> Void)?', 'false / nil / nil', 'Hides stale results and offers application-owned recovery.'),
-        property('loadingLabel / emptyLabel / retryLabel / dismissLabel', 'String', 'Loading results / No results / Retry / Close results', 'Localizes status and result dismissal.'),
-        property('description / errorMessage', 'String?', 'nil', 'Provides localized supporting copy or host validation.'),
-        property('readOnly / .disabled(...)', 'Bool', 'false', 'Blocks editing; disabled state comes from the SwiftUI environment.')
+        property(
+          'query / selection',
+          'Binding<String> / Binding<Value?>',
+          'Required',
+          'Controls query and selected identity; the component clears selection on query edits.'
+        ),
+        property(
+          'options',
+          '[LumenAutocompleteOption<Value>]',
+          'Required',
+          'Unique Hashable values with label, description and disabled state.'
+        ),
+        property(
+          'loading / resultsErrorMessage / onRetry',
+          'Bool / String? / (() -> Void)?',
+          'false / nil / nil',
+          'Hides stale results and offers application-owned recovery.'
+        ),
+        property(
+          'loadingLabel / emptyLabel / retryLabel / dismissLabel',
+          'String',
+          'Loading results / No results / Retry / Close results',
+          'Localizes status and result dismissal.'
+        ),
+        property(
+          'description / errorMessage',
+          'String?',
+          'nil',
+          'Provides localized supporting copy or host validation.'
+        ),
+        property(
+          'readOnly / .disabled(...)',
+          'Bool',
+          'false',
+          'Blocks editing; disabled state comes from the SwiftUI environment.'
+        )
       ]
     },
     properties: [
       property('label', 'String', 'Required', 'Names the editable field.'),
       property('query / onQueryChange', 'String / (String) -> Unit', 'Required', 'Controls the editable search text.'),
-      property('options', 'List<LumenAutocompleteOption<T>>', 'Required', 'Supplies current results with value, label, optional description, and enabled state.'),
-      property('value / onValueChange', 'T? / (T) -> Unit', 'null / Required', 'Controls selected result identity; option values must be unique and non-null.'),
+      property(
+        'options',
+        'List<LumenAutocompleteOption<T>>',
+        'Required',
+        'Supplies current results with value, label, optional description, and enabled state.'
+      ),
+      property(
+        'value / onValueChange',
+        'T? / (T) -> Unit',
+        'null / Required',
+        'Controls selected result identity; option values must be unique and non-null.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies layout and semantics to the dropdown container.'),
       property('description / errorMessage', 'String?', 'null', 'Shows supporting text or field validation.'),
       property('loading', 'Boolean', 'false', 'Shows loading feedback instead of stale results.'),
-      property('resultsErrorMessage / onRetry', 'String? / (() -> Unit)?', 'null', 'Shows a result failure and optional application-owned retry.'),
-      property('loadingLabel / emptyLabel / retryLabel', 'String', 'Loading results / No results / Retry', 'Localizes result status and recovery.'),
-      property('enabled / readOnly', 'Boolean', 'true / false', 'Controls query edits and dismisses open results when editing becomes unavailable.')
+      property(
+        'resultsErrorMessage / onRetry',
+        'String? / (() -> Unit)?',
+        'null',
+        'Shows a result failure and optional application-owned retry.'
+      ),
+      property(
+        'loadingLabel / emptyLabel / retryLabel',
+        'String',
+        'Loading results / No results / Retry',
+        'Localizes result status and recovery.'
+      ),
+      property(
+        'enabled / readOnly',
+        'Boolean',
+        'true / false',
+        'Controls query edits and dismisses open results when editing becomes unavailable.'
+      )
     ],
     slug: 'autocomplete',
     summary: 'Select from application-provided search results with loading, empty, and retry feedback.'
   },
   {
-    accessibility: 'Labels the editable numeric draft and step actions, exposes invalid or out-of-range context, and disables unavailable or read-only steps.',
+    accessibility:
+      'Labels the editable numeric draft and step actions, exposes invalid or out-of-range context, and disables unavailable or read-only steps.',
     category: 'Forms',
     examples: {
       'react-native': `import { useState } from 'react'
@@ -5610,70 +5410,176 @@ struct Quantity: View {
     min = java.math.BigDecimal.ZERO,
     max = java.math.BigDecimal.TEN,
     step = java.math.BigDecimal("0.5")
-)` },
+)`
+    },
     exports: { android: 'LumenNumberField', apple: 'LumenNumberField', 'react-native': 'LumenNumberField' },
-    guidance: 'Preserve the raw localized String draft, including unfinished sign or decimal input. Grouping and exponent notation are unsupported. Keep currency, units, required validation, and submission parsing application-owned.',
+    guidance:
+      'Preserve the raw localized String draft, including unfinished sign or decimal input. Grouping and exponent notation are unsupported. Keep currency, units, required validation, and submission parsing application-owned.',
     name: 'Number field',
     platformProperties: {
       'react-native': [
         property('label', 'string', 'Required', 'Names the numeric field.'),
-        property('value / onValueChange', 'string / (string) => void', 'Required', 'Retains raw localized drafts; invalid drafts remain editable.'),
-        property('min / max / step', 'string', 'undefined / undefined / 1', 'Uses exact decimal strings for inclusive bounds and positive steps.'),
+        property(
+          'value / onValueChange',
+          'string / (string) => void',
+          'Required',
+          'Retains raw localized drafts; invalid drafts remain editable.'
+        ),
+        property(
+          'min / max / step',
+          'string',
+          'undefined / undefined / 1',
+          'Uses exact decimal strings for inclusive bounds and positive steps.'
+        ),
         property('locale', 'string', 'undefined', 'Selects accepted decimal separator and digits.'),
         property('incrementLabel / decrementLabel', 'string', 'Increase value / Decrease value', 'Names step actions.'),
-        property('invalidNumberLabel / outOfRangeLabel', 'string', 'Enter a valid number / Enter a number within the allowed range', 'Localizes draft validation.'),
+        property(
+          'invalidNumberLabel / outOfRangeLabel',
+          'string',
+          'Enter a valid number / Enter a number within the allowed range',
+          'Localizes draft validation.'
+        ),
         property('showStepper', 'boolean', 'true', 'Shows step actions.'),
-        property('ref / TextInput props', 'LumenTextInputRef / TextInputProps', 'undefined', 'Forwards input focus and supported native options.'),
-        property('description / errorMessage', 'string', 'undefined', 'Provides localized supporting copy or host validation.'),
+        property(
+          'ref / TextInput props',
+          'LumenTextInputRef / TextInputProps',
+          'undefined',
+          'Forwards input focus and supported native options.'
+        ),
+        property(
+          'description / errorMessage',
+          'string',
+          'undefined',
+          'Provides localized supporting copy or host validation.'
+        ),
         property('enabled / readOnly', 'boolean', 'true / false', 'Blocks changes without clearing controlled state.')
       ],
       apple: [
-        property('_ label / text', 'String / Binding<String>', 'Required', 'Names the field and retains raw localized drafts.'),
-        property('min / max / step', 'String? / String? / String', 'nil / nil / 1', 'Uses exact decimal strings; the application owns units and submission parsing.'),
+        property(
+          '_ label / text',
+          'String / Binding<String>',
+          'Required',
+          'Names the field and retains raw localized drafts.'
+        ),
+        property(
+          'min / max / step',
+          'String? / String? / String',
+          'nil / nil / 1',
+          'Uses exact decimal strings; the application owns units and submission parsing.'
+        ),
         property('incrementLabel / decrementLabel', 'String', 'Increase value / Decrease value', 'Names step actions.'),
-        property('invalidNumberLabel / outOfRangeLabel', 'String', 'Enter a valid number / Enter a number within the allowed range', 'Localizes draft validation.'),
+        property(
+          'invalidNumberLabel / outOfRangeLabel',
+          'String',
+          'Enter a valid number / Enter a number within the allowed range',
+          'Localizes draft validation.'
+        ),
         property('showStepper', 'Bool', 'true', 'Shows step actions.'),
         property('focused', 'FocusState<Bool>.Binding?', 'nil', 'Connects application-owned input focus.'),
-        property('.environment(\\.locale, ...)', 'Locale', 'Environment', 'Selects decimal separator and displayed digits.'),
-        property('description / errorMessage', 'String?', 'nil', 'Provides localized supporting copy or host validation.'),
-        property('readOnly / .disabled(...)', 'Bool', 'false', 'Blocks editing; disabled state comes from the SwiftUI environment.')
+        property(
+          '.environment(\\.locale, ...)',
+          'Locale',
+          'Environment',
+          'Selects decimal separator and displayed digits.'
+        ),
+        property(
+          'description / errorMessage',
+          'String?',
+          'nil',
+          'Provides localized supporting copy or host validation.'
+        ),
+        property(
+          'readOnly / .disabled(...)',
+          'Bool',
+          'false',
+          'Blocks editing; disabled state comes from the SwiftUI environment.'
+        )
       ]
     },
     properties: [
       property('label', 'String', 'Required', 'Names the numeric field.'),
-      property('value / onValueChange', 'String / (String) -> Unit', 'Required', 'Controls raw localized ungrouped input; drafts beyond 128 characters are invalid.'),
+      property(
+        'value / onValueChange',
+        'String / (String) -> Unit',
+        'Required',
+        'Controls raw localized ungrouped input; drafts beyond 128 characters are invalid.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies layout to the field and step actions.'),
-      property('min / max', 'java.math.BigDecimal?', 'null', 'Inclusive exact decimal bounds; minimum must not exceed maximum.'),
-      property('step', 'java.math.BigDecimal', 'BigDecimal.ONE', 'Positive exact increment; precision and scale are bounded to 128.'),
-      property('locale', 'java.util.Locale', 'Locale.getDefault()', 'Selects accepted decimal separator and displayed digits.'),
-      property('description / errorMessage', 'String?', 'null', 'Shows supporting text; supplied errors take priority over draft validation.'),
-      property('invalidNumberLabel / outOfRangeLabel', 'String', 'Enter a valid number / Enter a number within the allowed range', 'Localizes draft and bound errors.'),
+      property(
+        'min / max',
+        'java.math.BigDecimal?',
+        'null',
+        'Inclusive exact decimal bounds; minimum must not exceed maximum.'
+      ),
+      property(
+        'step',
+        'java.math.BigDecimal',
+        'BigDecimal.ONE',
+        'Positive exact increment; precision and scale are bounded to 128.'
+      ),
+      property(
+        'locale',
+        'java.util.Locale',
+        'Locale.getDefault()',
+        'Selects accepted decimal separator and displayed digits.'
+      ),
+      property(
+        'description / errorMessage',
+        'String?',
+        'null',
+        'Shows supporting text; supplied errors take priority over draft validation.'
+      ),
+      property(
+        'invalidNumberLabel / outOfRangeLabel',
+        'String',
+        'Enter a valid number / Enter a number within the allowed range',
+        'Localizes draft and bound errors.'
+      ),
       property('incrementLabel / decrementLabel', 'String', 'Increase value / Decrease value', 'Names step actions.'),
       property('showStepper', 'Boolean', 'true', 'Shows optional increment and decrement actions.'),
-      property('enabled / readOnly', 'Boolean', 'true / false', 'Controls edits and steps without discarding the current value.')
+      property(
+        'enabled / readOnly',
+        'Boolean',
+        'true / false',
+        'Controls edits and steps without discarding the current value.'
+      )
     ],
     slug: 'number-field',
     summary: 'Edit localized numeric drafts with exact decimal steps and inclusive bounds.'
   },
   {
-    accessibility: 'Provides a named refresh accessibility action alongside the native gesture, announces progress, and removes refresh actions while disabled or busy.',
+    accessibility:
+      'Provides a named refresh accessibility action alongside the native gesture, announces progress, and removes refresh actions while disabled or busy.',
     category: 'Feedback',
-    examples: { android: `LumenPullToRefresh(
+    examples: {
+      android: `LumenPullToRefresh(
     isRefreshing = refreshing,
     onRefresh = ::refreshProjects,
     refreshLabel = "Refresh projects",
     refreshingLabel = "Refreshing projects"
 ) {
     LazyColumn { /* application-owned rows */ }
-}` },
+}`
+    },
     exports: { android: 'LumenPullToRefresh' },
-    guidance: 'Wrap the existing scrollable content. Keep requests, cancellation, retry policy, and completion in application code. Disabled state removes gestures while an already-running host operation retains feedback.',
+    guidance:
+      'Wrap the existing scrollable content. Keep requests, cancellation, retry policy, and completion in application code. Disabled state removes gestures while an already-running host operation retains feedback.',
     name: 'Pull to refresh',
     properties: [
-      property('isRefreshing / onRefresh', 'Boolean / () -> Unit', 'Required', 'Controls progress and starts application-owned refresh work.'),
+      property(
+        'isRefreshing / onRefresh',
+        'Boolean / () -> Unit',
+        'Required',
+        'Controls progress and starts application-owned refresh work.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies container layout and accessibility.'),
       property('enabled', 'Boolean', 'true', 'Enables the refresh gesture and accessible action when idle.'),
-      property('refreshLabel / refreshingLabel', 'String', 'Refresh / Refreshing', 'Localizes the action and progress state.'),
+      property(
+        'refreshLabel / refreshingLabel',
+        'String',
+        'Refresh / Refreshing',
+        'Localizes the action and progress state.'
+      ),
       property('content', '@Composable BoxScope.() -> Unit', 'Required', 'Renders application-owned scrolling content.')
     ],
     slug: 'pull-to-refresh',
@@ -5683,7 +5589,8 @@ struct Quantity: View {
 
 const authenticationAndMediaDefinitions: ComponentDefinition[] = [
   {
-    accessibility: 'Preserves password semantics and native autofill hints; labels visibility actions and hides on blur or disabled state.',
+    accessibility:
+      'Preserves password semantics and native autofill hints; labels visibility actions and hides on blur or disabled state.',
     category: 'Forms',
     examples: {
       'react-native': `import { useState } from 'react'
@@ -5708,33 +5615,80 @@ struct RegistrationPassword: View {
     label = "Password", value = password,
     onValueChange = { password = it },
     showLabel = "Show password", hideLabel = "Hide password"
-)` },
+)`
+    },
     exports: { android: 'LumenPasswordField', apple: 'LumenPasswordField', 'react-native': 'LumenPasswordField' },
-    guidance: 'Keep authentication and credential lifecycle in the application. Visibility is transient and never saved. Use newPassword for registration; provider autofill needs device configuration.',
+    guidance:
+      'Keep authentication and credential lifecycle in the application. Visibility is transient and never saved. Use newPassword for registration; provider autofill needs device configuration.',
     name: 'Password field',
     platformProperties: {
       'react-native': [
-        property('label / value / onValueChange', 'string / string / (string) => void', 'Required', 'Names and controls secure entry.'),
-        property('showLabel / hideLabel', 'string', 'Show password / Hide password', 'Names transient visibility actions.'),
+        property(
+          'label / value / onValueChange',
+          'string / string / (string) => void',
+          'Required',
+          'Names and controls secure entry.'
+        ),
+        property(
+          'showLabel / hideLabel',
+          'string',
+          'Show password / Hide password',
+          'Names transient visibility actions.'
+        ),
         property('newPassword', 'boolean', 'false', 'Selects registration autofill hints.'),
-        property('ref / onSubmitEditing / TextInput props', 'LumenTextInputRef / TextInputProps', 'undefined', 'Forwards input focus and native submission events; the host authenticates.'),
-        property('description / errorMessage', 'string', 'undefined', 'Provides localized supporting copy or host validation.'),
+        property(
+          'ref / onSubmitEditing / TextInput props',
+          'LumenTextInputRef / TextInputProps',
+          'undefined',
+          'Forwards input focus and native submission events; the host authenticates.'
+        ),
+        property(
+          'description / errorMessage',
+          'string',
+          'undefined',
+          'Provides localized supporting copy or host validation.'
+        ),
         property('enabled / readOnly', 'boolean', 'true / false', 'Blocks changes without clearing controlled state.')
       ],
       apple: [
         property('_ label / text', 'String / Binding<String>', 'Required', 'Names and controls secure entry.'),
-        property('showLabel / hideLabel', 'String', 'Show password / Hide password', 'Names visibility actions; visibility clears on blur or editing becoming unavailable.'),
+        property(
+          'showLabel / hideLabel',
+          'String',
+          'Show password / Hide password',
+          'Names visibility actions; visibility clears on blur or editing becoming unavailable.'
+        ),
         property('newPassword', 'Bool', 'false', 'Selects native registration autofill hints where supported.'),
-        property('description / errorMessage', 'String?', 'nil', 'Provides localized supporting copy or host validation.'),
-        property('readOnly / .disabled(...)', 'Bool', 'false', 'Blocks editing; disabled state comes from the SwiftUI environment.')
+        property(
+          'description / errorMessage',
+          'String?',
+          'nil',
+          'Provides localized supporting copy or host validation.'
+        ),
+        property(
+          'readOnly / .disabled(...)',
+          'Bool',
+          'false',
+          'Blocks editing; disabled state comes from the SwiftUI environment.'
+        )
       ]
     },
     properties: [
-      property('label / value / onValueChange', 'String / String / (String) -> Unit', 'Required', 'Names the native field and controls its value.'),
+      property(
+        'label / value / onValueChange',
+        'String / String / (String) -> Unit',
+        'Required',
+        'Names the native field and controls its value.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies layout and semantics.'),
       property('description / errorMessage', 'String?', 'null', 'Provides translated help or validation.'),
       property('showLabel / hideLabel', 'String', 'Show password / Hide password', 'Names the visibility action.'),
-      property('newPassword', 'Boolean', 'false', 'Uses Android new-password instead of existing-password autofill hints.'),
+      property(
+        'newPassword',
+        'Boolean',
+        'false',
+        'Uses Android new-password instead of existing-password autofill hints.'
+      ),
       property('onSubmit', '(() -> Unit)?', 'null', 'Handles the IME Done action without automatic authentication.'),
       property('enabled / readOnly', 'Boolean', 'true / false', 'Controls editing and visibility actions.')
     ],
@@ -5742,7 +5696,8 @@ struct RegistrationPassword: View {
     summary: 'Enter passwords with transient visibility and native credential autofill hints.'
   },
   {
-    accessibility: 'Uses one native input for paste, selection, deletion, and SMS code autofill; supports errors and optional masking.',
+    accessibility:
+      'Uses one native input for paste, selection, deletion, and SMS code autofill; supports errors and optional masking.',
     category: 'Forms',
     examples: {
       'react-native': `import { useState } from 'react'
@@ -5767,54 +5722,118 @@ struct VerificationCode: View {
     label = "Verification code", value = code,
     onValueChange = { code = it }, length = 6,
     description = "Enter or paste six digits"
-)` },
+)`
+    },
     exports: { android: 'LumenInputOTP', apple: 'LumenInputOTP', 'react-native': 'LumenInputOTP' },
-    guidance: 'The application verifies codes and owns submission. Normalize localized digit input into ASCII; reject invalid or excess input without truncating. Never send or persist credentials from the component.',
+    guidance:
+      'The application verifies codes and owns submission. Normalize localized digit input into ASCII; reject invalid or excess input without truncating. Never send or persist credentials from the component.',
     name: 'Input OTP',
     platformProperties: {
       'react-native': [
-        property('label / value / onValueChange', 'string / string / (string) => void', 'Required', 'Controls at most length ASCII digits; localized edits normalize to ASCII.'),
+        property(
+          'label / value / onValueChange',
+          'string / string / (string) => void',
+          'Required',
+          'Controls at most length ASCII digits; localized edits normalize to ASCII.'
+        ),
         property('length', 'number', '6', 'Accepts code lengths from one through twelve.'),
         property('masked', 'boolean', 'false', 'Hides displayed digits.'),
-        property('onComplete', '(string) => void', 'undefined', 'Reports a newly completed edit; the host verifies and submits.'),
-        property('ref / TextInput props', 'LumenTextInputRef / TextInputProps', 'undefined', 'Preserves native paste, selection and focus.'),
-        property('description / errorMessage', 'string', 'undefined', 'Provides localized supporting copy or host validation.'),
+        property(
+          'onComplete',
+          '(string) => void',
+          'undefined',
+          'Reports a newly completed edit; the host verifies and submits.'
+        ),
+        property(
+          'ref / TextInput props',
+          'LumenTextInputRef / TextInputProps',
+          'undefined',
+          'Preserves native paste, selection and focus.'
+        ),
+        property(
+          'description / errorMessage',
+          'string',
+          'undefined',
+          'Provides localized supporting copy or host validation.'
+        ),
         property('enabled / readOnly', 'boolean', 'true / false', 'Blocks changes without clearing controlled state.')
       ],
       apple: [
-        property('_ label / text', 'String / Binding<String>', 'Required', 'Controls at most length ASCII digits; localized edits normalize to ASCII.'),
+        property(
+          '_ label / text',
+          'String / Binding<String>',
+          'Required',
+          'Controls at most length ASCII digits; localized edits normalize to ASCII.'
+        ),
         property('length', 'Int', '6', 'Accepts code lengths from one through twelve.'),
         property('masked', 'Bool', 'false', 'Hides displayed digits.'),
-        property('onComplete', '(String) -> Void', 'Empty closure', 'Reports a newly completed edit; the host verifies and submits.'),
-        property('description / errorMessage', 'String?', 'nil', 'Provides localized supporting copy or host validation.'),
-        property('readOnly / .disabled(...)', 'Bool', 'false', 'Blocks editing; disabled state comes from the SwiftUI environment.')
+        property(
+          'onComplete',
+          '(String) -> Void',
+          'Empty closure',
+          'Reports a newly completed edit; the host verifies and submits.'
+        ),
+        property(
+          'description / errorMessage',
+          'String?',
+          'nil',
+          'Provides localized supporting copy or host validation.'
+        ),
+        property(
+          'readOnly / .disabled(...)',
+          'Bool',
+          'false',
+          'Blocks editing; disabled state comes from the SwiftUI environment.'
+        )
       ]
     },
     properties: [
-      property('label / value / onValueChange', 'String / String / (String) -> Unit', 'Required', 'Names the field and controls an ASCII digit value.'),
+      property(
+        'label / value / onValueChange',
+        'String / String / (String) -> Unit',
+        'Required',
+        'Names the field and controls an ASCII digit value.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies layout and semantics.'),
       property('length', 'Int', '6', 'Sets a bounded code length from one through twelve.'),
       property('description / errorMessage', 'String?', 'null', 'Provides translated help or validation.'),
       property('masked', 'Boolean', 'false', 'Hides displayed digits and applies password semantics.'),
-      property('onComplete', '((String) -> Unit)?', 'null', 'Reports a newly completed edit without verifying or submitting.'),
+      property(
+        'onComplete',
+        '((String) -> Unit)?',
+        'null',
+        'Reports a newly completed edit without verifying or submitting.'
+      ),
       property('enabled / readOnly', 'Boolean', 'true / false', 'Controls native editing.')
     ],
     slug: 'input-otp',
     summary: 'Enter numeric verification codes with native paste and autofill integration.'
   },
   {
-    accessibility: 'Keeps the anchor independently named and delegates long-press, pointer, and popup dismissal to Material.',
+    accessibility:
+      'Keeps the anchor independently named and delegates long-press, pointer, and popup dismissal to Material.',
     category: 'Actions',
-    examples: { apple: 'LumenTooltip("Project help", text: "Save this project", isPresented: $visible)', 'react-native': '<LumenTooltip label="Project help" text="Save this project" visible={visible} onVisibleChange={setVisible} />', android: `LumenTooltip("Save this project") {
+    examples: {
+      apple: 'LumenTooltip("Project help", text: "Save this project", isPresented: $visible)',
+      'react-native':
+        '<LumenTooltip label="Project help" text="Save this project" visible={visible} onVisibleChange={setVisible} />',
+      android: `LumenTooltip("Save this project") {
     LumenIconButton(LumenIconName.Bookmark, "Save", onClick = ::saveProject, size = LumenControlSize.Lg)
-}` },
+}`
+    },
     exports: { android: 'LumenTooltip', apple: 'LumenTooltip', 'react-native': 'LumenTooltip' },
-    guidance: 'Use brief supplemental help. Essential instructions belong in visible content. Pass LumenTooltipState for explicit Compose show/dismiss controls; React Native uses visible/onVisibleChange and SwiftUI uses isPresented binding. Disabling dismisses help without removing the anchor.',
+    guidance:
+      'Use brief supplemental help. Essential instructions belong in visible content. Pass LumenTooltipState for explicit Compose show/dismiss controls; React Native uses visible/onVisibleChange and SwiftUI uses isPresented binding. Disabling dismisses help without removing the anchor.',
     name: 'Tooltip',
     properties: [
       property('text', 'String', 'Required', 'Provides non-empty translated contextual help.'),
       property('modifier', 'Modifier', 'Modifier', 'Applies anchor-container layout.'),
-      property('state', 'LumenTooltipState', 'rememberLumenTooltipState()', 'Supports application-controlled visibility with Lumen state backed by Material.'),
+      property(
+        'state',
+        'LumenTooltipState',
+        'rememberLumenTooltipState()',
+        'Supports application-controlled visibility with Lumen state backed by Material.'
+      ),
       property('enabled', 'Boolean', 'true', 'Enables help and dismisses it when disabled.'),
       property('content', '@Composable () -> Unit', 'Required', 'Provides an independently labeled native anchor.')
     ],
@@ -5822,7 +5841,8 @@ struct VerificationCode: View {
     summary: 'Show native contextual help around an independently accessible anchor.'
   },
   {
-    accessibility: 'Exposes a named native slider with localized percentage state for touch, keyboard, and screen-reader adjustment.',
+    accessibility:
+      'Exposes a named native slider with localized percentage state for touch, keyboard, and screen-reader adjustment.',
     category: 'Data display',
     examples: {
       'react-native': `import { useState } from 'react'
@@ -5853,16 +5873,33 @@ struct CompareEdits: View {
     label = "Compare edits", before = beforePainter, after = afterPainter,
     value = position, onValueChange = { position = it },
     beforeLabel = "Before", afterLabel = "After"
-)` },
+)`
+    },
     exports: { android: 'LumenImageComparison', apple: 'LumenImageComparison', 'react-native': 'LumenImageComparison' },
-    guidance: 'The value is the visible after fraction, clamped to zero through one; nonfinite input falls back to one half. The application owns image loading, errors, cache, fit and descriptions; provide React Native sources, SwiftUI content builders or Compose painters.',
+    guidance:
+      'The value is the visible after fraction, clamped to zero through one; nonfinite input falls back to one half. The application owns image loading, errors, cache, fit and descriptions; provide React Native sources, SwiftUI content builders or Compose painters.',
     name: 'Image comparison',
     platformProperties: {
       'react-native': [
         property('label', 'string', 'Required', 'Names the adjustable reveal.'),
-        property('before / after', 'ImageSourcePropType', 'Required', 'Application-owned sources; provide assets and loading policy.'),
-        property('value / onValueChange', 'number / (number) => void', 'Required', 'Controls the visible after fraction, zero through one.'),
-        property('beforeLabel / afterLabel', 'string', 'Before / After', 'Localizes image labels and adjustment state.'),
+        property(
+          'before / after',
+          'ImageSourcePropType',
+          'Required',
+          'Application-owned sources; provide assets and loading policy.'
+        ),
+        property(
+          'value / onValueChange',
+          'number / (number) => void',
+          'Required',
+          'Controls the visible after fraction, zero through one.'
+        ),
+        property(
+          'beforeLabel / afterLabel',
+          'string',
+          'Before / After',
+          'Localizes image labels and adjustment state.'
+        ),
         property('aspectRatio', 'number', '16 / 9', 'Accepts 0.1 through 10; otherwise uses 16:9.'),
         property('fit', 'LumenImageFit', 'cover', 'Chooses cover or contain image behavior.'),
         property('locale', 'string', 'undefined', 'Formats the percentage.'),
@@ -5872,8 +5909,18 @@ struct CompareEdits: View {
       apple: [
         property('_ label', 'String', 'Required', 'Names the adjustable reveal.'),
         property('value', 'Binding<Double>', 'Required', 'Controls the visible after fraction, zero through one.'),
-        property('before / after', '@ViewBuilder closures', 'Required', 'Provides application-owned SwiftUI image content and image fit modifiers.'),
-        property('beforeLabel / afterLabel', 'String', 'Before / After', 'Localizes image labels and adjustment state.'),
+        property(
+          'before / after',
+          '@ViewBuilder closures',
+          'Required',
+          'Provides application-owned SwiftUI image content and image fit modifiers.'
+        ),
+        property(
+          'beforeLabel / afterLabel',
+          'String',
+          'Before / After',
+          'Localizes image labels and adjustment state.'
+        ),
         property('aspectRatio', 'CGFloat', '16 / 9', 'Accepts 0.1 through 10; otherwise uses 16:9.'),
         property('.environment(\\.locale, ...)', 'Locale', 'Environment', 'Formats the percentage.'),
         property('.disabled(...)', 'Bool', 'false', 'Disables the native slider while preserving images.')
@@ -5882,9 +5929,19 @@ struct CompareEdits: View {
     properties: [
       property('label', 'String', 'Required', 'Names the comparison adjustment.'),
       property('before / after', 'Painter', 'Required', 'Provides native images with application-owned loading.'),
-      property('value / onValueChange', 'Float / (Float) -> Unit', 'Required', 'Controls the visible after fraction from zero through one.'),
+      property(
+        'value / onValueChange',
+        'Float / (Float) -> Unit',
+        'Required',
+        'Controls the visible after fraction from zero through one.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies layout.'),
-      property('beforeLabel / afterLabel', 'String', 'Before / After', 'Describes each image and the adjustment state.'),
+      property(
+        'beforeLabel / afterLabel',
+        'String',
+        'Before / After',
+        'Describes each image and the adjustment state.'
+      ),
       property('aspectRatio', 'Float', '16f / 9f', 'Uses ratios from 0.1 through 10; other input falls back to 16:9.'),
       property('fit', 'LumenImageFit', 'Cover', 'Chooses crop or contain behavior for both images.'),
       property('locale', 'Locale', 'Locale.getDefault()', 'Formats the visible fraction as a localized percentage.'),
@@ -5896,33 +5953,75 @@ struct CompareEdits: View {
   {
     accessibility: 'Localized zoom and visible actions complement native gestures.',
     category: 'Data display',
-    examples: { 'react-native': '<LumenMediaViewport label="Inspect photo" value={viewport} onValueChange={setViewport}><Image source={photo} /></LumenMediaViewport>', apple: 'LumenMediaViewport("Inspect photo", value: $viewport) { Image("photo").resizable().scaledToFill() }', android: 'LumenMediaViewport("Inspect photo", value = viewport, onValueChange = { viewport = it }) { Image(painter = photo, contentDescription = "Photo") }' },
+    examples: {
+      'react-native':
+        '<LumenMediaViewport label="Inspect photo" value={viewport} onValueChange={setViewport}><Image source={photo} /></LumenMediaViewport>',
+      apple: 'LumenMediaViewport("Inspect photo", value: $viewport) { Image("photo").resizable().scaledToFill() }',
+      android:
+        'LumenMediaViewport("Inspect photo", value = viewport, onValueChange = { viewport = it }) { Image(painter = photo, contentDescription = "Photo") }'
+    },
     exports: { android: 'LumenMediaViewport', apple: 'LumenMediaViewport', 'react-native': 'LumenMediaViewport' },
-    guidance: 'Applications own media loading, edits, selection, persistence and task lifetimes. Compose localized LumenButton move actions beside thumbnails. See the Studio media workspace guide for exact adapter contracts and supported Apple form factors.',
+    guidance:
+      'Applications own media loading, edits, selection, persistence and task lifetimes. Compose localized LumenButton move actions beside thumbnails. See the Studio media workspace guide for exact adapter contracts and supported Apple form factors.',
     name: 'Media viewport',
-    properties: [property('label / content', 'String / native content', 'Required', 'Names the media surface and provides application-owned content.')],
+    properties: [
+      property(
+        'label / content',
+        'String / native content',
+        'Required',
+        'Names the media surface and provides application-owned content.'
+      )
+    ],
     slug: 'media-viewport',
     summary: 'Inspect media with controlled bounded zoom, pan and fit.'
   },
   {
     accessibility: 'Selected and disabled state accompanies a visible media label.',
     category: 'Data display',
-    examples: { 'react-native': '<LumenMediaThumbnail label="Landscape" selected={selected} onSelectionChange={setSelected}><Image source={photo} /></LumenMediaThumbnail>', apple: 'LumenMediaThumbnail("Landscape", selected: selected, onSelectionChange: { selected = $0 }) { Image("photo").resizable().scaledToFit() }', android: 'LumenMediaThumbnail("Landscape", selected = selected, onSelectionChange = { selected = it }) { Image(painter = photo, contentDescription = null) }' },
+    examples: {
+      'react-native':
+        '<LumenMediaThumbnail label="Landscape" selected={selected} onSelectionChange={setSelected}><Image source={photo} /></LumenMediaThumbnail>',
+      apple:
+        'LumenMediaThumbnail("Landscape", selected: selected, onSelectionChange: { selected = $0 }) { Image("photo").resizable().scaledToFit() }',
+      android:
+        'LumenMediaThumbnail("Landscape", selected = selected, onSelectionChange = { selected = it }) { Image(painter = photo, contentDescription = null) }'
+    },
     exports: { android: 'LumenMediaThumbnail', apple: 'LumenMediaThumbnail', 'react-native': 'LumenMediaThumbnail' },
-    guidance: 'Applications own media loading, edits, selection, persistence and task lifetimes. Compose localized LumenButton move actions beside thumbnails. See the Studio media workspace guide for exact adapter contracts and supported Apple form factors.',
+    guidance:
+      'Applications own media loading, edits, selection, persistence and task lifetimes. Compose localized LumenButton move actions beside thumbnails. See the Studio media workspace guide for exact adapter contracts and supported Apple form factors.',
     name: 'Media thumbnail',
-    properties: [property('label / content', 'String / native content', 'Required', 'Names the media surface and provides application-owned content.')],
+    properties: [
+      property(
+        'label / content',
+        'String / native content',
+        'Required',
+        'Names the media surface and provides application-owned content.'
+      )
+    ],
     slug: 'media-thumbnail',
     summary: 'Select media with a named button, order and explicit loading/error state.'
   },
   {
     accessibility: 'The collection label and selection status describe host-controlled media.',
     category: 'Data display',
-    examples: { 'react-native': '<LumenMediaFilmstrip label="Photos" selectionLabel="1 photo selected">{thumbnails}</LumenMediaFilmstrip>', apple: 'LumenMediaFilmstrip("Photos", selectionLabel: "1 photo selected") { thumbnails }', android: 'LumenMediaFilmstrip("Photos", selectionLabel = "1 photo selected") { thumbnails() }' },
+    examples: {
+      'react-native':
+        '<LumenMediaFilmstrip label="Photos" selectionLabel="1 photo selected">{thumbnails}</LumenMediaFilmstrip>',
+      apple: 'LumenMediaFilmstrip("Photos", selectionLabel: "1 photo selected") { thumbnails }',
+      android: 'LumenMediaFilmstrip("Photos", selectionLabel = "1 photo selected") { thumbnails() }'
+    },
     exports: { android: 'LumenMediaFilmstrip', apple: 'LumenMediaFilmstrip', 'react-native': 'LumenMediaFilmstrip' },
-    guidance: 'Applications own media loading, edits, selection, persistence and task lifetimes. Compose localized LumenButton move actions beside thumbnails. See the Studio media workspace guide for exact adapter contracts and supported Apple form factors.',
+    guidance:
+      'Applications own media loading, edits, selection, persistence and task lifetimes. Compose localized LumenButton move actions beside thumbnails. See the Studio media workspace guide for exact adapter contracts and supported Apple form factors.',
     name: 'Media filmstrip',
-    properties: [property('label / content', 'String / native content', 'Required', 'Names the media surface and provides application-owned content.')],
+    properties: [
+      property(
+        'label / content',
+        'String / native content',
+        'Required',
+        'Names the media surface and provides application-owned content.'
+      )
+    ],
     slug: 'media-filmstrip',
     summary: 'Browse ordered media with host-formatted selected count and sibling move actions.'
   }
@@ -5932,35 +6031,57 @@ const composeProductDefinitions: ComponentDefinition[] = [
   {
     accessibility: 'Exposes a screen heading and preserves native navigation, action, and window-inset semantics.',
     category: 'Navigation',
-    examples: { android: `val behavior = rememberLumenTopAppBarScrollBehavior(LumenTopAppBarScrollMode.EnterAlways)
+    examples: {
+      android: `val behavior = rememberLumenTopAppBarScrollBehavior(LumenTopAppBarScrollMode.EnterAlways)
 // Attach Modifier.nestedScroll(behavior.nestedScrollConnection) to the screen container.
 LumenTopAppBar("Projects", scrollBehavior = behavior,
-    navigationIcon = { LumenIconButton(LumenIconName.ArrowLeft, "Back", onClick = ::goBack) })` },
+    navigationIcon = { LumenIconButton(LumenIconName.ArrowLeft, "Back", onClick = ::goBack) })`
+    },
     exports: { android: 'LumenTopAppBar' },
-    guidance: 'Use a remembered scrolling behavior and attach its nested-scroll connection above native scroll content. The application owns routing and Scaffold content padding.',
+    guidance:
+      'Use a remembered scrolling behavior and attach its nested-scroll connection above native scroll content. The application owns routing and Scaffold content padding.',
     name: 'Top app bar',
     properties: [
       property('title', 'String', 'Required', 'Provides the visible screen heading.'),
       property('size', 'LumenTopAppBarSize', 'Small', 'Selects Small, Medium, or Large native geometry.'),
-      property('scrollBehavior', 'LumenTopAppBarScrollBehavior?', 'null', 'Coordinates Pinned, EnterAlways, or ExitUntilCollapsed behavior.'),
-      property('navigationIcon / actions', '@Composable slots', 'Empty', 'Provides independently named application actions.'),
+      property(
+        'scrollBehavior',
+        'LumenTopAppBarScrollBehavior?',
+        'null',
+        'Coordinates Pinned, EnterAlways, or ExitUntilCollapsed behavior.'
+      ),
+      property(
+        'navigationIcon / actions',
+        '@Composable slots',
+        'Empty',
+        'Provides independently named application actions.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies bar layout.')
     ],
     slug: 'top-app-bar',
     summary: 'Present native screen titles, navigation, and scrolling app bars.'
   },
   {
-    accessibility: 'Provides RTL-aware gestures, named custom accessibility actions, and visible keyboard-usable action buttons.',
+    accessibility:
+      'Provides RTL-aware gestures, named custom accessibility actions, and visible keyboard-usable action buttons.',
     category: 'Actions',
-    examples: { android: `LumenSwipeActions(
+    examples: {
+      android: `LumenSwipeActions(
     startAction = LumenSwipeAction("Favorite", ::favorite),
     endAction = LumenSwipeAction("Delete", ::requestDeleteConfirmation, destructive = true)
-) { LumenText("Quarterly report") }` },
+) { LumenText("Quarterly report") }`
+    },
     exports: { android: 'LumenSwipeActions' },
-    guidance: 'Use stable record keys. Transient gesture state resets before callbacks and never restores an operation. The application owns confirmation, undo, removal, and persistence.',
+    guidance:
+      'Use stable record keys. Transient gesture state resets before callbacks and never restores an operation. The application owns confirmation, undo, removal, and persistence.',
     name: 'Swipe actions',
     properties: [
-      property('startAction / endAction', 'LumenSwipeAction?', 'null', 'Provides a non-empty label, callback, enabled flag, and optional destructive intent.'),
+      property(
+        'startAction / endAction',
+        'LumenSwipeAction?',
+        'null',
+        'Provides a non-empty label, callback, enabled flag, and optional destructive intent.'
+      ),
       property('enabled', 'Boolean', 'true', 'Disables gestures, buttons, and custom actions while busy.'),
       property('modifier', 'Modifier', 'Modifier', 'Applies outer layout.'),
       property('content', '@Composable () -> Unit', 'Required', 'Provides native record content.')
@@ -5969,7 +6090,8 @@ LumenTopAppBar("Projects", scrollBehavior = behavior,
     summary: 'Expose logical start and end row actions with gesture alternatives.'
   },
   {
-    accessibility: 'Uses a native dialog with named checkbox options, removal actions, validation, and read-only or disabled behavior.',
+    accessibility:
+      'Uses a native dialog with named checkbox options, removal actions, validation, and read-only or disabled behavior.',
     category: 'Forms',
     examples: {
       apple: 'LumenMultiSelect("Teams", values: $teams, query: $query, options: matchingTeams)',
@@ -5979,28 +6101,97 @@ LumenTopAppBar("Projects", scrollBehavior = behavior,
     label = "Teams", options = matchingTeams, values = selectedTeams,
     onValuesChange = { selectedTeams = it }, query = query, onQueryChange = { query = it },
     loading = searching, resultsErrorMessage = searchError, onRetry = ::retrySearch
-)` },
+)`
+    },
     exports: { android: 'LumenMultiSelect', apple: 'LumenMultiSelect', 'react-native': 'LumenMultiSelect' },
-    guidance: 'Selection applies immediately. The host owns search, asynchronous results, cancellation, and persistence. Missing selected options retain their raw value as a chip label. Localize every string and count/removal formatter.',
+    guidance:
+      'Selection applies immediately. The host owns search, asynchronous results, cancellation, and persistence. Missing selected options retain their raw value as a chip label. Localize every string and count/removal formatter.',
     name: 'Multi select',
     properties: [
-      property('label / options', { android: 'String / List<LumenSelectionOption>', apple: 'String / [LumenAutocompleteOption<String>]', 'react-native': 'string / readonly LumenAutocompleteOption[]' }, 'Required', 'Names the field and supplies uniquely identified, readable results.'),
-      property({ android: 'values / onValuesChange', apple: 'values', 'react-native': 'values / onValuesChange' }, { android: 'Set<String> / (Set<String>) -> Unit', apple: 'Binding<Set<String>>', 'react-native': 'ReadonlySet<string> / (values: Set<string>) => void' }, 'Required', 'Controls selection independently from visible results.'),
-      property({ android: 'query / onQueryChange', apple: 'query', 'react-native': 'query / onQueryChange' }, { android: 'String / (String) -> Unit', apple: 'Binding<String>', 'react-native': 'string / callback' }, 'Required', 'Controls caller-owned search.'),
-      property('loading / resultsErrorMessage / onRetry', { android: 'Boolean / String? / (() -> Unit)?', apple: 'Bool / String? / (() -> Void)?', 'react-native': 'boolean / string / callback' }, 'false / null / null', 'Provides loading, safe error, and recovery states.'),
-      property('description / errorMessage', { android: 'String?', apple: 'String?', 'react-native': 'string' }, 'None', 'Provides help and separate form validation.'),
-      property({ android: 'enabled / readOnly', apple: 'disabled / readOnly', 'react-native': 'enabled / readOnly' }, { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' }, 'true / false', 'Blocks editing and dismisses selection.'),
-      property('chooseLabel / searchLabel / clearSearchLabel / doneLabel', { android: 'String', apple: 'String', 'react-native': 'string' }, 'English defaults', 'Localizes selection and dialog actions.'),
-      property('emptyLabel / loadingLabel / retryLabel', { android: 'String', apple: 'String', 'react-native': 'string' }, 'English defaults', 'Localizes result states.'),
-      property('selectionLabel / removeLabel', { android: '(Int) -> String / (String) -> String', apple: '(Int) -> String / (String) -> String', 'react-native': '(count: number) => string / (label: string) => string' }, 'English formatters', 'Localizes counts and chip removal.'),
-      property({ 'react-native': 'safeAreaInsets' }, { 'react-native': 'LumenSafeAreaInsets' }, 'None', 'Passes the application safe-area provider insets into the native sheet.'),
+      property(
+        'label / options',
+        {
+          android: 'String / List<LumenSelectionOption>',
+          apple: 'String / [LumenAutocompleteOption<String>]',
+          'react-native': 'string / readonly LumenAutocompleteOption[]'
+        },
+        'Required',
+        'Names the field and supplies uniquely identified, readable results.'
+      ),
+      property(
+        { android: 'values / onValuesChange', apple: 'values', 'react-native': 'values / onValuesChange' },
+        {
+          android: 'Set<String> / (Set<String>) -> Unit',
+          apple: 'Binding<Set<String>>',
+          'react-native': 'ReadonlySet<string> / (values: Set<string>) => void'
+        },
+        'Required',
+        'Controls selection independently from visible results.'
+      ),
+      property(
+        { android: 'query / onQueryChange', apple: 'query', 'react-native': 'query / onQueryChange' },
+        { android: 'String / (String) -> Unit', apple: 'Binding<String>', 'react-native': 'string / callback' },
+        'Required',
+        'Controls caller-owned search.'
+      ),
+      property(
+        'loading / resultsErrorMessage / onRetry',
+        {
+          android: 'Boolean / String? / (() -> Unit)?',
+          apple: 'Bool / String? / (() -> Void)?',
+          'react-native': 'boolean / string / callback'
+        },
+        'false / null / null',
+        'Provides loading, safe error, and recovery states.'
+      ),
+      property(
+        'description / errorMessage',
+        { android: 'String?', apple: 'String?', 'react-native': 'string' },
+        'None',
+        'Provides help and separate form validation.'
+      ),
+      property(
+        { android: 'enabled / readOnly', apple: 'disabled / readOnly', 'react-native': 'enabled / readOnly' },
+        { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' },
+        'true / false',
+        'Blocks editing and dismisses selection.'
+      ),
+      property(
+        'chooseLabel / searchLabel / clearSearchLabel / doneLabel',
+        { android: 'String', apple: 'String', 'react-native': 'string' },
+        'English defaults',
+        'Localizes selection and dialog actions.'
+      ),
+      property(
+        'emptyLabel / loadingLabel / retryLabel',
+        { android: 'String', apple: 'String', 'react-native': 'string' },
+        'English defaults',
+        'Localizes result states.'
+      ),
+      property(
+        'selectionLabel / removeLabel',
+        {
+          android: '(Int) -> String / (String) -> String',
+          apple: '(Int) -> String / (String) -> String',
+          'react-native': '(count: number) => string / (label: string) => string'
+        },
+        'English formatters',
+        'Localizes counts and chip removal.'
+      ),
+      property(
+        { 'react-native': 'safeAreaInsets' },
+        { 'react-native': 'LumenSafeAreaInsets' },
+        'None',
+        'Passes the application safe-area provider insets into the native sheet.'
+      ),
       property({ android: 'modifier' }, { android: 'Modifier' }, { android: 'Modifier' }, 'Applies field layout.')
     ],
     slug: 'multi-select',
     summary: 'Select multiple searchable options with controlled values and result states.'
   },
   {
-    accessibility: 'Exposes separately named lower and upper native thumbs with formatted spoken values and keyboard adjustment.',
+    accessibility:
+      'Exposes separately named lower and upper native thumbs with formatted spoken values and keyboard adjustment.',
     category: 'Forms',
     examples: {
       apple: `LumenRangeSlider("Capacity", value: $capacity, in: 0...100, step: 10,
@@ -6009,44 +6200,77 @@ LumenTopAppBar("Projects", scrollBehavior = behavior,
   min={0} max={100} step={10} formatValue={value => String(value) + '%'} />`,
       android: `LumenRangeSlider("Capacity", capacity, { capacity = it },
     valueRange = 0f..100f, steps = 9, startLabel = "Minimum", endLabel = "Maximum",
-    formatValue = { "\${it.toInt()}%" })` },
+    formatValue = { "\${it.toInt()}%" })`
+    },
     exports: { android: 'LumenRangeSlider', apple: 'LumenRangeSlider', 'react-native': 'LumenRangeSlider' },
-    guidance: 'Bounds must be finite, increasing, and have a finite span. Nonfinite values fall back to bounds; reversed endpoints reorder for display without changing host state. Keep exact financial arithmetic in the application.',
+    guidance:
+      'Bounds must be finite, increasing, and have a finite span. Nonfinite values fall back to bounds; reversed endpoints reorder for display without changing host state. Keep exact financial arithmetic in the application.',
     name: 'Range slider',
     properties: [
-      property({ android: 'label / value / onValueChange', apple: 'label / value', 'react-native': 'label / value / onValueChange' },
-        { android: 'String / ClosedFloatingPointRange<Float> / callback', apple: 'LocalizedStringKey / Binding<ClosedRange<Double>>', 'react-native': 'string / readonly [number, number] / callback' },
+      property(
+        {
+          android: 'label / value / onValueChange',
+          apple: 'label / value',
+          'react-native': 'label / value / onValueChange'
+        },
+        {
+          android: 'String / ClosedFloatingPointRange<Float> / callback',
+          apple: 'LocalizedStringKey / Binding<ClosedRange<Double>>',
+          'react-native': 'string / readonly [number, number] / callback'
+        },
         'Required',
-        'Names and controls the numeric interval.'),
-      property({ android: 'valueRange', apple: 'in', 'react-native': 'min / max' },
+        'Names and controls the numeric interval.'
+      ),
+      property(
+        { android: 'valueRange', apple: 'in', 'react-native': 'min / max' },
         { android: 'ClosedFloatingPointRange<Float>', apple: 'ClosedRange<Double>', 'react-native': 'number' },
         { android: '0f..1f', apple: '0...100', 'react-native': '0 / 100' },
-        'Provides valid inclusive bounds.'),
-      property({ android: 'steps', apple: 'step', 'react-native': 'step' },
+        'Provides valid inclusive bounds.'
+      ),
+      property(
+        { android: 'steps', apple: 'step', 'react-native': 'step' },
         { android: 'Int', apple: 'Double?', 'react-native': 'number' },
         { android: '0', apple: 'nil', 'react-native': 'span / 100' },
-        'Compose counts intermediate stops; Swift and React Native use positive increments.'),
-      property('startLabel / endLabel / formatValue',
-        { android: 'String / String / (Float) -> String', apple: 'LocalizedStringKey / LocalizedStringKey / (Double) -> String', 'react-native': 'string / string / (number) => string' },
+        'Compose counts intermediate stops; Swift and React Native use positive increments.'
+      ),
+      property(
+        'startLabel / endLabel / formatValue',
+        {
+          android: 'String / String / (Float) -> String',
+          apple: 'LocalizedStringKey / LocalizedStringKey / (Double) -> String',
+          'react-native': 'string / string / (number) => string'
+        },
         'Minimum / Maximum / numeric text',
-        'Localizes both endpoint names and values.'),
-      property({ android: 'enabled / readOnly', apple: 'disabled / readOnly', 'react-native': 'enabled / readOnly' },
+        'Localizes both endpoint names and values.'
+      ),
+      property(
+        { android: 'enabled / readOnly', apple: 'disabled / readOnly', 'react-native': 'enabled / readOnly' },
         { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' },
         'Enabled / editable',
-        'Blocks adjustment while retaining values.'),
-      property({ android: 'onValueChangeFinished' }, { android: '(() -> Unit)?' }, { android: 'null' }, 'Reports the end of native adjustment.'),
-      property({ android: 'modifier', 'react-native': 'style' },
+        'Blocks adjustment while retaining values.'
+      ),
+      property(
+        { android: 'onValueChangeFinished' },
+        { android: '(() -> Unit)?' },
+        { android: 'null' },
+        'Reports the end of native adjustment.'
+      ),
+      property(
+        { android: 'modifier', 'react-native': 'style' },
         { android: 'Modifier', 'react-native': 'StyleProp<ViewStyle>' },
         'None',
-        'Applies control layout.')
+        'Applies control layout.'
+      )
     ],
     slug: 'range-slider',
     summary: 'Choose bounded numeric intervals with independently adjustable native endpoints.'
   },
   {
-    accessibility: 'Names both panes and exposes compact back navigation without owning application routing or selection.',
+    accessibility:
+      'Names both panes and exposes compact back navigation without owning application routing or selection.',
     category: 'Layout',
-    examples: { android: `LumenAdaptiveListDetailScaffold(
+    examples: {
+      android: `LumenAdaptiveListDetailScaffold(
     selectedKey = selectedKey, onBack = { selectedKey = null },
     listLabel = "Projects", detailLabel = "Project details",
     listPane = { ProjectList(onSelect = { selectedKey = it }) },
@@ -6054,15 +6278,37 @@ LumenTopAppBar("Projects", scrollBehavior = behavior,
 ) { key, detailOnly ->
     BackHandler(enabled = detailOnly) { selectedKey = null }
     ProjectDetails(key)
-}` },
+}`
+    },
     exports: { android: 'LumenAdaptiveListDetailScaffold' },
-    guidance: 'Use as a full-window layout. Material adapts to window size and separating hinges. Save selection and pane state in the host; wire system BackHandler through detailOnly and apply screen content insets outside the scaffold.',
+    guidance:
+      'Use as a full-window layout. Material adapts to window size and separating hinges. Save selection and pane state in the host; wire system BackHandler through detailOnly and apply screen content insets outside the scaffold.',
     name: 'Adaptive list detail scaffold',
     properties: [
-      property('selectedKey / onBack', 'String? / () -> Unit', 'Required', 'Controls selection; null prioritizes the list.'),
-      property('listLabel / detailLabel / backLabel', 'String', 'Required / Required / Back', 'Names panes and compact navigation.'),
-      property('listPane / emptyDetail', '@Composable () -> Unit', 'Required', 'Provides native lists and wide-window empty detail.'),
-      property('detailPane', '@Composable (String, Boolean) -> Unit', 'Required', 'Receives the selected key and whether detail is the only visible pane.'),
+      property(
+        'selectedKey / onBack',
+        'String? / () -> Unit',
+        'Required',
+        'Controls selection; null prioritizes the list.'
+      ),
+      property(
+        'listLabel / detailLabel / backLabel',
+        'String',
+        'Required / Required / Back',
+        'Names panes and compact navigation.'
+      ),
+      property(
+        'listPane / emptyDetail',
+        '@Composable () -> Unit',
+        'Required',
+        'Provides native lists and wide-window empty detail.'
+      ),
+      property(
+        'detailPane',
+        '@Composable (String, Boolean) -> Unit',
+        'Required',
+        'Receives the selected key and whether detail is the only visible pane.'
+      ),
       property('modifier', 'Modifier', 'Modifier', 'Applies full-window layout.')
     ],
     slug: 'adaptive-list-detail-scaffold',
@@ -6074,110 +6320,238 @@ const catalogParityDefinitions: ComponentDefinition[] = [
   {
     accessibility: 'Named multiline input and enabled suggestion actions with controlled selection.',
     category: 'Forms',
-    examples: { apple: 'LumenMentions("Message", value: $value, options: options)', android: 'LumenMentions("Message", value, onValueChange, options)', 'react-native': '<LumenMentions label="Message" value={value} onValueChange={setValue} options={options} />' },
+    examples: {
+      apple: 'LumenMentions("Message", value: $value, options: options)',
+      android: 'LumenMentions("Message", value, onValueChange, options)',
+      'react-native': '<LumenMentions label="Message" value={value} onValueChange={setValue} options={options} />'
+    },
     exports: { apple: 'LumenMentions', android: 'LumenMentions', 'react-native': 'LumenMentions' },
-    guidance: 'Hosts control text and UTF-16 selection atomically. Native iOS and Android composition is preserved; React Native hosts supply isComposing when available. ASCII mention values use literal filtering and safe token boundaries.',
+    guidance:
+      'Hosts control text and UTF-16 selection atomically. Native iOS and Android composition is preserved; React Native hosts supply isComposing when available. ASCII mention values use literal filtering and safe token boundaries.',
     name: 'Mentions',
     slug: 'mentions',
     summary: 'Insert literal mention suggestions into controlled native multiline text.',
-    properties: [property('value / options / trigger', 'Controlled text and selection / stable suggestions / literal trigger', 'Required / required / @', 'Preserves host state and inserts enabled validated suggestions.')]
+    properties: [
+      property(
+        'value / options / trigger',
+        'Controlled text and selection / stable suggestions / literal trigger',
+        'Required / required / @',
+        'Preserves host state and inserts enabled validated suggestions.'
+      )
+    ]
   },
   {
     accessibility: 'Named native guidance with measured target highlights and always usable dismissal.',
     category: 'Navigation',
-    examples: { apple: 'LumenTour("Guide", steps: steps, anchors: anchors, open: $open, index: $index, onFinish: finish) { content }', android: 'LumenTour("Guide", steps, anchors, open, onOpenChange, index, onIndexChange, finish) { content() }', 'react-native': '<LumenTour label="Guide" steps={steps} anchors={anchors} open={open} onOpenChange={setOpen} index={index} onIndexChange={setIndex} onFinish={finish}>{content}</LumenTour>' },
+    examples: {
+      apple:
+        'LumenTour("Guide", steps: steps, anchors: anchors, open: $open, index: $index, onFinish: finish) { content }',
+      android: 'LumenTour("Guide", steps, anchors, open, onOpenChange, index, onIndexChange, finish) { content() }',
+      'react-native':
+        '<LumenTour label="Guide" steps={steps} anchors={anchors} open={open} onOpenChange={setOpen} index={index} onIndexChange={setIndex} onFinish={finish}>{content}</LumenTour>'
+    },
     exports: { apple: 'LumenTour', android: 'LumenTour', 'react-native': 'LumenTour' },
-    guidance: 'Hosts measure targets relative to the native Tour container. Missing or offscreen targets retain dismissible guidance. Controlled indices and host data are never rewritten.',
+    guidance:
+      'Hosts measure targets relative to the native Tour container. Missing or offscreen targets retain dismissible guidance. Controlled indices and host data are never rewritten.',
     name: 'Tour',
     slug: 'tour',
     summary: 'Guide users through controlled steps around measured native targets.',
-    properties: [property('steps / anchors / open / index', 'Stable steps / measured rectangles / controlled state', 'Required', 'Controls guidance around host-native layout targets.')]
+    properties: [
+      property(
+        'steps / anchors / open / index',
+        'Stable steps / measured rectangles / controlled state',
+        'Required',
+        'Controls guidance around host-native layout targets.'
+      )
+    ]
   },
   {
     accessibility: 'Host-formatted stable records in phone-friendly labeled cells.',
     category: 'Data display',
-    examples: { apple: 'LumenTable("Packages", columns: columns, rows: rows)', android: 'LumenTable("Packages", columns, rows)', 'react-native': '<LumenTable label="Packages" columns={columns} rows={rows} />' },
+    examples: {
+      apple: 'LumenTable("Packages", columns: columns, rows: rows)',
+      android: 'LumenTable("Packages", columns, rows)',
+      'react-native': '<LumenTable label="Packages" columns={columns} rows={rows} />'
+    },
     exports: { apple: 'LumenTable', android: 'LumenTable', 'react-native': 'LumenTable' },
-    guidance: 'Host-formatted stable records in phone-friendly labeled cells. Hosts own application state and business actions.',
+    guidance:
+      'Host-formatted stable records in phone-friendly labeled cells. Hosts own application state and business actions.',
     name: 'Table',
-    properties: [property('host content and state', 'Adapter-specific public contract', 'Required', 'Keeps application data and behavior in the host.')],
+    properties: [
+      property(
+        'host content and state',
+        'Adapter-specific public contract',
+        'Required',
+        'Keeps application data and behavior in the host.'
+      )
+    ],
     slug: 'table',
     summary: 'Host-formatted stable records in phone-friendly labeled cells.'
   },
   {
     accessibility: 'Controlled sorting and selection retain hidden IDs and respect disabled rows.',
     category: 'Data display',
-    examples: { apple: 'LumenDataTable("Packages", columns: columns, rows: rows, sort: $sort, selection: $selectedIds)', android: 'LumenDataTable("Packages", columns, rows, sort = sort, onSortChange = onSortChange, selectedIds = selectedIds, onSelectionChange = onSelectionChange)', 'react-native': '<LumenDataTable label="Packages" columns={columns} rows={rows} sort={sort} onSortChange={setSort} selectedIds={selectedIds} onSelectionChange={setSelectedIds} />' },
+    examples: {
+      apple: 'LumenDataTable("Packages", columns: columns, rows: rows, sort: $sort, selection: $selectedIds)',
+      android:
+        'LumenDataTable("Packages", columns, rows, sort = sort, onSortChange = onSortChange, selectedIds = selectedIds, onSelectionChange = onSelectionChange)',
+      'react-native':
+        '<LumenDataTable label="Packages" columns={columns} rows={rows} sort={sort} onSortChange={setSort} selectedIds={selectedIds} onSelectionChange={setSelectedIds} />'
+    },
     exports: { apple: 'LumenDataTable', android: 'LumenDataTable', 'react-native': 'LumenDataTable' },
-    guidance: 'Controlled sorting and selection retain hidden IDs and respect disabled rows. Hosts own application state and business actions.',
+    guidance:
+      'Controlled sorting and selection retain hidden IDs and respect disabled rows. Hosts own application state and business actions.',
     name: 'Data table',
-    properties: [property('host content and state', 'Adapter-specific public contract', 'Required', 'Keeps application data and behavior in the host.')],
+    properties: [
+      property(
+        'host content and state',
+        'Adapter-specific public contract',
+        'Required',
+        'Keeps application data and behavior in the host.'
+      )
+    ],
     slug: 'data-table',
     summary: 'Controlled sorting and selection retain hidden IDs and respect disabled rows.'
   },
   {
     accessibility: 'Named whole-number rating options with controlled values and read-only support.',
     category: 'Forms',
-    examples: { apple: 'LumenRating("Rating", value: $rating)', android: 'LumenRating("Rating", rating, onValueChange)', 'react-native': '<LumenRating label="Rating" value={rating} onValueChange={setRating} />' },
+    examples: {
+      apple: 'LumenRating("Rating", value: $rating)',
+      android: 'LumenRating("Rating", rating, onValueChange)',
+      'react-native': '<LumenRating label="Rating" value={rating} onValueChange={setRating} />'
+    },
     exports: { apple: 'LumenRating', android: 'LumenRating', 'react-native': 'LumenRating' },
-    guidance: 'Named whole-number rating options with controlled values and read-only support. Hosts own application state and business actions.',
+    guidance:
+      'Named whole-number rating options with controlled values and read-only support. Hosts own application state and business actions.',
     name: 'Rating',
-    properties: [property('host content and state', 'Adapter-specific public contract', 'Required', 'Keeps application data and behavior in the host.')],
+    properties: [
+      property(
+        'host content and state',
+        'Adapter-specific public contract',
+        'Required',
+        'Keeps application data and behavior in the host.'
+      )
+    ],
     slug: 'rating',
     summary: 'Named whole-number rating options with controlled values and read-only support.'
   },
   {
     accessibility: 'Named ancestor navigation with a noninteractive current destination.',
     category: 'Navigation',
-    examples: { apple: 'LumenBreadcrumb("Path", items: items, onNavigate: navigate)', android: 'LumenBreadcrumb("Path", items, navigate)', 'react-native': '<LumenBreadcrumb label="Path" items={items} onNavigate={navigate} />' },
+    examples: {
+      apple: 'LumenBreadcrumb("Path", items: items, onNavigate: navigate)',
+      android: 'LumenBreadcrumb("Path", items, navigate)',
+      'react-native': '<LumenBreadcrumb label="Path" items={items} onNavigate={navigate} />'
+    },
     exports: { apple: 'LumenBreadcrumb', android: 'LumenBreadcrumb', 'react-native': 'LumenBreadcrumb' },
-    guidance: 'Named ancestor navigation with a noninteractive current destination. Hosts own application state and business actions.',
+    guidance:
+      'Named ancestor navigation with a noninteractive current destination. Hosts own application state and business actions.',
     name: 'Breadcrumb',
-    properties: [property('host content and state', 'Adapter-specific public contract', 'Required', 'Keeps application data and behavior in the host.')],
+    properties: [
+      property(
+        'host content and state',
+        'Adapter-specific public contract',
+        'Required',
+        'Keeps application data and behavior in the host.'
+      )
+    ],
     slug: 'breadcrumb',
     summary: 'Named ancestor navigation with a noninteractive current destination.'
   },
   {
     accessibility: 'Host-owned step progress with localized complete, current and upcoming states.',
     category: 'Feedback',
-    examples: { apple: 'LumenStepper("Progress", steps: steps, currentStep: currentStep)', android: 'LumenStepper("Progress", steps, currentStep)', 'react-native': '<LumenStepper label="Progress" steps={steps} currentStep={currentStep} />' },
+    examples: {
+      apple: 'LumenStepper("Progress", steps: steps, currentStep: currentStep)',
+      android: 'LumenStepper("Progress", steps, currentStep)',
+      'react-native': '<LumenStepper label="Progress" steps={steps} currentStep={currentStep} />'
+    },
     exports: { apple: 'LumenStepper', android: 'LumenStepper', 'react-native': 'LumenStepper' },
-    guidance: 'Host-owned step progress with localized complete, current and upcoming states. Hosts own application state and business actions.',
+    guidance:
+      'Host-owned step progress with localized complete, current and upcoming states. Hosts own application state and business actions.',
     name: 'Stepper',
-    properties: [property('host content and state', 'Adapter-specific public contract', 'Required', 'Keeps application data and behavior in the host.')],
+    properties: [
+      property(
+        'host content and state',
+        'Adapter-specific public contract',
+        'Required',
+        'Keeps application data and behavior in the host.'
+      )
+    ],
     slug: 'stepper',
     summary: 'Host-owned step progress with localized complete, current and upcoming states.'
   },
   {
     accessibility: 'Named chronological content retaining host controls and decorative connectors.',
     category: 'Data display',
-    examples: { apple: 'LumenTimeline("Activity") { LumenTimelineItem { LumenText("Created") } }', android: 'LumenTimeline("Activity") { LumenTimelineItem { LumenText("Created") } }', 'react-native': '<LumenTimeline label="Activity"><LumenTimelineItem><LumenText>Created</LumenText></LumenTimelineItem></LumenTimeline>' },
+    examples: {
+      apple: 'LumenTimeline("Activity") { LumenTimelineItem { LumenText("Created") } }',
+      android: 'LumenTimeline("Activity") { LumenTimelineItem { LumenText("Created") } }',
+      'react-native':
+        '<LumenTimeline label="Activity"><LumenTimelineItem><LumenText>Created</LumenText></LumenTimelineItem></LumenTimeline>'
+    },
     exports: { apple: 'LumenTimeline', android: 'LumenTimeline', 'react-native': 'LumenTimeline' },
-    guidance: 'Named chronological content retaining host controls and decorative connectors. Hosts own application state and business actions.',
+    guidance:
+      'Named chronological content retaining host controls and decorative connectors. Hosts own application state and business actions.',
     name: 'Timeline',
-    properties: [property('host content and state', 'Adapter-specific public contract', 'Required', 'Keeps application data and behavior in the host.')],
+    properties: [
+      property(
+        'host content and state',
+        'Adapter-specific public contract',
+        'Required',
+        'Keeps application data and behavior in the host.'
+      )
+    ],
     slug: 'timeline',
     summary: 'Named chronological content retaining host controls and decorative connectors.'
   },
   {
     accessibility: 'Named command search, enabled highlight navigation and a usable close path.',
     category: 'Actions',
-    examples: { apple: 'LumenCommand("Commands", groups: groups, open: $open, query: $query, activeId: $activeId, onSelect: run)', android: 'LumenCommand("Commands", groups, open, onOpenChange, query, onQueryChange, activeId, onActiveIdChange, run)', 'react-native': '<LumenCommand label="Commands" groups={groups} open={open} query={query} activeId={activeId} onOpenChange={setOpen} onQueryChange={setQuery} onActiveIdChange={setActiveId} onSelect={run} />' },
+    examples: {
+      apple: 'LumenCommand("Commands", groups: groups, open: $open, query: $query, activeId: $activeId, onSelect: run)',
+      android:
+        'LumenCommand("Commands", groups, open, onOpenChange, query, onQueryChange, activeId, onActiveIdChange, run)',
+      'react-native':
+        '<LumenCommand label="Commands" groups={groups} open={open} query={query} activeId={activeId} onOpenChange={setOpen} onQueryChange={setQuery} onActiveIdChange={setActiveId} onSelect={run} />'
+    },
     exports: { apple: 'LumenCommand', android: 'LumenCommand', 'react-native': 'LumenCommand' },
-    guidance: 'Hosts own execution and modal presentation. Grouped literal search retains controlled query and highlight; disabled or stale commands cannot execute.',
+    guidance:
+      'Hosts own execution and modal presentation. Grouped literal search retains controlled query and highlight; disabled or stale commands cannot execute.',
     name: 'Command',
-    properties: [property('controlled state', 'Stable records and host state', 'Required', 'Retains host values and emits intentional user changes.')],
+    properties: [
+      property(
+        'controlled state',
+        'Stable records and host state',
+        'Required',
+        'Retains host values and emits intentional user changes.'
+      )
+    ],
     slug: 'command',
     summary: 'Named command search, enabled highlight navigation and a usable close path.'
   },
   {
     accessibility: 'Named hierarchical disclosures and labeled cells with inherited disabled state.',
     category: 'Data display',
-    examples: { apple: 'LumenTreeGrid("Status", columns: columns, records: records, expandedIds: $expandedIds)', android: 'LumenTreeGrid("Status", columns, records, expandedIds, onExpandedChange)', 'react-native': '<LumenTreeGrid label="Status" columns={columns} records={records} expandedIds={expandedIds} onExpandedChange={setExpandedIds} />' },
+    examples: {
+      apple: 'LumenTreeGrid("Status", columns: columns, records: records, expandedIds: $expandedIds)',
+      android: 'LumenTreeGrid("Status", columns, records, expandedIds, onExpandedChange)',
+      'react-native':
+        '<LumenTreeGrid label="Status" columns={columns} records={records} expandedIds={expandedIds} onExpandedChange={setExpandedIds} />'
+    },
     exports: { apple: 'LumenTreeGrid', android: 'LumenTreeGrid', 'react-native': 'LumenTreeGrid' },
-    guidance: 'Hosts format cells and control expansion. Unknown and hidden expansion IDs are retained. Custom interactive cells must honor disabled/read-only context.',
+    guidance:
+      'Hosts format cells and control expansion. Unknown and hidden expansion IDs are retained. Custom interactive cells must honor disabled/read-only context.',
     name: 'Tree grid',
-    properties: [property('controlled state', 'Stable records and host state', 'Required', 'Retains host values and emits intentional user changes.')],
+    properties: [
+      property(
+        'controlled state',
+        'Stable records and host state',
+        'Required',
+        'Retains host values and emits intentional user changes.'
+      )
+    ],
     slug: 'tree-grid',
     summary: 'Named hierarchical disclosures and labeled cells with inherited disabled state.'
   },
@@ -6185,39 +6559,78 @@ const catalogParityDefinitions: ComponentDefinition[] = [
     accessibility: 'Localized slide positions, named previous/next and selected indicators with native paging.',
     category: 'Data display',
     examples: {
-      apple: 'LumenCarousel("Project slides", slides: slides, index: $index) { slide, _ in LumenText(.verbatim(slide.label)) }',
+      apple:
+        'LumenCarousel("Project slides", slides: slides, index: $index) { slide, _ in LumenText(.verbatim(slide.label)) }',
       android: 'LumenCarousel("Project slides", slides, index, { index = it }) { slide, _ -> LumenText(slide.label) }',
-      'react-native': '<LumenCarousel label="Project slides" slides={slides} index={index} onIndexChange={setIndex} renderSlide={slide => <LumenText>{slide.label}</LumenText>} />'
+      'react-native':
+        '<LumenCarousel label="Project slides" slides={slides} index={index} onIndexChange={setIndex} renderSlide={slide => <LumenText>{slide.label}</LumenText>} />'
     },
     exports: { apple: 'LumenCarousel', android: 'LumenCarousel', 'react-native': 'LumenCarousel' },
-    guidance: 'Hosts own stable slide identities and rich content. Native paging requests bounded index changes; there is no autoplay or wrapping. Invalid host indices show recovery without rewriting state.',
+    guidance:
+      'Hosts own stable slide identities and rich content. Native paging requests bounded index changes; there is no autoplay or wrapping. Invalid host indices show recovery without rewriting state.',
     name: 'Carousel',
     properties: [
-      property('slides / index', 'Stable LumenCarouselSlide records / controlled integer', 'Required', 'Controls the dataset and current visible page.'),
-      property('height / disabled / status', 'Numeric height / boolean / ready-loading-error', '200 / false / ready', 'Bounds the viewport and guards native paging and result states.')
+      property(
+        'slides / index',
+        'Stable LumenCarouselSlide records / controlled integer',
+        'Required',
+        'Controls the dataset and current visible page.'
+      ),
+      property(
+        'height / disabled / status',
+        'Numeric height / boolean / ready-loading-error',
+        '200 / false / ready',
+        'Bounds the viewport and guards native paging and result states.'
+      )
     ],
     slug: 'carousel',
     summary: 'Page through controlled native slides with accessible navigation.'
   },
   {
-    accessibility: 'Localized selected/checked and disabled controls with guarded native actions and safe status presentation.',
+    accessibility:
+      'Localized selected/checked and disabled controls with guarded native actions and safe status presentation.',
     category: 'Forms',
-    examples: { apple: 'LumenTransfer("Project access", items: items, value: $value)', android: 'LumenTransfer("Project access", items, value, { value = it })', 'react-native': '<LumenTransfer label="Project access" items={items} value={value} onValueChange={setValue} />' },
+    examples: {
+      apple: 'LumenTransfer("Project access", items: items, value: $value)',
+      android: 'LumenTransfer("Project access", items, value, { value = it })',
+      'react-native': '<LumenTransfer label="Project access" items={items} value={value} onValueChange={setValue} />'
+    },
     exports: { apple: 'LumenTransfer', android: 'LumenTransfer', 'react-native': 'LumenTransfer' },
-    guidance: 'The host controls membership and staged checks atomically. Moves preserve unknown and disabled IDs and clear only moved checks. The reference provides bidirectional selection and moves.',
+    guidance:
+      'The host controls membership and staged checks atomically. Moves preserve unknown and disabled IDs and clear only moved checks. The reference provides bidirectional selection and moves.',
     name: 'Transfer',
-    properties: [property('value', 'LumenTransferValue', 'Required controlled value', 'Retains host state and emits intentional user changes.')],
+    properties: [
+      property(
+        'value',
+        'LumenTransferValue',
+        'Required controlled value',
+        'Retains host state and emits intentional user changes.'
+      )
+    ],
     slug: 'transfer',
     summary: 'Select controlled native transfer values with stable identities.'
   },
   {
-    accessibility: 'Localized selected/checked and disabled controls with guarded native actions and safe status presentation.',
+    accessibility:
+      'Localized selected/checked and disabled controls with guarded native actions and safe status presentation.',
     category: 'Forms',
-    examples: { apple: 'LumenTreeSelect("Destination", nodes: nodes, value: $value)', android: 'LumenTreeSelect("Destination", nodes, value, { value = it })', 'react-native': '<LumenTreeSelect label="Destination" nodes={nodes} value={value} onValueChange={setValue} />' },
+    examples: {
+      apple: 'LumenTreeSelect("Destination", nodes: nodes, value: $value)',
+      android: 'LumenTreeSelect("Destination", nodes, value, { value = it })',
+      'react-native': '<LumenTreeSelect label="Destination" nodes={nodes} value={value} onValueChange={setValue} />'
+    },
     exports: { apple: 'LumenTreeSelect', android: 'LumenTreeSelect', 'react-native': 'LumenTreeSelect' },
-    guidance: 'All hierarchy levels are selectable when enabled. The host retains unknown values; read-only permits browsing. Use the existing validated Tree graph and localize option paths.',
+    guidance:
+      'All hierarchy levels are selectable when enabled. The host retains unknown values; read-only permits browsing. Use the existing validated Tree graph and localize option paths.',
     name: 'Tree select',
-    properties: [property('value', 'Nullable stable ID', 'Required controlled value', 'Retains host state and emits intentional user changes.')],
+    properties: [
+      property(
+        'value',
+        'Nullable stable ID',
+        'Required controlled value',
+        'Retains host state and emits intentional user changes.'
+      )
+    ],
     slug: 'tree-select',
     summary: 'Select controlled native tree select values with stable identities.'
   },
@@ -6230,11 +6643,22 @@ const catalogParityDefinitions: ComponentDefinition[] = [
       'react-native': '<LumenColorPicker label="Accent color" value={color} onValueChange={setColor} />'
     },
     exports: { apple: 'LumenColorPicker', android: 'LumenColorPicker', 'react-native': 'LumenColorPicker' },
-    guidance: 'Use bounded hex or rgba values; unsupported CSS strings remain visible as invalid drafts. Hosts own the value and optional named palette. Enable alpha explicitly; latent hue survives black or gray channel edits.',
+    guidance:
+      'Use bounded hex or rgba values; unsupported CSS strings remain visible as invalid drafts. Hosts own the value and optional named palette. Enable alpha explicitly; latent hue survives black or gray channel edits.',
     name: 'Color picker',
     properties: [
-      property('value / onValueChange', 'Controlled color text / native binding or callback', 'Required', 'Requests canonical color changes without replacing invalid host input.'),
-      property('allowAlpha / palette / labels', 'Boolean / named swatches / localized labels', 'false / empty / English', 'Controls opacity support and accessible channel names.')
+      property(
+        'value / onValueChange',
+        'Controlled color text / native binding or callback',
+        'Required',
+        'Requests canonical color changes without replacing invalid host input.'
+      ),
+      property(
+        'allowAlpha / palette / labels',
+        'Boolean / named swatches / localized labels',
+        'false / empty / English',
+        'Controls opacity support and accessible channel names.'
+      )
     ],
     slug: 'color-picker',
     summary: 'Edit controlled native colors with validated text, channels and optional alpha.'
@@ -6245,60 +6669,132 @@ const catalogParityDefinitions: ComponentDefinition[] = [
     examples: {
       apple: 'LumenSchedule("Project schedule", selectedDay: $day, events: events)',
       android: 'LumenSchedule("Project schedule", day, { day = it }, events)',
-      'react-native': '<LumenSchedule label="Project schedule" selectedDay={day} onSelectedDayChange={setDay} events={events} />'
+      'react-native':
+        '<LumenSchedule label="Project schedule" selectedDay={day} onSelectedDayChange={setDay} events={events} />'
     },
     exports: { apple: 'LumenSchedule', android: 'LumenSchedule', 'react-native': 'LumenSchedule' },
-    guidance: 'Hosts own civil-day conversion and rescheduling. Timed overlaps occupy lanes with minimum touch rectangles; dense days scroll horizontally. Accessible move requests are available; pointer drag rescheduling is absent.',
+    guidance:
+      'Hosts own civil-day conversion and rescheduling. Timed overlaps occupy lanes with minimum touch rectangles; dense days scroll horizontally. Accessible move requests are available; pointer drag rescheduling is absent.',
     name: 'Schedule',
     properties: [
-      property('selectedDay / events', 'Controlled civil day / LumenAgendaEvent records', 'Required', 'Controls the first day and host event dataset.'),
-      property('dayCount / startHour / endHour', 'Bounded integers', '7 / 8 / 18', 'Sets a one-to-seven-day civil wall-clock window.'),
-      property('onEventPress / onEventMove', 'Optional callbacks', 'Static presentation', 'Requests host detail or rescheduling actions without dataset mutation.')
+      property(
+        'selectedDay / events',
+        'Controlled civil day / LumenAgendaEvent records',
+        'Required',
+        'Controls the first day and host event dataset.'
+      ),
+      property(
+        'dayCount / startHour / endHour',
+        'Bounded integers',
+        '7 / 8 / 18',
+        'Sets a one-to-seven-day civil wall-clock window.'
+      ),
+      property(
+        'onEventPress / onEventMove',
+        'Optional callbacks',
+        'Static presentation',
+        'Requests host detail or rescheduling actions without dataset mutation.'
+      )
     ],
     slug: 'schedule',
     summary: 'Present timed native day columns with all-day bands and overlap lanes.'
   },
   {
-    accessibility: 'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
+    accessibility:
+      'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
     category: 'Forms',
-    examples: { apple: 'LumenCalendar("Project calendar", visibleMonth: $month, selectedDay: $day)', android: 'LumenCalendar("Project calendar", month, { month = it }, selectedDay = day, onSelectedDayChange = { day = it })', 'react-native': '<LumenCalendar label="Project calendar" visibleMonth={month} onVisibleMonthChange={setMonth} selectedDay={day} onSelectedDayChange={setDay} />' },
+    examples: {
+      apple: 'LumenCalendar("Project calendar", visibleMonth: $month, selectedDay: $day)',
+      android:
+        'LumenCalendar("Project calendar", month, { month = it }, selectedDay = day, onSelectedDayChange = { day = it })',
+      'react-native':
+        '<LumenCalendar label="Project calendar" visibleMonth={month} onVisibleMonthChange={setMonth} selectedDay={day} onSelectedDayChange={setDay} />'
+    },
     exports: { apple: 'LumenCalendar', android: 'LumenCalendar', 'react-native': 'LumenCalendar' },
-    guidance: 'Hosts control visibleMonth and selectedDay. Civil date models avoid guessed timezone conversion; localize every date formatter.',
+    guidance:
+      'Hosts control visibleMonth and selectedDay. Civil date models avoid guessed timezone conversion; localize every date formatter.',
     name: 'Calendar',
-    properties: [property('visibleMonth / selectedDay', 'Controlled civil day / optional civil day', 'Required', 'Retains host ownership of stable values and callbacks.')],
+    properties: [
+      property(
+        'visibleMonth / selectedDay',
+        'Controlled civil day / optional civil day',
+        'Required',
+        'Retains host ownership of stable values and callbacks.'
+      )
+    ],
     slug: 'calendar',
     summary: 'Select bounded Gregorian civil dates in a controlled month grid.'
   },
   {
-    accessibility: 'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
+    accessibility:
+      'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
     category: 'Data display',
-    examples: { apple: 'LumenAgenda("Project agenda", selectedDay: $day, events: events)', android: 'LumenAgenda("Project agenda", day, { day = it }, events)', 'react-native': '<LumenAgenda label="Project agenda" selectedDay={day} onSelectedDayChange={setDay} events={events} />' },
+    examples: {
+      apple: 'LumenAgenda("Project agenda", selectedDay: $day, events: events)',
+      android: 'LumenAgenda("Project agenda", day, { day = it }, events)',
+      'react-native':
+        '<LumenAgenda label="Project agenda" selectedDay={day} onSelectedDayChange={setDay} events={events} />'
+    },
     exports: { apple: 'LumenAgenda', android: 'LumenAgenda', 'react-native': 'LumenAgenda' },
-    guidance: 'Hosts control the first selectedDay, event dataset and timezone conversion. Timed interval ends are exclusive; all-day civil endpoints are inclusive.',
+    guidance:
+      'Hosts control the first selectedDay, event dataset and timezone conversion. Timed interval ends are exclusive; all-day civil endpoints are inclusive.',
     name: 'Agenda',
-    properties: [property('selectedDay / events', 'Controlled civil day / LumenAgendaEvent records', 'Required', 'Retains host ownership of stable values and callbacks.')],
+    properties: [
+      property(
+        'selectedDay / events',
+        'Controlled civil day / LumenAgendaEvent records',
+        'Required',
+        'Retains host ownership of stable values and callbacks.'
+      )
+    ],
     slug: 'agenda',
     summary: 'Present chronological timed and all-day events under civil-day headings.'
   },
   {
-    accessibility: 'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
+    accessibility:
+      'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
     category: 'Data display',
-    examples: { apple: 'LumenKanbanBoard("Project board", columns: $columns)', android: 'LumenKanbanBoard("Project board", columns, { columns = it })', 'react-native': '<LumenKanbanBoard label="Project board" columns={columns} onColumnsChange={setColumns} />' },
+    examples: {
+      apple: 'LumenKanbanBoard("Project board", columns: $columns)',
+      android: 'LumenKanbanBoard("Project board", columns, { columns = it })',
+      'react-native': '<LumenKanbanBoard label="Project board" columns={columns} onColumnsChange={setColumns} />'
+    },
     exports: { apple: 'LumenKanbanBoard', android: 'LumenKanbanBoard', 'react-native': 'LumenKanbanBoard' },
-    guidance: 'Hosts own immutable columns and persistence. Invalid IDs and full targets reject moves. Accessible move controls reach columns outside the viewport; drag auto-scrolling is unavailable.',
+    guidance:
+      'Hosts own immutable columns and persistence. Invalid IDs and full targets reject moves. Accessible move controls reach columns outside the viewport; drag auto-scrolling is unavailable.',
     name: 'Kanban board',
-    properties: [property('columns', 'Controlled LumenKanbanColumnData records', 'Required', 'Retains host ownership of stable values and callbacks.')],
+    properties: [
+      property(
+        'columns',
+        'Controlled LumenKanbanColumnData records',
+        'Required',
+        'Retains host ownership of stable values and callbacks.'
+      )
+    ],
     slug: 'kanban-board',
     summary: 'Move controlled cards between capacity-limited native board columns.'
   },
   {
-    accessibility: 'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
+    accessibility:
+      'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
     category: 'Data display',
-    examples: { apple: 'LumenKanbanColumn(column: $column)', android: 'LumenKanbanColumn(column, { column = it })', 'react-native': '<LumenKanbanColumn column={column} onColumnChange={setColumn} />' },
+    examples: {
+      apple: 'LumenKanbanColumn(column: $column)',
+      android: 'LumenKanbanColumn(column, { column = it })',
+      'react-native': '<LumenKanbanColumn column={column} onColumnChange={setColumn} />'
+    },
     exports: { apple: 'LumenKanbanColumn', android: 'LumenKanbanColumn', 'react-native': 'LumenKanbanColumn' },
-    guidance: 'Use stable card identities and capacity. Native dragging and localized reorder actions request host state changes. Read-only blocks mutations while allowing details.',
+    guidance:
+      'Use stable card identities and capacity. Native dragging and localized reorder actions request host state changes. Read-only blocks mutations while allowing details.',
     name: 'Kanban column',
-    properties: [property('column', 'Controlled LumenKanbanColumnData', 'Required', 'Retains host ownership of stable values and callbacks.')],
+    properties: [
+      property(
+        'column',
+        'Controlled LumenKanbanColumnData',
+        'Required',
+        'Retains host ownership of stable values and callbacks.'
+      )
+    ],
     slug: 'kanban-column',
     summary: 'Reorder rich native cards within a controlled standalone column.'
   },
@@ -6311,12 +6807,23 @@ const catalogParityDefinitions: ComponentDefinition[] = [
       'react-native': '<LumenQRCode label="Project link" value="https://lumen.santi020k.com" />'
     },
     exports: { android: 'LumenQRCode', apple: 'LumenQRCode', 'react-native': 'LumenQRCode' },
-    guidance: 'Encoding stays offline. Keep the four-module quiet zone and high contrast; hosts own navigation and scanning. Capacity errors retain the input value. See the native QRCode contract for correction levels and matrix APIs.',
+    guidance:
+      'Encoding stays offline. Keep the four-module quiet zone and high contrast; hosts own navigation and scanning. Capacity errors retain the input value. See the native QRCode contract for correction levels and matrix APIs.',
     name: 'QR code',
     properties: [
       property('label / value', 'String / string', 'Required', 'Names and controls the locally encoded value.'),
-      property('size / quietZone', 'Numeric size / integer modules', '160 / 4', 'Keeps a bounded image size and standards-compatible border.'),
-      property('correction / errorLabel / showValue', 'Platform correction enum / text / boolean', 'M / English error / true', 'Controls error correction and accessible recovery.')
+      property(
+        'size / quietZone',
+        'Numeric size / integer modules',
+        '160 / 4',
+        'Keeps a bounded image size and standards-compatible border.'
+      ),
+      property(
+        'correction / errorLabel / showValue',
+        'Platform correction enum / text / boolean',
+        'M / English error / true',
+        'Controls error correction and accessible recovery.'
+      )
     ],
     slug: 'qr-code',
     summary: 'Render accessible offline QR codes from controlled Unicode values.'
@@ -6326,16 +6833,34 @@ const catalogParityDefinitions: ComponentDefinition[] = [
     category: 'Data display',
     examples: {
       apple: 'LumenTree("Files", nodes: nodes, expandedIds: $expanded, selectedIds: $selected)',
-      android: 'LumenTree("Files", nodes, expanded, { expanded = it }, selectedIds = selected, onSelectionChange = { selected = it })',
-      'react-native': '<LumenTree label="Files" nodes={nodes} expandedIds={expanded} onExpandedChange={setExpanded} selectedIds={selected} onSelectionChange={setSelected} />'
+      android:
+        'LumenTree("Files", nodes, expanded, { expanded = it }, selectedIds = selected, onSelectionChange = { selected = it })',
+      'react-native':
+        '<LumenTree label="Files" nodes={nodes} expandedIds={expanded} onExpandedChange={setExpanded} selectedIds={selected} onSelectionChange={setSelected} />'
     },
     exports: { android: 'LumenTree', apple: 'LumenTree', 'react-native': 'LumenTree' },
-    guidance: 'Use stable flat graph identities. Invalid graphs fail closed; state edits retain unknown host IDs. Read-only selection still permits disclosure. Localize depth and disclosure formatters.',
+    guidance:
+      'Use stable flat graph identities. Invalid graphs fail closed; state edits retain unknown host IDs. Read-only selection still permits disclosure. Localize depth and disclosure formatters.',
     name: 'Tree',
     properties: [
-      property('nodes', 'LumenTreeNode records', 'Required', 'Defines stable identity, parent, label and disabled/selectable state.'),
-      property('expandedIds / selectedIds', 'Controlled sets', 'Required expansion / optional selection', 'Preserves host state through hidden and unavailable nodes.'),
-      property('loading / error / readOnly', 'Platform state values', 'Ready / no error / editable', 'Hides stale controls during result states and guards mutations.')
+      property(
+        'nodes',
+        'LumenTreeNode records',
+        'Required',
+        'Defines stable identity, parent, label and disabled/selectable state.'
+      ),
+      property(
+        'expandedIds / selectedIds',
+        'Controlled sets',
+        'Required expansion / optional selection',
+        'Preserves host state through hidden and unavailable nodes.'
+      ),
+      property(
+        'loading / error / readOnly',
+        'Platform state values',
+        'Ready / no error / editable',
+        'Hides stale controls during result states and guards mutations.'
+      )
     ],
     slug: 'tree',
     summary: 'Browse hierarchical records with controlled disclosure and selection.'
@@ -6346,15 +6871,32 @@ const catalogParityDefinitions: ComponentDefinition[] = [
     examples: {
       apple: 'LumenCascader("Destination", nodes: nodes, selectedPath: $path)',
       android: 'LumenCascader("Destination", nodes, path, { path = it })',
-      'react-native': '<LumenCascader label="Destination" nodes={nodes} selectedPath={path} onSelectionChange={setPath} />'
+      'react-native':
+        '<LumenCascader label="Destination" nodes={nodes} selectedPath={path} onSelectionChange={setPath} />'
     },
     exports: { android: 'LumenCascader', apple: 'LumenCascader', 'react-native': 'LumenCascader' },
-    guidance: 'Branches browse and enabled selectable leaves emit full canonical paths. Retain unknown paths until the host replaces them. Read-only selection permits browsing; app routing stays in the host.',
+    guidance:
+      'Branches browse and enabled selectable leaves emit full canonical paths. Retain unknown paths until the host replaces them. Read-only selection permits browsing; app routing stays in the host.',
     name: 'Cascader',
     properties: [
-      property('nodes / selectedPath', 'LumenTreeNode records / controlled ordered IDs', 'Required', 'Controls a canonical path over the validated shared tree model.'),
-      property('readOnly / loading / error', 'Platform state values', 'Editable / ready / no error', 'Guards selection and hides stale result controls.'),
-      property('backLabel / formatDisclosure', 'Localized text / formatter', 'English defaults', 'Names native drill-down navigation.')
+      property(
+        'nodes / selectedPath',
+        'LumenTreeNode records / controlled ordered IDs',
+        'Required',
+        'Controls a canonical path over the validated shared tree model.'
+      ),
+      property(
+        'readOnly / loading / error',
+        'Platform state values',
+        'Editable / ready / no error',
+        'Guards selection and hides stale result controls.'
+      ),
+      property(
+        'backLabel / formatDisclosure',
+        'Localized text / formatter',
+        'English defaults',
+        'Names native drill-down navigation.'
+      )
     ],
     slug: 'cascader',
     summary: 'Select a stable leaf path through native branch drill-down.'
@@ -6382,8 +6924,5 @@ export const nativeComponentCategories: NativeComponentCategory[] = [
   'macOS utilities'
 ]
 
-export const getNativeComponentsForPlatform = (
-  platform: NativeCatalogPlatformId
-): NativeComponentDoc[] => nativeComponentDocs.filter(
-  component => component.implementations[platform]
-)
+export const getNativeComponentsForPlatform = (platform: NativeCatalogPlatformId): NativeComponentDoc[] =>
+  nativeComponentDocs.filter(component => component.implementations[platform])

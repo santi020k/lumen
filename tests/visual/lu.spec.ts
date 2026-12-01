@@ -6,7 +6,9 @@ for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 1000 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto('/')
-      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value
+      }, theme)
       const section = page.locator('.home-lu')
       await section.scrollIntoViewIfNeeded()
       await expect(section.locator('[data-lu-mascot]')).toHaveAttribute('data-lu-ready', 'true')

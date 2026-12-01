@@ -1,24 +1,15 @@
 'use client'
 
 import {
-  type ComponentPropsWithRef,
-  type MouseEvent,
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef
-} from 'react'
-
-import {
   createLumenThrottledAnnouncer,
   focusLumenLoadMoreItem,
-  lumenLoadMoreAnnounceDelay,
-  lumenLoadMoreDefaults,
   type LumenLoadMoreDetail,
   type LumenLoadMoreSentinelObserver,
   type LumenLoadMoreState,
   type LumenSelectionCountLabel,
   type LumenThrottledAnnouncer,
+  lumenLoadMoreAnnounceDelay,
+  lumenLoadMoreDefaults,
   observeLumenLoadMoreSentinel,
   resolveLumenLoadMoreAnnouncement,
   resolveLumenLoadMoreButtonText,
@@ -28,6 +19,7 @@ import {
   resolveLumenPaginationHref
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithRef, type MouseEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 
 export interface LoadMoreProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {
   /** Announced after a load. Pass an object keyed by plural category, such as `{ one, other }`. */
@@ -177,9 +169,8 @@ const focusElement = (element: HTMLElement | null): void => {
   element.focus()
 }
 
-const countAdded = (feed: HTMLElement | null, before: number | undefined): number | undefined => (
+const countAdded = (feed: HTMLElement | null, before: number | undefined): number | undefined =>
   feed && before !== undefined ? Math.max(0, feed.children.length - before) : undefined
-)
 
 const announceFinish = (
   announcer: LumenThrottledAnnouncer | null,
@@ -250,7 +241,7 @@ const useSentinel = (
   sentinelRef: RefObject<HTMLSpanElement | null>,
   observerRef: RefObject<LumenLoadMoreSentinelObserver | null>,
   onVisible: () => void,
-  { auto, rootMargin }: { auto: boolean, rootMargin: string | undefined }
+  { auto, rootMargin }: { auto: boolean; rootMargin: string | undefined }
 ): void => {
   const onVisibleRef = useLatest(onVisible)
 
@@ -259,9 +250,13 @@ const useSentinel = (
 
     if (!auto || !sentinel) return
 
-    const observer = observeLumenLoadMoreSentinel(sentinel, () => {
-      onVisibleRef.current()
-    }, rootMargin === undefined ? {} : { rootMargin })
+    const observer = observeLumenLoadMoreSentinel(
+      sentinel,
+      () => {
+        onVisibleRef.current()
+      },
+      rootMargin === undefined ? {} : { rootMargin }
+    )
 
     observerRef.current = observer ?? null
 
@@ -303,7 +298,12 @@ export const LoadMore = ({
   ...props
 }: LoadMoreProps) => {
   const copy = resolveLumenMessageOverrides(copyDefaults, {
-    doneLabel, errorLabel, label, loadedLabel, loadingLabel, retryLabel
+    doneLabel,
+    errorLabel,
+    label,
+    loadedLabel,
+    loadingLabel,
+    retryLabel
   })
 
   const state = resolveLumenLoadMoreState({ error, hasMore, loading })
@@ -341,19 +341,27 @@ export const LoadMore = ({
 
   useBusyTarget(rootRef, target, state === 'loading')
 
-  useStateTransitions({ announcerRef, buttonRef, countAtRequestRef, messageRef, observerRef, pendingRef, rootRef }, {
-    addedLabel: addedLabel ?? lumenLoadMoreDefaults.addedLabel,
-    copy,
-    errorMessage,
-    focusNewItems: focusNewItems === true,
-    locale,
-    state,
-    target
-  })
+  useStateTransitions(
+    { announcerRef, buttonRef, countAtRequestRef, messageRef, observerRef, pendingRef, rootRef },
+    {
+      addedLabel: addedLabel ?? lumenLoadMoreDefaults.addedLabel,
+      copy,
+      errorMessage,
+      focusNewItems: focusNewItems === true,
+      locale,
+      state,
+      target
+    }
+  )
 
-  useSentinel(sentinelRef, observerRef, () => {
-    if (stateRef.current === 'idle') request(false)
-  }, { auto: isAuto, rootMargin })
+  useSentinel(
+    sentinelRef,
+    observerRef,
+    () => {
+      if (stateRef.current === 'idle') request(false)
+    },
+    { auto: isAuto, rootMargin }
+  )
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>): void => {
     // The href is a no-script fallback; once hydrated the page stays and the consumer appends items.
@@ -403,9 +411,15 @@ export const LoadMore = ({
       {...props}
     >
       <span aria-hidden="true" className="ui-load-more__sentinel" data-slot="load-more-sentinel" ref={sentinelRef} />
-      {safeHref === undefined ?
-        <button type="button" {...controlProps}>{content}</button> :
-        <a href={safeHref} {...controlProps}>{content}</a>}
+      {safeHref === undefined ? (
+        <button type="button" {...controlProps}>
+          {content}
+        </button>
+      ) : (
+        <a href={safeHref} {...controlProps}>
+          {content}
+        </a>
+      )}
       <p
         className="ui-load-more__message"
         data-slot="load-more-message"

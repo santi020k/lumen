@@ -1,6 +1,4 @@
-import {
-  type ReactNode,
-  useMemo } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { useColorScheme } from 'react-native'
 
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition, type LumenThemePreset } from './theme.js'
@@ -35,15 +33,11 @@ export const LumenProvider = ({
   const resolvedScheme = resolveLumenProviderScheme(scheme, systemScheme)
 
   const value = useMemo(
-    () => theme ?? createLumenTheme(resolvedScheme, { ...definition && { definition }, preset }),
+    () => theme ?? createLumenTheme(resolvedScheme, { ...(definition && { definition }), preset }),
     [definition, preset, resolvedScheme, theme]
   )
 
-  return (
-    <LumenThemeContext value={value}>
-      {children}
-    </LumenThemeContext>
-  )
+  return <LumenThemeContext value={value}>{children}</LumenThemeContext>
 }
 
 export interface LumenThemeScopeProps {

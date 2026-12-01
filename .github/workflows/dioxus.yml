@@ -2,7 +2,7 @@ name: Dioxus
 
 on:
   pull_request:
-    branches: [main, 'release/**']
+    branches: [main, "release/**"]
     paths:
       - .github/workflows/dioxus.yml
       - .github/workflows/publish-dioxus.yml
@@ -18,6 +18,8 @@ on:
       - scripts/sync-dioxus-version.test.mjs
       - scripts/lib/css-source.mjs
       - registry/lumen.registry.json
+      - scripts/format-generated.mjs
+      - biome.json
   push:
     branches: [main]
     paths:
@@ -35,6 +37,8 @@ on:
       - scripts/sync-dioxus-version.test.mjs
       - scripts/lib/css-source.mjs
       - registry/lumen.registry.json
+      - scripts/format-generated.mjs
+      - biome.json
 
 permissions:
   contents: read
@@ -73,10 +77,18 @@ jobs:
             packages/dioxus/target
           key: dioxus-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
 
+      # The generators format their output with the workspace's pinned Biome.
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@ff490e9efbd5fdfbdb1e6c404f1741d04c57f585 # v2.0.0
+        with:
+          node-version: 24
+
       - name: Check generated sources, catalog coverage, and documented version
         working-directory: .
         run: |
           node scripts/generate-dioxus-css.mjs --check
+          node scripts/generate-dioxus-icons.mjs --check
+          node scripts/generate-dioxus-docs.mjs --check
           node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs
           node scripts/check-dioxus-coverage.mjs
           node scripts/sync-dioxus-version.mjs --check

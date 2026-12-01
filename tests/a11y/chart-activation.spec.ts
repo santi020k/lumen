@@ -25,7 +25,11 @@ for (const width of [320, 1440]) {
         await expect(result).toHaveAttribute('data-count', String(count))
         await expect(result).toHaveText(expected ?? '')
       }
-      const mark = chart.locator(name === 'range' ? 'svg rect[data-ui-chart-datum*="positive"]' : 'svg [data-ui-chart-datum*="positive"]').last()
+      const mark = chart
+        .locator(
+          name === 'range' ? 'svg rect[data-ui-chart-datum*="positive"]' : 'svg [data-ui-chart-datum*="positive"]'
+        )
+        .last()
       const payload = await mark.getAttribute('data-ui-chart-datum')
       if (name === 'pie') {
         const box = await mark.boundingBox()
@@ -50,7 +54,10 @@ for (const width of [320, 1440]) {
     await expect(result).toContainText('"y":40')
     await expect(page.locator('[data-activation-result]')).toHaveAttribute('data-count', '0')
     await bar.screenshot({ path: testInfo.outputPath('elements-bar-actions.png') })
-    const widths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }))
+    const widths = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }))
     expect(widths.content).toBeLessThanOrEqual(widths.viewport)
   })
 
@@ -114,7 +121,10 @@ for (const width of [320, 1440]) {
     await expect(result).toHaveAttribute('data-count', String(count))
     await expect(page.locator('[data-activation-result]')).toHaveAttribute('data-count', '0')
     await bar.screenshot({ path: testInfo.outputPath('react-bar-actions.png') })
-    const widths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }))
+    const widths = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }))
     expect(widths.content).toBeLessThanOrEqual(widths.viewport)
   })
 }

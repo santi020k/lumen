@@ -67,6 +67,7 @@ pub fn Rating(props: RatingProps) -> Element {
                         }
                     },
                     svg {
+                        "aria-hidden": "true",
                         class: "ui-icon",
                         fill: "none",
                         height: "24",

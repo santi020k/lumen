@@ -13,6 +13,22 @@ const run = async (action: () => void) => {
   })
 }
 
+const UncontrolledFixture = ({ changed }: { changed: (value: string) => void }) => {
+  const tabs = useTabs({ defaultValue: 'start', onValueChange: changed })
+
+  return createElement(
+    'button',
+    {
+      type: 'button',
+      onClick: () => {
+        tabs.setValue(previous => `${previous} one`)
+        tabs.setValue(previous => `${previous} two`)
+      }
+    },
+    tabs.value
+  )
+}
+
 test('uncontrolled public setters compose consecutive updates without replaying notifications', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const container = document.createElement('div')
@@ -20,20 +36,9 @@ test('uncontrolled public setters compose consecutive updates without replaying 
   document.body.append(container)
   const root = createRoot(container)
   const changed = vi.fn<(value: string) => void>()
-  const Fixture = () => {
-    const tabs = useTabs({ defaultValue: 'start', onValueChange: changed })
-
-    return createElement('button', {
-      onClick: () => {
-        tabs.setValue(previous => `${previous} one`)
-        tabs.setValue(previous => `${previous} two`)
-      }
-    }, tabs.value)
-  }
-
   try {
     await run(() => {
-      root.render(createElement(StrictMode, {}, createElement(Fixture)))
+      root.render(createElement(StrictMode, {}, createElement(UncontrolledFixture, { changed })))
     })
     const button = container.querySelector('button')
 
@@ -57,6 +62,27 @@ test('uncontrolled public setters compose consecutive updates without replaying 
   }
 })
 
+interface ControlledFixtureProps {
+  changed: (value: string) => void
+  value?: string | undefined
+}
+
+const ControlledFixture = ({ changed, value }: ControlledFixtureProps) => {
+  const tabs = useTabs({ defaultValue: 'a', onValueChange: changed, value })
+
+  return createElement(
+    'button',
+    {
+      type: 'button',
+      onClick: () => {
+        tabs.setValue('replace')
+        tabs.setValue(previous => `${previous}+`)
+      }
+    },
+    tabs.value
+  )
+}
+
 test('mixed updates compose locally while controlled setters retain the current prop as authority', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const container = document.createElement('div')
@@ -64,20 +90,9 @@ test('mixed updates compose locally while controlled setters retain the current 
   document.body.append(container)
   const root = createRoot(container)
   const changed = vi.fn<(value: string) => void>()
-  const Fixture = ({ value }: { value?: string | undefined }) => {
-    const tabs = useTabs({ defaultValue: 'a', onValueChange: changed, value })
-
-    return createElement('button', {
-      onClick: () => {
-        tabs.setValue('replace')
-        tabs.setValue(previous => `${previous}+`)
-      }
-    }, tabs.value)
-  }
-
   try {
     await run(() => {
-      root.render(createElement(Fixture))
+      root.render(createElement(ControlledFixture, { changed }))
     })
     const button = container.querySelector('button')
 
@@ -89,7 +104,7 @@ test('mixed updates compose locally while controlled setters retain the current 
     expect(button.textContent).toBe('replace+')
     expect(changed.mock.calls).toEqual([['replace'], ['replace+']])
     await run(() => {
-      root.render(createElement(Fixture, { value: 'server' }))
+      root.render(createElement(ControlledFixture, { changed, value: 'server' }))
     })
     changed.mockClear()
     await run(() => {
@@ -98,7 +113,7 @@ test('mixed updates compose locally while controlled setters retain the current 
     expect(button.textContent).toBe('server')
     expect(changed.mock.calls).toEqual([['replace'], ['server+']])
     await run(() => {
-      root.render(createElement(Fixture, { value: 'external' }))
+      root.render(createElement(ControlledFixture, { changed, value: 'external' }))
     })
     changed.mockClear()
     await run(() => {

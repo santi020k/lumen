@@ -1,6 +1,14 @@
 import { type ComponentRef, type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react'
-import { type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent,
-  Platform, Pressable, ScrollView, View, type ViewProps } from 'react-native'
+import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  type ViewProps
+} from 'react-native'
 
 import { type LumenCarouselSlide, lumenCarouselTarget, resolveLumenCarousel } from './carousel-recipes.js'
 import { LumenButton, LumenText } from './primitives.js'
@@ -38,8 +46,19 @@ const defaults: LumenCarouselLabels = {
   position: (slide, index, count) => `${slide.label}, slide ${index + 1} of ${count}`
 }
 
-export const LumenCarousel = ({ label, slides, index, onIndexChange, renderSlide, height = 200,
-  disabled = false, status = 'ready', labels, style, ...props }: LumenCarouselProps): ReactElement => {
+export const LumenCarousel = ({
+  label,
+  slides,
+  index,
+  onIndexChange,
+  renderSlide,
+  height = 200,
+  disabled = false,
+  status = 'ready',
+  labels,
+  style,
+  ...props
+}: LumenCarouselProps): ReactElement => {
   const theme = useLumenTheme()
   const text = { ...defaults, ...labels }
   const state = resolveLumenCarousel(slides, index)
@@ -50,6 +69,7 @@ export const LumenCarousel = ({ label, slides, index, onIndexChange, renderSlide
   const ids = JSON.stringify(validSlides.map(slide => slide.id))
   const validHeight = Number.isFinite(height) && height > 0 && height <= 4096
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new slides or a settled scroll must snap the viewport back to the index.
   useEffect(() => {
     if (state.status === 'ready' && width > 0) viewportRef.current?.scrollTo({ x: index * width, animated: false })
   }, [index, ids, width, settled, state.status])
@@ -85,103 +105,108 @@ export const LumenCarousel = ({ label, slides, index, onIndexChange, renderSlide
   }
 
   const announcement = message()
-  const radioKeys = useLumenRadioKeyboard(validSlides.map(() => disabled), navigate)
+  const radioKeys = useLumenRadioKeyboard(
+    validSlides.map(() => disabled),
+    navigate
+  )
 
   return (
     <View {...props} style={[{ gap: theme.spacing.sm }, style]} accessibilityLabel={label}>
-      {announcement !== null ?
-        <LumenText accessibilityRole="alert">{announcement}</LumenText> :
-        (
-          <>
-            <ScrollView
-              ref={viewportRef}
-              horizontal
-              pagingEnabled
-              scrollEnabled={!disabled}
-              showsHorizontalScrollIndicator={false}
-              onLayout={onLayout}
-              onMomentumScrollEnd={finishSwipe}
-              onScrollEndDrag={event => {
-                if (!event.nativeEvent.velocity?.x) finishSwipe(event)
+      {announcement === null ? (
+        <>
+          <ScrollView
+            ref={viewportRef}
+            horizontal
+            pagingEnabled
+            scrollEnabled={!disabled}
+            showsHorizontalScrollIndicator={false}
+            onLayout={onLayout}
+            onMomentumScrollEnd={finishSwipe}
+            onScrollEndDrag={event => {
+              if (!event.nativeEvent.velocity?.x) finishSwipe(event)
+            }}
+            style={{ height }}
+          >
+            {slides.map((slide, slideIndex) => (
+              <View
+                key={slide.id}
+                ref={instance => {
+                  if (Platform.OS === 'web' && typeof HTMLElement !== 'undefined' && instance instanceof HTMLElement) {
+                    instance.inert = slideIndex !== index
+                  }
+                }}
+                aria-hidden={slideIndex !== index}
+                style={{ width, height }}
+                accessibilityLabel={text.position(slide, slideIndex, slides.length)}
+                accessibilityElementsHidden={slideIndex !== index}
+                importantForAccessibility={slideIndex === index ? 'auto' : 'no-hide-descendants'}
+              >
+                {renderSlide(slide, slideIndex)}
+              </View>
+            ))}
+          </ScrollView>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+            <LumenButton
+              disabled={disabled || index === 0}
+              onPress={() => {
+                navigate(index - 1)
               }}
-              style={{ height }}
             >
-              {slides.map((slide, slideIndex) => (
-                <View
-                  key={slide.id}
-                  ref={instance => {
-                    if (Platform.OS === 'web' && typeof HTMLElement !== 'undefined' && instance instanceof HTMLElement) {
-                      instance.inert = slideIndex !== index
-                    }
-                  }}
-                  aria-hidden={slideIndex !== index}
-                  style={{ width, height }}
-                  accessibilityLabel={text.position(slide, slideIndex, slides.length)}
-                  accessibilityElementsHidden={slideIndex !== index}
-                  importantForAccessibility={slideIndex === index ? 'auto' : 'no-hide-descendants'}
-                >
-                  {renderSlide(slide, slideIndex)}
-                </View>
-              ))}
-            </ScrollView>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-              <LumenButton
-                disabled={disabled || index === 0}
+              {text.previous}
+            </LumenButton>
+            <LumenButton
+              disabled={disabled || index === slides.length - 1}
+              onPress={() => {
+                navigate(index + 1)
+              }}
+            >
+              {text.next}
+            </LumenButton>
+          </View>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={label}
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}
+          >
+            {slides.map((slide, slideIndex) => (
+              <Pressable
+                key={slide.id}
+                ref={instance => {
+                  radioKeys.setRef(slideIndex, instance)
+                }}
+                onKeyDown={event => {
+                  radioKeys.onKeyDown(slideIndex, event)
+                }}
+                accessibilityRole="radio"
+                accessibilityLabel={text.position(slide, slideIndex, slides.length)}
+                aria-checked={slideIndex === index}
+                aria-selected={slideIndex === index}
+                aria-disabled={disabled}
+                accessibilityState={{ checked: slideIndex === index, selected: slideIndex === index, disabled }}
+                disabled={disabled}
                 onPress={() => {
-                  navigate(index - 1)
+                  navigate(slideIndex)
+                }}
+                style={{
+                  minHeight: 44,
+                  minWidth: 44,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRadius: theme.radii.sm,
+                  borderWidth: 1,
+                  borderColor: theme.colors.line,
+                  backgroundColor: slideIndex === index ? theme.colors.brandSoft : theme.colors.surface,
+                  opacity: disabled ? 0.5 : 1
                 }}
               >
-                {text.previous}
-              </LumenButton>
-              <LumenButton
-                disabled={disabled || index === slides.length - 1}
-                onPress={() => {
-                  navigate(index + 1)
-                }}
-              >
-                {text.next}
-              </LumenButton>
-            </View>
-            <View
-              accessibilityRole="radiogroup"
-              accessibilityLabel={label}
-              style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}
-            >
-              {slides.map((slide, slideIndex) => (
-                <Pressable
-                  key={slide.id}
-                  ref={instance => {
-                    radioKeys.setRef(slideIndex, instance)
-                  }}
-                  onKeyDown={event => {
-                    radioKeys.onKeyDown(slideIndex, event)
-                  }}
-                  accessibilityRole="radio"
-                  accessibilityLabel={text.position(slide, slideIndex, slides.length)}
-                  aria-checked={slideIndex === index}
-                  aria-selected={slideIndex === index}
-                  aria-disabled={disabled}
-                  accessibilityState={{ checked: slideIndex === index, selected: slideIndex === index, disabled }}
-                  disabled={disabled}
-                  onPress={() => {
-                    navigate(slideIndex)
-                  }}
-                  style={{ minHeight: 44,
-                    minWidth: 44,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderRadius: theme.radii.sm,
-                    borderWidth: 1,
-                    borderColor: theme.colors.line,
-                    backgroundColor: slideIndex === index ? theme.colors.brandSoft : theme.colors.surface,
-                    opacity: disabled ? 0.5 : 1 }}
-                >
-                  <LumenText>{slideIndex + 1}</LumenText>
-                </Pressable>
-              ))}
-            </View>
-          </>
-        )}
+                <LumenText>{slideIndex + 1}</LumenText>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      ) : (
+        <LumenText accessibilityRole="alert">{announcement}</LumenText>
+      )}
     </View>
   )
 }

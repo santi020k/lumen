@@ -6,9 +6,9 @@ import '../styles/components/selection-bar.css'
 
 import {
   formatLumenSelectionCount,
-  lumenSelectionBarDefaults,
   type LumenSelectionBarPlacement,
   type LumenSelectionCountLabel,
+  lumenSelectionBarDefaults,
   normalizeLumenSelectionCount,
   resolveLumenAstroProps
 } from '@santi020k/lumen-core'
@@ -57,8 +57,11 @@ const value = normalizeLumenSelectionCount(count)
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-selection-bar'], classProp, className)
 const forms = typeof label === 'string' ? {} : label
 
-const labelAttributes = Object.fromEntries(Object.entries(forms)
-  .flatMap(([category, form]) => typeof form === 'string' && form.trim() ? [[`data-label-${category}`, form]] : []))
+const labelAttributes = Object.fromEntries(
+  Object.entries(forms).flatMap(([category, form]) =>
+    typeof form === 'string' && form.trim() ? [[`data-label-${category}`, form]] : []
+  )
+)
 ---
 
 <div

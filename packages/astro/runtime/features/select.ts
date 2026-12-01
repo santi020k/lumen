@@ -35,19 +35,14 @@ const getSelectItems = (root: HTMLElement): HTMLElement[] => [
   ...root.querySelectorAll<HTMLElement>('[data-ui-select-option]')
 ]
 
-const getEnabledSelectItems = (root: HTMLElement): HTMLElement[] => (
-  getSelectItems(root).filter(
-    item => !item.hasAttribute('disabled') && item.getAttribute('aria-disabled') !== 'true'
-  )
-)
+const getEnabledSelectItems = (root: HTMLElement): HTMLElement[] =>
+  getSelectItems(root).filter(item => !item.hasAttribute('disabled') && item.getAttribute('aria-disabled') !== 'true')
 
-const getSelectedSelectItem = (root: HTMLElement): HTMLElement | undefined => (
+const getSelectedSelectItem = (root: HTMLElement): HTMLElement | undefined =>
   getEnabledSelectItems(root).find(item => item.getAttribute('aria-selected') === 'true')
-)
 
-const isPrintableKey = (event: KeyboardEvent): boolean => (
+const isPrintableKey = (event: KeyboardEvent): boolean =>
   event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey
-)
 
 const renderSelectOptions = (select: HTMLSelectElement, listbox: HTMLElement): void => {
   const items = [...select.options]
@@ -77,7 +72,8 @@ const renderSelectOptions = (select: HTMLSelectElement, listbox: HTMLElement): v
   listbox.replaceChildren(...items)
 }
 
-const getSelectPlaceholder = (placeholder: HTMLOptionElement | null): string => placeholder?.textContent.trim() || 'Select an option'
+const getSelectPlaceholder = (placeholder: HTMLOptionElement | null): string =>
+  placeholder?.textContent.trim() || 'Select an option'
 
 const syncSelectValue = (root: HTMLElement): void => {
   const select = root.querySelector<HTMLSelectElement>('[data-ui-select-native]')
@@ -90,9 +86,7 @@ const syncSelectValue = (root: HTMLElement): void => {
   const hasSelection = selectedOption !== undefined && !selectedOption.hasAttribute('data-ui-select-placeholder')
   const placeholder = select.querySelector<HTMLOptionElement>('[data-ui-select-placeholder]')
 
-  value.textContent = hasSelection ?
-    selectedOption.label :
-    getSelectPlaceholder(placeholder)
+  value.textContent = hasSelection ? selectedOption.label : getSelectPlaceholder(placeholder)
 
   root.dataset.placeholder = hasSelection ? 'false' : 'true'
 
@@ -120,11 +114,7 @@ const selectSelectOption = (root: HTMLElement, item: HTMLElement): void => {
   trigger.focus({ preventScroll: true })
 }
 
-const focusSelectOption = (
-  root: HTMLElement,
-  key: string,
-  currentItem?: HTMLElement
-): void => {
+const focusSelectOption = (root: HTMLElement, key: string, currentItem?: HTMLElement): void => {
   const items = getEnabledSelectItems(root)
 
   if (!items.length) return
@@ -148,13 +138,17 @@ const getLabelText = (node: Node, root: Element): string => {
   return [...node.childNodes].map(child => getLabelText(child, root)).join(' ')
 }
 
-const getAssociatedLabelText = (select: HTMLSelectElement, root: Element): string => (
-  [...select.labels].map(label => getLabelText(label, root)).join(' ').split(/\s+/u).filter(Boolean).join(' ')
-)
+const getAssociatedLabelText = (select: HTMLSelectElement, root: Element): string =>
+  [...select.labels]
+    .map(label => getLabelText(label, root))
+    .join(' ')
+    .split(/\s+/u)
+    .filter(Boolean)
+    .join(' ')
 
 const inferSelectLabel = (select: HTMLSelectElement, trigger: HTMLElement, listbox: HTMLElement): void => {
-  const authored = trigger.hasAttribute('aria-labelledby') ||
-    (trigger.hasAttribute('aria-label') && !labelNamedTriggers.has(trigger))
+  const authored =
+    trigger.hasAttribute('aria-labelledby') || (trigger.hasAttribute('aria-label') && !labelNamedTriggers.has(trigger))
 
   if (authored) return
 
@@ -232,7 +226,8 @@ const bindSelectState = (root: HTMLElement, select: HTMLSelectElement, trigger: 
 
   // Observe only the native control, without a document listener retaining removed fields.
   new MutationObserver(sync).observe(select, {
-    attributeFilter: ['aria-invalid', 'disabled', 'required'], attributes: true
+    attributeFilter: ['aria-invalid', 'disabled', 'required'],
+    attributes: true
   })
 
   select.addEventListener('focus', () => {
@@ -298,9 +293,11 @@ const bindSelects = (root: HTMLElement): void => {
   }
 
   const handleTypeahead = (event: KeyboardEvent, currentItem?: HTMLElement): boolean => {
-    if (!isPrintableKey(event) || (
-      event.key === ' ' && (!typeahead || trigger.getAttribute('aria-expanded') !== 'true')
-    )) return false
+    if (
+      !isPrintableKey(event) ||
+      (event.key === ' ' && (!typeahead || trigger.getAttribute('aria-expanded') !== 'true'))
+    )
+      return false
 
     event.preventDefault()
 
@@ -373,8 +370,6 @@ const bindSelects = (root: HTMLElement): void => {
     openSelect(root)
 
     if (event.key === 'Enter' || event.key === ' ') {
-      ;
-
       focusSelectedItem(root)
 
       return

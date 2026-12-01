@@ -99,9 +99,9 @@ Import the shared foundation once and component CSS where the component is used.
 conditional and runtime-inserted content as well as the initial render.
 
 ```tsx
-import "@santi020k/lumen-elements/styles/foundation.css";
-import "@santi020k/lumen-elements/styles/components/button.css";
-import "@santi020k/lumen-elements/styles/components/dialog.css";
+import '@santi020k/lumen-elements/styles/foundation.css'
+import '@santi020k/lumen-elements/styles/components/button.css'
+import '@santi020k/lumen-elements/styles/components/dialog.css'
 ```
 
 The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
@@ -607,11 +607,14 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 </lumen-reveal-group>
 
 <lumen-animated-number decimals="1" suffix="%" value="99.8"></lumen-animated-number>
+<lumen-animated-number grouping="false" value="2026" variant="odometer"></lumen-animated-number>
 ```
 
 `lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
 character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
 accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger across runs.
+`max-delay` caps the last item's delay in milliseconds, and `by="line"` staggers each rendered line
+as one step, regrouping after resizes.
 
 ```html
 <h1><lumen-split-text text="Ship calm interfaces" trigger="load"></lumen-split-text></h1>
@@ -816,6 +819,8 @@ picked up until then. `decorative` defaults to true for `items` and false for ch
 set `label` with children; `decorative` with children hides the whole track. The `direction`
 attribute adds `up` and `down`; `gap` (`sm`, `md`, `lg`, `xl`), `fade` and `duration` (seconds,
 clamped to 2–600, overriding `speed`) are attributes too. Focus inside the loop pauses it.
+`velocity="boost"` speeds the loop up with page scroll speed, and `velocity="follow"` also reverses
+it while scrolling up.
 
 ```html
 <lumen-marquee label="Partner organizations" fade gap="sm">
@@ -1106,6 +1111,7 @@ Register with `defineLumenElements(['DeviceFrame'])` or `defineLumenDeviceFrame(
 `@santi020k/lumen-elements/components/device-frame`. Use `screen-width`, `screen-height`, and
 `scroll="false"` attributes. The element preserves the initial child nodes inside its screen;
 append later content to `.ui-device-frame__screen`.
+
 ## Visual interactions and product blocks
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
@@ -1129,12 +1135,12 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                     | What you will find                                        |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | [Styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md) | Stable styling parts, component variables, and overrides. |
-| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md) | Field feedback, summaries, alerts, and recovery surfaces. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md)     | Field feedback, summaries, alerts, and recovery surfaces. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)              | Setup, checks, and contribution workflow.                 |
+| [Release history](https://github.com/santi020k/lumen/releases)                            | Published releases and version notes.                     |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -1292,3 +1298,15 @@ child. Escape from the panel closes it and returns focus to the trigger; an outs
 press also closes it. Pending close timers and listeners are removed on disconnect and rebound when the element is
 reinserted. The panel may be elsewhere in the same document or shadow root when connected
 through `aria-controls`.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.

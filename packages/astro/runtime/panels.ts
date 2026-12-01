@@ -32,10 +32,10 @@ const isElementVisible = (element: HTMLElement): boolean => {
   return element.offsetParent !== null || element.getClientRects().length > 0
 }
 
-export const getFocusable = (root: ParentNode): HTMLElement[] => [
-  ...root.querySelectorAll<HTMLElement>(focusableSelector)
-]
-  .filter(element => !element.matches(':disabled') && !element.closest('[hidden], [inert]') && isElementVisible(element))
+export const getFocusable = (root: ParentNode): HTMLElement[] =>
+  [...root.querySelectorAll<HTMLElement>(focusableSelector)].filter(
+    element => !element.matches(':disabled') && !element.closest('[hidden], [inert]') && isElementVisible(element)
+  )
 
 export const getPanel = (trigger: HTMLElement): HTMLElement | null => {
   const controls = trigger.getAttribute('aria-controls')
@@ -55,8 +55,11 @@ export const shouldRestorePanelFocus = (panel: HTMLElement): boolean => {
 
     if (activeElement) {
       // WebKit can blur pointer-activated buttons to the page or enclosing modal.
-      return panel.contains(activeElement) || activeElement === panel.ownerDocument.body ||
+      return (
+        panel.contains(activeElement) ||
+        activeElement === panel.ownerDocument.body ||
         (activeElement.matches('dialog[open]') && activeElement.contains(reference))
+      )
     }
 
     const tree = reference.getRootNode()

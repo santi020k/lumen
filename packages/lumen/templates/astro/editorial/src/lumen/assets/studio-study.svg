@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" fill="none" role="img">
+  <title>A studio floor plan with connected work areas and a pencil</title>
   <rect width="720" height="480" fill="#DDE5DE"/>
   <path d="M80 0v480M160 0v480M240 0v480M320 0v480M400 0v480M480 0v480M560 0v480M640 0v480M0 80h720M0 160h720M0 240h720M0 320h720M0 400h720" stroke="#C2CEC3"/>
   <path d="m158 132 374-42 28 297-374 42-28-297Z" fill="#9BAE9E"/>

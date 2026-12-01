@@ -6,15 +6,21 @@ import { join, resolve } from 'node:path'
 import test from 'node:test'
 
 const script = resolve(import.meta.dirname, 'report-android-workspace-runtime.mjs')
-const validFrames = '---PROFILEDATA---\nFlags,IntendedVsync,FrameCompleted,FrameDeadline\n0,1000000000,1010000000,1016666667\n---PROFILEDATA---\n'
-const withFutureFrame = validFrames.replace('0,1000000000,1010000000,1016666667\n', '0,1000000000,1010000000,1016666667\n0,1900000000,2100000000,1916666667\n')
+const validFrames =
+  '---PROFILEDATA---\nFlags,IntendedVsync,FrameCompleted,FrameDeadline\n0,1000000000,1010000000,1016666667\n---PROFILEDATA---\n'
+const withFutureFrame = validFrames.replace(
+  '0,1000000000,1010000000,1016666667\n',
+  '0,1000000000,1010000000,1016666667\n0,1900000000,2100000000,1916666667\n'
+)
 
-const runFixture = async (mutate = async () => {}) => {
+const runFixture = async (mutate = async () => undefined) => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-runtime-report-'))
 
   try {
     await Promise.all([
-      ...Array.from({ length: 5 }, (_, index) => writeFile(join(directory, `launch-${index}.txt`), `Status: ok\nLaunchState: COLD\nTotalTime: ${100 + index}\n`)),
+      ...Array.from({ length: 5 }, (_, index) =>
+        writeFile(join(directory, `launch-${index}.txt`), `Status: ok\nLaunchState: COLD\nTotalTime: ${100 + index}\n`)
+      ),
       ...Array.from({ length: 6 }, (_, index) => writeFile(join(directory, `frames-${index}.txt`), validFrames)),
       writeFile(join(directory, 'uptime.txt'), '2.00 0.00\n')
     ])
@@ -60,7 +66,9 @@ test('marks future completions Partial without counting them as eligible frames'
 })
 
 test('rejects warm starts and incomplete sample sets', async () => {
-  const warm = await runFixture(directory => writeFile(join(directory, 'launch-0.txt'), 'Status: ok\nLaunchState: WARM\nTotalTime: 100\n'))
+  const warm = await runFixture(directory =>
+    writeFile(join(directory, 'launch-0.txt'), 'Status: ok\nLaunchState: WARM\nTotalTime: 100\n')
+  )
 
   assert.equal(warm.status, 1)
 

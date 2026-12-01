@@ -99,8 +99,9 @@ const isPaletteColor = (color: string): boolean => {
 
   const shadeDash = color.lastIndexOf('-')
 
-  return shadeDash !== -1 && paletteColors.has(color.slice(0, shadeDash)) &&
-    shadePattern.test(color.slice(shadeDash + 1))
+  return (
+    shadeDash !== -1 && paletteColors.has(color.slice(0, shadeDash)) && shadePattern.test(color.slice(shadeDash + 1))
+  )
 }
 
 /** Tailwind palette utilities such as `text-gray-500` or `bg-white/50`. */
@@ -137,7 +138,8 @@ const readColorFunction = (text: string, lower: string, start: number): ColorMat
   return { end: start + name.length, value: lower.startsWith('var(', cursor) ? null : name.slice(0, -1) }
 }
 
-const isWordStart = (text: string, index: number): boolean => !isIdentifierChar(text[index - 1]) && text[index - 1] !== '-'
+const isWordStart = (text: string, index: number): boolean =>
+  !isIdentifierChar(text[index - 1]) && text[index - 1] !== '-'
 
 const readColorAt = (text: string, lower: string, index: number): ColorMatch | null => {
   const char = text[index]

@@ -8,11 +8,10 @@ const duration = Number(frame?.dataset.duration)
 let selectedTime = 2
 let playing = false
 
-const isPlaybackTime = (time: unknown): time is number => (
+const isPlaybackTime = (time: unknown): time is number =>
   typeof time === 'number' && Number.isFinite(time) && time >= 0 && time <= duration
-)
 
-const isPlaybackState = (state: unknown): state is { type: string, time: number, playing: boolean } => {
+const isPlaybackState = (state: unknown): state is { type: string; time: number; playing: boolean } => {
   if (typeof state !== 'object' || state === null) return false
 
   if (!('type' in state) || state.type !== 'lumen-motion-state') return false

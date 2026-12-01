@@ -46,7 +46,7 @@ platform's own authoring conventions. Astro is the reference implementation.
   </a>
 </p>
 
-*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*
+_Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)_
 
 ## Start building
 
@@ -61,14 +61,14 @@ and light/dark modes. Use it for personal or commercial projects under the MIT l
 
 Choose your framework, install its adapter, and follow the setup guide for styles and runtime.
 
-| Framework | Setup guide |
-| --- | --- |
-| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |
-| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |
-| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |
-| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |
-| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |
-| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |
+| Framework                                       | Setup guide                                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Astro**                                       | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro)                      |
+| **React**                                       | [React quick start](https://lumen.santi020k.com/docs/frameworks/react)                      |
+| **Web Components**                              | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements)                |
+| **React Native**                                | [React Native guide](https://lumen.santi020k.com/docs/react-native)                         |
+| **SwiftUI**                                     | [Apple guide](https://lumen.santi020k.com/docs/apple)                                       |
+| **Jetpack Compose**                             | [Android guide](https://lumen.santi020k.com/docs/android)                                   |
 | **Dioxus** (Rust: web, desktop, mobile, Native) | [Dioxus guide](https://lumen.santi020k.com/docs/frameworks/dioxus) · `lumen-dioxus = "1.0"` |
 
 Astro requires Astro 5+; React requires React 19+; Dioxus requires Dioxus 0.7 and Rust 1.88+. See each guide for supported toolchains
@@ -81,17 +81,17 @@ for tokens, icons, integrations, and focused native packages.
 
 ## Explore the system
 
-| I want to… | Go to |
-| --- | --- |
-| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |
-| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |
-| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |
-| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |
-| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |
-| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |
-| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |
-| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |
-| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |
+| I want to…                           | Go to                                                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Configure a starter                  | [Create a project](https://lumen.santi020k.com/create)                                                                            |
+| Export paired web/native themes      | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs)                                                              |
+| Find a component and its API         | [Component catalog](https://lumen.santi020k.com/docs/components)                                                                  |
+| Try components, states, and themes   | [Web playground](https://lumen.santi020k.com/docs/web/playground)                                                                 |
+| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates)                                                              |
+| Customize colors and appearance      | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |
+| Use Tailwind alongside Lumen         | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind)                                                             |
+| Build a real screen step by step     | [Practical guides](https://lumen.santi020k.com/guides)                                                                            |
+| Understand the shared foundations    | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations)                                                     |
 
 ## Try it on native
 

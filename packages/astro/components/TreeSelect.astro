@@ -20,16 +20,9 @@ interface Props extends HTMLAttributes<'div'> {
   treeData?: TreeNode[]
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  name,
-  placeholder = 'Select…',
-  treeData = [],
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', name, placeholder = 'Select…', treeData = [], ...rest } = Astro.props
 
-const flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number, label: string, value: string }[] = []) => {
+const flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number; label: string; value: string }[] = []) => {
   for (const node of nodes) {
     acc.push({ depth, label: node.label, value: node.value })
 
@@ -44,9 +37,7 @@ const flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number, label: stri
 const rows = flatten(treeData)
 const panelId = `ui-tree-select-${crypto.randomUUID()}-panel`
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-tree-select'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-tree-select'], classProp, className)
 ---
 
 <div class:list={classList} data-surface="default" data-ui-popover data-ui-tree-select {...passthrough}>

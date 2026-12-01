@@ -2,17 +2,11 @@
 
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { formatGenerated } from './format-generated.mjs'
 import { findSwiftModuleSearchPath, readSwiftApiProducts } from './swift-api-products.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
@@ -76,9 +70,10 @@ const platforms = [
   }
 ]
 
-const activePlatforms = moduleName === 'LumenWidgetUI' ?
-  platforms.filter(platform => platform.key !== 'tvOS' && platform.key !== 'visionOS') :
-  platforms
+const activePlatforms =
+  moduleName === 'LumenWidgetUI'
+    ? platforms.filter(platform => platform.key !== 'tvOS' && platform.key !== 'visionOS')
+    : platforms
 
 // The clean consumer can supply its same-run products, avoiding a second build of every SDK.
 // Standalone invocations still build from the repository as before.
@@ -127,22 +122,25 @@ const extractPlatformSymbols = (platform, temporaryRoot) => {
 
   mkdirSync(outputDirectory)
 
-  process.stdout.write(`${suppliedProducts ? 'Extracting consumer' : 'Building and extracting'} ${platform.key} public API...\n`)
+  process.stdout.write(
+    `${suppliedProducts ? 'Extracting consumer' : 'Building and extracting'} ${platform.key} public API...\n`
+  )
 
-  if (!suppliedProducts) execute('xcodebuild', [
-    '-quiet',
-    '-scheme',
-    moduleName,
-    '-destination',
-    platform.destination,
-    '-derivedDataPath',
-    derivedData,
-    // Symbol graphs below target arm64 on every SDK; other architectures are not consumed.
-    'ARCHS=arm64',
-    'ONLY_ACTIVE_ARCH=YES',
-    'CODE_SIGNING_ALLOWED=NO',
-    'build'
-  ])
+  if (!suppliedProducts)
+    execute('xcodebuild', [
+      '-quiet',
+      '-scheme',
+      moduleName,
+      '-destination',
+      platform.destination,
+      '-derivedDataPath',
+      derivedData,
+      // Symbol graphs below target arm64 on every SDK; other architectures are not consumed.
+      'ARCHS=arm64',
+      'ONLY_ACTIVE_ARCH=YES',
+      'CODE_SIGNING_ALLOWED=NO',
+      'build'
+    ])
 
   const productsDirectory = suppliedProducts?.[platform.key] ?? join(derivedData, 'Build/Products')
   const moduleSearchPath = findSwiftModuleSearchPath(productsDirectory, moduleName)
@@ -195,9 +193,7 @@ const extractPlatformSymbols = (platform, temporaryRoot) => {
     }
   }
 
-  return [...symbolsByIdentifier.values()].sort((left, right) =>
-    left.precise.localeCompare(right.precise)
-  )
+  return [...symbolsByIdentifier.values()].sort((left, right) => left.precise.localeCompare(right.precise))
 }
 
 const readBaseline = () => JSON.parse(readFileSync(baselinePath, 'utf8'))
@@ -227,11 +223,7 @@ const validatePlatformBaseline = (platformName, platformBaseline) => {
     `${platformName} classifies at least one symbol more than once`
   )
 
-  assert.equal(
-    platformBaseline.unclassified.length,
-    0,
-    `${platformName} contains unclassified public symbols`
-  )
+  assert.equal(platformBaseline.unclassified.length, 0, `${platformName} contains unclassified public symbols`)
 
   return classified.sort((left, right) => left.precise.localeCompare(right.precise))
 }
@@ -255,8 +247,9 @@ const compareSymbols = (platformName, expected, actual) => {
   const changed = actual.filter(symbol => {
     const expectedSymbol = expectedByIdentifier.get(symbol.precise)
 
-    return expectedSymbol &&
-      JSON.stringify(comparableSymbol(expectedSymbol)) !== JSON.stringify(comparableSymbol(symbol))
+    return (
+      expectedSymbol && JSON.stringify(comparableSymbol(expectedSymbol)) !== JSON.stringify(comparableSymbol(symbol))
+    )
   })
 
   if (removed.length === 0 && added.length === 0 && changed.length === 0) return
@@ -288,11 +281,7 @@ const getClassificationsByIdentifier = existingPlatform => {
   return classificationsByIdentifier
 }
 
-const getUpdatedClassification = (
-  classificationsByIdentifier,
-  symbol,
-  hasExistingBaseline
-) => {
+const getUpdatedClassification = (classificationsByIdentifier, symbol, hasExistingBaseline) => {
   const existingClassification = classificationsByIdentifier.get(symbol.precise)
 
   if (existingClassification && existingClassification !== 'unclassified') {
@@ -360,7 +349,7 @@ try {
 
     const updatedBaseline = createUpdatedBaseline(extracted, existingBaseline)
 
-    writeFileSync(baselinePath, `${JSON.stringify(updatedBaseline, null, 2)}\n`)
+    writeFileSync(baselinePath, formatGenerated(baselinePath, `${JSON.stringify(updatedBaseline, null, 2)}\n`))
 
     for (const platform of activePlatforms) {
       const baseline = updatedBaseline.platforms[platform.key]
@@ -378,11 +367,7 @@ try {
 
     assert.equal(baseline.module, moduleName, 'Unexpected Swift API baseline module')
 
-    assert.equal(
-      baseline.maturity,
-      expectedMaturity,
-      'Unexpected Swift API baseline maturity'
-    )
+    assert.equal(baseline.maturity, expectedMaturity, 'Unexpected Swift API baseline maturity')
 
     assert.deepEqual(
       Object.keys(baseline.platforms),
@@ -399,11 +384,7 @@ try {
         `${platform.key} stable baseline contains experimental public symbols`
       )
 
-      assert.equal(
-        platformBaseline.minimumVersion,
-        platform.minimumVersion,
-        `${platform.key} minimum version changed`
-      )
+      assert.equal(platformBaseline.minimumVersion, platform.minimumVersion, `${platform.key} minimum version changed`)
 
       const classified = validatePlatformBaseline(platform.key, platformBaseline)
 

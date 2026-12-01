@@ -1,4 +1,11 @@
-import { getFocusable, getPanel, nextAnchorName, setOpen, shouldRestorePanelFocus, supportsAnchoredPopovers } from '../panels.js'
+import {
+  getFocusable,
+  getPanel,
+  nextAnchorName,
+  setOpen,
+  shouldRestorePanelFocus,
+  supportsAnchoredPopovers
+} from '../panels.js'
 import { getScopeActiveElement } from '../relationships.js'
 import { queryScope } from '../scope.js'
 
@@ -7,8 +14,10 @@ import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
 const disclosureSelector = '[data-ui-popover], [data-ui-dropdown-menu], [data-ui-hover-card]'
 const interactiveTriggerSelector = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
 const boundDisclosures = new WeakSet<HTMLElement>()
-const isNestedMenuEvent = (panel: HTMLElement, event: Event): boolean => panel.matches('[role="menu"]') && event.target instanceof Element && event.target.closest('[role="menu"]') !== panel
-const getDisclosureItems = (panel: HTMLElement): HTMLElement[] => getFocusable(panel).filter(item => !panel.matches('[role="menu"]') || item.closest('[role="menu"]') === panel)
+const isNestedMenuEvent = (panel: HTMLElement, event: Event): boolean =>
+  panel.matches('[role="menu"]') && event.target instanceof Element && event.target.closest('[role="menu"]') !== panel
+const getDisclosureItems = (panel: HTMLElement): HTMLElement[] =>
+  getFocusable(panel).filter(item => !panel.matches('[role="menu"]') || item.closest('[role="menu"]') === panel)
 
 export const resolveDisclosureTrigger = (root: HTMLElement): HTMLElement | null => {
   const wrapper = root.querySelector<HTMLElement>('[data-ui-trigger]')
@@ -17,9 +26,7 @@ export const resolveDisclosureTrigger = (root: HTMLElement): HTMLElement | null 
 
   if (wrapper.matches(interactiveTriggerSelector)) return wrapper
 
-  return getFocusable(wrapper)[0] ??
-    wrapper.querySelector<HTMLElement>(interactiveTriggerSelector) ??
-    wrapper
+  return getFocusable(wrapper)[0] ?? wrapper.querySelector<HTMLElement>(interactiveTriggerSelector) ?? wrapper
 }
 
 const getDisclosurePanel = (root: HTMLElement, trigger: HTMLElement): HTMLElement | null => {
@@ -30,8 +37,11 @@ const getDisclosurePanel = (root: HTMLElement, trigger: HTMLElement): HTMLElemen
 
     if (candidate?.hasAttribute('data-ui-panel')) return candidate
 
-    return Array.from(root.querySelectorAll<HTMLElement>('[data-ui-panel]'))
-      .find(panel => panel.closest(disclosureSelector) === root) ?? candidate
+    return (
+      Array.from(root.querySelectorAll<HTMLElement>('[data-ui-panel]')).find(
+        panel => panel.closest(disclosureSelector) === root
+      ) ?? candidate
+    )
   }
 
   return getPanel(trigger)
@@ -39,9 +49,8 @@ const getDisclosurePanel = (root: HTMLElement, trigger: HTMLElement): HTMLElemen
 
 export const isBoundDisclosure = (root: HTMLElement): boolean => boundDisclosures.has(root)
 
-export const isOpenDisclosure = (root: HTMLElement): boolean => (
+export const isOpenDisclosure = (root: HTMLElement): boolean =>
   isBoundDisclosure(root) && resolveDisclosureTrigger(root)?.getAttribute('aria-expanded') === 'true'
-)
 
 export const focusDisclosureTrigger = (root: HTMLElement): void => {
   resolveDisclosureTrigger(root)?.focus({ preventScroll: true })
@@ -92,9 +101,8 @@ export const cleanupHoverCardTimers = (): void => {
 }
 
 const bindHoverCardInteractions = (root: HTMLElement, trigger: HTMLElement, panel: HTMLElement): void => {
-  const containsTarget = (target: EventTarget | null): boolean => (
+  const containsTarget = (target: EventTarget | null): boolean =>
     target instanceof Node && (root.contains(target) || panel.contains(target))
-  )
 
   const open = (): void => {
     clearHoverCardTimer(root)
@@ -110,11 +118,14 @@ const bindHoverCardInteractions = (root: HTMLElement, trigger: HTMLElement, pane
 
       clearHoverCardTimer(root)
 
-      hoverCardTimers.set(root, globalThis.setTimeout(() => {
-        hoverCardTimers.delete(root)
+      hoverCardTimers.set(
+        root,
+        globalThis.setTimeout(() => {
+          hoverCardTimers.delete(root)
 
-        if (root.isConnected && !containsTarget(getScopeActiveElement(root))) setOpen(trigger, panel, false)
-      }, 150))
+          if (root.isConnected && !containsTarget(getScopeActiveElement(root))) setOpen(trigger, panel, false)
+        }, 150)
+      )
     })
 
     region.addEventListener('focusin', event => {
@@ -215,9 +226,7 @@ const bindDisclosures = (root: HTMLElement): void => {
 
   if (root.hasAttribute('data-ui-dropdown-menu')) {
     panel.addEventListener('click', event => {
-      const item = event.target instanceof Element ?
-        event.target.closest<HTMLElement>('[role="menuitem"]') :
-        null
+      const item = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="menuitem"]') : null
 
       if (event.defaultPrevented || !item || !panel.contains(item)) return
 
@@ -239,9 +248,10 @@ const bindDisclosures = (root: HTMLElement): void => {
 
   if (root.hasAttribute('data-ui-popconfirm')) {
     panel.addEventListener('click', event => {
-      const action = event.target instanceof Element ?
-        event.target.closest<HTMLElement>('[data-ui-popconfirm-cancel], [data-ui-popconfirm-confirm]') :
-        null
+      const action =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>('[data-ui-popconfirm-cancel], [data-ui-popconfirm-confirm]')
+          : null
 
       if (event.defaultPrevented || !action || !panel.contains(action)) return
 
@@ -251,9 +261,9 @@ const bindDisclosures = (root: HTMLElement): void => {
         return
       }
 
-      const eventName = action.hasAttribute('data-ui-popconfirm-confirm') ?
-        'ui:popconfirm-confirm' :
-        'ui:popconfirm-cancel'
+      const eventName = action.hasAttribute('data-ui-popconfirm-confirm')
+        ? 'ui:popconfirm-confirm'
+        : 'ui:popconfirm-cancel'
 
       const customEvent = new CustomEvent(eventName, { bubbles: true, cancelable: true })
 

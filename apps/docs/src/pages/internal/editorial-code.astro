@@ -6,7 +6,11 @@ import UIPrimitives from '@santi020k/lumen-astro/runtime'
 
 import CodeBlock from '../../components/CodeBlock.astro'
 
-const code = Array.from({ length: 30 }, (_, index) => `const line${index + 1} = "Example ${index + 1}: a deliberately wide source line for keyboard scrolling and exact clipboard verification"`).join('\n')
+const code = Array.from(
+  { length: 30 },
+  (_, index) =>
+    `const line${index + 1} = "Example ${index + 1}: a deliberately wide source line for keyboard scrolling and exact clipboard verification"`
+).join('\n')
 ---
 
 <!doctype html>

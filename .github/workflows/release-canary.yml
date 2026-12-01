@@ -81,6 +81,8 @@ on:
       - "scripts/check-react-native-peer-docs.mjs"
       - "scripts/check-react-native-peer-docs.test.mjs"
       - "scripts/generate-release-manifest.mjs"
+      - "scripts/format-generated.mjs"
+      - "biome.json"
       - "scripts/generate-release-manifest.test.mjs"
       - "scripts/sync-swift-version.mjs"
       - "scripts/sync-swift-version.test.mjs"

@@ -45,11 +45,34 @@ const invoke = (instance: TestInstance, key: string, args: readonly unknown[] = 
   })
 }
 const find = (root: Root, label: string): TestInstance => {
-  const match = root.container.queryAll(instance => (instance.type === 'Button' || instance.type === 'Input') && read(instance, 'accessibilityLabel') === label)[0]
+  const match = root.container.queryAll(
+    instance =>
+      (instance.type === 'Button' || instance.type === 'Input') && read(instance, 'accessibilityLabel') === label
+  )[0]
   if (!match) throw new Error(`Missing ${label}`)
   return match
 }
-const props = (): LumenCommandProps => ({ label: 'Commands', open: true, onOpenChange: vi.fn(), query: '', onQueryChange: vi.fn(), activeId: 'docs', onActiveIdChange: vi.fn(), onSelect: vi.fn(), groups: [{ id: 'main', label: 'Navigation', items: [{ id: 'docs', label: 'Documentation' }, { id: 'blocked', label: 'Disabled', disabled: true }, { id: 'theme', label: 'Toggle theme' }] }] })
+const props = (): LumenCommandProps => ({
+  label: 'Commands',
+  open: true,
+  onOpenChange: vi.fn(),
+  query: '',
+  onQueryChange: vi.fn(),
+  activeId: 'docs',
+  onActiveIdChange: vi.fn(),
+  onSelect: vi.fn(),
+  groups: [
+    {
+      id: 'main',
+      label: 'Navigation',
+      items: [
+        { id: 'docs', label: 'Documentation' },
+        { id: 'blocked', label: 'Disabled', disabled: true },
+        { id: 'theme', label: 'Toggle theme' }
+      ]
+    }
+  ]
+})
 test('query, navigation and command activation are controlled; host decides close/execution', () => {
   const input = props()
   const root = render(input)
@@ -94,7 +117,11 @@ test('read-only disabled and command-level disabled prevent direct execution; cl
   expect(input.onSelect).not.toHaveBeenCalled()
 })
 test('status states hide stale input/actions; closed surface exposes no controls', () => {
-  for (const state of [{ loading: true }, { error: 'Unavailable' }, { groups: [...props().groups, ...props().groups] }]) {
+  for (const state of [
+    { loading: true },
+    { error: 'Unavailable' },
+    { groups: [...props().groups, ...props().groups] }
+  ]) {
     const root = render({ ...props(), ...state })
     expect(root.container.queryAll(instance => instance.type === 'Input')).toHaveLength(0)
     expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(1)

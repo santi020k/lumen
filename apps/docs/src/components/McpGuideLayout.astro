@@ -74,7 +74,7 @@ if (activeTopic && currentPath !== '/docs/mcp') breadcrumbs.push({ href: activeT
 
   .mcp-hero-card strong {
     color: hsl(var(--ink));
-    font: 800 0.78rem/1.3 ui-monospace, monospace;
+    font: 800 0.78rem/1.3 var(--docs-font-mono);
   }
 
   .mcp-hero-card small {
@@ -119,10 +119,9 @@ if (activeTopic && currentPath !== '/docs/mcp') breadcrumbs.push({ href: activeT
     line-height: 1.65;
   }
 
-  .mcp-section__heading code,
-  .mcp-file-card code {
+  .mcp-section__heading p code,
+  .mcp-file-card p code {
     color: hsl(var(--ink));
-    font-family: ui-monospace, monospace;
     font-size: 0.82em;
   }
 
@@ -152,7 +151,7 @@ if (activeTopic && currentPath !== '/docs/mcp') breadcrumbs.push({ href: activeT
   .mcp-tool-card code {
     overflow-wrap: anywhere;
     color: hsl(var(--ink));
-    font-family: ui-monospace, monospace;
+    font-family: var(--docs-font-mono);
     font-size: 0.82rem;
     font-weight: 700;
   }
@@ -184,7 +183,7 @@ if (activeTopic && currentPath !== '/docs/mcp') breadcrumbs.push({ href: activeT
   .mcp-resource-card code {
     overflow-wrap: anywhere;
     color: hsl(var(--brand));
-    font-family: ui-monospace, monospace;
+    font-family: var(--docs-font-mono);
     font-size: 0.78rem;
     font-weight: 700;
   }
@@ -229,6 +228,10 @@ if (activeTopic && currentPath !== '/docs/mcp') breadcrumbs.push({ href: activeT
     line-height: 1.6;
   }
 
+  .mcp-file-card .ui-badge {
+    width: fit-content;
+  }
+
   .mcp-file-card {
     display: grid;
     gap: 1.25rem;
@@ -236,7 +239,7 @@ if (activeTopic && currentPath !== '/docs/mcp') breadcrumbs.push({ href: activeT
     padding: clamp(1.25rem, 3vw, 2rem);
   }
 
-  .mcp-file-card > div {
+  .mcp-file-card > div:not(.ui-install-command) {
     display: grid;
     gap: 0.5rem;
     min-width: 0;

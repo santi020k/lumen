@@ -1,9 +1,17 @@
+import { Field, Label, NumberField } from '@santi020k/lumen-react'
 import { useEffect, useId, useRef } from 'react'
 
-import { Field, Label, NumberField } from '@santi020k/lumen-react'
-
 /** Whole-unit recipe; fractional currencies require an explicit minor-unit contract. */
-export const WholeAmountField = ({ currency, errorLabel, hint, label, locale, max, onChange, value }: {
+export const WholeAmountField = ({
+  currency,
+  errorLabel,
+  hint,
+  label,
+  locale,
+  max,
+  onChange,
+  value
+}: {
   currency: string
   errorLabel: string
   hint: string
@@ -20,14 +28,14 @@ export const WholeAmountField = ({ currency, errorLabel, hint, label, locale, ma
   const valid = Number.isSafeInteger(amount) && amount >= 0 && amount <= max
   const invalid = value !== '' && !valid
 
-  const formatted = valid ?
-    new Intl.NumberFormat(locale, {
-      currency,
-      maximumFractionDigits: 0,
-      minimumFractionDigits: 0,
-      style: 'currency'
-    }).format(amount) :
-    ''
+  const formatted = valid
+    ? new Intl.NumberFormat(locale, {
+        currency,
+        maximumFractionDigits: 0,
+        minimumFractionDigits: 0,
+        style: 'currency'
+      }).format(amount)
+    : ''
 
   useEffect(() => {
     fieldRef.current?.setCustomValidity(invalid ? errorLabel : '')
@@ -36,11 +44,7 @@ export const WholeAmountField = ({ currency, errorLabel, hint, label, locale, ma
   return (
     <Field>
       <Label htmlFor={id}>
-        {label}
-        {' '}
-        (
-        {currency}
-        )
+        {label} ({currency})
       </Label>
       <NumberField
         aria-describedby={`${id}-hint ${id}-preview${invalid ? ` ${id}-error` : ''}`}
@@ -57,8 +61,14 @@ export const WholeAmountField = ({ currency, errorLabel, hint, label, locale, ma
         value={value}
       />
       <p id={`${id}-hint`}>{hint}</p>
-      <output id={`${id}-preview`} htmlFor={id}>{formatted}</output>
-      {invalid && <p id={`${id}-error`} role="alert">{errorLabel}</p>}
+      <output id={`${id}-preview`} htmlFor={id}>
+        {formatted}
+      </output>
+      {invalid && (
+        <p id={`${id}-error`} role="alert">
+          {errorLabel}
+        </p>
+      )}
     </Field>
   )
 }

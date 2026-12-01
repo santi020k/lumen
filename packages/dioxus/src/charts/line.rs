@@ -865,6 +865,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                         }
                     }
                     svg {
+                        "aria-hidden": "true",
                         x: "{inner.0}",
                         y: "{inner.1}",
                         width: "{inner.2}",

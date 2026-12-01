@@ -1,7 +1,6 @@
 ---
-import type { HTMLAttributes } from 'astro/types'
-
 import { ButtonLink } from '@santi020k/lumen-astro'
+import type { HTMLAttributes } from 'astro/types'
 
 interface Props extends HTMLAttributes<'a'> {
   class?: string
@@ -10,13 +9,7 @@ interface Props extends HTMLAttributes<'a'> {
   variant?: 'default' | 'outline'
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  href,
-  variant = 'default',
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', href, variant = 'default', ...rest } = Astro.props
 ---
 
 <ButtonLink

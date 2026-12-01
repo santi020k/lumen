@@ -83,12 +83,12 @@ separate repository change and is not required merely to use Lumen elsewhere in 
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [Swift package installation](https://github.com/santi020k/lumen/blob/main/packages/swift/README.md) | Xcode and Swift Package Manager setup. |
-| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md) | Supported operating systems, peers, and toolchains. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| Guide                                                                                               | What you will find                                  |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [Swift package installation](https://github.com/santi020k/lumen/blob/main/packages/swift/README.md) | Xcode and Swift Package Manager setup.              |
+| [Native compatibility](https://github.com/santi020k/lumen/blob/main/docs/native-compatibility.md)   | Supported operating systems, peers, and toolchains. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)                        | Setup, checks, and contribution workflow.           |
+| [Release history](https://github.com/santi020k/lumen/releases)                                      | Published releases and version notes.               |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.

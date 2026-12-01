@@ -109,6 +109,12 @@ pub struct TourProps {
     /// Next button label. Defaults to "Next".
     #[props(default = "Next".to_string(), into)]
     pub next_label: String,
+    /// Back button label. Steps after the first show a Back button only when it is set.
+    #[props(into)]
+    pub prev_label: Option<String>,
+    /// Accessible name of the tour panel. Defaults to "Guided tour".
+    #[props(default = "Guided tour".to_string(), into)]
+    pub label: String,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -176,6 +182,8 @@ pub fn Tour(props: TourProps) -> Element {
     rsx! {
         div {
             class,
+            "data-ui-bound": "true",
+            "data-ui-owner": "dioxus",
             "data-ui-tour": "true",
             hidden: !open,
             onkeydown: move |event: KeyboardEvent| {
@@ -192,10 +200,13 @@ pub fn Tour(props: TourProps) -> Element {
                 onclick: move |_| close(),
             }
             div {
+                aria_label: props.label.clone(),
+                aria_modal: "false",
                 class: "ui-tour__popover",
                 "data-ui-tour-popover": "true",
                 role: "dialog",
                 style,
+                tabindex: "-1",
                 for (index, item) in props.steps.iter().enumerate() {
                     div {
                         key: "{index}",
@@ -208,6 +219,15 @@ pub fn Tour(props: TourProps) -> Element {
                         }
                         p { class: "ui-tour__content", {item.content.clone()} }
                         div { class: "ui-tour__actions",
+                            if let Some(prev_label) = props.prev_label.clone().filter(|_| index > 0) {
+                                button {
+                                    class: "ui-button ui-button--ghost ui-button--sm",
+                                    "data-ui-tour-prev": "true",
+                                    r#type: "button",
+                                    onclick: move |_| go_to(index - 1),
+                                    {prev_label}
+                                }
+                            }
                             button {
                                 class: "ui-button ui-button--ghost ui-button--sm",
                                 "data-ui-tour-close": "true",

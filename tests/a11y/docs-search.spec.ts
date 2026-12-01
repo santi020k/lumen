@@ -127,7 +127,8 @@ test('the global search hotkey toggles once after each completed client navigati
     await controllerRequested.promise
 
     for (const label of ['Guides', 'Templates', 'Community', 'Docs']) {
-      const destination = page.getByRole('navigation', { name: 'Primary', exact: true })
+      const destination = page
+        .getByRole('navigation', { name: 'Primary', exact: true })
         .getByRole('link', { name: label, exact: true })
 
       await destination.click()
@@ -135,8 +136,10 @@ test('the global search hotkey toggles once after each completed client navigati
 
       releaseController.release()
 
-      await expect(page.getByRole('button', { name: 'Search Lumen', exact: true }))
-        .toHaveAttribute('data-ui-bound', 'true')
+      await expect(page.getByRole('button', { name: 'Search Lumen', exact: true })).toHaveAttribute(
+        'data-ui-bound',
+        'true'
+      )
       await page.keyboard.press('Control+k')
       await expect(page.getByRole('dialog', { name: 'Search Lumen', exact: true })).toBeVisible()
       await page.keyboard.press('Control+k')
@@ -182,9 +185,16 @@ for (const dismissal of ['outside click', 'Escape', 'hotkey', 'clear'] as const)
     releaseResponse.release()
 
     await (await response).finished()
-    await page.evaluate(() => new Promise<void>(resolve => {
-      requestAnimationFrame(() => requestAnimationFrame(() => { resolve(); }))
-    }))
+    await page.evaluate(
+      () =>
+        new Promise<void>(resolve => {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          )
+        })
+    )
 
     if (dismissal === 'clear') {
       await expect(results).toContainText('Browse components')

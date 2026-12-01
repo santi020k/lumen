@@ -3,7 +3,7 @@ import { hasUnsafeUrlCharacter } from './url-safety.js'
 /** Platform intents Lumen can build share links for. Brand logos are intentionally not part of the contract. */
 export const lumenShareTargets = ['email', 'linkedin', 'x', 'whatsapp', 'bluesky', 'reddit'] as const
 
-export type LumenShareTarget = typeof lumenShareTargets[number]
+export type LumenShareTarget = (typeof lumenShareTargets)[number]
 
 export interface LumenShareInput {
   url: string
@@ -25,14 +25,11 @@ export const lumenDefaultShareTargets: readonly LumenShareTarget[] = ['linkedin'
 
 const targetSet: ReadonlySet<string> = new Set(lumenShareTargets)
 
-export const isLumenShareTarget = (value: unknown): value is LumenShareTarget => (
+export const isLumenShareTarget = (value: unknown): value is LumenShareTarget =>
   typeof value === 'string' && targetSet.has(value)
-)
 
 /** Keeps known targets in their first-seen order and drops duplicates or unknown values. */
-export const resolveLumenShareTargets = (
-  value: readonly unknown[] | string | null | undefined
-): LumenShareTarget[] => {
+export const resolveLumenShareTargets = (value: readonly unknown[] | string | null | undefined): LumenShareTarget[] => {
   if (value === null || value === undefined) return [...lumenDefaultShareTargets]
 
   const candidates = typeof value === 'string' ? value.split(' ') : value
@@ -65,8 +62,8 @@ export const resolveLumenShareUrl = (value: unknown, base?: string | URL): strin
   }
 }
 
-const isHighSurrogate = (code: number): boolean => code >= 0xD8_00 && code <= 0xDB_FF
-const isLowSurrogate = (code: number): boolean => code >= 0xDC_00 && code <= 0xDF_FF
+const isHighSurrogate = (code: number): boolean => code >= 0xd8_00 && code <= 0xdb_ff
+const isLowSurrogate = (code: number): boolean => code >= 0xdc_00 && code <= 0xdf_ff
 
 /** Replaces unpaired UTF-16 surrogates so encodeURIComponent cannot throw on untrusted text. */
 const toWellFormed = (value: string): string => {
@@ -95,16 +92,13 @@ const encode = (value: string): string => encodeURIComponent(toWellFormed(value)
 const optionalText = (value: string | undefined): string | undefined => {
   const trimmed = value?.trim()
 
-  return trimmed ? trimmed : undefined
+  return trimmed === '' ? undefined : trimmed
 }
 
-const joinMessage = (message: string | undefined, url: string): string => (
-  message ? `${message} ${url}` : url
-)
+const joinMessage = (message: string | undefined, url: string): string => (message ? `${message} ${url}` : url)
 
-const optionalParameter = (name: string, value: string | undefined): string => (
+const optionalParameter = (name: string, value: string | undefined): string =>
   value ? `&${name}=${encode(value)}` : ''
-)
 
 interface LumenShareParts {
   message: string | undefined
@@ -149,27 +143,29 @@ export interface LumenShareLink {
 }
 
 /** Blank or whitespace-only labels count as missing, so the action keeps its default name. */
-const shareLabel = (value: string | null | undefined, fallback: string): string => (
+const shareLabel = (value: string | null | undefined, fallback: string): string =>
   typeof value === 'string' && value.trim().length > 0 ? value : fallback
-)
 
 /** Resolves targets, labels, and destinations for adapters; unsafe URLs produce no links. */
 export const createLumenShareLinks = (
   input: LumenShareInput,
   targets?: readonly unknown[] | string | null,
   labels?: Partial<Record<LumenShareTarget, string | null | undefined>>
-): LumenShareLink[] => resolveLumenShareTargets(targets).flatMap(target => {
-  const href = createLumenShareHref(target, input)
+): LumenShareLink[] =>
+  resolveLumenShareTargets(targets).flatMap(target => {
+    const href = createLumenShareHref(target, input)
 
-  if (!href) return []
+    if (!href) return []
 
-  return [{
-    href,
-    label: shareLabel(labels?.[target], lumenShareTargetLabels[target]),
-    newTab: lumenShareTargetOpensNewTab(target),
-    target
-  }]
-})
+    return [
+      {
+        href,
+        label: shareLabel(labels?.[target], lumenShareTargetLabels[target]),
+        newTab: lumenShareTargetOpensNewTab(target),
+        target
+      }
+    ]
+  })
 
 export interface LumenNativeShareNavigator {
   canShare?: (data?: ShareData) => boolean
@@ -178,13 +174,11 @@ export interface LumenNativeShareNavigator {
 
 export type LumenNativeShareResult = 'aborted' | 'failed' | 'shared' | 'unsupported'
 
-export const canLumenShareNatively = (navigatorLike: LumenNativeShareNavigator | null | undefined): boolean => (
+export const canLumenShareNatively = (navigatorLike: LumenNativeShareNavigator | null | undefined): boolean =>
   typeof navigatorLike?.share === 'function'
-)
 
-const isAbortError = (error: unknown): boolean => (
+const isAbortError = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError'
-)
 
 /**
  * Opens the platform share sheet. It never throws: user cancellation resolves to "aborted",

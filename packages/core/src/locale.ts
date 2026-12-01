@@ -3,7 +3,7 @@
 // cspell:words Cargando resultados produjo error Reintentar Este campo obligatorio Introduce valor válido Guardando Guardado Cancelado
 // cspell:words جارٍ التحميل توجد نتائج حدث خطأ إعادة المحاولة هذا الحقل مطلوب أدخل قيمة صالحة الحفظ تم الإلغاء
 export const lumenLocales = ['en', 'es', 'fr', 'pt', 'ar'] as const
-export type LumenLocale = typeof lumenLocales[number]
+export type LumenLocale = (typeof lumenLocales)[number]
 
 export interface LumenMessages {
   loading: string
@@ -18,11 +18,61 @@ export interface LumenMessages {
 }
 
 const messages: Record<LumenLocale, Readonly<LumenMessages>> = {
-  en: { loading: 'Loading…', empty: 'No results', error: 'Something went wrong', retry: 'Try again', required: 'This field is required.', invalid: 'Enter a valid value.', saving: 'Saving…', saved: 'Saved', cancelled: 'Cancelled' },
-  es: { loading: 'Cargando…', empty: 'Sin resultados', error: 'Se produjo un error', retry: 'Reintentar', required: 'Este campo es obligatorio.', invalid: 'Introduce un valor válido.', saving: 'Guardando…', saved: 'Guardado', cancelled: 'Cancelado' },
-  fr: { loading: 'Chargement…', empty: 'Aucun résultat', error: 'Une erreur est survenue', retry: 'Réessayer', required: 'Ce champ est obligatoire.', invalid: 'Saisissez une valeur valide.', saving: 'Enregistrement…', saved: 'Enregistré', cancelled: 'Annulé' },
-  pt: { loading: 'Carregando…', empty: 'Nenhum resultado', error: 'Ocorreu um erro', retry: 'Tentar novamente', required: 'Este campo é obrigatório.', invalid: 'Insira um valor válido.', saving: 'Salvando…', saved: 'Salvo', cancelled: 'Cancelado' },
-  ar: { loading: 'جارٍ التحميل…', empty: 'لا توجد نتائج', error: 'حدث خطأ', retry: 'إعادة المحاولة', required: 'هذا الحقل مطلوب.', invalid: 'أدخل قيمة صالحة.', saving: 'جارٍ الحفظ…', saved: 'تم الحفظ', cancelled: 'تم الإلغاء' }
+  en: {
+    loading: 'Loading…',
+    empty: 'No results',
+    error: 'Something went wrong',
+    retry: 'Try again',
+    required: 'This field is required.',
+    invalid: 'Enter a valid value.',
+    saving: 'Saving…',
+    saved: 'Saved',
+    cancelled: 'Cancelled'
+  },
+  es: {
+    loading: 'Cargando…',
+    empty: 'Sin resultados',
+    error: 'Se produjo un error',
+    retry: 'Reintentar',
+    required: 'Este campo es obligatorio.',
+    invalid: 'Introduce un valor válido.',
+    saving: 'Guardando…',
+    saved: 'Guardado',
+    cancelled: 'Cancelado'
+  },
+  fr: {
+    loading: 'Chargement…',
+    empty: 'Aucun résultat',
+    error: 'Une erreur est survenue',
+    retry: 'Réessayer',
+    required: 'Ce champ est obligatoire.',
+    invalid: 'Saisissez une valeur valide.',
+    saving: 'Enregistrement…',
+    saved: 'Enregistré',
+    cancelled: 'Annulé'
+  },
+  pt: {
+    loading: 'Carregando…',
+    empty: 'Nenhum resultado',
+    error: 'Ocorreu um erro',
+    retry: 'Tentar novamente',
+    required: 'Este campo é obrigatório.',
+    invalid: 'Insira um valor válido.',
+    saving: 'Salvando…',
+    saved: 'Salvo',
+    cancelled: 'Cancelado'
+  },
+  ar: {
+    loading: 'جارٍ التحميل…',
+    empty: 'لا توجد نتائج',
+    error: 'حدث خطأ',
+    retry: 'إعادة المحاولة',
+    required: 'هذا الحقل مطلوب.',
+    invalid: 'أدخل قيمة صالحة.',
+    saving: 'جارٍ الحفظ…',
+    saved: 'تم الحفظ',
+    cancelled: 'تم الإلغاء'
+  }
 }
 
 export const resolveLumenLocale = (locale?: string): string => {
@@ -43,7 +93,17 @@ export const resolveLumenMessages = (locale?: string, overrides: Partial<LumenMe
   const selected = lumenLocales.find(candidate => candidate === language) ?? 'en'
   const result = { ...messages[selected] }
 
-  for (const key of ['loading', 'empty', 'error', 'retry', 'required', 'invalid', 'saving', 'saved', 'cancelled'] as const) {
+  for (const key of [
+    'loading',
+    'empty',
+    'error',
+    'retry',
+    'required',
+    'invalid',
+    'saving',
+    'saved',
+    'cancelled'
+  ] as const) {
     const value = overrides[key]
 
     if (typeof value === 'string' && value.trim()) result[key] = value

@@ -40,9 +40,7 @@ const withoutPreloadHints = html => {
   return rest
 }
 
-const groupFiles = (await readdir(casesDirectory))
-  .filter(file => file.endsWith('.mjs'))
-  .sort()
+const groupFiles = (await readdir(casesDirectory)).filter(file => file.endsWith('.mjs')).sort()
 
 const expectedOutputs = new Set()
 let stale = false
@@ -76,7 +74,9 @@ for (const file of groupFiles) {
     const current = await readFile(outputPath, 'utf8').catch(() => '')
 
     if (current !== json) {
-      console.error(`packages/dioxus/tests/fixtures/${group}.json is stale. Run \`pnpm run generate:dioxus-fixtures\`.`)
+      process.stderr.write(
+        `packages/dioxus/tests/fixtures/${group}.json is stale. Run \`pnpm run generate:dioxus-fixtures\`.\n`
+      )
 
       stale = true
     }
@@ -85,11 +85,10 @@ for (const file of groupFiles) {
   }
 }
 
-const orphaned = (await readdir(fixturesDirectory))
-  .filter(file => file.endsWith('.json') && !expectedOutputs.has(file))
+const orphaned = (await readdir(fixturesDirectory)).filter(file => file.endsWith('.json') && !expectedOutputs.has(file))
 
 for (const file of orphaned) {
-  console.error(`packages/dioxus/tests/fixtures/${file} has no scripts/dioxus-fixtures module.`)
+  process.stderr.write(`packages/dioxus/tests/fixtures/${file} has no scripts/dioxus-fixtures module.\n`)
 
   stale = true
 }
@@ -97,5 +96,7 @@ for (const file of orphaned) {
 if (stale) {
   process.exitCode = 1
 } else {
-  console.log(`${check ? 'Checked' : 'Wrote'} ${total} lumen-react markup fixtures in ${groupFiles.length} groups.`)
+  process.stdout.write(
+    `${check ? 'Checked' : 'Wrote'} ${total} lumen-react markup fixtures in ${groupFiles.length} groups.\n`
+  )
 }

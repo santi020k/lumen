@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, createElement } from 'react'
-import type { Root } from 'react-dom/client'
-import { createRoot } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -78,12 +77,14 @@ test('DatePicker clears a generated invalid state after the controlled date beco
 
 test('DatePicker exposes a consumer-provided invalid state on its visible trigger', async () => {
   await run(() => {
-    root.render(createElement(DatePicker, {
-      'aria-invalid': true,
-      'aria-describedby': 'date-error',
-      'aria-errormessage': 'date-error',
-      value: '2026-09-10'
-    }))
+    root.render(
+      createElement(DatePicker, {
+        'aria-invalid': true,
+        'aria-describedby': 'date-error',
+        'aria-errormessage': 'date-error',
+        value: '2026-09-10'
+      })
+    )
   })
 
   expect(trigger().getAttribute('aria-invalid')).toBe('true')
@@ -91,15 +92,18 @@ test('DatePicker exposes a consumer-provided invalid state on its visible trigge
   expect(trigger().getAttribute('aria-errormessage')).toBe('date-error')
 })
 
-test.each([true, false, 'grammar', 'spelling'] as const)('DatePicker retains an explicit invalid state %s through native validation', async invalid => {
-  await run(() => {
-    root.render(createElement(DatePicker, { 'aria-invalid': invalid, required: true, value: '' }))
-  })
-  await run(() => {
-    expect(nativeInput().checkValidity()).toBe(false)
-  })
-  expect(trigger().getAttribute('aria-invalid')).toBe(String(invalid))
-})
+test.each([true, false, 'grammar', 'spelling'] as const)(
+  'DatePicker retains an explicit invalid state %s through native validation',
+  async invalid => {
+    await run(() => {
+      root.render(createElement(DatePicker, { 'aria-invalid': invalid, required: true, value: '' }))
+    })
+    await run(() => {
+      expect(nativeInput().checkValidity()).toBe(false)
+    })
+    expect(trigger().getAttribute('aria-invalid')).toBe(String(invalid))
+  }
+)
 
 test('DatePicker clears generated errors on reset but retains them when reset is canceled', async () => {
   await run(() => {
@@ -114,9 +118,13 @@ test('DatePicker clears generated errors on reset but retains them when reset is
   })
   expect(trigger().getAttribute('aria-invalid')).toBe('true')
   await run(() => {
-    form.addEventListener('reset', event => {
-      event.preventDefault()
-    }, { once: true })
+    form.addEventListener(
+      'reset',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
     form.reset()
   })
   expect(trigger().getAttribute('aria-invalid')).toBe('true')
@@ -167,13 +175,15 @@ test('DatePicker restores trigger focus on normal selection, preserves consumer 
     expect(document.activeElement).toBe(trigger())
 
     await run(() => {
-      root.render(createElement(DatePicker, {
-        defaultValue: '2024-03-12',
-        locale: 'en',
-        onValueChange: () => {
-          nextInput.focus()
-        }
-      }))
+      root.render(
+        createElement(DatePicker, {
+          defaultValue: '2024-03-12',
+          locale: 'en',
+          onValueChange: () => {
+            nextInput.focus()
+          }
+        })
+      )
     })
     await run(() => {
       trigger().click()
@@ -250,13 +260,15 @@ test('DatePicker restores trigger focus on normal selection, preserves consumer 
       expect(shadow.activeElement).toBe(shadowTrigger)
 
       await run(() => {
-        shadowRoot.render(createElement(DatePicker, {
-          defaultValue: '2024-03-12',
-          locale: 'en',
-          onChange: () => {
-            shadowNext.focus()
-          }
-        }))
+        shadowRoot.render(
+          createElement(DatePicker, {
+            defaultValue: '2024-03-12',
+            locale: 'en',
+            onChange: () => {
+              shadowNext.focus()
+            }
+          })
+        )
       })
       await run(() => {
         shadowTrigger.click()
@@ -273,13 +285,15 @@ test('DatePicker restores trigger focus on normal selection, preserves consumer 
       expect(shadow.activeElement).toBe(shadowNext)
 
       await run(() => {
-        shadowRoot.render(createElement(DatePicker, {
-          defaultValue: '2024-03-12',
-          locale: 'en',
-          onValueChange: () => {
-            nextInput.focus()
-          }
-        }))
+        shadowRoot.render(
+          createElement(DatePicker, {
+            defaultValue: '2024-03-12',
+            locale: 'en',
+            onValueChange: () => {
+              nextInput.focus()
+            }
+          })
+        )
       })
       await run(() => {
         shadowTrigger.click()

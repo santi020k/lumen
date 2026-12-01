@@ -1,7 +1,6 @@
 'use client'
 
-import type { RefObject, SyntheticEvent } from 'react'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { type RefObject, type SyntheticEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
 
 export type LumenFormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
@@ -14,8 +13,11 @@ export interface LumenFormIssue {
 
 export const isLumenFormControl = (element: EventTarget): element is LumenFormControl => {
   try {
-    return 'namespaceURI' in element && element.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
+    return (
+      'namespaceURI' in element &&
+      element.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
       Element.prototype.matches.call(element, 'input, select, textarea')
+    )
   } catch {
     return false
   }
@@ -50,7 +52,7 @@ const fingerprintControl = (control: LumenFormControl): unknown[] => {
 
 /** An in-memory comparison only. Applications must never log or persist this snapshot. */
 const fingerprint = (form: HTMLFormElement): string => JSON.stringify(controlsOf(form).map(fingerprintControl))
-const nativeMessage = (control: LumenFormControl): string => control.validity.valid ? '' : control.validationMessage
+const nativeMessage = (control: LumenFormControl): string => (control.validity.valid ? '' : control.validationMessage)
 const defaultControlName = (control: LumenFormControl): string => control.name || control.id
 
 const ensureControlId = (control: LumenFormControl): void => {
@@ -58,7 +60,9 @@ const ensureControlId = (control: LumenFormControl): void => {
 }
 
 const appendValueIssues = (
-  controls: readonly LumenFormControl[], issues: LumenFormIssue[], additional: readonly LumenFormIssue[],
+  controls: readonly LumenFormControl[],
+  issues: LumenFormIssue[],
+  additional: readonly LumenFormIssue[],
   getName: (control: LumenFormControl) => string
 ): void => {
   for (const issue of additional) {
@@ -77,7 +81,9 @@ const controlLabel = (control: LumenFormControl, fallback: string): string => {
 
   if (label?.textContent) return label.textContent.trim()
 
-  return control.getAttribute('aria-label') || fallback
+  const ariaLabel = control.getAttribute('aria-label')
+
+  return ariaLabel === null || ariaLabel === '' ? fallback : ariaLabel
 }
 
 const collectIssues = (form: HTMLFormElement, options: LumenFormWorkflowOptions): LumenFormIssue[] => {
@@ -91,12 +97,13 @@ const collectIssues = (form: HTMLFormElement, options: LumenFormWorkflowOptions)
 
     const message = getMessage(control)
 
-    if (message) issues.push({
-      name: getName(control),
-      controlId: control.id,
-      message,
-      label: controlLabel(control, getName(control))
-    })
+    if (message)
+      issues.push({
+        name: getName(control),
+        controlId: control.id,
+        message,
+        label: controlLabel(control, getName(control))
+      })
   }
 
   appendValueIssues(controls, issues, options.validateValues?.(form) ?? [], getName)
@@ -133,7 +140,10 @@ export interface LumenFormWorkflow {
 
 /** Validation and edit state; schemas, requests, draft storage and business policy remain application-owned. */
 export const useLumenFormWorkflow = ({
-  getControlName = defaultControlName, validateControl, validateValues, dependencies = {}
+  getControlName = defaultControlName,
+  validateControl,
+  validateValues,
+  dependencies = {}
 }: LumenFormWorkflowOptions = {}): LumenFormWorkflow => {
   const formRef = useRef<HTMLFormElement | null>(null)
   const baselineRef = useRef<string | null>(null)
@@ -155,58 +165,71 @@ export const useLumenFormWorkflow = ({
     }
   }, [])
 
-  const collect = useCallback((form: HTMLFormElement): LumenFormIssue[] => collectIssues(form, {
-    getControlName,
-    ...(validateControl ? { validateControl } : {}),
-    ...(validateValues ? { validateValues } : {})
-  }), [getControlName, validateControl, validateValues])
+  const collect = useCallback(
+    (form: HTMLFormElement): LumenFormIssue[] =>
+      collectIssues(form, {
+        getControlName,
+        ...(validateControl ? { validateControl } : {}),
+        ...(validateValues ? { validateValues } : {})
+      }),
+    [getControlName, validateControl, validateValues]
+  )
 
-  const validate = useCallback((form = formRef.current, names?: readonly string[]): boolean => {
-    if (!form) return false
+  const validate = useCallback(
+    (form = formRef.current, names?: readonly string[]): boolean => {
+      if (!form) return false
 
-    const all = collect(form)
+      const all = collect(form)
 
-    if (!names) {
-      attemptedRef.current = true
+      if (names) {
+        for (const name of names) touchedRef.current.add(name)
 
-      setAttempted(true)
+        setErrors(previous => {
+          const visible = new Set([...previous.map(issue => issue.name), ...names])
 
-      setErrors(all)
-    } else {
-      for (const name of names) touchedRef.current.add(name)
+          return all.filter(issue => visible.has(issue.name))
+        })
+      } else {
+        attemptedRef.current = true
 
-      setErrors(previous => {
-        const visible = new Set([...previous.map(issue => issue.name), ...names])
+        setAttempted(true)
 
-        return all.filter(issue => visible.has(issue.name))
-      })
-    }
+        setErrors(all)
+      }
 
-    const invalid = names ? all.filter(issue => names.includes(issue.name)) : all
-    const first = invalid[0]
+      const invalid = names ? all.filter(issue => names.includes(issue.name)) : all
+      const first = invalid[0]
 
-    if (!names && first) controlsOf(form).find(control => control.id === first.controlId)?.focus()
+      if (!names && first)
+        controlsOf(form)
+          .find(control => control.id === first.controlId)
+          ?.focus()
 
-    return invalid.length === 0
-  }, [collect])
+      return invalid.length === 0
+    },
+    [collect]
+  )
 
-  const refresh = useCallback((form = formRef.current, changedName?: string): void => {
-    if (!form || !mountedRef.current) return
+  const refresh = useCallback(
+    (form = formRef.current, changedName?: string): void => {
+      if (!form || !mountedRef.current) return
 
-    baselineRef.current ??= fingerprint(form)
+      baselineRef.current ??= fingerprint(form)
 
-    setDirty(fingerprint(form) !== baselineRef.current)
+      setDirty(fingerprint(form) !== baselineRef.current)
 
-    const names = new Set(touchedRef.current)
+      const names = new Set(touchedRef.current)
 
-    if (changedName && Object.hasOwn(dependencies, changedName)) {
-      for (const name of dependencies[changedName] ?? []) names.add(name)
-    }
+      if (changedName && Object.hasOwn(dependencies, changedName)) {
+        for (const name of dependencies[changedName] ?? []) names.add(name)
+      }
 
-    const all = collect(form)
+      const all = collect(form)
 
-    setErrors(all.filter(issue => attemptedRef.current || names.has(issue.name)))
-  }, [collect, dependencies])
+      setErrors(all.filter(issue => attemptedRef.current || names.has(issue.name)))
+    },
+    [collect, dependencies]
+  )
 
   useEffect(() => {
     const form = formRef.current
@@ -321,8 +344,13 @@ export const useLumenFormWorkflow = ({
         // A native reset button can checkpoint microtasks before restoring controls.
         // A later task observes the completed default action and final cancellation.
         setTimeout(() => {
-          if (event.defaultPrevented || event.nativeEvent.defaultPrevented ||
-            !mountedRef.current || formRef.current !== form) return
+          if (
+            event.defaultPrevented ||
+            event.nativeEvent.defaultPrevented ||
+            !mountedRef.current ||
+            formRef.current !== form
+          )
+            return
 
           setErrors([])
 
@@ -340,14 +368,17 @@ export const useLumenFormWorkflow = ({
   }
 }
 
-export interface LumenFieldArrayItem<Value> { id: string, value: Value }
+export interface LumenFieldArrayItem<Value> {
+  id: string
+  value: Value
+}
 
 /** Stable row identity survives insertions, removals and reordering. */
 export const useLumenFieldArray = <Value>(initialValues: readonly Value[] = []) => {
   const prefixId = useId()
 
-  const [items, setItems] = useState<LumenFieldArrayItem<Value>[]>(
-    () => initialValues.map((value, index) => ({ id: `${prefixId}-${index}`, value }))
+  const [items, setItems] = useState<LumenFieldArrayItem<Value>[]>(() =>
+    initialValues.map((value, index) => ({ id: `${prefixId}-${index}`, value }))
   )
 
   const append = (value: Value): string => {
@@ -363,7 +394,7 @@ export const useLumenFieldArray = <Value>(initialValues: readonly Value[] = []) 
   }
 
   const update = (id: string, value: Value) => {
-    setItems(previous => previous.map(item => item.id === id ? { ...item, value } : item))
+    setItems(previous => previous.map(item => (item.id === id ? { ...item, value } : item)))
   }
 
   const move = (id: string, offset: number) => {
@@ -397,12 +428,15 @@ export const useLumenAsyncCheck = <Value, Result>(check: (value: Value, signal: 
   const controllerRef = useRef<AbortController | null>(null)
 
   const [state, setState] = useState<
-    { status: 'idle' | 'pending' } | { status: 'success', result: Result } | { status: 'error', error: unknown }
+    { status: 'idle' | 'pending' } | { status: 'success'; result: Result } | { status: 'error'; error: unknown }
   >({ status: 'idle' })
 
-  useEffect(() => () => {
-    controllerRef.current?.abort()
-  }, [])
+  useEffect(
+    () => () => {
+      controllerRef.current?.abort()
+    },
+    []
+  )
 
   const cancel = useCallback(() => {
     controllerRef.current?.abort()
@@ -412,39 +446,46 @@ export const useLumenAsyncCheck = <Value, Result>(check: (value: Value, signal: 
     setState({ status: 'idle' })
   }, [])
 
-  const run = useCallback(async (value: Value): Promise<Result | undefined> => {
-    controllerRef.current?.abort()
+  const run = useCallback(
+    async (value: Value): Promise<Result | undefined> => {
+      controllerRef.current?.abort()
 
-    const request = new AbortController()
+      const request = new AbortController()
 
-    controllerRef.current = request
+      controllerRef.current = request
 
-    setState({ status: 'pending' })
+      setState({ status: 'pending' })
 
-    try {
-      const result = await check(value, request.signal)
+      try {
+        const result = await check(value, request.signal)
 
-      if (request.signal.aborted || controllerRef.current !== request) return undefined
+        if (request.signal.aborted || controllerRef.current !== request) return undefined
 
-      setState({ status: 'success', result })
+        setState({ status: 'success', result })
 
-      return result
-    } catch (error) {
-      if (!request.signal.aborted && controllerRef.current === request) setState({ status: 'error', error })
+        return result
+      } catch (error) {
+        if (!request.signal.aborted && controllerRef.current === request) setState({ status: 'error', error })
 
-      return undefined
-    }
-  }, [check])
+        return undefined
+      }
+    },
+    [check]
+  )
 
   return { state, run, cancel }
 }
 
 /** Steps remain application-defined and validate before advancing. */
 export const useLumenFormSteps = (
-  steps: readonly { id: string, fields: readonly string[] }[], validate: (names: readonly string[]) => boolean
+  steps: readonly { id: string; fields: readonly string[] }[],
+  validate: (names: readonly string[]) => boolean
 ) => {
   const [activeId, setActiveId] = useState(steps[0]?.id ?? '')
-  const index = Math.max(0, steps.findIndex(step => step.id === activeId))
+  const index = Math.max(
+    0,
+    steps.findIndex(step => step.id === activeId)
+  )
 
   const goTo = (id: string): boolean => {
     const target = steps.findIndex(step => step.id === id)
@@ -484,4 +525,9 @@ export const useLumenBeforeUnload = (dirty: boolean): void => {
   }, [dirty])
 }
 
-export { type LumenReviewResult, type LumenReviewStatus, type LumenReviewWorkflowOptions, useLumenReviewWorkflow } from './review-workflow.js'
+export {
+  type LumenReviewResult,
+  type LumenReviewStatus,
+  type LumenReviewWorkflowOptions,
+  useLumenReviewWorkflow
+} from './review-workflow.js'

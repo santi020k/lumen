@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import {
   resolveLumenRangeValue,
@@ -8,7 +8,7 @@ import {
 } from './value-recipes.js'
 
 describe('Lumen React Native value recipes', () => {
-  test('clamps and snaps slider values to a finite range', () => {
+  it('clamps and snaps slider values to a finite range', () => {
     expect(resolveLumenSliderValue(48, 0, 100, 10)).toEqual({
       max: 100,
       min: 0,
@@ -23,7 +23,7 @@ describe('Lumen React Native value recipes', () => {
     })
   })
 
-  test('maps pointer positions through the same step contract', () => {
+  it('maps pointer positions through the same step contract', () => {
     const value = resolveLumenSliderValue(0, 0, 100, 25)
 
     expect(resolveLumenSliderPosition(74, 100, value)).toBe(75)
@@ -31,7 +31,7 @@ describe('Lumen React Native value recipes', () => {
     expect(resolveLumenSliderPosition(140, 100, value)).toBe(100)
   })
 
-  test('supports bounded assistive-technology increments', () => {
+  it('supports bounded assistive-technology increments', () => {
     const value = resolveLumenSliderValue(90, 0, 100, 10)
 
     expect(stepLumenSliderValue(value, 'increment')).toBe(100)
@@ -41,7 +41,7 @@ describe('Lumen React Native value recipes', () => {
 })
 
 describe('native numeric intervals', () => {
-  test('normalizes unordered, out-of-range and nonfinite endpoints without mutating input', () => {
+  it('normalizes unordered, out-of-range and nonfinite endpoints without mutating input', () => {
     const input = [80, 20] as const
     expect(resolveLumenRangeValue(input, 0, 100, 10)).toEqual([20, 80])
     expect(input).toEqual([80, 20])
@@ -50,13 +50,13 @@ describe('native numeric intervals', () => {
     expect(resolveLumenRangeValue([30, 30], 0, 100, 10)).toEqual([30, 30])
   })
 
-  test('retains the domain step grid and nonzero origin', () => {
+  it('retains the domain step grid and nonzero origin', () => {
     expect(resolveLumenRangeValue([24, 76], 0, 100, 10)).toEqual([20, 80])
     expect(resolveLumenRangeValue([25, 96], 5, 96, 10)).toEqual([25, 95])
     expect(resolveLumenRangeValue([0.2, 0.8], 0, 1, 10)).toEqual([0, 1])
   })
 
-  test('rejects unusable domains and steps before rendering', () => {
+  it('rejects unusable domains and steps before rendering', () => {
     const domains = [
       [1, 1],
       [2, 1],

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { playwrightWorkers } from './playwright.shared.config'
+import { playwrightWorkers } from './playwright.shared.config.js'
 
 const port = process.env.LUMEN_PORTABLE_EDITORIAL_PORT ?? '4386'
 
@@ -15,7 +15,12 @@ export default defineConfig({
   testDir: './tests/editorial',
   testMatch: ['portable.spec.ts', 'selective-installer.spec.ts'],
   workers: playwrightWorkers,
-  use: { reducedMotion: 'reduce', baseURL: `http://127.0.0.1:${port}`, screenshot: 'only-on-failure', trace: 'retain-on-failure' },
+  use: {
+    reducedMotion: 'reduce',
+    baseURL: `http://127.0.0.1:${port}`,
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure'
+  },
   webServer: {
     command: `node node_modules/vite/bin/vite.js preview .cache/portable-editorial-consumer --host 127.0.0.1 --port ${port}`,
     reuseExistingServer: !process.env.CI,

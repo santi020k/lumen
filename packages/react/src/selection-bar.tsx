@@ -1,6 +1,18 @@
 'use client'
 
 import {
+  createLumenThrottledAnnouncer,
+  formatLumenSelectionCount,
+  type LumenSelectionBarPlacement,
+  type LumenSelectionCountLabel,
+  type LumenThrottledAnnouncer,
+  lumenSelectionBarAnnounceDelay,
+  lumenSelectionBarDefaults,
+  normalizeLumenSelectionCount,
+  resolveLumenSelectionAnnouncement
+} from '@santi020k/lumen-core'
+import { composeClassName } from '@santi020k/lumen-core/tokens'
+import {
   type ComponentPropsWithRef,
   type FocusEvent,
   type KeyboardEvent,
@@ -10,19 +22,6 @@ import {
   useLayoutEffect,
   useRef
 } from 'react'
-
-import {
-  createLumenThrottledAnnouncer,
-  formatLumenSelectionCount,
-  lumenSelectionBarAnnounceDelay,
-  lumenSelectionBarDefaults,
-  type LumenSelectionBarPlacement,
-  type LumenSelectionCountLabel,
-  type LumenThrottledAnnouncer,
-  normalizeLumenSelectionCount,
-  resolveLumenSelectionAnnouncement
-} from '@santi020k/lumen-core'
-import { composeClassName } from '@santi020k/lumen-core/tokens'
 
 import { Button } from './editorial-controls.js'
 
@@ -120,9 +119,8 @@ const useReturnFocus = (open: boolean, panelRef: RefObject<HTMLDivElement | null
   }
 }
 
-const isEscape = (event: KeyboardEvent<HTMLDivElement>): boolean => (
+const isEscape = (event: KeyboardEvent<HTMLDivElement>): boolean =>
   event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing
-)
 
 interface SelectionBarPanelProps {
   children?: ReactNode
@@ -144,6 +142,7 @@ const SelectionBarPanel = ({
   regionLabel = lumenSelectionBarDefaults.regionLabel,
   text
 }: SelectionBarPanelProps) => (
+  // biome-ignore lint/a11y/useSemanticElements: the labelled group holds the count and bulk actions, not form controls, matching the Astro SelectionBar markup.
   <div
     aria-label={regionLabel}
     className="ui-selection-bar__panel"
@@ -152,17 +151,25 @@ const SelectionBarPanel = ({
     ref={panelRef}
     role="group"
   >
-    <p className="ui-selection-bar__count" data-slot="selection-bar-count">{text}</p>
-    {children === undefined || children === null || children === false ?
-      null :
-      <div className="ui-selection-bar__actions" data-slot="selection-bar-actions">{children}</div>}
-    {onClear ?
-      (
-        <Button className="ui-selection-bar__clear" data-slot="selection-bar-clear" onClick={onClear} size="sm" variant="ghost">
-          {clearLabel}
-        </Button>
-      ) :
-      null}
+    <p className="ui-selection-bar__count" data-slot="selection-bar-count">
+      {text}
+    </p>
+    {children === undefined || children === null || children === false ? null : (
+      <div className="ui-selection-bar__actions" data-slot="selection-bar-actions">
+        {children}
+      </div>
+    )}
+    {onClear ? (
+      <Button
+        className="ui-selection-bar__clear"
+        data-slot="selection-bar-clear"
+        onClick={onClear}
+        size="sm"
+        variant="ghost"
+      >
+        {clearLabel}
+      </Button>
+    ) : null}
   </div>
 )
 
@@ -211,6 +218,7 @@ export const SelectionBar = ({
   }
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: the wrapper handles Escape and focus events bubbling from the actions inside; it is not itself interactive.
     <div
       className={composeClassName('ui-selection-bar', className)}
       data-count={String(value)}

@@ -1,12 +1,23 @@
 export type LumenRichTextFormat = 'bold' | 'italic' | 'underline'
 
-interface LumenRichTextSpan { start: number, end: number, format: LumenRichTextFormat }
+interface LumenRichTextSpan {
+  start: number
+  end: number
+  format: LumenRichTextFormat
+}
 
-export interface LumenRichTextDocument { text: string, spans: readonly LumenRichTextSpan[] }
-export interface LumenRichTextSelection { start: number, end: number }
+export interface LumenRichTextDocument {
+  text: string
+  spans: readonly LumenRichTextSpan[]
+}
+export interface LumenRichTextSelection {
+  start: number
+  end: number
+}
 
 export const normalizeLumenRichTextSelection = (
-  text: string, selection: LumenRichTextSelection
+  text: string,
+  selection: LumenRichTextSelection
 ): LumenRichTextSelection => {
   const limit = (value: number): number => {
     if (!Number.isFinite(value)) return 0
@@ -21,7 +32,9 @@ export const normalizeLumenRichTextSelection = (
 }
 
 export const toggleLumenRichTextFormat = (
-  document: LumenRichTextDocument, selection: LumenRichTextSelection, format: LumenRichTextFormat
+  document: LumenRichTextDocument,
+  selection: LumenRichTextSelection,
+  format: LumenRichTextFormat
 ): LumenRichTextDocument => {
   const range = normalizeLumenRichTextSelection(document.text, selection)
 

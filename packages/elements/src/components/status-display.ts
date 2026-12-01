@@ -1,7 +1,7 @@
 import {
   formatLumenNumber,
-  lumenFormattedNumberFallback,
   type LumenMeterRange,
+  lumenFormattedNumberFallback,
   resolveLumenMeterRange,
   resolveLumenMeterSegments,
   resolveLumenMeterValueText
@@ -155,19 +155,23 @@ export class LumenFormattedNumberElement extends LumenElement {
   #render(): void {
     const read = (name: string): string | undefined => this.getAttribute(name) ?? undefined
 
-    const formatted = formatLumenNumber(read('value'), {
-      currency: read('currency'),
-      currencyDisplay: read('currency-display'),
-      currencyName: read('currency-name'),
-      format: read('format'),
-      locale: read('locale'),
-      maximumFractionDigits: read('maximum-fraction-digits'),
-      minimumFractionDigits: read('minimum-fraction-digits'),
-      notation: read('notation'),
-      signDisplay: read('sign-display'),
-      unit: read('unit'),
-      unitDisplay: read('unit-display')
-    }, read('fallback') ?? lumenFormattedNumberFallback)
+    const formatted = formatLumenNumber(
+      read('value'),
+      {
+        currency: read('currency'),
+        currencyDisplay: read('currency-display'),
+        currencyName: read('currency-name'),
+        format: read('format'),
+        locale: read('locale'),
+        maximumFractionDigits: read('maximum-fraction-digits'),
+        minimumFractionDigits: read('minimum-fraction-digits'),
+        notation: read('notation'),
+        signDisplay: read('sign-display'),
+        unit: read('unit'),
+        unitDisplay: read('unit-display')
+      },
+      read('fallback') ?? lumenFormattedNumberFallback
+    )
 
     this.toggleAttribute('data-invalid', !formatted.valid)
 

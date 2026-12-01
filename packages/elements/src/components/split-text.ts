@@ -1,4 +1,7 @@
 import {
+  bindLumenSplitTextLines,
+  type LumenSplitTextPart,
+  lumenSplitTextStyleProperties,
   normalizeLumenSplitTextBy,
   normalizeLumenSplitTextCount,
   normalizeLumenSplitTextTrigger,
@@ -15,7 +18,7 @@ export const lumenSplitTextElementConfig = {
   },
   baseClassName: 'ui-split-text',
   defaults: { duration: 'slow' },
-  observedAttributes: ['by', 'duration', 'offset', 'stagger', 'text', 'trigger'],
+  observedAttributes: ['by', 'duration', 'max-delay', 'offset', 'stagger', 'text', 'trigger'],
   tagName: 'lumen-split-text'
 } as const satisfies LumenElementConfig
 
@@ -23,10 +26,53 @@ export const lumenSplitTextElementConfig = {
  * Renders the split markup from the `text` attribute, or from the initial text content so
  * the words stay readable before the element upgrades.
  */
+/** The aria-hidden masked markup, matching the Astro and React SplitText. */
+const createSplitTextVisual = (document: Document, parts: readonly LumenSplitTextPart[]): HTMLSpanElement => {
+  const visual = document.createElement('span')
+
+  visual.className = 'ui-split-text__visual'
+
+  visual.setAttribute('aria-hidden', 'true')
+
+  for (const part of parts) {
+    if (part.kind === 'space') {
+      visual.append(part.value)
+
+      continue
+    }
+
+    const word = document.createElement('span')
+
+    word.className = 'ui-split-text__word'
+
+    for (const item of part.items) {
+      const mask = document.createElement('span')
+      const content = document.createElement('span')
+
+      mask.className = 'ui-split-text__mask'
+
+      content.className = 'ui-split-text__item'
+
+      content.style.setProperty('--ui-split-index', String(item.index))
+
+      content.textContent = item.value
+
+      mask.append(content)
+
+      word.append(mask)
+    }
+
+    visual.append(word)
+  }
+
+  return visual
+}
+
 export class LumenSplitTextElement extends LumenElement {
   static override config = lumenSplitTextElementConfig
   #controller: { destroy: () => void } | undefined
   #initialText: string | undefined
+  #lines: (() => void) | undefined
   #textObserver: MutationObserver | undefined
 
   override connectedCallback(): void {
@@ -47,6 +93,10 @@ export class LumenSplitTextElement extends LumenElement {
     this.#controller?.destroy()
 
     this.#controller = undefined
+
+    this.#lines?.()
+
+    this.#lines = undefined
   }
 
   get text(): string {
@@ -81,6 +131,23 @@ export class LumenSplitTextElement extends LumenElement {
     this.#textObserver = undefined
   }
 
+  /** Writes the stagger, the last stagger index, and an optional max-delay, removing it when unset. */
+  #applyTiming(count: number, offset: number): void {
+    const properties: Record<string, string> = lumenSplitTextStyleProperties({
+      count,
+      maxDelay: this.getAttribute('max-delay'),
+      offset,
+      stagger: this.getAttribute('stagger')
+    })
+
+    for (const name of ['--ui-split-stagger', '--ui-split-last', '--ui-split-max-delay']) {
+      const value = properties[name]
+
+      if (value === undefined) this.style.removeProperty(name)
+      else this.style.setProperty(name, value)
+    }
+  }
+
   #render(): void {
     // Capture authored text before the first render replaces the children with split markup.
     if (this.#initialText === undefined) {
@@ -101,48 +168,14 @@ export class LumenSplitTextElement extends LumenElement {
     const by = normalizeLumenSplitTextBy(this.getAttribute('by'))
     const trigger = normalizeLumenSplitTextTrigger(this.getAttribute('trigger'))
     const label = this.text
-    const { parts } = splitLumenText(label, { by, offset: normalizeLumenSplitTextCount(this.getAttribute('offset')) })
+    const offset = normalizeLumenSplitTextCount(this.getAttribute('offset'))
+    const { count, parts } = splitLumenText(label, { by, offset })
     const copy = document.createElement('span')
-    const visual = document.createElement('span')
+    const visual = createSplitTextVisual(document, parts)
 
     copy.className = 'ui-sr-only ui-split-text__label'
 
     copy.textContent = label
-
-    visual.className = 'ui-split-text__visual'
-
-    visual.setAttribute('aria-hidden', 'true')
-
-    for (const part of parts) {
-      if (part.kind === 'space') {
-        visual.append(part.value)
-
-        continue
-      }
-
-      const word = document.createElement('span')
-
-      word.className = 'ui-split-text__word'
-
-      for (const item of part.items) {
-        const mask = document.createElement('span')
-        const content = document.createElement('span')
-
-        mask.className = 'ui-split-text__mask'
-
-        content.className = 'ui-split-text__item'
-
-        content.style.setProperty('--ui-split-index', String(item.index))
-
-        content.textContent = item.value
-
-        mask.append(content)
-
-        word.append(mask)
-      }
-
-      visual.append(word)
-    }
 
     this.dataset.by = by
 
@@ -150,12 +183,16 @@ export class LumenSplitTextElement extends LumenElement {
 
     this.dataset.uiSplitText = ''
 
-    this.style.setProperty('--ui-split-stagger', `${normalizeLumenSplitTextCount(this.getAttribute('stagger'), 40)}ms`)
+    this.#applyTiming(count, offset)
 
     this.replaceChildren(copy, visual)
 
     this.#controller?.destroy()
 
     this.#controller = trigger === 'visible' ? createLumenRevealController(this) : undefined
+
+    this.#lines?.()
+
+    this.#lines = by === 'line' ? bindLumenSplitTextLines(this) : undefined
   }
 }

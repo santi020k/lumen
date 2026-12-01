@@ -1,6 +1,17 @@
 ---
 /// <reference types="vite/client" />
-import { Accordion, ButtonLink, Collapsible, Empty, ErrorState, Image, Link, Skeleton, ThemeToggle, Typography } from '@santi020k/lumen-astro'
+import {
+  Accordion,
+  ButtonLink,
+  Collapsible,
+  Empty,
+  ErrorState,
+  Image,
+  Link,
+  Skeleton,
+  ThemeToggle,
+  Typography
+} from '@santi020k/lumen-astro'
 
 import EditorialCard from './editorial-card.astro'
 import EditorialContactPanel from './editorial-contact-panel.astro'
@@ -8,7 +19,12 @@ import EditorialCoverSpread from './editorial-cover-spread.astro'
 import EditorialIntroduction from './editorial-introduction.astro'
 
 // These bundled vectors have SVG metadata; they are not rendered as SVG components.
-interface EditorialArtwork { src: string, width: number, height: number, format: 'svg' }
+interface EditorialArtwork {
+  src: string
+  width: number
+  height: number
+  format: 'svg'
+}
 
 const artwork = import.meta.glob<{ default: EditorialArtwork }>('./assets/*.svg', { eager: true })
 

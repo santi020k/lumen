@@ -1,12 +1,10 @@
-import type { RefObject } from 'react'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useState } from 'react'
 
 const nativeSelector = '[data-ui-select-native]'
 const interactiveSelector = 'a[href], button, input, select, textarea, summary, [contenteditable="true"]'
 
-const getNativeSelect = (root: HTMLElement | null): HTMLSelectElement | null => (
+const getNativeSelect = (root: HTMLElement | null): HTMLSelectElement | null =>
   root?.querySelector<HTMLSelectElement>(nativeSelector) ?? null
-)
 
 // A wrapping label contains the select itself, so its trigger text and options stay out of the name.
 const getLabelText = (node: Node, root: HTMLElement): string => {
@@ -56,6 +54,7 @@ export const useSelectNativeLabels = (
 ): string | undefined => {
   const [label, setLabel] = useState<string | undefined>(undefined)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: labels are looked up by the select id, so they are rebound when it changes.
   useLayoutEffect(() => {
     const root = rootRef.current
 
@@ -67,7 +66,7 @@ export const useSelectNativeLabels = (
     const sync = (): void => {
       const next = readNativeLabel(root, labels)
 
-      setLabel(previous => previous === next ? previous : next)
+      setLabel(previous => (previous === next ? previous : next))
     }
 
     // Labels live outside the component, so translated or edited label text is observed directly.
@@ -75,7 +74,7 @@ export const useSelectNativeLabels = (
 
     // Labels rendered after the select, such as by a later sibling or portal, resolve on trigger focus.
     const collect = (): void => {
-      const next = [...getNativeSelect(root)?.labels ?? []]
+      const next = [...(getNativeSelect(root)?.labels ?? [])]
 
       if (next.length !== labels.length || next.some((item, index) => item !== labels[index])) {
         labels = next

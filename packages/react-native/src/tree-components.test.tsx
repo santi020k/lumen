@@ -6,7 +6,9 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { LumenTree } from './tree-components.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-vi.mock('react-native', () => ({ View: (props: Record<string, unknown>): ReactElement => createElement('View', props) }))
+vi.mock('react-native', () => ({
+  View: (props: Record<string, unknown>): ReactElement => createElement('View', props)
+}))
 vi.mock('./primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>): ReactElement => createElement('Button', props),
   LumenText: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
@@ -52,7 +54,10 @@ const invoke = (instance: TestInstance, key: string): void => {
 
   Reflect.apply(action, undefined, [])
 }
-const nodes = [{ id: 'r', label: 'Root' }, { id: 'c', label: 'Child', parentId: 'r' }]
+const nodes = [
+  { id: 'r', label: 'Root' },
+  { id: 'c', label: 'Child', parentId: 'r' }
+]
 
 test('read-only selection keeps expansion interactive and localizes names', () => {
   const expansion = vi.fn()
@@ -120,7 +125,9 @@ test('disabled branches block callbacks, loading and error hide stale controls',
     )
   })
   expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(0)
-  expect(root.container.queryAll(instance => instance.type === 'Text').some(text => read(text, 'children') === 'Waiting')).toBe(true)
+  expect(
+    root.container.queryAll(instance => instance.type === 'Text').some(text => read(text, 'children') === 'Waiting')
+  ).toBe(true)
   act(() => {
     root.render(
       <LumenTree
@@ -140,10 +147,16 @@ test('invalid controlled expansion state uses the existing invalid label without
     const input = { expandedIds: new Set<string>() }
 
     Object.defineProperty(input, 'expandedIds', { value, enumerable: true })
-    const root = render(<LumenTree label="Files" nodes={nodes} onExpandedChange={vi.fn()} invalidLabel="Invalid expansion" {...input} />)
+    const root = render(
+      <LumenTree label="Files" nodes={nodes} onExpandedChange={vi.fn()} invalidLabel="Invalid expansion" {...input} />
+    )
 
     expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(0)
-    expect(root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Invalid expansion')).toHaveLength(1)
+    expect(
+      root.container.queryAll(
+        instance => instance.type === 'Text' && read(instance, 'children') === 'Invalid expansion'
+      )
+    ).toHaveLength(1)
   }
 })
 
@@ -152,18 +165,35 @@ test('invalid controlled selections hide navigation instead of rendering malform
     const input = { selectedIds: new Set<string>() }
 
     Object.defineProperty(input, 'selectedIds', { value, enumerable: true })
-    const root = render(<LumenTree label="Files" nodes={nodes} expandedIds={new Set(['r'])} onExpandedChange={vi.fn()} onSelectionChange={vi.fn()} invalidLabel="Invalid selection" {...input} />)
+    const root = render(
+      <LumenTree
+        label="Files"
+        nodes={nodes}
+        expandedIds={new Set(['r'])}
+        onExpandedChange={vi.fn()}
+        onSelectionChange={vi.fn()}
+        invalidLabel="Invalid selection"
+        {...input}
+      />
+    )
 
     expect(root.container.queryAll(instance => instance.type === 'Checkbox')).toHaveLength(0)
     expect(root.container.queryAll(instance => instance.type === 'Button')).toHaveLength(0)
-    expect(root.container.queryAll(instance => instance.type === 'Text' && read(instance, 'children') === 'Invalid selection')).toHaveLength(1)
+    expect(
+      root.container.queryAll(
+        instance => instance.type === 'Text' && read(instance, 'children') === 'Invalid selection'
+      )
+    ).toHaveLength(1)
   }
 })
 
 test('native Set contents drive rendering and callbacks despite overridden instance methods', () => {
-  for (const has of [null, () => {
-    throw new Error('Untrusted has')
-  }]) {
+  for (const has of [
+    null,
+    () => {
+      throw new Error('Untrusted has')
+    }
+  ]) {
     const expandedIds = new Set(['r'])
     const selectedIds = new Set(['r'])
     const expansion = vi.fn()
@@ -171,12 +201,23 @@ test('native Set contents drive rendering and callbacks despite overridden insta
 
     for (const ids of [expandedIds, selectedIds]) {
       Object.defineProperty(ids, 'has', { value: has })
-      Object.defineProperty(ids, Symbol.iterator, { value: () => {
-        throw new Error('Untrusted iterator')
-      } })
+      Object.defineProperty(ids, Symbol.iterator, {
+        value: () => {
+          throw new Error('Untrusted iterator')
+        }
+      })
     }
 
-    const root = render(<LumenTree label="Files" nodes={nodes} expandedIds={expandedIds} selectedIds={selectedIds} onExpandedChange={expansion} onSelectionChange={selection} />)
+    const root = render(
+      <LumenTree
+        label="Files"
+        nodes={nodes}
+        expandedIds={expandedIds}
+        selectedIds={selectedIds}
+        onExpandedChange={expansion}
+        onSelectionChange={selection}
+      />
+    )
     const button = find(root, 'Button')
     const checkbox = find(root, 'Checkbox')
 

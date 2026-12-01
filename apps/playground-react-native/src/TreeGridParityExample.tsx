@@ -1,6 +1,11 @@
+import {
+  LumenButton,
+  LumenCheckbox,
+  LumenText,
+  LumenTreeGrid,
+  type LumenTreeGridRecord
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
-
-import { LumenButton, LumenCheckbox, LumenText, LumenTreeGrid, type LumenTreeGridRecord } from '@santi020k/lumen-react-native'
 
 const records: readonly LumenTreeGridRecord[] = [
   { node: { id: 'packages', label: 'Packages' }, cells: { status: { text: 'Synthetic group' } } },

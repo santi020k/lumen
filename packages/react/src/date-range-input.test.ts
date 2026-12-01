@@ -17,15 +17,22 @@ const Harness = ({ form }: { form?: string }) => {
     labels: { start: 'From', end: 'To', presets: 'Ranges', apply: 'Apply', cancel: 'Cancel' },
     name: { start: 'from', end: 'to' },
     presets: [{ label: 'October', value: { start: '2026-10-01', end: '2026-10-31' } }],
-    validate: range => range.start > '2026-10-20' ? 'Too late' : undefined
+    validate: range => (range.start > '2026-10-20' ? 'Too late' : undefined)
   })
 }
 
 test('confirms drafts, discards cancellation, validates and restores keyboard focus', async () => {
-  vi.stubGlobal('ResizeObserver', class {
-    observe() { /* No layout in jsdom. */ }
-    disconnect() { /* No layout in jsdom. */ }
-  })
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {
+        /* No layout in jsdom. */
+      }
+      disconnect() {
+        /* No layout in jsdom. */
+      }
+    }
+  )
   const container = document.createElement('div')
 
   document.body.append(container)
@@ -62,11 +69,15 @@ test('confirms drafts, discards cancellation, validates and restores keyboard fo
     expect(document.activeElement?.getAttribute('aria-haspopup')).toBe('dialog')
     await click('[aria-haspopup="dialog"]')
     await click('section:first-child [data-date="2026-10-25"]')
-    expect(container.querySelector<HTMLButtonElement>('.ui-range-input__actions button:last-child')?.disabled).toBe(true)
+    expect(container.querySelector<HTMLButtonElement>('.ui-range-input__actions button:last-child')?.disabled).toBe(
+      true
+    )
     expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe('Too late')
-    await run(() => container.querySelector('[role="dialog"]')?.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
-    ))
+    await run(() =>
+      container
+        .querySelector('[role="dialog"]')
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    )
     expect(container.querySelector('[aria-haspopup="dialog"]')?.getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement?.getAttribute('aria-haspopup')).toBe('dialog')
     await click('[aria-haspopup="dialog"]')
@@ -82,10 +93,17 @@ test('confirms drafts, discards cancellation, validates and restores keyboard fo
 })
 
 test('dismisses an iframe popover when focus leaves its owning document panel', async () => {
-  vi.stubGlobal('ResizeObserver', class {
-    observe() { /* No layout in jsdom. */ }
-    disconnect() { /* No layout in jsdom. */ }
-  })
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {
+        /* No layout in jsdom. */
+      }
+      disconnect() {
+        /* No layout in jsdom. */
+      }
+    }
+  )
   const iframe = document.createElement('iframe')
 
   document.body.append(iframe)

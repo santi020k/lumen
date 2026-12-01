@@ -22,25 +22,35 @@ const run = async (action: () => void): Promise<void> => {
     await Promise.resolve()
   })
 }
-const render = (props: HoverCardProps = {}, disabled = false) => run(() => {
-  root.render(
-    <>
-      <HoverCard {...props}>
-        <PopoverTrigger disabled={disabled}>Preview</PopoverTrigger>
-        <PopoverPanel><a href="#profile">Profile</a></PopoverPanel>
-      </HoverCard>
-      <button id="outside" type="button">Outside</button>
-    </>
-  )
-})
-const enter = () => run(() => {
-  element('[data-ui-trigger]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
-})
-const leave = () => run(() => {
-  element('[data-ui-trigger]').dispatchEvent(new MouseEvent('mouseout', {
-    bubbles: true, relatedTarget: element('#outside')
-  }))
-})
+const render = (props: HoverCardProps = {}, disabled = false) =>
+  run(() => {
+    root.render(
+      <>
+        <HoverCard {...props}>
+          <PopoverTrigger disabled={disabled}>Preview</PopoverTrigger>
+          <PopoverPanel>
+            <a href="#profile">Profile</a>
+          </PopoverPanel>
+        </HoverCard>
+        <button id="outside" type="button">
+          Outside
+        </button>
+      </>
+    )
+  })
+const enter = () =>
+  run(() => {
+    element('[data-ui-trigger]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+  })
+const leave = () =>
+  run(() => {
+    element('[data-ui-trigger]').dispatchEvent(
+      new MouseEvent('mouseout', {
+        bubbles: true,
+        relatedTarget: element('#outside')
+      })
+    )
+  })
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -84,9 +94,15 @@ test('opens on focus, retains focus navigation, and Escape does not reopen on fo
   await leave()
   expect(element('.ui-popover__panel').hidden).toBe(false)
 
-  await run(() => element('a').dispatchEvent(new KeyboardEvent('keydown', {
-    bubbles: true, cancelable: true, key: 'Escape'
-  })))
+  await run(() =>
+    element('a').dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        key: 'Escape'
+      })
+    )
+  )
   expect(element('.ui-popover__panel').hidden).toBe(true)
   expect(document.activeElement).toBe(element('[data-ui-trigger]'))
 
@@ -117,9 +133,11 @@ test('respects disabled triggers and composed consumer event cancellation', asyn
   expect(onMouseEnter).toHaveBeenCalledTimes(1)
   expect(element('.ui-popover__panel').hidden).toBe(true)
 
-  await render({ onFocus: event => {
-    event.preventDefault()
-  } })
+  await render({
+    onFocus: event => {
+      event.preventDefault()
+    }
+  })
   await run(() => {
     element('[data-ui-trigger]').focus()
   })
@@ -145,7 +163,11 @@ test('defaultOpen initializes local state and raw children retain static content
   expect(element('.ui-popover__panel').hidden).toBe(false)
 
   await run(() => {
-    root.render(<HoverCard className="custom" glass><a href="#profile">Static preview</a></HoverCard>)
+    root.render(
+      <HoverCard className="custom" glass>
+        <a href="#profile">Static preview</a>
+      </HoverCard>
+    )
   })
   expect(element('aside').classList.contains('custom')).toBe(true)
   expect(element('aside').getAttribute('data-surface')).toBe('glass')

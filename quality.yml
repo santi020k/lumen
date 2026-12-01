@@ -29,7 +29,7 @@ tools:
     required: true
 tasks:
   pawl:
-    name: Pawl Biome deployment-tooling pilot
+    name: Pawl repository lint (Biome and ESLint)
     command: node
     args: [scripts/check-pawl.mjs]
     required: true
@@ -38,8 +38,8 @@ tasks:
     name: Repository validation
     command: pnpm
     args:
-    - run
-    - validate:repo
+      - run
+      - validate:repo
     required: true
     parser: generic
 hooks:

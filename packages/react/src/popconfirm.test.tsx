@@ -24,13 +24,22 @@ const element = (selector: string): HTMLElement => {
   return found
 }
 
-const render = (props: PopconfirmProps = {}, child: ReactNode = <button id="trigger" type="button">Delete</button>) => run(() => {
-  root.render(<Popconfirm {...props}>{child}</Popconfirm>)
-})
+const render = (
+  props: PopconfirmProps = {},
+  child: ReactNode = (
+    <button id="trigger" type="button">
+      Delete
+    </button>
+  )
+) =>
+  run(() => {
+    root.render(<Popconfirm {...props}>{child}</Popconfirm>)
+  })
 
-const click = (selector: string) => run(() => {
-  element(selector).click()
-})
+const click = (selector: string) =>
+  run(() => {
+    element(selector).click()
+  })
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -53,7 +62,12 @@ test('opens a named dialog from the real trigger, composes its ref and handler, 
   const onClick = vi.fn()
   const onConfirm = vi.fn()
 
-  await render({ onConfirm, title: 'Delete this record?' }, <button id="trigger" onClick={onClick} ref={triggerRef} type="button">Delete</button>)
+  await render(
+    { onConfirm, title: 'Delete this record?' },
+    <button id="trigger" onClick={onClick} ref={triggerRef} type="button">
+      Delete
+    </button>
+  )
 
   expect(triggerRef.current).toBe(element('#trigger'))
   expect(element('[role="dialog"]').hidden).toBe(true)
@@ -125,7 +139,9 @@ test('Escape and outside presses dismiss without invoking cancel or confirm acti
 
   await render({ defaultOpen: true, onCancel, onConfirm })
   await run(() => {
-    element('[data-ui-popconfirm-cancel]').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' }))
+    element('[data-ui-popconfirm-cancel]').dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })
+    )
   })
 
   expect(element('[role="dialog"]').hidden).toBe(true)
@@ -142,43 +158,54 @@ test('Escape and outside presses dismiss without invoking cancel or confirm acti
   expect(onConfirm).not.toHaveBeenCalled()
 })
 
-test.each(['native', 'aria', 'root'] as const)('ignores disabled %s triggers on click and keyboard activation', async mode => {
-  await render({ disabled: mode === 'root' }, <button aria-disabled={mode === 'aria' || undefined} disabled={mode === 'native'} id="trigger" type="button">Delete</button>)
-  await click('#trigger')
-  await run(() => {
-    element('#trigger').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }))
-  })
-
-  expect(element('[role="dialog"]').hidden).toBe(true)
-})
-
-test.each([false, true])('respects canceled trigger events and unwraps a single Fragment child (array: %s)', async wrapped => {
-  const trigger = (
-    <Fragment key="trigger">
-      <button
-        id="trigger"
-        onClick={event => {
-          event.preventDefault()
-        }}
-        onKeyDown={event => {
-          event.preventDefault()
-        }}
-        type="button"
-      >
+test.each(['native', 'aria', 'root'] as const)(
+  'ignores disabled %s triggers on click and keyboard activation',
+  async mode => {
+    await render(
+      { disabled: mode === 'root' },
+      <button aria-disabled={mode === 'aria' || undefined} disabled={mode === 'native'} id="trigger" type="button">
         Delete
       </button>
-    </Fragment>
-  )
+    )
+    await click('#trigger')
+    await run(() => {
+      element('#trigger').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }))
+    })
 
-  await render({}, wrapped ? [trigger] : trigger)
-  await click('#trigger')
-  await run(() => {
-    element('#trigger').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }))
-  })
+    expect(element('[role="dialog"]').hidden).toBe(true)
+  }
+)
 
-  expect(element('[role="dialog"]').hidden).toBe(true)
-  expect(element('#trigger').getAttribute('aria-haspopup')).toBe('dialog')
-})
+test.each([false, true])(
+  'respects canceled trigger events and unwraps a single Fragment child (array: %s)',
+  async wrapped => {
+    const trigger = (
+      <Fragment key="trigger">
+        <button
+          id="trigger"
+          onClick={event => {
+            event.preventDefault()
+          }}
+          onKeyDown={event => {
+            event.preventDefault()
+          }}
+          type="button"
+        >
+          Delete
+        </button>
+      </Fragment>
+    )
+
+    await render({}, wrapped ? [trigger] : trigger)
+    await click('#trigger')
+    await run(() => {
+      element('#trigger').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }))
+    })
+
+    expect(element('[role="dialog"]').hidden).toBe(true)
+    expect(element('#trigger').getAttribute('aria-haspopup')).toBe('dialog')
+  }
+)
 
 test('wraps a text trigger in a native button', async () => {
   await run(() => {
@@ -196,7 +223,9 @@ test('wraps noninteractive trigger content in a keyboard-usable button', async (
   expect(element('[data-ui-trigger]').tagName).toBe('BUTTON')
 
   await run(() => {
-    element('[data-ui-trigger]').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }))
+    element('[data-ui-trigger]').dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' })
+    )
   })
 
   expect(element('[role="dialog"]').hidden).toBe(false)
@@ -209,7 +238,13 @@ test('restores recorded panel focus if the browser moves focus to body as the di
 
   await run(() => {
     element('[data-ui-popconfirm-cancel]').blur()
-    root.render(<Popconfirm open={false}><button id="trigger" type="button">Delete</button></Popconfirm>)
+    root.render(
+      <Popconfirm open={false}>
+        <button id="trigger" type="button">
+          Delete
+        </button>
+      </Popconfirm>
+    )
   })
 
   expect(document.activeElement).toBe(element('#trigger'))
@@ -220,10 +255,12 @@ test('preserves focus deliberately moved outside by an action callback', async (
 
   document.body.append(outside)
   try {
-    await render({ defaultOpen: true,
+    await render({
+      defaultOpen: true,
       onConfirm: () => {
         outside.focus()
-      } })
+      }
+    })
     await click('[data-ui-popconfirm-confirm]')
 
     expect(document.activeElement).toBe(outside)

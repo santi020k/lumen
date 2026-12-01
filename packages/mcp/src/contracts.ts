@@ -8,31 +8,39 @@ const frameworkNameSchema = z.enum(['astro', 'react', 'elements'])
 const platformNameSchema = z.enum(lumenNativePlatforms)
 
 const apiRowSchema = z.strictObject({
-  defaultValue: textSchema, description: textSchema, name: textSchema, values: textSchema
+  defaultValue: textSchema,
+  description: textSchema,
+  name: textSchema,
+  values: textSchema
 })
 
 const behaviorRowSchema = z.strictObject({
-  defaultValue: textSchema, description: textSchema, name: textSchema, type: textSchema
+  defaultValue: textSchema,
+  description: textSchema,
+  name: textSchema,
+  type: textSchema
 })
 
 const frameworkSchema = z.strictObject({
   attributes: stringsSchema.optional(),
   available: z.boolean(),
-  behavior: z.strictObject({
-    controller: z.array(behaviorRowSchema).optional(),
-    description: textSchema.optional(),
-    hook: textSchema.optional(),
-    mode: z.enum(['adapter', 'built-in', 'hook', 'registration', 'runtime']),
-    options: z.array(behaviorRowSchema).optional(),
-    runtimeBypass: textSchema.optional(),
-    setup: textSchema
-  }).optional(),
+  behavior: z
+    .strictObject({
+      controller: z.array(behaviorRowSchema).optional(),
+      description: textSchema.optional(),
+      hook: textSchema.optional(),
+      mode: z.enum(['adapter', 'built-in', 'hook', 'registration', 'runtime']),
+      options: z.array(behaviorRowSchema).optional(),
+      runtimeBypass: textSchema.optional(),
+      setup: textSchema
+    })
+    .optional(),
   example: textSchema.optional(),
   importStatement: textSchema.optional(),
   language: z.enum(['astro', 'html', 'tsx']).optional(),
   packageName: textSchema,
   props: z.array(z.strictObject({ name: textSchema, optional: z.boolean(), type: textSchema })).optional(),
-  propsExtends: textSchema.nullable().optional(),
+  propsExtends: textSchema.nullish(),
   registration: textSchema.optional(),
   source: textSchema.optional(),
   styleImport: textSchema.optional(),
@@ -40,18 +48,27 @@ const frameworkSchema = z.strictObject({
 })
 
 // Registry files are either paths or installable file descriptors.
-const fileSchema = z.union([textSchema, z.strictObject({
-  content: textSchema.optional(), path: textSchema, type: textSchema.optional()
-})])
+const fileSchema = z.union([
+  textSchema,
+  z.strictObject({
+    content: textSchema.optional(),
+    path: textSchema,
+    type: textSchema.optional()
+  })
+])
 
 const webComponentSchema = z.strictObject({
-  apiReference: z.array(z.strictObject({
-    attribute: textSchema,
-    defaultValue: textSchema,
-    description: textSchema,
-    values: textSchema,
-    frameworks: z.array(frameworkNameSchema).optional()
-  })).optional(),
+  apiReference: z
+    .array(
+      z.strictObject({
+        attribute: textSchema,
+        defaultValue: textSchema,
+        description: textSchema,
+        values: textSchema,
+        frameworks: z.array(frameworkNameSchema).optional()
+      })
+    )
+    .optional(),
   category: textSchema,
   collections: stringsSchema,
   dependencies: stringsSchema,
@@ -64,9 +81,16 @@ const webComponentSchema = z.strictObject({
   keyboardInteractions: z.array(z.strictObject({ action: textSchema, key: textSchema })).optional(),
   name: textSchema,
   recipes: stringsSchema,
-  runtimeEvents: z.array(z.strictObject({
-    detail: textSchema, name: textSchema, target: textSchema, when: textSchema
-  })).optional()
+  runtimeEvents: z
+    .array(
+      z.strictObject({
+        detail: textSchema,
+        name: textSchema,
+        target: textSchema,
+        when: textSchema
+      })
+    )
+    .optional()
 })
 
 const nativeComponentSchema = z.strictObject({
@@ -120,15 +144,19 @@ export const recipeOutputSchema = z.union([
     recipe: z.strictObject({
       categories: stringsSchema,
       dependencies: stringsSchema.optional(),
-      setup: z.strictObject({
-        astro: recipeSetupSchema.optional(),
-        react: recipeSetupSchema.optional(),
-        elements: recipeSetupSchema.optional()
-      }).optional(),
+      setup: z
+        .strictObject({
+          astro: recipeSetupSchema.optional(),
+          react: recipeSetupSchema.optional(),
+          elements: recipeSetupSchema.optional()
+        })
+        .optional(),
       components: stringsSchema.optional(),
       description: textSchema,
       examples: z.strictObject({
-        astro: textSchema.optional(), elements: textSchema.optional(), react: textSchema.optional()
+        astro: textSchema.optional(),
+        elements: textSchema.optional(),
+        react: textSchema.optional()
       }),
       files: z.array(fileSchema).optional(),
       frameworks: z.array(z.enum(['astro', 'elements', 'react'])).optional(),
@@ -141,12 +169,14 @@ export const recipeOutputSchema = z.union([
 ])
 
 export const compatibilityOutputSchema = z.strictObject({
-  checks: z.array(z.strictObject({
-    catalogVersion: textSchema.nullable(),
-    installedVersion: textSchema,
-    packageName: textSchema,
-    status: z.enum(['match', 'mismatch', 'unknown'])
-  })),
+  checks: z.array(
+    z.strictObject({
+      catalogVersion: textSchema.nullable(),
+      installedVersion: textSchema,
+      packageName: textSchema,
+      status: z.enum(['match', 'mismatch', 'unknown'])
+    })
+  ),
   compatible: z.boolean(),
   guidance: textSchema
 })

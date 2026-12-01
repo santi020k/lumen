@@ -36,10 +36,10 @@ const createPanelId = (ownerDocument: Document): string => {
  * navigation remains visible, wrapping below the brand on narrow widths.
  */
 export const createLumenSiteHeaderController = (root: HTMLElement): LumenSiteHeaderController => {
-  const owned = (selector: string): HTMLElement | undefined => (
-    Array.from(root.querySelectorAll<HTMLElement>(selector))
-      .find(element => element.closest('[data-ui-site-header]') === root)
-  )
+  const owned = (selector: string): HTMLElement | undefined =>
+    Array.from(root.querySelectorAll<HTMLElement>(selector)).find(
+      element => element.closest('[data-ui-site-header]') === root
+    )
 
   const toggleButton = owned('[data-ui-site-header-toggle]')
   const panel = owned('[data-slot="site-header-panel"]')
@@ -56,9 +56,8 @@ export const createLumenSiteHeaderController = (root: HTMLElement): LumenSiteHea
   }
 
   // The toggle is hidden by CSS once the header is wide enough to show the full navigation.
-  const isCollapsedLayout = (): boolean => (
+  const isCollapsedLayout = (): boolean =>
     toggleButton !== undefined && view !== null && view.getComputedStyle(toggleButton).display !== 'none'
-  )
 
   const controller: LumenSiteHeaderController = {
     close: ({ restoreFocus = false } = {}) => {
@@ -116,22 +115,34 @@ export const createLumenSiteHeaderController = (root: HTMLElement): LumenSiteHea
 
     render()
 
-    toggleButton.addEventListener('click', () => {
-      controller.toggle()
-    }, { signal })
+    toggleButton.addEventListener(
+      'click',
+      () => {
+        controller.toggle()
+      },
+      { signal }
+    )
 
-    root.addEventListener('keydown', event => {
-      if (!expanded || event.defaultPrevented || event.isComposing || event.key !== 'Escape') return
+    root.addEventListener(
+      'keydown',
+      event => {
+        if (!expanded || event.defaultPrevented || event.isComposing || event.key !== 'Escape') return
 
-      event.preventDefault()
+        event.preventDefault()
 
-      controller.close({ restoreFocus: true })
-    }, { signal })
+        controller.close({ restoreFocus: true })
+      },
+      { signal }
+    )
 
     // Following a link inside the menu should leave the page with the menu closed.
-    panel.addEventListener('click', event => {
-      if (event.target instanceof Element && event.target.closest('a[href]')) controller.close()
-    }, { signal })
+    panel.addEventListener(
+      'click',
+      event => {
+        if (event.target instanceof Element && event.target.closest('a[href]')) controller.close()
+      },
+      { signal }
+    )
 
     const closeWhenWide = (): void => {
       if (expanded && !isCollapsedLayout()) controller.close()

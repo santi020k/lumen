@@ -1,24 +1,6 @@
-import {
-  type ChangeEvent,
-  createElement,
-  type ReactElement,
-  useEffect,
-  useRef,
-  useState
-} from 'react'
-import {
-  Platform,
-  Pressable,
-  Text,
-  type TextStyle,
-  View,
-  type ViewProps
-} from 'react-native'
-
-import {
-  DateTimePickerAndroid,
-  type DateTimePickerChangeEvent
-} from '@react-native-community/datetimepicker'
+import { DateTimePickerAndroid, type DateTimePickerChangeEvent } from '@react-native-community/datetimepicker'
+import { type ChangeEvent, createElement, type ReactElement, useEffect, useRef, useState } from 'react'
+import { Platform, Pressable, Text, type TextStyle, View, type ViewProps } from 'react-native'
 
 import {
   clampLumenDate,
@@ -34,11 +16,7 @@ import {
   resolveLumenDateRangeStartChange
 } from './form-recipes.js'
 import { NativeDatePicker, type NativeDatePickerProps } from './native-date-picker.js'
-import {
-  resolveLumenAriaInvalid,
-  resolveLumenButtonOpacity,
-  resolveLumenValidationHint
-} from './recipes.js'
+import { resolveLumenAriaInvalid, resolveLumenButtonOpacity, resolveLumenValidationHint } from './recipes.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -49,15 +27,10 @@ interface DateSupportingTextProps {
   errorMessage?: string | undefined
 }
 
-const resolveDateLabelColor = (
-  danger: string,
-  ink: string,
-  errorMessage?: string
-): string => errorMessage ? danger : ink
+const resolveDateLabelColor = (danger: string, ink: string, errorMessage?: string): string =>
+  errorMessage ? danger : ink
 
-const resolveDatePickerExpanded = (enabled: boolean, expanded: boolean): boolean => (
-  enabled && expanded
-)
+const resolveDatePickerExpanded = (enabled: boolean, expanded: boolean): boolean => enabled && expanded
 
 // Android keeps the first listener when open() is called again for an existing dialog.
 let activeAndroidDatePicker: symbol | undefined
@@ -70,14 +43,17 @@ const releaseAndroidDatePicker = (owner: symbol | undefined): boolean => {
   return true
 }
 
-const dismissAndroidDatePicker = async (owner: symbol): Promise<void> => {
-  try {
-    await DateTimePickerAndroid.dismiss('date')
-  } catch {
-    // The native activity can disappear before cleanup; allow a later field to retry.
-  } finally {
-    releaseAndroidDatePicker(owner)
-  }
+// The executor dismisses synchronously during cleanup and turns a synchronous failure into a rejection.
+const dismissAndroidDatePicker = (owner: symbol): void => {
+  new Promise<unknown>(resolve => {
+    resolve(DateTimePickerAndroid.dismiss('date'))
+  })
+    .finally(() => {
+      releaseAndroidDatePicker(owner)
+    })
+    .catch(() => {
+      // The native activity can disappear before cleanup; allow a later field to retry.
+    })
 }
 
 const DateSupportingText = ({ description, errorMessage }: DateSupportingTextProps): ReactElement | null => {
@@ -185,13 +161,16 @@ const LumenDateFieldControl = ({
 
   const pickerBounds = resolveLumenDateBounds(minimumDate, maximumDate)
 
-  useEffect(() => () => {
-    const owner = androidPickerRef.current
+  useEffect(
+    () => () => {
+      const owner = androidPickerRef.current
 
-    androidPickerRef.current = undefined
+      androidPickerRef.current = undefined
 
-    if (owner !== undefined && activeAndroidDatePicker === owner) void dismissAndroidDatePicker(owner)
-  }, [])
+      if (owner !== undefined && activeAndroidDatePicker === owner) dismissAndroidDatePicker(owner)
+    },
+    []
+  )
 
   const commitValue = (_event: DateTimePickerChangeEvent, selectedDate?: Date): void => {
     if (!selectedDate) return
@@ -310,10 +289,7 @@ const LumenDateFieldControl = ({
         value={pickerValue}
         webValue={validValue}
       />
-      <DateSupportingText
-        {...(description ? { description } : {})}
-        {...(errorMessage ? { errorMessage } : {})}
-      />
+      <DateSupportingText {...(description ? { description } : {})} {...(errorMessage ? { errorMessage } : {})} />
     </View>
   )
 }
@@ -405,10 +381,7 @@ export const LumenDateRangeField = ({
         }}
         value={value.end}
       />
-      <DateSupportingText
-        {...(description ? { description } : {})}
-        {...(errorMessage ? { errorMessage } : {})}
-      />
+      <DateSupportingText {...(description ? { description } : {})} {...(errorMessage ? { errorMessage } : {})} />
     </View>
   )
 }

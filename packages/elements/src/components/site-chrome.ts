@@ -32,13 +32,11 @@ const part = <K extends keyof HTMLElementTagNameMap>(
   return element
 }
 
-const hasContent = (element: HTMLElement): boolean => (
+const hasContent = (element: HTMLElement): boolean =>
   Array.from(element.childNodes).some(node => node.nodeType === Node.ELEMENT_NODE || Boolean(node.textContent?.trim()))
-)
 
-const textAttribute = (host: HTMLElement, name: string, fallback: string): string => (
+const textAttribute = (host: HTMLElement, name: string, fallback: string): string =>
   host.getAttribute(name)?.trim() || fallback
-)
 
 /** Ancestors that scope a `<header>` or `<footer>` so it no longer maps to a page landmark. */
 const sectioningAncestor = [
@@ -252,7 +250,7 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
   static override config: LumenElementConfig = lumenSiteHeaderElementConfig
   protected readonly landmarkRole = 'banner'
   private controller: LumenSiteHeaderController | undefined
-  private header: { label: HTMLElement, nav: HTMLElement } | undefined
+  private header: { label: HTMLElement; nav: HTMLElement } | undefined
 
   /** Opens the collapsed menu. */
   open(): void {
@@ -346,7 +344,7 @@ export const lumenSiteFooterElementConfig = {
 export class LumenSiteFooterElement extends LumenSlottedLayoutElement {
   static override config: LumenElementConfig = lumenSiteFooterElementConfig
   protected readonly landmarkRole = 'contentinfo'
-  private footer: { nav: HTMLElement, top: HTMLElement } | undefined
+  private footer: { nav: HTMLElement; top: HTMLElement } | undefined
 
   protected build(): LayoutParts {
     const inner = part(this, 'div', 'ui-site-footer__inner', 'site-footer-inner')

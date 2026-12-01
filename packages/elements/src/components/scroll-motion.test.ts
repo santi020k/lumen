@@ -3,8 +3,8 @@ import { afterEach, beforeAll, expect, test } from 'vitest'
 
 import {
   LumenParallaxElement,
-  lumenParallaxElementConfig,
   LumenViewProgressElement,
+  lumenParallaxElementConfig,
   lumenViewProgressElementConfig
 } from './scroll-motion.js'
 

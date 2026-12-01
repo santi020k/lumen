@@ -272,7 +272,7 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
             }
         }
         if props.show_legend && has_cells {
-            div { class: "ui-heatmap__legend", aria_label: "{labels.chart_legend}",
+            div { class: "ui-heatmap__legend", aria_label: "{labels.chart_legend}", role: "group",
                 span { "{format_with(format_value, model.domain.min)}" }
                 span { style: "{legend_style}", class: "ui-heatmap__scale",
                     if diverging {

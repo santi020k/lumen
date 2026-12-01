@@ -40,11 +40,7 @@ export class LumenStatusDotElement extends LumenElement {
     this.syncSemantics()
   }
 
-  override attributeChangedCallback(
-    name?: string,
-    previousValue?: string | null,
-    value?: string | null
-  ) {
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
     super.attributeChangedCallback(name, previousValue, value)
 
     if (this.isConnected) this.syncSemantics()
@@ -98,8 +94,6 @@ export class LumenStatusDotElement extends LumenElement {
   }
 }
 
-export const defineLumenStatusDot = (
-  registry?: LumenCustomElementRegistry
-): void => {
+export const defineLumenStatusDot = (registry?: LumenCustomElementRegistry): void => {
   defineLumenElement(lumenStatusDotElementConfig, LumenStatusDotElement, registry)
 }

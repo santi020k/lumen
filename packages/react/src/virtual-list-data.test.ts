@@ -8,17 +8,34 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { VirtualList } from './virtual-list.js'
 
-interface RecordItem { id: number, label: string }
+interface RecordItem {
+  id: number
+  label: string
+}
 const records = (count: number): RecordItem[] => Array.from({ length: count }, (_, id) => ({ id, label: `Row ${id}` }))
 const getKey = (item: RecordItem) => item.id
-const renderItem = (item: RecordItem) => createElement('button', {}, item.label)
+const renderItem = (item: RecordItem) => createElement('button', { type: 'button' }, item.label)
 let container: HTMLDivElement
 let root: Root
 
-const render = (items: RecordItem[]) => act(async () => {
-  await Promise.resolve()
-  root.render(createElement(StrictMode, {}, createElement(VirtualList<RecordItem>, { 'aria-label': 'Records', items, getKey, renderItem, itemSize: 40, overscan: 0 })))
-})
+const render = (items: RecordItem[]) =>
+  act(async () => {
+    await Promise.resolve()
+    root.render(
+      createElement(
+        StrictMode,
+        {},
+        createElement(VirtualList<RecordItem>, {
+          'aria-label': 'Records',
+          items,
+          getKey,
+          renderItem,
+          itemSize: 40,
+          overscan: 0
+        })
+      )
+    )
+  })
 const list = () => {
   const element = container.querySelector<HTMLElement>('[data-ui-virtual-list]')
 
@@ -82,7 +99,10 @@ test('updates keyed content and handles a shrunk or empty collection', async () 
   await render(records(100))
   const first = list().querySelector('button')
 
-  await render([{ id: 0, label: 'Updated' }, { id: 1, label: 'Second' }])
+  await render([
+    { id: 0, label: 'Updated' },
+    { id: 1, label: 'Second' }
+  ])
   expect(list().querySelector('button')).toBe(first)
   expect(list().textContent).toBe('UpdatedSecond')
   await render([])
@@ -91,9 +111,15 @@ test('updates keyed content and handles a shrunk or empty collection', async () 
 })
 
 test('server rendering is bounded and does not require browser globals', () => {
-  const html = renderToString(createElement(VirtualList<RecordItem>, {
-    items: records(20_000), getKey, renderItem, itemSize: 40, overscan: 2
-  }))
+  const html = renderToString(
+    createElement(VirtualList<RecordItem>, {
+      items: records(20_000),
+      getKey,
+      renderItem,
+      itemSize: 40,
+      overscan: 2
+    })
+  )
 
   expect(html.match(/<button/gu)).toHaveLength(3)
   expect(html).toContain('800000px')

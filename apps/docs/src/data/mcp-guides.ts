@@ -1,7 +1,19 @@
 export const mcpGuideTopics = [
-  { href: '/docs/mcp', label: 'Overview', description: 'How the Lumen catalog helps agents discover and use the right components.' },
-  { href: '/docs/mcp/clients', label: 'Connect a client', description: 'Install a plugin or copy the configuration for your MCP client.' },
-  { href: '/docs/mcp/reference', label: 'Tools and resources', description: 'Explore every tool, browsable resource, and the recommended agent workflow.' }
+  {
+    href: '/docs/mcp',
+    label: 'Overview',
+    description: 'How the Lumen catalog helps agents discover and use the right components.'
+  },
+  {
+    href: '/docs/mcp/clients',
+    label: 'Connect a client',
+    description: 'Install a plugin or copy the configuration for your MCP client.'
+  },
+  {
+    href: '/docs/mcp/reference',
+    label: 'Tools and resources',
+    description: 'Explore every tool, browsable resource, and the recommended agent workflow.'
+  }
 ] as const
 
 export const packageName = '@santi020k/lumen-mcp'
@@ -14,8 +26,16 @@ export const claudePluginInstall = `/plugin marketplace add santi020k/lumen
 /plugin install lumen-ui@lumen`
 
 export const tools = [
-  ['lumen_check_compatibility', 'Compare resolved installed versions before applying catalog contracts.', 'git-compare-arrows'],
-  ['lumen_get_migration', 'Read the latest migration contract by default (v6 in this catalog), or select targetVersion: "5.0.0" or "6.0.0" explicitly, without changing files.', 'scroll-text'],
+  [
+    'lumen_check_compatibility',
+    'Compare resolved installed versions before applying catalog contracts.',
+    'git-compare-arrows'
+  ],
+  [
+    'lumen_get_migration',
+    'Read the latest migration contract by default (v6 in this catalog), or select targetVersion: "5.0.0" or "6.0.0" explicitly, without changing files.',
+    'scroll-text'
+  ],
   [
     'lumen_list_components',
     'List every component with its framework availability and recipe membership. Filter by framework, recipe, or a name query.',
@@ -76,20 +96,36 @@ export const tools = [
     'Check generated Astro, React, or Elements code against component contracts, tokens, and accessibility rules.',
     'shield-check'
   ],
-  [
-    'lumen_get_rules',
-    'Return the Lumen agent rules (llms.txt) to read before producing Lumen code.',
-    'scroll-text'
-  ]
+  ['lumen_get_rules', 'Return the Lumen agent rules (llms.txt) to read before producing Lumen code.', 'scroll-text']
 ] as const
 
 export const workflow = [
-  ['01', 'Verify the snapshot', 'lumen_get_meta identifies the snapshot and lumen_diagnose verifies web and native coverage.'],
-  ['02', 'Check installed versions', 'lumen_check_compatibility compares resolved versions; use installed types when the catalog differs.'],
+  [
+    '01',
+    'Verify the snapshot',
+    'lumen_get_meta identifies the snapshot and lumen_diagnose verifies web and native coverage.'
+  ],
+  [
+    '02',
+    'Check installed versions',
+    'lumen_check_compatibility compares resolved versions; use installed types when the catalog differs.'
+  ],
   ['03', 'Discover', 'The agent lists web or native components, or searches with a target framework or platform.'],
-  ['04', 'Read target usage', 'The matching get tool returns installation, setup, imports, API, examples, accessibility, and runtime guidance.'],
-  ['05', 'Compose a recipe', 'lumen_get_recipe explains multi-component patterns and gives the correct framework install command.'],
-  ['06', 'Track changes', 'Retain lumen://catalog-manifest and compare it after upgrades to refresh only contracts that changed.']
+  [
+    '04',
+    'Read target usage',
+    'The matching get tool returns installation, setup, imports, API, examples, accessibility, and runtime guidance.'
+  ],
+  [
+    '05',
+    'Compose a recipe',
+    'lumen_get_recipe explains multi-component patterns and gives the correct framework install command.'
+  ],
+  [
+    '06',
+    'Track changes',
+    'Retain lumen://catalog-manifest and compare it after upgrades to refresh only contracts that changed.'
+  ]
 ] as const
 
 export const resources = [
@@ -129,24 +165,29 @@ export interface McpClientSetup {
   readonly docsUrl: string
 }
 
-const toToml = (server: { command: string, args: readonly string[] } | { url: string }) => [
-  `[mcp_servers.${serverName}]`,
-  'enabled = true',
-  ...('url' in server ?
-    [`url = ${JSON.stringify(server.url)}`] :
-    [`command = ${JSON.stringify(server.command)}`, `args = [${server.args.map(argument => JSON.stringify(argument)).join(', ')}]`]),
-  'startup_timeout_sec = 10.0',
-  'tool_timeout_sec = 30.0'
-].join('\n')
+const toToml = (server: { command: string; args: readonly string[] } | { url: string }) =>
+  [
+    `[mcp_servers.${serverName}]`,
+    'enabled = true',
+    ...('url' in server
+      ? [`url = ${JSON.stringify(server.url)}`]
+      : [
+          `command = ${JSON.stringify(server.command)}`,
+          `args = [${server.args.map(argument => JSON.stringify(argument)).join(', ')}]`
+        ]),
+    'startup_timeout_sec = 10.0',
+    'tool_timeout_sec = 30.0'
+  ].join('\n')
 
-const toContinueYaml = (server: string[]) => [
-  'name: Lumen UI',
-  'version: 0.0.1',
-  'schema: v1',
-  'mcpServers:',
-  `  - name: ${serverName}`,
-  ...server.map(line => `    ${line}`)
-].join('\n')
+const toContinueYaml = (server: string[]) =>
+  [
+    'name: Lumen UI',
+    'version: 0.0.1',
+    'schema: v1',
+    'mcpServers:',
+    `  - name: ${serverName}`,
+    ...server.map(line => `    ${line}`)
+  ].join('\n')
 
 /**
  * Client configurations, all derived from one server definition so the package name, server name,

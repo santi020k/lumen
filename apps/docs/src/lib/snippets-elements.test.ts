@@ -1,16 +1,14 @@
 // @vitest-environment jsdom
 
-import { isValidElement } from 'react'
-import * as reactJsxRuntime from 'react/jsx-runtime'
-import { renderToStaticMarkup } from 'react-dom/server'
-
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { runInNewContext } from 'node:vm'
-
 import * as elements from '@santi020k/lumen-elements'
 import { lumenElementDefinitions } from '@santi020k/lumen-elements'
 import * as reactAdapter from '@santi020k/lumen-react'
+import { isValidElement } from 'react'
+import * as reactJsxRuntime from 'react/jsx-runtime'
+import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 
@@ -42,8 +40,8 @@ test('only uses registered custom elements throughout the Elements catalog examp
 test('connects the copied Elements Toast example through the public controller', () => {
   const code = buildSnippets('Toast', '<lumen-toast-demo />')[2]?.code ?? ''
 
-  expect(code).toContain('import { defineLumenElements, LumenToast } from \'@santi020k/lumen-elements\'')
-  expect(code).toContain('getElementById(\'show-preview-toast\')?.addEventListener(\'click\'')
+  expect(code).toContain("import { defineLumenElements, LumenToast } from '@santi020k/lumen-elements'")
+  expect(code).toContain("getElementById('show-preview-toast')?.addEventListener('click'")
   expect(code).toContain('LumenToast.create(')
   expect(code).not.toContain('lumen-toast-demo')
 })
@@ -112,9 +110,10 @@ const runExampleModule = (source: string): Record<string, unknown> => {
   return exports
 }
 
-const tableRows = (root: ParentNode): string[][] => [...root.querySelectorAll('table tbody tr')].map(row => (
-  [...row.querySelectorAll('th, td')].map(cell => cell.textContent.trim().replaceAll(/\s+/gu, ' '))
-))
+const tableRows = (root: ParentNode): string[][] =>
+  [...root.querySelectorAll('table tbody tr')].map(row =>
+    [...row.querySelectorAll('th, td')].map(cell => cell.textContent.trim().replaceAll(/\s+/gu, ' '))
+  )
 
 const isExampleFunction = (value: unknown): value is () => unknown => typeof value === 'function'
 
@@ -172,9 +171,8 @@ const getChart = (root: ParentNode): Element => {
   return chart
 }
 
-const textAt = (root: ParentNode, selector: string): string | undefined => (
+const textAt = (root: ParentNode, selector: string): string | undefined =>
   root.querySelector(selector)?.textContent.trim()
-)
 
 test.each([
   'BarChart',
@@ -224,7 +222,10 @@ test('copied Sparkline preserves the line geometry and accompanying statistic', 
   document.body.replaceChildren()
 })
 
-test.each([{ name: 'ComboChart', markers: 8 }, { name: 'RangeChart', markers: 0 }])('copied $name shows the same readable axes across adapters', ({ name, markers }) => {
+test.each([
+  { name: 'ComboChart', markers: 8 },
+  { name: 'RangeChart', markers: 0 }
+])('copied $name shows the same readable axes across adapters', ({ name, markers }) => {
   const { copied, preview } = renderChartExamples(name)
 
   for (const selector of ['.ui-chart__grid text', '.ui-chart__axis-labels text']) {

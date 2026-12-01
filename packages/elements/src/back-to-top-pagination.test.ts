@@ -78,7 +78,8 @@ test('BackToTop without reveal-after keeps author inert and data-state', () => {
 })
 
 test('BackToTop reveal-after hides until the threshold and moves focus to the target', async () => {
-  document.body.innerHTML = '<main id="main">Content</main><lumen-back-to-top reveal-after="400" focus-target="#main">Top</lumen-back-to-top>'
+  document.body.innerHTML =
+    '<main id="main">Content</main><lumen-back-to-top reveal-after="400" focus-target="#main">Top</lumen-back-to-top>'
 
   const button = getElement('lumen-back-to-top', HTMLElement)
   const main = getElement('#main', HTMLElement)
@@ -209,7 +210,8 @@ test('Pagination collapses hidden runs and disables steps at the ends', () => {
 })
 
 test('Pagination renders no links for unsafe href templates', () => {
-  document.body.innerHTML = '<lumen-pagination current="2" total="3" href-template="javascript:{page}"></lumen-pagination>'
+  document.body.innerHTML =
+    '<lumen-pagination current="2" total="3" href-template="javascript:{page}"></lumen-pagination>'
 
   const pagination = getElement('lumen-pagination', HTMLElement)
   const current = pagination.querySelector('[aria-current="page"]')
@@ -222,7 +224,8 @@ test('Pagination renders no links for unsafe href templates', () => {
 })
 
 test('Pagination applies localized labels without overriding an author aria-label', () => {
-  document.body.innerHTML = '<lumen-pagination current="2" total="3" href-template="/p/{page}" label-navigation="Pages" label-previous="Back" label-next="Forward" label-page="Sheet {page}"></lumen-pagination><lumen-pagination id="named" aria-label="Results pages" current="1" total="2" href-template="/r/{page}" label-navigation="Results"></lumen-pagination>'
+  document.body.innerHTML =
+    '<lumen-pagination current="2" total="3" href-template="/p/{page}" label-navigation="Pages" label-previous="Back" label-next="Forward" label-page="Sheet {page}"></lumen-pagination><lumen-pagination id="named" aria-label="Results pages" current="1" total="2" href-template="/r/{page}" label-navigation="Results"></lumen-pagination>'
 
   const pagination = getElement('lumen-pagination', HTMLElement)
   const named = getElement('#named', HTMLElement)

@@ -29,11 +29,7 @@ const validateClassification = (adapterName, adapter) => {
       `${adapterName}.${classification} contains an invalid symbol`
     )
 
-    assert.deepEqual(
-      names,
-      [...names].sort(),
-      `${adapterName}.${classification} must remain sorted`
-    )
+    assert.deepEqual(names, [...names].sort(), `${adapterName}.${classification} must remain sorted`)
 
     classifiedNames.push(...names)
   }
@@ -139,10 +135,7 @@ if (composePhoneSource.includes('annotation class ExperimentalLumenPhoneApi')) {
     `${nativeApiAuditPath} must disclose the experimental Compose phone contract`
   )
 
-  const nativeComponents = await readFile(
-    resolve(repositoryRoot, 'docs/native-components.md'),
-    'utf8'
-  )
+  const nativeComponents = await readFile(resolve(repositoryRoot, 'docs/native-components.md'), 'utf8')
 
   const experimentalHeading = nativeComponents.indexOf('### Experimental shared surface')
   const phoneContract = nativeComponents.indexOf('| Phone input')

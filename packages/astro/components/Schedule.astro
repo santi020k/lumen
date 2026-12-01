@@ -14,8 +14,17 @@ interface Props extends HTMLAttributes<'section'> {
 
 const { class: classProp = '', className = '', glass = false, ...rest } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-schedule', glass && 'ui-schedule--glass', glass === 'subtle' && 'ui-glass-subtle', glass === 'strong' && 'ui-glass-strong'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  [
+    'ui-schedule',
+    glass && 'ui-schedule--glass',
+    glass === 'subtle' && 'ui-glass-subtle',
+    glass === 'strong' && 'ui-glass-strong'
+  ],
+  classProp,
+  className
+)
 ---
 
 <section class:list={classList} data-ui-schedule {...passthrough}>

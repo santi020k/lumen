@@ -6,10 +6,26 @@ import DocsReferenceTable from '../../components/DocsReferenceTable.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const rows = [
-  ['Web automation', 'Interaction, axe accessibility, responsive conformance, visual and reduced-motion suites', 'Results apply to the recorded revision and configured browser; source coverage alone is not a passing run.'],
-  ['Assistive technology', 'Keyboard, VoiceOver/Safari, NVDA/Firefox or Chrome, TalkBack/Chrome', 'Verify the complete consumer workflow with the actual assistive technology. Automated semantics do not establish spoken usability.'],
-  ['Appearance', 'Light/dark, zoom, enlarged text, forced colors, reduced motion and RTL', 'Check labels, focus, overflow, overlays and error recovery together.'],
-  ['Native history', 'Dated partial device observations retained in the repository', 'Historical records are not qualification of the current release or current release gates.']
+  [
+    'Web automation',
+    'Interaction, axe accessibility, responsive conformance, visual and reduced-motion suites',
+    'Results apply to the recorded revision and configured browser; source coverage alone is not a passing run.'
+  ],
+  [
+    'Assistive technology',
+    'Keyboard, VoiceOver/Safari, NVDA/Firefox or Chrome, TalkBack/Chrome',
+    'Verify the complete consumer workflow with the actual assistive technology. Automated semantics do not establish spoken usability.'
+  ],
+  [
+    'Appearance',
+    'Light/dark, zoom, enlarged text, forced colors, reduced motion and RTL',
+    'Check labels, focus, overflow, overlays and error recovery together.'
+  ],
+  [
+    'Native history',
+    'Dated partial device observations retained in the repository',
+    'Historical records are not qualification of the current release or current release gates.'
+  ]
 ]
 ---
 <DocsLayout title="Accessibility evidence" description="Understand the scope of Lumen accessibility checks and record reproducible verification.">

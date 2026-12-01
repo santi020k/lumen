@@ -82,9 +82,13 @@ test('ignores canceled and unrelated resets and preserves external focus on a su
   await Promise.resolve()
   expect(element('label').textContent).toBe('Bogotá')
 
-  owner.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  owner.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
   owner.reset()
   await Promise.resolve()
   expect(new FormData(owner).get('place')).toBe('bogota')

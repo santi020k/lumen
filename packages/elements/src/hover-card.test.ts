@@ -5,11 +5,11 @@ import { defineLumenElements } from './index.js'
 
 const requireElement = <ElementType extends Element>(
   selector: string,
-  constructor: new () => ElementType
+  elementClass: new () => ElementType
 ): ElementType => {
   const element = document.querySelector(selector)
 
-  if (!(element instanceof constructor)) throw new Error(`Missing fixture element: ${selector}`)
+  if (!(element instanceof elementClass)) throw new Error(`Missing fixture element: ${selector}`)
 
   return element
 }

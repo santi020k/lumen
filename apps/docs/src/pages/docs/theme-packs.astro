@@ -5,7 +5,15 @@ import { createLumenThemePack, createThemePreset, serializeLumenThemePack } from
 import DocsPageHero from '../../components/DocsPageHero.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
-const initial = serializeLumenThemePack(createLumenThemePack({ name: 'product', modes: { light: createThemePreset('default', { scheme: 'light' }), dark: createThemePreset('default', { scheme: 'dark' }) } }))
+const initial = serializeLumenThemePack(
+  createLumenThemePack({
+    name: 'product',
+    modes: {
+      light: createThemePreset('default', { scheme: 'light' }),
+      dark: createThemePreset('default', { scheme: 'dark' })
+    }
+  })
+)
 ---
 <DocsLayout title="Portable theme packs" description="Validate paired themes and export CSS, Figma variables and native configuration.">
   <Typography>

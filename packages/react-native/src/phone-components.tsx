@@ -1,20 +1,4 @@
 import {
-  type ReactElement,
-  useMemo,
-  useState
-} from 'react'
-import {
-  FlatList,
-  Image,
-  Pressable,
-  Text,
-  TextInput,
-  type TextStyle,
-  View,
-  type ViewProps
-} from 'react-native'
-
-import {
   formatLumenPhoneNumber,
   getLumenPhoneCountries,
   getLumenPhoneFlagSource,
@@ -22,20 +6,15 @@ import {
   type LumenPhoneCountryOptions,
   type LumenPhoneNumber
 } from '@santi020k/lumen-core/phone'
+import { type ReactElement, useMemo, useState } from 'react'
+import { FlatList, Image, Pressable, Text, TextInput, type TextStyle, View, type ViewProps } from 'react-native'
 
 import { LumenFieldGroup } from './additional-components.js'
 import { LumenSearchField } from './form-components.js'
 import { LumenSheet } from './overlay-components.js'
-import {
-  resolveLumenPhoneControlledValue,
-  resolveLumenPhoneInputValue
-} from './phone-recipes.js'
+import { resolveLumenPhoneControlledValue, resolveLumenPhoneInputValue } from './phone-recipes.js'
 import { LumenIcon } from './primitives.js'
-import {
-  resolveLumenAriaInvalid,
-  resolveLumenButtonOpacity,
-  resolveLumenValidationHint
-} from './recipes.js'
+import { resolveLumenAriaInvalid, resolveLumenButtonOpacity, resolveLumenValidationHint } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenPhoneInputProps extends Omit<ViewProps, 'children'> {
@@ -58,8 +37,12 @@ export interface LumenPhoneInputProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenCountryFlag = ({
-  regionCode, decorative = false
-}: { regionCode: string, decorative?: boolean }): ReactElement => {
+  regionCode,
+  decorative = false
+}: {
+  regionCode: string
+  decorative?: boolean
+}): ReactElement => {
   const source = getLumenPhoneFlagSource(regionCode)
   const theme = useLumenTheme()
 
@@ -79,7 +62,10 @@ export const LumenPhoneNumberView = ({ value }: { value: LumenPhoneNumber }): Re
   const theme = useLumenTheme()
 
   return (
-    <View accessibilityLabel={`${value.country.displayName}, ${formatLumenPhoneNumber(value)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+    <View
+      accessibilityLabel={`${value.country.displayName}, ${formatLumenPhoneNumber(value)}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}
+    >
       <LumenCountryFlag decorative regionCode={value.country.regionCode} />
       <Text style={{ color: theme.colors.ink }}>{formatLumenPhoneNumber(value) || '—'}</Text>
     </View>
@@ -114,23 +100,20 @@ const resolvePhoneInputLabels = (props: LumenPhoneInputProps): LumenPhoneInputLa
   numberLabel: props.numberLabel ?? 'Phone number'
 })
 
-const getPhoneOptions = (
-  locale: LumenPhoneCountryOptions['locale']
-): LumenPhoneCountryOptions => locale === undefined ? {} : { locale }
+const getPhoneOptions = (locale: LumenPhoneCountryOptions['locale']): LumenPhoneCountryOptions =>
+  locale === undefined ? {} : { locale }
 
-const filterPhoneCountries = (
-  countries: readonly LumenPhoneCountry[],
-  query: string
-): readonly LumenPhoneCountry[] => {
+const filterPhoneCountries = (countries: readonly LumenPhoneCountry[], query: string): readonly LumenPhoneCountry[] => {
   const normalizedQuery = query.trim().toLocaleLowerCase()
 
   if (!normalizedQuery) return countries
 
-  return countries.filter(country => (
-    country.displayName.toLocaleLowerCase().includes(normalizedQuery) ||
-    country.regionCode.toLocaleLowerCase().includes(normalizedQuery) ||
-    country.callingCode.includes(normalizedQuery)
-  ))
+  return countries.filter(
+    country =>
+      country.displayName.toLocaleLowerCase().includes(normalizedQuery) ||
+      country.regionCode.toLocaleLowerCase().includes(normalizedQuery) ||
+      country.callingCode.includes(normalizedQuery)
+  )
 }
 
 const getPhoneError = (
@@ -146,13 +129,10 @@ const getPhoneError = (
   return invalidNumberMessage
 }
 
-const resolvePhoneCountryOpacity = (enabled: boolean, pressed: boolean): number => (
+const resolvePhoneCountryOpacity = (enabled: boolean, pressed: boolean): number =>
   enabled ? resolveLumenButtonOpacity(false, pressed) : 0.52
-)
 
-const resolvePhonePickerVisible = (enabled: boolean, visible: boolean): boolean => (
-  enabled && visible
-)
+const resolvePhonePickerVisible = (enabled: boolean, visible: boolean): boolean => enabled && visible
 
 const LumenPhoneCountryPicker = ({
   countries,
@@ -168,19 +148,9 @@ const LumenPhoneCountryPicker = ({
   const theme = useLumenTheme()
 
   return (
-    <LumenSheet
-      onDismiss={dismiss}
-      scrollable={false}
-      title={labels.countryPickerTitle}
-      visible={visible}
-    >
+    <LumenSheet onDismiss={dismiss} scrollable={false} title={labels.countryPickerTitle} visible={visible}>
       <View style={{ gap: theme.spacing.md }}>
-        <LumenSearchField
-          editable={enabled}
-          onChangeText={setQuery}
-          prompt={labels.countrySearchLabel}
-          value={query}
-        />
+        <LumenSearchField editable={enabled} onChangeText={setQuery} prompt={labels.countrySearchLabel} value={query} />
         <FlatList
           data={countries}
           keyboardShouldPersistTaps="handled"
@@ -216,11 +186,7 @@ const LumenPhoneCountryPicker = ({
                     fontWeight: String(theme.fontWeights.medium) as TextStyle['fontWeight']
                   }}
                 >
-                  {country.displayName}
-                  {' '}
-                  (
-                  {country.callingCode}
-                  )
+                  {country.displayName} ({country.callingCode})
                 </Text>
                 {selected ? <LumenIcon decorative name="check" size="sm" /> : null}
               </Pressable>
@@ -274,12 +240,7 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
     [availableCountries, phoneOptions, props.value]
   )
 
-  const effectiveError = getPhoneError(
-    props.errorMessage,
-    labels.invalidNumberMessage,
-    showValidationError,
-    value
-  )
+  const effectiveError = getPhoneError(props.errorMessage, labels.invalidNumberMessage, showValidationError, value)
 
   const dismissPicker = (): void => {
     setPickerVisible(false)
@@ -288,12 +249,7 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
   }
 
   const selectCountry = (country: LumenPhoneCountry): void => {
-    props.onValueChange(resolveLumenPhoneInputValue(
-      availableCountries,
-      country,
-      value.nationalNumber,
-      phoneOptions
-    ))
+    props.onValueChange(resolveLumenPhoneInputValue(availableCountries, country, value.nationalNumber, phoneOptions))
 
     dismissPicker()
   }
@@ -327,7 +283,19 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
         label={label}
         required={required}
       >
-        <View style={{ alignItems: 'stretch', flexDirection: 'row', gap: 0, backgroundColor: props.readOnly ? theme.colors.surfaceMuted : theme.colors.surface, borderColor: theme.colors[phoneBorderToken(effectiveError, numberFocused)], borderWidth: 1, borderRadius: theme.radii.sm, overflow: 'hidden', opacity: enabled ? 1 : 0.52 }}>
+        <View
+          style={{
+            alignItems: 'stretch',
+            flexDirection: 'row',
+            gap: 0,
+            backgroundColor: props.readOnly ? theme.colors.surfaceMuted : theme.colors.surface,
+            borderColor: theme.colors[phoneBorderToken(effectiveError, numberFocused)],
+            borderWidth: 1,
+            borderRadius: theme.radii.sm,
+            overflow: 'hidden',
+            opacity: enabled ? 1 : 0.52
+          }}
+        >
           <Pressable
             accessibilityLabel={`${labels.countrySelectorLabel}, ${value.country.displayName}, ${value.country.callingCode}`}
             accessibilityRole="button"
@@ -379,12 +347,7 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
               setNumberFocused(false)
             }}
             onChangeText={input => {
-              props.onValueChange(resolveLumenPhoneInputValue(
-                availableCountries,
-                value.country,
-                input,
-                phoneOptions
-              ))
+              props.onValueChange(resolveLumenPhoneInputValue(availableCountries, value.country, input, phoneOptions))
             }}
             placeholder={labels.numberLabel}
             placeholderTextColor={theme.colors.inkMuted}

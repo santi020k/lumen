@@ -17,9 +17,8 @@ export interface BuildSnippetsOptions {
 
 const lumenNames = new Set<string>(lumenComponentNames)
 
-const isUppercase = (character: string | undefined): boolean => (
+const isUppercase = (character: string | undefined): boolean =>
   character !== undefined && character >= 'A' && character <= 'Z'
-)
 
 const toKebabCase = (name: string): string => {
   const output: string[] = []
@@ -39,27 +38,16 @@ const toKebabCase = (name: string): string => {
   return output.join('')
 }
 
-const valueDefaultTags = [
-  'Checkbox',
-  'DatePicker',
-  'Input',
-  'InputOTP',
-  'Slider',
-  'Switch',
-  'Textarea'
-]
+const valueDefaultTags = ['Checkbox', 'DatePicker', 'Input', 'InputOTP', 'Slider', 'Switch', 'Textarea']
 
-const valueDefaultPattern = new RegExp(
-  `<(${valueDefaultTags.join('|')})([^>]*?) value="`, 'g'
-)
+const valueDefaultPattern = new RegExp(`<(${valueDefaultTags.join('|')})([^>]*?) value="`, 'g')
 
 const splitExample = (raw: string) => {
   const match = /^---\n([\S\s]*?)\n---\n\n?([\S\s]*)$/.exec(raw.trim())
   const frontmatter = match?.[1]
   const body = match?.[2]
 
-  if (frontmatter === undefined || body === undefined)
-    return { body: raw.trim(), frontmatter: '' }
+  if (frontmatter === undefined || body === undefined) return { body: raw.trim(), frontmatter: '' }
 
   return { body: body.trim(), frontmatter: frontmatter.trim() }
 }
@@ -72,9 +60,7 @@ interface MarkupTag {
   selfClosing: boolean
 }
 
-const isWhitespace = (character: string | undefined): boolean => (
-  character !== undefined && /\s/u.test(character)
-)
+const isWhitespace = (character: string | undefined): boolean => character !== undefined && /\s/u.test(character)
 
 const quotedEnd = (source: string, start: number): number => {
   const quote = source[start]
@@ -87,9 +73,7 @@ const quotedEnd = (source: string, start: number): number => {
   return source.length
 }
 
-const isQuote = (character: string | undefined): boolean => (
-  character === '"' || character === '\'' || character === '`'
-)
+const isQuote = (character: string | undefined): boolean => character === '"' || character === "'" || character === '`'
 
 const delimitedEnd = (source: string, start: number, delimiter: string): number => {
   const end = source.indexOf(delimiter, start)
@@ -138,9 +122,7 @@ const expressionEnd = (source: string, start: number): number => {
   return source.length
 }
 
-const isNameCharacter = (character: string | undefined): boolean => (
-  character !== undefined && /[\w:-]/u.test(character)
-)
+const isNameCharacter = (character: string | undefined): boolean => character !== undefined && /[\w:-]/u.test(character)
 
 const markupTag = (source: string, start: number): MarkupTag | undefined => {
   let cursor = start + 1
@@ -378,9 +360,8 @@ const toAstroSnippet = (raw: string): string => {
 
 const uppercaseCssSegment = (_match: string, letter: string) => letter.toUpperCase()
 
-const toCssCamelCase = (property: string) => property.startsWith('--') ?
-  property :
-  property.replaceAll(/-([a-z])/g, uppercaseCssSegment)
+const toCssCamelCase = (property: string) =>
+  property.startsWith('--') ? property : property.replaceAll(/-([a-z])/g, uppercaseCssSegment)
 
 const toReactStyleObject = (css: string) => {
   const declarations = css
@@ -390,9 +371,7 @@ const toReactStyleObject = (css: string) => {
     .map(declaration => {
       const separatorIndex = declaration.indexOf(':')
 
-      const property = toCssCamelCase(
-        declaration.slice(0, separatorIndex).trim()
-      )
+      const property = toCssCamelCase(declaration.slice(0, separatorIndex).trim())
 
       const value = declaration.slice(separatorIndex + 1).trim()
 
@@ -402,62 +381,63 @@ const toReactStyleObject = (css: string) => {
   return `{{ ${declarations.join(', ')} }}`
 }
 
-const expandAstroShorthand = (source: string): string => transformMarkup(source, (tag, start) => {
-  if (tag.closing) return { end: tag.end, text: source.slice(start, tag.end) }
+const expandAstroShorthand = (source: string): string =>
+  transformMarkup(source, (tag, start) => {
+    if (tag.closing) return { end: tag.end, text: source.slice(start, tag.end) }
 
-  const output = [source.slice(start, tag.nameEnd)]
-  let cursor = tag.nameEnd
+    const output = [source.slice(start, tag.nameEnd)]
+    let cursor = tag.nameEnd
 
-  while (cursor < tag.end) {
-    const character = source[cursor]
+    while (cursor < tag.end) {
+      const character = source[cursor]
 
-    if (isQuote(character)) {
-      const end = quotedEnd(source, cursor)
+      if (isQuote(character)) {
+        const end = quotedEnd(source, cursor)
 
-      output.push(source.slice(cursor, end))
+        output.push(source.slice(cursor, end))
 
-      cursor = end
-    } else if (character === '{') {
-      const end = expressionEnd(source, cursor)
-      const expression = source.slice(cursor + 1, end - 1)
-      const shorthand = /^[A-Za-z_$][\w$]*$/u.test(expression) && isWhitespace(source[cursor - 1])
+        cursor = end
+      } else if (character === '{') {
+        const end = expressionEnd(source, cursor)
+        const expression = source.slice(cursor + 1, end - 1)
+        const shorthand = /^[A-Za-z_$][\w$]*$/u.test(expression) && isWhitespace(source[cursor - 1])
 
-      output.push(shorthand ? `${expression}={${expression}}` : source.slice(cursor, end))
+        output.push(shorthand ? `${expression}={${expression}}` : source.slice(cursor, end))
 
-      cursor = end
-    } else {
-      output.push(character ?? '')
+        cursor = end
+      } else {
+        output.push(character ?? '')
 
-      cursor += 1
+        cursor += 1
+      }
     }
-  }
 
-  return { end: tag.end, text: output.join('') }
-})
+    return { end: tag.end, text: output.join('') }
+  })
 
-const normalizeReactTextarea = (source: string): string => transformMarkup(source, (tag, start) => {
-  if (tag.name !== 'Textarea' || tag.closing || tag.selfClosing)
-    return { end: tag.end, text: source.slice(start, tag.end) }
+const normalizeReactTextarea = (source: string): string =>
+  transformMarkup(source, (tag, start) => {
+    if (tag.name !== 'Textarea' || tag.closing || tag.selfClosing)
+      return { end: tag.end, text: source.slice(start, tag.end) }
 
-  let closing = tag.end
+    let closing = tag.end
 
-  while (closing < source.length && source[closing] !== '<' && source[closing] !== '{') closing += 1
+    while (closing < source.length && source[closing] !== '<' && source[closing] !== '{') closing += 1
 
-  const value = source.slice(tag.end, closing)
+    const value = source.slice(tag.end, closing)
 
-  if (!source.startsWith('</Textarea>', closing))
-    return { end: tag.end, text: source.slice(start, tag.end) }
+    if (!source.startsWith('</Textarea>', closing)) return { end: tag.end, text: source.slice(start, tag.end) }
 
-  return {
-    end: closing + '</Textarea>'.length,
-    text: `${source.slice(start, tag.end - 1)} defaultValue={${JSON.stringify(value)}} />`
-  }
-})
+    return {
+      end: closing + '</Textarea>'.length,
+      text: `${source.slice(start, tag.end - 1)} defaultValue={${JSON.stringify(value)}} />`
+    }
+  })
 
-const toReactBody = (body: string, styles: string[]) => expandAstroShorthand(normalizeReactTextarea(body))
-  .replaceAll(valueDefaultPattern, '<$1$2 defaultValue="')
-  .replaceAll(
-    /(?<=\s)style="([^"]*)"/g, (_match, css: string) => {
+const toReactBody = (body: string, styles: string[]) =>
+  expandAstroShorthand(normalizeReactTextarea(body))
+    .replaceAll(valueDefaultPattern, '<$1$2 defaultValue="')
+    .replaceAll(/(?<=\s)style="([^"]*)"/g, (_match, css: string) => {
       const value = toReactStyleObject(css)
 
       if (!css.includes('--')) return `style=${value}`
@@ -467,33 +447,36 @@ const toReactBody = (body: string, styles: string[]) => expandAstroShorthand(nor
       styles.push(`const ${name}: CSSProperties & Record<\`--\${string}\`, string | number> = ${value.slice(1, -1)}`)
 
       return `style={${name}}`
-    }
-  )
-  .replaceAll(/(?<=\s)class=/g, 'className=')
-  .replaceAll(/(?<=\s)for=/g, 'htmlFor=')
-  .replaceAll(/(?<=\s)checked(?=[\s/>])/g, 'defaultChecked')
-  .replaceAll(/(?<=\s)stroke-width=/g, 'strokeWidth=')
-  .replaceAll(/(?<=\s)stop-color=/g, 'stopColor=')
-  .replaceAll(/(?<=\s)stop-opacity=/g, 'stopOpacity=')
-  .replaceAll(/(?<=\s)maxlength=/g, 'maxLength=')
-  .replaceAll(/(?<=\s)inputmode=/g, 'inputMode=')
-  .replaceAll(/(?<=\s)tabindex=/g, 'tabIndex=')
-  .replaceAll(/(?<=\s)contenteditable=/g, 'contentEditable=')
-  .replaceAll(/(?<=\s)spellcheck=/g, 'spellCheck=')
-  .replaceAll(/(?<=\s)autocomplete=/g, 'autoComplete=')
-  .replaceAll(/(?<=\s)datetime=/g, 'dateTime=')
-  .replaceAll(/(?<=\s)readonly(?=[\s/>])/g, 'readOnly')
-  .replaceAll(/(?<=\s)(tabIndex|aria-level)="(-?\d+)"/g, '$1={$2}')
-  .replaceAll(/<!--([\s\S]*?)-->/g, '{/*$1*/}')
+    })
+    .replaceAll(/(?<=\s)class=/g, 'className=')
+    .replaceAll(/(?<=\s)for=/g, 'htmlFor=')
+    .replaceAll(/(?<=\s)checked(?=[\s/>])/g, 'defaultChecked')
+    .replaceAll(/(?<=\s)stroke-width=/g, 'strokeWidth=')
+    .replaceAll(/(?<=\s)stop-color=/g, 'stopColor=')
+    .replaceAll(/(?<=\s)stop-opacity=/g, 'stopOpacity=')
+    .replaceAll(/(?<=\s)maxlength=/g, 'maxLength=')
+    .replaceAll(/(?<=\s)inputmode=/g, 'inputMode=')
+    .replaceAll(/(?<=\s)tabindex=/g, 'tabIndex=')
+    .replaceAll(/(?<=\s)contenteditable=/g, 'contentEditable=')
+    .replaceAll(/(?<=\s)spellcheck=/g, 'spellCheck=')
+    .replaceAll(/(?<=\s)autocomplete=/g, 'autoComplete=')
+    .replaceAll(/(?<=\s)datetime=/g, 'dateTime=')
+    .replaceAll(/(?<=\s)readonly(?=[\s/>])/g, 'readOnly')
+    .replaceAll(/(?<=\s)(tabIndex|aria-level)="(-?\d+)"/g, '$1={$2}')
+    .replaceAll(/<!--([\s\S]*?)-->/g, '{/*$1*/}')
 
 const reactDeclarations = (frontmatter: string): string => {
   const source = ts.createSourceFile('example.ts', frontmatter, ts.ScriptTarget.Latest, true)
 
-  return source.statements.filter(statement => (
-    !ts.isImportDeclaration(statement) ||
-    !ts.isStringLiteral(statement.moduleSpecifier) ||
-    statement.moduleSpecifier.text !== '@santi020k/lumen-astro'
-  )).map(statement => statement.getFullText(source).trim()).join('\n\n')
+  return source.statements
+    .filter(
+      statement =>
+        !ts.isImportDeclaration(statement) ||
+        !ts.isStringLiteral(statement.moduleSpecifier) ||
+        statement.moduleSpecifier.text !== '@santi020k/lumen-astro'
+    )
+    .map(statement => statement.getFullText(source).trim())
+    .join('\n\n')
 }
 
 const toReactSnippet = (body: string, frontmatter: string): string => {
@@ -501,13 +484,19 @@ const toReactSnippet = (body: string, frontmatter: string): string => {
   const components = usedComponents(cleanBody)
   const source = ts.createSourceFile('example.ts', frontmatter, ts.ScriptTarget.Latest, true)
 
-  const imports = source.statements.filter(statement => ts.isImportDeclaration(statement) &&
-    ts.isStringLiteral(statement.moduleSpecifier) &&
-    statement.moduleSpecifier.text === '@santi020k/lumen-astro')
+  const imports = source.statements.filter(
+    statement =>
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === '@santi020k/lumen-astro'
+  )
 
-  const importLine = imports.length > 0 ?
-    imports.map(statement => statement.getText(source).replaceAll('@santi020k/lumen-astro', '@santi020k/lumen-react')).join('\n') :
-    `import { ${components.join(', ')} } from '@santi020k/lumen-react'`
+  const importLine =
+    imports.length > 0
+      ? imports
+          .map(statement => statement.getText(source).replaceAll('@santi020k/lumen-astro', '@santi020k/lumen-react'))
+          .join('\n')
+      : `import { ${components.join(', ')} } from '@santi020k/lumen-react'`
 
   const styles: string[] = []
 
@@ -518,9 +507,7 @@ const toReactSnippet = (body: string, frontmatter: string): string => {
 
   const declarations = [reactDeclarations(frontmatter), ...styles].filter(Boolean).join('\n\n')
 
-  const styleImport = styles.length > 0 ?
-    'import type { CSSProperties } from \'react\'\n' :
-    ''
+  const styleImport = styles.length > 0 ? "import type { CSSProperties } from 'react'\n" : ''
 
   return `${styleImport}${importLine}\n\n${declarations ? `${declarations}\n\n` : ''}export const Example = () => (\n  <>\n${indented}\n  </>\n)\n`
 }
@@ -559,19 +546,29 @@ const toElementsSnippet = (body: string, registrations?: string[]): string => {
     text: elementsTag(source, tag)
   }))
 
-  const header = registrations ?
-    `<script type="module">
+  const header = registrations
+    ? `<script type="module">
   import { defineLumenElements } from '@santi020k/lumen-elements/define'
 
   defineLumenElements([${registrations.map(name => `'${name}'`).join(', ')}])
-</script>` :
-    elementsHeader
+</script>`
+    : elementsHeader
 
   return `${header}\n\n${output}\n`
 }
 
 const elementsDataCharts = new Set([
-  'BarChart', 'CalendarHeatmap', 'ComboChart', 'Heatmap', 'LineChart', 'PieChart', 'RangeChart', 'ScatterChart', 'Sparkline', 'Histogram', 'WaterfallChart'
+  'BarChart',
+  'CalendarHeatmap',
+  'ComboChart',
+  'Heatmap',
+  'LineChart',
+  'PieChart',
+  'RangeChart',
+  'ScatterChart',
+  'Sparkline',
+  'Histogram',
+  'WaterfallChart'
 ])
 
 const snippetAttribute = (body: string, start: number) => {
@@ -587,9 +584,8 @@ const snippetAttribute = (body: string, start: number) => {
   const valueStart = body[afterName] === '=' ? whitespaceEnd(body, afterName + 1) : undefined
   const end = valueStart === undefined ? nameEnd : attributeValueEnd(body, valueStart)
 
-  const expression = valueStart !== undefined && body[valueStart] === '{' ?
-    body.slice(valueStart + 1, end - 1).trim() :
-    undefined
+  const expression =
+    valueStart !== undefined && body[valueStart] === '{' ? body.slice(valueStart + 1, end - 1).trim() : undefined
 
   const value = valueStart === undefined ? undefined : body.slice(valueStart, end)
 
@@ -597,7 +593,7 @@ const snippetAttribute = (body: string, start: number) => {
 }
 
 const statContentChild = (name: string, value: string | undefined): string | undefined => {
-  if (!['label', 'value'].includes(name) || !value || !['"', '\''].includes(value[0] ?? '')) return undefined
+  if (!['label', 'value'].includes(name) || !value || !['"', "'"].includes(value[0] ?? '')) return undefined
 
   const component = name === 'label' ? 'StatLabel' : 'StatValue'
   const text = value.slice(1, -1).replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -605,30 +601,31 @@ const statContentChild = (name: string, value: string | undefined): string | und
   return `<${component}>${text}</${component}>`
 }
 
-const elementsStatContent = (body: string): string => transformMarkup(body, (tag, start) => {
-  if (tag.name !== 'Stat' || !tag.selfClosing) return { end: tag.end, text: body.slice(start, tag.end) }
+const elementsStatContent = (body: string): string =>
+  transformMarkup(body, (tag, start) => {
+    if (tag.name !== 'Stat' || !tag.selfClosing) return { end: tag.end, text: body.slice(start, tag.end) }
 
-  const attributes: string[] = []
-  const children: string[] = []
-  const end = tag.end - 2
-  let cursor = tag.nameEnd
+    const attributes: string[] = []
+    const children: string[] = []
+    const end = tag.end - 2
+    let cursor = tag.nameEnd
 
-  while (cursor < end) {
-    const nameStart = whitespaceEnd(body, cursor)
+    while (cursor < end) {
+      const nameStart = whitespaceEnd(body, cursor)
 
-    if (nameStart >= end) break
+      if (nameStart >= end) break
 
-    const attribute = snippetAttribute(body, nameStart)
-    const child = statContentChild(attribute.name, attribute.value)
+      const attribute = snippetAttribute(body, nameStart)
+      const child = statContentChild(attribute.name, attribute.value)
 
-    if (child) children.push(child)
-    else attributes.push(body.slice(cursor, attribute.end))
+      if (child) children.push(child)
+      else attributes.push(body.slice(cursor, attribute.end))
 
-    cursor = attribute.end
-  }
+      cursor = attribute.end
+    }
 
-  return { end: tag.end, text: `<Stat${attributes.join('')}>${children.join('')}</Stat>` }
-})
+    return { end: tag.end, text: `<Stat${attributes.join('')}>${children.join('')}</Stat>` }
+  })
 
 const chartDataBinding = (body: string, name: string, attribute: string, id: string) => {
   let expression = attribute
@@ -677,9 +674,11 @@ const toElementsDataChartSnippet = (name: string, body: string, frontmatter: str
   const dataExpression = name === 'PieChart' ? `[${binding.expression}]` : binding.expression
   const markup = toElementsSnippet(binding.markup, usedComponents(binding.markup))
 
-  const declarations = ts.transpileModule(reactDeclarations(frontmatter), {
-    compilerOptions: { target: ts.ScriptTarget.ESNext }
-  }).outputText.trim()
+  const declarations = ts
+    .transpileModule(reactDeclarations(frontmatter), {
+      compilerOptions: { target: ts.ScriptTarget.ESNext }
+    })
+    .outputText.trim()
 
   return `${markup}
 <script type="module">
@@ -1573,9 +1572,9 @@ elementsOverrides.WorldMapSolid = (elementsOverrides.WorldMap ?? '').replaceAll(
 elementsOverrides.WorldMapRegions = elementsOverrides.WorldMapSolid.replaceAll(
   'variant="solid" animated="false" labels=\'{"JP":"日本"}\' list-label="Explore a country"',
   'initial-view="highlighted" variant="solid" animated="false"'
-).replaceAll('["CO", "JP", "PT"]', '["PT", "ES", "CH", "DE", "IT"]').replaceAll(
-  'Sample destinations with a solid map style', 'Sample European destinations'
 )
+  .replaceAll('["CO", "JP", "PT"]', '["PT", "ES", "CH", "DE", "IT"]')
+  .replaceAll('Sample destinations with a solid map style', 'Sample European destinations')
 
 const toDioxusSnippets = (name: string, options: BuildSnippetsOptions): FrameworkSnippet[] => {
   const code = options.dioxus === false ? undefined : getDioxusExample(name)
@@ -1583,11 +1582,7 @@ const toDioxusSnippets = (name: string, options: BuildSnippetsOptions): Framewor
   return code === undefined ? [] : [{ code, label: 'Dioxus', lang: 'rust' }]
 }
 
-export const buildSnippets = (
-  name: string,
-  raw: string,
-  options: BuildSnippetsOptions = {}
-): FrameworkSnippet[] => {
+export const buildSnippets = (name: string, raw: string, options: BuildSnippetsOptions = {}): FrameworkSnippet[] => {
   const { body, frontmatter } = splitExample(raw)
   let reactBody = body
 
@@ -1596,9 +1591,13 @@ export const buildSnippets = (
   else if (name === 'PhoneInput')
     reactBody = transformMarkup(body, (tag, start) => ({
       end: tag.end,
-      text: tag.name === 'PhoneInput' && !tag.closing ?
-        body.slice(start, tag.end).replaceAll('countryValue=', 'defaultCountryValue=').replaceAll(' value=', ' defaultValue=') :
-        body.slice(start, tag.end)
+      text:
+        tag.name === 'PhoneInput' && !tag.closing
+          ? body
+              .slice(start, tag.end)
+              .replaceAll('countryValue=', 'defaultCountryValue=')
+              .replaceAll(' value=', ' defaultValue=')
+          : body.slice(start, tag.end)
     }))
 
   return [
@@ -1609,9 +1608,9 @@ export const buildSnippets = (
       lang: 'tsx'
     },
     {
-      code: elementsOverrides[name] ?? (elementsDataCharts.has(name) ?
-        toElementsDataChartSnippet(name, body, frontmatter) :
-        toElementsSnippet(body)),
+      code:
+        elementsOverrides[name] ??
+        (elementsDataCharts.has(name) ? toElementsDataChartSnippet(name, body, frontmatter) : toElementsSnippet(body)),
       label: 'Elements',
       lang: 'html'
     },

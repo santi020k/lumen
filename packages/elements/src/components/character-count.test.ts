@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // cspell:words Queda Quedan
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it } from 'vitest'
 
 import { defineLumenCharacterCount, LumenCharacterCountElement } from './character-count.js'
 
@@ -35,8 +35,9 @@ afterEach(() => {
 })
 
 describe('lumen-character-count', () => {
-  test('renders the value and announcer parts, links the control, and counts input', () => {
-    document.body.innerHTML = '<textarea id="bio"></textarea><lumen-character-count for="bio" max="5"></lumen-character-count>'
+  it('renders the value and announcer parts, links the control, and counts input', () => {
+    document.body.innerHTML =
+      '<textarea id="bio"></textarea><lumen-character-count for="bio" max="5"></lumen-character-count>'
 
     const element = queryOf('lumen-character-count', LumenCharacterCountElement)
     const control = queryOf('#bio', HTMLTextAreaElement)
@@ -56,7 +57,7 @@ describe('lumen-character-count', () => {
     expect(element.snapshot?.remaining).toBe(-1)
   })
 
-  test('reads plural templates and thresholds from attributes', () => {
+  it('reads plural templates and thresholds from attributes', () => {
     document.body.innerHTML = `<input id="title"><lumen-character-count for="title" max="3" announce-at="1"
       remaining-label='{"one":"Queda {count}","other":"Quedan {count}"}'></lumen-character-count>`
 
@@ -73,8 +74,9 @@ describe('lumen-character-count', () => {
     expect(announcer.textContent).toBe('Queda 1')
   })
 
-  test('updates when the limit changes and unlinks when removed', () => {
-    document.body.innerHTML = '<input id="name" value="abc"><lumen-character-count for="name" max="10"></lumen-character-count>'
+  it('updates when the limit changes and unlinks when removed', () => {
+    document.body.innerHTML =
+      '<input id="name" value="abc"><lumen-character-count for="name" max="10"></lumen-character-count>'
 
     const element = queryOf('lumen-character-count', LumenCharacterCountElement)
     const control = queryOf('#name', HTMLInputElement)

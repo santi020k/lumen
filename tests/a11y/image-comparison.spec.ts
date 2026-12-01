@@ -25,8 +25,10 @@ for (const direction of ['ltr', 'rtl']) {
       const ratio = direction === 'ltr' ? value / 100 : 1 - value / 100
       const dividerEdge = direction === 'ltr' ? divider.x : divider.x + divider.width
       expect(dividerEdge).toBeCloseTo(bounds.x + bounds.width * ratio, 1)
-      await expect(comparison.locator('.ui-image-comparison__after')).toHaveCSS('clip-path',
-        direction === 'ltr' ? `inset(0px ${100 - value}% 0px 0px)` : `inset(0px 0px 0px ${100 - value}%)`)
+      await expect(comparison.locator('.ui-image-comparison__after')).toHaveCSS(
+        'clip-path',
+        direction === 'ltr' ? `inset(0px ${100 - value}% 0px 0px)` : `inset(0px 0px 0px ${100 - value}%)`
+      )
       await expect(range).toHaveAttribute('aria-valuetext', `${value}% Color adjusted`)
     }
   })
@@ -49,22 +51,32 @@ for (const width of [320, 1440]) {
       const comparison = page.locator('.ui-image-comparison')
       const range = comparison.getByRole('slider', { name: 'Compare the landscape treatment' })
 
-      await expect.poll(async () => ({ disabled: await range.isDisabled(), runtimeErrors })).toEqual({ disabled: false, runtimeErrors: [] })
+      await expect
+        .poll(async () => ({ disabled: await range.isDisabled(), runtimeErrors }))
+        .toEqual({ disabled: false, runtimeErrors: [] })
       await expect(comparison.locator('img')).toHaveCount(2)
-      await expect.poll(() => comparison.locator('img').evaluateAll(images => images.every(
-        image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
-      ))).toBe(true)
+      await expect
+        .poll(() =>
+          comparison
+            .locator('img')
+            .evaluateAll(images =>
+              images.every(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)
+            )
+        )
+        .toBe(true)
       const initial = await comparison.locator('img').first().boundingBox()
 
       if (!initial) throw new Error('Expected visible comparison media')
 
       for (const key of ['Home', 'ArrowRight', 'End', 'ArrowLeft']) {
         await range.press(key)
-        const frames = await comparison.locator('img').evaluateAll(images => images.map(image => {
-          const { x, y, width: imageWidth, height } = image.getBoundingClientRect()
+        const frames = await comparison.locator('img').evaluateAll(images =>
+          images.map(image => {
+            const { x, y, width: imageWidth, height } = image.getBoundingClientRect()
 
-          return { x, y, width: imageWidth, height }
-        }))
+            return { x, y, width: imageWidth, height }
+          })
+        )
 
         expect(frames[0]).toEqual(frames[1])
         expect(frames[0]?.width).toBe(initial.width)

@@ -2,10 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 const rootUrl = new URL('../', import.meta.url)
 
-const contract = await readFile(
-  new URL('registry/figma-theme-tokens.json', rootUrl),
-  'utf8'
-).then(JSON.parse)
+const contract = await readFile(new URL('registry/figma-theme-tokens.json', rootUrl), 'utf8').then(JSON.parse)
 
 const readBlock = (css, marker) => {
   const markerIndex = css.indexOf(marker)
@@ -27,10 +24,7 @@ const readBlock = (css, marker) => {
 }
 
 const readTokens = block =>
-  Object.fromEntries(
-    [...block.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)]
-      .map(([, name, value]) => [name, value.trim()])
-  )
+  Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
 
 const cssByFile = new Map()
 
@@ -84,9 +78,7 @@ for (const [mode, guardrail] of Object.entries(contract.guardrails ?? {})) {
   if (guardrail.mustDifferFrom) {
     const fallback = guardrail.mustDifferFrom
 
-    const fallbackTokens = readTokens(
-      readBlock(await readCss(fallback.file), fallback.selector)
-    )
+    const fallbackTokens = readTokens(readBlock(await readCss(fallback.file), fallback.selector))
 
     const tokenNames = Object.keys(expected)
     const copiedFallback = tokenNames.every(token => fallbackTokens[token] === expected[token])
@@ -105,11 +97,9 @@ for (const [mode, guardrail] of Object.entries(contract.guardrails ?? {})) {
 if (mismatches.length > 0) {
   process.stderr.write('Figma theme token contract mismatch:\n')
 
-  process.stderr.write(JSON.stringify(mismatches, null, 2) + '\n')
+  process.stderr.write(`${JSON.stringify(mismatches, null, 2)}\n`)
 
   process.exitCode = 1
 } else {
-  process.stdout.write(
-    `Figma theme token contract matches ${sources.length} authoritative CSS theme blocks.\n`
-  )
+  process.stdout.write(`Figma theme token contract matches ${sources.length} authoritative CSS theme blocks.\n`)
 }

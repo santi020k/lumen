@@ -14,13 +14,7 @@ export interface Props extends HTMLAttributes<'div'> {
   readonly?: boolean
 }
 
-const {
-  class: className,
-  value = 0,
-  max = 5,
-  readonly = false,
-  ...props
-} = Astro.props
+const { class: className, value = 0, max = 5, readonly = false, ...props } = Astro.props
 
 const stars = Array.from({ length: max }, (_, i) => i + 1)
 ---

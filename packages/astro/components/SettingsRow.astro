@@ -20,23 +20,13 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
   label?: string
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  controlId,
-  description,
-  id,
-  label,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', controlId, description, id, label, ...rest } = Astro.props
 
 const ids = resolveLumenSettingsRowIds(controlId, id ?? `ui-settings-row-${Math.random().toString(36).slice(2)}`)
 const LabelTag = ids.controlId ? 'label' : 'span'
 const hasDescription = Boolean(description) || Astro.slots.has('description')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-settings-row'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-settings-row'], classProp, className)
 ---
 
 <div

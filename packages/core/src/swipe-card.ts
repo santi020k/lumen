@@ -37,19 +37,14 @@ export const lumenSwipeCardFlickDistance = 24
 /** Travel in pixels before a drag is locked to the horizontal or vertical axis. */
 export const lumenSwipeCardAxisSlop = 8
 
-export const isLumenSwipeCardDirection = (value: unknown): value is LumenSwipeCardDirection => (
+export const isLumenSwipeCardDirection = (value: unknown): value is LumenSwipeCardDirection =>
   value === 'start' || value === 'end'
-)
 
-export const isLumenSwipeCardTone = (value: unknown): value is LumenSwipeCardTone => (
+export const isLumenSwipeCardTone = (value: unknown): value is LumenSwipeCardTone =>
   typeof value === 'string' && (lumenSwipeCardTones as readonly string[]).includes(value)
-)
 
 /** Default tones: a quiet start (skip) and a branded end (save). */
-export const resolveLumenSwipeCardTone = (
-  direction: LumenSwipeCardDirection,
-  tone: unknown
-): LumenSwipeCardTone => {
+export const resolveLumenSwipeCardTone = (direction: LumenSwipeCardDirection, tone: unknown): LumenSwipeCardTone => {
   if (isLumenSwipeCardTone(tone)) return tone
 
   return direction === 'start' ? 'neutral' : 'brand'
@@ -58,23 +53,18 @@ export const resolveLumenSwipeCardTone = (
 const finite = (value: number): number => (Number.isFinite(value) ? value : 0)
 
 /** Distance in pixels a drag must travel on a card of `width` to commit. */
-export const getLumenSwipeCardCommitDistance = (
-  width: number,
-  ratio: number = lumenSwipeCardDistanceRatio
-): number => Math.max(Math.max(finite(width), 0) * finite(ratio), lumenSwipeCardMinDistance)
+export const getLumenSwipeCardCommitDistance = (width: number, ratio: number = lumenSwipeCardDistanceRatio): number =>
+  Math.max(Math.max(finite(width), 0) * finite(ratio), lumenSwipeCardMinDistance)
 
 /** Logical direction of a physical horizontal movement. Zero has no direction. */
-export const resolveLumenSwipeCardDirection = (
-  deltaX: number,
-  rtl = false
-): LumenSwipeCardDirection | undefined => {
+export const resolveLumenSwipeCardDirection = (deltaX: number, rtl = false): LumenSwipeCardDirection | undefined => {
   const delta = finite(deltaX)
 
   if (delta === 0) return undefined
 
   const towardLeft = delta < 0
 
-  return towardLeft !== rtl ? 'start' : 'end'
+  return towardLeft === rtl ? 'end' : 'start'
 }
 
 /** Physical sign (-1 left, 1 right) a card travels when it leaves toward `direction`. */
@@ -85,10 +75,7 @@ export const getLumenSwipeCardPhysicalSign = (direction: LumenSwipeCardDirection
 }
 
 /** Maps ArrowLeft and ArrowRight to the logical action on that side of the card. */
-export const resolveLumenSwipeCardKeyDirection = (
-  key: string,
-  rtl = false
-): LumenSwipeCardDirection | undefined => {
+export const resolveLumenSwipeCardKeyDirection = (key: string, rtl = false): LumenSwipeCardDirection | undefined => {
   if (key === 'ArrowLeft') return rtl ? 'end' : 'start'
 
   if (key === 'ArrowRight') return rtl ? 'start' : 'end'
@@ -144,7 +131,8 @@ export const resolveLumenSwipeCardRelease = ({
 
   if (Math.abs(delta) >= getLumenSwipeCardCommitDistance(width, distanceRatio)) return direction
 
-  const flick = Math.abs(delta) >= lumenSwipeCardFlickDistance &&
+  const flick =
+    Math.abs(delta) >= lumenSwipeCardFlickDistance &&
     Math.sign(velocity) === Math.sign(delta) &&
     Math.abs(velocity) >= Math.max(finite(velocityThreshold), 0)
 
@@ -180,9 +168,8 @@ export const getLumenSwipeCardCueOpacity = (
 }
 
 /** Visual tilt in degrees while dragging, capped so content stays legible. */
-export const getLumenSwipeCardRotation = (deltaX: number, width: number, maxDegrees = 8): number => (
+export const getLumenSwipeCardRotation = (deltaX: number, width: number, maxDegrees = 8): number =>
   getLumenSwipeCardProgress(deltaX, width) * maxDegrees
-)
 
 interface VelocitySample {
   time: number

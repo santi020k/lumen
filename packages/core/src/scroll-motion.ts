@@ -6,7 +6,7 @@
 
 export const lumenViewProgressRanges = ['cover', 'contain', 'entry', 'exit'] as const
 
-export type LumenViewProgressRange = typeof lumenViewProgressRanges[number]
+export type LumenViewProgressRange = (typeof lumenViewProgressRanges)[number]
 
 export const lumenParallaxDefaultFrom = -6
 export const lumenParallaxDefaultTo = 6
@@ -64,4 +64,5 @@ export const lumenParallaxStyleProperties = (model: LumenParallaxModel): Record<
   ...(model.zoom === 1 ? {} : { '--ui-parallax-zoom': String(model.zoom) })
 })
 
-export const normalizeLumenViewProgressRange = (value: unknown): LumenViewProgressRange => lumenViewProgressRanges.find(range => range === value) ?? 'cover'
+export const normalizeLumenViewProgressRange = (value: unknown): LumenViewProgressRange =>
+  lumenViewProgressRanges.find(range => range === value) ?? 'cover'

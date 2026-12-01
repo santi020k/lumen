@@ -14,14 +14,22 @@ test('AmountField keeps controlled drafts host-owned and submits canonical strin
 
   const render = (value: string, disabled = false) => {
     act(() => {
-      root.render(createElement('form', {}, createElement(AmountField, { value,
-        name: 'amount',
-        locale: 'es-CO',
-        'aria-label': 'Monto COP',
-        disabled,
-        onValueChange: draft => {
-          drafts.push(draft)
-        } })))
+      root.render(
+        createElement(
+          'form',
+          {},
+          createElement(AmountField, {
+            value,
+            name: 'amount',
+            locale: 'es-CO',
+            'aria-label': 'Monto COP',
+            disabled,
+            onValueChange: draft => {
+              drafts.push(draft)
+            }
+          })
+        )
+      )
     })
   }
 
@@ -64,9 +72,18 @@ test('uncontrolled amount survives parent loading renders and resets its submitt
   const root = createRoot(container)
   const render = (disabled: boolean) => {
     act(() => {
-      root.render(createElement('form', {}, createElement(AmountField, {
-        defaultValue: '1234.50', name: 'amount', locale: 'es-CO', disabled
-      })))
+      root.render(
+        createElement(
+          'form',
+          {},
+          createElement(AmountField, {
+            defaultValue: '1234.50',
+            name: 'amount',
+            locale: 'es-CO',
+            disabled
+          })
+        )
+      )
     })
   }
 
@@ -152,15 +169,21 @@ test('AmountField applies range validity, required state and constraint mirrors 
   const root = createRoot(container)
   const render = (max: string) => {
     act(() => {
-      root.render(createElement('form', {}, createElement(AmountField, {
-        name: 'amount',
-        'aria-label': 'Amount',
-        required: true,
-        min: '10',
-        max,
-        rangeUnderflowMessage: 'Mínimo {min}',
-        defaultValue: '5'
-      })))
+      root.render(
+        createElement(
+          'form',
+          {},
+          createElement(AmountField, {
+            name: 'amount',
+            'aria-label': 'Amount',
+            required: true,
+            min: '10',
+            max,
+            rangeUnderflowMessage: 'Mínimo {min}',
+            defaultValue: '5'
+          })
+        )
+      )
     })
   }
 
@@ -209,7 +232,14 @@ test('AmountField reports an invalid bound without breaking sibling fields', () 
 
   try {
     act(() => {
-      root.render(createElement('div', {}, createElement(AmountField, { 'aria-label': 'Invalid', min: '1,000' }), createElement(AmountField, { 'aria-label': 'Valid' })))
+      root.render(
+        createElement(
+          'div',
+          {},
+          createElement(AmountField, { 'aria-label': 'Invalid', min: '1,000' }),
+          createElement(AmountField, { 'aria-label': 'Valid' })
+        )
+      )
     })
 
     const [invalid, valid] = container.querySelectorAll<HTMLInputElement>('[data-ui-amount-input]')
@@ -260,7 +290,14 @@ test('AmountField reports invalid bounds without reportError', () => {
   try {
     withoutReportError(() => {
       act(() => {
-        root.render(createElement('div', {}, createElement(AmountField, { 'aria-label': 'Invalid', max: '1e3' }), createElement(AmountField, { 'aria-label': 'Valid' })))
+        root.render(
+          createElement(
+            'div',
+            {},
+            createElement(AmountField, { 'aria-label': 'Invalid', max: '1e3' }),
+            createElement(AmountField, { 'aria-label': 'Valid' })
+          )
+        )
       })
 
       expect(() => vi.runAllTimers()).toThrow(RangeError)

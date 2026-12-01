@@ -21,15 +21,7 @@
       "id": "actions",
       "label": "Actions",
       "description": "Buttons, chips, menus, and operating-system actions.",
-      "componentIds": [
-        "button",
-        "button-group",
-        "chip",
-        "menu",
-        "share-button",
-        "tooltip",
-        "command"
-      ]
+      "componentIds": ["button", "button-group", "chip", "menu", "share-button", "tooltip", "command"]
     },
     {
       "id": "forms",
@@ -135,13 +127,7 @@
       "id": "navigation",
       "label": "Navigation",
       "description": "Dialogs, sheets, destination bars, and accessories.",
-      "componentIds": [
-        "alert-dialog",
-        "sheet",
-        "navigation-bar",
-        "breadcrumb",
-        "tour"
-      ]
+      "componentIds": ["alert-dialog", "sheet", "navigation-bar", "breadcrumb", "tour"]
     }
   ],
   "platformComponents": {

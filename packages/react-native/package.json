@@ -1,15 +1,31 @@
 {
   "name": "@santi020k/lumen-react-native",
   "version": "4.3.0",
-  "publishConfig": {
-    "access": "public"
-  },
   "description": "Native React foundations and primitives for Lumen UI.",
-  "type": "module",
+  "keywords": [
+    "accessible-ui",
+    "cross-platform",
+    "design-system",
+    "lumen",
+    "react-native",
+    "ui"
+  ],
+  "homepage": "https://lumen.santi020k.com/docs/react-native",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/react-native"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
   "sideEffects": false,
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -68,15 +84,18 @@
       "types": "./dist/themes/signal.d.ts",
       "import": "./dist/themes/signal.js"
     },
-    "./themes/kinjar": {
-      "types": "./dist/themes/kinjar.d.ts",
-      "import": "./dist/themes/kinjar.js"
-    },
     "./themes/classic": {
       "types": "./dist/themes/classic.d.ts",
       "import": "./dist/themes/classic.js"
+    },
+    "./themes/kinjar": {
+      "types": "./dist/themes/kinjar.d.ts",
+      "import": "./dist/themes/kinjar.js"
     }
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "fonts",
@@ -88,13 +107,11 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config ../../vitest.config.ts --project react-native",
     "test:coverage": "vitest run --config ../../vitest.config.ts --project react-native --coverage",
-    "lint": "eslint . --no-warn-ignored --max-warnings=0",
-    "lint:fix": "eslint . --fix --no-warn-ignored --max-warnings=0",
-    "clean": "rm -rf dist coverage"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
@@ -126,26 +143,7 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/santi020k/lumen.git",
-    "directory": "packages/react-native"
-  },
-  "homepage": "https://lumen.santi020k.com/docs/react-native",
-  "bugs": {
-    "url": "https://github.com/santi020k/lumen/issues"
-  },
-  "keywords": [
-    "accessible-ui",
-    "cross-platform",
-    "design-system",
-    "lumen",
-    "react-native",
-    "ui"
-  ],
-  "author": {
-    "name": "Santiago Molina",
-    "url": "https://santi020k.com"
-  },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  }
 }

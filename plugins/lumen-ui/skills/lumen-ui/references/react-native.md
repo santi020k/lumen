@@ -9,12 +9,7 @@ pnpm add @santi020k/lumen-react-native
 Mount one provider near the application root:
 
 ```tsx
-import {
-  LumenButton,
-  LumenProvider,
-  LumenSurface,
-  LumenText
-} from '@santi020k/lumen-react-native'
+import { LumenButton, LumenProvider, LumenSurface, LumenText } from '@santi020k/lumen-react-native'
 
 export function App() {
   return (

@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { items, variant = 'bar' } = Astro.props
-const sections = normalizePageNavigation(items === false ? [] : items ?? [])
+const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
 ---
 
 <div

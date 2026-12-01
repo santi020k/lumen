@@ -60,17 +60,19 @@ const syncDataTableSelection = (
       root.append(inputs)
     }
 
-    inputs.replaceChildren(...selectedValues.map(value => {
-      const input = document.createElement('input')
+    inputs.replaceChildren(
+      ...selectedValues.map(value => {
+        const input = document.createElement('input')
 
-      input.type = 'hidden'
+        input.type = 'hidden'
 
-      input.name = name
+        input.name = name
 
-      input.value = value
+        input.value = value
 
-      return input
-    }))
+        return input
+      })
+    )
   } else {
     inputs?.replaceChildren()
   }

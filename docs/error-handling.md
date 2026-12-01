@@ -7,14 +7,14 @@ stack traces, request bodies, credentials, or provider responses in the interfac
 
 ## Choose the smallest error surface
 
-| Situation | Component | Behavior |
-| --- | --- | --- |
-| One invalid control | `FieldError` | Connect the message to the control with `aria-describedby` or the framework adapter. |
-| Invalid submission | `ErrorSummary` | Summarize the problems and link to invalid controls. |
-| Persistent problem that coexists with content | `Alert` | Keep the message in the page until it is no longer relevant. |
-| Brief action or background failure | `Toast` | Use non-blocking feedback; do not hide required recovery in a disappearing toast. |
-| A region or page cannot show its primary content | `ErrorState` | Explain the failure, preserve safe context, and provide an application-owned recovery action. |
-| A destructive decision | `AlertDialog` | Confirm the consequence before the destructive action; this is not an error message. |
+| Situation                                        | Component      | Behavior                                                                                      |
+| ------------------------------------------------ | -------------- | --------------------------------------------------------------------------------------------- |
+| One invalid control                              | `FieldError`   | Connect the message to the control with `aria-describedby` or the framework adapter.          |
+| Invalid submission                               | `ErrorSummary` | Summarize the problems and link to invalid controls.                                          |
+| Persistent problem that coexists with content    | `Alert`        | Keep the message in the page until it is no longer relevant.                                  |
+| Brief action or background failure               | `Toast`        | Use non-blocking feedback; do not hide required recovery in a disappearing toast.             |
+| A region or page cannot show its primary content | `ErrorState`   | Explain the failure, preserve safe context, and provide an application-owned recovery action. |
+| A destructive decision                           | `AlertDialog`  | Confirm the consequence before the destructive action; this is not an error message.          |
 
 Use the offline kind only when the application knows connectivity is the relevant state. Do not
 translate every unknown request failure into “offline.” Keep a successful empty result in `Empty`
@@ -70,14 +70,14 @@ applications should follow their platform's focus model.
 
 ## Platform overview
 
-| Platform | Package | Component | Default announcement |
-| --- | --- | --- | --- |
-| Astro | `@santi020k/lumen-astro` | `ErrorState` | Off |
-| React | `@santi020k/lumen-react` | `ErrorState` | Off |
-| Web Components | `@santi020k/lumen-elements` | `<lumen-error-state>` | Application-authored ARIA |
-| React Native | `@santi020k/lumen-react-native` | `LumenErrorState` | Polite |
-| SwiftUI | `LumenUI` | `LumenErrorState` | Application-owned platform announcement |
-| Jetpack Compose | `com.santi020k:lumen-compose` | `LumenErrorState` | Polite |
+| Platform        | Package                         | Component             | Default announcement                    |
+| --------------- | ------------------------------- | --------------------- | --------------------------------------- |
+| Astro           | `@santi020k/lumen-astro`        | `ErrorState`          | Off                                     |
+| React           | `@santi020k/lumen-react`        | `ErrorState`          | Off                                     |
+| Web Components  | `@santi020k/lumen-elements`     | `<lumen-error-state>` | Application-authored ARIA               |
+| React Native    | `@santi020k/lumen-react-native` | `LumenErrorState`     | Polite                                  |
+| SwiftUI         | `LumenUI`                       | `LumenErrorState`     | Application-owned platform announcement |
+| Jetpack Compose | `com.santi020k:lumen-compose`   | `LumenErrorState`     | Polite                                  |
 
 ## Astro
 
@@ -133,7 +133,7 @@ query state, or route state. Lumen presents the fallback but does not catch the 
 ```tsx
 import { Button, ErrorState } from '@santi020k/lumen-react'
 
-<ErrorState
+;<ErrorState
   actions={
     <Button loading={retrying} onClick={reload}>
       Try again
@@ -216,12 +216,9 @@ Use `LumenAlert` or `LumenBanner` when content remains available. Use `LumenErro
 collection, region, or screen cannot show its primary content.
 
 ```tsx
-import {
-  LumenButton,
-  LumenErrorState
-} from '@santi020k/lumen-react-native'
+import { LumenButton, LumenErrorState } from '@santi020k/lumen-react-native'
 
-<LumenErrorState
+;<LumenErrorState
   actions={
     <LumenButton loading={retrying} onPress={retry}>
       Try again

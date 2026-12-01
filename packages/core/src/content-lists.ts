@@ -1,14 +1,14 @@
 export const lumenStepsLayouts = ['list', 'rail'] as const
 
-export type LumenStepsLayout = typeof lumenStepsLayouts[number]
+export type LumenStepsLayout = (typeof lumenStepsLayouts)[number]
 
 export const lumenFeatureGridColumns = [2, 3, 4] as const
 
-export type LumenFeatureGridColumns = typeof lumenFeatureGridColumns[number]
+export type LumenFeatureGridColumns = (typeof lumenFeatureGridColumns)[number]
 
 export const lumenFeatureGridVariants = ['plain', 'card'] as const
 
-export type LumenFeatureGridVariant = typeof lumenFeatureGridVariants[number]
+export type LumenFeatureGridVariant = (typeof lumenFeatureGridVariants)[number]
 
 /** Largest absolute `start` accepted; larger values fall back to 1 so markers stay readable. */
 const maxStepsStart = 1_000_000
@@ -52,16 +52,16 @@ export const resolveLumenStepsCounterOffset = (value: unknown): number | undefin
   return start === 1 ? undefined : start - 1
 }
 
-export const resolveLumenStepsLayout = (value: unknown): LumenStepsLayout => lumenStepsLayouts.find(layout => layout === value) ?? 'list'
+export const resolveLumenStepsLayout = (value: unknown): LumenStepsLayout =>
+  lumenStepsLayouts.find(layout => layout === value) ?? 'list'
 
 /**
  * Hides a Steps marker from assistive technology unless it carries its own
  * meaning. The list already announces each position, so the automatic number
  * and decorative markers would be read twice.
  */
-export const isLumenStepsMarkerHidden = (
-  options: { announceMarker?: boolean, hasMarker: boolean }
-): boolean => !(options.hasMarker && options.announceMarker === true)
+export const isLumenStepsMarkerHidden = (options: { announceMarker?: boolean; hasMarker: boolean }): boolean =>
+  !(options.hasMarker && options.announceMarker === true)
 
 /** Resolves the maximum FeatureGrid column count. Out-of-range numbers clamp to 2-4; other values use 3. */
 export const resolveLumenFeatureGridColumns = (value: unknown): LumenFeatureGridColumns => {
@@ -74,4 +74,5 @@ export const resolveLumenFeatureGridColumns = (value: unknown): LumenFeatureGrid
   return lumenFeatureGridColumns.find(columns => columns === clamped) ?? 3
 }
 
-export const resolveLumenFeatureGridVariant = (value: unknown): LumenFeatureGridVariant => lumenFeatureGridVariants.find(variant => variant === value) ?? 'plain'
+export const resolveLumenFeatureGridVariant = (value: unknown): LumenFeatureGridVariant =>
+  lumenFeatureGridVariants.find(variant => variant === value) ?? 'plain'

@@ -2,11 +2,10 @@
 import { readFile } from 'node:fs/promises'
 
 import { resolveLumenHeadingAnchorHref } from '@santi020k/lumen-core'
-import { afterEach, describe, expect, test, vi } from 'vitest'
-
-import { runtimeFeatures } from './runtime/features.js'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 import { initCopyButtons } from './runtime/features/code.js'
 import { cleanupHeadingAnchors, initHeadingAnchors } from './runtime/features/heading-anchor.js'
+import { runtimeFeatures } from './runtime/features.js'
 
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
 
@@ -45,37 +44,39 @@ afterEach(() => {
 })
 
 describe('HeadingAnchor source contract', () => {
-  test('renders a plain fragment link with a section accessible name and a hidden CopyButton', async () => {
+  it('renders a plain fragment link with a section accessible name and a hidden CopyButton', async () => {
     const source = await read('./components/HeadingAnchor.astro')
 
     expect(source).toContain('data-ui-heading-anchor')
     expect(source).toContain('href={href}')
     expect(source).toContain('aria-label={resolvedLinkLabel}')
-    expect(source).toContain('import CopyButton from \'./CopyButton.astro\'')
+    expect(source).toContain("import CopyButton from './CopyButton.astro'")
     expect(source).toMatch(/<CopyButton[\s\S]*?\bhidden\b[\s\S]*?label=\{resolvedCopyLabel\}/)
     expect(source).toContain('lumenHeadingAnchorTextFromHtml(content)')
     expect(source).not.toContain('navigator.clipboard')
   })
 
-  test('treats the id as untrusted: a missing or blank id drops the permalink instead of throwing', async () => {
+  it('treats the id as untrusted: a missing or blank id drops the permalink instead of throwing', async () => {
     const source = await read('./components/HeadingAnchor.astro')
 
-    expect(source).toContain('const headingId = resolveLumenOptionalText(id) ?? \'\'')
+    expect(source).toContain("const headingId = resolveLumenOptionalText(id) ?? ''")
     expect(source).not.toContain('id.trim()')
     expect(source).toContain('id={headingId || undefined}')
     expect(source).toContain('{href !== undefined && (')
     expect(resolveLumenHeadingAnchorHref('')).toBeUndefined()
   })
 
-  test('is exported, styled by its own stylesheet, and registered as a runtime feature', async () => {
+  it('is exported, styled by its own stylesheet, and registered as a runtime feature', async () => {
     const [index, source] = await Promise.all([read('./index.ts'), read('./components/HeadingAnchor.astro')])
 
-    expect(index).toContain('export { default as HeadingAnchor } from \'./components/HeadingAnchor.astro\'')
-    expect(source).toContain('import \'../styles/components/heading-anchor.css\'')
-    expect(runtimeFeatures.find(feature => feature.name === 'heading-anchor')?.selector).toBe('[data-ui-heading-anchor]')
+    expect(index).toContain("export { default as HeadingAnchor } from './components/HeadingAnchor.astro'")
+    expect(source).toContain("import '../styles/components/heading-anchor.css'")
+    expect(runtimeFeatures.find(feature => feature.name === 'heading-anchor')?.selector).toBe(
+      '[data-ui-heading-anchor]'
+    )
   })
 
-  test('keeps the controls reachable: hover reveal never removes them from layout or focus order', async () => {
+  it('keeps the controls reachable: hover reveal never removes them from layout or focus order', async () => {
     const css = await read('../core/styles/parts/heading-anchor.css')
 
     expect(css).toContain('.ui-heading-anchor:focus-within')
@@ -85,7 +86,7 @@ describe('HeadingAnchor source contract', () => {
 })
 
 describe('HeadingAnchor runtime', () => {
-  test('leaves the no-JS fragment link intact and reveals the copy button', () => {
+  it('leaves the no-JS fragment link intact and reveals the copy button', () => {
     document.body.innerHTML = renderedAnchor()
 
     initHeadingAnchors(document)
@@ -99,7 +100,7 @@ describe('HeadingAnchor runtime', () => {
     expect(copy.dataset.copyValue).toBe(`${window.location.origin}/#install`)
   })
 
-  test('copies the absolute URL through CopyButton feedback', async () => {
+  it('copies the absolute URL through CopyButton feedback', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
 
     vi.stubGlobal('navigator', { clipboard: { writeText } })
@@ -125,7 +126,7 @@ describe('HeadingAnchor runtime', () => {
     expect(copy.getAttribute('aria-label')).toBe('Link copied')
   })
 
-  test('skips framework-owned markup and cleans up disconnected roots', () => {
+  it('skips framework-owned markup and cleans up disconnected roots', () => {
     document.body.innerHTML = `<div data-ui-owner="react">${renderedAnchor('owned')}</div>${renderedAnchor()}`
 
     initHeadingAnchors(document)

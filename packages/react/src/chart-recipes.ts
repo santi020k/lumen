@@ -1,4 +1,8 @@
-import { type LumenChartDatumActivationDetail, type LumenChartLabels, parseLumenChartDatumActivation } from '@santi020k/lumen-core'
+import {
+  type LumenChartDatumActivationDetail,
+  type LumenChartLabels,
+  parseLumenChartDatumActivation
+} from '@santi020k/lumen-core'
 
 export interface ReactChartDatumAction {
   key: string
@@ -18,13 +22,14 @@ export const createReactChartDatumAction = (
   detail: LumenChartDatumActivationDetail | null,
   context: string,
   labels: Readonly<LumenChartLabels>
-): ReactChartDatumAction | null => detail ?
-  {
-    key: datumActionKey(detail),
-    label: labels.formatDatumAction(context),
-    serialized: JSON.stringify(detail)
-  } :
-  null
+): ReactChartDatumAction | null =>
+  detail
+    ? {
+        key: datumActionKey(detail),
+        label: labels.formatDatumAction(context),
+        serialized: JSON.stringify(detail)
+      }
+    : null
 
 export const readReactChartDatumActivation = (
   root: HTMLElement,
@@ -57,6 +62,4 @@ export const formatReactChartTableValue = (
   value: number | null | undefined,
   formatValue: (value: number) => string,
   notAvailable = 'Not available'
-): string => value === null || value === undefined || !Number.isFinite(value) ?
-  notAvailable :
-  formatValue(value)
+): string => (value === null || value === undefined || !Number.isFinite(value) ? notAvailable : formatValue(value))

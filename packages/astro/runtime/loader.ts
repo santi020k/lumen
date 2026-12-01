@@ -43,12 +43,14 @@ interface FeatureRequest {
 const initializeFeatures = async (requests: readonly FeatureRequest[]): Promise<void> => {
   const revision = navigation
 
-  const results = await Promise.allSettled(requests.map(async ({ feature, scope }) => {
-    const controller = await loadFeature(feature)
-    const dismissal = controller.outside || controller.escape ? await import('./dismissal.js') : undefined
+  const results = await Promise.allSettled(
+    requests.map(async ({ feature, scope }) => {
+      const controller = await loadFeature(feature)
+      const dismissal = controller.outside || controller.escape ? await import('./dismissal.js') : undefined
 
-    return { controller, dismissal, feature, scope }
-  }))
+      return { controller, dismissal, feature, scope }
+    })
+  )
 
   if (revision !== navigation) return
 
@@ -118,17 +120,17 @@ const lazyToast: ToastApi = {
   create: detail => {
     const id = detail.id ?? createToastId()
 
-    void requestToast(api => api.create({ ...detail, id })).catch(reportError)
+    requestToast(api => api.create({ ...detail, id })).catch(reportError)
 
     return id
   },
   dismiss: id => {
-    void requestToast(api => {
+    requestToast(api => {
       api.dismiss(id)
     }).catch(reportError)
   },
   update: (id, detail) => {
-    void requestToast(api => {
+    requestToast(api => {
       api.update(id, detail)
     }).catch(reportError)
   }
@@ -139,45 +141,42 @@ const loadToastForEvent = (event: Event): void => {
 
   const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
 
-  void requestToast(() => {
+  requestToast(() => {
     document.dispatchEvent(new CustomEvent<unknown>(event.type, { detail }))
   }).catch(reportError)
 }
 
 const replayedEvents = new WeakSet<Event>()
 
-const replayAfterLoad = (
-  event: MouseEvent | KeyboardEvent,
-  trigger: HTMLElement,
-  requests: FeatureRequest[]
-): void => {
+const replayAfterLoad = (event: MouseEvent | KeyboardEvent, trigger: HTMLElement, requests: FeatureRequest[]): void => {
   event.preventDefault()
 
   event.stopImmediatePropagation()
 
   const revision = navigation
 
-  void initializeFeatures(requests).then(() => {
-    if (revision === navigation && trigger.isConnected) {
-      const replay = event instanceof KeyboardEvent ?
-        new KeyboardEvent(event.type, event) :
-        new MouseEvent(event.type, event)
+  const replayWhenReady = async (): Promise<void> => {
+    await initializeFeatures(requests)
 
-      replayedEvents.add(replay)
+    if (revision !== navigation || !trigger.isConnected) return
 
-      trigger.dispatchEvent(replay)
-    }
+    const replay =
+      event instanceof KeyboardEvent ? new KeyboardEvent(event.type, event) : new MouseEvent(event.type, event)
 
-    return undefined
-  }).catch(reportError)
+    replayedEvents.add(replay)
+
+    trigger.dispatchEvent(replay)
+  }
+
+  replayWhenReady().catch(reportError)
 }
 
 const prepareInteraction = (event: MouseEvent | KeyboardEvent, trigger: HTMLElement): void => {
   if (trigger.closest('[data-ui-owner]')) return
 
   const needed = runtimeFeatures.flatMap(feature => {
-    const scope = (feature.interactionRoot && trigger.closest(feature.interactionRoot)) ||
-      trigger.closest(feature.selector)
+    const scope =
+      (feature.interactionRoot ? trigger.closest(feature.interactionRoot) : null) ?? trigger.closest(feature.selector)
 
     return scope ? [{ feature, scope }] : []
   })
@@ -236,7 +235,7 @@ export const installRuntime = (): void => {
 
     for (const event of ['astro:page-load', 'astro:after-swap']) {
       document.addEventListener(event, () => {
-        void initUiPrimitives().catch(reportError)
+        initUiPrimitives().catch(reportError)
       })
     }
 
@@ -245,5 +244,5 @@ export const installRuntime = (): void => {
     }
   }
 
-  void initUiPrimitives().catch(reportError)
+  initUiPrimitives().catch(reportError)
 }

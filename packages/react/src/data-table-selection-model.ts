@@ -23,8 +23,11 @@ export interface DataTableViewSelectionResult<T> {
 }
 
 export const createDataTableSelection = <T>(
-  rows: readonly T[], page: readonly T[], getId: (row: T) => string,
-  selection: DataTableViewSelection<T> | undefined, disabled: boolean
+  rows: readonly T[],
+  page: readonly T[],
+  getId: (row: T) => string,
+  selection: DataTableViewSelection<T> | undefined,
+  disabled: boolean
 ): DataTableViewSelectionResult<T> | undefined => {
   if (!selection) return undefined
 

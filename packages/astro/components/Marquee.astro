@@ -1,6 +1,7 @@
 ---
 /**
- * A band of short items that drifts along the inline axis, or vertically, with pure CSS.
+ * A band of short items that drifts along the inline axis, or vertically, with pure CSS. Only an
+ * opt-in `velocity` adds a small UIPrimitives controller that follows window scroll speed.
  * The track renders the item set twice so the loop is seamless; the copy is always hidden from
  * assistive technology. `items` bands are decorative by default; set `decorative={false}` to
  * expose one plain list. Authored `<li>` children in the default slot render once in a visible
@@ -14,8 +15,10 @@ import '../styles/components/marquee.css'
 import {
   type LumenMarqueeDirection,
   type LumenMarqueeGap,
+  type LumenMarqueeVelocity,
   normalizeLumenMarqueeDirection,
   normalizeLumenMarqueeGap,
+  normalizeLumenMarqueeVelocity,
   resolveLumenAstroProps,
   resolveLumenMarqueeDuration
 } from '@santi020k/lumen-core'
@@ -47,6 +50,11 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'aria-label' | 'role'> {
   pauseOnHover?: boolean
   separator?: string
   speed?: MarqueeSpeed
+  /**
+   * Speeds the loop up with window scroll speed (`boost`), and also reverses it while scrolling up
+   * (`follow`). Requires `<UIPrimitives />`; the pause control and reduced motion still apply.
+   */
+  velocity?: LumenMarqueeVelocity
 }
 
 const {
@@ -66,12 +74,11 @@ const {
   separator = '•',
   speed = 'normal',
   style,
+  velocity,
   ...rest
 } = Astro.props
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-marquee'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-marquee'], classProp, className)
 
 const visibleItems = (Array.isArray(items) ? items : [])
   .filter((item): item is string => typeof item === 'string')
@@ -79,9 +86,8 @@ const visibleItems = (Array.isArray(items) ? items : [])
   .filter(item => item.length > 0)
 
 // Authored <li> children are used only when no text items are given.
-const listMarkup = visibleItems.length === 0 && Astro.slots.has('default') ?
-  (await Astro.slots.render('default')).trim() :
-  ''
+const listMarkup =
+  visibleItems.length === 0 && Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : ''
 
 const usesList = listMarkup.length > 0
 // The loop clone must not repeat document IDs; references inside it are inert and aria-hidden.
@@ -93,6 +99,7 @@ const resolvedGap = normalizeLumenMarqueeGap(gap)
 const loopDuration = resolveLumenMarqueeDuration(duration)
 const marqueeStyle = loopDuration ? appendLumenAstroStyle(style, { '--ui-marquee-duration': loopDuration }) : style
 const resolvedOutline: MarqueeOutline = outline === 'alternate' ? 'alternate' : 'none'
+const resolvedVelocity = normalizeLumenMarqueeVelocity(velocity)
 const accessibleLabel = label?.trim() || undefined
 const resolvedPauseLabel = pauseLabel.trim() || 'Pause animation'
 const copies = ['primary', 'copy'] as const
@@ -109,6 +116,8 @@ const copies = ['primary', 'copy'] as const
     data-outline={resolvedOutline}
     data-pause-on-hover={pauseOnHover ? '' : undefined}
     data-speed={resolvedSpeed}
+    data-ui-marquee-velocity={resolvedVelocity === 'none' ? undefined : ''}
+    data-velocity={resolvedVelocity === 'none' ? undefined : resolvedVelocity}
     role={decorative ? undefined : 'group'}
     style={marqueeStyle}
   >

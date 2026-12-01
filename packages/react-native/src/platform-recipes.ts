@@ -14,7 +14,7 @@ export const resolveLumenNavigationAction = (
   itemValue: string,
   selectedValue: string,
   hasReselectHandler: boolean
-): LumenNavigationAction => itemValue === selectedValue && hasReselectHandler ? 'reselect' : 'select'
+): LumenNavigationAction => (itemValue === selectedValue && hasReselectHandler ? 'reselect' : 'select')
 
 export const resolveLumenNavigationBadge = (
   badge: LumenNavigationBadge | undefined
@@ -53,9 +53,7 @@ export interface LumenNavigationVisibilityState {
   visible: boolean
 }
 
-export const createLumenNavigationVisibilityState = (
-  visible = true
-): LumenNavigationVisibilityState => ({
+export const createLumenNavigationVisibilityState = (visible = true): LumenNavigationVisibilityState => ({
   accumulatedDelta: 0,
   offset: 0,
   visible
@@ -67,10 +65,7 @@ const resolveScrollThreshold = (threshold: number): number => {
   return threshold
 }
 
-const accumulateScrollDelta = (
-  accumulatedDelta: number,
-  delta: number
-): number => {
+const accumulateScrollDelta = (accumulatedDelta: number, delta: number): number => {
   const continuingDirection = Math.sign(accumulatedDelta) === Math.sign(delta)
 
   return (continuingDirection ? accumulatedDelta : 0) + delta
@@ -135,10 +130,7 @@ export interface LumenRefreshColors {
   title: string
 }
 
-const resolveIndicatorColor = (
-  colors: LumenTheme['colors'],
-  tone: LumenRefreshIndicatorTone
-): string => {
+const resolveIndicatorColor = (colors: LumenTheme['colors'], tone: LumenRefreshIndicatorTone): string => {
   if (tone === 'accent') return colors.accent
 
   if (tone === 'neutral') return colors.inkSoft

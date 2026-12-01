@@ -1,8 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-
 import { Button, Form, Label, ListBox, Stack, Typography } from '@santi020k/lumen-react'
+import { useState } from 'react'
 
 const reviewers = [
   { label: 'Amina', value: 'amina' },
@@ -47,14 +46,24 @@ export default function ListBoxPage() {
           />
           <ListBox aria-label="Backup reviewer" defaultValue="bruno" name="backup" options={reviewers} />
           <ListBox disabled label="Locked reviewer" name="locked" options={reviewers} />
-          <Button tabIndex={0} type="submit">Submit</Button>
-          <Button type="reset" variant="outline">Reset</Button>
-          <Typography data-list-box-submitted><p>{submitted}</p></Typography>
-          <Typography data-list-box-focus-log><p>{focusLog.join(' ')}</p></Typography>
+          <Button tabIndex={0} type="submit">
+            Submit
+          </Button>
+          <Button type="reset" variant="outline">
+            Reset
+          </Button>
+          <Typography data-list-box-submitted>
+            <p>{submitted}</p>
+          </Typography>
+          <Typography data-list-box-focus-log>
+            <p>{focusLog.join(' ')}</p>
+          </Typography>
         </Stack>
       </Form>
       <Stack>
-        <Label htmlFor="external-reviewer" id="external-reviewer-label">External reviewer</Label>
+        <Label htmlFor="external-reviewer" id="external-reviewer-label">
+          External reviewer
+        </Label>
         <ListBox id="external-reviewer" options={reviewers} />
         <Label htmlFor="explicit-reviewer">Visible reviewer label</Label>
         <ListBox aria-label="Explicit reviewer name" id="explicit-reviewer" options={reviewers} />

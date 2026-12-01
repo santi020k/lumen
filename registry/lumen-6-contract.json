@@ -31,11 +31,7 @@
       "currentContract": "Lumen 5 uses warm paper neutrals, a deep teal brand, Montserrat and a 10px base radius as its default look.",
       "replacement": "Lumen 6 keeps that look as the opt-in Classic theme.",
       "migration": "To keep the Lumen 5 look, import styles/themes/classic.css and set data-lumen-preset=\"classic\", or use classicTheme, LumenNamedTheme.classic or LumenNamedThemes.Classic natively.",
-      "packages": [
-        "@santi020k/lumen",
-        "@santi020k/lumen-core",
-        "@santi020k/lumen-react-native"
-      ],
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core", "@santi020k/lumen-react-native"],
       "evidence": ["packages/lumen/styles/themes/classic.css", "docs/lumen-classic.md"],
       "docs": ["docs/lumen-classic.md", "docs/migrating-v5-to-v6.md"]
     },
@@ -77,7 +73,12 @@
       "replacement": "Lumen 6 adds lumen-dioxus 1.0.0, which covers every web registry component for Dioxus 0.7 on web, desktop, mobile, and Dioxus Native and publishes to crates.io.",
       "migration": "Add lumen-dioxus = \"1.0\", render LumenStyles once, wrap the app in LumenTheme, and import lumen_dioxus::prelude. Earlier experimental builds rename ToggleProps to CheckboxProps.",
       "packages": ["lumen-dioxus"],
-      "evidence": ["packages/dioxus/README.md", "packages/dioxus/Cargo.toml", "scripts/check-dioxus-coverage.mjs", ".github/workflows/publish-dioxus.yml"],
+      "evidence": [
+        "packages/dioxus/README.md",
+        "packages/dioxus/Cargo.toml",
+        "scripts/check-dioxus-coverage.mjs",
+        ".github/workflows/publish-dioxus.yml"
+      ],
       "docs": ["packages/dioxus/README.md", "docs/dioxus-release.md", "docs/releases/v6.0.0.md"]
     },
     {

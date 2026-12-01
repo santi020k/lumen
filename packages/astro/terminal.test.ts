@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises'
 
 import { getLumenTerminalCopyValue, getLumenTerminalLineClassName } from '@santi020k/lumen-core'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import { initCopyButtons } from './runtime/features/code.js'
 
@@ -45,36 +45,42 @@ afterEach(() => {
 })
 
 describe('Terminal', () => {
-  test('is exported, imports its stylesheet, and composes CopyButton', async () => {
+  it('is exported, imports its stylesheet, and composes CopyButton', async () => {
     const [index, source] = await Promise.all([read('./index.ts'), read('./components/Terminal.astro')])
 
-    expect(index).toContain('export { default as Terminal } from \'./components/Terminal.astro\'')
-    expect(source).toContain('import \'../styles/components/terminal.css\'')
-    expect(source).toContain('import CopyButton from \'./CopyButton.astro\'')
+    expect(index).toContain("export { default as Terminal } from './components/Terminal.astro'")
+    expect(source).toContain("import '../styles/components/terminal.css'")
+    expect(source).toContain("import CopyButton from './CopyButton.astro'")
     expect(source).toContain('value={resolvedCopyValue}')
     expect(source).toContain('getLumenTerminalCopyValue(renderedLines)')
   })
 
-  test('hides the prompt and chrome from assistive technology and names the body region', async () => {
+  it('hides the prompt and chrome from assistive technology and names the body region', async () => {
     const source = await read('./components/Terminal.astro')
 
     expect(source).toMatch(/<span\s+aria-hidden="true"\s+class="ui-terminal__prompt"\s*>\{prompt\}<\/span>/)
     expect(source).toContain('<span class="ui-terminal__dots" aria-hidden="true">')
-    expect(source).toContain('<figcaption class="ui-terminal__title" data-slot="terminal-title">{resolvedTitle}</figcaption>')
-    expect(source).toContain('const bodyLabel = resolveLumenOptionalText(label) ?? resolvedTitle ?? \'Terminal\'')
+    expect(source).toContain(
+      '<figcaption class="ui-terminal__title" data-slot="terminal-title">{resolvedTitle}</figcaption>'
+    )
+    expect(source).toContain("const bodyLabel = resolveLumenOptionalText(label) ?? resolvedTitle ?? 'Terminal'")
     expect(source).toContain('role="region" tabindex="0"')
     expect(source).toMatch(/:\s*<slot \/>\}<\/pre>/)
   })
 
-  test('keeps class and data hooks identical across adapters', async () => {
-    const sources = await Promise.all([read('./components/Terminal.astro'), reactSource('terminal'), elementsSource('terminal')])
+  it('keeps class and data hooks identical across adapters', async () => {
+    const sources = await Promise.all([
+      read('./components/Terminal.astro'),
+      reactSource('terminal'),
+      elementsSource('terminal')
+    ])
 
     for (const source of sources) {
       for (const hook of terminalContract) expect(source).toContain(hook)
     }
   })
 
-  test('excludes the prompt from selection and keeps a dark, forced-colors-aware surface', async () => {
+  it('excludes the prompt from selection and keeps a dark, forced-colors-aware surface', async () => {
     const css = await read('../core/styles/parts/terminal.css')
 
     expect(css).toMatch(/\.ui-terminal__prompt\s*{[^}]*user-select: none;/)
@@ -84,7 +90,7 @@ describe('Terminal', () => {
     expect(css).not.toMatch(/animation:/)
   })
 
-  test('the runtime copies only the command lines that the component passes as the value', async () => {
+  it('the runtime copies only the command lines that the component passes as the value', async () => {
     const lines = [
       { text: 'pnpm add @santi020k/lumen' },
       { kind: 'output' as const, text: 'Done', tone: 'success' as const },
@@ -112,32 +118,34 @@ describe('Terminal', () => {
 })
 
 describe('InstallCommand', () => {
-  test('is exported, imports its stylesheet, and copies exactly the command', async () => {
+  it('is exported, imports its stylesheet, and copies exactly the command', async () => {
     const [index, source] = await Promise.all([read('./index.ts'), read('./components/InstallCommand.astro')])
 
-    expect(index).toContain('export { default as InstallCommand } from \'./components/InstallCommand.astro\'')
-    expect(source).toContain('import \'../styles/components/install-command.css\'')
+    expect(index).toContain("export { default as InstallCommand } from './components/InstallCommand.astro'")
+    expect(source).toContain("import '../styles/components/install-command.css'")
     expect(source).toContain('value={command}')
     expect(source).toMatch(/<span\s+aria-hidden="true"\s+class="ui-install-command__prompt"\s*>\{prompt\}<\/span>/)
     expect(source).toContain('role="group"')
   })
 
-  test('names the scrollable command region and treats empty labels as missing', async () => {
+  it('names the scrollable command region and treats empty labels as missing', async () => {
     const source = await read('./components/InstallCommand.astro')
 
-    expect(source).toContain('<span aria-label={groupLabel} class="ui-install-command__scroll" data-slot="install-command-scroll" role="region" tabindex="0">')
+    expect(source).toContain(
+      '<span aria-label={groupLabel} class="ui-install-command__scroll" data-slot="install-command-scroll" role="region" tabindex="0">'
+    )
     expect(source).toContain('const authoredLabel = resolveLumenOptionalText(label)')
-    expect(source).toContain('const groupLabel = authoredLabel ?? \'Install command\'')
+    expect(source).toContain("const groupLabel = authoredLabel ?? 'Install command'")
   })
 
-  test('skips the copy button when the command is empty', async () => {
+  it('skips the copy button when the command is empty', async () => {
     const source = await read('./components/InstallCommand.astro')
 
     expect(source).toContain('const showCopy = resolveLumenOptionalText(command) !== undefined')
     expect(source).toMatch(/\{showCopy && \(\s*<span class="ui-install-command__actions"/u)
   })
 
-  test('keeps class and data hooks identical across adapters', async () => {
+  it('keeps class and data hooks identical across adapters', async () => {
     const sources = await Promise.all([
       read('./components/InstallCommand.astro'),
       reactSource('install-command'),
@@ -149,12 +157,14 @@ describe('InstallCommand', () => {
     }
   })
 
-  test('scrolls long commands inside the code area while the copy action stays visible', async () => {
+  it('scrolls long commands inside the code area while the copy action stays visible', async () => {
     const css = await read('../core/styles/parts/install-command.css')
 
     expect(css).toMatch(/\.ui-install-command\s*{[^}]*max-inline-size: 100%;[^}]*min-inline-size: 0;/)
-    const scroll = new RegExp(String.raw`\.ui-install-command__scroll\s*{[^}]*min-inline-size: 0;[^}]*overflow-x: auto;` +
-      String.raw`[^}]*white-space: nowrap;`)
+    const scroll = new RegExp(
+      String.raw`\.ui-install-command__scroll\s*{[^}]*min-inline-size: 0;[^}]*overflow-x: auto;` +
+        String.raw`[^}]*white-space: nowrap;`
+    )
 
     expect(css).toMatch(scroll)
     expect(css).toMatch(/\.ui-install-command__actions\s*{[^}]*flex: none;/)

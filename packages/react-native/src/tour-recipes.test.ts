@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest'
 
-import { isLumenTourStepsValid, type LumenTourStep, moveLumenTourStep, resolveLumenTourLayout, resolveLumenTourStep } from './tour-recipes.js'
+import {
+  isLumenTourStepsValid,
+  type LumenTourStep,
+  moveLumenTourStep,
+  resolveLumenTourLayout,
+  resolveLumenTourStep
+} from './tour-recipes.js'
+
 const steps: readonly LumenTourStep[] = [
   { id: 'a', targetId: 'same', title: 'A', content: 'First' },
   { id: 'b', targetId: 'same', title: 'B', content: 'Disabled', disabled: true },
@@ -31,11 +38,13 @@ test('highlight is measured, clipped and never overlaps its anchored panel', () 
 test('missing, nonfinite, offscreen and cramped targets safely fall back within narrow viewports', () => {
   for (const width of [48, 100, 320, 390, 900]) {
     for (const height of [48, 100, 250, 640]) {
-      const anchors = [null,
+      const anchors = [
+        null,
         { x: 2, y: 2, width: 20, height: 20 },
         { x: 0, y: 0, width, height },
         { x: 2000, y: 2000, width: 44, height: 44 },
-        { x: Number.NaN, y: 0, width: 1, height: 1 }]
+        { x: Number.NaN, y: 0, width: 1, height: 1 }
+      ]
       for (const anchor of anchors) {
         const layout = resolveLumenTourLayout(anchor, { x: 0, y: 0, width, height })
         expect(layout).not.toBeNull()

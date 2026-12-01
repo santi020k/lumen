@@ -8,7 +8,8 @@ afterEach(() => {
 })
 
 const fixture = () => {
-  document.body.innerHTML = '<div data-ui-mentions><textarea data-ui-mentions-input></textarea><div data-ui-mentions-list hidden><button id="native" data-ui-mentions-option data-value="alice" disabled>Alice</button><div inert><button data-ui-mentions-option data-value="alex">Alex</button></div><button id="locked" data-ui-mentions-option data-value="amy" aria-disabled="true">Amy</button><button id="enabled" data-ui-mentions-option data-value="anna">Anna</button></div></div>'
+  document.body.innerHTML =
+    '<div data-ui-mentions><textarea data-ui-mentions-input></textarea><div data-ui-mentions-list hidden><button id="native" data-ui-mentions-option data-value="alice" disabled>Alice</button><div inert><button data-ui-mentions-option data-value="alex">Alex</button></div><button id="locked" data-ui-mentions-option data-value="amy" aria-disabled="true">Amy</button><button id="enabled" data-ui-mentions-option data-value="anna">Anna</button></div></div>'
   initMentions(document)
   const input = document.querySelector('textarea')
   const locked = document.querySelector<HTMLButtonElement>('#locked')
@@ -46,9 +47,13 @@ test('mentions rejects options disabled after becoming active and canceled point
   press(input, 'Enter')
   expect(input.value).toBe('@a')
   enabled.removeAttribute('aria-disabled')
-  enabled.addEventListener('click', event => {
-    event.preventDefault()
-  }, { capture: true })
+  enabled.addEventListener(
+    'click',
+    event => {
+      event.preventDefault()
+    },
+    { capture: true }
+  )
   enabled.click()
   expect(input.value).toBe('@a')
 })

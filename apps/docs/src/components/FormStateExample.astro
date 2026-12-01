@@ -1,7 +1,9 @@
 ---
 import { Alert, Badge, Button, Card, Field, FieldError, Form, Input, Label, Stack } from '@santi020k/lumen-astro'
 
-interface Props { idPrefix: string }
+interface Props {
+  idPrefix: string
+}
 
 const { idPrefix } = Astro.props
 const inputId = `${idPrefix}-demo-email`

@@ -1,8 +1,27 @@
+import {
+  Alert,
+  ApprovalCard,
+  Attachment,
+  Button,
+  Card,
+  Empty,
+  Message,
+  MessageScroller,
+  PromptComposer,
+  SourceCitation,
+  Stack,
+  StreamMessage,
+  ToolActivity
+} from '@santi020k/lumen-react'
 import { useState } from 'react'
 
-import { Alert, ApprovalCard, Attachment, Button, Card, Empty, Message, MessageScroller, PromptComposer, SourceCitation, Stack, StreamMessage, ToolActivity } from '@santi020k/lumen-react'
-
-import { type ConversationApprovalResult, type ConversationAttachment, type ConversationMessage, type ConversationTransport, useConversation } from './conversation.js'
+import {
+  type ConversationApprovalResult,
+  type ConversationAttachment,
+  type ConversationMessage,
+  type ConversationTransport,
+  useConversation
+} from './conversation.js'
 import { ConversationAttachments, type ConversationUploadOptions } from './conversation-attachments.js'
 
 const english = {
@@ -46,16 +65,45 @@ export interface AIWorkbenchProps {
   uploads?: ConversationUploadOptions
 }
 
-const AssistantMessage = ({ message, labels, pending, respond, canApprove }: {
+const AssistantMessage = ({
+  message,
+  labels,
+  pending,
+  respond,
+  canApprove
+}: {
   message: ConversationMessage
   labels: typeof english
   pending: boolean
   canApprove: boolean
   respond: (messageId: string, id: string, decision: 'approve' | 'reject') => Promise<void>
 }) => (
-  <StreamMessage data-ui-message-item={message.id} label={labels.assistant} status={message.phase} statusLabel={labels[message.phase]} sources={message.sources.length ? <Stack aria-label={labels.sources} direction="horizontal" gap="related" wrap>{message.sources.map(source => <SourceCitation key={source.id} href={source.href} label={source.label} />)}</Stack> : undefined}>
+  <StreamMessage
+    data-ui-message-item={message.id}
+    label={labels.assistant}
+    status={message.phase}
+    statusLabel={labels[message.phase]}
+    sources={
+      message.sources.length ? (
+        <Stack aria-label={labels.sources} direction="horizontal" gap="related" wrap>
+          {message.sources.map(source => (
+            <SourceCitation key={source.id} href={source.href} label={source.label} />
+          ))}
+        </Stack>
+      ) : undefined
+    }
+  >
     <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.content}</p>
-    {message.tools.map(tool => <ToolActivity key={tool.id} label={tool.label} status={tool.status} statusLabel={tool.status === 'error' ? labels.toolError : labels[tool.status]}><p>{tool.detail}</p></ToolActivity>)}
+    {message.tools.map(tool => (
+      <ToolActivity
+        key={tool.id}
+        label={tool.label}
+        status={tool.status}
+        statusLabel={tool.status === 'error' ? labels.toolError : labels[tool.status]}
+      >
+        <p>{tool.detail}</p>
+      </ToolActivity>
+    ))}
     {message.approvals.map(approval => (
       <ApprovalCard
         key={approval.id}
@@ -67,7 +115,7 @@ const AssistantMessage = ({ message, labels, pending, respond, canApprove }: {
         approveLabel={labels.approve}
         rejectLabel={labels.reject}
         onResponse={response => {
-          void respond(message.id, response.requestId, response.response)
+          respond(message.id, response.requestId, response.response).catch(reportError)
         }}
       >
         <p>{approval.detail}</p>
@@ -81,7 +129,10 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
   const text = { ...english, ...labels }
 
   const conversation = useConversation({
-    transport, ...(onApproval ? { onApproval } : {}), errorMessage: text.error, uncertainMessage: text.uncertain
+    transport,
+    ...(onApproval ? { onApproval } : {}),
+    errorMessage: text.error,
+    uncertainMessage: text.uncertain
   })
 
   const [draft, setDraft] = useState('')
@@ -129,11 +180,13 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
         <MessageScroller autoScroll aria-label={text.title} style={{ maxHeight: '32rem', overflowY: 'auto' }}>
           <Stack gap="group">
             {conversation.messages.length === 0 && <Empty>{text.empty}</Empty>}
-            {conversation.messages.map(message => message.role === 'user' ?
-              (
+            {conversation.messages.map(message =>
+              message.role === 'user' ? (
                 <Message data-ui-message-item={message.id} key={message.id} from="user" aria-label={text.user}>
                   <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.content}</p>
-                  {message.attachments.map(file => <Attachment key={file.id}>{file.name}</Attachment>)}
+                  {message.attachments.map(file => (
+                    <Attachment key={file.id}>{file.name}</Attachment>
+                  ))}
                   <Button
                     type="button"
                     variant="outline"
@@ -149,8 +202,7 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
                     {text.edit}
                   </Button>
                 </Message>
-              ) :
-              (
+              ) : (
                 <AssistantMessage
                   key={message.id}
                   message={message}
@@ -159,23 +211,32 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
                   respond={conversation.respond}
                   canApprove={onApproval !== undefined}
                 />
-              ))}
+              )
+            )}
           </Stack>
         </MessageScroller>
-        {conversation.failure && <Alert role="alert" variant="warning">{conversation.failure}</Alert>}
+        {conversation.failure && (
+          <Alert role="alert" variant="warning">
+            {conversation.failure}
+          </Alert>
+        )}
         {conversation.canRetry && (
           <Button
             type="button"
             variant="outline"
             disabled={locked}
             onClick={() => {
-              void conversation.retry()
+              conversation.retry().catch(reportError)
             }}
           >
             {text.retry}
           </Button>
         )}
-        {editing && <Button type="button" variant="outline" disabled={locked} onClick={clearDraft}>{text.cancelEdit}</Button>}
+        {editing && (
+          <Button type="button" variant="outline" disabled={locked} onClick={clearDraft}>
+            {text.cancelEdit}
+          </Button>
+        )}
         {previousAttachments.map(file => (
           <Attachment key={file.id}>
             {file.name}
@@ -217,8 +278,8 @@ const ConversationThread = ({ transport, onApproval, labels, uploads }: AIWorkbe
             if (!locked && !uploadPending) {
               const files = [...previousAttachments, ...attachments]
 
-              if (editing) void conversation.revise(editing, value, files)
-              else void conversation.send(value, false, files)
+              if (editing) conversation.revise(editing, value, files).catch(reportError)
+              else conversation.send(value, false, files).catch(reportError)
 
               clearDraft()
             }
@@ -264,7 +325,11 @@ export const AIWorkbench = (props: AIWorkbenchProps) => {
           {text.newThread}
         </Button>
       </Stack>
-      {threads.map(id => <section key={id} hidden={active !== id} aria-label={`${text.thread} ${id}`}><ConversationThread {...props} /></section>)}
+      {threads.map(id => (
+        <section key={id} hidden={active !== id} aria-label={`${text.thread} ${id}`}>
+          <ConversationThread {...props} />
+        </section>
+      ))}
     </Stack>
   )
 }
@@ -273,9 +338,21 @@ export const AIWorkbench = (props: AIWorkbenchProps) => {
 const aborted = (signal: AbortSignal) => signal.aborted
 
 const demoConversationTransport: ConversationTransport = async function* ({ prompt, signal }) {
-  yield { type: 'tool', tool: { id: 'catalog', label: 'Search component catalog', detail: 'Using the local demonstration catalog.', status: 'running' } }
+  yield {
+    type: 'tool',
+    tool: {
+      id: 'catalog',
+      label: 'Search component catalog',
+      detail: 'Using the local demonstration catalog.',
+      status: 'running'
+    }
+  }
 
-  for (const chunk of ['For your request, ', `“${prompt}”, `, 'start with a clear form, accessible feedback, and a review step.']) {
+  for (const chunk of [
+    'For your request, ',
+    `“${prompt}”, `,
+    'start with a clear form, accessible feedback, and a review step.'
+  ]) {
     if (aborted(signal)) return
 
     await new Promise<void>(resolve => {
@@ -287,16 +364,43 @@ const demoConversationTransport: ConversationTransport = async function* ({ prom
     yield { type: 'delta', text: chunk }
   }
 
-  yield { type: 'tool', tool: { id: 'catalog', label: 'Search component catalog', detail: 'Found form and review workflow examples.', status: 'success' } }
+  yield {
+    type: 'tool',
+    tool: {
+      id: 'catalog',
+      label: 'Search component catalog',
+      detail: 'Found form and review workflow examples.',
+      status: 'success'
+    }
+  }
 
-  yield { type: 'source', source: { id: 'forms', label: 'Lumen forms', href: 'https://lumen.santi020k.com/docs/forms' } }
+  yield {
+    type: 'source',
+    source: { id: 'forms', label: 'Lumen forms', href: 'https://lumen.santi020k.com/docs/forms' }
+  }
 
-  yield { type: 'approval', approval: { id: 'demo-plan', label: 'Use this proposed plan?', detail: 'This demonstration records your choice in memory. It does not change a project or call a service.' } }
+  yield {
+    type: 'approval',
+    approval: {
+      id: 'demo-plan',
+      label: 'Use this proposed plan?',
+      detail: 'This demonstration records your choice in memory. It does not change a project or call a service.'
+    }
+  }
 }
 
 export const AIWorkbenchDemo = () => (
   <Stack gap="group">
     <p>Conversations and attachments stay in memory in this local demonstration.</p>
-    <AIWorkbench transport={demoConversationTransport} uploads={{ upload: file => Promise.resolve({ id: crypto.randomUUID(), name: file.name }) }} onApproval={(_id, decision) => Promise.resolve({ status: decision === 'approve' ? 'approved' : 'rejected', message: decision === 'approve' ? 'Plan selected for this demonstration.' : 'Plan declined.' })} />
+    <AIWorkbench
+      transport={demoConversationTransport}
+      uploads={{ upload: file => Promise.resolve({ id: crypto.randomUUID(), name: file.name }) }}
+      onApproval={(_id, decision) =>
+        Promise.resolve({
+          status: decision === 'approve' ? 'approved' : 'rejected',
+          message: decision === 'approve' ? 'Plan selected for this demonstration.' : 'Plan declined.'
+        })
+      }
+    />
   </Stack>
 )

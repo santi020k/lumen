@@ -126,7 +126,6 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-
 The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available for legacy setup or application-generated markup:
@@ -151,7 +150,7 @@ With Tailwind CSS v4, keep the Lumen imports in the same shared CSS entry. The o
 ```css
 @import "@santi020k/lumen-astro/layers.css";
 @import "tailwindcss";
-@import "@santi020k/lumen-astro/styles.css";
+@import "@santi020k/lumen-astro/styles/foundation.css";
 @import "@santi020k/lumen-astro/tailwind.css";
 ```
 
@@ -613,7 +612,11 @@ Reveals take `animation="fade"`, `"slide-up"`, `"scale"`, `"curtain"`, or `"rule
 uncovers the content from its bottom edge while direct `img`, `picture`, `video`, or `svg` children
 settle from a slight zoom; a rule draws a divider from the start edge. Both clip only while they
 animate, so focus rings and shadows return once revealed, and keyboard focus reveals them at once.
-`distance="sm" | "md" | "lg"` sets slide-up travel.
+`distance="sm" | "md" | "lg"` sets slide-up travel. `AnimatedNumber variant="odometer"` puts each
+digit on a reel that rolls a full turn into place the first time the number is seen, over the
+`scene` duration unless `duration` is set; separators and affixes stay plain text, and the reels
+rest on the final value without JavaScript, with reduced motion, and in print. Pass
+`grouping={false}` for years and identifiers.
 
 ```astro
 <ScrollReveal animation="slide-up" as="section" duration="slow">
@@ -628,6 +631,8 @@ animate, so focus rings and shadows return once revealed, and keyboard focus rev
 
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
 
+<AnimatedNumber grouping={false} value={2026} variant="odometer" />
+
 <ScrollReveal animation="curtain" duration="scene">
   <Image alt="Release dashboard" height={720} src={dashboard} width={1280} />
 </ScrollReveal>
@@ -638,7 +643,13 @@ rise-in. The split spans are `aria-hidden` and one visually hidden copy carries 
 announced once; whitespace stays outside the masks. `trigger="visible"` (default) uses the shared
 reveal runtime, `trigger="load"` is CSS-only, and `trigger="none"` lets an enclosing
 `ScrollReveal` or `RevealGroup` drive the words. Use `offset` to continue one stagger across runs.
-Text is fully visible without JavaScript and with reduced motion.
+`maxDelay` caps the last item's delay in milliseconds, so a long heading shortens its stagger
+instead of dragging on; it applies to each run on its own. `by="line"` renders words, and the
+runtime staggers each rendered line as one step and regroups after resizes; without JavaScript the
+words rise one by one. Pair line mode with `trigger="visible"` or `"none"`, because a load
+animation can start before the lines are grouped. Keep a count or
+badge outside `SplitText` as a sibling so it is not split. Text is fully visible without
+JavaScript and with reduced motion.
 
 ```astro
 <h1>
@@ -647,8 +658,10 @@ Text is fully visible without JavaScript and with reduced motion.
 </h1>
 
 <ScrollReveal>
-  <h2><SplitText by="char" text="Release highlights" trigger="none" /></h2>
+  <h2><SplitText by="char" maxDelay={500} text="Release highlights" trigger="none" /></h2>
 </ScrollReveal>
+
+<p><SplitText by="line" duration="entrance" text="A long statement that rises one line at a time." trigger="visible" /></p>
 ```
 
 With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
@@ -711,6 +724,34 @@ motion, so make 1 the intended static appearance.
 }
 ```
 
+## Route motion
+
+Page changes through `ClientRouter` can read as one connected map. Import the opt-in presets and
+bind the router hook once, and mark the navigation's section links in order:
+
+```astro
+---
+import '@santi020k/lumen/styles/route-motion.css'
+---
+
+<nav>
+  <a data-ui-route-section href="/">Home</a>
+  <a data-ui-route-section href="/work/">Work</a>
+  <a data-ui-route-section href="/blog/">Blog</a>
+</nav>
+
+<script>
+  import { bindLumenRouteMotion } from '@santi020k/lumen-astro/route-motion'
+
+  bindLumenRouteMotion()
+</script>
+```
+
+Choosing a section pans the way the navigation reads, opening a page rises over the one it left, returning settles back, and a history step back
+replays the move in reverse. Pass `normalizePath` to strip a locale prefix so translated pages only
+fade, and `archivePages: true` to pan through numbered archive pages such as `/blog/2/`. The hook sets `data-ui-route-motion` (and `data-ui-route-glide` when the section changes) on
+the incoming root and clears both once the transition settles; reduced motion keeps pages still.
+
 ## Marquee
 
 `Marquee` drifts a band of short items with CSS only and does not need `UIPrimitives`. Pass text
@@ -734,6 +775,16 @@ The loop pauses on hover (`pauseOnHover`), while focus is inside it, and through
 `pauseControl` checkbox. Reduced motion stops the loop, hides the clone and lets children wrap.
 `separator` and `outline` apply to `items` only. `decorative` defaults to true for `items` and false
 for children, so always pass `label` with children.
+
+`velocity="boost"` speeds the loop up with window scroll speed and eases it back;
+`velocity="follow"` also reverses it while the page scrolls up. These bands require
+`<UIPrimitives />`, which loads a small controller only for them; it changes the CSS animation's
+playback rate, so a paused loop stays paused and reduced motion stays still. Inner scroll
+containers do not drive it.
+
+```astro
+<Marquee items={['Design systems', 'Native apps', 'Developer experience']} velocity="follow" />
+```
 
 ## Glass surfaces
 
@@ -839,7 +890,6 @@ sibling `[data-scroll-cue-message][data-slot="scroll-cue"]` with `hidden`. The r
 also finds Code's `pre` automatically, assigns a unique message ID if omitted, and
 adds only its own description token while the message is visible. Keep the viewport
 named and focusable in server HTML, and provide a decorative icon and localized text.
-
 
 `NavigationMenu` contains ordinary site links, so every enabled link remains in
 native Tab order. Use `Menubar` or `Toolbar` for their documented composite-widget
@@ -1131,12 +1181,12 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
+| Guide                                                                                     | What you will find                                        |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | [Styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md) | Stable styling parts, component variables, and overrides. |
-| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md) | Field feedback, summaries, alerts, and recovery surfaces. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| [Error handling](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md)     | Field feedback, summaries, alerts, and recovery surfaces. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)              | Setup, checks, and contribution workflow.                 |
+| [Release history](https://github.com/santi020k/lumen/releases)                            | Published releases and version notes.                     |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -1240,3 +1290,15 @@ Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tint
 variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
 variant’s semantic color. The API is unchanged; replace
 `variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.

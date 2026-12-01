@@ -1,11 +1,17 @@
+import { LumenCheckbox, LumenKanbanBoard, type LumenKanbanColumnData } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { LumenCheckbox, LumenKanbanBoard, type LumenKanbanColumnData } from '@santi020k/lumen-react-native'
-
 export const KanbanBoardParityExample = (): ReactElement => {
   const [columns, setColumns] = useState<readonly LumenKanbanColumnData[]>([
-    { id: 'todo', label: 'To do', cards: [{ id: 'design', label: 'Design mobile board' }, { id: 'test', label: 'Test keyboard moves' }] },
+    {
+      id: 'todo',
+      label: 'To do',
+      cards: [
+        { id: 'design', label: 'Design mobile board' },
+        { id: 'test', label: 'Test keyboard moves' }
+      ]
+    },
     { id: 'done', label: 'Done (capacity 1)', cards: [], capacity: 1 }
   ])
 

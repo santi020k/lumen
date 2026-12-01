@@ -1,11 +1,16 @@
-import { useState } from 'react'
-
 import { countLumenCharacters } from '@santi020k/lumen-core'
 import { Button, Card, CharacterCount, Field, FieldError, Input, Label, Stack, Textarea } from '@santi020k/lumen-react'
+import { useState } from 'react'
 
-import { CaptchaFieldRecipe, type CaptchaFieldRecipeProps } from '../../../../packages/lumen/templates/react/captcha-field/src/lumen/captcha-field'
+import {
+  CaptchaFieldRecipe,
+  type CaptchaFieldRecipeProps
+} from '../../../../packages/lumen/templates/react/captcha-field/src/lumen/captcha-field'
 import { FormDialogRecipe } from '../../../../packages/lumen/templates/react/form-dialog/src/lumen/form-dialog'
-import { SchemaFormRecipe, type SchemaFormSchema } from '../../../../packages/lumen/templates/react/schema-form/src/lumen/schema-form'
+import {
+  SchemaFormRecipe,
+  type SchemaFormSchema
+} from '../../../../packages/lumen/templates/react/schema-form/src/lumen/schema-form'
 
 interface Profile {
   bio: string
@@ -37,7 +42,9 @@ const profileSchema: SchemaFormSchema<Profile> = {
 
       const issues = [
         ...(isEmail(email) ? [] : [{ message: 'Enter an email address such as ada@example.com.', path: ['email'] }]),
-        ...(countLumenCharacters(bio) > bioLimit ? [{ message: `Shorten your bio to ${bioLimit} characters or fewer.`, path: ['bio'] }] : [])
+        ...(countLumenCharacters(bio) > bioLimit
+          ? [{ message: `Shorten your bio to ${bioLimit} characters or fewer.`, path: ['bio'] }]
+          : [])
       ]
 
       return issues.length ? { issues } : { value: { bio, email } }
@@ -45,40 +52,43 @@ const profileSchema: SchemaFormSchema<Profile> = {
   }
 }
 
-const wait = (ms: number): Promise<void> => new Promise(resolve => {
-  window.setTimeout(resolve, ms)
-})
-
-// Stands in for a vendor widget such as Turnstile. No third-party script loads in the docs.
-const createDemoCaptcha = (fail: boolean): CaptchaFieldRecipeProps['mount'] => async (container, { onError, onReady, onVerify }) => {
-  await wait(600)
-
-  if (fail) {
-    onError()
-
-    return () => undefined
-  }
-
-  // Vendor widgets render their own markup, so this stand-in uses a plain native checkbox.
-  const label = container.ownerDocument.createElement('label')
-  const checkbox = container.ownerDocument.createElement('input')
-
-  checkbox.type = 'checkbox'
-
-  checkbox.addEventListener('change', () => {
-    if (checkbox.checked) onVerify('demo-token')
+const wait = (ms: number): Promise<void> =>
+  new Promise(resolve => {
+    window.setTimeout(resolve, ms)
   })
 
-  label.append(checkbox, ' Verify you are human (demo widget)')
+// Stands in for a vendor widget such as Turnstile. No third-party script loads in the docs.
+const createDemoCaptcha =
+  (fail: boolean): CaptchaFieldRecipeProps['mount'] =>
+  async (container, { onError, onReady, onVerify }) => {
+    await wait(600)
 
-  container.append(label)
+    if (fail) {
+      onError()
 
-  onReady()
+      return () => undefined
+    }
 
-  return () => {
-    label.remove()
+    // Vendor widgets render their own markup, so this stand-in uses a plain native checkbox.
+    const label = container.ownerDocument.createElement('label')
+    const checkbox = container.ownerDocument.createElement('input')
+
+    checkbox.type = 'checkbox'
+
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) onVerify('demo-token')
+    })
+
+    label.append(checkbox, ' Verify you are human (demo widget)')
+
+    container.append(label)
+
+    onReady()
+
+    return () => {
+      label.remove()
+    }
   }
-}
 
 const passingCaptcha = createDemoCaptcha(false)
 const failingCaptcha = createDemoCaptcha(true)
@@ -107,15 +117,20 @@ export const FormRecipesDemo = () => {
             await wait(300)
 
             setSaved(values.email)
-
-            return undefined
           }}
         >
           {({ fieldError, pending }) => (
             <Stack gap="group">
               <Field invalid={Boolean(fieldError('email'))}>
                 <Label htmlFor="schema-email">Email</Label>
-                <Input id="schema-email" name="email" type="email" disabled={pending} aria-invalid={Boolean(fieldError('email'))} aria-describedby="schema-email-error" />
+                <Input
+                  id="schema-email"
+                  name="email"
+                  type="email"
+                  disabled={pending}
+                  aria-invalid={Boolean(fieldError('email'))}
+                  aria-describedby="schema-email-error"
+                />
                 <FieldError id="schema-email-error" message={fieldError('email')} />
               </Field>
               <Field invalid={Boolean(fieldError('bio'))}>
@@ -135,7 +150,9 @@ export const FormRecipesDemo = () => {
                 <CharacterCount controlId="schema-bio" max={bioLimit} value={bio} />
                 <FieldError id="schema-bio-error" message={fieldError('bio')} />
               </Field>
-              <Button type="submit" loading={pending}>Save profile</Button>
+              <Button type="submit" loading={pending}>
+                Save profile
+              </Button>
             </Stack>
           )}
         </SchemaFormRecipe>
@@ -144,9 +161,10 @@ export const FormRecipesDemo = () => {
       <Card>
         <h2>Forms in dialogs</h2>
         <Stack direction="horizontal" wrap gap="related">
-          <Button onClick={() => {
-            setDialog('default')
-          }}
+          <Button
+            onClick={() => {
+              setDialog('default')
+            }}
           >
             Rename project
           </Button>
@@ -172,7 +190,9 @@ export const FormRecipesDemo = () => {
           submit={async values => {
             await wait(800)
 
-            return values.get('name') === 'taken' ? [{ controlId: 'dialog-project-name', message: 'That name is taken.', name: 'name' }] : undefined
+            return values.get('name') === 'taken'
+              ? [{ controlId: 'dialog-project-name', message: 'That name is taken.', name: 'name' }]
+              : undefined
           }}
         >
           {({ errors, pending }) => {
@@ -181,7 +201,15 @@ export const FormRecipesDemo = () => {
             return (
               <Field invalid={Boolean(error)}>
                 <Label htmlFor="dialog-project-name">Project name</Label>
-                <Input id="dialog-project-name" name="name" required disabled={pending} defaultValue="Lumen docs" aria-invalid={Boolean(error)} aria-describedby="dialog-project-name-hint dialog-project-name-error" />
+                <Input
+                  id="dialog-project-name"
+                  name="name"
+                  required
+                  disabled={pending}
+                  defaultValue="Lumen docs"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby="dialog-project-name-hint dialog-project-name-error"
+                />
                 <p id="dialog-project-name-hint">Type “taken” to see a server error.</p>
                 <FieldError id="dialog-project-name-error" message={error} />
               </Field>
@@ -202,8 +230,6 @@ export const FormRecipesDemo = () => {
           failureMessage="We couldn't delete the project. Try again."
           submit={async () => {
             await wait(800)
-
-            return undefined
           }}
         >
           {({ pending }) => (
@@ -233,7 +259,13 @@ export const FormRecipesDemo = () => {
               label="Security check"
               error={captchaError}
               mount={captchaFails ? failingCaptcha : passingCaptcha}
-              labels={{ expired: 'The check expired.', failed: 'The check could not load.', loading: 'Loading the security check…', retry: 'Try again', verified: 'Check complete.' }}
+              labels={{
+                expired: 'The check expired.',
+                failed: 'The check could not load.',
+                loading: 'Loading the security check…',
+                retry: 'Try again',
+                verified: 'Check complete.'
+              }}
               onTokenChange={token => {
                 setCaptchaToken(token)
 

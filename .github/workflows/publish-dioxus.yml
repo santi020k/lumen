@@ -8,7 +8,7 @@ on:
   push:
     tags:
       - dioxus-v*
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -64,10 +64,10 @@ jobs:
       - name: Validate release contracts
         run: node scripts/check-release-contract.mjs --require-approved
 
-      - name: Validate documentation version and generated sources
+      # Generated sources are formatted with the workspace's Biome and checked by the Dioxus PR workflow.
+      - name: Validate documentation version and catalog coverage
         run: |
           node scripts/sync-dioxus-version.mjs --check
-          node scripts/generate-dioxus-css.mjs --check
           node scripts/check-dioxus-coverage.mjs
 
       - name: Install the stable Rust toolchain

@@ -6,7 +6,7 @@ import '../styles/components/mentions.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
-type MentionOption = string | { label: string, value: string }
+type MentionOption = string | { label: string; value: string }
 
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
@@ -29,12 +29,10 @@ const {
   ...rest
 } = Astro.props
 
-const normalized = options.map(option => typeof option === 'string' ? { label: option, value: option } : option)
+const normalized = options.map(option => (typeof option === 'string' ? { label: option, value: option } : option))
 const listId = `ui-mentions-${Math.random().toString(36).slice(2)}-list`
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-mentions'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-mentions'], classProp, className)
 ---
 
 <div class:list={classList} data-ui-mentions data-ui-mentions-trigger={trigger} {...passthrough}>

@@ -462,7 +462,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
 
       const syncSchemeAfterPageThemeChange = event => {
         const target = event.target instanceof Element ?
-          event.target.closest('[data-theme-toggle], [data-theme-select]') :
+          event.target.closest('[data-theme-toggle], [data-theme-select], [data-theme-choice]') :
           null
 
         if (!target) return

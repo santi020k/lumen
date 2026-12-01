@@ -17,15 +17,15 @@ built from `world-map.source.json` by `pnpm run generate:world-map-data`.
 
 ## Provenance
 
-| Field | Value |
-| --- | --- |
-| Source | Natural Earth 1:50m Cultural Vectors — Admin 0 Countries |
-| Source URL | <https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries/> |
+| Field                  | Value                                                                                                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source                 | Natural Earth 1:50m Cultural Vectors — Admin 0 Countries                                                                                                                                       |
+| Source URL             | <https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries/>                                                                                                       |
 | Exact GeoJSON revision | [`ca96624a56bd078437bca8184e78163e5039ad19`](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson) |
-| License | Public domain — no attribution required ([terms of use](https://www.naturalearthdata.com/about/terms-of-use/)) |
-| Retrieved | 2026-10-06 |
-| Source file SHA-256 | `3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb` |
-| Countries retained | 238 |
+| License                | Public domain — no attribution required ([terms of use](https://www.naturalearthdata.com/about/terms-of-use/))                                                                                 |
+| Retrieved              | 2026-10-06                                                                                                                                                                                     |
+| Source file SHA-256    | `3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb`                                                                                                                             |
+| Countries retained     | 238                                                                                                                                                                                            |
 
 The checksum is recorded so a future re-import can confirm whether the upstream release actually
 changed before regenerating this dataset.
@@ -59,18 +59,18 @@ assembly, not merging politically distinct countries.
 Two features have no ISO 3166-1 code and no dependency relationship to merge into. They are kept
 under a documented, stable non-ISO id instead of being dropped or assigned an incorrect code:
 
-| Id | Name | Why non-ISO |
-| --- | --- | --- |
-| `SOL` | Somaliland | No ISO 3166-1 code; Natural Earth models it as a de facto territory distinct from Somalia. |
-| `CYN` | Northern Cyprus | No ISO 3166-1 code; Natural Earth models it as a de facto territory distinct from Cyprus. |
+| Id    | Name            | Why non-ISO                                                                                |
+| ----- | --------------- | ------------------------------------------------------------------------------------------ |
+| `SOL` | Somaliland      | No ISO 3166-1 code; Natural Earth models it as a de facto territory distinct from Somalia. |
+| `CYN` | Northern Cyprus | No ISO 3166-1 code; Natural Earth models it as a de facto territory distinct from Cyprus.  |
 
 Kosovo keeps the commonly used `XK` user-assigned code, resolved directly from `ISO_A2_EH`.
 
 ## Excluded features
 
-| Id | Name | Reason |
-| --- | --- | --- |
-| `ATA` | Antarctica | Excluded for a familiar world-map extent that omits the polar cap. The shared viewBox's latitude band (`-60` to `84`) reflects this. |
+| Id    | Name            | Reason                                                                                                                                                                                           |
+| ----- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ATA` | Antarctica      | Excluded for a familiar world-map extent that omits the polar cap. The shared viewBox's latitude band (`-60` to `84`) reflects this.                                                             |
 | `KAS` | Siachen Glacier | Natural Earth's "Indeterminate" border-filler region for the Kashmir area, not an administered country or territory — not a travel destination and not meaningfully selectable on a country map. |
 
 No geographic outline in this dataset is fabricated or hand-drawn: every retained country's path

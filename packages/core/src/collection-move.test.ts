@@ -24,17 +24,29 @@ test('moves into a parent and inserts before a sibling while retaining domain fi
 })
 
 test('rejects self moves, descendant cycles and missing destinations', () => {
-  expect(moveLumenCollectionItem(items, { itemId: 'a', targetId: 'a1', position: 'inside' })).toEqual({ accepted: false, reason: 'cycle' })
+  expect(moveLumenCollectionItem(items, { itemId: 'a', targetId: 'a1', position: 'inside' })).toEqual({
+    accepted: false,
+    reason: 'cycle'
+  })
   expect(moveLumenCollectionItem(items, { itemId: 'a', targetId: 'a', position: 'before' }).accepted).toBe(false)
-  expect(moveLumenCollectionItem(items, { itemId: 'missing', targetId: 'a', position: 'before' })).toEqual({ accepted: false, reason: 'missing' })
+  expect(moveLumenCollectionItem(items, { itemId: 'missing', targetId: 'a', position: 'before' })).toEqual({
+    accepted: false,
+    reason: 'missing'
+  })
 })
 
 test('rejects malformed forests and orders deep valid trees without overflowing the stack', () => {
   expect(() => orderLumenCollection([...items, items[0]].filter(item => item !== undefined))).toThrow('unique')
   expect(() => orderLumenCollection([{ id: 'a', parentId: 'b' }])).toThrow('exist')
-  expect(() => orderLumenCollection([{ id: 'a', parentId: 'b' }, { id: 'b', parentId: 'a' }])).toThrow('cycle')
+  expect(() =>
+    orderLumenCollection([
+      { id: 'a', parentId: 'b' },
+      { id: 'b', parentId: 'a' }
+    ])
+  ).toThrow('cycle')
   const deep = Array.from({ length: 20_000 }, (_, index) => ({
-    id: String(index), parentId: index === 0 ? null : String(index - 1)
+    id: String(index),
+    parentId: index === 0 ? null : String(index - 1)
   }))
   expect(orderLumenCollection(deep.reverse())).toHaveLength(20_000)
 })

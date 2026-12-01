@@ -6,10 +6,13 @@ for (const theme of ['light', 'dark']) {
       test(`reading and compound surfaces at ${width}px, ${theme}, ${textScale}% text`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width, height: 1000 })
         await page.goto('/internal/content-flow-details')
-        await page.evaluate(({ selectedTheme, scale }) => {
-          document.documentElement.dataset.theme = selectedTheme
-          document.documentElement.style.fontSize = `${scale}%`
-        }, { selectedTheme: theme, scale: textScale })
+        await page.evaluate(
+          ({ selectedTheme, scale }) => {
+            document.documentElement.dataset.theme = selectedTheme
+            document.documentElement.style.fontSize = `${scale}%`
+          },
+          { selectedTheme: theme, scale: textScale }
+        )
 
         for (const id of ['prose-flow', 'typography-flow']) {
           const rhythm = await page.locator(`#${id}`).evaluate(element => {
@@ -46,7 +49,9 @@ for (const theme of ['light', 'dark']) {
 
         if (!menuBounds || !cardBounds) throw new Error('Missing menu geometry')
 
-        expect(menuBounds.y < cardBounds.y || menuBounds.y + menuBounds.height > cardBounds.y + cardBounds.height).toBe(true)
+        expect(menuBounds.y < cardBounds.y || menuBounds.y + menuBounds.height > cardBounds.y + cardBounds.height).toBe(
+          true
+        )
         await page.keyboard.press('Escape')
         await expect(page.locator('#flow-menu-trigger')).toBeFocused()
         await page.getByRole('tab', { name: 'Pending invitations' }).click()
@@ -55,13 +60,19 @@ for (const theme of ['light', 'dark']) {
         await expect(page.locator('#flow-email-error')).toBeVisible()
         await page.locator('#accordion-action').focus()
         await expect(page.locator('#accordion-action')).toBeFocused()
-        expect(await page.locator('#accordion-action').evaluate(button => button.scrollWidth - button.clientWidth)).toBeLessThanOrEqual(1)
+        expect(
+          await page.locator('#accordion-action').evaluate(button => button.scrollWidth - button.clientWidth)
+        ).toBeLessThanOrEqual(1)
         await page.locator('#flow-accordion summary').first().click()
         await expect(page.locator('#accordion-action')).toBeHidden()
         await page.locator('#flow-accordion summary').first().click()
         await expect(page.locator('#accordion-action')).toBeVisible()
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
-        await page.screenshot({ animations: 'disabled', fullPage: true, path: testInfo.outputPath('compound-flow.png') })
+        await page.screenshot({
+          animations: 'disabled',
+          fullPage: true,
+          path: testInfo.outputPath('compound-flow.png')
+        })
         await page.locator('#open-flow-dialog').click()
         await expect(page.getByRole('dialog')).toBeVisible()
         const dialog = await page.locator('#flow-dialog').evaluate(element => ({
@@ -82,7 +93,11 @@ for (const theme of ['light', 'dark']) {
 test('container gutters grow predictably and allow product overrides', async ({ page }) => {
   await page.goto('/internal/content-flow-details')
 
-  for (const [width, gutter] of [[320, 16], [600, 24], [800, 32]] as const) {
+  for (const [width, gutter] of [
+    [320, 16],
+    [600, 24],
+    [800, 32]
+  ] as const) {
     await page.setViewportSize({ width, height: 1000 })
     const bounds = await page.locator('#fluid-container').boundingBox()
 
@@ -90,10 +105,16 @@ test('container gutters grow predictably and allow product overrides', async ({ 
     expect(bounds?.width).toBe(width - gutter * 2)
   }
 
-  await page.locator('#fluid-container').evaluate(element => { element.style.setProperty('--ui-container-gutter', '20px') })
+  await page.locator('#fluid-container').evaluate(element => {
+    element.style.setProperty('--ui-container-gutter', '20px')
+  })
   expect((await page.locator('#fluid-container').boundingBox())?.x).toBe(20)
-  await page.locator('#fluid-container').evaluate(element => { element.style.removeProperty('--ui-container-gutter') })
-  await page.evaluate(() => { document.documentElement.style.setProperty('--ui-container-gutter', '24px') })
+  await page.locator('#fluid-container').evaluate(element => {
+    element.style.removeProperty('--ui-container-gutter')
+  })
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--ui-container-gutter', '24px')
+  })
   expect((await page.locator('#fluid-container').boundingBox())?.x).toBe(24)
 })
 
@@ -117,11 +138,13 @@ test('fallback menus escape the card and remain clickable without anchor positio
   expect(await page.evaluate(() => CSS.supports('anchor-name', '--ui-anchor'))).toBe(false)
   const item = page.getByRole('menuitem', { name: 'View recent activity' })
 
-  expect(await item.evaluate(element => {
-    const bounds = element.getBoundingClientRect()
+  expect(
+    await item.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
 
-    return element.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2))
-  })).toBe(true)
+      return element.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2))
+    })
+  ).toBe(true)
   await item.click()
   await expect(menu).toBeHidden()
 })
@@ -132,16 +155,26 @@ for (const framework of ['astro', 'react', 'elements']) {
       test(`${framework} complete recipes at ${width}px in ${theme}`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width, height: 1000 })
         await page.goto(`/internal/content-flow-recipes/${framework}`)
-        await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+        await page.evaluate(value => {
+          document.documentElement.dataset.theme = value
+        }, theme)
         await expect(page.getByRole('heading', { name: 'Notifications', exact: true })).toBeVisible()
         await expect(page.getByRole('listitem')).toHaveCount(2)
         await page.getByRole('textbox', { name: 'Team name', exact: true }).fill('Example studio')
         await page.keyboard.press('Tab')
         await expect(page.getByRole('textbox', { name: 'Team email', exact: true })).toBeFocused()
-        await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
-        await page.getByRole('button', { name: 'Invite a teammate' }).evaluate(button => { button.textContent = 'Review notification preferences and team communication settings' })
+        await page.evaluate(() => {
+          document.documentElement.style.fontSize = '200%'
+        })
+        await page.getByRole('button', { name: 'Invite a teammate' }).evaluate(button => {
+          button.textContent = 'Review notification preferences and team communication settings'
+        })
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
-        await page.screenshot({ animations: 'disabled', fullPage: true, path: testInfo.outputPath('complete-recipes.png') })
+        await page.screenshot({
+          animations: 'disabled',
+          fullPage: true,
+          path: testInfo.outputPath('complete-recipes.png')
+        })
       })
     }
   }

@@ -2,8 +2,8 @@ import { hasUnsafeUrlCharacter } from './url-safety.js'
 
 /** A rendered pagination entry: a page target or a collapsed run of hidden pages. */
 export type LumenPaginationItem =
-  { type: 'page', page: number, current: boolean } |
-  { type: 'ellipsis', key: 'ellipsis-start' | 'ellipsis-end' }
+  | { type: 'page'; page: number; current: boolean }
+  | { type: 'ellipsis'; key: 'ellipsis-start' | 'ellipsis-end' }
 
 export interface LumenPaginationOptions {
   /** Pages pinned at each end of the range. Defaults to 1; clamped to 0–100. */
@@ -124,10 +124,12 @@ const webHref = (value: string): string | undefined => {
   return undefined
 }
 
-const isPlausibleHref = (value: unknown): value is string => (
-  typeof value === 'string' && value.length > 0 && value.length <= 2048 &&
-  !hasUnsafeUrlCharacter(value) && !value.startsWith('//')
-)
+const isPlausibleHref = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.length > 0 &&
+  value.length <= 2048 &&
+  !hasUnsafeUrlCharacter(value) &&
+  !value.startsWith('//')
 
 export const resolveLumenPaginationHref = (value: unknown): string | undefined => {
   if (!isPlausibleHref(value)) return undefined
@@ -137,9 +139,8 @@ export const resolveLumenPaginationHref = (value: unknown): string | undefined =
 
 export const lumenPaginationPagePlaceholder = '{page}'
 
-const fillPagePlaceholder = (template: string, page: number): string => (
+const fillPagePlaceholder = (template: string, page: number): string =>
   template.split(lumenPaginationPagePlaceholder).join(encodeURIComponent(String(page)))
-)
 
 /** Expand an `href-template` containing `{page}` and validate the result. */
 export const resolveLumenPaginationTemplateHref = (template: unknown, page: number): string | undefined => {
@@ -166,9 +167,8 @@ export interface ResolvedLumenPaginationLabels {
   previous: string
 }
 
-const nonEmpty = (value: string | undefined, fallback: string): string => (
+const nonEmpty = (value: string | undefined, fallback: string): string =>
   value !== undefined && value.trim().length > 0 ? value : fallback
-)
 
 export const resolveLumenPaginationLabels = (labels: LumenPaginationLabels = {}): ResolvedLumenPaginationLabels => {
   const { page } = labels
@@ -190,8 +190,8 @@ export const resolveLumenPaginationLabels = (labels: LumenPaginationLabels = {})
 }
 
 export type LumenPaginationModelItem =
-  { type: 'page', current: boolean, href: string | undefined, label: string, page: number } |
-  { type: 'ellipsis', key: 'ellipsis-start' | 'ellipsis-end' }
+  | { type: 'page'; current: boolean; href: string | undefined; label: string; page: number }
+  | { type: 'ellipsis'; key: 'ellipsis-start' | 'ellipsis-end' }
 
 export interface LumenPaginationStep {
   /** Validated destination; undefined means the control renders disabled. */
@@ -247,11 +247,12 @@ export const createLumenPaginationModel = ({
   const previousPage = current > 1 ? current - 1 : undefined
   const nextPage = current < total ? current + 1 : undefined
 
-  const items = getLumenPaginationItems(options).map((item): LumenPaginationModelItem => (
-    item.type === 'page' ?
-      { ...item, href: safeHref(href, item.page), label: safePageLabel(resolved.page, item.page) } :
-      item
-  ))
+  const items = getLumenPaginationItems(options).map(
+    (item): LumenPaginationModelItem =>
+      item.type === 'page'
+        ? { ...item, href: safeHref(href, item.page), label: safePageLabel(resolved.page, item.page) }
+        : item
+  )
 
   return {
     current,

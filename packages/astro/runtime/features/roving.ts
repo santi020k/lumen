@@ -11,24 +11,25 @@ const groupSelector = [
   '[data-ui-toolbar]'
 ].join(', ')
 
-const itemSelector =
-  'button, a[href], input[type="radio"], [role="menuitem"], [role="radio"]'
+const itemSelector = 'button, a[href], input[type="radio"], [role="menuitem"], [role="radio"]'
 
 const rovingKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 const isForeignOwned = (element: Element): boolean => element.closest('[data-ui-owner]') !== null
 
-const getOwnedRovingItems = (root: HTMLElement): HTMLElement[] => [
-  ...root.querySelectorAll<HTMLElement>(itemSelector)
-].filter(item => item.closest(groupSelector) === root && !isForeignOwned(item))
+const getOwnedRovingItems = (root: HTMLElement): HTMLElement[] =>
+  [...root.querySelectorAll<HTMLElement>(itemSelector)].filter(
+    item => item.closest(groupSelector) === root && !isForeignOwned(item)
+  )
 
-const isNavigableRovingItem = (item: HTMLElement): boolean => (
+const isNavigableRovingItem = (item: HTMLElement): boolean =>
   !item.matches(':disabled, [disabled]') &&
   !item.closest('[hidden], [inert]') &&
   !(item.matches('input[type="radio"], [role="radio"]') && item.getAttribute('aria-disabled') === 'true')
-)
 
 const getNextNavigableRovingItem = (
-  items: readonly HTMLElement[], key: string, currentIndex: number
+  items: readonly HTMLElement[],
+  key: string,
+  currentIndex: number
 ): HTMLElement | undefined => {
   const forwardKeys = ['ArrowRight', 'ArrowDown']
   const nextIndex = getLoopedIndex(key, currentIndex, items.length, forwardKeys)
@@ -67,10 +68,13 @@ const activateRovingRadio = (root: HTMLElement, nextItem: HTMLElement): void => 
   nextItem.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
-const isIgnoredRovingKey = (event: KeyboardEvent): boolean => (
-  event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+const isIgnoredRovingKey = (event: KeyboardEvent): boolean =>
+  event.defaultPrevented ||
+  event.isComposing ||
+  event.altKey ||
+  event.ctrlKey ||
+  event.metaKey ||
   !rovingKeys.has(event.key)
-)
 
 export const initRovingGroups = (scope: ParentNode): void => {
   for (const root of queryScope(scope, groupSelector)) {
@@ -83,9 +87,9 @@ export const initRovingGroups = (scope: ParentNode): void => {
     root.dataset.uiBound = 'true'
 
     // Retain an entry point when a disabled native group is re-enabled later.
-    const initialItem = initialItems.find(isNavigableRovingItem) ?? initialItems.find(
-      item => item.matches(':disabled') && !item.closest('[hidden], [inert]')
-    )
+    const initialItem =
+      initialItems.find(isNavigableRovingItem) ??
+      initialItems.find(item => item.matches(':disabled') && !item.closest('[hidden], [inert]'))
 
     for (const item of initialItems) {
       item.tabIndex = item === initialItem ? 0 : -1

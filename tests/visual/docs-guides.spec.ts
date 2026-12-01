@@ -12,9 +12,7 @@ for (const width of [390, 1440]) {
           document.documentElement.dataset.theme = value
         }, theme)
 
-        const overflows = await page.evaluate(() =>
-          document.documentElement.scrollWidth > window.innerWidth
-        )
+        const overflows = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
         expect(overflows, `${route} should fit the viewport`).toBe(false)
 
         if (route === '/docs/foundations') {
@@ -36,7 +34,9 @@ for (const width of [390, 1440]) {
         }
 
         if (route === '/docs/forms') {
-          const summaryLink = page.locator('.validation-examples').getByRole('link', { name: 'This email is already in use.' })
+          const summaryLink = page
+            .locator('.validation-examples')
+            .getByRole('link', { name: 'This email is already in use.' })
           await summaryLink.scrollIntoViewIfNeeded()
           await summaryLink.focus()
           await page.keyboard.press('Enter')

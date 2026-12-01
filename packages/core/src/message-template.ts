@@ -1,8 +1,7 @@
 export type LumenMessageTemplateValues = Readonly<Record<string, number | string>>
 
-const isNameCharacter = (code: number): boolean => (
+const isNameCharacter = (code: number): boolean =>
   (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95
-)
 
 /**
  * Replaces every `{name}` placeholder with its value in one linear pass. Unknown or malformed

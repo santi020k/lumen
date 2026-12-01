@@ -51,6 +51,5 @@ const reservedNames = new Set([
 
 // Names are interpolated into identifiers and custom-element tag names in the
 // generated wrappers. Use their shared ASCII subset, without module keywords.
-export const isSafeRegistryComponentName = (name: unknown): name is string => (
+export const isSafeRegistryComponentName = (name: unknown): name is string =>
   typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]*(?![\s\S])/u.test(name) && !reservedNames.has(name)
-)

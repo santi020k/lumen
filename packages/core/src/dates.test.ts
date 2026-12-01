@@ -1,27 +1,43 @@
 // cspell:words Elegir fecha enero Choisir précédent próximo Escolher Mois
 // cspell:words اختيار تاريخ
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { isLumenDateBoundsValid, isLumenDateRangeValid, parseLumenDate, resolveLumenDateLabels } from './dates.js'
 import { lumenLocales, resolveLumenLocale } from './locale.js'
 
 describe('Gregorian date contracts', () => {
-  test.each([null, undefined, 20260101, [], {}, { start: '2026-01-01' }, { start: 1, end: '2026-01-02' }])('rejects malformed range records (%#)', range => {
-    expect(isLumenDateRangeValid(range)).toBe(false)
-  })
-  test.each([null, undefined, 20260101, ['2026-01-01'], {}])('rejects non-string input (%#)', value => {
+  it.each([null, undefined, 20260101, [], {}, { start: '2026-01-01' }, { start: 1, end: '2026-01-02' }])(
+    'rejects malformed range records (%#)',
+    range => {
+      expect(isLumenDateRangeValid(range)).toBe(false)
+    }
+  )
+  it.each([null, undefined, 20260101, ['2026-01-01'], {}])('rejects non-string input (%#)', value => {
     expect(parseLumenDate(value)).toBeNull()
   })
 
-  test.each(['0001-01-01', '0099-12-31', '2000-02-29', '2024-02-29', '9999-12-31'])('accepts %s exactly', value => {
+  it.each(['0001-01-01', '0099-12-31', '2000-02-29', '2024-02-29', '9999-12-31'])('accepts %s exactly', value => {
     expect(parseLumenDate(value)?.toISOString().slice(0, 10)).toBe(value)
   })
 
-  test.each(['', '0000-01-01', '2026-2-01', '2026-02-29', '1900-02-29', '2026-04-31', '2026-00-10', '2026-13-01', '2026-01-00', '+010000-01-01', '2026-01-01T12:00Z', '1'.repeat(100_000)])('rejects invalid dates without normalization (%#)', value => {
+  it.each([
+    '',
+    '0000-01-01',
+    '2026-2-01',
+    '2026-02-29',
+    '1900-02-29',
+    '2026-04-31',
+    '2026-00-10',
+    '2026-13-01',
+    '2026-01-00',
+    '+010000-01-01',
+    '2026-01-01T12:00Z',
+    '1'.repeat(100_000)
+  ])('rejects invalid dates without normalization (%#)', value => {
     expect(parseLumenDate(value)).toBeNull()
   })
 
-  test('checks complete ordered ranges and inclusive real bounds', () => {
+  it('checks complete ordered ranges and inclusive real bounds', () => {
     const range = { start: '2026-01-01', end: '2026-01-31' }
 
     expect(isLumenDateRangeValid(range, range.start, range.end)).toBe(true)
@@ -34,7 +50,7 @@ describe('Gregorian date contracts', () => {
     expect(isLumenDateBoundsValid('')).toBe(false)
   })
 
-  test('normalizes locale tags safely and supplies language defaults', () => {
+  it('normalizes locale tags safely and supplies language defaults', () => {
     expect(resolveLumenLocale('es-co')).toBe('es-CO')
     expect(resolveLumenLocale('not_a_locale')).toBe('en')
     expect(resolveLumenDateLabels('es-CO').previousMonth).toBe('Mes anterior')
@@ -46,7 +62,7 @@ describe('Gregorian date contracts', () => {
     expect(resolveLumenDateLabels('not_a_locale').chooseDate).toBe('Choose date')
   })
 
-  test.each(lumenLocales)('%s supplies all date labels without exposing shared mutable state', locale => {
+  it.each(lumenLocales)('%s supplies all date labels without exposing shared mutable state', locale => {
     const labels = resolveLumenDateLabels(locale)
     const values = [labels.previousMonth, labels.nextMonth, labels.chooseDate, labels.invalidRange]
     expect(values.every(label => label.trim().length > 0)).toBe(true)
@@ -54,7 +70,10 @@ describe('Gregorian date contracts', () => {
     expect(resolveLumenDateLabels(locale).chooseDate).not.toBe('Changed')
   })
 
-  test('preserves explicit product copy and ignores empty label overrides', () => {
-    expect(resolveLumenDateLabels('fr', { chooseDate: 'Arrival date', previousMonth: '  ' })).toMatchObject({ chooseDate: 'Arrival date', previousMonth: 'Mois précédent' })
+  it('preserves explicit product copy and ignores empty label overrides', () => {
+    expect(resolveLumenDateLabels('fr', { chooseDate: 'Arrival date', previousMonth: '  ' })).toMatchObject({
+      chooseDate: 'Arrival date',
+      previousMonth: 'Mois précédent'
+    })
   })
 })

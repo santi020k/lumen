@@ -9,15 +9,20 @@ for (const width of [390, 1440]) {
       for (const { route, selector } of [
         { route: '/docs/visual-playground/ai', selector: '.ui-tool-activity' },
         { route: '/docs/components/accordion', selector: '.ui-accordion details' },
-        { route: '/docs/components/collapsible', selector: '.ui-collapsible:has(> summary:text-is("Advanced filters"))' }
+        {
+          route: '/docs/components/collapsible',
+          selector: '.ui-collapsible:has(> summary:text-is("Advanced filters"))'
+        }
       ]) {
         await page.goto(route)
-        await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+        await page.evaluate(value => {
+          document.documentElement.dataset.theme = value
+        }, theme)
         await page.evaluate(() => document.fonts.ready)
         const disclosure = page.locator(selector).first()
         const summary = disclosure.locator('summary')
 
-        if (await disclosure.getAttribute('open') !== null) await summary.click()
+        if ((await disclosure.getAttribute('open')) !== null) await summary.click()
         const closedBox = await summary.boundingBox()
 
         await summary.focus()

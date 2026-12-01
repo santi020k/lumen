@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { bindLumenMediaViewport, formatLumenMediaZoom, lumenMediaViewportActions, syncLumenMediaViewport } from './media-viewport.js'
+import {
+  bindLumenMediaViewport,
+  formatLumenMediaZoom,
+  lumenMediaViewportActions,
+  syncLumenMediaViewport
+} from './media-viewport.js'
 import type { LumenMediaViewportValue } from './media-workspace.js'
 
 const cleanups: (() => void)[] = []
@@ -18,7 +23,8 @@ const fixture = () => {
 
   root.className = 'ui-media-viewport'
 
-  root.innerHTML = '<div data-ui-media-viewport-stage tabindex="0"><div data-ui-media-viewport-content><img alt="Landscape"></div></div><span data-ui-media-viewport-status></span>'
+  root.innerHTML =
+    '<div data-ui-media-viewport-stage tabindex="0"><div data-ui-media-viewport-content><img alt="Landscape"></div></div><span data-ui-media-viewport-status></span>'
 
   for (const action of lumenMediaViewportActions) {
     const button = document.createElement('button')
@@ -53,22 +59,27 @@ test('formats zoom safely even for malformed locale identifiers', () => {
   expect(formatLumenMediaZoom(2, 'invalid_tag')).toBe('200%')
 })
 
-test.each(['constructor', 'toString', 'valueOf', '__proto__'])('ignores inherited keyboard action %s without canceling the event', key => {
-  const { root, stage } = fixture()
-  const changes = vi.fn<(value: LumenMediaViewportValue) => void>()
+test.each(['constructor', 'toString', 'valueOf', '__proto__'])(
+  'ignores inherited keyboard action %s without canceling the event',
+  key => {
+    const { root, stage } = fixture()
+    const changes = vi.fn<(value: LumenMediaViewportValue) => void>()
 
-  cleanups.push(bindLumenMediaViewport(root, {
-    disabled: () => false,
-    getValue: () => ({ zoom: 2, x: 0, y: 0 }),
-    maxZoom: () => 4,
-    onValueChange: changes
-  }))
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    cleanups.push(
+      bindLumenMediaViewport(root, {
+        disabled: () => false,
+        getValue: () => ({ zoom: 2, x: 0, y: 0 }),
+        maxZoom: () => 4,
+        onValueChange: changes
+      })
+    )
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
 
-  stage.dispatchEvent(event)
-  expect(event.defaultPrevented).toBe(false)
-  expect(changes).not.toHaveBeenCalled()
-})
+    stage.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(changes).not.toHaveBeenCalled()
+  }
+)
 
 test('adopted content controls keep their pointer interaction instead of starting a pan', () => {
   const { root, stage, content } = fixture()
@@ -86,9 +97,14 @@ test('adopted content controls keep their pointer interaction instead of startin
   if (!destination) throw new Error('Missing destination document')
 
   destination.body.append(destination.adoptNode(root))
-  cleanups.push(bindLumenMediaViewport(root, {
-    disabled: () => false, getValue: () => ({ zoom: 2, x: 0, y: 0 }), maxZoom: () => 4, onValueChange: vi.fn()
-  }))
+  cleanups.push(
+    bindLumenMediaViewport(root, {
+      disabled: () => false,
+      getValue: () => ({ zoom: 2, x: 0, y: 0 }),
+      maxZoom: () => 4,
+      onValueChange: vi.fn()
+    })
+  )
   for (const target of [control, child]) {
     const event = new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true })
 
@@ -110,14 +126,16 @@ test('adopted original-realm buttons and destination-created descendants remain 
   destination.body.append(destination.adoptNode(root))
   let value: LumenMediaViewportValue = { zoom: 1, x: 0, y: 0 }
 
-  cleanups.push(bindLumenMediaViewport(root, {
-    disabled: () => false,
-    getValue: () => value,
-    maxZoom: () => 4,
-    onValueChange: next => {
-      value = next
-    }
-  }))
+  cleanups.push(
+    bindLumenMediaViewport(root, {
+      disabled: () => false,
+      getValue: () => value,
+      maxZoom: () => 4,
+      onValueChange: next => {
+        value = next
+      }
+    })
+  )
   const zoom = button(root, 'zoom-in')
 
   zoom.click()
@@ -137,18 +155,20 @@ test('supports keyboard and visible actions, enforces bounds and resets to fit',
   let value: LumenMediaViewportValue = { zoom: 1, x: 0, y: 0 }
   const changes = vi.fn()
 
-  cleanups.push(bindLumenMediaViewport(root, {
-    disabled: () => false,
-    getValue: () => value,
-    maxZoom: () => 2,
-    onValueChange: next => {
-      value = next
+  cleanups.push(
+    bindLumenMediaViewport(root, {
+      disabled: () => false,
+      getValue: () => value,
+      maxZoom: () => 2,
+      onValueChange: next => {
+        value = next
 
-      changes(next)
+        changes(next)
 
-      syncLumenMediaViewport(root, value, 2)
-    }
-  }))
+        syncLumenMediaViewport(root, value, 2)
+      }
+    })
+  )
   syncLumenMediaViewport(root, value, 2)
   expect(button(root, 'fit').disabled).toBe(true)
   button(root, 'zoom-in').click()
@@ -171,14 +191,24 @@ test('respects disabled state and does not steal keyboard input from descendant 
   const input = document.createElement('input')
 
   stage.append(input)
-  cleanups.push(bindLumenMediaViewport(root, {
-    disabled: () => false, getValue: () => ({ zoom: 2, x: 0, y: 0 }), maxZoom: () => 4, onValueChange: changes
-  }))
+  cleanups.push(
+    bindLumenMediaViewport(root, {
+      disabled: () => false,
+      getValue: () => ({ zoom: 2, x: 0, y: 0 }),
+      maxZoom: () => 4,
+      onValueChange: changes
+    })
+  )
   input.dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true }))
   expect(changes).not.toHaveBeenCalled()
-  cleanups.push(bindLumenMediaViewport(root, {
-    disabled: () => true, getValue: () => ({ zoom: 2, x: 0, y: 0 }), maxZoom: () => 4, onValueChange: changes
-  }))
+  cleanups.push(
+    bindLumenMediaViewport(root, {
+      disabled: () => true,
+      getValue: () => ({ zoom: 2, x: 0, y: 0 }),
+      maxZoom: () => 4,
+      onValueChange: changes
+    })
+  )
   syncLumenMediaViewport(root, { zoom: 2, x: 0, y: 0 }, 4, true)
   button(root, 'zoom-in').click()
   expect(changes).not.toHaveBeenCalled()
@@ -203,9 +233,14 @@ test('pans by pointer displacement, cancels cleanly and removes listeners on cle
 
   cleanups.push(cleanup)
   const pointer = (type: string, x: number, y: number) => {
-    stage.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
-      button: 0, pointerId: 1, clientX: x, clientY: y
-    }))
+    stage.dispatchEvent(
+      Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+        button: 0,
+        pointerId: 1,
+        clientX: x,
+        clientY: y
+      })
+    )
   }
 
   pointer('pointerdown', 0, 0)

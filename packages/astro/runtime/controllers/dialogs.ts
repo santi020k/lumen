@@ -8,13 +8,13 @@ const isBackdropPoint = (dialog: HTMLDialogElement, event: MouseEvent): boolean 
 
   const rect = dialog.getBoundingClientRect()
 
-  return event.clientX < rect.left || event.clientX > rect.right ||
-    event.clientY < rect.top || event.clientY > rect.bottom
+  return (
+    event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
+  )
 }
 
 export const initDialogControllers = (scope: ParentNode): void => {
-  const dialogSelector =
-    '[data-ui-dialog], [data-ui-alert-dialog], [data-ui-drawer], [data-ui-sheet]'
+  const dialogSelector = '[data-ui-dialog], [data-ui-alert-dialog], [data-ui-drawer], [data-ui-sheet]'
 
   for (const dialog of queryScope(scope, dialogSelector, 'dialog')) {
     if (dialog.dataset.uiBound === 'true') continue
@@ -23,9 +23,7 @@ export const initDialogControllers = (scope: ParentNode): void => {
 
     dialog.setAttribute('aria-modal', 'true')
 
-    dialog.setAttribute(
-      'role', dialog.hasAttribute('data-ui-alert-dialog') ? 'alertdialog' : 'dialog'
-    )
+    dialog.setAttribute('role', dialog.hasAttribute('data-ui-alert-dialog') ? 'alertdialog' : 'dialog')
 
     let pressStartedOutside = false
 
@@ -34,8 +32,8 @@ export const initDialogControllers = (scope: ParentNode): void => {
     })
 
     dialog.addEventListener('click', event => {
-      const dismiss = pressStartedOutside && event.detail > 0 &&
-        !event.defaultPrevented && isBackdropPoint(dialog, event)
+      const dismiss =
+        pressStartedOutside && event.detail > 0 && !event.defaultPrevented && isBackdropPoint(dialog, event)
 
       pressStartedOutside = false
 

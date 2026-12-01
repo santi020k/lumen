@@ -25,10 +25,12 @@ for (const preset of ['studio', 'custom']) {
   test(`shared ${preset} workbench reload preserves preview, export and controls`, async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
-        value: { writeText: (value: string) => {
-          document.documentElement.dataset.testCopiedLink = value
-          return Promise.resolve()
-        } }
+        value: {
+          writeText: (value: string) => {
+            document.documentElement.dataset.testCopiedLink = value
+            return Promise.resolve()
+          }
+        }
       })
     })
     await page.goto('/docs/theme-playground')

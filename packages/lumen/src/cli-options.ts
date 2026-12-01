@@ -23,7 +23,7 @@ const readOptionValues = (
   args: readonly string[],
   flag: string,
   message: string
-): { present: boolean, values: string[] } => {
+): { present: boolean; values: string[] } => {
   const values: string[] = []
   let present = false
 
@@ -62,7 +62,7 @@ const getFirstPositional = (args: readonly string[]): string | undefined => {
   return undefined
 }
 
-const getRolloutArguments = (args: readonly string[]): { repositories: string[], targetVersion?: string } => {
+const getRolloutArguments = (args: readonly string[]): { repositories: string[]; targetVersion?: string } => {
   const values: string[] = []
 
   for (let index = 1; index < args.length; index += 1) {
@@ -87,7 +87,7 @@ export interface ParsedCliOptions {
   applyRollout: boolean
   command: string
   conflict: 'error' | 'merge' | 'skip'
-  create: { configPath?: string, choices: Partial<Record<keyof LumenCreateConfig, string>> }
+  create: { configPath?: string; choices: Partial<Record<keyof LumenCreateConfig, string>> }
   cwd?: string
   dependencies: boolean
   dryRun: boolean
@@ -101,7 +101,7 @@ export interface ParsedCliOptions {
   registrySource?: string
   registryToken?: string
   reportPath?: string
-  rollout: { repositories: string[], targetVersion?: string }
+  rollout: { repositories: string[]; targetVersion?: string }
   tailwind: boolean
   targetProvided: boolean
   targetValue?: string
@@ -122,9 +122,8 @@ const resolveConflictMode = (args: readonly string[]): 'error' | 'merge' | 'skip
   return 'skip'
 }
 
-const optionalEntry = <K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> => (
-  value ? { [key]: value } as Partial<Record<K, string>> : {}
-)
+const optionalEntry = <K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> =>
+  value ? ({ [key]: value } as Partial<Record<K, string>>) : {}
 
 export const parseCliOptions = (
   args: readonly string[],

@@ -1,12 +1,5 @@
 import { spawn } from 'node:child_process'
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  rm,
-  stat,
-  writeFile
-} from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
@@ -50,7 +43,7 @@ const runBuild = async (name, iteration) => {
 
   await writeFile(
     join(root, 'app', 'layout.tsx'),
-    "import type { ReactNode } from 'react'\nexport default function Layout({ children }: { children: ReactNode }) { return <html lang=\"en\"><body>{children}</body></html> }\n"
+    'import type { ReactNode } from \'react\'\nexport default function Layout({ children }: { children: ReactNode }) { return <html lang="en"><body>{children}</body></html> }\n'
   )
 
   await writeFile(join(root, 'app', 'page.tsx'), pages[name])
@@ -59,11 +52,11 @@ const runBuild = async (name, iteration) => {
 
   const start = performance.now()
 
-  const child = spawn(
-    'pnpm',
-    ['--filter', '@santi020k/lumen-next-smoke', 'exec', 'next', 'build', root],
-    { cwd: repoRoot, env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', NO_COLOR: '1' }, stdio: ['ignore', 'pipe', 'pipe'] }
-  )
+  const child = spawn('pnpm', ['--filter', '@santi020k/lumen-next-smoke', 'exec', 'next', 'build', root], {
+    cwd: repoRoot,
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', NO_COLOR: '1' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  })
 
   let output = ''
 

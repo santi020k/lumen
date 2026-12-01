@@ -7,10 +7,13 @@ for (const preset of ['default', 'studio', 'glass']) {
       await expect(page.locator('#elements-card')).toHaveClass(/ui-card/u)
       const preview = page.locator('#adapter-cards')
 
-      await preview.evaluate((element, appearance) => {
-        element.setAttribute('data-lumen-preset', appearance.preset)
-        element.setAttribute('data-lumen-scheme', appearance.scheme)
-      }, { preset, scheme })
+      await preview.evaluate(
+        (element, appearance) => {
+          element.setAttribute('data-lumen-preset', appearance.preset)
+          element.setAttribute('data-lumen-scheme', appearance.scheme)
+        },
+        { preset, scheme }
+      )
 
       const descriptions = preview.locator('.ui-card:not(.ui-card--glass) .ui-card__description')
 
@@ -18,11 +21,14 @@ for (const preset of ['default', 'studio', 'glass']) {
 
       const ratios = await descriptions.evaluateAll(elements => {
         const luminance = (color: string): number => {
-          const channels = color.match(/[\d.]+/gu)?.slice(0, 3).map(value => {
-            const channel = Number(value) / 255
+          const channels = color
+            .match(/[\d.]+/gu)
+            ?.slice(0, 3)
+            .map(value => {
+              const channel = Number(value) / 255
 
-            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-          })
+              return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+            })
 
           if (channels?.length !== 3) throw new Error(`Unexpected computed color: ${color}`)
 
@@ -54,7 +60,9 @@ test('appearance presets keep preview, dimensions and exports in sync', async ({
   const preview = page.locator('#theme-playground-preview')
   const output = builder.locator('[data-ui-theme-output]')
   await expect(builder).toHaveAttribute('data-ui-theme-builder-bound', 'true')
-  const originalPageBrand = await page.locator('html').evaluate(element => getComputedStyle(element).getPropertyValue('--brand'))
+  const originalPageBrand = await page
+    .locator('html')
+    .evaluate(element => getComputedStyle(element).getPropertyValue('--brand'))
   const studio = builder.locator('[data-ui-theme-preset="studio"]')
   await studio.focus()
   await page.keyboard.press('Enter')
@@ -63,10 +71,15 @@ test('appearance presets keep preview, dimensions and exports in sync', async ({
   await builder.locator('[data-ui-theme-radius-scale]').fill('2')
   await builder.locator('[data-ui-theme-spacing-scale]').fill('1.5')
   await builder.locator('[data-ui-theme-border-width]').fill('0')
-  await expect(output).toHaveValue(/--ui-radius: 0.75rem;/)
+  // Studio scales the 12px default radius by 0.6; doubling it exports 0.9rem.
   await expect(output).toHaveValue(/--ui-space-lg: 1.5rem;/)
   await expect(output).toHaveValue(/--ui-border-width: 0px;/)
-  await expect(preview).toHaveCSS('--ui-radius', '0.75rem')
+  const exportedRadius = Number(/--ui-radius: ([\d.]+)rem;/u.exec(await output.inputValue())?.[1])
+  expect(exportedRadius).toBeCloseTo(0.9, 4)
+  const previewRadius = await preview.evaluate(element =>
+    Number.parseFloat(getComputedStyle(element).getPropertyValue('--ui-radius'))
+  )
+  expect(previewRadius).toBeCloseTo(0.9, 4)
   await builder.locator('[data-ui-theme-scheme="dark"]').click()
   await expect(output).toHaveValue(/--canvas: 0 0% 7%;/)
   await expect(preview.locator('.ui-toggle[aria-pressed="false"]').first()).toHaveCSS('color', 'rgb(204, 204, 204)')
@@ -75,7 +88,9 @@ test('appearance presets keep preview, dimensions and exports in sync', async ({
   await expect(output).toHaveValue(/--glass-blur: 22px;/)
   await builder.locator('[data-ui-theme-preset="custom"]').click()
   await expect(output).toHaveValue(/--brand: 264 /)
-  expect(await page.locator('html').evaluate(element => getComputedStyle(element).getPropertyValue('--brand'))).toBe(originalPageBrand)
+  expect(await page.locator('html').evaluate(element => getComputedStyle(element).getPropertyValue('--brand'))).toBe(
+    originalPageBrand
+  )
 })
 
 test('scoped CSS presets reset palettes and remain opaque without explicit glass', async ({ page }) => {
@@ -95,7 +110,7 @@ test('scoped CSS presets reset palettes and remain opaque without explicit glass
   await expect(parent).toHaveCSS('--brand', '0 0% 96%')
   await expect(parent).toHaveCSS('--ui-shadow-md', 'none')
   const child = parent.locator('[data-lumen-preset="default"]')
-  await expect(child).toHaveCSS('--brand', '193 79% 26%')
+  await expect(child).toHaveCSS('--brand', '250 72% 52%')
   expect(await child.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-shadow-md'))).not.toBe('none')
 })
 
@@ -112,7 +127,9 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`website theme keeps editorial actions readable at a narrow width in ${scheme}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ contrast: 'no-preference', reducedMotion: 'reduce' })
-    await page.addInitScript(mode => { localStorage.setItem('lumen-theme', `santi020k-${mode}`); }, scheme)
+    await page.addInitScript(mode => {
+      localStorage.setItem('lumen-theme', `santi020k-${mode}`)
+    }, scheme)
     await page.goto('/docs/web#website-theme-title')
 
     const card = page.getByRole('article', { name: 'One component library, three web frameworks.' })
@@ -123,7 +140,9 @@ for (const scheme of ['light', 'dark'] as const) {
     const standardLine = await card.evaluate(element => getComputedStyle(element).getPropertyValue('--line').trim())
     await page.emulateMedia({ contrast: 'more' })
     await expect(card).not.toHaveCSS('--line', standardLine)
-    const highContrastLine = await card.evaluate(element => getComputedStyle(element).getPropertyValue('--ink-soft').trim())
+    const highContrastLine = await card.evaluate(element =>
+      getComputedStyle(element).getPropertyValue('--ink-soft').trim()
+    )
     await expect(card).toHaveCSS('--line', highContrastLine)
     await expect(primary).toHaveCSS('border-radius', '12px')
     await expect(primary).toHaveCSS('min-height', '44px')
@@ -138,23 +157,31 @@ for (const scheme of ['light', 'dark'] as const) {
 test('the default Badge label stays readable when the brand fill changes theme', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/docs/components/badge')
-  const badge = page.locator('.ui-badge--default').filter({ hasText: /^Pro plan$/u }).first()
+  const badge = page
+    .locator('.ui-badge--default')
+    .filter({ hasText: /^Pro plan$/u })
+    .first()
   await expect(badge).toBeVisible()
   await badge.scrollIntoViewIfNeeded()
   await page.addScriptTag({ path: 'packages/elements/node_modules/axe-core/axe.min.js' })
 
   for (const preset of ['studio', 'paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic']) {
     for (const scheme of ['light', 'dark']) {
-      await badge.evaluate((element, appearance) => {
-        element.id = 'badge-contrast-probe'
-        element.setAttribute('data-lumen-preset', appearance.preset)
-        element.setAttribute('data-lumen-scheme', appearance.scheme)
-      }, { preset, scheme })
+      await badge.evaluate(
+        (element, appearance) => {
+          element.id = 'badge-contrast-probe'
+          element.setAttribute('data-lumen-preset', appearance.preset)
+          element.setAttribute('data-lumen-scheme', appearance.scheme)
+        },
+        { preset, scheme }
+      )
       await expect(badge).toHaveCSS('color-scheme', scheme)
       await badge.evaluate(async element => {
         await Promise.all(element.getAnimations().map(animation => animation.finished))
       })
-      const violations: unknown = await page.evaluate('axe.run("#badge-contrast-probe", { runOnly: ["color-contrast"] }).then(result => result.violations)')
+      const violations: unknown = await page.evaluate(
+        'axe.run("#badge-contrast-probe", { runOnly: ["color-contrast"] }).then(result => result.violations)'
+      )
       expect(violations, `${preset} ${scheme}`).toEqual([])
     }
   }

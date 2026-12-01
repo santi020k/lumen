@@ -51,10 +51,12 @@ const hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')
 const hasDescription = Boolean(description?.trim()) || Astro.slots.has('description')
 const hasFootnote = Boolean(footnote?.trim()) || Astro.slots.has('footnote')
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-hero',
-  `ui-hero--${resolvedLayout}`
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-hero', `ui-hero--${resolvedLayout}`],
+  classProp,
+  className
+)
 ---
 
 <section

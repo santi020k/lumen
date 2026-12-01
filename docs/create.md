@@ -24,14 +24,14 @@ larger than 32 KiB are rejected. `lumen init` retains its existing setup-printin
 
 ## Output by framework
 
-| Framework | Output | First validation |
-| --- | --- | --- |
-| Astro | Astro app with runtime, theme CSS, and optional bundled product recipe | `pnpm install`, `pnpm run build` |
-| React | Vite app with React root, theme CSS, and optional bundled product recipe | `pnpm install`, `pnpm run build` |
-| Web Components | Vite app with registered Elements, theme CSS, and optional bundled product recipe | `pnpm install`, `pnpm run build` |
-| React Native | Expo app with LumenProvider, SVG dependency, safe areas, and an interactive screen | `pnpm install`, `pnpm exec expo install --check`, `pnpm run typecheck` |
-| SwiftUI | Swift package containing an editable StarterView | `swift build`; add the package to the existing Xcode app |
-| Compose | Editable screen and dependency snippet for an existing Android app | Integrate the screen, run `lumen doctor-native`, then `./gradlew assembleDebug` |
+| Framework      | Output                                                                             | First validation                                                                |
+| -------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Astro          | Astro app with runtime, theme CSS, and optional bundled product recipe             | `pnpm install`, `pnpm run build`                                                |
+| React          | Vite app with React root, theme CSS, and optional bundled product recipe           | `pnpm install`, `pnpm run build`                                                |
+| Web Components | Vite app with registered Elements, theme CSS, and optional bundled product recipe  | `pnpm install`, `pnpm run build`                                                |
+| React Native   | Expo app with LumenProvider, SVG dependency, safe areas, and an interactive screen | `pnpm install`, `pnpm exec expo install --check`, `pnpm run typecheck`          |
+| SwiftUI        | Swift package containing an editable StarterView                                   | `swift build`; add the package to the existing Xcode app                        |
+| Compose        | Editable screen and dependency snippet for an existing Android app                 | Integrate the screen, run `lumen doctor-native`, then `./gradlew assembleDebug` |
 
 Web templates include `blank`, `analytics-dashboard`, `saas-admin`, and `auth-onboarding`. Native
 starters use `blank`. Theme choices are `default`, `studio`, `glass`, `paper`, `field`, and

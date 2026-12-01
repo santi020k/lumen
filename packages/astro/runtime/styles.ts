@@ -9,8 +9,9 @@ const preserveAcrossNavigation = (owner: Document, links: Set<HTMLLinkElement>):
     for (const link of links) {
       if (!link.isConnected) continue
 
-      const present = [...next.head.querySelectorAll('link[rel="stylesheet"]')]
-        .some(candidate => candidate.getAttribute('href') === link.getAttribute('href'))
+      const present = [...next.head.querySelectorAll('link[rel="stylesheet"]')].some(
+        candidate => candidate.getAttribute('href') === link.getAttribute('href')
+      )
 
       // Astro retains the live link when its destination document contains a matching
       // stylesheet. The placeholder is removed during the head swap, not fetched twice.
@@ -46,19 +47,27 @@ export const loadRuntimeStylesheet = (owner: Document, href: string): Promise<vo
 
     link.href = href
 
-    link.addEventListener('load', () => {
-      resolve()
-    }, { once: true })
+    link.addEventListener(
+      'load',
+      () => {
+        resolve()
+      },
+      { once: true }
+    )
 
-    link.addEventListener('error', () => {
-      pending.delete(href)
+    link.addEventListener(
+      'error',
+      () => {
+        pending.delete(href)
 
-      retained.get(owner)?.delete(link)
+        retained.get(owner)?.delete(link)
 
-      link.remove()
+        link.remove()
 
-      reject(new Error('Lumen runtime styles failed to load. Reload to request the current deployment assets.'))
-    }, { once: true })
+        reject(new Error('Lumen runtime styles failed to load. Reload to request the current deployment assets.'))
+      },
+      { once: true }
+    )
   })
 
   pending.set(href, request)

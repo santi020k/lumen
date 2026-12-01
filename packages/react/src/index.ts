@@ -1,12 +1,19 @@
 'use client'
 
+export {
+  type LumenChartDatumActivationDetail,
+  type LumenComponentName,
+  type LumenTabsChangeDetail,
+  type LumenTabsChangeEvent,
+  lumenComponentNames
+} from '@santi020k/lumen-core'
 export * from './ai-surfaces.js'
 export * from './amount-field.js'
 export * from './attachments.js'
 export * from './bullet-chart.js'
 export { ChangeSummary, type ChangeSummaryProps } from './change-summary.js'
 export { CharacterCount, type CharacterCountProps } from './character-count.js'
-export { type ChartInteractionProps } from './chart-interaction.js'
+export type { ChartInteractionProps } from './chart-interaction.js'
 export * from './collection-movement.js'
 export { type ComparisonChartProps, DumbbellChart, LollipopChart } from './comparison-chart.js'
 export * from './components.js'
@@ -49,10 +56,3 @@ export { Timer, type TimerProps } from './timer.js'
 export { ToastProvider } from './toast-provider.js'
 export * from './visual-interactions.js'
 export * from './world-map.js'
-export {
-  type LumenChartDatumActivationDetail,
-  type LumenComponentName,
-  lumenComponentNames,
-  type LumenTabsChangeDetail,
-  type LumenTabsChangeEvent
-} from '@santi020k/lumen-core'

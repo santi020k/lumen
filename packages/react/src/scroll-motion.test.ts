@@ -19,9 +19,15 @@ const render = (markup: string): HTMLElement => {
 }
 
 test('Parallax writes clamped offsets and keeps children unwrapped', () => {
-  const root = render(renderToStaticMarkup(createElement(
-    Parallax, { className: 'cover', clip: true, from: -400, style: { color: 'red' }, to: 3, zoom: 1.08 }, createElement('img', { alt: 'Cover', src: '/cover.webp' })
-  )))
+  const root = render(
+    renderToStaticMarkup(
+      createElement(
+        Parallax,
+        { className: 'cover', clip: true, from: -400, style: { color: 'red' }, to: 3, zoom: 1.08 },
+        createElement('img', { alt: 'Cover', src: '/cover.webp' })
+      )
+    )
+  )
 
   expect(root.className).toBe('ui-parallax ui-parallax--clip cover')
   expect(root.style.getPropertyValue('--ui-parallax-from')).toBe('-50%')
@@ -41,7 +47,9 @@ test('Parallax uses symmetric defaults without clipping', () => {
 })
 
 test('ViewProgress maps the range to a modifier and falls back to cover', () => {
-  const entry = render(renderToStaticMarkup(createElement(ViewProgress, { className: 'sheet', range: 'entry' }, 'Band')))
+  const entry = render(
+    renderToStaticMarkup(createElement(ViewProgress, { className: 'sheet', range: 'entry' }, 'Band'))
+  )
 
   expect(entry.className).toBe('ui-view-progress ui-view-progress--entry sheet')
   expect(entry.textContent).toBe('Band')

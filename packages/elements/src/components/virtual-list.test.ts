@@ -44,8 +44,8 @@ test('granular registration windows rows, restores state, and reconnects without
 test('granular and complete registration share constructors and preserve prior registrations', () => {
   const constructors = new Map<string, CustomElementConstructor>()
   const registry = {
-    define: (name: string, constructor: CustomElementConstructor) => {
-      constructors.set(name, constructor)
+    define: (name: string, elementConstructor: CustomElementConstructor) => {
+      constructors.set(name, elementConstructor)
     },
     get: (name: string) => constructors.get(name)
   }

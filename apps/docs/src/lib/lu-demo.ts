@@ -14,7 +14,10 @@ export const mountLuDemo = (root: HTMLElement): (() => void) => {
   const controls = root.querySelector<HTMLElement>('[data-lu-controls]')
   const choices = [...root.querySelectorAll<HTMLButtonElement>('[data-lu-choice]')]
 
-  if (!mascot || !playback || !status || !controls) return () => { /* No player was mounted. */ }
+  if (!mascot || !playback || !status || !controls)
+    return () => {
+      /* No player was mounted. */
+    }
 
   const render = (snapshot: LuSnapshot) => {
     controls.inert = snapshot.status !== 'ready'
@@ -44,21 +47,29 @@ export const mountLuDemo = (root: HTMLElement): (() => void) => {
   const events = new AbortController()
 
   for (const button of choices) {
-    button.addEventListener('click', () => {
-      const state = button.dataset.luChoice
+    button.addEventListener(
+      'click',
+      () => {
+        const state = button.dataset.luChoice
 
-      if (!isLuState(state)) return
+        if (!isLuState(state)) return
 
-      player.setState(state)
+        player.setState(state)
 
-      player.play()
-    }, { signal: events.signal })
+        player.play()
+      },
+      { signal: events.signal }
+    )
   }
 
-  playback.addEventListener('click', () => {
-    if (player.snapshot.playing) player.pause()
-    else player.play()
-  }, { signal: events.signal })
+  playback.addEventListener(
+    'click',
+    () => {
+      if (player.snapshot.playing) player.pause()
+      else player.play()
+    },
+    { signal: events.signal }
+  )
 
   render(player.snapshot)
 

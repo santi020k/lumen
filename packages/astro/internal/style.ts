@@ -14,5 +14,7 @@ export const appendLumenAstroStyle = (
   return [
     typeof style === 'string' ? style : '',
     ...Object.entries(declarations).map(([name, value]) => `${name}:${value}`)
-  ].filter(Boolean).join(';')
+  ]
+    .filter(Boolean)
+    .join(';')
 }

@@ -14,7 +14,8 @@ test('failed code copying offers the exact full source without stealing focus, a
   const source = 'const greeting = "¡Hola!";\nconsole.log(greeting)'
   const writeText = vi.fn().mockRejectedValueOnce(new Error('Denied')).mockResolvedValue(undefined)
   vi.stubGlobal('navigator', { clipboard: { writeText } })
-  document.body.innerHTML = '<figure data-ui-code><button data-ui-code-copy data-copy-recovery-label="Select full source">Copy</button><pre><code>Preview only</code></pre></figure>'
+  document.body.innerHTML =
+    '<figure data-ui-code><button data-ui-code-copy data-copy-recovery-label="Select full source">Copy</button><pre><code>Preview only</code></pre></figure>'
   const button = document.querySelector('button')
   if (!button) throw new Error('Missing copy button')
   button.dataset.copyValue = source
@@ -39,7 +40,8 @@ test('failed code copying offers the exact full source without stealing focus, a
 test('standalone copy recovery labels and selects an empty value without requiring Code styles', async () => {
   vi.useFakeTimers()
   vi.stubGlobal('navigator', {})
-  document.body.innerHTML = '<button data-ui-copy-button data-copy-value="" data-copy-recovery-label="Copy empty value">Copy</button>'
+  document.body.innerHTML =
+    '<button data-ui-copy-button data-copy-value="" data-copy-recovery-label="Copy empty value">Copy</button>'
   initCopyButtons(document)
   const button = document.querySelector('button')
   if (!button) throw new Error('Missing copy button')
@@ -53,7 +55,8 @@ test('copy enhancement respects React and Elements ownership while keeping Astro
   vi.useFakeTimers()
   const writeText = vi.fn().mockResolvedValue(undefined)
   vi.stubGlobal('navigator', { clipboard: { writeText } })
-  document.body.innerHTML = '<div data-ui-owner="react"><button data-ui-code-copy>React code</button></div><button data-ui-owner="react" data-ui-copy-button>React copy</button><lumen-code><button data-ui-code-copy>Elements code</button></lumen-code><lumen-copy-button><button data-ui-copy-button>Elements copy</button></lumen-copy-button><button id="astro-copy" data-ui-copy-button data-copy-value="Astro">Astro</button>'
+  document.body.innerHTML =
+    '<div data-ui-owner="react"><button data-ui-code-copy>React code</button></div><button data-ui-owner="react" data-ui-copy-button>React copy</button><lumen-code><button data-ui-code-copy>Elements code</button></lumen-code><lumen-copy-button><button data-ui-copy-button>Elements copy</button></lumen-copy-button><button id="astro-copy" data-ui-copy-button data-copy-value="Astro">Astro</button>'
   initCopyButtons(document)
   for (const button of document.querySelectorAll('button')) button.click()
   await Promise.resolve()

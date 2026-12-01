@@ -1,4 +1,9 @@
-import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
+import {
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from '../element-base.js'
 
 export const lumenTimelineElementConfig = {
   baseClassName: 'ui-timeline',
@@ -19,7 +24,11 @@ const decorateItem = (item: HTMLLIElement): void => {
   const content = item.ownerDocument.createElement('div')
   const suppliedDot = item.querySelector(':scope > [slot="dot"]')
 
-  for (const [element, part] of [[tail, 'tail'], [dot, 'dot'], [content, 'content']] as const) {
+  for (const [element, part] of [
+    [tail, 'tail'],
+    [dot, 'dot'],
+    [content, 'content']
+  ] as const) {
     element.className = `ui-timeline-item__${part}`
 
     element.dataset.slot = `timeline-item-${part}`

@@ -559,15 +559,15 @@ pub fn Calendar(props: CalendarProps) -> Element {
                 "data-ui-calendar-grid": "true",
                 role: "grid",
                 thead {
-                    tr { role: "row",
+                    tr {
                         for weekday in weekdays {
-                            th { key: "{weekday}", role: "columnheader", scope: "col", "{weekday}" }
+                            th { key: "{weekday}", scope: "col", "{weekday}" }
                         }
                     }
                 }
                 tbody {
                     for week in weeks {
-                        tr { key: "{week[0].iso}", role: "row",
+                        tr { key: "{week[0].iso}",
                             for cell in week {
                                 td {
                                     key: "{cell.iso}",

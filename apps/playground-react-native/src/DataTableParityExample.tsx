@@ -1,7 +1,12 @@
+import {
+  LumenCheckbox,
+  LumenDataTable,
+  type LumenTableColumn,
+  type LumenTableRow,
+  type LumenTableSort,
+  LumenText
+} from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
-
-import { LumenCheckbox, LumenDataTable, type LumenTableColumn, type LumenTableRow,
-  type LumenTableSort, LumenText } from '@santi020k/lumen-react-native'
 
 const english = {
   package: 'Package',
@@ -78,36 +83,46 @@ const spanish = {
 }
 
 const rowsForLocale = (copy: typeof english): readonly LumenTableRow[] => [
-  { id: 'astro',
+  {
+    id: 'astro',
     label: 'Astro',
     cells: {
       package: { text: '@santi020k/lumen-astro' },
       target: { text: 'Astro' },
       downloads: { text: copy.astroDownloads, sortValue: 24800 },
       status: { text: copy.ready }
-    } },
-  { id: 'react',
+    }
+  },
+  {
+    id: 'react',
     label: 'React',
     cells: {
       package: { text: '@santi020k/lumen-react' },
       target: { text: 'React' },
       downloads: { text: copy.reactDownloads, sortValue: 8450 },
       status: { text: copy.review }
-    } },
-  { id: 'elements',
+    }
+  },
+  {
+    id: 'elements',
     label: 'Elements',
     cells: {
       package: { text: '@santi020k/lumen-elements' },
       target: { text: copy.elementsTarget },
       downloads: { text: copy.elementsDownloads, sortValue: 5120 },
       status: { text: copy.ready }
-    } },
-  { id: 'archived',
+    }
+  },
+  {
+    id: 'archived',
     label: copy.locked,
     disabled: true,
     cells: {
-      package: { text: copy.syntheticArchive }, target: { text: copy.archive }, downloads: { text: '—', sortValue: null }
-    } }
+      package: { text: copy.syntheticArchive },
+      target: { text: copy.archive },
+      downloads: { text: '—', sortValue: null }
+    }
+  }
 ]
 
 const sortDescription = (copy: typeof english, sort: LumenTableSort | null): string => {

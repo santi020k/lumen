@@ -41,13 +41,17 @@ test('chars mode exposes one readable copy and hides indexed glyphs', () => {
   expect(glyphs?.querySelectorAll('.ui-text-roll__word')).toHaveLength(2)
   expect(glyphs?.textContent).toBe('Say hi')
 
-  const indexes = Array.from(root.querySelectorAll<HTMLElement>('.ui-text-roll__glyph'), glyph => glyph.style.getPropertyValue('--ui-text-roll-index'))
+  const indexes = Array.from(root.querySelectorAll<HTMLElement>('.ui-text-roll__glyph'), glyph =>
+    glyph.style.getPropertyValue('--ui-text-roll-index')
+  )
 
   expect(indexes).toEqual(['0', '1', '2', '3', '4'])
 })
 
 test('markup in the label stays text', () => {
-  const root = render(renderToStaticMarkup(createElement(TextRoll, { mode: 'chars', text: '<img src=x onerror=alert(1)>' })))
+  const root = render(
+    renderToStaticMarkup(createElement(TextRoll, { mode: 'chars', text: '<img src=x onerror=alert(1)>' }))
+  )
 
   expect(root.querySelector('img')).toBeNull()
 })

@@ -1,4 +1,8 @@
-export interface LumenCalendarDay { year: number, month: number, day: number }
+export interface LumenCalendarDay {
+  year: number
+  month: number
+  day: number
+}
 export interface LumenCalendarEvent {
   id: string
   label: string
@@ -13,22 +17,28 @@ export const lumenCalendarDaysInMonth = (year: number, month: number): number =>
   return [4, 6, 9, 11].includes(month) ? 30 : 31
 }
 
-const isCalendarRecord = (value: unknown): value is Record<'year' | 'month' | 'day', unknown> => (
-  typeof value === 'object' && value !== null && !Array.isArray(value) &&
-  'year' in value && 'month' in value && 'day' in value
-)
+const isCalendarRecord = (value: unknown): value is Record<'year' | 'month' | 'day', unknown> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  'year' in value &&
+  'month' in value &&
+  'day' in value
 
-const isCalendarInteger = (value: unknown, minimum: number, maximum: number): value is number => (
+const isCalendarInteger = (value: unknown, minimum: number, maximum: number): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= minimum && value <= maximum
-)
 
 export const isLumenCalendarDay = (value: unknown): value is LumenCalendarDay => {
   if (!isCalendarRecord(value)) return false
 
-  return isCalendarInteger(value.year, 1, 9999) && isCalendarInteger(value.month, 1, 12) &&
+  return (
+    isCalendarInteger(value.year, 1, 9999) &&
+    isCalendarInteger(value.month, 1, 12) &&
     isCalendarInteger(value.day, 1, lumenCalendarDaysInMonth(value.year, value.month))
+  )
 }
-export const lumenCalendarDayKey = (day: LumenCalendarDay): string => `${String(day.year).padStart(4, '0')}-${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`
+export const lumenCalendarDayKey = (day: LumenCalendarDay): string =>
+  `${String(day.year).padStart(4, '0')}-${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`
 export const parseLumenCalendarDay = (key: string): LumenCalendarDay | null => {
   if (key.length !== 10 || !/^\d{4}-\d{2}-\d{2}$/u.test(key)) return null
 
@@ -78,7 +88,7 @@ export const addLumenCalendarMonths = (day: LumenCalendarDay, amount: number): L
   if (index < 0 || index >= 9999 * 12) return null
 
   const year = Math.floor(index / 12) + 1
-  const month = index % 12 + 1
+  const month = (index % 12) + 1
 
   return { year, month, day: Math.min(day.day, lumenCalendarDaysInMonth(year, month)) }
 }
@@ -86,17 +96,18 @@ export const lumenCalendarGrid = (month: LumenCalendarDay, firstWeekday = 1): re
   if (!isLumenCalendarDay(month) || !Number.isInteger(firstWeekday) || firstWeekday < 0 || firstWeekday > 6) return []
 
   const first = { ...month, day: 1 }
-  const offset = ((lumenCalendarOrdinal(first) + 1) % 7 - firstWeekday + 7) % 7
+  const offset = (((lumenCalendarOrdinal(first) + 1) % 7) - firstWeekday + 7) % 7
 
   return Array.from({ length: 42 }, (_, index) => addLumenCalendarDays(first, index - offset))
 }
 
-const boundsOrdered = (
-  min?: LumenCalendarDay, max?: LumenCalendarDay
-): boolean => !min || !max || lumenCalendarOrdinal(min) <= lumenCalendarOrdinal(max)
+const boundsOrdered = (min?: LumenCalendarDay, max?: LumenCalendarDay): boolean =>
+  !min || !max || lumenCalendarOrdinal(min) <= lumenCalendarOrdinal(max)
 
 export const isLumenCalendarSelectable = (
-  day: LumenCalendarDay, min?: LumenCalendarDay, max?: LumenCalendarDay
+  day: LumenCalendarDay,
+  min?: LumenCalendarDay,
+  max?: LumenCalendarDay
 ): boolean => {
   if (!isLumenCalendarDay(day)) return false
 
@@ -109,10 +120,13 @@ export const isLumenCalendarSelectable = (
   return true
 }
 
-const hasCalendarEventFields = (event: unknown): event is Record<'id' | 'label' | 'startDay', unknown> => (
-  typeof event === 'object' && event !== null && !Array.isArray(event) &&
-  'id' in event && 'label' in event && 'startDay' in event
-)
+const hasCalendarEventFields = (event: unknown): event is Record<'id' | 'label' | 'startDay', unknown> =>
+  typeof event === 'object' &&
+  event !== null &&
+  !Array.isArray(event) &&
+  'id' in event &&
+  'label' in event &&
+  'startDay' in event
 
 const optionalCalendarEventFieldsValid = (event: Record<'id' | 'label' | 'startDay', unknown>): boolean => {
   if ('detail' in event && event.detail !== undefined && typeof event.detail !== 'string') return false
@@ -131,7 +145,8 @@ const isCalendarEvent = (event: unknown): event is LumenCalendarEvent => {
 }
 
 export const lumenCalendarEventsForDay = (
-  events: readonly LumenCalendarEvent[], day: LumenCalendarDay
+  events: readonly LumenCalendarEvent[],
+  day: LumenCalendarDay
 ): readonly LumenCalendarEvent[] => {
   if (!Array.isArray(events) || !isLumenCalendarDay(day)) return []
 

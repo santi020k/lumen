@@ -3,18 +3,34 @@ import '@santi020k/lumen/layers.css'
 import '@santi020k/lumen/styles/motion.css'
 
 import {
-  Alert, Badge, Button, Card, CodeTabs, Collapsible, Dialog,   Drawer, Field,
-Grid, Item, Label, Link, NativeSelect, Sheet, Spinner, Stack
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CodeTabs,
+  Collapsible,
+  Dialog,
+  Drawer,
+  Field,
+  Grid,
+  Item,
+  Label,
+  Link,
+  NativeSelect,
+  Sheet,
+  Spinner,
+  Stack
 } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../components/DocsPageHero.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
-const examples = [{
-  value: 'presence',
-label: 'Enter / exit',
-language: 'typescript',
-  code: `import { animateLumenPresence } from '@santi020k/lumen-core'
+const examples = [
+  {
+    value: 'presence',
+    label: 'Enter / exit',
+    language: 'typescript',
+    code: `import { animateLumenPresence } from '@santi020k/lumen-core'
 
 // Mount with your framework first, then animate its DOM ref.
 await animateLumenPresence(element, { preset: 'slide-up' })
@@ -24,11 +40,12 @@ element.inert = true
 const result = await animateLumenPresence(element, { phase: 'exit' })
 if (result !== 'cancelled') element.remove()
 else element.inert = false`
-}, {
-  value: 'astro',
-label: 'Astro entrances',
-language: 'astro',
-  code: `<ScrollReveal animation="slide-up" duration="slow">
+  },
+  {
+    value: 'astro',
+    label: 'Astro entrances',
+    language: 'astro',
+    code: `<ScrollReveal animation="slide-up" duration="slow">
   <Card>A single entrance</Card>
 </ScrollReveal>
 
@@ -37,7 +54,8 @@ language: 'astro',
   <Card>Build</Card>
   <Card>Ship</Card>
 </RevealGroup>`
-}]
+  }
+]
 ---
 
 <DocsLayout title="Motion playground - Lumen UI" description="Explore Lumen motion presets, native disclosures, dialog transitions, feedback, and list changes with reduced-motion support.">

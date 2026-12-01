@@ -73,7 +73,6 @@ Set direction with the `dir` attribute on `html` or a containing element. Select
 place their chevron from the nearest `dir="rtl"` or `dir="ltr"` ancestor, so nested LTR regions
 inside RTL work even when a consumer CSS pipeline compiles `:dir()` into language selectors.
 
-
 ## Lu mascot
 
 Import `@santi020k/lumen/lu` to reuse Lu's idle, thinking, and celebration animations.
@@ -249,13 +248,13 @@ states, and application-owned callbacks. Preview them in the
 Lumen 6 has no `migrate v6` command. Run `lumen doctor --json` after upgrading; it reports each
 removed surface with its replacement:
 
-| Doctor id | Finds |
-| --- | --- |
-| `removed-icon-export` | Static icon imports renamed to current Lucide names |
-| `removed-icon-name` | String icon names that no longer resolve |
-| `removed-core-export` | Imports of removed core aliases such as `lumenColors` |
-| `removed-card-glass-variant` | Card `variant="glass"` |
-| `removed-phone-countries` | PhoneInput `countries` |
+| Doctor id                    | Finds                                                 |
+| ---------------------------- | ----------------------------------------------------- |
+| `removed-icon-export`        | Static icon imports renamed to current Lucide names   |
+| `removed-icon-name`          | String icon names that no longer resolve              |
+| `removed-core-export`        | Imports of removed core aliases such as `lumenColors` |
+| `removed-card-glass-variant` | Card `variant="glass"`                                |
+| `removed-phone-countries`    | PhoneInput `countries`                                |
 
 The Lumen 1.x and 2.x checks `removed-surface-glass`, `removed-datatable-event` and
 `removed-root-export` no longer run. See the
@@ -441,6 +440,7 @@ its authentication service. See the [login and Auth integration reference](https
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
+
 ## Presence motion
 
 `animateLumenPresence` is available from the umbrella package or `@santi020k/lumen-core` for
@@ -454,6 +454,11 @@ disclosure height transitions and the CSS reduction scope. This small optional s
 with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
 helper's system and local reduced-motion checks work without this CSS import.
 
+Import `@santi020k/lumen/styles/route-motion.css` as well to give page view transitions directional
+presets. They act only while the document root carries `data-ui-route-motion`, which
+`runLumenViewTransition(document, update, { routeMove })` or the Astro `bindLumenRouteMotion` hook
+sets from `resolveLumenRouteMove`. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
+
 ## Studio media workspace
 
 Compose MediaViewport, MediaThumbnail, MediaFilmstrip and ImageComparison modes with the
@@ -462,13 +467,13 @@ media loading, selection, adjustment algorithms, processing, export and persiste
 
 ## Resources
 
-| Guide | What you will find |
-| --- | --- |
-| [AI usage examples](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md) | Setup and composition contracts for coding agents. |
-| [Consumer adoption](https://github.com/santi020k/lumen/blob/main/docs/project-adoption.md) | Adoption boundaries and staged migration guidance. |
-| [MCP server](https://github.com/santi020k/lumen/blob/main/packages/mcp/README.md) | Catalog discovery, transport setup, and agent workflows. |
-| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md) | Setup, checks, and contribution workflow. |
-| [Release history](https://github.com/santi020k/lumen/releases) | Published releases and version notes. |
+| Guide                                                                                      | What you will find                                       |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| [AI usage examples](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md)         | Setup and composition contracts for coding agents.       |
+| [Consumer adoption](https://github.com/santi020k/lumen/blob/main/docs/project-adoption.md) | Adoption boundaries and staged migration guidance.       |
+| [MCP server](https://github.com/santi020k/lumen/blob/main/packages/mcp/README.md)          | Catalog discovery, transport setup, and agent workflows. |
+| [Contributing](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md)               | Setup, checks, and contribution workflow.                |
+| [Release history](https://github.com/santi020k/lumen/releases)                             | Published releases and version notes.                    |
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
@@ -489,3 +494,15 @@ The optional `tailwind.css` bridge (Lumen 4.3+) maps semantic colors to utilitie
 Use component props for behavior and utilities for local presentation. The standalone stylesheet
 does not require Tailwind. See the [Tailwind guide](https://lumen.santi020k.com/docs/web/tailwind)
 for framework examples, source detection, and Preflight choices.
+
+## Lumen Classic
+
+Use `data-lumen-preset="classic"` for the previous warm-paper and teal appearance while
+keeping the redesigned v6 default elsewhere. Import `styles/themes/classic.css` from this
+package when using selective styles; full Lumen CSS already includes it. Light/dark follows
+the surrounding scheme. Classic restores Montserrat, 6/10/12px radii, historical chart colors
+and shadows; explicit preset boundaries keep the new default-only control treatments out.
+The new v6 APIs and behavior remain available: Classic is an appearance, not a v5 runtime.
+
+Status colors use the v6 accessible values, so status text meets AA contrast on Classic
+surfaces.

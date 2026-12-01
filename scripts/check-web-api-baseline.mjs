@@ -7,16 +7,12 @@ import { pathToFileURL } from 'node:url'
 
 import ts from 'typescript'
 
+import { formatGenerated } from './format-generated.mjs'
+
 const classifications = ['supported', 'experimental', 'deprecated']
 
 export const checkComponentCatalogFreshness = repositoryRoot => {
-  const generatorPath = resolve(
-    repositoryRoot,
-    'packages',
-    'mcp',
-    'scripts',
-    'generate-data.mjs'
-  )
+  const generatorPath = resolve(repositoryRoot, 'packages', 'mcp', 'scripts', 'generate-data.mjs')
 
   const result = spawnSync(process.execPath, [generatorPath, '--check'], {
     cwd: repositoryRoot,
@@ -29,8 +25,8 @@ export const checkComponentCatalogFreshness = repositoryRoot => {
     const diagnostic = [result.stderr, result.stdout].filter(Boolean).join('\n').trim()
 
     throw new Error(
-      'Web API component catalog freshness check failed. '
-        + `Regenerate the MCP snapshot before reviewing the baseline.${diagnostic ? `\n${diagnostic}` : ''}`
+      'Web API component catalog freshness check failed. ' +
+        `Regenerate the MCP snapshot before reviewing the baseline.${diagnostic ? `\n${diagnostic}` : ''}`
     )
   }
 }
@@ -70,9 +66,8 @@ const defaultPackages = {
   }
 }
 
-const hasExportModifier = node => node.modifiers?.some(
-  modifier => modifier.kind === ts.SyntaxKind.ExportKeyword
-) ?? false
+const hasExportModifier = node =>
+  node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false
 
 const scriptKindFor = filePath => {
   if (filePath.endsWith('.tsx')) return ts.ScriptKind.TSX
@@ -108,26 +103,28 @@ const collectStylingHooks = frameworkDetails => {
   return [...hooks].sort()
 }
 
-const withDefault = (value, fallback) => value === undefined ? fallback : value
+const withDefault = (value, fallback) => (value === undefined ? fallback : value)
 
-const normalizeFrameworkDetail = details => sortJson({
-  attributes: withDefault(details.attributes, []),
-  available: withDefault(details.available, false),
-  behavior: withDefault(details.behavior, null),
-  importStatement: withDefault(details.importStatement, null),
-  packageName: withDefault(details.packageName, null),
-  props: withDefault(details.props, []),
-  propsExtends: withDefault(details.propsExtends, null),
-  registration: withDefault(details.registration, null),
-  styleImport: withDefault(details.styleImport, null),
-  tagName: withDefault(details.tagName, null)
-})
+const normalizeFrameworkDetail = details =>
+  sortJson({
+    attributes: withDefault(details.attributes, []),
+    available: withDefault(details.available, false),
+    behavior: withDefault(details.behavior, null),
+    importStatement: withDefault(details.importStatement, null),
+    packageName: withDefault(details.packageName, null),
+    props: withDefault(details.props, []),
+    propsExtends: withDefault(details.propsExtends, null),
+    registration: withDefault(details.registration, null),
+    styleImport: withDefault(details.styleImport, null),
+    tagName: withDefault(details.tagName, null)
+  })
 
-const normalizeFrameworkDetails = frameworkDetails => Object.fromEntries(
-  Object.entries(frameworkDetails ?? {})
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([framework, details]) => [framework, normalizeFrameworkDetail(details)])
-)
+const normalizeFrameworkDetails = frameworkDetails =>
+  Object.fromEntries(
+    Object.entries(frameworkDetails ?? {})
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([framework, details]) => [framework, normalizeFrameworkDetail(details)])
+  )
 
 const collectComponentContracts = async catalogPath => {
   if (!catalogPath) return {}
@@ -168,7 +165,13 @@ const localModuleCandidates = modulePath => {
   let candidates
 
   if (extension === '.js' || extension === '.jsx' || extension === '.mjs') {
-    candidates = [`${withoutExtension}.ts`, `${withoutExtension}.tsx`, `${withoutExtension}.js`, `${withoutExtension}.jsx`, modulePath]
+    candidates = [
+      `${withoutExtension}.ts`,
+      `${withoutExtension}.tsx`,
+      `${withoutExtension}.js`,
+      `${withoutExtension}.jsx`,
+      modulePath
+    ]
   } else if (extension) {
     candidates = [modulePath]
   } else {
@@ -236,15 +239,12 @@ const createCollector = ({ packageEntrypoints, repositoryRoot }) => {
   }
 
   const resolveReexport = async ({ ancestry, collectModule, normalizedPath, statement }) => {
-    const specifier = statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier)
-      ? statement.moduleSpecifier.text
-      : null
+    const specifier =
+      statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier) ? statement.moduleSpecifier.text : null
 
     const targetPath = specifier ? await resolveModule(normalizedPath, specifier) : null
 
-    const targetExports = targetPath
-      ? await collectModule(targetPath, [...ancestry, normalizedPath])
-      : null
+    const targetExports = targetPath ? await collectModule(targetPath, [...ancestry, normalizedPath]) : null
 
     return { specifier, targetExports }
   }
@@ -255,7 +255,7 @@ const createCollector = ({ packageEntrypoints, repositoryRoot }) => {
     assert.ok(targetExports, `Cannot inventory external export star ${specifier} from ${normalizedPath}`)
 
     for (const [name, origins] of targetExports) {
-      if (name !== 'default') origins.forEach(targetOrigin => addExport(exports, name, targetOrigin))
+      if (name !== 'default') for (const targetOrigin of origins) addExport(exports, name, targetOrigin)
     }
   }
 
@@ -297,8 +297,6 @@ const createCollector = ({ packageEntrypoints, repositoryRoot }) => {
     if ('name' in statement && statement.name && ts.isIdentifier(statement.name)) {
       return statement.name.text
     }
-
-    return undefined
   }
 
   const collectExportedStatement = (exports, origin, statement) => {
@@ -311,9 +309,8 @@ const createCollector = ({ packageEntrypoints, repositoryRoot }) => {
     if (!hasExportModifier(statement)) return
 
     if (ts.isVariableStatement(statement)) {
-      statement.declarationList.declarations.forEach(
-        declaration => addBindingNames(exports, declaration.name, origin)
-      )
+      for (const declaration of statement.declarationList.declarations)
+        addBindingNames(exports, declaration.name, origin)
 
       return
     }
@@ -369,7 +366,10 @@ const createCollector = ({ packageEntrypoints, repositoryRoot }) => {
   const collectModule = async (filePath, ancestry = []) => {
     const normalizedPath = isAbsolute(filePath) ? filePath : resolve(repositoryRoot, filePath)
 
-    assert.ok(!ancestry.includes(normalizedPath), `Circular export graph: ${[...ancestry, normalizedPath].join(' -> ')}`)
+    assert.ok(
+      !ancestry.includes(normalizedPath),
+      `Circular export graph: ${[...ancestry, normalizedPath].join(' -> ')}`
+    )
 
     if (moduleCache.has(normalizedPath)) return moduleCache.get(normalizedPath)
 
@@ -390,7 +390,10 @@ const validatePackageDefinition = (packageKey, packageDefinition) => {
 
   assert.equal(typeof packageDefinition.entrypoint, 'string', `${packageKey}.entrypoint must be a string`)
 
-  assert.ok(packageDefinition.packageExports && typeof packageDefinition.packageExports === 'object', `${packageKey}.packageExports must be an object`)
+  assert.ok(
+    packageDefinition.packageExports && typeof packageDefinition.packageExports === 'object',
+    `${packageKey}.packageExports must be an object`
+  )
 
   const classified = []
 
@@ -399,14 +402,21 @@ const validatePackageDefinition = (packageKey, packageDefinition) => {
 
     assert.ok(Array.isArray(symbols), `${packageKey}.${classification} must be an array`)
 
-    assert.ok(symbols.every(symbol => typeof symbol === 'string' && symbol.length > 0), `${packageKey}.${classification} contains an invalid symbol`)
+    assert.ok(
+      symbols.every(symbol => typeof symbol === 'string' && symbol.length > 0),
+      `${packageKey}.${classification} contains an invalid symbol`
+    )
 
     assert.deepEqual(symbols, [...symbols].sort(), `${packageKey}.${classification} must remain sorted`)
 
     classified.push(...symbols)
   }
 
-  assert.equal(new Set(classified).size, classified.length, `${packageKey} classifies at least one symbol more than once`)
+  assert.equal(
+    new Set(classified).size,
+    classified.length,
+    `${packageKey} classifies at least one symbol more than once`
+  )
 
   assert.deepEqual(packageDefinition.unclassified ?? [], [], `${packageKey} contains unclassified API symbols`)
 
@@ -453,35 +463,46 @@ export const collectWebApiSnapshot = async ({ catalogPath, packages = defaultPac
 const toUpdatedBaseline = (snapshot, previousBaseline) => ({
   componentContracts: snapshot.componentContracts,
   schemaVersion: 2,
-  packages: Object.fromEntries(Object.entries(snapshot.packages).map(([packageKey, current]) => {
-    const previous = previousBaseline?.packages?.[packageKey]
-    const previousClassifications = new Map()
+  packages: Object.fromEntries(
+    Object.entries(snapshot.packages).map(([packageKey, current]) => {
+      const previous = previousBaseline?.packages?.[packageKey]
+      const previousClassifications = new Map()
 
-    for (const classification of classifications) {
-      for (const symbol of previous?.[classification] ?? []) previousClassifications.set(symbol, classification)
-    }
+      for (const classification of classifications) {
+        for (const symbol of previous?.[classification] ?? []) previousClassifications.set(symbol, classification)
+      }
 
-    const isInitialBaseline = !previous
-    const classified = Object.fromEntries(classifications.map(classification => [classification, []]))
-    const unclassified = []
+      const isInitialBaseline = !previous
+      const classified = Object.fromEntries(classifications.map(classification => [classification, []]))
+      const unclassified = []
 
-    for (const symbol of current.symbols) {
-      const classification = previousClassifications.get(symbol)
+      for (const symbol of current.symbols) {
+        const classification = previousClassifications.get(symbol)
 
-      if (classification) classified[classification].push(symbol)
-      else if (isInitialBaseline) classified.supported.push(symbol)
-      else unclassified.push(symbol)
-    }
+        if (classification) classified[classification].push(symbol)
+        else if (isInitialBaseline) classified.supported.push(symbol)
+        else unclassified.push(symbol)
+      }
 
-    return [packageKey, {
-      ...current,
-      ...classified,
-      unclassified
-    }]
-  }))
+      return [
+        packageKey,
+        {
+          ...current,
+          ...classified,
+          unclassified
+        }
+      ]
+    })
+  )
 })
 
-export const checkWebApiBaseline = async ({ baselinePath, catalogPath, packages = defaultPackages, repositoryRoot, update = false }) => {
+export const checkWebApiBaseline = async ({
+  baselinePath,
+  catalogPath,
+  packages = defaultPackages,
+  repositoryRoot,
+  update = false
+}) => {
   const snapshot = await collectWebApiSnapshot({ catalogPath, packages, repositoryRoot })
   let baseline = null
 
@@ -494,7 +515,7 @@ export const checkWebApiBaseline = async ({ baselinePath, catalogPath, packages 
   if (update) {
     const updatedBaseline = toUpdatedBaseline(snapshot, baseline)
 
-    await writeFile(baselinePath, `${JSON.stringify(updatedBaseline, null, 2)}\n`)
+    await writeFile(baselinePath, formatGenerated(baselinePath, `${JSON.stringify(updatedBaseline, null, 2)}\n`))
 
     return updatedBaseline
   }
@@ -521,13 +542,21 @@ export const checkWebApiBaseline = async ({ baselinePath, catalogPath, packages 
 
     assert.equal(expected.entrypoint, current.entrypoint, `${packageKey} root entrypoint changed`)
 
-    assert.deepEqual(expected.packageExports, current.packageExports, `${packageKey} public export subpaths or conditions changed`)
+    assert.deepEqual(
+      expected.packageExports,
+      current.packageExports,
+      `${packageKey} public export subpaths or conditions changed`
+    )
 
     assert.deepEqual(expected.symbols, current.symbols, `${packageKey} recorded root symbol inventory changed`)
 
     assert.deepEqual(classified, expected.symbols, `${packageKey} root symbol inventory contains unclassified drift`)
 
-    assert.deepEqual(classified, current.symbols, `${packageKey} root public symbols changed; run with --update and classify intentional additions`)
+    assert.deepEqual(
+      classified,
+      current.symbols,
+      `${packageKey} root public symbols changed; run with --update and classify intentional additions`
+    )
   }
 
   return baseline
@@ -540,9 +569,13 @@ const parseCliArguments = arguments_ => {
     const argument = arguments_[index]
 
     if (argument === '--update') options.update = true
-    else if (argument === '--repository-root') options.repositoryRoot = arguments_[index += 1]
-    else if (argument === '--baseline') options.baselinePath = arguments_[index += 1]
-    else throw new Error(`Unknown argument: ${argument}`)
+    else if (argument === '--repository-root') {
+      index += 1
+      options.repositoryRoot = arguments_[index]
+    } else if (argument === '--baseline') {
+      index += 1
+      options.baselinePath = arguments_[index]
+    } else throw new Error(`Unknown argument: ${argument}`)
   }
 
   return options
@@ -559,17 +592,20 @@ export const runCli = async (arguments_ = process.argv.slice(2)) => {
   const baseline = await checkWebApiBaseline({ baselinePath, catalogPath, repositoryRoot, update: options.update })
 
   const symbolCount = Object.values(baseline.packages).reduce(
-    (total, packageDefinition) => total + classifications.reduce(
-      (packageTotal, classification) => packageTotal + packageDefinition[classification].length,
-      0
-    ) + (packageDefinition.unclassified?.length ?? 0),
+    (total, packageDefinition) =>
+      total +
+      classifications.reduce(
+        (packageTotal, classification) => packageTotal + packageDefinition[classification].length,
+        0
+      ) +
+      (packageDefinition.unclassified?.length ?? 0),
     0
   )
 
   process.stdout.write(
-    `${options.update ? 'Updated' : 'Checked'} ${symbolCount} root exports across `
-      + `${Object.keys(baseline.packages).length} web packages and `
-      + `${Object.keys(baseline.componentContracts).length} component contracts.\n`
+    `${options.update ? 'Updated' : 'Checked'} ${symbolCount} root exports across ` +
+      `${Object.keys(baseline.packages).length} web packages and ` +
+      `${Object.keys(baseline.componentContracts).length} component contracts.\n`
   )
 }
 

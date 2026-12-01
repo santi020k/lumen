@@ -1,13 +1,21 @@
 'use client'
 
-import type { ComponentPropsWithRef } from 'react'
-import { useLayoutEffect, useRef, useState } from 'react'
-
-import { composeClassName, createLumenAmountFieldController, formatLumenAmountDraft, getLumenAmountValue, type LumenAmountChangeDetail, type LumenAmountFieldController, type LumenAmountOptions } from '@santi020k/lumen-core'
+import {
+  composeClassName,
+  createLumenAmountFieldController,
+  formatLumenAmountDraft,
+  getLumenAmountValue,
+  type LumenAmountChangeDetail,
+  type LumenAmountFieldController,
+  type LumenAmountOptions
+} from '@santi020k/lumen-core'
+import { type ComponentPropsWithRef, useLayoutEffect, useRef, useState } from 'react'
 
 import { reportLumenError } from './report-error.js'
 
-export interface AmountFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>, LumenAmountOptions {
+export interface AmountFieldProps
+  extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>,
+    LumenAmountOptions {
   value?: string
   defaultValue?: string
   /**
@@ -26,7 +34,26 @@ export interface AmountFieldProps extends Omit<ComponentPropsWithRef<'input'>, '
 }
 
 /** Formatting owns no currency conversion, rounding or domain validation. */
-export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fractionDigits = 2, allowNegative = false, min, max, invalidMessage, rangeUnderflowMessage, rangeOverflowMessage, onValueChange, name, form, disabled, readOnly, required, className, ...props }: AmountFieldProps) => {
+export const AmountField = ({
+  value,
+  defaultValue = '',
+  locale = 'en-US',
+  fractionDigits = 2,
+  allowNegative = false,
+  min,
+  max,
+  invalidMessage,
+  rangeUnderflowMessage,
+  rangeOverflowMessage,
+  onValueChange,
+  name,
+  form,
+  disabled,
+  readOnly,
+  required,
+  className,
+  ...props
+}: AmountFieldProps) => {
   const rootRef = useRef<HTMLSpanElement>(null)
   const controllerRef = useRef<LumenAmountFieldController | undefined>(undefined)
   const latestRef = useRef({ value, onValueChange })
@@ -38,6 +65,7 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
     latestRef.current = { value, onValueChange }
   })
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the controller reads these options from the rendered field, so it is rebuilt when they change.
   useLayoutEffect(() => {
     const root = rootRef.current
 
@@ -78,7 +106,18 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
     <span
       ref={rootRef}
       data-ui-amount-field
-      {...{ locale, 'fraction-digits': String(fractionDigits), 'allow-negative': allowNegative ? '' : undefined, value: value ?? draft, 'default-value': defaultValue, min, max, 'invalid-message': invalidMessage, 'range-underflow-message': rangeUnderflowMessage, 'range-overflow-message': rangeOverflowMessage }}
+      {...{
+        locale,
+        'fraction-digits': String(fractionDigits),
+        'allow-negative': allowNegative ? '' : undefined,
+        value: value ?? draft,
+        'default-value': defaultValue,
+        min,
+        max,
+        'invalid-message': invalidMessage,
+        'range-underflow-message': rangeUnderflowMessage,
+        'range-overflow-message': rangeOverflowMessage
+      }}
     >
       <input
         {...props}
@@ -92,7 +131,17 @@ export const AmountField = ({ value, defaultValue = '', locale = 'en-US', fracti
         type="text"
         inputMode="decimal"
       />
-      <input data-ui-amount-value type="hidden" name={name} form={form} disabled={disabled} required={required} min={min} max={max} value={getLumenAmountValue(value ?? draft) ?? ''} />
+      <input
+        data-ui-amount-value
+        type="hidden"
+        name={name}
+        form={form}
+        disabled={disabled}
+        required={required}
+        min={min}
+        max={max}
+        value={getLumenAmountValue(value ?? draft) ?? ''}
+      />
     </span>
   )
 }

@@ -6,20 +6,36 @@ import { expect, test, vi } from 'vitest'
 
 import { useContextMenu, useTooltip } from './hooks.js'
 
-const run = async (action: () => void) => act(async () => {
-  await Promise.resolve()
-  action()
-})
+const run = async (action: () => void) =>
+  act(async () => {
+    await Promise.resolve()
+    action()
+  })
 
 const Menu = () => {
   const menu = useContextMenu()
 
-  return createElement('div', null, createElement('button', { ...menu.triggerProps, id: 'trigger' }, 'Context'), createElement('div', { ...menu.menuProps, id: 'menu' }, 'Actions'))
+  return createElement(
+    'div',
+    null,
+    createElement('button', { ...menu.triggerProps, id: 'trigger', type: 'button' }, 'Context'),
+    createElement('div', { ...menu.menuProps, id: 'menu' }, 'Actions')
+  )
 }
 const Tooltip = () => {
   const tooltip = useTooltip()
 
-  return createElement('div', null, createElement('div', { ...tooltip.rootProps, id: 'owner' }, createElement('button', { id: 'first' }, 'First'), createElement('button', { id: 'second' }, 'Second')), createElement('div', tooltip.tooltipProps, 'Help'))
+  return createElement(
+    'div',
+    null,
+    createElement(
+      'div',
+      { ...tooltip.rootProps, id: 'owner' },
+      createElement('button', { type: 'button', id: 'first' }, 'First'),
+      createElement('button', { type: 'button', id: 'second' }, 'Second')
+    ),
+    createElement('div', tooltip.tooltipProps, 'Help')
+  )
 }
 
 for (const framed of [false, true]) {
@@ -65,53 +81,67 @@ for (const framed of [false, true]) {
   })
 }
 
-test.each([false, true])('context menu activation and keyboard focus use the owning iframe document (adopted item: %s)', async adopted => {
-  const frame = document.createElement('iframe')
+const Actions = () => {
+  const menu = useContextMenu({ defaultOpen: true })
 
-  document.body.append(frame)
-  const owner = frame.contentDocument
+  return createElement(
+    'div',
+    menu.menuProps,
+    createElement(
+      'button',
+      { type: 'button', role: 'menuitem', id: 'first-action' },
+      createElement('span', null, 'First')
+    ),
+    createElement('button', { type: 'button', role: 'menuitem', id: 'second-action' }, 'Second')
+  )
+}
 
-  if (!owner?.defaultView) throw new Error('Missing iframe document')
+test.each([false, true])(
+  'context menu activation and keyboard focus use the owning iframe document (adopted item: %s)',
+  async adopted => {
+    const frame = document.createElement('iframe')
 
-  const host = owner.createElement('div')
-  const MouseEventType = owner.defaultView.MouseEvent
-  const KeyboardEventType = owner.defaultView.KeyboardEvent
+    document.body.append(frame)
+    const owner = frame.contentDocument
 
-  owner.body.append(host)
-  const root = createRoot(host)
-  const Actions = () => {
-    const menu = useContextMenu({ defaultOpen: true })
+    if (!owner?.defaultView) throw new Error('Missing iframe document')
 
-    return createElement('div', menu.menuProps, createElement('button', { role: 'menuitem', id: 'first-action' }, createElement('span', null, 'First')), createElement('button', { role: 'menuitem', id: 'second-action' }, 'Second'))
+    const host = owner.createElement('div')
+    const MouseEventType = owner.defaultView.MouseEvent
+    const KeyboardEventType = owner.defaultView.KeyboardEvent
+
+    owner.body.append(host)
+    const root = createRoot(host)
+    try {
+      await run(() => {
+        root.render(createElement(Actions))
+      })
+      const menu = host.querySelector<HTMLElement>('[role="menu"]')
+      const first = host.querySelector<HTMLButtonElement>('#first-action')
+      const second = host.querySelector<HTMLButtonElement>('#second-action')
+      const label = adopted ? document.createElement('span') : first?.querySelector('span')
+
+      if (!menu || !first || !second || !label) throw new Error('Missing menu items')
+
+      if (adopted) first.replaceChildren(owner.adoptNode(label))
+
+      Object.defineProperty(first, 'checkVisibility', { value: () => true })
+      Object.defineProperty(second, 'checkVisibility', { value: () => true })
+      first.focus()
+      await run(() =>
+        first.dispatchEvent(new KeyboardEventType('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+      )
+      expect(owner.activeElement).toBe(second)
+      await run(() => label.dispatchEvent(new MouseEventType('click', { bubbles: true })))
+      expect(menu.hidden).toBe(true)
+    } finally {
+      await run(() => {
+        root.unmount()
+      })
+      frame.remove()
+    }
   }
-
-  try {
-    await run(() => {
-      root.render(createElement(Actions))
-    })
-    const menu = host.querySelector<HTMLElement>('[role="menu"]')
-    const first = host.querySelector<HTMLButtonElement>('#first-action')
-    const second = host.querySelector<HTMLButtonElement>('#second-action')
-    const label = adopted ? document.createElement('span') : first?.querySelector('span')
-
-    if (!menu || !first || !second || !label) throw new Error('Missing menu items')
-
-    if (adopted) first.replaceChildren(owner.adoptNode(label))
-
-    Object.defineProperty(first, 'checkVisibility', { value: () => true })
-    Object.defineProperty(second, 'checkVisibility', { value: () => true })
-    first.focus()
-    await run(() => first.dispatchEvent(new KeyboardEventType('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })))
-    expect(owner.activeElement).toBe(second)
-    await run(() => label.dispatchEvent(new MouseEventType('click', { bubbles: true })))
-    expect(menu.hidden).toBe(true)
-  } finally {
-    await run(() => {
-      root.unmount()
-    })
-    frame.remove()
-  }
-})
+)
 
 for (const opened of [false, true]) {
   test(`tooltip focus leave ${opened ? 'closes the visible tooltip' : 'cancels pending opening'}`, async () => {

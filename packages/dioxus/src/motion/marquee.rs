@@ -269,7 +269,6 @@ pub fn Marquee(props: MarqueeProps) -> Element {
                     class: "ui-marquee__set ui-marquee__list",
                     "data-copy": "",
                     inert: true,
-                    role: "list",
                     {props.children.clone()}
                 }
             }

@@ -1,9 +1,9 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test as it } from 'vitest'
 
 import { resolveLumenSelectionState } from './selection-recipes.js'
 
 describe('resolveLumenSelectionState', () => {
-  test('preserves selection and enabled state', () => {
+  it('preserves selection and enabled state', () => {
     expect(resolveLumenSelectionState(true, false)).toEqual({
       disabled: false,
       opacity: 1,
@@ -11,7 +11,7 @@ describe('resolveLumenSelectionState', () => {
     })
   })
 
-  test('dims disabled choices without changing selection', () => {
+  it('dims disabled choices without changing selection', () => {
     expect(resolveLumenSelectionState(false, true)).toEqual({
       disabled: true,
       opacity: 0.52,

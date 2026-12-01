@@ -103,7 +103,9 @@ test('radio navigation rechecks disabled destinations and the focused source', (
   expect(input('second').checked).toBe(true)
   expect(new FormData(form).get('plan')).toBeNull()
   expect(onChange).toHaveBeenCalledTimes(2)
-  expect([...form.querySelectorAll('input')].filter(radio => radio.tabIndex === 0 && !radio.matches(':disabled'))).toEqual([])
+  expect(
+    [...form.querySelectorAll('input')].filter(radio => radio.tabIndex === 0 && !radio.matches(':disabled'))
+  ).toEqual([])
   expect(input('second').tabIndex).toBe(0)
 
   input('first').disabled = false
@@ -155,7 +157,9 @@ test('an entirely disabled native group has no tab stop or selection events and 
   form.addEventListener('input', onInput)
   form.addEventListener('change', onChange)
   initRovingGroups(document)
-  expect([...form.querySelectorAll('input')].filter(radio => radio.tabIndex === 0 && !radio.matches(':disabled'))).toEqual([])
+  expect(
+    [...form.querySelectorAll('input')].filter(radio => radio.tabIndex === 0 && !radio.matches(':disabled'))
+  ).toEqual([])
   for (const key of ['Home', 'End', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) press(input('first'), key)
   expect(input('first').checked).toBe(true)
   expect(input('second').checked).toBe(false)
@@ -165,8 +169,9 @@ test('an entirely disabled native group has no tab stop or selection events and 
   group.disabled = false
   // Availability changes restore the entry point before any navigation event.
   expect(input('first').tabIndex).toBe(0)
-  expect([...form.querySelectorAll('input')].filter(radio => radio.tabIndex === 0 && !radio.matches(':disabled')))
-    .toEqual([input('first')])
+  expect(
+    [...form.querySelectorAll('input')].filter(radio => radio.tabIndex === 0 && !radio.matches(':disabled'))
+  ).toEqual([input('first')])
   expect(onInput).not.toHaveBeenCalled()
   expect(onChange).not.toHaveBeenCalled()
   press(input('first'), 'End')
@@ -208,36 +213,39 @@ test('ARIA radios skip disabled roles and native buttons while retaining their c
   expect(onInput).not.toHaveBeenCalled()
 })
 
-test.each(['toolbar', 'menubar', 'toggle-group'])('%s preserves focus-only navigation through eligible buttons and links', kind => {
-  document.body.innerHTML = `<div data-ui-${kind}>
+test.each(['toolbar', 'menubar', 'toggle-group'])(
+  '%s preserves focus-only navigation through eligible buttons and links',
+  kind => {
+    document.body.innerHTML = `<div data-ui-${kind}>
     <button disabled id="blocked" type="button">Unavailable</button>
     <button id="first" type="button">First</button>
     <span aria-disabled="true" id="blocked-role" role="menuitem">Unavailable action</span>
     <a href="#last" id="last">Last</a>
     <button disabled id="blocked-end" type="button">Unavailable end</button>
   </div>`
-  const group = required(document.querySelector('div'))
-  const onClick = vi.fn<(event: Event) => void>()
-  const onChange = vi.fn<(event: Event) => void>()
+    const group = required(document.querySelector('div'))
+    const onClick = vi.fn<(event: Event) => void>()
+    const onChange = vi.fn<(event: Event) => void>()
 
-  group.addEventListener('click', onClick)
-  group.addEventListener('change', onChange)
-  initRovingGroups(document)
-  expect(element('blocked').tabIndex).toBe(-1)
-  expect(element('first').tabIndex).toBe(0)
-  element('first').focus()
-  press(element('first'), 'End')
-  expect(document.activeElement).toBe(element('last'))
-  press(element('last'), 'ArrowRight')
-  expect(document.activeElement).toBe(element('first'))
-  press(element('first'), 'ArrowLeft')
-  expect(document.activeElement).toBe(element('last'))
-  press(element('last'), 'Home')
-  expect(document.activeElement).toBe(element('first'))
-  expect(press(element('first'), 'Escape').defaultPrevented).toBe(false)
-  expect(onClick).not.toHaveBeenCalled()
-  expect(onChange).not.toHaveBeenCalled()
-})
+    group.addEventListener('click', onClick)
+    group.addEventListener('change', onChange)
+    initRovingGroups(document)
+    expect(element('blocked').tabIndex).toBe(-1)
+    expect(element('first').tabIndex).toBe(0)
+    element('first').focus()
+    press(element('first'), 'End')
+    expect(document.activeElement).toBe(element('last'))
+    press(element('last'), 'ArrowRight')
+    expect(document.activeElement).toBe(element('first'))
+    press(element('first'), 'ArrowLeft')
+    expect(document.activeElement).toBe(element('last'))
+    press(element('last'), 'Home')
+    expect(document.activeElement).toBe(element('first'))
+    expect(press(element('first'), 'Escape').defaultPrevented).toBe(false)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+  }
+)
 
 test('RTL radio arrows retain their direction while skipping disabled choices', () => {
   document.body.innerHTML = `<fieldset data-ui-radio-group dir="rtl">

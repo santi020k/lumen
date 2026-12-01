@@ -21,7 +21,8 @@ for (const [name, appIdentifier, resourceIdentifier, succeeds] of [
     const contents = join(build, 'Build/Products/Debug/Lumen Playground.app/Contents')
     const resource = join(contents, 'Resources/LumenUI_LumenUI.bundle/Contents')
     const log = join(root, 'signing.log')
-    const plist = identifier => `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${identifier}</string></dict></plist>`
+    const plist = identifier =>
+      `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${identifier}</string></dict></plist>`
 
     try {
       await mkdir(bin, { recursive: true })
@@ -34,10 +35,17 @@ for (const [name, appIdentifier, resourceIdentifier, succeeds] of [
 
       await writeFile(join(bin, 'xcodebuild'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
 
-      await writeFile(join(bin, 'codesign'), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$LUMEN_TEST_SIGNING_LOG"\n', { mode: 0o755 })
+      await writeFile(join(bin, 'codesign'), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$LUMEN_TEST_SIGNING_LOG"\n', {
+        mode: 0o755
+      })
 
       const result = spawnSync('bash', [script], {
-        env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, LUMEN_MAC_BUILD_PATH: build, LUMEN_TEST_SIGNING_LOG: log },
+        env: {
+          ...process.env,
+          PATH: `${bin}:${process.env.PATH}`,
+          LUMEN_MAC_BUILD_PATH: build,
+          LUMEN_TEST_SIGNING_LOG: log
+        },
         encoding: 'utf8'
       })
 

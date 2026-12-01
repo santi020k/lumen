@@ -1,10 +1,12 @@
 'use client'
 
+import { Button, Card, Grid, Stack, Typography, VisualEffect } from '@santi020k/lumen-react'
 import { useState } from 'react'
 
-import { Button, Card, Grid, Stack, Typography, VisualEffect } from '@santi020k/lumen-react'
-
-export interface PlanSelection { billing: 'monthly' | 'annual', plan: 'starter' | 'team' }
+export interface PlanSelection {
+  billing: 'monthly' | 'annual'
+  plan: 'starter' | 'team'
+}
 export const InteractivePricingRecipe = ({ onSelect }: { onSelect?: (selection: PlanSelection) => void }) => {
   const [billing, setBilling] = useState<PlanSelection['billing']>('monthly')
   const [selected, setSelected] = useState('')
@@ -42,11 +44,12 @@ export const InteractivePricingRecipe = ({ onSelect }: { onSelect?: (selection: 
                 <h3>{plan === 'starter' ? 'Starter' : 'Team'}</h3>
                 <p>{`$${prices[plan][billing]} / ${billing === 'annual' ? 'year' : 'month'}`}</p>
               </Typography>
-              <Button onClick={() => {
-                setSelected(`${plan}, ${billing}`)
+              <Button
+                onClick={() => {
+                  setSelected(`${plan}, ${billing}`)
 
-                onSelect?.({ plan, billing })
-              }}
+                  onSelect?.({ plan, billing })
+                }}
               >
                 {`Choose ${plan}`}
               </Button>

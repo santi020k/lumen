@@ -43,7 +43,7 @@ Use sources in this order:
 | Web theme variables                         | [`packages/lumen/styles.css`](../packages/lumen/styles.css)                                 |
 | Astro component appearance and behavior     | [`packages/astro`](../packages/astro)                                                       |
 | Shared component contracts and metadata     | [`packages/core`](../packages/core)                                                         |
-| santi020k theme values                      | Pinned `@santi020k/theme/site.css` and the generated Lumen theme stylesheet |
+| santi020k theme values                      | Pinned `@santi020k/theme/site.css` and the generated Lumen theme stylesheet                 |
 | Figma integration and Code Connect          | [figma.md](figma.md), [`figma.config.json`](../figma.config.json), and [`figma/`](../figma) |
 | Brand voice and visual guidance             | [brand-guidelines.md](brand-guidelines.md)                                                  |
 

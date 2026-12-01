@@ -64,6 +64,7 @@ const ImageContent = ({ image, copy, title, ratio, locale, viewportLabels }: Ima
   const [state, setState] = useState<'loading' | 'failed' | 'ready'>('loading')
   const [revision, setRevision] = useState(0)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the rendered <img> is replaced when `image` or `revision` changes.
   useEffect(() => {
     const img = mountRef.current?.querySelector('img')
     const connection = new AbortController()
@@ -105,11 +106,12 @@ const ImageContent = ({ image, copy, title, ratio, locale, viewportLabels }: Ima
     <>
       <p role="status">{imageStatus(state, copy)}</p>
       {state === 'failed' && (
-        <Button onClick={() => {
-          mountRef.current?.closest('dialog')?.querySelector<HTMLButtonElement>('button')?.focus()
+        <Button
+          onClick={() => {
+            mountRef.current?.closest('dialog')?.querySelector<HTMLButtonElement>('button')?.focus()
 
-          setRevision(value => value + 1)
-        }}
+            setRevision(value => value + 1)
+          }}
         >
           {copy.retry}
         </Button>
@@ -129,7 +131,15 @@ const ImageContent = ({ image, copy, title, ratio, locale, viewportLabels }: Ima
 }
 
 export const ImageViewer = ({
-  id, href, title, image, caption, ratio = 16 / 9, locale, viewportLabels, labels
+  id,
+  href,
+  title,
+  image,
+  caption,
+  ratio = 16 / 9,
+  locale,
+  viewportLabels,
+  labels
 }: ImageViewerProps) => {
   const copy = { ...defaultLabels, ...labels }
   const [open, setOpen] = useState(false)
@@ -137,24 +147,24 @@ export const ImageViewer = ({
 
   return (
     <div className="image-viewer">
-      {ready ?
-        (
-          <Button
-            aria-haspopup="dialog"
-            aria-controls={id}
-            onClick={event => {
-              event.currentTarget.focus({ preventScroll: true })
+      {ready ? (
+        <Button
+          aria-haspopup="dialog"
+          aria-controls={id}
+          onClick={event => {
+            event.currentTarget.focus({ preventScroll: true })
 
-              setOpen(true)
-            }}
-          >
-            {copy.open}
-          </Button>
-        ) :
-        <Link href={href}>{copy.open}</Link>}
-      <Dialog id={id} aria-labelledby={id + '-title'} open={open} onOpenChange={setOpen}>
+            setOpen(true)
+          }}
+        >
+          {copy.open}
+        </Button>
+      ) : (
+        <Link href={href}>{copy.open}</Link>
+      )}
+      <Dialog id={id} aria-labelledby={`${id}-title`} open={open} onOpenChange={setOpen}>
         <DialogHeader>
-          <DialogTitle id={id + '-title'}>{title}</DialogTitle>
+          <DialogTitle id={`${id}-title`}>{title}</DialogTitle>
           <DialogClose autoFocus>{copy.close}</DialogClose>
         </DialogHeader>
         <DialogBody>

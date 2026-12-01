@@ -13,22 +13,16 @@ interface Props extends Omit<HTMLAttributes<'input'>, 'size'> {
   visualSize?: LumenControlVisualSize
 }
 
-const {
-  class: classProp = '',
-  className = '',
-  size,
-  type = 'text',
-  visualSize,
-  ...rest
-} = Astro.props
+const { class: classProp = '', className = '', size, type = 'text', visualSize, ...rest } = Astro.props
 
 const resolvedVisualSize = visualSize ?? 'default'
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, [
-  'ui-input',
-  resolvedVisualSize === 'sm' && 'ui-input--sm',
-  resolvedVisualSize === 'lg' && 'ui-input--lg'
-], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-input', resolvedVisualSize === 'sm' && 'ui-input--sm', resolvedVisualSize === 'lg' && 'ui-input--lg'],
+  classProp,
+  className
+)
 ---
 
 <input

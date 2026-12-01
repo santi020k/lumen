@@ -77,9 +77,8 @@ const contextLinks: Record<DocsPlatformId | 'all', DocsContextLink[]> = {
   ]
 }
 
-export const getDocsContextLinks = (platform: DocsPlatformId | undefined): DocsContextLink[] => (
+export const getDocsContextLinks = (platform: DocsPlatformId | undefined): DocsContextLink[] =>
   contextLinks[platform ?? 'all']
-)
 
 const normalizeHash = (hash: string): string => {
   const value = hash.startsWith('#') ? hash.slice(1) : hash
@@ -100,14 +99,15 @@ export const isDocsContextLinkCurrent = (link: DocsContextLink, pathname: string
     return normalizedPath === normalizedHref && normalizeHash(hash) === normalizeHash(hrefHash)
   }
 
-  return link.match === 'prefix' ?
-    normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`) :
-    normalizedPath === normalizedHref
+  return link.match === 'prefix'
+    ? normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`)
+    : normalizedPath === normalizedHref
 }
 
 export const getCurrentDocsContextLink = (
-  links: DocsContextLink[], pathname: string, hash = ''
-): DocsContextLink | undefined => (
+  links: DocsContextLink[],
+  pathname: string,
+  hash = ''
+): DocsContextLink | undefined =>
   links.find(link => link.href.includes('#') && isDocsContextLinkCurrent(link, pathname, hash)) ??
   links.find(link => !link.href.includes('#') && isDocsContextLinkCurrent(link, pathname))
-)

@@ -939,7 +939,8 @@ fn autocomplete_options_render_a_datalist_after_the_input() {
     let html = harness.html();
 
     assert_eq!(attr(&html, "input", "list").as_deref(), Some("fruit-list"));
-    assert_eq!(attr(&html, "input", "role").as_deref(), Some("combobox"));
+    // A native datalist input keeps its implicit role, like lumen-react.
+    assert_eq!(attr(&html, "input", "role"), None);
     assert_eq!(attr(&html, "datalist", "id").as_deref(), Some("fruit-list"));
     assert!(html.find("<input").unwrap_or_default() < html.find("<datalist").unwrap_or_default());
 

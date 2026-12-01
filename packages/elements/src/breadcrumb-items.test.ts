@@ -5,7 +5,7 @@ import { afterEach, expect, test } from 'vitest'
 import { defineLumenElements } from './define.js'
 
 interface BreadcrumbHost extends HTMLElement {
-  items: readonly { label: string, href?: string, current?: boolean }[] | undefined
+  items: readonly { label: string; href?: string; current?: boolean }[] | undefined
 }
 
 const isBreadcrumbHost = (element: Element): element is BreadcrumbHost => 'items' in element
@@ -30,7 +30,14 @@ afterEach(() => {
 
 test('renders JSON items as a navigation landmark with one unlinked current page', () => {
   const element = connect(host => {
-    host.setAttribute('items', JSON.stringify([{ label: 'Home', href: '/' }, { label: 'Workspace' }, { label: '<b>Billing</b>', href: '/billing' }]))
+    host.setAttribute(
+      'items',
+      JSON.stringify([
+        { label: 'Home', href: '/' },
+        { label: 'Workspace' },
+        { label: '<b>Billing</b>', href: '/billing' }
+      ])
+    )
   })
 
   expect(element.getAttribute('role')).toBe('navigation')
@@ -50,7 +57,11 @@ test('renders JSON items as a navigation landmark with one unlinked current page
 test('the items property honors an explicit current item and re-renders on change', () => {
   const element = connect()
 
-  element.items = [{ label: 'Home', href: '/' }, { label: 'Reports', href: '/reports', current: true }, { label: 'Filtered', href: '/reports?q=1' }]
+  element.items = [
+    { label: 'Home', href: '/' },
+    { label: 'Reports', href: '/reports', current: true },
+    { label: 'Filtered', href: '/reports?q=1' }
+  ]
 
   expect(element.querySelector('[aria-current="page"]')?.textContent).toBe('Reports')
   expect(element.querySelector('li:last-child a')?.getAttribute('href')).toBe('/reports?q=1')

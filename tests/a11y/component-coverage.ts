@@ -1,11 +1,7 @@
-import {
-  type LumenComponentName,
-  lumenComponentNames} from '../../packages/core/src/components.js'
+import { type LumenComponentName, lumenComponentNames } from '../../packages/core/src/components.js'
 
 export const componentNameToSlug = (name: LumenComponentName): string =>
-  name
-    .replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .toLowerCase()
+  name.replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
 export const componentPageNames = lumenComponentNames
 

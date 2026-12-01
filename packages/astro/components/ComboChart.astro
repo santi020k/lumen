@@ -4,9 +4,10 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/combo-chart.css'
 
-import {   alignLumenChartSeries,
+import {
+  alignLumenChartSeries,
   createLumenBarGeometry,
-createLumenChartDatumActivation,
+  createLumenChartDatumActivation,
   createLumenLineGeometry,
   formatLumenChartSummary,
   getLumenChartCategories,
@@ -20,7 +21,9 @@ createLumenChartDatumActivation,
   type LumenChartLabels,
   type LumenComboSeries,
   resolveLumenChartLabels,
-  resolveLumenChartTone,  scaleLumenChartValue } from '@santi020k/lumen-core'
+  resolveLumenChartTone,
+  scaleLumenChartValue
+} from '@santi020k/lumen-core'
 
 import { createChartDatumAction } from '../runtime/chart-actions'
 
@@ -42,7 +45,21 @@ interface Props extends HTMLAttributes<'figure'> {
   summary?: string
 }
 
-const { caption, class: classProp = '', className = '', description, drilldown = false, formatValue = String, heading, labels, series, showLegend = true, showTable = true, summary: summaryProp, ...rest } = Astro.props
+const {
+  caption,
+  class: classProp = '',
+  className = '',
+  description,
+  drilldown = false,
+  formatValue = String,
+  heading,
+  labels,
+  series,
+  showLegend = true,
+  showTable = true,
+  summary: summaryProp,
+  ...rest
+} = Astro.props
 const resolvedLabels = resolveLumenChartLabels(labels)
 const summary = summaryProp ?? formatLumenChartSummary(series, formatValue, resolvedLabels)
 const width = 640
@@ -80,20 +97,17 @@ const lineGeometryOptions = {
   height,
   padding,
   width,
-  ...(barSeries.length === 0 ?
-    {} :
-    {
-      paddingBottom: bars.margin.bottom,
-      paddingTop: bars.margin.top,
-      xDomain: { max: 1, min: 0 },
-      xScale: 'linear' as const
-    })
+  ...(barSeries.length === 0
+    ? {}
+    : {
+        paddingBottom: bars.margin.bottom,
+        paddingTop: bars.margin.top,
+        xDomain: { max: 1, min: 0 },
+        xScale: 'linear' as const
+      })
 }
 
-const lines = lineSeries.map(item => createLumenLineGeometry(
-  item.data.map(alignComboLineDatum),
-  lineGeometryOptions
-))
+const lines = lineSeries.map(item => createLumenLineGeometry(item.data.map(alignComboLineDatum), lineGeometryOptions))
 
 const plotTop = barSeries.length > 0 ? bars.margin.top : padding
 const plotBottom = height - (barSeries.length > 0 ? bars.margin.bottom : padding)
@@ -101,49 +115,51 @@ const plotLeft = barSeries.length > 0 ? bars.margin.left : padding
 const plotRight = width - (barSeries.length > 0 ? bars.margin.right : padding)
 const ticks = getLumenChartTicks(domain)
 
-const categoryTicks = getLumenChartCategoryTicks(categories.map(category => getLumenChartCategoryLabel(series, category)), {
-  start: plotLeft,
-  end: plotRight,
-  ...(barSeries.length > 0 ? { positions: bars.categories.map(category => category.x) } : {})
-})
+const categoryTicks = getLumenChartCategoryTicks(
+  categories.map(category => getLumenChartCategoryLabel(series, category)),
+  {
+    start: plotLeft,
+    end: plotRight,
+    ...(barSeries.length > 0 ? { positions: bars.categories.map(category => category.x) } : {})
+  }
+)
 
 const hasData = hasLumenChartData(series)
 
-const barActions = drilldown ?
-bars.marks.map(mark => {
-  const item = barSeries.find(candidate => candidate.id === mark.seriesId)
-  const datum = item?.data.find(candidate => candidate.x === mark.category)
+const barActions = drilldown
+  ? bars.marks.map(mark => {
+      const item = barSeries.find(candidate => candidate.id === mark.seriesId)
+      const datum = item?.data.find(candidate => candidate.x === mark.category)
 
-  return item && datum ?
-createChartDatumAction(
-    createLumenChartDatumActivation(item.id, datum),
-    `${datum.xLabel ?? datum.x} · ${item.label}: ${datum.label ?? formatValue(mark.value)}`,
-    resolvedLabels
-  ) :
-null
-}) :
-[]
+      return item && datum
+        ? createChartDatumAction(
+            createLumenChartDatumActivation(item.id, datum),
+            `${datum.xLabel ?? datum.x} · ${item.label}: ${datum.label ?? formatValue(mark.value)}`,
+            resolvedLabels
+          )
+        : null
+    })
+  : []
 
-const pointActions = drilldown ?
-lines.map((geometry, index) => {
-  const item = lineSeries[index]
+const pointActions = drilldown
+  ? lines.map((geometry, index) => {
+      const item = lineSeries[index]
 
-  return geometry.points.map(point => {
-    const datum = item?.data.find(candidate => alignComboLineDatum(candidate).x === point.x)
+      return geometry.points.map(point => {
+        const datum = item?.data.find(candidate => alignComboLineDatum(candidate).x === point.x)
 
-    return item && datum ?
-createChartDatumAction(
-      createLumenChartDatumActivation(item.id, datum),
-      `${datum.xLabel ?? datum.x} · ${item.label}: ${datum.label ?? formatValue(point.y ?? 0)}`,
-      resolvedLabels
-    ) :
-null
-  })
-}) :
-[]
+        return item && datum
+          ? createChartDatumAction(
+              createLumenChartDatumActivation(item.id, datum),
+              `${datum.xLabel ?? datum.x} · ${item.label}: ${datum.label ?? formatValue(point.y ?? 0)}`,
+              resolvedLabels
+            )
+          : null
+      })
+    })
+  : []
 
 const datumActions = [...barActions, ...pointActions.flat()]
-
 ---
 
 <Chart class:list={['ui-combo-chart', classProp, className]} {caption} {description} {heading} {summary} {...rest} data-ui-chart-activation={drilldown || undefined}>

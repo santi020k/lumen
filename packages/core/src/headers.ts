@@ -1,10 +1,10 @@
 export const lumenHeadingLevels = [1, 2, 3, 4, 5, 6] as const
 
-export type LumenHeadingLevel = typeof lumenHeadingLevels[number]
+export type LumenHeadingLevel = (typeof lumenHeadingLevels)[number]
 
 export const lumenHeroLayouts = ['centered', 'split'] as const
 
-export type LumenHeroLayout = typeof lumenHeroLayouts[number]
+export type LumenHeroLayout = (typeof lumenHeroLayouts)[number]
 
 const toHeadingNumber = (value: unknown): number | undefined => {
   if (typeof value === 'number') return value
@@ -25,10 +25,7 @@ const toHeadingNumber = (value: unknown): number | undefined => {
  * Out-of-range numbers clamp to 1-6, fractions round down, and values that
  * are not numbers (or numeric strings) fall back to the component default.
  */
-export const resolveLumenHeadingLevel = (
-  value: unknown,
-  fallback: LumenHeadingLevel
-): LumenHeadingLevel => {
+export const resolveLumenHeadingLevel = (value: unknown, fallback: LumenHeadingLevel): LumenHeadingLevel => {
   const level = toHeadingNumber(value)
 
   if (level === undefined || !Number.isFinite(level)) return fallback
@@ -38,4 +35,5 @@ export const resolveLumenHeadingLevel = (
   return lumenHeadingLevels.find(candidate => candidate === clamped) ?? fallback
 }
 
-export const resolveLumenHeroLayout = (value: unknown): LumenHeroLayout => lumenHeroLayouts.find(layout => layout === value) ?? 'split'
+export const resolveLumenHeroLayout = (value: unknown): LumenHeroLayout =>
+  lumenHeroLayouts.find(layout => layout === value) ?? 'split'

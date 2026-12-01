@@ -26,11 +26,13 @@ const fixture = (kind: 'element' | 'fragment' | 'shadow', markup: string) => {
   if (kind === 'shadow') scope = host.attachShadow({ mode: 'open' })
   if (kind === 'fragment') scope = document.createDocumentFragment()
   if (scope !== root) scope.append(root)
-  return { root,
+  return {
+    root,
     scope,
     attach: () => {
       document.body.append(kind === 'shadow' ? host : scope)
-    } }
+    }
+  }
 }
 
 const requireElement = <T extends Element>(element: T | null | undefined): T => {
@@ -38,52 +40,67 @@ const requireElement = <T extends Element>(element: T | null | undefined): T => 
   return element
 }
 
-test.each(['element', 'fragment', 'shadow'] as const)('resolves compound controls in a detached %s tree', async kind => {
-  const { root, scope, attach } = fixture(kind, `
+test.each(['element', 'fragment', 'shadow'] as const)(
+  'resolves compound controls in a detached %s tree',
+  async kind => {
+    const { root, scope, attach } = fixture(
+      kind,
+      `
     <div data-ui-popover><button data-ui-trigger aria-controls="panel">Open</button><div id="panel" hidden>Content</div></div>
     <div data-ui-tabs><div role="tablist"><button role="tab">First</button><button role="tab">Second</button></div><div role="tabpanel">One</div><div role="tabpanel">Two</div></div>
     <button data-ui-dialog-trigger="dialog">Open dialog</button><dialog id="dialog" data-ui-dialog></dialog>
     <button data-ui-context-menu-trigger="menu">Context menu</button><div id="menu" data-ui-context-menu hidden>Menu</div>
     <form data-ui-form><div data-ui-field data-ui-field-control="field"><span id="hint" data-ui-field-hint>Hint</span></div><input id="field"></form>
-  `)
-  document.body.innerHTML = '<div id="panel" hidden></div><dialog id="dialog"></dialog><div id="menu" hidden></div><input id="field">'
-  const trigger = requireElement(root.querySelector<HTMLButtonElement>('[data-ui-trigger]'))
-  const panel = requireElement(root.querySelector<HTMLElement>('#panel'))
-  const dialog = requireElement(root.querySelector('dialog'))
-  const dialogTrigger = requireElement(root.querySelector<HTMLButtonElement>('[data-ui-dialog-trigger]'))
-  const contextTrigger = requireElement(root.querySelector<HTMLButtonElement>('[data-ui-context-menu-trigger]'))
-  const menu = requireElement(root.querySelector<HTMLElement>('#menu'))
-  const secondTab = requireElement(root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1])
-  Object.defineProperty(dialog, 'showModal', { value: () => {
-    dialog.open = true
-  } })
-  const { initUiPrimitives } = await import('./runtime/loader.js')
+  `
+    )
+    document.body.innerHTML =
+      '<div id="panel" hidden></div><dialog id="dialog"></dialog><div id="menu" hidden></div><input id="field">'
+    const trigger = requireElement(root.querySelector<HTMLButtonElement>('[data-ui-trigger]'))
+    const panel = requireElement(root.querySelector<HTMLElement>('#panel'))
+    const dialog = requireElement(root.querySelector('dialog'))
+    const dialogTrigger = requireElement(root.querySelector<HTMLButtonElement>('[data-ui-dialog-trigger]'))
+    const contextTrigger = requireElement(root.querySelector<HTMLButtonElement>('[data-ui-context-menu-trigger]'))
+    const menu = requireElement(root.querySelector<HTMLElement>('#menu'))
+    const secondTab = requireElement(root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1])
+    Object.defineProperty(dialog, 'showModal', {
+      value: () => {
+        dialog.open = true
+      }
+    })
+    const { initUiPrimitives } = await import('./runtime/loader.js')
 
-  await initUiPrimitives(scope)
-  trigger.click()
-  expect(panel.hidden).toBe(false)
-  expect(document.getElementById('panel')?.hidden).toBe(true)
-  secondTab.click()
-  expect([...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')].map(element => element.hidden)).toEqual([true, false])
-  dialogTrigger.click()
-  expect(dialog.open).toBe(true)
-  expect(document.querySelector('dialog')?.open).toBe(false)
-  contextTrigger.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
-  expect(menu.hidden).toBe(false)
-  expect(document.getElementById('menu')?.hidden).toBe(true)
-  expect(root.querySelector('input')?.getAttribute('aria-describedby')).toBe('hint')
-  expect(document.querySelector('input')?.getAttribute('aria-describedby')).toBeNull()
+    await initUiPrimitives(scope)
+    trigger.click()
+    expect(panel.hidden).toBe(false)
+    expect(document.getElementById('panel')?.hidden).toBe(true)
+    secondTab.click()
+    expect([...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')].map(element => element.hidden)).toEqual([
+      true,
+      false
+    ])
+    dialogTrigger.click()
+    expect(dialog.open).toBe(true)
+    expect(document.querySelector('dialog')?.open).toBe(false)
+    contextTrigger.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    expect(menu.hidden).toBe(false)
+    expect(document.getElementById('menu')?.hidden).toBe(true)
+    expect(root.querySelector('input')?.getAttribute('aria-describedby')).toBe('hint')
+    expect(document.querySelector('input')?.getAttribute('aria-describedby')).toBeNull()
 
-  document.body.replaceChildren()
-  attach()
-  await initUiPrimitives(scope)
-  trigger.click()
-  expect(panel.hidden).toBe(true)
-})
+    document.body.replaceChildren()
+    attach()
+    await initUiPrimitives(scope)
+    trigger.click()
+    expect(panel.hidden).toBe(true)
+  }
+)
 
 test('keeps missing shadow references isolated from the outer document', async () => {
   document.body.innerHTML = '<div id="outside" hidden></div>'
-  const { root, scope, attach } = fixture('shadow', '<div data-ui-popover><button data-ui-trigger aria-controls="outside">Open</button></div>')
+  const { root, scope, attach } = fixture(
+    'shadow',
+    '<div data-ui-popover><button data-ui-trigger aria-controls="outside">Open</button></div>'
+  )
   attach()
   const { initUiPrimitives } = await import('./runtime/loader.js')
   await initUiPrimitives(scope)
@@ -127,36 +144,41 @@ test('retries document anchors when their native fragment destination arrives la
   expect(root.querySelector('a')?.getAttribute('aria-current')).toBe('location')
 })
 
-test.each(['open', 'closed'] as const)('dismisses initialized %s shadow popovers only for outside clicks', async mode => {
-  const host = document.createElement('div')
-  const scope = host.attachShadow({ mode })
-  scope.innerHTML = '<div data-ui-popover><button data-ui-trigger aria-controls="panel">Open</button><div id="panel" hidden><button>Inside</button></div></div>'
-  const trigger = scope.querySelector('button')
-  const panel = scope.querySelector<HTMLElement>('#panel')
-  if (!trigger || !panel) throw new Error('Missing popover')
-  const { installRuntime, initUiPrimitives } = await import('./runtime/loader.js')
-  installRuntime()
-  await initUiPrimitives(scope)
-  document.body.append(host)
+test.each(['open', 'closed'] as const)(
+  'dismisses initialized %s shadow popovers only for outside clicks',
+  async mode => {
+    const host = document.createElement('div')
+    const scope = host.attachShadow({ mode })
+    scope.innerHTML =
+      '<div data-ui-popover><button data-ui-trigger aria-controls="panel">Open</button><div id="panel" hidden><button>Inside</button></div></div>'
+    const trigger = scope.querySelector('button')
+    const panel = scope.querySelector<HTMLElement>('#panel')
+    if (!trigger || !panel) throw new Error('Missing popover')
+    const { installRuntime, initUiPrimitives } = await import('./runtime/loader.js')
+    installRuntime()
+    await initUiPrimitives(scope)
+    document.body.append(host)
 
-  trigger.click()
-  expect(panel.hidden).toBe(false)
-  panel.querySelector('button')?.click()
-  expect(panel.hidden).toBe(false)
-  document.body.click()
-  expect(panel.hidden).toBe(true)
+    trigger.click()
+    expect(panel.hidden).toBe(false)
+    panel.querySelector('button')?.click()
+    expect(panel.hidden).toBe(false)
+    document.body.click()
+    expect(panel.hidden).toBe(true)
 
-  document.dispatchEvent(new Event('astro:before-swap'))
-  document.dispatchEvent(new Event('astro:after-swap'))
-  await initUiPrimitives(document)
-  trigger.click()
-  expect(panel.hidden).toBe(false)
-  document.body.click()
-  expect(panel.hidden).toBe(true)
-})
+    document.dispatchEvent(new Event('astro:before-swap'))
+    document.dispatchEvent(new Event('astro:after-swap'))
+    await initUiPrimitives(document)
+    trigger.click()
+    expect(panel.hidden).toBe(false)
+    document.body.click()
+    expect(panel.hidden).toBe(true)
+  }
+)
 
 test('dismisses only bound Astro disclosures when enhancing a scope', async () => {
-  const disclosure = (id: string) => `<div data-ui-popover><button data-ui-trigger aria-controls="${id}" aria-expanded="true">Open</button><div id="${id}">Panel</div></div>`
+  const disclosure = (id: string) =>
+    `<div data-ui-popover><button data-ui-trigger aria-controls="${id}" aria-expanded="true">Open</button><div id="${id}">Panel</div></div>`
   document.body.innerHTML = `<section>${disclosure('astro')}<div data-ui-owner="react">${disclosure('react')}</div></section>${disclosure('sibling')}`
   const scope = document.querySelector('section')
   if (!scope) throw new Error('Missing initialization scope')
@@ -166,10 +188,10 @@ test('dismisses only bound Astro disclosures when enhancing a scope', async () =
 
   for (const id of ['react', 'sibling']) {
     const trigger = document.querySelector(`[aria-controls="${id}"]`)
-    const escape = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })
+    const escapeEvent = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })
 
-    trigger?.dispatchEvent(escape)
-    expect(escape.defaultPrevented).toBe(false)
+    trigger?.dispatchEvent(escapeEvent)
+    expect(escapeEvent.defaultPrevented).toBe(false)
     expect(trigger?.hasAttribute('data-ui-bound')).toBe(false)
   }
 

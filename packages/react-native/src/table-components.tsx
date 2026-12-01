@@ -4,8 +4,16 @@ import { ScrollView, View, type ViewProps } from 'react-native'
 import { LumenButton, LumenText } from './primitives.js'
 import { LumenCheckbox } from './selection-components.js'
 import {
-  getLumenTableCell,   type LumenTableColumn, type LumenTableRow, type LumenTableSort, type LumenTableSortMode,
-  nextLumenTableSort, sortLumenTableRows, toggleLumenTableRow, toggleLumenTableVisibleRows, validateLumenTable
+  getLumenTableCell,
+  type LumenTableColumn,
+  type LumenTableRow,
+  type LumenTableSort,
+  type LumenTableSortMode,
+  nextLumenTableSort,
+  sortLumenTableRows,
+  toggleLumenTableRow,
+  toggleLumenTableVisibleRows,
+  validateLumenTable
 } from './table-recipes.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -44,43 +52,54 @@ interface TableContentProps extends LumenTableProps {
 
 const emptySelection: ReadonlySet<string> = new Set()
 
-const isTableSelectionValid = (selection: unknown): boolean => selection === undefined ||
+const isTableSelectionValid = (selection: unknown): boolean =>
+  selection === undefined ||
   (selection instanceof Set && Array.from(selection).every((id: unknown) => typeof id === 'string'))
 
 const formatTableSort = (sort: LumenTableSort | null): string => sort?.direction ?? ''
 
-const TableContent = ({ columns, rows, layout = 'records', missingLabel = '', header, selection }: TableContentProps): ReactElement => {
+const TableContent = ({
+  columns,
+  rows,
+  layout = 'records',
+  missingLabel = '',
+  header,
+  selection
+}: TableContentProps): ReactElement => {
   const theme = useLumenTheme()
   const scroll = layout === 'scroll'
 
   const content = (
     <View style={{ gap: theme.spacing.md }}>
-      {scroll ?
-        (
-          <View style={{ flexDirection: 'row', paddingHorizontal: theme.spacing.sm }}>
-            {columns.map(column => (
-              <View key={column.key} style={{ width: 180, padding: theme.spacing.sm }}>
-                {header ? header(column) : <LumenText>{column.label}</LumenText>}
-              </View>
-            ))}
-          </View>
-        ) :
-        null}
+      {scroll ? (
+        <View style={{ flexDirection: 'row', paddingHorizontal: theme.spacing.sm }}>
+          {columns.map(column => (
+            <View key={column.key} style={{ width: 180, padding: theme.spacing.sm }}>
+              {header ? header(column) : <LumenText>{column.label}</LumenText>}
+            </View>
+          ))}
+        </View>
+      ) : null}
       {rows.map(row => (
         <View
           key={row.id}
           accessibilityLabel={row.label}
-          style={{ borderColor: theme.colors.line,
+          style={{
+            borderColor: theme.colors.line,
             borderWidth: 1,
             borderRadius: theme.radii.md,
-            padding: theme.spacing.sm }}
+            padding: theme.spacing.sm
+          }}
         >
           {selection?.(row)}
           <View style={{ flexDirection: scroll ? 'row' : 'column', gap: scroll ? 0 : theme.spacing.sm }}>
             {columns.map(column => (
               <View key={column.key} style={{ width: scroll ? 180 : undefined, padding: theme.spacing.sm }}>
-                {!scroll ? <LumenText>{column.label}</LumenText> : null}
-                <View accessible accessibilityLabel={`${column.label}, ${getLumenTableCell(row, column.key)?.text ?? missingLabel}`}>
+                {scroll ? null : <LumenText>{column.label}</LumenText>}
+                <View
+                  accessible
+                  accessibilityLabel={`${column.label}, ${getLumenTableCell(row, column.key)?.text ?? missingLabel}`}
+                >
                   <LumenText>{getLumenTableCell(row, column.key)?.text ?? missingLabel}</LumenText>
                 </View>
               </View>
@@ -94,8 +113,15 @@ const TableContent = ({ columns, rows, layout = 'records', missingLabel = '', he
   return scroll ? <ScrollView horizontal>{content}</ScrollView> : content
 }
 
-const TableBody = ({ label, columns, rows, layout, emptyLabel = 'No records', invalidLabel = 'Invalid table data',
-  missingLabel }: LumenTableProps): ReactElement => {
+const TableBody = ({
+  label,
+  columns,
+  rows,
+  layout,
+  emptyLabel = 'No records',
+  invalidLabel = 'Invalid table data',
+  missingLabel
+}: LumenTableProps): ReactElement => {
   if (!validateLumenTable(columns, rows)) return <LumenText>{invalidLabel}</LumenText>
 
   if (rows.length === 0 || columns.length === 0) return <LumenText>{emptyLabel}</LumenText>
@@ -103,8 +129,17 @@ const TableBody = ({ label, columns, rows, layout, emptyLabel = 'No records', in
   return <TableContent label={label} columns={columns} rows={rows} layout={layout} missingLabel={missingLabel} />
 }
 
-export const LumenTable = ({ label, columns, rows, layout, emptyLabel, invalidLabel, missingLabel,
-  style, ...props }: LumenTableProps): ReactElement => (
+export const LumenTable = ({
+  label,
+  columns,
+  rows,
+  layout,
+  emptyLabel,
+  invalidLabel,
+  missingLabel,
+  style,
+  ...props
+}: LumenTableProps): ReactElement => (
   <View {...props} accessibilityLabel={label} style={style}>
     <LumenText>{label}</LumenText>
     <TableBody
@@ -119,9 +154,20 @@ export const LumenTable = ({ label, columns, rows, layout, emptyLabel, invalidLa
   </View>
 )
 
-const tableOptions = ({ label, columns, rows, layout = 'records', sort = null, sortMode = 'manual',
-  onSortChange, disabled = false, readOnly = false, missingLabel, locale,
-  formatSort = formatTableSort }: LumenDataTableProps) => ({
+const tableOptions = ({
+  label,
+  columns,
+  rows,
+  layout = 'records',
+  sort = null,
+  sortMode = 'manual',
+  onSortChange,
+  disabled = false,
+  readOnly = false,
+  missingLabel,
+  locale,
+  formatSort = formatTableSort
+}: LumenDataTableProps) => ({
   label,
   columns,
   rows,
@@ -135,24 +181,31 @@ const tableOptions = ({ label, columns, rows, layout = 'records', sort = null, s
   locked: disabled || readOnly
 })
 
-const selectionOptions = ({ selectedIds = emptySelection, onSelectionChange,
-  selectAllLabel = 'Select visible', deselectAllLabel = 'Deselect visible' }: LumenDataTableProps) => ({
-  selectedIds, onSelectionChange, selectAllLabel, deselectAllLabel
+const selectionOptions = ({
+  selectedIds = emptySelection,
+  onSelectionChange,
+  selectAllLabel = 'Select visible',
+  deselectAllLabel = 'Deselect visible'
+}: LumenDataTableProps) => ({
+  selectedIds,
+  onSelectionChange,
+  selectAllLabel,
+  deselectAllLabel
 })
 
 const TableInteractive = (props: LumenDataTableProps): ReactElement => {
   const theme = useLumenTheme()
 
-  const { label, columns, rows, layout, sort, sortMode, onSortChange,
-    missingLabel, locale, formatSort, locked } = tableOptions(props)
+  const { label, columns, rows, layout, sort, sortMode, onSortChange, missingLabel, locale, formatSort, locked } =
+    tableOptions(props)
 
   const { selectedIds, onSelectionChange, selectAllLabel, deselectAllLabel } = selectionOptions(props)
   const visibleRows = sortLumenTableRows(rows, columns, sort, sortMode, locale)
   const available = rows.filter(row => !row.disabled)
   const allSelected = available.length > 0 && available.every(row => selectedIds.has(row.id))
 
-  const header = (column: LumenTableColumn): ReactNode => column.sortable && onSortChange ?
-    (
+  const header = (column: LumenTableColumn): ReactNode =>
+    column.sortable && onSortChange ? (
       <LumenButton
         accessibilityLabel={column.label + (sort?.key === column.key ? `, ${formatSort(sort)}` : '')}
         disabled={locked}
@@ -163,45 +216,46 @@ const TableInteractive = (props: LumenDataTableProps): ReactElement => {
         {column.label}
         {sort?.key === column.key ? `, ${formatSort(sort)}` : ''}
       </LumenButton>
-    ) :
-    <LumenText>{column.label}</LumenText>
+    ) : (
+      <LumenText>{column.label}</LumenText>
+    )
 
-  const selection = onSelectionChange ?
-    (row: LumenTableRow): ReactNode => (
-      <LumenCheckbox
-        accessibilityLabel={row.label}
-        label={row.label}
-        checked={selectedIds.has(row.id)}
-        disabled={locked || Boolean(row.disabled)}
-        onCheckedChange={() => {
-          if (!locked && !row.disabled) onSelectionChange(toggleLumenTableRow(selectedIds, row))
-        }}
-      />
-    ) :
-    undefined
+  const selection = onSelectionChange
+    ? (row: LumenTableRow): ReactNode => (
+        <LumenCheckbox
+          accessibilityLabel={row.label}
+          label={row.label}
+          checked={selectedIds.has(row.id)}
+          disabled={locked || Boolean(row.disabled)}
+          onCheckedChange={() => {
+            if (!locked && !row.disabled) onSelectionChange(toggleLumenTableRow(selectedIds, row))
+          }}
+        />
+      )
+    : undefined
 
   return (
     <>
-      {layout === 'records' && onSortChange ?
-        (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-            {columns.filter(column => column.sortable).map(column => <View key={column.key}>{header(column)}</View>)}
-          </View>
-        ) :
-        null}
-      {onSelectionChange ?
-        (
-          <LumenButton
-            accessibilityLabel={allSelected ? deselectAllLabel : selectAllLabel}
-            disabled={locked || available.length === 0}
-            onPress={() => {
-              if (!locked) onSelectionChange(toggleLumenTableVisibleRows(selectedIds, rows))
-            }}
-          >
-            {allSelected ? deselectAllLabel : selectAllLabel}
-          </LumenButton>
-        ) :
-        null}
+      {layout === 'records' && onSortChange ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+          {columns
+            .filter(column => column.sortable)
+            .map(column => (
+              <View key={column.key}>{header(column)}</View>
+            ))}
+        </View>
+      ) : null}
+      {onSelectionChange ? (
+        <LumenButton
+          accessibilityLabel={allSelected ? deselectAllLabel : selectAllLabel}
+          disabled={locked || available.length === 0}
+          onPress={() => {
+            if (!locked) onSelectionChange(toggleLumenTableVisibleRows(selectedIds, rows))
+          }}
+        >
+          {allSelected ? deselectAllLabel : selectAllLabel}
+        </LumenButton>
+      ) : null}
       <TableContent
         label={label}
         columns={columns}
@@ -215,9 +269,16 @@ const TableInteractive = (props: LumenDataTableProps): ReactElement => {
   )
 }
 
-const TableLoading = ({ label }: { label?: string | undefined }): ReactElement => <LumenText accessibilityRole="progressbar">{label ?? 'Loading'}</LumenText>
+const TableLoading = ({ label }: { label?: string | undefined }): ReactElement => (
+  <LumenText accessibilityRole="progressbar">{label ?? 'Loading'}</LumenText>
+)
 
-const TableError = ({ message, onRetry, disabled, retryLabel }: {
+const TableError = ({
+  message,
+  onRetry,
+  disabled,
+  retryLabel
+}: {
   message: string
   onRetry?: (() => void) | undefined
   disabled?: boolean | undefined
@@ -225,37 +286,63 @@ const TableError = ({ message, onRetry, disabled, retryLabel }: {
 }): ReactElement => (
   <View>
     <LumenText accessibilityRole="alert">{message}</LumenText>
-    {onRetry ? <LumenButton accessibilityLabel={retryLabel ?? 'Retry'} disabled={Boolean(disabled)} onPress={onRetry}>{retryLabel ?? 'Retry'}</LumenButton> : null}
+    {onRetry ? (
+      <LumenButton accessibilityLabel={retryLabel ?? 'Retry'} disabled={Boolean(disabled)} onPress={onRetry}>
+        {retryLabel ?? 'Retry'}
+      </LumenButton>
+    ) : null}
   </View>
 )
 
 const DataTableBody = (props: LumenDataTableProps): ReactElement => {
   if (props.loading) return <TableLoading label={props.loadingLabel} />
 
-  if (props.error != null) return (
-    <TableError
-      message={props.error}
-      onRetry={props.onRetry}
-      disabled={props.disabled}
-      retryLabel={props.retryLabel}
-    />
-  )
+  if (props.error != null)
+    return (
+      <TableError
+        message={props.error}
+        onRetry={props.onRetry}
+        disabled={props.disabled}
+        retryLabel={props.retryLabel}
+      />
+    )
 
-  if (!validateLumenTable(props.columns, props.rows) || !isTableSelectionValid(props.selectedIds)) return (
-    <LumenText accessibilityRole="alert">
-      {props.invalidLabel ?? 'Invalid table data'}
-    </LumenText>
-  )
+  if (!validateLumenTable(props.columns, props.rows) || !isTableSelectionValid(props.selectedIds))
+    return <LumenText accessibilityRole="alert">{props.invalidLabel ?? 'Invalid table data'}</LumenText>
 
-  if (props.rows.length === 0 || props.columns.length === 0) return <LumenText>{props.emptyLabel ?? 'No records'}</LumenText>
+  if (props.rows.length === 0 || props.columns.length === 0)
+    return <LumenText>{props.emptyLabel ?? 'No records'}</LumenText>
 
   return <TableInteractive {...props} />
 }
 
-export const LumenDataTable = ({ label, columns, rows, layout, sort, sortMode, onSortChange, selectedIds,
-  onSelectionChange, disabled, readOnly, loading, loadingLabel, error, onRetry, retryLabel, emptyLabel,
-  invalidLabel, missingLabel, selectAllLabel, deselectAllLabel, locale, formatSort, style,
-  ...props }: LumenDataTableProps): ReactElement => {
+export const LumenDataTable = ({
+  label,
+  columns,
+  rows,
+  layout,
+  sort,
+  sortMode,
+  onSortChange,
+  selectedIds,
+  onSelectionChange,
+  disabled,
+  readOnly,
+  loading,
+  loadingLabel,
+  error,
+  onRetry,
+  retryLabel,
+  emptyLabel,
+  invalidLabel,
+  missingLabel,
+  selectAllLabel,
+  deselectAllLabel,
+  locale,
+  formatSort,
+  style,
+  ...props
+}: LumenDataTableProps): ReactElement => {
   const theme = useLumenTheme()
 
   return (

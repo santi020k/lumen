@@ -30,10 +30,19 @@ interface ParsedArguments {
 }
 
 export class RenderedAuditConfigurationError extends Error {
-  constructor(readonly code: string, message: string) {
-    super(message)
+  constructor(
+    readonly code: string,
+    message: string,
+    options?: ErrorOptions
+  ) {
+    super(message, options)
 
     this.name = 'RenderedAuditConfigurationError'
+  }
+
+  /** Wraps a lower-level failure while keeping it available as `cause`. */
+  static fromCause(code: string, message: string, cause: unknown): RenderedAuditConfigurationError {
+    return new RenderedAuditConfigurationError(code, message, { cause })
   }
 }
 
@@ -46,8 +55,11 @@ export const isLoopbackHttpUrl = (url: URL): boolean => {
 
   const octets = url.hostname.split('.')
 
-  return octets.length === 4 && octets[0] === '127' &&
+  return (
+    octets.length === 4 &&
+    octets[0] === '127' &&
     octets.every(octet => Number.isInteger(Number(octet)) && Number(octet) >= 0 && Number(octet) <= 255)
+  )
 }
 
 export const parseLoopbackUrl = (value: string): URL => {
@@ -55,8 +67,12 @@ export const parseLoopbackUrl = (value: string): URL => {
 
   try {
     url = new URL(value)
-  } catch {
-    throw new RenderedAuditConfigurationError('invalid-url', 'Provide an absolute HTTP or HTTPS loopback URL.')
+  } catch (error) {
+    throw RenderedAuditConfigurationError.fromCause(
+      'invalid-url',
+      'Provide an absolute HTTP or HTTPS loopback URL.',
+      error
+    )
   }
 
   if (!isLoopbackHttpUrl(url)) {
@@ -71,7 +87,7 @@ export const parseLoopbackUrl = (value: string): URL => {
 
 const requiredValue = (flag: string, value: string | undefined): string => {
   if (!value || value.startsWith('--')) {
-    throw new RenderedAuditConfigurationError('missing-option-value', 'Missing value for ' + flag + '.')
+    throw new RenderedAuditConfigurationError('missing-option-value', `Missing value for ${flag}.`)
   }
 
   return value
@@ -81,7 +97,10 @@ const integerOption = (value: string, flag: string, minimum: number, maximum: nu
   const number = Number(value)
 
   if (!value.trim() || !Number.isInteger(number) || number < minimum || number > maximum) {
-    throw new RenderedAuditConfigurationError('invalid-option-value', flag + ' requires an integer within its documented range.')
+    throw new RenderedAuditConfigurationError(
+      'invalid-option-value',
+      `${flag} requires an integer within its documented range.`
+    )
   }
 
   return number
@@ -89,7 +108,10 @@ const integerOption = (value: string, flag: string, minimum: number, maximum: nu
 
 const parseViewport = (value: string): RenderedAuditViewport => {
   if (!/^\d{3,4}x\d{3,4}$/.test(value)) {
-    throw new RenderedAuditConfigurationError('invalid-viewport', 'Use --viewport WIDTHxHEIGHT, with each dimension from 200 to 4096.')
+    throw new RenderedAuditConfigurationError(
+      'invalid-viewport',
+      'Use --viewport WIDTHxHEIGHT, with each dimension from 200 to 4096.'
+    )
   }
 
   const [width, height] = value.split('x')
@@ -110,7 +132,8 @@ const parseBrowser = (value: string): RenderedAuditBrowser => {
 
 const applyOption = (options: ParsedArguments, flag: string, value: string | undefined): number => {
   switch (flag) {
-    case '--json': return 1
+    case '--json':
+      return 1
 
     case '--cwd':
       options.cwd = requiredValue(flag, value)
@@ -152,7 +175,8 @@ const applyOption = (options: ParsedArguments, flag: string, value: string | und
 
       return 2
 
-    default: return 0
+    default:
+      return 0
   }
 }
 
@@ -165,7 +189,7 @@ export const parseRenderedAuditArguments = (args: readonly string[], cwd: string
     settleMs: 200
   }
 
-  for (let index = 0; index < args.length;) {
+  for (let index = 0; index < args.length; ) {
     const value = args[index]
 
     if (!value) throw new RenderedAuditConfigurationError('invalid-argument', 'Empty audit argument.')
@@ -179,7 +203,10 @@ export const parseRenderedAuditArguments = (args: readonly string[], cwd: string
     }
 
     if (value.startsWith('--') || options.url) {
-      throw new RenderedAuditConfigurationError('unexpected-argument', 'Provide one URL and only documented audit-rendered options.')
+      throw new RenderedAuditConfigurationError(
+        'unexpected-argument',
+        'Provide one URL and only documented audit-rendered options.'
+      )
     }
 
     options.url = value
@@ -189,15 +216,19 @@ export const parseRenderedAuditArguments = (args: readonly string[], cwd: string
 
   if (!options.url) throw new RenderedAuditConfigurationError('missing-url', 'Provide the local URL to audit.')
 
-  if (options.viewports.length > 8) throw new RenderedAuditConfigurationError('too-many-viewports', 'Use at most eight viewports.')
+  if (options.viewports.length > 8)
+    throw new RenderedAuditConfigurationError('too-many-viewports', 'Use at most eight viewports.')
 
   const url = parseLoopbackUrl(options.url)
 
   return {
     ...options,
     url: url.href,
-    viewports: options.viewports.length ?
-      options.viewports :
-      [{ width: 390, height: 844 }, { width: 1280, height: 900 }]
+    viewports: options.viewports.length
+      ? options.viewports
+      : [
+          { width: 390, height: 844 },
+          { width: 1280, height: 900 }
+        ]
   }
 }

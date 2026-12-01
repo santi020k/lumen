@@ -42,4 +42,4 @@ await writeFile(`${root}dist/ui.html`, html)
 
 await writeFile(`${root}dist/manifest.json`, await readFile(`${root}manifest.json`))
 
-console.log('Built Lumen for Figma: import apps/figma-plugin/dist/manifest.json in Figma desktop.')
+process.stdout.write('Built Lumen for Figma: import apps/figma-plugin/dist/manifest.json in Figma desktop.\n')

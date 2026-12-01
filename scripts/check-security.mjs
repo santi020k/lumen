@@ -5,7 +5,13 @@ import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { collectPatchedInstances, evaluateAudit, verifyBracesBehavior, verifyInstalledPatch, verifyPatchFiles } from './security-patches.mjs'
+import {
+  collectPatchedInstances,
+  evaluateAudit,
+  verifyBracesBehavior,
+  verifyInstalledPatch,
+  verifyPatchFiles
+} from './security-patches.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const policies = JSON.parse(await readFile(resolve(root, 'registry/security-patches.json'), 'utf8'))
@@ -37,7 +43,14 @@ const readPnpmJson = arguments_ => {
 try {
   await verifyPatchFiles(root, policies, readPnpmJson(['config', 'get', 'patchedDependencies', '--json']))
 
-  const inventory = readPnpmJson(['list', '--recursive', ...policies.map(policy => policy.name), '--depth', 'Infinity', '--json'])
+  const inventory = readPnpmJson([
+    'list',
+    '--recursive',
+    ...policies.map(policy => policy.name),
+    '--depth',
+    'Infinity',
+    '--json'
+  ])
   const instances = await collectPatchedInstances(root, inventory, policies)
 
   for (const policy of policies) {
@@ -58,21 +71,26 @@ try {
       }
     }
 
-    console.log(`Verified ${policy.name}@${policy.version}: patch, installed resolution, ${installed.size} instance(s), and behavior.`)
+    process.stdout.write(
+      `Verified ${policy.name}@${policy.version}: patch, installed resolution, ${installed.size} instance(s), and behavior.\n`
+    )
   }
 
   const audit = runPnpm(['audit', '--json'])
   const result = evaluateAudit(JSON.parse(audit.stdout), audit.status, policies)
 
-  for (const advisory of result.mitigated) console.log(`Patched finding: ${advisory.module_name} — ${advisory.url}`)
+  for (const advisory of result.mitigated)
+    process.stdout.write(`Patched finding: ${advisory.module_name} — ${advisory.url}\n`)
 
-  for (const advisory of result.blocking) console.error(`BLOCKED: ${advisory.severity} ${advisory.module_name} — ${advisory.url}`)
+  for (const advisory of result.blocking)
+    process.stderr.write(`BLOCKED: ${advisory.severity} ${advisory.module_name} — ${advisory.url}\n`)
 
-  if (result.blocking.length > 0) throw new Error(`${result.blocking.length} unmitigated moderate-or-higher security finding(s)`)
+  if (result.blocking.length > 0)
+    throw new Error(`${result.blocking.length} unmitigated moderate-or-higher security finding(s)`)
 
-  console.log('Workspace dependency security checks passed.')
+  process.stdout.write('Workspace dependency security checks passed.\n')
 } catch (error) {
-  console.error(error instanceof Error ? error.message : 'Security verification failed')
+  process.stderr.write(`${error instanceof Error ? error.message : 'Security verification failed'}\n`)
 
   process.exitCode = 1
 }

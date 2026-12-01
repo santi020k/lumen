@@ -27,14 +27,21 @@ const publicRun = (run, repetitions, cases) => {
 
   assert.ok(['passed', 'failed'].includes(run.status) && count(run.durationMs), 'Invalid run outcome.')
 
-  assert.ok(Array.isArray(run.attempts) && run.attempts.length >= 1 && run.attempts.length <= 2, 'Invalid attempt count.')
+  assert.ok(
+    Array.isArray(run.attempts) && run.attempts.length >= 1 && run.attempts.length <= 2,
+    'Invalid attempt count.'
+  )
 
   const attempts = run.attempts.map((attempt, index) => {
     assert.ok(record(attempt) && attempt.attempt === index + 1, 'Attempt order is inconsistent.')
 
     assert.ok(attempt.diagnostic === null || typeof attempt.diagnostic === 'string', 'Missing verification outcome.')
 
-    return { attempt: attempt.attempt, usage: usageFor(attempt.usage), status: attempt.diagnostic === null ? 'passed' : 'failed' }
+    return {
+      attempt: attempt.attempt,
+      usage: usageFor(attempt.usage),
+      status: attempt.diagnostic === null ? 'passed' : 'failed'
+    }
   })
 
   const usage = usageFor(run.usage)
@@ -42,12 +49,25 @@ const publicRun = (run, repetitions, cases) => {
   if (attempts.every(attempt => attempt.usage !== null)) {
     assert.ok(usage !== null, 'Measured attempts need a complete run total.')
 
-    for (const field of fields) assert.equal(usage[field], attempts.reduce((total, attempt) => total + attempt.usage[field], 0), 'Run usage must include every attempt.')
+    for (const field of fields)
+      assert.equal(
+        usage[field],
+        attempts.reduce((total, attempt) => total + attempt.usage[field], 0),
+        'Run usage must include every attempt.'
+      )
   } else assert.equal(usage, null, 'Missing attempt usage makes the run total unavailable.')
 
   assert.equal(run.status, attempts.at(-1).status, 'Final status must match the last attempt.')
 
-  return { case: run.case, mode: run.mode, repetition: run.repetition, status: run.status, durationMs: run.durationMs, usage, attempts }
+  return {
+    case: run.case,
+    mode: run.mode,
+    repetition: run.repetition,
+    status: run.status,
+    durationMs: run.durationMs,
+    usage,
+    attempts
+  }
 }
 
 /** Strip local diagnostic/transcript data; reject partial or selectively filtered matrices. */
@@ -56,11 +76,15 @@ export const createPublicEfficiencyReport = report => {
 
   const cases = efficiencyCaseIds(report.schemaVersion)
 
-  assert.ok(Number.isSafeInteger(report.repetitions) && report.repetitions >= 3 && report.repetitions <= 10, 'Publish at least three repetitions.')
+  assert.ok(
+    Number.isSafeInteger(report.repetitions) && report.repetitions >= 3 && report.repetitions <= 10,
+    'Publish at least three repetitions.'
+  )
 
   assert.equal(report.maxAttempts, 2, 'Unexpected repair allowance.')
 
-  for (const key of ['model', 'effort', 'cli', 'revision', 'createdAt']) assert.ok(typeof report[key] === 'string' && report[key].length > 0, 'Missing experiment provenance.')
+  for (const key of ['model', 'effort', 'cli', 'revision', 'createdAt'])
+    assert.ok(typeof report[key] === 'string' && report[key].length > 0, 'Missing experiment provenance.')
 
   assert.ok(Number.isFinite(Date.parse(report.createdAt)), 'Invalid experiment date.')
 
@@ -70,7 +94,16 @@ export const createPublicEfficiencyReport = report => {
 
   const hashes = {}
 
-  for (const key of ['harness', 'verifier', 'metrics', 'stylesheet', 'react', 'catalog', 'skill', ...(report.schemaVersion === 2 ? ['scenarios', 'elements'] : [])]) {
+  for (const key of [
+    'harness',
+    'verifier',
+    'metrics',
+    'stylesheet',
+    'react',
+    'catalog',
+    'skill',
+    ...(report.schemaVersion === 2 ? ['scenarios', 'elements'] : [])
+  ]) {
     assert.match(report.hashes[key], /^[a-f0-9]{64}$/u)
 
     hashes[key] = report.hashes[key]
@@ -78,28 +111,59 @@ export const createPublicEfficiencyReport = report => {
 
   assert.ok(Array.isArray(report.runs), 'Missing runs.')
 
-  assert.equal(report.runs.length, cases.length * modes.length * report.repetitions, 'Publish the complete matrix, including failures.')
+  assert.equal(
+    report.runs.length,
+    cases.length * modes.length * report.repetitions,
+    'Publish the complete matrix, including failures.'
+  )
 
   const runs = report.runs.map(run => publicRun(run, report.repetitions, cases))
 
-  assert.equal(new Set(runs.map(run => `${run.case}/${run.mode}/${run.repetition}`)).size, runs.length, 'Duplicate runs are not repetitions.')
+  assert.equal(
+    new Set(runs.map(run => `${run.case}/${run.mode}/${run.repetition}`)).size,
+    runs.length,
+    'Duplicate runs are not repetitions.'
+  )
 
   assert.ok(Array.isArray(report.scenarios) && report.scenarios.length === cases.length, 'Missing prompts.')
 
   const scenarios = report.scenarios.map(scenario => {
-    assert.ok(record(scenario) && cases.includes(scenario.id) && typeof scenario.prompt === 'string', 'Invalid scenario.')
+    assert.ok(
+      record(scenario) && cases.includes(scenario.id) && typeof scenario.prompt === 'string',
+      'Invalid scenario.'
+    )
 
-    if (report.schemaVersion === 2) assert.equal(scenario.framework ?? 'react', efficiencyScenarios.find(item => item.id === scenario.id)?.framework ?? 'react', 'Scenario framework does not match its assigned adapter.')
+    if (report.schemaVersion === 2)
+      assert.equal(
+        scenario.framework ?? 'react',
+        efficiencyScenarios.find(item => item.id === scenario.id)?.framework ?? 'react',
+        'Scenario framework does not match its assigned adapter.'
+      )
 
-    return { id: scenario.id, prompt: scenario.prompt, ...(report.schemaVersion === 2 ? { framework: scenario.framework ?? 'react' } : {}) }
+    return {
+      id: scenario.id,
+      prompt: scenario.prompt,
+      ...(report.schemaVersion === 2 ? { framework: scenario.framework ?? 'react' } : {})
+    }
   })
 
   assert.equal(new Set(scenarios.map(scenario => scenario.id)).size, cases.length)
 
   return {
-    generatedBy: 'pnpm run report:ai-efficiency', evidence: 'local candidate experiment',
-    schemaVersion: report.schemaVersion, createdAt: report.createdAt, model: report.model, effort: report.effort,
-    cli: report.cli, revision: report.revision, revisionRole: 'checkout-base', hashes, repetitions: report.repetitions,
-    maxAttempts: report.maxAttempts, scenarios, runs, summary: summarizeEfficiency(runs)
+    generatedBy: 'pnpm run report:ai-efficiency',
+    evidence: 'local candidate experiment',
+    schemaVersion: report.schemaVersion,
+    createdAt: report.createdAt,
+    model: report.model,
+    effort: report.effort,
+    cli: report.cli,
+    revision: report.revision,
+    revisionRole: 'checkout-base',
+    hashes,
+    repetitions: report.repetitions,
+    maxAttempts: report.maxAttempts,
+    scenarios,
+    runs,
+    summary: summarizeEfficiency(runs)
   }
 }

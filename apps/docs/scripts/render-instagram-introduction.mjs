@@ -8,12 +8,13 @@ const scriptDirectory = path.dirname(fileURLToPath(import.meta.url))
 const publicDirectory = path.resolve(scriptDirectory, '../public')
 const outputDirectory = path.join(publicDirectory, 'launch/instagram/lumen-introduction')
 
-const escapeHtml = value => value
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('\'', '&#39;')
+const escapeHtml = value =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 
 const wrapText = (value, maxLineLength) => {
   const lines = []
@@ -36,13 +37,18 @@ const wrapText = (value, maxLineLength) => {
   return lines
 }
 
-const renderLines = (lines, options) => lines.map((line, index) => `
+const renderLines = (lines, options) =>
+  lines
+    .map(
+      (line, index) => `
   <text x="${options.x}" y="${options.y + index * options.lineHeight}"
     fill="${options.fill}" font-family="Montserrat, Arial, sans-serif"
     font-size="${options.fontSize}" font-weight="${options.fontWeight}">
     ${escapeHtml(line)}
   </text>
-`).join('')
+`
+    )
+    .join('')
 
 const toDataUrl = async (filename, mimeType) => {
   const data = await fs.readFile(filename)
@@ -58,14 +64,16 @@ const imageToPngDataUrl = async filename => {
 
 const logoDataUrl = await toDataUrl(path.join(publicDirectory, 'logo.svg'), 'image/svg+xml')
 
-const nativeImages = await Promise.all([
-  ['React Native', 'react-native/settings-row.webp'],
-  ['SwiftUI', 'apple/settings-row.webp'],
-  ['Compose', 'android/settings-row.webp']
-].map(async ([label, filename]) => ({
-  dataUrl: await imageToPngDataUrl(path.join(publicDirectory, 'native-components', filename)),
-  label
-})))
+const nativeImages = await Promise.all(
+  [
+    ['React Native', 'react-native/settings-row.webp'],
+    ['SwiftUI', 'apple/settings-row.webp'],
+    ['Compose', 'android/settings-row.webp']
+  ].map(async ([label, filename]) => ({
+    dataUrl: await imageToPngDataUrl(path.join(publicDirectory, 'native-components', filename)),
+    label
+  }))
+)
 
 const background = `
   <defs>
@@ -118,40 +126,72 @@ const card = (index, label, contents) => `
 `
 
 const cards = [
-  card(1, 'Meet Lumen UI', `
+  card(
+    1,
+    'Meet Lumen UI',
+    `
     <rect x="72" y="280" width="128" height="6" rx="3" fill="#7c3aed" />
     ${renderLines(['Accessible UI', 'across every surface.'], {
-      fill: '#110c1d', fontSize: 82, fontWeight: 900, lineHeight: 92, x: 72, y: 390
+      fill: '#110c1d',
+      fontSize: 82,
+      fontWeight: 900,
+      lineHeight: 92,
+      x: 72,
+      y: 390
     })}
     ${renderLines(wrapText('Open-source primitives for web, native, Figma, and AI-assisted development.', 40), {
-      fill: 'rgba(17,12,29,0.7)', fontSize: 34, fontWeight: 500, lineHeight: 48, x: 72, y: 650
+      fill: 'rgba(17,12,29,0.7)',
+      fontSize: 34,
+      fontWeight: 500,
+      lineHeight: 48,
+      x: 72,
+      y: 650
     })}
     <rect x="72" y="846" width="456" height="66" rx="33"
       fill="rgba(124,58,237,0.12)" stroke="rgba(124,58,237,0.32)" />
     <text x="300" y="888" fill="#6d28d9" text-anchor="middle"
       font-family="Montserrat, Arial, sans-serif" font-size="22" font-weight="900"
       letter-spacing="1.5">FREE · OPEN SOURCE · MIT</text>
-  `),
-  card(2, 'Web', `
+  `
+  ),
+  card(
+    2,
+    'Web',
+    `
     <text x="72" y="326" fill="#110c1d" font-family="Montserrat, Arial, sans-serif"
       font-size="78" font-weight="900">150+ web primitives</text>
     ${renderLines(['Astro', 'React', 'Web Components'], {
-      fill: '#6d28d9', fontSize: 54, fontWeight: 850, lineHeight: 82, x: 112, y: 490
+      fill: '#6d28d9',
+      fontSize: 54,
+      fontWeight: 850,
+      lineHeight: 82,
+      x: 112,
+      y: 490
     })}
     <path d="M80 454 L80 674" stroke="#14b8a6" stroke-width="7" stroke-linecap="round" />
     ${renderLines(wrapText('One semantic product language. Framework-native authoring.', 42), {
-      fill: 'rgba(17,12,29,0.7)', fontSize: 34, fontWeight: 500, lineHeight: 48, x: 72, y: 800
+      fill: 'rgba(17,12,29,0.7)',
+      fontSize: 34,
+      fontWeight: 500,
+      lineHeight: 48,
+      x: 72,
+      y: 800
     })}
-  `),
-  card(3, 'Native foundations', `
+  `
+  ),
+  card(
+    3,
+    'Native foundations',
+    `
     <text x="72" y="286" fill="#110c1d" font-family="Montserrat, Arial, sans-serif"
       font-size="70" font-weight="900">Native, by convention.</text>
     <text x="72" y="344" fill="rgba(17,12,29,0.66)" font-family="Montserrat, Arial, sans-serif"
       font-size="29" font-weight="500">Shared roles without copying DOM APIs.</text>
-    ${nativeImages.map(({ dataUrl, label }, imageIndex) => {
-      const x = 72 + imageIndex * 318
+    ${nativeImages
+      .map(({ dataUrl, label }, imageIndex) => {
+        const x = 72 + imageIndex * 318
 
-      return `
+        return `
         <rect x="${x}" y="420" width="292" height="390" rx="28" fill="#ffffff"
           stroke="rgba(17,12,29,0.12)" stroke-width="2" />
         <image href="${dataUrl}" x="${x + 18}" y="444" width="256" height="286"
@@ -161,11 +201,16 @@ const cards = [
           ${escapeHtml(label)}
         </text>
       `
-    }).join('')}
+      })
+      .join('')}
     <text x="72" y="896" fill="#0f766e" font-family="Montserrat, Arial, sans-serif"
       font-size="27" font-weight="850">React Native · SwiftUI · Jetpack Compose</text>
-  `),
-  card(4, 'Design + AI', `
+  `
+  ),
+  card(
+    4,
+    'Design + AI',
+    `
     <text x="72" y="320" fill="#110c1d" font-family="Montserrat, Arial, sans-serif"
       font-size="78" font-weight="900">One system.</text>
     <text x="72" y="408" fill="#110c1d" font-family="Montserrat, Arial, sans-serif"
@@ -175,42 +220,67 @@ const cards = [
     <text x="112" y="578" fill="#6d28d9" font-family="Montserrat, Arial, sans-serif"
       font-size="25" font-weight="900" letter-spacing="1.5">FIGMA</text>
     ${renderLines(['Semantic variables', 'Production variants'], {
-      fill: '#110c1d', fontSize: 32, fontWeight: 750, lineHeight: 52, x: 112, y: 650
+      fill: '#110c1d',
+      fontSize: 32,
+      fontWeight: 750,
+      lineHeight: 52,
+      x: 112,
+      y: 650
     })}
     <rect x="542" y="510" width="466" height="260" rx="30" fill="#ffffff"
       stroke="rgba(20,184,166,0.32)" stroke-width="2" />
     <text x="582" y="578" fill="#0f766e" font-family="Montserrat, Arial, sans-serif"
       font-size="25" font-weight="900" letter-spacing="1.5">AI WORKFLOWS</text>
     ${renderLines(['Agent Skill', 'MCP component catalog'], {
-      fill: '#110c1d', fontSize: 32, fontWeight: 750, lineHeight: 52, x: 582, y: 650
+      fill: '#110c1d',
+      fontSize: 32,
+      fontWeight: 750,
+      lineHeight: 52,
+      x: 582,
+      y: 650
     })}
     <text x="72" y="878" fill="rgba(17,12,29,0.68)" font-family="Montserrat, Arial, sans-serif"
       font-size="31" font-weight="550">Real component contracts instead of guesswork.</text>
-  `),
-  card(5, 'Start building', `
+  `
+  ),
+  card(
+    5,
+    'Start building',
+    `
     <rect x="72" y="282" width="128" height="6" rx="3" fill="#14b8a6" />
     ${renderLines(['Build an accessible', 'settings screen.'], {
-      fill: '#110c1d', fontSize: 76, fontWeight: 900, lineHeight: 90, x: 72, y: 392
+      fill: '#110c1d',
+      fontSize: 76,
+      fontWeight: 900,
+      lineHeight: 90,
+      x: 72,
+      y: 392
     })}
     ${renderLines(wrapText('Follow one practical guide from primitives to responsive, validated product UI.', 42), {
-      fill: 'rgba(17,12,29,0.7)', fontSize: 34, fontWeight: 500, lineHeight: 48, x: 72, y: 650
+      fill: 'rgba(17,12,29,0.7)',
+      fontSize: 34,
+      fontWeight: 500,
+      lineHeight: 48,
+      x: 72,
+      y: 650
     })}
     <rect x="72" y="832" width="936" height="86" rx="24" fill="#110c1d" />
     <text x="540" y="886" fill="#ffffff" text-anchor="middle"
       font-family="Montserrat, Arial, sans-serif" font-size="28" font-weight="850">
       lumen.santi020k.com/guides/ship-a-settings-screen
     </text>
-  `)
+  `
+  )
 ]
 
 await fs.mkdir(outputDirectory, { recursive: true })
 
-await Promise.all(cards.map(async (svg, index) => {
-  const filename = `lumen-introduction-${index + 1}.png`
+await Promise.all(
+  cards.map(async (svg, index) => {
+    const filename = `lumen-introduction-${index + 1}.png`
 
-  await sharp(Buffer.from(svg.trim())).png({ compressionLevel: 9 }).toFile(
-    path.join(outputDirectory, filename)
-  )
-}))
+    await sharp(Buffer.from(svg.trim())).png({ compressionLevel: 9 }).toFile(path.join(outputDirectory, filename))
+  })
+)
 
-console.log(`Rendered ${cards.length} Instagram cards to ${outputDirectory}`)
+process.stdout.write(`Rendered ${cards.length} Instagram cards to ${outputDirectory}\n`)

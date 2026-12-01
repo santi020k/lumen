@@ -290,6 +290,8 @@ pub fn Cascader(props: CascaderProps) -> Element {
             class,
             "data-surface": "default",
             "data-ui-cascader": "true",
+            "data-ui-cascader-bound": "true",
+            "data-ui-owner": "dioxus",
             "data-ui-popover": "true",
             id: props.id.clone(),
             onkeydown: move |event: KeyboardEvent| {
@@ -332,7 +334,7 @@ pub fn Cascader(props: CascaderProps) -> Element {
             }
             div {
                 class: "ui-cascader__panel",
-                "data-state": interacted().then_some(if is_open { "open" } else { "closed" }),
+                "data-state": if is_open { "open" } else { "closed" },
                 "data-ui-panel": "true",
                 hidden: !is_open,
                 id: panel_id,
@@ -349,7 +351,8 @@ pub fn Cascader(props: CascaderProps) -> Element {
                                 button {
                                     aria_selected: if active_path.contains(&(column_index, option_index)) { "true" } else { "false" },
                                     class: "ui-cascader__option",
-                                    "data-active": active_path.contains(&(column_index, option_index)).then_some("true"),
+                                    "data-active": if active_path.contains(&(column_index, option_index)) { "true" } else { "false" },
+                                    "data-label": cell.label.clone(),
                                     "data-ui-cascader-next": cell.next.map(|next| format!("#{base_id}-column-{}", next + 1)),
                                     "data-ui-cascader-option": "true",
                                     "data-value": cell.value.clone(),
@@ -382,7 +385,8 @@ pub fn Cascader(props: CascaderProps) -> Element {
                     "data-ui-cascader-input": "true",
                     name,
                     r#type: "hidden",
-                    value: picked_value,
+                    // lumen-react always writes the attribute, empty until a leaf is picked.
+                    "value": picked_value.clone().unwrap_or_default(),
                 }
             }
         }

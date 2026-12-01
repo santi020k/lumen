@@ -1,10 +1,4 @@
-import {
-  Agenda,
-  Calendar,
-  DatePicker,
-  Schedule,
-  useSchedule
-} from '@santi020k/lumen-react'
+import { Agenda, Calendar, DatePicker, Schedule, useSchedule } from '@santi020k/lumen-react'
 
 export const SchedulerRecipe = () => {
   const schedule = useSchedule()
@@ -19,9 +13,7 @@ export const SchedulerRecipe = () => {
         </header>
         <div data-ui-schedule-grid>
           <section {...schedule.getSlotProps('monday')}>
-            <article {...schedule.getEventProps('schedule-planning')}>
-              Planning
-            </article>
+            <article {...schedule.getEventProps('schedule-planning')}>Planning</article>
           </section>
           <section {...schedule.getSlotProps('friday')}>
             <article {...schedule.getEventProps('schedule-ship')}>Ship</article>

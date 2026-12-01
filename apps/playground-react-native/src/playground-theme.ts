@@ -3,7 +3,7 @@ import { fieldTheme } from '@santi020k/lumen-react-native/themes/field'
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 
-export type ThemePreset = typeof themePresetOptions[number]['value']
+export type ThemePreset = (typeof themePresetOptions)[number]['value']
 
 export const themePresetOptions = [
   { label: 'Normal', value: 'lumen' },
@@ -14,9 +14,8 @@ export const themePresetOptions = [
   { label: 'Field', value: 'field' }
 ] as const
 
-export const isThemePreset = (value: string | undefined): value is ThemePreset => (
+export const isThemePreset = (value: string | undefined): value is ThemePreset =>
   themePresetOptions.some(option => option.value === value)
-)
 
 const namedThemes = { field: fieldTheme, paper: paperTheme, santi020k: santi020kTheme }
 

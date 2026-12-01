@@ -213,13 +213,17 @@ test('native map selection follows repeated interactive mode changes without dup
     expect(select.disabled).toBe(false)
     select.value = country
     select.dispatchEvent(new Event('change', { bubbles: true }))
-    expect(root.querySelector('.ui-world-map__country--selected')?.getAttribute('data-ui-world-map-country')).toBe(country)
+    expect(root.querySelector('.ui-world-map__country--selected')?.getAttribute('data-ui-world-map-country')).toBe(
+      country
+    )
     root.dataset.interactive = 'false'
     initWorldMapControllers(root)
     expect(select.disabled).toBe(true)
     select.value = country === 'JP' ? 'CO' : 'JP'
     select.dispatchEvent(new Event('change', { bubbles: true }))
-    expect(root.querySelector('.ui-world-map__country--selected')?.getAttribute('data-ui-world-map-country')).toBe(country)
+    expect(root.querySelector('.ui-world-map__country--selected')?.getAttribute('data-ui-world-map-country')).toBe(
+      country
+    )
   }
   expect(selected).toHaveBeenCalledTimes(2)
 })

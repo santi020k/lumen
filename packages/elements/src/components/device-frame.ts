@@ -1,6 +1,17 @@
-import { type LumenDeviceFrameDevice as Device, lumenDeviceFrameSizes, observeLumenDeviceFrame, resolveLumenDeviceFrame, resolveLumenDeviceFrameColor } from '@santi020k/lumen-core'
+import {
+  type LumenDeviceFrameDevice as Device,
+  lumenDeviceFrameSizes,
+  observeLumenDeviceFrame,
+  resolveLumenDeviceFrame,
+  resolveLumenDeviceFrameColor
+} from '@santi020k/lumen-core'
 
-import { defineLumenElement, type LumenCustomElementRegistry, LumenElement, type LumenElementConfig } from '../element-base.js'
+import {
+  defineLumenElement,
+  type LumenCustomElementRegistry,
+  LumenElement,
+  type LumenElementConfig
+} from '../element-base.js'
 
 const isDevice = (name: string | null): name is Device => name !== null && Object.hasOwn(lumenDeviceFrameSizes, name)
 
@@ -15,7 +26,7 @@ export class LumenDeviceFrameElement extends LumenElement {
   static override config = lumenDeviceFrameElementConfig
   private screen: HTMLDivElement | undefined
   private cleanup: (() => void) | undefined
-  private colorOverride: { value: string, priority: string } | undefined
+  private colorOverride: { value: string; priority: string } | undefined
 
   override connectedCallback(): void {
     super.connectedCallback()
@@ -89,7 +100,12 @@ export class LumenDeviceFrameElement extends LumenElement {
     const device = isDevice(rawDevice) ? rawDevice : 'laptop'
     const rawOrientation = this.getAttribute('orientation')
     const orientation = rawOrientation === 'portrait' || rawOrientation === 'landscape' ? rawOrientation : undefined
-    const size = resolveLumenDeviceFrame(device, orientation, Number(this.getAttribute('screen-width')), Number(this.getAttribute('screen-height')))
+    const size = resolveLumenDeviceFrame(
+      device,
+      orientation,
+      Number(this.getAttribute('screen-width')),
+      Number(this.getAttribute('screen-height'))
+    )
 
     this.dataset.device = device
 

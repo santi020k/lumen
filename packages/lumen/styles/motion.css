@@ -41,14 +41,17 @@
 [data-ui-motion="reduce"] *::before,
 [data-ui-motion="reduce"] *::after,
 [data-ui-motion="reduce"] ::backdrop {
+  /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
+  /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
 }
 
 [data-ui-motion="reduce"].ui-collapsible::details-content,
 [data-ui-motion="reduce"] :is(.ui-accordion details, .ui-collapsible)::details-content,
 [data-ui-motion="reduce"] .ui-collapsible:not(details) > details::details-content {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
   transition: none !important;
 }
 
@@ -76,5 +79,11 @@
 [data-ui-motion="reduce"] :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
 [data-ui-motion="reduce"]:is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > *,
 [data-ui-motion="reduce"] :is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > * {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound reveal clip-path rules */
   clip-path: none !important;
+}
+
+[data-ui-motion="reduce"] .ui-animated-number__reel {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound odometer reel rules */
+  translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20) !important;
 }

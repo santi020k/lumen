@@ -191,6 +191,7 @@ pub fn ToastViewport(props: ToastViewportProps) -> Element {
             "data-placement": props.placement.as_str(),
             "data-ui-toast-viewport": "true",
             "data-ui-toast-max": "{props.max_count}",
+            role: "region",
             ..props.attributes,
             {props.children}
         }
@@ -518,6 +519,7 @@ pub fn ToastProvider(props: ToastProviderProps) -> Element {
                 "data-placement": stack.as_str(),
                 "data-ui-toast-viewport": "true",
                 "data-ui-toast-max": "{max}",
+                role: "region",
                 for toast in toasts.iter().filter(|toast| toast.placement == stack).cloned() {
                     ToastItem { key: "{toast.id}", record: toast }
                 }

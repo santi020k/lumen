@@ -2,13 +2,18 @@ import { expect, test } from '@playwright/test'
 
 for (const theme of ['light', 'dark']) {
   for (const textSize of ['100%', '200%']) {
-    test(`visible synchronized tabs preserve the reading position in ${theme} at ${textSize} text`, async ({ page }) => {
+    test(`visible synchronized tabs preserve the reading position in ${theme} at ${textSize} text`, async ({
+      page
+    }) => {
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto('/reading-controls')
-      await page.locator('html').evaluate((html, settings) => {
-        html.style.fontSize = settings.textSize
-        html.dataset.theme = settings.theme
-      }, { textSize, theme })
+      await page.locator('html').evaluate(
+        (html, settings) => {
+          html.style.fontSize = settings.textSize
+          html.dataset.theme = settings.theme
+        },
+        { textSize, theme }
+      )
       const first = page.getByRole('tablist', { name: 'First code group' })
       const last = page.getByRole('tablist', { name: 'Last code group' })
       const short = last.getByRole('tab', { name: 'Short' })
@@ -17,7 +22,13 @@ for (const theme of ['light', 'dark']) {
       await short.focus()
       await last.evaluate(async list => {
         window.scrollTo(0, window.scrollY + list.getBoundingClientRect().top - 150)
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(); })))
+        await new Promise<void>(resolve =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          )
+        )
       })
       const start = await page.evaluate(() => window.scrollY)
 
@@ -25,16 +36,28 @@ for (const theme of ['light', 'dark']) {
       await expect(last.getByRole('tab', { name: 'Long' })).toBeFocused()
       await expect(first.getByRole('tab', { name: 'Long' })).toHaveAttribute('aria-selected', 'true')
       await page.evaluate(async () => {
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(); })))
+        await new Promise<void>(resolve =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          )
+        )
       })
-      expect(Math.abs(await page.evaluate(() => window.scrollY) - start)).toBeLessThanOrEqual(1)
+      expect(Math.abs((await page.evaluate(() => window.scrollY)) - start)).toBeLessThanOrEqual(1)
       await last.getByRole('tab', { name: 'Long' }).press('ArrowLeft')
       await expect(short).toBeFocused()
       await expect(first.getByRole('tab', { name: 'Short' })).toHaveAttribute('aria-selected', 'true')
       await page.evaluate(async () => {
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(); })))
+        await new Promise<void>(resolve =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          )
+        )
       })
-      expect(Math.abs(await page.evaluate(() => window.scrollY) - start)).toBeLessThanOrEqual(1)
+      expect(Math.abs((await page.evaluate(() => window.scrollY)) - start)).toBeLessThanOrEqual(1)
     })
   }
 }
@@ -42,7 +65,9 @@ for (const theme of ['light', 'dark']) {
 test('article progress excludes the opening and footer and Anchor follows native fragments', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 440 })
   await page.goto('/reading-controls')
-  await page.locator('html').evaluate(html => { html.style.fontSize = '200%' })
+  await page.locator('html').evaluate(html => {
+    html.style.fontSize = '200%'
+  })
   const article = page.getByRole('progressbar', { name: 'Article progress' })
   const documentProgress = page.getByRole('progressbar', { name: 'Page progress' })
 
@@ -55,12 +80,16 @@ test('article progress excludes the opening and footer and Anchor follows native
   await expect(chapter).toHaveAttribute('aria-current', 'location')
   await expect(article).toHaveAttribute('aria-valuenow', /^[1-9]\d?$/)
 
-  await page.locator('footer').evaluate(footer => { footer.scrollIntoView() })
+  await page.locator('footer').evaluate(footer => {
+    footer.scrollIntoView()
+  })
   await expect(article).toHaveAttribute('aria-valuenow', '100')
   await expect(documentProgress).not.toHaveAttribute('aria-valuenow', '100')
 })
 
-test('only the active code group scrolls and clipboard recovery selects the complete command', async ({ page }, testInfo) => {
+test('only the active code group scrolls and clipboard recovery selects the complete command', async ({
+  page
+}, testInfo) => {
   await page.setViewportSize({ width: 390, height: 530 })
   await page.addInitScript(() => {
     const clipboard = {
@@ -100,7 +129,14 @@ test('only the active code group scrolls and clipboard recovery selects the comp
   await expect(field).toHaveValue(/^pnpm add .*\n# end of command$/)
   await field.focus()
   await panel.screenshot({ path: testInfo.outputPath('copy-recovery.png') })
-  expect(await field.evaluate(element => element instanceof HTMLTextAreaElement && element.selectionStart === 0 && element.selectionEnd === element.value.length)).toBe(true)
+  expect(
+    await field.evaluate(
+      element =>
+        element instanceof HTMLTextAreaElement &&
+        element.selectionStart === 0 &&
+        element.selectionEnd === element.value.length
+    )
+  ).toBe(true)
 
   await first.getByRole('tab', { name: 'Short' }).click()
   await expect(page.locator('textarea')).toHaveCount(0)
@@ -108,7 +144,9 @@ test('only the active code group scrolls and clipboard recovery selects the comp
   await expect(panel.getByText('Scroll to read more')).toBeVisible()
   await copy.click()
   await expect(field).toBeVisible()
-  await page.locator('html').evaluate(html => { html.dataset.copyAllowed = '' })
+  await page.locator('html').evaluate(html => {
+    html.dataset.copyAllowed = ''
+  })
   await panel.getByRole('button', { name: /Could not copy code|Copy code to clipboard/ }).click()
   await expect(field).toHaveCount(0)
   await expect(page.locator('html')).toHaveAttribute('data-copied', /^pnpm add .*\n# end of command$/)

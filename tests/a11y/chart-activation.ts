@@ -36,16 +36,26 @@ export const verifyAstroChartActivation = async (page: Page): Promise<void> => {
     await expect(result).toHaveAttribute('data-count', String(count))
     await expect(result).toHaveText(markPayload ?? '')
     await expect(chart.locator('[data-ui-chart-datum*="missing"]')).toHaveCount(0)
-    const hitFills = await chart.locator('.ui-chart__datum-hit').evaluateAll(elements =>
-      elements.map(element => getComputedStyle(element).fill))
+    const hitFills = await chart
+      .locator('.ui-chart__datum-hit')
+      .evaluateAll(elements => elements.map(element => getComputedStyle(element).fill))
     for (const fill of hitFills) expect(fill).toBe('rgba(0, 0, 0, 0)')
   }
   const combo = page.locator('[data-chart-example="combo"]')
   await combo.getByRole('button', { name: 'Abrir detalles: 2026-10-02 · Forecast: 10' }).click()
-  const payload: unknown = JSON.parse(await result.textContent() ?? 'null')
-  expect(payload).toEqual({ datumId: 'forecast-positive', kind: 'series', seriesId: 'forecast', x: '2026-10-02', y: 10 })
+  const payload: unknown = JSON.parse((await result.textContent()) ?? 'null')
+  expect(payload).toEqual({
+    datumId: 'forecast-positive',
+    kind: 'series',
+    seriesId: 'forecast',
+    x: '2026-10-02',
+    y: 10
+  })
   await expect(page.locator('[data-chart-example="static"] [data-ui-chart-datum]')).toHaveCount(0)
   await expect(page.locator('[data-chart-example="empty"] [data-ui-chart-actions]')).toHaveCount(0)
-  const widths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }))
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }))
   expect(widths.content).toBeLessThanOrEqual(widths.viewport)
 }

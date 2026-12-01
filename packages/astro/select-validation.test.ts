@@ -48,16 +48,19 @@ const fixture = (shadow = false) => {
   return { form, host, initialize, list, outside, scope, select, trigger }
 }
 
-test.each([false, true])('forwards actual native focus in its owning tree (shadow: %s) without changing its public ID', shadow => {
-  const { initialize, scope, select, trigger } = fixture(shadow)
+test.each([false, true])(
+  'forwards actual native focus in its owning tree (shadow: %s) without changing its public ID',
+  shadow => {
+    const { initialize, scope, select, trigger } = fixture(shadow)
 
-  initialize()
-  select.focus()
+    initialize()
+    select.focus()
 
-  expect(shadow && scope instanceof ShadowRoot ? scope.activeElement : document.activeElement).toBe(trigger)
-  expect(scope.querySelector('#plan')).toBe(select)
-  expect(select.id).toBe('plan')
-})
+    expect(shadow && scope instanceof ShadowRoot ? scope.activeElement : document.activeElement).toBe(trigger)
+    expect(scope.querySelector('#plan')).toBe(select)
+    expect(select.id).toBe('plan')
+  }
+)
 
 test('synthetic focus and consumer focus redirection do not steal focus', () => {
   const { initialize, outside, select } = fixture()

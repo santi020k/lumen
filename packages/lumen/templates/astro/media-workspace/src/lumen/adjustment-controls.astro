@@ -16,9 +16,22 @@ interface Props {
   resetLabel: string
 }
 
-declare const Astro: Readonly<{ props: Props, slots: { has: (name: string) => boolean } }>
+declare const Astro: Readonly<{ props: Props; slots: { has: (name: string) => boolean } }>
 
-const { adjustmentId, label, value, defaultValue, min, max, step, unit = '', locale = 'en', disabled = false, modifiedLabel, resetLabel } = Astro.props
+const {
+  adjustmentId,
+  label,
+  value,
+  defaultValue,
+  min,
+  max,
+  step,
+  unit = '',
+  locale = 'en',
+  disabled = false,
+  modifiedLabel,
+  resetLabel
+} = Astro.props
 const id = `adjustment-${crypto.randomUUID()}`
 let formatter: Intl.NumberFormat
 

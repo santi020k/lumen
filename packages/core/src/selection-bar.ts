@@ -23,9 +23,8 @@ export const lumenSelectionBarAnnounceDelay = 750
 
 const pluralCategories: readonly LumenPluralCategory[] = ['zero', 'one', 'two', 'few', 'many', 'other']
 
-const isPluralCategory = (value: string): value is LumenPluralCategory => (
+const isPluralCategory = (value: string): value is LumenPluralCategory =>
   pluralCategories.some(category => category === value)
-)
 
 /** Coerces untrusted input to a nonnegative whole count; anything else is 0. */
 export const normalizeLumenSelectionCount = (value: unknown): number => {
@@ -63,10 +62,9 @@ export const formatLumenSelectionCount = (
     template = exact ?? (isPluralCategory(category) ? label[category] : undefined) ?? label.other
   }
 
-  return formatLumenMessageTemplate(
-    template?.trim() ? template : lumenSelectionBarDefaults.countLabel,
-    { count: new Intl.NumberFormat(resolvedLocale).format(value) }
-  )
+  return formatLumenMessageTemplate(template?.trim() ? template : lumenSelectionBarDefaults.countLabel, {
+    count: new Intl.NumberFormat(resolvedLocale).format(value)
+  })
 }
 
 /** Reads `label`, `label-zero`, `label-one`, ... attributes (or `data-label-*`) into a count label. */
@@ -176,8 +174,8 @@ export const createLumenSelectionBarController = (
   const { signal } = abort
   const owns = (element: Element): boolean => element.closest('[data-ui-selection-bar]') === root
 
-  const part = (slot: string): HTMLElement | undefined => Array.from(root.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`))
-    .find(owns)
+  const part = (slot: string): HTMLElement | undefined =>
+    Array.from(root.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`)).find(owns)
 
   const panel = part('selection-bar-panel')
   const countText = part('selection-bar-count')
@@ -186,11 +184,13 @@ export const createLumenSelectionBarController = (
   let count = readCount(root)
   let returnFocus: HTMLElement | undefined
 
-  const label = (): LumenSelectionCountLabel => readLumenSelectionCountLabel(name => (
-    name === 'base' ? root.dataset.label : root.getAttribute(`data-label-${name}`)
-  ))
+  const label = (): LumenSelectionCountLabel =>
+    readLumenSelectionCountLabel(name =>
+      name === 'base' ? root.dataset.label : root.getAttribute(`data-label-${name}`)
+    )
 
-  const locale = (): string | undefined => root.dataset.locale?.trim() || root.closest<HTMLElement>('[lang]')?.lang || undefined
+  const locale = (): string | undefined =>
+    root.dataset.locale?.trim() || root.closest<HTMLElement>('[lang]')?.lang || undefined
   const clearedLabel = (): string => root.dataset.clearedLabel?.trim() || lumenSelectionBarDefaults.clearedLabel
 
   const show = (next: number): void => {
@@ -223,41 +223,65 @@ export const createLumenSelectionBarController = (
     root.dispatchEvent(new CustomEvent('ui:selection-clear', { bubbles: true, detail: { count } }))
   }
 
-  root.addEventListener('click', event => {
-    const target = event.target instanceof Element ? event.target.closest('[data-slot="selection-bar-clear"]') : null
+  root.addEventListener(
+    'click',
+    event => {
+      const target = event.target instanceof Element ? event.target.closest('[data-slot="selection-bar-clear"]') : null
 
-    if (target && owns(target)) clear()
-  }, { signal })
+      if (target && owns(target)) clear()
+    },
+    { signal }
+  )
 
-  root.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+  root.addEventListener(
+    'keydown',
+    event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
 
-    if (!root.hasAttribute('data-clear-on-escape') || root.dataset.clearOnEscape === 'false') return
+      if (!root.hasAttribute('data-clear-on-escape') || root.dataset.clearOnEscape === 'false') return
 
-    if (!(event.target instanceof Node) || !panel?.contains(event.target)) return
+      if (!(event.target instanceof Node) || !panel?.contains(event.target)) return
 
-    event.preventDefault()
+      event.preventDefault()
 
-    clear()
-  }, { signal })
+      clear()
+    },
+    { signal }
+  )
 
   // Remember where focus came from so it can return there when the bar hides around it.
-  root.addEventListener('focusin', event => {
-    const previous = event.relatedTarget
+  root.addEventListener(
+    'focusin',
+    event => {
+      const previous = event.relatedTarget
 
-    if (previous instanceof HTMLElement && !root.contains(previous)) returnFocus = previous
-  }, { signal })
+      if (previous instanceof HTMLElement && !root.contains(previous)) returnFocus = previous
+    },
+    { signal }
+  )
 
   render(false)
 
-  const observer = typeof MutationObserver === 'undefined' ?
-    undefined :
-    new MutationObserver(() => {
-      render(true)
-    })
+  const observer =
+    typeof MutationObserver === 'undefined'
+      ? undefined
+      : new MutationObserver(() => {
+          render(true)
+        })
 
   observer?.observe(root, {
-    attributeFilter: ['data-count', 'data-label', 'data-label-zero', 'data-label-one', 'data-label-two', 'data-label-few', 'data-label-many', 'data-label-other', 'data-locale', 'lang'],
+    attributeFilter: [
+      'data-count',
+      'data-label',
+      'data-label-zero',
+      'data-label-one',
+      'data-label-two',
+      'data-label-few',
+      'data-label-many',
+      'data-label-other',
+      'data-locale',
+      'lang'
+    ],
     attributes: true
   })
 

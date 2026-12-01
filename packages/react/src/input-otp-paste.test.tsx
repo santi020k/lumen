@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
-import type { ChangeEvent, ClipboardEvent } from 'react'
-import { act, useState } from 'react'
-import type { Root } from 'react-dom/client'
-import { createRoot } from 'react-dom/client'
+import { act, type ChangeEvent, type ClipboardEvent, useState } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -42,8 +40,8 @@ const native = (): HTMLInputElement => {
   return input
 }
 
-const segments = (): string => [...container.querySelectorAll('[data-ui-input-otp-char]')]
-  .map(segment => segment.textContent).join('')
+const segments = (): string =>
+  [...container.querySelectorAll('[data-ui-input-otp-char]')].map(segment => segment.textContent).join('')
 
 const paste = (text: string): Event => {
   const event = new Event('paste', { bubbles: true, cancelable: true })
@@ -100,7 +98,11 @@ test('an uncontrolled InputOTP paste reaches onChange once and keeps the native 
   await run(() => {
     root.render(
       <form>
-        <InputOTP aria-label="Uncontrolled code" name="code" onChange={event => changes.push(event.currentTarget.value)} />
+        <InputOTP
+          aria-label="Uncontrolled code"
+          name="code"
+          onChange={event => changes.push(event.currentTarget.value)}
+        />
       </form>
     )
   })
@@ -219,9 +221,13 @@ test('InputOTP restores normalized uncontrolled defaultValue on accepted form re
   expect(native().value).toBe('34')
   expect(segments().startsWith('34')).toBe(true)
 
-  form.addEventListener('reset', event => {
-    event.preventDefault()
-  }, { once: true })
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
 
   await run(() => {
     form.reset()

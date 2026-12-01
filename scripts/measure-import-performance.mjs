@@ -1,12 +1,5 @@
 import { spawn } from 'node:child_process'
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  rm,
-  stat,
-  writeFile
-} from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
@@ -72,15 +65,11 @@ const runBuild = async (name, iteration) => {
 
   const start = performance.now()
 
-  const child = spawn(
-    'pnpm',
-    ['--filter', '@santi020k/lumen-docs', 'exec', 'astro', 'build', '--root', root],
-    {
+  const child = spawn('pnpm', ['--filter', '@santi020k/lumen-docs', 'exec', 'astro', 'build', '--root', root], {
     cwd: repoRoot,
     env: { ...process.env, NO_COLOR: '1' },
-      stdio: ['ignore', 'pipe', 'pipe']
-    }
-  )
+    stdio: ['ignore', 'pipe', 'pipe']
+  })
 
   let peakRssBytes = 0
   let stdout = ''

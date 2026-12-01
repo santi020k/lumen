@@ -44,7 +44,10 @@ const writeCreateComposeFixtures = async app => {
       await mkdir(directory, { recursive: true })
 
       // Namespace fixtures independently; compile the exact generated imports and screen body.
-      await writeFile(join(directory, 'LumenStarter.kt'), `package com.example.lumen.starter.${theme}.${scheme}\n` + starter.source.slice(prefix.length))
+      await writeFile(
+        join(directory, 'LumenStarter.kt'),
+        `package com.example.lumen.starter.${theme}.${scheme}\n${starter.source.slice(prefix.length)}`
+      )
     }
   }
 }
@@ -57,12 +60,15 @@ try {
     try {
       await writeFile(join(fixture, result.filename), result.source)
 
-      await writeFile(join(fixture, 'Preview.tsx'), `import { LumenProvider } from '@santi020k/lumen-react-native/foundations'
+      await writeFile(
+        join(fixture, 'Preview.tsx'),
+        `import { LumenProvider } from '@santi020k/lumen-react-native/foundations'
 import { lumenThemes } from './lumen-theme'
 export const ThemePackPreview = ({ dark = false }: { dark?: boolean }) => (
   <LumenProvider theme={dark ? lumenThemes.dark : lumenThemes.light}>{null}</LumenProvider>
 )
-`)
+`
+      )
 
       run('pnpm', ['run', 'typecheck'], app)
     } finally {
@@ -78,16 +84,24 @@ export const ThemePackPreview = ({ dark = false }: { dark?: boolean }) => (
     // Serialize the quoted source path without shell interpolation.
     const path = JSON.stringify(repo)
 
-    await writeFile(join(temp, 'Package.swift'), `// swift-tools-version: 6.0
+    await writeFile(
+      join(temp, 'Package.swift'),
+      `// swift-tools-version: 6.0
 import PackageDescription
 let package = Package(name: "ThemePackConsumer", platforms: [.macOS(.v13)],
   dependencies: [.package(name: "LumenUI", path: ${path})],
   targets: [.target(name: "ThemePackConsumer", dependencies: [.product(name: "LumenUI", package: "LumenUI")])])
-`)
+`
+    )
 
     run('swift', ['build', '--package-path', temp, '--jobs', '2'], repo)
   } else {
-    const paths = execFileSync('git', ['ls-files', '-z', '--', 'apps/playground-android'], { cwd: repo, encoding: 'utf8' }).split('\0').filter(Boolean)
+    const paths = execFileSync('git', ['ls-files', '-z', '--', 'apps/playground-android'], {
+      cwd: repo,
+      encoding: 'utf8'
+    })
+      .split('\0')
+      .filter(Boolean)
 
     assert.ok(paths.length, 'The Android playground source is required.')
 
@@ -104,14 +118,18 @@ let package = Package(name: "ThemePackConsumer", platforms: [.macOS(.v13)],
     const app = join(temp, 'apps/playground-android')
     const source = join(app, 'app/src/main/kotlin/com/santi020k/lumen/playground/compose', result.filename)
 
-    await writeFile(source, 'package com.santi020k.lumen.playground.compose\n\n' + result.source)
+    await writeFile(source, `package com.santi020k.lumen.playground.compose\n\n${result.source}`)
 
     if (process.argv.includes('--include-create')) await writeCreateComposeFixtures(app)
 
-    run(join(repo, 'packages/compose/gradlew'), ['-p', app, ':app:compileDebugKotlin', '--no-daemon', '--max-workers=2'], app)
+    run(
+      join(repo, 'packages/compose/gradlew'),
+      ['-p', app, ':app:compileDebugKotlin', '--no-daemon', '--max-workers=2'],
+      app
+    )
   }
 
-  console.log(`Generated ${target} theme source compiled against the current Lumen adapter.`)
+  process.stdout.write(`Generated ${target} theme source compiled against the current Lumen adapter.\n`)
 } finally {
   await rm(temp, { recursive: true, force: true })
 }

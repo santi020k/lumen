@@ -55,9 +55,7 @@ const webHref = (href: string): string | undefined => {
   }
 }
 
-const createResultRows = (
-  template: HTMLTemplateElement, matches: readonly SiteSearchResult[]
-): DocumentFragment => {
+const createResultRows = (template: HTMLTemplateElement, matches: readonly SiteSearchResult[]): DocumentFragment => {
   const rows = document.createDocumentFragment()
 
   for (const match of matches) {
@@ -86,13 +84,10 @@ const createResultRows = (
   return rows
 }
 
-const isCurrentSearch = (dialog: HTMLDialogElement, signal: AbortSignal): boolean => (
-  dialog.open && !signal.aborted
-)
+const isCurrentSearch = (dialog: HTMLDialogElement, signal: AbortSignal): boolean => dialog.open && !signal.aborted
 
-const hasModifier = (event: KeyboardEvent | MouseEvent): boolean => (
+const hasModifier = (event: KeyboardEvent | MouseEvent): boolean =>
   event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-)
 
 const moveResultFocus = (links: HTMLAnchorElement[], index: number, forwards: boolean): void => {
   if (index < 0) {
@@ -106,14 +101,13 @@ const moveResultFocus = (links: HTMLAnchorElement[], index: number, forwards: bo
   links[(index + delta + links.length) % links.length]?.focus()
 }
 
-const isResultKey = (event: KeyboardEvent): boolean => (
-  !event.defaultPrevented && !event.isComposing && !hasModifier(event) &&
+const isResultKey = (event: KeyboardEvent): boolean =>
+  !event.defaultPrevented &&
+  !event.isComposing &&
+  !hasModifier(event) &&
   ['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)
-)
 
-const handleResultsKey = (
-  event: KeyboardEvent, field: HTMLInputElement, results: HTMLOListElement
-): void => {
+const handleResultsKey = (event: KeyboardEvent, field: HTMLInputElement, results: HTMLOListElement): void => {
   if (!isResultKey(event)) return
 
   const links = [...results.querySelectorAll<HTMLAnchorElement>('a[href]')]
@@ -135,15 +129,18 @@ const handleResultsKey = (
   }
 }
 
-const isSearchShortcut = (event: KeyboardEvent): boolean => (
-  !event.defaultPrevented && !event.repeat && !event.isComposing && !event.altKey && !event.shiftKey &&
-  (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k'
-)
+const isSearchShortcut = (event: KeyboardEvent): boolean =>
+  !event.defaultPrevented &&
+  !event.repeat &&
+  !event.isComposing &&
+  !event.altKey &&
+  !event.shiftKey &&
+  (event.metaKey || event.ctrlKey) &&
+  event.key.toLowerCase() === 'k'
 
-const isEditable = (target: EventTarget | undefined): boolean => (
+const isEditable = (target: EventTarget | undefined): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable || Boolean(target.closest('input, textarea, select, [role="textbox"]')))
-)
 
 const getSearchParts = (root: HTMLElement) => {
   const dialog = root.querySelector('dialog')
@@ -262,74 +259,110 @@ class SiteSearchDialog extends HTMLElement {
       if (dialog.open) {
         field.focus()
 
-        void update()
+        update().catch(reportError)
       } else this.request?.abort()
     })
 
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
 
-    signal.addEventListener('abort', () => {
-      observer.disconnect()
-    }, { once: true })
+    signal.addEventListener(
+      'abort',
+      () => {
+        observer.disconnect()
+      },
+      { once: true }
+    )
 
-    this.addEventListener('search-provider-change', () => {
-      void update()
-    }, { signal })
+    this.addEventListener(
+      'search-provider-change',
+      () => {
+        update().catch(reportError)
+      },
+      { signal }
+    )
 
-    field.addEventListener('input', event => {
-      if (event instanceof InputEvent && event.isComposing) return
+    field.addEventListener(
+      'input',
+      event => {
+        if (event instanceof InputEvent && event.isComposing) return
 
-      void update()
-    }, { signal })
+        update().catch(reportError)
+      },
+      { signal }
+    )
 
-    field.addEventListener('compositionend', () => {
-      void update()
-    }, { signal })
+    field.addEventListener(
+      'compositionend',
+      () => {
+        update().catch(reportError)
+      },
+      { signal }
+    )
 
-    retry.addEventListener('click', () => {
-      field.focus()
+    retry.addEventListener(
+      'click',
+      () => {
+        field.focus()
 
-      void update()
-    }, { signal })
+        update().catch(reportError)
+      },
+      { signal }
+    )
 
-    results.addEventListener('click', event => {
-      if (!(event.target instanceof Element) || !event.target.closest('a[href]') ||
-        event.button !== 0 || hasModifier(event)) return
+    results.addEventListener(
+      'click',
+      event => {
+        if (
+          !(event.target instanceof Element) ||
+          !event.target.closest('a[href]') ||
+          event.button !== 0 ||
+          hasModifier(event)
+        )
+          return
 
-      // Let native link activation and other listeners run before dismissing the search.
-      window.setTimeout(() => {
-        if (!event.defaultPrevented && !signal.aborted && dialog.open) dialog.close()
-      }, 0)
-    }, { signal })
+        // Let native link activation and other listeners run before dismissing the search.
+        window.setTimeout(() => {
+          if (!event.defaultPrevented && !signal.aborted && dialog.open) dialog.close()
+        }, 0)
+      },
+      { signal }
+    )
 
-    dialog.addEventListener('keydown', event => {
-      // Search inputs can consume Escape to clear their value before the dialog sees a cancel.
-      if (event.key === 'Escape' && event.target === field && !event.isComposing && !event.defaultPrevented) {
+    dialog.addEventListener(
+      'keydown',
+      event => {
+        // Search inputs can consume Escape to clear their value before the dialog sees a cancel.
+        if (event.key === 'Escape' && event.target === field && !event.isComposing && !event.defaultPrevented) {
+          event.preventDefault()
+
+          dialog.close()
+
+          return
+        }
+
+        handleResultsKey(event, field, results)
+      },
+      { signal }
+    )
+
+    document.addEventListener(
+      'keydown',
+      event => {
+        if (!isSearchShortcut(event) || !this.hasAttribute('data-search-shortcut') || !this.provider) return
+
+        if (!dialog.open && isEditable(event.composedPath()[0])) return
+
+        if (document.querySelector('dialog[open]') && !dialog.open) return
+
         event.preventDefault()
 
-        dialog.close()
+        if (dialog.open) field.focus()
+        else trigger.click()
+      },
+      { signal }
+    )
 
-        return
-      }
-
-      handleResultsKey(event, field, results)
-    }, { signal })
-
-    document.addEventListener('keydown', event => {
-      if (!isSearchShortcut(event) || !this.hasAttribute('data-search-shortcut') ||
-        !this.provider) return
-
-      if (!dialog.open && isEditable(event.composedPath()[0])) return
-
-      if (document.querySelector('dialog[open]') && !dialog.open) return
-
-      event.preventDefault()
-
-      if (dialog.open) field.focus()
-      else trigger.click()
-    }, { signal })
-
-    if (dialog.open) void update()
+    if (dialog.open) update().catch(reportError)
   }
 
   disconnectedCallback() {

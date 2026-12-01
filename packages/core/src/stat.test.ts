@@ -49,17 +49,17 @@ const contrast = (foreground: Rgb, background: Rgb): number => {
   return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05)
 }
 
-test.each([['light', lumenCssColorTokens.light], ['dark', lumenCssColorTokens.dark]] as const)(
-  'stat status tones meet WCAG AA text contrast on stat surfaces in %s mode',
-  (_scheme, colors) => {
-    const ink = toRgb(colors.ink)
+test.each([
+  ['light', lumenCssColorTokens.light],
+  ['dark', lumenCssColorTokens.dark]
+] as const)('stat status tones meet WCAG AA text contrast on stat surfaces in %s mode', (_scheme, colors) => {
+  const ink = toRgb(colors.ink)
 
-    for (const background of [colors.surface, colors.canvas]) {
-      for (const status of [colors.success, colors.warning, colors.danger]) {
-        expect(contrast(mix(toRgb(status), ink, 0.55), toRgb(background))).toBeGreaterThanOrEqual(4.5)
-      }
-
-      expect(contrast(toRgb(colors.brand), toRgb(background))).toBeGreaterThanOrEqual(4.5)
+  for (const background of [colors.surface, colors.canvas]) {
+    for (const status of [colors.success, colors.warning, colors.danger]) {
+      expect(contrast(mix(toRgb(status), ink, 0.55), toRgb(background))).toBeGreaterThanOrEqual(4.5)
     }
+
+    expect(contrast(toRgb(colors.brand), toRgb(background))).toBeGreaterThanOrEqual(4.5)
   }
-)
+})

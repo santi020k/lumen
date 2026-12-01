@@ -5,13 +5,7 @@ import { toSlug } from '../lib/routes'
 
 import { getChartGuide } from './chart-guides'
 import { chartTopics } from './chart-topics'
-import {
-  dioxusCargoToml,
-  dioxusCrate,
-  dioxusGuideHref,
-  dioxusInstallCommand,
-  dioxusSummary
-} from './dioxus'
+import { dioxusCargoToml, dioxusCrate, dioxusGuideHref, dioxusInstallCommand, dioxusSummary } from './dioxus'
 import {
   type ComponentDoc,
   componentDocs,
@@ -34,12 +28,13 @@ import { visualGuideHref, visualGuides } from './visual-guides'
 
 const canonicalComponentNames = new Set<string>(lumenComponentNames)
 
-const normalizeKeywords = (...values: string[]): string => values
-  .join(' ')
-  .replaceAll(/["'{}[\]|,]/g, ' ')
-  .replaceAll(/\s+/g, ' ')
-  .trim()
-  .toLowerCase()
+const normalizeKeywords = (...values: string[]): string =>
+  values
+    .join(' ')
+    .replaceAll(/["'{}[\]|,]/g, ' ')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
 
 const chartKeywords = (name: string): string => {
   const guide = getChartGuide(name)
@@ -52,63 +47,82 @@ const componentItems: DocsSearchItem[] = componentDocs.map(component => ({
   description: component.summary,
   href: `/docs/components/${toSlug(component.name)}`,
   keywords: normalizeKeywords(
-    chartKeywords(component.name), component.name, component.category, component.summary, component.guidance?.when ?? '', component.guidance?.distinction ?? '', component.glass ? 'glass surface' : '', canonicalComponentNames.has(component.name) ?
-      'canonical component primitive' :
-      ''
+    chartKeywords(component.name),
+    component.name,
+    component.category,
+    component.summary,
+    component.guidance?.when ?? '',
+    component.guidance?.distinction ?? '',
+    component.glass ? 'glass surface' : '',
+    canonicalComponentNames.has(component.name) ? 'canonical component primitive' : ''
   ),
   title: component.name,
   type: 'Component'
 }))
 
-const propItems: DocsSearchItem[] = componentDocs.flatMap(component => component.apiReference.map(row => ({
-  category: component.name,
-  description: row.description,
-  href: `/docs/components/${toSlug(component.name)}#api-title`,
-  keywords: normalizeKeywords(
-    component.name, row.attribute, row.values, row.defaultValue, row.description
-  ),
-  title: `${component.name}: ${row.attribute}`,
-  type: 'Prop' as const
-})))
+const propItems: DocsSearchItem[] = componentDocs.flatMap(component =>
+  component.apiReference.map(row => ({
+    category: component.name,
+    description: row.description,
+    href: `/docs/components/${toSlug(component.name)}#api-title`,
+    keywords: normalizeKeywords(component.name, row.attribute, row.values, row.defaultValue, row.description),
+    title: `${component.name}: ${row.attribute}`,
+    type: 'Prop' as const
+  }))
+)
 
-const keyboardItemsFor = (
-  component: ComponentDoc
-): DocsSearchItem[] => (component.keyboardInteractions ?? []).map(row => ({
-  category: component.name,
-  description: row.action,
-  href: `/docs/components/${toSlug(component.name)}#keyboard-title`,
-  keywords: normalizeKeywords(
-    component.name, row.key, row.action, 'keyboard interaction shortcut'
-  ),
-  title: `${component.name}: ${row.key}`,
-  type: 'Recipe' as const
-}))
+const keyboardItemsFor = (component: ComponentDoc): DocsSearchItem[] =>
+  (component.keyboardInteractions ?? []).map(row => ({
+    category: component.name,
+    description: row.action,
+    href: `/docs/components/${toSlug(component.name)}#keyboard-title`,
+    keywords: normalizeKeywords(component.name, row.key, row.action, 'keyboard interaction shortcut'),
+    title: `${component.name}: ${row.key}`,
+    type: 'Recipe' as const
+  }))
 
 const keyboardItems: DocsSearchItem[] = componentDocs.flatMap(keyboardItemsFor)
 
 const eventItems: DocsSearchItem[] = runtimeEvents.map(event => {
-  const owner = componentDocs.find(component => component.runtimeEvents?.some(
-    item => item.name === event.name && item.target === event.target
-  ))
+  const owner = componentDocs.find(component =>
+    component.runtimeEvents?.some(item => item.name === event.name && item.target === event.target)
+  )
 
   return {
     category: owner?.name ?? 'Runtime',
     description: event.when,
-    href: owner ?
-      `/docs/components/${toSlug(owner.name)}#runtime-events-title` :
-      '/docs',
-    keywords: normalizeKeywords(
-      event.name, event.target, event.detail, event.when
-    ),
+    href: owner ? `/docs/components/${toSlug(owner.name)}#runtime-events-title` : '/docs',
+    keywords: normalizeKeywords(event.name, event.target, event.detail, event.when),
     title: event.name,
     type: 'Event' as const
   }
 })
 
 const recipeItems: DocsSearchItem[] = [
-  { category: 'Packages', description: 'Browse published npm packages by purpose.', href: '/docs/packages', keywords: 'npm install packages adapters foundations integrations', title: 'Package directory', type: 'Recipe' },
-  ...packageGuides.map(pkg => ({ category: 'Packages', description: pkg.packageName, href: `/docs/packages#${pkg.slug}`, keywords: normalizeKeywords(pkg.name, pkg.packageName, pkg.group), title: pkg.name, type: 'Recipe' as const })),
-  ...worldMapTopics.slice(0, 2).map(topic => ({ category: 'WorldMap guides', description: topic.description, href: topic.href, keywords: normalizeKeywords(topic.label, topic.description, 'zoom drag fit visited countries'), title: topic.label, type: 'Recipe' as const })),
+  {
+    category: 'Packages',
+    description: 'Browse published npm packages by purpose.',
+    href: '/docs/packages',
+    keywords: 'npm install packages adapters foundations integrations',
+    title: 'Package directory',
+    type: 'Recipe'
+  },
+  ...packageGuides.map(pkg => ({
+    category: 'Packages',
+    description: `${pkg.packageName}: ${pkg.description}`,
+    href: `/docs/packages#${pkg.slug}`,
+    keywords: normalizeKeywords(pkg.name, pkg.packageName, pkg.group),
+    title: pkg.name,
+    type: 'Recipe' as const
+  })),
+  ...worldMapTopics.slice(0, 2).map(topic => ({
+    category: 'WorldMap guides',
+    description: topic.description,
+    href: topic.href,
+    keywords: normalizeKeywords(topic.label, topic.description, 'zoom drag fit visited countries'),
+    title: topic.label,
+    type: 'Recipe' as const
+  })),
   ...chartTopics.map(topic => ({
     category: 'Data visualization',
     description: topic.description,
@@ -133,26 +147,26 @@ const recipeItems: DocsSearchItem[] = [
     title: topic.title,
     type: 'Recipe' as const
   })),
-  { category: 'React Hooks',
+  {
+    category: 'React Hooks',
     description: 'Browse 19 behavior hooks by task and open their focused API guides.',
     href: '/docs/frameworks/react/hooks',
     keywords: 'react hooks state controllers overlays forms selection',
     title: 'React hooks',
-    type: 'Recipe' },
+    type: 'Recipe'
+  },
   {
     category: 'Getting started',
-    description:
-      'Install Lumen, load the shared stylesheet, and choose Astro, React, or Elements.',
+    description: 'Install Lumen, load the shared stylesheet, and choose Astro, React, or Elements.',
     href: '/docs/web#installation',
-    keywords: normalizeKeywords(
-      'install setup getting started framework package astro react elements stylesheet'
-    ),
+    keywords: normalizeKeywords('install setup getting started framework package astro react elements stylesheet'),
     title: 'Install and use Lumen',
     type: 'Recipe'
   },
   {
     category: 'Web integrations',
-    description: 'Use Tailwind CSS v4 alongside Lumen components with semantic colors, responsive utilities, and predictable cascade layers.',
+    description:
+      'Use Tailwind CSS v4 alongside Lumen components with semantic colors, responsive utilities, and predictable cascade layers.',
     href: '/docs/web/tailwind',
     keywords: 'tailwind css utilities theme inline layers preflight astro react elements class className dark mode',
     title: 'Tailwind CSS with Lumen',
@@ -169,17 +183,20 @@ const recipeItems: DocsSearchItem[] = [
       guide.summary,
       guide.components.join(' '),
       guide.principles.map(principle => `${principle.title} ${principle.description}`).join(' '),
-      guide.theme ? `theme appearance light dark system semantic colors ${guide.theme.description} ${guide.theme.note}` : ''
+      guide.theme
+        ? `theme appearance light dark system semantic colors ${guide.theme.description} ${guide.theme.note}`
+        : ''
     ),
     title: guide.title,
     type: 'Recipe' as const
   })),
   {
     category: 'Forms',
-    description:
-      'Build accessible native-first forms with shared fields, errors, summaries, and submission states.',
+    description: 'Build accessible native-first forms with shared fields, errors, summaries, and submission states.',
     href: '/docs/web/consumer-workflows',
-    keywords: normalizeKeywords('consumer workflows exact amounts formatted money validation server errors records row actions dialog focus activity feed'),
+    keywords: normalizeKeywords(
+      'consumer workflows exact amounts formatted money validation server errors records row actions dialog focus activity feed'
+    ),
     title: 'Consumer workflows',
     type: 'Recipe'
   },
@@ -187,9 +204,7 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Forms',
     description: 'Build accessible native-first forms with shared fields, errors, summaries, and submission states.',
     href: '/docs/forms',
-    keywords: normalizeKeywords(
-      'forms field label error summary validation submission native FormData accessibility'
-    ),
+    keywords: normalizeKeywords('forms field label error summary validation submission native FormData accessibility'),
     title: 'Lumen form system',
     type: 'Recipe'
   },
@@ -198,27 +213,21 @@ const recipeItems: DocsSearchItem[] = [
     description:
       'Register native Lumen controls and connect composite controls through optional React Hook Form adapters.',
     href: '/docs/forms/react-hook-form',
-    keywords: normalizeKeywords(
-      'react hook form RHF register controller useController adapter validation errors'
-    ),
+    keywords: normalizeKeywords('react hook form RHF register controller useController adapter validation errors'),
     title: 'React Hook Form integration',
     type: 'Recipe'
   },
   {
     category: 'Forms',
-    description:
-      'Submit Lumen forms to Astro Actions and render normalized server validation errors.',
+    description: 'Submit Lumen forms to Astro Actions and render normalized server validation errors.',
     href: '/docs/forms/astro-actions',
-    keywords: normalizeKeywords(
-      'Astro Actions form POST server validation ActionInputError getActionResult multipart'
-    ),
+    keywords: normalizeKeywords('Astro Actions form POST server validation ActionInputError getActionResult multipart'),
     title: 'Astro Actions forms',
     type: 'Recipe'
   },
   {
     category: 'Forms',
-    description:
-      'Use form-associated Lumen custom elements with FormData, reset, validity, and native fallbacks.',
+    description: 'Use form-associated Lumen custom elements with FormData, reset, validity, and native fallbacks.',
     href: '/docs/forms/elements',
     keywords: normalizeKeywords(
       'web components elements ElementInternals form associated FormData reset validity custom elements'
@@ -234,7 +243,14 @@ const recipeItems: DocsSearchItem[] = [
     title: 'Visual guides',
     description: 'Explore coordinated motion, visual effects and AI surfaces.'
   },
-  ...visualGuides.map(guide => ({ category: 'Interaction', type: 'Recipe' as const, href: visualGuideHref(guide.id), keywords: normalizeKeywords(guide.label, ...guide.components), title: `${guide.label} guide`, description: guide.description })),
+  ...visualGuides.map(guide => ({
+    category: 'Interaction',
+    type: 'Recipe' as const,
+    href: visualGuideHref(guide.id),
+    keywords: normalizeKeywords(guide.label, ...guide.components),
+    title: `${guide.label} guide`,
+    description: guide.description
+  })),
   {
     category: 'Motion',
     description: 'Preview presence presets, disclosure transitions, feedback, and list changes with reduced motion.',
@@ -247,7 +263,9 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Media',
     description: 'Try selection, reorder, comparison, inspection, adjustments and cancellable preparation in Studio.',
     href: '/docs/studio-media-workspaces',
-    keywords: normalizeKeywords('studio media photo editor selection filmstrip comparison viewport zoom pan export processing retry'),
+    keywords: normalizeKeywords(
+      'studio media photo editor selection filmstrip comparison viewport zoom pan export processing retry'
+    ),
     title: 'Studio media workspaces',
     type: 'Recipe'
   },
@@ -255,18 +273,17 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Themes',
     description: 'Create a scoped stylesheet, use several themes on a website, and share a versioned theme.',
     href: '/docs/web/themes',
-    keywords: normalizeKeywords('custom community theme author download share publish CSS package nested light dark preset Harbor'),
+    keywords: normalizeKeywords(
+      'custom community theme author download share publish CSS package nested light dark preset Harbor'
+    ),
     title: 'Create and share a web theme',
     type: 'Recipe'
   },
   {
     category: 'Themes',
-    description:
-      'Generate theme tokens from a hue, preview Lumen components, and copy CSS.',
+    description: 'Generate theme tokens from a hue, preview Lumen components, and copy CSS.',
     href: '/docs/theme-playground',
-    keywords: normalizeKeywords(
-      'theme playground hue accent dark light createThemeFromHue tokens css export preview'
-    ),
+    keywords: normalizeKeywords('theme playground hue accent dark light createThemeFromHue tokens css export preview'),
     title: 'Theme playground',
     type: 'Recipe'
   },
@@ -343,8 +360,7 @@ const recipeItems: DocsSearchItem[] = [
   })),
   {
     category: 'Community',
-    description:
-      'Explore public projects built with Lumen, submit your work, and share adoption feedback.',
+    description: 'Explore public projects built with Lumen, submit your work, and share adoption feedback.',
     href: '/community',
     keywords: normalizeKeywords(
       'community showcase built with lumen submit project survey feedback updates newsletter'
@@ -356,14 +372,15 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Community',
     description: 'Suggest improvements, report bugs, ask questions, and follow accepted work through a release.',
     href: '/support',
-    keywords: normalizeKeywords('feedback support help bug accessibility question idea suggestion discussion roadmap vote release'),
+    keywords: normalizeKeywords(
+      'feedback support help bug accessibility question idea suggestion discussion roadmap vote release'
+    ),
     title: 'Feedback & support',
     type: 'Recipe'
   },
   {
     category: 'Adoption',
-    description:
-      'Evaluate Lumen on a production-shaped surface and share product-team requirements.',
+    description: 'Evaluate Lumen on a production-shaped surface and share product-team requirements.',
     href: '/teams',
     keywords: normalizeKeywords(
       'teams adoption evaluation proof of concept migration design system product requirements enterprise'
@@ -373,23 +390,17 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Foundations',
-    description:
-      'Browse the full Lucide icon set available through the Lumen Icon component and copy icon names.',
+    description: 'Browse the full Lucide icon set available through the Lumen Icon component and copy icon names.',
     href: '/docs/icons',
-    keywords: normalizeKeywords(
-      'icons lucide icon component name alias search catalog svg glyph symbol foundations'
-    ),
+    keywords: normalizeKeywords('icons lucide icon component name alias search catalog svg glyph symbol foundations'),
     title: 'Icons catalog',
     type: 'Recipe'
   },
   {
     category: 'Foundations',
-    description:
-      'Search the optional Font Awesome Free brand catalog and copy namespaced Lumen icon names.',
+    description: 'Search the optional Font Awesome Free brand catalog and copy namespaced Lumen icon names.',
     href: '/docs/brand-icons',
-    keywords: normalizeKeywords(
-      'brand icons logos font awesome company product marks namespaced catalog'
-    ),
+    keywords: normalizeKeywords('brand icons logos font awesome company product marks namespaced catalog'),
     title: 'Brand icons catalog',
     type: 'Recipe'
   },
@@ -413,7 +424,9 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Migrations',
     description: 'Upgrade v2 dependencies and handle the expanded Swift icon enum before rebuilding.',
     href: '/docs/migrations/v2-to-v3',
-    keywords: normalizeKeywords('migration upgrade v2 v3 version 2 version 3 Swift icons package dependencies rollback'),
+    keywords: normalizeKeywords(
+      'migration upgrade v2 v3 version 2 version 3 Swift icons package dependencies rollback'
+    ),
     title: 'Migrating from Lumen 2 to Lumen 3',
     type: 'Recipe'
   },
@@ -427,9 +440,12 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Migrations',
-    description: 'Update packages, run lumen doctor, replace removed surfaces, and adopt the new default design or keep Lumen Classic.',
+    description:
+      'Update packages, run lumen doctor, replace removed surfaces, and adopt the new default design or keep Lumen Classic.',
     href: '/docs/migrations/v5-to-v6',
-    keywords: normalizeKeywords('migration upgrade v5 v6 version 5 version 6 lumen 6 doctor removed card glass phone countries icons classic default design rollback'),
+    keywords: normalizeKeywords(
+      'migration upgrade v5 v6 version 5 version 6 lumen 6 doctor removed card glass phone countries icons classic default design rollback'
+    ),
     title: 'Migrating from Lumen 5 to Lumen 6',
     type: 'Recipe'
   },
@@ -437,34 +453,39 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Foundations',
     description: 'Keep the Lumen 5 appearance on Lumen 6 with the opt-in Classic theme on web and native.',
     href: '/docs/classic',
-    keywords: normalizeKeywords('lumen classic theme preset lumen 5 look legacy appearance warm teal montserrat keep old design'),
+    keywords: normalizeKeywords(
+      'lumen classic theme preset lumen 5 look legacy appearance warm teal montserrat keep old design'
+    ),
     title: 'Lumen Classic',
     type: 'Recipe'
   },
   {
     category: 'Migrations',
-    description: 'Upgrade to runtime-only adapters and async Astro enhancement; adopt component CSS and editable recipes.',
+    description:
+      'Upgrade to runtime-only adapters and async Astro enhancement; adopt component CSS and editable recipes.',
     href: '/docs/migrations/v4-to-v5',
-    keywords: normalizeKeywords('migration upgrade v4 v5 version 4 version 5 modular selective CSS CLI async runtime recipes rollback'),
+    keywords: normalizeKeywords(
+      'migration upgrade v4 v5 version 4 version 5 modular selective CSS CLI async runtime recipes rollback'
+    ),
     title: 'Migrating from Lumen 4 to Lumen 5',
     type: 'Recipe'
   },
   {
     category: 'Migrations',
-    description: 'Replace removed v6 compatibility aliases, renamed icons, and legacy migration commands found by lumen doctor.',
+    description:
+      'Replace removed v6 compatibility aliases, renamed icons, and legacy migration commands found by lumen doctor.',
     href: '/docs/migrations/v5-to-v6',
-    keywords: normalizeKeywords('migration upgrade v5 v6 version 5 version 6 removed aliases icons doctor popconfirm phone card glass rollback'),
+    keywords: normalizeKeywords(
+      'migration upgrade v5 v6 version 5 version 6 removed aliases icons doctor popconfirm phone card glass rollback'
+    ),
     title: 'Migrating from Lumen 5 to Lumen 6',
     type: 'Recipe'
   },
   {
     category: 'Releases',
-    description:
-      'Follow new Lumen components, improvements, and fixes across every framework package.',
+    description: 'Follow new Lumen components, improvements, and fixes across every framework package.',
     href: '/changelog',
-    keywords: normalizeKeywords(
-      'changelog release notes releases versions updates new fixes migration history'
-    ),
+    keywords: normalizeKeywords('changelog release notes releases versions updates new fixes migration history'),
     title: 'Lumen changelog',
     type: 'Recipe'
   },
@@ -472,9 +493,7 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Framework setup',
     description: setup.note,
     href: `/docs/frameworks/${setup.id}#install-title`,
-    keywords: normalizeKeywords(
-      setup.label, setup.packageName, setup.note, setup.usage
-    ),
+    keywords: normalizeKeywords(setup.label, setup.packageName, setup.note, setup.usage),
     title: `${setup.label} setup`,
     type: 'Recipe' as const
   })),
@@ -482,9 +501,7 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Framework guides',
     description: guide.body.join(' '),
     href: `/docs/frameworks/${guide.id}`,
-    keywords: normalizeKeywords(
-      guide.title, guide.packageName, guide.body.join(' '), guide.code
-    ),
+    keywords: normalizeKeywords(guide.title, guide.packageName, guide.body.join(' '), guide.code),
     title: `${guide.title} framework guide`,
     type: 'Recipe' as const
   })),
@@ -517,9 +534,7 @@ const recipeItems: DocsSearchItem[] = [
     category: 'React Hooks',
     description: hook.description,
     href: hook.href,
-    keywords: normalizeKeywords(
-      hook.name, hook.description, 'react hook use state'
-    ),
+    keywords: normalizeKeywords(hook.name, hook.description, 'react hook use state'),
     title: hook.name,
     type: 'Recipe' as const
   })),
@@ -527,9 +542,7 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Elements API',
     description: api.description,
     href: `/docs/frameworks/elements#${api.name}`,
-    keywords: normalizeKeywords(
-      api.name, api.description, 'elements web components api'
-    ),
+    keywords: normalizeKeywords(api.name, api.description, 'elements web components api'),
     title: api.name,
     type: 'Recipe' as const
   })),
@@ -537,9 +550,7 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Shared stylesheet',
     description: setup.description,
     href: '/docs/web#global-styles',
-    keywords: normalizeKeywords(
-      setup.label, setup.description, setup.code, 'styles css tailwind'
-    ),
+    keywords: normalizeKeywords(setup.label, setup.description, setup.code, 'styles css tailwind'),
     title: setup.label,
     type: 'Recipe' as const
   })),
@@ -547,9 +558,7 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Themes',
     description: setup.description,
     href: '/docs/web#themes',
-    keywords: normalizeKeywords(
-      setup.label, setup.description, setup.code, 'theme tokens'
-    ),
+    keywords: normalizeKeywords(setup.label, setup.description, setup.code, 'theme tokens'),
     title: setup.label,
     type: 'Recipe' as const
   })),
@@ -557,15 +566,13 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Glassmorphism',
     description: example.description,
     href: '/docs/web#glassmorphism',
-    keywords: normalizeKeywords(
-      example.label, example.description, example.code, 'glass surface blur'
-    ),
+    keywords: normalizeKeywords(example.label, example.description, example.code, 'glass surface blur'),
     title: example.label,
     type: 'Recipe' as const
   }))
 ]
 
-const nativeComponentItems: DocsSearchItem[] = nativeGuidePlatforms.flatMap(platform => (
+const nativeComponentItems: DocsSearchItem[] = nativeGuidePlatforms.flatMap(platform =>
   getNativeComponentsForPlatform(platform).map(component => ({
     category: `${platform}: ${component.category}`,
     description: component.summary,
@@ -574,14 +581,49 @@ const nativeComponentItems: DocsSearchItem[] = nativeGuidePlatforms.flatMap(plat
     title: `${component.name} (${platform})`,
     type: 'Component' as const
   }))
-))
+)
 
 export const docsSearchIndex: DocsSearchItem[] = [
-  { category: 'Getting started', type: 'Recipe', href: '/create', title: 'Create a Lumen project', description: 'Choose a framework, theme and starter.', keywords: 'create init expo native setup starter' },
-  { category: 'Theming', type: 'Recipe', href: '/docs/theme-packs', title: 'Portable theme packs', description: 'Validate paired modes and export web, Figma and native configuration.', keywords: 'theme pack figma swift compose react native export' },
-  { category: 'Accessibility', type: 'Recipe', href: '/docs/accessibility-evidence', title: 'Accessibility evidence', description: 'Verification scope and reproducible assistive technology observations.', keywords: 'keyboard VoiceOver NVDA TalkBack testing evidence' },
-  { category: 'Workflows', type: 'Recipe', href: '/docs/web/changelog-and-notifications', title: 'Changelog and notification recipes', description: 'Release history with Timeline and a notification bell with Popover.', keywords: 'changelog release notes version history notification bell unread count inbox' },
-  { category: 'Workflows', type: 'Recipe', href: '/docs/web/workbenches', title: 'Product workbenches', description: 'Editable records, AI conversations and collection movement.', keywords: 'editing records ai chat workbench collection reorder' },
+  {
+    category: 'Getting started',
+    type: 'Recipe',
+    href: '/create',
+    title: 'Create a Lumen project',
+    description: 'Choose a framework, theme and starter.',
+    keywords: 'create init expo native setup starter'
+  },
+  {
+    category: 'Theming',
+    type: 'Recipe',
+    href: '/docs/theme-packs',
+    title: 'Portable theme packs',
+    description: 'Validate paired modes and export web, Figma and native configuration.',
+    keywords: 'theme pack figma swift compose react native export'
+  },
+  {
+    category: 'Accessibility',
+    type: 'Recipe',
+    href: '/docs/accessibility-evidence',
+    title: 'Accessibility evidence',
+    description: 'Verification scope and reproducible assistive technology observations.',
+    keywords: 'keyboard VoiceOver NVDA TalkBack testing evidence'
+  },
+  {
+    category: 'Workflows',
+    type: 'Recipe',
+    href: '/docs/web/changelog-and-notifications',
+    title: 'Changelog and notification recipes',
+    description: 'Release history with Timeline and a notification bell with Popover.',
+    keywords: 'changelog release notes version history notification bell unread count inbox'
+  },
+  {
+    category: 'Workflows',
+    type: 'Recipe',
+    href: '/docs/web/workbenches',
+    title: 'Product workbenches',
+    description: 'Editable records, AI conversations and collection movement.',
+    keywords: 'editing records ai chat workbench collection reorder'
+  },
   ...componentItems,
   ...nativeComponentItems,
   ...propItems,

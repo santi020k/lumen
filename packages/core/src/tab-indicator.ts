@@ -46,9 +46,9 @@ export const bindLumenTabIndicator = (root: HTMLElement): (() => void) => {
 
     indicator.style.bottom = vertical ? 'auto' : '0'
 
-    indicator.style.translate = vertical ?
-      `0 ${bounds.top - container.top + list.scrollTop}px` :
-      `${bounds.left - container.left + list.scrollLeft}px 0`
+    indicator.style.translate = vertical
+      ? `0 ${bounds.top - container.top + list.scrollTop}px`
+      : `${bounds.left - container.left + list.scrollLeft}px 0`
 
     initialized = true
   }
@@ -59,7 +59,11 @@ export const bindLumenTabIndicator = (root: HTMLElement): (() => void) => {
 
   const observer = new view.MutationObserver(schedule)
 
-  observer.observe(root, { subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-orientation', 'data-ui-motion'] })
+  observer.observe(root, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['aria-selected', 'aria-orientation', 'data-ui-motion']
+  })
 
   const resize = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(schedule) : undefined
 
