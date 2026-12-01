@@ -8,6 +8,7 @@ import {
   getLumenChartCategoryLabel,
   getLumenChartToneClassName,
   type LumenChartAnnotation,
+  type LumenChartCategoryTick,
   type LumenChartLabels,
   type LumenChartSeries,
   lumenChartTones,    type LumenHeatmapDatum,
@@ -196,7 +197,8 @@ export const chartLegendHtml = (
 export const chartAxesHtml = (
   model: Pick<ReturnType<typeof createLumenHistogramGeometry>, 'categoryTicks' | 'height' | 'left' | 'right' | 'ticks' | 'y'>,
   formatValue: (value: number) => string,
-  labelOffset = 16
+  labelOffset = 16,
+  compactCategoryTicks?: readonly LumenChartCategoryTick[]
 ): string => {
   const grid = model.ticks.map(tick => {
     const y = model.y(tick)
@@ -205,8 +207,13 @@ export const chartAxesHtml = (
   }).join('')
 
   const axis = model.categoryTicks.map(tick => `<text text-anchor="${tick.textAnchor}" x="${tick.position}" y="${model.height - labelOffset}">${escapeChartHtml(tick.label)}</text>`).join('')
+  const compactAxis = compactCategoryTicks?.map(tick => `<text text-anchor="${tick.textAnchor}" x="${tick.position}" y="${model.height - labelOffset}">${escapeChartHtml(tick.label)}</text>`).join('')
 
-  return `<g class="ui-chart__grid">${grid}</g><g class="ui-chart__axis-labels">${axis}</g>`
+  const categoryAxis = compactAxis === undefined ?
+    axis :
+    `<g class="ui-chart__category-labels--regular">${axis}</g><g class="ui-chart__category-labels--compact">${compactAxis}</g>`
+
+  return `<g class="ui-chart__grid">${grid}</g><g class="ui-chart__axis-labels">${categoryAxis}</g>`
 }
 
 export const intervalChartHtml = (

@@ -5738,6 +5738,15 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
       start: margin.left
     })
 
+    const compactCategoryTicks = getLumenChartCategoryTicks(
+      geometry.categories.map(category => String(category.label)), {
+        end: geometry.width - margin.right,
+        fontSize: 18,
+        positions: geometry.categories.map(category => category.x),
+        start: margin.left
+      }
+    )
+
     const valueTicks = getLumenChartCategoryTicks(ticks.map(tick => this.valueFormatter(tick)), {
       end: geometry.width - margin.right,
       minimumGap: 48,
@@ -5770,7 +5779,7 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
         right: geometry.width - margin.right,
         ticks,
         y: tick => scaleLumenChartValue(tick, geometry.domain, geometry.height - margin.bottom, margin.top)
-      }, this.valueFormatter, 20)
+      }, this.valueFormatter, 20, compactCategoryTicks)
 
     const marks = geometry.marks
       .map(mark => {

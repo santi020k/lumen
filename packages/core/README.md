@@ -703,3 +703,14 @@ ThemeBuilder accepts `fontFamily: 'sans' | 'serif' | 'mono'` for safe system fon
 existing typography and elevation. Both are included in CSS and design-token JSON exports.
 The legacy `exportThemeFigmaVariables` export remains color-only; `exportLumenThemePackFigma`
 also preserves typography and elevation as appearance variables for paired round trips.
+
+### Responsive chart category labels
+
+`getLumenChartCategoryTicks(labels, { start, end, positions, fontSize })` selects axis labels
+without changing source observations. `fontSize` is the rendered SVG font size in user units
+(default `11`); use it when a responsive chart increases label size. Long labels are bounded,
+and invalid font sizes use the default. Preserve full category labels in chart descriptions,
+mark titles, and the accessible data table even when the visible axis abbreviates or omits labels.
+
+The web BarChart adapters render regular and compact category-label groups. Container queries
+select the compact group below 480px, matching the larger mobile label style without JavaScript.

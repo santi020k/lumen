@@ -1,6 +1,7 @@
 package com.santi020k.lumen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -261,12 +262,13 @@ fun LumenIconButton(
         modifier = modifier
             .size(metrics.touchTarget)
             .clip(shape)
+            .background(if (enabled) palette.background else lumenDisabledButtonContainerColor(palette.background), shape)
             .border(lumenStructuralBorderWidth(named, 1.dp), palette.border, shape),
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(
-            containerColor = palette.background,
+            containerColor = Color.Transparent,
             contentColor = palette.foreground,
-            disabledContainerColor = lumenDisabledButtonContainerColor(palette.background),
+            disabledContainerColor = Color.Transparent,
             disabledContentColor = palette.foreground.copy(alpha = 0.52f)
         )
     ) {
@@ -315,12 +317,13 @@ fun LumenIconButton(
         modifier = modifier
             .size(metrics.touchTarget)
             .clip(shape)
+            .background(if (enabled) palette.background else lumenDisabledButtonContainerColor(palette.background), shape)
             .border(lumenStructuralBorderWidth(named, 1.dp), palette.border, shape),
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(
-            containerColor = palette.background,
+            containerColor = Color.Transparent,
             contentColor = palette.foreground,
-            disabledContainerColor = lumenDisabledButtonContainerColor(palette.background),
+            disabledContainerColor = Color.Transparent,
             disabledContentColor = palette.foreground.copy(alpha = 0.52f)
         )
     ) {

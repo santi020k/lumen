@@ -148,6 +148,10 @@ Mount the Astro runtime once in the root layout when composing multiple previews
 entry is `@santi020k/lumen-templates/TemplateGallery.astro`. Preview data demonstrates presentation;
 applications own authentication, authorization, persistence, and real service integrations.
 
+The docs preview routes use a compact return, documentation, and theme toolbar. Installed product
+recipes retain their own navigation and can be embedded without the docs chrome. The editorial
+recipe includes reusable local artwork and a collapsed reading-list state gallery.
+
 ## Development
 
 Run from the repository root with the declared pnpm version:

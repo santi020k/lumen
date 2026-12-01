@@ -420,6 +420,18 @@ describe('@santi020k/lumen-elements primitives', () => {
     }
   })
 
+  test('adapts category label density without dropping bars or accessible rows', () => {
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    const chart = connect('lumen-bar-chart', {
+      series: JSON.stringify([{ id: 'daily', label: 'Daily', data: labels.map((x, index) => ({ x, y: index })) }])
+    })
+
+    expect(chart.querySelectorAll('.ui-chart__category-labels--compact text').length)
+      .toBeLessThan(chart.querySelectorAll('.ui-chart__category-labels--regular text').length)
+    expect(chart.querySelectorAll('rect')).toHaveLength(7)
+    expect(chart.querySelectorAll('tbody tr')).toHaveLength(7)
+  })
+
   test('formats bar axes and retains repeated display labels with distinct keys', () => {
     const chart = connect('lumen-bar-chart', {
       series: JSON.stringify([{ data: [{ x: 'a', y: -3_000_000 }, { x: 'b', y: 4_000_000 }], id: 'money', label: 'Money' }])
@@ -432,7 +444,7 @@ describe('@santi020k/lumen-elements primitives', () => {
     expect(chart.querySelector('svg title')?.textContent).toBe('Category a · Money: $ -3000000')
 
     expect(Reflect.set(chart, 'series', [{ data: [{ x: 'a', xLabel: 'Same', y: 4 }, { x: 'b', xLabel: 'Same', y: 8 }], id: 'daily', label: 'Daily' }])).toBe(true)
-    expect([...chart.querySelectorAll('.ui-chart__axis-labels text')].map(label => label.textContent)).toEqual(['Same', 'Same'])
+    expect([...chart.querySelectorAll('.ui-chart__category-labels--regular text')].map(label => label.textContent)).toEqual(['Same', 'Same'])
     expect(chart.querySelectorAll('rect')).toHaveLength(2)
   })
 

@@ -328,7 +328,19 @@ public struct LumenIconButtonMetrics: Equatable, Sendable {
     }
 }
 
+private struct LumenButtonLoadingKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+private extension EnvironmentValues {
+    var lumenButtonLoading: Bool {
+        get { self[LumenButtonLoadingKey.self] }
+        set { self[LumenButtonLoadingKey.self] = newValue }
+    }
+}
+
 public struct LumenIconButtonStyle: ButtonStyle {
+    @Environment(\.lumenButtonLoading) private var loading
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
@@ -356,7 +368,7 @@ public struct LumenIconButtonStyle: ButtonStyle {
                     .stroke(borderColor, lineWidth: theme.controlBorderWidth)
             }
             .clipShape(RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52)
+            .opacity(loading ? 1 : (isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52))
     }
 
     private var backgroundColor: Color {
@@ -373,6 +385,7 @@ public struct LumenIconButtonStyle: ButtonStyle {
 }
 
 public struct LumenIconButton: View {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
 
@@ -537,6 +550,7 @@ public struct LumenIconButton: View {
         }
         .buttonStyle(LumenIconButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
+        .environment(\.lumenButtonLoading, loading && !disabled && isEnabled)
         .accessibilityLabel(label)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
     }
@@ -545,9 +559,11 @@ public struct LumenIconButton: View {
         if loading {
 #if os(tvOS)
             ProgressView()
+                .environment(\.isEnabled, true)
                 .tint(foregroundColor)
 #else
             ProgressView()
+                .environment(\.isEnabled, true)
                 .controlSize(.small)
                 .tint(foregroundColor)
 #endif
@@ -595,6 +611,7 @@ public struct LumenButtonMetrics: Equatable, Sendable {
 }
 
 public struct LumenButtonStyle: ButtonStyle {
+    @Environment(\.lumenButtonLoading) private var loading
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
@@ -636,7 +653,7 @@ public struct LumenButtonStyle: ButtonStyle {
             // Compact themes tighten the chrome while the hit target keeps its full height.
             .frame(minHeight: metrics.minHeight)
             .contentShape(shape)
-            .opacity(isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52)
+            .opacity(loading ? 1 : (isEnabled ? (configuration.isPressed ? 0.84 : 1) : 0.52))
     }
 
     private func labelFont(outlined: Bool) -> Font {
@@ -659,6 +676,7 @@ public struct LumenButtonStyle: ButtonStyle {
 }
 
 public struct LumenButton<Label: View>: View {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
 
     private let action: () -> Void
@@ -745,10 +763,12 @@ public struct LumenButton<Label: View>: View {
                     if loading {
 #if os(tvOS)
                         ProgressView()
+                            .environment(\.isEnabled, true)
                             .tint(foregroundColor)
                             .accessibilityHidden(true)
 #else
                         ProgressView()
+                            .environment(\.isEnabled, true)
                             .controlSize(.small)
                             .tint(foregroundColor)
                             .accessibilityHidden(true)
@@ -758,6 +778,7 @@ public struct LumenButton<Label: View>: View {
         }
         .buttonStyle(LumenButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
+        .environment(\.lumenButtonLoading, loading && !disabled && isEnabled)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
     }
 

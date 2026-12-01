@@ -1676,3 +1676,11 @@
     font-size: 1.25rem;
   }
 }
+
+.template-shell__context {
+  margin-inline-end: auto;
+  color: hsl(var(--ink-soft));
+  font-size: var(--ui-font-size-sm, 0.875rem);
+}
+.template-shell__context > span { margin-inline: var(--ui-space-sm); color: hsl(var(--ink-muted)); }
+@media (max-width: 56rem) { .template-shell__context { display: none; } }

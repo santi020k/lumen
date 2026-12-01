@@ -6079,7 +6079,11 @@ lumen-dialog-close {
   font-size: 0.6875rem;
 }
 
+.ui-chart__category-labels--compact { display: none; }
+
 @container (width < 480px) {
+  .ui-chart__category-labels--regular { display: none; }
+  .ui-chart__category-labels--compact { display: inline; }
   .ui-bar-chart :is(.ui-chart__grid, .ui-chart__axis-labels) text {
     font-size: 1.125rem;
   }

@@ -119,31 +119,19 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### V6 rendered design follow-up
 
-The initial design pass is implemented: curated product/editorial/expressive directions, role-based
-materials, motion-aware controls, independent button tone, refreshed reference compositions, and
-AI composition guidance. See the [v6 audit record](releases/v6.0.0.md#rendered-design-audit) for the
-browser evidence and limits. The following items are the next improvements, not unimplemented
-parts of the initial design pass.
+The two design passes implement curated visual directions, role-based materials, independent
+button tone, adaptive chart labels, compact preview controls, and illustrated editorial recipes
+with realistic empty/loading/offline states. See the [v6 audit record](releases/v6.0.0.md#rendered-design-audit)
+for captured browser/native evidence and its limits.
 
-- **P1: Adaptive chart category labels.** Commerce's numeric ticks now use compact formatting, but
-  neighboring weekday labels remain visually tight at phone widths. Improve the shared chart
-  category-tick spacing/selection policy; verify 320/390px, long localized labels, and accessible
-  data-table fallback without losing data points.
-- **P1: Native visual acceptance for button tone.** Capture primary/secondary/quiet danger and
-  success states in RN, SwiftUI, Compose, and the ArkUI pilot where a host is available. Include
-  light/dark, disabled/loading, enlarged text, and icon-only labels. Browser contrast measurements
-  and source-level palette tests do not establish native-device acceptance.
-- **P2: Product chrome in embedded previews.** The docs header plus a product topbar consumes a
-  substantial part of the first phone screen; the desktop product topbar is mostly empty. Design
-  a dedicated preview presentation with a compact return/theme control while preserving access
-  to documentation and all product navigation. Verify keyboard and sticky-header anchor offsets.
-- **P2: Editorial mobile rhythm.** The open project list is legible, but long descriptions and
-  generous action spacing make the phone page lengthy. Tune content-driven spacing and optional
-  media while preserving touch targets and reading order; compare short and long real copy.
-- **P2: Richer reference content.** Replace the editorial sample artwork and repeated illustrative
-  records with a curated set of reusable product/portfolio examples. Include image-led cards,
-  empty/error/loading states, and long content so the design directions demonstrate a broader
-  range of real interfaces without adding more theme names.
+- **P1: Complete native host coverage.** SwiftUI and Compose have current-source simulator
+  captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text. React Native's
+  current source compiles, but the available Expo Go host remains blocked at its opening prompt;
+  ArkUI has no DevEco/hdc host. Complete those captures on accessible hosts, and verify icon-only
+  labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
+- **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
+  palette. Extend it to Paper, Voltage, Signal and consumer overrides before claiming visual
+  acceptance across every native theme.
 
 ### Rust and Dioxus
 

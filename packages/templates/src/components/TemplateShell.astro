@@ -66,6 +66,7 @@ const { activeItem, navigation, product, workspace } = Astro.props
 
   <div class="template-shell__body">
     <header class="template-shell__topbar">
+      <span class="template-shell__context">{workspace} <span aria-hidden="true">/</span> {activeItem}</span>
       <nav class="template-shell__mobile-navigation" aria-label="Mobile workspace" aria-describedby="template-navigation-hint">
         {navigation.map(item => (
           <Link

@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions'
 
 import '../styles/global.css'
 
-import { SkipLink } from '@santi020k/lumen-astro'
+import { Link, SkipLink } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 import MetadataHead from '@santi020k/og/astro/head'
 import {
@@ -21,6 +21,7 @@ import { defineSite } from '@santi020k/og/site'
 import ExposureMetrics from '../components/ExposureMetrics.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
+import TemplatePreviewToolbar from '../components/TemplatePreviewToolbar.astro'
 import { figmaCommunityFiles } from '../data/community'
 import { siteThemePreferences, themeStorageKey } from '../data/site-themes'
 import { latinFontUrl } from '../data/web-font'
@@ -41,6 +42,7 @@ interface Props {
   socialImage?: string
   skipTargetId?: string
   title: string
+  templatePreview?: string
 }
 
 const {
@@ -50,6 +52,7 @@ const {
   noindex = false,
   socialImage,
   skipTargetId = 'main-content',
+  templatePreview,
   title
 } = Astro.props
 
@@ -211,14 +214,20 @@ const structuredData = composeJsonLd(
       root.classList.toggle('dark', theme.mode === 'dark')
     </script>
   </head>
-  <body>
+  <body class:list={[templatePreview && 'docs-template-preview']}>
     <UIPrimitives />
     <SkipLink class="docs-skip-link" href={`#${skipTargetId}`}>Skip to main content</SkipLink>
-    <SiteHeader />
+    {templatePreview ? <TemplatePreviewToolbar title={templatePreview} /> : <SiteHeader />}
     <div class="docs-site-content" id="main-content" tabindex="-1">
       <slot />
     </div>
-    <SiteFooter />
+    {templatePreview ?
+(
+      <footer class="docs-preview-footer">
+        <Link href="https://santi020k.com">Made by santi020k</Link>
+      </footer>
+    ) :
+<SiteFooter />}
     <ExposureMetrics />
   </body>
 </html>
