@@ -65,7 +65,7 @@ jobs:
           echo "LUMEN_COMPOSE_VERSION=$LUMEN_COMPOSE_VERSION" >> "$GITHUB_ENV"
           echo "PUBLISHING_TYPE=$PUBLISHING_TYPE" >> "$GITHUB_ENV"
 
-      - name: Verify coordinated Lumen 2 revision
+      - name: Verify coordinated release revision
         run: >-
           node scripts/check-coordinated-release-revision.mjs
           --version "$LUMEN_COMPOSE_VERSION"
