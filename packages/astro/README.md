@@ -126,7 +126,7 @@ controller; `create` returns a stable ID immediately, and rendering follows asyn
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -602,10 +602,17 @@ The plus morph and the optional motion stylesheet's open and close animation res
 
 ## Motion
 
-Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives.
-`ScrollReveal` handles one entrance, `RevealGroup` staggers direct children, and `AnimatedNumber`
-animates a formatted metric while preserving a stable accessible value. All three keep their final
-content readable without JavaScript and honor reduced-motion preferences.
+Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives, and
+`entrance` or `scene` for editorial entrances. `ScrollReveal` handles one entrance, `RevealGroup`
+staggers direct children, and `AnimatedNumber` animates a formatted metric while preserving a stable
+accessible value. All three keep their final content readable without JavaScript and honor
+reduced-motion preferences.
+
+Reveals take `animation="fade"`, `"slide-up"`, `"scale"`, `"curtain"`, or `"rule"`. A curtain
+uncovers the content from its bottom edge while direct `img`, `picture`, `video`, or `svg` children
+settle from a slight zoom; a rule draws a divider from the start edge. Both clip only while they
+animate, so focus rings and shadows return once revealed, and keyboard focus reveals them at once.
+`distance="sm" | "md" | "lg"` sets slide-up travel.
 
 ```astro
 <ScrollReveal animation="slide-up" as="section" duration="slow">
@@ -619,6 +626,10 @@ content readable without JavaScript and honor reduced-motion preferences.
 </RevealGroup>
 
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
+
+<ScrollReveal animation="curtain" duration="scene">
+  <Image alt="Release dashboard" height={720} src={dashboard} width={1280} />
+</ScrollReveal>
 ```
 
 `SplitText` splits a string during render into masked word or character spans for a staggered
@@ -1167,3 +1178,15 @@ Associate an external error with `aria-describedby`. The `class`/`className` sty
 hidden from assistive technology, and the default slot contains non-interactive metadata.
 Keep links, buttons and other controls outside the card label. New selection cards currently
 link to the Figma library overview; exact component design nodes are not yet published.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.

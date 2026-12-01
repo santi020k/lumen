@@ -27,38 +27,38 @@ export interface LumenColorSchemes {
 
 export const LumenColors: LumenColorSchemes = {
   light: {
-    canvas: "#F5F4EF",
-    surface: "#FDFDFB",
-    surfaceMuted: "#ECEAE4",
-    surfaceStrong: "#DEDAD4",
-    line: "#C9C4BB",
-    ink: "#182325",
-    inkSoft: "#424F52",
-    inkMuted: "#546163",
-    brand: "#0E6077",
-    brandSolid: "#115869",
-    brandSoft: "#D8E9E9",
+    canvas: "#F9F9FB",
+    surface: "#FFFFFF",
+    surfaceMuted: "#F0F0F4",
+    surfaceStrong: "#E3E3E8",
+    line: "#CDCDD5",
+    ink: "#1A1A23",
+    inkSoft: "#4B4B58",
+    inkMuted: "#656572",
+    brand: "#4A2CDD",
+    brandSolid: "#1A1A23",
+    brandSoft: "#EFEDFD",
     onBrand: "#FFFFFF",
-    accent: "#22624D",
+    accent: "#6D2BCA",
     success: "#1A704B",
     warning: "#AD640B",
     danger: "#BF2A22",
     onDanger: "#FFFFFF"
   },
   dark: {
-    canvas: "#121617",
-    surface: "#1B2122",
-    surfaceMuted: "#252C2C",
-    surfaceStrong: "#343C3D",
-    line: "#4C5757",
-    ink: "#F2F1ED",
-    inkSoft: "#C5CECB",
-    inkMuted: "#A8B3B0",
-    brand: "#90D9E0",
-    brandSolid: "#1A707F",
-    brandSoft: "#1E3638",
-    onBrand: "#FFFFFF",
-    accent: "#89D1B1",
+    canvas: "#101014",
+    surface: "#19191F",
+    surfaceMuted: "#232329",
+    surfaceStrong: "#323239",
+    line: "#484851",
+    ink: "#F4F4F6",
+    inkSoft: "#C8C8D0",
+    inkMuted: "#A3A3AE",
+    brand: "#AA99FF",
+    brandSolid: "#F4F4F6",
+    brandSoft: "#292442",
+    onBrand: "#1A1A23",
+    accent: "#CCA1F7",
     success: "#59C592",
     warning: "#F0B042",
     danger: "#F0736A",
@@ -96,19 +96,19 @@ export interface LumenChartColorSchemes {
 
 export const LumenChartColors: LumenChartColorSchemes = {
   light: {
-    axis: "#546163",
-    grid: "#C9C4BB",
-    reference: "#424F52",
-    selection: "#0E6077",
-    tooltipBackground: "#182325",
-    tooltipForeground: "#FDFDFB",
-    sequentialLow: "#D8E9E9",
-    sequentialMid: "#57AABC",
-    sequentialHigh: "#0E4453",
+    axis: "#656572",
+    grid: "#CDCDD5",
+    reference: "#4B4B58",
+    selection: "#4A2CDD",
+    tooltipBackground: "#1A1A23",
+    tooltipForeground: "#FFFFFF",
+    sequentialLow: "#EFEDFD",
+    sequentialMid: "#998AE5",
+    sequentialHigh: "#4A2CDD",
     divergingNegative: "#BF2A22",
-    divergingMid: "#DEDAD4",
-    divergingPositive: "#0E6077",
-    series1: "#0E6077",
+    divergingMid: "#E3E3E8",
+    divergingPositive: "#4A2CDD",
+    series1: "#4A2CDD",
     series2: "#22624D",
     series3: "#8943B1",
     series4: "#D1631A",
@@ -118,19 +118,19 @@ export const LumenChartColors: LumenChartColorSchemes = {
     series8: "#657386"
   },
   dark: {
-    axis: "#A8B3B0",
-    grid: "#4C5757",
-    reference: "#C5CECB",
-    selection: "#90D9E0",
-    tooltipBackground: "#F2F1ED",
-    tooltipForeground: "#121617",
-    sequentialLow: "#1E3638",
-    sequentialMid: "#448E97",
-    sequentialHigh: "#B6EAEC",
+    axis: "#A3A3AE",
+    grid: "#484851",
+    reference: "#C8C8D0",
+    selection: "#AA99FF",
+    tooltipBackground: "#F4F4F6",
+    tooltipForeground: "#101014",
+    sequentialLow: "#292442",
+    sequentialMid: "#624DCB",
+    sequentialHigh: "#AA99FF",
     divergingNegative: "#F0736A",
-    divergingMid: "#343C3D",
-    divergingPositive: "#90D9E0",
-    series1: "#90D9E0",
+    divergingMid: "#323239",
+    divergingPositive: "#AA99FF",
+    series1: "#AA99FF",
     series2: "#89D1B1",
     series3: "#CA95E4",
     series4: "#F19E55",
@@ -194,9 +194,9 @@ export interface LumenRadiusTokens {
 }
 
 export const LumenRadius: LumenRadiusTokens = {
-  sm: 6,
-  md: 10,
-  lg: 12,
+  sm: 8,
+  md: 12,
+  lg: 16,
   xl: 16,
   size2xl: 20,
   size3xl: 24,
@@ -240,16 +240,24 @@ export interface LumenMotionTokens {
   readonly fastDurationMillis: number
   readonly standardDurationMillis: number
   readonly slowDurationMillis: number
+  readonly entranceDurationMillis: number
+  readonly sceneDurationMillis: number
   readonly standardEasing: LumenCubicBezier
   readonly emphasizedEasing: LumenCubicBezier
+  readonly inOutEasing: LumenCubicBezier
+  readonly accelerateEasing: LumenCubicBezier
 }
 
 export const LumenMotion: LumenMotionTokens = {
   fastDurationMillis: 120,
   standardDurationMillis: 160,
   slowDurationMillis: 300,
+  entranceDurationMillis: 700,
+  sceneDurationMillis: 1000,
   standardEasing: { x1: 0.32, y1: 0.72, x2: 0, y2: 1 },
-  emphasizedEasing: { x1: 0.22, y1: 1, x2: 0.36, y2: 1 }
+  emphasizedEasing: { x1: 0.22, y1: 1, x2: 0.36, y2: 1 },
+  inOutEasing: { x1: 0.76, y1: 0, x2: 0.24, y2: 1 },
+  accelerateEasing: { x1: 0.4, y1: 0, x2: 1, y2: 1 }
 }
 
 export interface LumenElevationTokens {

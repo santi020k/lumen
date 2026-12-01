@@ -55,6 +55,7 @@
         "LumenButtonGroupProps",
         "LumenButtonIntent",
         "LumenButtonProps",
+        "LumenButtonTone",
         "LumenCalendar",
         "LumenCalendarDay",
         "LumenCalendarEvent",
@@ -488,6 +489,7 @@
             "LumenButton",
             "LumenButtonIntent",
             "LumenButtonProps",
+            "LumenButtonTone",
             "LumenControlShape",
             "LumenControlSize",
             "LumenDivider",
@@ -3273,6 +3275,15 @@
             "LumenZodiacVirgoIconGraphic",
             "LumenZoomInIconGraphic",
             "LumenZoomOutIconGraphic"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
+        "./themes/classic": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/classic.ts",
+          "supported": [
+            "classicTheme"
           ],
           "experimental": [],
           "deprecated": []

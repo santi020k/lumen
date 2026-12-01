@@ -33,6 +33,23 @@ This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. I
 foundations generated from Lumen's canonical design tokens and thirteen primitives that follow the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
+## Action hierarchy and semantic tone
+
+`LumenButton` accepts optional `tone: LumenButtonTone.Danger` or `LumenButtonTone.Success` alongside
+its existing intent. Use `Primary` for a confirmed page-level destructive action or a positive
+Connect action; use `Quiet` with danger tone for a row-level Remove action. `Secondary` retains its
+muted surface and adds a semantic border and label. Quiet keeps a transparent container.
+
+```typescript
+LumenButton({ label: 'Remove device', intent: LumenButtonIntent.Quiet, tone: LumenButtonTone.Danger,
+  onPress: () => this.removeDevice() })
+```
+
+Omitted tone preserves existing rendering. Explicit tone overrides the color of legacy Danger and
+Success intents, which retain primary prominence. Loading, disabled state, and accessible labels
+continue through the existing native Button. Tone does not implement confirmation behavior.
+The TypeScript palette resolver covers this contract; `.ets` rendering still requires DevEco Studio.
+
 ## Status
 
 **Pilot, not published.** The package isn't on ohpm, has no stability guarantee, and its API can

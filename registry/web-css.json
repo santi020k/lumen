@@ -54,7 +54,8 @@
     },
     "AnimatedNumber": {
       "parts": [
-        "animated-number"
+        "animated-number",
+        "motion-duration"
       ],
       "dependencies": []
     },
@@ -1114,7 +1115,9 @@
     },
     "RevealGroup": {
       "parts": [
-        "reveal-group"
+        "reveal-group",
+        "motion-duration",
+        "reveal-motion"
       ],
       "dependencies": []
     },
@@ -1160,7 +1163,9 @@
     },
     "ScrollReveal": {
       "parts": [
-        "scroll-reveal"
+        "scroll-reveal",
+        "motion-duration",
+        "reveal-motion"
       ],
       "dependencies": []
     },
@@ -1310,7 +1315,8 @@
     },
     "SplitText": {
       "parts": [
-        "split-text"
+        "split-text",
+        "motion-duration"
       ],
       "dependencies": []
     },

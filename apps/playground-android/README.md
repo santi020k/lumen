@@ -220,3 +220,11 @@ are constrained. The default scale of `2` preserves 2160×3840 output; both use 
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices.
+
+## Button tone visual fixture
+
+Launch MainActivity with string extra `component=button-tone-audit-ready` and boolean
+extra `darkTheme=true` or `false`. Replace `ready` with `disabled` or `loading`.
+The fixture shows all three hierarchies and both semantic tones, including icon buttons.
+Use Android font scaling for enlarged text. Icon buttons are disabled during loading;
+the current public icon-button API has no loading indicator.

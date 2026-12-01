@@ -58,6 +58,7 @@
   "AnimatedNumber": {
     "stylesheet": "styles/components/animated-number.css",
     "parts": [
+      "motion-duration",
       "animated-number"
     ],
     "dependencies": []
@@ -308,7 +309,7 @@
   "Cascader": {
     "stylesheet": "styles/components/cascader.css",
     "parts": [
-      "select",
+      "input",
       "cascader"
     ],
     "dependencies": []
@@ -375,7 +376,7 @@
   "Code": {
     "stylesheet": "styles/components/code.css",
     "parts": [
-      "textarea",
+      "input",
       "icon",
       "code"
     ],
@@ -387,7 +388,7 @@
   "CodeTabs": {
     "stylesheet": "styles/components/code-tabs.css",
     "parts": [
-      "textarea",
+      "input",
       "icon",
       "tabs",
       "code"
@@ -467,7 +468,7 @@
     "stylesheet": "styles/components/copy-button.css",
     "parts": [
       "button",
-      "textarea",
+      "input",
       "copy-button"
     ],
     "dependencies": [
@@ -802,7 +803,7 @@
     "stylesheet": "styles/components/heading-anchor.css",
     "parts": [
       "button",
-      "textarea",
+      "input",
       "copy-button",
       "heading-anchor"
     ],
@@ -899,7 +900,7 @@
   "InputOTP": {
     "stylesheet": "styles/components/input-otp.css",
     "parts": [
-      "input-otp"
+      "input"
     ],
     "dependencies": []
   },
@@ -907,7 +908,7 @@
     "stylesheet": "styles/components/install-command.css",
     "parts": [
       "button",
-      "textarea",
+      "input",
       "copy-button",
       "install-command"
     ],
@@ -1063,7 +1064,7 @@
   "Mentions": {
     "stylesheet": "styles/components/mentions.css",
     "parts": [
-      "textarea",
+      "input",
       "mentions"
     ],
     "dependencies": []
@@ -1106,7 +1107,7 @@
   "NativeSelect": {
     "stylesheet": "styles/components/native-select.css",
     "parts": [
-      "select"
+      "input"
     ],
     "dependencies": []
   },
@@ -1186,7 +1187,6 @@
     "stylesheet": "styles/components/phone-input.css",
     "parts": [
       "input",
-      "select",
       "input-group",
       "country-flag",
       "phone-input"
@@ -1269,7 +1269,7 @@
       "stack",
       "button",
       "spinner",
-      "textarea",
+      "input",
       "label",
       "form"
     ],
@@ -1350,6 +1350,8 @@
   "RevealGroup": {
     "stylesheet": "styles/components/reveal-group.css",
     "parts": [
+      "motion-duration",
+      "reveal-motion",
       "reveal-group"
     ],
     "dependencies": []
@@ -1406,6 +1408,8 @@
   "ScrollReveal": {
     "stylesheet": "styles/components/scroll-reveal.css",
     "parts": [
+      "motion-duration",
+      "reveal-motion",
       "scroll-reveal"
     ],
     "dependencies": []
@@ -1423,7 +1427,7 @@
     "parts": [
       "button",
       "spinner",
-      "textarea",
+      "input",
       "copy-button",
       "secret-value"
     ],
@@ -1453,7 +1457,7 @@
   "Select": {
     "stylesheet": "styles/components/select.css",
     "parts": [
-      "select"
+      "input"
     ],
     "dependencies": []
   },
@@ -1487,7 +1491,7 @@
     "parts": [
       "button",
       "spinner",
-      "textarea",
+      "input",
       "copy-button",
       "share-links"
     ],
@@ -1590,6 +1594,7 @@
   "SplitText": {
     "stylesheet": "styles/components/split-text.css",
     "parts": [
+      "motion-duration",
       "split-text"
     ],
     "dependencies": []
@@ -1767,7 +1772,7 @@
     "stylesheet": "styles/components/terminal.css",
     "parts": [
       "button",
-      "textarea",
+      "input",
       "copy-button",
       "terminal"
     ],
@@ -1806,7 +1811,7 @@
   "Textarea": {
     "stylesheet": "styles/components/textarea.css",
     "parts": [
-      "textarea"
+      "input"
     ],
     "dependencies": []
   },
@@ -1968,7 +1973,7 @@
   "TreeSelect": {
     "stylesheet": "styles/components/tree-select.css",
     "parts": [
-      "select",
+      "input",
       "tree-select"
     ],
     "dependencies": []
@@ -2026,7 +2031,7 @@
       "world-map",
       "button",
       "spinner",
-      "select"
+      "input"
     ],
     "dependencies": [
       "Button"

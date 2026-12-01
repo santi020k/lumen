@@ -104,7 +104,7 @@ import "@santi020k/lumen-elements/styles/components/button.css";
 import "@santi020k/lumen-elements/styles/components/dialog.css";
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -587,6 +587,8 @@ The plus morph and the optional motion stylesheet's open and close animation res
 The elements adapter exposes the same motion vocabulary as Astro and React. Use
 `lumen-scroll-reveal` for one entrance, `lumen-reveal-group` for a short staggered sequence, and
 `lumen-animated-number` for meaningful metric changes. They honor reduced-motion preferences.
+`duration` accepts `fast`, `standard`, `slow`, `entrance`, or `scene`; reveals also accept
+`animation="curtain"` or `animation="rule"` and `distance="sm" | "md" | "lg"` for slide-up travel.
 
 ```html
 <lumen-reveal-group animation="slide-up" stagger="80">
@@ -1201,6 +1203,19 @@ The host accepts `variant="outline"` (default) or `variant="soft"`. An optional 
 `span data-slot="selection-card-icon" aria-hidden="true"` goes between the input and content.
 Keep label contents non-interactive. The original native input remains the form control;
 registration does not clone it or maintain a second checked state.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application. In Elements, use the `tone` attribute on
+`<lumen-button>`; changing or removing it updates the treatment.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
 
 ## Popconfirm actions
 

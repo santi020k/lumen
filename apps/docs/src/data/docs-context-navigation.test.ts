@@ -29,6 +29,11 @@ describe('documentation context navigation', () => {
     }
   })
 
+  test('links the Lumen Classic guide from shared documentation', () => {
+    expect(getCurrentDocsContextLink(getDocsContextLinks(undefined), '/docs/classic')?.label).toBe('Lumen Classic')
+    expect(sharedDocumentationLinks.some(link => link.href === '/docs/classic')).toBe(true)
+  })
+
   test('gives every platform a focused overview and deeper navigation', () => {
     for (const platform of ['web', 'react-native', 'apple', 'android', 'foundations'] as const) {
       const links = getDocsContextLinks(platform)

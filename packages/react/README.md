@@ -114,7 +114,7 @@ import "@santi020k/lumen-react/styles/components/button.css";
 import "@santi020k/lumen-react/styles/components/dialog.css";
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -789,7 +789,11 @@ columns and card-shaped `Skeleton` blocks while loading.
 
 Use `ScrollReveal` for one entrance, `RevealGroup` for tokenized child staggering, and
 `AnimatedNumber` for meaningful metric changes. Their `duration` prop uses the shared `fast`,
-`standard`, and `slow` vocabulary, and every primitive honors reduced-motion preferences.
+`standard`, and `slow` vocabulary, plus `entrance` and `scene` for editorial entrances, and every
+primitive honors reduced-motion preferences. Reveals accept `animation="curtain"`, which uncovers
+content from its bottom edge while direct media settles, and `animation="rule"`, which draws a
+divider from the start edge; neither stays clipped once revealed. `distance="sm" | "md" | "lg"`
+sets slide-up travel.
 `ScrollReveal` and `RevealGroup` use the latest visibility update when the browser delivers a
 batch. They stop observing after that update reveals the content by default; use `once={false}`
 to repeat the entrance as the content leaves and enters the viewport.
@@ -1573,6 +1577,18 @@ capabilities preserve host ownership of data, revisions, authorization and persi
 entry points are `/components/record-editor`, `/components/data-table-layout` and
 `/collection-movement`. See the [complete workbench recipes](../../docs/workbench-recipes.md) for
 installation, runnable examples and the provider-neutral AI conversation workflow.
+
+## Button prominence and tone
+
+Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
+Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
+and the default variant for the primary action. Tone changes color only; keep explicit action
+labels and confirmation behavior in the application.
+
+Omitting tone uses the selected theme’s treatment. Default Lumen 6 uses a tinted `destructive`
+variant; named themes can retain a filled treatment. Explicit tone takes precedence over the
+variant’s semantic color. The API is unchanged; replace
+`variant="destructive"` with `variant="ghost" tone="danger"` only when a quiet action is intended.
 
 
 ## Hover card previews

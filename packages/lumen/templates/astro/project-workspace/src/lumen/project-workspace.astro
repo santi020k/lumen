@@ -3,8 +3,9 @@ import './lumen-template.css'
 
 import {
   Badge,
-  Button,
+  ButtonLink,
   Card,
+  Link,
   Progress,
   Sidebar,
   Stat,
@@ -14,51 +15,64 @@ import {
 } from '@santi020k/lumen-astro'
 ---
 
-<div class="lumen-template lumen-template__shell">
+<div class="lumen-template lumen-template__shell lumen-template--product">
   <Sidebar class="lumen-template__sidebar">
     <strong>Relay Projects</strong>
     <nav aria-label="Projects">
-      <a aria-current="page" href="#overview">Overview</a>
-      <a href="#projects">Projects</a>
-      <a href="#activity">Activity</a>
+      <Link aria-current="page" href="#overview">Overview</Link>
+      <Link href="#projects">Projects</Link>
+      <Link href="#activity">Activity</Link>
     </nav>
   </Sidebar>
   <main class="lumen-template__main" id="overview">
     <header class="lumen-template__header">
       <div>
-        <Badge variant="outline">Team delivery</Badge>
+        <p class="lumen-template__eyebrow">Team delivery</p>
         <h1>Team workspace</h1>
         <p>Priorities, delivery health, and next decisions.</p>
       </div>
-      <Button>New project</Button>
+      <ButtonLink href="#projects">Review priorities</ButtonLink>
     </header>
+    <Card variant="muted" class="lumen-template__focus" aria-labelledby="workspace-focus">
+      <div>
+        <p class="lumen-template__eyebrow">This week’s focus</p>
+        <h2 id="workspace-focus">Make room for the next milestone.</h2>
+        <p>Mobile checkout is nearly ready. Resolve the billing retry decision to keep the team moving.</p>
+      </div>
+      <div class="lumen-template__focus-progress">
+        <span>Mobile checkout</span>
+        <strong>72%</strong>
+        <Progress aria-label="Mobile checkout is 72% complete" value={72} />
+        <span>Next milestone · July 8</span>
+      </div>
+    </Card>
     <section class="lumen-template__metrics" aria-label="Delivery metrics">
-      <Card class="lumen-template__metric">
-        <Stat label="Open tasks" value="42" />
+      <Card variant="unstyled" class="lumen-template__metric">
+        <Stat variant="bare" label="Open tasks" value="42" />
         <Badge variant="warning">6 due soon</Badge>
       </Card>
-      <Card class="lumen-template__metric">
-        <Stat label="Milestones reached" value="18" />
+      <Card variant="unstyled" class="lumen-template__metric">
+        <Stat variant="bare" label="Milestones reached" value="18" />
         <Badge variant="success">+4</Badge>
       </Card>
-      <Card class="lumen-template__metric">
-        <Stat label="At-risk projects" value="2" />
+      <Card variant="unstyled" class="lumen-template__metric">
+        <Stat variant="bare" label="At-risk projects" value="2" />
         <Badge variant="destructive">Needs help</Badge>
       </Card>
-      <Card class="lumen-template__metric">
-        <Stat label="Delivery velocity" value="46 pts" />
+      <Card variant="unstyled" class="lumen-template__metric">
+        <Stat variant="bare" label="Delivery velocity" value="46 pts" />
         <Badge variant="success">+6.4%</Badge>
       </Card>
     </section>
     <section class="lumen-template__grid">
-      <Card class="lumen-template__panel">
+      <Card variant="unstyled" class="lumen-template__panel">
         <h2>Active workstreams</h2>
         <p>Mobile checkout · 72%</p>
         <Progress aria-label="Mobile checkout is 72% complete" value={72} />
         <p>Billing migration · 54%</p>
         <Progress aria-label="Billing migration is 54% complete" value={54} />
       </Card>
-      <Card class="lumen-template__panel" id="activity">
+      <Card variant="unstyled" class="lumen-template__panel" id="activity">
         <h2>Recent activity</h2>
         <Timeline>
           <TimelineItem>Amina completed checkout validation</TimelineItem>
@@ -67,10 +81,10 @@ import {
         </Timeline>
       </Card>
     </section>
-    <Card class="lumen-template__panel" id="projects">
+    <Card variant="unstyled" class="lumen-template__panel" id="projects">
       <div class="lumen-template__section-header">
         <h2>Priority projects</h2>
-        <Button variant="ghost">View all</Button>
+        <Badge variant="secondary">Latest updates</Badge>
       </div>
       <Table class="lumen-template__table">
         <table>

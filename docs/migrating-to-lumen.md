@@ -96,8 +96,8 @@ Use the guide for your starting version:
 
 - [Lumen 4 → 5](migrating-v4-to-v5.md): runtime-only adapters, async Astro readiness,
   modular delivery, and editable recipes. Verify target availability in your configured registry.
-- [Lumen 5 → 6](migrating-v5-to-v6.md): removed compatibility aliases, renamed icon names, and
-  `lumen doctor` checks for each removal.
+- [Lumen 5 → 6](migrating-v5-to-v6.md): the new default design, removed compatibility aliases,
+  `lumen doctor` findings, and [Lumen Classic](lumen-classic.md) for keeping the Lumen 5 look.
 
 When skipping major versions, complete and verify each step in order. Lumen 6 removed the
 `lumen migrate v2`, `lumen migrate v3` and `lumen migrate v4` automated migrations; run them with

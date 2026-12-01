@@ -124,6 +124,7 @@ export const LumenSurface = ({
 }
 
 export type LumenButtonIntent = 'danger' | 'primary' | 'quiet' | 'secondary' | 'success'
+export type LumenButtonTone = 'danger' | 'success'
 export type LumenControlSize = 'lg' | 'md' | 'sm'
 export type LumenIconSize = 'lg' | 'md' | 'sm'
 
@@ -133,6 +134,7 @@ export interface LumenButtonProps extends Omit<PressableProps, 'children'> {
   loading?: boolean
   ref?: LumenViewRef
   size?: LumenControlSize
+  tone?: LumenButtonTone
 }
 
 export const LumenButton = ({
@@ -144,10 +146,11 @@ export const LumenButton = ({
   ref,
   size = 'md',
   style,
+  tone,
   ...props
 }: LumenButtonProps): ReactElement => {
   const theme = useLumenTheme()
-  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance)
+  const colors = resolveLumenButtonColors(theme.colors, intent, theme.appearance, tone)
   const dimensions = resolveLumenButtonSize(theme, size)
   const isDisabled = disabled || loading
   // Offset themes draw actions as graphic outlines with a hard shadow that settles on press.

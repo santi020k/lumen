@@ -59,6 +59,28 @@
 > [migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) before upgrading.
 > Use the adapter version in the release manifest; playground store delivery has separate gates.
 
+## Action hierarchy and semantic tone
+
+Solid success actions now choose readable black or white ink when the default on-brand color
+fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
+
+`LumenButton` and `LumenIconButton` accept optional `tone="danger" | "success"` independently
+of `intent`. Choose `primary`, `secondary`, or `quiet` for prominence; tone supplies meaning.
+A quiet action keeps its transparent container, while a secondary action keeps its muted surface
+and gains a semantic border and label. Named theme status-text and on-success overrides still apply.
+
+```tsx
+// Show confirmation before invoking the page-level delete.
+<LumenButton intent="primary" tone="danger" onPress={openDeleteConfirmation}>Delete workspace</LumenButton>
+<LumenButton intent="quiet" tone="danger" onPress={removeDevice}>Remove device</LumenButton>
+<LumenButton intent="primary" tone="success" onPress={connect}>Connect</LumenButton>
+```
+
+Migration is opt-in: omitted tone preserves existing hierarchy, including filled `danger`
+and `success` intents. Explicit tone wins if paired with either legacy semantic intent; those
+intents retain primary prominence. Accessible labels, button roles, disabled/loading behavior,
+and touch targets are unchanged. Color does not replace an action label or confirmation flow.
+
 ## Install
 
 Install the package and its required SVG peer in an existing Expo or React Native application:
@@ -481,6 +503,13 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+### Classic
+
+Import `classicTheme` from `/themes/classic` to keep the Lumen 5 default look: warm paper neutrals,
+a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic keeps the default
+rounded controls, flat surfaces and comfortable density. Register its bundled Montserrat font as
+described below, or set `typography: null` to keep system fonts.
+
 ### Luminous, Voltage, Signal and KinJar
 
 Import `luminousTheme`, `voltageTheme`, `signalTheme` and `kinjarTheme` from `/themes/luminous`,
@@ -510,8 +539,8 @@ render themed text. To keep system fonts everywhere, set `typography: null`, as 
 **Android keeps the system font by default.** Each bundled font is one variable TrueType file.
 React Native Android reads asset fonts only as `fonts/<family>.ttf` for regular text and
 `fonts/<family>_bold.ttf` for weights from 700. It does not set the variable weight axis. With these
-files, body text would use the file's default instance (Manrope ExtraLight, Bricolage Grotesque
-ExtraBold) and headings would fall back to the system font. Heading weight and tracking still
+files, body text would use the file's default instance (Manrope ExtraLight, Montserrat Thin,
+Bricolage Grotesque ExtraBold) and headings would fall back to the system font. Heading weight and tracking still
 apply on Android.
 
 To use a theme font on Android, register static weights under your own family name. For example, use
@@ -949,3 +978,12 @@ After publication, repeat the native proof against the exact npm artifact with
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+### Default v6 typography
+
+The default theme uses Inter on iOS. Register `lumenThemeFonts.inter.source` from
+`@santi020k/lumen-react-native/fonts` under the family `Inter` before rendering, for example
+with Expo Font. The optional font entrypoint keeps registration under app control.
+Android retains the system-font fallback unless the app registers static Inter weights and
+sets `appearance.androidFontFamily` to that registered family; the variable font limitations
+above still apply. Named theme typography and explicit appearance overrides remain unchanged.

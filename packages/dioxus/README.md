@@ -143,3 +143,10 @@ the lumen-react fixture, so the two adapters keep producing the markup Lumen's C
 ## License
 
 [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE)
+
+### Button prominence and tone
+
+`Button` accepts `tone: ButtonTone::Danger` or `ButtonTone::Success` independently of
+`ButtonVariant`. Use `Ghost` for quiet actions and `Secondary` or `Outline` for supporting
+actions. Omit tone to preserve existing appearance; explicit tone overrides the legacy
+`Destructive` color without changing interaction behavior. `ButtonTone` is exported in the prelude.

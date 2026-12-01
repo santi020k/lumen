@@ -47,7 +47,7 @@ const notice = [
   '# Lumen theme fonts',
   '',
   'Lumen redistributes these fonts under the SIL Open Font License 1.1. The variable TrueType files are unmodified.',
-  'The web WOFF2 files are the Fontsource latin and latin-ext unicode-range subsets of the same fonts. No Reserved Font Names are declared.',
+  'The web WOFF2 files are latin and latin-ext unicode-range subsets of the same fonts; each entry names its subset source. No Reserved Font Names are declared.',
   ''
 ]
 

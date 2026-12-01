@@ -3,7 +3,8 @@
 Use this guide when an AI agent is building an app with Lumen or updating examples that teach
 another agent how to use the library.
 
-For Lumen 6, read the [migration guide](migrating-v5-to-v6.md) and
+For Lumen 6, read the [migration guide](migrating-v5-to-v6.md),
+[Lumen Classic](lumen-classic.md) for keeping the Lumen 5 appearance, and
 [selective installation](selective-installation.md). Use the
 [release manifest](../registry/release-manifest.json) for each package's version; companion packages
 do not all share the umbrella version. The public plugin and hosted MCP describe their deployed
@@ -90,6 +91,41 @@ select custom elements without replacing the project's existing syntax restricti
 only after that package version is available. Keep intentional native-control exceptions scoped
 to specific files with a documented product reason. Library source and fallback implementations
 should not opt into a consumer-only policy.
+
+## Compose a v6 interface
+
+Choose a product, editorial, or expressive direction using the existing themes described in the
+[brand guidelines](brand-guidelines.md#flagship-directions). These are design directions, not new
+preset names. Retrieve the installed component contract before choosing props.
+
+1. Identify the main task, primary content, and one dominant action per task group.
+2. Sketch the reading order with Container, Stack, Grid, and Typography. Let layout own gaps and
+   surfaces own padding; do not add a card merely to obtain spacing.
+3. Give the screen a focal area. Keep summary metrics open, supporting content quiet, and related
+   rows grouped. Avoid equal-weight grids of nested cards.
+4. Choose materials by purpose: default Card for independent content, muted Card for tonal grouping,
+   interactive Card only when an actual action exists. Keep long reading and forms opaque.
+5. Set action emphasis independently from semantic meaning. Web Button supports optional
+   `tone="danger"` or `tone="success"` alongside its existing variant. Native adapters use their
+   documented tone enum/union and intent. Tone never supplies confirmation or authorization.
+6. Compose loading, empty, error, and success states alongside the happy path. Keep labels stable,
+   announce meaningful changes, and preserve keyboard focus across adaptive overlays.
+7. Inspect the rendered phone and desktop layouts in light and dark. Check long labels, enlarged
+   text, keyboard navigation, reduced motion, and control contrast before polishing decoration.
+
+For example, a quiet destructive action in Astro is:
+
+```astro
+<Button tone="danger" variant="ghost">Remove draft</Button>
+```
+
+Use explicit text to communicate consequences. A primary destructive confirmation can use the same
+tone with the default variant. Existing `variant="destructive"` remains supported; omission of tone
+preserves the previous behavior. These v6 contracts require the matching installed package version.
+
+The project-workspace, commerce-dashboard, and editorial templates demonstrate these composition
+patterns. Copy their public component structure and wire actions to the consuming product; their
+illustrative data is not a persistence or authorization implementation.
 
 ## Pick the Right Package
 
@@ -859,10 +895,10 @@ focus on option buttons. The DOM adapters match both option labels and values.
 
 ## Appearance presets
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"field"`, `"clay"`, `"luminous"`, `"voltage"`, `"signal"` or `"kinjar"` for the optional web palettes; Luminous, Voltage, Signal and KinJar self-host their open-licensed fonts. See [appearance presets](appearance-presets.md) for exact framework APIs. Studio follows the neutral PostLens look. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"field"`, `"clay"`, `"luminous"`, `"voltage"`, `"signal"`, `"kinjar"` or `"classic"` for the optional web palettes; Luminous, Voltage, Signal, KinJar and Classic self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. See [appearance presets](appearance-presets.md) for exact framework APIs. Studio follows the neutral PostLens look. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
 
 For a native reading screen, scope Paper to the view through the adapter's public named theme.
-Field, Clay, Luminous, Voltage, Signal, KinJar and santi020k follow the same pattern. Use the React Native theme subpath for the selected
+Field, Clay, Luminous, Voltage, Signal, KinJar, Classic and santi020k follow the same pattern. Use the React Native theme subpath for the selected
 definition. Keep preferred scheme and persisted theme selection in the app.
 See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 

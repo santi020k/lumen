@@ -50,6 +50,11 @@ export enum LumenButtonIntent {
   Success
 }
 
+export enum LumenButtonTone {
+  Danger,
+  Success
+}
+
 export enum LumenControlSize {
   Lg,
   Md,
@@ -254,8 +259,25 @@ export const lumenSurfaceRadius = (radius: LumenSurfaceRadius): number => {
 
 export const lumenButtonPalette = (
   colors: LumenColorPalette,
-  intent: LumenButtonIntent
+  intent: LumenButtonIntent,
+  tone?: LumenButtonTone
 ): LumenButtonPalette => {
+  if (tone !== undefined) {
+    const accent = tone === LumenButtonTone.Danger ? colors.danger : colors.success
+
+    if (intent === LumenButtonIntent.Quiet) return { background: transparent, border: transparent, foreground: accent }
+
+    if (intent === LumenButtonIntent.Secondary) {
+      return { background: colors.surfaceMuted, border: accent, foreground: accent }
+    }
+
+    return {
+      background: accent,
+      border: accent,
+      foreground: tone === LumenButtonTone.Danger ? colors.onDanger : readableSuccessForeground(colors)
+    }
+  }
+
   switch (intent) {
     case LumenButtonIntent.Danger:
       return { background: colors.danger, border: colors.danger, foreground: colors.onDanger }

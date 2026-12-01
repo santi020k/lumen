@@ -81,6 +81,7 @@ export const observedAttributeNames = [
   'decorative',
   'direction',
   'disabled',
+  'distance',
   'duration',
   'empty-label',
   'from',

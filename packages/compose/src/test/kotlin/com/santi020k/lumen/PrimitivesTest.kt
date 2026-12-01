@@ -11,6 +11,35 @@ import org.junit.Test
 
 class PrimitivesTest {
     @Test
+    fun solidSemanticInkRetainsContrastForCustomFills() {
+        assertEquals(Color.Black, lumenReadableButtonForeground(Color.White, Color.White))
+        assertEquals(Color.White, lumenReadableButtonForeground(Color.Black, Color.Black))
+        assertEquals(Color.White, lumenReadableButtonForeground(Color(0xFF004400), Color.White))
+        assertEquals(Color(0xFF182325), lumenReadableButtonForeground(Color.White, Color(0xFF182325)))
+    }
+
+    @Test
+    fun semanticButtonToneKeepsHierarchyAcrossColorSchemes() {
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            for (tone in LumenButtonTone.entries) {
+                val accent = if (tone == LumenButtonTone.Danger) colors.danger else colors.success
+                val quiet = lumenToneButtonPalette(colors, LumenButtonIntent.Quiet, tone)
+                assertEquals(Color.Transparent, quiet.background)
+                assertEquals(Color.Transparent, lumenDisabledButtonContainerColor(quiet.background))
+                assertEquals(accent, quiet.foreground)
+                val secondary = lumenToneButtonPalette(colors, LumenButtonIntent.Secondary, tone)
+                assertEquals(colors.surfaceMuted, secondary.background)
+                assertEquals(accent, secondary.border)
+                val primary = lumenToneButtonPalette(colors, LumenButtonIntent.Primary, tone)
+                assertEquals(accent, primary.background)
+                assertEquals(if (tone == LumenButtonTone.Danger) colors.onDanger else if (colors == LumenColors.Dark) Color.Black else colors.onBrand, primary.foreground)
+                assertEquals(primary, lumenToneButtonPalette(colors, LumenButtonIntent.Danger, tone))
+                assertEquals(colors.ink, lumenToneButtonPalette(colors, LumenButtonIntent.Quiet, tone, colors.ink).foreground)
+            }
+        }
+    }
+
+    @Test
     fun studioPresetsRetainStatusRolesAndAllowAppearanceOverrides() {
         for (isDark in listOf(false, true)) {
             val theme = LumenThemeValues.preset(LumenThemePreset.Studio, isDark)

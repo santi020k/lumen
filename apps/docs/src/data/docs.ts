@@ -1534,6 +1534,9 @@ const apiReferenceByComponent = {
   ],
   Button: [
     apiRow(
+      'tone', '"danger" | "success"', 'undefined', 'Optional semantic color independent of variant emphasis. Explicit tone takes precedence over the legacy destructive color; it does not change behavior or accessible naming.'
+    ),
+    apiRow(
       'variant', '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive"', '"default"', 'Controls the button emphasis.'
     ),
     apiRow(
@@ -3086,7 +3089,7 @@ const apiReferenceByComponent = {
       'prefix, suffix', 'string', '""', 'Adds stable text around the formatted number.'
     ),
     apiRow(
-      'duration', '"fast" | "standard" | "slow"', '"slow"', 'Uses the shared Lumen motion duration.'
+      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     )
   ],
   RevealGroup: [
@@ -3094,14 +3097,17 @@ const apiReferenceByComponent = {
       'as', '"div" | "ol" | "section" | "ul"', '"div"', 'Preserves list or section semantics without adding a wrapper.'
     ),
     apiRow(
-      'animation', '"fade" | "slide-up" | "scale"', '"slide-up"', 'Sets the shared entrance treatment for direct children.'
+      'animation', '"fade" | "slide-up" | "scale" | "curtain" | "rule"', '"slide-up"', 'Sets the shared entrance treatment for direct children. Curtain uncovers each child from its bottom edge and settles its direct media; rule draws each child from the start edge.'
+    ),
+    apiRow(
+      'distance', '"sm" | "md" | "lg"', '"md"', 'Sets the travel of slide-up entrances: 0.75rem, 1.5rem, or 3rem.'
     ),
     apiRow(
       'stagger', 'number', '80', 'Sets the delay in milliseconds between direct children.'
     ),
     apiRow('delay', 'number', '0', 'Delays the first child in milliseconds.'),
     apiRow(
-      'duration', '"fast" | "standard" | "slow"', '"slow"', 'Uses the shared Lumen motion duration.'
+      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     ),
     apiRow(
       'once', 'boolean', 'true', 'When false, children transition again when the group re-enters the viewport.'
@@ -3115,11 +3121,14 @@ const apiReferenceByComponent = {
       'as', '"article" | "div" | "section"', '"div"', 'Preserves the semantic root without changing reveal behavior.'
     ),
     apiRow(
-      'animation', '"fade" | "slide-up" | "scale"', '"fade"', 'Sets the reveal transition. UIPrimitives observes the element and reveals it as it enters the viewport.'
+      'animation', '"fade" | "slide-up" | "scale" | "curtain" | "rule"', '"fade"', 'Sets the reveal transition. UIPrimitives observes the element and reveals it as it enters the viewport. Curtain uncovers the content from its bottom edge while direct media settles; rule draws a divider from the start edge. Neither stays clipped once revealed.'
+    ),
+    apiRow(
+      'distance', '"sm" | "md" | "lg"', '"md"', 'Sets the travel of slide-up entrances: 0.75rem, 1.5rem, or 3rem.'
     ),
     apiRow('delay', 'number', '0', 'Delays the entrance in milliseconds.'),
     apiRow(
-      'duration', '"fast" | "standard" | "slow"', '"slow"', 'Uses the shared Lumen motion duration.'
+      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     ),
     apiRow(
       'once', 'boolean', 'true', 'When false, the content transitions again when it re-enters the viewport.'
@@ -3148,7 +3157,7 @@ const apiReferenceByComponent = {
       'offset', 'number', '0', 'Starts the stagger index later so several runs in one heading continue one sequence.'
     ),
     apiRow(
-      'duration', '"fast" | "standard" | "slow"', '"slow"', 'Uses the shared Lumen motion duration.'
+      'duration', '"fast" | "standard" | "slow" | "entrance" | "scene"', '"slow"', 'Uses the shared Lumen motion duration. Entrance and scene suit editorial reveals.'
     )
   ],
   Stat: [

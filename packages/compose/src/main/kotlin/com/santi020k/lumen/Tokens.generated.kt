@@ -29,19 +29,19 @@ data class LumenColorPalette(
 
 object LumenColors {
     val Light = LumenColorPalette(
-        canvas = Color(0xFFF5F4EF),
-        surface = Color(0xFFFDFDFB),
-        surfaceMuted = Color(0xFFECEAE4),
-        surfaceStrong = Color(0xFFDEDAD4),
-        line = Color(0xFFC9C4BB),
-        ink = Color(0xFF182325),
-        inkSoft = Color(0xFF424F52),
-        inkMuted = Color(0xFF546163),
-        brand = Color(0xFF0E6077),
-        brandSolid = Color(0xFF115869),
-        brandSoft = Color(0xFFD8E9E9),
+        canvas = Color(0xFFF9F9FB),
+        surface = Color(0xFFFFFFFF),
+        surfaceMuted = Color(0xFFF0F0F4),
+        surfaceStrong = Color(0xFFE3E3E8),
+        line = Color(0xFFCDCDD5),
+        ink = Color(0xFF1A1A23),
+        inkSoft = Color(0xFF4B4B58),
+        inkMuted = Color(0xFF656572),
+        brand = Color(0xFF4A2CDD),
+        brandSolid = Color(0xFF1A1A23),
+        brandSoft = Color(0xFFEFEDFD),
         onBrand = Color(0xFFFFFFFF),
-        accent = Color(0xFF22624D),
+        accent = Color(0xFF6D2BCA),
         success = Color(0xFF1A704B),
         warning = Color(0xFFAD640B),
         danger = Color(0xFFBF2A22),
@@ -49,19 +49,19 @@ object LumenColors {
     )
 
     val Dark = LumenColorPalette(
-        canvas = Color(0xFF121617),
-        surface = Color(0xFF1B2122),
-        surfaceMuted = Color(0xFF252C2C),
-        surfaceStrong = Color(0xFF343C3D),
-        line = Color(0xFF4C5757),
-        ink = Color(0xFFF2F1ED),
-        inkSoft = Color(0xFFC5CECB),
-        inkMuted = Color(0xFFA8B3B0),
-        brand = Color(0xFF90D9E0),
-        brandSolid = Color(0xFF1A707F),
-        brandSoft = Color(0xFF1E3638),
-        onBrand = Color(0xFFFFFFFF),
-        accent = Color(0xFF89D1B1),
+        canvas = Color(0xFF101014),
+        surface = Color(0xFF19191F),
+        surfaceMuted = Color(0xFF232329),
+        surfaceStrong = Color(0xFF323239),
+        line = Color(0xFF484851),
+        ink = Color(0xFFF4F4F6),
+        inkSoft = Color(0xFFC8C8D0),
+        inkMuted = Color(0xFFA3A3AE),
+        brand = Color(0xFFAA99FF),
+        brandSolid = Color(0xFFF4F4F6),
+        brandSoft = Color(0xFF292442),
+        onBrand = Color(0xFF1A1A23),
+        accent = Color(0xFFCCA1F7),
         success = Color(0xFF59C592),
         warning = Color(0xFFF0B042),
         danger = Color(0xFFF0736A),
@@ -95,19 +95,19 @@ data class LumenChartColorPalette(
 
 object LumenChartColors {
     val Light = LumenChartColorPalette(
-        axis = Color(0xFF546163),
-        grid = Color(0xFFC9C4BB),
-        reference = Color(0xFF424F52),
-        selection = Color(0xFF0E6077),
-        tooltipBackground = Color(0xFF182325),
-        tooltipForeground = Color(0xFFFDFDFB),
-        sequentialLow = Color(0xFFD8E9E9),
-        sequentialMid = Color(0xFF57AABC),
-        sequentialHigh = Color(0xFF0E4453),
+        axis = Color(0xFF656572),
+        grid = Color(0xFFCDCDD5),
+        reference = Color(0xFF4B4B58),
+        selection = Color(0xFF4A2CDD),
+        tooltipBackground = Color(0xFF1A1A23),
+        tooltipForeground = Color(0xFFFFFFFF),
+        sequentialLow = Color(0xFFEFEDFD),
+        sequentialMid = Color(0xFF998AE5),
+        sequentialHigh = Color(0xFF4A2CDD),
         divergingNegative = Color(0xFFBF2A22),
-        divergingMid = Color(0xFFDEDAD4),
-        divergingPositive = Color(0xFF0E6077),
-        series1 = Color(0xFF0E6077),
+        divergingMid = Color(0xFFE3E3E8),
+        divergingPositive = Color(0xFF4A2CDD),
+        series1 = Color(0xFF4A2CDD),
         series2 = Color(0xFF22624D),
         series3 = Color(0xFF8943B1),
         series4 = Color(0xFFD1631A),
@@ -118,19 +118,19 @@ object LumenChartColors {
     )
 
     val Dark = LumenChartColorPalette(
-        axis = Color(0xFFA8B3B0),
-        grid = Color(0xFF4C5757),
-        reference = Color(0xFFC5CECB),
-        selection = Color(0xFF90D9E0),
-        tooltipBackground = Color(0xFFF2F1ED),
-        tooltipForeground = Color(0xFF121617),
-        sequentialLow = Color(0xFF1E3638),
-        sequentialMid = Color(0xFF448E97),
-        sequentialHigh = Color(0xFFB6EAEC),
+        axis = Color(0xFFA3A3AE),
+        grid = Color(0xFF484851),
+        reference = Color(0xFFC8C8D0),
+        selection = Color(0xFFAA99FF),
+        tooltipBackground = Color(0xFFF4F4F6),
+        tooltipForeground = Color(0xFF101014),
+        sequentialLow = Color(0xFF292442),
+        sequentialMid = Color(0xFF624DCB),
+        sequentialHigh = Color(0xFFAA99FF),
         divergingNegative = Color(0xFFF0736A),
-        divergingMid = Color(0xFF343C3D),
-        divergingPositive = Color(0xFF90D9E0),
-        series1 = Color(0xFF90D9E0),
+        divergingMid = Color(0xFF323239),
+        divergingPositive = Color(0xFFAA99FF),
+        series1 = Color(0xFFAA99FF),
         series2 = Color(0xFF89D1B1),
         series3 = Color(0xFFCA95E4),
         series4 = Color(0xFFF19E55),
@@ -163,9 +163,9 @@ object LumenSpacing {
 }
 
 object LumenRadius {
-    val Sm = 6f.dp
-    val Md = 10f.dp
-    val Lg = 12f.dp
+    val Sm = 8f.dp
+    val Md = 12f.dp
+    val Lg = 16f.dp
     val Xl = 16f.dp
     val Size2xl = 20f.dp
     val Size3xl = 24f.dp
@@ -197,8 +197,12 @@ object LumenMotion {
     const val FastDurationMillis = 120
     const val StandardDurationMillis = 160
     const val SlowDurationMillis = 300
+    const val EntranceDurationMillis = 700
+    const val SceneDurationMillis = 1000
     val StandardEasing = LumenCubicBezier(0.32f, 0.72f, 0f, 1f)
     val EmphasizedEasing = LumenCubicBezier(0.22f, 1f, 0.36f, 1f)
+    val InOutEasing = LumenCubicBezier(0.76f, 0f, 0.24f, 1f)
+    val AccelerateEasing = LumenCubicBezier(0.4f, 0f, 1f, 1f)
 }
 
 object LumenElevation {

@@ -29,6 +29,7 @@ import {
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
 import FigmaCommunityLink from '../components/FigmaCommunityLink.astro'
+import HomeLumenSix from '../components/HomeLumenSix.astro'
 import HomePlatformShowcase from '../components/HomePlatformShowcase.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
 import LuDemo from '../components/LuDemo.astro'
@@ -165,6 +166,11 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     <section class="home-hero">
       <div class="home-hero__wash" aria-hidden="true"></div>
       <Stack class="home-hero__copy" gap="none" align="center">
+        <Link class="home-hero__announce" href="#lumen-6">
+          <Badge variant="secondary">New</Badge>
+          <span>Lumen 6 brings a sharper default design</span>
+          <Icon name="arrow-right" />
+        </Link>
         <Eyebrow class="home-hero__eyebrow">
           <Marker variant="success">Open source</Marker>
           <span>{componentCount} primitives</span>
@@ -218,6 +224,8 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
         </div>
       </div>
     </section>
+
+    <HomeLumenSix />
 
     <section class="home-section home-container home-ai" id="ai-native" aria-labelledby="ai-title">
       <ScrollReveal animation="slide-up">
@@ -727,6 +735,33 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     flex-direction: column;
     align-items: center;
     text-align: center;
+  }
+
+  .home-hero__announce {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1.25rem;
+    padding: .3rem .85rem .3rem .3rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: 999px;
+    background: hsl(var(--surface));
+    color: hsl(var(--ink-soft));
+    font-size: .875rem;
+    text-decoration: none;
+    transition: border-color var(--ui-duration-fast) var(--ui-ease), color var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  .home-hero__announce:hover {
+    border-color: hsl(var(--ink-muted));
+    color: hsl(var(--ink));
+  }
+
+  .home-hero__announce :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
   }
 
   .home-hero__eyebrow {

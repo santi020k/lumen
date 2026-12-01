@@ -2,6 +2,7 @@ export const themeStorageKey = 'lumen-theme'
 
 export const siteThemeFamilies = [
   { label: 'Lumen', value: 'lumen', preset: null },
+  { label: 'Classic', value: 'classic', preset: 'classic' },
   { label: 'Santi020k', value: 'santi020k', preset: null },
   { label: 'Santi020k Mono', value: 'santi020k-mono', preset: null },
   { label: 'Studio', value: 'studio', preset: 'studio' },

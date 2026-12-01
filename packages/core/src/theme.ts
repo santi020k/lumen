@@ -1,5 +1,6 @@
 import { lumenCssColorTokens, lumenRadii, lumenSpacing } from './foundations.generated.js'
 import { type LumenThemePreset, lumenThemePresetDefinitions } from './theme-presets.generated.js'
+import { lumenFont, lumenRadius } from './tokens.js'
 
 export { type LumenSurfaceMaterial, type LumenThemePreset, lumenThemePresetDefinitions } from './theme-presets.generated.js'
 
@@ -92,8 +93,12 @@ export const lumenMotionTokenNames = [
   'ui-duration-fast',
   'ui-duration',
   'ui-duration-slow',
+  'ui-duration-entrance',
+  'ui-duration-scene',
   'ui-ease',
-  'ui-ease-emphasized'
+  'ui-ease-emphasized',
+  'ui-ease-in-out',
+  'ui-ease-accelerate'
 ] as const
 
 export const lumenStructureTokenNames = [
@@ -432,21 +437,25 @@ const createGlassThemeTokens = (
 }
 
 const lumenRadiusTokens: Pick<LumenThemeTokens, LumenRadiusTokenName> = {
-  'ui-radius': '0.625rem',
-  'ui-radius-lg': '0.75rem',
-  'ui-radius-sm': '0.375rem'
+  'ui-radius': lumenRadius.base,
+  'ui-radius-lg': lumenRadius.lg,
+  'ui-radius-sm': lumenRadius.sm
 }
 
 const lumenTypographyTokens: Pick<LumenThemeTokens, LumenTypographyTokenName> = {
-  'ui-font': '"Montserrat", "Avenir Next", "Segoe UI", sans-serif'
+  'ui-font': lumenFont
 }
 
 const lumenMotionTokens: Pick<LumenThemeTokens, LumenMotionTokenName> = {
   'ui-duration': '160ms',
+  'ui-duration-entrance': '700ms',
   'ui-duration-fast': '120ms',
+  'ui-duration-scene': '1000ms',
   'ui-duration-slow': '300ms',
   'ui-ease': 'cubic-bezier(0.32, 0.72, 0, 1)',
-  'ui-ease-emphasized': 'cubic-bezier(0.22, 1, 0.36, 1)'
+  'ui-ease-accelerate': 'cubic-bezier(0.4, 0, 1, 1)',
+  'ui-ease-emphasized': 'cubic-bezier(0.22, 1, 0.36, 1)',
+  'ui-ease-in-out': 'cubic-bezier(0.76, 0, 0.24, 1)'
 }
 
 const createShadowTokens = (
@@ -524,7 +533,9 @@ export const createThemePreset = (
     ...createStructureTokens(222, scheme),
     ...definition.effects[scheme],
     'ui-border-width': `${definition.borderWidth}px`,
-    'ui-font': definition.fontFamily.map(family => ['system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`).join(', '),
+    'ui-font': definition.fontFamily
+      .map(family => ['ui-sans-serif', 'system-ui', 'sans-serif'].includes(family) ? family : `"${family}"`)
+      .join(', '),
     'ui-radius-sm': `${lumenRadii.sm / 16 * definition.radiusScale}rem`,
     'ui-radius': `${lumenRadii.md / 16 * definition.radiusScale}rem`,
     'ui-radius-lg': `${lumenRadii.lg / 16 * definition.radiusScale}rem`,

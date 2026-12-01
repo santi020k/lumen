@@ -486,3 +486,12 @@ import Testing
     #expect(LumenTheme(derived, scheme: .dark).statusText(.red) == .red)
     #expect(LumenTheme.light.successForeground == LumenColors.light.onBrand)
 }
+
+@Test func defaultLinksUseAccentSeparatelyFromSolidActions() {
+    for scheme in [LumenColorScheme.light, .dark] {
+        let theme = LumenTheme(preset: .default, scheme: scheme)
+        #expect(theme.linkForeground == theme.colors.brand)
+        #expect(theme.linkForeground != theme.actionFill)
+        #expect(theme.actionFill == theme.colors.brandSolid)
+    }
+}

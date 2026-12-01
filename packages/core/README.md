@@ -118,7 +118,7 @@ Image-comparison helpers use `/image-comparison`; DOM windowing uses
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -626,8 +626,9 @@ if (result !== 'cancelled') element.remove()
 else element.inert = false
 ```
 
-Presets are `fade`, `slide-up`, and `scale`. Durations are `fast`, `standard`, and `slow`; the helper
-reads the matching `--ui-duration-fast`, `--ui-duration`, or `--ui-duration-slow` and
+Presets are `fade`, `slide-up`, and `scale`. Durations are `fast`, `standard`, `slow`, `entrance`,
+and `scene`; the helper reads the matching `--ui-duration-fast`, `--ui-duration`, `--ui-duration-slow`,
+`--ui-duration-entrance`, or `--ui-duration-scene` and
 `--ui-ease-emphasized` CSS tokens, with shared-token fallbacks. Existing transforms and opacity are
 preserved. Use a wrapper when another animation already owns those properties.
 
@@ -699,5 +700,15 @@ outside the root entry so native consumers do not traverse browser behavior.
 ThemeBuilder accepts `fontFamily: 'sans' | 'serif' | 'mono'` for safe system font stacks and
 `elevation: 'flat' | 'default'` to remove shadows or preserve the preset. Omit either to retain
 existing typography and elevation. Both are included in CSS and design-token JSON exports.
-`exportLumenThemePackFigma` also preserves typography and elevation as appearance variables for
-paired round trips.
+`exportLumenThemePackFigma` also preserves typography and elevation as appearance variables for paired round trips.
+
+### Responsive chart category labels
+
+`getLumenChartCategoryTicks(labels, { start, end, positions, fontSize })` selects axis labels
+without changing source observations. `fontSize` is the rendered SVG font size in user units
+(default `11`); use it when a responsive chart increases label size. Long labels are bounded,
+and invalid font sizes use the default. Preserve full category labels in chart descriptions,
+mark titles, and the accessible data table even when the visible axis abbreviates or omits labels.
+
+The web BarChart adapters render regular and compact category-label groups. Container queries
+select the compact group below 480px, matching the larger mobile label style without JavaScript.

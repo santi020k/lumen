@@ -7,14 +7,11 @@ import {
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 
 import { LumenElement, type LumenElementConfig } from '../element-base.js'
+import { lumenMotionDurationClasses } from '../motion-classes.js'
 
 export const lumenSplitTextElementConfig = {
   attributeClasses: {
-    duration: {
-      fast: 'ui-motion-duration-fast',
-      slow: 'ui-motion-duration-slow',
-      standard: 'ui-motion-duration-standard'
-    }
+    duration: lumenMotionDurationClasses
   },
   baseClassName: 'ui-split-text',
   defaults: { duration: 'slow' },

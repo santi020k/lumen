@@ -68,7 +68,9 @@ id="motion-duration"
 options={[
             { value: 'standard', label: 'Standard · 160 ms' },
             { value: 'fast', label: 'Fast · 120 ms' },
-            { value: 'slow', label: 'Slow · 300 ms' }
+            { value: 'slow', label: 'Slow · 300 ms' },
+            { value: 'entrance', label: 'Entrance · 700 ms' },
+            { value: 'scene', label: 'Scene · 1000 ms' }
           ]}
           />
         </Field>
@@ -178,6 +180,12 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
   const initialized = new WeakSet<HTMLElement>()
 
+  const isMotionDuration = (value: string | undefined): value is LumenMotionDuration => {
+    if (value === undefined) return false
+
+    return Object.hasOwn(lumenDurations, value)
+  }
+
   const initializePlayground = () => {
   const root = document.querySelector<HTMLElement>('[data-motion-playground]')
 
@@ -210,11 +218,8 @@ import { animateLumenPresence, lumenDurations } from '@santi020k/lumen-core'
 
       if (presetControl?.value === 'slide-up') preset = 'slide-up'
 
-      let duration: LumenMotionDuration = 'standard'
-
-      if (durationControl?.value === 'fast') duration = 'fast'
-
-      if (durationControl?.value === 'slow') duration = 'slow'
+      const selectedDuration = durationControl?.value
+      const duration: LumenMotionDuration = isMotionDuration(selectedDuration) ? selectedDuration : 'standard'
 
       return { duration, preset, signal: controller.signal }
     }

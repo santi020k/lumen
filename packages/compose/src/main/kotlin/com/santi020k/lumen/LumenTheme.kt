@@ -388,7 +388,7 @@ fun LumenTheme(
     values: LumenThemeValues? = null,
     materialColorScheme: ColorScheme? = null,
     materialColorOverrides: LumenMaterialColorOverrides = LumenMaterialColorOverrides(),
-    typography: Typography = Typography(),
+    typography: Typography = MaterialTheme.typography,
     shapes: Shapes = Shapes(),
     preset: LumenThemePreset = LumenThemePreset.Default,
     content: @Composable () -> Unit
@@ -427,7 +427,9 @@ fun LumenThemeScope(
     val inheritsTypography = typography === MaterialTheme.typography
     val parentTypography = LocalLumenScopedTypography.current
     val baseTypography = parentTypography?.takeIf { it.resolved === typography }?.base ?: typography
-    val themeTypography = theme?.typography
+    val themeTypography = if (theme == null && preset == LumenThemePreset.Default) {
+        LumenThemeTypography("Inter", R.font.lumen_inter, 700, 0f)
+    } else theme?.typography
     val resolvedTypography = remember(baseTypography, themeTypography, inheritsTypography) {
         themeTypography?.let {
             baseTypography.withLumenTypography(it, lumenScopedFontFamily(it, inheritsTypography, Build.VERSION.SDK_INT))

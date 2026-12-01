@@ -197,3 +197,11 @@ iOS renderer themselves. Android source builds and physical-device behavior need
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](../../LICENSE); third-party artwork retains its own notices.
+
+## Button tone visual fixture
+
+In a development native session, open the Metro deep link
+`exp://127.0.0.1:8091/--/button-tone-audit?state=ready` (adjust host and port).
+Use `state=disabled` or `state=loading` for the other states. The fixture follows system
+appearance and text scaling. All three hierarchies and both semantic tones include icon
+buttons; these are disabled during loading because their public API has no loading indicator.

@@ -63,7 +63,8 @@ describe('docs search ranking', () => {
     ['migration v2 v3', '/docs/migrations/v2-to-v3'],
     ['migration v3 v4', '/docs/migrations/v3-to-v4'],
     ['migration v4 v5', '/docs/migrations/v4-to-v5'],
-    ['migration v5 v6', '/docs/migrations/v5-to-v6']
+    ['migration v5 v6', '/docs/migrations/v5-to-v6'],
+    ['lumen classic', '/docs/classic']
   ])('finds the upgrade guide for %s', (query, href) => {
     expect(getMatchedSearchItems(docsSearchIndex, query).some(result => result.href === href)).toBe(true)
   })

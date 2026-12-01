@@ -25,6 +25,21 @@
       "docs": ["docs/releases/v6.0.0.md", "docs/migrating-v5-to-v6.md"]
     },
     {
+      "id": "classic-theme",
+      "kind": "adoption",
+      "area": "classic theme",
+      "currentContract": "Lumen 5 uses warm paper neutrals, a deep teal brand, Montserrat and a 10px base radius as its default look.",
+      "replacement": "Lumen 6 keeps that look as the opt-in Classic theme.",
+      "migration": "To keep the Lumen 5 look, import styles/themes/classic.css and set data-lumen-preset=\"classic\", or use classicTheme, LumenNamedTheme.classic or LumenNamedThemes.Classic natively.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-react-native"
+      ],
+      "evidence": ["packages/lumen/styles/themes/classic.css", "docs/lumen-classic.md"],
+      "docs": ["docs/lumen-classic.md", "docs/migrating-v5-to-v6.md"]
+    },
+    {
       "id": "connected-workflows",
       "kind": "adoption",
       "area": "connected workflows",

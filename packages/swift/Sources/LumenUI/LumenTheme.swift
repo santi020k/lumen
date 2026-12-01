@@ -73,8 +73,15 @@ public struct LumenTheme: Sendable {
         appearance: LumenAppearance? = nil,
         textStyles: LumenTextStyles = LumenTextStyles()
     ) {
+        let typography = LumenThemeTypography(family: "Inter", resource: "Inter")
+        let available = preset == .default && LumenFontRegistry.register(typography)
+        let defaults = LumenTextStyles()
+        let usesDefaultStyles = textStyles.body == defaults.body && textStyles.caption == defaults.caption
+            && textStyles.label == defaults.label && textStyles.title == defaults.title
         self.init(colors: preset.colors(for: scheme), scheme: scheme,
-                  appearance: appearance ?? preset.appearance, textStyles: textStyles)
+                  appearance: appearance ?? preset.appearance,
+                  textStyles: available && usesDefaultStyles ? .resolve(typography, familyAvailable: true) : textStyles)
+        self.fontFamily = available ? typography.family : nil
     }
 
     /// Resolve both the semantic palette and the named theme's component appearance.
@@ -106,11 +113,12 @@ public struct LumenTheme: Sendable {
         return theme
     }
 
-    var linkForeground: Color { named == nil ? colors.brandSolid : colors.brand }
+    var linkForeground: Color { colors.brand }
     var actionFill: Color { named?.inkActions == true ? colors.ink : colors.brandSolid }
     var actionForeground: Color { named?.inkActions == true ? colors.surface : colors.onBrand }
     var successForeground: Color {
-        (scheme == .dark ? named?.darkOnSuccess : named?.lightOnSuccess) ?? colors.onBrand
+        (scheme == .dark ? named?.darkOnSuccess : named?.lightOnSuccess)
+            ?? lumenReadableButtonForeground(background: colors.success, preferred: colors.onBrand)
     }
     func statusText(_ status: Color) -> Color {
         (scheme == .dark ? named?.darkStatusText : named?.lightStatusText) ?? status
@@ -129,8 +137,8 @@ public struct LumenTheme: Sendable {
         return radius.value * appearance.radiusScale
     }
 
-    public static let light = LumenTheme(colors: LumenColors.light, scheme: .light)
-    public static let dark = LumenTheme(colors: LumenColors.dark, scheme: .dark)
+    public static let light = LumenTheme(preset: .default, scheme: .light)
+    public static let dark = LumenTheme(preset: .default, scheme: .dark)
 }
 
 public extension LumenColorPalette {

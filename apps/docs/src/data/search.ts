@@ -420,6 +420,22 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Migrations',
+    description: 'Update packages, run lumen doctor, replace removed surfaces, and adopt the new default design or keep Lumen Classic.',
+    href: '/docs/migrations/v5-to-v6',
+    keywords: normalizeKeywords('migration upgrade v5 v6 version 5 version 6 lumen 6 doctor removed card glass phone countries icons classic default design rollback'),
+    title: 'Migrating from Lumen 5 to Lumen 6',
+    type: 'Recipe'
+  },
+  {
+    category: 'Foundations',
+    description: 'Keep the Lumen 5 appearance on Lumen 6 with the opt-in Classic theme on web and native.',
+    href: '/docs/classic',
+    keywords: normalizeKeywords('lumen classic theme preset lumen 5 look legacy appearance warm teal montserrat keep old design'),
+    title: 'Lumen Classic',
+    type: 'Recipe'
+  },
+  {
+    category: 'Migrations',
     description: 'Upgrade to runtime-only adapters and async Astro enhancement; adopt component CSS and editable recipes.',
     href: '/docs/migrations/v4-to-v5',
     keywords: normalizeKeywords('migration upgrade v4 v5 version 4 version 5 modular selective CSS CLI async runtime recipes rollback'),

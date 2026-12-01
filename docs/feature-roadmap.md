@@ -109,6 +109,29 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### V6 rendered design follow-up
+
+The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent
+button tone, adaptive chart labels, compact preview controls, and illustrated editorial recipes
+with realistic empty/loading/offline states. See the [v6 audit record](releases/v6.0.0.md#rendered-design-audit)
+for captured browser/native evidence and its limits.
+
+- **P1: Complete native host coverage.** SwiftUI and Compose have current-source simulator
+  captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text from before the
+  new default palette/font. Refresh that matrix against the new foundation. React Native's
+  current source compiles, but the available Expo Go host remains blocked at its opening prompt;
+  ArkUI has no DevEco/hdc host. Complete those captures on accessible hosts, and verify icon-only
+  labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
+- **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
+  palette. Extend it to Paper, Voltage, Signal and consumer overrides before claiming visual
+  acceptance across every native theme.
+
+- **P2: Refine template information hierarchy.** Replace generic table “Value” labels with
+  domain labels such as “Progress” and “Order total”; reduce unused height in desktop supporting
+  panels; distinguish editorial secondary headings from the hero; align mobile commerce summaries
+  and compact secondary-action rows. These are polish opportunities from the new default audit,
+  which found no clipping or unreadable text in the reviewed template captures.
+
 ### Rust and Dioxus
 
 `lumen-dioxus` shipped its first wave of components. The remaining Dioxus Native gaps are listed in
@@ -155,7 +178,6 @@ Recipe need examples and interaction tests, not a new primitive.
 - [SwiftUI structured-state verbatim content](archive/native-consumer-backlog-v4.md#swiftui-structured-state-verbatim-content): EmptyState and ErrorState still store localized-key content. Verbatim title/description/reference overloads and their fixtures remain; generic action slots already exist.
 - [SwiftUI semantic icon tones in status labels](archive/native-consumer-backlog-v4.md#swiftui-semantic-icon-tones-in-status-labels): Icon accepts explicit Color and inherits button content color, but has no public semantic-tone initializer. Tone resolution and combined noninteractive status examples remain.
 - [SwiftUI icon-button verbatim accessibility labels](archive/native-consumer-backlog-v4.md#swiftui-icon-button-verbatim-accessibility-labels): IconButton accessible labels remain LocalizedStringKey even though its loading value accepts LumenTextContent. Both named-icon and SF Symbol label overloads remain.
-- [Native button hierarchy and semantic tone](archive/native-consumer-backlog-v4.md#native-button-hierarchy-and-semantic-tone): Button intent still combines hierarchy and color, with a filled danger intent. Independent success/destructive tone across primary, secondary, and quiet hierarchies remains a public-contract proposal.
 - [SwiftUI share-button width and resolved-label contract](archive/native-consumer-backlog-v4.md#swiftui-share-button-width-and-resolved-label-contract): ShareButton has custom-label initializers and localized-key convenience labels, but no explicit full-width/alignment or LumenTextContent convenience contract. System sharing stays host-owned.
 - [SwiftUI divider orientation and contrast contract](archive/native-consumer-backlog-v4.md#swiftui-divider-orientation-and-contrast-contract): Divider remains a horizontal one-point theme-line rectangle. Vertical orientation and semantic media-contrast treatment remain; retain native system-menu dividers.
 - [SwiftUI text-input character-limit contract](archive/native-consumer-backlog-v4.md#swiftui-text-input-character-limit-contract): TextField and Textarea expose no character-limit contract. Specify grapheme counting, validation versus truncation, paste/composition behavior, and counters before implementing an additive API.

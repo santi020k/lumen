@@ -110,6 +110,8 @@ import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
 
 import { AdvancedInputExamples } from './AdvancedInputExamples'
 import { AdaptiveModalExample, EntranceExample, ScreenExample } from './AppStructureExamples'
+import { type ButtonToneAuditState, readButtonToneAuditLink } from './button-tone-audit-link'
+import { ButtonToneAudit } from './ButtonToneAudit'
 import { CatalogParityExamples } from './CatalogParityExamples'
 import { MediaWorkspaceExamples } from './MediaWorkspaceExamples'
 import { MotionExample } from './MotionExample'
@@ -2373,6 +2375,28 @@ const AppShell = ({
 }
 
 const App = (): ReactElement => {
+  const [auditState, setAuditState] = useState<ButtonToneAuditState | null>(null)
+
+  useEffect(() => {
+    if (!__DEV__ || Platform.OS === 'web') return
+
+    const receive = ({ url }: { url: string }): void => {
+      setAuditState(readButtonToneAuditLink(url))
+    }
+
+    Linking.getInitialURL().then(url => {
+      if (url) receive({ url })
+
+      return undefined
+    }).catch(() => undefined)
+
+    const subscription = Linking.addEventListener('url', receive)
+
+    return () => {
+      subscription.remove()
+    }
+  }, [])
+
   const [scheme, setScheme] = useState<ColorScheme>(getInitialColorScheme)
   const [themePreset, setThemePreset] = useState<ThemePreset>(getInitialThemePreset)
   const systemScheme = useColorScheme()
@@ -2386,12 +2410,16 @@ const App = (): ReactElement => {
   return (
     <SafeAreaProvider>
       <LumenProvider theme={theme}>
-        <AppShell
-          onSchemeChange={setScheme}
-          onThemePresetChange={setThemePreset}
-          scheme={scheme}
-          themePreset={themePreset}
-        />
+        {auditState ?
+          <ButtonToneAudit state={auditState} /> :
+          (
+            <AppShell
+              onSchemeChange={setScheme}
+              onThemePresetChange={setThemePreset}
+              scheme={scheme}
+              themePreset={themePreset}
+            />
+          )}
       </LumenProvider>
     </SafeAreaProvider>
   )

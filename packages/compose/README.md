@@ -64,6 +64,34 @@ motion vocabulary as the web, React Native, and SwiftUI adapters.
 becomes false. Reopening during dismissal cancels the exit. Programmatic closure also works with
 `dismissible = false`; `onDismiss` reports user dismissal requests, not controlled state changes.
 
+## Action hierarchy and semantic tone
+
+Solid success actions now choose readable black or white ink when the default on-brand color
+fails 4.5:1 contrast. Explicit theme on-success overrides remain authoritative.
+
+`LumenButton` and both `LumenIconButton` overloads accept optional `tone` independently of `intent`.
+Use `Primary`, `Secondary`, or `Quiet` intent for prominence and `LumenButtonTone.Danger` or
+`LumenButtonTone.Success` for meaning. Quiet semantic actions remain transparent, including when
+disabled; secondary actions retain a muted surface with semantic border and label. Named theme
+status-text and on-success overrides remain active.
+
+```kotlin
+// Present confirmation before performing the destructive operation.
+LumenButton(onClick = ::confirmDelete, tone = LumenButtonTone.Danger) { LumenText("Delete workspace") }
+LumenButton(onClick = ::removeDevice, intent = LumenButtonIntent.Quiet, tone = LumenButtonTone.Danger) {
+    LumenText("Remove device")
+}
+LumenButton(onClick = ::connect, tone = LumenButtonTone.Success) { LumenText("Connect") }
+```
+
+Omitting tone preserves existing hierarchy. An explicit tone overrides the color of legacy
+`Danger`/`Success` intents, which retain primary prominence. Button semantics, labels, loading,
+and disabled handling are unchanged. Tone is visual and does not implement confirmation behavior.
+
+The released 4.x function signatures remain as forwarding overloads, preserving binary and source
+compatibility, including positional content lambdas. The new overloads require an explicit `tone`
+argument (`null` preserves the legacy appearance), so calls without tone remain unambiguous.
+
 ## Install
 
 ### 4.2.0 release notes
@@ -297,7 +325,8 @@ Paper uses compact corners and serif titles. Field uses rounded surfaces and con
 targets stay at least 48 dp. `LumenNamedThemes.Signal` uses Bricolage Grotesque, 1.5 dp line
 outlines on actions and cards, and a solid offset card shadow. `LumenNamedThemes.Kinjar` uses
 Manrope, pill buttons and soft card shadows over an oat canvas with sprout-green actions; its dark
-scheme is a deep blue-green. These four themes apply their
+scheme is a deep blue-green. `LumenNamedThemes.Classic` keeps the Lumen 5 default look: warm
+paper neutrals, a deep teal brand, Montserrat and a 10 dp base radius. These five themes apply their
 heading weight and tracking to display, headline and large title styles. When the scope inherits
 its typography, they also apply their bundled variable font; a `typography` passed to
 `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
@@ -726,3 +755,7 @@ approved GitHub workflow; local verification does not publish an artifact.
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+### Default v6 typography
+
+The v6 default scope uses bundled Inter when it inherits typography on Android 8.0 or later. Explicitly supplied typography keeps its font families, and earlier Android versions keep the inherited system family. Named themes retain their existing typography; Studio and Glass do not opt into the default font.

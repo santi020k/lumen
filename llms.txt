@@ -6,7 +6,9 @@ Use these files first when generating, reviewing, or migrating apps that use Lum
 
 - README.md: public overview and package strategy.
 - docs/ai-usage.md: AI-focused setup, package selection, and component selection.
-- docs/migrating-v5-to-v6.md: removed compatibility aliases, renamed icon names and the lumen doctor checks that find them.
+- docs/migrating-v5-to-v6.md: new default design, removed compatibility aliases, lumen doctor findings and rollback.
+- docs/lumen-classic.md: opt-in Classic theme that keeps the Lumen 5 appearance on web and native.
+- docs/migrating-v4-to-v5.md: runtime-only adapters, async Astro readiness, independently versioned dependencies and consumer recovery.
 - docs/selective-installation.md: component CSS, verified exports, editable wrappers and catalog fallbacks.
 - docs/product-workflow-recipes.md: editable video, code and sharing compositions with application-owned content.
 - docs/interactive-editorial-recipes.md: portable reading, search and image-viewer recipes.
@@ -53,7 +55,7 @@ import UIPrimitives from '@santi020k/lumen-astro/runtime'
 Install the optional @santi020k/lumen CLI separately as a development dependency. React and
 Elements import styles/foundation.css once plus styles/components/<component>.css. Full styles.css
 includes all appearances. For selective styles, import styles/themes/paper.css, styles/themes/field.css, styles/themes/clay.css, styles/themes/luminous.css,
-styles/themes/voltage.css, styles/themes/signal.css, styles/themes/kinjar.css, styles/themes/studio.css, styles/themes/santi020k.css,
+styles/themes/voltage.css, styles/themes/signal.css, styles/themes/kinjar.css, styles/themes/classic.css, styles/themes/studio.css, styles/themes/santi020k.css,
 or styles/effects/glass.css from the web adapter when using that appearance. Use only public selective JavaScript exports; catalog fallbacks may traverse more
 modules. Include styles and registration for conditional content, compound children and runtime markup.
 

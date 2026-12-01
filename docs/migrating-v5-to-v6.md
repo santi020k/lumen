@@ -1,64 +1,92 @@
 # Migrating from Lumen 5 to 6
 
-Lumen 6 removes compatibility aliases and tooling kept for earlier majors. Every removal has a
-direct replacement, and `lumen doctor` finds most of them. Component APIs, token names and adapter
-setup otherwise stay the same. The [Lumen 6 release notes](releases/v6.0.0.md) cover the full scope,
-including new components and themes.
+Lumen 6 brings a new default design and removes compatibility aliases and tooling kept from earlier
+majors.
+Component APIs, token names and application data stay the same. Most applications upgrade in four
+steps: update packages together, run `lumen doctor`, replace removed surfaces, and review the new
+default appearance, or opt into Lumen Classic to keep the Lumen 5 look.
 
-Applications still on Lumen 4 should finish the [v4 → v5 guide](migrating-v4-to-v5.md) first.
+The [release notes](releases/v6.0.0.md) and the [versioned contract](../registry/lumen-6-contract.json)
+are the source of truth for this guide. Lumen 6 has no `lumen migrate v6` source rewrite: every
+change is either a direct replacement that `lumen doctor` reports or an appearance decision you make.
+
+## At a glance
+
+| Area | What changes | Action |
+| --- | --- | --- |
+| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 8/12/16px corners | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic) |
+| Card | `variant="glass"` alias removed | Use `glass`, `glass="subtle"` or `glass="strong"` |
+| PhoneInput | `countries` removed | Pass `countryOptions` |
+| React Popconfirm | Interactive, with a stricter single-trigger contract | Review [React Popconfirm](#react-popconfirm) |
+| Core exports | Color, date-locale and Figma aliases removed | Use the [replacements](#core-exports) |
+| Web icons | 48 renamed Lucide static exports and every old Lucide alias name removed | Use the [current names](#icons) |
+| Native icons | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native | Use the [current names](#icon-names) |
+| Compose | Hidden 4.1 `LumenNamedTheme` binary overloads removed | Recompile; source is unchanged |
+| CLI and MCP | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling) |
+
+## 1. Update packages together
+
+Upgrade the umbrella package and every web adapter in one change. Companion packages, such as React
+Native, tokens, Compose and the brand icons, keep independent version numbers: install the versions
+listed in the [release manifest](../registry/release-manifest.json) rather than assigning 6.0.0 to
+every package.
+
+```bash
+pnpm add @santi020k/lumen-astro@6 @santi020k/lumen-react@6 @santi020k/lumen-elements@6
+pnpm add -D @santi020k/lumen@6
+```
+
+Keep only the adapters your application already uses. Lumen 1.x and 2.x projects should first run
+`npx @santi020k/lumen@5 migrate v2 --dry-run`, then `v3`, `v4` and `v5`, before upgrading to 6.
 `lumen migrate v5` remains available in the Lumen 6 CLI.
 
-## Find affected code
+## 2. Run the doctor
 
-Start from a clean consumer revision and record the installed versions. Install the Lumen 6 CLI as a
-development dependency with your application's package manager, then run the doctor. For pnpm:
-
-```sh
-pnpm add -D @santi020k/lumen@6
-pnpm exec lumen doctor --json
+```bash
+pnpm exec lumen doctor
 ```
 
-Use the [release manifest](../registry/release-manifest.json) for each package's version; companion
-packages may keep independent version numbers. Update only the adapters your application uses.
+The doctor reports each removed surface that your source still uses:
 
-| Doctor id | What it finds | Fix |
-| --- | --- | --- |
-| `removed-icon-export` | Static icon imports that no longer exist | [Static icon exports](#static-icon-exports) |
-| `removed-icon-name` | String icon names that no longer resolve | [Icon names](#icon-names) |
-| `removed-core-export` | Imports of removed core aliases | [Core exports](#core-exports) |
-| `removed-card-glass-variant` | Card `variant="glass"` | [Card](#card) |
-| `removed-phone-countries` | PhoneInput `countries` | [PhoneInput](#phoneinput) |
+| Finding | Severity | What it finds | Fix |
+| --- | --- | --- | --- |
+| `removed-icon-export` | Error | Static icon imports that no longer exist; the finding names the replacement | [Static icon exports](#static-icon-exports) |
+| `removed-icon-name` | Advisory | String icon names that no longer resolve, including `brand:x` | [Icon names](#icon-names) |
+| `removed-core-export` | Error | Imports of removed core aliases | [Core exports](#core-exports) |
+| `removed-card-glass-variant` | Advisory | A Lumen Card that still passes `variant="glass"` | [Card glass](#card-glass) |
+| `removed-phone-countries` | Advisory | A Lumen PhoneInput that still passes `countries` | [PhoneInput countries](#phoneinput-countries) |
 
 The doctor reads source text. It can't follow dynamic values, spreads or names built at runtime, so
-review those by hand.
+review those by hand. The Lumen 1.x and 2.x checks `deprecated-surface-glass`,
+`deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and
+`removed-root-export` no longer run; remove them from any CI allowlist.
 
-## Components
+## 3. Replace removed surfaces
 
-### Card
+### Card glass
 
-Card no longer accepts `variant="glass"` in Astro, React, Elements or Dioxus (`CardVariant::Glass`).
-Use the `glass` prop instead: `glass`, `glass="subtle"` or `glass="strong"`. `Stat variant="glass"`
-is unchanged.
-
-```tsx
-<Card glass="subtle">…</Card>
+```diff
+- <Card variant="glass">Supporting controls</Card>
++ <Card glass="subtle">Supporting controls</Card>
 ```
 
-### PhoneInput
+`glass` alone selects the default strength. `Stat variant="glass"` is unchanged.
 
-React and Astro PhoneInput no longer accept `countries`. Pass `countryOptions` with
-`LumenPhoneCountry[]` instead, and drop per-option `disabled` values:
+### PhoneInput countries
 
 ```tsx
-const countryOptions = ['CO', 'MX', 'US']
-  .map(code => getLumenPhoneCountry(code, { locale: 'en-US' }))
-  .filter(country => country !== undefined)
+import { getLumenPhoneCountry, type LumenPhoneCountry } from '@santi020k/lumen-core'
 
-<PhoneInput countryOptions={countryOptions} value={phone} onValueChange={setPhone} />
+const countryOptions = ['US', 'CA', 'MX']
+  .map(code => getLumenPhoneCountry(code))
+  .filter((country): country is LumenPhoneCountry => country !== null)
+
+<PhoneInput countryOptions={countryOptions} name="phone" />
 ```
 
-When `countryOptions` stops offering the selected country, React PhoneInput falls back to the
-default country, else the first option, and reports the change through `onValueChange`.
+Per-option `disabled` is no longer supported. When `countryOptions` no longer offers the selected
+country, React PhoneInput falls back to the default country, else the first option, and reports
+the change through `onValueChange`.
 
 ### React Popconfirm
 
@@ -73,7 +101,7 @@ React Popconfirm is now interactive, and its trigger contract is stricter:
 React HoverCard now accepts `PopoverTrigger` and `PopoverPanel` children with controlled or
 uncontrolled visibility. Existing static children keep working.
 
-## Core exports
+### Core exports
 
 These aliases are removed from `@santi020k/lumen-core`. Each replacement has the same value, except
 `exportThemeFigmaVariables`, whose replacement has a different signature (see its row).
@@ -89,12 +117,12 @@ These aliases are removed from `@santi020k/lumen-core`. Each replacement has the
 | `resolveLumenDateLocale` | `resolveLumenLocale` |
 | `exportThemeFigmaVariables` | `exportLumenThemePackFigma(pack)` from `@santi020k/lumen-core`, which takes a `LumenThemePack` and returns light and dark modes; for single-mode theme builder output use `exportThemeBuilderValue(tokens, scheme, 'figma')` |
 
-## Icons
+### Icons
 
 Lumen 6 drops the old names kept for icons that Lucide renamed. The artwork is unchanged; only the
 names move.
 
-### Static icon exports
+#### Static icon exports
 
 These static exports are removed from `@santi020k/lumen-core/icon-data` and
 `@santi020k/lumen-react/icons`. `removed-icon-export` reports each import with its replacement.
@@ -155,7 +183,7 @@ These static exports are removed from `@santi020k/lumen-core/icon-data` and
 
 </details>
 
-### Icon names
+#### Icon names
 
 Web icon names passed as strings, such as `icon="…"` or `name="…"`, now resolve only canonical
 Lucide kebab-case names. Older Lucide alias names no longer resolve. For example, use `house`
@@ -225,7 +253,12 @@ Swift `switch` statements over `LumenIconName`.
 
 </details>
 
-## Tooling and native binaries
+### Compose binaries
+
+Compose consumers compiled against Compose 4.1 must recompile because hidden `LumenNamedTheme`
+constructor and `copy` overloads were removed. Source code needs no change.
+
+### Retired tooling
 
 | Removed | Replacement |
 | --- | --- |
@@ -233,33 +266,80 @@ Swift `switch` statements over `LumenIconName`.
 | `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*` and `LumenV2*` exports | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, before upgrading Lumen 1.x or 2.x projects |
 | Doctor ids `deprecated-surface-glass`, `deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and `removed-root-export` | None. These Lumen 1.x and 2.x checks are gone; remove them from doctor configuration and CI allowlists |
 | MCP `lumen_get_migration` with `targetVersion: "4.0.0"` | Request `"5.0.0"` or `"6.0.0"`. The default is `"6.0.0"` |
-| Hidden Compose 4.1 `LumenNamedTheme` constructor and `copy` overloads | Recompile binaries built against Compose 4.1. Source code needs no change |
 
 The Lumen 6 CLI doesn't read `.lumen/migrations-v4.json`. Keep the file while you still run the
 Lumen 5 CLI's v4 migration for that project.
 
-## Appearance
+## 4. Review the new default appearance
 
-Lumen 6 also changes how some surfaces look. The santi020k themes adopt the neutral palette and
-Inter typography from `@santi020k/theme` 4, and Clay, Luminous, Voltage, Signal and Kinjar join the
-optional themes. Default token names and control dimensions stay the same. If you override the
-santi020k palette or fonts, compare those overrides with the exported tokens. See
-[dependency and appearance decisions](releases/v6.0.0.md#dependency-and-appearance-decisions).
+Applications that use the default Lumen tokens adopt the new design on upgrade; no preset or new
+import is needed. The default foundation now uses:
 
-## Verify the upgrade
+- cool near-white surfaces in light mode and graphite surfaces in dark mode;
+- flat ink fills for primary actions, with violet for links, focus, selection and chart emphasis;
+- Inter, self-hosted from the shared font catalog on the web and bundled for native adapters;
+- 8px, 12px and 16px corner sizes, flatter default cards and opaque tonal grouping for muted cards.
 
-- [ ] `lumen doctor --json` reports none of the ids above.
-- [ ] Types, lint, tests and builds pass with the updated manifest and lockfile.
-- [ ] No source passes Card `variant="glass"` or PhoneInput `countries`.
-- [ ] Icons render in every route, including names that come from data or configuration.
-- [ ] Swift and Compose targets compile, and React Native screens render their icons.
-- [ ] React Popconfirm triggers open, confirm, cancel and restore focus with the keyboard.
-- [ ] Visual baselines are reviewed for each theme the application ships, in light and dark.
-- [ ] Scripts, CI and agent prompts no longer call `lumen migrate v2`, `v3` or `v4`, or request MCP
-  migration target `4.0.0`.
+Token names do not change, and custom theme overrides remain authoritative. Named themes such as
+Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Studio and santi020k keep their own palettes.
 
-## Recovery
+Review these areas before accepting new visual baselines:
 
-Restore the consumer manifest, lockfile and reviewed source changes together to the previous
-known-good revision. Lumen 5 packages stay published, so you can pin them while you finish the
-upgrade.
+1. Product colors placed beside Lumen surfaces, such as logos, illustrations and charts.
+2. Custom `--brand`, `--ui-font` or radius overrides that assumed the Lumen 5 values.
+3. Success and danger buttons inside nested custom themes; check the actual foreground/background
+   contrast in both schemes.
+4. React Native: register Inter with the host if you want it. Without registration, text uses the
+   system font. Android keeps its system fallback unless static Inter weights are registered.
+
+## Keep the Lumen 5 look with Classic
+
+Lumen Classic is the Lumen 5 default, shipped as an opt-in named theme: warm paper neutrals, a deep
+teal brand, Montserrat and 10px radii. Adopt it when you want the new components and fixes without
+an appearance change. See the [Lumen Classic guide](lumen-classic.md) for details.
+
+```astro
+---
+import '@santi020k/lumen-astro/styles/themes/classic.css'
+---
+
+<html data-theme="lumen-light" data-lumen-preset="classic">
+```
+
+| Platform | Use Classic |
+| --- | --- |
+| Astro, React, Elements | Import `styles/themes/classic.css` from your adapter and set `data-lumen-preset="classic"` on the root or a section |
+| React Native | `import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'`, then `<LumenProvider definition={classicTheme}>` |
+| SwiftUI | `.lumenThemeScope(.classic)` |
+| Compose | `LumenThemeScope(theme = LumenNamedThemes.Classic)` |
+
+The full `styles.css` already includes Classic, so only the preset attribute is needed there.
+
+## 5. Adopt new capabilities when ready
+
+None of these is required for the upgrade:
+
+- Button `tone="danger"` or `tone="success"` sets semantic color independently of prominence, for
+  example `variant="ghost" tone="danger"` for a quiet destructive action.
+- Dialog `layout="responsive"` stays centered on wide screens and becomes a bottom drawer at 40rem
+  and below.
+- Clay, Luminous, Voltage, Signal and KinJar are optional product themes on web and native.
+- `lumen create` and the [Create](create.md) page generate new projects; use `--dry-run` and a new
+  destination. Existing applications don't need to regenerate source.
+
+## 6. Verify
+
+- Run your type checks, tests and build with the new versions.
+- Compare key screens in light and dark at phone and desktop widths, with and without Classic.
+- Check keyboard focus, enlarged text and reduced motion on custom compositions.
+- For native apps, rebuild with the new Swift package or Maven artifact and check one screen per theme.
+- Run `lumen doctor --json` again and confirm none of the findings above remain.
+- Check that icons render in every route, including names that come from data or configuration.
+- Check that React Popconfirm triggers open, confirm, cancel and restore focus with the keyboard.
+- Remove `lumen migrate v2`, `v3` and `v4` calls and MCP migration target `4.0.0` from scripts, CI
+  and agent prompts.
+
+## Roll back
+
+Pin the previously working Lumen 5 versions and revert the source replacements in one change.
+Lumen 6 does not migrate application data, so rolling back affects only code and appearance.
