@@ -325,7 +325,8 @@ Paper uses compact corners and serif titles. Field uses rounded surfaces and con
 targets stay at least 48 dp. `LumenNamedThemes.Signal` uses Bricolage Grotesque, 1.5 dp line
 outlines on actions and cards, and a solid offset card shadow. `LumenNamedThemes.Kinjar` uses
 Manrope, pill buttons and soft card shadows over an oat canvas with sprout-green actions; its dark
-scheme is a deep blue-green. These four themes apply their
+scheme is a deep blue-green. `LumenNamedThemes.Classic` keeps the Lumen 5 default look: warm
+paper neutrals, a deep teal brand, Montserrat and a 10 dp base radius. These five themes apply their
 heading weight and tracking to display, headline and large title styles. When the scope inherits
 its typography, they also apply their bundled variable font; a `typography` passed to
 `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier

@@ -4584,6 +4584,7 @@ public final class com/santi020k/lumen/LumenNamedTheme {
 public final class com/santi020k/lumen/LumenNamedThemes {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/santi020k/lumen/LumenNamedThemes;
+	public final fun getClassic ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getClay ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getField ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getKinjar ()Lcom/santi020k/lumen/LumenNamedTheme;

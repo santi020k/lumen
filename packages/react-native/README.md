@@ -464,6 +464,13 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+### Classic
+
+Import `classicTheme` from `/themes/classic` to keep the Lumen 5 default look: warm paper neutrals,
+a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic keeps the default
+rounded controls, flat surfaces and comfortable density. Register its bundled Montserrat font as
+described below, or set `typography: null` to keep system fonts.
+
 ### Luminous, Voltage, Signal and KinJar
 
 Import `luminousTheme`, `voltageTheme`, `signalTheme` and `kinjarTheme` from `/themes/luminous`,
@@ -493,8 +500,8 @@ render themed text. To keep system fonts everywhere, set `typography: null`, as 
 **Android keeps the system font by default.** Each bundled font is one variable TrueType file.
 React Native Android reads asset fonts only as `fonts/<family>.ttf` for regular text and
 `fonts/<family>_bold.ttf` for weights from 700. It does not set the variable weight axis. With these
-files, body text would use the file's default instance (Manrope ExtraLight, Bricolage Grotesque
-ExtraBold) and headings would fall back to the system font. Heading weight and tracking still
+files, body text would use the file's default instance (Manrope ExtraLight, Montserrat Thin,
+Bricolage Grotesque ExtraBold) and headings would fall back to the system font. Heading weight and tracking still
 apply on Android.
 
 To use a theme font on Android, register static weights under your own family name. For example, use

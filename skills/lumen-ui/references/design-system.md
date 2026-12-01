@@ -39,7 +39,8 @@ individually. Keep foreground/background contrast valid in both light and dark m
   `styles/themes/clay.css` for the warm Clay product palette,
   `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css` or
   `styles/themes/kinjar.css` for the Luminous, dense Voltage, expressive Signal or warm family and
-  education KinJar product themes, which self-host their fonts,
+  education KinJar product themes, which self-host their fonts, `styles/themes/classic.css` for the
+  opt-in Classic theme that keeps the Lumen 5 default look with Montserrat,
   `styles/themes/studio.css` for Studio, `styles/themes/santi020k.css` for the docs palette and
   branded Code, or `styles/effects/glass.css` for glass surfaces. Full `styles.css` includes every appearance.
 

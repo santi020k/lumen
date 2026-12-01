@@ -3317,6 +3317,15 @@
           "experimental": [],
           "deprecated": []
         },
+        "./themes/classic": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/classic.ts",
+          "supported": [
+            "classicTheme"
+          ],
+          "experimental": [],
+          "deprecated": []
+        },
         "./themes/clay": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/clay.ts",

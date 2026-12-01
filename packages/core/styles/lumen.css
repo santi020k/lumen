@@ -15,6 +15,7 @@
 @import "./themes/voltage.css";
 @import "./themes/signal.css";
 @import "./themes/kinjar.css";
+@import "./themes/classic.css";
 
 /* The default face is self-hosted; it loads only when an interface uses it. */
 @font-face {
