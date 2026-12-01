@@ -33,7 +33,7 @@
 }
 
 @layer lumen.components {
-.ui-world-map__plot { display: block; width: calc(100% * var(--ui-world-map-zoom, 1)); max-width: none; height: auto; }
+.ui-world-map__plot { display: block; width: calc(100% * var(--ui-world-map-zoom, 1)); max-width: none; height: auto; transition-property: none; }
 }
 
 @layer lumen.components {

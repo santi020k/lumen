@@ -8,7 +8,9 @@
   .ui-world-map__viewport[data-pan-enabled="true"], .ui-world-map__viewport[data-pan-enabled="true"] .ui-world-map__country { cursor: grab; user-select: none; }
   .ui-world-map__viewport[data-panning], .ui-world-map__viewport[data-panning] .ui-world-map__country { cursor: grabbing; }
   .ui-world-map__viewport:focus-visible { outline: 2px solid hsl(var(--brand)); outline-offset: -2px; }
-  .ui-world-map__plot { display: block; width: calc(100% * var(--ui-world-map-zoom, 1)); max-width: none; height: auto; }
+  /* Zoom writes the scroll position right after the width changes. Opt out of transitions so the
+     global reduced-motion reset (1ms on every property) cannot defer the width and clamp the scroll. */
+  .ui-world-map__plot { display: block; width: calc(100% * var(--ui-world-map-zoom, 1)); max-width: none; height: auto; transition-property: none; }
   .ui-world-map__zoom-controls { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: .5rem; }
   .ui-world-map__zoom-controls button { min-width: 2.75rem; min-height: 2.75rem; }
   .ui-world-map__zoom-controls output { min-width: 3rem; text-align: center; font-variant-numeric: tabular-nums; }
