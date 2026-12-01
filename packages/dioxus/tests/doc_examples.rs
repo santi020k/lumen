@@ -1305,4 +1305,696 @@ mod examples {
             assert!(!html.trim().is_empty(), "the Illustration example rendered nothing");
         }
     }
+
+    mod navigation_app_header {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                AppHeader {
+                    sticky: true,
+                    leading: rsx! { Button { aria_label: "Toggle sidebar", size: ButtonSize::Icon, variant: ButtonVariant::Ghost, "≡" } },
+                    status: rsx! { Badge { variant: BadgeVariant::Success, "Live" } },
+                    actions: rsx! { Button { size: ButtonSize::Sm, "New project" } },
+                    Breadcrumb { items: vec![BreadcrumbItem::link("Workspace", "/"), BreadcrumbItem::text("Projects")] }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AppHeader example rendered nothing");
+        }
+    }
+
+    mod navigation_back_to_top {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                BackToTop { aria_label: "Back to top", reveal_after: 400.0, focus_target: "#main", "↑" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the BackToTop example rendered nothing");
+        }
+    }
+
+    mod navigation_breadcrumb {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Breadcrumb {
+                    items: vec![
+                        BreadcrumbItem::link("Home", "/"),
+                        BreadcrumbItem::link("Docs", "/docs"),
+                        BreadcrumbItem::text("Navigation"),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Breadcrumb example rendered nothing");
+        }
+    }
+
+    mod navigation_button_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ButtonGroup { aria_label: "Alignment", role: "group",
+                    Button { variant: ButtonVariant::Outline, "Left" }
+                    Button { variant: ButtonVariant::Outline, "Right" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ButtonGroup example rendered nothing");
+        }
+    }
+
+    mod navigation_button_link {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ButtonLink { href: "/start", "Get started" }
+                ButtonLink { href: "/docs", variant: ButtonLinkVariant::Secondary, "Docs" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ButtonLink example rendered nothing");
+        }
+    }
+
+    mod navigation_command {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut last = use_signal(String::new);
+
+            rsx! {
+                Command {
+                    CommandInput { aria_label: "Command search", placeholder: "Type a command..." }
+                    CommandList {
+                        CommandItem { onclick: move |_| last.set("docs".into()), "Open documentation" }
+                        CommandItem { onclick: move |_| last.set("theme".into()), "Toggle theme" }
+                    }
+                    CommandEmpty { "No results" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Command example rendered nothing");
+        }
+    }
+
+    mod navigation_context_navigation {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ContextNavigation {
+                    context: rsx! { Badge { "Web" } },
+                    NavigationMenu { aria_label: "Web documentation",
+                        NavigationMenuLink { current: true, href: "/docs/web", "Overview" }
+                        NavigationMenuLink { href: "/docs/components", "Components" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ContextNavigation example rendered nothing");
+        }
+    }
+
+    mod navigation_copy_button {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                CopyButton { value: "cargo add lumen-dioxus", "Copy install command" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CopyButton example rendered nothing");
+        }
+    }
+
+    mod navigation_heading_anchor {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                HeadingAnchor { id: "install", "Install" }
+                HeadingAnchor { id: "usage", level: HeadingAnchorLevel::H3, label: "Usage notes", "Usage" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the HeadingAnchor example rendered nothing");
+        }
+    }
+
+    mod navigation_language_toggle {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut language = use_signal(|| "en".to_string());
+
+            rsx! {
+                LanguageToggle { value: language(), on_value_change: move |next| language.set(next) }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the LanguageToggle example rendered nothing");
+        }
+    }
+
+    mod navigation_link {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Link { href: "/docs", "Docs" }
+                Link { href: "https://santi020k.com", new_tab: true, "santi020k" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Link example rendered nothing");
+        }
+    }
+
+    mod navigation_load_more {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut items = use_signal(|| 10_u64);
+
+            rsx! {
+                ul { id: "feed",
+                    for index in 0..items() {
+                        li { key: "{index}", "Item {index}" }
+                    }
+                }
+                LoadMore {
+                    target: "feed",
+                    item_count: items(),
+                    has_more: items() < 30,
+                    on_load_more: move |_| items += 10,
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the LoadMore example rendered nothing");
+        }
+    }
+
+    mod navigation_menubar {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut last = use_signal(String::new);
+
+            rsx! {
+                Menubar { aria_label: "Application",
+                    MenubarItem { onclick: move |_| last.set("File".into()), "File" }
+                    MenubarItem { onclick: move |_| last.set("Edit".into()), "Edit" }
+                    MenubarItem { disabled: true, "Help" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Menubar example rendered nothing");
+        }
+    }
+
+    mod navigation_navigation_menu {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                NavigationMenu { aria_label: "Primary",
+                    NavigationMenuLink { current: true, href: "/docs", "Docs" }
+                    NavigationMenuLink { href: "/components", "Components" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the NavigationMenu example rendered nothing");
+        }
+    }
+
+    mod navigation_page_nav {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                PageNav {
+                    previous: PageNavLink::new("/docs/alerts", "Alerts"),
+                    next: PageNavLink::new("/docs/buttons", "Buttons"),
+                    position: "Part 2 of 5",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the PageNav example rendered nothing");
+        }
+    }
+
+    mod navigation_pagination {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut page = use_signal(|| 5_u64);
+
+            rsx! {
+                Pagination { current: page(), total: 12, on_page_change: move |next| page.set(next) }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Pagination example rendered nothing");
+        }
+    }
+
+    mod navigation_selection_bar {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut selected = use_signal(|| 3_u64);
+
+            rsx! {
+                SelectionBar {
+                    count: selected(),
+                    label: SelectionBarCountLabel::plural("{count} file selected", "{count} files selected"),
+                    on_clear: move |()| selected.set(0),
+                    Button { size: ButtonSize::Sm, "Archive" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SelectionBar example rendered nothing");
+        }
+    }
+
+    mod navigation_share_links {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ShareLinks { title: "Lumen", url: "https://lumen.santi020k.com" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ShareLinks example rendered nothing");
+        }
+    }
+
+    mod navigation_sidebar {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Sidebar { aria_label: "Mail",
+                    nav {
+                        SidebarItem { current: true, href: "/inbox", label: "Inbox", badge: "12" }
+                        SidebarItem { href: "/drafts", label: "Drafts" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Sidebar example rendered nothing");
+        }
+    }
+
+    mod navigation_sidebar_item {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SidebarItem { current: true, href: "/inbox", label: "Inbox", description: "All mail", badge: "12" }
+                SidebarItem { disabled: true, href: "/spam", label: "Spam" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SidebarItem example rendered nothing");
+        }
+    }
+
+    mod navigation_site_footer {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SiteFooter {
+                    brand: rsx! { strong { "Lumen" } },
+                    legal: rsx! { Link { href: "https://santi020k.com", "santi020k" } },
+                    div { "data-slot": "site-footer-group",
+                        h2 { "Docs" }
+                        ul {
+                            li { a { href: "/docs", "Getting started" } }
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SiteFooter example rendered nothing");
+        }
+    }
+
+    mod navigation_site_header {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut theme = use_signal(|| "light".to_string());
+
+            rsx! {
+                SiteHeader {
+                    brand: rsx! { a { href: "/", "Lumen" } },
+                    actions: rsx! { ThemeToggle { value: theme(), on_value_change: move |next| theme.set(next) } },
+                    a { href: "/docs", "Docs" }
+                    a { href: "/components", "Components" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SiteHeader example rendered nothing");
+        }
+    }
+
+    mod navigation_skip_link {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SkipLink { href: "#main", "Skip to content" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SkipLink example rendered nothing");
+        }
+    }
+
+    mod navigation_speed_dial {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut last = use_signal(String::new);
+
+            rsx! {
+                SpeedDial {
+                    actions: vec![SpeedDialAction::new("Edit").icon("pencil"), SpeedDialAction::new("Share").icon("share-2")],
+                    on_action: move |value| last.set(value),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SpeedDial example rendered nothing");
+        }
+    }
+
+    mod navigation_stepper {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Stepper {
+                    current_step: 1,
+                    steps: vec!["Cart".into(), StepperStep::new("Shipping", "Address and speed"), "Payment".into()],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Stepper example rendered nothing");
+        }
+    }
+
+    mod navigation_anchor {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut active = use_signal(|| "#install".to_string());
+
+            rsx! {
+                Anchor {
+                    value: active(),
+                    on_value_change: move |href| active.set(href),
+                    items: vec![AnchorLink::new("#install", "Install"), AnchorLink::new("#usage", "Usage").depth(2)],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Anchor example rendered nothing");
+        }
+    }
+
+    mod navigation_swipe_card {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut card = use_signal(|| 0_u32);
+
+            rsx! {
+                SwipeCard {
+                    key: "{card}",
+                    label: "Recipe suggestion",
+                    on_swipe: move |_| card += 1,
+                    "Recipe {card}"
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SwipeCard example rendered nothing");
+        }
+    }
+
+    mod navigation_theme_toggle {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut theme = use_signal(|| "light".to_string());
+
+            rsx! {
+                div { "data-theme": theme(),
+                    ThemeToggle { value: theme(), on_value_change: move |next| theme.set(next) }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ThemeToggle example rendered nothing");
+        }
+    }
+
+    mod navigation_toggle {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut bold = use_signal(|| false);
+
+            rsx! {
+                Toggle { pressed: bold(), on_pressed_change: move |next| bold.set(next), aria_label: "Bold", "B" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Toggle example rendered nothing");
+        }
+    }
+
+    mod navigation_toggle_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                ToggleGroup { aria_label: "Alignment", role: "group",
+                    Toggle { default_pressed: true, "Left" }
+                    Toggle { "Center" }
+                    Toggle { "Right" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ToggleGroup example rendered nothing");
+        }
+    }
 }

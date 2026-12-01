@@ -226,5 +226,125 @@
   "Illustration": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Illustration { variant: IllustrationVariant::Success, label: \"Published\" }\n    }\n}",
     "group": "motion"
+  },
+  "AppHeader": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AppHeader {\n            sticky: true,\n            leading: rsx! { Button { aria_label: \"Toggle sidebar\", size: ButtonSize::Icon, variant: ButtonVariant::Ghost, \"≡\" } },\n            status: rsx! { Badge { variant: BadgeVariant::Success, \"Live\" } },\n            actions: rsx! { Button { size: ButtonSize::Sm, \"New project\" } },\n            Breadcrumb { items: vec![BreadcrumbItem::link(\"Workspace\", \"/\"), BreadcrumbItem::text(\"Projects\")] }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "BackToTop": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        BackToTop { aria_label: \"Back to top\", reveal_after: 400.0, focus_target: \"#main\", \"↑\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "Breadcrumb": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Breadcrumb {\n            items: vec![\n                BreadcrumbItem::link(\"Home\", \"/\"),\n                BreadcrumbItem::link(\"Docs\", \"/docs\"),\n                BreadcrumbItem::text(\"Navigation\"),\n            ],\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "ButtonGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ButtonGroup { aria_label: \"Alignment\", role: \"group\",\n            Button { variant: ButtonVariant::Outline, \"Left\" }\n            Button { variant: ButtonVariant::Outline, \"Right\" }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "ButtonLink": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ButtonLink { href: \"/start\", \"Get started\" }\n        ButtonLink { href: \"/docs\", variant: ButtonLinkVariant::Secondary, \"Docs\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "Command": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut last = use_signal(String::new);\n\n    rsx! {\n        Command {\n            CommandInput { aria_label: \"Command search\", placeholder: \"Type a command...\" }\n            CommandList {\n                CommandItem { onclick: move |_| last.set(\"docs\".into()), \"Open documentation\" }\n                CommandItem { onclick: move |_| last.set(\"theme\".into()), \"Toggle theme\" }\n            }\n            CommandEmpty { \"No results\" }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "ContextNavigation": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ContextNavigation {\n            context: rsx! { Badge { \"Web\" } },\n            NavigationMenu { aria_label: \"Web documentation\",\n                NavigationMenuLink { current: true, href: \"/docs/web\", \"Overview\" }\n                NavigationMenuLink { href: \"/docs/components\", \"Components\" }\n            }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "CopyButton": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CopyButton { value: \"cargo add lumen-dioxus\", \"Copy install command\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "HeadingAnchor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        HeadingAnchor { id: \"install\", \"Install\" }\n        HeadingAnchor { id: \"usage\", level: HeadingAnchorLevel::H3, label: \"Usage notes\", \"Usage\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "LanguageToggle": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut language = use_signal(|| \"en\".to_string());\n\n    rsx! {\n        LanguageToggle { value: language(), on_value_change: move |next| language.set(next) }\n    }\n}",
+    "group": "navigation"
+  },
+  "Link": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Link { href: \"/docs\", \"Docs\" }\n        Link { href: \"https://santi020k.com\", new_tab: true, \"santi020k\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "LoadMore": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut items = use_signal(|| 10_u64);\n\n    rsx! {\n        ul { id: \"feed\",\n            for index in 0..items() {\n                li { key: \"{index}\", \"Item {index}\" }\n            }\n        }\n        LoadMore {\n            target: \"feed\",\n            item_count: items(),\n            has_more: items() < 30,\n            on_load_more: move |_| items += 10,\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "Menubar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut last = use_signal(String::new);\n\n    rsx! {\n        Menubar { aria_label: \"Application\",\n            MenubarItem { onclick: move |_| last.set(\"File\".into()), \"File\" }\n            MenubarItem { onclick: move |_| last.set(\"Edit\".into()), \"Edit\" }\n            MenubarItem { disabled: true, \"Help\" }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "NavigationMenu": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        NavigationMenu { aria_label: \"Primary\",\n            NavigationMenuLink { current: true, href: \"/docs\", \"Docs\" }\n            NavigationMenuLink { href: \"/components\", \"Components\" }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "PageNav": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        PageNav {\n            previous: PageNavLink::new(\"/docs/alerts\", \"Alerts\"),\n            next: PageNavLink::new(\"/docs/buttons\", \"Buttons\"),\n            position: \"Part 2 of 5\",\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "Pagination": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut page = use_signal(|| 5_u64);\n\n    rsx! {\n        Pagination { current: page(), total: 12, on_page_change: move |next| page.set(next) }\n    }\n}",
+    "group": "navigation"
+  },
+  "SelectionBar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut selected = use_signal(|| 3_u64);\n\n    rsx! {\n        SelectionBar {\n            count: selected(),\n            label: SelectionBarCountLabel::plural(\"{count} file selected\", \"{count} files selected\"),\n            on_clear: move |()| selected.set(0),\n            Button { size: ButtonSize::Sm, \"Archive\" }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "ShareLinks": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ShareLinks { title: \"Lumen\", url: \"https://lumen.santi020k.com\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "Sidebar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Sidebar { aria_label: \"Mail\",\n            nav {\n                SidebarItem { current: true, href: \"/inbox\", label: \"Inbox\", badge: \"12\" }\n                SidebarItem { href: \"/drafts\", label: \"Drafts\" }\n            }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "SidebarItem": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SidebarItem { current: true, href: \"/inbox\", label: \"Inbox\", description: \"All mail\", badge: \"12\" }\n        SidebarItem { disabled: true, href: \"/spam\", label: \"Spam\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "SiteFooter": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SiteFooter {\n            brand: rsx! { strong { \"Lumen\" } },\n            legal: rsx! { Link { href: \"https://santi020k.com\", \"santi020k\" } },\n            div { \"data-slot\": \"site-footer-group\",\n                h2 { \"Docs\" }\n                ul {\n                    li { a { href: \"/docs\", \"Getting started\" } }\n                }\n            }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "SiteHeader": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut theme = use_signal(|| \"light\".to_string());\n\n    rsx! {\n        SiteHeader {\n            brand: rsx! { a { href: \"/\", \"Lumen\" } },\n            actions: rsx! { ThemeToggle { value: theme(), on_value_change: move |next| theme.set(next) } },\n            a { href: \"/docs\", \"Docs\" }\n            a { href: \"/components\", \"Components\" }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "SkipLink": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SkipLink { href: \"#main\", \"Skip to content\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "SpeedDial": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut last = use_signal(String::new);\n\n    rsx! {\n        SpeedDial {\n            actions: vec![SpeedDialAction::new(\"Edit\").icon(\"pencil\"), SpeedDialAction::new(\"Share\").icon(\"share-2\")],\n            on_action: move |value| last.set(value),\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "Stepper": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Stepper {\n            current_step: 1,\n            steps: vec![\"Cart\".into(), StepperStep::new(\"Shipping\", \"Address and speed\"), \"Payment\".into()],\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "Anchor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut active = use_signal(|| \"#install\".to_string());\n\n    rsx! {\n        Anchor {\n            value: active(),\n            on_value_change: move |href| active.set(href),\n            items: vec![AnchorLink::new(\"#install\", \"Install\"), AnchorLink::new(\"#usage\", \"Usage\").depth(2)],\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "SwipeCard": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut card = use_signal(|| 0_u32);\n\n    rsx! {\n        SwipeCard {\n            key: \"{card}\",\n            label: \"Recipe suggestion\",\n            on_swipe: move |_| card += 1,\n            \"Recipe {card}\"\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "ThemeToggle": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut theme = use_signal(|| \"light\".to_string());\n\n    rsx! {\n        div { \"data-theme\": theme(),\n            ThemeToggle { value: theme(), on_value_change: move |next| theme.set(next) }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "Toggle": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut bold = use_signal(|| false);\n\n    rsx! {\n        Toggle { pressed: bold(), on_pressed_change: move |next| bold.set(next), aria_label: \"Bold\", \"B\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "ToggleGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ToggleGroup { aria_label: \"Alignment\", role: \"group\",\n            Toggle { default_pressed: true, \"Left\" }\n            Toggle { \"Center\" }\n            Toggle { \"Right\" }\n        }\n    }\n}",
+    "group": "navigation"
   }
 }

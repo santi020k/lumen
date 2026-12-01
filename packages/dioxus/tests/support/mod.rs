@@ -84,6 +84,12 @@ fn normalize_value(name: &str, value: String) -> String {
         return String::new();
     }
 
+    // Components that run their own behavior mark it with the adapter name ("react" or
+    // "dioxus"); Lumen's web runtime only checks that the attribute is present.
+    if name == "data-ui-owner" && (value == "react" || value == "dioxus") {
+        return "adapter".to_string();
+    }
+
     if name == "style" {
         let compact: String = value.chars().filter(|c| !c.is_whitespace()).collect();
         return compact.trim_end_matches(';').to_string();
