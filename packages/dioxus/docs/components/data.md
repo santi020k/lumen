@@ -372,11 +372,16 @@ rsx! {
 }
 ```
 
+`DataTableSavedViews` applies, saves, updates, removes, and resets named view states through
+application callbacks, and `DataTableLayoutControls` edits column widths, order, and pins in a
+`DataTableLayoutState`; apply `data_table_layout_column_keys` and `data_table_layout_style` to
+the headers and cells.
+
 Renderer notes: selection checkboxes are lumen-dioxus `Checkbox`es (`<button role="checkbox">`)
 instead of native inputs, so they render on Dioxus Native. Text sorting approximates
 `localeCompare` with numeric, case-insensitive ordering. Not ported from lumen-react: range
-filters, saved views, column sizing, ordering and pinning controls, and the view's selection
-toolbar. Selects respond to `input` events, which Blitz reports, but Blitz has no native select
+filters and the view's selection toolbar, and `DataTableView` does not wire the layout controls
+in for you. Selects respond to `input` events, which Blitz reports, but Blitz has no native select
 popup yet.
 
 ## Tree

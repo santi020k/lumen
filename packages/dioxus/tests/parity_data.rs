@@ -124,6 +124,14 @@ fn data_table_cases() -> Vec<(&'static str, Element)> {
             rsx! { DataTable { table { tbody { tr { td { "Static" } } } } } },
         ),
         (
+            "data-table-saved-views",
+            rsx! { SavedViews { disabled: false } },
+        ),
+        (
+            "data-table-saved-views-disabled",
+            rsx! { SavedViews { disabled: true } },
+        ),
+        (
             "data-table-sort-controls",
             rsx! { SortControls { empty: false } },
         ),
@@ -132,6 +140,43 @@ fn data_table_cases() -> Vec<(&'static str, Element)> {
             rsx! { SortControls { empty: true } },
         ),
     ]
+}
+
+#[component]
+fn SavedViews(disabled: bool) -> Element {
+    let state = DataTableViewState::default();
+
+    if disabled {
+        return rsx! {
+            DataTableSavedViews {
+                disabled: true,
+                on_apply: move |_| {},
+                on_save: move |_| {},
+                reset_state: state.clone(),
+                state,
+                views: Vec::new(),
+            }
+        };
+    }
+
+    let view = |id: &str, label: &str| DataTableSavedView {
+        id: id.to_string(),
+        label: label.to_string(),
+        state: DataTableViewState::default(),
+    };
+
+    rsx! {
+        DataTableSavedViews {
+            active_id: "mine",
+            on_apply: move |_| {},
+            on_remove: move |_| {},
+            on_save: move |_| {},
+            on_update: move |_| {},
+            reset_state: state.clone(),
+            state,
+            views: vec![view("mine", "My records"), view("open", "Open")],
+        }
+    }
 }
 
 #[component]

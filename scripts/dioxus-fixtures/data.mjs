@@ -11,6 +11,15 @@ const mapCountries = [
   { id: 'PE', labelX: 270, labelY: 240, name: 'Peru', path: 'M260 225L285 225L285 260L260 260Z' }
 ]
 
+const viewState = {
+  density: 'comfortable',
+  filters: [],
+  pagination: { pageIndex: 0, pageSize: 25 },
+  search: '',
+  sorting: [],
+  visibility: {}
+}
+
 const tableColumns = [
   { header: 'Name', key: 'name', sortable: true },
   { header: 'Role', key: 'role' },
@@ -42,6 +51,24 @@ export default ({ h, L }) => ({
     label: 'Review'
   }),
   'data-table-children': h(L.DataTable, null, h('table', null, h('tbody', null, h('tr', null, h('td', null, 'Static'))))),
+  'data-table-saved-views': h(L.DataTableSavedViews, {
+    activeId: 'mine',
+    onApply: () => undefined,
+    onRemove: () => undefined,
+    onSave: () => undefined,
+    onUpdate: () => undefined,
+    resetState: viewState,
+    state: viewState,
+    views: [{ id: 'mine', label: 'My records', state: viewState }, { id: 'open', label: 'Open', state: viewState }]
+  }),
+  'data-table-saved-views-disabled': h(L.DataTableSavedViews, {
+    disabled: true,
+    onApply: () => undefined,
+    onSave: () => undefined,
+    resetState: viewState,
+    state: viewState,
+    views: []
+  }),
   'data-table-sort-controls': h(L.DataTableSortControls, {
     columns: tableColumns,
     onSortChange: () => undefined,

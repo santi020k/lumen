@@ -11,7 +11,7 @@
 //! fixtures only because the fixture JSON cannot carry a spelling directive for the ARIA role
 //! names `columnheader` and `rowgroup`.
 
-// cspell:words columnheader rowgroup figcaption hideable offsetless peekable
+// cspell:words columnheader fieldset rowgroup figcaption hideable offsetless peekable
 
 mod support;
 
@@ -57,6 +57,10 @@ const REACT_DATA_TABLE_RECORDS_GLASS: &str = r#"<div class="ui-data-table ui-dat
 
 /// lumen-react `renderToStaticMarkup` output for `data-table-expanded`.
 const REACT_DATA_TABLE_EXPANDED: &str = r#"<div class="ui-data-table" data-ui-datatable="true" data-ui-datatable-sort-mode="client"><table role="table"><thead role="rowgroup"><tr role="row"><th aria-sort="none" data-ui-datatable-sort-bound="true" data-ui-datatable-sortable="true" role="columnheader" scope="col"><button class="ui-data-table__sort" data-ui-datatable-sort="true" type="button">Name</button></th><th data-ui-datatable-sort-bound="true" role="columnheader" scope="col">Role</th></tr></thead><tbody role="rowgroup"><tr data-expanded="true" data-ui-datatable-row="true" data-value="ada" role="row"><td role="cell"><div class="ui-table__value"><button class="ui-button ui-button--ghost ui-button--icon ui-data-table__expand" data-slot="button" type="button" aria-label="Collapse record: Ada" aria-expanded="true" aria-controls="_R_0_-61-64-61"><span class="ui-button__content"><span aria-hidden="true" class="ui-icon"><svg aria-hidden="true" class="ui-icon__svg lucide-chevron-right" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></span></span></button>Ada</div></td><td role="cell"><div class="ui-table__value">Owner</div></td></tr><tr role="row" data-ui-datatable-detail="true"><td colSpan="2" role="cell" class="ui-table__cell--wide"><section id="_R_0_-61-64-61" aria-label="Record details: Ada"><p>Ada details</p></section></td></tr><tr data-ui-datatable-row="true" data-value="grace" role="row"><td role="cell"><div class="ui-table__value"><button class="ui-button ui-button--ghost ui-button--icon ui-data-table__expand" data-slot="button" type="button" aria-label="Expand record: Grace" aria-expanded="false"><span class="ui-button__content"><span aria-hidden="true" class="ui-icon"><svg aria-hidden="true" class="ui-icon__svg lucide-chevron-right" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg></span></span></button>Grace</div></td><td role="cell"><div class="ui-table__value">Admin</div></td></tr></tbody></table></div>"#;
+
+/// lumen-react `renderToStaticMarkup` output for `DataTableLayoutControls` with `name` pinned to
+/// the start at 240 pixels.
+const REACT_DATA_TABLE_LAYOUT_CONTROLS: &str = r#"<fieldset><legend>Column layout</legend><div class="ui-stack ui-stack--vertical ui-stack--gap-related ui-stack--align-stretch ui-stack--justify-start" data-direction="vertical" data-ui-stack="true"><div class="ui-stack ui-stack--horizontal ui-stack--gap-related ui-stack--align-stretch ui-stack--justify-start ui-stack--wrap" data-direction="horizontal" data-ui-stack="true" role="group" aria-label="Name"><div class="ui-field" data-ui-field="true" data-ui-field-control="_R_0_-0"><label class="ui-label" for="_R_0_-0">Name: Width in pixels</label><input class="ui-input" type="number" id="_R_0_-0" min="64" max="1200" value="240"/></div><button class="ui-button ui-button--outline ui-button--default-size ui-button--disabled" data-slot="button" disabled="" type="button" aria-label="Name: Move earlier"><span class="ui-button__content">Move earlier</span></button><button class="ui-button ui-button--outline ui-button--default-size ui-button--disabled" data-slot="button" disabled="" type="button" aria-label="Name: Move later"><span class="ui-button__content">Move later</span></button><button class="ui-button ui-button--outline ui-button--default-size" data-slot="button" type="button" aria-pressed="true"><span class="ui-button__content">Unpin</span></button><button class="ui-button ui-button--outline ui-button--default-size" data-slot="button" type="button" aria-pressed="false"><span class="ui-button__content">Pin to end</span></button></div><div class="ui-stack ui-stack--horizontal ui-stack--gap-related ui-stack--align-stretch ui-stack--justify-start ui-stack--wrap" data-direction="horizontal" data-ui-stack="true" role="group" aria-label="Role"><div class="ui-field" data-ui-field="true" data-ui-field-control="_R_0_-1"><label class="ui-label" for="_R_0_-1">Role: Width in pixels</label><input class="ui-input" type="number" id="_R_0_-1" min="64" max="1200" value="180"/></div><button class="ui-button ui-button--outline ui-button--default-size ui-button--disabled" data-slot="button" disabled="" type="button" aria-label="Role: Move earlier"><span class="ui-button__content">Move earlier</span></button><button class="ui-button ui-button--outline ui-button--default-size ui-button--disabled" data-slot="button" disabled="" type="button" aria-label="Role: Move later"><span class="ui-button__content">Move later</span></button><button class="ui-button ui-button--outline ui-button--default-size" data-slot="button" type="button" aria-pressed="false"><span class="ui-button__content">Pin to start</span></button><button class="ui-button ui-button--outline ui-button--default-size" data-slot="button" type="button" aria-pressed="false"><span class="ui-button__content">Pin to end</span></button></div></div></fieldset>"#;
 
 fn tokens(html: &str) -> Vec<Token> {
     tokenize(&normalize_generated_ids(html))
@@ -594,5 +598,36 @@ fn world_map_captions_render_last() {
     assert!(
         html.ends_with("<figcaption>Offices in South America</figcaption></figure>"),
         "{html}"
+    );
+}
+
+#[component]
+fn LayoutControls() -> Element {
+    let layout = DataTableLayoutState {
+        order: Vec::new(),
+        widths: vec![("name".to_string(), 240.0)],
+        pinned: vec![("name".to_string(), DataTablePin::Start)],
+    };
+
+    rsx! {
+        DataTableLayoutControls {
+            columns: vec![
+                ("name".to_string(), "Name".to_string()),
+                ("role".to_string(), "Role".to_string()),
+            ],
+            layout,
+            on_layout_change: move |_| {},
+        }
+    }
+}
+
+#[test]
+fn data_table_layout_controls_match_lumen_react() {
+    let html = render(rsx! { LayoutControls {} });
+
+    assert_eq!(
+        tokens(&html),
+        tokens(REACT_DATA_TABLE_LAYOUT_CONTROLS),
+        "\n{html}"
     );
 }
