@@ -335,6 +335,53 @@ describe('@santi020k/lumen-elements', () => {
     expect(document.documentElement.lang).toBe('es')
   })
 
+  test('maps reveal animation, distance, duration and stagger attributes to tokenized styles', () => {
+    vi.stubGlobal(
+      'matchMedia', vi.fn(() => ({
+        addEventListener: vi.fn(),
+        matches: true,
+        media: '(prefers-reduced-motion: reduce)',
+        onchange: null,
+        removeEventListener: vi.fn()
+      }))
+    )
+
+    const reveal = document.createElement('lumen-scroll-reveal')
+
+    reveal.setAttribute('animation', 'curtain')
+    reveal.setAttribute('distance', 'lg')
+    reveal.setAttribute('duration', 'scene')
+
+    const group = document.createElement('lumen-reveal-group')
+
+    group.setAttribute('animation', 'rule')
+    group.setAttribute('duration', 'entrance')
+    group.setAttribute('stagger', '0')
+    group.innerHTML = '<hr><hr>'
+    document.body.append(reveal, group)
+
+    expect([...reveal.classList]).toEqual(expect.arrayContaining([
+      'ui-scroll-reveal-curtain', 'ui-reveal-distance-lg', 'ui-motion-duration-scene'
+    ]))
+    expect([...group.classList]).toEqual(expect.arrayContaining([
+      'ui-reveal-group-rule', 'ui-reveal-distance-md', 'ui-motion-duration-entrance'
+    ]))
+    expect(group.style.getPropertyValue('--ui-reveal-stagger')).toBe('0ms')
+
+    reveal.setAttribute('distance', 'sm')
+
+    expect(reveal.classList).toContain('ui-reveal-distance-sm')
+    expect(reveal.classList).not.toContain('ui-reveal-distance-lg')
+
+    group.setAttribute('stagger', 'not-a-number')
+    group.remove()
+    document.body.append(group)
+
+    expect(group.style.getPropertyValue('--ui-reveal-stagger')).toBe('80ms')
+
+    vi.unstubAllGlobals()
+  })
+
   test('keeps motion elements readable when motion is reduced', () => {
     vi.stubGlobal(
       'matchMedia', vi.fn(() => ({

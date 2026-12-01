@@ -803,12 +803,16 @@
       "$type": "duration",
       "fast": { "$value": { "unit": "ms", "value": 120 } },
       "standard": { "$value": { "unit": "ms", "value": 160 } },
-      "slow": { "$value": { "unit": "ms", "value": 300 } }
+      "slow": { "$value": { "unit": "ms", "value": 300 } },
+      "entrance": { "$description": "Editorial entrances such as reveals and split text.", "$value": { "unit": "ms", "value": 700 } },
+      "scene": { "$description": "Large scene changes such as curtains and page-level transitions.", "$value": { "unit": "ms", "value": 1000 } }
     },
     "easing": {
       "$type": "cubicBezier",
       "standard": { "$value": [0.32, 0.72, 0, 1] },
-      "emphasized": { "$value": [0.22, 1, 0.36, 1] }
+      "emphasized": { "$value": [0.22, 1, 0.36, 1] },
+      "in-out": { "$description": "Symmetric movement between two resting states, such as a lifting panel.", "$value": [0.76, 0, 0.24, 1] },
+      "accelerate": { "$description": "Exits that leave the screen and do not settle.", "$value": [0.4, 0, 1, 1] }
     }
   },
   "elevation": {

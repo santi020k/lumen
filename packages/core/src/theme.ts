@@ -92,8 +92,12 @@ export const lumenMotionTokenNames = [
   'ui-duration-fast',
   'ui-duration',
   'ui-duration-slow',
+  'ui-duration-entrance',
+  'ui-duration-scene',
   'ui-ease',
-  'ui-ease-emphasized'
+  'ui-ease-emphasized',
+  'ui-ease-in-out',
+  'ui-ease-accelerate'
 ] as const
 
 export const lumenStructureTokenNames = [
@@ -443,10 +447,14 @@ const lumenTypographyTokens: Pick<LumenThemeTokens, LumenTypographyTokenName> = 
 
 const lumenMotionTokens: Pick<LumenThemeTokens, LumenMotionTokenName> = {
   'ui-duration': '160ms',
+  'ui-duration-entrance': '700ms',
   'ui-duration-fast': '120ms',
+  'ui-duration-scene': '1000ms',
   'ui-duration-slow': '300ms',
   'ui-ease': 'cubic-bezier(0.32, 0.72, 0, 1)',
-  'ui-ease-emphasized': 'cubic-bezier(0.22, 1, 0.36, 1)'
+  'ui-ease-accelerate': 'cubic-bezier(0.4, 0, 1, 1)',
+  'ui-ease-emphasized': 'cubic-bezier(0.22, 1, 0.36, 1)',
+  'ui-ease-in-out': 'cubic-bezier(0.76, 0, 0.24, 1)'
 }
 
 const createShadowTokens = (

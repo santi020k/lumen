@@ -601,10 +601,17 @@ The plus morph and the optional motion stylesheet's open and close animation res
 
 ## Motion
 
-Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives.
-`ScrollReveal` handles one entrance, `RevealGroup` staggers direct children, and `AnimatedNumber`
-animates a formatted metric while preserving a stable accessible value. All three keep their final
-content readable without JavaScript and honor reduced-motion preferences.
+Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives, and
+`entrance` or `scene` for editorial entrances. `ScrollReveal` handles one entrance, `RevealGroup`
+staggers direct children, and `AnimatedNumber` animates a formatted metric while preserving a stable
+accessible value. All three keep their final content readable without JavaScript and honor
+reduced-motion preferences.
+
+Reveals take `animation="fade"`, `"slide-up"`, `"scale"`, `"curtain"`, or `"rule"`. A curtain
+uncovers the content from its bottom edge while direct `img`, `picture`, `video`, or `svg` children
+settle from a slight zoom; a rule draws a divider from the start edge. Both clip only while they
+animate, so focus rings and shadows return once revealed, and keyboard focus reveals them at once.
+`distance="sm" | "md" | "lg"` sets slide-up travel.
 
 ```astro
 <ScrollReveal animation="slide-up" as="section" duration="slow">
@@ -618,6 +625,10 @@ content readable without JavaScript and honor reduced-motion preferences.
 </RevealGroup>
 
 <AnimatedNumber decimals={1} suffix="%" value={99.8} />
+
+<ScrollReveal animation="curtain" duration="scene">
+  <Image alt="Release dashboard" height={720} src={dashboard} width={1280} />
+</ScrollReveal>
 ```
 
 `SplitText` splits a string during render into masked word or character spans for a staggered

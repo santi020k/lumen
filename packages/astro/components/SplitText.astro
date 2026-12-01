@@ -5,6 +5,7 @@ import '../styles/foundation.css'
 import '../styles/components/split-text.css'
 
 import {
+  type LumenMotionDuration,
   type LumenSplitTextBy,
   type LumenSplitTextTrigger,
   normalizeLumenSplitTextBy,
@@ -23,7 +24,7 @@ interface Props extends Omit<HTMLAttributes<'span'>, 'children'> {
   by?: LumenSplitTextBy
   class?: string | null
   className?: string
-  duration?: 'fast' | 'standard' | 'slow'
+  duration?: LumenMotionDuration
   offset?: number
   stagger?: number
   text: string

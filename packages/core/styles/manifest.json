@@ -58,6 +58,7 @@
   "AnimatedNumber": {
     "stylesheet": "styles/components/animated-number.css",
     "parts": [
+      "motion-duration",
       "animated-number"
     ],
     "dependencies": []
@@ -1237,6 +1238,8 @@
   "RevealGroup": {
     "stylesheet": "styles/components/reveal-group.css",
     "parts": [
+      "motion-duration",
+      "reveal-motion",
       "reveal-group"
     ],
     "dependencies": []
@@ -1286,6 +1289,8 @@
   "ScrollReveal": {
     "stylesheet": "styles/components/scroll-reveal.css",
     "parts": [
+      "motion-duration",
+      "reveal-motion",
       "scroll-reveal"
     ],
     "dependencies": []
@@ -1421,6 +1426,7 @@
   "SplitText": {
     "stylesheet": "styles/components/split-text.css",
     "parts": [
+      "motion-duration",
       "split-text"
     ],
     "dependencies": []

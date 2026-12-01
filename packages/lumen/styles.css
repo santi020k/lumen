@@ -100,8 +100,12 @@
   --ui-duration-fast: 120ms;
   --ui-duration: 160ms;
   --ui-duration-slow: 300ms;
+  --ui-duration-entrance: 700ms;
+  --ui-duration-scene: 1000ms;
   --ui-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ui-ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ui-ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
 }
 
 [data-theme="dark"],
@@ -1849,6 +1853,27 @@
   --ui-motion-duration: var(--ui-duration-slow);
 }
 
+.ui-motion-duration-entrance {
+  --ui-motion-duration: var(--ui-duration-entrance);
+}
+
+.ui-motion-duration-scene {
+  --ui-motion-duration: var(--ui-duration-scene);
+}
+
+/* Travel for slide-up reveals; md matches the original fixed offset. */
+.ui-reveal-distance-sm {
+  --ui-reveal-distance: 0.75rem;
+}
+
+.ui-reveal-distance-md {
+  --ui-reveal-distance: 1.5rem;
+}
+
+.ui-reveal-distance-lg {
+  --ui-reveal-distance: 3rem;
+}
+
 .ui-animated-number {
   display: inline;
   font-variant-numeric: tabular-nums;
@@ -1872,11 +1897,35 @@
 }
 
 .ui-scroll-reveal-slide-up[data-ui-scroll-reveal-bound="true"] {
-  transform: translateY(1.5rem);
+  transform: translateY(var(--ui-reveal-distance, 1.5rem));
 }
 
 .ui-scroll-reveal-scale[data-ui-scroll-reveal-bound="true"] {
   transform: scale(0.96);
+}
+
+/* Curtain uncovers content from its bottom edge, as if a panel lifts away, while direct media
+   settles from a slight zoom. Rule draws from the start edge. Both hide with clip-path, which
+   leaves layout and observer geometry intact, and animate only while the controller is bound:
+   once revealed, or when focus reveals them early, nothing stays clipped. */
+.ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"] {
+  clip-path: inset(100% 0 0 0);
+  opacity: 1;
+}
+
+.ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"] > :is(img, picture, video, svg) {
+  transform: scale(1.08);
+  transition: transform var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
+    var(--ui-reveal-delay, 0ms);
+}
+
+.ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"] {
+  clip-path: inset(0 100% 0 0);
+  opacity: 1;
+}
+
+.ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) {
+  clip-path: inset(0 0 0 100%);
 }
 
 .ui-scroll-reveal.is-revealed {
@@ -1884,19 +1933,33 @@
   transform: none;
 }
 
+.ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"].is-revealed {
+  animation: ui-reveal-curtain var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
+    var(--ui-reveal-delay, 0ms) backwards;
+  clip-path: none;
+}
+
+.ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"].is-revealed {
+  animation: ui-reveal-rule var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
+    var(--ui-reveal-delay, 0ms) backwards;
+  clip-path: none;
+}
+
+.ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) {
+  animation-name: ui-reveal-rule-rtl;
+}
+
+.ui-scroll-reveal-curtain.is-revealed > :is(img, picture, video, svg) {
+  transform: none;
+}
+
 .ui-reveal-group[data-ui-scroll-reveal-bound="true"] > * {
+  --ui-reveal-start: calc(var(--ui-reveal-delay, 0ms) + var(--ui-reveal-index, 0) * var(--ui-reveal-stagger, 80ms));
+
   opacity: 0;
   transition:
-    opacity var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
-      calc(
-        var(--ui-reveal-delay, 0ms)
-        + var(--ui-reveal-index, 0) * var(--ui-reveal-stagger, 80ms)
-      ),
-    transform var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
-      calc(
-        var(--ui-reveal-delay, 0ms)
-        + var(--ui-reveal-index, 0) * var(--ui-reveal-stagger, 80ms)
-      );
+    opacity var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized) var(--ui-reveal-start),
+    transform var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized) var(--ui-reveal-start);
 }
 
 .ui-reveal-group-fade[data-ui-scroll-reveal-bound="true"] > * {
@@ -1904,16 +1967,87 @@
 }
 
 .ui-reveal-group-slide-up[data-ui-scroll-reveal-bound="true"] > * {
-  transform: translateY(1.5rem);
+  transform: translateY(var(--ui-reveal-distance, 1.5rem));
 }
 
 .ui-reveal-group-scale[data-ui-scroll-reveal-bound="true"] > * {
   transform: scale(0.96);
 }
 
+.ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"] > * {
+  clip-path: inset(100% 0 0 0);
+  opacity: 1;
+}
+
+.ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"] > * > :is(img, picture, video, svg) {
+  transform: scale(1.08);
+  transition: transform var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
+    var(--ui-reveal-start);
+}
+
+.ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"] > * {
+  clip-path: inset(0 100% 0 0);
+  opacity: 1;
+}
+
+.ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) > * {
+  clip-path: inset(0 0 0 100%);
+}
+
 .ui-reveal-group.is-revealed > * {
   opacity: 1;
   transform: none;
+}
+
+.ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"].is-revealed > * {
+  animation: ui-reveal-curtain var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
+    var(--ui-reveal-start) backwards;
+  clip-path: none;
+}
+
+.ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"].is-revealed > * {
+  animation: ui-reveal-rule var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
+    var(--ui-reveal-start) backwards;
+  clip-path: none;
+}
+
+.ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) > * {
+  animation-name: ui-reveal-rule-rtl;
+}
+
+.ui-reveal-group-curtain.is-revealed > * > :is(img, picture, video, svg) {
+  transform: none;
+}
+
+/* Shared by ScrollReveal and RevealGroup; backwards fill keeps content hidden during a delay. */
+@keyframes ui-reveal-curtain {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ui-reveal-rule {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ui-reveal-rule-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
 }
 
 /* Words stay on one line; whitespace between them remains ordinary text. */
@@ -1991,17 +2125,32 @@
   }
 
   .ui-scroll-reveal:not([data-ui-scroll-reveal-bound]),
-  .ui-scroll-reveal[data-ui-scroll-reveal-bound="true"] {
+  .ui-scroll-reveal[data-ui-scroll-reveal-bound="true"],
+  .ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"] > :is(img, picture, video, svg) {
     opacity: 1;
     transform: none;
     transition: none;
   }
 
   .ui-reveal-group:not([data-ui-scroll-reveal-bound]) > *,
-  .ui-reveal-group[data-ui-scroll-reveal-bound="true"] > * {
+  .ui-reveal-group[data-ui-scroll-reveal-bound="true"] > *,
+  .ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"] > * > :is(img, picture, video, svg) {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  /* Only the clipping variants own clip-path; consumer clipping elsewhere stays intact. */
+  :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule)[data-ui-scroll-reveal-bound="true"],
+  :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule)[data-ui-scroll-reveal-bound="true"].is-revealed,
+  .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl),
+  .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl),
+  :is(.ui-reveal-group-curtain, .ui-reveal-group-rule)[data-ui-scroll-reveal-bound="true"] > *,
+  :is(.ui-reveal-group-curtain, .ui-reveal-group-rule)[data-ui-scroll-reveal-bound="true"].is-revealed > *,
+  .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) > *,
+  .ui-reveal-group-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) > * {
+    animation: none;
+    clip-path: none;
   }
 }
 

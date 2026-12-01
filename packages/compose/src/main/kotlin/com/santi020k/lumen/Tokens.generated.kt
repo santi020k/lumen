@@ -197,8 +197,12 @@ object LumenMotion {
     const val FastDurationMillis = 120
     const val StandardDurationMillis = 160
     const val SlowDurationMillis = 300
+    const val EntranceDurationMillis = 700
+    const val SceneDurationMillis = 1000
     val StandardEasing = LumenCubicBezier(0.32f, 0.72f, 0f, 1f)
     val EmphasizedEasing = LumenCubicBezier(0.22f, 1f, 0.36f, 1f)
+    val InOutEasing = LumenCubicBezier(0.76f, 0f, 0.24f, 1f)
+    val AccelerateEasing = LumenCubicBezier(0.4f, 0f, 1f, 1f)
 }
 
 object LumenElevation {

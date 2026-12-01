@@ -278,8 +278,12 @@ public enum LumenMotion {
     public static let fastDuration: Double = 0.12
     public static let standardDuration: Double = 0.16
     public static let slowDuration: Double = 0.30
+    public static let entranceDuration: Double = 0.70
+    public static let sceneDuration: Double = 1.00
     public static let standardEasing = LumenCubicBezier(x1: 0.32, y1: 0.72, x2: 0, y2: 1)
     public static let emphasizedEasing = LumenCubicBezier(x1: 0.22, y1: 1, x2: 0.36, y2: 1)
+    public static let inOutEasing = LumenCubicBezier(x1: 0.76, y1: 0, x2: 0.24, y2: 1)
+    public static let accelerateEasing = LumenCubicBezier(x1: 0.4, y1: 0, x2: 1, y2: 1)
 }
 
 public enum LumenElevation {

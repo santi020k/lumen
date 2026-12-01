@@ -76,8 +76,12 @@ export const lumenMotion = {
   duration: `${lumenDurations.standard}ms`,
   durationFast: `${lumenDurations.fast}ms`,
   durationSlow: `${lumenDurations.slow}ms`,
+  durationEntrance: `${lumenDurations.entrance}ms`,
+  durationScene: `${lumenDurations.scene}ms`,
   ease: `cubic-bezier(${lumenEasings.standard.join(', ')})`,
-  easeEmphasized: `cubic-bezier(${lumenEasings.emphasized.join(', ')})`
+  easeEmphasized: `cubic-bezier(${lumenEasings.emphasized.join(', ')})`,
+  easeInOut: `cubic-bezier(${lumenEasings.inOut.join(', ')})`,
+  easeAccelerate: `cubic-bezier(${lumenEasings.accelerate.join(', ')})`
 } as const
 
 export const composeClassName = (...classes: (boolean | null | string | undefined)[]) => classes.filter(Boolean).join(' ')

@@ -757,7 +757,11 @@ columns and card-shaped `Skeleton` blocks while loading.
 
 Use `ScrollReveal` for one entrance, `RevealGroup` for tokenized child staggering, and
 `AnimatedNumber` for meaningful metric changes. Their `duration` prop uses the shared `fast`,
-`standard`, and `slow` vocabulary, and every primitive honors reduced-motion preferences.
+`standard`, and `slow` vocabulary, plus `entrance` and `scene` for editorial entrances, and every
+primitive honors reduced-motion preferences. Reveals accept `animation="curtain"`, which uncovers
+content from its bottom edge while direct media settles, and `animation="rule"`, which draws a
+divider from the start edge; neither stays clipped once revealed. `distance="sm" | "md" | "lg"`
+sets slide-up travel.
 `ScrollReveal` and `RevealGroup` use the latest visibility update when the browser delivers a
 batch. They stop observing after that update reveals the content by default; use `once={false}`
 to repeat the entrance as the content leaves and enters the viewport.

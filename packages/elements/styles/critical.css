@@ -86,8 +86,12 @@
   --ui-duration-fast: 120ms;
   --ui-duration: 160ms;
   --ui-duration-slow: 300ms;
+  --ui-duration-entrance: 700ms;
+  --ui-duration-scene: 1000ms;
   --ui-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ui-ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ui-ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
 }
 
 [data-theme="dark"],

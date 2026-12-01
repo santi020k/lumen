@@ -231,6 +231,57 @@ test('portrait animation keyframes travel with the portrait instead of static co
   for (const name of names) assert(result.parts.get('animated-portrait').includes(`@keyframes ui-animated-portrait-${name}`))
 })
 
+test('reveal and duration modifiers ship with the components that render them', async () => {
+  for (const [modifier, family] of [
+    ['scroll-reveal-slide-up', 'scroll-reveal'], ['scroll-reveal-curtain', 'scroll-reveal'],
+    ['reveal-group-scale', 'reveal-group'], ['reveal-group-rule', 'reveal-group'],
+    ['motion-duration-slow', 'motion-duration'], ['motion-duration-scene', 'motion-duration'],
+    ['reveal-distance-lg', 'reveal-motion']
+  ]) assert.equal(normalizeCssFamily(modifier), family, modifier)
+
+  const parts = new Set((await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name => name.slice(0, -4)))
+
+  for (const orphan of ['scroll-reveal-slide-up', 'reveal-group-fade', 'motion-duration-fast']) assert(!parts.has(orphan), orphan)
+
+  for (const [component, expected] of [
+    ['scroll-reveal', ['scroll-reveal', 'motion-duration', 'reveal-motion']],
+    ['reveal-group', ['reveal-group', 'motion-duration', 'reveal-motion']],
+    ['split-text', ['split-text', 'motion-duration']],
+    ['animated-number', ['animated-number', 'motion-duration']]
+  ]) {
+    const css = await read(`packages/core/styles/components/${component}.css`)
+
+    for (const part of expected) assert.match(css, new RegExp(`@import "\\.\\./parts/${part}\\.css";`, 'u'), `${component} loads ${part}`)
+  }
+
+  const reveal = await read('packages/core/styles/parts/scroll-reveal.css')
+
+  for (const variant of ['fade', 'slide-up', 'scale', 'curtain', 'rule']) assert(reveal.includes(`.ui-scroll-reveal-${variant}`), variant)
+
+  assert.match(await read('packages/core/styles/parts/motion-duration.css'), /\.ui-motion-duration-entrance/u)
+
+  const shared = await read('packages/core/styles/parts/reveal-motion.css')
+
+  for (const name of ['curtain', 'rule', 'rule-rtl']) assert(shared.includes(`@keyframes ui-reveal-${name}`), name)
+
+  assert.doesNotMatch(await read('packages/core/styles/foundation.css'), /ui-reveal-(?:curtain|rule)/u)
+})
+
+test('every generated part is loaded by a component stylesheet', async () => {
+  const parts = (await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(name => name.slice(0, -4))
+  const components = await readdir(new URL('../packages/core/styles/components/', import.meta.url))
+  const imported = new Set()
+
+  for (const file of components) {
+    for (const match of (await read(`packages/core/styles/components/${file}`)).matchAll(/@import "\.\.\/parts\/([\w-]+)\.css";/gu)) imported.add(match[1])
+  }
+
+  // Known gaps that predate this check; remove an entry when its component loads the part.
+  const knownUnloaded = new Set(['chart-motion', 'range-calendar', 'range-input', 'table-scroll'])
+
+  assert.deepEqual(parts.filter(part => !imported.has(part) && !knownUnloaded.has(part)), [])
+})
+
 test('particle animation keyframes travel with particles instead of the foundation', () => {
   const result = partitionComponentCss(['.ui-particles__particle { animation: ui-particle-drift 1s; } @keyframes ui-particle-drift { to { opacity: 0; } }'])
 

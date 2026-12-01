@@ -240,16 +240,24 @@ export interface LumenMotionTokens {
   readonly fastDurationMillis: number
   readonly standardDurationMillis: number
   readonly slowDurationMillis: number
+  readonly entranceDurationMillis: number
+  readonly sceneDurationMillis: number
   readonly standardEasing: LumenCubicBezier
   readonly emphasizedEasing: LumenCubicBezier
+  readonly inOutEasing: LumenCubicBezier
+  readonly accelerateEasing: LumenCubicBezier
 }
 
 export const LumenMotion: LumenMotionTokens = {
   fastDurationMillis: 120,
   standardDurationMillis: 160,
   slowDurationMillis: 300,
+  entranceDurationMillis: 700,
+  sceneDurationMillis: 1000,
   standardEasing: { x1: 0.32, y1: 0.72, x2: 0, y2: 1 },
-  emphasizedEasing: { x1: 0.22, y1: 1, x2: 0.36, y2: 1 }
+  emphasizedEasing: { x1: 0.22, y1: 1, x2: 0.36, y2: 1 },
+  inOutEasing: { x1: 0.76, y1: 0, x2: 0.24, y2: 1 },
+  accelerateEasing: { x1: 0.4, y1: 0, x2: 1, y2: 1 }
 }
 
 export interface LumenElevationTokens {

@@ -9790,6 +9790,15 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let inOutEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "inOutEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let fastDuration: Double",
           "kind": "swift.type.property",
           "path": [
@@ -9808,6 +9817,15 @@
           "precise": "s:7LumenUI0A6MotionO12slowDurationSdvpZ"
         },
         {
+          "declaration": "static let sceneDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "sceneDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO13sceneDurationSdvpZ"
+        },
+        {
           "declaration": "static let standardEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -9817,6 +9835,15 @@
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
         },
         {
+          "declaration": "static let accelerateEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "accelerateEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16accelerateEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let emphasizedEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -9824,6 +9851,15 @@
             "emphasizedEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO16emphasizedEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let entranceDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "entranceDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16entranceDurationSdvpZ"
         },
         {
           "declaration": "static let standardDuration: Double",
@@ -47164,6 +47200,15 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let inOutEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "inOutEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let fastDuration: Double",
           "kind": "swift.type.property",
           "path": [
@@ -47182,6 +47227,15 @@
           "precise": "s:7LumenUI0A6MotionO12slowDurationSdvpZ"
         },
         {
+          "declaration": "static let sceneDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "sceneDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO13sceneDurationSdvpZ"
+        },
+        {
           "declaration": "static let standardEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -47191,6 +47245,15 @@
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
         },
         {
+          "declaration": "static let accelerateEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "accelerateEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16accelerateEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let emphasizedEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -47198,6 +47261,15 @@
             "emphasizedEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO16emphasizedEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let entranceDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "entranceDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16entranceDurationSdvpZ"
         },
         {
           "declaration": "static let standardDuration: Double",
@@ -81903,6 +81975,15 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let inOutEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "inOutEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let fastDuration: Double",
           "kind": "swift.type.property",
           "path": [
@@ -81921,6 +82002,15 @@
           "precise": "s:7LumenUI0A6MotionO12slowDurationSdvpZ"
         },
         {
+          "declaration": "static let sceneDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "sceneDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO13sceneDurationSdvpZ"
+        },
+        {
           "declaration": "static let standardEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -81930,6 +82020,15 @@
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
         },
         {
+          "declaration": "static let accelerateEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "accelerateEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16accelerateEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let emphasizedEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -81937,6 +82036,15 @@
             "emphasizedEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO16emphasizedEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let entranceDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "entranceDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16entranceDurationSdvpZ"
         },
         {
           "declaration": "static let standardDuration: Double",
@@ -118334,6 +118442,15 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let inOutEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "inOutEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let fastDuration: Double",
           "kind": "swift.type.property",
           "path": [
@@ -118352,6 +118469,15 @@
           "precise": "s:7LumenUI0A6MotionO12slowDurationSdvpZ"
         },
         {
+          "declaration": "static let sceneDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "sceneDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO13sceneDurationSdvpZ"
+        },
+        {
           "declaration": "static let standardEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -118361,6 +118487,15 @@
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
         },
         {
+          "declaration": "static let accelerateEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "accelerateEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16accelerateEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let emphasizedEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -118368,6 +118503,15 @@
             "emphasizedEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO16emphasizedEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let entranceDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "entranceDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16entranceDurationSdvpZ"
         },
         {
           "declaration": "static let standardDuration: Double",
@@ -153227,6 +153371,15 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let inOutEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "inOutEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let fastDuration: Double",
           "kind": "swift.type.property",
           "path": [
@@ -153245,6 +153398,15 @@
           "precise": "s:7LumenUI0A6MotionO12slowDurationSdvpZ"
         },
         {
+          "declaration": "static let sceneDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "sceneDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO13sceneDurationSdvpZ"
+        },
+        {
           "declaration": "static let standardEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -153254,6 +153416,15 @@
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
         },
         {
+          "declaration": "static let accelerateEasing: LumenCubicBezier",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "accelerateEasing"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16accelerateEasingAA0A11CubicBezierVvpZ"
+        },
+        {
           "declaration": "static let emphasizedEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -153261,6 +153432,15 @@
             "emphasizedEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO16emphasizedEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let entranceDuration: Double",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "entranceDuration"
+          ],
+          "precise": "s:7LumenUI0A6MotionO16entranceDurationSdvpZ"
         },
         {
           "declaration": "static let standardDuration: Double",

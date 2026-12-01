@@ -89,6 +89,7 @@ import {
   type LumenIllustrationElement,
   lumenIllustrations,
   type LumenLineChartOptions,
+  type LumenMotionDuration,
   type LumenPaginationLabels,
   type LumenPaginationStep,
   type LumenPhoneCountry,
@@ -110,7 +111,12 @@ import {
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
 import { parseLumenDate as parseCalendarDate, resolveLumenDateLabels as resolveDateControlLabels, resolveLumenDateLocale as getCalendarLocale } from '@santi020k/lumen-core'
-import { createLumenRevealController, normalizeLumenRevealThreshold } from '@santi020k/lumen-core/reveal'
+import {
+  createLumenRevealController,
+  type LumenRevealAnimation,
+  type LumenRevealDistance,
+  normalizeLumenRevealThreshold
+} from '@santi020k/lumen-core/reveal'
 import { renderSVG } from 'uqr'
 
 import { ChartInspection } from './chart-inspection.js'
@@ -6972,9 +6978,9 @@ export const Particles = ({
   )
 }
 
-type MotionAnimation = 'fade' | 'scale' | 'slide-up'
+type MotionAnimation = LumenRevealAnimation
 
-type MotionDuration = 'fast' | 'slow' | 'standard'
+type MotionDuration = LumenMotionDuration
 
 const parseMotionDuration = (value: string): number => {
   const parsedDuration = Number.parseFloat(value)
@@ -6987,6 +6993,8 @@ const parseMotionDuration = (value: string): number => {
 export interface ScrollRevealProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
+  /** Travel for slide-up reveals. */
+  distance?: LumenRevealDistance
   duration?: MotionDuration
   once?: boolean
   threshold?: number
@@ -6995,6 +7003,7 @@ export const ScrollReveal = ({
   animation = 'fade',
   className,
   delay = 0,
+  distance = 'md',
   duration = 'slow',
   once = true,
   style,
@@ -7014,7 +7023,11 @@ export const ScrollReveal = ({
   return (
     <div
       className={composeClassName(
-        'ui-scroll-reveal', `ui-scroll-reveal-${animation}`, `ui-motion-duration-${duration}`, className
+        'ui-scroll-reveal',
+        `ui-scroll-reveal-${animation}`,
+        `ui-motion-duration-${duration}`,
+        `ui-reveal-distance-${distance}`,
+        className
       )}
       data-ui-reveal-once={String(once)}
       data-ui-reveal-threshold={normalizeLumenRevealThreshold(threshold)}
@@ -7034,6 +7047,8 @@ export const ScrollReveal = ({
 export interface RevealGroupProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
+  /** Travel for slide-up reveals. */
+  distance?: LumenRevealDistance
   duration?: MotionDuration
   once?: boolean
   stagger?: number
@@ -7043,6 +7058,7 @@ export const RevealGroup = ({
   animation = 'slide-up',
   className,
   delay = 0,
+  distance = 'md',
   duration = 'slow',
   once = true,
   stagger = 80,
@@ -7069,7 +7085,11 @@ export const RevealGroup = ({
   return (
     <div
       className={composeClassName(
-        'ui-reveal-group', `ui-reveal-group-${animation}`, `ui-motion-duration-${duration}`, className
+        'ui-reveal-group',
+        `ui-reveal-group-${animation}`,
+        `ui-motion-duration-${duration}`,
+        `ui-reveal-distance-${distance}`,
+        className
       )}
       data-ui-reveal-group
       data-ui-reveal-once={String(once)}

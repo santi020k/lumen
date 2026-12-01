@@ -4522,11 +4522,15 @@ public final class com/santi020k/lumen/LumenMetricTone : java/lang/Enum {
 
 public final class com/santi020k/lumen/LumenMotion {
 	public static final field $stable I
+	public static final field EntranceDurationMillis I
 	public static final field FastDurationMillis I
 	public static final field INSTANCE Lcom/santi020k/lumen/LumenMotion;
+	public static final field SceneDurationMillis I
 	public static final field SlowDurationMillis I
 	public static final field StandardDurationMillis I
+	public final fun getAccelerateEasing ()Lcom/santi020k/lumen/LumenCubicBezier;
 	public final fun getEmphasizedEasing ()Lcom/santi020k/lumen/LumenCubicBezier;
+	public final fun getInOutEasing ()Lcom/santi020k/lumen/LumenCubicBezier;
 	public final fun getStandardEasing ()Lcom/santi020k/lumen/LumenCubicBezier;
 }
 

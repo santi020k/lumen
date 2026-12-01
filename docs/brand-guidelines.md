@@ -97,7 +97,12 @@ It should never compete with the content.
 
 - Use `--ui-duration-fast` for compact feedback, `--ui-duration` for ordinary state changes, and
   `--ui-duration-slow` for entrances and overlays.
-- Use `--ui-ease` for interaction and `--ui-ease-emphasized` for entrances.
+- Reserve `--ui-duration-entrance` (700ms) for editorial reveals and split text, and
+  `--ui-duration-scene` (1000ms) for curtains and page-level transitions. Never use them for
+  controls or feedback.
+- Use `--ui-ease` for interaction and `--ui-ease-emphasized` for entrances. Use
+  `--ui-ease-in-out` for movement between two resting states, such as a lifting panel, and
+  `--ui-ease-accelerate` for exits that leave the screen.
 - Prefer `ScrollReveal` for one content block and `RevealGroup` for a short staggered sequence.
 - Keep stagger intervals short and ordered. Do not stagger long reading surfaces.
 - Use `AnimatedNumber` only when the change in value is meaningful.

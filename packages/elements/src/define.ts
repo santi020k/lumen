@@ -219,6 +219,7 @@ import {
   type LumenElementConstructor
 } from './element-base.js'
 import { boxPlotHtml, calendarHeatmapHtml, funnelChartHtml, parseBoxPlotData, parseCalendarHeatmapData, parseFunnelData } from './expanded-chart-html.js'
+import { lumenMotionDurationClasses, lumenRevealDistanceClasses } from './motion-classes.js'
 import { observedAttributeNames, scalarObservedAttributeNames } from './observed-attributes.js'
 
 export { LumenDialogElement } from './editorial-behaviors.js'
@@ -1139,11 +1140,7 @@ const elementConfigs = {
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
   AnimatedNumber: {
     attributeClasses: {
-      duration: {
-        fast: 'ui-motion-duration-fast',
-        slow: 'ui-motion-duration-slow',
-        standard: 'ui-motion-duration-standard'
-      }
+      duration: lumenMotionDurationClasses
     },
     baseClassName: 'ui-animated-number',
     defaults: { duration: 'slow', from: '0' },
@@ -1152,19 +1149,19 @@ const elementConfigs = {
   RevealGroup: {
     attributeClasses: {
       animation: {
+        curtain: 'ui-reveal-group-curtain',
         fade: 'ui-reveal-group-fade',
+        rule: 'ui-reveal-group-rule',
         scale: 'ui-reveal-group-scale',
         'slide-up': 'ui-reveal-group-slide-up'
       },
-      duration: {
-        fast: 'ui-motion-duration-fast',
-        slow: 'ui-motion-duration-slow',
-        standard: 'ui-motion-duration-standard'
-      }
+      distance: lumenRevealDistanceClasses,
+      duration: lumenMotionDurationClasses
     },
     baseClassName: 'ui-reveal-group',
     defaults: {
       animation: 'slide-up',
+      distance: 'md',
       duration: 'slow',
       once: 'true',
       threshold: '0.15'
@@ -1174,19 +1171,19 @@ const elementConfigs = {
   ScrollReveal: {
     attributeClasses: {
       animation: {
+        curtain: 'ui-scroll-reveal-curtain',
         fade: 'ui-scroll-reveal-fade',
+        rule: 'ui-scroll-reveal-rule',
         scale: 'ui-scroll-reveal-scale',
         'slide-up': 'ui-scroll-reveal-slide-up'
       },
-      duration: {
-        fast: 'ui-motion-duration-fast',
-        slow: 'ui-motion-duration-slow',
-        standard: 'ui-motion-duration-standard'
-      }
+      distance: lumenRevealDistanceClasses,
+      duration: lumenMotionDurationClasses
     },
     baseClassName: 'ui-scroll-reveal',
     defaults: {
       animation: 'fade',
+      distance: 'md',
       duration: 'slow',
       once: 'true',
       threshold: '0.15'
@@ -11565,7 +11562,9 @@ class LumenRevealGroupBehaviorElement extends LumenScrollRevealBehaviorElement {
   override connectedCallback() {
     super.connectedCallback()
 
-    const stagger = Math.max(0, Number(this.getAttribute('stagger')) || 80)
+    const raw = this.getAttribute('stagger')
+    const parsed = raw === null || raw.trim() === '' ? Number.NaN : Number(raw)
+    const stagger = Number.isFinite(parsed) ? Math.max(0, parsed) : 80
 
     this.style.setProperty('--ui-reveal-stagger', `${stagger}ms`)
 

@@ -233,12 +233,16 @@ export const lumenFontWeights = {
 export const lumenDurations = {
   fast: 120,
   standard: 160,
-  slow: 300
+  slow: 300,
+  entrance: 700,
+  scene: 1000
 } as const
 
 export const lumenEasings = {
   standard: [0.32,0.72,0,1],
-  emphasized: [0.22,1,0.36,1]
+  emphasized: [0.22,1,0.36,1],
+  inOut: [0.76,0,0.24,1],
+  accelerate: [0.4,0,1,1]
 } as const
 
 export const lumenElevation = {

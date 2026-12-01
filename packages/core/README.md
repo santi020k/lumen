@@ -628,8 +628,9 @@ if (result !== 'cancelled') element.remove()
 else element.inert = false
 ```
 
-Presets are `fade`, `slide-up`, and `scale`. Durations are `fast`, `standard`, and `slow`; the helper
-reads the matching `--ui-duration-fast`, `--ui-duration`, or `--ui-duration-slow` and
+Presets are `fade`, `slide-up`, and `scale`. Durations are `fast`, `standard`, `slow`, `entrance`,
+and `scene`; the helper reads the matching `--ui-duration-fast`, `--ui-duration`, `--ui-duration-slow`,
+`--ui-duration-entrance`, or `--ui-duration-scene` and
 `--ui-ease-emphasized` CSS tokens, with shared-token fallbacks. Existing transforms and opacity are
 preserved. Use a wrapper when another animation already owns those properties.
 

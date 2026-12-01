@@ -849,6 +849,13 @@ describe('lumen theme tokens', () => {
     expect(lumenFont).toBe('"Montserrat", "Avenir Next", "Segoe UI", sans-serif')
     expect(lumenRadius.base).toBe('0.625rem')
     expect(lumenMotion.ease).toContain('cubic-bezier')
+    expect(lumenMotion.durationEntrance).toBe('700ms')
+    expect(lumenMotion.durationScene).toBe('1000ms')
+    expect(lumenMotion.easeInOut).toBe('cubic-bezier(0.76, 0, 0.24, 1)')
+    expect(lumenMotion.easeAccelerate).toBe('cubic-bezier(0.4, 0, 1, 1)')
+    expect(lumenStructureTokenNames).toEqual(expect.arrayContaining([
+      'ui-duration-entrance', 'ui-duration-scene', 'ui-ease-in-out', 'ui-ease-accelerate'
+    ]))
   })
 
   test.each([['light', lumenColors], ['dark', lumenDarkColors]] as const)(

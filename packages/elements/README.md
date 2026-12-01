@@ -573,6 +573,8 @@ The plus morph and the optional motion stylesheet's open and close animation res
 The elements adapter exposes the same motion vocabulary as Astro and React. Use
 `lumen-scroll-reveal` for one entrance, `lumen-reveal-group` for a short staggered sequence, and
 `lumen-animated-number` for meaningful metric changes. They honor reduced-motion preferences.
+`duration` accepts `fast`, `standard`, `slow`, `entrance`, or `scene`; reveals also accept
+`animation="curtain"` or `animation="rule"` and `distance="sm" | "md" | "lg"` for slide-up travel.
 
 ```html
 <lumen-reveal-group animation="slide-up" stagger="80">

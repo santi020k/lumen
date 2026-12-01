@@ -3136,12 +3136,17 @@ export const lumenRegistry = {
           },
           {
             name: 'animation',
-            type: 'fade | slide-up | scale',
+            type: 'fade | slide-up | scale | curtain | rule',
             default: 'slide-up'
           },
           {
+            name: 'distance',
+            type: 'sm | md | lg',
+            default: 'md'
+          },
+          {
             name: 'duration',
-            type: 'fast | standard | slow',
+            type: 'fast | standard | slow | entrance | scene',
             default: 'slow'
           },
           {
@@ -3162,7 +3167,12 @@ export const lumenRegistry = {
         tokens: [
           'motion-duration-fast',
           'motion-duration-standard',
-          'motion-duration-slow'
+          'motion-duration-slow',
+          'motion-duration-entrance',
+          'motion-duration-scene',
+          'reveal-distance-sm',
+          'reveal-distance-md',
+          'reveal-distance-lg'
         ]
       },
       files: [
@@ -3237,7 +3247,7 @@ export const lumenRegistry = {
           },
           {
             name: 'duration',
-            type: 'fast | standard | slow',
+            type: 'fast | standard | slow | entrance | scene',
             default: 'slow'
           }
         ],
@@ -3250,7 +3260,9 @@ export const lumenRegistry = {
         tokens: [
           'motion-duration-fast',
           'motion-duration-standard',
-          'motion-duration-slow'
+          'motion-duration-slow',
+          'motion-duration-entrance',
+          'motion-duration-scene'
         ]
       },
       files: [
