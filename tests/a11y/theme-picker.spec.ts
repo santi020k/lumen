@@ -103,3 +103,27 @@ for (const mode of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('without JavaScript the header links to the theme guide instead of a dead gallery button', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  await page.goto('/community')
+  const header = page.locator('header')
+  await expect(header.locator('[data-theme-picker-trigger]')).toBeHidden()
+  const fallback = header.getByRole('link', { name: 'Themes', exact: true })
+  await expect(fallback).toBeVisible()
+  await expect(fallback).toHaveAttribute('href', '/docs/web#themes')
+  const bounds = await fallback.boundingBox()
+  expect(bounds?.height).toBeGreaterThanOrEqual(44)
+  await fallback.click()
+  await expect(page).toHaveURL(/\/docs\/web#themes$/)
+  await expect(page.locator('#themes')).toBeInViewport()
+  await context.close()
+})
+
+test('with JavaScript the gallery button replaces the theme guide link', async ({ page }) => {
+  await page.goto('/community')
+  const header = page.locator('header')
+  await expect(header.locator('[data-theme-picker-trigger]')).toBeVisible()
+  await expect(header.getByRole('link', { name: 'Themes', exact: true })).toBeHidden()
+})
