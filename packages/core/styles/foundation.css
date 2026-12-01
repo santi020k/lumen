@@ -202,6 +202,18 @@ color-scheme: dark;
   }
 }
 
+@keyframes ui-status-dot-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
 @keyframes ui-spin {
   to {
     transform: rotate(360deg);
@@ -349,6 +361,7 @@ color-scheme: dark;
   .ui-tvp,
   .ui-sparkline,
   .ui-spinner,
+  .ui-status-dot,
   .ui-switch,
   .ui-table-wrap,
   .ui-tabs,

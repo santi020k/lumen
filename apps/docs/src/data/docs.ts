@@ -466,6 +466,7 @@ const figmaNodeIdByComponent = {
   Sparkline: '490:46',
   SpeedDial: '294:84',
   Spinner: '69:64',
+  StatusDot: undefined,
   SplitText: undefined,
   Stack: '513:303',
   Stat: '513:161',
@@ -2600,6 +2601,11 @@ const apiReferenceByComponent = {
       'href', 'fragment URL', 'required', 'Points to the content ID that receives focus. Give a non-interactive target tabindex="-1" so it can receive native fragment focus.'
     )
   ],
+  StatusDot: [
+    apiRow('tone', '"current" | "neutral" | "brand" | "success" | "warning" | "danger"', '"current"', 'Sets the dot color. current follows the surrounding text, and inside a Badge it matches the badge variant.'),
+    apiRow('pulse', 'boolean', 'false', 'Adds a soft animated ring for live state. The ring is not drawn when the user prefers reduced motion.'),
+    apiRow('label', 'string', '-', 'Names the dot with role="img". Without it the dot is hidden from assistive technology, so keep the status in nearby text.')
+  ],
   Spinner: [
     apiRow(
       'aria-label, aria-labelledby', 'string', '-', 'Makes the spinner accessible and changes the default role to status.'
@@ -3604,6 +3610,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'This is an accessibility shortcut, not visible navigation. Point its href to the main content target; the first Tab reveals the link, and activating it moves focus past the repeated navigation.'
   },
+  StatusDot: {
+    when: 'Use to mark live, healthy, pending, or failing state beside text, inside a Badge, or in a sidebar row.',
+    distinction: 'Color alone never carries the status: keep visible text nearby or pass label. Use Spinner for an in-progress wait and Badge for a status that needs words.'
+  },
   Spinner: {
     when: 'Use for a short wait when progress cannot be measured.',
     distinction:
@@ -4489,6 +4499,12 @@ export const componentDocs: ComponentDoc[] = (
       'Feedback',
       'Indicates short loading states.',
       '<Spinner aria-label="Saving" />'
+    ],
+    [
+      'StatusDot',
+      'Feedback',
+      'Marks live, healthy, pending, or failing status with a small colored dot.',
+      '<Badge variant="success"><StatusDot pulse />Operational</Badge>'
     ],
     [
       'Switch',

@@ -181,6 +181,7 @@ import {
 } from './components/selection-card.js'
 import { LumenShareLinksElement as GranularLumenShareLinksElement, lumenShareLinksElementConfig } from './components/share-links.js'
 import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
+import { LumenStatusDotElement as GranularLumenStatusDotElement, lumenStatusDotElementConfig } from './components/status-dot.js'
 import {
   LumenTestimonialElement as GranularLumenTestimonialElement,
   lumenTestimonialElementConfig,
@@ -1033,6 +1034,7 @@ const elementConfigs = {
   },
   Sparkline: { baseClassName: 'ui-sparkline', tagName: 'lumen-sparkline' },
   Spinner: lumenSpinnerElementConfig,
+  StatusDot: lumenStatusDotElementConfig,
   Switch: {
     baseClassName: 'ui-switch',
     defaults: { role: 'switch', type: 'checkbox' },
@@ -12254,6 +12256,7 @@ const granularElementClasses: Partial<
   Separator: GranularLumenSeparatorElement,
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
+  StatusDot: GranularLumenStatusDotElement,
   Stack: GranularLumenStackElement,
   Typography: GranularLumenTypographyElement,
   VisuallyHidden: GranularLumenVisuallyHiddenElement,
@@ -12608,6 +12611,7 @@ export const LumenFilterBarElement = GranularLumenFilterBarElement
 export const LumenDeviceFrameElement = elementClasses.DeviceFrame
 export const LumenSplitTextElement = elementClasses.SplitText
 export { GranularLumenSecretValueElement as LumenSecretValueElement }
+export { GranularLumenStatusDotElement as LumenStatusDotElement }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
 export type { LumenShareResultDetail } from './components/share-links.js'

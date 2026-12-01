@@ -124,6 +124,7 @@ export const reactServerComponents: readonly string[] = [
   'Skeleton',
   'Spinner',
   'Stack',
+  'StatusDot',
   'Textarea',
   'Typography',
   'VisuallyHidden'

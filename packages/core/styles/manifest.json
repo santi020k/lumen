@@ -1476,6 +1476,13 @@
     ],
     "dependencies": []
   },
+  "StatusDot": {
+    "stylesheet": "styles/components/status-dot.css",
+    "parts": [
+      "status-dot"
+    ],
+    "dependencies": []
+  },
   "Stepper": {
     "stylesheet": "styles/components/stepper.css",
     "parts": [

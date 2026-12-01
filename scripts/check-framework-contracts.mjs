@@ -35,6 +35,7 @@ const [
     'secret-value',
     'selection-card',
     'split-text',
+    'status-dot',
     'world-map',
     'timeline',
     'virtual-list',

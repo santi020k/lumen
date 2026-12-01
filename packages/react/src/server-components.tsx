@@ -367,6 +367,40 @@ export const Skeleton = ({
   )
 }
 
+export type StatusDotTone =
+  'brand' | 'current' | 'danger' | 'neutral' | 'success' | 'warning'
+
+export interface StatusDotProps extends Omit<ComponentPropsWithRef<'span'>, 'children'> {
+  /** Accessible name. Omit when nearby text already states the status. */
+  label?: string
+  /** Animate a soft ring around the dot. Suppressed when the user prefers reduced motion. */
+  pulse?: boolean
+  /** Semantic color. `current` follows the surrounding text or Badge variant. */
+  tone?: StatusDotTone
+}
+
+export const StatusDot = ({
+  className,
+  label,
+  pulse = false,
+  tone = 'current',
+  ...props
+}: StatusDotProps) => (
+  <span
+    aria-hidden={label ? undefined : true}
+    aria-label={label}
+    className={composeClassName(
+      'ui-status-dot',
+      tone !== 'current' && `ui-status-dot--${tone}`,
+      pulse && 'ui-status-dot--pulse',
+      className
+    )}
+    data-tone={tone}
+    role={label ? 'img' : undefined}
+    {...props}
+  />
+)
+
 export type SpinnerProps = ComponentPropsWithoutRef<'span'>
 
 export const Spinner = ({

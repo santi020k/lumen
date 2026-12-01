@@ -2842,6 +2842,19 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'StatusDot',
+      type: 'component',
+      description: 'Marks live, healthy, pending, or failing status with a small colored dot.',
+      category: 'Feedback',
+      files: [
+        'packages/astro/components/StatusDot.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'Switch',
       type: 'component',
       description: 'Toggles a single setting on or off.',
