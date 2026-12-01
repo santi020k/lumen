@@ -3623,6 +3623,8 @@ const apiReferenceByComponent = {
   MotionGroup: [
     apiRow('duration', '"fast" | "standard" | "slow"', '"standard"', 'Uses the shared duration and easing tokens for keyed layout updates.'),
     apiRow('enterExit', 'boolean', 'true', 'Adds finite entrance and exit fades. Elements uses enter-exit="false" to disable them.'),
+    apiRow('stagger', 'number (ms, up to 1000)', '0', 'Lets entering items rise one after another in document order; items already showing never replay an entrance. 0 enters them together. Focusing or pressing a waiting item shows it at once.'),
+    apiRow('maxDelay', 'number (ms, up to 2000)', 'eight staggers', 'Caps how long any entering item waits, so a long list enters together after that point instead of trailing. Elements uses max-delay.'),
     apiRow('data-ui-motion-key', 'unique string on each direct child', 'required for animated items', 'Preserves identity while applications add, remove, or reorder direct children. Duplicate identities skip ambiguous animation.'),
     apiRow('UIPrimitives / reduced motion', 'Astro runtime / system preference', '-', 'Astro loads the controller only when the group exists. React and Elements own their lifecycle. Reduced motion keeps immediate DOM changes.')
   ],
