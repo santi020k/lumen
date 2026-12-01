@@ -6,6 +6,7 @@
 
 mod ai;
 mod dashboard;
+mod data_table;
 mod display;
 mod reorderable_list;
 mod stat;
@@ -16,6 +17,7 @@ mod virtual_list;
 
 pub use ai::*;
 pub use dashboard::*;
+pub use data_table::*;
 pub use display::*;
 pub use reorderable_list::*;
 pub use stat::*;
