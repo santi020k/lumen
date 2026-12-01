@@ -1412,6 +1412,12 @@
       ],
       "dependencies": []
     },
+    "Timer": {
+      "parts": [
+        "timer"
+      ],
+      "dependencies": []
+    },
     "Toast": {
       "parts": [
         "toast"

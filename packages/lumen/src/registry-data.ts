@@ -3583,6 +3583,21 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'Timer',
+      type: 'component',
+      description: 'Shows a live countdown or elapsed time that ticks each second without announcing every tick.',
+      category: 'Data display',
+      files: [
+        'packages/astro/components/Timer.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
+      ]
+    },
+    {
       name: 'AnimatedLogo',
       type: 'component',
       category: 'Brand',

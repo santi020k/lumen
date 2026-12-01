@@ -161,6 +161,7 @@ export const lumenComponentNames = [
   'Note',
   'Rating',
   'Timeline',
+  'Timer',
   'AnimatedLogo',
   'AnimatedPortrait',
   'ButtonLink',
@@ -425,6 +426,7 @@ export const lumenComponentBehavior = {
   ThemeToggle: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   TimeField: { astro: 'none', elements: 'registered-element', react: 'component' },
   Timeline: { astro: 'none', elements: 'registered-element', react: 'component' },
+  Timer: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Toast: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   ToastViewport: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Toggle: {

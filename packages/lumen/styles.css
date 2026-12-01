@@ -599,6 +599,7 @@
   .ui-text-roll,
   .ui-theme-builder,
   .ui-time-field,
+  .ui-timer,
   .ui-toast,
   .ui-toggle,
   .ui-toggle-group,
@@ -1646,6 +1647,36 @@
 .ui-formatted-date {
   color: hsl(var(--ink-soft));
   font-variant-numeric: tabular-nums;
+}
+
+/* Live countdown or elapsed time. Tabular digits keep the width steady while it ticks. */
+.ui-timer {
+  display: inline-flex;
+  align-items: baseline;
+  color: hsl(var(--ink));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ui-timer__value {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.ui-timer:is([data-state="complete"], [data-state="invalid"]) {
+  color: hsl(var(--ink-muted));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-timer {
+    transition: color var(--ui-duration) ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-timer {
+    color: CanvasText;
+  }
 }
 
 .ui-image {
