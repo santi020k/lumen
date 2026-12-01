@@ -83,6 +83,26 @@ describe('Lumen Create file plans', () => {
     expect(plan.files.some(file => file.path.endsWith('analytics-dashboard.html'))).toBe(false)
   })
 
+  test.each([
+    { framework: 'astro', dependency: 'astro', version: '^7.4.13' },
+    { framework: 'react', dependency: 'vite', version: '^8.4.0' },
+    { framework: 'elements', dependency: 'vite', version: '^8.4.0' }
+  ] as const)('uses the validated $dependency toolchain for $framework starters', async ({ framework, dependency, version }) => {
+    const plan = await planLumenProject(createLumenConfig({ framework }))
+    const manifest = plan.files.find(file => file.path === 'package.json')
+
+    expect(manifest?.source).toContain(`"${dependency}": "${version}"`)
+  })
+
+  test('uses independently published React and React DOM type versions', async () => {
+    const plan = await planLumenProject(createLumenConfig({ framework: 'react' }))
+    const manifest = plan.files.find(file => file.path === 'package.json')
+
+    expect(manifest?.source).toContain('"@types/react": "19.3.3"')
+
+    expect(manifest?.source).toContain('"@types/react-dom": "19.3.0"')
+  })
+
   test('keeps native dependency versions independent from the umbrella', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react-native' }))
     const file = plan.files.find(item => item.path === 'package.json')
@@ -90,6 +110,10 @@ describe('Lumen Create file plans', () => {
     expect(file?.source).toContain(`"@santi020k/lumen-react-native": "${releaseManifest.release.npm.packages['@santi020k/lumen-react-native'].version}"`)
 
     expect(file?.source).toContain('"react-native-svg": "15.16.0"')
+
+    expect(file?.source).toContain('"expo": "58.1.0"')
+
+    expect(file?.source).toContain('"@types/react": "19.3.3"')
 
     expect(file?.source).not.toContain('datetimepicker')
   })

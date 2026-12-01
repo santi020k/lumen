@@ -179,7 +179,7 @@ test('all new guides have unique metadata, canonical URLs, and structured breadc
   }
 })
 
-test('older section links arrive at the focused documentation', async ({ page }) => {
+test('older section links arrive at the focused documentation', async ({ page, baseURL }) => {
   for (const [oldPath, newPath] of [
     ['/docs/web/data-visualization#calendar-heatmap-usage', '/docs/components/calendar-heatmap'],
     ['/docs/web/data-visualization#chart-gallery', '/docs/web/data-visualization/gallery'],
@@ -190,7 +190,7 @@ test('older section links arrive at the focused documentation', async ({ page })
     ['/docs/mcp#setup-title', '/docs/mcp/clients#setup-title']
   ] as const) {
     await page.goto(oldPath)
-    await expect(page).toHaveURL(`http://127.0.0.1:${process.env.LUMEN_A11Y_PORT ?? '4323'}${newPath}`)
+    await expect(page).toHaveURL(new URL(newPath, baseURL).href)
   }
   await page.goto('/docs/frameworks/react#useDialog')
   await expect(page.locator('a#useDialog')).toHaveAttribute('href', '/docs/frameworks/react/hooks/use-dialog')
@@ -209,6 +209,17 @@ test('split guide links remain usable without JavaScript', async ({ browser }) =
     await expect(page.locator(`${selector}[href], ${selector} a`).first()).toHaveAttribute('href', href)
   }
   await context.close()
+})
+
+test('component customization exposes one named landmark for its reference table', async ({ page }) => {
+  for (const [slug, name] of [['box-plot', 'BoxPlot'], ['button', 'Button']] as const) {
+    await page.goto(`/docs/components/${slug}`)
+    const region = page.getByRole('region', { name: `Customize ${name}`, exact: true })
+
+    await expect(region).toHaveCount(1)
+    await expect(region).toBeVisible()
+    await expect(region.getByRole('table', { name: `Customize ${name}`, exact: true })).toHaveCount(1)
+  }
 })
 
 test('hook references expose one Options landmark with or without a table', async ({ page }) => {

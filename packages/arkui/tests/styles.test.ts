@@ -161,7 +161,7 @@ describe('button', () => {
     expect(lumenButtonPalette(colors, LumenButtonIntent.Success)).toEqual({
       background: colors.success,
       border: colors.success,
-      foreground: '#000000'
+      foreground: '#FFFFFF'
     })
 
     expect(lumenButtonPalette(colors, LumenButtonIntent.Quiet)).toEqual({
@@ -171,12 +171,15 @@ describe('button', () => {
     })
   })
 
-  test.each([LumenColors.light, LumenColors.dark])('keeps success labels above normal-text AA in each built-in palette', palette => {
+  test.each([
+    { scheme: 'light', palette: LumenColors.light, foreground: '#FFFFFF' },
+    { scheme: 'dark', palette: LumenColors.dark, foreground: '#000000' }
+  ])('keeps success labels above normal-text AA in the $scheme palette', ({ palette, foreground }) => {
     const result = lumenButtonPalette(palette, LumenButtonIntent.Success)
 
     expect(result.background).toBe(palette.success)
     expect(result.border).toBe(palette.success)
-    expect(result.foreground).toBe('#000000')
+    expect(result.foreground).toBe(foreground)
     expect(contrastRatio(result.foreground, result.background)).toBeGreaterThanOrEqual(4.5)
   })
 

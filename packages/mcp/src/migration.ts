@@ -2,6 +2,14 @@ import type { LumenData } from './data.js'
 import { loadLumenData } from './data.js'
 import type { LumenToolResult } from './tools.js'
 
+const supportedMigrationTarget = (targetVersion: string): '4.0.0' | '5.0.0' => {
+  if (targetVersion !== '4.0.0' && targetVersion !== '5.0.0') {
+    throw new Error(`Unsupported migration target ${targetVersion}; available contracts are 4.0.0 and 5.0.0.`)
+  }
+
+  return targetVersion
+}
+
 export const getMigration = (
   args: { packageName?: string | undefined, targetVersion?: '4.0.0' | '5.0.0' | undefined } = {},
   data: LumenData = loadLumenData()
@@ -12,8 +20,8 @@ export const getMigration = (
   status: string
   targetVersion: string
 }> => {
-  const targetVersion = args.targetVersion ?? data.releaseManifest.release.version
-  const v5 = targetVersion.startsWith('5.')
+  const targetVersion = supportedMigrationTarget(args.targetVersion ?? data.migrationV5.targetVersion)
+  const v5 = targetVersion === '5.0.0'
   const commandVersion = v5 ? 'v5' : 'v4'
   const contract = v5 ? data.migrationV5 : data.migration
   const contractSource = v5 ? 'registry/lumen-5-contract.json' : 'registry/lumen-4-contract.json'

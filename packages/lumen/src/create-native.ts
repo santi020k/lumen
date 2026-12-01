@@ -9,15 +9,16 @@ export interface LumenStarterRelease {
 
 // The supported Expo tuple follows pnpm-workspace.yaml's Expo catalog.
 export const lumenStarterToolchains = {
-  expo: '58.0.23',
+  expo: '58.1.0',
   react: '19.3.0',
   reactNative: '0.88.1',
   svg: '15.16.0',
   safeArea: '~5.11.1',
   typescript: '~6.0.3',
-  reactTypes: '19.3.0',
-  astro: '^7.4.7',
-  vite: '^8.3.6'
+  reactTypes: '19.3.3',
+  reactDomTypes: '19.3.0',
+  astro: '^7.4.13',
+  vite: '^8.4.0'
 } as const
 
 const json = (value: unknown): string => JSON.stringify(value, null, 2) + '\n'

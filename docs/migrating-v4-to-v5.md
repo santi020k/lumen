@@ -14,8 +14,15 @@ runtime adapters in production dependencies.
 
 Use the [release manifest](../registry/release-manifest.json) for each package's version. In the initial
 v5 release, the six linked web/tooling packages target 5.0.0; React Hook Form targets 4.0.2, brand icons 4.0.1, React Native and tokens 4.1.0. Compose and Wear also target 4.1.0. V5 dependency migration uses this map instead of assigning 5.0.0 to every
-package. `migrate v5` follows the bundled CLI's v5 release versions; explicit audit targets must match
-that bundled manifest. Swift and Maven pins remain application-owned. The refreshed Lucide catalog retains all previous names through aliases and adds new Swift enum cases. Review exhaustive `LumenIconName` switches when updating the Swift package. The repository playground now uses Expo SDK 58 with React Native 0.88 and React 19.3; regenerate and rebuild native applications when adopting that toolchain. See [dependency upgrades](archive/lumen-5-dependencies.md) for exact versions and compatibility holds.
+package. A v5 CLI follows its bundled v5 release map. A newer-major CLI preserves the immutable
+initial v5 publication map from the versioned contract instead of substituting its current release.
+Explicit targets must match the available bundled map; unknown v5 targets are rejected. Dependency
+updates refuse to downgrade a consumer already using newer package versions. Swift and Maven pins
+remain application-owned. The refreshed Lucide catalog retains all previous names through aliases
+and adds new Swift enum cases. Review exhaustive `LumenIconName` switches when updating the Swift
+package. The repository playground now uses Expo SDK 58 with React Native 0.88 and React 19.3;
+regenerate and rebuild native applications when adopting that toolchain. See
+[dependency upgrades](archive/lumen-5-dependencies.md) for exact versions and compatibility holds.
 
 Astro's `LumenInitUiPrimitives(scope)` returns a promise. Await it before relying on enhancement of
 newly inserted markup. The runtime dispatches `ui:ready` after initialization and `ui:runtime-error`
@@ -142,7 +149,7 @@ rollout uses the bundled per-package release map and does not change native Swif
 Use regular files for manifests, pnpm workspace configuration, and the lockfile; the rollout
 rejects symbolic links to these files before editing dependencies.
 Other package managers should update their own manifest and lockfile using the versions in the
-release manifest; source-only diagnostics do not require pnpm. For example, update only the web
+applicable v5 release map described above; source-only diagnostics do not require pnpm. For example, update only the web
 adapter the app actually uses, keeping it in production dependencies. Do not install all adapters.
 
 Apply the required runtime changes above, then run:

@@ -470,7 +470,7 @@ undefined}
       />
     </section>
 
-    <section class="mt-10 space-y-3" aria-labelledby="customize-title">
+    <section class="mt-10 space-y-3" aria-labelledby={customizationRows.length > 0 ? undefined : 'customize-title'}>
       <h2 id="customize-title">Customize {component.name}</h2>
       <p>Start with semantic theme tokens and a class on the public component. Keep its accessible name, focus treatment, and interaction state intact.</p>
       <CodeBlock lang="css" title="Scoped theme overrides" code={`.product-${componentSlug} {\n  --surface: 0 0% 100%;\n  --ink: 220 20% 15%;\n  --line: 220 15% 82%;\n}`} />

@@ -405,6 +405,9 @@ without downloading the extended subset for Latin-only pages. Keep `OFL.txt` alo
 
 Prepare every non-initial release in `release/v<semver>` and open its pull request into `main`.
 
+Changesets formatting is disabled because changelogs use the repository's ESLint formatting and
+commit hooks. Do not auto-detect the scoped Biome pilot as the formatter for release Markdown.
+
 For the initial v4 or v5 publication, approval identifies the exact reviewed draft revision. After
 recording approval, run the matching `generate:v4-migration` or `generate:v5-migration` command and
 `pnpm --filter @santi020k/lumen-mcp run generate`.

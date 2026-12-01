@@ -76,7 +76,7 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
     devDependencies: {
       vite: lumenStarterToolchains.vite,
       typescript: lumenStarterToolchains.typescript,
-      ...(config.framework === 'react' ? { '@types/react': lumenStarterToolchains.reactTypes, '@types/react-dom': lumenStarterToolchains.reactTypes } : {})
+      ...(config.framework === 'react' ? { '@types/react': lumenStarterToolchains.reactTypes, '@types/react-dom': lumenStarterToolchains.reactDomTypes } : {})
     }
   })
 })

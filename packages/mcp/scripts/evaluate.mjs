@@ -118,13 +118,16 @@ try {
     assert.equal(mismatched.structuredContent?.compatible, false)
 
     const migration = await client.callTool({ arguments: { packageName: '@santi020k/lumen-mcp' }, name: 'lumen_get_migration' })
-    const defaultContract = data.releaseManifest.release.version.startsWith('5.') ? data.migrationV5 : data.migration
 
-    assert.equal(migration.structuredContent?.targetVersion, defaultContract.targetVersion)
+    assert.equal(migration.structuredContent?.targetVersion, data.migrationV5.targetVersion)
+
+    assert.equal(migration.structuredContent?.contractSource, 'registry/lumen-5-contract.json')
 
     const historicalMigration = await client.callTool({ arguments: { targetVersion: '4.0.0' }, name: 'lumen_get_migration' })
 
     assert.equal(historicalMigration.structuredContent?.targetVersion, '4.0.0')
+
+    assert.equal(historicalMigration.structuredContent?.contractSource, 'registry/lumen-4-contract.json')
 
     const diagnostics = await client.callTool({
       arguments: {},

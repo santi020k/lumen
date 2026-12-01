@@ -53,7 +53,7 @@ const palettes = [
   { label: 'KinJar', light: '40 33% 97%', dark: '196 28% 7%' },
   { label: 'Glass', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Harbor', light: '186 30% 97%', dark: '195 34% 9%' },
-  { label: 'Santi020k', light: '257 64% 98%', dark: '258 41% 8%' },
+  { label: 'Santi020k', light: '0 0% 100%', dark: '0 0% 4%' },
   { label: 'Santi020k Mono', light: '0 0% 100%', dark: '0 0% 4%' },
   { label: 'Lumen', light: '45 24% 95%', dark: '190 14% 8%' }
 ]

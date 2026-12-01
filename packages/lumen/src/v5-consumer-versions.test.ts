@@ -237,3 +237,43 @@ test('future v5 CLI uses its bundled publication graph for source-only, dry-run 
   expect(execution.run.mock.calls.find(([command, args]) => command === 'corepack' && args.includes('update'))?.[1])
     .toContain('@santi020k/lumen-astro@5.0.1')
 })
+
+test('a v6 CLI retains the immutable v5 targets separately from its current release graph', async () => {
+  const current = { ...expected, '@santi020k/lumen': '6.0.0', '@santi020k/lumen-astro': '6.0.0' }
+
+  bundledManifest.source = releaseManifestSource(current)
+
+  expect(await consumerReleaseVersions('6.0.0')).toEqual(current)
+  expect(await consumerReleaseVersions('5.0.0')).toMatchObject(expected)
+  await expect(consumerReleaseVersions('5.4.0')).rejects.toThrow('does not describe')
+  await expect(consumerReleaseVersions('6.1.0')).rejects.toThrow('does not describe')
+
+  const root = await fixture()
+  const report = await migrateLumenVersion({ cwd: root, version: 'v5', dependencies: true })
+
+  expect(report.dependencyVersion).toBe('5.0.0')
+  expect(report.packageVersions).toMatchObject(expected)
+  expect(report.consumerAudit?.contract?.targetVersion).toBe('5.0.0')
+  expect(execution.run.mock.calls.filter(([command]) => command === 'corepack')).toHaveLength(0)
+})
+
+test('a v6 CLI cannot apply the historical v5 graph over a newer v5 consumer', async () => {
+  bundledManifest.source = releaseManifestSource({ ...expected, '@santi020k/lumen': '6.0.0' })
+  const root = await fixture()
+  const manifestPath = join(root, 'package.json')
+  const lockPath = join(root, 'pnpm-lock.yaml')
+  const manifest = JSON.stringify({
+    packageManager: 'pnpm@12.8.1',
+    dependencies: { '@santi020k/lumen-astro': '^5.4.0' }
+  })
+  const installed = lock({ '@santi020k/lumen-astro': '5.4.0' })
+
+  await writeFile(manifestPath, manifest)
+  await writeFile(lockPath, installed)
+  await expect(migrateLumenVersion({ cwd: root, version: 'v5', dependencies: true, apply: true, allowDirty: true }))
+    .rejects.toThrow('would downgrade @santi020k/lumen-astro')
+
+  expect(await readFile(manifestPath, 'utf8')).toBe(manifest)
+  expect(await readFile(lockPath, 'utf8')).toBe(installed)
+  expect(execution.run.mock.calls.filter(([command]) => command === 'corepack')).toHaveLength(0)
+})

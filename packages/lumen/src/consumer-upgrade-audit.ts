@@ -105,7 +105,9 @@ const contractFindings = (
   return [review(file, change.id, `Source review signals: ${signals.join(', ')}. These matches can include comments or examples.`, change.migration, change.kind === 'adoption' ? 'adoption-opportunity' : 'compatibility-review')]
 })
 
-const migrationHistoryFindings = (inventory: ConsumerInventory): LumenConsumerUpgradeFinding[] => {
+const migrationHistoryFindings = (
+  inventory: ConsumerInventory, targetVersion: string
+): LumenConsumerUpgradeFinding[] => {
   const reviews: LumenConsumerUpgradeFinding[] = []
   const webAdapters = new Set(['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements'])
 
@@ -116,7 +118,7 @@ const migrationHistoryFindings = (inventory: ConsumerInventory): LumenConsumerUp
   const fromMajor = Math.min(...installedMajors)
 
   for (const nextMajor of [2, 3, 4, 5]) {
-    if (fromMajor >= nextMajor) continue
+    if (fromMajor >= nextMajor || nextMajor > major(targetVersion)) continue
 
     reviews.push(review('pnpm-lock.yaml', 'migration-history-review', `Review the v${nextMajor - 1} to v${nextMajor} contract when upgrading this consumer.`, `https://github.com/santi020k/lumen/blob/main/docs/migrating-v${nextMajor - 1}-to-v${nextMajor}.md`, 'compatibility-review'))
   }
@@ -165,7 +167,7 @@ export const inspectLumenConsumerUpgrade = async (
   const findings = versionFindings(inventory, targetVersion, versions)
   const contract = major(targetVersion) === 5 ? await loadLumenV5Contract() : undefined
 
-  if (contract) findings.push(...migrationHistoryFindings(inventory))
+  findings.push(...migrationHistoryFindings(inventory, targetVersion))
 
   findings.push(...await inspectConsumerSource(root, contract))
 

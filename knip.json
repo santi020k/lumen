@@ -90,7 +90,6 @@
       "project": ["bin/*.mjs", "**/*.{css,ts}"]
     },
     "packages/mcp": {
-      "entry": ["src/cloudflare-worker.ts"],
       "project": ["src/**/*.ts"]
     },
     "packages/react-native": {
