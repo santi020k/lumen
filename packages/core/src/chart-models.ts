@@ -1,7 +1,10 @@
 import {
   alignLumenChartSeries,
+  createLumenChartTickFormatter,
   createLumenHeatmapGeometry,
   createLumenLineGeometry,
+  estimateLumenChartLabelWidth,
+  formatLumenChartTicks,
   getLumenChartAxisPadding,
   getLumenChartCategories,
   getLumenChartCategoryLabel,
@@ -17,20 +20,48 @@ import {
   type LumenChartTone,
   lumenChartTones,
   normalizeLumenHeatmapData,
+  resolveLumenChartAxisDomain,
   scaleLumenChartValue
 } from './charts.js'
 
 export interface LumenLineChartOptions {
   annotations?: readonly LumenChartAnnotation[]
+  /** Finite bounds are kept exactly; omitted bounds round outward to the next tick. */
   domain?: Partial<LumenChartDomain>
   formatCategory?: (value: number | string) => string
+  /** Formats value ticks; when omitted ticks use grouped, locale-aware numbers. */
   formatValue?: (value: number) => string
   height?: number
+  /** Locale for automatically formatted value ticks. Defaults to `en-US`. */
+  locale?: string | readonly string[]
   referenceValue?: number
   width?: number
   xDomain?: Partial<LumenChartDomain>
   xScale?: LumenChartScaleType
 }
+
+/** A rectangle in SVG user units. */
+export interface LumenChartRect {
+  height: number
+  width: number
+  x: number
+  y: number
+}
+
+/** Room above the top gridline for its centred tick label. */
+const linePaddingTop = 16
+/** Extra room above the plot for x-axis annotation labels. */
+const lineAnnotationLabelSpace = 16
+/** Room right of the plot for the final category label, centred on its inset point. */
+const linePaddingRight = 24
+/** Room below the plot for category labels, including the larger compact-width label size. */
+const linePaddingBottom = 44
+/** Keeps the first and last points (and their centred labels) clear of the plot edges. */
+const linePlotInset = 8
+/** Lets markers and strokes on the top and bottom gridlines draw outside the plot clip. */
+const lineMarkerAllowance = 6
+/** Web line, range, and interval charts draw axis text at 1.375rem in compact containers. */
+const compactAxisLabelSize = 22
 
 const chartSize = (value: number | undefined, fallback: number): number => {
   if (value === undefined || !Number.isFinite(value)) return fallback
@@ -95,12 +126,18 @@ const normalizeLineSeries = (input: unknown): readonly LumenChartSeries[] => {
   return rows.every(isLineSeries) ? rows : []
 }
 
-/** Preserves category identity; continuous axes align every series against the same domain. */
+/**
+ * Preserves category identity; continuous axes align every series against the same domain.
+ *
+ * The automatic value domain ends on nice ticks. Points sit `inset` units inside the plot so end
+ * markers and centred category labels are never clipped, and `clip` extends the plot vertically by
+ * a marker's reach. `paddingTop`, `paddingRight`, and `paddingBottom` describe the plot frame;
+ * `padding` is the bottom padding, kept for renderers written before per-side padding existed.
+ */
 export const createLumenLineChartModel = (input: readonly LumenChartSeries[], options: LumenLineChartOptions = {}) => {
-  const { annotations = [], formatCategory, formatValue = String, xScale = 'categorical' } = options
+  const { annotations = [], formatCategory, formatValue, locale, xScale = 'categorical' } = options
   const width = chartSize(options.width, 640)
   const height = chartSize(options.height, 240)
-  const padding = 44
   const validInput = normalizeLineSeries(input)
   const categories = getLumenChartCategories(validInput).filter(
     value => xScale === 'categorical' || getLumenChartNumericX(value, xScale) !== null
@@ -111,14 +148,47 @@ export const createLumenLineChartModel = (input: readonly LumenChartSeries[], op
 
   const series = validInput.map(item => alignLumenChartSeries(item, categories))
 
-  const automaticDomain = getLumenChartDomain(
-    [...series.flatMap(item => item.data.map(datum => datum.y)), options.referenceValue ?? null],
-    false
-  )
+  const annotationIds = new Set<string>()
 
-  const domain = resolveDomain(automaticDomain, options.domain)
+  const validAnnotations = Array.isArray(annotations)
+    ? annotations.filter((annotation: unknown): annotation is LumenChartAnnotation => {
+        if (!isChartAnnotation(annotation) || annotationIds.has(annotation.id)) return false
+
+        annotationIds.add(annotation.id)
+
+        return true
+      })
+    : []
+
+  const values = [...series.flatMap(item => item.data.map(datum => datum.y)), options.referenceValue ?? null]
+  const domain = resolveDomain(
+    resolveLumenChartAxisDomain(values, undefined, false),
+    resolveLumenChartAxisDomain(values, options.domain, false)
+  )
   const ticks = getLumenChartTicks(domain)
-  const paddingLeft = Math.min(width - padding - 40, getLumenChartAxisPadding(ticks.map(formatValue)) * 2)
+  const tickLabels = formatLumenChartTicks(ticks, { formatValue, locale })
+  const paddingTop =
+    linePaddingTop + (validAnnotations.some(annotation => annotation.axis === 'x') ? lineAnnotationLabelSpace : 0)
+  const categoryLabels = categories.map(value => getLumenChartCategoryLabel(series, value, formatCategory))
+
+  // Edge category labels stay centred on their points even at the compact label size, so the
+  // outer padding grows (within a fifth of the chart) instead of the labels shifting inward.
+  const edgeLabelReach = (label: string | undefined): number =>
+    Math.min(width / 5, estimateLumenChartLabelWidth(label ?? '', compactAxisLabelSize) / 2 - linePlotInset)
+
+  const paddingRight = Math.max(linePaddingRight, edgeLabelReach(categoryLabels.at(-1)))
+  const paddingBottom = linePaddingBottom
+  // Compact containers draw tick labels at twice the regular size, so reserve that width plus
+  // the 8-unit label offset instead of doubling a fixed minimum gutter.
+  const paddingLeft = Math.min(
+    width - paddingRight - 40,
+    Math.max(40, getLumenChartAxisPadding(tickLabels, 0) * 2 - 16, edgeLabelReach(categoryLabels[0]))
+  )
+  const plotRight = width - paddingRight
+  const plotBottom = height - paddingBottom
+  const inset = Math.min(linePlotInset, Math.max(0, plotRight - paddingLeft) / 4)
+  const pointStart = paddingLeft + inset
+  const pointEnd = plotRight - inset
 
   const numericCategories = categories.flatMap(value => {
     if (xScale === 'categorical') return []
@@ -135,7 +205,7 @@ export const createLumenLineChartModel = (input: readonly LumenChartSeries[], op
     if (xScale !== 'categorical') {
       const number = getLumenChartNumericX(value, xScale)
 
-      return number === null ? null : scaleLumenChartValue(number, xDomain, paddingLeft, width - padding)
+      return number === null ? null : scaleLumenChartValue(number, xDomain, pointStart, pointEnd)
     }
 
     const index = categoryIndexes.get(value)
@@ -144,40 +214,46 @@ export const createLumenLineChartModel = (input: readonly LumenChartSeries[], op
 
     const ratio = categories.length === 1 ? 0.5 : index / Math.max(1, categories.length - 1)
 
-    return paddingLeft + ratio * (width - padding - paddingLeft)
+    return pointStart + ratio * (pointEnd - pointStart)
   }
 
-  const positions = categories.map(value => positionFor(value) ?? paddingLeft)
+  const positions = categories.map(value => positionFor(value) ?? pointStart)
 
   const geometries = series.map(item =>
     createLumenLineGeometry(item.data, {
       domain,
       height,
       includeZero: false,
-      padding,
+      inset,
+      paddingBottom,
       paddingLeft,
+      paddingRight,
+      paddingTop,
       width,
       xDomain,
       xScale
     })
   )
 
+  // Categories outside an explicit x viewport keep their data but get no axis label.
+  const visibleCategories = categories.flatMap((value, index) => {
+    const position = positions[index]
+
+    return position !== undefined && position >= paddingLeft && position <= plotRight
+      ? [{ index, label: categoryLabels[index] ?? String(value), position }]
+      : []
+  })
+
   const categoryTicks = getLumenChartCategoryTicks(
-    categories.map(value => getLumenChartCategoryLabel(series, value, formatCategory)),
-    { end: width - padding, positions, start: paddingLeft }
-  ).filter(tick => tick.position >= paddingLeft && tick.position <= width - padding)
-
-  const annotationIds = new Set<string>()
-
-  const validAnnotations = Array.isArray(annotations)
-    ? annotations.filter((annotation: unknown): annotation is LumenChartAnnotation => {
-        if (!isChartAnnotation(annotation) || annotationIds.has(annotation.id)) return false
-
-        annotationIds.add(annotation.id)
-
-        return true
-      })
-    : []
+    visibleCategories.map(category => category.label),
+    {
+      bounds: { end: width, start: 0 },
+      end: plotRight,
+      maximumFontSize: compactAxisLabelSize,
+      positions: visibleCategories.map(category => category.position),
+      start: paddingLeft
+    }
+  ).map(tick => ({ ...tick, index: visibleCategories[tick.index]?.index ?? tick.index }))
 
   const annotationMarks = validAnnotations.flatMap(annotation => {
     const axis = annotation.axis ?? 'y'
@@ -185,30 +261,45 @@ export const createLumenLineChartModel = (input: readonly LumenChartSeries[], op
 
     if (axis === 'x') value = positionFor(annotation.value)
     else if (typeof annotation.value === 'number' && Number.isFinite(annotation.value)) {
-      value = scaleLumenChartValue(annotation.value, domain, height - padding, padding)
+      value = scaleLumenChartValue(annotation.value, domain, plotBottom, paddingTop)
     }
 
     if (value === null) return []
 
     const inBounds =
-      axis === 'x' ? value >= paddingLeft && value <= width - padding : value >= padding && value <= height - padding
+      axis === 'x' ? value >= paddingLeft && value <= plotRight : value >= paddingTop && value <= plotBottom
 
     if (!inBounds) return []
 
     return [{ ...annotation, axis, coordinate: value }]
   })
 
+  const markerAllowance = Math.min(lineMarkerAllowance, paddingTop)
+
+  const clip: LumenChartRect = {
+    height: Math.max(0, plotBottom - paddingTop) + markerAllowance * 2,
+    width: Math.max(0, plotRight - paddingLeft),
+    x: paddingLeft,
+    y: paddingTop - markerAllowance
+  }
+
   return {
     annotationMarks,
     categories,
     categoryTicks,
+    clip,
     domain,
     geometries,
     height,
-    padding,
+    inset,
+    padding: paddingBottom,
+    paddingBottom,
     paddingLeft,
+    paddingRight,
+    paddingTop,
     positions,
     series,
+    tickLabels,
     ticks,
     width,
     xDomain
@@ -234,8 +325,11 @@ export interface LumenHistogramBin {
 export interface LumenIntervalChartOptions {
   /** Axis text size in geometry coordinates; native renderers use their unscaled font size. */
   axisFontSize?: number
+  /** Formats value ticks; when omitted ticks use grouped, locale-aware numbers. */
   formatValue?: (value: number) => string
   height?: number
+  /** Locale for automatically formatted ticks. Defaults to `en-US`. */
+  locale?: string | readonly string[]
   width?: number
 }
 
@@ -252,11 +346,19 @@ export interface LumenIntervalChartMark {
   y: number
 }
 
-const intervalFrame = (values: readonly number[], options: LumenIntervalChartOptions) => {
+/** Room above the top gridline for its centred tick label at the larger compact label size. */
+const intervalPaddingTop = 16
+
+/**
+ * `trailingLabel` is an axis label centred on the plot's right edge; the frame widens its right
+ * padding (within a fifth of the chart) so that label stays centred at the axis font size.
+ */
+const intervalFrame = (values: readonly number[], options: LumenIntervalChartOptions, trailingLabel = '') => {
   const width = chartSize(options.width, 640)
   const height = chartSize(options.height, 320)
-  const domain = getLumenChartDomain(values)
+  const domain = resolveLumenChartAxisDomain(values, undefined)
   const ticks = getLumenChartTicks(domain)
+  const tickLabels = formatLumenChartTicks(ticks, { formatValue: options.formatValue, locale: options.locale })
   const requestedFontSize = options.axisFontSize
 
   const fontSize =
@@ -264,16 +366,13 @@ const intervalFrame = (values: readonly number[], options: LumenIntervalChartOpt
       ? requestedFontSize
       : 24
 
-  const left = Math.min(
-    width - 64,
-    (getLumenChartAxisPadding(ticks.map(options.formatValue ?? String)) * fontSize) / 12
-  )
-  const top = 32
-  const right = width - 24
+  const left = Math.min(width - 64, (getLumenChartAxisPadding(tickLabels) * fontSize) / 12)
+  const top = intervalPaddingTop
+  const right = width - Math.max(24, Math.min(width / 5, estimateLumenChartLabelWidth(trailingLabel, fontSize) / 2 + 2))
   const bottom = height - 48
   const y = (value: number) => scaleLumenChartValue(value, domain, bottom, top)
 
-  return { bottom, domain, height, left, right, ticks, top, width, y }
+  return { axisFontSize: fontSize, bottom, domain, height, left, right, tickLabels, ticks, top, width, y }
 }
 
 const isChartRecord = (value: unknown): value is Record<string, unknown> => {
@@ -358,7 +457,9 @@ export const createLumenWaterfallGeometry = (data: readonly unknown[], options: 
   const categoryTicks = getLumenChartCategoryTicks(
     marks.map(mark => mark.label),
     {
+      bounds: { end: frame.width, start: 0 },
       end: frame.right,
+      maximumFontSize: frame.axisFontSize,
       positions: marks.map(mark => mark.x + mark.width / 2),
       start: frame.left
     }
@@ -376,6 +477,7 @@ export const createLumenWaterfallGeometry = (data: readonly unknown[], options: 
 export interface LumenHistogramOptions extends LumenIntervalChartOptions {
   /** Density is count divided by bin width; required for unequal-width bins. */
   frequency?: 'count' | 'density'
+  /** Formats bin boundaries; when omitted they use the same grouped tick formatting as values. */
   formatBoundary?: (value: number) => string
   tone?: LumenChartTone
 }
@@ -436,10 +538,19 @@ export const createLumenHistogramGeometry = (data: readonly unknown[], options: 
   const valueFor = (bin: LumenHistogramBin): number =>
     frequency === 'density' ? bin.count / (bin.end - bin.start) : bin.count
   const finite = valid && bins.every(bin => Number.isFinite(valueFor(bin)))
-  const frame = intervalFrame(finite ? bins.map(valueFor) : [], options)
+  const boundaries = finite ? [...new Set(bins.flatMap(bin => [bin.start, bin.end]))].sort((a, b) => a - b) : []
+  const format = createLumenChartTickFormatter(boundaries, {
+    formatValue: options.formatBoundary,
+    locale: options.locale
+  })
+  const lastBoundary = boundaries.at(-1)
+  const frame = intervalFrame(
+    finite ? bins.map(valueFor) : [],
+    options,
+    lastBoundary === undefined ? '' : format(lastBoundary)
+  )
   const xDomain = histogramDomain(bins)
   const x = (value: number) => scaleLumenChartValue(value, xDomain, frame.left, frame.right)
-  const format = options.formatBoundary ?? String
 
   const marks: LumenIntervalChartMark[] = finite
     ? bins.map(bin => ({
@@ -456,15 +567,24 @@ export const createLumenHistogramGeometry = (data: readonly unknown[], options: 
       }))
     : []
 
-  const boundaries = finite ? [...new Set(bins.flatMap(bin => [bin.start, bin.end]))].sort((a, b) => a - b) : []
-
   const categoryTicks = getLumenChartCategoryTicks(boundaries.map(format), {
+    bounds: { end: frame.width, start: 0 },
     end: frame.right,
+    maximumFontSize: frame.axisFontSize,
     positions: boundaries.map(x),
     start: frame.left
   })
 
-  return { ...frame, bins: finite ? bins : [], categoryTicks, frequency, marks, valid: finite, xDomain }
+  return {
+    ...frame,
+    bins: finite ? bins : [],
+    categoryTicks,
+    formatBoundary: format,
+    frequency,
+    marks,
+    valid: finite,
+    xDomain
+  }
 }
 
 export interface LumenHeatmapOptions {
@@ -525,6 +645,7 @@ export const createLumenHeatmapModel = (data: readonly unknown[], options: Lumen
   const xTicks = getLumenChartCategoryTicks(
     base.xCategories.map(value => labelFor('x', value)),
     {
+      bounds: { end: 640, start: 0 },
       end: 616,
       positions: base.xCategories.map((_, index) => 120 + ((index + 0.5) * 496) / base.xCategories.length),
       start: 120

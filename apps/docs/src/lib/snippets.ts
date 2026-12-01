@@ -1385,9 +1385,9 @@ if (chart instanceof LumenBulletChartElement) {
     </div>
   </details>
   <div class="ui-filter-bar__active">
-    <lumen-button aria-label="Remove status: Active">Status: Active ×</lumen-button>
+    <lumen-button aria-label="Remove status: Active" size="sm" variant="outline">Status: Active<lumen-icon name="x"></lumen-icon></lumen-button>
   </div>
-  <p role="status" aria-live="polite" aria-atomic="true">12 matching records</p>
+  <p class="ui-filter-bar__results" role="status" aria-live="polite" aria-atomic="true">12 matching records</p>
 </lumen-filter-bar>`,
   VirtualList: `<lumen-virtual-list id="records" mode="data" role="list" aria-label="Records"></lumen-virtual-list>
 <script type="module">

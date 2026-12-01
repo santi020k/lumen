@@ -243,3 +243,21 @@ test('ignores commented or quoted CSS theme declarations and preserves quoted se
   expect(parseThemeCss('" '.repeat(25_000))).toEqual({})
   expect(performance.now() - start).toBeLessThan(500)
 })
+
+test('treats only word-initial dashes as shell flags', () => {
+  const tokens = tokenizeLumenCode('pnpm add @santi020k/lumen-astro --save-dev -D ./my-file.ts', 'bash')
+  const flags = tokens.filter(token => token.kind === 'type').map(token => token.value)
+
+  expect(flags).toEqual(['--save-dev', '-D'])
+  expect(tokens.some(token => token.value === '-astro')).toBe(false)
+  expect(tokens.some(token => token.value === '-file')).toBe(false)
+})
+
+test('tokenizes long hyphenated shell words in linear time', () => {
+  const word = `a${'-b'.repeat(20000)}`
+  const started = performance.now()
+  const tokens = tokenizeLumenCode(`echo ${word} --flag`, 'bash')
+
+  expect(tokens.filter(token => token.kind === 'type').map(token => token.value)).toEqual(['--flag'])
+  expect(performance.now() - started).toBeLessThan(1000)
+})

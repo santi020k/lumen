@@ -8,8 +8,8 @@
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    box-shadow: var(--ui-shadow-lg);
-    padding: 1.25rem;
+    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+    padding: 1.5rem;
   }
 }
 
@@ -21,8 +21,8 @@
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    box-shadow: var(--ui-shadow-lg);
-    padding: 1.25rem;
+    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+    padding: 1.5rem;
   }
 }
 
@@ -34,8 +34,8 @@
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    box-shadow: var(--ui-shadow-lg);
-    padding: 1.25rem;
+    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+    padding: 1.5rem;
   }
 }
 
@@ -47,8 +47,8 @@
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    box-shadow: var(--ui-shadow-lg);
-    padding: 1.25rem;
+    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+    padding: 1.5rem;
   }
 }
 
@@ -104,7 +104,7 @@
       max-height: calc(100dvh - 1.5rem);
       border-width: var(--ui-border-width, 1px) 0 0;
       border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
-      padding-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
       transform: none;
     }
   }
@@ -112,53 +112,149 @@
 
 @layer lumen.components {
   .ui-dialog::backdrop {
-    background: hsl(222 47% 11% / 0.56);
-    backdrop-filter: blur(4px);
+    background: hsl(240 16% 8% / 0.48);
+    backdrop-filter: blur(2px);
   }
 }
 
 @layer lumen.components {
   .ui-alert-dialog::backdrop {
-    background: hsl(222 47% 11% / 0.56);
-    backdrop-filter: blur(4px);
+    background: hsl(240 16% 8% / 0.48);
+    backdrop-filter: blur(2px);
   }
 }
 
 @layer lumen.components {
   .ui-drawer::backdrop {
-    background: hsl(222 47% 11% / 0.56);
-    backdrop-filter: blur(4px);
+    background: hsl(240 16% 8% / 0.48);
+    backdrop-filter: blur(2px);
   }
 }
 
 @layer lumen.components {
   .ui-sheet::backdrop {
-    background: hsl(222 47% 11% / 0.56);
-    backdrop-filter: blur(4px);
+    background: hsl(240 16% 8% / 0.48);
+    backdrop-filter: blur(2px);
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-dialog::backdrop {
+      background: hsl(240 16% 8% / 0.6);
+      backdrop-filter: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-alert-dialog::backdrop {
+      background: hsl(240 16% 8% / 0.6);
+      backdrop-filter: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-drawer::backdrop {
+      background: hsl(240 16% 8% / 0.6);
+      backdrop-filter: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-sheet::backdrop {
+      background: hsl(240 16% 8% / 0.6);
+      backdrop-filter: none;
+    }
   }
 }
 
 @layer lumen.components {
   .ui-dialog > * + * {
-    margin-block-start: 0.9rem;
+    margin-block-start: 1rem;
   }
 }
 
 @layer lumen.components {
   .ui-alert-dialog > * + * {
-    margin-block-start: 0.9rem;
+    margin-block-start: 1rem;
   }
 }
 
 @layer lumen.components {
   .ui-drawer > * + * {
-    margin-block-start: 0.9rem;
+    margin-block-start: 1rem;
   }
 }
 
 @layer lumen.components {
   .ui-sheet > * + * {
-    margin-block-start: 0.9rem;
+    margin-block-start: 1rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog > :where(h2:first-child, h3:first-child, h4:first-child) {
+    margin-block: 0;
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+
+@layer lumen.components {
+  .ui-drawer > :where(h2:first-child, h3:first-child, h4:first-child) {
+    margin-block: 0;
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+
+@layer lumen.components {
+  .ui-sheet > :where(h2:first-child, h3:first-child, h4:first-child) {
+    margin-block: 0;
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog > :where(h2:first-child, h3:first-child, h4:first-child) + p {
+    margin-block: 0.375rem 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+}
+
+@layer lumen.components {
+  .ui-drawer > :where(h2:first-child, h3:first-child, h4:first-child) + p {
+    margin-block: 0.375rem 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+}
+
+@layer lumen.components {
+  .ui-sheet > :where(h2:first-child, h3:first-child, h4:first-child) + p {
+    margin-block: 0.375rem 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.55;
   }
 }
 
@@ -199,6 +295,24 @@
 }
 
 @layer lumen.components {
+  .ui-dialog > footer {
+    margin-block-start: 1.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-drawer > footer {
+    margin-block-start: 1.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-sheet > footer {
+    margin-block-start: 1.5rem;
+  }
+}
+
+@layer lumen.components {
   .ui-dialog:has(> [data-slot="dialog-body"]) {
     padding: 0;
     overflow: hidden;
@@ -235,7 +349,7 @@
   .ui-dialog-footer {
     display: block;
     flex: none;
-    padding: 1.25rem;
+    padding: 1.5rem;
   }
 }
 
@@ -246,6 +360,7 @@
     justify-content: flex-end;
     gap: 0.5rem;
     border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    padding-block-start: 0.75rem;
   }
 }
 
@@ -256,6 +371,45 @@
     justify-content: flex-end;
     gap: 0.5rem;
     border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    padding-block-start: 0.75rem;
+  }
+}
+
+@layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    .ui-dialog {
+      timeline-scope: --ui-dialog-body;
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    .ui-dialog-footer {
+      border-block-start-color: transparent;
+      animation: ui-dialog-edge-end linear both;
+      animation-timeline: --ui-dialog-body;
+      animation-range: calc(100% - 0.75rem) 100%;
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    .ui-dialog .ui-dialog-footer {
+      border-block-start-color: transparent;
+      animation: ui-dialog-edge-end linear both;
+      animation-timeline: --ui-dialog-body;
+      animation-range: calc(100% - 0.75rem) 100%;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 40rem) {
+    .ui-dialog--responsive .ui-dialog-footer {
+      padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
   }
 }
 
@@ -272,18 +426,22 @@
     width: min(100%, 42rem);
     max-width: none;
     margin: auto auto 0;
+    border-block-end: 0;
     border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
+    padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @layer lumen.components {
   .ui-sheet {
     position: fixed;
-    inset: 0 0 0 auto;
+    inset-block: 0;
+    inset-inline: auto 0;
     width: min(100%, 28rem);
     height: 100%;
     max-height: none;
-    margin: 0 0 0 auto;
+    margin-block: 0;
+    margin-inline: auto 0;
     border-radius: 0;
     border-block: 0;
     border-inline-end: 0;
@@ -313,14 +471,14 @@
 @layer lumen.components {
   .ui-dialog:not([open]) {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + 0.75rem)) scale(0.97);
+    transform: translate(-50%, calc(-50% + 0.5rem)) scale(0.98);
   }
 }
 
 @layer lumen.components {
   .ui-alert-dialog:not([open]) {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + 0.75rem)) scale(0.97);
+    transform: translate(-50%, calc(-50% + 0.5rem)) scale(0.98);
   }
 }
 
@@ -328,7 +486,7 @@
   @starting-style {
     .ui-dialog[open] {
       opacity: 0;
-      transform: translate(-50%, calc(-50% + 0.75rem)) scale(0.97);
+      transform: translate(-50%, calc(-50% + 0.5rem)) scale(0.98);
     }
   }
 }
@@ -337,7 +495,7 @@
   @starting-style {
     .ui-alert-dialog[open] {
       opacity: 0;
-      transform: translate(-50%, calc(-50% + 0.75rem)) scale(0.97);
+      transform: translate(-50%, calc(-50% + 0.5rem)) scale(0.98);
     }
   }
 }
@@ -422,6 +580,20 @@
     .ui-sheet[open] {
       opacity: 0;
       transform: translateX(100%);
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-sheet:not([open]):where(:dir(rtl)) {
+    transform: translateX(-100%);
+  }
+}
+
+@layer lumen.components {
+  @starting-style {
+    .ui-sheet[open]:where(:dir(rtl)) {
+      transform: translateX(-100%);
     }
   }
 }

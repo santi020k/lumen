@@ -10,6 +10,14 @@
 }
 
 @layer lumen.components {
+  .ui-label:has(> .ui-checkbox:first-child) {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
+
+@layer lumen.components {
   @scope (
     :where(
       :root:not([data-theme]),

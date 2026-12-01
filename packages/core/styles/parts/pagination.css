@@ -17,30 +17,38 @@
     min-height: 2.25rem;
     align-items: center;
     justify-content: center;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border: var(--ui-border-width, 1px) solid transparent;
     border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface));
+    background: transparent;
     color: hsl(var(--ink-soft));
     padding: 0.35rem 0.65rem;
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
   }
 }
 
 @layer lumen.components {
   .ui-pagination :where(a, button):hover {
-    border-color: hsl(var(--brand) / 0.42);
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
   }
 }
 
 @layer lumen.components {
   .ui-pagination [aria-current="page"] {
-    border-color: hsl(var(--brand) / 0.42);
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
+    font-weight: 600;
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-pagination [aria-current="page"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }
 
@@ -76,7 +84,7 @@
     color: hsl(var(--ink-soft));
     padding: 0.35rem 0.75rem;
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
     text-decoration: none;
     font-variant-numeric: tabular-nums;
@@ -84,18 +92,25 @@
 }
 
 @layer lumen.components {
+  .ui-pagination__link:not([aria-current="page"]) {
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+@layer lumen.components {
   a.ui-pagination__link:hover {
-    border-color: hsl(var(--brand) / 0.42);
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
   }
 }
 
 @layer lumen.components {
   .ui-pagination__link[aria-current="page"] {
-    border-color: hsl(var(--brand) / 0.42);
+    border-color: transparent;
     background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
+    font-weight: 600;
   }
 }
 

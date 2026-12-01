@@ -35,7 +35,7 @@
 
 @layer lumen.components {
   .ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"] {
-    clip-path: inset(100% 0 0 0);
+    mask: linear-gradient(#000 0 0) bottom / 100% 0% no-repeat;
     opacity: 1;
   }
 }
@@ -50,14 +50,14 @@
 
 @layer lumen.components {
   .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"] {
-    clip-path: inset(0 100% 0 0);
+    mask: linear-gradient(#000 0 0) left / 0% 100% no-repeat;
     opacity: 1;
   }
 }
 
 @layer lumen.components {
   .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) {
-    clip-path: inset(0 0 0 100%);
+    mask: linear-gradient(#000 0 0) right / 0% 100% no-repeat;
   }
 }
 
@@ -72,7 +72,7 @@
   .ui-scroll-reveal-curtain[data-ui-scroll-reveal-bound="true"].is-revealed {
     animation: ui-reveal-curtain var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
       var(--ui-reveal-delay, 0ms) backwards;
-    clip-path: none;
+    mask: none;
   }
 }
 
@@ -80,7 +80,7 @@
   .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"].is-revealed {
     animation: ui-reveal-rule var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-in-out)
       var(--ui-reveal-delay, 0ms) backwards;
-    clip-path: none;
+    mask: none;
   }
 }
 
@@ -130,7 +130,7 @@
   @media (prefers-reduced-motion: reduce) {
     :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule)[data-ui-scroll-reveal-bound="true"] {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -139,7 +139,7 @@
   @media (prefers-reduced-motion: reduce) {
     :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule)[data-ui-scroll-reveal-bound="true"].is-revealed {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -148,7 +148,7 @@
   @media (prefers-reduced-motion: reduce) {
     .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"]:dir(rtl) {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }
@@ -157,7 +157,7 @@
   @media (prefers-reduced-motion: reduce) {
     .ui-scroll-reveal-rule[data-ui-scroll-reveal-bound="true"].is-revealed:dir(rtl) {
       animation: none;
-      clip-path: none;
+      mask: none;
     }
   }
 }

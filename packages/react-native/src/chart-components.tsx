@@ -14,11 +14,11 @@ import {
   createLumenScatterGeometry,
   createLumenWaterfallGeometry,
   formatLumenChartSummary,
+  getLumenChartAxisDomain,
   getLumenChartAxisPadding,
   getLumenChartCategories,
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
-  getLumenChartDomain,
   getLumenChartTicks,
   getLumenHeatmapColorMix,
   hasLumenChartData,
@@ -441,8 +441,8 @@ const resolveLineChartSummary = (
 const getLumenLineChartDomain = (
   series: readonly LumenChartSeries[],
   reference: LumenChartReference | undefined
-): ReturnType<typeof getLumenChartDomain> =>
-  getLumenChartDomain([...series.flatMap(item => item.data.map(datum => datum.y)), reference?.value ?? null], false)
+): ReturnType<typeof getLumenChartAxisDomain> =>
+  getLumenChartAxisDomain([...series.flatMap(item => item.data.map(datum => datum.y)), reference?.value ?? null], false)
 
 export const LumenLineChart = ({
   area = false,
@@ -473,7 +473,7 @@ export const LumenLineChart = ({
 
   const categoryTicks = getLumenChartCategoryTicks(
     categories.map(category => getLumenChartCategoryLabel(aligned, category, formatCategory)),
-    { end: width - padding, start: paddingLeft }
+    { bounds: { end: width, start: 0 }, end: width - padding, start: paddingLeft }
   )
 
   const resolvedSummary = resolveLineChartSummary(aligned, valueFormatter, chartLabels, reference, summary)
@@ -1259,7 +1259,7 @@ export const LumenComboChart = ({
     data: alignLumenChartSeries(item, categories).data
   }))
 
-  const domain = getLumenChartDomain(aligned.flatMap(item => item.data.map(datum => datum.y)))
+  const domain = getLumenChartAxisDomain(aligned.flatMap(item => item.data.map(datum => datum.y)))
 
   const barSeries = aligned.filter(item => item.mark === 'bar')
   const lineSeries = aligned.filter(item => item.mark !== 'bar')

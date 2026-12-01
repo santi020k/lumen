@@ -138,6 +138,12 @@ export class LumenMediaViewportElement extends LumenElement {
 
       button.dataset.uiMediaViewportAction = action
 
+      const content = this.ownerDocument.createElement('span')
+
+      content.className = 'ui-button__content'
+
+      button.append(content)
+
       actions.append(button)
     }
 
@@ -169,7 +175,10 @@ export class LumenMediaViewportElement extends LumenElement {
     for (const [index, action] of lumenMediaViewportActions.entries()) {
       const button = this.querySelectorAll<HTMLButtonElement>('button[data-ui-media-viewport-action]')[index]
 
-      if (button) button.textContent = this.copy[action]
+      const content = button?.querySelector(':scope > .ui-button__content')
+
+      if (content) content.textContent = this.copy[action]
+      else if (button) button.textContent = this.copy[action]
     }
 
     syncLumenMediaViewport(this, this.value, this.maxZoom, this.hasAttribute('disabled'), this.locale)

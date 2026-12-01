@@ -265,9 +265,24 @@ domain, tick, scaling, line/area, grouped/stacked bar, and pie/donut geometry he
 no DOM and perform no statistical analysis; framework packages use them to keep chart output
 aligned. Linear x coordinates ignore blank strings rather than treating them as zero.
 `getLumenChartTicks` caps the requested tick count at 4,096 and falls back to five for non-finite
-counts. Tick spacing may produce a different number of ticks. For finite, increasing domains,
-returned ticks remain finite, distinct, and increasing even when floating-point precision cannot
-represent the requested spacing.
+counts. Ticks use 1, 2, 2.5, or 5 × 10ⁿ steps and land within one of the requested count; a
+fractional 2.5 step (such as 2.5 or 0.25) is used only when no whole step fits. For finite,
+increasing domains, returned ticks remain finite, distinct, and increasing even when floating-point
+precision cannot represent the requested spacing.
+
+Automatic value axes are nice: `getLumenChartNiceDomain(domain)` extends a domain outward to the
+nearest ticks, and `getLumenChartAxisDomain(values, includeZero)` does the same for data, using
+0–1 for empty or all-zero data. `resolveLumenChartAxisDomain(values, requested)` keeps finite
+requested bounds exact and rounds only the automatic side. The line, bar, range, scatter
+(linear axes), waterfall, and histogram geometry use them, so the data never rises past the last
+labelled gridline and both domain ends are ticks.
+
+`formatLumenChartTicks(ticks, { formatValue, locale })` formats one value axis with a single rule:
+grouped standard notation (`1,500`) unless the longest label would exceed five characters, in
+which case the whole axis switches to compact notation (`5K`, `20K`, `1.25M`) with just enough
+significant digits to keep every tick exact. A supplied `formatValue` is used unchanged, and
+the locale defaults to `en-US` so server and client renders match. Web adapters pass the chart
+element's `lang` attribute as the locale.
 
 ```ts
 import { createLumenLineGeometry, getLumenChartAxisPadding, type LumenChartSeries } from '@santi020k/lumen-core/charts'
@@ -702,7 +717,15 @@ existing typography and elevation. Both are included in CSS and design-token JSO
 `getLumenChartCategoryTicks(labels, { start, end, positions, fontSize })` selects axis labels
 without changing source observations. `fontSize` is the rendered SVG font size in user units
 (default `11`); use it when a responsive chart increases label size. Long labels are bounded,
-and invalid font sizes use the default. Preserve full category labels in chart descriptions,
+and invalid font sizes use the default. Every label is centred on its point or band. Labels are
+culled only when centred labels would collide (`minimumGap`, default `8`), keeping an even stride
+plus the first and last labels. Pass `bounds` (usually the SVG viewport) to keep edge labels
+inside it, and `maximumFontSize` when a compact container draws labels larger; labels then move
+inward only as far as needed at that size. Geometry gives edge points a small inline inset
+(`inset`, 8 units for line and range charts) instead of shifting labels away from their data.
+Range and scatter geometry report their plotting area as `plot` (`top`, `right`, `bottom`,
+`left`), and the line-chart model reports `paddingTop`, `paddingRight`, `paddingBottom`, and a
+`clip` rectangle that leaves room for markers on the top and bottom gridlines. Preserve full category labels in chart descriptions,
 mark titles, and the accessible data table even when the visible axis abbreviates or omits labels.
 
 The web BarChart adapters render regular and compact category-label groups. Container queries

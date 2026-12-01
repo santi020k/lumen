@@ -436,16 +436,16 @@ describe('@santi020k/lumen-elements primitives', () => {
   })
 
   it('adapts category label density without dropping bars or accessible rows', () => {
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
     const chart = connect('lumen-bar-chart', {
-      series: JSON.stringify([{ id: 'daily', label: 'Daily', data: labels.map((x, index) => ({ x, y: index })) }])
+      series: JSON.stringify([{ id: 'monthly', label: 'Monthly', data: labels.map((x, index) => ({ x, y: index })) }])
     })
 
     expect(chart.querySelectorAll('.ui-chart__category-labels--compact text').length).toBeLessThan(
       chart.querySelectorAll('.ui-chart__category-labels--regular text').length
     )
-    expect(chart.querySelectorAll('rect')).toHaveLength(7)
-    expect(chart.querySelectorAll('tbody tr')).toHaveLength(7)
+    expect(chart.querySelectorAll('rect')).toHaveLength(12)
+    expect(chart.querySelectorAll('tbody tr')).toHaveLength(12)
   })
 
   it('formats bar axes and retains repeated display labels with distinct keys', () => {

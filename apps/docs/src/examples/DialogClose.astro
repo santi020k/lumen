@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  Icon,
   Input,
   Label
 } from '@santi020k/lumen-astro'
@@ -18,6 +19,9 @@ import {
   <DialogHeader>
     <DialogTitle id="ex-dialog-close-title">Edit record</DialogTitle>
     <p>Keep the task title and actions visible as content grows.</p>
+    <DialogClose variant="ghost" size="icon" aria-label="Close dialog">
+      <Icon decorative name="x" size="sm" />
+    </DialogClose>
   </DialogHeader>
   <DialogBody>
     <Field>

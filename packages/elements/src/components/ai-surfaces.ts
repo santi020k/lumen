@@ -19,6 +19,19 @@ const node = <K extends keyof HTMLElementTagNameMap>(
   return element
 }
 
+/** Writes a button label into its content span, as Astro and React Button markup does. */
+const setButtonLabel = (button: HTMLButtonElement, label: string): void => {
+  let content = button.querySelector<HTMLSpanElement>(':scope > .ui-button__content')
+
+  if (!content) {
+    content = node(button, 'span', 'ui-button__content')
+
+    button.replaceChildren(content)
+  }
+
+  content.textContent = label
+}
+
 const booleanAttribute = (root: HTMLElement, name: string): boolean =>
   root.hasAttribute(name) && root.getAttribute(name) !== 'false'
 const approvalDisabled = (root: HTMLElement): boolean =>
@@ -119,9 +132,9 @@ export class LumenPromptComposerElement extends LumenAiSurfaceElement {
 
     label.textContent = this.getAttribute('label') ?? 'Message'
 
-    send.textContent = this.getAttribute('send-label') ?? 'Send'
+    setButtonLabel(send, this.getAttribute('send-label') ?? 'Send')
 
-    stop.textContent = this.getAttribute('stop-label') ?? 'Stop'
+    setButtonLabel(stop, this.getAttribute('stop-label') ?? 'Stop')
 
     const controller = createLumenPromptComposerController(this)
 

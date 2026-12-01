@@ -117,7 +117,7 @@ describe('continuous line chart model', () => {
           { width, xScale, formatValue: value => `$${value.toFixed(2)} Colombian pesos` }
         )
 
-        expect(model.width - model.padding - model.paddingLeft).toBeGreaterThanOrEqual(40)
+        expect(model.width - model.paddingRight - model.paddingLeft).toBeGreaterThanOrEqual(40)
         expect(model.positions[1]).toBeGreaterThan(model.positions[0] ?? 0)
         expect(model.geometries[0]?.points.map(point => point.xCoordinate)).toEqual(model.positions)
         expect(model.categoryTicks.length).toBeGreaterThan(0)
@@ -190,7 +190,9 @@ describe('continuous line chart model', () => {
       }
     )
     expect(model.annotationMarks.map(mark => mark.id)).toEqual(['event', 'target'])
-    expect(model.annotationMarks[0]?.coordinate).toBe((model.paddingLeft + model.width - model.padding) / 2)
+    expect(model.annotationMarks[0]?.coordinate).toBe((model.paddingLeft + model.width - model.paddingRight) / 2)
+    // An x annotation label needs room above the plot.
+    expect(model.paddingTop).toBe(32)
   })
 
   it('keeps source observations while limiting ticks to an explicit viewport', () => {
@@ -215,7 +217,7 @@ describe('continuous line chart model', () => {
     expect(model.categories).toEqual([0, 50, 100])
     expect(
       model.categoryTicks.every(
-        tick => tick.position >= model.paddingLeft && tick.position <= model.width - model.padding
+        tick => tick.position >= model.paddingLeft && tick.position <= model.width - model.paddingRight
       )
     ).toBe(true)
     expect(model.domain).toEqual({ min: 25, max: 75 })
@@ -461,4 +463,124 @@ test.each([null, undefined, {}, 42, 'bins'])('interval charts reject non-array d
 
   expect(waterfall).toMatchObject({ valid: false, marks: [] })
   expect(histogram).toMatchObject({ valid: false, marks: [] })
+})
+
+describe('dashboard axis layout', () => {
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+
+  const traffic = [
+    {
+      id: 'views',
+      label: 'Page views',
+      data: [120, 168, 154, 201, 238].map((y, index) => ({ x: weekdays[index] ?? '', y }))
+    },
+    {
+      id: 'visits',
+      label: 'Visits',
+      data: [82, 104, 97, 128, 146].map((y, index) => ({ x: weekdays[index] ?? '', y }))
+    }
+  ]
+
+  it('ends the line value axis on a tick above the data and labels it', () => {
+    const model = createLumenLineChartModel(traffic)
+
+    expect(model.domain).toEqual({ min: 50, max: 250 })
+    expect(model.ticks).toEqual([50, 100, 150, 200, 250])
+    expect(model.tickLabels).toEqual(['50', '100', '150', '200', '250'])
+    expect(createLumenLineChartModel(traffic, { formatValue: value => `${value} views` }).tickLabels[0]).toBe(
+      '50 views'
+    )
+  })
+
+  it('keeps explicit and invalid requested line domains safe', () => {
+    expect(createLumenLineChartModel(traffic, { domain: { min: 0 } }).domain).toEqual({ min: 0, max: 250 })
+    expect(createLumenLineChartModel(traffic, { domain: { min: 0, max: 240 } }).domain).toEqual({ min: 0, max: 240 })
+    expect(createLumenLineChartModel(traffic, { domain: { min: 300, max: 10 } }).domain).toEqual({ min: 50, max: 250 })
+  })
+
+  it('keeps end markers inside the plot and centres every category label on its point', () => {
+    const model = createLumenLineChartModel(traffic)
+    const plotRight = model.width - model.paddingRight
+
+    expect(model.paddingTop).toBe(16)
+    expect(model.inset).toBe(8)
+    expect(model.positions[0]).toBe(model.paddingLeft + model.inset)
+    expect(model.positions.at(-1)).toBe(plotRight - model.inset)
+    expect(model.categoryTicks.map(tick => tick.label)).toEqual(weekdays)
+    expect(model.categoryTicks.map(tick => tick.position)).toEqual(model.positions)
+    expect(model.categoryTicks.every(tick => tick.textAnchor === 'middle')).toBe(true)
+
+    for (const point of model.geometries.flatMap(geometry => geometry.points)) {
+      // A 3-unit marker with a 2-unit stroke reaches 4 units from its centre.
+      expect(point.xCoordinate - 4).toBeGreaterThanOrEqual(model.clip.x)
+      expect(point.xCoordinate + 4).toBeLessThanOrEqual(model.clip.x + model.clip.width)
+      expect(point.yCoordinate - 4).toBeGreaterThanOrEqual(model.clip.y)
+      expect(point.yCoordinate + 4).toBeLessThanOrEqual(model.clip.y + model.clip.height)
+    }
+  })
+
+  it('keeps markers that sit on the top gridline inside the clip', () => {
+    const model = createLumenLineChartModel([
+      { id: 'done', label: 'Done', data: [12, 18, 16].map((y, index) => ({ x: weekdays[index] ?? '', y })) }
+    ])
+    const top = model.geometries[0]?.points[1]
+
+    expect(model.domain).toEqual({ min: 12, max: 18 })
+    expect(top?.yCoordinate).toBe(model.paddingTop)
+    expect((top?.yCoordinate ?? 0) - 4).toBeGreaterThanOrEqual(model.clip.y)
+  })
+
+  it('reserves less space above intervals and labels every waterfall step that fits', () => {
+    const model = createLumenWaterfallGeometry([
+      { id: 'opening', label: 'Opening', kind: 'total', value: 120 },
+      { id: 'new-sales', label: 'New sales', value: 85 },
+      { id: 'expansion', label: 'Expansion', value: 32 },
+      { id: 'refunds', label: 'Refunds', value: -20 },
+      { id: 'operating', label: 'Operating', value: -55 },
+      { id: 'fees', label: 'Fees', value: -14 },
+      { id: 'closing', label: 'Closing', kind: 'total', value: 148 }
+    ])
+
+    expect(model.top).toBe(16)
+    expect(model.domain).toEqual({ min: 0, max: 250 })
+    expect(model.ticks.at(-1)).toBe(250)
+    expect(model.categoryTicks).toHaveLength(7)
+    expect(model.categoryTicks.map(tick => tick.position)).toEqual(model.marks.map(mark => mark.x + mark.width / 2))
+  })
+
+  it('labels every histogram boundary with grouped numbers', () => {
+    const bins = [18, 96, 218, 302, 244, 146, 82, 42, 21, 11].map((count, index) => ({
+      start: index * 100,
+      end: (index + 1) * 100,
+      count
+    }))
+    const model = createLumenHistogramGeometry(bins)
+
+    expect(model.domain).toEqual({ min: 0, max: 400 })
+    expect(model.categoryTicks.map(tick => tick.label)).toEqual([
+      '0',
+      '100',
+      '200',
+      '300',
+      '400',
+      '500',
+      '600',
+      '700',
+      '800',
+      '900',
+      '1,000'
+    ])
+    expect(model.formatBoundary(1_000)).toBe('1,000')
+    expect(createLumenHistogramGeometry(bins, { formatBoundary: value => `${value} ms` }).formatBoundary(1_000)).toBe(
+      '1000 ms'
+    )
+  })
+
+  it('formats large interval ticks compactly unless a formatter is supplied', () => {
+    const data = [{ id: 'revenue', label: 'Revenue', value: 18_420 }]
+
+    expect(createLumenWaterfallGeometry(data).tickLabels).toEqual(['0', '5K', '10K', '15K', '20K'])
+    expect(createLumenWaterfallGeometry(data, { formatValue: value => `$${value}` }).tickLabels.at(-1)).toBe('$20000')
+    expect(createLumenWaterfallGeometry(data, { locale: 'fr-FR' }).tickLabels.at(-1)).toMatch(/^20\s?k$/u)
+  })
 })

@@ -14,20 +14,23 @@
     position: absolute;
     z-index: 50;
     top: calc(100% + 0.5rem);
-    left: 0;
+    inset-inline-start: 0;
     min-width: min(18rem, calc(100vw - 2rem));
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
-    box-shadow: var(--ui-shadow-md);
-    padding: 0.75rem;
+    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+    padding: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
 }
 
 @layer lumen.components {
   .ui-hover-card > :where(div, section, article, [role="tooltip"]) {
     min-width: 14rem;
+    max-width: min(20rem, calc(100vw - 2rem));
   }
 }
 

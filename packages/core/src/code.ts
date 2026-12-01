@@ -173,7 +173,8 @@ const yamlKeywords = new Set(['false', 'no', 'null', 'off', 'on', 'true', 'yes']
 const bashTokenPattern = new RegExp(
   [
     String.raw`#[^\n]*|"|'[^']*'|\$\{?[A-Za-z_][\w]*\}?|`,
-    String.raw`--?[A-Za-z][\w-]*|\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?\b|[|&;<>()[\]{}=]+`
+    // A flag starts a shell word: `lumen-astro` or `@scope/pkg-name` must not split into a `-astro` flag.
+    String.raw`(?<![\w./@:+-])--?[A-Za-z][\w-]*|\b[A-Za-z_][\w]*\b|\b\d+(?:\.\d+)?\b|[|&;<>()[\]{}=]+`
   ].join(''),
   'g'
 )

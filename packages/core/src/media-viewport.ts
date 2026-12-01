@@ -222,5 +222,8 @@ export const syncLumenMediaViewport = (
     const next = isLumenMediaViewportAction(action) ? applyLumenMediaViewportAction(current, action, maxZoom) : current
 
     button.disabled = disabled || sameViewportValue(next, current)
+
+    // Server markup can carry the Button disabled class, which also blocks pointer input.
+    button.classList.toggle('ui-button--disabled', button.disabled)
   }
 }

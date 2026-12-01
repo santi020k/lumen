@@ -29,11 +29,12 @@ import {
   executeLumenRichTextCommand,
   exportThemeBuilderValue,
   formatLumenChartSummary,
+  formatLumenChartTicks,
   formatLumenLanguageLabel,
+  getLumenChartAxisDomain,
   getLumenChartCategories,
   getLumenChartCategoryLabel,
   getLumenChartCategoryTicks,
-  getLumenChartDomain,
   getLumenChartMotionKey,
   getLumenChartTicks,
   getLumenDataTableRecordRows,
@@ -111,6 +112,7 @@ import {
   chartInspectionHtml,
   chartLabelsFor,
   chartLegendHtml,
+  chartLocaleFor,
   chartNumberAttribute,
   escapeChartHtml,
   heatmapDataTableHtml,
@@ -5491,6 +5493,11 @@ abstract class LumenDataChartBehaviorElement extends LumenDatumChartElement {
     this.renderChart()
   }
 
+  /** Only a consumer formatter replaces the core's grouped, locale-aware value-axis ticks. */
+  protected get customValueFormatter(): ((value: number) => string) | undefined {
+    return this.#valueFormatter
+  }
+
   override connectedCallback() {
     super.connectedCallback()
 
@@ -5621,23 +5628,28 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
     const categoryWidthValue = Number(this.getAttribute('category-width'))
 
     const categoryWidth = Number.isFinite(categoryWidthValue) && categoryWidthValue > 0 ? categoryWidthValue : undefined
+    const customValueFormatter = this.customValueFormatter
+    const locale = chartLocaleFor(this)
 
     const geometry = createLumenBarGeometry(series, {
       width: 480,
       height: 240,
       categoryWidth: categoryWidth ?? 160,
       formatCategory: this.categoryFormatter,
-      formatValue: this.valueFormatter,
+      ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
+      ...(locale ? { locale } : {}),
       layout,
       orientation
     })
 
-    const ticks = getLumenChartTicks(geometry.domain)
+    const { tickLabels, ticks } = geometry
     const margin = geometry.margin
+    const labelBounds = { end: geometry.width, start: 0 }
 
     const categoryTicks = getLumenChartCategoryTicks(
       geometry.categories.map(category => String(category.label)),
       {
+        bounds: labelBounds,
         end: geometry.width - margin.right,
         positions: geometry.categories.map(category => category.x),
         start: margin.left
@@ -5647,6 +5659,7 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
     const compactCategoryTicks = getLumenChartCategoryTicks(
       geometry.categories.map(category => String(category.label)),
       {
+        bounds: labelBounds,
         end: geometry.width - margin.right,
         fontSize: 18,
         positions: geometry.categories.map(category => category.x),
@@ -5654,17 +5667,16 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
       }
     )
 
-    const valueTicks = getLumenChartCategoryTicks(
-      ticks.map(tick => this.valueFormatter(tick)),
-      {
-        end: geometry.width - margin.right,
-        minimumGap: 48,
-        positions: ticks.map(tick =>
-          scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
-        ),
-        start: margin.left
-      }
-    )
+    // Value labels are culled at the larger compact label size so no width needs a second pass.
+    const valueTicks = getLumenChartCategoryTicks([...tickLabels], {
+      bounds: labelBounds,
+      end: geometry.width - margin.right,
+      fontSize: 18,
+      positions: ticks.map(tick =>
+        scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
+      ),
+      start: margin.left
+    })
 
     const grid = ticks
       .map(tick => {
@@ -5699,10 +5711,10 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
               height: geometry.height,
               left: margin.left,
               right: geometry.width - margin.right,
+              tickLabels,
               ticks,
               y: tick => scaleLumenChartValue(tick, geometry.domain, geometry.height - margin.bottom, margin.top)
             },
-            this.valueFormatter,
             20,
             compactCategoryTicks
           )
@@ -5760,6 +5772,8 @@ class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
     const xScaleAttribute = this.getAttribute('x-scale')
     const xScale = xScaleAttribute === 'linear' || xScaleAttribute === 'time' ? xScaleAttribute : 'categorical'
     const referenceValue = chartNumberAttribute(this, 'reference-value')
+    const customValueFormatter = this.customValueFormatter
+    const locale = chartLocaleFor(this)
 
     const model = createLumenLineChartModel(this.series, {
       annotations: parseChartAnnotations(this.getAttribute('annotations')),
@@ -5768,10 +5782,28 @@ class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
       xDomain: chartDomainAttributes(this, 'x-min', 'x-max'),
       ...(referenceValue === undefined ? {} : { referenceValue }),
       ...(this.detailCategoryFormatter ? { formatCategory: this.detailCategoryFormatter } : {}),
-      formatValue: this.valueFormatter
+      ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
+      ...(locale ? { locale } : {})
     })
 
-    const { categories, series, width, height, padding, paddingLeft, domain, ticks, geometries, categoryTicks } = model
+    const {
+      categories,
+      series,
+      width,
+      height,
+      clip,
+      paddingBottom,
+      paddingLeft,
+      paddingRight,
+      paddingTop,
+      domain,
+      tickLabels,
+      ticks,
+      geometries,
+      categoryTicks
+    } = model
+    const plotBottom = height - paddingBottom
+    const plotRight = width - paddingRight
     const interactive = chartBooleanAttribute(this, 'interactive', false)
 
     this.dataset.uiChartSync = this.getAttribute('sync-group') ?? ''
@@ -5789,11 +5821,11 @@ class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
         categoryTicks,
         height,
         left: paddingLeft,
-        right: width - padding,
+        right: plotRight,
+        tickLabels,
         ticks,
-        y: tick => scaleLumenChartValue(tick, domain, height - padding, padding)
+        y: tick => scaleLumenChartValue(tick, domain, plotBottom, paddingTop)
       },
-      this.valueFormatter,
       14
     )
 
@@ -5860,13 +5892,13 @@ class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
       .join('')
 
     const referenceY =
-      referenceValue === undefined ? undefined : scaleLumenChartValue(referenceValue, domain, height - padding, padding)
+      referenceValue === undefined ? undefined : scaleLumenChartValue(referenceValue, domain, plotBottom, paddingTop)
 
     const reference =
       referenceY === undefined
         ? ''
         : [
-            `<line class="ui-chart__reference" x1="${paddingLeft}" x2="${width - padding}"`,
+            `<line class="ui-chart__reference" x1="${paddingLeft}" x2="${plotRight}"`,
             ` y1="${referenceY}" y2="${referenceY}"></line>`
           ].join('')
 
@@ -5882,7 +5914,7 @@ class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
         `<div ${interactive ? 'data-ui-chart-interaction-plot' : ''} class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true"`,
         ` preserveAspectRatio="xMidYMid meet" viewBox="0 0 ${width} ${height}">`,
         axes,
-        `<svg x="${paddingLeft}" y="${padding}" width="${width - padding - paddingLeft}" height="${height - 2 * padding}" viewBox="${paddingLeft} ${padding} ${width - padding - paddingLeft} ${height - 2 * padding}" overflow="hidden">${reference}${paths}</svg>${chartAnnotationHtml(model)}${interactive ? `<line class="ui-chart__crosshair" data-ui-chart-crosshair style="display:none" y1="${padding}" y2="${height - padding}"></line>` : ''}</svg></div>`,
+        `<svg x="${clip.x}" y="${clip.y}" width="${clip.width}" height="${clip.height}" viewBox="${clip.x} ${clip.y} ${clip.width} ${clip.height}" overflow="hidden">${reference}${paths}</svg>${chartAnnotationHtml(model)}${interactive ? `<line class="ui-chart__crosshair" data-ui-chart-crosshair style="display:none" y1="${paddingTop}" y2="${plotBottom}"></line>` : ''}</svg></div>`,
         `<ul class="ui-sr-only">${model.annotationMarks.map(mark => `<li>${escapeChartHtml(mark.label)}: ${escapeChartHtml(mark.axis === 'x' ? this.categoryFormatter(mark.value) : this.valueFormatter(Number(mark.value)))}</li>`).join('')}</ul>`,
         interactive ? chartInspectionHtml(model, chartLabels, this.valueFormatter, this.detailCategoryFormatter) : '',
         showTable
@@ -6014,10 +6046,13 @@ class LumenScatterChartBehaviorElement extends LumenDataChartBehaviorElement {
     const xScale = requestedScale === 'log' || requestedScale === 'time' ? requestedScale : 'linear'
 
     const geometry = createLumenScatterGeometry(series, {
+      paddingRight: 24,
+      paddingTop: 16,
       xScale,
       xDomain: chartDomainAttributes(this, 'x-min', 'x-max'),
       domain: chartDomainAttributes(this)
     })
+    const { plot } = geometry
 
     const renderedSeries = series
       .map(item => ({
@@ -6038,10 +6073,10 @@ class LumenScatterChartBehaviorElement extends LumenDataChartBehaviorElement {
         const attributes = this.datumAttributes(createLumenChartDatumActivation(point.seriesId, point), context)
 
         if (
-          point.xCoordinate < 44 ||
-          point.xCoordinate > geometry.width - 44 ||
-          point.yCoordinate < 44 ||
-          point.yCoordinate > geometry.height - 44
+          point.xCoordinate < plot.left ||
+          point.xCoordinate > plot.right ||
+          point.yCoordinate < plot.top ||
+          point.yCoordinate > plot.bottom
         )
           return ''
 
@@ -6106,7 +6141,7 @@ class LumenComboChartBehaviorElement extends LumenDataChartBehaviorElement {
       data: alignLumenChartSeries(item, categories).data
     }))
 
-    const domain = getLumenChartDomain(aligned.flatMap(item => item.data.map(datum => datum.y)))
+    const domain = getLumenChartAxisDomain(aligned.flatMap(item => item.data.map(datum => datum.y)))
 
     const bars = aligned.filter(item => item.mark === 'bar')
     const lines = aligned.filter(item => item.mark !== 'bar')
@@ -6146,12 +6181,20 @@ class LumenComboChartBehaviorElement extends LumenDataChartBehaviorElement {
       bars.length > 0 ? barGeometry.margin : { top: padding, bottom: padding, left: padding, right: padding }
 
     const formatCategory = this.categoryFormatter
+    const ticks = getLumenChartTicks(domain)
+
+    const tickLabels = formatLumenChartTicks(ticks, {
+      formatValue: this.customValueFormatter,
+      locale: chartLocaleFor(this)
+    })
 
     const axes = chartAxesHtml(
       {
         categoryTicks: getLumenChartCategoryTicks(
           categories.map(category => getLumenChartCategoryLabel(series, category, formatCategory)),
           {
+            bounds: { end: width, start: 0 },
+            maximumFontSize: 22,
             start: margin.left,
             end: width - margin.right,
             ...(bars.length > 0 ? { positions: barGeometry.categories.map(category => category.x) } : {})
@@ -6160,10 +6203,10 @@ class LumenComboChartBehaviorElement extends LumenDataChartBehaviorElement {
         height,
         left: margin.left,
         right: width - margin.right,
-        ticks: getLumenChartTicks(domain),
+        tickLabels,
+        ticks,
         y: tick => scaleLumenChartValue(tick, domain, height - margin.bottom, margin.top)
       },
-      this.valueFormatter,
       12
     )
 
@@ -6242,16 +6285,21 @@ class LumenComboChartBehaviorElement extends LumenDataChartBehaviorElement {
 
 abstract class LumenStructuredChartBehaviorElement extends LumenDatumChartElement {
   #connected = false
-  #valueFormatter: (value: number) => string = String
+  #valueFormatter: ((value: number) => string) | undefined
 
   get valueFormatter(): (value: number) => string {
-    return this.#valueFormatter
+    return this.#valueFormatter ?? String
   }
 
   set valueFormatter(value: (value: number) => string) {
     this.#valueFormatter = value
 
     if (this.isConnected) this.renderChart()
+  }
+
+  /** Only a consumer formatter replaces the core's grouped, locale-aware value-axis ticks. */
+  protected get customValueFormatter(): ((value: number) => string) | undefined {
+    return this.#valueFormatter
   }
 
   override connectedCallback() {
@@ -6350,7 +6398,13 @@ class LumenWaterfallChartBehaviorElement extends LumenStructuredChartBehaviorEle
 
   protected renderChart() {
     const labels = chartLabelsFor(this)
-    const model = createLumenWaterfallGeometry(this.data, { formatValue: this.valueFormatter })
+    const customValueFormatter = this.customValueFormatter
+    const locale = chartLocaleFor(this)
+
+    const model = createLumenWaterfallGeometry(this.data, {
+      ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
+      ...(locale ? { locale } : {})
+    })
 
     this.innerHTML =
       chartHeaderHtml(this) +
@@ -6605,9 +6659,9 @@ export class LumenBulletChartElement extends LumenStructuredChartBehaviorElement
 }
 
 class LumenHistogramBehaviorElement extends LumenStructuredChartBehaviorElement {
-  #boundaryFormatter: (value: number) => string = String
+  #boundaryFormatter: ((value: number) => string) | undefined
   get boundaryFormatter(): (value: number) => string {
-    return this.#boundaryFormatter
+    return this.#boundaryFormatter ?? String
   }
 
   set boundaryFormatter(value: (value: number) => string) {
@@ -6630,11 +6684,15 @@ class LumenHistogramBehaviorElement extends LumenStructuredChartBehaviorElement 
   protected renderChart() {
     const labels = chartLabelsFor(this)
     const frequency = this.getAttribute('frequency') === 'density' ? 'density' : 'count'
+    const customBoundaryFormatter = this.#boundaryFormatter
+    const customValueFormatter = this.customValueFormatter
+    const locale = chartLocaleFor(this)
 
     const model = createLumenHistogramGeometry(this.bins, {
       frequency,
-      formatValue: this.valueFormatter,
-      formatBoundary: this.boundaryFormatter,
+      ...(customBoundaryFormatter ? { formatBoundary: customBoundaryFormatter } : {}),
+      ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
+      ...(locale ? { locale } : {}),
       tone: lumenChartTones.find(tone => tone === this.getAttribute('tone')) ?? 'series-1'
     })
 
@@ -6644,7 +6702,7 @@ class LumenHistogramBehaviorElement extends LumenStructuredChartBehaviorElement 
         model,
         labels,
         this.valueFormatter,
-        this.boundaryFormatter,
+        model.formatBoundary,
         this.getAttribute('value-label') ?? (frequency === 'density' ? labels.density : labels.count),
         chartBooleanAttribute(this, 'show-table', true),
         this.getAttribute('summary')
@@ -6657,13 +6715,18 @@ class LumenRangeChartBehaviorElement extends LumenStructuredChartBehaviorElement
   protected renderChart() {
     const chartLabels = chartLabelsFor(this)
     const data = parseRangeData(this.getAttribute('data'))
-    const geometry = createLumenRangeGeometry(data)
+    const width = 640
+    const height = 320
+    const geometry = createLumenRangeGeometry(data, { height, padding: 44, paddingRight: 24, paddingTop: 16, width })
+    const { plot, ticks } = geometry
 
     const categoryTicks = getLumenChartCategoryTicks(
       geometry.points.map(point => String(point.xLabel ?? point.x)),
       {
-        start: 44,
-        end: 596,
+        bounds: { end: width, start: 0 },
+        maximumFontSize: 22,
+        start: plot.left,
+        end: plot.right,
         positions: geometry.points.map(point => point.xCoordinate)
       }
     )
@@ -6671,13 +6734,16 @@ class LumenRangeChartBehaviorElement extends LumenStructuredChartBehaviorElement
     const axes = chartAxesHtml(
       {
         categoryTicks,
-        height: 320,
-        left: 44,
-        right: 596,
-        ticks: getLumenChartTicks(geometry.domain),
-        y: tick => scaleLumenChartValue(tick, geometry.domain, 276, 44)
+        height,
+        left: plot.left,
+        right: plot.right,
+        tickLabels: formatLumenChartTicks(ticks, {
+          formatValue: this.customValueFormatter,
+          locale: chartLocaleFor(this)
+        }),
+        ticks,
+        y: tick => scaleLumenChartValue(tick, geometry.domain, plot.bottom, plot.top)
       },
-      this.valueFormatter,
       12
     )
 
@@ -6700,15 +6766,15 @@ class LumenRangeChartBehaviorElement extends LumenStructuredChartBehaviorElement
 
     const summary = this.getAttribute('summary') ?? chartLabels.formatRangeSummary(geometry.points.length)
 
-    const plot =
+    const plotHtml =
       geometry.points.length === 0
         ? `<p class="ui-chart__empty" role="status">${escapeChartHtml(chartLabels.empty)}</p>`
-        : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" viewBox="0 0 640 320">${axes}<path class="ui-range-chart__area" d="${geometry.areaPath}"></path>${intervals}</svg></div>`
+        : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" viewBox="0 0 ${width} ${height}">${axes}<path class="ui-range-chart__area" d="${geometry.areaPath}"></path>${intervals}</svg></div>`
 
     const table = chartBooleanAttribute(this, 'show-table', true) ? rangeDataTableHtml(data, chartLabels) : ''
 
     this.renderChartContent(
-      `${chartHeaderHtml(this)}<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p>${plot}${table}${chartCaptionHtml(this)}`
+      `${chartHeaderHtml(this)}<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p>${plotHtml}${table}${chartCaptionHtml(this)}`
     )
   }
 }
