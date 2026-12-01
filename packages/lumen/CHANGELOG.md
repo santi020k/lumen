@@ -10,6 +10,23 @@
   Review custom color and font overrides when upgrading. Existing application data is unchanged.
   See `docs/releases/v6.0.0.md` for migration and recovery guidance.
 
+- Remove `lumen migrate v2` and `lumen migrate v3` and the `migrateLumenV2`, `migrateLumenV2Source`,
+  `formatLumenV2Migration` and `LumenV2*` exports; `LumenMigrationVersion` is now `'v4' | 'v5'`.
+  Projects still on Lumen 1.x or 2.x should run `npx @santi020k/lumen@5 migrate v2` (then `v3`) first.
+  The doctor findings `deprecated-surface-glass` and `deprecated-datatable-event` are renamed
+  `removed-surface-glass` and `removed-datatable-event`.
+
+- Remove the Card `variant="glass"` alias. Use `glass`, `glass="subtle"` or `glass="strong"`
+  instead; `Stat variant="glass"` is unchanged.
+
+- Remove the legacy PhoneInput `countries` picker. Pass `countryOptions` (`LumenPhoneCountry[]`, for
+  example from `getLumenPhoneCountry`) to restrict or reorder countries; per-option `disabled` is no
+  longer supported.
+
+- Remove the 48 renamed Lucide icon re-exports (for example `CircleAlert`, `Trash2`, `Bold`) from the
+  static web icon exports. Import the current names (`CircleExclamationPoint`, `Trash`, `LetterB`);
+  `docs/releases/v6.0.0.md` lists every rename. Native icon names are unchanged.
+
 ### Minor Changes
 
 - Expose canonical React recipes through a shadcn-compatible registry adapter with explicit file destinations and setup dependencies.
