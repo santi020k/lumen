@@ -13,7 +13,15 @@ categories = ["gui", "web-programming"]
 include = ["src/**", "assets/lumen.css", "examples/**", "tests/**", "README.md", "LICENSE"]
 
 [dependencies]
-dioxus = { version = "0.7.10", default-features = false, features = ["macro", "html", "signals", "hooks"] }
+dioxus = { version = "0.7.10", default-features = false, features = ["macro", "html", "signals", "hooks", "document"] }
+
+# Timers for toasts, countdowns, and rolling text. Dioxus desktop and Native already run on Tokio;
+# the web renderer already uses gloo-timers 0.3.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+tokio = { version = "1.54", default-features = false, features = ["time"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+gloo-timers = { version = "0.3", features = ["futures"] }
 
 [dev-dependencies]
 dioxus-ssr = "0.7.10"

@@ -10,6 +10,20 @@ words:
   - overscroll
   - clippy
   - Dioxus
+  - gloo
+  - onkeydown
+  - onblur
+  - onfocus
+  - onpointerdown
+  - onpointermove
+  - onpointerup
+  - onscroll
+  - onsubmit
+  - onmouseenter
+  - onmouseleave
+  - ondragstart
+  - ondragover
+  - ondrop
   - onchange
   - onclick
   - oninput

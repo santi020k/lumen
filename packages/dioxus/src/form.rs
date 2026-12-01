@@ -272,7 +272,7 @@ pub fn FieldError(props: FieldErrorProps) -> Element {
 
 /// Props for [`Checkbox`] and [`Switch`].
 #[derive(Props, Clone, PartialEq)]
-pub struct ToggleProps {
+pub struct CheckboxProps {
     /// Controlled state. Leave unset to let the control manage itself.
     pub checked: Option<bool>,
     /// Initial state when uncontrolled.
@@ -302,7 +302,7 @@ pub struct ToggleProps {
     pub attributes: Vec<Attribute>,
 }
 
-fn toggle(base: &'static str, role: &'static str, props: ToggleProps) -> Element {
+fn checked_control(base: &'static str, role: &'static str, props: CheckboxProps) -> Element {
     let mut internal = use_signal(|| props.default_checked);
     let controlled = props.checked;
     let checked = controlled.unwrap_or_else(|| *internal.read());
@@ -350,17 +350,20 @@ fn toggle(base: &'static str, role: &'static str, props: ToggleProps) -> Element
     }
 }
 
+/// Props for [`Switch`]; the same as [`CheckboxProps`].
+pub type SwitchProps = CheckboxProps;
+
 /// A checkbox that renders the same in browsers and in Dioxus Native.
 ///
 /// It is a `<button role="checkbox">` with `aria-checked`, because Blitz does not yet support
 /// `appearance: none` on native inputs. Space and click toggle it.
 #[component]
-pub fn Checkbox(props: ToggleProps) -> Element {
-    toggle("ui-checkbox", "checkbox", props)
+pub fn Checkbox(props: CheckboxProps) -> Element {
+    checked_control("ui-checkbox", "checkbox", props)
 }
 
 /// An on/off switch, rendered as `<button role="switch">` for the same reason as [`Checkbox`].
 #[component]
-pub fn Switch(props: ToggleProps) -> Element {
-    toggle("ui-switch", "switch", props)
+pub fn Switch(props: SwitchProps) -> Element {
+    checked_control("ui-switch", "switch", props)
 }
