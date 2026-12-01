@@ -405,6 +405,12 @@ export {
   resolveLumenShareUrl
 } from './share.js'
 export {
+  createLumenSiteHeaderController,
+  isLumenSiteHeaderScrolled,
+  type LumenSiteHeaderController,
+  lumenSiteHeaderScrollThreshold
+} from './site-header.js'
+export {
   type LumenSplitTextBy,
   type LumenSplitTextItem,
   type LumenSplitTextOptions,

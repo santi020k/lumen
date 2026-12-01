@@ -106,6 +106,11 @@ const withHookDispatcher = <Value>(callback: () => Value): Value => {
     useLayoutEffect: () => null,
     useId: () => `test-${++idIndex}`,
     useMemo: (factory: () => unknown) => factory(),
+    useSyncExternalStore: (
+      _subscribe: unknown,
+      _getSnapshot: unknown,
+      getServerSnapshot: () => unknown
+    ) => getServerSnapshot(),
     useRef: (initialValue: unknown) => {
       const index = refIndex++
       refs[index] ??= { current: initialValue }

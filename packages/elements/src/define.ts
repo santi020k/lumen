@@ -188,6 +188,14 @@ import {
   lumenRadioCardElementConfig
 } from './components/selection-card.js'
 import { LumenShareLinksElement as GranularLumenShareLinksElement, lumenShareLinksElementConfig } from './components/share-links.js'
+import {
+  LumenAppHeaderElement as GranularLumenAppHeaderElement,
+  lumenAppHeaderElementConfig,
+  LumenSiteFooterElement as GranularLumenSiteFooterElement,
+  lumenSiteFooterElementConfig,
+  LumenSiteHeaderElement as GranularLumenSiteHeaderElement,
+  lumenSiteHeaderElementConfig
+} from './components/site-chrome.js'
 import { LumenSplitTextElement as GranularLumenSplitTextElement, lumenSplitTextElementConfig } from './components/split-text.js'
 import { LumenStatusDotElement as GranularLumenStatusDotElement, lumenStatusDotElementConfig } from './components/status-dot.js'
 import {
@@ -363,6 +371,7 @@ const glassAttributeClasses = (className: string) => ({
 
 const elementConfigs = {
   ApprovalCard: lumenApprovalCardElementConfig,
+  AppHeader: lumenAppHeaderElementConfig,
   PromptComposer: lumenPromptComposerElementConfig,
   SourceCitation: lumenSourceCitationElementConfig,
   StreamMessage: lumenStreamMessageElementConfig,
@@ -1036,6 +1045,8 @@ const elementConfigs = {
     defaults: { 'data-slot': 'sidebar' },
     tagName: 'lumen-sidebar'
   },
+  SiteFooter: lumenSiteFooterElementConfig,
+  SiteHeader: lumenSiteHeaderElementConfig,
   Skeleton: lumenSkeletonElementConfig,
   SkipLink: lumenSkipLinkElementConfig,
   Slider: {
@@ -12279,6 +12290,9 @@ const granularElementClasses: Partial<
   MotionGroup: GranularLumenMotionGroupElement,
   VisualEffect: GranularLumenVisualEffectElement,
   ApprovalCard: GranularLumenApprovalCardElement,
+  AppHeader: GranularLumenAppHeaderElement,
+  SiteFooter: GranularLumenSiteFooterElement,
+  SiteHeader: GranularLumenSiteHeaderElement,
   PromptComposer: GranularLumenPromptComposerElement,
   SourceCitation: GranularLumenSourceCitationElement,
   StreamMessage: GranularLumenStreamMessageElement,
@@ -12629,6 +12643,9 @@ export { GranularLumenStatusDotElement as LumenStatusDotElement }
 export { GranularLumenHeroElement as LumenHeroElement }
 export { GranularLumenPageHeaderElement as LumenPageHeaderElement }
 export { GranularLumenSectionHeaderElement as LumenSectionHeaderElement }
+export { GranularLumenAppHeaderElement as LumenAppHeaderElement }
+export { GranularLumenSiteFooterElement as LumenSiteFooterElement }
+export { GranularLumenSiteHeaderElement as LumenSiteHeaderElement }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'
 export type { LumenShareResultDetail } from './components/share-links.js'

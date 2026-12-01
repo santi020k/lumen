@@ -164,6 +164,8 @@ export { Dialog, DialogBody, type DialogBodyProps, DialogClose, type DialogClose
 export { Button, type ButtonProps, Collapsible, type CollapsibleProps, Empty, type EmptyProps, Kbd, type KbdProps, Link, type LinkProps, type LumenGlassProp, SearchField, type SearchFieldProps, SkipLink, type SkipLinkProps } from './editorial-controls.js'
 export { Anchor, type AnchorLink, type AnchorProps, ScrollProgress, type ScrollProgressProps } from './reading-navigation.js'
 export {
+  AppHeader,
+  type AppHeaderProps,
   Badge,
   type BadgeProps,
   Card,
@@ -198,6 +200,8 @@ export {
   type SectionHeaderProps,
   Separator,
   type SeparatorProps,
+  SiteFooter,
+  type SiteFooterProps,
   Skeleton,
   type SkeletonProps,
   Spinner,

@@ -69,6 +69,13 @@
     ],
     "dependencies": []
   },
+  "AppHeader": {
+    "stylesheet": "styles/components/app-header.css",
+    "parts": [
+      "app-header"
+    ],
+    "dependencies": []
+  },
   "ApprovalCard": {
     "stylesheet": "styles/components/approval-card.css",
     "parts": [
@@ -1389,6 +1396,20 @@
     "stylesheet": "styles/components/sidebar.css",
     "parts": [
       "sidebar"
+    ],
+    "dependencies": []
+  },
+  "SiteFooter": {
+    "stylesheet": "styles/components/site-footer.css",
+    "parts": [
+      "site-footer"
+    ],
+    "dependencies": []
+  },
+  "SiteHeader": {
+    "stylesheet": "styles/components/site-header.css",
+    "parts": [
+      "site-header"
     ],
     "dependencies": []
   },

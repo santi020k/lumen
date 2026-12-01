@@ -1167,6 +1167,19 @@ export const lumenRegistry = {
       ]
     },
     {
+      name: 'AppHeader',
+      type: 'component',
+      description: 'Frames an application top bar with a sidebar trigger, title, status, and actions.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/AppHeader.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
       name: 'AspectRatio',
       type: 'component',
       description: 'Keeps media and embeds in a predictable ratio.',
@@ -2819,6 +2832,34 @@ export const lumenRegistry = {
       ],
       dependencies: [
         'styles'
+      ]
+    },
+    {
+      name: 'SiteFooter',
+      type: 'component',
+      description: 'Lays out a website footer with brand, navigation groups, and a legal row.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/SiteFooter.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: [
+        'styles'
+      ]
+    },
+    {
+      name: 'SiteHeader',
+      type: 'component',
+      description: 'Builds a public website header whose navigation collapses behind a menu on narrow widths.',
+      category: 'Navigation',
+      files: [
+        'packages/astro/components/SiteHeader.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'styles',
+        'runtime'
       ]
     },
     {

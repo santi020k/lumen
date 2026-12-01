@@ -98,6 +98,7 @@ export const componentDeliveryEntries = { react: reactEntries, elements: element
 
 /** Components exported by the React server entry, verified against its public exports. */
 export const reactServerComponents: readonly string[] = [
+  'AppHeader',
   'AttachmentList',
   'Badge',
   'Card',
@@ -124,6 +125,7 @@ export const reactServerComponents: readonly string[] = [
   'Progress',
   'SectionHeader',
   'Separator',
+  'SiteFooter',
   'Skeleton',
   'Spinner',
   'Stack',

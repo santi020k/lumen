@@ -5,6 +5,7 @@
       "Alert": "cb0e7f3d9645cd7b824198606fbab4628a86f415133cc31bea633f85672ce9db",
       "AlertDialog": "c718456a359a48b81c101da340d52ba33bcfcc7373c3ddda3972a78daafd2396",
       "Agenda": "97721daa6325523f3b915e58dceeb83699d6888c653edb04460fc16b1a23e9f1",
+      "AppHeader": "484bc07166c2b1a5f98245da323ae0ae3b9acf4be6b32b377042259fc6c69f18",
       "AspectRatio": "6f92ed78c1b1c446828e31426a7aadc1d9d8f56759241f08a844d36262d8ae13",
       "Attachment": "24a57f0ae019c89934c5cdc5ce24f8ce82fd9f760a7f6a982b922ee417c73d55",
       "AttachmentList": "d0c87f9a6585965c58d0ac1bc9d52abc05ec2a5d83e7af958b32177d4597b103",
@@ -115,6 +116,8 @@
       "Separator": "f29759dd83b00c58569117b8e2538aa1fbbdcc2c444303cccb701867b2f211db",
       "Sheet": "61af36b6b0a610875e95af58b3f1a928baccc7c474ab6c0ffe82d6383413db5a",
       "Sidebar": "a37a3cbd6622d4106e89b90d4cedd7acea07bf4068d46b4dfcdde27d61b0c545",
+      "SiteFooter": "ec5b57269a164ce3b1503164643f0d5532b33f12171806172e299f7f3f91bf82",
+      "SiteHeader": "301b22423f95d1ca65e46bf0e36f6467daeca34354fbb2fbe2f3079241f30cc7",
       "Skeleton": "662e65e7930a11a6e30790d62ea66210a13e842a40957dfbe20487ad111fc153",
       "SkipLink": "31f23819b59bf66aff62de97773ee7986470b36ab2bdd0e264b98f0c3d50307f",
       "Slider": "0e5fee7836ce61a539f12b28bf29f66f5780d8ddf306631e97808c3992301684",
@@ -1300,6 +1303,218 @@
           "type": "recipe"
         }
       ],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "children / default slot",
+          "defaultValue": "-",
+          "description": "Title or context, such as a heading or Breadcrumb. Long titles truncate with an ellipsis.",
+          "values": "Astro slot | ReactNode | child nodes"
+        },
+        {
+          "attribute": "leading",
+          "defaultValue": "-",
+          "description": "Leading control, usually the sidebar trigger.",
+          "values": "Astro slot | ReactNode | slot=\"leading\""
+        },
+        {
+          "attribute": "status",
+          "defaultValue": "-",
+          "description": "Badges, StatusDot, or metadata. Wraps below the title when the bar is narrower than 40rem.",
+          "values": "Astro slot | ReactNode | slot=\"status\""
+        },
+        {
+          "attribute": "actions",
+          "defaultValue": "-",
+          "description": "Trailing controls such as search, notifications, or the account menu.",
+          "values": "Astro slot | ReactNode | slot=\"actions\""
+        },
+        {
+          "attribute": "sticky",
+          "defaultValue": "false",
+          "description": "Pins the bar to the top of its scroll container.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/app-header.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'header'> {\n  class?: string | null\n  className?: string\n  /** Keep the bar pinned to the top of its scroll container. */\n  sticky?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  sticky = false,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-app-header',\n  sticky && 'ui-app-header--sticky'\n], classProp, className)\n---\n\n<header\n  data-slot=\"app-header\"\n  data-sticky={sticky ? 'true' : 'false'}\n  class:list={classList}\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-app-header__leading\" data-slot=\"app-header-leading\">\n      <slot name=\"leading\" />\n    </div>\n  )}\n  <div class=\"ui-app-header__title\" data-slot=\"app-header-title\">\n    <slot />\n  </div>\n  {Astro.slots.has('status') && (\n    <div class=\"ui-app-header__status\" data-slot=\"app-header-status\">\n      <slot name=\"status\" />\n    </div>\n  )}\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-app-header__actions\" data-slot=\"app-header-actions\">\n      <slot name=\"actions\" />\n    </div>\n  )}\n</header>\n",
+      "category": "Navigation",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles"
+      ],
+      "description": "Frames an application top bar with a sidebar trigger, title, status, and actions.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/AppHeader.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<AppHeader sticky><Button slot=\"leading\" variant=\"ghost\">Sidebar</Button><h1>Billing</h1><Badge slot=\"status\" variant=\"success\">Live</Badge><Button slot=\"actions\">Invite</Button></AppHeader>",
+          "importStatement": "import { AppHeader, Button, Badge } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "sticky",
+              "optional": true,
+              "type": "boolean"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'header'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/app-header.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'header'> {\n  class?: string | null\n  className?: string\n  /** Keep the bar pinned to the top of its scroll container. */\n  sticky?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  sticky = false,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-app-header',\n  sticky && 'ui-app-header--sticky'\n], classProp, className)\n---\n\n<header\n  data-slot=\"app-header\"\n  data-sticky={sticky ? 'true' : 'false'}\n  class:list={classList}\n  {...passthrough}\n>\n  {Astro.slots.has('leading') && (\n    <div class=\"ui-app-header__leading\" data-slot=\"app-header-leading\">\n      <slot name=\"leading\" />\n    </div>\n  )}\n  <div class=\"ui-app-header__title\" data-slot=\"app-header-title\">\n    <slot />\n  </div>\n  {Astro.slots.has('status') && (\n    <div class=\"ui-app-header__status\" data-slot=\"app-header-status\">\n      <slot name=\"status\" />\n    </div>\n  )}\n  {Astro.slots.has('actions') && (\n    <div class=\"ui-app-header__actions\" data-slot=\"app-header-actions\">\n      <slot name=\"actions\" />\n    </div>\n  )}\n</header>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "sticky",
+            "children / default slot",
+            "leading",
+            "status",
+            "actions",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-app-header sticky>\n  <lumen-button slot=\"leading\" variant=\"ghost\">Sidebar</lumen-button>\n  <h1>Billing</h1>\n  <lumen-badge slot=\"status\" variant=\"success\">Live</lumen-badge>\n  <lumen-button slot=\"actions\">Invite</lumen-button>\n</lumen-app-header>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenAppHeaderElementConfig = {\n  attributeClasses: {\n    sticky: { true: 'ui-app-header--sticky' }\n  },\n  baseClassName: 'ui-app-header',\n  defaults: { 'data-slot': 'app-header' },\n  observedAttributes: ['sticky'],\n  tagName: 'lumen-app-header'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-app-header"
+        },
+        "react": {
+          "available": true,
+          "example": "<AppHeader sticky><Button slot=\"leading\" variant=\"ghost\">Sidebar</Button><h1>Billing</h1><Badge slot=\"status\" variant=\"success\">Live</Badge><Button slot=\"actions\">Invite</Button></AppHeader>",
+          "importStatement": "import { AppHeader, Button, Badge } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "actions",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "leading",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "status",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "sticky",
+              "optional": true,
+              "type": "boolean"
+            }
+          ],
+          "propsExtends": "ComponentPropsWithRef<'header'>",
+          "source": "export interface AppHeaderProps extends ComponentPropsWithRef<'header'> {\n  /** Trailing controls such as search, notifications, or the account menu. */\n  actions?: ReactNode\n  /** Leading control, usually the sidebar trigger. */\n  leading?: ReactNode\n  /** Badges, StatusDot, or metadata. Wraps below the title on narrow widths. */\n  status?: ReactNode\n  /** Keep the bar pinned to the top of its scroll container. */\n  sticky?: boolean\n}\n\nexport const AppHeader = ({\n  actions,\n  children,\n  className,\n  leading,\n  status,\n  sticky = false,\n  ...props\n}: AppHeaderProps) => (\n  <header\n    className={composeClassName('ui-app-header', sticky && 'ui-app-header--sticky', className)}\n    data-slot=\"app-header\"\n    data-sticky={sticky ? 'true' : 'false'}\n    {...props}\n  >\n    {hasSlotContent(leading) ?\n      <div className=\"ui-app-header__leading\" data-slot=\"app-header-leading\">{leading}</div> :\n      null}\n    <div className=\"ui-app-header__title\" data-slot=\"app-header-title\">{children}</div>\n    {hasSlotContent(status) ?\n      <div className=\"ui-app-header__status\" data-slot=\"app-header-status\">{status}</div> :\n      null}\n    {hasSlotContent(actions) ?\n      <div className=\"ui-app-header__actions\" data-slot=\"app-header-actions\">{actions}</div> :\n      null}\n  </header>\n)",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use as the top bar of an application shell, beside a Sidebar, with a sidebar trigger, a title or Breadcrumb, status, and actions.",
+        "distinction": "Pure layout with no script. Use SiteHeader for a public website header with collapsible navigation."
+      },
+      "kebab": "app-header",
+      "keyboardInteractions": [],
+      "keywords": [
+        "actions",
+        "and",
+        "appheader",
+        "application",
+        "bar",
+        "beside",
+        "breadcrumb",
+        "collapsible",
+        "for",
+        "frames",
+        "header",
+        "layout",
+        "navigation",
+        "public",
+        "pure",
+        "script",
+        "shell",
+        "sidebar",
+        "siteheader",
+        "status",
+        "the",
+        "title",
+        "top",
+        "trigger",
+        "use",
+        "website",
+        "with"
+      ],
+      "name": "AppHeader",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "sticky",
+          "optional": true,
+          "type": "boolean"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'header'>",
+      "recipes": [],
       "runtimeEvents": []
     },
     {
@@ -28100,6 +28315,501 @@
     {
       "apiReference": [
         {
+          "attribute": "brand",
+          "defaultValue": "-",
+          "description": "Logo lockup and a short description shown before the navigation groups.",
+          "values": "Astro slot | ReactNode | slot=\"brand\""
+        },
+        {
+          "attribute": "children / default slot",
+          "defaultValue": "-",
+          "description": "Each group is an element with data-slot=\"site-footer-group\" holding a heading followed by a list of links. The groups render inside a nav landmark.",
+          "values": "navigation groups"
+        },
+        {
+          "attribute": "legal",
+          "defaultValue": "-",
+          "description": "Bottom row for the copyright notice and attribution links.",
+          "values": "Astro slot | ReactNode | slot=\"legal\""
+        },
+        {
+          "attribute": "navLabel",
+          "defaultValue": "\"Footer\"",
+          "description": "Names the footer navigation landmark. Elements use nav-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-footer.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'footer'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  navLabel = 'Footer',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-footer'\n], classProp, className)\n\nconst hasBrand = Astro.slots.has('brand')\nconst hasNavigation = Astro.slots.has('default')\nconst hasLegal = Astro.slots.has('legal')\n---\n\n<footer\n  data-slot=\"site-footer\"\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n    {(hasBrand || hasNavigation) && (\n      <div class=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n        {hasBrand && (\n          <div class=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">\n            <slot name=\"brand\" />\n          </div>\n        )}\n        {hasNavigation && (\n          <nav class=\"ui-site-footer__nav\" aria-label={navLabel} data-slot=\"site-footer-nav\">\n            <slot />\n          </nav>\n        )}\n      </div>\n    )}\n    {hasLegal && (\n      <div class=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">\n        <slot name=\"legal\" />\n      </div>\n    )}\n  </div>\n</footer>\n",
+      "category": "Navigation",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles"
+      ],
+      "description": "Lays out a website footer with brand, navigation groups, and a legal row.",
+      "behavior": {
+        "astro": "none",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/SiteFooter.astro",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "example": "<SiteFooter><a slot=\"brand\" href=\"/\">Acme</a><div data-slot=\"site-footer-group\"><h2>Product</h2><ul><li><a href=\"/docs\">Docs</a></li></ul></div><p slot=\"legal\">© 2026 Acme</p></SiteFooter>",
+          "importStatement": "import { SiteFooter } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "navLabel",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'footer'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-footer.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'footer'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  navLabel = 'Footer',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-footer'\n], classProp, className)\n\nconst hasBrand = Astro.slots.has('brand')\nconst hasNavigation = Astro.slots.has('default')\nconst hasLegal = Astro.slots.has('legal')\n---\n\n<footer\n  data-slot=\"site-footer\"\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n    {(hasBrand || hasNavigation) && (\n      <div class=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n        {hasBrand && (\n          <div class=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">\n            <slot name=\"brand\" />\n          </div>\n        )}\n        {hasNavigation && (\n          <nav class=\"ui-site-footer__nav\" aria-label={navLabel} data-slot=\"site-footer-nav\">\n            <slot />\n          </nav>\n        )}\n      </div>\n    )}\n    {hasLegal && (\n      <div class=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">\n        <slot name=\"legal\" />\n      </div>\n    )}\n  </div>\n</footer>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "nav-label",
+            "brand",
+            "children / default slot",
+            "legal",
+            "navLabel",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+          },
+          "example": "<lumen-site-footer>\n  <a slot=\"brand\" href=\"/\">Acme</a>\n  <div data-slot=\"site-footer-group\">\n    <h2>Product</h2>\n    <ul><li><a href=\"/docs\">Docs</a></li><li><a href=\"/pricing\">Pricing</a></li></ul>\n  </div>\n  <p slot=\"legal\">© 2026 Acme</p>\n</lumen-site-footer>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenSiteFooterElementConfig = {\n  baseClassName: 'ui-site-footer',\n  defaults: { 'data-slot': 'site-footer' },\n  observedAttributes: ['nav-label'],\n  role: 'contentinfo',\n  tagName: 'lumen-site-footer'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-site-footer"
+        },
+        "react": {
+          "available": true,
+          "example": "<SiteFooter><a slot=\"brand\" href=\"/\">Acme</a><div data-slot=\"site-footer-group\"><h2>Product</h2><ul><li><a href=\"/docs\">Docs</a></li></ul></div><p slot=\"legal\">© 2026 Acme</p></SiteFooter>",
+          "importStatement": "import { SiteFooter } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "brand",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "legal",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "navLabel",
+              "optional": true,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "ComponentPropsWithRef<'footer'>",
+          "source": "export interface SiteFooterProps extends ComponentPropsWithRef<'footer'> {\n  /** Logo lockup and a short description shown before the navigation groups. */\n  brand?: ReactNode\n  /** Bottom row for the copyright notice and attribution links. */\n  legal?: ReactNode\n  /** Accessible name of the footer navigation landmark. */\n  navLabel?: string\n}\n\nexport const SiteFooter = ({\n  brand,\n  children,\n  className,\n  legal,\n  navLabel = 'Footer',\n  ...props\n}: SiteFooterProps) => {\n  const hasBrand = hasSlotContent(brand)\n  const hasNavigation = hasSlotContent(children)\n\n  return (\n    <footer className={composeClassName('ui-site-footer', className)} data-slot=\"site-footer\" {...props}>\n      <div className=\"ui-site-footer__inner\" data-slot=\"site-footer-inner\">\n        {hasBrand || hasNavigation ?\n          (\n            <div className=\"ui-site-footer__top\" data-slot=\"site-footer-top\">\n              {hasBrand ? <div className=\"ui-site-footer__brand\" data-slot=\"site-footer-brand\">{brand}</div> : null}\n              {hasNavigation ?\n                <nav aria-label={navLabel} className=\"ui-site-footer__nav\" data-slot=\"site-footer-nav\">{children}</nav> :\n                null}\n            </div>\n          ) :\n          null}\n        {hasSlotContent(legal) ?\n          <div className=\"ui-site-footer__legal\" data-slot=\"site-footer-legal\">{legal}</div> :\n          null}\n      </div>\n    </footer>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use as the footer of a public website or documentation site, with link groups, a brand column, and a copyright row.",
+        "distinction": "Pure layout with no script. Use Separator and plain text for a short page footer inside an app."
+      },
+      "kebab": "site-footer",
+      "keyboardInteractions": [],
+      "keywords": [
+        "and",
+        "app",
+        "brand",
+        "column",
+        "copyright",
+        "documentation",
+        "footer",
+        "for",
+        "groups",
+        "inside",
+        "layout",
+        "lays",
+        "legal",
+        "link",
+        "navigation",
+        "out",
+        "page",
+        "plain",
+        "public",
+        "pure",
+        "row",
+        "script",
+        "separator",
+        "short",
+        "site",
+        "sitefooter",
+        "text",
+        "the",
+        "use",
+        "website",
+        "with"
+      ],
+      "name": "SiteFooter",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "navLabel",
+          "optional": true,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'footer'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
+          "attribute": "brand",
+          "defaultValue": "-",
+          "description": "Logo lockup, usually a link to the home page.",
+          "values": "Astro slot | ReactNode | slot=\"brand\""
+        },
+        {
+          "attribute": "children / default slot",
+          "defaultValue": "-",
+          "description": "Primary navigation links, rendered inside a nav landmark. Mark the current page with aria-current=\"page\".",
+          "values": "links"
+        },
+        {
+          "attribute": "actions",
+          "defaultValue": "-",
+          "description": "Theme toggle, repository link, or call to action. Collapses with the navigation.",
+          "values": "Astro slot | ReactNode | slot=\"actions\""
+        },
+        {
+          "attribute": "navLabel",
+          "defaultValue": "\"Main\"",
+          "description": "Names the primary navigation landmark. Elements use nav-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "menuLabel",
+          "defaultValue": "\"Menu\"",
+          "description": "Names the menu toggle shown on narrow widths. Elements use menu-label.",
+          "values": "string"
+        },
+        {
+          "attribute": "sticky",
+          "defaultValue": "true",
+          "description": "Pins the header to the top of the viewport. Once the page scrolls past 8px the root gets data-scrolled, which adds a border and shrinks the bar.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "data-state",
+          "defaultValue": "-",
+          "description": "Set by the script on the root to reflect the collapsed menu. Without script the toggle stays hidden and the navigation wraps below the brand.",
+          "values": "\"open\" | \"closed\""
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-header.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'header'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-header',\n  sticky && 'ui-site-header--sticky'\n], classProp, className)\n\nconst panelId = `${id ?? `ui-site-header-${crypto.randomUUID()}`}-panel`\nconst hasActions = Astro.slots.has('actions')\n---\n\n<header\n  id={id}\n  data-slot=\"site-header\"\n  data-sticky={sticky ? 'true' : 'false'}\n  data-ui-site-header\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-header__inner\" data-slot=\"site-header-inner\">\n    {Astro.slots.has('brand') && (\n      <div class=\"ui-site-header__brand\" data-slot=\"site-header-brand\">\n        <slot name=\"brand\" />\n      </div>\n    )}\n    <button\n      type=\"button\"\n      class=\"ui-site-header__toggle\"\n      data-slot=\"site-header-toggle\"\n      data-ui-site-header-toggle\n      aria-controls={panelId}\n      aria-expanded=\"false\"\n      hidden\n    >\n      <span class=\"ui-site-header__toggle-icon\" aria-hidden=\"true\"></span>\n      <span class=\"ui-site-header__toggle-label\">{menuLabel}</span>\n    </button>\n    <div class=\"ui-site-header__panel\" id={panelId} data-slot=\"site-header-panel\">\n      <nav class=\"ui-site-header__nav\" aria-label={navLabel} data-slot=\"site-header-nav\">\n        <slot />\n      </nav>\n      {hasActions && (\n        <div class=\"ui-site-header__actions\" data-slot=\"site-header-actions\">\n          <slot name=\"actions\" />\n        </div>\n      )}\n    </div>\n  </div>\n</header>\n",
+      "category": "Navigation",
+      "collections": [],
+      "contract": null,
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Builds a public website header whose navigation collapses behind a menu on narrow widths.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/SiteHeader.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<SiteHeader><a slot=\"brand\" href=\"/\">Acme</a><a href=\"/docs\" aria-current=\"page\">Docs</a><a href=\"/pricing\">Pricing</a><ThemeToggle slot=\"actions\" /></SiteHeader>",
+          "importStatement": "import { SiteHeader, ThemeToggle } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "menuLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "navLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "sticky",
+              "optional": true,
+              "type": "boolean"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'header'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/site-header.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'header'> {\n  class?: string | null\n  className?: string\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, [\n  'ui-site-header',\n  sticky && 'ui-site-header--sticky'\n], classProp, className)\n\nconst panelId = `${id ?? `ui-site-header-${crypto.randomUUID()}`}-panel`\nconst hasActions = Astro.slots.has('actions')\n---\n\n<header\n  id={id}\n  data-slot=\"site-header\"\n  data-sticky={sticky ? 'true' : 'false'}\n  data-ui-site-header\n  class:list={classList}\n  {...passthrough}\n>\n  <div class=\"ui-site-header__inner\" data-slot=\"site-header-inner\">\n    {Astro.slots.has('brand') && (\n      <div class=\"ui-site-header__brand\" data-slot=\"site-header-brand\">\n        <slot name=\"brand\" />\n      </div>\n    )}\n    <button\n      type=\"button\"\n      class=\"ui-site-header__toggle\"\n      data-slot=\"site-header-toggle\"\n      data-ui-site-header-toggle\n      aria-controls={panelId}\n      aria-expanded=\"false\"\n      hidden\n    >\n      <span class=\"ui-site-header__toggle-icon\" aria-hidden=\"true\"></span>\n      <span class=\"ui-site-header__toggle-label\">{menuLabel}</span>\n    </button>\n    <div class=\"ui-site-header__panel\" id={panelId} data-slot=\"site-header-panel\">\n      <nav class=\"ui-site-header__nav\" aria-label={navLabel} data-slot=\"site-header-nav\">\n        <slot />\n      </nav>\n      {hasActions && (\n        <div class=\"ui-site-header__actions\" data-slot=\"site-header-actions\">\n          <slot name=\"actions\" />\n        </div>\n      )}\n    </div>\n  </div>\n</header>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "data-ui-site-header",
+            "menu-label",
+            "nav-label",
+            "sticky",
+            "brand",
+            "children / default slot",
+            "actions",
+            "navLabel",
+            "menuLabel",
+            "data-state",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-site-header nav-label=\"Main\" menu-label=\"Menu\">\n  <a slot=\"brand\" href=\"/\">Acme</a>\n  <a href=\"/docs\" aria-current=\"page\">Docs</a>\n  <a href=\"/pricing\">Pricing</a>\n  <lumen-theme-toggle slot=\"actions\"></lumen-theme-toggle>\n</lumen-site-header>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenSiteHeaderElementConfig = {\n  attributeClasses: {\n    sticky: { true: 'ui-site-header--sticky' }\n  },\n  baseClassName: 'ui-site-header',\n  defaults: { 'data-slot': 'site-header', 'data-ui-site-header': '', sticky: 'true' },\n  observedAttributes: ['menu-label', 'nav-label', 'sticky'],\n  role: 'banner',\n  tagName: 'lumen-site-header'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-site-header"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<SiteHeader><a slot=\"brand\" href=\"/\">Acme</a><a href=\"/docs\" aria-current=\"page\">Docs</a><a href=\"/pricing\">Pricing</a><ThemeToggle slot=\"actions\" /></SiteHeader>",
+          "importStatement": "import { SiteHeader, ThemeToggle } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "actions",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "brand",
+              "optional": true,
+              "type": "ReactNode"
+            },
+            {
+              "name": "menuLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "navLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "sticky",
+              "optional": true,
+              "type": "boolean"
+            }
+          ],
+          "propsExtends": "ComponentPropsWithRef<'header'>",
+          "source": "export interface SiteHeaderProps extends ComponentPropsWithRef<'header'> {\n  /** Theme toggle, repository link, or call to action. Collapses with the navigation. */\n  actions?: ReactNode\n  /** Logo lockup, usually a link to the home page. */\n  brand?: ReactNode\n  /** Accessible name of the collapsed-menu toggle. */\n  menuLabel?: string\n  /** Accessible name of the primary navigation landmark. */\n  navLabel?: string\n  /** Keep the header pinned to the top of the viewport while the page scrolls. */\n  sticky?: boolean\n}\n\nexport const SiteHeader = ({\n  actions,\n  brand,\n  children,\n  className,\n  id,\n  menuLabel = 'Menu',\n  navLabel = 'Main',\n  sticky = true,\n  ...props\n}: SiteHeaderProps) => {\n  const generatedId = useId()\n  const panelId = `${id ?? `ui-site-header-${generatedId.replaceAll(':', '')}`}-panel`\n  const toggleRef = useRef<HTMLButtonElement>(null)\n  const innerRef = useRef<HTMLDivElement>(null)\n  const [open, setOpen] = useState(false)\n  // False for the server render and hydration, so the markup matches the no-script contract.\n  const enhanced = useSyncExternalStore(subscribeNothing, () => true, () => false)\n  const scrolled = useSyncExternalStore(subscribeScroll, readScrolled, () => false)\n\n  useSiteHeaderDismissal(innerRef, toggleRef, setOpen)\n\n  useCloseWhenWide(open, innerRef, toggleRef, setOpen)\n\n  return (\n    <header\n      className={composeClassName('ui-site-header', sticky && 'ui-site-header--sticky', className)}\n      data-slot=\"site-header\"\n      {...siteHeaderRootData({ enhanced, open, scrolled, sticky })}\n      data-ui-owner=\"react\"\n      data-ui-site-header\n      id={id}\n      {...props}\n    >\n      <div className=\"ui-site-header__inner\" data-slot=\"site-header-inner\" ref={innerRef}>\n        {hasSlotContent(brand) ?\n          <div className=\"ui-site-header__brand\" data-slot=\"site-header-brand\">{brand}</div> :\n          null}\n        <button\n          aria-controls={panelId}\n          aria-expanded={open}\n          className=\"ui-site-header__toggle\"\n          data-slot=\"site-header-toggle\"\n          data-ui-site-header-toggle\n          hidden={!enhanced}\n          onClick={() => {\n            setOpen(current => !current)\n          }}\n          ref={toggleRef}\n          type=\"button\"\n        >\n          <span aria-hidden=\"true\" className=\"ui-site-header__toggle-icon\" />\n          <span className=\"ui-site-header__toggle-label\">{menuLabel}</span>\n        </button>\n        <div className=\"ui-site-header__panel\" data-slot=\"site-header-panel\" id={panelId}>\n          <nav aria-label={navLabel} className=\"ui-site-header__nav\" data-slot=\"site-header-nav\">{children}</nav>\n          {hasSlotContent(actions) ?\n            <div className=\"ui-site-header__actions\" data-slot=\"site-header-actions\">{actions}</div> :\n            null}\n        </div>\n      </div>\n    </header>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle.",
+        "distinction": "Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Without script the navigation stays visible and wraps; with script it collapses behind a menu toggle on narrow widths."
+      },
+      "kebab": "site-header",
+      "keyboardInteractions": [
+        {
+          "action": "Open or close the collapsed navigation on narrow widths.",
+          "key": "Enter, Space on menu toggle"
+        },
+        {
+          "action": "Close the open menu and return focus to the toggle.",
+          "key": "Escape in header"
+        },
+        {
+          "action": "Follow the link and close the menu.",
+          "key": "Enter on a menu link"
+        }
+      ],
+      "keywords": [
+        "actions",
+        "and",
+        "appheader",
+        "application",
+        "bar",
+        "behind",
+        "builds",
+        "collapses",
+        "documentation",
+        "for",
+        "group",
+        "header",
+        "link",
+        "links",
+        "logo",
+        "menu",
+        "narrow",
+        "navigation",
+        "navigationmenu",
+        "primary",
+        "public",
+        "script",
+        "shell",
+        "site",
+        "siteheader",
+        "standalone",
+        "stays",
+        "such",
+        "the",
+        "themetoggle",
+        "toggle",
+        "top",
+        "use",
+        "visible",
+        "website",
+        "whose",
+        "widths",
+        "with",
+        "without",
+        "wraps"
+      ],
+      "name": "SiteHeader",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "menuLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "navLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "sticky",
+          "optional": true,
+          "type": "boolean"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'header'>",
+      "recipes": [],
+      "runtimeEvents": []
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "shape",
           "defaultValue": "\"rectangle\"",
           "description": "Text lines default to 0.75rem high; circles stay square from one width or height.",
@@ -51218,8 +51928,8 @@
     "readme": "<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"./docs/assets/readme/hero-dark.svg\">\n      <img src=\"./docs/assets/readme/hero-light.svg\" alt=\"Lumen UI — A shared language. Every interface.\" width=\"1200\" height=\"340\">\n    </picture>\n  </a>\n</p>\n\n<h1 align=\"center\">Lumen UI</h1>\n\n<p align=\"center\">\n  <strong>Accessible primitives. Native authoring. Shared foundations.</strong><br>\n  An open-source UI system for Astro, React, Web Components, React Native, SwiftUI, and Jetpack Compose.\n</p>\n\n<p align=\"center\">\n  <a href=\"https://lumen.santi020k.com/docs\">Documentation</a> ·\n  <a href=\"https://lumen.santi020k.com/docs/components\">Components</a> ·\n  <a href=\"https://lumen.santi020k.com/#playgrounds\">Playgrounds</a> ·\n  <a href=\"https://lumen.santi020k.com/support\">Support</a>\n</p>\n\n<p align=\"center\">\n  <strong>Figma Community</strong> ·\n  <a href=\"https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5\">Lumen UI Library</a> ·\n  <a href=\"https://www.figma.com/community/file/1700607667944072280/lumen-templates\">Lumen Templates</a> ·\n  <a href=\"https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds\">Lumen Playgrounds</a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/ci.yml\"><img alt=\"CI status on main\" src=\"https://img.shields.io/github/actions/workflow/status/santi020k/lumen/ci.yml?branch=main&amp;style=flat-square&amp;label=CI\"></a>\n  <a href=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml\"><img alt=\"CodeQL status\" src=\"https://github.com/santi020k/lumen/actions/workflows/codeql.yml/badge.svg\"></a>\n  <a href=\"https://www.npmjs.com/package/@santi020k/lumen-astro\"><img alt=\"Published Astro package version\" src=\"https://img.shields.io/npm/v/@santi020k/lumen-astro?style=flat-square&amp;label=npm\"></a>\n  <a href=\"./LICENSE\"><img alt=\"MIT license\" src=\"https://img.shields.io/badge/license-MIT-036b8c?style=flat-square\"></a>\n</p>\n\n## One system, your framework\n\nBuild web and native interfaces with shared design tokens, accessible components, and each\nplatform's own authoring conventions. Astro is the reference implementation.\n\n<p>\n  <a href=\"https://lumen.santi020k.com/docs/web/playground\">\n    <img src=\"./apps/docs/src/assets/platforms/web.webp\" alt=\"A Lumen web workspace with navigation, metric cards, an interactive chart, and a task form\" width=\"1184\" height=\"802\">\n  </a>\n</p>\n\n*Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)*\n\n## Start building\n\n**Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)\nincludes landing page, ecommerce, dashboard, and portfolio templates with seven Lumen theme families\nand light/dark modes. Use it for personal or commercial projects under the MIT license.\n\n[View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·\n[Download the starter](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) ·\n[Follow the walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·\n[Listed on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)\n\nChoose your framework, install its adapter, and follow the setup guide for styles and runtime.\n\n| Framework | Setup guide |\n| --- | --- |\n| **Astro** | [Astro quick start](https://lumen.santi020k.com/docs/frameworks/astro) |\n| **React** | [React quick start](https://lumen.santi020k.com/docs/frameworks/react) |\n| **Web Components** | [Elements quick start](https://lumen.santi020k.com/docs/frameworks/elements) |\n| **React Native** | [React Native guide](https://lumen.santi020k.com/docs/react-native) |\n| **SwiftUI** | [Apple guide](https://lumen.santi020k.com/docs/apple) |\n| **Jetpack Compose** | [Android guide](https://lumen.santi020k.com/docs/android) |\n| **Dioxus** (Rust, experimental) | [lumen-dioxus README](packages/dioxus/README.md) |\n\nAstro requires Astro 5+; React requires React 19+. See each guide for supported toolchains\nand complete configuration. Browse the [package directory](https://lumen.santi020k.com/docs/packages)\nfor tokens, icons, integrations, and focused native packages.\n\n> **Upgrading to Lumen 5?** Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v4-to-v5)\n> and [selective installation guide](docs/selective-installation.md). Package versions and store\n> builds follow their own release schedules; check availability before upgrading.\n\n## Explore the system\n\n| I want to… | Go to |\n| --- | --- |\n| Configure a starter | [Create a project](https://lumen.santi020k.com/create) |\n| Export paired web/native themes | [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) |\n| Find a component and its API | [Component catalog](https://lumen.santi020k.com/docs/components) |\n| Try components, states, and themes | [Web playground](https://lumen.santi020k.com/docs/web/playground) |\n| Start from a complete product layout | [Dashboard and app templates](https://lumen.santi020k.com/templates) |\n| Customize colors and appearance | [Web themes](https://lumen.santi020k.com/docs/web/themes) · [Theme playground](https://lumen.santi020k.com/docs/theme-playground) |\n| Use Tailwind alongside Lumen | [Tailwind integration](https://lumen.santi020k.com/docs/web/tailwind) |\n| Build a real screen step by step | [Practical guides](https://lumen.santi020k.com/guides) |\n| Understand the shared foundations | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations) |\n\n## Try it on native\n\n<table>\n  <tr>\n    <th>SwiftUI</th>\n    <th>Jetpack Compose</th>\n    <th>React Native</th>\n  </tr>\n  <tr>\n    <td><a href=\"https://lumen.santi020k.com/docs/apple/playground\"><img src=\"./apps/docs/src/assets/platforms/apple.webp\" alt=\"Native SwiftUI release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/android/playground\"><img src=\"./apps/docs/src/assets/platforms/android.webp\" alt=\"Native Compose release checklist example\" width=\"220\"></a></td>\n    <td><a href=\"https://lumen.santi020k.com/docs/react-native/playground\"><img src=\"./apps/docs/src/assets/platforms/react-native.webp\" alt=\"Expo browser preview of the contributor profile example\" width=\"220\"></a></td>\n  </tr>\n  <tr>\n    <td>Native app capture</td>\n    <td>Native app capture</td>\n    <td>Expo browser preview</td>\n  </tr>\n</table>\n\nSee [capture provenance](apps/docs/src/assets/platforms/README.md) for sources and verification scope.\n\n[Apple App Store](https://apps.apple.com/app/id6805250815) ·\n[Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose) ·\n[React Native browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)\n\nFor local setup and source, see the [playground guide](docs/playgrounds.md).\nCheck [native compatibility](docs/native-compatibility.md) and\n[device validation evidence](docs/native-device-validation.md) for your target.\n\n## Build with AI and Figma\n\nGive your coding agent Lumen's component selection, composition, and verification guidance:\n\n```bash\nnpx skills add santi020k/lumen --skill lumen-ui\n```\n\n[Agent skill guide](https://lumen.santi020k.com/docs/ai-skill) ·\n[MCP catalog](https://lumen.santi020k.com/docs/mcp) ·\n[Lumen UI plugin for ChatGPT and Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a8f6c526c5481918eb8a48806fa112b)\n\nDesign with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)\nand follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)\nfor variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports\nAstro, React and Web Components starters for Lumen releases 5.0.0 and 4.4.0. It also exports React Native and Compose 4.1.0 components and SwiftUI views for iPhone and Mac using the v5.0.0 Swift package.\n\n## Contribute and connect\n\nRead [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, workspace commands, tests, and release rules.\nThe [architecture guide](docs/cross-platform.md) explains package boundaries and platform responsibilities.\n\n[Feedback and support](https://lumen.santi020k.com/support) ·\n[Public roadmap](https://lumen.santi020k.com/support#roadmap) ·\n[Community showcase](https://lumen.santi020k.com/community) ·\n[Changelog](https://lumen.santi020k.com/changelog)\n\n## License\n\nLumen's original code and artwork are available under the [MIT License](./LICENSE). Generated\ninterface icons retain the Lucide ISC or Feather MIT terms, and generated brand icons retain Font\nAwesome Free's CC BY 4.0 terms. The native packages include the required attribution and license\nnotices; see [`icons/THIRD_PARTY_NOTICES.md`](./icons/THIRD_PARTY_NOTICES.md).\n\nCreated and maintained by [Santiago Molina](https://santi020k.com).\n"
   },
   "meta": {
-    "catalogHash": "1826503d85ada227d9dbbf1233a2d110d1043e05978ed27f61b5dc4be5de12ae",
-    "componentCount": 209,
+    "catalogHash": "20c56a6871027c0afcc87c3f54acd868352489b84b1ad72b833b29f2c3e745e7",
+    "componentCount": 212,
     "nativeComponentCount": 125,
     "packages": [
       "@santi020k/lumen-astro",
