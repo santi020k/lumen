@@ -358,7 +358,8 @@
       "symbols": {
         "reactNative": "LumenProgress",
         "swiftUI": "LumenProgress",
-        "compose": "LumenProgress"
+        "compose": "LumenProgress",
+        "arkUI": "LumenProgress"
       }
     },
     {

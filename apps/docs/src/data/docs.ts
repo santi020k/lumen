@@ -3098,10 +3098,16 @@ const apiReferenceByComponent = {
     )
   ],
   TreeSelect: [
-    apiRow('treeData', 'TreeNode[]', '[]', 'Defines the selectable hierarchy.'),
+    apiRow('treeData', 'TreeSelectNode[] (React), TreeNode[] (Astro)', '[]', 'Defines the selectable hierarchy.'),
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
     apiRow(
       'placeholder', 'string', '"Select"', 'Sets the trigger text before a node is selected.'
+    ),
+    apiRow(
+      'value, defaultValue, onValueChange', 'React string selection state', 'unselected', 'React supports controlled or uncontrolled node selection, keyboard navigation, and named form submission.'
+    ),
+    apiRow(
+      'disabled, treeData[].disabled', 'boolean (React)', 'false', 'Disables the control or a node and its descendants. Disabled controls do not submit a form value.'
     )
   ],
   Mentions: [

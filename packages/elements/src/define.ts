@@ -10196,10 +10196,11 @@ const setupSelectionDisclosure = (
   signal: AbortSignal,
   rovingPanel = true
 ):
-  | { close: () => void, panel: HTMLElement, trigger: HTMLElement } |
+  | { close: () => void, owns: (element: Element) => boolean, panel: HTMLElement, trigger: HTMLElement } |
   undefined => {
-  const trigger = root.querySelector<HTMLElement>('[data-ui-trigger]')
-  const panel = root.querySelector<HTMLElement>('[data-ui-panel]')
+  const owns = (element: Element): boolean => element.closest('lumen-cascader, [data-ui-cascader], lumen-tree-select, [data-ui-tree-select]') === root
+  const trigger = [...root.querySelectorAll<HTMLElement>('[data-ui-trigger]')].find(owns)
+  const panel = [...root.querySelectorAll<HTMLElement>('[data-ui-panel]')].find(owns)
 
   if (!trigger || !panel) return undefined
 
@@ -10212,7 +10213,9 @@ const setupSelectionDisclosure = (
   )
 
   trigger.addEventListener(
-    'click', () => {
+    'click', event => {
+      if (event.defaultPrevented || trigger.matches(':disabled, [aria-disabled="true"]')) return
+
       setDisclosureOpen(
         trigger, panel, trigger.getAttribute('aria-expanded') !== 'true'
       )
@@ -10221,7 +10224,7 @@ const setupSelectionDisclosure = (
 
   trigger.addEventListener(
     'keydown', event => {
-      if (event.defaultPrevented || event.isComposing) return
+      if (shouldIgnoreKeydown(event) || trigger.matches(':disabled, [aria-disabled="true"]')) return
 
       if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
         event.preventDefault()
@@ -10237,13 +10240,15 @@ const setupSelectionDisclosure = (
 
       setDisclosureOpen(trigger, panel, true)
 
-      getFocusable(panel)[0]?.focus()
+      getFocusable(panel).find(owns)?.focus()
     }, { signal }
   )
 
   panel.addEventListener(
     'keydown', event => {
-      if (event.defaultPrevented || event.isComposing) return
+      if (shouldIgnoreKeydown(event)) return
+
+      if (event.target instanceof Element && !owns(event.target)) return
 
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -10261,7 +10266,7 @@ const setupSelectionDisclosure = (
       )
         return
 
-      const items = getFocusable(panel)
+      const items = getFocusable(panel).filter(owns)
 
       if (!items.length) return
 
@@ -10277,7 +10282,7 @@ const setupSelectionDisclosure = (
     }, { signal }
   )
 
-  document.addEventListener(
+  root.ownerDocument.addEventListener(
     'pointerdown', event => {
       const target = getOwnedTarget(event)
 
@@ -10287,11 +10292,30 @@ const setupSelectionDisclosure = (
     }, { signal }
   )
 
-  return { close, panel, trigger }
+  return { close, owns, panel, trigger }
 }
+
+const captureCascaderDefaults = (
+  panel: HTMLElement,
+  input: HTMLInputElement | undefined,
+  label: HTMLElement | undefined,
+  columns: HTMLElement[],
+  owns: (element: Element) => boolean
+) => ({
+  panel,
+  input,
+  label,
+  value: input?.value ?? '',
+  labelNodes: [...(label?.childNodes ?? [])],
+  columns: new WeakMap(columns.map(column => [column, column.hidden] as const)),
+  options: new WeakMap([...panel.querySelectorAll<HTMLElement>('[data-ui-cascader-option]')].filter(owns).map(option => [
+    option, { active: option.getAttribute('data-active'), selected: option.getAttribute('aria-selected') }
+  ] as const))
+})
 
 class LumenCascaderBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
+  private resetDefaults: ReturnType<typeof captureCascaderDefaults> | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -10306,144 +10330,184 @@ class LumenCascaderBehaviorElement extends LumenElement {
 
     if (!disclosure) return
 
-    const valueLabel = this.querySelector<HTMLElement>(
-      '[data-ui-cascader-value]'
-    )
+    const { owns } = disclosure
+    const valueLabel = [...this.querySelectorAll<HTMLElement>('[data-ui-cascader-value]')].find(owns)
+    const input = [...this.querySelectorAll<HTMLInputElement>('[data-ui-cascader-input]')].find(owns)
+    const getColumns = (): HTMLElement[] => [...disclosure.panel.querySelectorAll<HTMLElement>('.ui-cascader__column')].filter(owns)
 
-    const input = this.querySelector<HTMLInputElement>(
-      '[data-ui-cascader-input]'
-    )
+    const optionsIn = (column: HTMLElement): HTMLButtonElement[] => [
+      ...column.querySelectorAll<HTMLButtonElement>('[data-ui-cascader-option]')
+    ].filter(owns)
 
-    const columns = [
-      ...this.querySelectorAll<HTMLElement>('.ui-cascader__column')
-    ]
+    const available = (option: HTMLButtonElement): boolean => !option.matches(':disabled') && !option.closest('[hidden], [inert]')
 
-    for (const option of this.querySelectorAll<HTMLButtonElement>(
-      '[data-ui-cascader-option]'
-    )) {
-      option.addEventListener(
-        'click', () => {
-          const column = option.closest<HTMLElement>('.ui-cascader__column')
+    const nextColumn = (selector: string): HTMLElement | undefined => {
+      try {
+        const match = this.querySelector<HTMLElement>(selector)
 
-          if (column) {
-            const columnIndex = columns.indexOf(column)
-
-            for (const descendant of columns.slice(columnIndex + 1)) {
-              descendant.hidden = true
-
-              for (const descendantOption of descendant.querySelectorAll<HTMLElement>(
-                '[data-ui-cascader-option]'
-              )) {
-                descendantOption.dataset.active = 'false'
-
-                descendantOption.setAttribute('aria-selected', 'false')
-              }
-            }
-
-            for (const sibling of column.querySelectorAll<HTMLElement>(
-              '[data-ui-cascader-option]'
-            )) {
-              sibling.dataset.active = 'false'
-
-              sibling.setAttribute('aria-selected', 'false')
-            }
-          }
-
-          option.dataset.active = 'true'
-
-          option.setAttribute('aria-selected', 'true')
-
-          const next = option.dataset.uiCascaderNext ?
-            this.querySelector<HTMLElement>(option.dataset.uiCascaderNext) :
-            null
-
-          if (next) {
-            next.hidden = false
-
-            return
-          }
-
-          const value = option.dataset.value ?? option.textContent.trim()
-
-          if (valueLabel)
-            valueLabel.textContent =
-              option.dataset.label ?? option.textContent.trim()
-
-          if (input) input.value = value
-
-          disclosure.close()
-
-          this.dispatchEvent(
-            new CustomEvent('ui:cascader-change', {
-              bubbles: true,
-              detail: { value }
-            })
-          )
-        }, { signal: this.abortController.signal }
-      )
+        return match && getColumns().includes(match) ? match : undefined
+      } catch {
+        return undefined
+      }
     }
 
-    disclosure.panel.addEventListener(
-      'keydown', event => {
-        const target = event.target
+    const { signal } = this.abortController
+    const { panel, trigger } = disclosure
 
-        if (!(target instanceof HTMLElement)) return
+    if (
+      this.resetDefaults?.panel !== panel ||
+      this.resetDefaults.input !== input ||
+      this.resetDefaults.label !== valueLabel
+    ) {
+      this.resetDefaults = captureCascaderDefaults(panel, input, valueLabel, getColumns(), owns)
+    }
 
-        const option = target.closest<HTMLButtonElement>(
-          '[data-ui-cascader-option]'
-        )
+    const defaults = this.resetDefaults
+    const formOwner = (): HTMLFormElement | null => input ? input.form : this.closest('form')
 
-        const column = option?.closest<HTMLElement>('.ui-cascader__column')
+    this.getRootNode().addEventListener('reset', event => {
+      const form = formOwner()
 
-        if (!option || !column) return
+      if (!form || event.target !== form) return
 
-        const columnIndex = columns.indexOf(column)
+      queueMicrotask(() => {
+        if (signal.aborted || event.defaultPrevented || form !== formOwner()) return
 
-        const options = [
-          ...column.querySelectorAll<HTMLButtonElement>(
-            '[data-ui-cascader-option]'
-          )
-        ]
+        const restoreFocus = panel.contains(getScopeActiveElement(panel))
 
-        if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-          event.preventDefault()
+        if (input) input.value = defaults.value
 
-          options[
-            getLoopedIndex(event.key, options.indexOf(option), options.length, [
-              'ArrowDown'
-            ])
-          ]?.focus()
-        } else if (event.key === 'ArrowRight') {
-          const next = option.dataset.uiCascaderNext ?
-            this.querySelector<HTMLElement>(option.dataset.uiCascaderNext) :
-            null
+        if (valueLabel) valueLabel.replaceChildren(...defaults.labelNodes)
 
-          if (next) {
-            event.preventDefault()
+        for (const column of getColumns()) {
+          const hidden = defaults.columns.get(column)
 
-            option.click()
-
-            next
-              .querySelector<HTMLElement>('[data-ui-cascader-option]')
-              ?.focus()
-          }
-        } else if (event.key === 'ArrowLeft' && columnIndex > 0) {
-          event.preventDefault()
-
-          for (const descendant of columns.slice(columnIndex))
-            descendant.hidden = true
-
-          columns
-            .slice(0, columnIndex)
-            .reverse()
-            .find(candidate => !candidate.hidden)
-            ?.querySelector<HTMLElement>(
-              '[data-ui-cascader-option][data-active="true"]'
-            )
-            ?.focus()
+          if (hidden !== undefined) column.hidden = hidden
         }
-      }, { signal: this.abortController.signal }
-    )
+
+        for (const option of optionsIn(panel)) {
+          const state = defaults.options.get(option)
+
+          setOptionalAttribute(option, 'data-active', state?.active ?? null)
+
+          setOptionalAttribute(option, 'aria-selected', state?.selected ?? null)
+        }
+
+        disclosure.close()
+
+        if (restoreFocus) trigger.focus({ preventScroll: true })
+      })
+    }, { capture: true, signal })
+
+    disclosure.panel.addEventListener('click', event => {
+      if (event.defaultPrevented) return
+
+      if (!(event.target instanceof Element)) return
+
+      const option = event.target.closest<HTMLButtonElement>('[data-ui-cascader-option]')
+
+      if (!option || !owns(option) || !available(option) || option.getAttribute('aria-disabled') === 'true') return
+
+      const selector = option.dataset.uiCascaderNext
+      const next = selector ? nextColumn(selector) : undefined
+
+      if (selector && !next) return
+
+      const column = option.closest<HTMLElement>('.ui-cascader__column')
+
+      if (column) {
+        const columns = getColumns()
+
+        for (const candidate of columns.slice(columns.indexOf(column))) {
+          if (candidate !== column) candidate.hidden = true
+
+          for (const sibling of optionsIn(candidate)) {
+            sibling.dataset.active = 'false'
+
+            sibling.setAttribute('aria-selected', 'false')
+          }
+        }
+      }
+
+      option.dataset.active = 'true'
+
+      option.setAttribute('aria-selected', 'true')
+
+      if (next) {
+        next.hidden = false
+
+        return
+      }
+
+      const value = option.dataset.value ?? option.textContent.trim()
+
+      if (valueLabel) valueLabel.textContent = option.dataset.label ?? option.textContent.trim()
+
+      if (input) input.value = value
+
+      const restoreFocus = shouldRestorePanelFocus(disclosure.panel)
+
+      disclosure.close()
+
+      if (restoreFocus) disclosure.trigger.focus({ preventScroll: true })
+
+      this.dispatchEvent(new CustomEvent('ui:cascader-change', { bubbles: true, detail: { value } }))
+    }, { signal })
+
+    disclosure.panel.addEventListener('keydown', event => {
+      if (shouldIgnoreKeydown(event)) return
+
+      if (!(event.target instanceof Element)) return
+
+      const option = event.target.closest<HTMLButtonElement>('[data-ui-cascader-option]')
+      const column = option?.closest<HTMLElement>('.ui-cascader__column')
+
+      if (!option || !column || !owns(option) || !available(option)) return
+
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault()
+
+        const options = optionsIn(column).filter(available)
+
+        options[getLoopedIndex(event.key, options.indexOf(option), options.length, ['ArrowDown'])]?.focus()
+
+        return
+      }
+
+      if (event.key === 'ArrowRight' && option.dataset.uiCascaderNext && option.getAttribute('aria-disabled') !== 'true') {
+        const next = nextColumn(option.dataset.uiCascaderNext)
+
+        if (!next) return
+
+        event.preventDefault()
+
+        const accepted = option.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }))
+
+        if (accepted && !next.hidden) optionsIn(next).find(available)?.focus()
+
+        return
+      }
+
+      if (event.key !== 'ArrowLeft') return
+
+      const columns = getColumns()
+      const index = columns.indexOf(column)
+
+      if (index <= 0) return
+
+      event.preventDefault()
+
+      for (const descendant of columns.slice(index)) descendant.hidden = true
+
+      const previous = columns.slice(0, index).reverse().find(candidate => !candidate.hidden)
+
+      if (previous) {
+        const options = optionsIn(previous).filter(available)
+        const parent = options.find(candidate => candidate.dataset.active === 'true') ?? options[0]
+
+        parent?.focus()
+      }
+    }, { signal })
   }
 
   override disconnectedCallback() {
@@ -10469,15 +10533,9 @@ class LumenTreeSelectBehaviorElement extends LumenElement {
 
     if (!disclosure) return
 
-    const valueLabel = this.querySelector<HTMLElement>(
-      '[data-ui-tree-select-value]'
-    )
-
-    const input = this.querySelector<HTMLInputElement>(
-      '[data-ui-tree-select-input]'
-    )
-
-    const items = [...this.querySelectorAll<HTMLElement>('[data-ui-panel] [data-value]')]
+    const valueLabel = [...this.querySelectorAll<HTMLElement>('[data-ui-tree-select-value]')].find(disclosure.owns)
+    const input = [...this.querySelectorAll<HTMLInputElement>('[data-ui-tree-select-input]')].find(disclosure.owns)
+    const items = [...disclosure.panel.querySelectorAll<HTMLElement>('[data-value]')].filter(disclosure.owns)
 
     for (const item of items) {
       item.addEventListener(

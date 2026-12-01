@@ -9642,9 +9642,14 @@ a.ui-pill:focus-visible {
   cursor: pointer;
 }
 
-.ui-cascader__option:hover,
+.ui-cascader__option:not(:disabled):not([aria-disabled="true"]):hover,
 .ui-cascader__option[data-active="true"] {
   background: hsl(var(--surface-muted));
+}
+
+.ui-cascader__option:is(:disabled, [aria-disabled="true"]) {
+  color: hsl(var(--ink-muted));
+  cursor: not-allowed;
 }
 
 .ui-mentions {
@@ -10010,9 +10015,14 @@ a.ui-pill:focus-visible {
   cursor: pointer;
 }
 
-.ui-tree-select__option:hover,
+.ui-tree-select__option:not(:disabled):not([aria-disabled="true"]):hover,
 .ui-tree-select__option[data-active="true"] {
   background: hsl(var(--surface-muted));
+}
+
+.ui-tree-select__option:is(:disabled, [aria-disabled="true"]) {
+  color: hsl(var(--ink-muted));
+  cursor: not-allowed;
 }
 
 @layer lumen.components {
