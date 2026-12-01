@@ -1398,7 +1398,9 @@ named by `label`, and again in an `aria-hidden`, `inert` loop clone with every `
 children; `decorative` with children hides the whole track.
 `direction` adds `up` and `down`, `gap` (`sm`, `md`, `lg`, `xl`) and `fade` style the band, and
 `duration` sets seconds per loop (clamped to 2–600) over `speed`. Focus inside the loop pauses it,
-and reduced motion renders a static result.
+and reduced motion renders a static result. `velocity="boost"` speeds the loop up with page scroll
+speed, and `velocity="follow"` also reverses it while scrolling up; only then does `Marquee` add a
+small client binder, so a band without `velocity` still renders on the server.
 
 ```tsx
 <Marquee fade gap="sm" label="Partner organizations">

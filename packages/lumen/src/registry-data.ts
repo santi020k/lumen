@@ -4483,10 +4483,12 @@ export const lumenRegistry = {
       name: 'Marquee',
       type: 'component',
       category: 'Layout',
-      description: 'Decorative CSS-only scrolling band of short items with a no-JavaScript pause control that rests as a static line under reduced motion.',
+      description: 'Decorative CSS-only scrolling band of short items with a no-JavaScript pause control that rests as a static line under reduced motion. Optional velocity speeds the loop with page scroll and can reverse it while scrolling up.',
       files: [
         'packages/astro/components/Marquee.astro',
+        'packages/astro/runtime/controllers/marquee.ts',
         'packages/react/src/marquee.tsx',
+        'packages/react/src/marquee-velocity.tsx',
         'packages/elements/src/components/marquee.ts',
         'packages/astro/styles/lumen.css'
       ],

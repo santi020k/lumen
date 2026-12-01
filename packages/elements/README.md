@@ -818,6 +818,8 @@ picked up until then. `decorative` defaults to true for `items` and false for ch
 set `label` with children; `decorative` with children hides the whole track. The `direction`
 attribute adds `up` and `down`; `gap` (`sm`, `md`, `lg`, `xl`), `fade` and `duration` (seconds,
 clamped to 2–600, overriding `speed`) are attributes too. Focus inside the loop pauses it.
+`velocity="boost"` speeds the loop up with page scroll speed, and `velocity="follow"` also reverses
+it while scrolling up.
 
 ```html
 <lumen-marquee label="Partner organizations" fade gap="sm">

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { defineLumenMarquee, LumenMarqueeElement } from './marquee.js'
 
@@ -315,5 +315,67 @@ describe('lumen-marquee', () => {
 
     expect(sets[0]?.hasAttribute('inert')).toBe(false)
     expect(sets[1]?.hasAttribute('inert')).toBe(true)
+  })
+})
+
+describe('lumen-marquee velocity', () => {
+  test('reflects a known velocity mode and drops it when turned off', () => {
+    const root = mount({ items: '["Build","Ship"]', velocity: 'boost' })
+
+    expect(root.dataset.velocity).toBe('boost')
+
+    root.setAttribute('velocity', 'sideways')
+
+    expect(root.hasAttribute('data-velocity')).toBe(false)
+
+    root.setAttribute('velocity', 'follow')
+
+    expect(root.dataset.velocity).toBe('follow')
+
+    root.remove()
+
+    expect(root.dataset.velocity).toBe('follow')
+  })
+})
+
+describe('lumen-marquee velocity binding', () => {
+  test('speeds up the loop on scroll and restores it when the element disconnects', () => {
+    let clock = 0
+    const queued: FrameRequestCallback[] = []
+    const animation = {
+      animationName: 'ui-marquee-scroll',
+      currentTime: 0,
+      effect: { getComputedTiming: () => ({ duration: 40_000 }) },
+      playbackRate: 1
+    }
+
+    vi.spyOn(window.performance, 'now').mockImplementation(() => clock)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => queued.push(callback))
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+      queued.length = 0
+    })
+
+    const root = mount({ items: '["Build","Ship"]', velocity: 'boost' })
+    const track = required(root.querySelector('.ui-marquee__track'))
+
+    Object.defineProperty(track, 'getAnimations', { configurable: true, value: () => [animation] })
+
+    clock = 100
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 440 })
+
+    window.dispatchEvent(new Event('scroll'))
+
+    queued.shift()?.(116)
+
+    expect(animation.playbackRate).toBeGreaterThan(1)
+
+    root.remove()
+
+    expect(animation.playbackRate).toBe(1)
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+
+    vi.restoreAllMocks()
   })
 })

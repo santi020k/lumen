@@ -11,10 +11,14 @@ import {
   composeClassName,
   type LumenMarqueeDirection,
   type LumenMarqueeGap,
+  type LumenMarqueeVelocity,
   normalizeLumenMarqueeDirection,
   normalizeLumenMarqueeGap,
+  normalizeLumenMarqueeVelocity,
   resolveLumenMarqueeDuration
 } from '@santi020k/lumen-core'
+
+import { MarqueeVelocity } from './marquee-velocity.js'
 
 export type MarqueeSpeed = 'slow' | 'normal' | 'fast'
 export type MarqueeDirection = LumenMarqueeDirection
@@ -49,6 +53,11 @@ export interface MarqueeProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ari
   pauseOnHover?: boolean
   separator?: string
   speed?: MarqueeSpeed
+  /**
+   * Speeds the loop up with page scroll speed (`boost`), and also reverses it while scrolling up
+   * (`follow`). The pause control and reduced motion still apply.
+   */
+  velocity?: LumenMarqueeVelocity
 }
 
 const copies = ['primary', 'copy'] as const
@@ -117,15 +126,19 @@ interface MarqueeStateProps {
   outline: MarqueeOutline
   pauseOnHover: boolean | undefined
   speed: MarqueeSpeed | undefined
+  velocity: LumenMarqueeVelocity
 }
 
-const resolveStateAttributes = ({ direction, fade, gap, outline, pauseOnHover = true, speed }: MarqueeStateProps) => ({
+const resolveStateAttributes = ({
+  direction, fade, gap, outline, pauseOnHover = true, speed, velocity
+}: MarqueeStateProps) => ({
   'data-direction': normalizeLumenMarqueeDirection(direction),
   'data-fade': optionalFlag(fade === true),
   'data-gap': normalizeLumenMarqueeGap(gap),
   'data-outline': outline,
   'data-pause-on-hover': optionalFlag(pauseOnHover),
-  'data-speed': resolveSpeed(speed)
+  'data-speed': resolveSpeed(speed),
+  'data-velocity': velocity === 'none' ? undefined : velocity
 })
 
 const resolveStyle = (style: CSSProperties | undefined, duration: unknown): MarqueeStyle | undefined => {
@@ -219,6 +232,7 @@ export const Marquee = ({
   separator = '•',
   speed,
   style,
+  velocity,
   ...props
 }: MarqueeProps) => {
   const visibleItems = normalizeItems(items)
@@ -229,13 +243,16 @@ export const Marquee = ({
 
   const decorative = decorativeProp ?? !usesList
   const resolvedOutline = resolveOutline(outline)
+  const resolvedVelocity = normalizeLumenMarqueeVelocity(velocity)
 
   return (
     <div
       {...props}
       {...resolveAccessibility(decorative, label)}
       className={composeClassName('ui-marquee', className)}
-      {...resolveStateAttributes({ direction, fade, gap, outline: resolvedOutline, pauseOnHover, speed })}
+      {...resolveStateAttributes({
+        direction, fade, gap, outline: resolvedOutline, pauseOnHover, speed, velocity: resolvedVelocity
+      })}
       style={resolveStyle(style, duration)}
     >
       {usesList ?
@@ -249,6 +266,7 @@ export const Marquee = ({
           />
         )}
       {pauseControl && <PauseControl label={pauseLabel} />}
+      {resolvedVelocity !== 'none' && <MarqueeVelocity mode={resolvedVelocity} />}
     </div>
   )
 }

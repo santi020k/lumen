@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest'
 const read = (): Promise<string> => readFile(new URL('./components/Marquee.astro', import.meta.url), 'utf8')
 
 describe('Marquee', () => {
-  test('ships without the Astro runtime and keeps the items band and its defaults unchanged', async () => {
+  test('needs no Astro runtime by default and keeps the items band and its defaults unchanged', async () => {
     const component = await read()
 
     expect(lumenComponentBehavior.Marquee.astro).toBe('none')
@@ -124,5 +124,18 @@ describe('Marquee styles', () => {
 
     expect(start).toBeGreaterThan(-1)
     expect(reduced.slice(start, reduced.indexOf('}', start))).toContain('animation: none;')
+  })
+
+  test('marks velocity bands for the lazily loaded runtime controller', async () => {
+    const component = await read()
+    const features = await readFile(new URL('./runtime/features.ts', import.meta.url), 'utf8')
+    const controller = await readFile(new URL('./runtime/controllers/marquee.ts', import.meta.url), 'utf8')
+
+    expect(component).toContain('const resolvedVelocity = normalizeLumenMarqueeVelocity(velocity)')
+    expect(component).toContain('data-velocity={resolvedVelocity === \'none\' ? undefined : resolvedVelocity}')
+    expect(component).toContain('data-ui-marquee-velocity={resolvedVelocity === \'none\' ? undefined : \'\'}')
+    expect(features).toContain('selector: \'[data-ui-marquee-velocity]\'')
+    expect(features).toContain('import(\'./controllers/marquee.js\')')
+    expect(controller).toContain('bindLumenMarqueeVelocity(root, normalizeLumenMarqueeVelocity(root.dataset.velocity))')
   })
 })

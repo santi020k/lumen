@@ -743,6 +743,16 @@ The loop pauses on hover (`pauseOnHover`), while focus is inside it, and through
 `separator` and `outline` apply to `items` only. `decorative` defaults to true for `items` and false
 for children, so always pass `label` with children.
 
+`velocity="boost"` speeds the loop up with window scroll speed and eases it back;
+`velocity="follow"` also reverses it while the page scrolls up. These bands require
+`<UIPrimitives />`, which loads a small controller only for them; it changes the CSS animation's
+playback rate, so a paused loop stays paused and reduced motion stays still. Inner scroll
+containers do not drive it.
+
+```astro
+<Marquee items={['Design systems', 'Native apps', 'Developer experience']} velocity="follow" />
+```
+
 ## Glass surfaces
 
 Lumen includes glassmorphism tokens and reusable classes in the shared stylesheet. Cards use a

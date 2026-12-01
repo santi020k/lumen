@@ -359,11 +359,18 @@ export {
 } from './loading.js'
 export { type LumenLocale, lumenLocales, type LumenMessages, resolveLumenLocale, resolveLumenMessages } from './locale.js'
 export {
+  bindLumenMarqueeVelocity,
+  easeLumenMarqueeRate,
   type LumenMarqueeDirection,
   lumenMarqueeDurationBounds,
   type LumenMarqueeGap,
+  type LumenMarqueeVelocity,
+  lumenMarqueeVelocityMaxBoost,
+  lumenMarqueeVelocityScale,
   normalizeLumenMarqueeDirection,
   normalizeLumenMarqueeGap,
+  normalizeLumenMarqueeVelocity,
+  resolveLumenMarqueeBoost,
   resolveLumenMarqueeDuration
 } from './marquee.js'
 export {
