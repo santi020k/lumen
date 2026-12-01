@@ -707,6 +707,40 @@ export function Example() {
 `
 
 const reactOverrides: Record<string, string> = {
+  SettingsRow: `import { Button, Card, NativeSelect, SectionHeader, Segmented, SettingsRow, Switch } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Card>
+    <SectionHeader description="Changes apply to this device." headingLevel={3} title="Preferences" />
+    <SettingsRow description="Uses mobile data when Wi-Fi is unavailable." label="Sync over cellular">
+      {control => <Switch {...control} />}
+    </SettingsRow>
+    <SettingsRow description="The view that opens when you launch the app." label="Start page">
+      {control => <NativeSelect {...control} options={['Inbox', 'Today', 'Projects']} />}
+    </SettingsRow>
+    <SettingsRow description="Follow the system or pick a fixed theme." label="Appearance">
+      {control => <Segmented {...control} defaultValue="System" name="appearance" options={['System', 'Light', 'Dark']} />}
+    </SettingsRow>
+    <SettingsRow description="Download a copy of your notes as Markdown." label="Export data">
+      {control => <Button {...control} size="sm" variant="secondary">Export</Button>}
+    </SettingsRow>
+  </Card>
+)
+`,
+  SidebarItem: `import { Icon, Sidebar, SidebarItem } from '@santi020k/lumen-react'
+
+// On narrow screens, render the same nav inside a Sheet opened from the AppHeader leading button.
+export const Example = () => (
+  <Sidebar>
+    <nav aria-label="Workspace">
+      <SidebarItem badge={12} current description="Messages and mentions" href="/inbox" icon={<Icon name="inbox" />} label="Inbox" />
+      <SidebarItem description="Active work" href="/projects" icon={<Icon name="folder" />} label="Projects" />
+      <SidebarItem href="/settings" icon={<Icon name="settings" />} label="Settings" />
+      <SidebarItem description="Ask an owner for access" disabled icon={<Icon name="credit-card" />} label="Billing" />
+    </nav>
+  </Sidebar>
+)
+`,
   SecretValue: `import { SecretValue, Stack } from '@santi020k/lumen-react'
 
 // Illustrative only: request the value from your server when the user reveals it.
@@ -1055,6 +1089,55 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  SettingsRow: `${elementsHeader}
+
+<lumen-card>
+  <lumen-settings-row>
+    <div data-slot="settings-row-content">
+      <label data-slot="settings-row-label" for="sync-cellular" id="sync-cellular-label">Sync over cellular</label>
+      <p data-slot="settings-row-description" id="sync-cellular-description">Uses mobile data when Wi-Fi is unavailable.</p>
+    </div>
+    <div data-slot="settings-row-control">
+      <lumen-switch aria-describedby="sync-cellular-description" id="sync-cellular"></lumen-switch>
+    </div>
+  </lumen-settings-row>
+  <lumen-settings-row>
+    <div data-slot="settings-row-content">
+      <span data-slot="settings-row-label" id="appearance-label">Appearance</span>
+      <p data-slot="settings-row-description" id="appearance-description">Follow the system or pick a fixed theme.</p>
+    </div>
+    <div data-slot="settings-row-control">
+      <lumen-segmented aria-describedby="appearance-description" aria-labelledby="appearance-label">
+        <label class="ui-segmented__option"><input checked class="ui-segmented__input" name="appearance" type="radio" value="system"><span class="ui-segmented__label">System</span></label>
+        <label class="ui-segmented__option"><input class="ui-segmented__input" name="appearance" type="radio" value="light"><span class="ui-segmented__label">Light</span></label>
+        <label class="ui-segmented__option"><input class="ui-segmented__input" name="appearance" type="radio" value="dark"><span class="ui-segmented__label">Dark</span></label>
+      </lumen-segmented>
+    </div>
+  </lumen-settings-row>
+</lumen-card>
+`,
+  SidebarItem: `${elementsHeader}
+
+<lumen-sidebar>
+  <nav aria-label="Workspace">
+    <lumen-sidebar-item current>
+      <a data-slot="sidebar-item-link" href="/inbox">
+        <span aria-hidden="true" data-slot="sidebar-item-icon"><lumen-icon name="inbox"></lumen-icon></span>
+        <span data-slot="sidebar-item-text">
+          <span data-slot="sidebar-item-label">Inbox</span>
+          <span data-slot="sidebar-item-description">Messages and mentions</span>
+        </span>
+        <span data-slot="sidebar-item-badge"><span class="ui-sr-only"> (</span>12<span class="ui-sr-only">)</span></span>
+      </a>
+    </lumen-sidebar-item>
+    <lumen-sidebar-item disabled>
+      <a data-slot="sidebar-item-link" href="/billing">
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Billing</span></span>
+      </a>
+    </lumen-sidebar-item>
+  </nav>
+</lumen-sidebar>
+`,
   SecretValue: `${elementsHeader}
 <lumen-secret-value id="demo-api-key" label="Sandbox API key" auto-hide-after="30000"></lumen-secret-value>
 <lumen-secret-value label="Demo door PIN" mask="••••">

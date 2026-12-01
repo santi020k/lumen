@@ -38,6 +38,8 @@ const [
     'secret-value',
     'selection-bar',
     'selection-card',
+    'settings-row',
+    'sidebar-item',
     'site-chrome',
     'split-text',
     'status-dot',

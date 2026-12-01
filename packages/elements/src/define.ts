@@ -196,7 +196,9 @@ import {
   LumenRadioCardElement,
   lumenRadioCardElementConfig
 } from './components/selection-card.js'
+import { LumenSettingsRowElement as GranularLumenSettingsRowElement, lumenSettingsRowElementConfig } from './components/settings-row.js'
 import { LumenShareLinksElement as GranularLumenShareLinksElement, lumenShareLinksElementConfig } from './components/share-links.js'
+import { LumenSidebarItemElement as GranularLumenSidebarItemElement, lumenSidebarItemElementConfig } from './components/sidebar-item.js'
 import {
   LumenAppHeaderElement as GranularLumenAppHeaderElement,
   lumenAppHeaderElementConfig,
@@ -1034,6 +1036,7 @@ const elementConfigs = {
     tagName: 'lumen-select'
   },
   Separator: lumenSeparatorElementConfig,
+  SettingsRow: lumenSettingsRowElementConfig,
   Sheet: {
     attributeClasses: {
       glass: {
@@ -1059,6 +1062,7 @@ const elementConfigs = {
     defaults: { 'data-slot': 'sidebar' },
     tagName: 'lumen-sidebar'
   },
+  SidebarItem: lumenSidebarItemElementConfig,
   SiteFooter: lumenSiteFooterElementConfig,
   SiteHeader: lumenSiteHeaderElementConfig,
   Skeleton: lumenSkeletonElementConfig,
@@ -12302,6 +12306,8 @@ const granularElementClasses: Partial<
   Input: GranularLumenInputElement,
   Label: GranularLumenLabelElement,
   Separator: GranularLumenSeparatorElement,
+  SettingsRow: GranularLumenSettingsRowElement,
+  SidebarItem: GranularLumenSidebarItemElement,
   Skeleton: GranularLumenSkeletonElement,
   Spinner: GranularLumenSpinnerElement,
   StatusDot: GranularLumenStatusDotElement,
@@ -12670,6 +12676,8 @@ export { GranularLumenReorderableListElement as LumenReorderableListElement }
 export { GranularLumenSelectionBarElement as LumenSelectionBarElement }
 export { GranularLumenStatusDotElement as LumenStatusDotElement }
 export { GranularLumenTimerElement as LumenTimerElement }
+export { GranularLumenSettingsRowElement as LumenSettingsRowElement }
+export { GranularLumenSidebarItemElement as LumenSidebarItemElement }
 export { GranularLumenHeroElement as LumenHeroElement }
 export { GranularLumenFeatureGridElement as LumenFeatureGridElement }
 export { GranularLumenStepsElement as LumenStepsElement }

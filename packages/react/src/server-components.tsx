@@ -15,12 +15,16 @@ import {
   type LumenFeatureGridVariant,
   type LumenHeadingLevel,
   type LumenHeroLayout,
+  type LumenSettingsRowIds,
   type LumenStepsLayout,
   resolveLumenFeatureGridColumns,
   resolveLumenFeatureGridVariant,
   resolveLumenHeadingLevel,
   resolveLumenHeroLayout,
   resolveLumenOptionalText,
+  resolveLumenSettingsRowIds,
+  resolveLumenSidebarItemBadge,
+  resolveLumenSidebarItemLink,
   resolveLumenStepsCounterOffset,
   resolveLumenStepsLayout,
   resolveLumenStepsStart
@@ -1066,3 +1070,146 @@ export type AttachmentListProps = ComponentPropsWithRef<'ul'>
 export const AttachmentList = ({ className, ...props }: AttachmentListProps) => (
   <ul {...props} className={composeClassName('ui-attachment-list', className)} data-slot="attachment-list" />
 )
+
+/** Attributes SettingsRow hands to a render-function child so the control is named and described by the row. */
+export interface SettingsRowControlProps {
+  'aria-describedby': string | undefined
+  'aria-labelledby': string
+  id: string
+}
+
+export interface SettingsRowProps extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'title'> {
+  /**
+   * The control at the end of the row. Pass a function to receive `id`, `aria-labelledby`,
+   * and `aria-describedby` and spread them on the control, so the row names and describes it.
+   */
+  children?: ((control: SettingsRowControlProps) => ReactNode) | ReactNode
+  /** Id of the control. The label points at it with `for`, and the label and description ids derive from it. */
+  controlId?: string
+  /** Supporting sentence under the label, exposed as `${controlId}-description`. */
+  description?: ReactNode
+  /** Visible label. It becomes the accessible name of the control. */
+  label: ReactNode
+  /** Icon or graphic before the text. Mark decorative icons as hidden. */
+  leading?: ReactNode
+}
+
+const resolveSettingsRowControl = (
+  children: SettingsRowProps['children'],
+  ids: LumenSettingsRowIds,
+  prefix: string,
+  hasDescription: boolean
+): { control: ReactNode, controlId: string | undefined } => {
+  if (typeof children !== 'function') return { control: children, controlId: ids.controlId }
+
+  const controlId = ids.controlId ?? `${prefix}-control`
+
+  return {
+    control: children({
+      'aria-describedby': hasDescription ? ids.descriptionId : undefined,
+      'aria-labelledby': ids.labelId,
+      id: controlId
+    }),
+    controlId
+  }
+}
+
+/** A label and description on the start side with a control on the end side. Stacks in narrow containers. */
+export const SettingsRow = ({
+  children,
+  className,
+  controlId,
+  description,
+  id,
+  label,
+  leading,
+  ...props
+}: SettingsRowProps) => {
+  const generatedId = useId()
+  const prefix = id ?? generatedId
+  const ids = resolveLumenSettingsRowIds(controlId, prefix)
+  const hasDescription = hasHeaderContent(description)
+  const resolved = resolveSettingsRowControl(children, ids, prefix, hasDescription)
+  const labelProps = { className: 'ui-settings-row__label', 'data-slot': 'settings-row-label', id: ids.labelId }
+
+  return (
+    <div className={composeClassName('ui-settings-row', className)} data-slot="settings-row" id={id} {...props}>
+      {hasSlotContent(leading) ?
+        <div className="ui-settings-row__leading" data-slot="settings-row-leading">{leading}</div> :
+        null}
+      <div className="ui-settings-row__content" data-slot="settings-row-content">
+        {resolved.controlId ?
+          <label {...labelProps} htmlFor={resolved.controlId}>{label}</label> :
+          <span {...labelProps}>{label}</span>}
+        {hasDescription ?
+          <p className="ui-settings-row__description" data-slot="settings-row-description" id={ids.descriptionId}>{description}</p> :
+          null}
+      </div>
+      {hasHeaderContent(resolved.control) ?
+        <div className="ui-settings-row__control" data-slot="settings-row-control">{resolved.control}</div> :
+        null}
+    </div>
+  )
+}
+
+export interface SidebarItemProps extends Omit<ComponentPropsWithRef<'a'>, 'children'> {
+  /** Trailing count or short status, read as "Label (badge)" by assistive technology. */
+  badge?: number | string
+  /** Marks the link as the current page with `aria-current="page"` and selected styling. */
+  current?: boolean
+  /** Secondary line under the label. */
+  description?: ReactNode
+  /** Renders the link without `href`, with `aria-disabled="true"`, so it cannot navigate or take focus. */
+  disabled?: boolean
+  /** Leading icon. It is hidden from assistive technology because the label names the link. */
+  icon?: ReactNode
+  /** Visible link text. */
+  label: ReactNode
+}
+
+/** A navigation link for Sidebar with an optional icon, a two-line label, and a trailing count. */
+export const SidebarItem = ({
+  badge,
+  className,
+  current = false,
+  description,
+  disabled = false,
+  href,
+  icon,
+  label,
+  ...props
+}: SidebarItemProps) => {
+  const link = resolveLumenSidebarItemLink({ current, disabled, href })
+  const badgeText = resolveLumenSidebarItemBadge(badge)
+
+  return (
+    <a
+      aria-current={link['aria-current']}
+      aria-disabled={link['aria-disabled']}
+      className={composeClassName('ui-sidebar-item', className)}
+      data-slot="sidebar-item"
+      href={link.href}
+      role={link.role}
+      {...props}
+    >
+      {hasSlotContent(icon) ?
+        <span aria-hidden="true" className="ui-sidebar-item__icon" data-slot="sidebar-item-icon">{icon}</span> :
+        null}
+      <span className="ui-sidebar-item__text" data-slot="sidebar-item-text">
+        <span className="ui-sidebar-item__label" data-slot="sidebar-item-label">{label}</span>
+        {hasHeaderContent(description) ?
+          <span className="ui-sidebar-item__description" data-slot="sidebar-item-description">{description}</span> :
+          null}
+      </span>
+      {badgeText ?
+        (
+          <span className="ui-sidebar-item__badge" data-slot="sidebar-item-badge">
+            <span className="ui-sr-only"> (</span>
+            {badgeText}
+            <span className="ui-sr-only">)</span>
+          </span>
+        ) :
+        null}
+    </a>
+  )
+}

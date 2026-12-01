@@ -439,6 +439,11 @@ export {
   resolveLumenSelectionAnnouncement
 } from './selection-bar.js'
 export {
+  type LumenSettingsRowIds,
+  normalizeLumenElementId,
+  resolveLumenSettingsRowIds
+} from './settings-row.js'
+export {
   canLumenShareNatively,
   createLumenShareHref,
   createLumenShareLinks,
@@ -456,6 +461,12 @@ export {
   resolveLumenShareTargets,
   resolveLumenShareUrl
 } from './share.js'
+export {
+  type LumenSidebarItemLinkAttributes,
+  type LumenSidebarItemState,
+  resolveLumenSidebarItemBadge,
+  resolveLumenSidebarItemLink
+} from './sidebar-item.js'
 export {
   createLumenSiteHeaderController,
   isLumenSiteHeaderScrolled,

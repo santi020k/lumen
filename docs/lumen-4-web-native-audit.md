@@ -157,8 +157,10 @@ or store update is implied by this audit.
 | `Select` | Counterpart | `picker` |
 | `SelectionBar` | Composition | `surface` plus `button` actions over a native multi-select list; edit-mode toolbars and safe-area placement stay platform-owned. |
 | `Separator` | Counterpart | `divider` |
+| `SettingsRow` | Counterpart | `settings-row`; web associates the label and description with the control through `controlId`. |
 | `Sheet` | Counterpart | `sheet` |
 | `Sidebar` | Composition | `navigation-bar` plus host slots/state; no matching standalone export. |
+| `SidebarItem` | Composition | `list-row` inside host navigation with selected and disabled state; no matching standalone export. |
 | `SiteFooter` | Platform / host | Web website footer landmark; native apps own settings, legal and about screens. |
 | `SiteHeader` | Platform / host | Web website header with collapsible navigation; native apps use platform navigation chrome. |
 | `Skeleton` | Counterpart | `skeleton` |

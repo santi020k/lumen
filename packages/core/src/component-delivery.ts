@@ -127,6 +127,8 @@ export const reactServerComponents: readonly string[] = [
   'Progress',
   'SectionHeader',
   'Separator',
+  'SettingsRow',
+  'SidebarItem',
   'SiteFooter',
   'Skeleton',
   'Spinner',
