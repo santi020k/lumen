@@ -12,6 +12,14 @@ describe('documentation context navigation', () => {
     expect(getCurrentDocsContextLink(getDocsContextLinks('web'), '/docs/web/tailwind')?.label).toBe('Tailwind CSS')
   })
 
+  test('links the Dioxus guide beside the other web framework guides', () => {
+    const links = getDocsContextLinks('web')
+    const labels = links.map(link => link.label)
+
+    expect(getCurrentDocsContextLink(links, '/docs/frameworks/dioxus')?.label).toBe('Dioxus')
+    expect(labels.indexOf('Dioxus')).toBe(labels.indexOf('Elements') + 1)
+  })
+
   test('marks the migration collection current on every version guide', () => {
     const links = getDocsContextLinks(undefined)
 

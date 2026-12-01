@@ -117,6 +117,16 @@ describe('documentation discovery', () => {
     }
   })
 
+  test('finds the Dioxus framework guide and its setup from search and web navigation', () => {
+    const href = '/docs/frameworks/dioxus'
+
+    expect(routes.has(href), `Missing Dioxus guide page: ${href}`).toBe(true)
+    expect(searchDestinations('Dioxus')).toEqual(expect.arrayContaining([href, `${href}#install-title`]))
+    expect(searchDestinations('lumen-dioxus')).toContain(href)
+    expect(searchDestinations('Rust')).toContain(href)
+    expect(getCurrentDocsContextLink(getDocsContextLinks('web'), href)?.label).toBe('Dioxus')
+  })
+
   test('makes all nine native guides searchable and selects their dedicated context link', () => {
     expect(nativeGuideTopics).toHaveLength(9)
 

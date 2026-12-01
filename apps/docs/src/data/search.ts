@@ -6,6 +6,13 @@ import { toSlug } from '../lib/routes'
 import { getChartGuide } from './chart-guides'
 import { chartTopics } from './chart-topics'
 import {
+  dioxusCargoToml,
+  dioxusCrate,
+  dioxusGuideHref,
+  dioxusInstallCommand,
+  dioxusSummary
+} from './dioxus'
+import {
   type ComponentDoc,
   componentDocs,
   elementsApiReference,
@@ -481,6 +488,31 @@ const recipeItems: DocsSearchItem[] = [
     title: `${guide.title} framework guide`,
     type: 'Recipe' as const
   })),
+  {
+    category: 'Framework setup',
+    description: `Add ${dioxusCrate.name} with Cargo, then pick the web, desktop, mobile, Dioxus Native, or server renderer.`,
+    href: `${dioxusGuideHref}#install-title`,
+    keywords: normalizeKeywords(
+      'Dioxus Rust cargo crate crates.io',
+      dioxusCrate.name,
+      dioxusInstallCommand,
+      dioxusCargoToml
+    ),
+    title: 'Dioxus setup',
+    type: 'Recipe'
+  },
+  {
+    category: 'Framework guides',
+    description: dioxusSummary,
+    href: dioxusGuideHref,
+    keywords: normalizeKeywords(
+      'Dioxus Rust Blitz Native WebAssembly wasm desktop mobile ssr LumenStyles LumenTheme',
+      dioxusCrate.name,
+      dioxusSummary
+    ),
+    title: 'Dioxus framework guide',
+    type: 'Recipe'
+  },
   ...reactHookGuides.map(hook => ({
     category: 'React Hooks',
     description: hook.description,
